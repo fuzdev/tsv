@@ -140,8 +140,8 @@ delta on the same row is the detector.
   runtime-specific files are the native loader (`ffi.ts` `Deno.dlopen` vs `napi.ts`
   `process.dlopen`) and the WASM target the loader picks. The tools beside the bench run
   under Node from their roots in `roots/`, on gro's host modules. The corpus tools that run
-  `target/corpus/tsv_debug` (`strip:corpus:run`, `imports:corpus:run`,
-  `corpus:compare:parse:run`, `conformance`) run only from the checkout's root, where the corpus
+  `target/corpus/tsv_debug` (`strip:corpus:run`, `imports:corpus:run`, `tape:corpus:run`,
+  `tape:bench:run`, `corpus:compare:parse:run`, `conformance`) run only from the checkout's root, where the corpus
   loader's paths resolve, and from anywhere else say so first and exit 1; the `tsv_debug`
   freshness guard finds the binary from its own module's location. The
   core's suites are its tests: the divergence detectors plus the other dependency-free `lib/`
@@ -180,7 +180,7 @@ delta on the same row is the detector.
 Deno via `"nodeModulesDir": "manual"` in `deno.json`, Node directly. No jsr or remote deps —
 everything imports npm packages by bare specifier or uses `node:` builtins — so `deno.json`
 carries only `nodeModulesDir: manual` + `lock: false` (npm integrity is `package-lock.json`'s
-job) and an `exclude` (per-machine `*.local.*` scratch and the generated `.cache`, kept out of
+job), an `imports` entry mapping the facade's `facade_error.js` specifier to its `.d.ts`, and an `exclude` (per-machine `*.local.*` scratch and the generated `.cache`, kept out of
 `typecheck:js`). `@types/node` is a types-only devDependency so `node:` builtins type-check under
 `deno check`.
 
@@ -496,7 +496,7 @@ Three gates run tsv's parsers against an upstream suite, sharing one shape: **ve
 `test:node`). The shape half grades tsv's shipped span-only wire against the oracle with its
 `loc` / `name_loc` stripped (`lib/span_only.ts`), as `corpus:compare:parse`'s span-only arm
 does; `loc` is that tool's loc arm's to grade. All accept `-v`, `--json`, and a subtree path;
-each has a freshness-guarded `:run` variant that skips the FFI rebuild.
+each has a freshness-guarded `:run` variant that skips the corpus addon's rebuild (`build:napi:corpus`).
 
 ```bash
 npm run conformance:svelte-fixtures     # builds the corpus addon, then runs
@@ -532,7 +532,7 @@ construction.
 
 tsv's Svelte parser vs **Svelte's own compiler test suite**
 (`../svelte/packages/svelte/tests`) — the drop-in-parser analog of test262 (JS) and
-the WPT harness (CSS). Entry: `diagnostics/svelte_fixtures_compare.ts`.
+the WPT harness (CSS). Entry: `roots/svelte_fixtures_compare.ts` (library `diagnostics/svelte_fixtures_compare.ts`).
 
 Oracle = the live modern parser (`svelte/compiler` `parse(src, {modern:true})`):
 `parser-legacy`'s `output.json` is the *legacy* AST, `compiler-errors/_config.js`
@@ -558,7 +558,7 @@ tsv's TypeScript parser vs **acorn-typescript's own test suite**
 (`../acorn-typescript/test`, adversarial `input.ts` fixtures). tsv is a drop-in
 for acorn + acorn-typescript, so that parser's own regression corpus is the natural
 TS edge-case oracle: the shape real-world code can't reach. Entry:
-`diagnostics/ts_fixtures_compare.ts`.
+`roots/ts_fixtures_compare.ts` (library `diagnostics/ts_fixtures_compare.ts`).
 
 Scope: every `input.ts` under the suite root (`*.test.ts` / `utils.ts` harness files
 excluded by basename). `.tsx`/JSX fixtures parse as ordinary `.ts` here — tsv and
@@ -576,7 +576,7 @@ tsv's TS parser over `../typescript/tests/cases` — the WHOLE corpus, every
 single-file `.ts` plus every TypeScript unit of the `@filename` multi-file tests —
 using **tsc's OWN baselines as the validity oracle**: a
 `tests/baselines/reference/<name>.errors.txt` with a `TS1xxx` code = tsc's grammar
-rejects, no `TS1xxx` = tsc accepts. Entry: `diagnostics/ts_repo_compare.ts`. **The
+rejects, no `TS1xxx` = tsc accepts. Entry: `roots/ts_repo_compare.ts` (library `diagnostics/ts_repo_compare.ts`). **The
 full model — the oracle, the bucket ladder, the four ledgers and their categories,
 the reading rules, and the triage loop — is
 [docs/conformance_tsc.md](../../docs/conformance_tsc.md);** what follows is the operator's
@@ -619,12 +619,13 @@ module cache, each leg gets a timing line, and failure semantics match a `&&` ch
 per-leg tasks remain the scoped/triage entries. Ahead of the driver, the task chains
 `strip:corpus:run` (the type strip vs ts-blank-space, ../../docs/audits.md §Strip Corpus
 Differential) and `imports:corpus:run` (the import records vs oxc-parser's module record,
-../../docs/audits.md §Import Corpus Differential), each its own process: they load none of the
-canonical oracles and no FFI.
+../../docs/audits.md §Import Corpus Differential) and `tape:corpus:run` (`check:tape`'s grades over
+real code), each its own process: they load none of the canonical oracles and no addon, only one
+`tsv_debug … --stdin` process each.
 
 `npm run conformance:all` runs the pure-Rust **test262 positive gate** FIRST, THEN
 the aggregate — so a positive-parse regression trips the quick gate before the
-multi-minute FFI legs run. That superset is what publish **Step 3b** runs (skipped by
+multi-minute N-API legs run. That superset is what publish **Step 3b** runs (skipped by
 `--no-check`), after preflighting the oracles + `node_modules`: a missing one **FAILS
 a `--wetrun`**, warn-and-skips a dry-run, and any skip is re-warned in the final
 summary. The gates themselves fail closed on a missing checkout (0 scanned = FAIL),
@@ -1681,7 +1682,8 @@ benches/js/
 │                          # one `tsv_debug imports --stdin` process (Node, its root in `roots/`;
 │                          # ../../docs/audits.md)
 ├── roots/                 # The Node entries over gro's host modules, each binding a library above it
-│                          # (`strip_corpus.ts`, `imports_corpus.ts`, `divergence_audit.ts`,
+│                          # (`strip_corpus.ts`, `imports_corpus.ts`, `tape_corpus.ts`, `tape_bench.ts`,
+│                          # `divergence_audit.ts`,
 │                          # `compose_reports.ts`, `corpus_stats.ts`, the comparison tools and the
 │                          # `conformance` driver, and `skip_triage`, whose shared bindings are
 │                          # `compare_deps.ts`, the over-acceptance tools, whose full engine set is
@@ -1696,8 +1698,8 @@ benches/js/
 │                          # Node, its root in `roots/`)
 ├── corpus_audit.ts        # `audit:corpus`: the pure-Rust content-loss / robustness legs over
 │                          # real code (§Gate map; Node, its root in `roots/`)
-├── corpus_compare_format.ts  # Formatting comparison vs prettier (Deno-only entry point)
-├── corpus_compare_parse.ts   # Parse/AST comparison vs canonical parsers (Deno-only entry point)
+├── corpus_compare_format.ts  # Formatting comparison vs prettier (Node, its root in `roots/`)
+├── corpus_compare_parse.ts   # Parse/AST comparison vs canonical parsers (Node, its root in `roots/`)
 ├── divergence_audit.ts    # Divergence audit (Node, its root in `roots/`)
 ├── diagnostics/           # diagnostic scripts — see §Diagnostic scripts
 ├── size_bundles/          # Entry modules for the canonical toolchain's size rows (parse / format /
@@ -1839,8 +1841,8 @@ benches/js/
     ├── tsc.ts             # tsc wrapper (parse-only, conformance surface only) + the shared
     │                      # `typescript` loader and parse call the harvest reuses
     ├── tsv_debug_server.ts # One long-lived `tsv_debug <command> --stdin` process asked one NDJSON
-    │                      # request at a time — the client `loc_wire_client.ts`, `strip_corpus.ts`
-    │                      # and `imports_corpus.ts` share, over the program the caller makes, and the
+    │                      # request at a time — the client `loc_wire_client.ts`, `strip_corpus.ts`,
+    │                      # `imports_corpus.ts`, `tape_corpus.ts` and `tape_bench.ts` share, over the program the caller makes, and the
     │                      # `--profile corpus` binary's path
     ├── tsv_api.ts         # The packages' published API over one tsv engine: the shipped facade
     │                      # (`crates/tsv_wasm/npm/api.js` + `api_parse.js`) built over a binding's flat

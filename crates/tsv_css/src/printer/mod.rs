@@ -236,16 +236,16 @@ impl<'a> Printer<'a> {
     /// [conformance_prettier_css.md](../../../../docs/conformance_prettier_css.md) §CSS:
     /// Comments and whitespace.
     ///
-    /// ⚠️ **The shared `line_breaks` table cannot answer this and is deliberately not asked.**
-    /// It counts terminators of the ECMAScript class anywhere in the gap, where this rule needs
-    /// the first two things the walk meets, so it accepts strictly more — and `{<LF>, <CR>,
+    /// ⚠️ **The shared line table (`line_table`) cannot answer this and is deliberately not
+    /// asked.** It counts terminators of the ECMAScript class anywhere in the gap, where this rule
+    /// needs the first two things the walk meets, so it accepts strictly more — and `{<LF>, <CR>,
     /// <CR><LF>}` is a subset of its class, so it can refuse nothing the walk accepts. Consulting
-    /// it as a pre-filter is therefore a `partition_point` — a branchless, and so serially
-    /// dependent, probe chain over a whole-file table — bought ahead of a walk that reads a
-    /// handful of bytes and rejects ~87% of the time on its own. The `debug_assert` is what keeps
-    /// the subset relation under test rather than merely asserted here. `is_same_line`
-    /// deliberately keeps the shared class: it decides whether a comment TRAILS a node, where the
-    /// wider reading is the conservative one (its own line) and nothing is regenerated beside it.
+    /// it as a pre-filter (`printing::has_blank_line_between_scan`, a bounded scan with the table
+    /// search as fallback) is therefore a second read of the gap bought ahead of a walk that reads
+    /// a handful of bytes and rejects ~87% of the time on its own. The `debug_assert` is what keeps
+    /// the subset relation under test rather than merely asserted here. `is_same_line` deliberately
+    /// keeps the shared class: it decides whether a comment TRAILS a node, where the wider reading
+    /// is the conservative one (its own line) and nothing is regenerated beside it.
     pub(crate) fn has_blank_line_between(&self, prev_end: u32, curr_start: u32) -> bool {
         let blank = css_blank_line_between(self.source, prev_end, curr_start);
         debug_assert!(

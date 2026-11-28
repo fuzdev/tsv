@@ -190,8 +190,9 @@ format, which renders per declaration, so read the CSS split as a rough one.
 
 ### 2. `tsv_debug json_profile` — parse→JSON emission timing
 
-Times the two phases of the bindings' parse path (`parse` +
-`convert_ast_json_bytes`, the span-only wire every binding ships) per file across a
+Times the two phases of the span-only JSON parse path (`parse` +
+`convert_ast_json_bytes`, the wire `tsv parse` and the C FFI emit; the npm packages emit the
+binary tape instead) per file across a
 corpus; `--locations` times the Rust `loc` emitter
 (`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes) instead. Either writer walks the internal AST once
 and emits the final char-space wire JSON directly, so there are no sub-steps to decompose
@@ -1298,8 +1299,8 @@ when it would not, emit the verbatim source literal with no allocation.
 `tsv_css` never did: a declaration's string value and an attribute selector's value
 append the re-quoted literal into the text they are building (`format_string_literal_into`),
 and its remaining sites allocate a `String` per string literal.
-That is this section's shape exactly, and it is not a lever: `format_string_literal`
-runs **4,299 times a pass** on a 638-file CSS corpus and only **294 (6.8%)** preserve
+That is this section's shape exactly, and it is not a lever: the CSS re-quote
+(`format_string_literal` and its `_into` form) runs **4,299 times a pass** on a 638-file CSS corpus and only **294 (6.8%)** preserve
 the quote, because CSS sources are overwhelmingly double-quoted and tsv normalizes to
 single. The two consumers' *populations* differ, not just their spellings — so this
 section tells you where to look, and a census tells you whether to move.

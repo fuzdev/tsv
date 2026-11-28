@@ -515,15 +515,15 @@ impl<T> Default for Store<T> {
     }
 }
 
-/// The most bytes a free function parks back in one of its thread's slots: the language
-/// crates' one-shot calls (`tsv_ts::format`, `strip`, `parse_to_json`, …) run on the thread's
-/// parked stores and doc arena, and at the call's end park each back only when its capacity
-/// is at most this, dropping it otherwise. A thread that calls them retains at most this much
-/// per slot — the TypeScript, CSS and Svelte-template stores and the doc arena, about 4 MiB in
-/// all — until it exits; a document whose stores grow past it pays a cold call next time. The
-/// bindings' warm paths (`with_stores`, `doc::arena::with_doc_arena`) park uncapped over the
-/// same slots, and a `Formatter` keeps its own. `tsv_ts`'s comment attach caps its parked
-/// scratch (`ATTACH_SCRATCH`) at this too, on every path.
+/// The most bytes a free function parks back in one of its thread's slots: the language crates'
+/// one-shot calls (`tsv_ts::format`, `strip`, `parse_to_json`, …) run on the thread's parked stores
+/// and doc arena, and at the call's end park each back only when its capacity is at most this,
+/// dropping it otherwise. A thread that calls them retains at most this much per slot — the
+/// TypeScript, CSS and Svelte-template stores and the doc arena, about 4 MiB in all, beside the
+/// comment attach's scratch below — until it exits; a document whose stores grow past it pays a
+/// cold call next time. The bindings' warm paths (`with_stores`, `doc::arena::with_doc_arena`) park
+/// uncapped over the same slots, and a `Formatter` keeps its own. `tsv_ts`'s comment attach caps
+/// its parked scratch (`ATTACH_SCRATCH`) at this too, on every path.
 #[doc(hidden)]
 pub const ONE_SHOT_PARK_CAP_BYTES: usize = 1 << 20;
 

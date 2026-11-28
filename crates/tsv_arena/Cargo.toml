@@ -2,7 +2,7 @@
 name = "tsv_arena"
 version.workspace = true
 edition.workspace = true
-description = "Shared substrate for tsv's bindings: the per-thread reusable doc arena and the goal axis"
+description = "Shared substrate for tsv's bindings: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export"
 license.workspace = true
 repository.workspace = true
 publish = false

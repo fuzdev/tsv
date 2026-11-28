@@ -41,7 +41,7 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Loc cross-grade](#loc-cross-grade-checkloc) | `check:loc` | tsv's loc wire and the shipped `locations.js` reconstruction of its span-only wire disagreeing on any fixture input — the two implementations of the one `loc` definition drifting apart | `npm run check` |
 | [Tape gate](#tape-gate-checktape) | `check:tape` | the offline JS tape encoder and the Rust transcoder (the oracle) writing different bytes for one fixture wire, a wire writer's own tape (what the bindings ship) not printing back to its wire, or the shipped tape decoder — its fast path, or its iterative interpreter alone — reading back a tree that is not `JSON.parse`'s of the wire, key order included — or, in loc mode (`{locations: true}`), not that of the same parse's `loc`-bearing wire | `npm run check` |
 | [Tape corpus](#tape-corpus-leg-tapecorpus) | `tape:corpus` | the same, over real code, and a stale decoder hot-shape list | `npm run conformance` (release) |
-| [Pin agreement](#canonical-pin-agreement-audit-pinsaudit) | `pins:audit` | the five canonical-oracle pin sites disagreeing — including the lockfile, which alone pins the oracle's own transitive deps | `npm run check` |
+| [Pin agreement](#canonical-pin-agreement-audit-pinsaudit) | `pins:audit` | the three pin sites (the sidecar's manifest and lock, the bench's manifest) disagreeing on a canonical package's version — including the lockfile, which alone pins the oracle's own transitive deps | `npm run check` |
 | [Checkout alignment](#checkout-alignment-audit-pinsauditcheckouts) | `pins:audit:checkouts` | a present `../svelte` / `../acorn-typescript` clone that is not the pinned version, or whose version file can't be read; checkout drift (warn — HEAD, or the `../corpora` snapshot's `collections/` tree id) | `npm run conformance` (preflight) |
 | [Authoring independence](#authoring-independence-audit-authoringaudit) | `authoring:audit` | two render-equivalent authorings settling on two fixed points; non-idempotency | `npm run check`; `audit:corpus` (real code) |
 | [Paren authoring](#paren-authoring-independence-audit-parenaudit) | `paren:audit` | a same-operator logical chain formatting differently from its redundantly-parenthesized twin — the class a rule left on the raw `binary.right` falls into, invisible on every paren-free authoring — and the relational `<`…`>` chain, whose pair is decided by a BYTE read a redundant shell can move | `npm run check` (with `--require-relational`); `audit:corpus` (real code, without it) |
@@ -901,8 +901,8 @@ conformance gates read **other** repositories (the `../corpora` snapshot, pretti
 suites, the live working trees). None of them read tsv's own `benches/js`, `scripts`,
 or `crates/**/npm` sources, so nothing else covers this tree.
 
-**Scope.** The root `.formatignore` prunes `tests/fixtures/` and
-`tests/fixtures_compile/` — those files are DATA whose whole claim is the state
+**Scope.** The root `.formatignore` prunes all four fixture trees (`tests/fixtures/`,
+`tests/fixtures_compile/`, `tests/fixtures_strip/`, `tests/fixtures_imports/`) — those files are DATA whose whole claim is the state
 they are committed in, and many are deliberately not format fixed points. A
 directory argument can never step past that, and neither can a named file: one under an
 excluded path is skipped with a warning, so the rule guards the fixtures from an explicit
@@ -1025,8 +1025,8 @@ conformance gates' business, not this one.
 which both artifacts exist (`build:packages` made the wasm one, the N-API step's
 `cargo build -p tsv_cli --release` the native one). Deliberately **not** in `npm run check`,
 which builds no packages — nor on the publish path: `scripts/publish.ts` runs
-`validate:artifacts`, `test:npm`, `test:bun` (the wasm packages under Bun) and
-`typecheck:packages`, which grade each bundle alone, so the one engine-agreement verdict a
+`validate:artifacts`, the wasm package suites (`scripts/test_npm.ts` per package),
+`test:depth:wasm`, `test:bun` (the wasm packages under Bun) and `typecheck:packages`, which grade each bundle alone, so the one engine-agreement verdict a
 release gets is the CI run on the commit it ships. Locally:
 `npm run build:npm:all -- && npm run build:napi:packages` first. Both bins, the native loader and its addon are mtime-guarded like every other staged artifact,
 so a run against a binary from before a formatter change refuses rather than reporting a stale

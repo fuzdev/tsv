@@ -53,7 +53,7 @@ use crate::{CompileError, Refusal};
 ///   plain attribute refuse.
 /// - **invalid bind** (`BindDirective` + `binding_properties`): a `bind:` is valid
 ///   iff its name is in the per-kind whitelist ([`inert_bind_is_valid`]) **and** its
-///   target is a reassignable lvalue (`attribute::validate_inert_bind_target` — the
+///   target is a reassignable lvalue (`attribute_bind::validate_inert_bind_target` — the
 ///   same `$state`-rooted fork regular elements use); otherwise refuse.
 /// - **legacy directives**: a legacy `on:` event directive and `let:` are
 ///   runes-only-fence refusals (`NonPlainAttribute`), matching the regular-element
@@ -103,7 +103,7 @@ pub(crate) fn guard_inert_special_element(
                 let name = d.name_span.extract(env.source).to_string();
                 // (1) the bind NAME must be in the per-kind whitelist, and (2) its
                 // TARGET must be a reassignable lvalue — the SAME two-part rule
-                // regular elements enforce (`attribute::validate_inert_bind_target`
+                // regular elements enforce (`attribute_bind::validate_inert_bind_target`
                 // reuses the shared `$state`-rooted lvalue fork), so a non-lvalue /
                 // const / undefined / plain-`let` / prop target refuses just as the
                 // oracle rejects it (`bind_invalid_expression` / `constant_binding` /
@@ -180,7 +180,7 @@ fn is_event_attribute(sv: SvelteView<'_>, attr: &Attribute, source: &str) -> boo
 /// names the oracle also accepts on `<svelte:body>` (the dimension family —
 /// `clientWidth`/`offsetWidth`/…) as a safe "not yet", never an over-acceptance.
 /// The bind's TARGET (its lvalue/reassignability) is validated separately by
-/// `attribute::validate_inert_bind_target`, which the caller runs next.
+/// `attribute_bind::validate_inert_bind_target`, which the caller runs next.
 fn inert_bind_is_valid(kind: &SpecialElementKind, name: &str) -> bool {
     if name == "this" || name == "focused" {
         return true;

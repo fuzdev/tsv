@@ -10,7 +10,7 @@ real move in a number is a deliberate, visible edit.
 
 ## Where the numbers live
 
-- **`benches/js/lib/gate_counts.ts`** — every Deno-side count, one per consumer:
+- **`benches/js/lib/gate_counts.ts`** — every JS-side count, one per consumer:
   - **ts-repo**: `scanned` + `accept_parity` + `over_acceptance_parser` +
     `over_acceptance_checker`, plus `units_scanned` + `units_accept_parity` for the
     `@filename` multi-file units, a population the single-file counts cannot see

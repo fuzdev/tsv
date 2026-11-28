@@ -37,7 +37,7 @@ package by `scripts/patch_npm_package.ts` — and into the native `@fuzdev/tsv` 
 one set of error texts by construction rather than by a parity test. Each package entry
 (`index.js`, `browser.js`, `parse.js`, `parse_browser.js`, the napi loader's `index.js` and
 `parse.js`) is a thin adapter: it hands `create_format_api` / `create_parse_api` its engine's
-functions and re-exports the result by name. The wasm entries' export list is extracted
+functions (and, in the two packages that carry them, `create_strip_api` / `create_imports_api`) and re-exports the result by name. The wasm entries' export list is extracted
 from the generated JS (`scripts/patch_npm_package.ts`), so a language a new `lang_bindings!`
 arm adds flows through without an edit here — its declarations do not: a new language also
 needs one in `npm/facade_format.d.ts` / `npm/facade_parse.d.ts`, and `patch_npm_package.ts`
@@ -389,8 +389,10 @@ reason the key stays leniently `undefined`-tolerant there.
 ## The Option Interfaces
 
 The bags, declared in the facade's `.d.ts`: `FormatOptions` / `TypeScriptFormatOptions`
-(`facade_format.d.ts`), and `ParseOptions` / `TypeScriptParseOptions` (the parsers) in
-`facade_parse.d.ts`. The non-TypeScript bags — `FormatOptions` and `ParseOptions` — both
+(`facade_format.d.ts`), `ParseOptions` / `TypeScriptParseOptions` (the parsers) in
+`facade_parse.d.ts`, `StripOptions` (`facade_strip.d.ts`), and `ImportsOptions` /
+`TypeScriptImportsOptions` (`facade_imports.d.ts`). The non-TypeScript bags — `FormatOptions`,
+`ParseOptions` and `ImportsOptions` — all
 declare **`sourceType?: undefined`**. None may be `{}`, and
 none may omit the key. Two independent reasons:
 
@@ -741,7 +743,7 @@ what that would write. Plain JSON, so every consumer reads it with nothing new �
 generators with `JSON.parse`, `tsv_debug schema_audit` with `serde_json` — named for the `.d.ts`
 it sits beside. The layout is the generator's (`scripts/ast_schema.ts`), never a JSON formatter's.
 
-**The tape's code is generated from the same table.** The binary parse wire ([../../docs/tape_format.md](../../docs/tape_format.md)) is the table compiled: `scripts/tape_gen.ts` writes the JS decoder `npm/tape_decode.js` and the Rust tape tables `crates/tsv_lang/src/tape/shapes.rs` from the table plus `types/tsv_tape_shapes.json`, the committed fast-shape list `npm run tape-shapes:update` regenerates from the fixture wire; `ast-schema:update` regenerates both and `check:ast-schema` holds them byte-for-byte, so a table edit reaches the tape with no hand step. Edit neither generated file. `npm run check:tape` grades the tape over every fixture document.
+**The tape's code is generated from the same table.** The binary parse wire ([../../docs/tape_format.md](../../docs/tape_format.md)) is the table compiled: `scripts/tape_gen.ts` writes the JS decoder `npm/tape_decode.js` and the Rust tape tables `crates/tsv_lang/src/tape/shapes.rs` from the table plus `types/tsv_tape_shapes.json`, the committed fast-shape list `npm run tape-shapes:update` regenerates from the fixture wire, and `types/tsv_tape_hot.json`, the hot-shape list the decoder's loc mode twins (`npm run tape-hot:update` regenerates it from the corpus); `ast-schema:update` regenerates both generated files and `check:ast-schema` holds them byte-for-byte, so a table edit reaches the tape with no hand step. Edit neither generated file. `npm run check:tape` grades the tape over every fixture document.
 
 **What the table says.** `sections` (the `.d.ts`'s `//` headers, in order) hold three kinds of
 item:
@@ -854,6 +856,7 @@ exceed.
 ## Files
 
 - `src/lib.rs` — WASM bindings (`lang_bindings!` macro, its bodies the `parse_tape!` / `parse_internal!` / `parse_format!` macros shared with the two native bindings via [`tsv_arena`](../tsv_arena/), and the two imports exports' `parse_imports_json!` shared with `tsv_napi`, every export flat `(source, source_type?)`, + `wasm_source_type`, the raw module's source-type decoder; what every export family shares is gated on the private `_internal_exports` feature each family enables) + the wasm32-gated talc `#[global_allocator]` and panic hook
+- `src/layout.rs` — the wasm32 layout pins for the types the shipped bundles are most sensitive to (compiled by `typecheck:wasm32`); the one reader of the crate's `tsv_lang` edge
 - `types/tsv_ast_schema.json` — the AST schema table: every wire node type and named variant, its fields in wire order (§TS Type Maintenance)
 - `types/tsv_ast.d.ts` — TS types GENERATED from the table (`npm run ast-schema:update`), bundled into the parse-capable packages
 - `types/tsv_tape_shapes.json` — the tape's fast-shape list, GENERATED from the fixture wire (`npm run tape-shapes:update`)

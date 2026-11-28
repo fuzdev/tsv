@@ -1,7 +1,8 @@
 //! C FFI bindings for tsv
 //!
-//! Provides parse and format functions with C ABI for use from any language
-//! with C FFI support (Deno, Node.js via koffi/ffi-napi, Python ctypes, etc.).
+//! Provides parse (the JSON wire, and the binary tape through `tsv_parse_tape_<lang>`) and
+//! format functions with C ABI for use from any language with C FFI support (Deno, Node.js
+//! via koffi/ffi-napi, Python ctypes, etc.).
 //!
 //! # The uniform signature
 //!
@@ -46,7 +47,8 @@
 //! - `out_len` points to a `usize` and `out_status` to a `u32`, each properly
 //!   aligned and valid for writes
 //! - neither out-param overlaps the source buffer
-//! - The returned pointer is freed exactly once via `tsv_free`
+//! - The returned pointer is freed exactly once via `tsv_free` (`tsv_free_tape` for
+//!   anything a `tsv_parse_tape_<lang>` export returns, its error text included)
 
 use std::panic;
 use std::slice;
@@ -474,7 +476,8 @@ macro_rules! lang_bindings {
     ) => {
         /// Parse source code and return the span-only JSON AST — `start`/`end` offsets,
         /// no per-node `loc` (Svelte also no `name_loc`): the language crate's
-        /// `__private::convert_ast_json_bytes`, the one wire every binding emits.
+        /// `__private::convert_ast_json_bytes`, the JSON wire this binding and the CLI emit
+        /// (the tape exports ship the same wire as the binary tape).
         ///
         /// # Safety
         /// See the module-level safety contract.
