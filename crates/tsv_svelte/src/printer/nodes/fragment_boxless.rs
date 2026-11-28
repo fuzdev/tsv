@@ -16,7 +16,7 @@ use super::helpers::is_control_flow_block;
 use crate::ast::{ElementKind, FragmentNode, Root};
 use crate::printer::Printer;
 use crate::printer::node_slice::{NodeSliceAddr, NodeSliceKey};
-use std::rc::Rc;
+use tsv_lang::FxHashMap;
 
 /// Whether a line break at each content edge of a fragment disappears — the edge of a line box,
 /// so whitespace there is not rendered whatever stands beside it.
@@ -53,21 +53,62 @@ pub(crate) struct IndexedFragment {
     edges: EdgeFree,
 }
 
-/// Glue flags of one node slice, indexed like its nodes.
+/// Where one node slice's glue flags sit in the document's flag table ([`GlueCache`]): one
+/// byte per gap — the gap before each node, and the one past the last — so node `i`'s own
+/// flags share a byte with gap `i`'s.
+#[derive(Clone, Copy)]
 pub(crate) struct FragmentGlue {
-    /// A nested `<script>` / `<style>` with a body that keeps its glue — a line break on at least
-    /// one side of it would render ([`Printer::is_glued_raw_text_element`]).
-    inline_laid: Box<[bool]>,
-    /// [`Printer::glued_to_content`] answered backward and forward — the declaration and global
-    /// element glue scan.
-    glued_before: Box<[bool]>,
-    glued_after: Box<[bool]>,
-    /// Whether whitespace that reaches gap `g` (before node `g`) from INSIDE a block tag there
-    /// disappears looking backward / forward — the edges of that tag's bodies. The compiler's
-    /// trim at this fragment's own edge does not reach it (it trims this fragment's first and
-    /// last node, not a body's), so these are the scans past a kept node.
-    edge_back: Box<[bool]>,
-    edge_fwd: Box<[bool]>,
+    start: u32,
+    /// The slice's byte count, for the bounds assertion alone: a read past it would land in
+    /// another slice's flags rather than panic. A release handle is the offset alone, kept
+    /// narrow since the recursive edge index holds one per level.
+    #[cfg(debug_assertions)]
+    len: u32,
+}
+
+/// The document's glue flags: each computed slice's [`FragmentGlue`], keyed by the slice's
+/// address, over the one flag table they all index. A slice's flags are appended once and
+/// never move, so a [`FragmentGlue`] stays valid while later slices are computed and holds no
+/// borrow of the table.
+#[derive(Default)]
+pub(crate) struct GlueCache {
+    slices: FxHashMap<NodeSliceKey, FragmentGlue>,
+    flags: Vec<u8>,
+}
+
+impl GlueCache {
+    /// Whether byte `i` of `glue`'s flags carries `flag`.
+    fn has(&self, glue: FragmentGlue, i: usize, flag: u8) -> bool {
+        #[cfg(debug_assertions)]
+        assert!(i < glue.len as usize, "a glue read past its slice");
+        self.flags[glue.start as usize + i] & flag != 0
+    }
+}
+
+/// Node flag: a nested `<script>` / `<style>` with a body that keeps its glue — a line break on
+/// at least one side of it would render ([`Printer::is_glued_raw_text_element`]).
+const INLINE_LAID: u8 = 1 << 0;
+/// Node flags: [`Printer::glued_to_content`] answered backward and forward — the declaration
+/// and global element glue scan.
+const GLUED_BEFORE: u8 = 1 << 1;
+const GLUED_AFTER: u8 = 1 << 2;
+/// Gap flags: whether whitespace that reaches the gap (before its node) from INSIDE a block tag
+/// there disappears looking backward / forward — the edges of that tag's bodies. The
+/// compiler's trim at this fragment's own edge does not reach it (it trims this fragment's
+/// first and last node, not a body's), so these are the scans past a kept node.
+const EDGE_BACK: u8 = 1 << 3;
+const EDGE_FWD: u8 = 1 << 4;
+
+/// The working rows of one [`FragmentGlue`] computation, kept on the [`Printer`] and reused by
+/// the next one rather than allocated per slice (`Printer::glue_scratch`). Their contents
+/// mean nothing between computations; each is cleared before it is filled.
+#[derive(Default)]
+pub(crate) struct GlueScratch {
+    classes: Vec<Class>,
+    back: Vec<[bool; 4]>,
+    fwd: Vec<[bool; 4]>,
+    before: Vec<Option<bool>>,
+    after: Vec<Option<bool>>,
 }
 
 /// The render class of a node for the break-freeness scans.
@@ -119,6 +160,125 @@ impl FragmentGlue {
         // line-box edge absorbs it.
         std::array::from_fn(|s| free || s & SEEN == 0)
     }
+
+    /// Append the glue flags of `nodes` — classed in `scratch.classes`, inside a fragment
+    /// with `edges` — to `table`, one forward and one backward pass for each scan, working in
+    /// `scratch`'s other rows.
+    fn compute(
+        nodes: &[FragmentNode],
+        edges: EdgeFree,
+        scratch: &mut GlueScratch,
+        table: &mut Vec<u8>,
+    ) -> FragmentGlue {
+        let GlueScratch {
+            classes,
+            back,
+            fwd,
+            before,
+            after,
+        } = scratch;
+        let n = nodes.len();
+        debug_assert_eq!(classes.len(), n);
+
+        // back[g][s]: a break at gap g (before node g), scanning backward from state s.
+        back.clear();
+        back.push(FragmentGlue::edge(edges.start));
+        for g in 1..=n {
+            let next = FragmentGlue::step(classes[g - 1], back[g - 1], |c| {
+                matches!(c, Class::Text { after_ws: true, .. })
+            });
+            back.push(next);
+        }
+        // fwd[g][s]: the same, scanning forward from gap g.
+        fwd.clear();
+        fwd.resize(n + 1, [false; 4]);
+        fwd[n] = FragmentGlue::edge(edges.end);
+        for g in (0..n).rev() {
+            fwd[g] = FragmentGlue::step(classes[g], fwd[g + 1], |c| {
+                matches!(
+                    c,
+                    Class::Text {
+                        before_ws: true,
+                        ..
+                    }
+                )
+            });
+        }
+        let gap_free = |g: usize| back[g][0] || fwd[g][0];
+        let start = table.len();
+        table.reserve(n + 1);
+        for g in 0..=n {
+            let mut f = 0;
+            if back[g][SEEN] {
+                f |= EDGE_BACK;
+            }
+            if fwd[g][SEEN] {
+                f |= EDGE_FWD;
+            }
+            if g < n && classes[g] == Class::Boxless && !(gap_free(g) && gap_free(g + 1)) {
+                f |= INLINE_LAID;
+            }
+            table.push(f);
+        }
+        let flags = &mut table[start..];
+
+        // The declaration / global element glue scan: a hoisted node is stepped over; a nested
+        // `<script>` / `<style>` that takes its own line answers as the block it then is. One that
+        // keeps its glue lays out inline and renders nothing, so the neighbour past it is not
+        // what decides: whether a break beside the declaration renders is then the same question
+        // the element's own layout asked, and the scan defers to that answer (`None`) — which is
+        // what keeps a declaration and such an element in one run agreeing.
+        let glue_step = |j: usize, next: Option<bool>, facing_ws: bool| -> Option<bool> {
+            match classes[j] {
+                Class::Space | Class::Block => Some(false),
+                Class::Text { .. } => Some(!facing_ws),
+                Class::Transparent if matches!(nodes[j], FragmentNode::Comment(_)) => Some(true),
+                Class::Transparent => next,
+                Class::Boxless if flags[j] & INLINE_LAID != 0 => None,
+                Class::Boxless => Some(false),
+                Class::Content => Some(true),
+            }
+        };
+        before.clear();
+        for i in 0..n {
+            let at = if i == 0 {
+                Some(false)
+            } else {
+                let facing_ws = matches!(classes[i - 1], Class::Text { after_ws: true, .. });
+                glue_step(i - 1, before[i - 1], facing_ws)
+            };
+            before.push(at);
+        }
+        after.clear();
+        after.resize(n, Some(false));
+        for i in (0..n.saturating_sub(1)).rev() {
+            let facing_ws = matches!(
+                classes[i + 1],
+                Class::Text {
+                    before_ws: true,
+                    ..
+                }
+            );
+            after[i] = glue_step(i + 1, after[i + 1], facing_ws);
+        }
+        for i in 0..n {
+            if before[i].unwrap_or_else(|| !gap_free(i)) {
+                flags[i] |= GLUED_BEFORE;
+            }
+            if after[i].unwrap_or_else(|| !gap_free(i + 1)) {
+                flags[i] |= GLUED_AFTER;
+            }
+        }
+        debug_assert!(
+            u32::try_from(start).is_ok(),
+            "the flag table outgrew its u32 offsets"
+        );
+        FragmentGlue {
+            start: start as u32,
+            #[cfg(debug_assertions)]
+            len: (n + 1) as u32,
+        }
+    }
 }
 
 impl<'a> Printer<'a> {
@@ -141,91 +301,32 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Compute a fragment's [`FragmentGlue`] from its nodes and edges — one forward and one
-    /// backward pass for each scan.
-    fn compute_fragment_glue(&self, nodes: &[FragmentNode], edges: EdgeFree) -> FragmentGlue {
-        let n = nodes.len();
-        let classes: Vec<Class> = nodes.iter().map(|node| self.boxless_class(node)).collect();
-
-        // back[g][s]: a break at gap g (before node g), scanning backward from state s.
-        let mut back: Vec<[bool; 4]> = Vec::with_capacity(n + 1);
-        back.push(FragmentGlue::edge(edges.start));
-        for g in 1..=n {
-            let next = FragmentGlue::step(classes[g - 1], back[g - 1], |c| {
-                matches!(c, Class::Text { after_ws: true, .. })
-            });
-            back.push(next);
-        }
-        // fwd[g][s]: the same, scanning forward from gap g.
-        let mut fwd: Vec<[bool; 4]> = vec![[false; 4]; n + 1];
-        fwd[n] = FragmentGlue::edge(edges.end);
-        for g in (0..n).rev() {
-            fwd[g] = FragmentGlue::step(classes[g], fwd[g + 1], |c| {
-                matches!(
-                    c,
-                    Class::Text {
-                        before_ws: true,
-                        ..
-                    }
-                )
-            });
-        }
-        let gap_free = |g: usize| back[g][0] || fwd[g][0];
-        let inline_laid: Box<[bool]> = (0..n)
-            .map(|i| classes[i] == Class::Boxless && !(gap_free(i) && gap_free(i + 1)))
-            .collect();
-
-        // The declaration / global element glue scan: a hoisted node is stepped over; a nested
-        // `<script>` / `<style>` that takes its own line answers as the block it then is. One that
-        // keeps its glue lays out inline and renders nothing, so the neighbour past it is not
-        // what decides: whether a break beside the declaration renders is then the same question
-        // the element's own layout asked, and the scan defers to that answer (`None`) — which is
-        // what keeps a declaration and such an element in one run agreeing.
-        let glue_step = |j: usize, next: Option<bool>, facing_ws: bool| -> Option<bool> {
-            match classes[j] {
-                Class::Space | Class::Block => Some(false),
-                Class::Text { .. } => Some(!facing_ws),
-                Class::Transparent if matches!(nodes[j], FragmentNode::Comment(_)) => Some(true),
-                Class::Transparent => next,
-                Class::Boxless if inline_laid[j] => None,
-                Class::Boxless => Some(false),
-                Class::Content => Some(true),
-            }
-        };
-        let mut before: Vec<Option<bool>> = Vec::with_capacity(n);
-        for i in 0..n {
-            let at = if i == 0 {
-                Some(false)
-            } else {
-                let facing_ws = matches!(classes[i - 1], Class::Text { after_ws: true, .. });
-                glue_step(i - 1, before[i - 1], facing_ws)
-            };
-            before.push(at);
-        }
-        let mut after: Vec<Option<bool>> = vec![Some(false); n];
-        for i in (0..n.saturating_sub(1)).rev() {
-            let facing_ws = matches!(
-                classes[i + 1],
-                Class::Text {
-                    before_ws: true,
-                    ..
-                }
-            );
-            after[i] = glue_step(i + 1, after[i + 1], facing_ws);
-        }
-        let glued_before: Box<[bool]> = (0..n)
-            .map(|i| before[i].unwrap_or_else(|| !gap_free(i)))
-            .collect();
-        let glued_after: Box<[bool]> = (0..n)
-            .map(|i| after[i].unwrap_or_else(|| !gap_free(i + 1)))
-            .collect();
-        FragmentGlue {
-            inline_laid,
-            glued_before,
-            glued_after,
-            edge_back: back.iter().map(|b| b[SEEN]).collect(),
-            edge_fwd: fwd.iter().map(|f| f[SEEN]).collect(),
-        }
+    /// Compute the glue flags of the node slice `nodes` (keyed `key`) from its nodes and
+    /// edges, into the document's [`GlueCache`].
+    ///
+    /// The working rows are the printer's [`GlueScratch`], taken out of its cell and put back
+    /// after, and the cache is borrowed only around [`FragmentGlue::compute`], which takes no
+    /// printer: the classes are the one read that calls back into the printer, and they are
+    /// read with nothing borrowed, and none of them reaches the glue. Were one ever to start a
+    /// glue computation, it would find the scratch cell empty and work in fresh rows, never in
+    /// the ones the outer one is reading, and would find the cache free to borrow.
+    fn compute_fragment_glue(
+        &self,
+        key: NodeSliceKey,
+        nodes: &[FragmentNode],
+        edges: EdgeFree,
+    ) -> FragmentGlue {
+        let mut scratch = self.glue_scratch.take();
+        scratch.classes.clear();
+        scratch
+            .classes
+            .extend(nodes.iter().map(|node| self.boxless_class(node)));
+        let mut cache = self.fragment_glue_cache.borrow_mut();
+        let glue = FragmentGlue::compute(nodes, edges, &mut scratch, &mut cache.flags);
+        cache.slices.insert(key, glue);
+        drop(cache);
+        self.glue_scratch.set(scratch);
+        glue
     }
 
     /// The [`FragmentGlue`] of the node slice `nodes`, computed on first ask and kept for the
@@ -246,11 +347,11 @@ impl<'a> Printer<'a> {
     /// The cache and the index key a slice by its address in the store: pass a slice of the
     /// store — one an accessor returned, or a sub-slice of it — never one over a copied node,
     /// whose stack slot another node can reuse.
-    fn fragment_glue(&self, nodes: &[FragmentNode]) -> Rc<FragmentGlue> {
+    fn fragment_glue(&self, nodes: &[FragmentNode]) -> FragmentGlue {
         let key = NodeSliceKey::of(self.svelte, nodes);
         let addr = key.addr();
-        if let Some(glue) = self.fragment_glue_cache.borrow().get(&key) {
-            return Rc::clone(glue);
+        if let Some(&glue) = self.fragment_glue_cache.borrow().slices.get(&key) {
+            return glue;
         }
         let index = self.fragment_edges.borrow();
         let fragment = index
@@ -272,11 +373,12 @@ impl<'a> Printer<'a> {
         );
         let edges = fragment.map_or_else(EdgeFree::default, |(_, entry)| entry.edges);
         drop(index);
-        let glue = Rc::new(self.compute_fragment_glue(nodes, edges));
-        self.fragment_glue_cache
-            .borrow_mut()
-            .insert(key, Rc::clone(&glue));
-        glue
+        self.compute_fragment_glue(key, nodes, edges)
+    }
+
+    /// Whether byte `i` of `glue`'s flags carries `flag`.
+    fn glue_has(&self, glue: FragmentGlue, i: usize, flag: u8) -> bool {
+        self.fragment_glue_cache.borrow().has(glue, i, flag)
     }
 
     /// Whether the node at `i` is glued to the nearest **content** before (`before`) or after
@@ -324,12 +426,9 @@ impl<'a> Printer<'a> {
     /// byte gap between consecutive fragment nodes is never render-whitespace. Pinned by
     /// [root_script_gap](../../../../../tests/fixtures/svelte/tags/root_script_gap/).
     pub(super) fn glued_to_content(&self, nodes: &[FragmentNode], i: usize, before: bool) -> bool {
+        debug_assert!(i < nodes.len(), "a node flag is read at a node index");
         let glue = self.fragment_glue(nodes);
-        if before {
-            glue.glued_before[i]
-        } else {
-            glue.glued_after[i]
-        }
+        self.glue_has(glue, i, if before { GLUED_BEFORE } else { GLUED_AFTER })
     }
 
     /// Whether `node` is a nested `<script>` / `<style>` that is block-classified — one with a
@@ -356,7 +455,8 @@ impl<'a> Printer<'a> {
     /// too, but only up to the first node it keeps, and this element is one it keeps. See
     /// [`EdgeFree`] for which edges are line-box edges.
     pub(super) fn is_glued_raw_text_element(&self, nodes: &[FragmentNode], i: usize) -> bool {
-        self.is_boxless_raw_text_element(&nodes[i]) && self.fragment_glue(nodes).inline_laid[i]
+        self.is_boxless_raw_text_element(&nodes[i])
+            && self.glue_has(self.fragment_glue(nodes), i, INLINE_LAID)
     }
 
     /// Index every fragment's edges ([`EdgeFree`], beside its whitespace-only ends) once per
@@ -368,7 +468,7 @@ impl<'a> Printer<'a> {
     ///
     /// A document with no nested `<script>` / `<style>` ([`Root::holds_nested_raw_text`], a
     /// flag the parser sets) is not indexed at all: every flag of a slice's [`FragmentGlue`]
-    /// reads its edges only through a boxless element in that slice (`inline_laid` marks
+    /// reads its edges only through a boxless element in that slice (`INLINE_LAID` marks
     /// nothing else, and the glue scans defer to the edge scans only past one), and a block
     /// tag's body edges feed nothing but flags within that body's subtree. Without one, the
     /// edges that absorb nothing — what an unindexed slice reads — give every flag the answer
@@ -408,9 +508,9 @@ impl<'a> Printer<'a> {
         );
         let glue = asks.then(|| self.fragment_glue(nodes));
         let outside = |i: usize| -> EdgeFree {
-            glue.as_ref().map_or_else(EdgeFree::default, |g| EdgeFree {
-                start: g.edge_back[i],
-                end: g.edge_fwd[i + 1],
+            glue.map_or_else(EdgeFree::default, |g| EdgeFree {
+                start: self.glue_has(g, i, EDGE_BACK),
+                end: self.glue_has(g, i + 1, EDGE_FWD),
             })
         };
         let none = EdgeFree::default();

@@ -31,13 +31,14 @@ mod script_style;
 mod text;
 
 use crate::ast::{self, FragmentNode, SvelteView};
-use node_slice::{NodeSliceAddr, NodeSliceKey};
+use node_slice::NodeSliceAddr;
 use nodes::AttrGaps;
 use smallvec::SmallVec;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::fmt::Write as _;
 use std::ops::{Index, IndexMut};
 use tsv_css::ast::CssView;
+use tsv_lang::FxHashSet;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::{DocArena, DocId, GroupId};
 use tsv_lang::printing::LineBreaks;
@@ -48,7 +49,6 @@ use tsv_lang::{
     is_format_ignore_range_end, is_format_ignore_range_start, is_honored_format_ignore,
     is_region_end_marker,
 };
-use tsv_lang::{FxHashMap, FxHashSet};
 use tsv_ts::ast::AstView;
 use tsv_ts::ast::{Expression, ExpressionKind};
 
@@ -542,8 +542,13 @@ pub(crate) struct Printer<'a> {
     /// returned, or a sub-slice of it — never one over a copied node, whose stack slot another
     /// node can reuse.
     fragment_edges: RefCell<std::collections::BTreeMap<NodeSliceAddr, nodes::IndexedFragment>>,
-    /// Each node slice's glue flags (`nodes::FragmentGlue`), computed on first ask.
-    fragment_glue_cache: RefCell<FxHashMap<NodeSliceKey, std::rc::Rc<nodes::FragmentGlue>>>,
+    /// Each node slice's glue flags, computed on first ask, in one flag table for the document
+    /// (`nodes::GlueCache`).
+    fragment_glue_cache: RefCell<nodes::GlueCache>,
+    /// The working rows every glue computation fills (`nodes::GlueScratch`), reused from one
+    /// to the next across the document — taken out for a computation and put back after it,
+    /// never borrowed across a call.
+    glue_scratch: Cell<nodes::GlueScratch>,
     /// The root fragment's `format-ignore` range pairing ([`Self::ignore_ranges`]), on first ask.
     ignore_ranges: OnceCell<IgnoreRanges>,
 }
@@ -754,7 +759,8 @@ impl<'a> Printer<'a> {
             root_inline_run_block_starts: RefCell::new(FxHashSet::default()),
             comment_free_gap: CommentFreeWindow::new(comments),
             fragment_edges: RefCell::new(std::collections::BTreeMap::new()),
-            fragment_glue_cache: RefCell::new(FxHashMap::default()),
+            fragment_glue_cache: RefCell::default(),
+            glue_scratch: Cell::default(),
             ignore_ranges: OnceCell::new(),
         }
     }
