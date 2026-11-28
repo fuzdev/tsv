@@ -498,7 +498,7 @@ Why it needs its own gate. A fabricated blank is indistinguishable from an autho
 ```bash
 cargo run --profile corpus -p tsv_debug --features _internal_audits fabrication_audit
 cargo run --profile corpus -p tsv_debug --features _internal_audits fabrication_audit ../corpora/collections/zzz/src
-# Also: --json, --jobs N, --update. ~0.2 s over tests/fixtures.
+# Also: --json, --jobs N, --update. Well under a second over tests/fixtures.
 ```
 
 Formats each pristine seed and reports every blank RUN the output holds that the input did
@@ -538,7 +538,7 @@ Why it needs its own gate: every other comment instrument reads a channel the pa
 ```bash
 cargo run --profile corpus -p tsv_debug --features _internal_audits census_audit                # tests/fixtures
 cargo run --profile corpus -p tsv_debug --features _internal_audits census_audit ../corpora/collections/zzz/src  # a real codebase
-# Also: --json, --jobs N, --update. ~0.35 s over tests/fixtures.
+# Also: --json, --jobs N, --update. Well under a second over tests/fixtures.
 ```
 
 The scanners are self-contained (`audit/census.rs`); the buckets are `ts` (TS-family files,
@@ -919,7 +919,7 @@ own TS never writes stays invisible here. The injection audits (`gaps:audit`,
 invocation, so it adds no separate compile. This leg wants the `tsv` BINARY, which the
 audits' own `-p tsv_debug --features _internal_audits` selection builds only as a library; a
 `-p tsv_cli` selection of its own resolves features without `_internal_audits` and so compiles the
-whole stack a second time in the same profile (20.5 s of a 30.4 s stack rebuild, on every
+whole stack a second time in the same profile (most of a stack rebuild, on every
 edit). Reintroducing `cargo run -p tsv_cli` here silently restores that second world — the
 claim holds only while this leg and `discovery:audit` go through `build:check`.
 
@@ -1031,7 +1031,7 @@ release gets is the CI run on the commit it ships. Locally:
 `npm run build:npm:all -- && npm run build:napi:packages` first. Both bins, the native loader and its addon are mtime-guarded like every other staged artifact,
 so a run against a binary from before a formatter change refuses rather than reporting a stale
 agreement. `../corpora` absent is a warn-skip (CI has no sibling checkouts); every root
-skipping is a failure, since then nothing was compared. ~7 s.
+skipping is a failure, since then nothing was compared. It takes a few seconds.
 
 ## Doc-Link Audit (`docs:audit`)
 

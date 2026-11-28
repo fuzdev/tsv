@@ -103,8 +103,8 @@ project-wide conventions.
     The output is **self-validated by reparse** before it returns: generated JS that
     `tsv_ts` rejects surfaces as `CompileError::CorruptOutput` (a compiler bug — a
     divergent shape slipped every guard), never a silently invalid module. Always on
-    — the reparse costs ~13% of the compile itself (release, measured over the
-    fixture corpus; single-digit microseconds per component). It catches output the
+    — the reparse costs a modest fraction of the compile itself (release, measured over
+    the fixture corpus; microseconds per component). It catches output the
     parser *rejects* (nested `export`, mis-built syntax), but not output that parses
     as TypeScript (a passed-through annotation): that class is caught by the second,
     independent self-check — `erase` re-run over the finished program, whose

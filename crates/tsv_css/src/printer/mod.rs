@@ -242,7 +242,7 @@ impl<'a> Printer<'a> {
     /// <CR><LF>}` is a subset of its class, so it can refuse nothing the walk accepts. Consulting
     /// it as a pre-filter (`printing::has_blank_line_between_scan`, a bounded scan with the table
     /// search as fallback) is therefore a second read of the gap bought ahead of a walk that reads
-    /// a handful of bytes and rejects ~87% of the time on its own. The `debug_assert` is what keeps
+    /// a handful of bytes and rejects most of the time on its own. The `debug_assert` is what keeps
     /// the subset relation under test rather than merely asserted here. `is_same_line` deliberately
     /// keeps the shared class: it decides whether a comment TRAILS a node, where the wider reading
     /// is the conservative one (its own line) and nothing is regenerated beside it.
