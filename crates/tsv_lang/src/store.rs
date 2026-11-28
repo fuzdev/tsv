@@ -522,7 +522,8 @@ impl<T> Default for Store<T> {
 /// per slot — the TypeScript, CSS and Svelte-template stores and the doc arena, about 4 MiB in
 /// all — until it exits; a document whose stores grow past it pays a cold call next time. The
 /// bindings' warm paths (`with_stores`, `doc::arena::with_doc_arena`) park uncapped over the
-/// same slots, and a `Formatter` keeps its own.
+/// same slots, and a `Formatter` keeps its own. `tsv_ts`'s comment attach caps its parked
+/// scratch (`ATTACH_SCRATCH`) at this too, on every path.
 #[doc(hidden)]
 pub const ONE_SHOT_PARK_CAP_BYTES: usize = 1 << 20;
 
