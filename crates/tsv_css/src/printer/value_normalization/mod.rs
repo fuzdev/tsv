@@ -1295,41 +1295,6 @@ pub(crate) fn lowercase_at_rule_name(name: &str) -> Cow<'_, str> {
     Cow::Owned(name.to_ascii_lowercase())
 }
 
-/// Extract and format string value from declaration source
-///
-/// Preserves escape sequences by working with original source text.
-///
-/// # Arguments
-/// * `decl_source` - Full declaration source (e.g., `content: "test\n";`)
-/// * `colon_pos` - Byte offset of the declaration colon within `decl_source`
-///   (the parser's recorded `colon_offset`, so no re-scan)
-/// * `quote` - Quote character to use (' or ")
-///
-/// # Returns
-/// * `Some(formatted_string)` if extraction successful
-/// * `None` if the value isn't a well-formed quoted string (len < 2)
-///
-/// # Example
-/// ```ignore
-/// let source = "content: 'hello\\nworld';";
-/// assert_eq!(extract_string_value(source, 7, '\''), Some("'hello\\nworld'".to_string()));
-/// ```
-pub(crate) fn extract_string_value(
-    decl_source: &str,
-    colon_pos: usize,
-    quote: char,
-) -> Option<String> {
-    let value_part = decl_source[colon_pos + 1..].trim();
-    // String should be quoted
-    if value_part.len() >= 2 {
-        let raw_content = &value_part[1..value_part.len() - 1];
-        let formatted = format_string_literal(raw_content, quote);
-        return Some(formatted);
-    }
-
-    None
-}
-
 /// Extract and normalize a declaration's post-colon value text, comments included.
 ///
 /// The slicing half of [`normalize_value_with_comments`], which owns the rules: this only

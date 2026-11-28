@@ -40,7 +40,7 @@ use crate::whitespace::Edge;
 use crate::whitespace::is_ascii_boundary_whitespace;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
-use tsv_lang::printing::format_string_literal;
+use tsv_lang::printing::format_string_literal_into;
 use tsv_lang::source_scan;
 
 impl<'a> Printer<'a> {
@@ -905,7 +905,10 @@ impl<'a> Printer<'a> {
         self.d().source_span(kept, self.source)
     }
 
-    /// Reconstruct an attribute selector (`[ns|name op 'value' flags]`) from source.
+    /// Append an attribute selector (`[ns|name op 'value' flags]`), reconstructed from
+    /// source, to `result` — the selector arm hands it the doc arena's pooled-text scratch
+    /// (`PoolTextWriter::as_append_target`), so the text is assembled where it is pooled,
+    /// with no `String` of its own.
     /// The namespace prefix and the name are emitted raw (escapes preserved — `[f\oo]`
     /// stays `[f\oo]`, `[a\|b|attr]` keeps the escape that would otherwise read as the
     /// `<wq-name>` separator); the value is re-quoted from its raw token like a
@@ -919,25 +922,27 @@ impl<'a> Printer<'a> {
     /// there is no gap to interleave and no part to locate, so
     /// [`Self::build_commented_attribute_selector_text`] — and every scan it runs — is
     /// skipped outright.
-    fn build_attribute_selector_text(
+    fn push_attribute_selector_text(
         &self,
         namespace_span: Option<Span>,
         name_span: Span,
         matcher: Option<ast::AttributeMatcher>,
         value_span: Option<Span>,
         span: Span,
-    ) -> String {
+        result: &mut String,
+    ) {
         if self.has_comments_to_emit_between(span.start, span.end) {
-            return self.build_commented_attribute_selector_text(
+            result.push_str(&self.build_commented_attribute_selector_text(
                 namespace_span,
                 name_span,
                 matcher,
                 value_span,
                 span,
-            );
+            ));
+            return;
         }
         let close = closer_pos(span);
-        let mut result = String::from("[");
+        result.push('[');
         // `[` is one of the `allow_whitespace()` junctures, so the name can be preceded by a
         // skipped non-ASCII whitespace run the printer would otherwise drop — the same
         // preservation the compound path applies (`preserved_boundary_ws`).
@@ -961,7 +966,7 @@ impl<'a> Printer<'a> {
                 // Each run keeps the author's separation from the token after it — a quoted
                 // value glued to a run is a different token sequence to css-syntax-3.
                 let kept = self.spell_gap(name_span.end, m_start, Edge::Flush, Edge::Presence);
-                self.push_boundary_ws_after_name(&mut result, &kept);
+                self.push_boundary_ws_after_name(result, &kept);
                 let text = m.as_str();
                 result.push_str(text);
                 let kept = self.spell_gap(
@@ -970,18 +975,17 @@ impl<'a> Printer<'a> {
                     Edge::Flush,
                     Edge::Presence,
                 );
-                self.push_boundary_ws_after_name(&mut result, &kept);
-                self.push_attribute_value(&mut result, vs);
+                self.push_boundary_ws_after_name(result, &kept);
+                self.push_attribute_value(result, vs);
                 vs.end
             }
             _ => name_span.end,
         };
-        self.push_attribute_tail(&mut result, tail_from, close);
+        self.push_attribute_tail(result, tail_from, close);
         result.push(']');
-        result
     }
 
-    /// [`Self::build_attribute_selector_text`] for a selector that holds a comment: the
+    /// [`Self::push_attribute_selector_text`] for a selector that holds a comment: the
     /// same parts, with each interior gap's comments interleaved at their authored
     /// position (the selector is REBUILT here, so nothing else can carry them).
     ///
@@ -1093,7 +1097,7 @@ impl<'a> Printer<'a> {
                 // Quoted value: optimal-quote re-quoting over the raw interior,
                 // swapping only the quote escapes (`[a="it's"]` keeps its double
                 // quotes, `[a='it\'s']` becomes `[a="it's"]`).
-                result.push_str(&format_string_literal(interior, quote));
+                format_string_literal_into(interior, quote, result);
             }
             (None, raw)
                 if raw.bytes().any(|b| b == b'\'' || b == b'"')
@@ -1454,13 +1458,18 @@ impl<'a> Printer<'a> {
                 value_span,
                 flags: _,
                 span,
-            } => d.text_pooled(&self.build_attribute_selector_text(
-                *namespace_span,
-                *name_span,
-                *matcher,
-                *value_span,
-                *span,
-            )),
+            } => {
+                let mut w = d.pool_writer();
+                self.push_attribute_selector_text(
+                    *namespace_span,
+                    *name_span,
+                    *matcher,
+                    *value_span,
+                    *span,
+                    w.as_append_target(),
+                );
+                w.finish_text()
+            }
             ast::SimpleSelector::PseudoClass {
                 args,
                 name_end,

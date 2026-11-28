@@ -504,8 +504,8 @@ impl<'a> Printer<'a> {
     /// (`\a`, `\41`, `\\`, line continuations), normalizing only the quote char
     /// (`"` → `'`) to match prettier. Re-serializing the *decoded* `content` would
     /// corrupt escapes — e.g. emit `\a` as a literal newline (content loss). Mirrors
-    /// `build_identifier_doc` and the plain-declaration-value path
-    /// (`extract_string_value`); the decoded `content` is only the fallback when the
+    /// `build_identifier_doc` and the string-valued declaration path
+    /// (`print_decl_string`); the decoded `content` is only the fallback when the
     /// span is unavailable.
     fn build_string_doc(&self, content: StringCooked, span: Span) -> DocId {
         if span.end_usize() <= self.source.len() {

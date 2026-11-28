@@ -11,7 +11,7 @@ use super::{Printer, value_normalization};
 use crate::ast::{self, CssValue};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, DocContext, arena::DocId};
-use tsv_lang::printing::{format_string_literal, visual_width};
+use tsv_lang::printing::{format_string_literal_into, visual_width};
 use tsv_lang::{PRINT_WIDTH, TAB_WIDTH};
 
 /// How a declaration's broken comma list lays out, decided once.
@@ -908,14 +908,16 @@ impl<'a> Printer<'a> {
         // from source, not stored).
         let quote = self.source.as_bytes()[decl.value.span().start_usize()] as char;
         self.write(": ");
-        if let Some(formatted) =
-            value_normalization::extract_string_value(decl_source, decl.colon_pos(), quote)
-        {
-            self.write(&formatted);
+        // Re-quote the source's raw interior, so escapes stay verbatim, written straight
+        // into the output buffer (no `String` per declaration). A value too short to hold
+        // its two quotes prints the empty literal `''`.
+        let value_part = decl_source[decl.colon_pos() + 1..].trim();
+        let raw_content = if value_part.len() >= 2 {
+            &value_part[1..value_part.len() - 1]
         } else {
-            let formatted = format_string_literal("", quote);
-            self.write(&formatted);
-        }
+            ""
+        };
+        format_string_literal_into(raw_content, quote, self.buffer.as_append_target());
         self.write_declaration_end(decl);
     }
 

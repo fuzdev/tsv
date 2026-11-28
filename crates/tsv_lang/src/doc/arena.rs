@@ -6162,6 +6162,19 @@ impl PoolTextWriter<'_> {
         self.scratch.is_empty()
     }
 
+    /// The scratch itself, for a builder that already writes into a `&mut String` (a
+    /// printer helper shared with a `String`-returning path, `printing`'s `_into` forms)
+    /// — so it assembles straight into the scratch with no intermediate `String`.
+    ///
+    /// Append-only by contract: the caller may push to it but must not truncate, clear
+    /// or rewrite anything it found there (earlier pieces of this writer's text), and
+    /// should not shrink its capacity (which only forfeits reuse). Everything in it when the writer finishes becomes
+    /// the text, exactly as if each append had gone through [`Self::push_str`].
+    #[inline]
+    pub fn as_append_target(&mut self) -> &mut String {
+        &mut self.scratch
+    }
+
     /// Finish into a [`DocText::Pooled`] text doc — the streaming equivalent
     /// of [`DocArena::text_pooled`] (same eager width policy).
     #[inline]

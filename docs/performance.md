@@ -1295,7 +1295,9 @@ doc — a caller can ask whether `format_string_literal` would change the quote 
 when it would not, emit the verbatim source literal with no allocation.
 `tsv_ts` does that (through the document-and-span form,
 `optimal_string_quote_in`, which answers the width question from the same pass);
-`tsv_css` never did, and its sites allocate a `String` per string literal.
+`tsv_css` never did: a declaration's string value and an attribute selector's value
+append the re-quoted literal into the text they are building (`format_string_literal_into`),
+and its remaining sites allocate a `String` per string literal.
 That is this section's shape exactly, and it is not a lever: `format_string_literal`
 runs **4,299 times a pass** on a 638-file CSS corpus and only **294 (6.8%)** preserve
 the quote, because CSS sources are overwhelmingly double-quoted and tsv normalizes to

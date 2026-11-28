@@ -3,7 +3,7 @@
 // This module provides common printing logic used across language printers
 // (TypeScript, CSS, Svelte) to eliminate code duplication.
 
-use crate::escapes::swap_quote_escaping_into;
+use crate::escapes::{swap_quote_escaping_into, swap_quote_escaping_outlined};
 use crate::swar::{high_bit_lanes, lanes_less_than, splat, zero_lanes, zero_or_high_lanes};
 use crate::whitespace::trim_start_js_whitespace;
 use std::borrow::Cow;
@@ -186,6 +186,38 @@ pub fn format_string_literal(raw_content: &str, original_quote: char) -> String 
     }
     result.push(optimal_quote);
     result
+}
+
+/// [`format_string_literal`] appended to `out` instead of returned — for a caller that
+/// is already building a larger string (a printer's output buffer, an arena text
+/// scratch) and would otherwise mint a `String` per literal only to copy it in.
+///
+/// Appends only: whatever `out` held before is kept, and the quoted literal follows it.
+///
+/// Its body deliberately duplicates [`format_string_literal`]'s rather than the
+/// allocating form wrapping this one: routed through here, `format_string_literal`
+/// loses its inlined quote swap on the TypeScript formatter's path, which never needs
+/// the appending form, so the two stay separate bodies over the
+/// same helpers ([`optimal_string_quote`], the quote-escape swap — inlined there,
+/// called out of line here). Keep them in step.
+///
+/// ```
+/// use tsv_lang::printing::format_string_literal_into;
+///
+/// let mut out = String::from("content: ");
+/// format_string_literal_into("it's", '\'', &mut out);
+/// assert_eq!(out, r#"content: "it's""#);
+/// ```
+#[inline]
+pub fn format_string_literal_into(raw_content: &str, original_quote: char, out: &mut String) {
+    let optimal_quote = optimal_string_quote(raw_content);
+    out.push(optimal_quote);
+    if optimal_quote == original_quote {
+        out.push_str(raw_content);
+    } else {
+        swap_quote_escaping_outlined(raw_content, original_quote, optimal_quote, out);
+    }
+    out.push(optimal_quote);
 }
 
 /// Whether the `\` immediately before `bytes`' end starts a valid escape — the run of
@@ -2747,6 +2779,42 @@ mod tests {
         let result = format_string_literal(content, '"');
         // Expected: single quote wrapper, double quotes unescaped, single quote escaped
         assert_eq!(result, "'a \"b\" \"c\" \"d\" e\\'s'");
+    }
+
+    #[test]
+    fn format_string_literal_into_matches_format_string_literal_exhaustively() {
+        // The two forms keep separate bodies (see `format_string_literal_into`), so grade
+        // the appending one against the allocating one over every short string of an
+        // alphabet that reaches each branch: both quotes, escapes of either, a doubled
+        // backslash, multi-byte content, and the empty string — each appended after
+        // existing content, which must survive untouched.
+        const ALPHABET: [&str; 6] = ["'", "\"", "\\", "a", "é", "\\'"];
+        const PREFIX: &str = "x: ";
+        let mut content = String::new();
+        let mut out = String::new();
+        let mut checked = 0;
+        for len in 0..=4u32 {
+            for mut index in 0..ALPHABET.len().pow(len) {
+                content.clear();
+                for _ in 0..len {
+                    content.push_str(ALPHABET[index % ALPHABET.len()]);
+                    index /= ALPHABET.len();
+                }
+                for quote in ['\'', '"'] {
+                    let expected = format_string_literal(&content, quote);
+                    out.clear();
+                    out.push_str(PREFIX);
+                    format_string_literal_into(&content, quote, &mut out);
+                    assert_eq!(
+                        out.strip_prefix(PREFIX),
+                        Some(expected.as_str()),
+                        "{content:?} quoted {quote:?}"
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 0);
     }
 
     #[test]
