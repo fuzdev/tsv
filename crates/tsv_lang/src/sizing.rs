@@ -3,16 +3,17 @@
 
 use crate::location::Wire;
 
-/// Estimated compact-JSON bytes per source byte for the span-only wire — the one
-/// every binding emits.
+/// Estimated compact-JSON bytes per source byte for the span-only wire — the
+/// default `tsv parse` output and the C FFI's parse product (the npm packages emit
+/// the binary tape instead, which this estimate does not size).
 ///
 /// Per-file ratios across the `../corpora` snapshot cluster by wire, not by
 /// language: span-only, TypeScript and Svelte both have a median near 9x and a p90
-/// near 12x (CSS lower by bytes, noisier on tiny files). 12 sizes ~90% of files to
-/// finish without reallocating, where the loc wire's constant would reserve over
-/// twice what the median file writes — memory a WASM instance's linear memory keeps
-/// as its high-water mark. The outliers pay one doubling.
-const SPAN_JSON_BYTES_PER_SOURCE_BYTE: usize = 12;
+/// near 12x (CSS lower by bytes, noisier on tiny files). 16 clears the p90 with
+/// headroom, so nearly every file finishes without reallocating: a reservation
+/// short by a few bytes pays a doubling that copies the whole buffer, while unused
+/// capacity in a native process is untouched address space, never written.
+const SPAN_JSON_BYTES_PER_SOURCE_BYTE: usize = 16;
 
 /// Estimated compact-JSON bytes per source byte for the loc-bearing wire
 /// (`tsv parse --locations`): the per-node `loc` object roughly doubles the wire
