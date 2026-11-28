@@ -188,14 +188,17 @@ build is the rest of the format. The timers sit inside the `format` column, so d
 compare that column against a default build. They are a visible share of a CSS
 format, which renders per declaration, so read the CSS split as a rough one.
 
-### 2. `tsv_debug json_profile` — parse→JSON emission timing
+### 2. `tsv_debug json_profile` — parse→wire emission timing
 
 Times the two phases of the span-only JSON parse path (`parse` +
-`convert_ast_json_bytes`, the wire `tsv parse` and the C FFI emit; the npm packages emit the
-binary tape instead) per file across a
+`convert_ast_json_bytes`, the wire `tsv parse` and the C FFI emit) per file across a
 corpus; `--locations` times the Rust `loc` emitter
-(`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes) instead. Either writer walks the internal AST once
-and emits the final char-space wire JSON directly, so there are no sub-steps to decompose
+(`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes) instead, and
+`--tape` the wire writer's tape copy (`__private::write_tape` and the sink's `finish_words`,
+over one sink kept across files) — what every binding's tape parse runs, and so the parse
+product the npm packages ship; the binding's hand-over to its host and the JS decode are not
+timed. Each writer walks the internal AST once and emits its wire directly, so there are no
+sub-steps to decompose
 (per-language pipeline shapes:
 [architecture.md §Closed Scope, Open Convention](./architecture.md#closed-scope-open-convention)).
 Pure Rust, no external dependencies.
@@ -206,7 +209,7 @@ cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/
 
 # JSON output with per-file data (e.g. to split costs by multibyte flag)
 cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/lib --json
-# Also: --iterations <n> (default: 5), --locations (the loc emitter),
+# Also: --iterations <n> (default: 5), --locations (the loc emitter), --tape (the tape copy),
 # --warm (stores kept warm across files and iterations, as every binding keeps them)
 ```
 
