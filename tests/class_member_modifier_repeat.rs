@@ -238,3 +238,66 @@ fn unicode_whitespace_keeps_the_break_after_static() {
         }
     }
 }
+
+/// `accessor` makes a FIELD an auto-accessor; on anything with a parameter list tsc's
+/// checker reports TS1275 and prettier rejects. acorn-typescript accepts, keeping
+/// `accessor: true` on the `MethodDefinition`, a key tsv's wire has no slot for, so tsv
+/// rejects with tsc's text rather than widen it — in any modifier order, bodied or not.
+/// Fixture:
+/// `typescript/statements/class/accessor_method_svelte_divergence`.
+#[test]
+fn accessor_on_a_method_rejects() {
+    for source in [
+        "class C { accessor m() {} }",
+        "class C { accessor static m() {} }",
+        "class C { static accessor m() {} }",
+        "class C { public accessor static override m() {} }",
+        "class C { accessor get x() { return 1 } }",
+        "class C { accessor set x(v) {} }",
+        "class C { accessor async m() {} }",
+        "class C { accessor constructor() {} }",
+        "class C { accessor m<T>() {} }",
+        "class C { accessor 'm'() {} }",
+        "class C { accessor [k]() {} }",
+        "class C { accessor #m() {} }",
+        "class C { accessor m(): void; }",
+        "abstract class C { abstract accessor m(): void; }",
+    ] {
+        let err = tsv_ts::__private::parse(source)
+            .expect_err(&format!("expected a parse error for {source:?}"));
+        let message = err.to_string();
+        assert!(
+            message.contains("'accessor' modifier can only appear on a property declaration"),
+            "{source:?} should report TS1275's text, got {message:?}",
+        );
+    }
+}
+
+/// The reject is the modifier's, not the word's: a member with no parameter list stays a
+/// field and keeps `accessor`, a method NAMED `accessor` is a method, and a line break
+/// after `accessor` ends a field named `accessor` (ASI) ahead of an ordinary method — each
+/// as tsc's parser and prettier read it.
+#[test]
+fn accessor_boundaries_stay_valid() {
+    for (source, expected) in [
+        ("class C { accessor m; }", "class C {\n\taccessor m;\n}\n"),
+        (
+            "class C { accessor m = 1 }",
+            "class C {\n\taccessor m = 1;\n}\n",
+        ),
+        (
+            "class C { accessor() {} }",
+            "class C {\n\taccessor() {}\n}\n",
+        ),
+        (
+            "class C { static accessor() {} }",
+            "class C {\n\tstatic accessor() {}\n}\n",
+        ),
+        (
+            "class C { accessor\nm() {} }",
+            "class C {\n\taccessor;\n\tm() {}\n}\n",
+        ),
+    ] {
+        assert_eq!(format(source), expected, "{source:?}");
+    }
+}

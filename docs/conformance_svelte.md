@@ -1053,6 +1053,25 @@ guard. Since acorn accepts, the class half is pinned by the
 property path omits the `hasPrecedingLineBreak` guard its variable-declarator
 path spells.
 
+**`accessor` on a class method (rejected)**: `accessor` makes a **field** an
+auto-accessor (`accessor a = 1`); on a member with a parameter list — a method, a
+`get` / `set`, a constructor, bodied or not, in any modifier order (`accessor static
+m() {}`, `static accessor m() {}`) — tsc's checker reports **TS1275** ("'accessor'
+modifier can only appear on a property declaration") and prettier rejects with the
+same message. acorn-typescript accepts, keeping `"accessor": true` on the
+`MethodDefinition` (and on a `TSIndexSignature`, where prettier reports "'accessor'
+modifier cannot appear on an index signature"). tsv's wire has no `accessor` key on
+either node, and rather than widen both for input tsc and prettier both refuse, tsv
+rejects with their text — a deliberate exception to deferring a checker-only error
+([conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line)).
+A member with no parameter list stays a field (`accessor m;`), a method *named*
+`accessor` stays a method, and a line break after `accessor` ends a field of that
+name (ASI). Pinned by the
+[statements/class/accessor_method](../tests/fixtures/typescript/statements/class/accessor_method_svelte_divergence/)
+and
+[declarations/class/index_signature_accessor](../tests/fixtures/typescript/declarations/class/index_signature_accessor_svelte_divergence/)
+`tsv_rejects.txt` fixtures and `tests/class_member_modifier_repeat.rs`.
+
 **Definite `!` on a `for` header's binding (rejected)**: the same marker, barred by
 *position* rather than by a line break. tsc's `parseVariableDeclaration` reads the
 `!` under three conjuncts — `allowExclamation && name.kind === Identifier &&
