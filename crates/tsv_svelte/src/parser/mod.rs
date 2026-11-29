@@ -14,6 +14,7 @@ mod block;
 mod element;
 mod expression_tag;
 mod fragment;
+mod options;
 mod parser_impl;
 mod script;
 mod style;
@@ -264,6 +265,10 @@ impl<'a> SvelteParser<'a> {
             }
             self.parse_closing_tag("svelte:options")?
         };
+
+        // The values Svelte's `read_options` rejects at parse — the wire writer reads only
+        // values this admits.
+        self.check_svelte_options(attributes)?;
 
         Ok(SvelteOptions {
             attributes,

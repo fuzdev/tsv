@@ -4541,7 +4541,7 @@
 							"kind": "data",
 							"ts": "unknown",
 							"presence": "optional",
-							"discriminators": ["Boolean"]
+							"discriminators": ["String", "Number", "Boolean", "Array", "Object"]
 						}
 					]
 				},

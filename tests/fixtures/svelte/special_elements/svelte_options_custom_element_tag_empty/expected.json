@@ -1,0 +1,61 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 47,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 46,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 43,
+				"name": "customElement",
+				"value": {
+					"type": "ExpressionTag",
+					"start": 30,
+					"end": 43,
+					"expression": {
+						"type": "ObjectExpression",
+						"start": 31,
+						"end": 42,
+						"properties": [
+							{
+								"type": "Property",
+								"start": 33,
+								"end": 40,
+								"method": false,
+								"shorthand": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 33,
+									"end": 36,
+									"name": "tag"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 38,
+									"end": 40,
+									"value": "",
+									"raw": "''"
+								},
+								"kind": "init"
+							}
+						]
+					}
+				}
+			}
+		],
+		"customElement": {
+			"tag": ""
+		}
+	},
+	"comments": []
+}

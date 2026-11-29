@@ -139,7 +139,7 @@ use super::comment_attachment::{
     attach_expression_list, attach_script, attach_statement, grouping_parens_around,
     is_template_comment, pattern_comment_window,
 };
-use super::special::component_is_typescript;
+use super::special::{component_is_typescript, find_option};
 use super::{
     write_array, write_attribute_header, write_css_children, write_css_comments,
     write_custom_element_field, write_element_header, write_element_name_field,
@@ -149,9 +149,7 @@ use super::{
     write_variable_declaration_embedded,
 };
 use crate::ast;
-use crate::ast::options::{
-    boolean_option, css_option, find_option, namespace_option, static_value,
-};
+use crate::ast::options::{boolean_option, css_option, namespace_option, static_value};
 use crate::whitespace::is_svelte_ws;
 use tsv_lang::store::Run;
 use tsv_lang::{Comment, Span, Wire, WirePositions, WireTables};

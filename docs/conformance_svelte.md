@@ -1756,6 +1756,12 @@ canonical AST never crosses a Rust boundary and so keeps acorn's true value —
 see the ⚠️ note on `bigint_replacer` in `benches/js/lib/span_only.ts`,
 which exists to keep it that way.
 
+⚠️ **The same limit reaches one verdict.** A `<svelte:options customElement>` tag name is
+checked against the HTML spec's `PCENChar` class, which holds U+FFFD and no surrogate, so
+`customElement={{ tag: 'a-\uD800' }}` is `svelte_options_invalid_tagname` to Svelte and a
+valid `a-�` to tsv. Telling the two apart would take a second escape decoder over the
+literal's raw text; the input is not one anybody writes, so tsv accepts it.
+
 **Parenthesized decorator subscript start**
 (`decorator_paren_subscript_start`): when a parenthesized decorator
 expression is followed by subscripts (`@(f)() a;`, `@(a?.b)() b;`),

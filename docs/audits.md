@@ -1353,8 +1353,9 @@ known properties"), and a field the `.d.ts` requires that the converter does not
   is the arm that fails the moment a `write_*` changes.
 - **B — wire-type coverage.** Every `type` discriminant present in the committed fixture wire
   must name a table entry the `.d.ts` declares, or a spelling a `data` field's
-  `discriminators` name: `Boolean`, a DATA key inside the evaluated
-  `<svelte:options customElement>` props config, no node at all. Read where the walk meets each
+  `discriminators` name: a prop's `type` (`String`, `Number`, `Boolean`, `Array`, `Object`),
+  a DATA key inside the evaluated `<svelte:options customElement>` props config, no node at
+  all. Read where the walk meets each
   object, CSS-keyed as the table keys its CSS entries — no type-checking, and the widest reach of
   the three. A stale `discriminators` name also fails, so the table cannot quietly outlive its
   reason.

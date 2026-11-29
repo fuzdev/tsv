@@ -1,5 +1,7 @@
 //! What a `<svelte:options>` attribute's value means — Svelte's `read_options`
-//! (`1-parse/read/options.js`): which values are valid, and what each valid one emits.
+//! (`1-parse/read/options.js`): which values are valid, and what each valid one emits. The
+//! parser's checks (`parser/options.rs`) and the wire writer read the same rules, so a value
+//! the parser admits is one the writer emits.
 //!
 //! Every value reader here takes an attribute's value parts and the TypeScript view rather
 //! than a `SvelteView`, so a reader holding only a store's runs (a parse in progress) can ask
@@ -9,7 +11,7 @@ use std::borrow::Cow;
 
 use tsv_ts::ast::{AstView, ExpressionKind, LiteralValue};
 
-use super::{Attribute, AttributeNode, AttributeValue};
+use super::AttributeValue;
 
 /// The `namespace` value Svelte maps to `svg`.
 const NAMESPACE_SVG: &str = "http://www.w3.org/2000/svg";
@@ -33,18 +35,6 @@ pub(crate) enum StaticValue<'s> {
     OtherLiteral,
     /// Several parts, or one expression that is not a literal — Svelte's `null`.
     Dynamic,
-}
-
-/// The first plain attribute named `name` among `attrs`.
-pub(crate) fn find_option<'a>(
-    attrs: &'a [AttributeNode],
-    name: &str,
-    source: &str,
-) -> Option<&'a Attribute> {
-    attrs.iter().find_map(|node| match node {
-        AttributeNode::Attribute(attr) if attr.name(source) == name => Some(attr),
-        _ => None,
-    })
 }
 
 /// Svelte's `get_static_value` over an attribute's value parts (`None` for a bare attribute).
@@ -100,5 +90,131 @@ pub(crate) fn css_option(value: &StaticValue<'_>) -> Option<&'static str> {
     match value {
         StaticValue::Str(s) if s == "injected" => Some("injected"),
         _ => None,
+    }
+}
+
+/// Why Svelte's `validate_tag` refuses a custom element's tag name.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum TagNameError {
+    /// `svelte_options_invalid_tagname`: not a valid custom element name.
+    Invalid,
+    /// `svelte_options_reserved_tagname`: one of the names the HTML spec reserves.
+    Reserved,
+}
+
+/// The hyphenated names the HTML spec's valid-custom-element-name rule reserves.
+const RESERVED_TAG_NAMES: [&str; 8] = [
+    "annotation-xml",
+    "color-profile",
+    "font-face",
+    "font-face-src",
+    "font-face-uri",
+    "font-face-format",
+    "font-face-name",
+    "missing-glyph",
+];
+
+/// Svelte's `validate_tag` over a string tag name. An empty name passes, as Svelte skips the
+/// checks for a falsy one; any other must be a valid custom element name and not a reserved
+/// one.
+pub(crate) fn check_custom_element_tag(tag: &str) -> Result<(), TagNameError> {
+    if tag.is_empty() {
+        return Ok(());
+    }
+    if !is_valid_custom_element_name(tag) {
+        return Err(TagNameError::Invalid);
+    }
+    if RESERVED_TAG_NAMES.contains(&tag) {
+        return Err(TagNameError::Reserved);
+    }
+    Ok(())
+}
+
+/// Svelte's `regex_valid_tag_name`, `^[a-z]PCENChar*-PCENChar*$` with the `u` flag: a lowercase
+/// ASCII letter, then `PCENChar`s of which at least one is a hyphen
+/// (<https://html.spec.whatwg.org/multipage/custom-elements.html#valid-custom-element-name>).
+fn is_valid_custom_element_name(tag: &str) -> bool {
+    let mut chars = tag.chars();
+    matches!(chars.next(), Some('a'..='z'))
+        && chars.clone().all(is_pcen_char)
+        && chars.any(|c| c == '-')
+}
+
+/// Svelte's `tag_name_char` class — the HTML spec's `PCENChar`.
+fn is_pcen_char(c: char) -> bool {
+    matches!(c,
+        'a'..='z'
+        | '0'..='9'
+        | '_'
+        | '.'
+        | '-'
+        | '\u{B7}'
+        | '\u{C0}'..='\u{D6}'
+        | '\u{D8}'..='\u{F6}'
+        | '\u{F8}'..='\u{37D}'
+        | '\u{37F}'..='\u{1FFF}'
+        | '\u{200C}'..='\u{200D}'
+        | '\u{203F}'..='\u{2040}'
+        | '\u{2070}'..='\u{218F}'
+        | '\u{2C00}'..='\u{2FEF}'
+        | '\u{3001}'..='\u{D7FF}'
+        | '\u{F900}'..='\u{FDCF}'
+        | '\u{FDF0}'..='\u{FFFD}'
+        | '\u{10000}'..='\u{EFFFF}'
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TagNameError, check_custom_element_tag};
+
+    #[test]
+    fn custom_element_tag_names_follow_svelte() {
+        for valid in [
+            "",
+            "a-",
+            "a-b",
+            "a--",
+            "a-0_.\u{B7}",
+            "a-\u{D8}",
+            "a-\u{10000}",
+            "a-\u{FFFD}",
+            "a-\u{EFFFF}",
+        ] {
+            assert_eq!(check_custom_element_tag(valid), Ok(()), "{valid:?}");
+        }
+        for invalid in [
+            "ab",
+            "A-b",
+            "1-a",
+            "-a",
+            "a-b c",
+            "a-\u{D7}",
+            "a-\u{F7}",
+            "a-\u{37E}",
+            "a-\u{200B}",
+            "a-\u{2041}",
+            "a-\u{2190}",
+            "a-\u{2FF0}",
+            "a-\u{3000}",
+            "a-\u{E000}",
+            "a-\u{FDD0}",
+            "a-\u{FFFE}",
+            "a-\u{F0000}",
+            "a-b\n",
+        ] {
+            assert_eq!(
+                check_custom_element_tag(invalid),
+                Err(TagNameError::Invalid),
+                "{invalid:?}"
+            );
+        }
+        for reserved in super::RESERVED_TAG_NAMES {
+            assert_eq!(
+                check_custom_element_tag(reserved),
+                Err(TagNameError::Reserved),
+                "{reserved}"
+            );
+        }
     }
 }

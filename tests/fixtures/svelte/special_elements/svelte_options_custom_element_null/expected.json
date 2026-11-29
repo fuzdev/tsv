@@ -1,0 +1,36 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 40,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 39,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 36,
+				"name": "customElement",
+				"value": {
+					"type": "ExpressionTag",
+					"start": 30,
+					"end": 36,
+					"expression": {
+						"type": "Literal",
+						"start": 31,
+						"end": 35,
+						"value": null,
+						"raw": "null"
+					}
+				}
+			}
+		]
+	},
+	"comments": []
+}

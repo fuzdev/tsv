@@ -279,3 +279,22 @@ fn declaration_tag_end_is_acorns_declaration_end() {
     let ast = convert_svelte("{let x = 1 }\n{/* c */ y}");
     assert_eq!(ast["fragment"]["nodes"][0]["declaration"]["end"], 10);
 }
+
+// `customElement.props` is built by assignment in Svelte (`ce.props[name] = {}`, then each
+// key), so a repeated name or key has one shape: first position, last value, and no
+// `__proto__` own key. Graded on the BYTES: every wire reader (`JSON.parse`, the fixture
+// gate's) folds a duplicate key the same way, so a duplicating writer would pass them all.
+#[test]
+fn custom_element_props_repeats_write_one_key() {
+    let source = "<svelte:options customElement={{ props: { a: { type: 'String', reflect: true }, \
+                  b: {}, a: { reflect: true, attribute: 'x', reflect: false }, \
+                  __proto__: { type: 'Number' } } }} />";
+    let root = crate::__private::parse(source).expect("parse");
+    let wire = crate::__private::convert_ast_json_string(&root, source);
+    assert!(
+        wire.contains(
+            r#""customElement":{"props":{"a":{"reflect":false,"attribute":"x"},"b":{}}}"#
+        ),
+        "{wire}"
+    );
+}

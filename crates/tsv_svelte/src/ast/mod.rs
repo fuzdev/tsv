@@ -6,7 +6,6 @@
 
 #[cfg(feature = "json")]
 pub(crate) mod convert;
-#[cfg(feature = "json")]
 pub(crate) mod options;
 mod stores;
 mod view;

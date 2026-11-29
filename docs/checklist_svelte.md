@@ -526,6 +526,26 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
   slot rather than becoming a fragment node, so it has no nested form at all. See
   `svelte/special_elements/svelte_options_root_only/` and the `input_invalid_*` cases
   beside each sibling's fixture
+- Value checks, each a parse error as in Svelte's `read_options` (the `input_invalid_*`
+  cases beside `svelte_options`, `svelte_options_flags`, `svelte_options_namespace` and
+  `svelte_options_custom_element`):
+  - only `Attribute`s (a directive, spread or `{@attach}` is
+    `svelte_options_invalid_attribute`), each a known option (`svelte_options_unknown_attribute`;
+    `tag` is `svelte_options_deprecated_tag`)
+  - `runes` / `immutable` / `accessors` / `preserveWhitespace` a static boolean; `namespace`
+    `html` / `mathml` / `svg` or a namespace URI; `css` only `injected`
+    (`svelte_options_invalid_attribute_value`)
+  - `customElement`: its first value part a text tag name, an object literal of plain
+    identifier-keyed members, or `null` (`svelte_options_invalid_customelement`); a tag name
+    lowercase-first and hyphenated over the HTML spec's `PCENChar`s, an empty one passing
+    (`_invalid_tagname`, `_reserved_tagname`); `props` and `shadow` statically shaped
+    (`_invalid_customelement_props`, `_invalid_customelement_shadow`). Only the first value
+    part is read: `customElement="{null}x"` sets nothing
+    (`svelte_options_custom_element_first_part`)
+  - A repeated `props` name keeps its first position and takes its last entry; `__proto__`
+    sets no key (`svelte_options_custom_element_props_repeated`)
+  - A duplicate attribute is not checked here — Svelte's `attribute_duplicate`, deferred on
+    every element alike
 
 ### slot
 
