@@ -1274,7 +1274,12 @@ fn classify_line_terminators(bytes: &[u8]) -> Terminators {
     {
         let mut any = false;
         for &b in chunk {
-            any |= b == b'\r' || b >= 0x80;
+            #[expect(
+                clippy::needless_bitwise_bool,
+                reason = "clippy's `||` is the spelling that stops vectorizing; `classify_chunk` says why"
+            )]
+            let hit = (b == b'\r') | (b >= 0x80);
+            any |= hit;
         }
         if any && classify_chunk(bytes, i, chunk, &mut found) {
             return found;
@@ -1322,14 +1327,17 @@ const CLASSIFY_CHUNK: usize = 64;
 /// chunk's eight words asked the word loop's own loose test, each that fires handed to
 /// [`classify_word`]. Returns whether both facts are now known, so the pass can stop.
 ///
-/// The first stage's fold is `b == b'\r' || b >= 0x80` per byte — byte-exact, with no cross-lane
-/// borrow, so a chunk fires exactly when one of its words would; plain code that LLVM lowers to
-/// vector compares and a single reduction (SSE2 on x86-64, simd128 on wasm32; aarch64 is expected
-/// to lower it to NEON alike, unverified). The `>= 0x80` half is not slack: it is how the needle
-/// reaches U+2028 / U+2029, whose UTF-8 encodings lead with `0xE2`, and it takes every other
-/// non-ASCII byte with it, which the exact re-ask dismisses. Out of line (natively; wasm-opt may
-/// inline it) so the first stage's loop holds nothing else; not `#[cold]`, as [`classify_word`] is,
-/// because a chunk is eight words, so any non-ASCII text fires one.
+/// The first stage's fold is `(b == b'\r') | (b >= 0x80)` per byte — byte-exact, with no
+/// cross-lane borrow, so a chunk fires exactly when one of its words would; plain code that LLVM
+/// lowers to vector compares and a single reduction (SSE2 on x86-64, simd128 on wasm32; aarch64 is
+/// expected to lower it to NEON alike, unverified). The `|` is not a style choice: the eager form
+/// evaluates both compares with no branch between them, which LLVM keeps as vector compares, where
+/// the short-circuit `||` spelling of the same predicate (clippy's `needless_bitwise_bool`
+/// suggestion) has lowered to a scalar per-byte loop under a newer toolchain. The `>= 0x80` half
+/// is not slack: it is how the needle reaches U+2028 / U+2029, whose UTF-8 encodings lead with
+/// `0xE2`, and it takes every other non-ASCII byte with it, which the exact re-ask dismisses. Out of line (natively; wasm-opt may inline it) so the first stage's
+/// loop holds nothing else; not `#[cold]`, as [`classify_word`] is, because a chunk is eight
+/// words, so any non-ASCII text fires one.
 #[inline(never)]
 fn classify_chunk(
     bytes: &[u8],
