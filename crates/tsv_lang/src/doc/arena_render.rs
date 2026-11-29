@@ -18,7 +18,7 @@ use super::render_config::RenderPurpose;
 use super::specialize_short_len;
 #[cfg(feature = "_internal_swallow_check")]
 use super::swallow::{self, SwallowTracker};
-use super::types::{CachedWidth, DocContext, LineKind, Mode, resolve_text};
+use super::types::{CachedWidth, DocContext, DocText, LineKind, Mode, resolve_text};
 #[cfg(feature = "_internal_comment_check")]
 use crate::comment_ledger;
 
@@ -120,8 +120,28 @@ fn fallback_group_state(nodes: &[DocNode], contents: DocId, states: &[DocId]) ->
 /// The column advance is a cached-width load, never a scan: under the eager
 /// width policy (the arena's `pooled_text_width`) every doc text carries a real
 /// width or the newline flag from build time, so only the newline case walks
-/// the bytes. `resolve_text()` is still needed to get the actual string for
-/// output — that is the one thing the width slot cannot answer.
+/// the bytes.
+///
+/// The output write takes two forms, by where the text's bytes live:
+///
+/// - A **static** (`&'static str` — punctuation, keywords) is copied through
+///   `specialize_short_len!`'s length switch. The render loop's writes average
+///   under five bytes and most move at most eight, so a fixed-width copy per
+///   length beats the `memcpy` call `push_str` makes on a run-time length; nine
+///   is where the curve flattens.
+/// - A **span** — `SourceSpan` / `VerbatimSpan` over the document, `Pooled`
+///   over the arena's text pool — of at most [`TEXT_WINDOW`] bytes is copied as
+///   a fixed [`TEXT_WINDOW`]-byte window of its backing string, then truncated
+///   to its length: one fixed-width copy and no branch on the length, where the
+///   switch above mispredicts on a span's length and sends every span longer
+///   than eight bytes to the `memcpy` call. A window that would cross the
+///   backing string's end, or end inside a character, is refused by `get` and
+///   the span takes the plain copy; the truncation point is the span's own end,
+///   a character boundary. Measured on cycles, not instructions (which this
+///   leaves flat): the window form is what took the format cells' render
+///   mispredicts and copy calls down. Statics stay on the switch — routing them
+///   through a window too (by pool-backing them) moved the removed mispredicts
+///   onto the node-kind dispatch and cost instructions.
 ///
 /// `inline(always)`: plain `#[inline]` left this outlined (a measured ~4%
 /// standalone symbol paying call overhead once per `Text` node — the most
@@ -130,20 +150,57 @@ fn fallback_group_state(nodes: &[DocNode], contents: DocId, states: &[DocId]) ->
 /// branch-misses down alongside — a real win, not an icache artifact.
 #[expect(clippy::inline_always)]
 #[inline(always)]
+#[expect(clippy::expect_used)] // Intentional: SourceSpan without source is a programming error
 fn render_text(
-    text: &super::types::DocText,
+    text: &DocText,
     output: &mut String,
     pos: &mut usize,
     source: Option<&str>,
     pool: &str,
 ) {
-    let s = resolve_text(text, source, pool);
-    // The render loop's output write: 857 K calls per pass over fuz_app/src move
-    // a **mean of 4.69 bytes**, 5.1% of them move zero, and 87.5% move at most
-    // eight — so the `memcpy` call was consistently larger than its payload.
-    // Nine is where the curve flattens, measured, not guessed: `[0..=16]` bought
-    // a further −0.013% for +1,712 B of `.text`.
-    specialize_short_len!(s.len(), [0, 1, 2, 3, 4, 5, 6, 7, 8], output.push_str(s));
+    let (backing, start, end) = match text {
+        DocText::Static(s, _) => {
+            specialize_short_len!(s.len(), [0, 1, 2, 3, 4, 5, 6, 7, 8], output.push_str(s));
+            advance_text_pos(text, pos, s);
+            return;
+        }
+        DocText::Pooled(span, _) => (pool, span.start as usize, (span.start + span.len) as usize),
+        DocText::SourceSpan(span, _) | DocText::VerbatimSpan(span, _) => (
+            source.expect("SourceSpan encountered in Doc but no source provided for resolution"),
+            span.start as usize,
+            span.end as usize,
+        ),
+    };
+    let len = end - start;
+    if len <= TEXT_WINDOW
+        && let Some(window) = backing.get(start..start + TEXT_WINDOW)
+    {
+        let at = output.len();
+        output.push_str(window);
+        output.truncate(at + len);
+        // The text is sliced only for the rare newline walk: a `str` slice checks both
+        // ends for character boundaries, which every text would otherwise pay.
+        match text.cached_width() {
+            CachedWidth::Width(w) => *pos += w as usize,
+            CachedWidth::HasNewline { .. } => {
+                update_pos_for_text_unicode(pos, &backing[start..end]);
+            }
+        }
+    } else {
+        let s = &backing[start..end];
+        output.push_str(s);
+        advance_text_pos(text, pos, s);
+    }
+}
+
+/// The width of [`render_text`]'s fixed copy window for a span-backed text.
+const TEXT_WINDOW: usize = 16;
+
+/// [`render_text`]'s column advance: the cached width, or a walk of `s` for a
+/// text holding a newline.
+#[expect(clippy::inline_always)]
+#[inline(always)]
+fn advance_text_pos(text: &DocText, pos: &mut usize, s: &str) {
     match text.cached_width() {
         CachedWidth::Width(w) => *pos += w as usize, // Common path: no visual_width call
         CachedWidth::HasNewline { .. } => update_pos_for_text_unicode(pos, s),
