@@ -1090,7 +1090,7 @@ fn pooled_text_width(s: &str) -> u16 {
 /// itself a continuation byte; either way the class scan hits it and the cold arm's
 /// `span.extract` panics exactly where it always did. The one case that changes is a
 /// **degenerate empty span at a non-boundary offset**, which now measures 0 instead of
-/// panicking here — and still panics at render, where `resolve_text` re-slices the same
+/// panicking here — and still panics at render, where `render_text` re-slices the same
 /// span out of the same document.
 ///
 /// ⚠️ **`#[inline(always)]` is load-bearing and is a MEASURED choice, not a hint.** Left

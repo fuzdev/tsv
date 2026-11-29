@@ -515,19 +515,14 @@ pub enum CachedWidth {
 /// index a `str` by range, and each range index carries two `is_char_boundary`
 /// probes plus an edge to `slice_error_fail` — so the code is an order of
 /// magnitude larger than the match, LLVM declined the plain `#[inline]` hint,
-/// and this was left out of line and **called**: once per rendered `Text` node
-/// from `render_text`, whose very next statement re-matches the same `DocText`
-/// for its cached width. Forcing it in measures `instructions:u` **−1.39…−1.58%**
-/// across five real corpora and **−0.96%** on pure CSS, against two
-/// provably-unreachable null controls at **±0.000%**, for **+640 B** of `.text`.
+/// and this was left out of line and **called**.
 ///
-/// ⚠️ **That figure was taken over TWO call sites and only one of them survives**
-/// — the second was the fits walk's on-demand measure of an unmeasured identifier
-/// name, retired with `CachedWidth::NotComputed`. It was never carrying the win:
-/// forcing the render site alone read −1.514% where both together read −1.516%,
-/// which is why the number stands unchanged. **Resolution is now a render-only
-/// question**: the fits walk answers widths from the node's own slot and never
-/// resolves at all.
+/// ⚠️ **The measurement behind the attribute was taken at call sites that are
+/// gone**: the render loop's `render_text` (it now resolves a span itself, to
+/// copy it through a fixed window) and the fits walk's on-demand measure (retired
+/// with `CachedWidth::NotComputed`). Its callers now are the flat writer, the
+/// line-suffix flush, the embed-end probe, the swallow check and the arena's
+/// measures — whether `inline(always)` still pays at those is unmeasured.
 #[expect(clippy::inline_always)]
 #[inline(always)]
 #[expect(clippy::expect_used)] // Intentional: SourceSpan without source is a programming error

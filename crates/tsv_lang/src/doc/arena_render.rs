@@ -132,7 +132,7 @@ fn fallback_group_state(nodes: &[DocNode], contents: DocId, states: &[DocId]) ->
 /// - A **span** — `SourceSpan` / `VerbatimSpan` over the document, `Pooled`
 ///   over the arena's text pool — of at most [`TEXT_WINDOW`] bytes is copied as
 ///   a fixed [`TEXT_WINDOW`]-byte window of its backing string, then truncated
-///   to its length: one fixed-width copy and no branch on the length, where the
+///   to its length: one fixed-width copy and no switch on the length, where the
 ///   switch above mispredicts on a span's length and sends every span longer
 ///   than eight bytes to the `memcpy` call. A window that would cross the
 ///   backing string's end, or end inside a character, is refused by `get` and
