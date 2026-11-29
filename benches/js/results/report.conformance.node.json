@@ -1,14 +1,14 @@
 {
-	"version": 23,
+	"version": 25,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-11-07T07:38:20.031Z",
-	"git_commit": "872e4d3a",
+	"timestamp": "2026-11-29T06:54:34.518Z",
+	"git_commit": "3d0f2beb",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
 		"arch": "x86_64",
-		"runtime_version": "24.14.1"
+		"runtime_version": "26.13.0"
 	},
 	"corpus": {
 		"svelte": 4689,
@@ -256,22 +256,22 @@
 					"total": 591
 				},
 				"tsv": {
-					"processed": 581,
+					"processed": 583,
 					"total": 591,
 					"script_only": 1
 				},
 				"tsv-wasm": {
-					"processed": 581,
+					"processed": 583,
 					"total": 591,
 					"script_only": 1
 				},
 				"tsv-internal": {
-					"processed": 581,
+					"processed": 583,
 					"total": 591,
 					"script_only": 1
 				},
 				"tsv-wasm-internal": {
-					"processed": 581,
+					"processed": 583,
 					"total": 591,
 					"script_only": 1
 				},
@@ -556,19 +556,19 @@
 					"total": 22127
 				},
 				"tsv": {
-					"processed": 21990,
+					"processed": 21989,
 					"total": 22127
 				},
 				"tsv-wasm": {
-					"processed": 21990,
+					"processed": 21989,
 					"total": 22127
 				},
 				"tsv-internal": {
-					"processed": 21990,
+					"processed": 21989,
 					"total": 22127
 				},
 				"tsv-wasm-internal": {
-					"processed": 21990,
+					"processed": 21989,
 					"total": 22127
 				},
 				"postcss": {
@@ -606,18 +606,18 @@
 		"loaded": {
 			"binding": "napi",
 			"path": ".pgo/bench/libtsv_napi.so",
-			"sha256": "257bb0010f58219828b92d8c95f3f10e3e31e130d62e438412a49054fcab086a"
+			"sha256": "f158aef36335f14b2502fae7fa62e326a730f577c654f11d69bece1171ff0d73"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "3e608cf6b75b6f86a76288fb12e191359a80c5bfb682868c2e90b268450522a9",
-				"profile_sha256": "045d5dd0892ca54a5b0218eb3efb372bd012e01491f65b5dd66313e3bdb08075",
-				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — parse, parse_internal and format on every file"
+				"sha256": "6d8e7700976611a9adc8c77abace8030bebfa1686f7ad9deda6d9ca9d4956505",
+				"profile_sha256": "5bee1875fe4ca366acb84275a0d1ea0dce2d5aaba925e996e085c8aa8a184a6e",
+				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "257bb0010f58219828b92d8c95f3f10e3e31e130d62e438412a49054fcab086a",
-				"profile_sha256": "ca5cb1b814e73583c5121f894dc09248aba38b71cd5de2e3567bdacd9319dfdd",
-				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip and import records in process — the training the published addon gets"
+				"sha256": "f158aef36335f14b2502fae7fa62e326a730f577c654f11d69bece1171ff0d73",
+				"profile_sha256": "717c0a65140e04c47ad8c9f6298f7567dacb2d07737e9d62a96e3ede235597a9",
+				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
 		"training": {
@@ -644,54 +644,54 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": null,
-		"staged": "2026-11-07T07:38:19.460Z"
+		"staged": "2026-11-29T06:54:32.798Z"
 	},
 	"binary_sizes": [
 		{
 			"label": "tsv (ffi)",
-			"bytes": 4845936,
+			"bytes": 5372680,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2371509
+			"gzip_bytes": 2624811
 		},
 		{
 			"label": "tsv format (ffi)",
-			"bytes": 3646672,
+			"bytes": 3842960,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 1727788
+			"gzip_bytes": 1829290
 		},
 		{
 			"label": "tsv parse (ffi)",
-			"bytes": 1643408,
+			"bytes": 2039976,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 741156
+			"gzip_bytes": 920246
 		},
 		{
 			"label": "tsv (napi)",
-			"bytes": 5333456,
+			"bytes": 5445592,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2603280
+			"gzip_bytes": 2680535
 		},
 		{
 			"label": "tsv-format-wasm",
-			"bytes": 2795030,
+			"bytes": 2872861,
 			"kind": "wasm",
-			"gzip_bytes": 1074632
+			"gzip_bytes": 1121394
 		},
 		{
 			"label": "tsv-parse-wasm",
-			"bytes": 1077523,
+			"bytes": 1114236,
 			"kind": "wasm",
-			"gzip_bytes": 427072
+			"gzip_bytes": 435761
 		},
 		{
 			"label": "tsv-wasm",
-			"bytes": 3123442,
+			"bytes": 3184058,
 			"kind": "wasm",
-			"gzip_bytes": 1193069
+			"gzip_bytes": 1226292
 		},
 		{
 			"label": "svelte + acorn-typescript parsers (js bundle)",
@@ -1067,7 +1067,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53217,
+			"files_processed": 53219,
 			"files_total": 53323,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1099,7 +1099,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53217,
+			"files_processed": 53219,
 			"files_total": 53323,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1131,7 +1131,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53217,
+			"files_processed": 53219,
 			"files_total": 53323,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1163,7 +1163,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53217,
+			"files_processed": 53219,
 			"files_total": 53323,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1419,7 +1419,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22296,
+			"files_processed": 22295,
 			"files_total": 22450,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1451,7 +1451,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22296,
+			"files_processed": 22295,
 			"files_total": 22450,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1483,7 +1483,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22296,
+			"files_processed": 22295,
 			"files_total": 22450,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1515,7 +1515,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22296,
+			"files_processed": 22295,
 			"files_total": 22450,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1556,11 +1556,7 @@
 		}
 	],
 	"suppressed_noise": {},
-	"output_digest_ungraded": {
-		"parse/typescript/tsv": 1,
-		"parse/typescript/tsv-wasm": 1,
-		"parse/typescript/oxc-parser": 1
-	},
+	"output_digest_ungraded": {},
 	"variant_parity": [
 		{
 			"group": "parse/typescript",
