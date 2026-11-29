@@ -1,0 +1,39 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 39,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 38,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 35,
+				"name": "namespace",
+				"value": [
+					{
+						"type": "ExpressionTag",
+						"start": 27,
+						"end": 34,
+						"expression": {
+							"type": "Literal",
+							"start": 28,
+							"end": 33,
+							"value": "svg",
+							"raw": "'svg'"
+						}
+					}
+				]
+			}
+		],
+		"namespace": "svg"
+	},
+	"comments": []
+}

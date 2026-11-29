@@ -508,7 +508,11 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
 ### svelte:options
 
 - `runes={true}` / `runes={false}`
-- `namespace="svg"` / `namespace="mathml"`
+- `namespace="svg"` / `namespace="mathml"`; the SVG and MathML namespace URIs, which Svelte maps
+  to `svg` / `mathml` (`svelte_options_namespace_uri_svg`, `_uri_mathml`, `_uri_expression`)
+- An option value written as one literal — `namespace={'svg'}`, `css="{'injected'}"` — reads as
+  the literal's value, as Svelte's `get_static_value` does (`svelte_options_namespace_expression`,
+  `svelte_options_css_expression`)
 - `customElement` option (string)
 - `customElement` option (object)
 - `css="injected"`

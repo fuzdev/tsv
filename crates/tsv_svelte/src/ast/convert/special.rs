@@ -1,14 +1,13 @@
 // Svelte `<svelte:options>` + script-`lang` support for the wire-JSON writer.
 //
-// The writer (`ast/convert/write.rs`) composes these to reproduce
-// `<svelte:options>` (scalar props + `customElement`) without materializing a
-// typed options struct, and to make the component-global TypeScript decision
-// that selects the `<script>` wire schema.
+// The writer (`ast/convert/write.rs`) composes these to find `<svelte:options>`'
+// `customElement` attribute without materializing a typed options struct (the scalar
+// options' value rules are `ast::options`), and to make
+// the component-global TypeScript decision that selects the `<script>` wire schema.
 //
 // The island comment attaches live in `comment_attachment.rs`.
 
 use crate::ast;
-use std::borrow::Cow;
 
 /// A script tag's `lang` attribute value, if it carries one (`<script lang="ts">` → `Some("ts")`,
 /// plain `<script>` → `None`).
@@ -69,8 +68,7 @@ pub(super) fn component_is_typescript(
 
 /// Find a named attribute's value in `<svelte:options>` attributes.
 ///
-/// `pub(super)` so the wire-JSON writer reproduces `<svelte:options>` extraction
-/// (scalar props + `customElement`) without materializing a typed options struct.
+/// `pub(super)` so both writer mounts read `customElement`'s value parts.
 pub(super) fn find_option_values<'a>(
     view: ast::SvelteView<'a>,
     attrs: &[ast::AttributeNode],
@@ -82,55 +80,6 @@ pub(super) fn find_option_values<'a>(
             && attr.name(source) == name
         {
             view.opt_attribute_values(attr.value)
-        } else {
-            None
-        }
-    })
-}
-
-/// Extract a plain text value from attribute values.
-///
-/// `pub(super)` — shared with the wire-JSON writer's fused `<svelte:options>`.
-pub(super) fn text_value<'src>(
-    values: &[ast::AttributeValue],
-    source: &'src str,
-) -> Option<Cow<'src, str>> {
-    values.iter().find_map(|v| {
-        if let ast::AttributeValue::Text(text) = v {
-            Some(text.data(source))
-        } else {
-            None
-        }
-    })
-}
-
-/// Find a boolean option — shorthand (`name`) or explicit (`name={true/false}`).
-///
-/// `pub(super)` — shared with the wire-JSON writer's fused `<svelte:options>`.
-pub(super) fn bool_option(
-    view: ast::SvelteView<'_>,
-    attrs: &[ast::AttributeNode],
-    name: &str,
-    source: &str,
-) -> Option<bool> {
-    attrs.iter().find_map(|attr| {
-        if let ast::AttributeNode::Attribute(attr) = attr
-            && attr.name(source) == name
-        {
-            match view.opt_attribute_values(attr.value) {
-                None => Some(true),
-                Some(values) => values.iter().find_map(|v| {
-                    if let ast::AttributeValue::ExpressionTag(expr) = v
-                        && let tsv_ts::ast::ExpressionKind::Literal(lit) =
-                            &view.ts().expr(expr.expression).kind
-                        && let tsv_ts::ast::LiteralValue::Boolean(b) = lit.value
-                    {
-                        Some(b)
-                    } else {
-                        None
-                    }
-                }),
-            }
         } else {
             None
         }

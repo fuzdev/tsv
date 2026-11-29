@@ -1,0 +1,37 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 36,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 35,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 32,
+				"name": "css",
+				"value": {
+					"type": "ExpressionTag",
+					"start": 20,
+					"end": 32,
+					"expression": {
+						"type": "Literal",
+						"start": 21,
+						"end": 31,
+						"value": "injected",
+						"raw": "'injected'"
+					}
+				}
+			}
+		],
+		"css": "injected"
+	},
+	"comments": []
+}

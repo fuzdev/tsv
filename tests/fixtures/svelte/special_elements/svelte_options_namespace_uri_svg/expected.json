@@ -1,0 +1,34 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 58,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 57,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 54,
+				"name": "namespace",
+				"value": [
+					{
+						"start": 27,
+						"end": 53,
+						"type": "Text",
+						"raw": "http://www.w3.org/2000/svg",
+						"data": "http://www.w3.org/2000/svg"
+					}
+				]
+			}
+		],
+		"namespace": "svg"
+	},
+	"comments": []
+}

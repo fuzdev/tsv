@@ -2,9 +2,12 @@
 //
 // - convert: emits the public JSON-compatible wire format (matches Svelte
 //   parser output) directly from this AST via the writer
+// - options: what a `<svelte:options>` attribute's value means (Svelte's `read_options`)
 
 #[cfg(feature = "json")]
 pub(crate) mod convert;
+#[cfg(feature = "json")]
+pub(crate) mod options;
 mod stores;
 mod view;
 

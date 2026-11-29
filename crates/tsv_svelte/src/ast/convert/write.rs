@@ -139,7 +139,7 @@ use super::comment_attachment::{
     attach_expression_list, attach_script, attach_statement, grouping_parens_around,
     is_template_comment, pattern_comment_window,
 };
-use super::special::{bool_option, component_is_typescript, find_option_values, text_value};
+use super::special::component_is_typescript;
 use super::{
     write_array, write_attribute_header, write_css_children, write_css_comments,
     write_custom_element_field, write_element_header, write_element_name_field,
@@ -149,6 +149,9 @@ use super::{
     write_variable_declaration_embedded,
 };
 use crate::ast;
+use crate::ast::options::{
+    boolean_option, css_option, find_option, namespace_option, static_value,
+};
 use crate::whitespace::is_svelte_ws;
 use tsv_lang::store::Run;
 use tsv_lang::{Comment, Span, Wire, WirePositions, WireTables};
@@ -1860,35 +1863,41 @@ fn write_svelte_options(w: &mut Sink<'_>, options: &ast::SvelteOptions, ctx: &Ct
     );
     keyed!(w, "~SvelteOptions", ",\"attributes\":");
     write_value_attributes(w, attrs, ctx);
-    if let Some(runes) = bool_option(ctx.svelte, attrs, "runes", ctx.source) {
+    let option = |name: &str| {
+        find_option(attrs, name, ctx.source).map(|attr| {
+            static_value(
+                ctx.svelte.opt_attribute_values(attr.value),
+                ctx.view,
+                ctx.source,
+            )
+        })
+    };
+    if let Some(runes) = option("runes").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"runes\":");
         w.bool(runes);
     }
-    if let Some(immutable) = bool_option(ctx.svelte, attrs, "immutable", ctx.source) {
+    if let Some(immutable) = option("immutable").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"immutable\":");
         w.bool(immutable);
     }
-    if let Some(css) = find_option_values(ctx.svelte, attrs, "css", ctx.source)
-        .and_then(|v| text_value(v, ctx.source))
-    {
+    if let Some(css) = option("css").as_ref().and_then(css_option) {
         keyed!(w, "~SvelteOptions", ",\"css\":");
-        w.string(&css);
+        w.string(css);
     }
-    if let Some(accessors) = bool_option(ctx.svelte, attrs, "accessors", ctx.source) {
+    if let Some(accessors) = option("accessors").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"accessors\":");
         w.bool(accessors);
     }
-    if let Some(preserve_whitespace) =
-        bool_option(ctx.svelte, attrs, "preserveWhitespace", ctx.source)
+    if let Some(preserve_whitespace) = option("preserveWhitespace")
+        .as_ref()
+        .and_then(boolean_option)
     {
         raw!(w, "~SvelteOptions", ",\"preserveWhitespace\":");
         w.bool(preserve_whitespace);
     }
-    if let Some(namespace) = find_option_values(ctx.svelte, attrs, "namespace", ctx.source)
-        .and_then(|v| text_value(v, ctx.source))
-    {
+    if let Some(namespace) = option("namespace").as_ref().and_then(namespace_option) {
         keyed!(w, "~SvelteOptions", ",\"namespace\":");
-        w.string(&namespace);
+        w.string(namespace);
     }
     write_custom_element_field(w, attrs, ctx);
     close!(w);

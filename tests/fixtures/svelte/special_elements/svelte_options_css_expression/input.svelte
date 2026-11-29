@@ -1,0 +1,1 @@
+<svelte:options css={'injected'} />
