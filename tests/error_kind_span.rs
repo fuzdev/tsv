@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used)]
-
 //! `Error::kind` and `Error::span` through the real entry points, and the two `Display`
 //! forms.
 //!

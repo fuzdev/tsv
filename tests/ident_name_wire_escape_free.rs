@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! The wire writer's name funnel writes a span-identity identifier name WITHOUT a JSON
 //! escape scan, and this file grades the claim that licenses it on the inputs that could
 //! break it.

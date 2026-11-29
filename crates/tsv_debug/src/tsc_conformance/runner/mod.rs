@@ -350,20 +350,18 @@ pub fn check_one(
     });
 
     let baseline_summary = match baseline {
-        Some(b) => std::fs::read_to_string(&b.path)
-            .map(|c| {
-                parse_summary_block(&c)
-                    .into_iter()
-                    .map(|d| DiagLine {
-                        file: d.file,
-                        line: d.line,
-                        col: d.col,
-                        code: d.code,
-                        related: Vec::new(),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default(),
+        Some(b) => std::fs::read_to_string(&b.path).map_or_default(|c| {
+            parse_summary_block(&c)
+                .into_iter()
+                .map(|d| DiagLine {
+                    file: d.file,
+                    line: d.line,
+                    col: d.col,
+                    code: d.code,
+                    related: Vec::new(),
+                })
+                .collect()
+        }),
         None => Vec::new(),
     };
 

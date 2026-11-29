@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A type argument list whose first argument is an indexed access continued by a union or
 //! intersection member (`f<A[K] | B>(x)`). tsc and acorn-typescript both read a call, and
 //! both read the comparison chain where the member is no type (`a < b[c] | d() > (e)`).

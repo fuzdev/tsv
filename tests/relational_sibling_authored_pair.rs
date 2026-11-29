@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The authored pair a comma list keeps around an element holding a `<` / `<<`, and around
 //! every node holding one inside it, when a later element holds a binary the parser flagged
 //! as able to close the type-argument region the `<` opens

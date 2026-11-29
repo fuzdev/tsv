@@ -13,6 +13,8 @@ import {
 	classify_diagnostics,
 	crate_cgu_hashes,
 	demangle_legacy_path,
+	demangle_path,
+	demangle_v0_path,
 	DROPS_DEAD_RECORDS,
 	floor_of,
 	grade_profile,
@@ -70,6 +72,65 @@ test('demangle_legacy_path', () => {
 	);
 	strictEqual(demangle_legacy_path('main'), null);
 	strictEqual(demangle_legacy_path('_ZN6tsv_ts'), null);
+});
+
+test('demangle_v0_path', () => {
+	strictEqual(
+		demangle_v0_path('_RNvNtCsfkEdktw5sSX_7tsv_css9___private17parse_folded_into'),
+		'tsv_css::__private::parse_folded_into'
+	);
+	// a local symbol's `file;` prefix, and Mach-O's extra underscore
+	strictEqual(
+		demangle_v0_path(
+			'tsv_lang.7722888c33ef7144-cgu.0;_RNvNtNtCsae9rgUwWuNY_8tsv_lang3doc12arena_render20render_doc_iterative'
+		),
+		'tsv_lang::doc::arena_render::render_doc_iterative'
+	);
+	strictEqual(
+		demangle_v0_path('__RNvNtCskq7AQFMeHzF_6tsv_ts9___private15parse_with_goal'),
+		'tsv_ts::__private::parse_with_goal'
+	);
+	// an inherent method: the impl reads as its self type, here through a backref to the
+	// module path
+	strictEqual(
+		demangle_v0_path('_RNvMNtNtCs8hb3fkWYgd4_8tsv_lang4tape4sinkNtB2_8TapeSink12finish_words'),
+		'tsv_lang::tape::sink::TapeSink::finish_words'
+	);
+	// an LLVM suffix is not part of the path
+	strictEqual(
+		demangle_v0_path('_RNvNtCskq7AQFMeHzF_6tsv_ts9___private15parse_with_goal.llvm.123'),
+		'tsv_ts::__private::parse_with_goal'
+	);
+	// an instance's instantiating crate is not part of the path
+	strictEqual(
+		demangle_v0_path(
+			'_RNvMs8_NtCs5SeityxpVkl_5alloc7raw_vecNtB5_11RawVecInner14grow_amortizedCsjFp0vtsCUJe_10tsv_ignore'
+		),
+		'alloc::raw_vec::RawVecInner::grow_amortized'
+	);
+	// a disambiguated child name
+	strictEqual(demangle_v0_path('_RNvNtCs1_3foos_3bar3baz'), 'foo::bar::baz');
+	// a backref must point back, never at itself or ahead
+	strictEqual(demangle_v0_path('_RNvNtB0_3bar3baz'), null);
+	strictEqual(demangle_v0_path('_RNvNtBz_3bar3baz'), null);
+	// a closure, a trait impl and generic arguments are refused
+	strictEqual(demangle_v0_path('_RNCNvCs1234_6tsv_ts4main0B3_'), null);
+	strictEqual(demangle_v0_path('_RNvXs_Cs1234_6tsv_tsNtB4_1ANtNtCs5_4core3fmt5Debug3fmt'), null);
+	strictEqual(demangle_v0_path('_RINvCs1234_6tsv_ts4mainmE'), null);
+	strictEqual(demangle_v0_path('_ZN6tsv_ts9__private5parse17hbed61a5168c09c4aE'), null);
+	strictEqual(demangle_v0_path('main'), null);
+	strictEqual(demangle_v0_path('_RNvCs1234_6tsv_ts'), null);
+});
+
+test('demangle_path reads either mangling', () => {
+	strictEqual(
+		demangle_path('_ZN6tsv_ts9__private12parse_folded17hbed61a5168c09c4aE'),
+		'tsv_ts::__private::parse_folded'
+	);
+	strictEqual(
+		demangle_path('_RNvNtCskq7AQFMeHzF_6tsv_ts9___private12parse_folded'),
+		'tsv_ts::__private::parse_folded'
+	);
 });
 
 /** A `show --all-functions --counts` listing with the given records (`[mangled, counts]`),
@@ -160,6 +221,22 @@ test('grade_profile passes a profile whose hot functions reach their floors', ()
 	deepStrictEqual(ffi.failures, []);
 	ok(ffi.hot.every((h) => !h.path.includes('imports') && !h.path.includes('strip')));
 	ok(ffi.hot.some((h) => h.path.includes('render_doc_iterative')));
+});
+
+/** A v0 mangling of a `::` path as nested value paths under a disambiguated crate root,
+ * as a toolchain that mangles v0 stores it. */
+const mangle_v0 = (path: string): string => {
+	const [crate, ...rest] = path.split('::');
+	const id = (p: string) => `${p.length}${/^[\d_]/.test(p) ? '_' : ''}${p}`;
+	return `_R${'Nv'.repeat(rest.length)}Cs1a2b_${id(crate!)}${rest.map(id).join('')}`;
+};
+
+test('grade_profile reads a profile whose records are v0-mangled', () => {
+	const records = HOT_FUNCTIONS.filter((h) => h.worlds.includes('napi')).map(
+		(h): [string, number[]] => [mangle_v0(h.path), [floor_of(h, TRAINED), 1]]
+	);
+	ok(records.every(([name]) => name.startsWith('_R')));
+	deepStrictEqual(grade_profile(show(records), 'napi', TRAINED).failures, []);
 });
 
 test('grade_profile fails an empty profile, a missing, a never-run and an under-floor hot function', () => {

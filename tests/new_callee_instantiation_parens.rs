@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `new` callee that is an instantiation expression over a call keeps its paren pair, as
 //! any callee holding a call on its left spine does: bare, `new f()<T>()` constructs `f`
 //! and calls the result with `<T>`, where `new (f()<T>)()` constructs the instantiated

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! A lone `<CR>` inside a `//` comment written between an element's attributes is the one
 //! byte the format path's line-terminator fold cannot rewrite, so a Svelte format REFUSES
 //! the document rather than change what it means.

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::panic)]
-
 //! The type strip's parse goal: `tsv_ts::strip_with_goal(source, goal)` and the hidden
 //! `tsv_ts::__private::strip_into(source, goal, stores)` beneath it.
 //!

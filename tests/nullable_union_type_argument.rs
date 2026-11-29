@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A sole type argument that is one type reference united only with `null` / `void`
 //! (prettier's `shouldHugUnionType`) prints unbreakable wherever an enclosing break keeps the
 //! line within print width, and breaks inside its `<>` only past it

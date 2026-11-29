@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A parse error's point, graded against an independent reference.
 //!
 //! Every located parse error reports where it sits in its document's wire coordinates

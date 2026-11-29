@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! `<textarea>` RCDATA content in the Svelte parser.
 //!
 //! `<textarea>` is Svelte's sole RCDATA element (HTML §13.2.5.2): its children are

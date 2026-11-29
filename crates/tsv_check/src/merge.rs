@@ -648,7 +648,7 @@ fn related_info(decl: &MergeDecl, code: u32, name: Option<&str>) -> Diagnostic {
         // faithful to tsgo's diagnosticMessages).
         category: Category::Message,
         message: message_for(code, name),
-        args: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
+        args: name.map_or_default(|n| vec![n.to_string()]),
         chain: Vec::new(),
         related: Vec::new(),
     }

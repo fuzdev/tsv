@@ -1,5 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
 // the TS object-type literals (`{x:1}`) are source-under-test, not format placeholders
 #![expect(clippy::literal_string_with_formatting_args)]
 

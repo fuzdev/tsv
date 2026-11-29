@@ -258,19 +258,22 @@ perf record --call-graph=dwarf -- target/profiling/tsv_debug profile ../corpora/
 # Function-level hotspots (text output)
 perf report --stdio
 
-# Line-level hotspots within a specific function (exact demangled name from perf report)
-perf annotate --stdio -s 'tsv_lang::doc::arena::DocArena::subtree_layout_fill'
+# Line-level hotspots within a specific function (its exact name as perf report prints it)
+perf annotate --stdio -s '_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill'
 
 # Collapsed stacks (greppable text, one line per unique stack; cargo install inferno)
 perf script | inferno-collapse-perf > stacks.txt
 grep fits_with_lookahead stacks.txt | head
 ```
 
-`perf annotate -s` matches the **exact demangled name** as shown in
-`perf report` — a substring silently annotates nothing. It also comes up
-empty for functions with multiple monomorphizations sharing one demangled
-name (e.g. `render_doc_core`, instantiated per `RenderPolicy`).
-For those, dump everything and search by source line instead:
+`perf annotate -s` matches the **exact name** as shown in `perf report` — a
+substring silently annotates nothing. The toolchain mangles symbols v0, which
+a `perf` without a v0 demangler prints raw, crate disambiguators and all (the
+example above): take the name from `perf report` (`grep` it for the
+function's own name), never type it. A v0 name carries a monomorphization's
+generic arguments, so each instance of `render_doc_core` (one per
+`RenderPolicy`) is its own symbol. When `-s` still comes up empty, dump
+everything and search by source line instead:
 
 ```bash
 perf annotate --stdio > annotate.txt   # then search for the fn's source lines
@@ -298,7 +301,7 @@ addresses, needs no multi-megabyte dump and no slicing, and does not crash:
 
 ```bash
 perf report --stdio -q -g none \
-  --symbols='tsv_lang::doc::arena::DocArena::subtree_layout_fill' --sort=srcline
+  --symbols='_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill' --sort=srcline
 #   7.67%  arena.rs:2502   <- the Concat/Fill child loop's recursive call
 #   3.42%  arena.rs:2427   <- the `match &nodes[id.index()]` dispatch
 #   1.70%  arena.rs:2559

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `readonly` modifier on a type member: carried by a method signature as by a property
 //! or index signature, printed with the comments around it, and a modifier only when its
 //! member follows on the same line (`Parser::parse_type_element`; the fixture claims are

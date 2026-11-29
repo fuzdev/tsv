@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `case` block followed by more statements takes its own line below the label, and a
 //! run of block comments glued between the `:` and its `{` goes down with it — the
 //! `statements/switch/case_block_then_statement` fixture. A comment the author broke after

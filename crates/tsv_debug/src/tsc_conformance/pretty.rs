@@ -608,8 +608,7 @@ fn render_pretty_summary(out: &mut String, base: &ParsedBaseline) {
     let first_file_name = by_file
         .iter()
         .next()
-        .map(|(file, idxs)| pretty_path_for_file_error(base, file, idxs))
-        .unwrap_or_default();
+        .map_or_default(|(file, idxs)| pretty_path_for_file_error(base, file, idxs));
 
     let message = if total == 1 {
         if global_errors > 0 || first_file_name.is_empty() {

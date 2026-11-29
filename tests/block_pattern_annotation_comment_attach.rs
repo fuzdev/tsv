@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A typed Svelte block binding (`{#each xs as { a }: T}`, `{:then v: T}`, `{:catch e: E}`,
 //! `{@const { a }: T = x}`) is **two** acorn parses, and each attaches its own comments.
 //!

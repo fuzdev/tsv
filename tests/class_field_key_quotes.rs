@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A quoted class field key keeps its quotes on every path that prints a class member,
 //! and a key that is not a string prints as it does anywhere else.
 //!

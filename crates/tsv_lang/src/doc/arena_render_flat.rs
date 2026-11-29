@@ -418,6 +418,10 @@ impl FlatWalk<'_> {
                 }
                 DocNode::Line(kind) => {
                     return match kind {
+                        #[expect(
+                            clippy::needless_bool,
+                            reason = "every refusal goes through `refuse!`, which names its reason"
+                        )]
                         LineKind::Normal if flat => {
                             *left -= 1;
                             out.push(' ');

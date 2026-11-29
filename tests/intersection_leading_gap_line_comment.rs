@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A line comment in an intersection's leading-`&` gap (`=⏎& ⏎// c⏎{x:1} & b`) must be
 //! PRESERVED — the intersection's leading-gap comment extraction is block-only, and no
 //! routing predicate scans `[span.start, first_type_start)`, so every line comment there

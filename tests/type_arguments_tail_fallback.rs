@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A type-argument list is TRIED past its first separator, and where the tokens there
 //! spell no list the `<` is the comparison operator
 //! (`Parser::parse_type_arguments_or_rewind`, `docs/conformance_svelte.md` §TypeScript

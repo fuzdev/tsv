@@ -345,13 +345,8 @@ unsafe fn words_to_ptr(
 #[cfg(feature = "parse")]
 fn pack_words(bytes: &[u8]) -> Vec<u32> {
     let mut words = Vec::with_capacity(bytes.len().div_ceil(4));
-    let mut chunks = bytes.chunks_exact(4);
-    words.extend(
-        chunks
-            .by_ref()
-            .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]])),
-    );
-    let rest = chunks.remainder();
+    let (chunks, rest) = bytes.as_chunks::<4>();
+    words.extend(chunks.iter().map(|&word| u32::from_ne_bytes(word)));
     if !rest.is_empty() {
         let mut last = [0u8; 4];
         last[..rest.len()].copy_from_slice(rest);

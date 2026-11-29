@@ -1184,9 +1184,7 @@ fn rel_to(format_root: &Path, path: &Path) -> String {
         path.display(),
         format_root.display()
     );
-    path.strip_prefix(format_root)
-        .map(path_to_rel)
-        .unwrap_or_default()
+    path.strip_prefix(format_root).map_or_default(path_to_rel)
 }
 
 /// A byte key reproducing `Path`'s component-wise ordering as a plain byte

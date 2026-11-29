@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An assignment's left side must be a `LeftHandSideExpression`
 //! (ecma262 §13.15: `AssignmentExpression : LeftHandSideExpression = AssignmentExpression`,
 //! and the same left for every `AssignmentOperator` and the three logical assignments).

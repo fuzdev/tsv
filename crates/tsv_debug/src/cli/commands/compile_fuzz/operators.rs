@@ -157,8 +157,7 @@ impl Donor {
         let script = root
             .instance
             .as_ref()
-            .map(|s| s.content.span.extract(source).to_string())
-            .unwrap_or_default();
+            .map_or_default(|s| s.content.span.extract(source).to_string());
         let is_ts = root
             .instance
             .as_ref()

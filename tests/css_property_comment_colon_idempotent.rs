@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A CSS declaration whose **property name carries a block comment**
 //! (`color /* c */ : value`) takes tsv's normalized separator — single spaces
 //! around the comment, and a **space before the colon** (` : `) — the same,

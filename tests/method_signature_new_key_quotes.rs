@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A method signature keyed by the value `new` keeps its quotes, and only that key does.
 //!
 //! The fixture pins the rule inside a Svelte `<script>`

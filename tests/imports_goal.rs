@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::panic)]
-
 //! `tsv_ts::parse_imports`'s parse goal: the unset goal is the strip's
 //! (`tsv_ts::__private::parse_with_goal_or_fallback` — a module, retried as a script only
 //! if that fails), and `parse_imports_with_goal` names one exactly. The import fixtures

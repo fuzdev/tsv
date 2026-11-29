@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The width boundary of an `@scope` clause where the text behind it is not the plain
 //! `) {` the fixture measures: each clause is fitted on its line through whatever follows
 //! it up to the next place a break can land, and two shapes move that point.

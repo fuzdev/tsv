@@ -39,8 +39,6 @@
 //! the same depths (`write_shape_limits`, read by `npm run test:depth:wasm` and by
 //! `scripts/pgo/addon_depth.ts`).
 
-#![expect(clippy::expect_used, clippy::panic)]
-
 use std::fmt::Write as _;
 use std::thread;
 

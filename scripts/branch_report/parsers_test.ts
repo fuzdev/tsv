@@ -28,6 +28,19 @@ test('symbol_key drops the legacy hash segment and an llvm suffix', () => {
 	deepStrictEqual(symbol_key('_ZN6tsv_ts3foo17h0123456789abcdefE.llvm.123456'), 'tsv_ts::foo');
 });
 
+test('symbol_key keys a v0 name by its path, crate disambiguators dropped', () => {
+	deepStrictEqual(
+		symbol_key('_RNvNtNtCs7XKSkVmE01C_8tsv_lang3doc12arena_render20render_doc_iterative'),
+		'tsv_lang::doc::arena_render::render_doc_iterative'
+	);
+	deepStrictEqual(
+		symbol_key('_RNvNtNtCsOtherHash_8tsv_lang3doc12arena_render20render_doc_iterative.llvm.7'),
+		'tsv_lang::doc::arena_render::render_doc_iterative'
+	);
+	// a generic instance the path reader refuses keeps its mangled name
+	deepStrictEqual(symbol_key('_RINvCs1234_6tsv_ts4mainmE'), '_RINvCs1234_6tsv_ts4mainmE');
+});
+
 test('symbol_key translates the legacy path escapes', () => {
 	deepStrictEqual(
 		symbol_key('_ZN5alloc3vec16Vec$LT$T$C$A$GT$3new17h0000000000000000E'),
@@ -39,9 +52,10 @@ test('symbol_key translates the legacy path escapes', () => {
 	);
 });
 
-test('symbol_key passes through a non-legacy name unchanged (minus an llvm suffix)', () => {
+test('symbol_key passes through a name neither mangling reads (minus an llvm suffix)', () => {
 	deepStrictEqual(symbol_key('memcpy'), 'memcpy');
-	deepStrictEqual(symbol_key('_RNvCs1234_3foo3bar.llvm.77'), '_RNvCs1234_3foo3bar');
+	deepStrictEqual(symbol_key('memcpy.llvm.77'), 'memcpy');
+	deepStrictEqual(symbol_key('_RNvCs1234_3foo3bar.llvm.77'), 'foo::bar');
 });
 
 test('parse_nm sums same-keyed copies and ignores data and zero-size symbols', () => {

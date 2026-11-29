@@ -222,13 +222,9 @@ impl TapeSink {
         for word in &mut self.tape {
             *word = word.to_le();
         }
-        let mut chunks = self.pool.chunks_exact(4);
-        self.tape.extend(
-            chunks
-                .by_ref()
-                .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]])),
-        );
-        let rest = chunks.remainder();
+        let (words, rest) = self.pool.as_chunks::<4>();
+        self.tape
+            .extend(words.iter().map(|&word| u32::from_ne_bytes(word)));
         if !rest.is_empty() {
             let mut last = [0u8; 4];
             last[..rest.len()].copy_from_slice(rest);
@@ -1299,7 +1295,9 @@ mod tests {
 
     fn words(bytes: &[u8]) -> Vec<u32> {
         bytes
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
             .collect()
     }

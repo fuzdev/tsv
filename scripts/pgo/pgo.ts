@@ -170,7 +170,7 @@ import {
 import {
 	classify_diagnostics,
 	crate_cgu_hashes,
-	demangle_legacy_path,
+	demangle_path,
 	grade_profile,
 	has_instrumentation_sections,
 	HOT_FUNCTIONS,
@@ -750,7 +750,7 @@ const instrumented_records = (world: World): { format: ObjectFormat; records: Se
 		if (show.status !== 0) fail(`llvm-profdata show ${join(raw, f)} failed: ${show.stderr}`);
 		for (const r of parse_profile_show(show.stdout)) {
 			records.add(r.name);
-			const path = demangle_legacy_path(r.name);
+			const path = demangle_path(r.name);
 			if (path !== null) paths_found.add(path);
 		}
 	}

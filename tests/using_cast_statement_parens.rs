@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The `using` cast statement the fixture path cannot carry on the bare side.
 //!
 //! `using as T;` has two readings, one per edition of the grammar. The canonical parsers run

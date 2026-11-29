@@ -170,9 +170,8 @@ fn refuse_lone_cr_in_tag_line_comment(source: &str) -> Result<()> {
         // ends the comment where the fold does, so nothing turns into markup.
         let content = comment.content_span.range();
         let end = content.end;
-        let lone = content
-            .clone()
-            .find(|&i| bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
+        let lone =
+            (content.start..end).find(|&i| bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
         if let Some(position) = lone
             && bytes[position + 1..end]
                 .iter()

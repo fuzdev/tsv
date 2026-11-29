@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Node-type pins for a `<<` after a `typeof` query: tsc's shift operator, where
 //! acorn-typescript splits the token to open a type-argument list.
 //!

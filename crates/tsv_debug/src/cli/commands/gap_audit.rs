@@ -1037,10 +1037,7 @@ impl GapAuditCommand {
         // `key_by_node` that armed the record-time keying, so the tallies it reads are complete.
         let rollup = key_by_node.then(|| compute_by_node(&total));
         if self.json {
-            let extra = rollup
-                .as_ref()
-                .map(by_node_json_sections)
-                .unwrap_or_default();
+            let extra = rollup.as_ref().map_or_default(by_node_json_sections);
             report::print_json(&summary, &findings, &extra);
         } else if graded.as_ref().is_some_and(GateDiff::holds) && !self.report {
             // Nothing to act on: every shape is one the snapshot already pins, so the
@@ -1283,10 +1280,7 @@ fn build_report(total: &Tally, payloads: &[Payload]) -> (RunSummary, Vec<Finding
                 severity: severity_of(*kind),
                 confidence: agg.verify.map(|v| confidence_of(v.summary())),
                 site: shape.clone(),
-                verdict_string: agg
-                    .verify
-                    .map(VerifyOutcome::report_label)
-                    .unwrap_or_default(),
+                verdict_string: agg.verify.map_or_default(VerifyOutcome::report_label),
                 example: ReportExample {
                     payload: ex.payload,
                     path: ex.path.clone(),
@@ -1307,8 +1301,7 @@ fn build_report(total: &Tally, payloads: &[Payload]) -> (RunSummary, Vec<Finding
                     verify_total: agg.verify.map(|v| v.total),
                     verify_unconfirmed_causes: agg
                         .verify
-                        .map(VerifyOutcome::nonzero_causes)
-                        .unwrap_or_default(),
+                        .map_or_default(VerifyOutcome::nonzero_causes),
                     verify_output_bug_examples: agg
                         .verify
                         .map_or(0, VerifyOutcome::output_bug_examples),

@@ -327,7 +327,7 @@ mod tests {
         assert_eq!(half_address(&parsed.stores), before);
         let ts = parsed.stores.view().ts();
         assert_eq!(ts.expr(minted).span, ts.expr(tag.expression).span);
-        assert!(minted != tag.expression);
+        assert_ne!(minted, tag.expression);
     }
 
     /// An `Err` the closure returns puts the half back too, with the rows minted before it.

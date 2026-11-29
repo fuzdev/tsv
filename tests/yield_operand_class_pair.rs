@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The pair a decorated class keeps at the leftmost position of a plain `yield` operand
 //! (`Printer::yield_operand_class_pair_target`, `docs/conformance_prettier_ts.md` §TypeScript,
 //! "`yield` operand decorated class pair") where the operand prints a pair of its own ahead of

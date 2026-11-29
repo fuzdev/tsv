@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Svelte's comment dedent reads line terminators with **two different classes**, and the
 //! wire `value` is where the difference shows.
 //!

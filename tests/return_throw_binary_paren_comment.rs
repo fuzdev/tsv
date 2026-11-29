@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment between a binary `return` / `throw` operand and the `)` of grouping parens the
 //! author wrote around it stays inside the pair the printer emits — whether the statement
 //! ends in a `;` or ASI ends it at that `)`.

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A class member's modifiers may be written in **any order** and **repeated**, as tsc's
 //! parser reads them: `parseModifiers` collects any run of modifier keywords, and both the
 //! ordering rule (TS1029 `'static' modifier must precede 'readonly' modifier`) and the

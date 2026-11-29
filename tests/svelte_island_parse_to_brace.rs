@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An expression tag's island — and the expression of an `{#if}`, `{:else if}`, `{#key}`,
 //! `{@html}`, `{@render}` or `{@attach}` head, or of a spread — is parsed over the rest of the
 //! document and ends at the `}` its parse stops at

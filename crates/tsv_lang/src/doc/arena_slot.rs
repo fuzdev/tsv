@@ -365,7 +365,7 @@ mod tests {
         impl Drop for FormatsOnDrop {
             fn drop(&mut self) {
                 let binding = with_doc_arena(|arena| render(arena, "binding"));
-                let free = one_shot("free", true).map(|(s, _)| s).unwrap_or_default();
+                let free = one_shot("free", true).map_or_default(|(s, _)| s);
                 let _ = self.0.send((binding, free));
             }
         }

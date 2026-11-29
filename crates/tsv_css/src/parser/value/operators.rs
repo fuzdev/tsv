@@ -374,6 +374,10 @@ fn any_byte_has(bytes: &[u8], bit: u8) -> bool {
             .iter()
             .fold(0u8, |seen, &b| seen | BOUNDARY_BITS[b as usize])
     };
+    #[expect(
+        clippy::chunks_exact_to_as_chunks,
+        reason = "the `as_chunks` spelling of this fold costs CSS parse instructions"
+    )]
     let mut chunks = bytes.chunks_exact(8);
     for chunk in &mut chunks {
         if fold(chunk) & bit != 0 {

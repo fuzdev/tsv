@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Stability pins for a unary operand whose chain head prints a pair of its own around a
 //! comment: the head pair — a sequence's, a binary's — prints first and holds the comment, so
 //! the operand takes no comment-holder pair (the holder pair a comment in an erased head shell

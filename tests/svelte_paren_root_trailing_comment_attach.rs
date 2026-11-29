@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A parenthesized Svelte expression ISLAND ROOT — a JSDoc cast `/** @type {T} */ (x)` or a
 //! bare grouping paren `(x)` — never receives Svelte's leftover-comment fallback.
 //!

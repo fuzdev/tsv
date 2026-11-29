@@ -23,7 +23,7 @@ version = "0.8.1"
 edition = "2024"
 # The toolchain CI tests (rust-toolchain.toml), stated for consumers as major.minor; it moves
 # with that pin, never apart (`npm run package:audit` grades that the two agree).
-rust-version = "1.94"
+rust-version = "1.100"
 authors = ["fuz.dev"]
 license = "0BSD"
 repository = "https://github.com/fuzdev/tsv"
@@ -182,6 +182,9 @@ return_self_not_must_use = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 needless_continue = "allow"
 unnecessary_debug_formatting = "allow"
+# `assert!(x.is_empty())` reads plainest; the suggested `assert_eq!(x, [] as [T; 0])` trips
+# `trivial_casts` and buries the check in a cast
+assert_is_empty = "allow"
 # Documentation lints - allow for flexibility
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
@@ -199,6 +202,8 @@ cognitive_complexity = "allow"
 future_not_send = "allow"
 unnecessary_literal_bound = "allow"
 equatable_if_let = "allow"
+# Zero-variant enums are type-level tags (the stores' text-pool families); `!` is not a stable type
+empty_enums = "allow"
 useless_let_if_seq = "allow"
 # Lifetimes - explicit can be clearer
 elidable_lifetime_names = "allow"

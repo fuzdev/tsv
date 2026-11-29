@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Shorthand-attribute spans (`<div { x }>`) — the identifier, not the braces interior.
 //!
 //! Svelte's `read_attribute` (`.../1-parse/state/element.js`) eats `{`, runs

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Wire-level `<CR>` normalization in a template element's `raw` and `cooked`.
 //! ECMAScript defines both the TRV and the TV of a `LineTerminatorSequence` in
 //! a template: `<CR><LF>` and a lone `<CR>` each map to a single `<LF>`, while

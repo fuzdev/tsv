@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Parser coverage for redundantly-parenthesized types at operand positions
 //! inside an arrow function's return-type annotation — `(): A & ([b]) => x` and
 //! siblings. At a union/intersection constituent the grammar has no function

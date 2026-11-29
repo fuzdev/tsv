@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! `{#await}` `pending` fragment shape in the Svelte writer.
 //!
 //! In Svelte's parser (`1-parse/state/tag.js`), the **block form**

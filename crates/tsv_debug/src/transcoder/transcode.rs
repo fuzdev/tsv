@@ -1240,7 +1240,9 @@ mod tests {
         let mut t = Transcoder::new();
         let bytes = t.transcode(json.as_bytes(), source).unwrap();
         bytes
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
             .collect()
     }
@@ -1321,7 +1323,9 @@ mod tests {
         );
         // every level is written self-describing: header, key count, then its keys
         let body: Vec<u32> = tape[HEADER_WORDS * 4..]
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
             .collect();
         assert_eq!(&body[..2], &[HEADER_ESCAPE, 5]);

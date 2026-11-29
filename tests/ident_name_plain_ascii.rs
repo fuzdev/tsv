@@ -1,6 +1,3 @@
-// `format_holds` isn't a `#[test]`, so clippy.toml's allow-panic-in-tests doesn't reach it
-#![expect(clippy::panic)]
-
 //! The identifier name channel's `plain_ascii` flag, graded on inputs no corpus holds.
 //!
 //! A name that is plain one-column ASCII has a visual width equal to its byte length —

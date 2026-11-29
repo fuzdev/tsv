@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `+` or `-` after a would-be type-argument close refuses the list on every line.
 //!
 //! tsc's `canFollowTypeArgumentsInExpression` turns `<`, `>`, `+` and `-` away before it

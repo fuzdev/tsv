@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The TypeScript printer asks two questions of every statement's TAIL — the stretch between
 //! its content and its `;` — and answers almost all of them from the tail's last two bytes
 //! instead of walking it: whether an author blank sits inside the tail

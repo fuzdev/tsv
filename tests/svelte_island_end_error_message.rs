@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A template expression that parses whole but leaves a token where its island must end
 //! names the island's closing delimiter — the tag's `}`, an `{#each}` key's `)` — not the
 //! end of the input: the document goes on past that delimiter, and the delimiter is what

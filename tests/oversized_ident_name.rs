@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! An identifier name too long for `IdentName`'s `raw_len` (a `u16`) keeps its text as
 //! the pool-copied escape hatch instead of as a length over the node's span, and this
 //! file grades that arm at the boundary: a name of 65535 bytes is the longest the length

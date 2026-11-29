@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment run in a stripped shell that a member chain prints MID-CHAIN, at an
 //! assignment's value behind a prefix operator (`await`, `!`, `-`), converges in **one**
 //! pass.

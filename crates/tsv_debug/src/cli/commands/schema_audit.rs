@@ -1532,15 +1532,12 @@ impl SchemaAuditCommand {
                     .cloned()
                     .collect()
             };
-            let theirs: Vec<(Vec<String>, &str)> = oracle
-                .sequences
-                .get(label)
-                .map(|s| {
+            let theirs: Vec<(Vec<String>, &str)> =
+                oracle.sequences.get(label).map_or_default(|s| {
                     s.iter()
                         .map(|(seq, file)| (cut(seq), file.as_str()))
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             if let Err(cycle) = total_order(theirs.iter().map(|(k, _)| k.as_slice())) {
                 oracle_multi += 1;
                 println!(

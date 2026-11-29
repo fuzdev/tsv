@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! A template literal read by `tsv_ts`'s raw lookaheads.
 //!
 //! The scans that find an arrow head's `)` or a type-argument list's `>` ahead of the parse

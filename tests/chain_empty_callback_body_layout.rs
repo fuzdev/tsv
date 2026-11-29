@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A member chain whose callbacks have EMPTY bodies decides its layout from what prints,
 //! not from the authored lines inside the braces: an empty body prints `{}` however it
 //! was written, so reading a newline there expanded the chain on one pass and joined it

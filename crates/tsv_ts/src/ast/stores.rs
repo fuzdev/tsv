@@ -1875,7 +1875,7 @@ mod one_shot_tests {
             fn drop(&mut self) {
                 let outputs = (
                     crate::format(SMALL).unwrap_or_default(),
-                    crate::strip("let s: T").map(|s| s.code).unwrap_or_default(),
+                    crate::strip("let s: T").map_or_default(|s| s.code),
                     crate::parse_to_json("x").unwrap_or_default(),
                 );
                 let _ = self.0.send(outputs);

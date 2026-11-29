@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The `loc` definition, graded against an independent reference.
 //!
 //! Every JSON object on the loc wire that carries numeric `start` / `end` — in all three

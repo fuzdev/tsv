@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A redundant shell inside the pair an arrow adds around its conditional body reaches the
 //! cataloged fixed point in one pass: the block stays inside the `??` operand's pair, and no
 //! statement terminator takes it out past the arrow's pair

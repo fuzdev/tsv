@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment written last inside a redundant pair down the right edge of an arrow's return
 //! type, where a line break or a member pair before the `=>` would end the arrow: the output
 //! must parse, and must read as the program the input was.

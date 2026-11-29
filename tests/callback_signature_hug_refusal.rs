@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A callback argument whose signature will break refuses the hug that renders its head on the
 //! callee's line, and the call breaks every argument out — prettier's `ArgExpansionBailout`, asked
 //! of each half its printers gate. The rows pin the standalone `.ts` path of that refusal, and the

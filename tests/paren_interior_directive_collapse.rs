@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A format-ignore directive alone on its line INSIDE a redundant paren shell
 //! (`type P = (⏎// prettier-ignore⏎{x:  1});`) is the paren's INTERIOR gap honoring:
 //! the shell drops, the directive hoists to the head's own-line position, and the

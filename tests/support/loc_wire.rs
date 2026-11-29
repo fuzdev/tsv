@@ -126,8 +126,7 @@ fn check_loc(
         }
         let point_keys: Vec<&str> = point
             .as_object()
-            .map(|p| p.keys().map(String::as_str).collect())
-            .unwrap_or_default();
+            .map_or_default(|p| p.keys().map(String::as_str).collect());
         if point_keys != ["line", "column"] && point_keys != ["line", "column", "character"] {
             out.push(format!("{path}.loc.{side}: keys {point_keys:?}"));
         }
@@ -173,8 +172,7 @@ fn check_name_loc(
         let point = &name_loc[side];
         let point_keys: Vec<&str> = point
             .as_object()
-            .map(|p| p.keys().map(String::as_str).collect())
-            .unwrap_or_default();
+            .map_or_default(|p| p.keys().map(String::as_str).collect());
         if point_keys != ["line", "column", "character"] {
             out.push(format!("{path}.name_loc.{side}: keys {point_keys:?}"));
             return;
