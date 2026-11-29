@@ -973,10 +973,10 @@ npm run corpus:compare:format -- --all --explain          # The gates corpus vie
 npm run corpus:compare:format -- ../project --explain # Single project (scans all files recursively)
 ```
 
-**Divergence audit** (static check) verifies all documented divergences have registered detectors:
+**Divergence audit** runs every pattern against each documented divergence fixture's committed prettier forms and reports which are actually detected (coverage is partial by design; exit 1 on a genuine detection gap):
 
 ```bash
-npm run divergence:audit    # Cross-refs pattern fixture lists vs this doc family (no runtime)
+npm run divergence:audit    # Detection measured over the documented fixtures; fixtures[] drift reported as bookkeeping
 ```
 
 Every pattern in `benches/js/lib/divergence/patterns.ts` links to:

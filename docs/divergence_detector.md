@@ -244,7 +244,7 @@ language/feature pattern claims a hunk before the broad `fill_101_boundary` /
    (followed by `format_ignore_preserved` — directive-driven suppression, the most
    specific signal there is, placed ahead of every layout heuristic)
 3. **Feature patterns** — template-literal width, embedded-language and jest-each
-   template bodies, member-expression call, return-type generic union, the hugged
+   template bodies, member-expression call, nullable union type argument, the hugged
    sole-parameter object type, the curried-callee callback, `block_expression_logical`, …
 4. **Svelte element/block patterns** — `inline_content_hug`, `short_expr_100`,
    `comment_preserved`, …
@@ -272,7 +272,7 @@ of any character, content was lost.
 
 Excluded from counting (formatters legitimately change these):
 
-- Whitespace: space, tab, newline
+- Whitespace: space, tab, newline, carriage return
 - Quotes: `' " \`` (style normalization)
 - Parens: `( )` (optional in arrow params)
 - Separators: `, ;` (trailing commas, ASI)

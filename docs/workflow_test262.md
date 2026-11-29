@@ -48,7 +48,7 @@ cargo run -p tsv_cli parse --content 'a /* comment */ => x' --parser typescript 
 **B) Early error detection missing** → Lower priority, track for later
 
 - Duplicate parameter detection
-- Invalid escape sequences
+- A decimal-digit `NotEscapeSequence` in an untagged template (`` `\08` ``, `` `\7` ``) — a malformed escape, and a legacy string escape in strict code, already reject
 - These parse successfully but should fail
 
 **C) Parser bug** → Create fixture, **★ GET APPROVAL ★**, implement fix
@@ -135,17 +135,14 @@ Pass rate: 42400/46500 (91.2%)
 
 **Positive failures (should parse but don't):**
 
-- Comments in unusual positions (between tokens)
-- ASI edge cases
-- Unicode identifiers
-- `new function(){}` expressions
+- None today — positive conformance is 100% and pinned; a new failure is a regression `conformance:test262` fails on.
 
 **Negative failures (should fail but parse):**
 
 - Duplicate parameters
 - Rest parameter with initializer `[...x = y]`
 - Escaped reserved words `\u0061wait`
-- Strict mode early errors
+- Strict-mode early errors other than the three the parser enforces (`with`, leading-zero literals, legacy string escapes)
 
 ### Tracking Template
 
@@ -200,7 +197,7 @@ Extract the failing pattern from test262:
 
 ```bash
 # Read the test file
-cat ../test262/test/language/expressions/arrow/example.js
+cat ../test262/test/language/expressions/arrow-function/example.js
 
 # Test with our parser
 cargo run -p tsv_cli parse --content 'a /* comment */ => x' --parser typescript --pretty
@@ -301,8 +298,9 @@ npm run check                  # the standing gate suite (no test262 leg)
 npm run conformance:test262    # the test262 release gate: `test262 --gate`
 ```
 
-The release gate enforces `POSITIVE_PASSED_PIN`, a fixed positive-parse count — a fix that moves
-it also re-pins the count in `test262.rs`.
+The release gate enforces `POSITIVE_PASSED_PIN`, a fixed positive-parse count — a change that moves
+it re-pins the count in `test262.rs` and its mirror `TEST262_POSITIVES_PIN` in
+`benches/js/lib/gate_counts.ts` together ([gate_counts.md](./gate_counts.md)).
 
 ---
 

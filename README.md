@@ -41,7 +41,7 @@ Feedback is welcome to help navigate these tradeoffs.
 See the [benchmarks](https://tsv.fuz.dev/docs/benchmarks) for measurements.
 Compared to Oxfmt and Biome, tsv formats faster with smaller artifacts and less memory,
 but lacks their features, extensibility, and broad language support.
-Parsing into JS is mixed, since Oxc's raw transfer and Yuku hand over their trees faster than tsv's JSON.
+Parsing into JS is mixed, since Oxc's raw transfer and Yuku hand over their trees faster than tsv's tape decode.
 One reason for tsv to exist is to help find the performance left on the table
 in the Web's implementations.
 
@@ -181,7 +181,7 @@ let js = tsv_ts::strip("let x: number = 1;")?.code; // "let x         = 1;"
 // the modules a source requests: one record each, in source order
 let imports = tsv_ts::parse_imports("import type {T} from './t';")?; // 1 record, type-only
 
-// parse to the wire JSON AST, the same JSON the npm packages return
+// parse to the wire JSON AST: `JSON.stringify` of the tree the npm packages' `parse_*` return
 let json = tsv_ts::parse_to_json("const x = 1;")?;
 ```
 
@@ -355,7 +355,7 @@ tsv/
 ├── Cargo.toml         # workspace root
 ├── crates/
 │   ├── tsv_lang/      # shared foundation (Span, Error, the doc printer, the wire writer)
-│   ├── tsv_arena/     # shared binding substrate: the per-thread reusable doc arena + the goal axis
+│   ├── tsv_arena/     # shared binding substrate: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export
 │   ├── tsv_html/      # HTML spec data: named character references
 │   ├── tsv_ignore/    # gitignore-aware discovery matcher (.gitignore/.formatignore/.prettierignore)
 │   ├── tsv_discover/  # file-discovery policy (build-output heuristic + safety nets) over tsv_ignore
