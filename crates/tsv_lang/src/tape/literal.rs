@@ -4,7 +4,9 @@
 //!
 //! A tape copy's site hands its JSON literal to [`literal_ops`] in a `const` (through its site
 //! macro), so the literal is the site's one statement of its bytes: the JSON copy writes it, the
-//! tape copy replays its ops with [`super::TapeWriter::t_lit`]. A literal holding a key names
+//! tape copy replays its ops with [`super::TapeWriter::t_lit_site`] — folded first
+//! ([`literal_ops_folded`]: a key and the constant value after it become the words they lay
+//! down, with no field left pending at run time). A literal holding a key names
 //! the entry its keys belong to, and every key is resolved here: a key the entry lacks, or a key
 //! in a literal that names no entry, fails the build — nothing about a literal is looked up by
 //! name at run time. A keyword field's value the literal holds is resolved here too, to its
@@ -60,6 +62,175 @@ pub enum LitOp {
     ListOpen,
     /// `]`.
     ListClose,
+    /// A run of keys of entry `entry`, each followed by a value whose words its field fixes at
+    /// build time, folded by [`literal_ops_folded`]: the keys' presence bits `bits`, then the
+    /// values' words `words[..n]`. [`literal_ops`] never yields one.
+    Words {
+        /// The entry the keys belong to (the open record must be its record — checked as the
+        /// tape is written, in every build, as for [`LitOp::Key`]).
+        entry: u16,
+        /// How many of `words` the values lay down.
+        n: u8,
+        /// The keys' presence bits, OR-ed (`0` for keys every record carries).
+        bits: u32,
+        /// The values' words, in order.
+        words: [u32; FOLD_WORDS],
+    },
+}
+
+/// The most words one [`LitOp::Words`] holds: two values of the widest folded encoding (a
+/// nullable ref's `null`, two words), so a run of two keys folds into one op wherever both fit.
+pub const FOLD_WORDS: usize = 4;
+
+/// A literal's ops with its constant key–value pairs folded ([`literal_ops_folded`]): `N` slots,
+/// the first [`Self::count`] in use. A site whose entry is a literal trims it to that count in a
+/// `const` ([`Self::trimmed`]), so the build keeps only the ops it replays; a site whose entry is
+/// a const generic cannot (an array's length may not depend on a generic parameter on stable
+/// Rust) and keeps the `N` slots, reading [`Self::ops`].
+#[derive(Clone, Copy)]
+pub struct Folded<const N: usize> {
+    ops: [LitOp; N],
+    len: usize,
+}
+
+impl<const N: usize> Folded<N> {
+    /// How many ops are in use.
+    #[must_use]
+    #[inline]
+    pub const fn count(&self) -> usize {
+        self.len
+    }
+
+    /// The ops in use.
+    #[must_use]
+    #[inline]
+    pub const fn ops(&self) -> &[LitOp] {
+        self.ops.split_at(self.len).0
+    }
+
+    /// The ops in use, as an array of exactly their count — `M` must be [`Self::count`].
+    #[must_use]
+    #[inline]
+    pub const fn trimmed<const M: usize>(&self) -> [LitOp; M] {
+        assert!(
+            M == self.len,
+            "a trimmed literal's length is its folded op count"
+        );
+        let mut out = [LitOp::Close; M];
+        let mut i = 0;
+        while i < M {
+            out[i] = self.ops[i];
+            i += 1;
+        }
+        out
+    }
+}
+
+/// [`literal_ops`] with each key whose value lays down constant words folded with that value
+/// into a [`LitOp::Words`], and a run of such keys of one entry folded into one op while the
+/// words fit — the form a tape copy's site replays (`TapeWriter::t_lit_site`).
+///
+/// A key leaves its field pending, and the value's data call writes it as the field lays it
+/// down (`TapeWriter`'s keyed values). When the value is in the literal and the field's
+/// encoding fixes what that call writes — a boolean's word, a tagged value's `true` / `false` /
+/// `null` tag, a keyword's index in the field's own vocabulary, a `null` field's nothing, a
+/// nullable ref's `null`, a nullable record's `null` record ([`fold_value`]) — the words are
+/// known here, from the field the key resolved to, so the pair needs no pending field at run
+/// time: the sink sets the presence bits and appends the words. Every other pair (a value the
+/// field could not hold, which the replay refuses; a value the next data call writes) stays a
+/// [`LitOp::Key`] and its value, replayed as before. `N` must be `literal_len(lit)`.
+#[must_use]
+pub const fn literal_ops_folded<const N: usize>(
+    start: Option<u16>,
+    lit: &'static str,
+) -> Folded<N> {
+    fold(literal_ops(start, lit))
+}
+
+/// The folding [`literal_ops_folded`] states, over ops already read.
+const fn fold<const N: usize>(ops: [LitOp; N]) -> Folded<N> {
+    let mut out = [LitOp::Close; N];
+    let mut m = 0;
+    let mut i = 0;
+    while i < N {
+        if i + 1 < N
+            && let LitOp::Key { entry, field } = ops[i]
+            && let Some((n, w)) = fold_value(field, ops[i + 1])
+        {
+            let bits = if field.bit == super::NO_BIT {
+                0
+            } else {
+                1u32 << field.bit
+            };
+            // the previous op a run of the same entry with room for these words: extend it
+            if m > 0
+                && let LitOp::Words {
+                    entry: run_entry,
+                    n: run_n,
+                    bits: run_bits,
+                    words: mut run_words,
+                } = out[m - 1]
+                && run_entry == entry
+                && run_n as usize + n <= FOLD_WORDS
+            {
+                let mut k = 0;
+                while k < n {
+                    run_words[run_n as usize + k] = w[k];
+                    k += 1;
+                }
+                out[m - 1] = LitOp::Words {
+                    entry,
+                    n: run_n + n as u8,
+                    bits: run_bits | bits,
+                    words: run_words,
+                };
+            } else {
+                let mut words = [0; FOLD_WORDS];
+                words[0] = w[0];
+                words[1] = w[1];
+                out[m] = LitOp::Words {
+                    entry,
+                    n: n as u8,
+                    bits,
+                    words,
+                };
+                m += 1;
+            }
+            i += 2;
+            continue;
+        }
+        out[m] = ops[i];
+        m += 1;
+        i += 1;
+    }
+    Folded { ops: out, len: m }
+}
+
+/// The words a value `value` of field `field` lays down, when the field's encoding fixes them
+/// at build time: their count and the words — exactly what the sink's keyed value call writes
+/// under that pending field (`bool`, `null`, `t_keyword_id`). `None` for a pair the sink would
+/// refuse or whose words depend on run time.
+const fn fold_value(field: Field, value: LitOp) -> Option<(usize, [u32; 2])> {
+    use super::{NULL_REF, TAG_FALSE, TAG_NULL, TAG_TRUE};
+    match (field.enc, value) {
+        // `bool`: a boolean's word
+        (Enc::Boolean, LitOp::True) => Some((1, [1, 0])),
+        (Enc::Boolean, LitOp::False) => Some((1, [0, 0])),
+        // `bool` / `null`: a tagged value's tag, with no payload
+        (Enc::Value, LitOp::True) => Some((1, [TAG_TRUE, 0])),
+        (Enc::Value, LitOp::False) => Some((1, [TAG_FALSE, 0])),
+        (Enc::Value, LitOp::Null) => Some((1, [TAG_NULL, 0])),
+        // `t_keyword_id`: the index, when its vocabulary is the field's
+        (Enc::Keyword, LitOp::Keyword { vocab, index }) if vocab == field.aux => {
+            Some((1, [index, 0]))
+        }
+        // `null`: nothing for a `null` field, `NULL_REF` and its zero word for a nullable ref,
+        // the `null` record (one zero header word) for a record field
+        (Enc::Null, LitOp::Null) => Some((0, [0, 0])),
+        (Enc::RefNullable, LitOp::Null) => Some((2, [NULL_REF, 0])),
+        (Enc::Record, LitOp::Null) => Some((1, [0, 0])),
+        _ => None,
+    }
 }
 
 /// What the reader knows about one open level of the literal.
@@ -398,7 +569,11 @@ const fn string_end(b: &[u8], from: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tape::{Enc, entry_id, field_aux, keyword_id};
+    use crate::tape::shapes::ENTRIES;
+    use crate::tape::{Enc, SinkError, TapeSink, entry_id, field_aux, keyword_id};
+    use crate::{LeadingBom, LineRule, Wire, WireCoordinates, WireTables};
+
+    const COORDS: WireCoordinates = WireCoordinates::new(LineRule::Lf, LeadingBom::Elided);
 
     #[test]
     fn literal_reads_keys_values_and_records() {
@@ -440,5 +615,100 @@ mod tests {
 
         // the count reads no name
         assert_eq!(literal_len("}],\"x\":[]"), 5);
+    }
+
+    #[test]
+    fn folding_merges_a_run_of_one_entry() {
+        const E: Option<u16> = Some(entry_id("Property"));
+        const S: &str = ",\"method\":false,\"shorthand\":true,\"computed\":false,\"key\":";
+        const FOLDED: Folded<{ literal_len(S) }> = literal_ops_folded(E, S);
+        const OPS: [LitOp; FOLDED.count()] = FOLDED.trimmed();
+        assert!(matches!(
+            OPS,
+            [
+                LitOp::Words { n: 3, words: [0, 1, 0, _], .. },
+                LitOp::Key { field, .. },
+            ] if field.key == "key"
+        ));
+        assert_eq!(FOLDED.ops().len(), 2);
+    }
+
+    /// What `ops` writes on a fresh tape, into a record of entry `open`, after `before`.
+    fn replay(
+        open: u16,
+        before: &[LitOp],
+        ops: &[LitOp],
+        site: bool,
+    ) -> Result<Vec<u8>, SinkError> {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+        w.t_open(open);
+        w.t_lit(before);
+        if site {
+            w.t_lit_site(ops);
+        } else {
+            w.t_lit(ops);
+        }
+        w.t_close();
+        sink.finish_bytes()
+    }
+
+    /// The values a literal can hold that some field's encoding folds.
+    fn values(field: Field) -> [LitOp; 4] {
+        let keyword = LitOp::Keyword {
+            vocab: field.aux,
+            index: 0,
+        };
+        [LitOp::True, LitOp::False, LitOp::Null, keyword]
+    }
+
+    /// Every key of every entry, with each value its field folds, writes the tape its replay
+    /// writes — alone, after another folded key of its entry, and under the two writer bugs
+    /// the replay refuses it for (the open record another entry's, a key still pending), each
+    /// with the replay's first error.
+    #[test]
+    fn a_folded_pair_writes_what_its_replay_writes() {
+        let mut folded_pairs = 0;
+        for (index, entry) in ENTRIES.iter().enumerate() {
+            let e = index as u16;
+            let other = if e == 0 { 1 } else { 0 };
+            let mut prev: Option<[LitOp; 2]> = None;
+            for &field in entry.fields {
+                for value in values(field) {
+                    if fold_value(field, value).is_none() {
+                        continue;
+                    }
+                    folded_pairs += 1;
+                    let pair = [LitOp::Key { entry: e, field }, value];
+                    let folded = fold(pair);
+                    assert!(matches!(folded.ops(), [LitOp::Words { .. }]));
+                    let expect = replay(e, &[], &pair, false);
+                    assert!(expect.is_ok(), "{}.{} replays", entry.name, field.key);
+                    assert_eq!(replay(e, &[], folded.ops(), true), expect);
+                    assert_eq!(
+                        replay(other, &[], folded.ops(), true),
+                        replay(other, &[], &pair, false),
+                    );
+                    let pending = [LitOp::Key { entry: e, field }];
+                    assert_eq!(
+                        replay(e, &pending, folded.ops(), true),
+                        replay(e, &pending, &pair, false),
+                    );
+                    if let Some([k, v]) = prev {
+                        let run = [k, v, pair[0], pair[1]];
+                        let folded = fold(run);
+                        assert!(folded.count() <= 2);
+                        assert_eq!(
+                            replay(e, &[], folded.ops(), true),
+                            replay(e, &[], &run, false)
+                        );
+                    }
+                    prev = Some(pair);
+                }
+            }
+        }
+        assert!(folded_pairs > 0);
     }
 }

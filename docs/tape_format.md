@@ -220,10 +220,12 @@ wire, into `tsv_lang::tape::TapeSink` (crates/tsv_lang/CLAUDE.md §Modules, `tap
 body is mounted a second time with the tape as its sink, each site naming what its JSON literal
 means on the tape — `tsv_css` as a token spec per site, `tsv_ts` and `tsv_svelte` by handing the
 literal itself to a compile-time reader (`tsv_lang::tape::literal_ops`) that resolves its keys
-against the schema and leaves each value to the field its key declared — except where the
+against the schema and leaves each value to the field its key declared, except where the
 literal is one key whose value the next data call writes in its own encoding (a record or list it
 opens, a ref), which the site states instead (`keyed!`): the key's presence bit, resolved at
-build time, with nothing left pending. A keyword key is stated only through `keyword!`
+build time, with nothing left pending. A value the literal itself holds whose words its field
+fixes (a boolean, a tag, a keyword index, a `null`) is folded with its key at build time into the
+bits and words they lay down (`literal_ops_folded`). A keyword key is stated only through `keyword!`
 (`tsv_ts`'s `keyword_key!` for a hand-written site), beside the index whose vocabulary it reads
 from the key literal; a `keyed!` on one fails the build
 (crates/tsv_css/CLAUDE.md,

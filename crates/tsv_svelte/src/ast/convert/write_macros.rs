@@ -49,7 +49,10 @@ macro_rules! at {
 
 /// A literal's tape ops, in a `const`: its keys entry `$e`'s (`@gen E`: a const generic's;
 /// `@none`: a literal holding no key — one that holds a key fails the build). The text read is
-/// [`tape_text`]'s: a leading `,"type":"T"` of the named entry is checked and dropped.
+/// [`tape_text`]'s: a leading `,"type":"T"` of the named entry is checked and dropped. A literal
+/// holding a key is folded (`tsv_lang::tape::literal_ops_folded`: each key and the constant value
+/// after it become the words they lay down), trimmed to its folded op count where the entry is a
+/// literal.
 #[cfg_attr(
     not(feature = "_tape"),
     expect(unused_macros, reason = "expanded inside `tape!` alone")
@@ -58,14 +61,15 @@ macro_rules! lit_ops {
     ($e:literal, $s:expr) => {{
         const LIT_ENTRY: u16 = ::tsv_lang::tape::entry_id($e);
         const LIT_TEXT: &str = $crate::ast::convert::write_macros::tape_text(LIT_ENTRY, $s);
-        const LIT_OPS: [::tsv_lang::tape::LitOp; ::tsv_lang::tape::literal_len(LIT_TEXT)] =
-            ::tsv_lang::tape::literal_ops(Some(LIT_ENTRY), LIT_TEXT);
+        const LIT_FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(LIT_TEXT) }> =
+            ::tsv_lang::tape::literal_ops_folded(Some(LIT_ENTRY), LIT_TEXT);
+        const LIT_OPS: [::tsv_lang::tape::LitOp; LIT_FOLDED.count()] = LIT_FOLDED.trimmed();
         &LIT_OPS
     }};
     (@gen $e:ident, $s:expr) => {{
         const S: &str = $s;
         const N: usize = ::tsv_lang::tape::literal_len(S);
-        const { &::tsv_lang::tape::literal_ops::<N>(Some($e), S) }
+        const { &::tsv_lang::tape::literal_ops_folded::<N>(Some($e), S) }.ops()
     }};
     (@none $s:expr) => {{
         const S: &str = $s;
@@ -83,21 +87,21 @@ macro_rules! lit_ops {
 )]
 macro_rules! t_lit {
     ($w:ident, [$e:literal], $s:expr) => {
-        $w.t_lit(lit_ops!($e, $s))
+        $w.t_lit_site(lit_ops!($e, $s))
     };
     ($w:ident, [@ $g:ident], $s:expr) => {
-        $w.t_lit(lit_ops!(@gen $g, $s))
+        $w.t_lit_site(lit_ops!(@gen $g, $s))
     };
     ($w:ident, [@in $t:expr => $($c:literal)|+], $s:expr) => {{
         let t: u16 = $t;
         $(if t == entry!($c) {
-            $w.t_lit(lit_ops!($c, $s));
+            $w.t_lit_site(lit_ops!($c, $s));
         } else)+ {
             $w.t_wrong_entry();
         }
     }};
     ($w:ident, [], $s:expr) => {
-        $w.t_lit(lit_ops!(@none $s))
+        $w.t_lit_site(lit_ops!(@none $s))
     };
 }
 
@@ -217,7 +221,7 @@ macro_rules! head {
     (@keys $w:ident, $e:literal, $s:expr) => {{
         const HEAD_KEYS: &str = $s;
         if const { ::tsv_lang::tape::literal_len(HEAD_KEYS) != 0 } {
-            $w.t_lit(lit_ops!($e, HEAD_KEYS));
+            $w.t_lit_site(lit_ops!($e, HEAD_KEYS));
         }
     }};
 }
@@ -235,7 +239,7 @@ macro_rules! keys_span {
                 entry!($e),
                 lit_ops!($e, $crate::ast::convert::write_macros::tape_keys($s)),
             ));
-            $w.t_lit(ops);
+            $w.t_lit_site(ops);
         }
         json_only! { $w.raw($s); }
         $w.span_start_end($ctx.positions, $start, $end);
@@ -248,7 +252,7 @@ macro_rules! open_keys {
     ($w:ident, $e:literal, $s:literal) => {{
         tape! {
             $w.t_open(entry!($e));
-            $w.t_lit(lit_ops!($e, $crate::ast::convert::write_macros::tape_open($s)));
+            $w.t_lit_site(lit_ops!($e, $crate::ast::convert::write_macros::tape_open($s)));
         }
         json_only! { $w.raw($s); }
     }};

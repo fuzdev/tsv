@@ -26,7 +26,10 @@
 //! that would decode to another tree is never handed out.
 
 #[cfg(feature = "_tape_literals")]
-use super::{Enc, Field, LitOp, TAG_FALSE, TAG_NULL, TAG_NUMBER, TAG_OBJECT, TAG_STRING, TAG_TRUE};
+use super::{
+    Enc, FOLD_WORDS, Field, LitOp, TAG_FALSE, TAG_NULL, TAG_NUMBER, TAG_OBJECT, TAG_STRING,
+    TAG_TRUE,
+};
 use super::{HEADER_WORDS, MAGIC, NO_BIT, NULL_REF, header_of, shapes};
 use crate::{LeadingBom, SpanWords, WirePositions, WireSink, leading_bom_len};
 
@@ -804,9 +807,63 @@ impl TapeWriter<'_> {
         }
     }
 
-    /// A literal's ops (`tape::literal_ops`), in order. One shared interpreter, out of line: a
-    /// site hands it its constant ops, so a tape copy's site is one call (inlined per site, the
-    /// loop and its match were not folded away and every site carried them).
+    /// A literal site's ops (`tape::literal_ops_folded`, or `tape::literal_ops` for a literal
+    /// holding no key): a site whose ops are one key, or one folded run of keys and their
+    /// values, calls that op's body ([`Self::t_key`], [`Self::t_words`]) directly; any other
+    /// site calls the interpreter ([`Self::t_lit`]). The ops are the site's constant, so the
+    /// test and the match fold away and each site is one call either way.
+    #[cfg(feature = "_tape_literals")]
+    #[expect(
+        clippy::inline_always,
+        reason = "a site's constant ops must fold the dispatch away: one call per site"
+    )]
+    #[inline(always)]
+    pub fn t_lit_site(&mut self, ops: &[LitOp]) {
+        if let [op] = ops {
+            match *op {
+                LitOp::Key { entry, field } => return self.t_key(entry, field),
+                LitOp::Words {
+                    entry,
+                    n,
+                    bits,
+                    words,
+                } => return self.t_words(entry, bits, n, words),
+                _ => {}
+            }
+        }
+        self.t_lit(ops);
+    }
+
+    /// A folded run of keys of entry `entry` and their constant values (`LitOp::Words`,
+    /// `tape::literal_ops_folded`): presence bits `bits` on the open record, then
+    /// `words[..n]`. What the replay of each key and its value writes — the fold took each
+    /// value's words from its field, as the keyed value call would under that pending field —
+    /// with the replay's checks kept, in every build: the open record must be `entry`'s
+    /// ([`SinkError::Name`], as [`Self::t_key`] checks each key), and no field may be pending
+    /// ([`SinkError::Unbalanced`], as [`Self::t_field`] checks), in that order, so the first
+    /// error a tape reports is the replay's. A run leaves no field pending, as its last value
+    /// would have.
+    #[cfg(feature = "_tape_literals")]
+    #[inline(never)]
+    pub fn t_words(&mut self, entry: u16, bits: u32, n: u8, words: [u32; FOLD_WORDS]) {
+        #[cfg(debug_assertions)]
+        self.stated_value(None);
+        match self.sink.frames.last_mut() {
+            // an entry is below `OBJECT`, so this is `top_entry() == Some(entry)`
+            Some(f) if f.entry == entry => f.mask |= bits,
+            _ => self.fail(SinkError::Name),
+        }
+        if self.pending.is_some() {
+            self.fail(SinkError::Unbalanced);
+            // the replay's next key would have overwritten it and its value consumed it
+            self.pending = None;
+        }
+        self.sink.tape.extend_from_slice(&words[..usize::from(n)]);
+    }
+
+    /// A literal's ops (`tape::literal_ops`, folded or not), in order. One shared interpreter,
+    /// out of line: a site hands it its constant ops, so a tape copy's site is one call (inlined
+    /// per site, the loop and its match were not folded away and every site carried them).
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
     pub fn t_lit(&mut self, ops: &[LitOp]) {
@@ -824,6 +881,12 @@ impl TapeWriter<'_> {
                 LitOp::Int(n) => self.u32(n),
                 LitOp::ListOpen => self.t_list_open(),
                 LitOp::ListClose => self.t_list_close(),
+                LitOp::Words {
+                    entry,
+                    n,
+                    bits,
+                    words,
+                } => self.t_words(entry, bits, n, words),
             }
         }
     }

@@ -22,7 +22,10 @@ mod literal;
 #[cfg(feature = "_json")]
 mod sink;
 #[cfg(feature = "_tape_literals")]
-pub use literal::{LitOp, literal_len, literal_ops, stated_key, stated_keyword, stated_vocab};
+pub use literal::{
+    FOLD_WORDS, Folded, LitOp, literal_len, literal_ops, literal_ops_folded, stated_key,
+    stated_keyword, stated_vocab,
+};
 #[cfg(feature = "_json")]
 pub use sink::{SinkError, TapeSink, TapeWriter};
 
