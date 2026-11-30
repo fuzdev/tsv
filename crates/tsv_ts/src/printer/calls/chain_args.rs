@@ -29,12 +29,13 @@ use super::arg_wrapping::{
     arrow_body_tail_has_comments, arrow_hug_refused_by_comments, build_args_split_last,
     build_arrow_gap_break_multi_arg_doc, build_arrow_gap_break_single_arg_doc, build_arrow_sig_doc,
     build_break_body_ladder, build_expand_first_arg_doc, build_expand_last_obj_array_doc,
-    build_flat_params_arg_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
-    build_printed_argument_doc, build_single_arrow_hug_doc, build_ternary_arrow_hug_ladder,
-    classify_chain_arg, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
-    last_two_args_same_type, prebuild_expand_last_break_body, prebuild_expand_last_obj_array_body,
-    prepend_arrow_body_comments, prepend_hugged_arrow_body_comments, should_expand_first_arg,
-    sole_template_on_its_own_line, try_hook_deps_args_doc,
+    build_flat_params_arg_doc, build_hook_deps_args_doc, build_hugged_arrow_sig_doc,
+    build_joined_argument_doc, build_printed_argument_doc, build_single_arrow_hug_doc,
+    build_ternary_arrow_hug_ladder, classify_chain_arg, first_arg_signature_refuses_expand_first,
+    last_arg_arrow_gap_break, last_two_args_same_type, prebuild_expand_last_break_body,
+    prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
+    prepend_hugged_arrow_body_comments, should_expand_first_arg, sole_template_on_its_own_line,
+    takes_hook_deps_layout,
 };
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind};
@@ -477,14 +478,8 @@ fn build_call_args_doc_for_chain_impl(
     // above `anyArgEmptyLine` and every specialized layout, and above the chain's own
     // forced expansion (prettier's member-chain printer reprints the group's arguments
     // through the same function, so the shape wins there too).
-    if let Some(doc) = try_hook_deps_args_doc(
-        printer,
-        arguments,
-        paren_open,
-        span.end,
-        call_has_comments,
-        prefix,
-    ) {
+    if takes_hook_deps_layout(printer, arguments, paren_open, span.end, call_has_comments) {
+        let doc = build_hook_deps_args_doc(printer, arguments, paren_open, prefix);
         return with_chain_head(printer.d(), head, doc);
     }
 

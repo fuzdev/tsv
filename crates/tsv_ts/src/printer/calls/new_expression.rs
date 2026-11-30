@@ -16,10 +16,10 @@ use super::arg_wrapping::{
     build_args_joined_with_comments, build_arrow_call_body_states,
     build_arrow_gap_break_single_arg_doc, build_arrow_hug_printed_doc, build_arrow_sig_doc,
     build_call_args_expanded, build_call_args_with_blank_lines, build_empty_args_doc,
-    build_expand_first_arg_doc, build_printed_argument_doc, build_single_arrow_hug_doc,
-    build_single_container_arg_doc, build_ternary_arrow_hug_ladder, could_expand_arrow_chain,
-    first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
-    prebuild_expand_last_break_body, should_expand_first_arg, try_hook_deps_args_doc,
+    build_expand_first_arg_doc, build_hook_deps_args_doc, build_printed_argument_doc,
+    build_single_arrow_hug_doc, build_single_container_arg_doc, build_ternary_arrow_hug_ladder,
+    could_expand_arrow_chain, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
+    prebuild_expand_last_break_body, should_expand_first_arg, takes_hook_deps_layout,
     try_hug_multiline_template_arg, wrap_call_with_hard_breaks_paren_line,
     wrap_call_with_soft_breaks, wrap_call_with_will_break_guard,
 };
@@ -307,15 +307,15 @@ impl<'a> Printer<'a> {
         // asks, and `new` shares that printer, so a `new` written in the shape takes it too.
         // Above `anyArgEmptyLine`, so an author blank between the callback and the deps
         // array collapses here rather than forcing the arguments out.
-        if let Some(doc) = try_hook_deps_args_doc(
+        if takes_hook_deps_layout(
             self,
             arguments,
             paren_open,
             new_expr_span.end,
             new_has_comments,
-            d.concat(&[callee_with_types, d.text("(")]),
         ) {
-            return doc;
+            let opener = d.concat(&[callee_with_types, d.text("(")]);
+            return build_hook_deps_args_doc(self, arguments, paren_open, opener);
         }
 
         // Prettier's `anyArgEmptyLine` — `new` shares `printCallArguments` with a plain call,

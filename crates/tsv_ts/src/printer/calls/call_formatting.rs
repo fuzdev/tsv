@@ -20,10 +20,11 @@ use super::arg_wrapping::{
     arrow_hug_refused_by_comments, build_arrow_call_body_states,
     build_arrow_gap_break_single_arg_doc, build_arrow_hug_printed_doc, build_arrow_sig_doc,
     build_call_args_expanded, build_call_args_with_blank_lines, build_empty_args_doc,
-    build_expand_first_arg_doc, build_joined_argument_doc, build_printed_argument_doc,
-    build_single_arrow_hug_doc, build_single_container_arg_doc, build_ternary_arrow_hug_ladder,
-    could_expand_arrow_chain, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
-    prebuild_expand_last_break_body, should_expand_first_arg, try_hook_deps_args_doc,
+    build_expand_first_arg_doc, build_hook_deps_args_doc, build_joined_argument_doc,
+    build_printed_argument_doc, build_single_arrow_hug_doc, build_single_container_arg_doc,
+    build_ternary_arrow_hug_ladder, could_expand_arrow_chain,
+    first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
+    prebuild_expand_last_break_body, should_expand_first_arg, takes_hook_deps_layout,
     try_hug_multiline_template_arg, wrap_call_with_soft_breaks, wrap_call_with_will_break_guard,
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
@@ -446,15 +447,9 @@ fn build_call_args_doc(
     // Prettier's React-hook deps-array layout — the FIRST thing `printCallArguments` asks,
     // above `anyArgEmptyLine` and every specialized layout, so an author blank between the
     // callback and the deps array collapses here rather than forcing the arguments out.
-    if let Some(doc) = try_hook_deps_args_doc(
-        printer,
-        arguments,
-        paren_open,
-        span.end,
-        call_has_comments,
-        d.concat(&[callee, d.text("(")]),
-    ) {
-        return doc;
+    if takes_hook_deps_layout(printer, arguments, paren_open, span.end, call_has_comments) {
+        let opener = d.concat(&[callee, d.text("(")]);
+        return build_hook_deps_args_doc(printer, arguments, paren_open, opener);
     }
 
     // A trailing LINE comment on an argument (`fn(a, // c⏎ b)`) rules out every layout

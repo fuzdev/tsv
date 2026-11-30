@@ -793,38 +793,40 @@ pub(super) fn build_args_split_last(
     (head_parts, last_arg_doc, all_args_broken)
 }
 
-/// Prettier's React-hook deps-array layout when the arguments are that shape, else `None`
-/// — the SHAPE question ([`super::arg_predicates::is_react_hook_call_with_deps_array`]),
-/// its comment conjunct, and the doc, as one seam. Every call-like printer asks it as its
-/// first argument-layout question, since that is where `printCallArguments` asks it: above
-/// `anyArgEmptyLine` and above every specialized layout.
+/// Whether the arguments take prettier's React-hook deps-array layout
+/// ([`build_hook_deps_args_doc`]) — the SHAPE question
+/// ([`super::arg_predicates::is_react_hook_call_with_deps_array`]) and its comment conjunct.
+/// Every call-like printer asks it as its first argument-layout question, since that is
+/// where `printCallArguments` asks it: above `anyArgEmptyLine` and above every specialized
+/// layout. A question apart from the doc, so a call or `new` builds its opener only on a
+/// yes: almost every call declines, and a built opener would sit unrendered in the arena.
 ///
 /// `has_comments` is the caller's whole-argument-window gate, so a comment-free call never
-/// pays the per-gap scan. `opener` carries the callee-and-`(` for a call or `new` and the
-/// chain's own `(` / `?.(`.
+/// pays the per-gap scan.
 ///
 /// `import(…)` cannot use this — its AST carries `source` + `options` rather than a slice —
 /// and asks [`super::arg_predicates::is_hook_callback_with_deps`] with its own two
 /// expressions instead.
-pub(super) fn try_hook_deps_args_doc(
+pub(super) fn takes_hook_deps_layout(
     printer: &Printer<'_>,
     args: &[ast::ExprId],
     paren_open: u32,
     call_end: u32,
     has_comments: bool,
-    opener: DocId,
-) -> Option<DocId> {
+) -> bool {
     is_react_hook_call_with_deps_array(printer.view, args, || {
         has_comments && any_arg_gap_has_comment_on_page(args, printer, paren_open, call_end)
     })
-    .then(|| build_hook_deps_args_doc(printer, args, paren_open, opener))
 }
 
-/// The flat layout itself: every argument on the callee's line, joined by `", "`, inside no
-/// group of its own — prettier builds literally `["(", …, ", ", …, ")"]` there. Nothing here
-/// can break, so the callback's block body and the deps array break on their own groups and
-/// the call never wraps around them.
-fn build_hook_deps_args_doc(
+/// The layout [`takes_hook_deps_layout`] answers for: every argument on the callee's line,
+/// joined by `", "`, inside no group of its own — prettier builds literally
+/// `["(", …, ", ", …, ")"]` there. Nothing here can break, so the callback's block body and
+/// the deps array break on their own groups and the call never wraps around them. `prefix`
+/// carries the callee-and-`(` for a call or `new` and the chain's own `(` / `?.(`.
+///
+/// ⚠️ Call only on a yes: it emits no gap comment, so an unguarded caller would drop one.
+pub(super) fn build_hook_deps_args_doc(
     printer: &Printer<'_>,
     args: &[ast::ExprId],
     paren_open: u32,
