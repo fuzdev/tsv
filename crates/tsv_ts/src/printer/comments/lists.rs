@@ -337,13 +337,15 @@ impl<'a> Printer<'a> {
                     // The leading half is shared; only the glue half differs. An item
                     // *after* the comment shares its line when the comment's end and the
                     // item's start match (`/* c */ item`); such a comment leads that item
-                    // inline and forces nothing. `is_same_line` must take its earlier
-                    // position first — the helper returns false for out-of-order args.
+                    // inline and forces nothing.
                     StandaloneGlue::ItemStart => {
-                        !self.comment_follows_content_on_its_line(c)
-                            && !item_spans
-                                .iter()
-                                .any(|s| self.is_same_line(c.span.end, s.start))
+                        // Only the nearest item past the comment can share its line.
+                        !self.comment_follows_content_on_its_line(c) && {
+                            let next = item_spans.partition_point(|s| s.start < c.span.end);
+                            !item_spans
+                                .get(next)
+                                .is_some_and(|s| self.is_same_line(c.span.end, s.start))
+                        }
                     }
                 }
             })

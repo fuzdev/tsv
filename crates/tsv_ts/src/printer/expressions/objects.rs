@@ -173,7 +173,7 @@ impl<'a> Printer<'a> {
                             && !self.comment_in_property_key_colon_gap(obj, c.span)
                             && self.block_comment_owns_its_line(
                                 c,
-                                property_spans.iter().any(|s| s.start >= c.span.end),
+                                property_spans.last().is_some_and(|s| s.start >= c.span.end),
                             )
                     }),
             }
