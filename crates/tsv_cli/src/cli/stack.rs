@@ -44,8 +44,8 @@ const PANIC_EXIT_CODE: i32 = 101;
 /// Workers per logical CPU an explicit `--jobs` is held to.
 ///
 /// Four is far past anything tsv's workloads can *use*: the format pool's own default
-/// (`pool::default_jobs`) deliberately lands **below** the logical count,
-/// because the per-file work is memory-bound. So this is not a tuning knob — it is loose enough that no
+/// (`pool::default_jobs`) deliberately lands at or **below** the logical count, because the
+/// per-file work is memory-bound. So this is not a tuning knob — it is loose enough that no
 /// deliberate over-subscription (a slow filesystem, a shared machine, a bench sweep
 /// comparing widths) reaches it, and tight enough that a mistyped number cannot ask the
 /// OS for every task slot it will give.

@@ -21,12 +21,11 @@ use std::thread;
 /// workload does not scale onto SMT siblings: the per-file work is memory-bound, so a
 /// sibling thread adds far less than a core.
 ///
-/// `min(logical, ceil(1.5 × physical))` is the width with the lowest worst-case
-/// regret over the machine shapes measured (SMT siblings masked off with `taskset`). Note
-/// what it does *not* do: on a machine without SMT it returns
-/// `available_parallelism()` unchanged, and so does any platform where the sibling
-/// count is unreadable — the cap can only lower the worker count, never raise it,
-/// so the fallback everywhere else is exactly today's behavior.
+/// `min(logical, ceil(1.5 × physical))` gives up a little wall time against one worker per
+/// logical CPU for a larger saving in CPU time and memory: the siblings past it cost
+/// several times what they buy. Note what it does *not* do: on a machine without SMT it
+/// returns `available_parallelism()` unchanged, and so does any platform where the sibling
+/// count is unreadable — the cap can only lower the worker count, never raise it.
 pub(crate) fn default_jobs() -> usize {
     let logical = thread::available_parallelism().map_or(1, NonZeroUsize::get);
     // One read, not one per CPU: SMT width is uniform on every machine that has it

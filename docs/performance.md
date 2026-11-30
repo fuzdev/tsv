@@ -1330,8 +1330,13 @@ siblings are paired (`/sys/devices/system/cpu/cpuN/topology/thread_siblings_list
 smaller one — no root needed. `available_parallelism()` reads `sched_getaffinity`, so tsv's own
 default worker count follows the mask; confirm that before trusting a sweep (under `-c 0,2` the
 default run should match `--jobs 2`). Score a candidate default by its **worst case across
-corpora**, not its best: the optimum width differs by repo shape — a large
-tree where discovery dominates against a flat repo of the same file count.
+corpora**, not its best — the optimum width differs by repo shape — and by its CPU time and memory
+beside the wall: a wider pool can buy a little wall with a lot of both.
+
+**One directory listing order is one draw.** The pool claims files in the order the filesystem lists
+them, which is arbitrary, and reshuffling it moves an unchanged binary by several percent on some
+trees. A same-binary null in that one order cannot see it. Grade a change to discovery or claiming
+over many shuffled listings, the same shuffle in both arms.
 
 ### Before optimizing a scan, print what it finds
 
