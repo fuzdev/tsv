@@ -28,6 +28,20 @@
 			color: red;
 		}
 	}
+	/* two hyphens are ident content, so a number behind them abuts the ident or unit they are
+	in, and the number ahead of it normalizes */
+	@import 'a' supports(b: 1px--.50);
+	@custom-media --b (b: 1px--.50);
+	@media (a: --.50) and (b: --1.0) and (c: 1--.50) and (d: 1px--.50) and (e: 1px--1.50) {
+		e {
+			color: red;
+		}
+	}
+	@supports (a: --.50) and (b: --1.0) and (c: 1--.50) and (d: 1px--.50) and (e: 1px--1.50) {
+		e {
+			color: red;
+		}
+	}
 	/* a number a unit abuts is the unit's tail */
 	@media (a: 1px.5) and (b: 1a.50) {
 		e {

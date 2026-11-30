@@ -108,9 +108,10 @@ pub(crate) enum ValueReader {
 /// tokens). Such a pair is copied verbatim, unit included. A number **another number** abuts
 /// (`1.0.0`, `5e0.5`, `1..5`) is copied verbatim too, the whole run of them, since its canonical
 /// form can end where the next one would join it
-/// ([`joins_number`](crate::number::joins_number)). A number's unit absorbs on both paths, where
-/// prettier's media regex re-splits at the second number (`1a` + `.50` → `1a0.5`): a
-/// token-stream change tsv does not follow.
+/// ([`joins_number`](crate::number::joins_number)). A number's unit absorbs on both paths, and so
+/// do two hyphens, ident content anywhere but in a `<!--` (`--` + `.50` → `--0` + `.5`), save
+/// those the media path's `$` / `@` run takes; prettier's media regex re-splits at the second
+/// number (`1a` + `.50` → `1a0.5`), a token-stream change tsv does not follow.
 /// *Which* other runs count is the second place the paths part. On the value path a word is one token through to its end, so an
 /// ident, a `#`-token and a number's own unit all absorb. ⚠️ "Through to its end" is not a
 /// character class, and this module's is too narrow twice over: postcss-values-parser's
@@ -472,6 +473,10 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // A `.` that heads no number joins one that abuts it (`..5`): its leading zero
             // would make the two a number of their own.
             '.' => prev_run_absorbs_digit = true,
+            // A `-` that heads no number, so one abutting it opens with a `-` of its own (or a
+            // `+`, which joins nothing): two hyphens, ident content anywhere but in a `<!--`
+            // (§4.3.9), and the number is the tail of the ident or unit they are in (`1px--.50`).
+            '-' => prev_run_absorbs_digit = true,
             _ => {}
         }
         out.push(ch);
@@ -1935,6 +1940,28 @@ mod tests {
         ] {
             assert_eq!(value(text), text);
             assert_eq!(media(text), text);
+        }
+        // Two hyphens absorb the number behind them on both.
+        for text in [
+            "(a: --.50)",
+            "(a: --1.0)",
+            "(a: 1--.50)",
+            "(a: 1px--.50)",
+            "(a: 1px---1.0)",
+            "(a: f()--.50)",
+        ] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        // The number ahead of them ends at its unit, and one hyphen is a sign.
+        for (text, expected) in [
+            ("(a: 1.0px--.50)", "(a: 1px--.50)"),
+            ("(a: 1.0px -.50)", "(a: 1px -0.5)"),
+            ("(a: 1.0 - -.50)", "(a: 1 - -0.5)"),
+            ("(a: -/* c */-.50)", "(a: -/* c */-0.5)"),
+        ] {
+            assert_eq!(value(text), expected);
+            assert_eq!(media(text), expected);
         }
         assert_eq!(value("(a: 1.0.0 1.0)"), "(a: 1.0.0 1)");
         assert_eq!(media("(a: 1.0.0,1.0)"), "(a: 1.0.0,1)");

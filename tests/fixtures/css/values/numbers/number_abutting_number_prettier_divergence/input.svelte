@@ -31,6 +31,15 @@
 		q: /* c */ 5e0e1;
 		r: f(/* c */ 1.0.0);
 		r: f(/* c */ 1..5);
+		/* two hyphens are ident content, so a number behind them abuts the ident or unit they
+		are in, and the number ahead of it normalizes */
+		r: --.50;
+		r: /* c */ --.50;
+		r: /* c */ --1.0;
+		r: /* c */ 1--.50;
+		r: /* c */ 1px--.50;
+		r: /* c */ 1px--1.0;
+		r: f(/* c */ 1px--.50);
 		/* version-like custom properties */
 		--a: 1.0.0;
 		--b: 1.10.0;
