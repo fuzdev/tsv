@@ -30,8 +30,7 @@ visible unformatted bytes.
 ## Reason
 
 Honoring a directive only in the position that unambiguously precedes its target
-keeps the binding local and predictable; trailing usage does not appear in real
-corpora, only in prettier's own test suite. The rule is placement-only and uniform
+keeps the binding local and predictable. The rule is placement-only and uniform
 across every member list (Rule A), so the tuple family behaves exactly like the
 union/intersection families.
 

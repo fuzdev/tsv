@@ -12,8 +12,7 @@ prettier-stable form (`a:   1` kept frozen); tsv normalizes it to
 ## Reason
 
 The placement rule is total and exception-free: a directive freezes the
-following construct only when it is alone on its line. Trailing usage does not
-appear in real corpora, and an inert trailing directive can never silently
-misbind to an adjacent member.
+following construct only when it is alone on its line. An inert trailing
+directive can never silently misbind to an adjacent member.
 
 See [conformance_prettier_ignore.md §Format-ignore directive](../../../../../../docs/conformance_prettier_ignore.md#format-ignore-directive).
