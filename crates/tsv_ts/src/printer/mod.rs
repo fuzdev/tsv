@@ -3136,10 +3136,13 @@ impl<'a> Printer<'a> {
                 continue;
             }
 
-            // Skip comments that are inside an element (they belong to that element, not this list)
-            let inside_element = items
-                .iter()
-                .any(|e| get_printed_span(e).contains(comment.span));
+            // Skip comments that are inside an element (they belong to that element, not this list).
+            // Items are in source order and disjoint, so only the last one starting at or
+            // before the comment can hold it — a search, not a scan, since both the comments
+            // and the items can be many (a generated table with a comment per row).
+            let after = items.partition_point(|e| get_printed_span(e).start <= comment.span.start);
+            let inside_element =
+                after > 0 && get_printed_span(&items[after - 1]).contains(comment.span);
             if inside_element {
                 continue;
             }
@@ -3156,9 +3159,8 @@ impl<'a> Printer<'a> {
             // the only thing that ever distinguished them — authorship no reader could
             // see.
             let element_follows = items
-                .iter()
-                .map(|e| get_printed_span(e).start)
-                .any(|start| start >= comment.span.end);
+                .last()
+                .is_some_and(|e| get_printed_span(e).start >= comment.span.end);
 
             if self.block_comment_owns_its_line(comment, element_follows) {
                 return true;

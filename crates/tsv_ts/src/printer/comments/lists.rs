@@ -330,7 +330,8 @@ impl<'a> Printer<'a> {
                     StandaloneGlue::Source => {
                         // `>=` for the same reason the bracket list takes it: an item
                         // glued to the comment starts exactly where it ends.
-                        let item_follows = item_spans.iter().any(|s| s.start >= c.span.end);
+                        // Items are in source order, so the last one answers for all.
+                        let item_follows = item_spans.last().is_some_and(|s| s.start >= c.span.end);
                         self.block_comment_owns_its_line(c, item_follows)
                     }
                     // The leading half is shared; only the glue half differs. An item
