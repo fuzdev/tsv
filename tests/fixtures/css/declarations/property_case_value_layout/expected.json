@@ -1,0 +1,157 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 482,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 473,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 89,
+							"end": 127,
+							"property": "grid-template-areas",
+							"value": "'a b'\n\t\t\t'c d'"
+						},
+						{
+							"type": "Declaration",
+							"start": 131,
+							"end": 172,
+							"property": "grid-template-rows",
+							"value": "[a] 1fr\n\t\t\t[b] 2fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 176,
+							"end": 208,
+							"property": "grid-template",
+							"value": "'a b'\n\t\t\t'c d'"
+						},
+						{
+							"type": "Declaration",
+							"start": 212,
+							"end": 235,
+							"property": "grid",
+							"value": "'a b'\n\t\t\t'c d'"
+						},
+						{
+							"type": "Declaration",
+							"start": 239,
+							"end": 255,
+							"property": "font",
+							"value": "12px/1.5 a"
+						},
+						{
+							"type": "Declaration",
+							"start": 259,
+							"end": 278,
+							"property": "font",
+							"value": "calc(1px)/2 a"
+						},
+						{
+							"type": "Declaration",
+							"start": 282,
+							"end": 300,
+							"property": "font",
+							"value": "var(--a)/1 b"
+						},
+						{
+							"type": "Declaration",
+							"start": 304,
+							"end": 320,
+							"property": "grid-area",
+							"value": "a / b"
+						},
+						{
+							"type": "Declaration",
+							"start": 398,
+							"end": 417,
+							"property": "--GRID",
+							"value": "'a b' 'c d'"
+						},
+						{
+							"type": "Declaration",
+							"start": 421,
+							"end": 444,
+							"property": "--FONT",
+							"value": "calc(1px) / 2 a"
+						},
+						{
+							"type": "Declaration",
+							"start": 448,
+							"end": 469,
+							"property": "--Font",
+							"value": "calc(1px)/2 a"
+						}
+					]
+				},
+				"start": 9,
+				"end": 473
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a property name is case-insensitive, so its value's layout is too ",
+				"start": 15,
+				"end": 86
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property's name is case-sensitive and names no shorthand ",
+				"start": 324,
+				"end": 395
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 474,
+			"styles": "\n\ta {\n\t\t/* a property name is case-insensitive, so its value's layout is too */\n\t\tgrid-template-areas:\n\t\t\t'a b'\n\t\t\t'c d';\n\t\tgrid-template-rows:\n\t\t\t[a] 1fr\n\t\t\t[b] 2fr;\n\t\tgrid-template:\n\t\t\t'a b'\n\t\t\t'c d';\n\t\tgrid:\n\t\t\t'a b'\n\t\t\t'c d';\n\t\tfont: 12px/1.5 a;\n\t\tfont: calc(1px)/2 a;\n\t\tfont: var(--a)/1 b;\n\t\tgrid-area: a / b;\n\t\t/* a custom property's name is case-sensitive and names no shorthand */\n\t\t--GRID: 'a b' 'c d';\n\t\t--FONT: calc(1px) / 2 a;\n\t\t--Font: calc(1px)/2 a;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 483,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

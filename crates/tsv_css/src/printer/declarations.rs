@@ -122,9 +122,10 @@ pub(super) fn list_has_closing_comma(source: &str, values: &[CssValue], list_end
 ///
 /// `getPropOfDeclNode` reaches for the enclosing declaration's property from inside the
 /// value walk; tsv sets it on the printer for the declaration's duration instead
-/// (`Printer::value_scope`).
+/// (`Printer::value_scope`). A standard property's name is ASCII case-insensitive, and
+/// prettier lowercases it before it asks; a custom property answers to its `--` alone.
 fn property_is_font_shorthand(property: &str) -> bool {
-    property == "font" || property.starts_with("--")
+    property.eq_ignore_ascii_case("font") || property.starts_with("--")
 }
 
 /// Walk an important declaration's tail — from the value's end to its `;`/`}` — and
@@ -1263,9 +1264,17 @@ impl<'a> Printer<'a> {
     }
 
     /// Is this the `grid` shorthand or a `grid-template*` property — the properties whose
-    /// value prettier lays out by the author's source lines (`grid_multirow_plan`)?
+    /// value prettier lays out by the author's source lines (`grid_multirow_plan`)? A
+    /// property's name is ASCII case-insensitive, so any casing is that property. So is an
+    /// escape-spelled one (`\67 rid-template-areas`): the caller hands the decoded name, and
+    /// an escape spells the same identifier (css-syntax-3 §4.3.7).
     fn is_grid_row_property(property: &str) -> bool {
-        property == "grid" || property.starts_with("grid-template")
+        let name = property.as_bytes();
+        matches!(name.first(), Some(b'g' | b'G'))
+            && (name.eq_ignore_ascii_case(b"grid")
+                || name
+                    .get(.."grid-template".len())
+                    .is_some_and(|head| head.eq_ignore_ascii_case(b"grid-template")))
     }
 
     /// The declaration doc of a value that breaks **after the colon** given its fill: `:` +
