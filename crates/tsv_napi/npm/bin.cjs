@@ -12,20 +12,20 @@
  *
  * The binary is resolved from this package's own optionalDependency, never
  * from PATH, and the probe never loads the addon — the resolve and probe cost
- * ~1 ms. The dispatcher as a whole costs ~10 ms over a bare `node -e ""`
- * (the ES-module entry and the `node:` imports below, then the resolve and the
- * spawn), so `tsv` through this bin is the raw binary plus ~30 ms: Node's own
- * ~20 ms startup and that.
+ * ~1 ms. CommonJS, unlike the rest of the package, because an ES-module entry
+ * costs ~2 ms of every run's startup.
+ *
+ * Where the runtime can, the binary REPLACES this process (`process.execve`), so a
+ * signal sent to this pid reaches the CLI and no Node sits beside it; elsewhere it
+ * runs as a child whose exit this process forwards — and a child this process leaves
+ * behind when a signal ends it alone.
  */
 
-import { spawnSync } from 'node:child_process';
-import { existsSync, writeSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { constants } from 'node:os';
-import { dirname, join } from 'node:path';
-import { platform_triple } from './platform.js';
+'use strict';
 
-const require = createRequire(import.meta.url);
+const { existsSync, writeSync } = require('node:fs');
+const { dirname, join } = require('node:path');
+const { platform_triple } = require('./platform.cjs');
 
 /** The platform package's native CLI binary, or undefined (unsupported
  * platform, or a platform package without the binary). */
@@ -40,13 +40,20 @@ const native_cli_path = () => {
 	return existsSync(bin) ? bin : undefined;
 };
 
-const bin = native_cli_path();
-if (bin === undefined) {
-	// no binary to dispatch to — run the JS mirror (which reports the
-	// unsupported platform via the loader's own error if the whole platform
-	// package is absent)
-	await import('./cli.js');
-} else {
+/** Whether a failed `process.execve` throws, so the spawn below can still serve the run.
+ * Node aborts the process on one before 26.1, and Windows has no `execve` at all. */
+const execve_throws = () => {
+	if (process.platform === 'win32' || typeof process.execve !== 'function') return false;
+	const [major, minor] = process.versions.node.split('.').map(Number);
+	return major > 26 || (major === 26 && minor >= 1);
+};
+
+/** Run the JS mirror of the CLI. */
+const run_mirror = () => import('./cli.js');
+
+/** Run the binary as a child, and end as it ends. */
+const run_child = (bin) => {
+	const { spawnSync } = require('node:child_process');
 	const result = spawnSync(bin, process.argv.slice(2), { stdio: 'inherit' });
 	if (result.error) {
 		// present-but-unrunnable binary (lost executable bit, torn install) —
@@ -71,12 +78,14 @@ if (bin === undefined) {
 		} catch {
 			// a closed or unwritable stderr: the fallback below is the run's answer
 		}
-		await import('./cli.js');
-	} else if (result.signal) {
+		return run_mirror();
+	}
+	if (result.signal) {
 		// The child died by signal: re-raise it, so this process dies the same way. Not
 		// SIGUSR1, which starts Node's inspector instead; and a re-raise Node survives
 		// (SIGPIPE is ignored) or cannot make falls through to the shell's spelling of a
 		// signal death, 128 + its number — never exit 0.
+		const { constants } = require('node:os');
 		const number = constants.signals[result.signal];
 		if (result.signal !== 'SIGUSR1') {
 			try {
@@ -86,7 +95,24 @@ if (bin === undefined) {
 			}
 		}
 		process.exit(number === undefined ? 1 : 128 + number);
-	} else {
-		process.exit(result.status ?? 1);
 	}
+	process.exit(result.status ?? 1);
+};
+
+const bin = native_cli_path();
+if (bin === undefined) {
+	// no binary to dispatch to — run the JS mirror (which reports the
+	// unsupported platform via the loader's own error if the whole platform
+	// package is absent)
+	run_mirror();
+} else {
+	if (execve_throws()) {
+		try {
+			process.execve(bin, [bin, ...process.argv.slice(2)]);
+		} catch {
+			// an unrunnable binary, or a runtime that refuses the call: the spawn runs it
+			// or names why it can't
+		}
+	}
+	run_child(bin);
 }

@@ -5,12 +5,12 @@
  * for the parse family), so a process importing both loads the addon once.
  *
  * `.node` binaries have no ESM loader, so the addon is `require`d through `createRequire`
- * (oxc-parser's shape) — the only CommonJS left in the package.
+ * (oxc-parser's shape).
  */
 
 import { createRequire } from 'node:module';
 
-import { platform_triple } from './platform.js';
+import { platform_triple } from './platform.cjs';
 
 const require = createRequire(import.meta.url);
 

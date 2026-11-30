@@ -33,7 +33,8 @@
  * whole npm surface, which is what lets the shared facade, `locations.js`, and
  * `cli.js` sources load unchanged in either package. `.node` binaries have no ESM
  * loader, so the platform addon itself is always `require`d, through
- * `createRequire`; that shim is the only CommonJS left here.
+ * `createRequire`; that shim and the `tsv` bin's two files (`bin.cjs`, `platform.cjs`) are
+ * the only CommonJS here.
  *
  * A Rust panic — always a tsv bug — surfaces as a thrown JS `Error` whose message
  * is `panic: <payload>` (the addon builds with an unwinding profile and catches a

@@ -3,18 +3,18 @@
  *
  * - `pkg/napi/` — the `@fuzdev/tsv` loader, ESM like the wasm packages (the root entry
  *   index.js + index.d.ts, the `./parse` entry parse.js + parse.d.ts, the addon.js both
- *   import, platform.js (triple detection) + the shared facade with its parse, strip and imports
+ *   import, platform.cjs (triple detection) + the shared facade with its parse, strip and imports
  *   halves — `api.js` / `api_parse.js` / `api_strip.js` / `api_imports.js`, the `locations.js`
  *   helper and the `locations_core.js` it shares with the decoder, the tape route
  *   (`tape_engine.js` + the generated `tape_decode.js`), the declarations
  *   (`facade_format.d.ts`, `facade_parse.d.ts`, `facade_strip.d.ts`, `facade_imports.d.ts`,
  *   `facade_error.d.ts`, `locations.d.ts`, `tsv_ast.d.ts`), the table
- *   `scripts/npm_facade.ts` names — + the shared `cli.js` + the `bin.js` dispatcher wired
+ *   `scripts/npm_facade.ts` names — + the shared `cli.js` + the `bin.cjs` dispatcher wired
  *   as the `tsv` bin + README + LICENSE + the third-party NOTICE + generated package.json
  *   with the exact-pinned platform `optionalDependencies`).
  * - `pkg/<triple>/` — ONE platform package, `@fuzdev/tsv-<triple>`: the
  *   built cdylib copied to `tsv_napi.node` (a byte-identical rename), the
- *   real `tsv_cli` binary copied to `tsv`/`tsv.exe` (what `bin.js` execs —
+ *   real `tsv_cli` binary copied to `tsv`/`tsv.exe` (what `bin.cjs` execs —
  *   `npx tsv` on this set runs the native CLI), the LICENSE and the
  *   third-party NOTICE both binaries need, plus a generated
  *   package.json whose `os`/`cpu`/`libc` fields drive install-time
@@ -59,7 +59,7 @@ import { stage_file, type StageFileDeps } from './stage_file.ts';
 /**
  * The loader's own modules and declarations, staged from `crates/tsv_napi/npm/` under their
  * names: the root entry (`index.js`), the `./parse` entry (`parse.js`), the internal
- * `addon.js` both import, and `platform.js`, the triple detection `addon.js` and `bin.js`
+ * `addon.js` both import, and `platform.cjs`, the triple detection `addon.js` and `bin.cjs`
  * share.
  */
 export const NAPI_LOADER_FILES: ReadonlyArray<string> = [
@@ -68,7 +68,7 @@ export const NAPI_LOADER_FILES: ReadonlyArray<string> = [
 	'parse.js',
 	'parse.d.ts',
 	'addon.js',
-	'platform.js'
+	'platform.cjs'
 ];
 
 /** The platform packages the loader pins — keep in sync with `npm/addon.js`'s
@@ -181,8 +181,8 @@ export async function run_build_napi_packages(
 	for (const [from, to] of [
 		...NAPI_LOADER_FILES.map((file) => [`crates/tsv_napi/npm/${file}`, file]),
 		// the `tsv` bin — a dispatcher that execs the platform package's native
-		// CLI binary, falling back to cli.js (see crates/tsv_napi/npm/bin.js)
-		['crates/tsv_napi/npm/bin.js', 'bin.js'],
+		// CLI binary, falling back to cli.js (see crates/tsv_napi/npm/bin.cjs)
+		['crates/tsv_napi/npm/bin.cjs', 'bin.cjs'],
 		['crates/tsv_napi/npm/README.md', 'README.md'],
 		// the shared facade every tsv package exports through — one options reader and
 		// one set of error texts with the wasm packages; `index.js` imports the format, strip
@@ -190,7 +190,7 @@ export async function run_build_napi_packages(
 		...facade_files(ALL_FAMILIES).map(({ source, published }) => [source, published]),
 		// the JS CLI — imports its engine from `./index.js`, so the same source
 		// binds to the native loader here and to the wasm engine in
-		// @fuzdev/tsv-wasm (where it IS the bin); here it is bin.js's fallback
+		// @fuzdev/tsv-wasm (where it IS the bin); here it is bin.cjs's fallback
 		['crates/tsv_wasm/npm/cli.js', 'cli.js'],
 		['LICENSE', 'LICENSE'],
 		// the WHATWG notice for the entity table the platform binaries compile in (see
@@ -228,13 +228,13 @@ export async function run_build_napi_packages(
 			// addon (the wasm packages that parse export the same subpath)
 			'./locations': LOCATIONS_EXPORT
 		},
-		// Bare relative path: npm normalizes `./bin.js` → `bin.js` at publish and words
+		// Bare relative path: npm normalizes `./bin.cjs` → `bin.cjs` at publish and words
 		// that normalization as the bin being "invalid and removed" (a false alarm) —
 		// write the normalized form so the publish log stays quiet.
-		bin: { tsv: 'bin.js' },
+		bin: { tsv: 'bin.cjs' },
 		files: [
 			...NAPI_LOADER_FILES,
-			'bin.js',
+			'bin.cjs',
 			...facade_files(ALL_FAMILIES).map((file) => file.published),
 			'cli.js',
 			'README.md',
@@ -308,7 +308,7 @@ export async function run_build_napi_packages(
 	}
 	if (deps.platform !== 'win32') {
 		// npm packs the on-disk mode into the tarball, and npm only chmods `bin`
-		// entries (the loader's bin.js) — this binary must carry its own x-bit
+		// entries (the loader's bin.cjs) — this binary must carry its own x-bit
 		await fs.set_mode(at(`${platform_dir}/${cli_binary}`), 0o755);
 	}
 	await stage_file(fs, at('LICENSE'), at(`${platform_dir}/LICENSE`));

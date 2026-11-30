@@ -1,11 +1,13 @@
 /**
  * Platform-triple detection for `@fuzdev/tsv` — the one copy shared by the
  * loader (`index.js`, which resolves the platform package's addon) and the
- * `tsv` bin dispatcher (`bin.js`, which resolves the same package's native
- * CLI binary without loading the addon).
+ * `tsv` bin dispatcher (`bin.cjs`, which resolves the same package's native
+ * CLI binary without loading the addon). CommonJS because the dispatcher is.
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+'use strict';
+
+const { readdirSync, readFileSync } = require('node:fs');
 
 /**
  * The three facts `is_musl` reads, each behind a function so a verdict never
@@ -13,7 +15,7 @@ import { readdirSync, readFileSync } from 'node:fs';
  * functions because that is what lets the DECISION be exercised over hosts this
  * machine is not (`scripts/test_napi_npm.ts` drives the matrix).
  */
-export const LIBC_PROBES = {
+const LIBC_PROBES = {
 	/**
 	 * Whether `/lib` carries a musl loader (`ld-musl-<arch>.so.1`). ~0.08 ms, and
 	 * false on a stock glibc system — which is why it is asked first.
@@ -76,15 +78,17 @@ export const LIBC_PROBES = {
  * With every probe silent the loader from step 1 stands: a musl system whose
  * `/proc` this process cannot read is still a musl system.
  */
-export const is_musl = (probes = LIBC_PROBES) => {
+const is_musl = (probes = LIBC_PROBES) => {
 	if (!probes.musl_loader()) return false;
 	const mapped = probes.mapped_libc();
 	if (mapped !== undefined) return mapped === 'musl';
 	return !probes.reported_glibc();
 };
 
-export const platform_triple = () => {
+const platform_triple = () => {
 	const { platform, arch } = process;
 	if (platform === 'linux') return `linux-${arch}-${is_musl() ? 'musl' : 'gnu'}`;
 	return `${platform}-${arch}`;
 };
+
+module.exports = { LIBC_PROBES, is_musl, platform_triple };

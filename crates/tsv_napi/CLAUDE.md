@@ -14,7 +14,7 @@ Build/usage commands live in [../../CLAUDE.md §JS Bindings](../../CLAUDE.md#js-
 
 ## Local build & CI
 
-A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is the local addon; `npm run test:napi` builds and loads the same profile with the panic probe compiled in (`npm run build:napi:probe`, `--features panic_probe`); the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.js`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), decoupled from the WASM releases — never bolted onto the single-machine `npm run release`. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
+A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is the local addon; `npm run test:napi` builds and loads the same profile with the panic probe compiled in (`npm run build:napi:probe`, `--features panic_probe`); the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.cjs`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), decoupled from the WASM releases — never bolted onto the single-machine `npm run release`. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
 
 ## Features
 
@@ -71,15 +71,15 @@ into `crates/tsv_napi/pkg/` (gitignored):
   `npm/index.d.ts` (format, strip, imports, `IgnoreStack`) and the `./parse` entry
   `npm/parse.js` + `npm/parse.d.ts` (the parse family, over the tape route) — over
   `npm/addon.js` (the triple resolve, the platform `require` and its load error, imported by
-  both entries so the addon loads once), `npm/platform.js` (triple detection, shared by
-  `addon.js` and `bin.js`) + `npm/bin.js` (the `tsv` bin — a dispatcher, see below) +
+  both entries so the addon loads once), `npm/platform.cjs` (triple detection, shared by
+  `addon.js` and `bin.cjs`) + `npm/bin.cjs` (the `tsv` bin — a dispatcher, see below) +
   `npm/README.md` + the facade with its parse, strip and imports halves (`api.js` / `api_parse.js` /
   `api_strip.js` / `api_imports.js`, `locations.js` + `locations_core.js`, the tape route's `tape_engine.js` + `tape_decode.js`, the declarations — `facade_format.d.ts` /
   `facade_parse.d.ts` / `facade_strip.d.ts` / `facade_imports.d.ts`,
   named apart from the modules they sit beside, `facade_error.d.ts`, `locations.d.ts`
   — and `tsv_wasm`'s `tsv_ast.d.ts` — the file table
   `scripts/npm_facade.ts` shares with the wasm staging), and
-  `cli.js` (the JS CLI mirror, `bin.js`'s
+  `cli.js` (the JS CLI mirror, `bin.cjs`'s
   fallback) + a generated package.json pinning the platform packages as
   **exact-version `optionalDependencies`**. The staging directory is named
   for the binding (`napi`), not for the package — the published name is the
@@ -87,7 +87,7 @@ into `crates/tsv_napi/pkg/` (gitignored):
 - **`pkg/<triple>/` — `@fuzdev/tsv-<triple>`**, one platform package per
   invocation: the built cdylib copied to `tsv_napi.node` (byte-identical
   rename, named for the crate it came from), the real `tsv_cli` binary copied
-  to `tsv`/`tsv.exe` beside it (`release` profile — what `bin.js`
+  to `tsv`/`tsv.exe` beside it (`release` profile — what `bin.cjs`
   execs), + a generated package.json whose `os`/`cpu`/`libc` fields drive
   install-time selection. Naming is the ecosystem-universal
   `<loader>-<dash triple>` shape (swc's). The set: `linux-x64-gnu`,
@@ -103,10 +103,11 @@ into `crates/tsv_napi/pkg/` (gitignored):
 dialect across tsv's whole npm surface, which is what lets shared sources
 (`locations.js`, `cli.js`) load unchanged in either package. `.node` binaries
 have no ESM loader, so the platform addon rides a
-`createRequire(import.meta.url)` shim (oxc-parser's shape); that is the only
-CommonJS left. A CommonJS host reaches the package by dynamic `import()` — the
+`createRequire(import.meta.url)` shim (oxc-parser's shape); that shim and the
+`tsv` bin's `bin.cjs` + `platform.cjs` (an ES-module entry would cost every run's startup) are
+the only CommonJS. A CommonJS host reaches the package by dynamic `import()` — the
 path every supported Node allows, and the one `test_napi_npm.ts` gates. It
-detects the platform triple (`platform.js`: a `/lib/ld-musl-*` probe first,
+detects the platform triple (`platform.cjs`: a `/lib/ld-musl-*` probe first,
 which ends it on a stock glibc system; then, only if that hits, the libc
 actually mapped into this process from `/proc/self/maps`, which is what
 separates Alpine from a glibc host that merely has musl INSTALLED; and only if
@@ -164,7 +165,7 @@ the loader itself throws. The `IgnoreStack` discovery class ships too — a `#[n
 straight off the addon since it takes no options bag.
 
 **The `tsv` bin here IS the native CLI** (the esbuild/biome npm shape): the
-loader's bin is `npm/bin.js`, a dispatcher that resolves the platform
+loader's bin is `npm/bin.cjs`, a dispatcher that resolves the platform
 package's `tsv`/`tsv.exe` — the real `tsv_cli` binary shipped beside the
 addon — and execs it, forwarding argv (as Node decodes it: a non-UTF-8
 argument arrives U+FFFD-spelled, so the binary's `Invalid utf8` refusal is
@@ -174,8 +175,11 @@ contract: real `--jobs` parallelism, parallel discovery, native error paths.
 The dispatch never loads the addon (it resolves the package and probes the
 file, a negligible cost) and never reads PATH — only this package's own
 optionalDependency. End to end the bin is the raw binary plus a fixed overhead:
-Node's startup, then the dispatcher's own ES-module entry, `node:`
-imports, resolve, and spawn. When no binary is reachable, `bin.js`
+Node's startup, then the dispatcher's own `node:` requires, resolve, and exec or spawn.
+Where a failed `process.execve` throws (Node ≥ 26.1, Bun; never Windows) the binary replaces
+the Node process, so a signal to its pid reaches the CLI; an earlier Node aborts on that
+failure, which would lose the `cli.js` fallback below, so there and on Windows the binary runs
+as a child — one a signal to the dispatcher alone leaves running. When no binary is reachable, `bin.cjs`
 defers to `cli.js` — `tsv_wasm/npm/cli.js`, the shared JS mirror of the same
 contract, copied in at stage time; it imports its engine from `./index.js`,
 so the copy binds to the native loader with no adapter. Its `--jobs` is real
@@ -211,7 +215,7 @@ the parse-failure table under Bun):
   and fresh; the unsupported-platform error.
 - **package.json coherence** — pins, selection fields, `files` on both packages, the
   executable bit on the CLI binary, `addon.js`'s `SUPPORTED` vs optionalDependencies.
-- **The `tsv` bin** — `bin.js` really dispatches to the binary (argh's help output, a
+- **The `tsv` bin** — `bin.cjs` really dispatches to the binary (argh's help output, a
   discriminator the JS mirror never prints); it forwards exit codes, stdout/stderr and
   stdin; `--version` through the bin matches the staged package version (a binary↔package
   lockstep gate — a stale binary staged into a fresh package fails it); and `npm pack`
@@ -220,7 +224,8 @@ the parse-failure table under Bun):
 - **Degraded paths** — binary removed → `cli.js`; present-but-unrunnable → warn + `cli.js`;
   child killed by a signal → re-raised (SIGTERM), or reported as 128 + its number where a
   re-raise would not end the dispatcher (SIGUSR1, which would start Node's inspector
-  instead). The last two are posix-only by nature: the fallback branch keys on any spawn
+  instead) — each with `process.execve` as the runtime has it and with it removed, so a Node
+  that execs still drives the spawn path. These are posix-only by nature: the fallback branch keys on any spawn
   error, so a Windows staging would re-enter an already-proven branch, and signal death has
   no Windows analogue.
 
@@ -237,7 +242,7 @@ TypeScript, so neither `test:napi:npm` nor the release workflow runs it
 Both CLIs exist here and only here, so this is also where their contract is
 held together, in claims the hand-written mirror can drift on and
 nothing else can see. Every one reads the native side from the platform
-package's **binary directly**, never through `bin.js`: the dispatcher falls
+package's **binary directly**, never through `bin.cjs`: the dispatcher falls
 back to `cli.js` when the binary is missing or unrunnable, and a parity suite
 reading "native" through it would compare the mirror to itself and pass every
 row while measuring nothing. A faithful mirror cannot notice that, so an
@@ -279,7 +284,7 @@ no runner has — Alpine, a glibc box with musl installed, a runtime whose
 `process.report` is missing or partial — and asserts which probes a verdict
 paid for, since the ordering is what keeps the common case one readdir. The shared
 `tests/discovery/scenarios.json` parity table runs through **both** bin
-entries: `bin.js` (native discovery via the shim — the real `npx tsv` path)
+entries: `bin.cjs` (native discovery via the shim — the real `npx tsv` path)
 and `cli.js` directly (the fallback JS loop over the native `IgnoreStack`,
 the table's standing third consumer beside `scripts/test_npm.ts`'s wasm CLI
 run and the native `tests/discovery_parity.rs`). Runs per OS in CI (the
@@ -459,7 +464,7 @@ Three properties a Node/Bun host inherits from this crate, none of them visible 
 ## Files
 
 - `src/lib.rs` — All bindings: the `lang_bindings!` macro (its engine halves the shared `tsv_arena` macros — `parse_tape!` / `parse_internal!` for the parse exports, `parse_format!` carrying the format path's unset source type — with `napi_source_type` decoding the optional `sourceType` string per `tsv_arena::Family`), the three `lang_bindings!` invocations, the `strip`-gated `strip_typescript` export (its engine half `strip_typescript_engine`), the `imports`-gated `parse_imports_typescript` / `parse_imports_svelte` exports (their engine halves beside them, each `tsv_arena`'s `parse_imports_json!`), the `format`-gated `IgnoreStack` class, `catch_panic` and `engine_export` (every export's body runs through one of them), the `panic_probe` exports, and a `#[cfg(test)]` module. The panic probe panics inside `tsv_ts::__private::with_stores`, and inside the doc arena's slot under `format`; the strip runs over the per-thread stores (`tsv_ts::__private::with_stores`), and the format export reaches the doc arena through the macros. What every export family shares (the source-type decoder, `Failure`'s parse arm, the failure object) is gated on the private `_internal_exports` feature, which each family enables, rather than on an `any` over the families
-- `npm/` — the `@fuzdev/tsv` loader package source (`index.js` + `index.d.ts`, the root, and `parse.js` + `parse.d.ts`, the `./parse` entry, over `addon.js` — hand-written: the loader plus the wasm packages' own facade over the addon, so the surface is theirs minus the WASM lifecycle (§The npm packages states the exact delta, and the suite diffs it as a set), and bound by the same `.js`-extension rule on relative specifiers ([../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Line/Column Reconstruction Helper), asserted by `scripts/test_napi_npm.ts` — + `platform.js` (triple detection) + `bin.js` (the `tsv` bin dispatcher) + `README.md`); staged with generated package.jsons by `scripts/build_napi_packages.ts`, which also copies in the shared facade (`api.js` / `api_parse.js` / `api_strip.js` / `api_imports.js` and the `facade_*.d.ts` declarations), the tape route (`tape_engine.js` + the generated `tape_decode.js`), the `locations.js` helper and the `cli.js` fallback (see §The npm packages)
+- `npm/` — the `@fuzdev/tsv` loader package source (`index.js` + `index.d.ts`, the root, and `parse.js` + `parse.d.ts`, the `./parse` entry, over `addon.js` — hand-written: the loader plus the wasm packages' own facade over the addon, so the surface is theirs minus the WASM lifecycle (§The npm packages states the exact delta, and the suite diffs it as a set), and bound by the same `.js`-extension rule on relative specifiers ([../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Line/Column Reconstruction Helper), asserted by `scripts/test_napi_npm.ts` — + `platform.cjs` (triple detection) + `bin.cjs` (the `tsv` bin dispatcher) + `README.md`); staged with generated package.jsons by `scripts/build_napi_packages.ts`, which also copies in the shared facade (`api.js` / `api_parse.js` / `api_strip.js` / `api_imports.js` and the `facade_*.d.ts` declarations), the tape route (`tape_engine.js` + the generated `tape_decode.js`), the `locations.js` helper and the `cli.js` fallback (see §The npm packages)
 - `build.rs` — `napi_build::setup()` (linker config for the addon)
 - `Cargo.toml` — `crate-type = ["cdylib"]`; `unsafe_code = "deny"`, not `allow` — `#[napi]`'s generated items carry their own `#[allow(unsafe_code)]` (an inner `allow` overrides `deny`), so the macro output compiles while any hand-written `unsafe` stays a compile error; deps `napi` + `napi-derive` (3.x) + `tsv_arena`, plus the `format`-optional `tsv_ignore` + `tsv_discover` behind `IgnoreStack`, build-dep `napi-build` (2.x). `format` → `tsv_arena/format` + those two (the line-terminator fold `parse_format!` runs reaches `tsv_lang` through `tsv_arena`; the crate's direct `tsv_lang` edge is the panic probe's alone)
 

@@ -120,8 +120,8 @@ describe('the loader package', () => {
 			['crates/tsv_napi/npm/parse.js', 'parse.js'],
 			['crates/tsv_napi/npm/parse.d.ts', 'parse.d.ts'],
 			['crates/tsv_napi/npm/addon.js', 'addon.js'],
-			['crates/tsv_napi/npm/platform.js', 'platform.js'],
-			['crates/tsv_napi/npm/bin.js', 'bin.js'],
+			['crates/tsv_napi/npm/platform.cjs', 'platform.cjs'],
+			['crates/tsv_napi/npm/bin.cjs', 'bin.cjs'],
 			['crates/tsv_napi/npm/README.md', 'README.md'],
 			...facade_files(ALL_FAMILIES).map(({ source, published }): [string, string] => [
 				source,
@@ -149,7 +149,7 @@ describe('the loader package', () => {
 		const pkg = json_at(world, `${LOADER}/package.json`);
 		strictEqual(pkg.name, '@fuzdev/tsv');
 		strictEqual(pkg.version, '1.2.3');
-		deepStrictEqual(pkg.bin, { tsv: 'bin.js' });
+		deepStrictEqual(pkg.bin, { tsv: 'bin.cjs' });
 		deepStrictEqual(
 			pkg.optionalDependencies,
 			Object.fromEntries(SUPPORTED_TRIPLES.map((t) => [`@fuzdev/tsv-${t}`, '1.2.3']))

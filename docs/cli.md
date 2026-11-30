@@ -26,7 +26,7 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
   - Commands: `parse`, `format`, `strip` (plus the top-level `--version` switch)
 - **`tsv` npm bin, native (`@fuzdev/tsv`)**: the production `tsv` binary
   itself, shipped inside each `@fuzdev/tsv-<triple>` platform package and
-  exec'd by the loader's `crates/tsv_napi/npm/bin.js` dispatcher (argv as
+  exec'd by the loader's `crates/tsv_napi/npm/bin.cjs` dispatcher (argv as
   Node decodes it — a non-UTF-8 argument arrives U+FFFD-spelled,
   [§Multi-File Formatting](#multi-file-formatting) — and stdio, exit codes,
   and signals forwarded) — so `npx tsv` on the native package has this CLI's

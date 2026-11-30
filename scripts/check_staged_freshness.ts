@@ -411,8 +411,8 @@ export function napi_loader_checks(): Array<StagedCheck> {
 				'crates/tsv_napi/npm/parse.js',
 				'crates/tsv_napi/npm/parse.d.ts',
 				'crates/tsv_napi/npm/addon.js',
-				'crates/tsv_napi/npm/platform.js',
-				'crates/tsv_napi/npm/bin.js',
+				'crates/tsv_napi/npm/platform.cjs',
+				'crates/tsv_napi/npm/bin.cjs',
 				...facade_sources(ALL_FAMILIES),
 				...NAPI_STAGING_SOURCES,
 				THIRD_PARTY_NOTICE.source
