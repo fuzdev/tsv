@@ -751,8 +751,9 @@ fn write_special_tag(w: &mut Sink<'_>, this: &ast::SpecialThis, ctx: &Ctx<'_>) {
             keyed!(w, "Literal/SvelteFusedLiteral", ",\"value\":");
             w.string(&content);
             keyed!(w, "Literal/SvelteFusedLiteral", ",\"raw\":");
-            // Svelte reports the raw as a single-quoted string regardless of source.
-            w.string(&format!("'{content}'"));
+            // Svelte reports the raw single-quoted regardless of source, around the chunk's
+            // own source text: a character reference stays as written, where `value` decodes.
+            w.string(&format!("'{}'", text.raw(ctx.source)));
             close!(w);
         }
         ast::SpecialThis::Braced(tag) => {

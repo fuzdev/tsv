@@ -1,0 +1,170 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 300,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 94,
+				"data": " a character reference in a plain `this`: the parse keeps its source spelling in `raw` "
+			},
+			{
+				"type": "Text",
+				"start": 94,
+				"end": 95,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 95,
+				"end": 129,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#105;v'",
+					"start": 117,
+					"end": 125
+				}
+			},
+			{
+				"type": "Text",
+				"start": 129,
+				"end": 130,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 130,
+				"end": 164,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#x69;v'",
+					"start": 152,
+					"end": 160
+				}
+			},
+			{
+				"type": "Text",
+				"start": 164,
+				"end": 165,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 165,
+				"end": 198,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#105v'",
+					"start": 187,
+					"end": 194
+				}
+			},
+			{
+				"type": "Text",
+				"start": 198,
+				"end": 199,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 199,
+				"end": 231,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#105;v'",
+					"start": 220,
+					"end": 228
+				}
+			},
+			{
+				"type": "Text",
+				"start": 231,
+				"end": 232,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 232,
+				"end": 265,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "a&b",
+					"raw": "'a&amp;b'",
+					"start": 254,
+					"end": 261
+				}
+			},
+			{
+				"type": "Text",
+				"start": 265,
+				"end": 266,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 266,
+				"end": 299,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "é",
+					"raw": "'&eacute'",
+					"start": 288,
+					"end": 295
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

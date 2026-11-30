@@ -4492,7 +4492,8 @@
 					"interface": "SvelteFusedLiteral",
 					"doc": [
 						"Svelte's own literal node, distinct from acorn's `Literal`: Svelte's wire gives it no",
-						"`loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form rather than the author's bytes (`this=\"div\"` emits",
+						"`loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form: the source text inside the",
+						"quotes, its character references undecoded, between single quotes (`this=\"div\"` emits",
 						"`raw: \"'div'\"`). Emitted where Svelte fuses a plain-string binding into a literal instead",
 						"of parsing it as an expression — today only `<svelte:element this=\"div\">`."
 					],
