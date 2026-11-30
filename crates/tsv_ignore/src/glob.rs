@@ -1,10 +1,13 @@
 //! Glob matching for a single ignore pattern, segment by segment.
 //!
 //! A pattern is parsed into a list of `Seg`ments split on `/`. A `**` segment
-//! matches zero or more path segments; every other segment is a list of `Tok`s
-//! that match within one path segment (never crossing `/`, which is why `*` and
-//! character classes don't need to special-case the separator — segments are
-//! already split). This mirrors the gitignore(5) pattern grammar.
+//! matches zero or more path segments; a segment with no wildcard is the text it
+//! matches, and every other segment is a list of `Tok`s that match within one path
+//! segment (never crossing `/`, which is why `*` and character classes don't need to
+//! special-case the separator — segments are already split). This mirrors the
+//! gitignore(5) pattern grammar.
+
+use std::str::Chars;
 
 /// One segment of a pattern.
 #[derive(Debug, Clone)]
@@ -12,8 +15,36 @@ pub(crate) enum Seg {
     /// A `**` segment (or any longer run of stars) — matches zero or more path
     /// segments.
     DoubleStar,
-    /// A normal segment, matched against one path segment via its tokens.
-    Glob(Vec<Tok>),
+    /// A segment with no wildcard, its escapes resolved — matches the path segment
+    /// equal to it. Most segments of a real ignore file are one, so a comparison is
+    /// the matcher's common step.
+    Literal(Box<str>),
+    /// A segment with a wildcard.
+    Glob(Box<Glob>),
+}
+
+/// A segment with a wildcard, split at its first and last one: the literal text it opens
+/// and closes with is compared directly, so `*.log` against a name that does not end in
+/// `.log` never reaches the token loop.
+#[derive(Debug, Clone)]
+pub(crate) struct Glob {
+    /// The text before the first wildcard, its escapes resolved.
+    prefix: Box<str>,
+    /// The tokens from the first wildcard through the last.
+    toks: Box<[Tok]>,
+    /// The text after the last wildcard, its escapes resolved.
+    suffix: Box<str>,
+}
+
+impl Glob {
+    fn matches(&self, seg: &str) -> bool {
+        seg.strip_prefix(&*self.prefix)
+            .and_then(|rest| rest.strip_suffix(&*self.suffix))
+            .is_some_and(|middle| match &*self.toks {
+                [Tok::Star] => true,
+                toks => match_toks(toks, middle),
+            })
+    }
 }
 
 /// A token within a single (non-`**`) segment.
@@ -38,47 +69,27 @@ pub(crate) enum ClassItem {
     Range(char, char),
 }
 
-/// A path segment, classified once per query as all-ASCII or not.
-///
-/// `match_segments` runs the same path against many rules across many ancestor
-/// prefixes, so the inner glob match wants O(1) indexed character access. For an
-/// ASCII segment — every segment of essentially every real path — the segment's
-/// own bytes already *are* that array, so the flag buys the whole amortization
-/// with no collection at all: one `is_ascii` word-scan per segment instead of
-/// collecting a `Vec<char>` (a heap allocation, plus its `realloc` growth
-/// chain, per segment per query). `text` also powers the cheap `&str` anchor
-/// comparison in `Layer::relativize`.
-#[derive(Debug)]
-pub(crate) struct PathSeg<'a> {
-    pub(crate) text: &'a str,
-    /// Whether `text` is wholly ASCII, so a byte index is a character index.
-    ascii: bool,
-}
-
-impl<'a> PathSeg<'a> {
-    pub(crate) fn new(text: &'a str) -> Self {
-        Self {
-            text,
-            ascii: text.is_ascii(),
-        }
-    }
-}
-
 impl Seg {
     /// The exact string this segment matches, or `None` if it carries any
     /// wildcard (`*`, `?`, `[...]`) or is a `**` segment. Used to resolve a
     /// rule's fixed leading path — the run of literal directory names before any
     /// glob — for the heuristic-shadow diagnostic (`IgnoreStack::negation_under`).
-    pub(crate) fn literal(&self) -> Option<String> {
+    pub(crate) fn literal(&self) -> Option<&str> {
         match self {
-            Seg::DoubleStar => None,
-            Seg::Glob(toks) => toks
-                .iter()
-                .map(|t| match t {
-                    Tok::Lit(c) => Some(*c),
-                    Tok::Star | Tok::Question | Tok::Class { .. } => None,
-                })
-                .collect(),
+            Seg::Literal(text) => Some(text),
+            Seg::DoubleStar | Seg::Glob(_) => None,
+        }
+    }
+
+    /// Whether this one-segment pattern matches `seg`. A `**` spans segments, so the
+    /// callers align it themselves and never ask.
+    fn matches(&self, seg: &str) -> bool {
+        #[cfg(test)]
+        tests::SEG_MATCHES.with(|n| n.set(n.get() + 1));
+        match self {
+            Seg::Literal(text) => **text == *seg,
+            Seg::Glob(glob) => glob.matches(seg),
+            Seg::DoubleStar => false,
         }
     }
 }
@@ -129,7 +140,27 @@ pub(crate) fn parse_segment(s: &str) -> Option<Seg> {
             }
         }
     }
-    Some(Seg::Glob(toks))
+    let is_lit = |tok: &Tok| matches!(tok, Tok::Lit(_));
+    let Some(first) = toks.iter().position(|tok| !is_lit(tok)) else {
+        return Some(Seg::Literal(literal_text(&toks)));
+    };
+    let end = toks.iter().rposition(|tok| !is_lit(tok)).unwrap_or(first) + 1;
+    Some(Seg::Glob(Box::new(Glob {
+        prefix: literal_text(&toks[..first]),
+        suffix: literal_text(&toks[end..]),
+        toks: toks.drain(first..end).collect(),
+    })))
+}
+
+/// The text a run of literal tokens spells.
+fn literal_text(toks: &[Tok]) -> Box<str> {
+    toks.iter()
+        .filter_map(|tok| match tok {
+            Tok::Lit(c) => Some(*c),
+            Tok::Star | Tok::Question | Tok::Class { .. } => None,
+        })
+        .collect::<String>()
+        .into_boxed_str()
 }
 
 /// Parses a `[...]` class starting at `open` (where `chars[open] == '['`).
@@ -203,52 +234,38 @@ fn class_matches(negated: bool, items: &[ClassItem], c: char) -> bool {
     hit != negated
 }
 
-/// The `char` at byte offset `i` of a **non-ASCII** segment (`i` must be a char
-/// boundary), paired with its UTF-8 width. Only this path decodes UTF-8; an
-/// ASCII segment reads its byte inline in [`glob_seg_match`], which keeps that
-/// loop indexing a hoisted byte slice — the shape the win depends on, since it
-/// is what lets the bounds check and the stride fold away.
-fn char_at(s: &str, i: usize) -> (char, usize) {
-    // `i` is a char boundary, so this always yields; the fallback is unreachable
-    // and, being a replacement char, could only fail to match anyway.
-    let c = s[i..].chars().next().unwrap_or(char::REPLACEMENT_CHARACTER);
-    (c, c.len_utf8())
-}
-
 /// Matches a pattern's segments against a path's segments, with `**` consuming
 /// zero or more path segments.
-pub(crate) fn match_segments(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
-    match pat.split_first() {
-        None => path.is_empty(),
-        Some((Seg::DoubleStar, rest)) => {
-            // `**` matches any number of leading path segments, then `rest` must
-            // match the remainder. When `rest` carries no further `**` it has a
-            // fixed segment count and can only align with the path's *tail*, so
-            // jump straight there instead of trying every split point — the
-            // floating `**/name` case (every plain pattern parses to a leading
-            // `**`) was O(depth) match attempts against a deep path.
-            if rest.iter().any(|s| matches!(s, Seg::DoubleStar)) {
-                // another `**` ahead: every split point of every `**` is a candidate,
-                // which a recursive search tries exponentially often — answer it in
-                // one bounded pass instead
-                match_reachable(pat, path)
-            } else if rest.is_empty() {
-                // a *trailing* `**` matches everything inside the anchor (≥ 1
-                // segment), never the anchor dir itself — so a later `!foo/keep.ts`
-                // can re-include the file (git's rule).
-                !path.is_empty()
-            } else {
-                // fixed-length, `**`-free tail: it must match exactly the last
-                // `rest.len()` segments (an interior `**` still consumed zero here,
-                // so `a/**/b` keeps matching `a/b`).
-                rest.len() <= path.len() && match_segments(rest, &path[path.len() - rest.len()..])
-            }
-        }
-        Some((Seg::Glob(toks), rest)) => match path.split_first() {
-            Some((head, tail)) if glob_seg_match(toks, head) => match_segments(rest, tail),
-            _ => false,
-        },
-    }
+///
+/// What precedes the first `**` has a fixed segment count and can only align with the
+/// path's start, and what follows the last one only with its end, so each has one place
+/// to match and the segment counts alone settle most misses. The end is tried first: the
+/// paths a walk asks about in turn differ there, while the start repeats.
+pub(crate) fn match_segments(pat: &[Seg], path: &[&str]) -> bool {
+    let is_double_star = |seg: &Seg| matches!(seg, Seg::DoubleStar);
+    let Some(first) = pat.iter().position(is_double_star) else {
+        return pat.len() == path.len() && match_aligned(pat, path);
+    };
+    let last = pat.iter().rposition(is_double_star).unwrap_or(first);
+    let (head, tail) = (&pat[..first], &pat[last + 1..]);
+    // a *trailing* `**` matches everything inside the anchor (≥ 1 segment), never the
+    // anchor dir itself — so a later `!foo/keep.ts` can re-include the file (git's rule).
+    // An interior `**` may consume zero, so `a/**/b` matches `a/b`
+    let spanned = usize::from(tail.is_empty());
+    path.len() >= head.len() + tail.len() + spanned
+        && match_aligned(tail, &path[path.len() - tail.len()..])
+        && match_aligned(head, &path[..head.len()])
+        // every split point of every `**` is a candidate, which a recursive search tries
+        // exponentially often — answer it in one bounded pass instead
+        && (first == last || match_reachable(&pat[first..], &path[head.len()..]))
+}
+
+/// Matches a `**`-free pattern against as many path segments, one to one, last first.
+fn match_aligned(pat: &[Seg], path: &[&str]) -> bool {
+    pat.iter()
+        .zip(path)
+        .rev()
+        .all(|(pat, seg)| pat.matches(seg))
 }
 
 /// [`match_segments`] for a pattern holding several `**`, as forward reachability:
@@ -263,7 +280,7 @@ pub(crate) fn match_segments(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
 /// `**/a/**/a/…/b/` against a deep path, once per ancestor prefix discovery walks,
 /// would otherwise hang the walk. Same answers, by the exhaustive differential in this
 /// module's tests.
-fn match_reachable(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
+fn match_reachable(pat: &[Seg], path: &[&str]) -> bool {
     // `cur[j]`: the segments consumed so far can match exactly `path[..j]`
     let mut cur = vec![false; path.len() + 1];
     let mut next = vec![false; path.len() + 1];
@@ -279,9 +296,9 @@ fn match_reachable(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
                     }
                 }
             }
-            Seg::Glob(toks) => {
-                for (j, seg) in path.iter().enumerate() {
-                    if cur[j] && glob_seg_match(toks, seg) {
+            Seg::Literal(_) | Seg::Glob(_) => {
+                for (j, path_seg) in path.iter().enumerate() {
+                    if cur[j] && seg.matches(path_seg) {
                         next[j + 1] = true;
                     }
                 }
@@ -295,95 +312,69 @@ fn match_reachable(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
     cur[path.len()]
 }
 
-/// Matches one path segment against a segment's tokens. Classic two-pointer
-/// glob match with single-star backtracking; segments are short so this is
-/// cheap.
+/// Matches text within one path segment against a run of tokens. Classic two-pointer
+/// glob match with single-star backtracking; segments are short so this is cheap.
 ///
-/// Both cursors index *bytes*, but every advance steps one whole code point, so
-/// `?`, `*` and `[...]` stay code-point granular — the granularity
-/// `glob_is_code_point_granular` pins. `si` is therefore always on a char
-/// boundary. On an ASCII segment (the universal case) the character *is* the
-/// byte and the step is a constant 1, so a read costs exactly what indexing a
-/// pre-collected `Vec<char>` did; `seg.ascii` is loop-invariant, so the decode
-/// branch unswitches rather than running per character.
-fn glob_seg_match(toks: &[Tok], seg: &PathSeg<'_>) -> bool {
-    #[cfg(test)]
-    tests::GLOB_SEG_MATCHES.with(|n| n.set(n.get() + 1));
-    let bytes = seg.text.as_bytes();
+/// Both cursors advance one whole code point a step, so `?`, `*` and `[...]` are
+/// code-point granular.
+fn match_toks(toks: &[Tok], text: &str) -> bool {
     let mut ti = 0;
-    let mut si = 0;
-    // (token index after the last `*`, byte offset where that `*` started)
-    let mut star: Option<(usize, usize)> = None;
-    while si < bytes.len() {
-        if ti < toks.len() {
-            let (c, width) = if seg.ascii {
-                (char::from(bytes[si]), 1)
-            } else {
-                char_at(seg.text, si)
-            };
-            let matched = match &toks[ti] {
-                Tok::Star => {
-                    star = Some((ti + 1, si));
-                    ti += 1;
-                    continue;
-                }
-                Tok::Question => true,
-                Tok::Lit(lit) => *lit == c,
-                Tok::Class { negated, items } => class_matches(*negated, items, c),
-            };
-            if matched {
-                ti += 1;
-                si += width;
-                continue;
-            }
+    let mut rest = text.chars();
+    // (token index after the last `*`, the text that `*` has yet to swallow)
+    let mut star: Option<(usize, Chars<'_>)> = None;
+    loop {
+        if let Some(Tok::Star) = toks.get(ti) {
+            ti += 1;
+            star = Some((ti, rest.clone()));
+            continue;
         }
-        // mismatch (or tokens exhausted) — backtrack to the last `*` and let it
-        // swallow one more character
-        if let Some((sti, ssi)) = star {
-            ti = sti;
-            // `ssi` was recorded inside the loop, so it is a valid char boundary
-            // below the segment's length — advancing by that char's width keeps
-            // it one.
-            let width = if seg.ascii {
-                1
-            } else {
-                char_at(seg.text, ssi).1
-            };
-            si = ssi + width;
-            star = Some((sti, si));
+        let mut after = rest.clone();
+        let Some(c) = after.next() else {
+            return ti == toks.len();
+        };
+        let matched = match toks.get(ti) {
+            Some(Tok::Question) => true,
+            Some(Tok::Lit(lit)) => *lit == c,
+            Some(Tok::Class { negated, items }) => class_matches(*negated, items, c),
+            Some(Tok::Star) | None => false,
+        };
+        if matched {
+            ti += 1;
+            rest = after;
+        } else if let Some((star_ti, swallowed)) = &mut star {
+            // mismatch (or tokens exhausted) — backtrack to the last `*` and let it
+            // swallow one more character
+            swallowed.next();
+            ti = *star_ti;
+            rest = swallowed.clone();
         } else {
             return false;
         }
     }
-    // trailing `*`s can match the empty remainder
-    while ti < toks.len() && matches!(toks[ti], Tok::Star) {
-        ti += 1;
-    }
-    ti == toks.len()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{PathSeg, Seg, glob_seg_match, match_segments, parse_segment};
+    use super::{Seg, Tok, match_segments, match_toks, parse_segment};
     use std::cell::Cell;
 
     thread_local! {
-        /// How many single-segment glob matches this thread has run — the matcher's
+        /// How many single-segment matches this thread has run — the matcher's
         /// unit of work, counted so a complexity bound is graded without a clock.
-        pub(super) static GLOB_SEG_MATCHES: Cell<usize> = const { Cell::new(0) };
+        pub(super) static SEG_MATCHES: Cell<usize> = const { Cell::new(0) };
     }
 
-    /// The glob-segment matches `f` runs.
+    /// The single-segment matches `f` runs.
     fn count_matches(f: impl FnOnce() -> bool) -> (bool, usize) {
-        let before = GLOB_SEG_MATCHES.with(Cell::get);
+        let before = SEG_MATCHES.with(Cell::get);
         let result = f();
-        (result, GLOB_SEG_MATCHES.with(Cell::get) - before)
+        (result, SEG_MATCHES.with(Cell::get) - before)
     }
 
     /// The plain recursive matcher: every split point of every `**` tried in turn.
-    /// Exponential in the `**` count, so only the reference the reachability pass is
-    /// graded against.
-    fn match_segments_reference(pat: &[Seg], path: &[PathSeg<'_>]) -> bool {
+    /// Exponential in the `**` count, so only the reference the matcher is graded
+    /// against.
+    fn match_segments_reference(pat: &[Seg], path: &[&str]) -> bool {
         match pat.split_first() {
             None => path.is_empty(),
             Some((Seg::DoubleStar, rest)) => {
@@ -396,13 +387,28 @@ mod tests {
                         && match_segments_reference(rest, &path[path.len() - rest.len()..])
                 }
             }
-            Some((Seg::Glob(toks), rest)) => match path.split_first() {
-                Some((head, tail)) if glob_seg_match(toks, head) => {
+            Some((seg, rest)) => match path.split_first() {
+                Some((head, tail)) if seg_matches_reference(seg, head) => {
                     match_segments_reference(rest, tail)
                 }
                 _ => false,
             },
         }
+    }
+
+    /// One segment by its tokens alone — its literal text as the run of character tokens
+    /// it was parsed from, so the comparisons that stand in for them are graded too.
+    fn seg_matches_reference(seg: &Seg, path: &str) -> bool {
+        SEG_MATCHES.with(|n| n.set(n.get() + 1));
+        let toks: Vec<Tok> = match seg {
+            Seg::DoubleStar => return false,
+            Seg::Literal(text) => text.chars().map(Tok::Lit).collect(),
+            Seg::Glob(glob) => (glob.prefix.chars().map(Tok::Lit))
+                .chain(glob.toks.iter().cloned())
+                .chain(glob.suffix.chars().map(Tok::Lit))
+                .collect(),
+        };
+        match_toks(&toks, path)
     }
 
     fn segs(pattern: &[&str]) -> Vec<Seg> {
@@ -446,10 +452,9 @@ mod tests {
                 multi += 1;
             }
             for path in &paths {
-                let path: Vec<PathSeg<'_>> = path.iter().map(|s| PathSeg::new(s)).collect();
                 assert_eq!(
-                    match_segments(&pat, &path),
-                    match_segments_reference(&pat, &path),
+                    match_segments(&pat, path),
+                    match_segments_reference(&pat, path),
                     "pattern {pattern:?} against {path:?}",
                 );
             }
@@ -460,23 +465,25 @@ mod tests {
 
     #[test]
     fn many_double_stars_match_in_bounded_work() {
-        // `**/a/` six times then a `b` that never matches: the recursive search tries
-        // every split point of every `**`; reachability runs at most one glob match
-        // per pattern segment per path segment
+        // `**/a/` six times then a `c` that never matches, ahead of a `**/b` that does (a
+        // last segment that missed would settle it alone): the recursive search tries
+        // every split point of every `**`; reachability runs at most one match per
+        // pattern segment per path segment
         let mut pattern = ["**", "a"].repeat(6);
-        pattern.push("b");
+        pattern.extend(["c", "**", "b"]);
         let pat = segs(&pattern);
-        let path: Vec<PathSeg<'_>> = (0..24).map(|_| PathSeg::new("a")).collect();
+        let mut path = vec!["a"; 23];
+        path.push("b");
         let bound = pat.len() * path.len();
         let (matched, work) = count_matches(|| match_segments(&pat, &path));
         assert!(!matched);
-        assert!(work <= bound, "{work} glob matches, bound {bound}");
+        assert!(work <= bound, "{work} matches, bound {bound}");
         // the bound discriminates: the reference blows through it at this size
         let (reference, reference_work) = count_matches(|| match_segments_reference(&pat, &path));
         assert!(!reference);
         assert!(
             reference_work > 100 * bound,
-            "the reference ran only {reference_work} glob matches"
+            "the reference ran only {reference_work} matches"
         );
     }
 
@@ -487,8 +494,9 @@ mod tests {
         // rather than hanging the suite
         let double_stars = 6;
         let mut rule = "**/a/".repeat(double_stars);
-        rule.push_str("b/");
-        let rule_segments = 2 * double_stars + 1;
+        // ending in a segment every prefix matches, so the rule's end never settles it
+        rule.push_str("c/**/a/");
+        let rule_segments = 2 * double_stars + 3;
         let mut stack = crate::IgnoreStack::new();
         stack.push_gitignore("", &rule);
         let depth = 24;
@@ -498,7 +506,7 @@ mod tests {
         // per ancestor prefix of `k` segments, at most one match per rule segment per
         // path segment
         let bound: usize = (1..=depth).map(|k| rule_segments * k).sum();
-        assert!(work <= bound, "{work} glob matches, bound {bound}");
+        assert!(work <= bound, "{work} matches, bound {bound}");
     }
 
     /// A seeded linear congruential generator — deterministic, dependency-free.
@@ -522,8 +530,12 @@ mod tests {
         let pattern_alphabet = [
             "**", "**", "***", "a", "b", "*", "?", "[ab]", "[!a]", "c*", "*b", "[a-c]", "a?",
             "[]a]",
+            // literal text on both sides of the wildcards, overlapping and multibyte
+            "a*b", "a?b", "ab*ba", "*a*", "a*b*a", "é*", "*é", "é?é", "a*\\*",
         ];
-        let path_alphabet = ["a", "b", "c", "ab", "ba", "cb", "]"];
+        let path_alphabet = [
+            "a", "b", "c", "ab", "ba", "cb", "]", "aba", "abba", "aab", "é", "éé", "éaé", "a*",
+        ];
         let mut rng = Lcg(0x5eed);
         for _ in 0..100_000 {
             let pattern: Vec<&str> = (0..=rng.below(8))
@@ -533,10 +545,9 @@ mod tests {
                 .map(|_| path_alphabet[rng.below(path_alphabet.len())])
                 .collect();
             let pat = segs(&pattern);
-            let path_segs: Vec<PathSeg<'_>> = path.iter().map(|s| PathSeg::new(s)).collect();
             assert_eq!(
-                match_segments(&pat, &path_segs),
-                match_segments_reference(&pat, &path_segs),
+                match_segments(&pat, &path),
+                match_segments_reference(&pat, &path),
                 "pattern {pattern:?} against {path:?}",
             );
         }
