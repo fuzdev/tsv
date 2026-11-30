@@ -1,0 +1,1933 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1704,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending a redundant pair around the last operand of a sequence a prefix",
+			"start": 20,
+			"end": 109
+		},
+		{
+			"type": "Line",
+			"value": " operator takes trails the sequence's own pair, inside the operator's.",
+			"start": 111,
+			"end": 183
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 198,
+			"end": 206
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 226,
+			"end": 234
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 248,
+			"end": 256
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 270,
+			"end": 278
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 292,
+			"end": 300
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 314,
+			"end": 322
+		},
+		{
+			"type": "Block",
+			"value": " c7 ",
+			"start": 342,
+			"end": 350
+		},
+		{
+			"type": "Line",
+			"value": " Nested in an expression.",
+			"start": 355,
+			"end": 382
+		},
+		{
+			"type": "Block",
+			"value": " c8 ",
+			"start": 399,
+			"end": 407
+		},
+		{
+			"type": "Block",
+			"value": " c9 ",
+			"start": 428,
+			"end": 436
+		},
+		{
+			"type": "Block",
+			"value": " c10 ",
+			"start": 458,
+			"end": 467
+		},
+		{
+			"type": "Block",
+			"value": " c11 ",
+			"start": 491,
+			"end": 500
+		},
+		{
+			"type": "Block",
+			"value": " c12 ",
+			"start": 519,
+			"end": 528
+		},
+		{
+			"type": "Block",
+			"value": " c13 ",
+			"start": 546,
+			"end": 555
+		},
+		{
+			"type": "Block",
+			"value": " c14 ",
+			"start": 579,
+			"end": 588
+		},
+		{
+			"type": "Block",
+			"value": " c15 ",
+			"start": 606,
+			"end": 615
+		},
+		{
+			"type": "Block",
+			"value": " c16 ",
+			"start": 641,
+			"end": 650
+		},
+		{
+			"type": "Line",
+			"value": " Down the last operand: a second pair, a nested sequence, its right spine.",
+			"start": 657,
+			"end": 733
+		},
+		{
+			"type": "Block",
+			"value": " c17 ",
+			"start": 748,
+			"end": 757
+		},
+		{
+			"type": "Block",
+			"value": " c18 ",
+			"start": 780,
+			"end": 789
+		},
+		{
+			"type": "Block",
+			"value": " c19 ",
+			"start": 811,
+			"end": 820
+		},
+		{
+			"type": "Line",
+			"value": " A run of blocks, and a multi-line one.",
+			"start": 825,
+			"end": 866
+		},
+		{
+			"type": "Block",
+			"value": " c20 ",
+			"start": 881,
+			"end": 890
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 891,
+			"end": 898
+		},
+		{
+			"type": "Block",
+			"value": " c21\n ",
+			"start": 919,
+			"end": 931
+		},
+		{
+			"type": "Line",
+			"value": " Under another operator, and as the head of a larger expression.",
+			"start": 938,
+			"end": 1004
+		},
+		{
+			"type": "Block",
+			"value": " c22 ",
+			"start": 1017,
+			"end": 1026
+		},
+		{
+			"type": "Block",
+			"value": " c23 ",
+			"start": 1045,
+			"end": 1054
+		},
+		{
+			"type": "Block",
+			"value": " c24 ",
+			"start": 1078,
+			"end": 1087
+		},
+		{
+			"type": "Block",
+			"value": " c25 ",
+			"start": 1108,
+			"end": 1117
+		},
+		{
+			"type": "Line",
+			"value": " A second comment behind the pair, and a comment ahead of the operand.",
+			"start": 1127,
+			"end": 1199
+		},
+		{
+			"type": "Block",
+			"value": " c26 ",
+			"start": 1214,
+			"end": 1223
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 1224,
+			"end": 1231
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 1242,
+			"end": 1249
+		},
+		{
+			"type": "Block",
+			"value": " c27 ",
+			"start": 1257,
+			"end": 1266
+		},
+		{
+			"type": "Line",
+			"value": " A pair around an operand that is not the last holds its comment ahead of the comma.",
+			"start": 1271,
+			"end": 1357
+		},
+		{
+			"type": "Block",
+			"value": " c28 ",
+			"start": 1370,
+			"end": 1379
+		},
+		{
+			"type": "Line",
+			"value": " An operand a directive freezes prints its own pair.",
+			"start": 1387,
+			"end": 1441
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1453,
+			"end": 1471
+		},
+		{
+			"type": "Block",
+			"value": " c29 ",
+			"start": 1482,
+			"end": 1491
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1506,
+			"end": 1524
+		},
+		{
+			"type": "Block",
+			"value": " c30 ",
+			"start": 1535,
+			"end": 1544
+		},
+		{
+			"type": "Line",
+			"value": " A run that opens with a line comment, or on a line of its own, defers past the line.",
+			"start": 1553,
+			"end": 1640
+		},
+		{
+			"type": "Line",
+			"value": " c31",
+			"start": 1655,
+			"end": 1661
+		},
+		{
+			"type": "Block",
+			"value": " c32 ",
+			"start": 1678,
+			"end": 1687
+		},
+		{
+			"type": "Line",
+			"value": " d",
+			"start": 1689,
+			"end": 1693
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1703,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1694,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 185,
+					"end": 208,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 185,
+						"end": 207,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 192,
+							"end": 196,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 192,
+									"end": 193,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 195,
+									"end": 196,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 198,
+									"end": 206
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending a redundant pair around the last operand of a sequence a prefix",
+							"start": 20,
+							"end": 109
+						},
+						{
+							"type": "Line",
+							"value": " operator takes trails the sequence's own pair, inside the operator's.",
+							"start": 111,
+							"end": 183
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 211,
+					"end": 236,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 211,
+						"end": 235,
+						"operator": "typeof",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 220,
+							"end": 224,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 220,
+									"end": 221,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 223,
+									"end": 224,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 226,
+									"end": 234
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 239,
+					"end": 258,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 239,
+						"end": 257,
+						"operator": "!",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 242,
+							"end": 246,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 242,
+									"end": 243,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 245,
+									"end": 246,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 248,
+									"end": 256
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 261,
+					"end": 280,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 261,
+						"end": 279,
+						"operator": "-",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 264,
+							"end": 268,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 264,
+									"end": 265,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 267,
+									"end": 268,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c4 ",
+									"start": 270,
+									"end": 278
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 283,
+					"end": 302,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 283,
+						"end": 301,
+						"operator": "~",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 286,
+							"end": 290,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 286,
+									"end": 287,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 289,
+									"end": 290,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c5 ",
+									"start": 292,
+									"end": 300
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 305,
+					"end": 324,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 305,
+						"end": 323,
+						"operator": "+",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 308,
+							"end": 312,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 308,
+									"end": 309,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 311,
+									"end": 312,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c6 ",
+									"start": 314,
+									"end": 322
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 327,
+					"end": 352,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 327,
+						"end": 351,
+						"operator": "delete",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 336,
+							"end": 340,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 336,
+									"end": 337,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 339,
+									"end": 340,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c7 ",
+									"start": 342,
+									"end": 350
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 384,
+					"end": 410,
+					"expression": {
+						"type": "CallExpression",
+						"start": 384,
+						"end": 409,
+						"callee": {
+							"type": "Identifier",
+							"start": 384,
+							"end": 385,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "UnaryExpression",
+								"start": 386,
+								"end": 408,
+								"operator": "void",
+								"prefix": true,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 393,
+									"end": 397,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 393,
+											"end": 394,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 396,
+											"end": 397,
+											"name": "b"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c8 ",
+											"start": 399,
+											"end": 407
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Nested in an expression.",
+							"start": 355,
+							"end": 382
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 413,
+					"end": 442,
+					"expression": {
+						"type": "CallExpression",
+						"start": 413,
+						"end": 441,
+						"callee": {
+							"type": "Identifier",
+							"start": 413,
+							"end": 414,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "UnaryExpression",
+								"start": 415,
+								"end": 437,
+								"operator": "void",
+								"prefix": true,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 422,
+									"end": 426,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 422,
+											"end": 423,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 425,
+											"end": 426,
+											"name": "b"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c9 ",
+											"start": 428,
+											"end": 436
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 439,
+								"end": 440,
+								"name": "c"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 445,
+					"end": 469,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 445,
+						"end": 468,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 445,
+							"end": 446,
+							"name": "x"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 449,
+							"end": 468,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 452,
+								"end": 456,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 452,
+										"end": 453,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 455,
+										"end": 456,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c10 ",
+										"start": 458,
+										"end": 467
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 472,
+					"end": 502,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 478,
+							"end": 501,
+							"id": {
+								"type": "Identifier",
+								"start": 478,
+								"end": 479,
+								"name": "y"
+							},
+							"init": {
+								"type": "UnaryExpression",
+								"start": 482,
+								"end": 501,
+								"operator": "!",
+								"prefix": true,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 485,
+									"end": 489,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 485,
+											"end": 486,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 488,
+											"end": 489,
+											"name": "b"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c11 ",
+											"start": 491,
+											"end": 500
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 505,
+					"end": 530,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 505,
+						"end": 529,
+						"operator": "!",
+						"prefix": true,
+						"argument": {
+							"type": "UnaryExpression",
+							"start": 506,
+							"end": 529,
+							"operator": "void",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 513,
+								"end": 517,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 513,
+										"end": 514,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 516,
+										"end": 517,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c12 ",
+										"start": 519,
+										"end": 528
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 533,
+					"end": 561,
+					"expression": {
+						"type": "BinaryExpression",
+						"start": 533,
+						"end": 560,
+						"left": {
+							"type": "UnaryExpression",
+							"start": 533,
+							"end": 556,
+							"operator": "void",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 540,
+								"end": 544,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 540,
+										"end": 541,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 543,
+										"end": 544,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c13 ",
+										"start": 546,
+										"end": 555
+									}
+								]
+							}
+						},
+						"operator": "+",
+						"right": {
+							"type": "Identifier",
+							"start": 559,
+							"end": 560,
+							"name": "c"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 564,
+					"end": 590,
+					"expression": {
+						"type": "ArrowFunctionExpression",
+						"start": 564,
+						"end": 589,
+						"id": null,
+						"expression": true,
+						"generator": false,
+						"async": false,
+						"params": [],
+						"body": {
+							"type": "UnaryExpression",
+							"start": 570,
+							"end": 589,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 573,
+								"end": 577,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 573,
+										"end": 574,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 576,
+										"end": 577,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c14 ",
+										"start": 579,
+										"end": 588
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 593,
+					"end": 622,
+					"test": {
+						"type": "UnaryExpression",
+						"start": 597,
+						"end": 616,
+						"operator": "!",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 600,
+							"end": 604,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 600,
+									"end": 601,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 603,
+									"end": 604,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c15 ",
+									"start": 606,
+									"end": 615
+								}
+							]
+						}
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 618,
+						"end": 622,
+						"body": []
+					},
+					"alternate": null
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 625,
+					"end": 654,
+					"expression": {
+						"type": "TemplateLiteral",
+						"start": 625,
+						"end": 653,
+						"expressions": [
+							{
+								"type": "UnaryExpression",
+								"start": 628,
+								"end": 651,
+								"operator": "void",
+								"prefix": true,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 635,
+									"end": 639,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 635,
+											"end": 636,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 638,
+											"end": 639,
+											"name": "b"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c16 ",
+											"start": 641,
+											"end": 650
+										}
+									]
+								}
+							}
+						],
+						"quasis": [
+							{
+								"type": "TemplateElement",
+								"start": 626,
+								"end": 626,
+								"value": {
+									"raw": "",
+									"cooked": ""
+								},
+								"tail": false
+							},
+							{
+								"type": "TemplateElement",
+								"start": 652,
+								"end": 652,
+								"value": {
+									"raw": "",
+									"cooked": ""
+								},
+								"tail": true
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 735,
+					"end": 759,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 735,
+						"end": 758,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 742,
+							"end": 746,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 742,
+									"end": 743,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 745,
+									"end": 746,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c17 ",
+									"start": 748,
+									"end": 757
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Down the last operand: a second pair, a nested sequence, its right spine.",
+							"start": 657,
+							"end": 733
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 762,
+					"end": 791,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 762,
+						"end": 790,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 769,
+							"end": 778,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 769,
+									"end": 770,
+									"name": "a"
+								},
+								{
+									"type": "SequenceExpression",
+									"start": 773,
+									"end": 777,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 773,
+											"end": 774,
+											"name": "b"
+										},
+										{
+											"type": "Identifier",
+											"start": 776,
+											"end": 777,
+											"name": "c"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c18 ",
+											"start": 780,
+											"end": 789
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 794,
+					"end": 822,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 794,
+						"end": 821,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 801,
+							"end": 809,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 801,
+									"end": 802,
+									"name": "a"
+								},
+								{
+									"type": "BinaryExpression",
+									"start": 804,
+									"end": 809,
+									"left": {
+										"type": "Identifier",
+										"start": 804,
+										"end": 805,
+										"name": "b"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 808,
+										"end": 809,
+										"name": "c"
+									}
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c19 ",
+									"start": 811,
+									"end": 820
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 868,
+					"end": 900,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 868,
+						"end": 899,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 875,
+							"end": 879,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 875,
+									"end": 876,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 878,
+									"end": 879,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c20 ",
+									"start": 881,
+									"end": 890
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run of blocks, and a multi-line one.",
+							"start": 825,
+							"end": 866
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 903,
+					"end": 935,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 903,
+						"end": 934,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 913,
+							"end": 917,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 913,
+									"end": 914,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 916,
+									"end": 917,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c21\n ",
+									"start": 919,
+									"end": 931
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " d ",
+							"start": 891,
+							"end": 898
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1006,
+					"end": 1029,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1006,
+						"end": 1028,
+						"operator": "-",
+						"prefix": true,
+						"argument": {
+							"type": "UnaryExpression",
+							"start": 1008,
+							"end": 1027,
+							"operator": "-",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 1011,
+								"end": 1015,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 1011,
+										"end": 1012,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 1014,
+										"end": 1015,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c22 ",
+										"start": 1017,
+										"end": 1026
+									}
+								]
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Under another operator, and as the head of a larger expression.",
+							"start": 938,
+							"end": 1004
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1032,
+					"end": 1061,
+					"expression": {
+						"type": "TSAsExpression",
+						"start": 1032,
+						"end": 1060,
+						"expression": {
+							"type": "UnaryExpression",
+							"start": 1032,
+							"end": 1055,
+							"operator": "void",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 1039,
+								"end": 1043,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 1039,
+										"end": 1040,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 1042,
+										"end": 1043,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c23 ",
+										"start": 1045,
+										"end": 1054
+									}
+								]
+							}
+						},
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 1059,
+							"end": 1060,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1059,
+								"end": 1060,
+								"name": "T"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1064,
+					"end": 1092,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 1064,
+						"end": 1091,
+						"object": {
+							"type": "UnaryExpression",
+							"start": 1065,
+							"end": 1088,
+							"operator": "void",
+							"prefix": true,
+							"argument": {
+								"type": "SequenceExpression",
+								"start": 1072,
+								"end": 1076,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 1072,
+										"end": 1073,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 1075,
+										"end": 1076,
+										"name": "b"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c24 ",
+										"start": 1078,
+										"end": 1087
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 1090,
+							"end": 1091,
+							"name": "c"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1095,
+					"end": 1124,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1095,
+						"end": 1123,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1095,
+							"end": 1096,
+							"name": "x"
+						},
+						"right": {
+							"type": "LogicalExpression",
+							"start": 1099,
+							"end": 1123,
+							"left": {
+								"type": "UnaryExpression",
+								"start": 1099,
+								"end": 1118,
+								"operator": "!",
+								"prefix": true,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 1102,
+									"end": 1106,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1102,
+											"end": 1103,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1105,
+											"end": 1106,
+											"name": "b"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c25 ",
+											"start": 1108,
+											"end": 1117
+										}
+									]
+								}
+							},
+							"operator": "||",
+							"right": {
+								"type": "Identifier",
+								"start": 1122,
+								"end": 1123,
+								"name": "c"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1201,
+					"end": 1233,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1201,
+						"end": 1232,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1208,
+							"end": 1212,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1208,
+									"end": 1209,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1211,
+									"end": 1212,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c26 ",
+									"start": 1214,
+									"end": 1223
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A second comment behind the pair, and a comment ahead of the operand.",
+							"start": 1127,
+							"end": 1199
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1236,
+					"end": 1268,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1236,
+						"end": 1267,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1251,
+							"end": 1255,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1251,
+									"end": 1252,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1254,
+									"end": 1255,
+									"name": "b"
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " d ",
+									"start": 1242,
+									"end": 1249
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c27 ",
+									"start": 1257,
+									"end": 1266
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " d ",
+							"start": 1224,
+							"end": 1231
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1359,
+					"end": 1384,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1359,
+						"end": 1383,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1365,
+							"end": 1382,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1365,
+									"end": 1366,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1368,
+									"end": 1369,
+									"name": "b",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c28 ",
+											"start": 1370,
+											"end": 1379
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 1381,
+									"end": 1382,
+									"name": "c"
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A pair around an operand that is not the last holds its comment ahead of the comma.",
+							"start": 1271,
+							"end": 1357
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1443,
+					"end": 1494,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1443,
+						"end": 1493,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1449,
+							"end": 1492,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1449,
+									"end": 1450,
+									"name": "a"
+								},
+								{
+									"type": "BinaryExpression",
+									"start": 1473,
+									"end": 1492,
+									"left": {
+										"type": "Identifier",
+										"start": 1473,
+										"end": 1474,
+										"name": "b"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 1480,
+										"end": 1481,
+										"name": "c",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c29 ",
+												"start": 1482,
+												"end": 1491
+											}
+										]
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 1453,
+											"end": 1471
+										}
+									]
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An operand a directive freezes prints its own pair.",
+							"start": 1387,
+							"end": 1441
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1497,
+					"end": 1550,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1497,
+						"end": 1549,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1528,
+							"end": 1545,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1528,
+									"end": 1529,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1533,
+									"end": 1534,
+									"name": "b",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c30 ",
+											"start": 1535,
+											"end": 1544
+										}
+									]
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 1506,
+									"end": 1524
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1642,
+					"end": 1654,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1642,
+						"end": 1653,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1648,
+							"end": 1652,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1648,
+									"end": 1649,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1651,
+									"end": 1652,
+									"name": "b"
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run that opens with a line comment, or on a line of its own, defers past the line.",
+							"start": 1553,
+							"end": 1640
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c31",
+							"start": 1655,
+							"end": 1661
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1664,
+					"end": 1676,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 1664,
+						"end": 1675,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 1670,
+							"end": 1674,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 1670,
+									"end": 1671,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 1673,
+									"end": 1674,
+									"name": "b"
+								}
+							]
+						}
+					},
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c32 ",
+							"start": 1678,
+							"end": 1687
+						},
+						{
+							"type": "Line",
+							"value": " d",
+							"start": 1689,
+							"end": 1693
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

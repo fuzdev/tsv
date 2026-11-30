@@ -492,6 +492,13 @@ impl<'a> Printer<'a> {
         // leading run already gives an own-line comment its own line, which is where the
         // floor reads the directive, so the frozen and unfrozen layouts agree.
         let frozen = self.value_head_frozen_span(operator_end, argument.span());
+        // A sequence operand whose last operand's stripped shell ends in a block trails its own
+        // pair with it, which the shell holds as it holds one the author wrote past that pair.
+        let sequence_run = if frozen.is_none() {
+            self.sequence_operand_shell_run(argument)
+        } else {
+            None
+        };
         // A resolved freeze reaches the comment-holder arm and no other: the directive is a
         // LINE comment alone on its line, so it can neither be owned nor be claimed by the
         // glued split, and `leading_comments_opt` therefore holds it. Every other arm emits
@@ -501,7 +508,8 @@ impl<'a> Printer<'a> {
             "a unary→operand freeze must reach the comment-holder shell"
         );
 
-        let argument_doc = if has_leading_comments || has_trailing_comments {
+        let holds_comments = has_leading_comments || has_trailing_comments;
+        let argument_doc = if holds_comments || sequence_run.is_some() {
             // Comments inside grouping parens — must wrap in parens to preserve them.
             // `build_flat_chain_expression_doc`: a unary argument is `shouldNotIndent`
             // (`key === "argument" && parent.type === "UnaryExpression"`, `shouldNotIndent`
@@ -520,10 +528,12 @@ impl<'a> Printer<'a> {
             // (`-(a + (b // c⏎) /* x */ // d⏎)`) prints inside this pair ahead of the run written
             // after that shell, claimed from the operand's own trailing emitters, which deferred
             // it behind the run. A FROZEN operand's slice prints its shells verbatim.
-            let trailing_start = if has_trailing_comments && frozen.is_none() {
-                self.pair_trailing_gap_start(argument)
-            } else {
-                argument_end
+            let trailing_start = match sequence_run {
+                Some(start) => start,
+                None if has_trailing_comments && frozen.is_none() => {
+                    self.pair_trailing_gap_start(argument)
+                }
+                None => argument_end,
             };
             let inner = self.with_claimed_right_spine_run(trailing_start, argument_end, || {
                 self.build_value_with_outermost_owned_comment(argument, || match frozen {
@@ -2223,11 +2233,19 @@ impl<'a> Printer<'a> {
         // a retained shell: without one, the comment trails the statement as the operand's own
         // emitters place it — claimed with nothing to print it, it would be dropped. A FROZEN
         // operand's slice prints its shells verbatim.
-        let retains = self.has_comments_to_emit_between(operand_end, shell_end);
-        let gap = if retains && !frozen {
-            self.pair_trailing_gap_start(operand)
+        // A sequence operand whose last operand's stripped shell ends in a block retains one
+        // too ([`Printer::sequence_operand_shell_run`]): the block trails the sequence's pair.
+        let sequence_run = if frozen {
+            None
         } else {
-            operand_end
+            self.sequence_operand_shell_run(operand)
+        };
+        let retains =
+            sequence_run.is_some() || self.has_comments_to_emit_between(operand_end, shell_end);
+        let gap = match sequence_run {
+            Some(start) => start,
+            None if retains && !frozen => self.pair_trailing_gap_start(operand),
+            None => operand_end,
         };
         let inner = self.with_claimed_right_spine_run(gap, operand_end, || {
             if needs_parens {
@@ -3063,6 +3081,35 @@ impl<'a> Printer<'a> {
                     glued
                 });
         claims.then(|| Span::new(printed_end, span.end))
+    }
+
+    /// Where the trailing run of a sequence that is the operand of a prefix operator, `await`
+    /// or `yield` opens, when that operator's own pair prints it: the run a float-out envelope
+    /// would claim ([`Self::sequence_float_run`]), where its first comment is a block on the
+    /// operands' line. `void (a, (b /* x */))` is then `void ((a, b) /* x */)`, the form of the
+    /// bare spelling `void (a, b /* x */)`, whose block the operator's pair already holds.
+    ///
+    /// Floated past the sequence's `)` with no pair around it (`void (a, b) /* x */`), the block
+    /// reads back past the operator, at the statement's `;` or in an enclosing gap. A run that
+    /// OPENS with a `//` or an own-line comment never prints there: the envelope defers it past
+    /// the line, where its reparse keeps it. Once a block opens the run the rest of it stays
+    /// behind the block (`/* x */ // y`).
+    ///
+    /// Only a **direct** sequence operand: an inner operator's, or a construct's between the
+    /// two, has its own pair for the run.
+    fn sequence_operand_shell_run(&self, operand: &Expression) -> Option<u32> {
+        let ExpressionKind::SequenceExpression(seq) = &operand.kind else {
+            return None;
+        };
+        let span = operand.span();
+        if !self.has_comments_to_emit_between(span.start, span.end) {
+            return None;
+        }
+        let start = self.sequence_printed_end(*seq);
+        let run = self.sequence_float_run(span, start)?;
+        let first = self.comments_to_emit_between(run.start, run.end).next()?;
+        (first.is_block && !self.comment_has_newline_between(run.start, first.span.start))
+            .then_some(start)
     }
 
     /// The envelope's own trailing region, `[last_operand_end, span.end)` — the stripped
