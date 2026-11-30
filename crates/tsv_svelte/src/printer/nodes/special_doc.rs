@@ -411,13 +411,15 @@ impl<'a> Printer<'a> {
 
         let content = match this {
             ast::SpecialThis::Braced(tag) => return self.build_this_braced_doc(tag),
-            ast::SpecialThis::Plain(text) => text.data(self.source),
+            ast::SpecialThis::Plain(text) => text.raw(self.source),
         };
 
-        // `this="value"`: a plain HTML attribute, printed as one. Same delimiter rule as any
-        // quoted attribute value: content holding a literal `"` takes single quotes (double
-        // quotes cannot hold it — HTML §13.1.2.3), else double. Plain-string `this=` content
-        // carries at most one literal quote kind, so single quotes are lossless here too.
+        // `this="value"`: a plain HTML attribute, printed as one — its source text, character
+        // references as written, since a decoded one (`&amp;lt;`, `&#123;x}`, `&quot;`) reads
+        // as something else on the reparse. Same delimiter rule as any quoted attribute value:
+        // content holding a literal `"` takes single quotes (double quotes cannot hold it —
+        // HTML §13.1.2.3), else double. The source text carries at most one literal quote
+        // kind, so single quotes are lossless here too.
         let (open, close) = if content.contains('"') {
             ("this='", '\'')
         } else {
@@ -425,7 +427,7 @@ impl<'a> Printer<'a> {
         };
         let mut w = d.pool_writer();
         w.push_str(open);
-        w.push_str(&content);
+        w.push_str(content);
         w.push(close);
         w.finish_text()
     }

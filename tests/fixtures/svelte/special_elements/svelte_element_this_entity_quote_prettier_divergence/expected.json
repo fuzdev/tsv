@@ -1,0 +1,82 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 113,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "SvelteElement",
+				"start": 0,
+				"end": 34,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "a\"b",
+					"raw": "'a&quot;b'",
+					"start": 22,
+					"end": 30
+				}
+			},
+			{
+				"type": "Text",
+				"start": 34,
+				"end": 35,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 35,
+				"end": 76,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "a\"b'c",
+					"raw": "'a&quot;b&apos;c'",
+					"start": 57,
+					"end": 72
+				}
+			},
+			{
+				"type": "Text",
+				"start": 76,
+				"end": 77,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 77,
+				"end": 112,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "a'\"b",
+					"raw": "'a&apos;\"b'",
+					"start": 99,
+					"end": 108
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}
