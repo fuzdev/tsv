@@ -10,6 +10,8 @@ use std::borrow::Cow;
 /// - Preserves signs: `+10.0px` → `+10px`, `-0.0px` → `-0px`
 /// - Removes trailing zeros: `1.50px` → `1.5px`, `100.0px` → `100px`
 /// - Adds leading zero: `.5px` → `0.5px`
+/// - Keeps the bytes of a number another one abuts: `1.0.0` → `1.0.0`
+///   ([`joins_number`](crate::number::joins_number))
 ///
 /// # Arguments
 /// * `raw` - The raw dimension string from source (e.g., "01.5px", "+10.0em")
@@ -34,6 +36,9 @@ pub(crate) fn normalize_dimension_from_source(raw: &str) -> Cow<'_, str> {
     // the two halves of the same `split_at`): borrow the whole original slice.
     match (normalized_num, unit) {
         (Cow::Borrowed(_), Cow::Borrowed(_)) => Cow::Borrowed(raw),
+        // A number whose canonical form what abuts it would extend keeps its bytes. Asked
+        // only of a number that moves: one already canonical is its own bytes.
+        _ if crate::number::joins_number(unit_part) => Cow::Borrowed(raw),
         (num, unit) => Cow::Owned(format!("{num}{unit}")),
     }
 }
@@ -289,6 +294,13 @@ mod tests {
             assert!(
                 matches!(normalize_dimension_from_source(rewritten), Cow::Owned(_)),
                 "rewritten dimension {rewritten:?} must own"
+            );
+        }
+        // A number the next one abuts, or a second exponent, keeps its bytes.
+        for joined in ["1.0.0", ".50.50px", "5e0.5", "5E0E1", "5.0.", "1.50.x"] {
+            assert!(
+                matches!(normalize_dimension_from_source(joined), Cow::Borrowed(_)),
+                "joined run {joined:?} must borrow"
             );
         }
         // A bare identifier (no numeric part) is left untouched → borrowed.

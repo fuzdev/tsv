@@ -105,8 +105,13 @@ pub(crate) enum ValueReader {
 /// **A number abutting the run before it** is that run's own tail, not a token of its own:
 /// the canonical form of a `.`-leading number carries a leading `0`, and appending it to an
 /// ident code point hands the `0` to the run (`x1` + `.50` → `x10` + `.5`, two different
-/// tokens). Such a pair is copied verbatim, unit included. *Which* runs count is the second
-/// place the paths part. On the value path a word is one token through to its end, so an
+/// tokens). Such a pair is copied verbatim, unit included. A number **another number** abuts
+/// (`1.0.0`, `5e0.5`, `1..5`) is copied verbatim too, the whole run of them, since its canonical
+/// form can end where the next one would join it
+/// ([`joins_number`](crate::number::joins_number)). A number's unit absorbs on both paths, where
+/// prettier's media regex re-splits at the second number (`1a` + `.50` → `1a0.5`): a
+/// token-stream change tsv does not follow.
+/// *Which* other runs count is the second place the paths part. On the value path a word is one token through to its end, so an
 /// ident, a `#`-token and a number's own unit all absorb. ⚠️ "Through to its end" is not a
 /// character class, and this module's is too narrow twice over: postcss-values-parser's
 /// `splitWord` **glues consecutive `word` tokens**, so punctuation that ends one word and
@@ -117,8 +122,7 @@ pub(crate) enum ValueReader {
 /// No character class can hold that second axis. On the media path only a
 /// `WORD_PART` does — `[$@]?[_a-z\u{80}-\u{FFFF}][\w\u{80}-\u{FFFF}-]*`, so a run whose tail
 /// after a `$`/`@` is digits is no word part and the regex reads those digits as the head of
-/// the number (`$1.50` → `$1.5`), while a number's unit and a `#` absorb nothing at all
-/// (`1a` + `.50` → `1a0.5`, `#1.50` → `#1.5`).
+/// the number (`$1.50` → `$1.5`), while a `#` absorbs nothing at all (`#1.50` → `#1.5`).
 ///
 /// **`#`-prefixed tokens.** A `#` followed by an ident code point or a valid escape is a
 /// `<hash-token>` whose value is the ident sequence after it (CSS Syntax 3 §4.3.1); anything
@@ -359,6 +363,15 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             let num_start = i;
             let num = &input[i..i + num_len];
             i += num_len;
+            // A number the next one abuts keeps the whole run's bytes (`joins_number`). Run
+            // and all, because each later number in it is abutted too: normalized on its own
+            // it would gain a leading zero that the one before it absorbs.
+            if crate::number::joins_number(&input[i..]) {
+                i += crate::number::joined_run_len(&input[i..]);
+                out.push_str(&input[num_start..i]);
+                prev_run_absorbs_digit = true;
+                continue;
+            }
             // Trailing unit. ⚠️ The two readers disagree and only one is implemented here:
             // `[a-z]+` is `adjustNumbers`' `STANDARD_UNIT_REGEX`, i.e. the **media** rule, where
             // `%` and operators do end the unit. The value reader's unit is
@@ -414,13 +427,12 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 out.push_str(num);
                 out.push_str(unit);
             }
-            // On the value path the number and its unit are one word, so a number abutting
-            // *them* is that word's tail too (`1a` + `.50`, `1.5` + `.50`). Asked of what was
-            // just emitted, which answers for either branch and lets the unit speak when
-            // there is one. The media path's regex re-splits at the next number instead, so
-            // a unit absorbs nothing there (`1a` + `.50` → `1a0.5`).
-            prev_run_absorbs_digit =
-                path == ValueReader::Value && out.ends_with(is_css_ident_code_point);
+            // A unit absorbs a number abutting it (`1a` + `.50`, whose leading zero would join
+            // the unit, as would `1px` + `-.50`'s). A bare number absorbs only on the value
+            // path, where the two are one word; on the media path the regex re-splits at the
+            // second number's sign (`1.0-1.0` → `1-1`).
+            prev_run_absorbs_digit = out.ends_with(is_css_ident_code_point)
+                && (path == ValueReader::Value || !unit.is_empty());
             continue;
         }
 
@@ -457,6 +469,9 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 }
                 paren_depth = paren_depth.saturating_sub(1);
             }
+            // A `.` that heads no number joins one that abuts it (`..5`): its leading zero
+            // would make the two a number of their own.
+            '.' => prev_run_absorbs_digit = true,
             _ => {}
         }
         out.push(ch);
@@ -1895,13 +1910,34 @@ mod tests {
         assert_eq!(media("a url(1.50)"), "a url(1.50)");
         assert_eq!(media("(a: b) url(1.50)"), "(a: b) url(1.50)");
 
-        // A number's own unit absorbs the number after it on the value path (one word), and
-        // absorbs nothing on the media path (the regex re-splits at the second number).
-        assert_eq!(value("(a: 1a.50)"), "(a: 1a.50)");
-        assert_eq!(media("(a: 1a.50)"), "(a: 1a0.5)");
-        // The same with no unit between them — a second `.` ends the first number.
-        assert_eq!(value("(a: 1.5.50)"), "(a: 1.5.50)");
-        assert_eq!(media("(a: 1.5.50)"), "(a: 1.50.5)");
+        // A number's own unit absorbs the number after it on both paths, and so does the sign
+        // of one (`1px-` is the dimension's unit).
+        for text in ["(a: 1a.50)", "(a: 1px-.50)", "(a: 1e1a.50)"] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        // A bare number absorbs a signed one on the value path alone.
+        assert_eq!(value("(a: 1.0-1.0)"), "(a: 1-1.0)");
+        assert_eq!(media("(a: 1.0-1.0)"), "(a: 1-1)");
+        // A number another abuts keeps the run's bytes on both, to the run's end.
+        for text in [
+            "(a: 1.5.50)",
+            "(a: 1.0.0px)",
+            "(a: 1.0e3.0)",
+            "(a: 5e0.5)",
+            "(a: 5e0e1)",
+            "(a: 1e1.50)",
+            "(a: 1..5)",
+            "(a: 5.0.)",
+            "(a: 1.0.0-1.0)",
+            "(a: 1.50.x.50)",
+            "(a: ..5)",
+        ] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        assert_eq!(value("(a: 1.0.0 1.0)"), "(a: 1.0.0 1)");
+        assert_eq!(media("(a: 1.0.0,1.0)"), "(a: 1.0.0,1)");
 
         // A `<hash-token>` absorbs on the value path (postcss-values-parser reads the word
         // whole); the media path has no hash arm at all, so the `#` is a bare delimiter and

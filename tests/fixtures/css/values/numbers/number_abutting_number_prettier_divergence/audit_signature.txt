@@ -1,0 +1,101 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(output_prettier.<ext>).
+# This file exists when prettier is non-idempotent on output_prettier.* — it pins
+# the full chain so the audit recognizes the case and the validator catches drift.
+# See docs/fixture_overview.md (rule F4) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=2%%
+<style>
+	a {
+		/* a number the next one abuts keeps its bytes: normalizing it re-reads the pair */
+		a: 0.5px;
+		b: 1;
+		c: 1px;
+		d: -1;
+		d: +1;
+		e: 1%;
+		f: 1.5.50px;
+		g: 1/2;
+		h: 1 1;
+		i: 1 !important;
+		/* a zero exponent the next number, or a second exponent, abuts */
+		j: 5.5;
+		k: 5e1;
+		k: 5.5;
+		k: 5.5;
+		k: 5e1;
+		/* a trailing dot behind a fraction */
+		l: 50;
+		/* inside a function */
+		m: f(1, 2.5);
+		n: calc(1 + 2px);
+		o: rgb(1 2 3);
+		o: rgb(1 2 3 / 1);
+		p: rgba(1, 2, 3, 0.5);
+		p: var(--a, 1);
+		/* beside a comment */
+		q: /* c */ 1;
+		q: /* c */ 5e1;
+		r: f(/* c */ 1);
+		r: f(/* c */ 1.5);
+		/* version-like custom properties */
+		--a: 1;
+		--b: 1.1.0;
+		--c: 1-beta.10;
+		--d: 10.10;
+		/* a token between them ends the number: each normalizes alone */
+		s: 1 0.5;
+		t: 1px.50;
+		u: 1-1;
+		v: 1/0.5;
+	}
+</style>
+
+%%PASS=3 (fixed point)%%
+<style>
+	a {
+		/* a number the next one abuts keeps its bytes: normalizing it re-reads the pair */
+		a: 0.5px;
+		b: 1;
+		c: 1px;
+		d: -1;
+		d: +1;
+		e: 1%;
+		f: 1.5.50px;
+		g: 1/2;
+		h: 1 1;
+		i: 1 !important;
+		/* a zero exponent the next number, or a second exponent, abuts */
+		j: 5.5;
+		k: 5e1;
+		k: 5.5;
+		k: 5.5;
+		k: 5e1;
+		/* a trailing dot behind a fraction */
+		l: 50;
+		/* inside a function */
+		m: f(1, 2.5);
+		n: calc(1 + 2px);
+		o: rgb(1 2 3);
+		o: rgb(1 2 3 / 1);
+		p: rgba(1, 2, 3, 0.5);
+		p: var(--a, 1);
+		/* beside a comment */
+		q: /* c */ 1;
+		q: /* c */ 5e1;
+		r: f(/* c */ 1);
+		r: f(/* c */ 1.5);
+		/* version-like custom properties */
+		--a: 1;
+		--b: 1.1.0;
+		--c: 1-beta.10;
+		--d: 10.1;
+		/* a token between them ends the number: each normalizes alone */
+		s: 1 0.5;
+		t: 1px.50;
+		u: 1-1;
+		v: 1/0.5;
+	}
+</style>

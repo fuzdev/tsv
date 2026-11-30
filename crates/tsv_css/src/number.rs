@@ -137,9 +137,76 @@ pub(crate) fn number_part_len(s: &str) -> usize {
     i + exponent_len(&s[i..])
 }
 
+/// Does the text right behind a number join it to what follows — a `.`, or a second exponent
+/// (`5e0` + `e1`)?
+///
+/// Such a number must keep its bytes. Its canonical form can end short of where the
+/// author's did — a trimmed fraction, a dropped zero exponent — and then the text behind it is
+/// read as the missing half: `1.0.0` (the numbers `1.0` and `.0`, css-syntax-3 §4.3.12) as
+/// `1` + `.0`, one number; `5e0e1` as `5` + `e1`. A lone `.` behind it is the same hazard one
+/// pass later (`5.0.` → `5.` → `5`). Only invalid runs, and the custom-property text that can
+/// hold any run (`--v: 1.10.0`), put one there: a valid number's own `.` or exponent is inside
+/// [`number_part_len`]'s extent already.
+#[inline]
+pub(crate) fn joins_number(after: &str) -> bool {
+    match after.as_bytes().first() {
+        Some(b'.') => true,
+        Some(b'e' | b'E') => exponent_len(after) > 0,
+        _ => false,
+    }
+}
+
+/// Byte length of the run `after` opens, where `after` is the text right behind a number it
+/// joins ([`joins_number`]): the dots, numbers and unit letters up to the first byte that is
+/// none of them. A `-` ends it, the sign or operator of what follows, unless it is an
+/// exponent's.
+pub(crate) fn joined_run_len(after: &str) -> usize {
+    let bytes = after.as_bytes();
+    let mut i = 0;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'.' | b'0'..=b'9' => i += number_part_len(&after[i..]).max(1),
+            b'_' | b'a'..=b'z' | b'A'..=b'Z' | 0x80.. => i += 1,
+            _ => break,
+        }
+    }
+    i
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_dot_or_a_second_exponent_joins_a_number() {
+        for joins in [".", ".0", ".5px", "..5", ".px", "e1", "E+1", "e-5x"] {
+            assert!(joins_number(joins), "{joins:?}");
+        }
+        for ends in [
+            "", " .5", "px", "em", "ex", "e", "e-", "%.5", "-.5", "/.5", "x.5",
+        ] {
+            assert!(!joins_number(ends), "{ends:?}");
+        }
+    }
+
+    #[test]
+    fn a_joined_run_reaches_its_last_number_and_unit() {
+        for (after, run) in [
+            (".0", ".0"),
+            (".0.10px)", ".0.10px"),
+            ("..5 1", "..5"),
+            (".5e-3px,", ".5e-3px"),
+            (".0-beta.10", ".0"),
+            (".0-1.0", ".0"),
+            ("e1.50/2", "e1.50"),
+            (".0\u{e9}.5 ", ".0\u{e9}.5"),
+            (". x", "."),
+            (".0_.5", ".0_.5"),
+            (".0PX.50", ".0PX.50"),
+        ] {
+            assert_eq!(&after[..joined_run_len(after)], run, "{after:?}");
+        }
+    }
 
     /// Every string of up to three characters over all of ASCII plus a few non-ASCII
     /// leads (two two-byte ones, a three-byte and a four-byte one): [`starts_number`] is

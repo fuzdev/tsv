@@ -1,0 +1,376 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 937,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 928,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 101,
+							"end": 111,
+							"property": "a",
+							"value": "0.0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 115,
+							"end": 123,
+							"property": "b",
+							"value": "1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 127,
+							"end": 137,
+							"property": "c",
+							"value": "1.0.0px"
+						},
+						{
+							"type": "Declaration",
+							"start": 141,
+							"end": 150,
+							"property": "d",
+							"value": "-1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 154,
+							"end": 163,
+							"property": "d",
+							"value": "+1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 167,
+							"end": 176,
+							"property": "e",
+							"value": "1.0.0%"
+						},
+						{
+							"type": "Declaration",
+							"start": 180,
+							"end": 192,
+							"property": "f",
+							"value": "1.50.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 196,
+							"end": 206,
+							"property": "g",
+							"value": "1.0.0/2"
+						},
+						{
+							"type": "Declaration",
+							"start": 210,
+							"end": 220,
+							"property": "h",
+							"value": "1.0.0 1"
+						},
+						{
+							"type": "Declaration",
+							"start": 224,
+							"end": 243,
+							"property": "i",
+							"value": "1.0.0 !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 316,
+							"end": 324,
+							"property": "j",
+							"value": "5e0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 328,
+							"end": 336,
+							"property": "k",
+							"value": "5e0e1"
+						},
+						{
+							"type": "Declaration",
+							"start": 340,
+							"end": 349,
+							"property": "k",
+							"value": "5e+0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 353,
+							"end": 362,
+							"property": "k",
+							"value": "5e-0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 366,
+							"end": 374,
+							"property": "k",
+							"value": "5E0E1"
+						},
+						{
+							"type": "Declaration",
+							"start": 419,
+							"end": 426,
+							"property": "l",
+							"value": "5.0."
+						},
+						{
+							"type": "Declaration",
+							"start": 456,
+							"end": 472,
+							"property": "m",
+							"value": "f(1.0.0, 2.5)"
+						},
+						{
+							"type": "Declaration",
+							"start": 476,
+							"end": 496,
+							"property": "n",
+							"value": "calc(1.0.0 + 2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 500,
+							"end": 517,
+							"property": "o",
+							"value": "rgb(1.0.0 2 3)"
+						},
+						{
+							"type": "Declaration",
+							"start": 521,
+							"end": 542,
+							"property": "o",
+							"value": "rgb(1 2 3 / 1.0.0)"
+						},
+						{
+							"type": "Declaration",
+							"start": 546,
+							"end": 569,
+							"property": "p",
+							"value": "rgba(1, 2, 3, 0.0.5)"
+						},
+						{
+							"type": "Declaration",
+							"start": 573,
+							"end": 591,
+							"property": "p",
+							"value": "var(--a, 1.0.0)"
+						},
+						{
+							"type": "Declaration",
+							"start": 620,
+							"end": 636,
+							"property": "q",
+							"value": "1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 640,
+							"end": 656,
+							"property": "q",
+							"value": "5e0e1"
+						},
+						{
+							"type": "Declaration",
+							"start": 660,
+							"end": 679,
+							"property": "r",
+							"value": "f( 1.0.0)"
+						},
+						{
+							"type": "Declaration",
+							"start": 683,
+							"end": 701,
+							"property": "r",
+							"value": "f( 1..5)"
+						},
+						{
+							"type": "Declaration",
+							"start": 744,
+							"end": 754,
+							"property": "--a",
+							"value": "1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 758,
+							"end": 769,
+							"property": "--b",
+							"value": "1.10.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 773,
+							"end": 791,
+							"property": "--c",
+							"value": "1.0.0-beta.10"
+						},
+						{
+							"type": "Declaration",
+							"start": 795,
+							"end": 809,
+							"property": "--d",
+							"value": "10.0.0.10"
+						},
+						{
+							"type": "Declaration",
+							"start": 881,
+							"end": 889,
+							"property": "s",
+							"value": "1 0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 893,
+							"end": 902,
+							"property": "t",
+							"value": "1px.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 906,
+							"end": 912,
+							"property": "u",
+							"value": "1-1"
+						},
+						{
+							"type": "Declaration",
+							"start": 916,
+							"end": 924,
+							"property": "v",
+							"value": "1/0.5"
+						}
+					]
+				},
+				"start": 9,
+				"end": 928
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a number the next one abuts keeps its bytes: normalizing it re-reads the pair ",
+				"start": 15,
+				"end": 98
+			},
+			{
+				"type": "CSSComment",
+				"value": " a zero exponent the next number, or a second exponent, abuts ",
+				"start": 247,
+				"end": 313
+			},
+			{
+				"type": "CSSComment",
+				"value": " a trailing dot behind a fraction ",
+				"start": 378,
+				"end": 416
+			},
+			{
+				"type": "CSSComment",
+				"value": " inside a function ",
+				"start": 430,
+				"end": 453
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside a comment ",
+				"start": 595,
+				"end": 617
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 623,
+				"end": 630,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 643,
+				"end": 650,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 665,
+				"end": 672,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 688,
+				"end": 695,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " version-like custom properties ",
+				"start": 705,
+				"end": 741
+			},
+			{
+				"type": "CSSComment",
+				"value": " a token between them ends the number: each normalizes alone ",
+				"start": 813,
+				"end": 878
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 929,
+			"styles": "\n\ta {\n\t\t/* a number the next one abuts keeps its bytes: normalizing it re-reads the pair */\n\t\ta: 0.0.5px;\n\t\tb: 1.0.0;\n\t\tc: 1.0.0px;\n\t\td: -1.0.0;\n\t\td: +1.0.0;\n\t\te: 1.0.0%;\n\t\tf: 1.50.50px;\n\t\tg: 1.0.0/2;\n\t\th: 1.0.0 1;\n\t\ti: 1.0.0 !important;\n\t\t/* a zero exponent the next number, or a second exponent, abuts */\n\t\tj: 5e0.5;\n\t\tk: 5e0e1;\n\t\tk: 5e+0.5;\n\t\tk: 5e-0.5;\n\t\tk: 5E0E1;\n\t\t/* a trailing dot behind a fraction */\n\t\tl: 5.0.;\n\t\t/* inside a function */\n\t\tm: f(1.0.0, 2.5);\n\t\tn: calc(1.0.0 + 2px);\n\t\to: rgb(1.0.0 2 3);\n\t\to: rgb(1 2 3 / 1.0.0);\n\t\tp: rgba(1, 2, 3, 0.0.5);\n\t\tp: var(--a, 1.0.0);\n\t\t/* beside a comment */\n\t\tq: /* c */ 1.0.0;\n\t\tq: /* c */ 5e0e1;\n\t\tr: f(/* c */ 1.0.0);\n\t\tr: f(/* c */ 1..5);\n\t\t/* version-like custom properties */\n\t\t--a: 1.0.0;\n\t\t--b: 1.10.0;\n\t\t--c: 1.0.0-beta.10;\n\t\t--d: 10.0.0.10;\n\t\t/* a token between them ends the number: each normalizes alone */\n\t\ts: 1 0.5;\n\t\tt: 1px.50;\n\t\tu: 1-1;\n\t\tv: 1/0.5;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 938,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
