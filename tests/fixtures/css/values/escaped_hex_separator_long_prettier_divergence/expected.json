@@ -1,0 +1,146 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 997,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 988,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 54,
+							"end": 149,
+							"property": "x",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						},
+						{
+							"type": "Declaration",
+							"start": 231,
+							"end": 329,
+							"property": "x",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						},
+						{
+							"type": "Declaration",
+							"start": 365,
+							"end": 460,
+							"property": "x",
+							"value": "f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 531,
+							"end": 634,
+							"property": "x",
+							"value": "f(\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 723,
+							"end": 826,
+							"property": "x",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tb c"
+						},
+						{
+							"type": "Declaration",
+							"start": 875,
+							"end": 984,
+							"property": "y",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\t\tb,\n\t\t\tc"
+						}
+					]
+				},
+				"start": 9,
+				"end": 988
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " 100 chars: both spaces, inline ",
+				"start": 15,
+				"end": 51
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the line break is the terminator, the indent the separator ",
+				"start": 153,
+				"end": 228
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars in a function ",
+				"start": 333,
+				"end": 362
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the function opens, the argument inside it fits ",
+				"start": 464,
+				"end": 528
+			},
+			{
+				"type": "CSSComment",
+				"value": " the escape ends in the last column: the space it would own is the line break ",
+				"start": 638,
+				"end": 720
+			},
+			{
+				"type": "CSSComment",
+				"value": " a list, its first value the long one ",
+				"start": 830,
+				"end": 872
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 989,
+			"styles": "\n\ta {\n\t\t/* 100 chars: both spaces, inline */\n\t\tx: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;\n\t\t/* 101 chars: the line break is the terminator, the indent the separator */\n\t\tx: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;\n\t\t/* 100 chars in a function */\n\t\tx: f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 chars: the function opens, the argument inside it fits */\n\t\tx: f(\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t);\n\t\t/* the escape ends in the last column: the space it would own is the line break */\n\t\tx: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tb c;\n\t\t/* a list, its first value the long one */\n\t\ty:\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\t\tb,\n\t\t\tc;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 998,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

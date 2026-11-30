@@ -896,11 +896,44 @@ impl<'a> Printer<'a> {
                 parts.push(item);
             }
             if !last {
-                parts.push(separator);
+                parts.push(
+                    if self.value_gap_holds_hex_terminator(value, &values[i + 1]) {
+                        self.behind_hex_terminator(separator)
+                    } else {
+                        separator
+                    },
+                );
             }
             item_start = parts.len();
         }
         parts
+    }
+
+    /// Does the gap between two members open on a hex escape's terminator, so that its
+    /// separator needs a space of its own (`\31  2s`)? Not ahead of a member that needs no gap
+    /// ([`needs_no_gap`](crate::escapes::needs_no_gap)).
+    ///
+    /// Only a leaf's text can end in an escape, and the one byte that tells the ordinary gap
+    /// apart is read here, inline: what stands one past the gap's first byte is no whitespace
+    /// where the gap is a single space.
+    #[inline]
+    pub(super) fn value_gap_holds_hex_terminator(&self, prev: &CssValue, next: &CssValue) -> bool {
+        let (CssValue::Identifier { span } | CssValue::Dimension { span }) = prev else {
+            return false;
+        };
+        let end = span.end_usize();
+        self.source
+            .as_bytes()
+            .get(end + 1)
+            .is_some_and(|&b| b <= b' ')
+            && self.wide_gap_holds_hex_terminator(end, next)
+    }
+
+    /// [`Self::value_gap_holds_hex_terminator`] past its one-byte gate.
+    #[inline(never)]
+    fn wide_gap_holds_hex_terminator(&self, end: usize, next: &CssValue) -> bool {
+        crate::escapes::hex_terminator_then_gap(self.source, end)
+            && !crate::escapes::needs_no_gap(next.span().extract(self.source))
     }
 
     /// The one item a glued run's member docs make.

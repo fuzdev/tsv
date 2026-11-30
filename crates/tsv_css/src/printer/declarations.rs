@@ -1098,6 +1098,9 @@ impl<'a> Printer<'a> {
                 self.write("\n");
                 self.write_indent();
             } else {
+                if self.value_gap_holds_hex_terminator(&members[i - 1], &members[i]) {
+                    self.write(" ");
+                }
                 self.write(" ");
             }
             // The glued run opening at `i`: one doc, as it is one fill item.
@@ -1454,9 +1457,16 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let mut doc_parts = DocBuf::with_capacity(parts.len() * 2);
         for (i, part) in parts.iter().enumerate() {
-            doc_parts.push(d.text_pooled(part));
+            // A part keeps the terminator a separator follows (`split_by_space_preserving_parens`);
+            // it belongs to the separator, which trims it where it breaks.
+            let body = crate::escapes::strip_hex_terminator(part);
+            doc_parts.push(d.text_pooled(body.unwrap_or(part)));
             if i < parts.len() - 1 {
-                doc_parts.push(d.line());
+                let line = d.line();
+                doc_parts.push(match body {
+                    Some(_) => self.behind_hex_terminator(line),
+                    None => line,
+                });
             }
         }
         d.fill(&doc_parts)

@@ -1,0 +1,372 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 716,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 47,
+					"end": 143,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 47,
+							"end": 143,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",
+											"start": 47,
+											"end": 96
+										}
+									],
+									"start": 47,
+									"end": 96
+								},
+								{
+									"type": "RelativeSelector",
+									"combinator": {
+										"type": "Combinator",
+										"name": " ",
+										"start": 96,
+										"end": 97
+									},
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"start": 97,
+											"end": 143
+										}
+									],
+									"start": 96,
+									"end": 143
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 144,
+					"end": 162,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 148,
+							"end": 158,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 47,
+				"end": 162
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 242,
+					"end": 340,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 242,
+							"end": 340,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",
+											"start": 242,
+											"end": 292
+										}
+									],
+									"start": 242,
+									"end": 292
+								},
+								{
+									"type": "RelativeSelector",
+									"combinator": {
+										"type": "Combinator",
+										"name": " ",
+										"start": 292,
+										"end": 294
+									},
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"start": 294,
+											"end": 340
+										}
+									],
+									"start": 292,
+									"end": 340
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 341,
+					"end": 359,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 345,
+							"end": 355,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 242,
+				"end": 359
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 398,
+					"end": 494,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 398,
+							"end": 494,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "PseudoClassSelector",
+											"name": "is",
+											"args": {
+												"type": "SelectorList",
+												"start": 402,
+												"end": 493,
+												"children": [
+													{
+														"type": "ComplexSelector",
+														"start": 402,
+														"end": 493,
+														"children": [
+															{
+																"type": "RelativeSelector",
+																"combinator": null,
+																"selectors": [
+																	{
+																		"type": "ClassSelector",
+																		"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",
+																		"start": 402,
+																		"end": 449
+																	}
+																],
+																"start": 402,
+																"end": 449
+															},
+															{
+																"type": "RelativeSelector",
+																"combinator": {
+																	"type": "Combinator",
+																	"name": " ",
+																	"start": 449,
+																	"end": 450
+																},
+																"selectors": [
+																	{
+																		"type": "ClassSelector",
+																		"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																		"start": 450,
+																		"end": 493
+																	}
+																],
+																"start": 449,
+																"end": 493
+															}
+														]
+													}
+												]
+											},
+											"start": 398,
+											"end": 494
+										}
+									],
+									"start": 398,
+									"end": 494
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 495,
+					"end": 513,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 499,
+							"end": 509,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 398,
+				"end": 513
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 586,
+					"end": 688,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 586,
+							"end": 688,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "PseudoClassSelector",
+											"name": "is",
+											"args": {
+												"type": "SelectorList",
+												"start": 593,
+												"end": 685,
+												"children": [
+													{
+														"type": "ComplexSelector",
+														"start": 593,
+														"end": 685,
+														"children": [
+															{
+																"type": "RelativeSelector",
+																"combinator": null,
+																"selectors": [
+																	{
+																		"type": "ClassSelector",
+																		"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",
+																		"start": 593,
+																		"end": 640
+																	}
+																],
+																"start": 593,
+																"end": 640
+															},
+															{
+																"type": "RelativeSelector",
+																"combinator": {
+																	"type": "Combinator",
+																	"name": " ",
+																	"start": 640,
+																	"end": 641
+																},
+																"selectors": [
+																	{
+																		"type": "ClassSelector",
+																		"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																		"start": 641,
+																		"end": 685
+																	}
+																],
+																"start": 640,
+																"end": 685
+															}
+														]
+													}
+												]
+											},
+											"start": 586,
+											"end": 688
+										}
+									],
+									"start": 586,
+									"end": 688
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 689,
+					"end": 707,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 693,
+							"end": 703,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 586,
+				"end": 707
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " 100 chars: both spaces, inline ",
+				"start": 9,
+				"end": 45
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the line break is the terminator, the indent the combinator ",
+				"start": 164,
+				"end": 240
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars in an argument list ",
+				"start": 361,
+				"end": 396
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the argument list opens, the selector inside it fits ",
+				"start": 515,
+				"end": 584
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 708,
+			"styles": "\n\t/* 100 chars: both spaces, inline */\n\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb {\n\t\tcolor: red;\n\t}\n\t/* 101 chars: the line break is the terminator, the indent the combinator */\n\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb {\n\t\tcolor: red;\n\t}\n\t/* 100 chars in an argument list */\n\t:is(.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) {\n\t\tcolor: red;\n\t}\n\t/* 101 chars: the argument list opens, the selector inside it fits */\n\t:is(\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t) {\n\t\tcolor: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 717,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

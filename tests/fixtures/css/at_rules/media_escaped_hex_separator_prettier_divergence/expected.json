@@ -1,0 +1,379 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 604,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 92,
+				"end": 121,
+				"name": "import",
+				"prelude": "'a' b\\31  and (c: d)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 123,
+				"end": 170,
+				"name": "import",
+				"prelude": "'a' b\\31  and (c: d), e\\32  and (f: g)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 172,
+				"end": 205,
+				"name": "import",
+				"prelude": "'a' supports(b: c\\31  d)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 207,
+				"end": 249,
+				"name": "import",
+				"prelude": "'a' supports(selector(.a\\31  .b))",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 251,
+				"end": 283,
+				"name": "custom-selector",
+				"prelude": ":--a .b\\31  .c",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 285,
+				"end": 338,
+				"name": "media",
+				"prelude": "a\\31  and (b: c)",
+				"block": {
+					"type": "Block",
+					"start": 309,
+					"end": 338,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 313,
+								"end": 314,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 313,
+										"end": 314,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "d",
+														"start": 313,
+														"end": 314
+													}
+												],
+												"start": 313,
+												"end": 314
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 315,
+								"end": 335,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 320,
+										"end": 330,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 313,
+							"end": 335
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 340,
+				"end": 411,
+				"name": "media",
+				"prelude": "a\\31  and (b: c), d\\32  and (e: f)",
+				"block": {
+					"type": "Block",
+					"start": 382,
+					"end": 411,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 386,
+								"end": 387,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 386,
+										"end": 387,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "g",
+														"start": 386,
+														"end": 387
+													}
+												],
+												"start": 386,
+												"end": 387
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 388,
+								"end": 408,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 393,
+										"end": 403,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 386,
+							"end": 408
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 413,
+				"end": 470,
+				"name": "media",
+				"prelude": "not a\\31  and (b: c)",
+				"block": {
+					"type": "Block",
+					"start": 441,
+					"end": 470,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 445,
+								"end": 446,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 445,
+										"end": 446,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "d",
+														"start": 445,
+														"end": 446
+													}
+												],
+												"start": 445,
+												"end": 446
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 447,
+								"end": 467,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 452,
+										"end": 462,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 445,
+							"end": 467
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 472,
+				"end": 535,
+				"name": "supports",
+				"prelude": "not selector(.a\\31  .b)",
+				"block": {
+					"type": "Block",
+					"start": 506,
+					"end": 535,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 510,
+								"end": 511,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 510,
+										"end": 511,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "c",
+														"start": 510,
+														"end": 511
+													}
+												],
+												"start": 510,
+												"end": 511
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 512,
+								"end": 532,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 517,
+										"end": 527,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 510,
+							"end": 532
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 537,
+				"end": 595,
+				"name": "supports",
+				"prelude": "selector(.a\\31  b)",
+				"block": {
+					"type": "Block",
+					"start": 566,
+					"end": 595,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 570,
+								"end": 571,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 570,
+										"end": 571,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "c",
+														"start": 570,
+														"end": 571
+													}
+												],
+												"start": 570,
+												"end": 571
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 572,
+								"end": 592,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 577,
+										"end": 587,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 570,
+							"end": 592
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a hex escape owns one whitespace, its terminator; the separator is the next ",
+				"start": 9,
+				"end": 90
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 596,
+			"styles": "\n\t/* a hex escape owns one whitespace, its terminator; the separator is the next */\n\t@import 'a' b\\31  and (c: d);\n\t@import 'a' b\\31  and (c: d), e\\32  and (f: g);\n\t@import 'a' supports(b: c\\31  d);\n\t@import 'a' supports(selector(.a\\31  .b));\n\t@custom-selector :--a .b\\31  .c;\n\t@media a\\31  and (b: c) {\n\t\td {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@media a\\31  and (b: c), d\\32  and (e: f) {\n\t\tg {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@media not a\\31  and (b: c) {\n\t\td {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports not selector(.a\\31  .b) {\n\t\tc {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports selector(.a\\31  b) {\n\t\tc {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 605,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

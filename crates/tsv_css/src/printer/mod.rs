@@ -33,6 +33,7 @@ mod values;
 
 use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssParsedRef, CssView};
 use crate::lexer::{Lexer, TokenKind};
+use std::borrow::Cow;
 use tsv_lang::{
     CommentFreeWindow, INDENT, OutputBuffer, Span, TAB_WIDTH, comments_to_emit_from,
     doc::{
@@ -470,6 +471,40 @@ impl<'a> Printer<'a> {
         self.indent_level += extra;
         self.write_indent();
         self.indent_level -= extra;
+    }
+
+    /// A leaf printed from its own source bytes — a name, a selector — its hex-escape
+    /// terminators written as spaces ([`escapes::respace_hex_terminators`](crate::escapes::respace_hex_terminators)).
+    ///
+    /// The gate is the width measure the leaf takes anyway: a leaf it finds plain holds no
+    /// `\t` / `\n` for such a terminator to be.
+    #[inline(never)]
+    pub(crate) fn leaf_span_doc(&self, span: Span) -> DocId {
+        let (start, end) = (span.start_usize(), span.end_usize());
+        if printing::next_width_relevant_in(self.source.as_bytes(), start, end) == end {
+            self.d().source_span_plain(span)
+        } else {
+            self.respaced_leaf_doc(span)
+        }
+    }
+
+    /// [`Self::leaf_span_doc`] for a leaf whose width is not its byte length.
+    #[cold]
+    #[inline(never)]
+    fn respaced_leaf_doc(&self, span: Span) -> DocId {
+        match crate::escapes::respace_hex_terminators(span.extract(self.source)) {
+            Cow::Borrowed(_) => self.d().source_span(span, self.source),
+            Cow::Owned(text) => self.d().text_pooled(&text),
+        }
+    }
+
+    /// `separator` behind a token whose hex escape's terminator stands ahead of it: the
+    /// terminator's space, then the separator. A separator that breaks trims the space away,
+    /// and its newline is the terminator
+    /// ([`hex_terminator_then_gap`](crate::escapes::hex_terminator_then_gap)).
+    pub(crate) fn behind_hex_terminator(&self, separator: DocId) -> DocId {
+        let d = self.d();
+        d.concat(&[d.text(" "), separator])
     }
 
     /// Remove trailing newline from buffer (for inline comment handling)

@@ -433,6 +433,107 @@ pub(crate) fn ends_with_live_hex_escape(name: &str) -> bool {
     ends_with_escape
 }
 
+/// Does a hex escape still owed its terminator end just before `end`?
+///
+/// [`ends_with_live_hex_escape`] asked of a position, without knowing where the token holding
+/// it began: up to six hex digits back to a `\` that an even run of `\`s precedes. A seventh
+/// digit (`\0000001`) is content, so no `\` stands where the walk stops.
+#[inline]
+pub(crate) fn live_hex_escape_ends_at(bytes: &[u8], end: usize) -> bool {
+    end > 0 && bytes[end - 1].is_ascii_hexdigit() && live_hex_escape_ends_at_digit(bytes, end)
+}
+
+/// [`live_hex_escape_ends_at`] past its one-byte gate.
+#[inline(never)]
+fn live_hex_escape_ends_at_digit(bytes: &[u8], end: usize) -> bool {
+    let digits = bytes[..end]
+        .iter()
+        .rev()
+        .take(6)
+        .take_while(|b| b.is_ascii_hexdigit())
+        .count();
+    let backslashes = bytes[..end - digits]
+        .iter()
+        .rev()
+        .take_while(|&&b| b == b'\\')
+        .count();
+    backslashes % 2 == 1
+}
+
+/// Is the token ending at `end` a hex escape whose **terminator** whitespace a **separator**
+/// follows?
+///
+/// `a\31  b` is two tokens: the escape takes the first space (css-syntax-3 §4.3.7) and the
+/// second separates. A printer that writes the token without its terminator and one space for
+/// the gap hands that space to the escape, and the two tokens read back as one (`a\31 b`). So a
+/// gap this answers `true` for is written with the terminator's space as well, unless what
+/// follows needs no space ahead of it. A line break there needs nothing more: the newline is
+/// the terminator and the indent the separator.
+///
+/// `end` is the token's end with no trailing whitespace. Both whitespace bytes are tested ahead
+/// of the escape, so the ordinary single-space gap is two byte reads.
+#[inline]
+pub(crate) fn hex_terminator_then_gap(source: &str, end: usize) -> bool {
+    let bytes = source.as_bytes();
+    let is_ws = |i: usize| bytes.get(i).is_some_and(u8::is_ascii_whitespace);
+    is_ws(end + 1) && is_ws(end) && live_hex_escape_ends_at(bytes, end)
+}
+
+/// Does `text`, the token or comment behind a gap, stand beside the token ahead of it with no
+/// whitespace between them? An operator-like delimiter does (`/`, `*`, `=`, `>`, …) and so does
+/// a comment: either ends a hex escape by itself, so the one space a printer writes there is the
+/// terminator's and no second one is owed ([`hex_terminator_then_gap`]).
+///
+/// Not a `+` or `-`: inside a math function the whitespace around one is required
+/// (css-values-4 §"Math Functions"), and a `-` would be read into the escape's own name.
+pub(crate) fn needs_no_gap(text: &str) -> bool {
+    matches!(
+        text.as_bytes().first(),
+        Some(b'/' | b'*' | b'=' | b'<' | b'>' | b'|' | b'~' | b'%')
+    )
+}
+
+/// `token` without its final whitespace byte, when that byte is the terminator a hex escape
+/// took; `None` for any other token.
+pub(crate) fn strip_hex_terminator(token: &str) -> Option<&str> {
+    let body = token.strip_suffix(|c: char| c.is_ascii_whitespace())?;
+    live_hex_escape_ends_at(body.as_bytes(), body.len()).then_some(body)
+}
+
+/// `text` with each hex escape's `\t` / `\n` terminator written as the one space every other
+/// terminator is. A comment is stepped whole, so its text is never rewritten.
+///
+/// A terminator is whitespace the escape consumed, so which character it was is layout; left in
+/// place, a newline one is a raw line break inside a token. `<FF>` stays, as prettier keeps it.
+pub(crate) fn respace_hex_terminators(text: &str) -> Cow<'_, str> {
+    let bytes = text.as_bytes();
+    if !bytes.contains(&b'\\') {
+        return Cow::Borrowed(text);
+    }
+    let mut out = String::new();
+    let mut copied = 0;
+    let mut i = 0;
+    while i < bytes.len() {
+        if crate::comments::is_comment_start(bytes, i) {
+            i = crate::comments::comment_end(bytes, i);
+        } else if let Some(end) = escape_span_at(text, i) {
+            if bytes[i + 1].is_ascii_hexdigit() && matches!(bytes[end - 1], b'\t' | b'\n') {
+                out.push_str(&text[copied..end - 1]);
+                out.push(' ');
+                copied = end;
+            }
+            i = end;
+        } else {
+            i += 1;
+        }
+    }
+    if copied == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(&text[copied..]);
+    Cow::Owned(out)
+}
+
 /// Both ends at once: [`trim_start_css`] then [`trim_end_preserving_escape`] — the CSS
 /// counterpart of `str::trim`, and the one spelling every value-boundary trim takes (a
 /// value's text, a function's name and arguments, a color channel, a `url()` payload, a
@@ -452,6 +553,78 @@ mod tests {
         assert_eq!(decode_escape_sequences(r"\\"), r"\");
         assert_eq!(decode_escape_sequences(r#"\""#), r#"""#);
         assert_eq!(decode_escape_sequences(r"\'"), r"'");
+    }
+
+    /// [`live_hex_escape_ends_at`] is [`ends_with_live_hex_escape`] over the whole text.
+    #[test]
+    fn a_live_escape_is_found_from_its_end() {
+        let pieces = [r"\", "3", "a", "g", r"\31", r"\000031", r"\g", " ", "é"];
+        for a in pieces {
+            for b in pieces {
+                for c in pieces {
+                    for d in pieces {
+                        let text = format!("{a}{b}{c}{d}");
+                        assert_eq!(
+                            live_hex_escape_ends_at(text.as_bytes(), text.len()),
+                            ends_with_live_hex_escape(&text),
+                            "{text:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_terminator_then_a_gap_is_two_whitespace_bytes_behind_a_live_escape() {
+        for (source, end, expected) in [
+            (r"\31  b", 3, true),
+            ("\\31\n\tb", 3, true),
+            (r"\31 b", 3, false),
+            (r"\31", 3, false),
+            (r"\31 ", 3, false),
+            (r"\000031  b", 7, true),
+            // a seventh digit is content
+            (r"\00000031  b", 9, false),
+            // an escaped backslash
+            (r"\\31  b", 4, false),
+            (r"\g  b", 2, false),
+            ("ab  c", 2, false),
+        ] {
+            assert_eq!(hex_terminator_then_gap(source, end), expected, "{source:?}");
+        }
+        assert_eq!(strip_hex_terminator(r"a\31 "), Some(r"a\31"));
+        assert_eq!(strip_hex_terminator(r"a\31"), None);
+        assert_eq!(strip_hex_terminator(r"a\ "), None);
+    }
+
+    #[test]
+    fn a_delimiter_or_a_comment_needs_no_gap() {
+        for text in ["/ 2", "/* c */", "*", "=b", "<", ">", "|x", "~", "%"] {
+            assert!(needs_no_gap(text), "{text:?}");
+        }
+        for text in [
+            "", "b", "-1", "+ 2", ".5", "1", "#a", "(x)", "[x]", "'x'", r"\31", "@x", ":", "&",
+            "$x",
+        ] {
+            assert!(!needs_no_gap(text), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_terminator_respaces_and_nothing_else_does() {
+        for (text, expected) in [
+            ("a\\31\nb", r"a\31 b"),
+            ("a\\31\tb\\32\n", r"a\31 b\32 "),
+            ("\\\tb", "\\\tb"),
+            ("a\\31\n\tb", "a\\31 \tb"),
+            ("/* \\31\n */a", "/* \\31\n */a"),
+            ("a\\31\u{c}b", "a\\31\u{c}b"),
+            ("\\\\31\nb", "\\\\31\nb"),
+            (r"a\31 b", r"a\31 b"),
+        ] {
+            assert_eq!(respace_hex_terminators(text), expected, "{text:?}");
+        }
     }
 
     /// The predicate both name readers ask before restoring an escape's terminator — a

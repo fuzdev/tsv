@@ -375,7 +375,16 @@ impl<'a> Printer<'a> {
                             Edge::Flush,
                         );
                     }
-                    parts.push(self.combinator_separator_doc(combinator));
+                    let separator = self.combinator_separator_doc(combinator);
+                    parts.push(
+                        if combinator == ast::Combinator::Descendant
+                            && self.compound_ends_in_hex_escape(prev_end)
+                        {
+                            self.behind_hex_terminator(separator)
+                        } else {
+                            separator
+                        },
+                    );
                 }
             }
             let n = simples.len();
@@ -435,6 +444,22 @@ impl<'a> Printer<'a> {
         };
         if !kept.is_empty() {
             parts.push(self.d().text_pooled(&kept));
+        }
+    }
+
+    /// Does the compound ending at `end` close on a hex escape, so that the descendant
+    /// combinator behind it needs the escape's terminator ahead of its own space (`.a\31  b`)?
+    ///
+    /// An explicit combinator, a `,` or a `{` needs no space of its own, so the one the printer
+    /// writes there is the terminator. The compound's end may stand past the whitespace the
+    /// lexer took into its last name, so the question is asked behind that.
+    fn compound_ends_in_hex_escape(&self, end: u32) -> bool {
+        let bytes = &self.source.as_bytes()[..end as usize];
+        // A compound the lexer took no whitespace into ends in no terminated escape, and one
+        // with none to take ends in none a combinator can stand behind.
+        bytes.last().is_some_and(|&b| b <= b' ') && {
+            let end = bytes.trim_ascii_end().len();
+            crate::escapes::live_hex_escape_ends_at(bytes, end)
         }
     }
 
@@ -817,7 +842,11 @@ impl<'a> Printer<'a> {
             ast::Combinator::Descendant => {
                 let gap = comments(gap_start, gap_end);
                 if !gap.is_empty() {
+                    // The comment ends a hex escape by itself, so the space ahead of it can
+                    // be the terminator and the one behind it the combinator.
                     parts.push(d.text_pooled(&gap));
+                    parts.push(d.text(" "));
+                } else if self.compound_ends_in_hex_escape(gap_start) {
                     parts.push(d.text(" "));
                 }
             }
@@ -870,10 +899,11 @@ impl<'a> Printer<'a> {
     ///
     /// A CSS **hex** escape consumes one following whitespace as its *terminator*,
     /// which the lexer captures into the selector's span (`.\1F600 ` before `{`). When
-    /// this is the last simple selector in its compound, whatever follows is a
-    /// structural separator (a combinator's space, `,`, `)`, or the block `{`) that
-    /// terminates the escape on its own, so the captured terminator is dropped to
-    /// avoid a doubled space. An internal terminator (`.\1F600 .b` inside one
+    /// this is the last simple selector in its compound, what follows is the caller's to
+    /// separate: an explicit combinator, `,`, `)` or the block `{` ends the escape on its
+    /// own, and a **descendant** combinator is written with the terminator's space ahead of
+    /// its own ([`Self::compound_ends_in_hex_escape`]). So the captured terminator is dropped
+    /// here. An internal terminator (`.\1F600 .b` inside one
     /// compound, or the first of `:\41 :\42`) is kept — it separates the escape from
     /// the next simple selector. This single leaf rule replaces the old
     /// buffer-popping `pop_selector_terminator`.
@@ -902,7 +932,7 @@ impl<'a> Printer<'a> {
         } else {
             span
         };
-        self.d().source_span(kept, self.source)
+        self.leaf_span_doc(kept)
     }
 
     /// Append an attribute selector (`[ns|name op 'value' flags]`), reconstructed from
@@ -1378,9 +1408,12 @@ impl<'a> Printer<'a> {
             // Fold only the head; the tail (from the first whitespace on) is verbatim.
             let mut out = String::with_capacity(text.len());
             out.push_str(prefix);
-            out.push_str(&name[..head_end].to_ascii_lowercase());
-            out.push_str(&name[head_end..]);
+            out.push_str(&crate::escapes::respace_hex_terminators(name));
+            out[prefix.len()..prefix.len() + head_end].make_ascii_lowercase();
             Cow::Owned(out)
+        } else if head_end < name.len() {
+            // Whitespace in the name is an escape's terminator, written as one space.
+            crate::escapes::respace_hex_terminators(text)
         } else {
             Cow::Borrowed(text)
         }
@@ -1820,7 +1853,7 @@ impl<'a> Printer<'a> {
         // rebuild is the only thing that can carry those characters, so a comment-keyed gate
         // in front of it deletes them — which it did, on input canonical accepts.
         if ident_spans.len() == 1 {
-            return d.source_span(ident_spans[0], self.source);
+            return self.leaf_span_doc(ident_spans[0]);
         }
         if !self.has_comments_to_emit_between(run_span.start, run_span.end)
             && !self.gap_may_hold_boundary_ws(run_span.start, run_span.end)
@@ -1828,7 +1861,7 @@ impl<'a> Printer<'a> {
             return d.concat_iter(ident_spans.iter().enumerate().flat_map(|(i, &span)| {
                 let sep = (i > 0).then(|| d.text(" "));
                 sep.into_iter()
-                    .chain(std::iter::once(d.source_span(span, self.source)))
+                    .chain(std::iter::once(self.leaf_span_doc(span)))
             }));
         }
         let mut parts = DocBuf::new();
@@ -1851,7 +1884,7 @@ impl<'a> Printer<'a> {
                     parts.push(d.text_pooled(&kept));
                 }
             }
-            parts.push(d.source_span(ident, self.source));
+            parts.push(self.leaf_span_doc(ident));
         }
         d.concat(&parts)
     }
@@ -2272,6 +2305,17 @@ mod tests {
             }
         }
         assert!(graded > 60_000, "{graded}");
+    }
+
+    /// `::part()`'s comment-bearing builder respaces a name's hex-escape terminator as its
+    /// comment-free one does. Here rather than in a fixture: `parseCss` rejects a comment in a
+    /// selector.
+    #[test]
+    fn a_commented_part_list_respaces_its_names_terminators() {
+        assert_eq!(
+            crate::format("::part(a\\31\nb /* c */ d\\32\te) {\n}\n").expect("parses"),
+            "::part(a\\31 b /* c */ d\\32 e) {\n}\n"
+        );
     }
 
     /// Preserved consecutive combinators produce empty-compound `RelativeSelector`s, which

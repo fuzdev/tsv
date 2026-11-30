@@ -1413,8 +1413,15 @@ impl<'a> Printer<'a> {
         let atoms = value_normalization::split_by_space_preserving_parens(query);
         let last = atoms.len().saturating_sub(1);
         let mut col = start_col;
+        // The columns the atom just written owes the gap behind it for its terminator.
+        let mut terminator = 0;
         for (ai, &atom) in atoms.iter().enumerate() {
-            // Connector case is preserved (matching prettier); emit `atom` verbatim.
+            // Connector case is preserved (matching prettier); emit `atom` verbatim, less the
+            // hex-escape terminator a separator follows (`split_by_space_preserving_parens`),
+            // which is written with the separator and dropped where that breaks.
+            let body = crate::escapes::strip_hex_terminator(atom);
+            let owed = std::mem::replace(&mut terminator, usize::from(body.is_some()));
+            let atom = body.unwrap_or(atom);
             if ai == 0 {
                 self.write(atom);
                 col += atom.len();
@@ -1422,10 +1429,11 @@ impl<'a> Printer<'a> {
             }
             // The final token carries the trailing `,`/`;` (1 wide); reserve for it.
             let reserve = usize::from(ai == last);
-            if col + 1 + atom.len() + reserve <= width {
-                self.write(" ");
+            let gap = 1 + owed;
+            if col + gap + atom.len() + reserve <= width {
+                self.write(if owed == 1 { "  " } else { " " });
                 self.write(atom);
-                col += 1 + atom.len();
+                col += gap + atom.len();
             } else {
                 self.write("\n");
                 self.write_indent_extra(2);
