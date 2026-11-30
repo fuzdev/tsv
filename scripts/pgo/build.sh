@@ -34,7 +34,11 @@
 # cost-benefit inliner, which otherwise inlines hot call sites past every
 # threshold — most of the binary-size cost of a default PGO build for little of
 # its speed. A silently ignored flag shows as a size jump at the size gate
-# (`scripts/roots/validate_napi_artifact.ts --pgo`). `-pgo-warn-missing-function` makes every
+# (`scripts/roots/validate_napi_artifact.ts --pgo`). `-enable-ext-tsp-block-placement`
+# lays blocks out by LLVM's ext-TSP pass, off by default, which the profile's edge
+# counts steer toward fall-throughs; no gate notices it going inert (its size change is
+# inside the band), though an LLVM without either flag fails the build on an unknown
+# argument. `-pgo-warn-missing-function` makes every
 # function the profile does not cover a build warning, which the build-log gate
 # reads (`pgo.ts gate-builds`); it does not change codegen. The instrumented builds
 # pass `-pgo-instrument-entry`, which puts a counter on every function's entry so
@@ -94,7 +98,7 @@ base=${RUSTFLAGS:-}
 export CARGO_TERM_COLOR=never
 
 use_flags() {
-	echo "-Cprofile-use=$dir/$1.profdata -Cllvm-args=-pgo-warn-missing-function -Cllvm-args=-inline-enable-cost-benefit-analysis=false"
+	echo "-Cprofile-use=$dir/$1.profdata -Cllvm-args=-pgo-warn-missing-function -Cllvm-args=-inline-enable-cost-benefit-analysis=false -Cllvm-args=-enable-ext-tsp-block-placement"
 }
 
 # run <log-name> <flags> <cargo args...>

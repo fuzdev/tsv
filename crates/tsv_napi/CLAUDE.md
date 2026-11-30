@@ -327,7 +327,8 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   FFI library once (a CLI run that exits non-zero leaves through `std::process::exit`,
   which on Windows writes no profile, so there the strip's floor leaves out the refused
   strips). The use builds turn LLVM's cost-benefit inliner off
-  (`-inline-enable-cost-benefit-analysis=false`), the size lever. Then the PGO gates:
+  (`-inline-enable-cost-benefit-analysis=false`), the size lever, and its ext-TSP block
+  placement on (`-enable-ext-tsp-block-placement`). Then the PGO gates:
   `-Cprofile-use` on every workspace crate's rustc command line (`tsv_arena`, the
   bindings' shared substrate — its format path and parked tape sink — among the addon's),
   and no profile diagnostic in the use builds' logs but the build scripts' and those for

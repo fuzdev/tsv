@@ -45,8 +45,8 @@
  *    written: the CLI exits non-zero through `std::process::exit`, which on Windows
  *    writes no profile, so where a refused strip's rerun writes none
  *    (`run_writes_profile`) the strip's floor leaves the refusals out.
- * 7. `build.sh use` — both binaries with `-Cprofile-use` and the cost-benefit
- *    inliner off.
+ * 7. `build.sh use` — both binaries with `-Cprofile-use`, the cost-benefit
+ *    inliner off and ext-TSP block placement on.
  * 8. `gate-builds` — the profile reached every workspace crate's compile (the
  *    `-Cprofile-use` flag on its rustc command line), and no profile diagnostic in
  *    the use builds' logs but the build scripts' (which never run in training) and

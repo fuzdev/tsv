@@ -878,9 +878,10 @@ getting them wrong.
 
 The shipped CLI and N-API addon, and every native row the bench times, are profile-guided
 ([benchmarks.md §Fairness caveats](benchmarks.md#fairness-caveats), the PGO entry). The
-recipe — training on the snapshot's own collections, LLVM's cost-benefit inliner off in the
-profile-use build — rests on one measurement, recorded here because the bench no longer
-shows a plain native row to compare against:
+profile-use build also turns on LLVM's ext-TSP block placement, which postdates the
+measurement below. The rest of the recipe — training on the snapshot's own collections,
+LLVM's cost-benefit inliner off in the profile-use build — rests on one measurement,
+recorded here because the bench no longer shows a plain native row to compare against:
 
 **Measured 2026-11-05**, rustc 1.94.1, one machine (AMD Ryzen 7
 5800X, `performance` governor, boost on, frequency unpinned), the machine's quiescence
