@@ -144,6 +144,7 @@ struct ReadmeDoctests;
 mod glob;
 
 use glob::{Seg, match_segments, parse_segment};
+use std::sync::Arc;
 
 /// A compiled set of ignore rules, applied in source order with last-match-wins
 /// semantics (a later `!` negation re-includes an earlier exclusion).
@@ -351,15 +352,16 @@ impl IgnoreRules {
 ///
 /// A push takes any content and returns nothing to check — a line git could never match is
 /// dropped, as git drops it (only the debug-build order assertion can panic) — and a pop with
-/// no layer of its kind pushed does nothing.
+/// no layer of its kind pushed does nothing. A clone shares the pushed layers, so a walk can
+/// hand each directory a stack of its own.
 #[derive(Debug, Default, Clone)]
 pub struct IgnoreStack {
     /// `.gitignore` layers in shallow→deep push order.
-    gitignore: Vec<Layer>,
+    gitignore: Vec<Arc<Layer>>,
     /// override layers (`.formatignore`, plus a `.prettierignore` the caller may
     /// resolve — both hierarchical) in shallow→deep push order, evaluated after
     /// every `.gitignore`.
-    overrides: Vec<Layer>,
+    overrides: Vec<Arc<Layer>>,
 }
 
 // A stack is plain data a caller may share across threads and hold across a caught panic (a
@@ -412,7 +414,7 @@ impl Layer {
 /// directory BELOW `layer`'s, since precedence is push order and that deeper layer would
 /// then lose to its ancestor's. A sibling's layer left on the stack is harmless (it never
 /// applies to the same path) and passes.
-fn debug_assert_pushed_in_order(stack: &[Layer], layer: &Layer) {
+fn debug_assert_pushed_in_order(stack: &[Arc<Layer>], layer: &Layer) {
     debug_assert!(
         !stack.iter().any(|pushed| {
             pushed.anchor.len() > layer.anchor.len()
@@ -444,7 +446,7 @@ impl IgnoreStack {
     pub fn push_gitignore(&mut self, anchor: &str, content: &str) {
         let layer = Layer::new(anchor, content, IgnoreSource::Gitignore);
         debug_assert_pushed_in_order(&self.gitignore, &layer);
-        self.gitignore.push(layer);
+        self.gitignore.push(Arc::new(layer));
     }
 
     /// Pop the most recently pushed `.gitignore` layer (a DFS unwinding out of a
@@ -485,7 +487,7 @@ impl IgnoreStack {
     fn push_override(&mut self, anchor: &str, content: &str, source: IgnoreSource) {
         let layer = Layer::new(anchor, content, source);
         debug_assert_pushed_in_order(&self.overrides, &layer);
-        self.overrides.push(layer);
+        self.overrides.push(Arc::new(layer));
     }
 
     /// Pop the most recently pushed override layer — a `.formatignore` or
@@ -913,13 +915,13 @@ fn first_exclusion<'a>(
 /// [`IgnoreStack::last_match_at`], the per-level primitive discovery asks per entry,
 /// is this over the whole stack with the layer dropped.
 fn last_match_layer<'a>(
-    layers: impl DoubleEndedIterator<Item = &'a Layer>,
+    layers: impl DoubleEndedIterator<Item = &'a Arc<Layer>>,
     prefix: &[&str],
     is_dir: bool,
 ) -> Option<(bool, &'a Layer)> {
     layers.rev().find_map(|layer| {
         let ignored = layer.rules.last_match(layer.relativize(prefix)?, is_dir)?;
-        Some((ignored, layer))
+        Some((ignored, &**layer))
     })
 }
 

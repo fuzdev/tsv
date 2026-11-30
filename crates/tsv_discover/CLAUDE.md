@@ -310,7 +310,7 @@ own surfaces (the CLI, the WASM and N-API bindings):
   - the upfront argument validation both entry points share (`classify_args`): `unsupported_extension_error`
     rejects a named file tsv doesn't format (alongside the not-a-file-or-directory
     check, so the run fails before anything is written).
-  - `collect_recursive`: matches `classify_dir`'s `DirVerdict` and, on
+  - `Walk::walk_dir`: matches `classify_dir`'s `DirVerdict` and, on
     `PruneWithWarning`, pushes `shadow_warning`'s text into the
     `Diagnostics::warnings` channel; uses `should_format_file` for the file branch;
     at the target root only, pushes any `prettierignore_outside_repo_warning` into

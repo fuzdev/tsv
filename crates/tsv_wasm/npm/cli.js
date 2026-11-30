@@ -2086,7 +2086,7 @@ function discover_files(paths) {
 	// canonical cwd so it compares cleanly with canonicalized roots below; null when it
 	// cannot be resolved (a deleted working directory, where `process.cwd()` itself
 	// throws), which only a relative root that fails to canonicalize ever asks for.
-	// Mirrors the native `walk_args`.
+	// Mirrors the native `seed`.
 	let cwd = null;
 	try {
 		cwd = realpathSync(process.cwd());
@@ -2098,7 +2098,7 @@ function discover_files(paths) {
 	const errors = [];
 	const warnings = [];
 	// every file argument is graded in one scope, moved from each one's directory to the
-	// next's rather than rebuilt per directory. Mirrors the native `walk_args`.
+	// next's rather than rebuilt per directory. Mirrors the native `seed`.
 	const file_scope = new_file_scope();
 	let excluded_files = 0;
 	for (let i = 0; i < paths.length; i++) {
@@ -2758,7 +2758,7 @@ function collect_recursive(
 	dir_rel,
 	is_target_root,
 	// the format root: whether it is a git repo (`.gitignore` is read only then) and what
-	// a warning names a path by (`loose_root_of`). Mirrors the native collect_recursive
+	// a warning names a path by (`loose_root_of`). Mirrors the native `Walk::walk_dir`
 	format_root,
 	stack,
 	heuristic_active,
@@ -2789,7 +2789,7 @@ function collect_recursive(
 	// Single pass over the listing for the ignore-file presence flags this dir
 	// needs, rather than a scan per name; `readdir` order is arbitrary so there's
 	// nothing to short-circuit on. An ignore file's content is still opened only
-	// when present (below). Mirrors the native collect_recursive.
+	// when present (below). Mirrors the native `Walk::walk_dir`.
 	const presence = { formatignore: false, prettierignore: false, gitignore: 'absent' };
 	for (const e of entries) {
 		if (e.name === GITIGNORE_FILE) {

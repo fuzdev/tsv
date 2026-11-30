@@ -141,8 +141,8 @@ pub(crate) fn git_repo(name: &str) -> TempTree {
 /// later run, and a `remove_dir_all` written after the assertions only cleans up the
 /// runs that passed: the wrong half, since a failing run is the one a developer
 /// re-runs. The pipe tests' trees are 1,200 files each, so the leak is measured in
-/// thousands of files per red test. Same shape as `ReleasePoolOnUnwind` in the format
-/// command — the cleanup belongs on the way out, not on the happy path.
+/// thousands of files per red test. Same shape as the walk's `Found` in
+/// `tsv_cli` — the cleanup belongs on the way out, not on the happy path.
 ///
 /// Every temp tree in this suite is one, because a guard two call sites use is a
 /// convention the other forty do not follow: `temp_dir` returns it, so a test cannot

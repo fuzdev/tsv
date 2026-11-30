@@ -1330,9 +1330,8 @@ siblings are paired (`/sys/devices/system/cpu/cpuN/topology/thread_siblings_list
 smaller one — no root needed. `available_parallelism()` reads `sched_getaffinity`, so tsv's own
 default worker count follows the mask; confirm that before trusting a sweep (under `-c 0,2` the
 default run should match `--jobs 2`). Score a candidate default by its **worst case across
-corpora**, not its best: the optimum width differs by repo shape — a large tree where discovery
-dominates wants fewer workers than a flat repo of the same file count, because the walk thread is
-then competing with them for cores.
+corpora**, not its best: the optimum width differs by repo shape — a large
+tree where discovery dominates against a flat repo of the same file count.
 
 ### Before optimizing a scan, print what it finds
 

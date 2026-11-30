@@ -23,7 +23,8 @@ dependency-approval gate.
 Consumers:
 
 - `tsv_cli` — natively, in directory discovery (`cli/discover.rs`): walks up for
-  the repo root, pushes/pops an `IgnoreStack` while recursing.
+  the repo root, then hands each directory the `IgnoreStack` its ancestors' files make
+  (a clone shares the layers).
 - `tsv_wasm` — wraps `IgnoreStack` in a `#[wasm_bindgen]` class (gated on the
   `format` feature) so the JS CLI (`crates/tsv_wasm/npm/cli.js`) and the VS Code
   extension share the exact same matcher — agreement by construction, never two

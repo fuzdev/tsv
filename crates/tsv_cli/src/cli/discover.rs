@@ -3,6 +3,8 @@ use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread;
 use tsv_discover::{
     BuildOutputHeuristic, DirIgnoreFiles, DirVerdict, classify_dir,
     prettierignore_outside_repo_warning, prettierignore_shadowed_warning, quote_path,
@@ -11,6 +13,8 @@ use tsv_discover::{
 use tsv_ignore::{IgnoreStack, PathKind};
 
 use crate::cli::out::path_text;
+use crate::cli::pool::{Claim, ReportKey, WorkQueue, default_jobs};
+use crate::cli::stack::sized_thread;
 
 /// tsv's native ignore file, discovered hierarchically (one per directory, in a
 /// repo from the repo root down, outside a repo from the filesystem root down).
@@ -31,32 +35,192 @@ const PRETTIERIGNORE_FILE: &str = ".prettierignore";
 /// inside a git repo — matching git, which honors `.gitignore` only in a worktree.
 const GITIGNORE_FILE: &str = ".gitignore";
 
-/// Where a walk's in-scope files go.
+/// How many threads [`discover_files`] walks with at most. Listing a directory is kernel
+/// work that scales with the threads doing it, flattening out past a handful.
+const MAX_WALKERS: usize = 4;
+
+/// How many files a directory's walk finds before handing them on, so a pool starts on a
+/// huge directory while it is still being graded. Small: the batch only keeps a lock
+/// acquire and a condvar signal off *every* file.
+const FILE_BATCH: usize = 8;
+
+/// A walk in progress, shared by the threads doing it.
 ///
-/// The walk finds files one directory at a time and has no use for the set as a
-/// whole, so the destination is abstract: [`discover_files`] collects into a
-/// `Vec` and sorts, while [`discover_into`] hands each file straight to a
-/// consumer that can start work on it. Implementors that buffer flush on
-/// [`FileSink::flush`], which the walk calls at every directory boundary.
-pub trait FileSink {
-    fn push(&mut self, path: PathBuf);
-    /// Called when the walk finishes a directory — a buffering sink should
-    /// release what it holds so a consumer isn't waiting on the next directory.
-    fn flush(&mut self) {}
+/// The unit of work is one directory ([`DirTask`]): listing it, grading its entries, and
+/// queueing the directories to descend into, which any thread may then take. Files go to
+/// the same queue, so one [`claim`](Self::claim) serves a format worker both — a file if
+/// one is ready, else a directory to walk until one is. Order is recovered afterwards from
+/// the sort key each file is queued with, never from the order work was done in.
+pub(crate) struct Walk {
+    queue: WorkQueue<DirTask>,
+    /// The diagnostics of every directory finished so far, in no particular order.
+    messages: Mutex<Messages>,
 }
 
-impl FileSink for Vec<PathBuf> {
-    fn push(&mut self, path: PathBuf) {
-        Vec::push(self, path);
+/// What a walk has to say besides the files.
+#[derive(Default)]
+struct Messages {
+    errors: Vec<String>,
+    warnings: Vec<String>,
+}
+
+impl Walk {
+    pub(crate) fn new() -> Self {
+        Self {
+            queue: WorkQueue::new(),
+            messages: Mutex::default(),
+        }
+    }
+
+    /// The walk's first unit of work, held until the arguments are in the queue: it is not
+    /// over while this lives, so a thread that claims early waits rather than leaving.
+    pub(crate) fn begin(&self) -> Found<'_> {
+        Found::of(self)
+    }
+
+    /// The next file to work on, walking directories while none is ready — `None` once
+    /// the walk is over and every file is claimed. A format worker's `claim`.
+    pub(crate) fn claim(&self) -> Option<(usize, PathBuf)> {
+        loop {
+            match self.queue.claim()? {
+                Claim::File(i, path) => return Some((i, path)),
+                Claim::Dir(task) => self.walk_dir(task),
+            }
+        }
+    }
+
+    /// Walk directories until there are none left anywhere.
+    pub(crate) fn walk(&self) {
+        while let Some(task) = self.queue.claim_dir() {
+            self.walk_dir(task);
+        }
+    }
+
+    /// The files found, in reporting order. Once the walk is over; the pool may still be
+    /// working through the files.
+    pub(crate) fn report_order(&self) -> Vec<ReportKey> {
+        let mut keys = self.queue.take_keys();
+        keys.sort_unstable();
+        keys
+    }
+
+    /// The walk's diagnostics. Once it is over.
+    fn diagnostics(&self, all_arguments_excluded: bool) -> Diagnostics {
+        let Messages {
+            mut errors,
+            mut warnings,
+        } = std::mem::take(&mut *self.lock_messages());
+        // dedupe both channels: overlapping roots re-walk the shared subtree, so the
+        // same unreadable path / pruned directory would otherwise report twice. The
+        // strings are byte-identical only for the same underlying failure, so this
+        // collapses duplicates without hiding a distinct one.
+        errors.sort();
+        errors.dedup();
+        warnings.sort();
+        warnings.dedup();
+        Diagnostics {
+            errors,
+            warnings,
+            all_arguments_excluded,
+        }
+    }
+
+    /// Nothing under this lock can panic, so a poisoned one still holds what it held.
+    fn lock_messages(&self) -> MutexGuard<'_, Messages> {
+        self.messages.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
-/// The walk's output while it runs: files go to the sink as they're found,
-/// diagnostics accumulate here. Both entry points build their result from this.
-struct Walk<'a> {
-    files: &'a mut dyn FileSink,
-    errors: Vec<String>,
-    warnings: Vec<String>,
+/// One directory waiting to be walked, with everything grading its entries needs.
+struct DirTask {
+    /// As the root argument spelled it — the prefix of every path the walk emits and
+    /// every traversal error names, so `tsv format src` lists `src/a.ts`.
+    listed: PathBuf,
+    /// Its absolute path — the one spelling its ignore files are read by and every
+    /// ignore-file diagnostic names it by, whichever root or argument spelling reached
+    /// it (see [`override_layer_content`]).
+    abs: PathBuf,
+    /// The index of the argument the walk reached it from ([`ReportKey::arg`]).
+    arg: u32,
+    /// Relative to the format root, `/`-joined (`""` = the format root). Child paths
+    /// extend it without re-deriving from disk.
+    rel: String,
+    /// True only for the directory tsv was pointed at (the root of this walk), false for
+    /// every descendant — gates the target-root-only `.prettierignore`-outside-a-repo
+    /// warning.
+    is_target_root: bool,
+    /// Whether it is a git repo (`.gitignore` is read only then) and what a warning names a
+    /// path by.
+    format_root: Arc<FormatRoot>,
+    /// The layers of every directory above this one. Shared, since few directories hold an
+    /// ignore file: one that does extends its own copy for the directories below it.
+    stack: Arc<IgnoreStack>,
+    /// Whether the build-output heuristic is active at *this* directory's level (no
+    /// `.gitignore` governs it or above). Its own `.gitignore` turns it off for its
+    /// children.
+    heuristic: BuildOutputHeuristic,
+}
+
+/// What one unit of the walk finds — the arguments' own, or one directory's. Dropping it
+/// hands everything on and ends the unit, on an unwind too: a unit left open would park
+/// every other thread for good, and `thread::scope` joins them before it resumes a panic.
+pub(crate) struct Found<'w> {
+    walk: &'w Walk,
+    /// The index of the argument the files pushed next were reached from.
+    arg: u32,
+    files: Vec<PathBuf>,
+    keys: Vec<ReportKey>,
+    dirs: Vec<DirTask>,
+    messages: Messages,
+}
+
+impl<'w> Found<'w> {
+    fn of(walk: &'w Walk) -> Self {
+        Self {
+            walk,
+            arg: 0,
+            files: Vec::new(),
+            keys: Vec::new(),
+            dirs: Vec::new(),
+            messages: Messages::default(),
+        }
+    }
+
+    fn push_file(&mut self, path: PathBuf) {
+        self.keys.push(ReportKey {
+            path: path_sort_key(&path),
+            arg: self.arg,
+            index: 0,
+        });
+        self.files.push(path);
+        if self.files.len() >= FILE_BATCH {
+            self.hand_on_files();
+        }
+    }
+
+    fn hand_on_files(&mut self) {
+        if !self.files.is_empty() {
+            self.walk.queue.push_files(&mut self.files, &mut self.keys);
+        }
+    }
+}
+
+impl Drop for Found<'_> {
+    fn drop(&mut self) {
+        self.hand_on_files();
+        let Messages { errors, warnings } = &mut self.messages;
+        if thread::panicking() {
+            // a pool's join drops a dead worker, and what it was walking with it: the run
+            // must not read as having covered that
+            errors.push("panic while walking a directory (internal bug)".to_owned());
+        }
+        if !errors.is_empty() || !warnings.is_empty() {
+            let mut all = self.walk.lock_messages();
+            all.errors.append(errors);
+            all.warnings.append(warnings);
+        }
+        self.walk.queue.finish(&mut self.dirs);
+    }
 }
 
 /// The non-file half of a walk's result — reported by the caller, and sorted +
@@ -155,16 +319,43 @@ pub struct Discovered {
 ///
 /// With multiple roots, overlapping spellings of the same file (`src` vs
 /// `./src`, absolute vs relative, symlink aliases) are deduplicated by canonical
-/// path, keeping the first spelling in sorted order. A single root can't produce
+/// path, keeping the first spelling in sorted order — two that sort alike (`src/a.ts`,
+/// `src/./a.ts`) in argument order. A single root can't produce
 /// duplicates (symlinks aren't followed), and neither can roots that don't overlap —
 /// so the per-file `realpath` runs only when one canonical root is an ancestor-or-self
 /// of another, or a file argument is present (a file can be named twice, or sit under
 /// a directory root); `tsv format src lib` pays one `realpath` per ROOT, not per file.
 pub fn discover_files(paths: &[String]) -> Result<Discovered, Vec<String>> {
+    discover_files_on(paths, default_jobs())
+}
+
+/// [`discover_files`] on at most `jobs` threads, for a caller told how many to use.
+pub(crate) fn discover_files_on(paths: &[String], jobs: usize) -> Result<Discovered, Vec<String>> {
     let args = classify_args(paths)?;
-    let mut files: Vec<PathBuf> = Vec::new();
-    let diagnostics = walk_args(&args, &mut files);
-    files.sort_by_cached_key(|p| path_sort_key(p));
+    let walk = Walk::new();
+    let excluded = seed(&args, walk.begin());
+    thread::scope(|scope| {
+        // file arguments alone queue no directory, and are not worth a thread
+        if walk.queue.has_dirs() {
+            for _ in 1..jobs.min(MAX_WALKERS) {
+                // a refused thread leaves the walk to the others
+                if sized_thread("tsv-walk")
+                    .spawn_scoped(scope, || walk.walk())
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        }
+        walk.walk();
+    });
+    let order = walk.report_order();
+    let diagnostics = walk.diagnostics(excluded);
+    let mut found = walk.queue.into_files();
+    let mut files: Vec<PathBuf> = order
+        .iter()
+        .map(|key| std::mem::take(&mut found[key.index as usize]))
+        .collect();
     files.dedup();
     if roots_can_overlap(&args) {
         let mut seen: HashSet<PathBuf> = HashSet::with_capacity(files.len());
@@ -199,27 +390,30 @@ fn roots_can_overlap(args: &[Arg<'_>]) -> bool {
     })
 }
 
-/// The walk behind [`discover_files`], with the files handed to `sink` as they
-/// are found rather than returned as a set.
+/// Walk `paths` on this thread, with the files left for a pool to
+/// [claim](Walk::claim) as they are found rather than returned as a set; `begun` is the
+/// walk's [`begin`](Walk::begin), taken before that pool starts.
 ///
-/// Same scope rules, same file set, same diagnostics — the only difference is
-/// that **nothing orders or deduplicates the files**: they arrive in walk order
-/// (directory listing order, depth-first), and `sink` owns whatever ordering its
-/// consumer needs. `discover_files` is this plus the sort, the exact-duplicate
-/// `dedup`, and the canonical-path dedup that multiple roots require.
+/// Same scope rules, same file set, same diagnostics as [`discover_files`] — the only
+/// difference is that **nothing deduplicates the files**: `discover_files` is this plus
+/// the exact-duplicate `dedup` and the canonical-path dedup that multiple roots require.
+/// Returns once no directory is left, wherever it was walked.
 ///
 /// A caller that streams therefore takes on two obligations:
 /// - **report in sorted-path order anyway** (the `format` command's contract) —
-///   sort at the end, don't emit as results land;
+///   [`Walk::report_order`] at the end, don't emit as results land;
 /// - **only stream a single root.** Overlapping roots (`tsv format src src/a.ts`)
 ///   can yield the same file twice, and the dedup that removes it needs the whole
 ///   set. One root can't: symlinks aren't followed, so each entry is visited once.
 pub(crate) fn discover_into(
     paths: &[String],
-    sink: &mut dyn FileSink,
+    walk: &Walk,
+    begun: Found<'_>,
 ) -> Result<Diagnostics, Vec<String>> {
     let args = classify_args(paths)?;
-    Ok(walk_args(&args, sink))
+    let excluded = seed(&args, begun);
+    walk.walk();
+    Ok(walk.diagnostics(excluded))
 }
 
 /// Classify each path argument with one `stat` apiece — and, for a directory, one
@@ -253,9 +447,10 @@ fn classify_args(paths: &[String]) -> Result<Vec<Arg<'_>>, Vec<String>> {
     if bad.is_empty() { Ok(args) } else { Err(bad) }
 }
 
-/// The walk over the arguments [`classify_args`] accepted: a file argument goes to
-/// `sink` unless an ignore file excludes it ([`collect_file`]), a directory is walked.
-fn walk_args(args: &[Arg<'_>], sink: &mut dyn FileSink) -> Diagnostics {
+/// Put the arguments [`classify_args`] accepted into the walk — a file argument unless an
+/// ignore file excludes it ([`collect_file`]), a directory as the root to descend from —
+/// returning whether every one was a named file a rule excluded.
+fn seed(args: &[Arg<'_>], mut out: Found<'_>) -> bool {
     // canonical cwd so it compares cleanly with canonicalized roots below; `None` when it
     // cannot be resolved (a deleted working directory), which only a relative root that
     // fails to canonicalize ever asks for
@@ -263,18 +458,12 @@ fn walk_args(args: &[Arg<'_>], sink: &mut dyn FileSink) -> Diagnostics {
         .and_then(|cwd| canonicalize(&cwd))
         .ok();
 
-    // accumulate directly into the walk struct so it threads one `&mut` sink
-    // rather than a parallel set of vectors
-    let mut out = Walk {
-        files: sink,
-        errors: Vec::new(),
-        warnings: Vec::new(),
-    };
     // every file argument is graded in one scope, moved from each one's directory to the
     // next's rather than rebuilt per directory
     let mut file_scope = FileScope::default();
     let mut excluded_files = 0;
-    for &arg in args {
+    for (index, &arg) in (0..).zip(args) {
+        out.arg = index;
         match arg {
             // the extension check is `classify_args`'s, already applied
             Arg::File(path) => {
@@ -291,20 +480,7 @@ fn walk_args(args: &[Arg<'_>], sink: &mut dyn FileSink) -> Diagnostics {
             }
         }
     }
-    out.files.flush();
-    // dedupe both channels: overlapping roots re-walk the shared subtree, so the
-    // same unreadable path / pruned directory would otherwise report twice. The
-    // strings are byte-identical only for the same underlying failure, so this
-    // collapses duplicates without hiding a distinct one.
-    out.errors.sort();
-    out.errors.dedup();
-    out.warnings.sort();
-    out.warnings.dedup();
-    Diagnostics {
-        errors: out.errors,
-        warnings: out.warnings,
-        all_arguments_excluded: !args.is_empty() && excluded_files == args.len(),
-    }
+    !args.is_empty() && excluded_files == args.len()
 }
 
 /// One path argument and what it resolved to, decided once by [`classify_args`].
@@ -319,14 +495,14 @@ enum Arg<'a> {
     },
 }
 
-/// Set up the ignore evaluation for one directory `root`, then recurse into it.
+/// Set up the ignore evaluation for one directory `root`, then queue it to be walked.
 ///
 /// Resolves the **format root** — the repo root inside a git tree, else the
 /// filesystem root — and preloads the [`IgnoreStack`] for the ancestors *above*
 /// `root` (format root down to `root`'s parent): `.formatignore` at each level
 /// (and, inside a repo, a `.prettierignore` it shadows per-directory), and
 /// `.gitignore` at each level when in a repo. `root` itself, and everything below it, reads its own ignore
-/// files in [`collect_recursive`] from the directory listing it already fetches,
+/// files in [`Walk::walk_dir`] from the directory listing it already fetches,
 /// so an ignore-file-free subtree costs no speculative opens. The heuristic is
 /// seeded off once any `.gitignore` above `root` is in scope. `root`'s display
 /// spelling is preserved for the emitted paths; matching uses the
@@ -340,11 +516,13 @@ enum Arg<'a> {
 /// which a `!/foo/` would not reach). Returns whether a rule excluded such a link — the
 /// one directory argument counted as an excluded file argument, since it was graded as
 /// one.
-fn collect_root(root: &Path, symlink: bool, cwd: Option<&Path>, out: &mut Walk<'_>) -> bool {
+fn collect_root(root: &Path, symlink: bool, cwd: Option<&Path>, out: &mut Found<'_>) -> bool {
     let Some(root_abs) = absolute_named_path(root, cwd) else {
-        out.errors.push(tsv_discover::unresolvable_root_error(
-            &root.to_string_lossy(),
-        ));
+        out.messages
+            .errors
+            .push(tsv_discover::unresolvable_root_error(
+                &root.to_string_lossy(),
+            ));
         return false;
     };
     let format_root = FormatRoot::of(&root_abs);
@@ -354,16 +532,19 @@ fn collect_root(root: &Path, symlink: bool, cwd: Option<&Path>, out: &mut Walk<'
     let base_rel = rel_to(&format_root.path, &root_abs);
 
     // Preload the ancestors *above* `root` (format root → `root`'s parent). `root`
-    // itself is excluded: `collect_recursive` reads its ignore files from the
+    // itself is excluded: `walk_dir` reads its ignore files from the
     // listing it fetches anyway.
     let chain = ancestor_chain(&format_root.path, &root_abs);
-    let (mut stack, heuristic) =
-        preload_ancestors(&chain[..chain.len() - 1], &format_root, &mut out.warnings);
+    let (stack, heuristic) = preload_ancestors(
+        &chain[..chain.len() - 1],
+        &format_root,
+        &mut out.messages.warnings,
+    );
 
     // A named root is bounded by the ignore files alone, gated here once with the full,
     // ancestor-walking matcher: a root a rule excludes — through an ancestor (`tsv format
     // build/sub` with a gitignored `build/`) or at itself — puts nothing under it in
-    // scope, and the run says so. The recursion's leaf-only query (`tsv_discover` calls
+    // scope, and the run says so. The walk's leaf-only query (`tsv_discover` calls
     // `is_ignored_leaf`) is exact only once an entry's ancestors are cleared, which holds
     // for everything the walk descends into but not for `root`, so this gate is also
     // what keeps that query sound. (The format root itself — `base_rel` empty — has no
@@ -384,23 +565,22 @@ fn collect_root(root: &Path, symlink: bool, cwd: Option<&Path>, out: &mut Walk<'
             format_root.loose_root().as_deref(),
             &stack,
         ) {
-            out.warnings.push(warning);
+            out.messages.warnings.push(warning);
         }
         return symlink;
     }
 
-    collect_recursive(
-        WalkDir {
-            listed: root,
-            abs: &root_abs,
-        },
-        &base_rel,
-        true,
-        &format_root,
-        &mut stack,
+    let arg = out.arg;
+    out.dirs.push(DirTask {
+        arg,
+        listed: root.to_path_buf(),
+        abs: root_abs,
+        rel: base_rel,
+        is_target_root: true,
+        format_root: Arc::new(format_root),
+        stack: Arc::new(stack),
         heuristic,
-        out,
-    );
+    });
     false
 }
 
@@ -463,7 +643,7 @@ fn push_dir_layers(
 
 /// Which of one directory's ignore files are there — the facts [`push_layers`] decides
 /// over, so the two walks learn presence their own way (a [probe](Self::probe) for a
-/// directory no listing is held for, the listing itself in [`collect_recursive`]) and
+/// directory no listing is held for, the listing itself in [`Walk::walk_dir`]) and
 /// read the same files either way.
 ///
 /// `prettierignore` is presence, not a decision to read: `override_layer_content` consults it
@@ -478,6 +658,11 @@ struct IgnorePresence {
 }
 
 impl IgnorePresence {
+    /// Whether the directory holds any ignore file at all.
+    fn any(self) -> bool {
+        self.formatignore || self.prettierignore || self.gitignore != GitignorePresence::Absent
+    }
+
     /// The presence at `dir` probed a file at a time — what a directory no listing is
     /// held for costs. `.formatignore` and `.prettierignore` take the descent's own rule
     /// ([`is_ignore_file`]), `.gitignore` git's ([`GitignorePresence::at`]).
@@ -617,7 +802,7 @@ impl FileScope {
     }
 }
 
-/// One file argument: into the sink unless an ignore rule excludes it — through an
+/// One file argument: into the walk unless an ignore rule excludes it — through an
 /// ancestor directory or at the file itself, as it would exclude the file from the walk
 /// that reached it — in which case it is skipped, with the warning the rule's file calls
 /// for ([`tsv_discover::excluded_argument_warning`], which keeps a `.formatignore` or
@@ -627,10 +812,17 @@ impl FileScope {
 ///
 /// The scope is the file's canonical directory's, resolved as a directory root's is
 /// ([`collect_root`]) and moved there from the previous file argument's ([`FileScope`]).
-fn collect_file(path: &str, cwd: Option<&Path>, scope: &mut FileScope, out: &mut Walk<'_>) -> bool {
+fn collect_file(
+    path: &str,
+    cwd: Option<&Path>,
+    scope: &mut FileScope,
+    out: &mut Found<'_>,
+) -> bool {
     let file = Path::new(path);
     let Some(file_abs) = absolute_named_path(file, cwd) else {
-        out.errors.push(tsv_discover::unresolvable_root_error(path));
+        out.messages
+            .errors
+            .push(tsv_discover::unresolvable_root_error(path));
         return false;
     };
     // An absolute path to a *file* always has a parent — only the filesystem root has
@@ -642,10 +834,10 @@ fn collect_file(path: &str, cwd: Option<&Path>, scope: &mut FileScope, out: &mut
     // (`absolute_named_path`'s `None` exists to prevent exactly that). A directory
     // probe on a file is harmless: the ignore-file stats simply fail.
     let dir_abs = file_abs.parent().unwrap_or(&file_abs);
-    scope.enter(dir_abs, &mut out.warnings);
+    scope.enter(dir_abs, &mut out.messages.warnings);
     let rel = rel_to(&scope.format_root.path, &file_abs);
     if !scope.stack.is_ignored(&rel, PathKind::File) {
-        out.files.push(PathBuf::from(path));
+        out.push_file(PathBuf::from(path));
         return false;
     }
     if let Some(warning) = tsv_discover::excluded_argument_warning(
@@ -655,7 +847,7 @@ fn collect_file(path: &str, cwd: Option<&Path>, scope: &mut FileScope, out: &mut
         scope.format_root.loose_root().as_deref(),
         &scope.stack,
     ) {
-        out.warnings.push(warning);
+        out.messages.warnings.push(warning);
     }
     true
 }
@@ -785,9 +977,9 @@ pub fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
 /// only in how presence was learned (a listing, or an [`is_ignore_file`] probe).
 ///
 /// `dir` is the directory's **absolute** path — an ancestor as preloaded, a walked
-/// directory as its [`WalkDir::abs`] — never an argument spelling: the one
+/// directory as its [`DirTask::abs`] — never an argument spelling: the one
 /// spelling its ignore files are read by and its diagnostics name it by, whichever root
-/// or spelling reached it. Diagnostics dedupe by exact string ([`walk_args`]), so a
+/// or spelling reached it. Diagnostics dedupe by exact string ([`Walk::diagnostics`]), so a
 /// directory named once as an argument and once as a preloaded ancestor
 /// (`tsv format . sub`), or under two argument spellings (`tsv format . ./`), would
 /// otherwise warn once per spelling.
@@ -840,215 +1032,193 @@ impl OverrideLayer {
     }
 }
 
-/// One directory the walk descends into, under both of its spellings.
-#[derive(Clone, Copy)]
-struct WalkDir<'a> {
-    /// As the root argument spelled it — the prefix of every path the walk emits and
-    /// every traversal error names, so `tsv format src` lists `src/a.ts`.
-    listed: &'a Path,
-    /// Its absolute path — the one spelling its ignore files are read by and every
-    /// ignore-file diagnostic names it by, whichever root or argument spelling reached
-    /// it (see [`override_layer_content`]).
-    abs: &'a Path,
-}
+impl Walk {
+    /// List one directory, grade its entries, and hand on what they come to.
+    fn walk_dir(&self, task: DirTask) {
+        // held first: the task's unit of work ends when this drops, however that happens
+        let mut out = Found::of(self);
+        let DirTask {
+            arg,
+            listed,
+            abs,
+            rel,
+            is_target_root,
+            format_root,
+            mut stack,
+            heuristic,
+        } = task;
+        out.arg = arg;
+        let in_repo = format_root.in_repo;
+        // Materialize the listing once: it's used twice — to read THIS dir's own
+        // ignore files (opening one only when the listing actually contains it, so an
+        // ignore-file-free dir costs zero speculative `open`s) before classifying its
+        // children, then to walk the entries. Only the name and the file type are
+        // kept, not the `DirEntry`: an entry holds the directory handle open, and its name
+        // is an owned `OsString` already. Paths are rebuilt with `listed.join(&name)`,
+        // which is exactly what `DirEntry::path` does.
+        let mut entries: Vec<(OsString, fs::FileType)> = Vec::new();
+        match fs::read_dir(&listed) {
+            Ok(read_dir) => {
+                for entry in read_dir {
+                    let entry = match entry {
+                        Ok(entry) => entry,
+                        Err(e) => {
+                            out.messages
+                                .errors
+                                .push(format!("{}: read_dir entry failed: {e}", path_text(&abs)));
+                            continue;
+                        }
+                    };
+                    match entry.file_type() {
+                        Ok(file_type) => entries.push((entry.file_name(), file_type)),
+                        Err(e) => out.messages.errors.push(format!(
+                            "{}: file_type failed: {e}",
+                            path_text(&abs.join(entry.file_name()))
+                        )),
+                    }
+                }
+            }
+            // named by the absolute path, as every ignore-file warning names its directory,
+            // so `tsv format t ./t` reports an unreadable `t/locked` once, not once per spelling
+            Err(e) => {
+                out.messages
+                    .errors
+                    .push(format!("{}: read_dir failed: {e}", path_text(&abs)));
+                return;
+            }
+        }
 
-fn collect_recursive(
-    dir: WalkDir<'_>,
-    // `dir` relative to the format root, `/`-joined (`""` = the format root).
-    // Child paths extend it without re-deriving from disk.
-    dir_rel: &str,
-    // true only for the directory tsv was pointed at (the root of this walk),
-    // false for every descendant — gates the target-root-only
-    // `.prettierignore`-outside-a-repo warning.
-    is_target_root: bool,
-    // the format root: whether it is a git repo (`.gitignore` is read only then) and
-    // what a warning names a path by
-    format_root: &FormatRoot,
-    stack: &mut IgnoreStack,
-    // whether the build-output heuristic is active at *this* dir's level (no
-    // `.gitignore` governs `dir` or above). `dir`'s own `.gitignore`, read below,
-    // turns it off for `dir`'s children.
-    heuristic: BuildOutputHeuristic,
-    out: &mut Walk<'_>,
-) {
-    let in_repo = format_root.in_repo;
-    // Materialize the listing once: it's used twice — to read THIS dir's own
-    // ignore files (opening one only when the listing actually contains it, so an
-    // ignore-file-free dir costs zero speculative `open`s) before classifying its
-    // children, then to walk the entries. Only the name and the file type are
-    // kept, not the `DirEntry`: an entry holds the directory handle open, so a
-    // retained listing would pin one `DIR*` per level for the whole recursion
-    // below it, and its name is an owned `OsString` already. Paths are rebuilt
-    // with `dir.listed.join(&name)`, which is exactly what `DirEntry::path` does.
-    let mut entries: Vec<(OsString, fs::FileType)> = Vec::new();
-    match fs::read_dir(dir.listed) {
-        Ok(read_dir) => {
-            for entry in read_dir {
-                let entry = match entry {
-                    Ok(entry) => entry,
-                    Err(e) => {
-                        out.errors.push(format!(
-                            "{}: read_dir entry failed: {e}",
-                            path_text(dir.abs)
+        // Single pass over the listing for the ignore-file presence flags this dir
+        // needs, rather than a linear scan per name. `read_dir` order is arbitrary
+        // (not sorted), so there's nothing to short-circuit on; one pass bounds the
+        // cost on a large directory regardless of how many names we check.
+        let mut presence = IgnorePresence::default();
+        for (name, file_type) in &entries {
+            let n = name.as_os_str();
+            let present = if n == OsStr::new(FORMATIGNORE_FILE) {
+                &mut presence.formatignore
+            } else if n == OsStr::new(PRETTIERIGNORE_FILE) {
+                &mut presence.prettierignore
+            } else {
+                if in_repo && n == OsStr::new(GITIGNORE_FILE) {
+                    // git's presence rule, which the listing's unfollowed file type answers
+                    presence.gitignore = GitignorePresence::of_listing(*file_type);
+                }
+                continue;
+            };
+            // the preload's presence rule (`is_ignore_file`): a listing's file type does
+            // not follow a symlink, so only a link costs the `stat` that asks what it
+            // points at
+            *present =
+                file_type.is_file() || (file_type.is_symlink() && is_ignore_file(&abs.join(n)));
+        }
+        // the ladder itself is `push_layers`, shared with the ancestor preload
+        // (`push_dir_layers`) — this path differs only in having read presence off the
+        // listing instead of probing for it
+        let mut pushed = PushedLayers::default();
+        if presence.any() {
+            // the layers are shared, so this copies a reference to each
+            let mut own = (*stack).clone();
+            pushed = push_layers(
+                &abs,
+                &rel,
+                in_repo,
+                presence,
+                &mut own,
+                &mut out.messages.warnings,
+            );
+            stack = Arc::new(own);
+        }
+        // outside a git repo a target-root `.prettierignore` is silently skipped (tsv
+        // reads `.formatignore` there) — warn, from the listing already in hand (no
+        // extra stat), pointing at the rename / `git init` fixes. Bounded to the
+        // target root: outside a repo tsv's regime is `.formatignore`-only at every
+        // depth (the hierarchical `.prettierignore` read is repo-only), so this is a
+        // courtesy heads-up at the entry point, not a per-directory scan — and a subdir
+        // target has no `.git` boundary to anchor an upward walk on. The preload raises
+        // it for no ancestor, which is why `IgnorePresence::probe` can leave
+        // `prettierignore` unasked outside a repo where this reads it.
+        if is_target_root
+            && let Some(warning) = prettierignore_outside_repo_warning(
+                &abs.to_string_lossy(),
+                DirIgnoreFiles {
+                    in_repo,
+                    formatignore: presence.formatignore,
+                    prettierignore: presence.prettierignore,
+                },
+            )
+        {
+            out.messages.warnings.push(warning);
+        }
+        // this dir's own `.gitignore`, if `push_layers` pushed one, turns the heuristic off
+        // for its children — an unreadable or symlinked one pushes nothing, so the heuristic
+        // stays on for the subtree and the warning it raised is what makes that visible
+        let child_heuristic = if pushed.gitignore {
+            BuildOutputHeuristic::Inactive
+        } else {
+            heuristic
+        };
+
+        for (name_os, file_type) in &entries {
+            // the matcher and the extension test read the name as text, lossily for the
+            // rare non-UTF-8 one — the paths the walk emits and descends into are joined
+            // from the raw `OsStr` below, since a U+FFFD spelling names nothing on disk
+            let name = name_os.to_string_lossy();
+            // Only a directory (to classify) or a formattable file (to take a verdict)
+            // needs the relative path — and on an app repo most entries are neither (the
+            // lockfiles, the `.md`, the images, and any symlink, which the walk never
+            // follows), so the extension is read ahead of the `String` the verdict takes.
+            let wanted =
+                file_type.is_dir() || (file_type.is_file() && tsv_discover::is_formattable(&name));
+            if !wanted {
+                continue;
+            }
+            let child_rel = if rel.is_empty() {
+                name.to_string()
+            } else {
+                format!("{rel}/{name}")
+            };
+
+            if file_type.is_dir() {
+                // the per-directory prune/descend decision — safety nets, the
+                // build-output heuristic (+ its shadow warning), and the matcher —
+                // lives in `tsv_discover` so the native CLI, the WASM CLI, and the VS
+                // Code extension share one verdict. The FS walk and the layers stay here.
+                match classify_dir(&child_rel, child_heuristic, &stack) {
+                    DirVerdict::Prune => continue,
+                    DirVerdict::PruneWithWarning => {
+                        out.messages.warnings.extend(tsv_discover::shadow_warning(
+                            &child_rel,
+                            format_root.loose_root().as_deref(),
+                            &stack,
                         ));
                         continue;
                     }
-                };
-                match entry.file_type() {
-                    Ok(file_type) => entries.push((entry.file_name(), file_type)),
-                    Err(e) => out.errors.push(format!(
-                        "{}: file_type failed: {e}",
-                        path_text(&dir.abs.join(entry.file_name()))
-                    )),
+                    DirVerdict::Descend => {}
+                    // `DirVerdict` is non-exhaustive, so a variant added to it lands here with no
+                    // compile error (the `=` pin on tsv_discover means only a workspace edit adds
+                    // one): it prunes, as cli.js prunes every tag but `descend`, since skipping a
+                    // directory never rewrites a file it should not
+                    _ => continue,
                 }
+                // the child reads its own ignore files when its turn comes. The paths are
+                // built only here, so a pruned dir or a non-formatted file never pays for
+                // the allocations.
+                out.dirs.push(DirTask {
+                    arg,
+                    listed: listed.join(name_os),
+                    abs: abs.join(name_os),
+                    rel: child_rel,
+                    is_target_root: false,
+                    format_root: Arc::clone(&format_root),
+                    stack: Arc::clone(&stack),
+                    heuristic: child_heuristic,
+                });
+            } else if should_format_file(&child_rel, &stack) {
+                out.push_file(listed.join(name_os));
             }
         }
-        // named by the absolute path, as every ignore-file warning names its directory,
-        // so `tsv format t ./t` reports an unreadable `t/locked` once, not once per spelling
-        Err(e) => {
-            out.errors
-                .push(format!("{}: read_dir failed: {e}", path_text(dir.abs)));
-            return;
-        }
     }
-
-    // Single pass over the listing for the ignore-file presence flags this dir
-    // needs, rather than a linear scan per name. `read_dir` order is arbitrary
-    // (not sorted), so there's nothing to short-circuit on; one pass bounds the
-    // cost on a large directory regardless of how many names we check.
-    let mut presence = IgnorePresence::default();
-    for (name, file_type) in &entries {
-        let n = name.as_os_str();
-        let present = if n == OsStr::new(FORMATIGNORE_FILE) {
-            &mut presence.formatignore
-        } else if n == OsStr::new(PRETTIERIGNORE_FILE) {
-            &mut presence.prettierignore
-        } else {
-            if in_repo && n == OsStr::new(GITIGNORE_FILE) {
-                // git's presence rule, which the listing's unfollowed file type answers
-                presence.gitignore = GitignorePresence::of_listing(*file_type);
-            }
-            continue;
-        };
-        // the preload's presence rule (`is_ignore_file`): a listing's file type does
-        // not follow a symlink, so only a link costs the `stat` that asks what it
-        // points at
-        *present =
-            file_type.is_file() || (file_type.is_symlink() && is_ignore_file(&dir.abs.join(n)));
-    }
-    // the ladder itself is `push_layers`, shared with the ancestor preload
-    // (`push_dir_layers`) — this path differs only in having read presence off the
-    // listing instead of probing for it
-    let pushed = push_layers(
-        dir.abs,
-        dir_rel,
-        in_repo,
-        presence,
-        stack,
-        &mut out.warnings,
-    );
-    // outside a git repo a target-root `.prettierignore` is silently skipped (tsv
-    // reads `.formatignore` there) — warn, from the listing already in hand (no
-    // extra stat), pointing at the rename / `git init` fixes. Bounded to the
-    // target root: outside a repo tsv's regime is `.formatignore`-only at every
-    // depth (the hierarchical `.prettierignore` read is repo-only), so this is a
-    // courtesy heads-up at the entry point, not a per-directory scan — and a subdir
-    // target has no `.git` boundary to anchor an upward walk on. The preload raises
-    // it for no ancestor, which is why `IgnorePresence::probe` can leave
-    // `prettierignore` unasked outside a repo where this reads it.
-    if is_target_root
-        && let Some(warning) = prettierignore_outside_repo_warning(
-            &dir.abs.to_string_lossy(),
-            DirIgnoreFiles {
-                in_repo,
-                formatignore: presence.formatignore,
-                prettierignore: presence.prettierignore,
-            },
-        )
-    {
-        out.warnings.push(warning);
-    }
-    // this dir's own `.gitignore`, if `push_layers` pushed one, turns the heuristic off
-    // for its children — an unreadable or symlinked one pushes nothing, so the heuristic
-    // stays on for the subtree and the warning it raised is what makes that visible
-    let child_heuristic = if pushed.gitignore {
-        BuildOutputHeuristic::Inactive
-    } else {
-        heuristic
-    };
-
-    for (name_os, file_type) in &entries {
-        // the matcher and the extension test read the name as text, lossily for the
-        // rare non-UTF-8 one — the paths the walk emits and descends into are joined
-        // from the raw `OsStr` below, since a U+FFFD spelling names nothing on disk
-        let name = name_os.to_string_lossy();
-        // Only a directory (to classify) or a formattable file (to take a verdict)
-        // needs the relative path — and on an app repo most entries are neither (the
-        // lockfiles, the `.md`, the images, and any symlink, which the walk never
-        // follows), so the extension is read ahead of the `String` the verdict takes.
-        let wanted =
-            file_type.is_dir() || (file_type.is_file() && tsv_discover::is_formattable(&name));
-        if !wanted {
-            continue;
-        }
-        let child_rel = if dir_rel.is_empty() {
-            name.to_string()
-        } else {
-            format!("{dir_rel}/{name}")
-        };
-
-        if file_type.is_dir() {
-            // the per-directory prune/descend decision — safety nets, the
-            // build-output heuristic (+ its shadow warning), and the matcher —
-            // lives in `tsv_discover` so the native CLI, the WASM CLI, and the VS
-            // Code extension share one verdict. The FS walk + layer push/pop stay
-            // here.
-            match classify_dir(&child_rel, child_heuristic, stack) {
-                DirVerdict::Prune => continue,
-                DirVerdict::PruneWithWarning => {
-                    out.warnings.extend(tsv_discover::shadow_warning(
-                        &child_rel,
-                        format_root.loose_root().as_deref(),
-                        stack,
-                    ));
-                    continue;
-                }
-                DirVerdict::Descend => {}
-                // `DirVerdict` is non-exhaustive, so a variant added to it lands here with no
-                // compile error (the `=` pin on tsv_discover means only a workspace edit adds
-                // one): it prunes, as cli.js prunes every tag but `descend`, since skipping a
-                // directory never rewrites a file it should not
-                _ => continue,
-            }
-            // the child reads its own ignore files (and pushes/pops its own layers)
-            // when we recurse into it. The paths are built only here, so a pruned dir
-            // or a non-formatted file never pays for the allocations.
-            let listed = dir.listed.join(name_os);
-            let abs = dir.abs.join(name_os);
-            collect_recursive(
-                WalkDir {
-                    listed: &listed,
-                    abs: &abs,
-                },
-                &child_rel,
-                false,
-                format_root,
-                stack,
-                child_heuristic,
-                out,
-            );
-        } else if should_format_file(&child_rel, stack) {
-            out.files.push(dir.listed.join(name_os));
-        }
-    }
-
-    // a directory boundary is the natural release point for a buffering sink:
-    // whatever this directory found is complete, and a streaming consumer
-    // shouldn't have to wait for the next one. A no-op for a collecting sink,
-    // and for a buffer that is already empty.
-    out.files.flush();
-
-    pushed.pop_from(stack);
 }
 
 /// Whether `path` names an ignore file: a regular file, reached through a symlink
@@ -1188,7 +1358,7 @@ fn rel_to(format_root: &Path, path: &Path) -> String {
 }
 
 /// A byte key reproducing `Path`'s component-wise ordering as a plain byte
-/// string, so one pass of `sort_by_cached_key` replaces the O(n log n) re-parsing
+/// string, so a key built once per path replaces the O(n log n) re-parsing
 /// of `PathBuf` components that dominates discovery once the matcher is optimized.
 /// Each component is prefixed with a `\0` sentinel — which sorts before every real
 /// filename byte — so a shorter path at a component boundary sorts first
@@ -1263,8 +1433,106 @@ fn read_ignore_file(path: &Path, warnings: &mut Vec<String>) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::strip_verbatim_prefix;
+    use super::{DirTask, FormatRoot, Walk, strip_verbatim_prefix};
+    use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::path::PathBuf;
+    use std::sync::Arc;
+    use std::thread;
+    use tsv_discover::BuildOutputHeuristic;
+    use tsv_ignore::IgnoreStack;
+
+    fn task(listed: &str) -> DirTask {
+        DirTask {
+            arg: 0,
+            listed: PathBuf::from(listed),
+            abs: PathBuf::from(listed),
+            rel: String::new(),
+            is_target_root: false,
+            format_root: Arc::new(FormatRoot::default()),
+            stack: Arc::new(IgnoreStack::new()),
+            heuristic: BuildOutputHeuristic::Inactive,
+        }
+    }
+
+    /// A thread that dies mid-directory ends its unit of the walk — the threads waiting on
+    /// it leave — and the run says so, with what it had found kept.
+    #[test]
+    fn a_walk_that_unwinds_releases_the_other_threads_and_reports_itself() {
+        let walk = Walk::new();
+        let claimed = thread::scope(|scope| {
+            let mut begun = walk.begin();
+            let worker = scope.spawn(|| std::iter::from_fn(|| walk.claim()).count());
+            let walker = scope.spawn(|| walk.walk());
+            // parked, both: what the unwind has to wake them from
+            while !walk.queue.all_parked(1, 1) {
+                thread::yield_now();
+            }
+            let unwound = catch_unwind(AssertUnwindSafe(|| {
+                begun.push_file(PathBuf::from("a.ts"));
+                begun.dirs.push(task("no/such/dir"));
+                let _begun = begun;
+                std::panic::resume_unwind(Box::new(()));
+            }));
+            assert!(unwound.is_err());
+            walker.join().expect("the walker leaves");
+            worker.join().expect("the worker leaves")
+        });
+        assert_eq!(claimed, 1);
+        let errors = walk.diagnostics(false).errors;
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        assert!(errors.contains(&"panic while walking a directory (internal bug)".to_owned()));
+    }
+
+    /// A unit that unwinds leaving one directory, with a walker alone parked, wakes it: the
+    /// unwinding thread is not coming back for the directory.
+    #[test]
+    fn a_directory_an_unwinding_thread_leaves_is_walked() {
+        let walk = Walk::new();
+        thread::scope(|scope| {
+            let mut begun = walk.begin();
+            let walker = scope.spawn(|| walk.walk());
+            while !walk.queue.all_parked(0, 1) {
+                thread::yield_now();
+            }
+            let unwound = catch_unwind(AssertUnwindSafe(|| {
+                begun.dirs.push(task("no/such/dir"));
+                let _begun = begun;
+                std::panic::resume_unwind(Box::new(()));
+            }));
+            assert!(unwound.is_err());
+            walker.join().expect("the walker leaves");
+        });
+        assert_eq!(walk.diagnostics(false).errors.len(), 2);
+    }
+
+    /// Two spellings of one path report in argument order, whichever was found first.
+    #[test]
+    fn spellings_of_one_path_report_in_argument_order() {
+        let walk = Walk::new();
+        let mut begun = walk.begin();
+        for (arg, path) in [(1, "src/a.ts"), (0, "src/./a.ts")] {
+            begun.arg = arg;
+            begun.push_file(PathBuf::from(path));
+        }
+        drop(begun);
+        let order: Vec<u32> = walk.report_order().iter().map(|key| key.index).collect();
+        assert_eq!(order, [1, 0]);
+    }
+
+    /// A directory that cannot be listed is an error and nothing more, and the last unit to
+    /// end is what ends the walk.
+    #[test]
+    fn the_walk_is_over_once_every_unit_has_ended() {
+        let walk = Walk::new();
+        let mut begun = walk.begin();
+        begun.dirs.push(task("no/such/dir"));
+        assert!(!walk.queue.has_dirs(), "held until the unit ends");
+        drop(begun);
+        assert!(walk.queue.has_dirs());
+        assert!(walk.claim().is_none());
+        walk.walk();
+        assert_eq!(walk.diagnostics(false).errors.len(), 1);
+    }
 
     /// The strip is a text rule, so it grades on any host: what Windows' `canonicalize`
     /// returns loses its `\\?\` prefix, and every other spelling is left alone.
