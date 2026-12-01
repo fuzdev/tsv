@@ -1,7 +1,7 @@
 # union_prettier_ignore_trailing_inert_prettier_divergence
 
 A **trailing** `// prettier-ignore` on a union member (`| ({ x: 1 } & a2) // prettier-ignore`).
-tsv honors an ignore directive only where it **precedes** the node it targets, so a
+a member is frozen only by a directive that **precedes** it on a line of its own, so a
 trailing directive is inert: both members reformat normally.
 
 `input.svelte` is the canonical form both formatters keep (dual-stable):

@@ -1,7 +1,7 @@
 # union_prettier_ignore_glued_inert_prettier_divergence
 
 A **glued** ignore directive (`/* prettier-ignore */` on the same line as what
-follows it) is **inert**: tsv honors a directive only when it is the only thing
+follows it) is **inert**: a directive freezes what follows only when it is the only thing
 on its line, so a glued directive is an ordinary block comment and the union
 formats normally — whole-union position (`type A = /* prettier-ignore */ …`),
 mid-list member positions (leaf, composite, intersection host), and from inside
@@ -15,8 +15,8 @@ whitespace perturbations that only tsv normalizes.
 
 ## Reason
 
-The placement rule is total and exception-free: a directive freezes the
-following construct only when it is alone on its line. Glued placements do not
+A directive freezes the construct that follows it only when it is alone
+on its line. Glued placements do not
 appear in real corpora, and the one-sentence rule is more predictable than
 prettier's placement-dependent scope changes.
 

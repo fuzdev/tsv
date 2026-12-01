@@ -1,7 +1,7 @@
 {
 	"type": "Program",
 	"start": 0,
-	"end": 166,
+	"end": 307,
 	"body": [
 		{
 			"type": "VariableDeclaration",
@@ -231,6 +231,126 @@
 									"raw": "1"
 								},
 								"kind": "init"
+							}
+						]
+					}
+				}
+			],
+			"kind": "const"
+		},
+		{
+			"type": "VariableDeclaration",
+			"start": 191,
+			"end": 210,
+			"declarations": [
+				{
+					"type": "VariableDeclarator",
+					"start": 197,
+					"end": 209,
+					"id": {
+						"type": "Identifier",
+						"start": 197,
+						"end": 198,
+						"name": "g"
+					},
+					"init": {
+						"type": "ArrayExpression",
+						"start": 201,
+						"end": 209,
+						"elements": [
+							{
+								"type": "Literal",
+								"start": 202,
+								"end": 203,
+								"value": 1,
+								"raw": "1"
+							},
+							{
+								"type": "Literal",
+								"start": 207,
+								"end": 208,
+								"value": 2,
+								"raw": "2"
+							}
+						]
+					}
+				}
+			],
+			"kind": "const"
+		},
+		{
+			"type": "VariableDeclaration",
+			"start": 228,
+			"end": 247,
+			"declarations": [
+				{
+					"type": "VariableDeclarator",
+					"start": 234,
+					"end": 246,
+					"id": {
+						"type": "Identifier",
+						"start": 234,
+						"end": 235,
+						"name": "h"
+					},
+					"init": {
+						"type": "ArrayExpression",
+						"start": 238,
+						"end": 246,
+						"elements": [
+							{
+								"type": "Literal",
+								"start": 239,
+								"end": 240,
+								"value": 1,
+								"raw": "1"
+							},
+							{
+								"type": "Literal",
+								"start": 244,
+								"end": 245,
+								"value": 2,
+								"raw": "2"
+							}
+						]
+					}
+				}
+			],
+			"kind": "const"
+		},
+		{
+			"type": "VariableDeclaration",
+			"start": 268,
+			"end": 287,
+			"declarations": [
+				{
+					"type": "VariableDeclarator",
+					"start": 274,
+					"end": 286,
+					"id": {
+						"type": "Identifier",
+						"start": 274,
+						"end": 275,
+						"name": "i"
+					},
+					"init": {
+						"type": "ArrayExpression",
+						"start": 278,
+						"end": 286,
+						"elements": [
+							{
+								"type": "Literal",
+								"start": 279,
+								"end": 280,
+								"value": 1,
+								"raw": "1"
+							},
+							{
+								"type": "Literal",
+								"start": 284,
+								"end": 285,
+								"value": 2,
+								"raw": "2"
 							}
 						]
 					}

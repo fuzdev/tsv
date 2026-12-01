@@ -110,7 +110,7 @@ pub(crate) enum MemberSeam {
 /// reading and the type literal the **to-emit** one; both are sound only because every
 /// sub-query under the gate is itself to-emit — the leading collect and the trailing runs
 /// by construction, and the two predicates that look like exceptions are not
-/// (`member_gap_frozen` recognizes a directive, which is never owned, and
+/// (`member_gap_frozen` recognizes an honored directive, which is never owned, and
 /// `terminator_defers_line_comment` a line comment, which is never owned either). A new
 /// sub-query asking an **on-page** question — any layout gate: break, expand, hug, paren —
 /// does NOT inherit that argument, and an emit-keyed gate would blind it. See

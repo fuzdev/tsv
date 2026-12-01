@@ -1097,7 +1097,7 @@ const prettier_ignore_frozen_terminator: DivergencePattern = {
  * A `prettier-ignore` directive TRAILING a `:` head — an object property's key, an annotation —
  * which tsv's placement floor reads as inert and prettier honors.
  *
- * tsv freezes a construct only under a directive alone on its line, so `k: // prettier-ignore`
+ * tsv freezes a value only under a directive alone on its line, so `k: // prettier-ignore`
  * leaves the value to format; prettier keeps the comment on the `:` line and freezes the value
  * anyway (though not at a declarator `=` in the same placement, where it reflows too). The two
  * outputs then differ only in the value's whitespace: prettier's is the author's, tsv's is

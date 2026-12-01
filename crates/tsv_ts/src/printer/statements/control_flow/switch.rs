@@ -6,6 +6,7 @@ use super::{HeadChainGrouping, OpenParenLineBlockComment};
 use crate::ast::AstView;
 use crate::ast::{self, StatementKind};
 use crate::printer::expressions::blocks::{OrphanSemiCursor, StatementBlankScan};
+use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
 use crate::printer::{
     CommentFilter, CommentSpacing, CommentVec, LeadingGlue, Printer, StatementGap,
@@ -625,15 +626,29 @@ impl<'a> Printer<'a> {
             // ([`Printer::statement_comment_claim_end`]), and the comment written there is
             // this list's to place — behind `stmt_end` it would be dropped outright. The
             // block walk states the same pair ([`Printer::push_statement_trailing_run`]).
-            // The freeze verdict, hoisted above the gap start it gates: a frozen slice already
-            // holds its terminator-gap comment, so handing it over prints it TWICE
-            // ([`Printer::statement_emitted_end`]).
-            let frozen = self.gap_frozen_span(prev_end, stmt.span());
-            let stmt_gap_start = self.statement_emitted_end(stmt, frozen.is_some());
             // The gap after this statement, walked once for every question below that reads
             // it: the next printed statement's start and the slot floor.
             let gap = StatementGap::of(self.view, stmt, consequent, i);
             let next_bound = gap.next_start_or(inline_comment_boundary);
+            // Rule A over the consequent list, plus the trailing directive
+            // ([`Printer::statement_freeze`]). Resolved BEFORE the gap start it gates: a frozen
+            // slice already holds its terminator-gap comment, so handing it over prints it
+            // TWICE ([`Printer::statement_emitted_end`]).
+            let freeze = if body_has_comments {
+                self.statement_freeze(prev_end, stmt, || {
+                    let emitted_end = self.statement_emitted_end(stmt, false);
+                    let claim_end =
+                        self.statement_claim_end_with(stmt, gap, next_case_start, || emitted_end);
+                    (
+                        next_bound.min(claim_end),
+                        self.printed_tail(emitted_end, gap.floor),
+                    )
+                })
+            } else {
+                None
+            };
+            let holds_gap = freeze.is_some_and(StatementFreeze::holds_terminator_gap);
+            let stmt_gap_start = self.statement_emitted_end(stmt, holds_gap);
             // Deferring hands the `;` line's comments to the NEXT statement's leading run,
             // so it needs one to exist. For the last statement of a consequent there is no
             // such run; its `;`-line comments land own-line at CASE-LABEL indent instead —
@@ -648,9 +663,10 @@ impl<'a> Printer<'a> {
             // whoever emits it, so the landing below is unchanged by the hand-off — only the
             // emitter moved (the gap's run is this list's now, and it trails on the content's
             // line exactly as the statement's own doc used to put it).
-            let hands_off = frozen.is_none() && self.statement_hands_off_terminator_gap(stmt);
-            let terminator_defers =
-                body_has_comments && self.terminator_defers_line_comment(stmt_start, stmt_end);
+            let hands_off = !holds_gap && self.statement_hands_off_terminator_gap(stmt);
+            let terminator_defers = body_has_comments
+                && freeze != Some(StatementFreeze::Trailing)
+                && self.terminator_defers_line_comment(stmt_start, stmt_end);
             // THIS statement's verdict — distinct from `prev_deferred_line_comment`, which
             // is the PREVIOUS statement's and is still being read below (the leading run
             // and the blank scan). The trailing gate needs its own answer here, before the
@@ -730,10 +746,6 @@ impl<'a> Printer<'a> {
                 )
             };
 
-            // Rule A over the consequent list: an own-line directive in the label→first
-            // gap or between statements freezes the statement that follows it. Resolved
-            // BEFORE the layout choice because the hug below would pull the directive onto
-            // the label's line — an inert placement, so the freeze would die on pass 2.
             // A block that is the consequent's only printed statement, with nothing of the
             // consequent emitted ahead of it, hugs the case label: `case 'a': { ... }` — the
             // two layouts that keep something on the label's own line. Both need that line
@@ -744,12 +756,11 @@ impl<'a> Printer<'a> {
             // such a run up to keep the hug would relocate it — merging own-line comments
             // onto one line — for exactly the authorings a `//` in the same gap already
             // keeps in place (`case 'b':⏎// c⏎{`, docs/conformance_prettier_ts_comments.md
-            // §Comment relocation), so comment kind stops deciding the layout. A frozen statement
-            // keeps its own line too: the hug would take away the directive's.
+            // §Comment relocation), so comment kind stops deciding the layout. A directive
+            // above the block is one of those comments; one trailing it leaves the hug alone.
             if parts.len() == label_parts_len
                 && printed_statements == 1
                 && matches!(&stmt.kind, StatementKind::BlockStatement(_))
-                && frozen.is_none()
                 && leading_comments.is_empty()
             {
                 // A line comment on the label already ends that line, so the block drops
@@ -762,7 +773,10 @@ impl<'a> Printer<'a> {
                 // A SwitchCase consequent isn't a Program/BlockStatement, so a
                 // bare string statement here is never directive-prologue
                 // eligible — see `Printer::needs_avoid_directive_parens`.
-                parts.push(self.build_statement_doc(stmt, StatementContext::OTHER_LIST));
+                parts.push(match freeze {
+                    Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
+                    None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
+                });
                 parts.extend(trailing);
             } else {
                 // Build the indented content for this statement
@@ -804,13 +818,12 @@ impl<'a> Printer<'a> {
                 // §"Leading comments" names; the case-LABEL run above already routes here.
                 self.push_leading_comments_before(&mut stmt_parts, &leading_comments, stmt_start);
 
-                let stmt_doc = match frozen {
+                let stmt_doc = match freeze {
                     // The freeze emitter claims the glued block comment the statement
                     // owns — the leading run above skips it (docs/comments.md hazard 1) —
                     // and restores the `;` an ASI-reliant statement kind owes
-                    // ([`Printer::build_frozen_statement_doc`]; the span it freezes is
-                    // `stmt.span()`, which is what `gap_frozen_span` returned).
-                    Some(_) => self.build_frozen_statement_doc(stmt),
+                    // ([`Printer::build_frozen_statement_doc`]).
+                    Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
                     None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
                 };
                 // A frozen statement above that ASI ended takes its `;` if this one opens on
@@ -855,7 +868,7 @@ impl<'a> Printer<'a> {
                 self.find_end_with_trailing_comments(stmt_gap_start, printed_tail)
                     .min(claim_end)
             };
-            blanks.printed_statement(self, prev_end, stmt, frozen.is_some());
+            blanks.printed_statement(self, prev_end, stmt, holds_gap);
             prev_stmt_end = Some(stmt_end);
             prev_claim_anchor = Some(prev_end);
             prev_deferred_line_comment = this_defers_line_comment;

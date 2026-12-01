@@ -2048,8 +2048,8 @@ impl<'a> Printer<'a> {
     /// (the `{…}` instance of the declaration-header rule; see
     /// docs/conformance_prettier_ignore.md §Format-ignore directive).
     ///
-    /// **In-source axis** — a directive is never owned, so the axes coincide, but naming
-    /// the physical one keeps directive recognition a single deliberate question (as
+    /// **In-source axis** — an honored directive is never owned, so the axes coincide, but
+    /// naming the physical one keeps directive recognition a single deliberate question (as
     /// `tsv_ts`'s `member_gap_frozen` does). Opens on the document-level flag: every braced
     /// value in every component asks it.
     pub(in crate::printer) fn honored_directive_in_gap(&self, start: u32, end: u32) -> bool {

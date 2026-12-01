@@ -10,8 +10,9 @@ active.
 
 ## `format-ignore`
 
-Put a `format-ignore` comment immediately before a construct to emit it verbatim
-instead of formatting it. The marked construct keeps its original spacing, line
+Put a `format-ignore` comment immediately before a construct, or at the end of a
+TypeScript/JS statement's line, to emit that construct or statement verbatim instead of
+formatting it. The marked construct keeps its original spacing, line
 breaks, and alignment; everything else in the file is formatted normally.
 
 "Verbatim" covers the frozen construct, not the file's line terminators: a format
@@ -59,14 +60,15 @@ TypeScript, `/* … */` in CSS, and `<!-- … -->` in Svelte templates.
 ### Placement
 
 Where the comment sits decides what it freezes. In TypeScript/JS and CSS —
-where a comment is trivia attached to a line — the rule is line-based, with no
-exceptions:
+where a comment is trivia attached to a line — the rule is line-based:
 
 - **On its own line** (the only thing on its line, whitespace aside): the
   directive freezes the construct that follows it.
+- **Trailing a statement** (TypeScript/JS): the directive freezes the statement
+  ([On trailing directives](#on-trailing-directives)).
 - **Anywhere else it is inert.** A directive sharing its line with anything
-  else — trailing a statement, a rule's `}`, a list member, a separator, an
-  opening `{` (`function f() { // format-ignore`), or a declaration head
+  else — trailing a rule's `}`, a list member, a separator, an opening `{`
+  (`function f() { // format-ignore`), or a declaration head
   (`type A = // format-ignore`), or glued directly before a value
   (`let v: /* format-ignore */ {…}`) — is an ordinary comment: the surrounding
   code formats normally.
@@ -79,7 +81,7 @@ only spaces or tabs between a directive and the start of a file leave it alone o
 line — a leading byte-order mark still counts as text ahead of it, so in a file that begins
 `\uFEFF// prettier-ignore` the directive is inert (prettier honors it).
 
-The formatter keeps an honored directive alone on its line: a comment written ahead of it
+The formatter keeps a directive that freezes what follows it alone on its line: a comment written ahead of it
 never glues onto it, even where only a comma stood between them
 (`b⏎/* t */,⏎// format-ignore⏎c` prints `b,⏎/* t */⏎// format-ignore⏎c`).
 
@@ -113,7 +115,36 @@ the next section is formatted as usual, whichever order the sections were writte
 `<svelte:options>` a directive freezes nothing — the options tag is always normalized — and it
 does not reach past it to the section that follows.
 
-To freeze a construct, put the directive alone on the line above it.
+To freeze any construct, put the directive alone on the line above it.
+
+### On trailing directives
+
+In TypeScript and JavaScript a directive at the end of a statement's line freezes that
+statement — the outermost one of its statement list that ends there — in either comment
+spelling, with other comments beside it or not:
+
+```ts
+const matrix = [1,  0,
+                0,  1]; // format-ignore
+
+if (cond)       fn1( a );
+else            fn2( a ); // format-ignore
+```
+
+The first freezes the two lines of `matrix` and the second the whole `if`. The list
+can be a program, a block or function body, a `static` block, a namespace body, a `case` consequent,
+or a Svelte `<script>`. Nothing else is frozen from behind:
+
+- a **list member** — an object property, an array element, an argument, a declarator, a
+  class, interface or enum member, a union or tuple member, a specifier;
+- a **clause** another clause follows — an `if` consequent before its `else`, a `do` body
+  before its `while`, a `try` or `catch` block: the statement has not ended there;
+- a statement a comment only shares a line with: in `a(); /* format-ignore */ b();` the
+  comment leads `b()`, glued, so it is inert.
+
+A directive ahead of the `;` the author wrote on the next line trails the statement too, and
+the `;` is printed in front of it: `a  = [b] // format-ignore` above `;[c].map(fn)` prints
+`a  = [b]; // format-ignore`.
 
 ### On type-member lists
 

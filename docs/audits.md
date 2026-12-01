@@ -651,7 +651,7 @@ cargo run --profile corpus -p tsv_debug --features _internal_audits ignore_audit
 Per candidate node that leads its line (inside a `code_regions` JS span), the audit prepends
 `// prettier-ignore` on its own line and DOUBLES the node's interior structural spaces
 (reformat-removable; string/template/comment/regex interiors excluded), formats, and grades
-five checks:
+six checks:
 
 1. **honoring** — the perturbed slice survives verbatim (absent ⇒ UNHONORED at the node's AST
    position `{parent}.{field}`);
@@ -660,16 +660,18 @@ five checks:
 3. **scope** — the same injection with every structural space OUTSIDE the node also doubled
    formats byte-identically to the primary output (else OVERFROZEN — over-freezing otherwise
    reads as "honored");
-4. **trailing inert** — the directive appended to the END of the preceding line instead freezes
-   nothing (else TRAILING_FROZEN — the decided placement floor: a directive freezes only when
-   alone on its line, no exceptions; trailing an opening `{`/`[`/`(`/`<` is inert too);
+4. **trailing inert** — the directive appended to the END of the preceding line instead does not
+   freeze the node (else TRAILING_FROZEN — the decided placement floor: a directive freezes what
+   follows it only when alone on its line; trailing an opening `{`/`[`/`(`/`<` is inert too);
 5. **output reparse** — the accepted output still PARSES (else UNREPARSEABLE — a freeze that
    dropped a required paren pair or welded the frozen `;` onto a trailing `//` emitted a dead
-   document; per candidate, like honoring, and a dead output takes no second pass).
+   document; per candidate, like honoring, and a dead output takes no second pass);
+6. **trailing honoring** — on a statement of a statement list that ends its line, the directive
+   appended to that line freezes it, in an output that is a fixed point (else TRAILING_UNHONORED).
 
 Checks 2-4 run only on the span-maximal node beginning on each line — the directive binds to
 the OUTERMOST construct beginning there, so a narrower same-line candidate would grade that
-decided wider freeze as a finding. Honoring stays per-candidate. At most 4 formats + one bare
+decided wider freeze as a finding. Honoring stays per-candidate. At most 6 formats + one bare
 parse per injection, cheaper than `blanks:audit`'s F1 battery. Pure Rust, no sidecar.
 
 **Gated as a RATCHET** (like gaps/blanks): `ignore_audit_known.txt` pins the known findings

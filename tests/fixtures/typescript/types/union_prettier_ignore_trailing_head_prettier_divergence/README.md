@@ -8,7 +8,7 @@ type A = // prettier-ignore
 	{ x: 1 } | b;
 ```
 
-tsv's placement rule is total and placement-only: a directive freezes only when it is
+tsv reads placement alone here: a directive freezes what follows it only when it is
 **alone on its physical line**; a head-trailing directive is **inert**.
 tsv keeps the comment where the author put it (the standard head-trailing comment layout)
 and reformats the value normally.
@@ -31,7 +31,7 @@ normalizes.
 
 ## Reason
 
-One simple, teachable rule — tsv honors a directive only when it is **alone on its
+One simple, teachable rule — a directive freezes what follows only when it is **alone on its
 line** (freezing the following member/value); everything else is inert. A head-trailing
 directive is not, and honoring it would
 require the same backward/sideways binding ambiguity the trailing-member case

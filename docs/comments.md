@@ -184,14 +184,15 @@ ownership, so the cast prints exactly what it printed before. Pinned by
 tail, plus the separator / indentability / no-marker controls), and the walk's agreement with
 the fold by `nestled_run_start_names_the_runs_the_merge_folds`.
 
-**The merge is directive-NEUTRAL, and by construction rather than by luck.** A `format-ignore`
-honors only from its own line (`directive_alone_on_line`: a newline before its `/*` and after its
-`*/`), while nestling *is* a glued neighbour at one of those two ends — so a directive that
-nestles was already inert before the merge, under the cataloged
-[glued-directive rule](./conformance_prettier_ignore.md#format-ignore-directive). The merged view
-then also removes it from `has_format_ignore`, which is the same answer reached a second way, and
-prettier — which loses the directive text to its own splice — agrees on the outcome from a third.
-No spelling exists where the merge changes what tsv freezes. Pinned by
+**The merge leaves no directive.** A `format-ignore` freezes what follows it only from its own line
+(`directive_alone_on_line`: a newline before its `/*` and after its `*/`), while nestling *is* a
+glued neighbour at one of those two ends — so there a directive that nestles was already inert before
+the merge, under the cataloged
+[glued-directive rule](./conformance_prettier_ignore.md#format-ignore-directive). One trailing a
+statement needs no line of its own, and there the merged view is the answer: it removes the directive
+from `has_format_ignore` and from the statement's run. Prettier, which loses the directive text to
+its own splice, agrees in both places. So the merge changes what tsv freezes only behind a statement,
+and there it matches prettier. Pinned by
 `typescript/syntax/comments/prettier_ignore_nestled_block`; the rule itself by
 `typescript/syntax/comments/nestled_block_run` (the `<script>` island, with the adjacency and
 indentability controls) and `svelte/syntax/comments/expr_nestled_block_run` (the template

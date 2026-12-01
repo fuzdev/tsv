@@ -9,6 +9,8 @@
 #   TRAILING_FROZEN — a directive TRAILING the preceding line (content before it on its
 #                     line) freezes the node anyway, violating the decided inert-placement
 #                     floor.
+#   TRAILING_UNHONORED — a directive TRAILING a statement of a statement list does not
+#                     freeze it.
 #   OVERFROZEN      — MORE than the ignored node is frozen: a doubled structural space
 #                     outside the node survives the format (over-freezing otherwise reads
 #                     as "honored").

@@ -355,16 +355,17 @@ fn is_slash_star_acorn_comment(comment: &Comment) -> bool {
 // Format-Ignore Directive Recognition
 //
 //
-// A comment can suppress formatting of the construct that follows it. tsv
-// recognizes its own tool-neutral `format-ignore` family as canonical and
-// prettier's `prettier-ignore` family as a drop-in-compatible alias — both
-// spellings are honored identically. These predicates are the single source of
-// truth for the directive SET only; whether a recognized directive has any
-// effect is a per-printer PLACEMENT question (a directive alone on its line is
-// honored, every other placement is inert — see docs/directives.md §Placement
-// and docs/conformance_prettier_ignore.md §Format-ignore directive). Called by each
-// language printer (the comment types differ across crates, so the shared atom
-// operates on the trimmed text).
+// A comment can suppress formatting of the construct that follows it, or of the
+// TypeScript statement it trails. tsv recognizes its own tool-neutral
+// `format-ignore` family as canonical and prettier's `prettier-ignore` family as a
+// drop-in-compatible alias — both spellings are honored identically. These
+// predicates are the single source of truth for the directive SET only; whether a
+// recognized directive has any effect is a per-printer PLACEMENT question (a
+// directive alone on its line freezes what follows it, one trailing a TypeScript
+// statement freezes the statement, every other placement is inert — see
+// docs/directives.md §Placement and docs/conformance_prettier_ignore.md
+// §Format-ignore directive). Called by each language printer (the comment types
+// differ across crates, so the shared atom operates on the trimmed text).
 
 /// A comment's text trimmed the way the oracle does, when it could name a directive — `None`
 /// when it cannot.
@@ -391,7 +392,7 @@ fn directive_text(content: &str) -> Option<&str> {
 }
 
 /// Whether `content` is a `format-ignore` / `prettier-ignore` directive — emit
-/// the following construct as raw source instead of formatting it.
+/// the construct it marks as raw source instead of formatting it.
 #[inline]
 pub fn is_format_ignore_directive(content: &str) -> bool {
     matches!(
@@ -400,10 +401,11 @@ pub fn is_format_ignore_directive(content: &str) -> bool {
     )
 }
 
-/// Whether `comment` is a format-ignore directive that HONORS — the recognizer above
-/// plus the **placement floor**: the directive must be the only thing on its physical
-/// line (whitespace aside). Every other placement — trailing a token, glued before the
-/// construct, sharing a line with an opening delimiter — is an ordinary comment.
+/// Whether `comment` is a format-ignore directive that HONORS for what follows it — the
+/// recognizer above plus the **placement floor**: the directive must be the only thing on
+/// its physical line (whitespace aside). Glued before the construct, or sharing a line with
+/// an opening delimiter, it is an ordinary comment; trailing a TypeScript statement it
+/// freezes the statement before it, which is the statement list's own question.
 ///
 /// A document boundary counts as a line boundary, so a directive at EOF, or with nothing
 /// but spaces and tabs between it and `doc_start`, still qualifies. `doc_start` is where

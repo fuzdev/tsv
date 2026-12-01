@@ -12,6 +12,7 @@
 
 use crate::ast;
 use crate::printer::comments::ends_no_trivia;
+use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
 use crate::printer::{CommentVec, Printer, is_effectively_empty_body};
 use tsv_lang::Span;
@@ -951,18 +952,24 @@ impl<'a> Printer<'a> {
             // claims the block comment **glued** before the statement — owned by whatever
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
-            let stmt_frozen = body_has_comments && self.member_gap_frozen(prev_end, stmt_start);
-            let stmt_doc = if stmt_frozen {
-                self.build_frozen_statement_doc(stmt)
+            let freeze = if body_has_comments {
+                self.statement_freeze(prev_end, stmt, || {
+                    self.statement_trailing_run_bounds(stmt, body, i, body_end)
+                })
             } else {
-                self.build_statement_doc(
+                None
+            };
+            let stmt_frozen = freeze.is_some_and(StatementFreeze::holds_terminator_gap);
+            let stmt_doc = match freeze {
+                Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
+                None => self.build_statement_doc(
                     stmt,
                     if in_program_or_block {
                         StatementContext::PROGRAM_OR_BLOCK
                     } else {
                         StatementContext::OTHER_LIST
                     },
-                )
+                ),
             };
             // A frozen statement above that ASI ended takes its `;` if this one opens on a `(`.
             if let Some(open) = open_frozen.take()
@@ -988,6 +995,7 @@ impl<'a> Printer<'a> {
             // Asking it anyway leaves `prev_end` at the `;`, ABOVE the handed comment, which
             // drops it outright.
             prev_deferred_line_comment = body_has_comments
+                && freeze != Some(StatementFreeze::Trailing)
                 && (stmt_frozen || !self.statement_hands_off_terminator_gap(stmt))
                 && self.terminator_defers_line_comment(stmt_start, stmt_end);
             if prev_deferred_line_comment {

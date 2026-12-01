@@ -1,7 +1,7 @@
 # params_prettier_ignore_glued_inert_prettier_divergence
 
-A **glued** ignore directive before a parameter is **inert**: tsv honors a
-directive only when it is alone on its line, so the parameter and the list
+A **glued** ignore directive before a parameter is **inert**: a directive freezes
+what follows only when it is alone on its line, so the parameter and the list
 format normally — inline lists stay inline, and a multi-line parameter keeps its
 authored break under ordinary layout, breaking the list one parameter per line.
 Value-side (`function`) and signature-side (function type) parameter lists
@@ -14,7 +14,7 @@ normalizes them to `input.svelte`.
 
 ## Reason
 
-The placement rule is total and exception-free: a directive freezes the
-following construct only when it is alone on its line.
+A directive freezes the construct that follows it only when it is alone
+on its line.
 
 See [conformance_prettier_ignore.md §Format-ignore directive](../../../../../../docs/conformance_prettier_ignore.md#format-ignore-directive).

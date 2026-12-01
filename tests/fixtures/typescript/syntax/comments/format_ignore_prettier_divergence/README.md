@@ -25,6 +25,9 @@ const d = [1,    2,    3];      // tsv keeps; prettier reformats → [1, 2, 3]
 const e = {f:   3,   g:   4};   // tsv keeps; prettier keeps (recognized)
 ```
 
+Both families freeze the statement they trail the same way, in either comment spelling, and the last
+cases pin that beside its `prettier-ignore` control.
+
 ## Reason
 
 `format-ignore` is a tsv-native directive (the `prettier-ignore` family is also

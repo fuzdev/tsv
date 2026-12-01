@@ -1,7 +1,7 @@
 # tuple_prettier_ignore_glued_inert_prettier_divergence
 
-A **glued** ignore directive before a tuple member is **inert**: tsv honors a
-directive only when it is alone on its line, so the member and the list format
+A **glued** ignore directive before a tuple member is **inert**: a directive freezes
+what follows only when it is alone on its line, so the member and the list format
 normally — inline lists stay inline, and a multi-line member keeps its authored
 break under ordinary layout, breaking the tuple one member per line.
 
@@ -13,7 +13,7 @@ whitespace perturbations only tsv normalizes.
 
 ## Reason
 
-The placement rule is total and exception-free: a directive freezes the
-following construct only when it is alone on its line.
+A directive freezes the construct that follows it only when it is alone
+on its line.
 
 See [conformance_prettier_ignore.md §Format-ignore directive](../../../../../docs/conformance_prettier_ignore.md#format-ignore-directive).

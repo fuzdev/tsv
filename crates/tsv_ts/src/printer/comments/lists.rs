@@ -753,6 +753,24 @@ impl<'a> Printer<'a> {
         )
     }
 
+    /// Where the trailing run [`Self::push_statement_trailing_run`] prints behind an unfrozen
+    /// `stmt` (`slots[index]`) stops, and that run's [`Self::printed_tail`].
+    pub(crate) fn statement_trailing_run_bounds(
+        &self,
+        stmt: &ast::Statement,
+        slots: &[ast::StmtId],
+        index: usize,
+        list_end: u32,
+    ) -> (u32, u32) {
+        let stmt_end = self.statement_emitted_end(stmt, false);
+        let gap = StatementGap::of(self.view, stmt, slots, index);
+        let claim_end = self.statement_claim_end_with(stmt, gap, None, || stmt_end);
+        (
+            gap.next_start_or(list_end).min(claim_end),
+            self.printed_tail(stmt_end, gap.floor),
+        )
+    }
+
     /// Where the statement's PRINTED tail ends in source — the [`TrailingLineRef`] jump —
     /// or [`u32::MAX`] when its last printed line is one source line.
     ///
