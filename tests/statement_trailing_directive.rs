@@ -124,6 +124,24 @@ fn behind_the_end_of_the_list() {
     );
 }
 
+/// A comment glued ahead of the next label leads that case, and one ahead of the last
+/// statement's `;` trails the statement alone.
+#[test]
+fn a_case() {
+    assert_formats(
+        "switch (a) {\n\tcase  1: {  f( 1 )  } // prettier-ignore\n\t;\n}\n",
+        "switch (a) {\n\tcase 1: {  f( 1 )  } // prettier-ignore\n}\n",
+    );
+    assert_formats(
+        "switch (a) {\n\tcase 1: f( 1 ); /* prettier-ignore */ case 2: g( 1 );\n}\n",
+        "switch (a) {\n\tcase 1:\n\t\tf(1);\n\t/* prettier-ignore */ case 2:\n\t\tg(1);\n}\n",
+    );
+    assert_formats(
+        "switch (a) {\n\tcase  1: f( 1 ) // prettier-ignore\n\t;\n\tcase  2: f( 1 ) // c\n\t; // prettier-ignore\n}\n",
+        "switch (a) {\n\tcase 1:\n\t\tf( 1 ); // prettier-ignore\n\tcase  2: f( 1 ) // c\n\t; // prettier-ignore\n}\n",
+    );
+}
+
 /// A `static` block is a class member, which nothing freezes from behind; the statements in it
 /// are a statement list.
 #[test]

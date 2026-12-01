@@ -1,0 +1,859 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 908,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive trailing a case's last statement or an empty case freezes the case, label included",
+			"start": 10,
+			"end": 107
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 144,
+			"end": 162
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 192,
+			"end": 210
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 238,
+			"end": 259
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 296,
+			"end": 314
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 348,
+			"end": 366
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 388,
+			"end": 406
+		},
+		{
+			"type": "Line",
+			"value": " one trailing an earlier statement freezes that statement alone, and one trailing the label",
+			"start": 412,
+			"end": 505
+		},
+		{
+			"type": "Line",
+			"value": " of a case with statements is inert",
+			"start": 507,
+			"end": 544
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 582,
+			"end": 600
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 646,
+			"end": 667
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 688,
+			"end": 706
+		},
+		{
+			"type": "Line",
+			"value": " behind it, comments and a blank line",
+			"start": 733,
+			"end": 772
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 809,
+			"end": 817
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 818,
+			"end": 836
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 840,
+			"end": 845
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 868,
+			"end": 886
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 889,
+			"end": 894
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 907,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 898,
+			"body": [
+				{
+					"type": "SwitchStatement",
+					"start": 109,
+					"end": 409,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 117,
+						"end": 118,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 124,
+							"end": 143,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 134,
+									"end": 143,
+									"expression": {
+										"type": "CallExpression",
+										"start": 134,
+										"end": 142,
+										"callee": {
+											"type": "Identifier",
+											"start": 134,
+											"end": 137,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 139,
+												"end": 140,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 129,
+								"end": 130,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 144,
+									"end": 162
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 165,
+							"end": 191,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 175,
+									"end": 184,
+									"expression": {
+										"type": "CallExpression",
+										"start": 175,
+										"end": 183,
+										"callee": {
+											"type": "Identifier",
+											"start": 175,
+											"end": 178,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 180,
+												"end": 181,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								},
+								{
+									"type": "BreakStatement",
+									"start": 185,
+									"end": 191,
+									"label": null
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 170,
+								"end": 172,
+								"value": 22,
+								"raw": "22"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 192,
+									"end": 210
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 213,
+							"end": 237,
+							"consequent": [
+								{
+									"type": "BlockStatement",
+									"start": 223,
+									"end": 237,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 226,
+											"end": 234,
+											"expression": {
+												"type": "CallExpression",
+												"start": 226,
+												"end": 234,
+												"callee": {
+													"type": "Identifier",
+													"start": 226,
+													"end": 229,
+													"name": "fn1"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 231,
+														"end": 232,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 218,
+								"end": 221,
+								"value": 333,
+								"raw": "333"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 238,
+									"end": 259
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 262,
+							"end": 295,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 273,
+									"end": 282,
+									"expression": {
+										"type": "CallExpression",
+										"start": 273,
+										"end": 281,
+										"callee": {
+											"type": "Identifier",
+											"start": 273,
+											"end": 276,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 278,
+												"end": 279,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 286,
+									"end": 295,
+									"expression": {
+										"type": "CallExpression",
+										"start": 286,
+										"end": 294,
+										"callee": {
+											"type": "Identifier",
+											"start": 286,
+											"end": 289,
+											"name": "fn2"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 291,
+												"end": 292,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 267,
+								"end": 268,
+								"value": 4,
+								"raw": "4"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 296,
+									"end": 314
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 317,
+							"end": 335,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 328,
+									"end": 335,
+									"expression": {
+										"type": "CallExpression",
+										"start": 328,
+										"end": 334,
+										"callee": {
+											"type": "Identifier",
+											"start": 328,
+											"end": 331,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 332,
+												"end": 333,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 322,
+								"end": 323,
+								"value": 5,
+								"raw": "5"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 338,
+							"end": 347,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 345,
+								"end": 346,
+								"value": 6,
+								"raw": "6"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 348,
+									"end": 366
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 369,
+							"end": 387,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 379,
+									"end": 387,
+									"expression": {
+										"type": "CallExpression",
+										"start": 379,
+										"end": 387,
+										"callee": {
+											"type": "Identifier",
+											"start": 379,
+											"end": 382,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 384,
+												"end": 385,
+												"name": "a",
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " prettier-ignore",
+														"start": 388,
+														"end": 406
+													}
+												]
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": null
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive trailing a case's last statement or an empty case freezes the case, label included",
+							"start": 10,
+							"end": 107
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 546,
+					"end": 730,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 554,
+						"end": 555,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 561,
+							"end": 611,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 572,
+									"end": 581,
+									"expression": {
+										"type": "CallExpression",
+										"start": 572,
+										"end": 580,
+										"callee": {
+											"type": "Identifier",
+											"start": 572,
+											"end": 575,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 577,
+												"end": 578,
+												"name": "a"
+											}
+										],
+										"optional": false
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 582,
+											"end": 600
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 604,
+									"end": 611,
+									"expression": {
+										"type": "CallExpression",
+										"start": 604,
+										"end": 610,
+										"callee": {
+											"type": "Identifier",
+											"start": 604,
+											"end": 607,
+											"name": "fn2"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 608,
+												"end": 609,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 566,
+								"end": 567,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 614,
+							"end": 677,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 625,
+									"end": 632,
+									"expression": {
+										"type": "CallExpression",
+										"start": 625,
+										"end": 631,
+										"callee": {
+											"type": "Identifier",
+											"start": 625,
+											"end": 628,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 629,
+												"end": 630,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 636,
+									"end": 645,
+									"expression": {
+										"type": "CallExpression",
+										"start": 636,
+										"end": 644,
+										"callee": {
+											"type": "Identifier",
+											"start": 636,
+											"end": 639,
+											"name": "fn2"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 641,
+												"end": 642,
+												"name": "a"
+											}
+										],
+										"optional": false
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " prettier-ignore ",
+											"start": 646,
+											"end": 667
+										}
+									]
+								},
+								{
+									"type": "BreakStatement",
+									"start": 671,
+									"end": 677,
+									"label": null
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 619,
+								"end": 620,
+								"value": 2,
+								"raw": "2"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 680,
+							"end": 717,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 710,
+									"end": 717,
+									"expression": {
+										"type": "CallExpression",
+										"start": 710,
+										"end": 716,
+										"callee": {
+											"type": "Identifier",
+											"start": 710,
+											"end": 713,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 714,
+												"end": 715,
+												"name": "a"
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 688,
+											"end": 706
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 685,
+								"end": 686,
+								"value": 3,
+								"raw": "3"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 720,
+							"end": 727,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 725,
+								"end": 726,
+								"value": 4,
+								"raw": "4"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " one trailing an earlier statement freezes that statement alone, and one trailing the label",
+							"start": 412,
+							"end": 505
+						},
+						{
+							"type": "Line",
+							"value": " of a case with statements is inert",
+							"start": 507,
+							"end": 544
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 774,
+					"end": 897,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 782,
+						"end": 783,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 789,
+							"end": 808,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 799,
+									"end": 808,
+									"expression": {
+										"type": "CallExpression",
+										"start": 799,
+										"end": 807,
+										"callee": {
+											"type": "Identifier",
+											"start": 799,
+											"end": 802,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 804,
+												"end": 805,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 794,
+								"end": 795,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 809,
+									"end": 817
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 848,
+							"end": 867,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 858,
+									"end": 867,
+									"expression": {
+										"type": "CallExpression",
+										"start": 858,
+										"end": 866,
+										"callee": {
+											"type": "Identifier",
+											"start": 858,
+											"end": 861,
+											"name": "fn1"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 863,
+												"end": 864,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 853,
+								"end": 854,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 818,
+									"end": 836
+								},
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 840,
+									"end": 845
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 868,
+									"end": 886
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " behind it, comments and a blank line",
+							"start": 733,
+							"end": 772
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c3",
+							"start": 889,
+							"end": 894
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

@@ -38,11 +38,11 @@
 // alike), with a **total, placement-only classification** per directive: a directive
 // ALONE ON ITS LINE (nothing but whitespace before or after it on its physical line)
 // in a member list's leading OR inter-item gap freezes the *following* member — the
-// first member and every later member identically. ANYTHING ELSE — a directive sharing its line with anything (trailing
-// a member, a separator, an opening delimiter, or a declaration head, or glued
-// before a value) — is inert: an ordinary comment. This is the same
-// semantics every honored site carries (a directive alone on its line between `{`
-// and the first class member freezes that member, not the body). See
+// first member and every later member identically. ANYTHING ELSE — a directive sharing
+// its line with anything (trailing a member, a separator, an opening delimiter, or a
+// declaration head, or glued before a value) — is inert: an ordinary comment. This is
+// the same semantics every honored site carries (a directive alone on its line between
+// `{` and the first class member freezes that member, not the body). See
 // docs/conformance_prettier_ignore.md §Format-ignore directive for the behavior contract.
 //
 // **A statement freezes from behind as well** (`Printer::statement_freeze`, the statement
@@ -1315,18 +1315,28 @@ impl<'a> Printer<'a> {
             return Some(StatementFreeze::Above);
         }
         let (upper_bound, printed_tail) = run();
-        let directive = self
-            .trailing_same_line_comments_through(
-                self.statement_emitted_end(stmt, false),
-                upper_bound,
-                printed_tail,
-            )
-            .find(|c| is_format_ignore_directive(c.content(self.source)))?;
+        let directive = self.trailing_directive(
+            self.statement_emitted_end(stmt, false),
+            upper_bound,
+            printed_tail,
+        )?;
         Some(if directive.span.start < stmt.span().end {
             StatementFreeze::TrailingInGap
         } else {
             StatementFreeze::Trailing
         })
+    }
+
+    /// The first directive in the same-line run the list prints behind a construct ending at
+    /// `end` ([`Printer::trailing_same_line_comments_through`]).
+    pub(in crate::printer) fn trailing_directive(
+        &self,
+        end: u32,
+        upper_bound: u32,
+        printed_tail: u32,
+    ) -> Option<&'a Comment> {
+        self.trailing_same_line_comments_through(end, upper_bound, printed_tail)
+            .find(|c| is_format_ignore_directive(c.content(self.source)))
     }
 
     /// The doc of a statement list's frozen statement.

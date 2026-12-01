@@ -156,19 +156,34 @@ impl<'a> Printer<'a> {
             // sits past the comment written there — which no run then reaches, a DROP the
             // gap-injection audit found at `case 1: break /* c */;`. The consequent walk
             // already tracks the value; re-deriving it here is what let the two disagree.
-            prev_end = match self.gap_frozen_span(prev_end, case.span) {
+            //
+            // A directive trailing the case freezes it as well: the case is the outermost
+            // construct of its list that ends there, as a statement is of a statement list
+            // ([`Printer::statement_freeze`], which answers for every statement but the last).
+            let case_claim_end = || match next_case_start {
+                Some(ncs) if body_has_comments => self.trailing_claim_end(case.span.end, ncs),
+                _ => u32::MAX,
+            };
+            let case_frozen = self.gap_frozen_span(prev_end, case.span).or_else(|| {
+                let directive = if self.has_format_ignore {
+                    self.trailing_directive(
+                        case.span.end,
+                        inline_comment_boundary.min(case_claim_end()),
+                        u32::MAX,
+                    )
+                } else {
+                    None
+                };
+                directive.map(|_| case.span)
+            });
+            prev_end = match case_frozen {
                 Some(frozen) => {
                     // The frozen slice is the case's own span, so a comment TRAILING its
                     // last statement sits outside it — and this arm claims the same run the
                     // case builder would, or the comment has no emitter at all
                     // (`gaps:audit` `DROPPED );⟨⟩␣`). A freeze copies the terminator gap
                     // verbatim, so the case span IS the emission end here.
-                    let case_claim_end = match next_case_start {
-                        Some(ncs) if body_has_comments => {
-                            self.trailing_claim_end(case.span.end, ncs)
-                        }
-                        _ => u32::MAX,
-                    };
+                    let case_claim_end = case_claim_end();
                     case_parts.push(self.build_frozen_span_doc(frozen));
                     // A freeze copies the terminator gap verbatim, so the case span IS the
                     // emission end and its last printed line is the author's own.

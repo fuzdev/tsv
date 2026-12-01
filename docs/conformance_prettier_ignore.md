@@ -1362,8 +1362,11 @@ exception:
 **On trailing a statement.** A directive at the end of a statement's line, in either comment
 spelling, freezes the **outermost statement of its statement list that ends there**: the run the
 list's own seam claims for the statement is where the directive is looked for, so the two cannot
-disagree about which statement a comment trails. Prettier freezes the same statement, whatever its
-kind and whichever list holds it —
+disagree about which statement a comment trails. A `switch` body is a list of cases, so a directive
+trailing a case's last statement ends the case and freezes it whole, label included
+([case](../tests/fixtures/typescript/statements/switch/case_prettier_ignore_trailing/)), where one
+trailing an earlier statement of the consequent freezes that statement. Prettier freezes the same
+statement or case, whatever its kind and whichever list holds it —
 [statement](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement/),
 [every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list/),
 [every kind](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_kinds/),

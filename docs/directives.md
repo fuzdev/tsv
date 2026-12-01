@@ -120,8 +120,8 @@ To freeze any construct, put the directive alone on the line above it.
 ### On trailing directives
 
 In TypeScript and JavaScript a directive at the end of a statement's line freezes that
-statement — the outermost one of its statement list that ends there — in either comment
-spelling, with other comments beside it or not:
+statement — the outermost one of its statement list that ends there, or the whole `case` where
+a `switch` case ends there — in either comment spelling, with other comments beside it or not:
 
 ```ts
 const matrix = [1,  0,
@@ -129,11 +129,17 @@ const matrix = [1,  0,
 
 if (cond)       fn1( a );
 else            fn2( a ); // format-ignore
+
+switch (a) {
+	case 1:   fn1( a ); break; // format-ignore
+	case 22:  fn2( a ); break; // format-ignore
+}
 ```
 
-The first freezes the two lines of `matrix` and the second the whole `if`. The list
-can be a program, a block or function body, a `static` block, a namespace body, a `case` consequent,
-or a Svelte `<script>`. Nothing else is frozen from behind:
+The first freezes the two lines of `matrix` and the second the whole `if`, and each
+of the last two its whole `case`. The list can be a program, a block or function body, a
+`static` block, a namespace body, a `case` consequent, or a Svelte `<script>`. Nothing else is
+frozen from behind:
 
 - a **list member** — an object property, an array element, an argument, a declarator, a
   class, interface or enum member, a union or tuple member, a specifier;
