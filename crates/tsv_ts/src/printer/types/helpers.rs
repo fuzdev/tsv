@@ -386,6 +386,23 @@ impl<'a> Printer<'a> {
     }
 }
 
+/// Whether `inner`, a type as printed ([`Printer::printed_operand`]), takes a pair beside a
+/// type operator, prefix (`keyof T`) or postfix (`T[]`, `T[K]`, `T?`) — prettier's
+/// `TSTypeOperator` case in `needs-parentheses.js`, one answer for every operator parent. A
+/// prefix operator's own type is one: `(keyof T)[K]` is not `keyof T[K]`.
+fn takes_pair_beside_operator(inner: &TSType) -> bool {
+    matches!(
+        inner,
+        TSType::Union(_)
+            | TSType::Intersection(_)
+            | TSType::TypeOperator(_)
+            | TSType::Conditional(_)
+            | TSType::Infer(..)
+            | TSType::Function(..)
+            | TSType::Constructor(..)
+    ) || is_predicate_with_type(inner)
+}
+
 /// Check if a type needs parentheses when used as the object in indexed access (`T[K]`).
 /// Without parens: `A | B[K]` parses as `A | (B[K])`, not `(A | B)[K]`
 ///
@@ -397,22 +414,9 @@ pub(in crate::printer) fn type_needs_parens_for_indexed_access_object(
     ts_type: &TSType,
 ) -> bool {
     let inner = p.printed_operand(ts_type);
-    // TypeOperator included: `(keyof T)[K]` is valid and different from `keyof T[K]`
-    matches!(
-        inner,
-        TSType::Union(_)
-            | TSType::Intersection(_)
-            | TSType::TypeQuery(_)
-            | TSType::TypeOperator(_)
-            | TSType::Conditional(_)
-            | TSType::Infer(..)
-            | TSType::Function(..)
-            | TSType::TypePredicate(ast::TSTypePredicate {
-                type_annotation: Some(_),
-                ..
-            })
-            | TSType::Constructor(..)
-    ) || authored_pair_leads_with_bare_negative_literal(p, ts_type)
+    takes_pair_beside_operator(inner)
+        || matches!(inner, TSType::TypeQuery(_))
+        || authored_pair_leads_with_bare_negative_literal(p, ts_type)
         || (is_negative_literal(ts_type) && p.negative_literal_array_run_pairs(ts_type))
 }
 
@@ -429,23 +433,9 @@ pub(in crate::printer) fn type_needs_parens_for_array_element(
     ts_type: &TSType,
 ) -> bool {
     let inner = p.printed_operand(ts_type);
-    // TypeOperator included: `(keyof T)[]` differs from `keyof T[]`, and
-    // `(readonly string[])[]` differs from `readonly string[][]`.
-    matches!(
-        inner,
-        TSType::Union(_)
-            | TSType::Intersection(_)
-            | TSType::TypeQuery(_)
-            | TSType::TypeOperator(_)
-            | TSType::Conditional(_)
-            | TSType::Infer(..)
-            | TSType::Function(..)
-            | TSType::TypePredicate(ast::TSTypePredicate {
-                type_annotation: Some(_),
-                ..
-            })
-            | TSType::Constructor(..)
-    ) || is_negative_literal(inner)
+    takes_pair_beside_operator(inner)
+        || matches!(inner, TSType::TypeQuery(_))
+        || is_negative_literal(inner)
         || authored_pair_leads_with_bare_negative_literal(p, ts_type)
 }
 
@@ -505,29 +495,6 @@ pub(in crate::printer) fn array_run_negative_literal<'t>(
         ty = view.ty(i.object_type);
     }
     is_negative_literal(ty).then_some(ty)
-}
-
-/// Check if a type needs parentheses when used as an optional tuple element (`[T?]`).
-/// Matches Prettier's `TSOptionalType` parent rule in `needs-parentheses.js`
-/// (union/intersection plus the `TSTypeOperator`-case fall-through). Without
-/// parens the `?` rebinds: `[() => void?]` / `[A | B?]` are invalid or change
-/// meaning.
-pub(super) fn type_needs_parens_for_optional_element(p: &Printer<'_>, ts_type: &TSType) -> bool {
-    let inner = p.printed_operand(ts_type);
-    matches!(
-        inner,
-        TSType::Union(_)
-            | TSType::Intersection(_)
-            | TSType::TypeOperator(_)
-            | TSType::Conditional(_)
-            | TSType::Infer(..)
-            | TSType::Function(..)
-            | TSType::TypePredicate(ast::TSTypePredicate {
-                type_annotation: Some(_),
-                ..
-            })
-            | TSType::Constructor(..)
-    )
 }
 
 /// Check if a type needs parentheses when used as the check type of a conditional
@@ -622,10 +589,12 @@ fn return_type_is_constrained_infer(
 }
 
 /// Check if a type needs parentheses when used as the operand of a prefix type operator
-/// (keyof, readonly, unique). Without parens: `keyof A | B` parses as `(keyof A) | B`,
-/// and lower-precedence operands lose their meaning entirely (`keyof (() => void)` →
-/// the invalid `keyof () => void`). Matches Prettier's `TSTypeOperator` case in
-/// `needs-parentheses.js` (parens when `parent.type === "TSTypeOperator"`).
+/// (keyof, readonly, unique) or as an optional tuple element (`[T?]`). Without parens
+/// `keyof A | B` parses as `(keyof A) | B`, the `?` rebinds (`[A | B?]`), and
+/// lower-precedence operands lose their meaning entirely (`keyof (() => void)` → the
+/// invalid `keyof () => void`). Matches Prettier's `TSTypeOperator` case in
+/// `needs-parentheses.js`, where the `TSTypeOperator` and `TSOptionalType` parents share
+/// one answer.
 ///
 /// A predicate with a type takes the pair under `keyof` / `unique` as a function type does
 /// (`keyof (this is B) | C`), but not under `readonly`: there the pair spells
@@ -633,29 +602,15 @@ fn return_type_is_constrained_infer(
 /// operand, so as a type argument of a call no parser but tsc reads it back. The predicate
 /// prints bare instead, and the `readonly` type over it is the right-open one
 /// ([`is_right_open_predicate`]), paired where a token follows it.
-pub(super) fn type_needs_parens_for_prefix_operator(p: &Printer<'_>, ts_type: &TSType) -> bool {
-    let inner = p.printed_operand(ts_type);
-    matches!(
-        inner,
-        TSType::Union(_)
-            | TSType::Intersection(_)
-            | TSType::TypeOperator(_)
-            | TSType::Conditional(_)
-            | TSType::Infer(..)
-            | TSType::Function(..)
-            | TSType::TypePredicate(ast::TSTypePredicate {
-                type_annotation: Some(_),
-                ..
-            })
-            | TSType::Constructor(..)
-    )
+pub(super) fn type_needs_parens_for_operator_operand(p: &Printer<'_>, ts_type: &TSType) -> bool {
+    takes_pair_beside_operator(p.printed_operand(ts_type))
 }
 
-/// [`type_needs_parens_for_prefix_operator`] under `readonly`: every operand but a
+/// [`type_needs_parens_for_operator_operand`] under `readonly`: every operand but a
 /// predicate with a type.
 pub(super) fn type_needs_parens_for_readonly_operand(p: &Printer<'_>, ts_type: &TSType) -> bool {
     !is_predicate_with_type(p.printed_operand(ts_type))
-        && type_needs_parens_for_prefix_operator(p, ts_type)
+        && type_needs_parens_for_operator_operand(p, ts_type)
 }
 
 /// The paren rule for the operand of the type operator `operator`.
@@ -665,7 +620,7 @@ pub(in crate::printer) fn type_operator_operand_rule(
     match operator {
         ast::TSTypeOperatorKind::Readonly => type_needs_parens_for_readonly_operand,
         ast::TSTypeOperatorKind::Keyof | ast::TSTypeOperatorKind::Unique => {
-            type_needs_parens_for_prefix_operator
+            type_needs_parens_for_operator_operand
         }
     }
 }

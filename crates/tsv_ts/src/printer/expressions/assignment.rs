@@ -24,9 +24,9 @@ use crate::printer::comments::{ValueGap, left_spine_shell_is_comment_free};
 use crate::printer::conditional_should_break_after_op;
 use crate::printer::expressions::functions::HeadForcedChainLead;
 use crate::printer::expressions::literals::format_string_literal_from_ast;
-use crate::printer::is_string_literal;
 use crate::printer::types::helpers::unwrap_parenthesized;
 use crate::printer::{AssumedBreak, Printer};
+use crate::printer::{is_multiline_string_literal, is_string_literal};
 use tsv_lang::PRINT_WIDTH;
 use tsv_lang::Span;
 use tsv_lang::doc::after_operator::{
@@ -914,18 +914,14 @@ fn chain_has_multiline_string_arg(view: AstView<'_>, expr: &Expression, source: 
     }
 }
 
-/// Whether an argument is a string literal whose raw span contains a newline —
+/// Whether an argument is a string literal spanning lines ([`is_multiline_string_literal`]),
 /// unwrapping unary operators like `is_short_arg` does.
 fn arg_is_multiline_string(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
     match &expr.kind {
         ExpressionKind::UnaryExpression(unary) => {
             arg_is_multiline_string(view, view.expr(unary.argument), source)
         }
-        ExpressionKind::Literal(lit) if matches!(lit.value, ast::LiteralValue::String { .. }) => {
-            let raw = lit.span.extract(source);
-            raw.contains('\n') || raw.contains('\r')
-        }
-        _ => false,
+        _ => is_multiline_string_literal(expr, source),
     }
 }
 

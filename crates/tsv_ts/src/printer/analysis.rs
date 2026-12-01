@@ -274,24 +274,7 @@ fn pattern_nesting_depth(view: AstView<'_>, obj: &ast::ObjectPattern) -> usize {
     for prop in view.pat_props(obj.properties) {
         match prop {
             ast::ObjectPatternProperty::Property(p) => {
-                let nested_depth = match &view.expr(p.value).kind {
-                    ast::ExpressionKind::ObjectPattern(nested_obj) => {
-                        1 + pattern_nesting_depth(view, nested_obj)
-                    }
-                    ast::ExpressionKind::ArrayPattern(nested_arr) => {
-                        1 + array_pattern_nesting_depth(view, nested_arr)
-                    }
-                    // A property with a DEFAULT (`x: { y } = …`) does NOT count its
-                    // nested pattern toward the expansion depth — prettier's shouldBreak
-                    // fires only on a value that is *directly* an Object/Array pattern and
-                    // excludes an `AssignmentPattern` parent (object.js), so
-                    // `{ a: { b } = {} }` stays inline. Treat it as depth 1, same as a
-                    // plain binding (the `_ => 1` arm). (Surfaced by cargo-mutants: the
-                    // recurse-into-`ap.left` arms survived because no fixture covered a
-                    // defaulted nested pattern — the survivor was a real over-expansion bug.)
-                    _ => 1,
-                };
-                max_depth = max_depth.max(nested_depth);
+                max_depth = max_depth.max(pattern_member_depth(view, view.expr(p.value)));
             }
             ast::ObjectPatternProperty::RestElement(_) => {}
         }
@@ -305,22 +288,26 @@ fn array_pattern_nesting_depth(view: AstView<'_>, arr: &ast::ArrayPattern) -> us
     let mut max_depth = 1;
 
     for elem in view.expr_opt_list(arr.elements).iter().flatten() {
-        let nested_depth = match &view.expr(*elem).kind {
-            ast::ExpressionKind::ObjectPattern(nested_obj) => {
-                1 + pattern_nesting_depth(view, nested_obj)
-            }
-            ast::ExpressionKind::ArrayPattern(nested_arr) => {
-                1 + array_pattern_nesting_depth(view, nested_arr)
-            }
-            // A defaulted element (`[{ y } = …]`) doesn't count its nested pattern
-            // toward the expansion depth — see the object-pattern counterpart above
-            // (prettier's shouldBreak excludes `AssignmentPattern` parents).
-            _ => 1,
-        };
-        max_depth = max_depth.max(nested_depth);
+        max_depth = max_depth.max(pattern_member_depth(view, view.expr(*elem)));
     }
 
     max_depth
+}
+
+/// The nesting depth `member` (an object pattern's property value or an array pattern's
+/// element) gives the pattern holding it: 1 for a plain binding, one more than its own
+/// depth for a nested pattern.
+///
+/// A member with a DEFAULT (`x: { y } = …`, `[{ y } = …]`) does NOT count its nested
+/// pattern — prettier's `shouldBreak` fires only on a value that is *directly* an
+/// object or array pattern and excludes an `AssignmentPattern` parent (`object.js`), so
+/// `{ a: { b } = {} }` stays inline. It is depth 1, as a plain binding is.
+fn pattern_member_depth(view: AstView<'_>, member: &ast::Expression) -> usize {
+    match &member.kind {
+        ast::ExpressionKind::ObjectPattern(obj) => 1 + pattern_nesting_depth(view, obj),
+        ast::ExpressionKind::ArrayPattern(arr) => 1 + array_pattern_nesting_depth(view, arr),
+        _ => 1,
+    }
 }
 
 /// Check if a template literal contains newlines in its content

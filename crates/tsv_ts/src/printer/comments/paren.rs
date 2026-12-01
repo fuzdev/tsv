@@ -178,37 +178,25 @@ fn left_side_child_is_parenthesized(
 /// start of the literal whose opening `/` is the expression's first printed byte, or `None`
 /// when a pair the printer keeps (or any other token) comes first.
 ///
-/// The walk descends the left spine as it will be PRINTED ([`printed_left_spine_step`])
-/// and stops at the first pair that stands. So `(/a/).test(s)` and `(/a/) ? b : c` reach
+/// The walk descends the left spine as it will be PRINTED ([`printed_leftmost`]) and stops
+/// at the first pair that stands. So `(/a/).test(s)` and `(/a/) ? b : c` reach
 /// the literal — the author's pair is not printed — while `(/a/ + b).c` stops at the
 /// member object's pair.
 ///
 /// An embedder asks it where its own syntax gives a leading `/` another meaning: a Svelte
 /// `{…}` tag in text position reads `{/` as a block close, so `{/a/.test(s)}` does not parse.
 pub(crate) fn leading_regex_start(view: AstView<'_>, expr: &ast::Expression) -> Option<u32> {
-    use ast::ExpressionKind;
-    let mut node = expr;
-    loop {
-        match &node.kind {
-            ExpressionKind::RegexLiteral(_) => return Some(node.span().start),
-            // A sequence at a value position prints its own envelope (`build_sequence_doc`'s
-            // default layout), so its `(` comes first.
-            ExpressionKind::SequenceExpression(_) => return None,
-            _ => {}
-        }
-        let (child, parenthesized) = printed_left_spine_step(view, node, false)?;
-        if parenthesized {
-            return None;
-        }
-        node = child;
-    }
+    printed_leftmost(view, expr, |node| {
+        matches!(node.kind, ast::ExpressionKind::RegexLiteral(_))
+    })
+    .map(|regex| regex.span().start)
 }
 
 /// The decorated class expression `expr` PRINTS FIRST, at a position that adds no pair of
 /// its own — `None` when a pair the printer prints (or any other token) comes first.
 ///
-/// [`leading_regex_start`]'s walk ([`printed_left_spine_step`]), stopping at the first pair
-/// that stands: `@dec class {}.x` and `@dec class {} % 2` reach the class, while
+/// [`leading_regex_start`]'s walk ([`printed_leftmost`]), stopping at the first pair that
+/// stands: `@dec class {}.x` and `@dec class {} % 2` reach the class, while
 /// `(@dec class {} + 1).x` stops at the member object's pair, `@dec class {} / 2` at the
 /// dividend's and `(@dec class {}, 1)` at the sequence's envelope. The question a `yield`
 /// operand asks of an authored pair around its leftmost class
@@ -218,17 +206,29 @@ pub(in crate::printer) fn leading_decorated_class<'e>(
     view: AstView<'e>,
     expr: &'e ast::Expression,
 ) -> Option<&'e ast::Expression> {
-    use ast::ExpressionKind;
+    printed_leftmost(view, expr, |node| {
+        matches!(node.kind, ast::ExpressionKind::ClassExpression(class)
+            if class_expr_has_decorators(view, view.class_expr(class)))
+    })
+}
+
+/// The first node `hit` answers for down `expr`'s left spine as it will be PRINTED
+/// ([`printed_left_spine_step`]), `expr` at a position that adds no pair of its own — `None`
+/// when a pair the printer prints (or any other token) comes first.
+fn printed_leftmost<'e>(
+    view: AstView<'e>,
+    expr: &'e ast::Expression,
+    hit: impl Fn(&ast::Expression) -> bool,
+) -> Option<&'e ast::Expression> {
     let mut node = expr;
     loop {
-        match &node.kind {
-            &ExpressionKind::ClassExpression(class)
-                if class_expr_has_decorators(view, view.class_expr(class)) =>
-            {
-                return Some(node);
-            }
-            ExpressionKind::SequenceExpression(_) => return None,
-            _ => {}
+        if hit(node) {
+            return Some(node);
+        }
+        // A sequence at a value position prints its own envelope (`build_sequence_doc`'s
+        // default layout), so its `(` comes first.
+        if let ast::ExpressionKind::SequenceExpression(_) = node.kind {
+            return None;
         }
         let (child, parenthesized) = printed_left_spine_step(view, node, false)?;
         if parenthesized {
@@ -249,7 +249,7 @@ pub(in crate::printer) fn leading_decorated_class<'e>(
 /// keeps anyway only makes an asker's own wrap redundant, never wrong.
 ///
 /// The walk every "what does this expression print FIRST" question makes —
-/// [`leading_regex_start`], and the relational-chain rule's search for a kept shell
+/// [`printed_leftmost`], and the relational-chain rule's search for a kept shell
 /// (`needs_parens`'s `relational_region_opens_on_a_kept_shell`).
 pub(in crate::printer) fn printed_left_spine_step<'e>(
     view: AstView<'e>,

@@ -66,7 +66,7 @@ use helpers::paren_shell_gaps;
 use helpers::type_needs_parens_for_array_element;
 use helpers::type_needs_parens_for_conditional_check;
 use helpers::type_needs_parens_for_indexed_access_object;
-use helpers::type_needs_parens_for_optional_element;
+use helpers::type_needs_parens_for_operator_operand;
 use helpers::type_needs_parens_in_union_or_intersection;
 use helpers::type_operator_operand_rule;
 use smallvec::{SmallVec, smallvec};
@@ -1140,7 +1140,7 @@ impl<'a> Printer<'a> {
                 // rather than the shared entry point, which declines it.
                 let inner = self.build_optional_element_type_doc(
                     self.view.ty(o.type_annotation),
-                    type_needs_parens_for_optional_element,
+                    type_needs_parens_for_operator_operand,
                 );
                 let mut parts: DocBuf = smallvec![inner];
                 // Comments in the element→`?` gap (`[T /* c */?]`) take the same
@@ -1823,7 +1823,7 @@ impl<'a> Printer<'a> {
             TSType::Optional(o) => {
                 return self.required_pair_head_shell_step(
                     self.view.ty(o.type_annotation),
-                    type_needs_parens_for_optional_element,
+                    type_needs_parens_for_operator_operand,
                     run,
                 );
             }
