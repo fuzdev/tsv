@@ -16,9 +16,7 @@ No property's grammar accepts such a run, but a custom property holds any: a ver
 space, a unit, a sign, `/`) it normalizes as everywhere else. Two hyphens start an ident or
 continue a unit (§4.3.9), so a number behind exactly that pair keeps its bytes, in both formatters:
 `1.0px--.50` is the dimension `1.0px--` and the number `.50`, and prints `1px--.50`. Behind an odd
-run of three or more prettier normalizes (`---.50` → `---0.5`) and tsv keeps the bytes, except
-behind a number or a unit in a value with no comment (`1px---.50`), which it normalizes as prettier
-does.
+run of three or more prettier normalizes (`---.50` → `---0.5`) and tsv keeps the bytes.
 
 See [conformance_prettier_css.md §CSS: Values](../../../../../../docs/conformance_prettier_css.md#css-values)
 ("Number abutting a number").

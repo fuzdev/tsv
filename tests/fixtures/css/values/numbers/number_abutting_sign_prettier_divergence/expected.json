@@ -1,0 +1,762 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 2164,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 2155,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 166,
+							"end": 176,
+							"property": "a",
+							"value": "1px-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 180,
+							"end": 192,
+							"property": "a",
+							"value": "1px-.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 196,
+							"end": 210,
+							"property": "a",
+							"value": "1.5px-.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 214,
+							"end": 223,
+							"property": "b",
+							"value": "1a-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 227,
+							"end": 237,
+							"property": "b",
+							"value": "1a2-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 241,
+							"end": 250,
+							"property": "b",
+							"value": "1é-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 254,
+							"end": 264,
+							"property": "b",
+							"value": "1---.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 268,
+							"end": 280,
+							"property": "b",
+							"value": "1px---.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 284,
+							"end": 298,
+							"property": "b",
+							"value": "1px-.50-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 369,
+							"end": 379,
+							"property": "b",
+							"value": "1px-1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 383,
+							"end": 395,
+							"property": "b",
+							"value": "1px-0.0px"
+						},
+						{
+							"type": "Declaration",
+							"start": 399,
+							"end": 411,
+							"property": "b",
+							"value": "1\\31 -1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 415,
+							"end": 433,
+							"property": "b",
+							"value": "calc(1px-1.0px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 471,
+							"end": 485,
+							"property": "c",
+							"value": "1\\31 -.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 489,
+							"end": 501,
+							"property": "c",
+							"value": "1\\,-.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 594,
+							"end": 604,
+							"property": "d",
+							"value": "1px-5e0"
+						},
+						{
+							"type": "Declaration",
+							"start": 608,
+							"end": 620,
+							"property": "d",
+							"value": "1px-1.0e1"
+						},
+						{
+							"type": "Declaration",
+							"start": 624,
+							"end": 635,
+							"property": "d",
+							"value": "1px-1.e1"
+						},
+						{
+							"type": "Declaration",
+							"start": 711,
+							"end": 720,
+							"property": "e",
+							"value": "1e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 724,
+							"end": 735,
+							"property": "e",
+							"value": "1e+.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 739,
+							"end": 748,
+							"property": "e",
+							"value": "1e-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 752,
+							"end": 761,
+							"property": "e",
+							"value": "5e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 765,
+							"end": 776,
+							"property": "f",
+							"value": "5e0e+1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 780,
+							"end": 791,
+							"property": "f",
+							"value": "5e0e-1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 795,
+							"end": 804,
+							"property": "f",
+							"value": "5e-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 808,
+							"end": 817,
+							"property": "f",
+							"value": "1E+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 894,
+							"end": 906,
+							"property": "f",
+							"value": "1.0.0e+.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 910,
+							"end": 925,
+							"property": "f",
+							"value": "1.0.5e+.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 929,
+							"end": 942,
+							"property": "f",
+							"value": "1.0.0e+1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 946,
+							"end": 958,
+							"property": "f",
+							"value": ".5.5e-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 962,
+							"end": 976,
+							"property": "f",
+							"value": "1.0.0px-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 980,
+							"end": 995,
+							"property": "f",
+							"value": "5e0e1.0e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1064,
+							"end": 1078,
+							"property": "f",
+							"value": "1px-.5e+5e0"
+						},
+						{
+							"type": "Declaration",
+							"start": 1082,
+							"end": 1097,
+							"property": "f",
+							"value": "1px-.50e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1101,
+							"end": 1117,
+							"property": "f",
+							"value": "1px-.5.0e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1121,
+							"end": 1135,
+							"property": "f",
+							"value": "1e+.50e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1139,
+							"end": 1158,
+							"property": "f",
+							"value": "1e+.50e-.50e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1212,
+							"end": 1234,
+							"property": "g",
+							"value": "f(1px-.50px, 2.5px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1238,
+							"end": 1256,
+							"property": "g",
+							"value": "calc(1px-.50px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1260,
+							"end": 1281,
+							"property": "g",
+							"value": "calc(1px-1.0e+5e0)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1285,
+							"end": 1301,
+							"property": "h",
+							"value": "b 1px-.50px c"
+						},
+						{
+							"type": "Declaration",
+							"start": 1305,
+							"end": 1318,
+							"property": "h",
+							"value": "b 1e+.50 c"
+						},
+						{
+							"type": "Declaration",
+							"start": 1348,
+							"end": 1360,
+							"property": "--a",
+							"value": "1px-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1364,
+							"end": 1375,
+							"property": "--b",
+							"value": "1e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1379,
+							"end": 1392,
+							"property": "--c",
+							"value": "5e0e+1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1396,
+							"end": 1410,
+							"property": "--c",
+							"value": "1.0.0e+.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 1439,
+							"end": 1456,
+							"property": "i",
+							"value": "1e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1460,
+							"end": 1479,
+							"property": "i",
+							"value": "1e+.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1483,
+							"end": 1502,
+							"property": "i",
+							"value": "5e+.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1506,
+							"end": 1524,
+							"property": "i",
+							"value": "1px-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1528,
+							"end": 1548,
+							"property": "i",
+							"value": "f( 1e+.50)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1552,
+							"end": 1569,
+							"property": "i",
+							"value": "1E+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1573,
+							"end": 1593,
+							"property": "i",
+							"value": "1.0.0e+.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 1597,
+							"end": 1618,
+							"property": "i",
+							"value": "1e3.0e+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1661,
+							"end": 1671,
+							"property": "j",
+							"value": "U+1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 1675,
+							"end": 1684,
+							"property": "j",
+							"value": "U+1.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1688,
+							"end": 1700,
+							"property": "j",
+							"value": "U+26-1.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1704,
+							"end": 1714,
+							"property": "j",
+							"value": "U+1-.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1718,
+							"end": 1729,
+							"property": "j",
+							"value": "U+4??.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1733,
+							"end": 1745,
+							"property": "j",
+							"value": "U+1.0+.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 1749,
+							"end": 1761,
+							"property": "--d",
+							"value": "U+1.0.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 1765,
+							"end": 1777,
+							"property": "--d",
+							"value": "U+1.0/2"
+						},
+						{
+							"type": "Declaration",
+							"start": 1838,
+							"end": 1850,
+							"property": "k",
+							"value": "\\a +0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1854,
+							"end": 1865,
+							"property": "k",
+							"value": "\\e9 +0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 1869,
+							"end": 1882,
+							"property": "k",
+							"value": "\\31 +0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1942,
+							"end": 1954,
+							"property": "l",
+							"value": "1px-1.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1958,
+							"end": 1969,
+							"property": "l",
+							"value": "1px-1.05"
+						},
+						{
+							"type": "Declaration",
+							"start": 1973,
+							"end": 1982,
+							"property": "l",
+							"value": "1px-10"
+						},
+						{
+							"type": "Declaration",
+							"start": 1986,
+							"end": 1994,
+							"property": "l",
+							"value": "1-0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 1998,
+							"end": 2007,
+							"property": "l",
+							"value": "1%-0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 2011,
+							"end": 2023,
+							"property": "l",
+							"value": "1px+0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2027,
+							"end": 2040,
+							"property": "l",
+							"value": "1px -0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2044,
+							"end": 2054,
+							"property": "l",
+							"value": "1em-1.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 2058,
+							"end": 2066,
+							"property": "l",
+							"value": "1ee-1"
+						},
+						{
+							"type": "Declaration",
+							"start": 2070,
+							"end": 2081,
+							"property": "l",
+							"value": "1e3e+0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 2085,
+							"end": 2095,
+							"property": "l",
+							"value": "1.0.0-1"
+						},
+						{
+							"type": "Declaration",
+							"start": 2099,
+							"end": 2112,
+							"property": "l",
+							"value": "1.10.0-0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 2116,
+							"end": 2135,
+							"property": "l",
+							"value": "1e3e+0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 2139,
+							"end": 2151,
+							"property": "l",
+							"value": "U+26, 0.5"
+						}
+					]
+				},
+				"start": 9,
+				"end": 2155
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a `-` behind a unit is the unit's own next character, so a number behind it abuts the\n\t\tunit and keeps its bytes: a leading zero would join it ",
+				"start": 15,
+				"end": 163
+			},
+			{
+				"type": "CSSComment",
+				"value": " so does an all-zero fraction, whose `.` is dropped with it ",
+				"start": 302,
+				"end": 366
+			},
+			{
+				"type": "CSSComment",
+				"value": " an escape ends a unit too ",
+				"start": 437,
+				"end": 468
+			},
+			{
+				"type": "CSSComment",
+				"value": " an exponent behind the `-` is the unit's, so dropping a zero one would rename it ",
+				"start": 505,
+				"end": 591
+			},
+			{
+				"type": "CSSComment",
+				"value": " a unit that is one `e` would take a signed digit as an exponent ",
+				"start": 639,
+				"end": 708
+			},
+			{
+				"type": "CSSComment",
+				"value": " the unit of a run of abutting numbers is the one behind its last ",
+				"start": 821,
+				"end": 891
+			},
+			{
+				"type": "CSSComment",
+				"value": " and the unit of a number behind a joined sign is its own ",
+				"start": 999,
+				"end": 1061
+			},
+			{
+				"type": "CSSComment",
+				"value": " inside a function and beside other values ",
+				"start": 1162,
+				"end": 1209
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property ",
+				"start": 1322,
+				"end": 1345
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside a comment ",
+				"start": 1414,
+				"end": 1436
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1442,
+				"end": 1449,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1463,
+				"end": 1470,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1486,
+				"end": 1493,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1509,
+				"end": 1516,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1533,
+				"end": 1540,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1555,
+				"end": 1562,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1576,
+				"end": 1583,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1600,
+				"end": 1607,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " a unicode range a number abuts ",
+				"start": 1622,
+				"end": 1658
+			},
+			{
+				"type": "CSSComment",
+				"value": " a `+` glued behind a hex escape signs its number ",
+				"start": 1781,
+				"end": 1835
+			},
+			{
+				"type": "CSSComment",
+				"value": " where nothing would move, the number normalizes ",
+				"start": 1886,
+				"end": 1939
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2119,
+				"end": 2126,
+				"position": 0
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 2156,
+			"styles": "\n\ta {\n\t\t/* a `-` behind a unit is the unit's own next character, so a number behind it abuts the\n\t\tunit and keeps its bytes: a leading zero would join it */\n\t\ta: 1px-.50;\n\t\ta: 1px-.50px;\n\t\ta: 1.5px-.50px;\n\t\tb: 1a-.50;\n\t\tb: 1a2-.50;\n\t\tb: 1é-.50;\n\t\tb: 1---.50;\n\t\tb: 1px---.50;\n\t\tb: 1px-.50-.50;\n\t\t/* so does an all-zero fraction, whose `.` is dropped with it */\n\t\tb: 1px-1.0;\n\t\tb: 1px-0.0px;\n\t\tb: 1\\31 -1.0;\n\t\tb: calc(1px-1.0px);\n\t\t/* an escape ends a unit too */\n\t\tc: 1\\31 -.50px;\n\t\tc: 1\\,-.50px;\n\t\t/* an exponent behind the `-` is the unit's, so dropping a zero one would rename it */\n\t\td: 1px-5e0;\n\t\td: 1px-1.0e1;\n\t\td: 1px-1.e1;\n\t\t/* a unit that is one `e` would take a signed digit as an exponent */\n\t\te: 1e+.50;\n\t\te: 1e+.50px;\n\t\te: 1e-.50;\n\t\te: 5e+.50;\n\t\tf: 5e0e+1px;\n\t\tf: 5e0e-1px;\n\t\tf: 5e-.50;\n\t\tf: 1E+.50;\n\t\t/* the unit of a run of abutting numbers is the one behind its last */\n\t\tf: 1.0.0e+.5;\n\t\tf: 1.0.5e+.50px;\n\t\tf: 1.0.0e+1.0;\n\t\tf: .5.5e-.50;\n\t\tf: 1.0.0px-.50;\n\t\tf: 5e0e1.0e+.50;\n\t\t/* and the unit of a number behind a joined sign is its own */\n\t\tf: 1px-.5e+5e0;\n\t\tf: 1px-.50e+.50;\n\t\tf: 1px-.5.0e+.50;\n\t\tf: 1e+.50e+.50;\n\t\tf: 1e+.50e-.50e+.50;\n\t\t/* inside a function and beside other values */\n\t\tg: f(1px-.50px, 2.5px);\n\t\tg: calc(1px-.50px);\n\t\tg: calc(1px-1.0e+5e0);\n\t\th: b 1px-.50px c;\n\t\th: b 1e+.50 c;\n\t\t/* a custom property */\n\t\t--a: 1px-.50;\n\t\t--b: 1e+.50;\n\t\t--c: 5e0e+1px;\n\t\t--c: 1.0.0e+.5;\n\t\t/* beside a comment */\n\t\ti: /* c */ 1e+.50;\n\t\ti: /* c */ 1e+.50px;\n\t\ti: /* c */ 5e+.50px;\n\t\ti: /* c */ 1px-.50;\n\t\ti: f(/* c */ 1e+.50);\n\t\ti: /* c */ 1E+.50;\n\t\ti: /* c */ 1.0.0e+.5;\n\t\ti: /* c */ 1e3.0e+.50;\n\t\t/* a unicode range a number abuts */\n\t\tj: U+1.0.0;\n\t\tj: U+1.50;\n\t\tj: U+26-1.50;\n\t\tj: U+1-.50;\n\t\tj: U+4??.50;\n\t\tj: U+1.0+.50;\n\t\t--d: U+1.0.0;\n\t\t--d: U+1.0/2;\n\t\t/* a `+` glued behind a hex escape signs its number */\n\t\tk: \\a +0.5px;\n\t\tk: \\e9 +0.5;\n\t\tk: \\31 +0.5px;\n\t\t/* where nothing would move, the number normalizes */\n\t\tl: 1px-1.5px;\n\t\tl: 1px-1.05;\n\t\tl: 1px-10;\n\t\tl: 1-0.5;\n\t\tl: 1%-0.5;\n\t\tl: 1px+0.5px;\n\t\tl: 1px -0.5px;\n\t\tl: 1em-1.5;\n\t\tl: 1ee-1;\n\t\tl: 1e3e+0.5;\n\t\tl: 1.0.0-1;\n\t\tl: 1.10.0-0.5;\n\t\tl: /* c */ 1e3e+0.5;\n\t\tl: U+26, 0.5;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 2165,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

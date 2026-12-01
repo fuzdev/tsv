@@ -4,6 +4,8 @@
 // no allocation, no AST. Formatting (leading-zero/trailing-zero normalization)
 // lives in `printer::value_normalization`, not here — this module is grammar only.
 
+use std::ops::Range;
+
 /// Can `ch` continue a dimension unit / CSS identifier?
 ///
 /// Used to decide whether a trailing `.` belongs to the number: a unit char
@@ -156,21 +158,146 @@ pub(crate) fn joins_number(after: &str) -> bool {
     }
 }
 
-/// Byte length of the run `after` opens, where `after` is the text right behind a number it
-/// joins ([`joins_number`]): the dots, numbers and unit letters up to the first byte that is
-/// none of them. A `-` ends it, the sign or operator of what follows, unless it is an
-/// exponent's.
-pub(crate) fn joined_run_len(after: &str) -> usize {
+/// The run `after` opens, where `after` is the text right behind a number it joins
+/// ([`joins_number`]): the dots, numbers and unit letters up to the first byte that is none of
+/// them. A `-` ends it, the sign or operator of what follows, unless it is an exponent's.
+#[derive(Clone, Copy)]
+pub(crate) struct JoinedRun {
+    /// The run's byte length.
+    pub(crate) len: usize,
+    /// Where its last number begins — a lone `.` counts as one — and where the unit behind that
+    /// number does. Both 0 where the run holds no `.`: it is then a unit of the number ahead.
+    number: usize,
+    unit: usize,
+}
+
+impl JoinedRun {
+    /// Where the last number of the whole run `head` + `after` stands, `head` the number ahead of
+    /// it: the unit behind that number opens at the range's end.
+    pub(crate) fn last_number(&self, head: Range<usize>) -> Range<usize> {
+        if self.unit == 0 {
+            head
+        } else {
+            head.end + self.number..head.end + self.unit
+        }
+    }
+}
+
+/// Walk the run `after` opens ([`JoinedRun`]) — the one walk over numbers that abut.
+pub(crate) fn joined_run(after: &str) -> JoinedRun {
     let bytes = after.as_bytes();
-    let mut i = 0;
+    let (mut i, mut number, mut unit) = (0, 0, 0);
     while let Some(&b) = bytes.get(i) {
         match b {
-            b'.' | b'0'..=b'9' => i += number_part_len(&after[i..]).max(1),
+            b'.' => {
+                number = i;
+                i += number_part_len(&after[i..]).max(1);
+                unit = i;
+            }
+            // a unit's own digits, up to a `.`
+            b'0'..=b'9' => {
+                let len = number_part_len(&after[i..]).max(1);
+                if let Some(dot) = bytes[i..i + len].iter().position(|&b| b == b'.') {
+                    number = i + dot;
+                    unit = i + len;
+                }
+                i += len;
+            }
             b'_' | b'a'..=b'z' | b'A'..=b'Z' | 0x80.. => i += 1,
             _ => break,
         }
     }
-    i
+    JoinedRun {
+        len: i,
+        number,
+        unit,
+    }
+}
+
+/// Is `unit` one `e` behind `number`, as it is written, that has no exponent of its own? A
+/// signed digit behind the pair is then read as that exponent (css-syntax-3 §4.3.12).
+pub(crate) fn unit_opens_exponent(number: &str, unit: &str) -> bool {
+    unit.eq_ignore_ascii_case("e") && !number.contains(['e', 'E'])
+}
+
+/// Does a `sign` right behind a dimension — a `number` and its `unit` — join the number after
+/// it, so that the number's canonical form would read as something else?
+///
+/// Two ways. A `-` is an ident code point, so behind a unit ending in ident content
+/// (`unit_ends_ident`) it is the unit's own next character (css-syntax-3 §4.3.9), and so are
+/// the digits behind it: `1px-.50` is the dimension `1px-` and the number `.50`, and a number
+/// whose canonical form moves that boundary is joined ([`canonical_form_moves_head`]). And a unit
+/// that is one `e` takes a signed digit as an exponent ([`unit_opens_exponent`], of the canonical
+/// number, which a zero exponent is dropped from): `1e+.50` is the dimension `1e` and the number
+/// `+.50`, where `1e+0.5` is the number `1e+0` and the number `.5`.
+pub(crate) fn sign_joins_unit(
+    number: &str,
+    unit: &str,
+    unit_ends_ident: bool,
+    sign: u8,
+    after: &str,
+) -> bool {
+    if !opens_number_digits(after.as_bytes()) {
+        return false;
+    }
+    // the unit first: the number's own scan is behind it
+    (unit.eq_ignore_ascii_case("e") && unit_opens_exponent(without_zero_exponent(number), unit))
+        || (sign == b'-' && unit_ends_ident && canonical_form_moves_head(after))
+}
+
+/// `number` without an exponent that is zero, which its canonical form drops.
+fn without_zero_exponent(number: &str) -> &str {
+    match number.split_once(['e', 'E']) {
+        Some((mantissa, exponent)) if exponent.trim_start_matches(['+', '-', '0']).is_empty() => {
+            mantissa
+        }
+        _ => number,
+    }
+}
+
+/// Can the canonical form of the unsigned number `s` opens hold other leading digits than `s`
+/// does, which a name ahead of it would take in: a fraction with no integer part (a leading
+/// zero), an all-zero one (`1.0`, dropped with its `.`), or an exponent straight behind the
+/// digits (`5e0`, dropped)? A lone trailing `.` is dropped wherever it stands, and is no
+/// fraction.
+fn canonical_form_moves_head(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    let digits = |from: usize| {
+        let run = bytes[from..].iter().take_while(|b| b.is_ascii_digit());
+        run.count()
+    };
+    let integer = digits(0);
+    match bytes.get(integer) {
+        Some(b'.') => {
+            let fraction = integer + 1;
+            let len = digits(fraction);
+            integer == 0
+                || exponent_len(&s[fraction..]) > 0
+                || (len > 0 && bytes[fraction..fraction + len].iter().all(|&b| b == b'0'))
+        }
+        _ => exponent_len(&s[integer..]) > 0,
+    }
+}
+
+/// Byte length of the run a number abutting a `<unicode-range>` opens, `after` the text right
+/// behind the range — zero where none does. A `.` ends no range, so the pair is no range at all
+/// to the default tokenizer (`U+1.50` is the ident `U` and the number `+1.50`), and the run is
+/// the numbers and signs behind it (`U+1.0+.50`, `U+1-.50`).
+pub(crate) fn range_abutted_len(after: &str) -> usize {
+    let bytes = after.as_bytes();
+    let opens = usize::from(bytes.first() == Some(&b'-'));
+    if bytes.get(opens) != Some(&b'.') || !opens_number_digits(&bytes[opens..]) {
+        return 0;
+    }
+    let mut i = opens;
+    loop {
+        i += joined_run(&after[i..]).len;
+        // what stopped the run is the sign of a number, or no part of one
+        if !starts_number(&after[i..]) {
+            return i;
+        }
+        i += 1;
+    }
 }
 
 #[cfg(test)]
@@ -204,7 +331,97 @@ mod tests {
             (".0_.5", ".0_.5"),
             (".0PX.50", ".0PX.50"),
         ] {
-            assert_eq!(&after[..joined_run_len(after)], run, "{after:?}");
+            assert_eq!(&after[..joined_run(after).len], run, "{after:?}");
+        }
+    }
+
+    #[test]
+    fn a_sign_joins_a_unit_where_the_canonical_form_would_move_the_boundary() {
+        let joins = |unit: &str, sign: char, after: &str| {
+            sign_joins_unit("1", unit, !matches!(unit, "" | "%"), sign as u8, after)
+        };
+        for after in [
+            ".5", ".50px", "1.0", "0.0px", "1.00", "1.0e3", "5e0", "1e3", "1.e1",
+        ] {
+            assert!(joins("px", '-', after), "px-{after}");
+            // `%` is no ident content, and a `+` none either
+            assert!(!joins("%", '-', after), "%-{after}");
+            assert!(!joins("px", '+', after), "px+{after}");
+        }
+        for after in [
+            "1", "1px", "1.50px", "1.05", "10.10", "1.", "1.5e0", "x", ".", ".x", "-.5",
+        ] {
+            assert!(!joins("px", '-', after), "px-{after}");
+        }
+        for after in [".5", "1", "1.50", "1e3"] {
+            for sign in ['-', '+'] {
+                assert!(joins("e", sign, after), "e{sign}{after}");
+                assert!(joins("E", sign, after), "E{sign}{after}");
+                assert!(!joins("", sign, after), "{sign}{after}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_e_opens_an_exponent_behind_a_number_without_one() {
+        for (number, opens) in [
+            ("1", true),
+            ("1.0", true),
+            (".0", true),
+            (".", true),
+            ("5e0", true),
+            ("5E-00", true),
+            ("1e3", false),
+            (".5e-1", false),
+        ] {
+            for sign in [b'-', b'+'] {
+                let joins = sign_joins_unit(number, "e", false, sign, ".50");
+                assert_eq!(joins, opens, "{number}");
+            }
+        }
+        assert!(!unit_opens_exponent("5e0", "e") && !unit_opens_exponent("1", "em"));
+    }
+
+    #[test]
+    fn a_joined_run_names_its_last_number_and_unit() {
+        for (after, number, unit) in [
+            (".0e", ".0", "e"),
+            (".0.10px)", ".10", "px"),
+            ("..5E", ".5", "E"),
+            (".e", ".", "e"),
+            (".5e3e", ".5e3", "e"),
+            (".5px.5", ".5", ""),
+            (".0", ".0", ""),
+            ("e+1", "5e0", "e"),
+            ("e1.0e", ".0", "e"),
+        ] {
+            let text = format!("5e0{after}");
+            let run = joined_run(after);
+            let last = run.last_number(0..3);
+            assert_eq!(&text[last.clone()], number, "{after:?}");
+            assert_eq!(&text[last.end..3 + run.len], unit, "{after:?}");
+        }
+    }
+
+    #[test]
+    fn a_range_abutted_run_takes_the_signs_of_its_numbers() {
+        for (after, run) in [
+            (".0.0", ".0.0"),
+            (".50px, 1", ".50px"),
+            ("-.50", "-.50"),
+            (".0+.50", ".0+.50"),
+            (".0-1.0+2 x", ".0-1.0+2"),
+            (".0+x", ".0"),
+            (".0*2", ".0"),
+            ("", ""),
+            ("+.50", ""),
+            ("/.5", ""),
+            ("x.5", ""),
+            (".x", ""),
+            ("-x", ""),
+            ("--.5", ""),
+        ] {
+            assert_eq!(&after[..range_abutted_len(after)], run, "{after:?}");
         }
     }
 

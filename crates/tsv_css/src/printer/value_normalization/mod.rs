@@ -372,9 +372,18 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // and all, because each later number in it is abutted too: normalized on its own
             // it would gain a leading zero that the one before it absorbs.
             if crate::number::joins_number(&input[i..]) {
-                i += crate::number::joined_run_len(&input[i..]);
+                let joined = crate::number::joined_run(&input[i..]);
+                let last = joined.last_number(num_start..i);
+                i += joined.len;
                 out.push_str(&input[num_start..i]);
-                prev_tail = RunTail::Digit;
+                prev_tail = if crate::number::unit_opens_exponent(
+                    &input[last.clone()],
+                    &input[last.end..i],
+                ) {
+                    RunTail::Exponent
+                } else {
+                    RunTail::Digit
+                };
                 continue;
             }
             // Trailing unit. ⚠️ The two readers disagree and only one is implemented here:
@@ -424,12 +433,18 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 // returned verbatim when the word part matched). A signed number is never at
                 // risk, since the sign it keeps merges with nothing — `x+1.50` still
                 // normalizes.
-                .filter(|n| tail == RunTail::Apart || !n.starts_with(is_css_ident_code_point));
-            if let Some(normalized) = normalized {
-                out.push_str(&normalized);
+                .filter(|n| match tail {
+                    RunTail::Apart => true,
+                    RunTail::Digit | RunTail::Ident => !n.starts_with(is_css_ident_code_point),
+                    // a sign is as much at risk as a digit there: it stands in an exponent
+                    RunTail::Exponent => false,
+                });
+            let printed = normalized.as_deref().unwrap_or(num);
+            let opens_exponent = crate::number::unit_opens_exponent(printed, unit);
+            out.push_str(printed);
+            if normalized.is_some() {
                 out.push_str(&prelude_unit(unit, path));
             } else {
-                out.push_str(num);
                 out.push_str(unit);
             }
             // A unit absorbs a number abutting it (`1a` + `.50`, whose leading zero would join
@@ -437,7 +452,9 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // tail of an ident (`\31 2` + `-.50`, the ident `12-`). A bare number absorbs only
             // on the value path, where the two are one word; on the media path the regex
             // re-splits at the second number's sign (`1.0-1.0` → `1-1`).
-            prev_tail = if !unit.is_empty()
+            prev_tail = if opens_exponent {
+                RunTail::Exponent
+            } else if !unit.is_empty()
                 || (tail == RunTail::Ident && num.chars().all(is_css_ident_code_point))
             {
                 RunTail::Ident
@@ -507,6 +524,9 @@ enum RunTail {
     Digit,
     /// Absorbs a digit into the ident content it ends in, which a digit run continues.
     Ident,
+    /// [`RunTail::Ident`] that a signed digit turns into the exponent of the number ahead of it
+    /// (css-syntax-3 §4.3.12): a unit that is one `e`.
+    Exponent,
 }
 
 /// Which node of `parseMediaQuery`'s split byte `i` sits in — the one question both of
