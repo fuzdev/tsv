@@ -885,19 +885,14 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
 }
 
 /// Whether a poorly-breakable chain carries a string argument whose **literal text spans
-/// lines** — a line continuation (`'a\`⏎`b'`) or a raw `LineTerminator` (invalid JS that
-/// tsv currently over-accepts; `docs/checklist_typescript.md` §Known over-acceptance).
+/// lines** — a line continuation (`'a\`⏎`b'`).
 ///
-/// Either way the string force-breaks the RHS doc (`will_break`) at a **leaf** — its own
+/// The string force-breaks the RHS doc (`will_break`) at a **leaf** — its own
 /// mandatory newline — not at a chain break point, so it does not invalidate the
-/// `is_poorly_breakable_chain` claim. For the continuation spelling prettier agrees
-/// (its `isLoneShortArgument` string arm does not exclude newlines, unlike the template
-/// arm), keeps the chain poorly-breakable, and breaks after the operator; on the raw
-/// spelling prettier has no verdict — its parser rejects the input — so the exemption
-/// merely keeps the assert sound over tsv's actual accept surface. This is an exemption
-/// for the `is_poorly_breakable_chain` debug_assert below, and deliberately NOT the shared
-/// `is_multiline_string_literal` (a *layout* predicate, continuation-only — widening that
-/// one would change fluid-layout behavior for the over-accepted raw form).
+/// `is_poorly_breakable_chain` claim. Prettier agrees (its `isLoneShortArgument` string
+/// arm does not exclude newlines, unlike the template arm), keeps the chain
+/// poorly-breakable, and breaks after the operator. This is an exemption for the
+/// `is_poorly_breakable_chain` debug_assert below.
 fn chain_has_multiline_string_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
     let mut expr = expr;
     loop {

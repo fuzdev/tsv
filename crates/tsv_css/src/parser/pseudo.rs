@@ -445,7 +445,7 @@ fn parse_nth_args(
     parser.skip_boundary_whitespace_registering_comments()?;
     // The internal span extends to `)` so the printer's `comments_to_emit_in_range` lookup
     // still finds a trailing gap comment (`:nth-child(2n /* c */)`). The wire `end`
-    // is trimmed to the last content token at convert time (`write_pseudo_class_args`),
+    // is trimmed to the last content token at convert time (`write_pseudo_args`),
     // matching Svelte's `read_selector_list`, which captures its end before
     // `allow_comment_or_whitespace`.
     let span_end = parser.span_pos(parser.current_start()); // `)` position

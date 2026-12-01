@@ -2313,11 +2313,10 @@ impl<'a> Printer<'a> {
     /// up trailing the member either way, so nothing is emitted between the member and the
     /// run to split it around. An INTERSECTION member is the exception — its loop has
     /// already emitted `" &"` by the time it places the run — so the run's inline prefix
-    /// must be emitted back at the member and only the deferred tail travels
-    /// (`Printer::stripped_paren_trailing_run_from`). ⚠️ The two emitters must PARTITION the
-    /// gap: whatever the caller emits itself has to end exactly where `start` begins, or
-    /// the comments between are dropped, and overlap double-prints them
-    /// ([`comments.md`](../../../../docs/comments.md) hazard 3).
+    /// must be emitted back at the member and only the deferred tail travels. ⚠️ The
+    /// two emitters must PARTITION the gap: whatever the caller emits itself has to end
+    /// exactly where `trailing_start` begins, or the comments between are dropped, and
+    /// overlap double-prints them ([`comments.md`](../../../../docs/comments.md) hazard 3).
     pub(in crate::printer) fn with_stripped_paren_trailing_range(
         &self,
         value_doc: DocId,

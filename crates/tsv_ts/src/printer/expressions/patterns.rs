@@ -715,8 +715,8 @@ impl<'a> Printer<'a> {
             // Expand if: nested patterns, line comments, blank lines BETWEEN
             // properties, or own-line block comments between/around properties.
             // One whole-span comment pre-check gates both comment-scanning hints
-            // (blank lines are comment-independent, so `formatting_hints` still runs
-            // to detect them). The blank half is deliberately inter-property only —
+            // (blank lines are comment-independent, so `object_pattern_formatting_hints`
+            // still runs to detect them). The blank half is deliberately inter-property only —
             // a blank after the `{` is not a reason to expand, and acting on one made
             // the expanded output its own second fixed point (`collection_formatting_hints`).
             let should_expand = object_pattern_should_expand(self.view, obj, context);

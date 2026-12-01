@@ -515,11 +515,10 @@ pub(crate) struct Printer<'a> {
     /// Span starts of control-flow blocks the root fragment marked as part of a **single-line
     /// inline run** (`{x}{#if c}…{/if}` with no newline). The unified
     /// [`Printer::build_nodes_doc_multiline`] builds these in inline context (long body
-    /// inner-breaks) rather than multiline context (body drops to its own line), reproducing
-    /// the root's pre-unification `build_nodes_doc` layout (the load-bearing
-    /// single-line-run discriminator). Span-keyed, so it scopes to **root-level** runs only —
-    /// element-nested blocks (different spans) keep the multiline body-drop divergence (e.g.
-    /// `blocks/await/preceding_sibling_body_long`). Populated once by
+    /// inner-breaks) rather than multiline context (body drops to its own line), so whether
+    /// the run is single-line decides the body's layout. Span-keyed, so it scopes to
+    /// **root-level** runs only — element-nested blocks (different spans) keep the multiline
+    /// body-drop divergence (e.g. `blocks/await/preceding_sibling_body_long`). Populated once by
     /// [`Printer::mark_root_inline_run_blocks`] before the root content is built.
     /// Hashed by `tsv_lang`'s `FxHasher` rather than SipHash — only
     /// `insert`/`contains`/`clear` are used, never iteration, so the hasher is
@@ -2944,9 +2943,7 @@ impl<'a> Printer<'a> {
     /// breaks on whitespace-only text, a non-adjacent node, or any other node (block
     /// element, comment, `{@const}`/`{@debug}`, `{const}`/`{let}`). A content-text node
     /// bridges across the boundary (its content hugs, its own internal/edge newlines
-    /// become line breaks in the multiline layout); the run's leading/trailing edge
-    /// whitespace is carried as
-    /// `pending_ws` by the caller. Lone blocks and pure-inline (no control-flow)
+    /// become line breaks in the multiline layout). Lone blocks and pure-inline (no control-flow)
     /// sequences return `None`, keeping the per-node path's behavior for them.
     ///
     /// Returns `Some(end_idx)` (inclusive) for a qualifying run, else `None`.

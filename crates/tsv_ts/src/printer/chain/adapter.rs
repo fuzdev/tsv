@@ -1,9 +1,7 @@
 // Chain helpers on the main Printer for the chain renderer.
 //
 // These let the chain builder/printer delegate back to the main Printer for
-// expression building and comment handling. Formerly the `ChainPrinter` /
-// `SymbolLookup` traits — collapsed to inherent methods, since `Printer` was
-// their only implementor.
+// expression building and comment handling.
 
 use super::printing::ComputedBracket;
 use super::types::ChainCall;
@@ -136,7 +134,7 @@ impl<'a> Printer<'a> {
     /// classifies through here, so they take the ADVANCING trailing anchor together
     /// and the gap's two sides cannot drift into a double-print
     /// (`ClassifiedComments::from_index_advancing` — see its ⚠️ for why the advance
-    /// is not `from_range`'s one behavior).
+    /// is not `from_index`'s one behavior).
     pub(crate) fn classify_comments(&self, start: u32, end: u32) -> ClassifiedComments<'_> {
         ClassifiedComments::from_index_advancing(
             self.comment_free_gap.comments(),

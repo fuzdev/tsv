@@ -905,8 +905,7 @@ impl<'a> Printer<'a> {
     /// its own ([`Self::compound_ends_in_hex_escape`]). So the captured terminator is dropped
     /// here. An internal terminator (`.\1F600 .b` inside one
     /// compound, or the first of `:\41 :\42`) is kept — it separates the escape from
-    /// the next simple selector. This single leaf rule replaces the old
-    /// buffer-popping `pop_selector_terminator`.
+    /// the next simple selector.
     ///
     /// A **literal** escape's whitespace is the opposite case and must NOT be trimmed:
     /// in `.a\ ` the space is the escape's *payload* (the class is named `a `), not a
@@ -1572,8 +1571,7 @@ impl<'a> Printer<'a> {
 
     /// Build the doc for a pseudo-class or pseudo-element (`:name` / `::name`,
     /// optionally with arguments). Pseudo-classes and pseudo-elements share one
-    /// path: the name folds case the same way and the argument group is identical
-    /// (the historical extra-indent split between them is gone).
+    /// path: the name folds case the same way and the argument group is identical.
     fn build_pseudo_doc(
         &self,
         span: Span,
@@ -1801,9 +1799,9 @@ impl<'a> Printer<'a> {
     /// `inner` wrapped with them. Assumes `args_span.end` is one byte past the `)` —
     /// the `Slotted`/`Part`/`Identifier`/`SelectorList` convention, where `span` is
     /// the full `(...)` printer bound — so the trailing gap ends at `args_span.end - 1`,
-    /// the `)` position. `Nth` can't share this helper: its `span` is instead the
-    /// Svelte-matching public-AST node span (it ends *before* the `)`, and convert
-    /// reads it verbatim — see `convert_pseudo_class_args`), so it interleaves inline.
+    /// the `)` position. `Nth` can't share this helper: its `span` is the
+    /// parens' interior, ending *at* the `)` (the wire takes neither bound — see
+    /// `write_pseudo_args`), so it interleaves inline.
     ///
     /// Each side's comments are left out where a boundary claim has already printed that gap
     /// whole, in place (`claimed` is `(lead, tail)`).

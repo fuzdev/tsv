@@ -160,13 +160,10 @@ impl<'a> Printer<'a> {
         // Whether an authored `/>` may survive — the SAME question the regular element path
         // asks, for the same reason. Whitespace-sensitivity is about the literalness of
         // CONTENT; it says nothing about how a tag serializes, and `<i />` → `<i></i>` adds no
-        // characters to the rendered text. Answering it locally here got it wrong in both
-        // directions, split by whether the element had attributes: the with-attrs branch below
-        // preserved `/>` for every kind (wrong for a plain `<i … />`, where the HTML spec makes
-        // the `/` a parse error the parser ignores), while the no-attrs case fell through to the
-        // generic close-tag path and expanded every kind (wrong for `<Comp />` and
-        // `<svg:rect />`, where the `/` is meaningful). Pinned by
-        // `elements/pre_self_closing_kinds_prettier_divergence`.
+        // characters to the rendered text. The answer is the kind's, with attributes or without: a
+        // plain `<i … />` expands (the HTML spec makes the `/` a parse error the parser
+        // ignores), while `<Comp />` and `<svg:rect />` keep the `/`, which means something
+        // there. Pinned by `elements/ws_sensitive_self_closing_kinds_prettier_divergence`.
         let can_self_close = class.kind.is_component() || class.is_foreign || class.is_namespaced;
         if can_self_close
             && nodes.is_empty()

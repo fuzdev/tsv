@@ -31,8 +31,7 @@
 /// depth-tracking scanners that *do* sit at a regex boundary (the printer's paren
 /// scan, the Svelte brace matcher, the TS arrow-vs-paren lookahead) call alongside
 /// `skip_trivia`, threading the operand-end anchor themselves. A plain inter-node
-/// delimiter scan never sits at a regex boundary in practice, matching the
-/// historical `skip_string_or_comment`.
+/// delimiter scan never sits at a regex boundary in practice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TriviaProfile {
     /// `//` to end of line (the newline is consumed as part of the span).
@@ -55,8 +54,7 @@ impl TriviaProfile {
         strings: false,
     };
 
-    /// JS/TS: line + block comments + strings. Equivalent to the former
-    /// `tsv_ts::printer::analysis::skip_string_or_comment`.
+    /// JS/TS: line + block comments + strings.
     pub const JS: Self = Self {
         line_comments: true,
         block_comments: true,

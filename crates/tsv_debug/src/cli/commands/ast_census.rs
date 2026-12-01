@@ -16,7 +16,7 @@
 //!
 //! # What is counted, and the one blind spot
 //!
-//! Nodes are counted off the **wire AST** — the JSON `convert_ast_json` emits,
+//! Nodes are counted off the **wire AST** — the JSON `convert_ast_json_bytes` emits,
 //! which the writer produces by walking the internal AST once and emitting one
 //! object per node. So a count here is the parser's own construction count for
 //! every node the wire names, with no sampling and no proxy.

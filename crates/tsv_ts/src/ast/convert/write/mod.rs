@@ -153,7 +153,7 @@ pub fn write_variable_declaration_embedded(
 }
 
 /// Emit an embedded expression whose top-level `Identifier` carries an injected
-/// `character` in its `loc` (the fused `inject_loc_character`), for the Svelte
+/// `character` in its `loc`, for the Svelte
 /// shorthand attribute (`{name}`) and snippet name. The `character` is injected
 /// only on a top-level `Identifier`, so any other expression emits exactly as
 /// `write_expression_embedded` (character a no-op). `comments` is `Attach` for a
@@ -194,7 +194,7 @@ fn write_identifier_expression_with_character_in(
 /// `{:then value}`/`{:catch error}`, `{@const id = …}`) into a caller-owned
 /// writer.
 ///
-/// A **simple identifier** gets `character` in its `loc` (`inject_loc_character`)
+/// A **simple identifier** gets `character` in its `loc`
 /// — Svelte reports it on the identifiers `read_identifier` creates directly.
 ///
 /// A trailing `: T` is Svelte's second parse, so it is a second comment island:
@@ -222,8 +222,8 @@ pub fn write_pattern_embedded(w: &mut Sink<'_>, expr: &ast::Expression, env: Emb
                 &ctx,
             );
         }
-        // A destructure, or any other non-identifier pattern: `inject_loc_character`
-        // is a no-op (it only touches a top-level `Identifier`).
+        // A destructure, or any other non-identifier pattern: `character` goes
+        // on a top-level `Identifier` alone.
         _ => expressions::write_expression(w, expr, &ctx),
     }
 }
@@ -557,8 +557,8 @@ fn debug_assert_overhanging_node_is_island_root(
 }
 
 /// Shared body of `node_header` and the `character`-bearing identifier emission;
-/// `CHARACTER` (the fused `inject_loc_character`, injected into
-/// `loc.start`/`loc.end` for the top-level `Identifier` of a simple block
+/// `CHARACTER` (whether `character` goes into
+/// `loc.start`/`loc.end`, for the top-level `Identifier` of a simple block
 /// pattern / shorthand) is a compile-time constant, so each wrapper
 /// monomorphizes to its own straight-line emission (no runtime branch on the
 /// per-node hot path).
@@ -752,7 +752,7 @@ pub(super) fn write_identifier_parts(
 }
 
 /// `write_identifier_parts` with `character` injected into the node's `loc`
-/// (the fused `inject_loc_character`) — the top-level `Identifier` of a simple
+/// — the top-level `Identifier` of a simple
 /// Svelte block pattern / shorthand. Svelte's parser constructs these identifiers
 /// itself, with `name` ahead of the positions; tsv's wire gives them the one
 /// `Identifier` order, acorn's.

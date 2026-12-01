@@ -230,14 +230,14 @@ entity name (`A.B.C`): a string/number/empty reference (`import x = 'foo'`,
 
 - `negative.phase: runtime` - Requires execution
 - `negative.phase: resolution` - Requires module resolution
-- **Annex B** — a `flags: [noStrict]` test under `test/annexB/` (790 files): the
+- **Annex B** — a `flags: [noStrict]` test under `test/annexB/`: the
   web-browser-host layer, a declared non-goal for tsv, which is not a web browser host
   ([Annex B is the one declared exclusion](#design-decision-module-strict-script-by-directive-annex-b-out)).
   The skip is keyed on `noStrict` **and** the subtree, never the subtree alone: the
-  other ~296 files under `test/annexB/` are mostly `built-ins/` runtime library tests
+  other files under `test/annexB/` are mostly `built-ins/` runtime library tests
   (`String.prototype.substr`, `escape`, the RegExp extensions) plus `language/` tests of
   Annex B *semantics* over core syntax (catch-variable redeclaration, `document.all`),
-  and those grade as ordinary tests — the eight HTML-like-comment tests among them are
+  and those grade as ordinary tests — the HTML-like-comment tests among them are
   `negative: phase: runtime` and fall to the runtime skip first
 - `flags: [raw]` together with `flags: [onlyStrict]` - contradictory metadata (a raw
   test forbids the source modification the strict run needs), refused as a counted skip
@@ -472,9 +472,9 @@ other host: "The ECMAScript language syntax and semantics defined in this annex 
 required when the ECMAScript host is a web browser. The content of this annex is
 normative but optional if the ECMAScript host is not a web browser" (ecma262, Annex B
 preamble). **tsv is not a web browser host.** It implements the core grammar in both
-its readings and none of the Annex B extensions, so the 790 `noStrict` tests under
+its readings and none of the Annex B extensions, so the `noStrict` tests under
 `test/annexB/` measure a declared non-goal and are skipped rather than counted as
-failures. The skip is keyed on the flag **and** the subtree: the other ~296 files under
+failures. The skip is keyed on the flag **and** the subtree: the other files under
 `test/annexB/` are mostly runtime library tests, plus Annex B semantics tests over core
 syntax, and they grade as ordinary tests (bar the HTML-like-comment ones, runtime
 negatives skipped ahead of this arm). Nothing outside `test/annexB/` is skipped for strictness — a sloppy

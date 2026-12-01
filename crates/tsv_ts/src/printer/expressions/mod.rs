@@ -14,7 +14,7 @@
 // - ../calls/: Call, new, and member-chain expressions
 //
 // This module handles:
-// - Expression dispatch (print_expression, build_expression_doc)
+// - Expression dispatch (build_root_expression_doc, build_expression_doc)
 
 mod arrays;
 pub(in crate::printer) mod assignment;
@@ -212,10 +212,7 @@ impl<'a> Printer<'a> {
     /// Also where the embed's other build-time field lands: a host that cannot hang a
     /// leading cast (`EmbedContext::jsdoc_cast_cannot_hang` — a Svelte braced head) has
     /// the root's left-spine cast marked here, before any doc is built, so its
-    /// comment→`(` break reflows in every authoring (`build_comment_bound_pair_lead_doc`). Both
-    /// root
-    /// entries — this doc builder and `print_expression`'s string path — pass through
-    /// here, so the flag cannot behave differently per entry.
+    /// comment→`(` break reflows in every authoring (`build_comment_bound_pair_lead_doc`).
     ///
     /// The root NAMES the style rather than leaning on that default, for one reason: it
     /// must override the assignment-value mark a host may have set on the same expression

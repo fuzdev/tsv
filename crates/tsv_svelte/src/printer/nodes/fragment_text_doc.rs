@@ -124,8 +124,7 @@ pub(super) struct TextChildContext {
 
 impl<'a> Printer<'a> {
     /// Whether a node is a **tag** — `{expr}`, `{@html …}`, or `{@render …}`. All three,
-    /// not just `ExpressionTag` (the old name said `is_expression_tag` and read as if it
-    /// meant only the first).
+    /// not just `ExpressionTag`.
     ///
     /// These tags use the leading/trailing line fill approach instead of group wrapping,
     /// because group wrapping forces line breaks after multiline expressions.

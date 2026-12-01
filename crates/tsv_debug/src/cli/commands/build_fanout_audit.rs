@@ -257,7 +257,7 @@ fn gen_ts_nested_arrow_inner_comment(depth: usize) -> String {
 }
 
 /// MULTI-arg last-arg arrow whose body is another such call — a leading arg at every
-/// level routes through `try_expand_last_function_arg` (the `build_args_split_last` /
+/// level routes through `try_expand_last_arg` (the `build_args_split_last` /
 /// `build_break_body_ladder` expand-last path). The multi-arg twin of `gen_ts_nested_arrow`:
 /// with a leading argument the whole-arrow arg doc and the break-body state each recurse
 /// into the body unless the body build is shared.
@@ -334,10 +334,10 @@ fn gen_ts_nested_arrow_obj_single(depth: usize) -> String {
 }
 
 /// SINGLE-arg last-arg arrow with an OWN-LINE comment after `=>` and an OBJECT body — the
-/// state that legitimately builds the argument TWICE (`build_own_line_post_arrow_arg_docs`:
-/// the `expandLastArg` printing for the hug state, the `printedArguments` one for the
-/// `allArgsBrokenOut()` fallback behind it). The object terminal keeps the body injection
-/// armed, which is what holds the pair linear.
+/// state that legitimately builds the argument TWICE (the `expandLastArg` printing for
+/// the hug state, the `printedArguments` one for the `allArgsBrokenOut()` fallback behind
+/// it). The object terminal keeps the body injection armed, which is what holds the pair
+/// linear.
 fn gen_ts_nested_arrow_own_line_comment_obj(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {

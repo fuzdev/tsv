@@ -65,7 +65,7 @@ impl<'a> Printer<'a> {
     ///
     /// A delegating wrapper adds a prefix and hands the rest to
     /// [`Printer::build_statement_doc`] under a context it *inherits*: an `export` with a
-    /// declaration (`build_export_declaration_doc`) and a label
+    /// declaration (`build_export_named_declaration_doc`) and a label
     /// (`StatementContext::labeled_body`, which changes only the directive-prologue fact).
     /// So the wrapper and the inner statement must answer
     /// [`Self::statement_hands_off_terminator_gap`] alike, and the inner one is the

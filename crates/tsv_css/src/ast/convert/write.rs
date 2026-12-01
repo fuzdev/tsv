@@ -1227,9 +1227,9 @@ fn write_pseudo_args(w: &mut Sink<'_>, args: &ast::PseudoClassArgs, ctx: &Ctx<'_
             ..
         } => {
             // The public span is `[value_span.start, content_end)` — both ends
-            // pulled in from the internal `span`, which spans the whole `(…)` for
+            // pulled in from the internal `span`, which spans the parens' interior for
             // the printer's benefit:
-            //  - START at the An+B token (not `(`), so a leading comment
+            //  - START at the An+B token (not the interior's start), so a leading comment
             //    (`:nth-child(/* c */ 2n)`) isn't absorbed — matching parseCss and
             //    tsv's own selector-list args (`:is(/* c */ .a)`).
             //  - END at the last content token — the `of S` selector list's end

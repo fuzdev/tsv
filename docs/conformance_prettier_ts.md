@@ -784,8 +784,9 @@ around the class alone, the answer a leftmost object literal already gets for it
 (prettier's `startsWithNoLookaheadToken`, which tsv mirrors in
 `leftmost_arrow_body_parens_span`). Prettier drops the pair at every shape that rule
 reaches — `() => (@dec class {}).bbb`, `…()`, `… ? a : b`, and the bare
-`() => (@dec class {})` — and the result parses under no parser: tsc reports
-`'{' expected`, and so does prettier's own TypeScript parser on its own output. Prettier's
+`() => (@dec class {})` — and tsc rejects the result
+(`'{' expected`), as does prettier's own TypeScript parser on its own output; acorn and tsv
+read it, and tsv prints the pair. Prettier's
 second pass on that output does not run at all — the Svelte plugin re-parses the script
 block and throws — and F4b explicitly tolerates an erroring pass (no `audit_signature.txt`
 can represent a truncated chain), so the fixture's missing signature is sanctioned rather

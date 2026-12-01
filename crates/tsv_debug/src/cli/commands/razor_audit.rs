@@ -21,7 +21,7 @@ use super::profile::{is_svelte, resolve_seed_files_named};
 /// Walk each Svelte seed ACROSS the print-width razor and grade the output at every width.
 ///
 /// **The dimension no other gate varies.** `authoring_audit` mutates the *spelling* of a
-/// document's whitespace, `fuzz_audit` mutates its *structure*, `blank`/`gap` inject at
+/// document's whitespace, `fuzz` mutates its *structure*, `blank`/`gap` inject at
 /// *sites* — but every one of them formats each document at the width its content happens to
 /// have. This family's bugs are width-keyed: a layout rule fires only once a construct
 /// crosses column 100, so a document one character short of the razor exercises none of it.
