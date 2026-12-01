@@ -717,6 +717,13 @@ pub(crate) struct Printer<'a> {
     /// one shape a statement tail can take over ([`Printer::with_statement_tail`]); `None`
     /// until a statement first asks. A document without one arms no tail at all.
     pub(in crate::printer) has_paren_closing_block: Cell<Option<bool>>,
+    /// Where the last frozen statement slice printed without a `;` ends, when a `(` printed
+    /// after it would continue it ([`Printer::build_frozen_statement_doc`]). A statement list
+    /// compares it to the end of the statement it just printed, whose tail the slice then is —
+    /// the statement itself, or the body of its header or label — and gives that statement its
+    /// `;` back if the next one opens on a `(` ([`Printer::ends_in_open_frozen_slice`]). Only
+    /// written under a freeze.
+    pub(in crate::printer) open_frozen_end: Cell<Option<u32>>,
     /// The span a linearized chain's BASE freezes — an alone-on-line format-ignore directive
     /// in the grouping parens the parser erased ahead of it
     /// ([`Printer::left_spine_operand_frozen_span`]).
@@ -1028,6 +1035,7 @@ impl<'a> Printer<'a> {
             tight_follower_operand: Cell::new(None),
             statement_tail: Cell::new(None),
             has_paren_closing_block: Cell::new(None),
+            open_frozen_end: Cell::new(None),
             frozen_chain_base: Cell::new(None),
             arrow_chain_context: Cell::new(ArrowChainContext::None),
             in_for_init: Cell::new(false),

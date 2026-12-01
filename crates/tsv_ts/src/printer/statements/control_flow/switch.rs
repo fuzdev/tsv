@@ -525,6 +525,10 @@ impl<'a> Printer<'a> {
         let mut prev_deferred_line_comment = false;
 
         let label_parts_len = parts.len();
+        // The previous statement's line when it ends in a frozen slice without a `;`
+        // ([`Printer::ends_in_open_frozen_slice`]): where it sits in `parts`, the docs it was
+        // built from, and the statement's place among them.
+        let mut open_frozen: Option<(usize, DocBuf, usize)> = None;
 
         for (i, stmt) in consequent.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -800,7 +804,7 @@ impl<'a> Printer<'a> {
                 // §"Leading comments" names; the case-LABEL run above already routes here.
                 self.push_leading_comments_before(&mut stmt_parts, &leading_comments, stmt_start);
 
-                stmt_parts.push(match frozen {
+                let stmt_doc = match frozen {
                     // The freeze emitter claims the glued block comment the statement
                     // owns — the leading run above skips it (docs/comments.md hazard 1) —
                     // and restores the `;` an ASI-reliant statement kind owes
@@ -808,8 +812,21 @@ impl<'a> Printer<'a> {
                     // `stmt.span()`, which is what `gap_frozen_span` returned).
                     Some(_) => self.build_frozen_statement_doc(stmt),
                     None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
-                });
+                };
+                // A frozen statement above that ASI ended takes its `;` if this one opens on
+                // a `(`, as in the block walk.
+                if let Some((line, mut docs, at)) = open_frozen.take()
+                    && d.opens_on_paren(stmt_doc, self.source)
+                {
+                    docs[at] = d.concat(&[docs[at], d.text(";")]);
+                    parts[line] = d.indent(d.concat(&docs));
+                }
+                let stmt_at = stmt_parts.len();
+                stmt_parts.push(stmt_doc);
                 stmt_parts.extend(trailing);
+                if self.ends_in_open_frozen_slice(stmt) {
+                    open_frozen = Some((parts.len(), stmt_parts.clone(), stmt_at));
+                }
 
                 parts.push(d.indent(d.concat(&stmt_parts)));
             }

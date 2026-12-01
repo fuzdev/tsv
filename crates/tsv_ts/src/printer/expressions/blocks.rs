@@ -812,6 +812,9 @@ impl<'a> Printer<'a> {
         // Set when the statement just emitted deferred a line comment past its own `;`, so
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
+        // Where in `body_parts` the previous statement's doc sits, when it ends in a frozen
+        // slice without a `;` ([`Printer::ends_in_open_frozen_slice`]).
+        let mut open_frozen: Option<usize> = None;
 
         // Zero-comment fast gate: one binary search over the whole statement-list
         // window short-circuits every per-statement comment sub-query (leading
@@ -949,18 +952,28 @@ impl<'a> Printer<'a> {
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
             let stmt_frozen = body_has_comments && self.member_gap_frozen(prev_end, stmt_start);
-            if stmt_frozen {
-                body_parts.push(self.build_frozen_statement_doc(stmt));
+            let stmt_doc = if stmt_frozen {
+                self.build_frozen_statement_doc(stmt)
             } else {
-                body_parts.push(self.build_statement_doc(
+                self.build_statement_doc(
                     stmt,
                     if in_program_or_block {
                         StatementContext::PROGRAM_OR_BLOCK
                     } else {
                         StatementContext::OTHER_LIST
                     },
-                ));
+                )
+            };
+            // A frozen statement above that ASI ended takes its `;` if this one opens on a `(`.
+            if let Some(open) = open_frozen.take()
+                && d.opens_on_paren(stmt_doc, self.source)
+            {
+                body_parts[open] = d.concat(&[body_parts[open], d.text(";")]);
             }
+            if self.ends_in_open_frozen_slice(stmt) {
+                open_frozen = Some(body_parts.len());
+            }
+            body_parts.push(stmt_doc);
 
             // Handle trailing same-line comments after this statement, and advance
             // `prev_end` past them. Bound the scan by the next statement's start so

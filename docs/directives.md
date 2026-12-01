@@ -505,7 +505,8 @@ A statement's **terminator is the printer's**, like the delimiters above: the
 frozen slice ends at the statement's own content and the `;` is emitted after it.
 So a terminator the author left detached — on its own line, or merely padded —
 comes back glued, and one the author omitted comes back supplied wherever the
-statement's kind always carries it:
+statement's kind always carries it, or wherever the next statement prints a `(` its
+source did not have (`(await fn()) || b`), which would otherwise call it:
 
 ```ts
 // format-ignore

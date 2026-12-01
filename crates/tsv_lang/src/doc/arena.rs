@@ -16,7 +16,7 @@
 use std::cell::{Cell, RefCell};
 use std::num::NonZeroU32;
 
-use smallvec::SmallVec;
+use smallvec::{SmallVec, smallvec};
 
 use crate::Span;
 use crate::config::TAB_WIDTH;
@@ -4297,6 +4297,95 @@ impl DocArena {
         walk.edge
     }
 
+    /// Whether the first code token `id` prints is a `(`, in any layout — the question a
+    /// statement written without its `;` asks of the one after it, whose printed `(` would
+    /// read as a call of it. Taken from the doc as built, so whichever rule puts the paren
+    /// there answers.
+    ///
+    /// Comments ahead of the token are skipped, a deferred run among them. Every layout is
+    /// read (each `if_break` arm, a conditional group's states) without settling which can
+    /// print, so a `true` may name a layout the render never takes; a walk that outruns
+    /// [`LEADING_EDGE_BUDGET`] answers `true`.
+    pub fn opens_on_paren(&self, id: DocId, source: &str) -> bool {
+        let nodes = self.nodes.borrow();
+        let children = self.children.borrow();
+        let pool = self.text_pool.borrow();
+        // What is left to print, as shared-tail lists: `(node, next frame)`.
+        let mut frames: SmallVec<[(DocId, u32); 32]> = smallvec![(id, EDGE_NIL)];
+        let mut layouts: SmallVec<[u32; 4]> = smallvec![0];
+        let mut budget = LEADING_EDGE_BUDGET;
+        while let Some(mut at) = layouts.pop() {
+            while at != EDGE_NIL {
+                crate::fanout_probe::walk();
+                if budget == 0 {
+                    return true;
+                }
+                budget -= 1;
+                let (node, next) = frames[at as usize];
+                let mut push = |node: DocId, next: u32| {
+                    frames.push((node, next));
+                    frames.len() as u32 - 1
+                };
+                at = match &nodes[node.index()] {
+                    DocNode::Text(t) => {
+                        let s = super::types::resolve_text(t, Some(source), &pool).trim_start();
+                        if s.is_empty() || s.starts_with("//") || s.starts_with("/*") {
+                            next
+                        } else if s.starts_with('(') {
+                            return true;
+                        } else {
+                            break;
+                        }
+                    }
+                    DocNode::MultilineText { span, .. } => {
+                        if span.slice(&pool).trim_start().starts_with("/*") {
+                            next
+                        } else {
+                            break;
+                        }
+                    }
+                    DocNode::Indent(inner) | DocNode::Dedent(inner) => push(*inner, next),
+                    DocNode::AlignRoot { contents, .. }
+                    | DocNode::Align { contents, .. }
+                    | DocNode::IndentIfBreak { contents, .. }
+                    | DocNode::GatedState { contents, .. } => push(*contents, next),
+                    DocNode::WithContext { doc, .. } => push(*doc, next),
+                    DocNode::Concat(range) | DocNode::Fill(range) => range
+                        .resolve(&children)
+                        .iter()
+                        .rev()
+                        .fold(next, |next, &child| push(child, next)),
+                    DocNode::Group {
+                        contents,
+                        expanded_states,
+                        ..
+                    } => {
+                        for &state in expanded_states.resolve(&children) {
+                            layouts.push(push(state, next));
+                        }
+                        push(*contents, next)
+                    }
+                    DocNode::IfBreak {
+                        break_doc,
+                        flat_doc,
+                        ..
+                    } => {
+                        layouts.push(push(*flat_doc, next));
+                        push(*break_doc, next)
+                    }
+                    DocNode::Line(_)
+                    | DocNode::LineSuffix(_)
+                    | DocNode::LineSuffixBoundary
+                    | DocNode::EmbedEnd { .. }
+                    | DocNode::FlushBreak
+                    | DocNode::BreakParent
+                    | DocNode::FlowProbeEnd => next,
+                };
+            }
+        }
+        false
+    }
+
     /// Whether `id` prints a comment on a line of its own in the gap ahead of the code token
     /// that is the source slice starting at `token_start` — the question a restricted
     /// production asks of a member gap its source shows an own-line comment in, since only a
@@ -7112,6 +7201,40 @@ mod leading_comment_break_tests {
         let a = DocArena::new();
         let doc = a.concat(&[code(&a), comment(&a), a.hardline(), code(&a)]);
         assert_eq!(edge(&a, doc), LeadingEdge::NONE);
+    }
+
+    #[test]
+    fn a_paren_opens_a_doc_behind_comments_and_in_any_layout() {
+        let a = DocArena::new();
+        let opens = |doc| a.opens_on_paren(doc, SOURCE);
+        let paren = a.text("(");
+        assert!(opens(a.concat(&[
+            a.empty(),
+            comment(&a),
+            a.hardline(),
+            paren
+        ])));
+        assert!(opens(a.indent(
+            a.group(a.concat(&[a.line_suffix(comment(&a)), paren]))
+        )));
+        assert!(opens(a.concat(&[a.if_break(paren, a.empty()), code(&a)])));
+        assert!(opens(a.concat(&[a.if_break(a.empty(), paren), code(&a)])));
+        assert!(opens(a.conditional_group(&[code(&a), paren])));
+        assert!(opens(a.concat(&[a.multiline_text("/* c\n c */"), paren])));
+        assert!(opens(a.align(2, paren)));
+        assert!(opens(a.align_root(2, paren)));
+        assert!(opens(a.with_context(paren, super::DocContext::default())));
+        assert!(!opens(a.concat(&[code(&a), paren])));
+        assert!(!opens(a.concat(&[comment(&a), code(&a), paren])));
+        assert!(!opens(a.concat(&[a.multiline_text("`b\n`"), paren])));
+        assert!(!opens(a.concat(&[a.align(2, code(&a)), paren])));
+        assert!(!opens(a.concat(&[a.align_root(2, code(&a)), paren])));
+        assert!(!opens(a.concat(&[
+            a.with_context(code(&a), super::DocContext::default()),
+            paren
+        ])));
+        assert!(!opens(a.concat(&[a.if_break(code(&a), code(&a)), paren])));
+        assert!(!opens(a.empty()));
     }
 
     #[test]

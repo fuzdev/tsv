@@ -1206,7 +1206,55 @@ impl<'a> Printer<'a> {
             let d = self.d();
             return d.concat(&[doc, d.text(";")]);
         }
+        if self.frozen_slice_is_open(stmt) {
+            self.open_frozen_end.set(Some(frozen.end));
+        }
         doc
+    }
+
+    /// Whether `stmt`, frozen without a `;`, is one a `(` on the next line continues: its last
+    /// token ends an expression and ASI alone terminated it.
+    ///
+    /// A `do`-`while` takes its `;` by the grammar whatever follows, a module specifier and a
+    /// type end no expression a call can continue, and a kind that always prints a `;` never
+    /// gets here. Read off the kind alone, so it names some a `(` could not continue either (a
+    /// bare `return`, `i  ++`, an arrow with a block body): their `;` is needless, not wrong.
+    fn frozen_slice_is_open(&self, stmt: &ast::Statement) -> bool {
+        use ast::StatementKind as K;
+        if stmt.span().extract(self.source).ends_with(';') {
+            return false;
+        }
+        let mut stmt = stmt;
+        loop {
+            stmt = match &stmt.kind {
+                K::ExpressionStatement(_)
+                | K::VariableDeclaration(_)
+                | K::ReturnStatement(_)
+                | K::ThrowStatement(_)
+                | K::TSExportAssignment(_) => return true,
+                &K::ExportDefaultDeclaration(decl) => {
+                    return matches!(
+                        self.view.export_default(decl).declaration,
+                        ast::ExportDefaultValue::Expression(_)
+                    );
+                }
+                _ => match self.statement_tail(stmt) {
+                    Some(tail) => tail,
+                    None => return false,
+                },
+            };
+        }
+    }
+
+    /// Whether `stmt`, just printed, ends in a frozen slice that printed no `;` and that a `(`
+    /// after it would continue ([`Self::frozen_slice_is_open`]) — its own slice, or the one its
+    /// header's or label's body froze into.
+    ///
+    /// The list then gives it the `;` if the next statement prints a `(` first
+    /// ([`tsv_lang::doc::arena::DocArena::opens_on_paren`]). Such a paren is always the
+    /// printer's: one the author wrote would have made the two statements one.
+    pub(in crate::printer) fn ends_in_open_frozen_slice(&self, stmt: &ast::Statement) -> bool {
+        self.has_format_ignore && self.open_frozen_end.get() == Some(stmt.span().end)
     }
 
     /// The verbatim extent of a frozen statement, and whether a `;` follows it — the

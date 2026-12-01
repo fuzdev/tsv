@@ -1346,6 +1346,18 @@ body), and one belonging to a kind prettier's table does not list (`type A  =  B
   is part of the comment and the slice ends after it; the terminator still stays below
   ([detached terminator, line comment ending in whitespace](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_line_comment_trailing_whitespace_prettier_divergence/)).
 
+An `ExpressionStatement`, `return`, `throw`, `export =` or `export default` value, or an exported
+variable declaration frozen whole, written without its `;` keeps none, on both formatters, with one
+exception:
+
+- **A paren the printer invents on the next statement** — ◆prettier_bug — where that statement
+  prints a leading `(` its source did not have (`await fn() || b` → `(await fn()) || b`, a mixed
+  logical or `%`, an `as` operand, a sequence, a string kept from reading as a directive, an arrow's
+  bare parameter), the pair of lines would read as one call, so the frozen statement takes the `;`
+  ASI supplied. Prettier prints none, and its output is the call, or does not parse. It is asked of
+  the statement as printed, so it holds for every rule that prints such a pair —
+  [invented paren](../tests/fixtures/typescript/syntax/asi/prettier_ignore_asi_invented_paren_prettier_divergence/)
+
 **On declaration heads and parenthesized statements.** The last two statement-level heads are
 the ones where prettier **relocates the directive out of the gap** and freezes anyway — the
 `export`→declaration, `export default`→value and `export =`→value gaps, and the `(`→expression

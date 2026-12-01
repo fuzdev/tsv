@@ -101,6 +101,19 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// The inner statement whose text ends `stmt`'s, for a wrapper (an `export`, a label) or a
+    /// header with a clause body; `None` for a statement that ends in text of its own.
+    pub(in crate::printer) fn statement_tail<'s>(
+        &self,
+        stmt: &'s ast::Statement,
+    ) -> Option<&'s ast::Statement>
+    where
+        'a: 's,
+    {
+        self.delegated_statement(stmt)
+            .or_else(|| self.own_statement_terminator(stmt).err())
+    }
+
     /// One step of the [`Self::statement_terminator`] table: this statement's OWN
     /// terminator rule, or the tail statement a header kind defers to.
     ///
