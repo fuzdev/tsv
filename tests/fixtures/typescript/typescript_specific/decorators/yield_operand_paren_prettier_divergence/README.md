@@ -31,8 +31,8 @@ A comment inside the author's shell around the class alone, behind the class
 (`yield (@dec class {} // c⏎) < 1`), is printed by what follows that shell, so there the class
 keeps no pair and prints bare, as prettier prints it: a known gap.
 
-`yield*` is the control: acorn reads the `@` after the `*`, and both tools print the class
-bare.
+`yield*` and an undecorated class are the controls: acorn reads the `@` after the `*`, and an
+undecorated `yield (class {})` needs no pair, so both tools print the class bare.
 
 ## Expected behavior
 
