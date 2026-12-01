@@ -181,9 +181,10 @@ property→colon gap (`top <NBSP>: 0` → `top: 0`), a compound break after a no
 `a /* c */ {`), a `selector()` argument's tail behind a comment, a `@custom-selector` head, among others — and
 wherever it drops or relocates the run, tsv keeps the character in place: a content difference tsv will not copy.
 
-`<NEL>` (U+0085) is `White_Space` to Rust and **not** JS `\s`, so it is whitespace to neither
-and `parseCss` rejects it wherever a name is read — tsv's lexer still reads it as whitespace
-and accepts, a tracked gap that cannot be closed alone (see the raw-scan bullet below).
+`<NEL>` (U+0085) is `White_Space` to Rust and **not** JS `\s`, so like every C1 control it is
+whitespace to neither: content in the text `parseCss` scans raw (a property, a value, a bare
+attribute value, a prelude), rejected in a selector's name, and the end of an at-rule's, whose
+prelude it opens. An escaped one is a name's own code point.
 
 A skip and a preservation are **one change**: the printer regenerates most of these gaps from
 parts rather than copying source, so a juncture the parser steps a run at with no matching
@@ -304,16 +305,14 @@ Where the two goals conflict on conformant input, Svelte-parity wins for now.
 - **A declaration's property and value are RAW SCANS in `parseCss`, and identifier TOKENS in
   tsv — a tracked gap.** `read_declaration` reads a property with `read_until(/[\s:]/)` and a
   value with `read_value`, so *any* character that is neither JS-`\s` nor the delimiter is
-  content: canonical accepts `%top`, `!top`, `(top`, `1top`, `+top` and `<NEL>top` as property
+  content: canonical accepts `%top`, `!top`, `(top`, `1top` and `+top` as property
   names. tsv reads an identifier token there, so it either **silently truncates** the prefix
-  (`%top`, `!top`, `(top`, `<NEL>top` all reach the wire as `top` — content loss the wire cannot show) or
+  (`%top`, `!top`, `(top` all reach the wire as `top` — content loss the wire cannot show) or
   **rejects** (`1top`, `+top`). Closing it means giving the property and value
   positions their own raw readers rather than the shared identifier token. (The property's
   *end* is not part of this gap: `read_until`'s JS `\s` is what a boundary run is to the
   parser's skip, so `color <NBSP>: red` is the property `color` on both sides — the boundary-whitespace rule
-  above.) Pinned as a ratchet by
-  [css_boundary_whitespace.rs](../tests/css_boundary_whitespace.rs), whose `<NEL>` case is
-  the one member this family shares with the whitespace class above.
+  above.)
 
 - **Current behavior is hard-fail; recovery is the target, not the design.**
   Today tsv **errors on the first invalid construct**, which aborts the whole

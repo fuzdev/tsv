@@ -1266,8 +1266,8 @@ mod tests {
         let plus = |next| operator_glue_merges(ValueOperator::Addition, next);
 
         // §4.3.9's first bullet: an ident-start code point — an ASCII letter, `_`, and
-        // every code point at U+00A0 and above (tsv's lexer's set, §4.2's two holes at
-        // U+00D7 / U+00F7 included)
+        // every non-ASCII code point (tsv's lexer's set, §4.2's two holes at U+00D7 / U+00F7
+        // included)
         assert!(minus("a"));
         assert!(minus("f(2.5)"));
         assert!(minus("_a"));

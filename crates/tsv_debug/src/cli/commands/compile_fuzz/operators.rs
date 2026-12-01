@@ -60,9 +60,8 @@
 //!   simply not an anchor there (see [`Anchors::script_ws`]);
 //! - inside a QUOTED attribute value or in template text, where the extent is
 //!   delimiter- or tag-defined, so any code point is content;
-//! - after a CSS ident, where a non-ASCII code point either continues the ident or
-//!   makes the oracle's CSS parser reject — and an oracle rejection grades the
-//!   refusal contract perfectly well.
+//! - after a CSS ident, where a non-ASCII code point at or above `U+00A0` continues the
+//!   ident.
 //!
 //! **Why it is worth an operator.** Three live compiler defects and one panic had
 //! exactly one shape: *a scan whose whitespace notion was the HOST language's
@@ -98,7 +97,7 @@
 //!   ([`Anchors::script_ws`]). The exclusion decision was right, its stated
 //!   reasoning was one-third wrong, and that misscoping is precisely what left the
 //!   general case unhandled;
-//! - **CSS** wants code points at or above `U+0080` — there they are *ident*
+//! - **CSS** wants code points at or above `U+00A0` — there they are *ident*
 //!   characters, not whitespace, which is the whole of the third bug.
 //!
 //! The set is aligned with the formatter fuzzer's `INTERESTING_SEQUENCES`
@@ -325,11 +324,12 @@ const CONTENT_CHARS: &[&str] = &[
 ];
 
 /// Code points appended to a CSS ident. Every one of these is at or above
-/// `U+0080`, which is where CSS and the host language disagree hardest: a scan
+/// `U+00A0`, which is where CSS and the host language disagree hardest: a scan
 /// that trims one of these off a selector name silently RENAMES it, which is how
-/// `:global\u{00A0}` came to scope an element the oracle prunes.
+/// `:global\u{00A0}` came to scope an element the oracle prunes. `U+0085` is out: a C1 control
+/// ends a name and opens nothing, so both parsers reject it here.
 const CSS_IDENT_CHARS: &[&str] = &[
-    "\u{00A0}", "\u{0085}", "\u{180E}", "\u{2000}", "\u{202F}", "\u{205F}", "\u{3000}", "\u{FEFF}",
+    "\u{00A0}", "\u{180E}", "\u{2000}", "\u{202F}", "\u{205F}", "\u{3000}", "\u{FEFF}",
 ];
 
 /// Comment payloads, one per ownership path (matching the gap audit's reasoning:

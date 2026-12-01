@@ -5,7 +5,7 @@
 //!
 //! | the site mirrors | class | asked by |
 //! | --- | --- | --- |
-//! | anything spelled in JS — Svelte's parser, acorn's tokenizer, `parseCss`, prettier's `.trim()` | [`is_js_whitespace`] | `tsv_svelte`'s `is_svelte_ws` and its block-head scans; `tsv_css`'s wire trims and escape terminators; this crate's directive + comment readers and `source_scan`'s look-back from a `/` to the operand before it; `tsv_ts`'s comment renderer |
+//! | anything spelled in JS — Svelte's parser, acorn's tokenizer, `parseCss`, prettier's `.trim()` | [`is_js_whitespace`] | `tsv_svelte`'s `is_svelte_ws` and its block-head scans; `tsv_css`'s wire trims, escape terminators and `is_boundary_whitespace`; this crate's directive + comment readers and `source_scan`'s look-back from a `/` to the operand before it; `tsv_ts`'s comment renderer |
 //! | css-syntax-3 tokenization (§4.2 **plus** §3.3, see there) | `tsv_css`'s `is_css_whitespace` (ASCII-only, five) | CSS value separation, value-text collapsing |
 //! | "may a formatter respell this without changing what RENDERS" | `tsv_svelte`'s `is_collapsible_ws` (`[ \t\n\r]`) | the Svelte printer's text/fill |
 //!
@@ -15,22 +15,11 @@
 //! ASCII-narrow and must not be widened to any of the above.
 //!
 //! And a **union** — `is_js_whitespace(c) || c.is_whitespace()`, i.e. JS `\s` plus U+0085 — is
-//! the right answer at two sites, neither of which the table can place, because neither
-//! mirrors an oracle:
-//!
-//! - `tsv_css`'s `is_boundary_whitespace`: the run `skip_boundary_whitespace` steps. The CSS
-//!   lexer reads a `<NEL>` as whitespace where `parseCss` rejects it, so the union is what
-//!   makes the printer's backward scan preserve exactly what the parser skipped, tracked gap
-//!   included. Mirrors tsv's OWN over-acceptance, deliberately.
-//! - `tsv_svelte`'s `narrow_lang_value`: tsv's formattable-`lang` list is an ALLOWLIST the
-//!   trim feeds, so widening can only route a name toward formatting, while either class alone
-//!   freezes a body prettier formats (JS `\s` keeps a U+0085, `str::trim` keeps a U+FEFF).
-//!
-//! They stay **two predicates with two arguments**, and folding them into one shared "union
-//! whitespace" would be the bug the `is_tag_name_terminator` / `is_attr_name_terminator` split
-//! exists to prevent: the expression agreeing is not the question agreeing, and the next
-//! change to either site would be made against the wrong one. Where a site mirrors nothing,
-//! ask which DIRECTION an error runs in, not which oracle it copies.
+//! the right answer at one site, which the table cannot place, because it mirrors no oracle:
+//! `tsv_svelte`'s `narrow_lang_value`. tsv's formattable-`lang` list is an ALLOWLIST the trim
+//! feeds, so widening can only route a name toward formatting, while either class alone
+//! freezes a body prettier formats (JS `\s` keeps a U+0085, `str::trim` keeps a U+FEFF). Where
+//! a site mirrors nothing, ask which DIRECTION an error runs in, not which oracle it copies.
 //!
 //! ⚠️ **Rust's own whitespace is none of them, and reaching for it is the recurring bug.**
 //! `str::trim*`, `str::split_whitespace` and `char::is_whitespace` are Unicode `White_Space`,

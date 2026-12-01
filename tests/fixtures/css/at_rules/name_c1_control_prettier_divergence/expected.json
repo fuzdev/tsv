@@ -1,0 +1,119 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 215,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 123,
+				"end": 134,
+				"name": "unknown",
+				"prelude": "",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 136,
+				"end": 148,
+				"name": "unknown",
+				"prelude": "a",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 150,
+				"end": 162,
+				"name": "unknown",
+				"prelude": "a",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 164,
+				"end": 206,
+				"name": "media",
+				"prelude": " (a)",
+				"block": {
+					"type": "Block",
+					"start": 177,
+					"end": 206,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 181,
+								"end": 182,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 181,
+										"end": 182,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 181,
+														"end": 182
+													}
+												],
+												"start": 181,
+												"end": 182
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 183,
+								"end": 203,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 188,
+										"end": 198,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 181,
+							"end": 203
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a C1 control (U+0085 here) is no identifier character, so it ends an at-rule's name and opens\n\tthe prelude ",
+				"start": 9,
+				"end": 121
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 207,
+			"styles": "\n\t/* a C1 control (U+0085 here) is no identifier character, so it ends an at-rule's name and opens\n\tthe prelude */\n\t@unknown ;\n\t@unknown a;\n\t@unknown a;\n\t@media  (a) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 216,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

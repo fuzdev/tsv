@@ -895,38 +895,12 @@ and a fuzz **zero** is the same kind of statement (this generator never crosses
 store-name × rune-init × dollar-declarator), so closure is confirmed by direct probe of
 each shape and its boundary variants, never by a fuzz count.
 
-### A CSS ident code point the two parsers disagree on
-
-`U+0085` (`<NEL>`) after a selector name — `.foo\u{0085} { … }` — is an
-over-acceptance, and it belongs to a different family from every row above: it is
-a **parser** disagreement in `tsv_css`, not a missing analysis-phase rule. Svelte's
-CSS parser raises `css_expected_identifier`; tsv's reads the `<NEL>` as
-**whitespace** (its CSS whitespace class is Rust's `White_Space`, wider than the
-spec's ASCII-only one — the tracked `<NEL>` gap `tsv_css`'s own docs name), so
-`.foo\u{0085} {` parses as `.foo {` and the component compiles.
-
-Probing the oracle across the separator family
-(`U+00A0`, `U+1680`, `U+2000`, `U+202F`, `U+205F`, `U+3000`, `U+180E`, `U+FEFF`)
-shows it accepts all of them and rejects only `U+0085`, so the disagreement is
-exactly one code point wide today. Note that css-syntax-3's current
-*non-ASCII ident code point* definition is narrower still than either — it
-enumerates ranges that deliberately exclude the whitespace-looking separators
-(`U+00A0`, `U+2000`–`U+200A`, `U+202F`, `U+205F`, and `U+3000` are all outside it)
-— so the oracle is not spec-current here either, and matching the oracle is the
-compiler's contract regardless.
-
-Found by `compile_fuzz`'s `exotic_whitespace` operator, which is why the operator
-exists: the mutant is `.z\u{0085} + .z` grown out of an ordinary scoping fixture,
-and no gate, no fixture, and no corpus file reached it. The fix is in `tsv_css`'s
-lexer, so it lands on the parser side rather than in this crate.
-
 ### Frontend-rooted over-acceptances
 
 Over-acceptances whose root cause is in a **frontend** crate (`tsv_ts`, `tsv_css`,
 `tsv_svelte`), not in `tsv_svelte_compile`. Nothing in this crate can close them —
 the dependency runs compiler → frontend, never back — so each is recorded here and
-fixed in the frontend crate, graded by a parser-conformance fixture. The `U+0085` CSS entry
-above belongs to this family too.
+fixed in the frontend crate, graded by a parser-conformance fixture.
 
 #### `using` / `await using` declarations
 

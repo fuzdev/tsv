@@ -356,11 +356,9 @@ impl<'a> CssParser<'a> {
     /// stepped later lands the cursor on a comment the arm has already been passed, where
     /// the "skip unexpected token" tail silently eats it.
     ///
-    /// ⚠️ Deliberately blind to `<NEL>` (U+0085), which is `White_Space` to Rust and **not**
-    /// JS `\s`. The lexer still reads it as whitespace, so tsv accepts a selector Svelte
-    /// rejects; correcting that means giving a declaration's property and value their own raw
-    /// readers, since `<NEL>` is content there. Tracked with that family — see
-    /// [`tests/css_boundary_whitespace.rs`](../../../../tests/css_boundary_whitespace.rs).
+    /// ⚠️ `<NEL>` (U+0085) is no member: `White_Space` to Rust and **not** JS `\s`, so it is
+    /// identifier content like every other C1 control, which a selector's name refuses
+    /// ([`selector_name_end`](Self::selector_name_end)).
     ///
     /// Inline where it provably answers nothing: the head asks only whether the current token
     /// could open a run at all ([`may_open_boundary_run`](Self::may_open_boundary_run)), and
@@ -633,6 +631,34 @@ impl<'a> CssParser<'a> {
         let end = self.span_pos(self.current_end());
         self.advance()?;
         Ok(end)
+    }
+
+    /// Whether any identifier lexed so far holds an unescaped C1 control — the gate ahead of
+    /// the two names that end at one.
+    #[inline]
+    pub(in crate::parser) fn names_hold_control(&self) -> bool {
+        self.lexer.names_hold_control()
+    }
+
+    /// The current identifier's end, as the end of a SELECTOR's name — an error where it holds
+    /// an unescaped C1 control, which `parseCss`'s `read_identifier` ends a name at and no
+    /// juncture then steps ([`first_control`](crate::lexer::first_control)).
+    #[inline]
+    pub(in crate::parser) fn selector_name_end(&self) -> Result<u32, Error> {
+        if self.names_hold_control() {
+            self.refuse_control_in_name()?;
+        }
+        Ok(self.span_pos(self.current_end()))
+    }
+
+    /// [`selector_name_end`](Self::selector_name_end) past its gate.
+    #[cold]
+    #[inline(never)]
+    fn refuse_control_in_name(&self) -> Result<(), Error> {
+        match crate::lexer::first_control(self.current_value()) {
+            Some(_) => Err(self.error_expected("selector name")),
+            None => Ok(()),
+        }
     }
 
     pub(crate) fn skip_whitespace(&mut self) -> Result<(), Error> {

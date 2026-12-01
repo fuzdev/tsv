@@ -1,0 +1,310 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 394,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 106,
+				"end": 119,
+				"name": "import",
+				"prelude": "'a'",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 121,
+				"end": 139,
+				"name": "namespace",
+				"prelude": "a 'b'",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 141,
+				"end": 159,
+				"name": "namespace",
+				"prelude": "a 'b'",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 161,
+				"end": 184,
+				"name": "custom-media",
+				"prelude": "--a (b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 186,
+				"end": 227,
+				"name": "media",
+				"prelude": "(a)",
+				"block": {
+					"type": "Block",
+					"start": 198,
+					"end": 227,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 202,
+								"end": 203,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 202,
+										"end": 203,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 202,
+														"end": 203
+													}
+												],
+												"start": 202,
+												"end": 203
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 204,
+								"end": 224,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 209,
+										"end": 219,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 202,
+							"end": 224
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 229,
+				"end": 277,
+				"name": "media",
+				"prelude": "(a)and (b)",
+				"block": {
+					"type": "Block",
+					"start": 248,
+					"end": 277,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 252,
+								"end": 253,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 252,
+										"end": 253,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 252,
+														"end": 253
+													}
+												],
+												"start": 252,
+												"end": 253
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 254,
+								"end": 274,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 259,
+										"end": 269,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 252,
+							"end": 274
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 279,
+				"end": 326,
+				"name": "supports",
+				"prelude": "(a: b)",
+				"block": {
+					"type": "Block",
+					"start": 297,
+					"end": 326,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 301,
+								"end": 302,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 301,
+										"end": 302,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 301,
+														"end": 302
+													}
+												],
+												"start": 301,
+												"end": 302
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 303,
+								"end": 323,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 308,
+										"end": 318,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 301,
+							"end": 323
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 328,
+				"end": 385,
+				"name": "supports",
+				"prelude": "(a: b)and (c: d)",
+				"block": {
+					"type": "Block",
+					"start": 356,
+					"end": 385,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 360,
+								"end": 361,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 360,
+										"end": 361,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 360,
+														"end": 361
+													}
+												],
+												"start": 360,
+												"end": 361
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 362,
+								"end": 382,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 367,
+										"end": 377,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 360,
+							"end": 382
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a C1 control (U+0085) glued to a `)` or a string is glued text, and stays where it stands ",
+				"start": 9,
+				"end": 104
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 386,
+			"styles": "\n\t/* a C1 control (U+0085) glued to a `)` or a string is glued text, and stays where it stands */\n\t@import 'a';\n\t@namespace a 'b';\n\t@namespace a 'b';\n\t@custom-media --a (b);\n\t@media (a) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@media (a)and (b) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: b) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: b)and (c: d) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 395,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

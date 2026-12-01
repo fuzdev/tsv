@@ -628,21 +628,14 @@ fn is_ident_continue(ch: char) -> bool {
 }
 
 /// Is `ch` an **ident code point** as CSS Syntax 3 defines one — a letter, a digit, `-`,
-/// `_`, or a non-ASCII code point at the **lexer's** threshold?
+/// `_` — or a non-ASCII code point, which the **lexer** takes one and all?
 ///
 /// The strict counterpart of [`is_ident_continue`], which additionally admits `$` and `@`
 /// so a preprocessor-flavoured prelude reads as one run rather than shattering. Those two
 /// are `<delim-token>`s to CSS proper, so they end a token where a real ident code point
 /// would extend one — the difference that decides whether appending a digit merges.
-///
-/// The non-ASCII half is `lexer::is_non_ascii_identifier_codepoint`, the crate's single
-/// source for that threshold, rather than a bare `!ch.is_ascii()`: this predicate answers
-/// what the *lexer* would join, and the lexer stops at the C1 controls (U+0080–U+009F).
 fn is_css_ident_code_point(ch: char) -> bool {
-    ch.is_ascii_alphanumeric()
-        || ch == '-'
-        || ch == '_'
-        || crate::lexer::is_non_ascii_identifier_codepoint(ch)
+    ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' || !ch.is_ascii()
 }
 
 /// Can `ch` continue the word a `<hash-token>` heads on the value path — the run whose whole

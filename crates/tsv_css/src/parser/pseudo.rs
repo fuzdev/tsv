@@ -32,6 +32,7 @@ pub(crate) fn parse_pseudo_selector(
     if !parser.check(TokenKind::Identifier) {
         return Err(parser.error_expected("pseudo-class or pseudo-element name"));
     }
+    parser.selector_name_end()?;
 
     // Classify the argument grammar from the DECODED name (`:nth-child` → Nth,
     // `:is`/`:not` → SelectorList) while the name token is still current, so
@@ -296,7 +297,7 @@ fn parse_part_args(
 
         let ident = Span {
             start: parser.span_pos(parser.current_start()),
-            end: parser.span_pos(parser.current_end()),
+            end: parser.selector_name_end()?,
         };
         parser.stores.runs.part_span_scratch.push(ident);
         parser.advance()?;

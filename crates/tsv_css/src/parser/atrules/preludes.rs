@@ -87,6 +87,21 @@ fn needs_separator_before(prev: Option<TokenKind>, trailing_spaces: usize) -> bo
     trailing_spaces == 0 && !matches!(prev, None | Some(TokenKind::LeftParen))
 }
 
+/// A whitespace run that holds a vertical tab, as a condition's text spells it: the tabs
+/// where they stand and each stretch of CSS whitespace as one space.
+#[cold]
+fn spell_tab_run(run: &str) -> String {
+    let mut out = String::with_capacity(run.len());
+    for c in run.chars() {
+        if c == '\x0b' {
+            out.push(c);
+        } else if !out.ends_with(' ') {
+            out.push(' ');
+        }
+    }
+    out
+}
+
 /// Skip a gap between condition parts, registering its comments and widening `end`
 /// past the last of them.
 ///
@@ -771,13 +786,33 @@ fn parse_condition_part(
             let skip_whitespace = matches!(prev_token_kind, Some(TokenKind::LeftParen))
                 || (matches!(parser.peek_kind(), Ok(TokenKind::RightParen)) && !after_value_colon);
 
+            let run = parser.current_value();
+            let tabs = (run != " " && run.contains('\x0b')).then(|| spell_tab_run(run));
+
             parser.advance()?;
 
-            if skip_whitespace {
+            // A vertical tab is whitespace to the lexer (JS `\s`) and the condition's own text,
+            // so a run holding one is spelled rather than collapsed, and only its CSS
+            // whitespace takes the rules below.
+            if let Some(tabs) = tabs {
+                let mut run = tabs.as_str();
+                if matches!(prev_token_kind, Some(TokenKind::LeftParen)) {
+                    run = run.trim_start_matches(' ');
+                }
+                if parser.check(TokenKind::RightParen) {
+                    run = run.trim_end_matches(' ');
+                }
+                if after_value_colon && !run.starts_with(' ') {
+                    part_buf.push(' ');
+                }
+                part_buf.push_str(run);
+                trailing_spaces = usize::from(run.ends_with(' '));
+            } else if skip_whitespace {
                 continue;
+            } else {
+                part_buf.push(' ');
+                trailing_spaces += 1;
             }
-            part_buf.push(' ');
-            trailing_spaces += 1;
             prev_token_kind = Some(TokenKind::Whitespace);
             continue;
         }

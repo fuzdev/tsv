@@ -775,16 +775,15 @@ fn is_function_name(name: &str) -> bool {
 ///   both parsers at the declaration level (`a[(]c(2.50)`), so the reachable names are
 ///   bracket-closed and paren-free.
 ///
-/// ⚠️ The non-ASCII half is the **lexer's** (`is_non_ascii_identifier_codepoint`, every code
-/// point at or above U+00A0) rather than the exclusion above, which is wider than anything
-/// measured up there. This position re-reads a token the lexer already read, so a narrower
-/// class refuses a name the lexer accepted: `a°` is one identifier to the lexer, and reading
-/// it as a non-name dropped the whole value onto the verbatim `Identifier` path, silently
-/// switching off every value normalization for that declaration (`a°(1.50)` kept its `1.50`
-/// where `aé(1.50)` normalized).
+/// ⚠️ The non-ASCII half is the **lexer's** (every code point) rather than the exclusion
+/// above, which is wider than anything measured up there. This position re-reads a token the lexer
+/// already read, so a narrower class refuses a name the lexer accepted: `a°` is one identifier to
+/// the lexer, and reading it as a non-name dropped the whole value onto the verbatim `Identifier`
+/// path, silently switching off every value normalization for that declaration (`a°(1.50)` kept its
+/// `1.50` where `aé(1.50)` normalized).
 fn is_value_word_code_point(c: char) -> bool {
-    if c.is_ascii() {
-        return !matches!(
+    !c.is_ascii()
+        || !matches!(
             c,
             // the oracle reads across it
             ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}'
@@ -803,9 +802,7 @@ fn is_value_word_code_point(c: char) -> bool {
                 // soundness
                 | '\\'
                 | ')'
-        );
-    }
-    crate::lexer::is_non_ascii_identifier_codepoint(c)
+        )
 }
 
 /// The escaped tail of [`is_function_name`] — outlined and cold, so the escape walk stays off
@@ -912,10 +909,11 @@ mod function_name_tests {
                 "{c:?} is whitespace"
             );
         }
-        // Non-ASCII keeps the lexer's threshold rather than the exclusion set, so that a name
-        // the lexer read as one identifier is not refused here (`a°(1.50)`).
-        assert!(is_function_name("a\u{b0}"), "U+00B0 is at or above U+00A0");
-        assert!(!is_function_name("a\u{85}"), "U+0085 is below it");
+        // Non-ASCII keeps the lexer's class rather than the exclusion set, so that a name the
+        // lexer read as one identifier is not refused here (`a°(1.50)`).
+        for c in ['\u{80}', '\u{85}', '\u{9f}', '\u{a0}', '\u{b0}'] {
+            assert!(is_function_name(&format!("a{c}")), "{c:?}");
+        }
     }
 
     /// The *reasons* behind the exclusion set above, one cell each — the table says which

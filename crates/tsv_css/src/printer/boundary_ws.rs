@@ -608,10 +608,9 @@ impl<'a> Printer<'a> {
 /// the parser skipped, while one against a NAME becomes part of it — so the test is exactly
 /// the lexer's identifier-continuation predicate, read backwards over the last character.
 ///
-/// ⚠️ The lexer's, not a re-spelling: `IDENT_CONTINUE_LUT` for ASCII and
-/// `is_non_ascii_identifier_codepoint` above it, which is what `read_identifier` will do to
-/// this seam on the next parse. A narrower class here silently re-opens the glue on whatever
-/// it stops short of.
+/// ⚠️ The lexer's, not a re-spelling: `IDENT_CONTINUE_LUT` for ASCII and every code point
+/// above it, which is what `read_identifier` will do to this seam on the next parse. A narrower
+/// class here silently re-opens the glue on whatever it stops short of.
 pub(super) fn name_run_separator_after(before: &str) -> &'static str {
     match before.chars().next_back() {
         Some(c) if continues_identifier(c) => " ",
@@ -725,11 +724,7 @@ fn next_non_ascii(bytes: &[u8], from: usize) -> usize {
 
 /// Whether `c` continues a CSS identifier — the single predicate behind both askers.
 fn continues_identifier(c: char) -> bool {
-    if c.is_ascii() {
-        crate::lexer::IDENT_CONTINUE_LUT[c as usize]
-    } else {
-        crate::lexer::is_non_ascii_identifier_codepoint(c)
-    }
+    !c.is_ascii() || crate::lexer::IDENT_CONTINUE_LUT[c as usize]
 }
 
 /// The first position in `[from, to)` that begins the region's next real token — the

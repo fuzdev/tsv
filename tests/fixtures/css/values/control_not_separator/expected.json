@@ -1,0 +1,540 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1218,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 592,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 132,
+							"end": 141,
+							"property": "color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 145,
+							"end": 161,
+							"property": "border-color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 165,
+							"end": 183,
+							"property": "outline-color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 187,
+							"end": 203,
+							"property": "caret-color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 207,
+							"end": 221,
+							"property": "width",
+							"value": "1.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 225,
+							"end": 239,
+							"property": "height",
+							"value": "1.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 243,
+							"end": 254,
+							"property": "fill",
+							"value": "#FFF"
+						},
+						{
+							"type": "Declaration",
+							"start": 258,
+							"end": 268,
+							"property": "src",
+							"value": "f(b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 272,
+							"end": 290,
+							"property": "font-family",
+							"value": "b, c"
+						},
+						{
+							"type": "Declaration",
+							"start": 294,
+							"end": 310,
+							"property": "grid-area",
+							"value": "b c"
+						},
+						{
+							"type": "Declaration",
+							"start": 314,
+							"end": 334,
+							"property": "row-gap",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 433,
+							"end": 451,
+							"property": "top",
+							"value": "b\u000b !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 455,
+							"end": 474,
+							"property": "left",
+							"value": "b !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 478,
+							"end": 498,
+							"property": "right",
+							"value": "b !\u000bimportant"
+						},
+						{
+							"type": "Declaration",
+							"start": 550,
+							"end": 556,
+							"property": "--a",
+							"value": ""
+						},
+						{
+							"type": "Declaration",
+							"start": 560,
+							"end": 567,
+							"property": "--b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 571,
+							"end": 588,
+							"property": "--d",
+							"value": "!important"
+						}
+					]
+				},
+				"start": 9,
+				"end": 592
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 594,
+					"end": 595,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 594,
+							"end": 595,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "b",
+											"start": 594,
+											"end": 595
+										}
+									],
+									"start": 594,
+									"end": 595
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 596,
+					"end": 634,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 600,
+							"end": 630,
+							"property": "transition",
+							"value": "c 1s,\n\t\t\td 2s"
+						}
+					]
+				},
+				"start": 594,
+				"end": 634
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 636,
+					"end": 637,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 636,
+							"end": 637,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "c",
+											"start": 636,
+											"end": 637
+										}
+									],
+									"start": 636,
+									"end": 637
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 638,
+					"end": 1167,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 690,
+							"end": 699,
+							"property": "color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 703,
+							"end": 719,
+							"property": "border-color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 723,
+							"end": 741,
+							"property": "outline-color",
+							"value": " b"
+						},
+						{
+							"type": "Declaration",
+							"start": 745,
+							"end": 761,
+							"property": "caret-color",
+							"value": "b "
+						},
+						{
+							"type": "Declaration",
+							"start": 765,
+							"end": 773,
+							"property": "inset",
+							"value": ""
+						},
+						{
+							"type": "Declaration",
+							"start": 777,
+							"end": 791,
+							"property": "width",
+							"value": "1.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 795,
+							"end": 809,
+							"property": "height",
+							"value": "1.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 813,
+							"end": 824,
+							"property": "fill",
+							"value": "#FFF"
+						},
+						{
+							"type": "Declaration",
+							"start": 828,
+							"end": 838,
+							"property": "src",
+							"value": "f(b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 842,
+							"end": 860,
+							"property": "font-family",
+							"value": "b, c"
+						},
+						{
+							"type": "Declaration",
+							"start": 864,
+							"end": 880,
+							"property": "grid-area",
+							"value": "b c"
+						},
+						{
+							"type": "Declaration",
+							"start": 884,
+							"end": 898,
+							"property": "gap",
+							"value": ""
+						},
+						{
+							"type": "Declaration",
+							"start": 902,
+							"end": 922,
+							"property": "row-gap",
+							"value": "b "
+						},
+						{
+							"type": "Declaration",
+							"start": 926,
+							"end": 944,
+							"property": "top",
+							"value": "b !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 948,
+							"end": 967,
+							"property": "left",
+							"value": "b !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 971,
+							"end": 991,
+							"property": "right",
+							"value": "b !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 995,
+							"end": 1001,
+							"property": "--a",
+							"value": ""
+						},
+						{
+							"type": "Declaration",
+							"start": 1005,
+							"end": 1012,
+							"property": "--b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 1016,
+							"end": 1033,
+							"property": "--d",
+							"value": " !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1095,
+							"end": 1104,
+							"property": "color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 1108,
+							"end": 1124,
+							"property": "border-color",
+							"value": "b"
+						},
+						{
+							"type": "Declaration",
+							"start": 1128,
+							"end": 1136,
+							"property": "inset",
+							"value": ""
+						},
+						{
+							"type": "Declaration",
+							"start": 1140,
+							"end": 1153,
+							"property": "width",
+							"value": "1.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1157,
+							"end": 1163,
+							"property": "--a",
+							"value": ""
+						}
+					]
+				},
+				"start": 636,
+				"end": 1167
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 1169,
+					"end": 1170,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 1169,
+							"end": 1170,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "d",
+											"start": 1169,
+											"end": 1170
+										}
+									],
+									"start": 1169,
+									"end": 1170
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 1171,
+					"end": 1209,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 1175,
+							"end": 1205,
+							"property": "transition",
+							"value": "c 1s,\n\t\t\td 2s"
+						}
+					]
+				},
+				"start": 1169,
+				"end": 1209
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " U+000B (vertical tab) is not CSS whitespace: at the start or the end of a value it is the\n\t\tvalue's own text ",
+				"start": 15,
+				"end": 129
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 323,
+				"end": 330,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside `!important`, which a vertical tab keeps from being the value's last two tokens ",
+				"start": 338,
+				"end": 430
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property may hold nothing else ",
+				"start": 502,
+				"end": 547
+			},
+			{
+				"type": "CSSComment",
+				"value": " nor is a C1 control: U+0085 (next line) ",
+				"start": 642,
+				"end": 687
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 889,
+				"end": 896,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 911,
+				"end": 918,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " the first and the last of them, U+0080 and U+009F ",
+				"start": 1037,
+				"end": 1092
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1210,
+			"styles": "\n\ta {\n\t\t/* U+000B (vertical tab) is not CSS whitespace: at the start or the end of a value it is the\n\t\tvalue's own text */\n\t\tcolor: \u000bb;\n\t\tborder-color: b\u000b;\n\t\toutline-color: \u000b b;\n\t\tcaret-color: b \u000b;\n\t\twidth: \u000b1.50px;\n\t\theight: 1.5px\u000b;\n\t\tfill: #FFF\u000b;\n\t\tsrc: \u000bf(b);\n\t\tfont-family: b, c\u000b;\n\t\tgrid-area: \u000bb c\u000b;\n\t\trow-gap: /* c */ b \u000b;\n\t\t/* beside `!important`, which a vertical tab keeps from being the value's last two tokens */\n\t\ttop: b\u000b !important;\n\t\tleft: b !important\u000b;\n\t\tright: b !\u000bimportant;\n\t\t/* a custom property may hold nothing else */\n\t\t--a: \u000b;\n\t\t--b: \u000bc;\n\t\t--d: \u000b !important;\n\t}\n\tb {\n\t\ttransition:\n\t\t\t\u000bc 1s,\n\t\t\td 2s\u000b;\n\t}\n\tc {\n\t\t/* nor is a C1 control: U+0085 (next line) */\n\t\tcolor: b;\n\t\tborder-color: b;\n\t\toutline-color:  b;\n\t\tcaret-color: b ;\n\t\tinset: ;\n\t\twidth: 1.50px;\n\t\theight: 1.5px;\n\t\tfill: #FFF;\n\t\tsrc: f(b);\n\t\tfont-family: b, c;\n\t\tgrid-area: b c;\n\t\tgap: /* c */ ;\n\t\trow-gap: /* c */ b ;\n\t\ttop: b !important;\n\t\tleft: b !important;\n\t\tright: b !important;\n\t\t--a: ;\n\t\t--b: c;\n\t\t--d:  !important;\n\t\t/* the first and the last of them, U+0080 and U+009F */\n\t\tcolor: b;\n\t\tborder-color: b;\n\t\tinset: ;\n\t\twidth: 1.5px;\n\t\t--a: ;\n\t}\n\td {\n\t\ttransition:\n\t\t\tc 1s,\n\t\t\td 2s;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1219,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

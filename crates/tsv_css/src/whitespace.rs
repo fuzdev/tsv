@@ -71,32 +71,23 @@ pub(crate) fn is_boundary_only_whitespace(c: char) -> bool {
     !c.is_ascii() && tsv_lang::is_js_whitespace(c)
 }
 
-/// The whole run `CssParser::skip_boundary_whitespace` steps: the lexer's own whitespace
-/// (`is_ascii_css_whitespace` plus the sub-U+00A0 non-ASCII whitespace its dispatch admits)
-/// **and** the members hiding inside an identifier token.
+/// The whole run `CssParser::skip_boundary_whitespace` steps — JS `\s`: the lexer's own
+/// whitespace ([`is_ascii_boundary_whitespace`]) **and** the members hiding inside an
+/// identifier token ([`is_boundary_only_whitespace`]).
 ///
 /// Named once because the printer scans that run **backwards** out of the source, where the
 /// parser met it as a token stream, and the two must agree on where it starts — a printer
-/// that stops early deletes the members behind its stopping point. Both terms are load-
-/// bearing at that seam: `<NBSP><VT>div` needs the ASCII half to reach the `<NBSP>`, and
-/// `<NBSP><NEL>div` needs the `White_Space` half.
-///
-/// ⚠️ Neither term alone is this set, and neither is [`is_css_whitespace`] — that one is the
-/// css-syntax-3 *tokenization* class (ASCII, no `<VT>`), the right answer for value
-/// separation and the wrong one here. This is JS `\s` ∪ Unicode `White_Space`, which is JS
-/// `\s` plus `<NEL>` (U+0085): the lexer reads a `<NEL>` as whitespace where `parseCss`
-/// rejects it, so the run the parser really steps includes one, and the printer must scan
-/// past it to reach anything behind it. That over-acceptance is the tracked `<NEL>` gap — see
-/// [`tests/css_boundary_whitespace.rs`](../../../tests/css_boundary_whitespace.rs) — and
-/// mirroring it here is what keeps the printer preserving exactly what the parser skipped,
-/// gap included, rather than inventing a second answer.
+/// that stops early deletes the members behind its stopping point. ⚠️ It is not
+/// [`is_css_whitespace`], the css-syntax-3 *tokenization* class (ASCII, no `<VT>`), which is
+/// the right answer for value separation and the wrong one here: `<NBSP><VT>div` needs the
+/// `<VT>` stepped to reach the `<NBSP>`.
 #[inline]
 pub(crate) fn is_boundary_whitespace(c: char) -> bool {
-    tsv_lang::is_js_whitespace(c) || c.is_whitespace()
+    tsv_lang::is_js_whitespace(c)
 }
 
-/// The ASCII members of [`is_boundary_whitespace`] — the six code points below U+0080 that
-/// JS `\s` and `White_Space` share: `<TAB>`, `<LF>`, `<VT>`, `<FF>`, `<CR>` and space.
+/// The ASCII members of [`is_boundary_whitespace`] — the six code points below U+0080 in JS
+/// `\s`: `<TAB>`, `<LF>`, `<VT>`, `<FF>`, `<CR>` and space.
 ///
 /// The half of a boundary run the printer REGENERATES (as indentation, or as the one space
 /// it puts around an operator) rather than preserves — so a trim over text that may hold both
@@ -110,10 +101,10 @@ pub(crate) const fn is_ascii_boundary_whitespace(c: char) -> bool {
 }
 
 /// Could the char that begins or ends at this byte be [`is_boundary_whitespace`]? `true` for
-/// the six ASCII members — the two classes agree there: `<TAB>`, `<LF>`, `<VT>`, `<FF>`,
-/// `<CR>` and space — and for every non-ASCII byte, which may belong to a multi-byte member.
-/// `false` is a proof and `true` is a question for the char predicate: an ASCII byte outside
-/// the six is a whole char of its own, and not one either class holds.
+/// the six ASCII members (`<TAB>`, `<LF>`, `<VT>`, `<FF>`, `<CR>` and space) and for every
+/// non-ASCII byte, which may belong to a multi-byte member. `false` is a proof and `true` is a
+/// question for the char predicate: an ASCII byte outside the six is a whole char of its own, and
+/// not a member.
 ///
 /// The gate ahead of a trim over that class. A property name settles both of its ends here in
 /// four compares, where the char-predicate searchers each decode a char from one end to find
@@ -145,7 +136,7 @@ pub(crate) fn boundary_prefix_len(text: &str) -> usize {
 /// head, or `None`.
 ///
 /// The twin of [`boundary_prefix_len`] for a reader whose own class is JS `\s` where the
-/// lexer's is "everything at or above U+00A0": `read_attribute_value` ends a bare value at the
+/// lexer's is "every non-ASCII code point": `read_attribute_value` ends a bare value at the
 /// first `\s` (`[a=b<NBSP>]` is the value `b`, `[a=b<NBSP>i]` the value `b` and the flag `i`),
 /// where the lexer handed `parse_attribute_value` one identifier token — this is where that
 /// token really ends. The case flag beside it is a narrower reader still
