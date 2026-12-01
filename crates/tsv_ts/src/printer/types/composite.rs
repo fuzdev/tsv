@@ -1513,10 +1513,8 @@ impl<'a> Printer<'a> {
         {
             let type_end = self.view.ty(type_ann).span().end;
             body_parts.push(self.raw_source_range(bracket_pos, type_end));
-            let body_end = m.span.end.saturating_sub(1); // before `}`
-            for comment in self.comments_to_emit_between(type_end, body_end) {
-                body_parts.push(self.build_trailing_comment_doc(comment));
-            }
+            // The directive's own line breaks the shell whether or not the run deferred.
+            self.push_mapped_trailing_run(&mut body_parts, type_end, m);
             return self.build_mapped_type_shell(
                 source_is_multiline,
                 &leading_comments[..leading_own_line_end],
@@ -1709,32 +1707,19 @@ impl<'a> Printer<'a> {
 
                 let tail = self.build_mapped_value_tail_doc(&head, colon_pos, type_ann);
 
-                if self.comments_force_own_line_between(bracket_close, marker_pos) {
-                    // A line comment (or broke-after multiline block) before the
-                    // marker: the marker joins the `: V` tail on the continuation line
-                    // (the property-signature key→`?` treatment), each hanging comment
-                    // ending its own line so a `//` can't swallow what follows.
-                    let tail_with_marker = match marker_text {
-                        Some(marker) => d.concat(&[d.text(marker), tail]),
-                        None => tail,
-                    };
-                    body_parts.push(self.build_continuation_indent(
-                        bracket_close,
-                        colon_pos,
-                        tail_with_marker,
-                    ));
-                } else {
-                    // Before-marker comments stay before the marker, spaced off the
-                    // `]`, the marker glued after (`] /* c */?: V` — the
-                    // property-signature parity).
-                    body_parts.push(self.build_comments_between(
-                        bracket_close,
-                        marker_pos,
-                        CommentSpacing::Leading,
-                    ));
-                    if let Some(marker) = marker_text {
-                        body_parts.push(d.text(marker));
-                    }
+                // A comment that hangs ahead of the marker drops it with the `: V` tail to the
+                // continuation line.
+                let tail_with_marker = || match marker_text {
+                    Some(marker) => d.concat(&[d.text(marker), tail]),
+                    None => tail,
+                };
+                if !self.push_mapped_marker(
+                    &mut body_parts,
+                    (bracket_close, marker_pos),
+                    colon_pos,
+                    marker_text,
+                    tail_with_marker,
+                ) {
                     if self.comments_force_own_line_between(after_marker, colon_pos) {
                         // A line comment (or broke-after multiline block) between the
                         // `]`/marker and the `:`: the comment trails in place, the
@@ -1762,56 +1747,27 @@ impl<'a> Printer<'a> {
                 }
             }
 
-            // Trailing comments after the value type, via the shared trailing-gap
-            // emitter: a block on the member's line trails inline before the `;`
-            // (`V /* c */;`), a line comment rides `line_suffix` so it floats to
-            // end-of-line *after* the `;` (`V; // c`) instead of swallowing it — the `;`
-            // is emitted separately by the multiline/one-line branch below. Open-coding
-            // the loop here dropped the emitter's separator and ordering rules, welding
-            // a run onto one line (`V; // c1 // c2`) and reordering an inline block
-            // ahead of a deferred line comment; see
-            // [docs/comments.md](../../../../../docs/comments.md) §Trailing and
-            // dangling runs.
-            //
-            // This gap SPANS the member's `;` and closes inside the braces, so a block
-            // the author gave its own line is the member's trailing comment the way a
-            // type literal's own-line comment after its last member is, and keeps that
-            // line (`OwnLineBlock::Defer`, landing after the `;` at the shell's closing
-            // hardline); the inline arm pulled it across the `;` (`V /* c */;`), and a
-            // multi-line one then welded with the run deferred ahead of it.
-            //
-            // A run that DEFERRED also decides the shell: the one-line group form can stay
-            // flat and glue `};` on the member's line, which flushed the run past the closer
-            // at its inner indent — a non-idempotent escape for the own-line block
-            // (`{[K in T]: V⏎/* c */}` → `{ [K in T]: V };⏎\t\t/* c */`), a STABLE one for
-            // the `//` spelling for as long as the shell existed. The multi-line shell's
-            // closing `hardline` is where the run belongs; prettier reaches the same shape
-            // by propagating the `breakParent` inside its `lineSuffix`, which tsv's suffix
-            // deliberately does not carry (the caller answers the break question).
-            //
-            // An author blank above an own-line comment of the run survives: the run lands
-            // after the member's `;` inside the braces, the gap it was written in, so the reparse
-            // reads it back as this same trailing run — the stationary destination
-            // [`TrailingBlank::Keep`] names, and where a type literal keeps the blank after its
-            // last member too.
-            let body_end = m.span.end.saturating_sub(1); // before `}`
-            let run = self.push_trailing_comments_in_range_with(
-                &mut body_parts,
-                type_end,
-                body_end,
-                TrailingBlank::Keep,
-                OwnLineBlock::Defer,
-            );
-            shell_is_multiline |= run.deferred;
+            shell_is_multiline |= self.push_mapped_trailing_run(&mut body_parts, type_end, m);
         } else {
-            // No value type (`{ [K in T] }`): comments after the `]` (or the
-            // optional modifier) still trail the member the same way — dropping
-            // through without collecting them would lose content.
-            if let Some(marker) = marker_text {
-                body_parts.push(d.text(marker));
-            }
-            let body_end = m.span.end.saturating_sub(1); // before `}`
-            self.push_trailing_comments_in_range(&mut body_parts, bracket_close, body_end);
+            // No value type (`{ [K in T] }`): a comment ahead of the optional modifier keeps its
+            // side of it, as with a value, and one after the member trails it the same way.
+            let member_end = match marker_text {
+                Some(marker) => {
+                    let marker_pos = self
+                        .find_char_outside_comments(bracket_close, m.span.end, b'?')
+                        .unwrap_or(bracket_close);
+                    self.push_mapped_marker(
+                        &mut body_parts,
+                        (bracket_close, marker_pos),
+                        marker_pos,
+                        marker_text,
+                        || d.text(marker),
+                    );
+                    marker_pos + 1
+                }
+                None => bracket_close,
+            };
+            shell_is_multiline |= self.push_mapped_trailing_run(&mut body_parts, member_end, m);
         }
 
         self.build_mapped_type_shell(
@@ -1819,6 +1775,87 @@ impl<'a> Printer<'a> {
             &leading_comments[..leading_own_line_end],
             &body_parts,
         )
+    }
+
+    /// Push the comments of a mapped member's `]`→marker `gap` and the optional `marker` behind
+    /// them, on their authored side of it — the property-signature key→`?` treatment — and
+    /// return whether they **hang**.
+    ///
+    /// Comments that stay inline are spaced off the `]`, the marker glued after
+    /// (`] /* c */?`). One that forces its own line (a `//`, a broke-after multiline block) ends
+    /// that line so it can't swallow what follows, and `hung` — the marker, with any tail that
+    /// rides it — drops to a continuation line past the comments up to `hang_end`.
+    fn push_mapped_marker(
+        &self,
+        body_parts: &mut DocBuf,
+        gap: (u32, u32),
+        hang_end: u32,
+        marker: Option<&'static str>,
+        hung: impl FnOnce() -> DocId,
+    ) -> bool {
+        let (from, marker_pos) = gap;
+        let hangs = self.comments_force_own_line_between(from, marker_pos);
+        if hangs {
+            body_parts.push(self.build_continuation_indent(from, hang_end, hung()));
+        } else {
+            body_parts.push(self.build_comments_between(from, marker_pos, CommentSpacing::Leading));
+            if let Some(marker) = marker {
+                body_parts.push(self.d().text(marker));
+            }
+        }
+        hangs
+    }
+
+    /// Push the comments trailing a mapped member — from `from`, the end of its last part, to the
+    /// `}` — and return whether any of them **deferred**, which decides the shell.
+    ///
+    /// The one emission of that gap, whichever part the member ends on (a value type, the `]`
+    /// of a member without one, a frozen signature), via the shared trailing-gap
+    /// emitter: a block on the member's line trails inline before the
+    /// `;` (`V /* c */;`), a line comment rides `line_suffix` so it floats to
+    /// end-of-line *after* the `;` (`V; // c`) instead of swallowing it — the `;`
+    /// is emitted separately by the shell. Open-coding
+    /// the loop here dropped the emitter's separator and ordering rules, welding
+    /// a run onto one line (`V; // c1 // c2`) and reordering an inline block
+    /// ahead of a deferred line comment; see
+    /// [docs/comments.md](../../../../../docs/comments.md) §Trailing and
+    /// dangling runs.
+    ///
+    /// This gap SPANS the member's `;` and closes inside the braces, so a block
+    /// the author gave its own line is the member's trailing comment the way a
+    /// type literal's own-line comment after its last member is, and keeps that
+    /// line (`OwnLineBlock::Defer`, landing after the `;` at the shell's closing
+    /// hardline); the inline arm pulled it across the `;` (`V /* c */;`), and a
+    /// multi-line one then welded with the run deferred ahead of it.
+    ///
+    /// A run that DEFERRED also decides the shell: the one-line group form can stay
+    /// flat and glue `};` on the member's line, which flushed the run past the closer
+    /// at its inner indent — a non-idempotent escape for the own-line block
+    /// (`{[K in T]: V⏎/* c */}` → `{ [K in T]: V };⏎\t\t/* c */`), a STABLE one for
+    /// the `//` spelling for as long as the shell existed. The multi-line shell's
+    /// closing `hardline` is where the run belongs; prettier reaches the same shape
+    /// by propagating the `breakParent` inside its `lineSuffix`, which tsv's suffix
+    /// deliberately does not carry (the caller answers the break question).
+    ///
+    /// An author blank above an own-line comment of the run survives: the run lands
+    /// after the member's `;` inside the braces, the gap it was written in, so the reparse
+    /// reads it back as this same trailing run — the stationary destination
+    /// [`TrailingBlank::Keep`] names, and where a type literal keeps the blank after its
+    /// last member too.
+    fn push_mapped_trailing_run(
+        &self,
+        body_parts: &mut DocBuf,
+        from: u32,
+        m: &TSMappedType,
+    ) -> bool {
+        self.push_trailing_comments_in_range_with(
+            body_parts,
+            from,
+            m.span.end.saturating_sub(1), // before `}`
+            TrailingBlank::Keep,
+            OwnLineBlock::Defer,
+        )
+        .deferred
     }
 
     /// The mapped type's `: V` tail — the value `:` plus the `:`→value gap's comments
