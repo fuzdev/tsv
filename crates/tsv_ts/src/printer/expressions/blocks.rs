@@ -827,6 +827,7 @@ impl<'a> Printer<'a> {
         // comment-independent and stay outside the gate. Canonical reference:
         // `build_params_doc_with_comments`.
         let body_has_comments = self.has_comments_on_page_between(body_start, body_end);
+        let may_freeze = self.statement_list_may_freeze(body_has_comments);
 
         for (i, stmt) in body.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -952,7 +953,7 @@ impl<'a> Printer<'a> {
             // claims the block comment **glued** before the statement — owned by whatever
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
-            let freeze = if body_has_comments {
+            let freeze = if may_freeze {
                 self.statement_freeze(prev_end, stmt, || {
                     self.statement_trailing_run_bounds(stmt, body, i, body_end)
                 })
@@ -971,14 +972,17 @@ impl<'a> Printer<'a> {
                     },
                 ),
             };
-            // A frozen statement above that ASI ended takes its `;` if this one opens on a `(`.
-            if let Some(open) = open_frozen.take()
-                && d.opens_on_paren(stmt_doc, self.source)
-            {
-                body_parts[open] = d.concat(&[body_parts[open], d.text(";")]);
-            }
-            if self.ends_in_open_frozen_slice(stmt) {
-                open_frozen = Some(body_parts.len());
+            if may_freeze {
+                // A frozen statement above that ASI ended takes its `;` if this one opens on a
+                // `(`.
+                if let Some(open) = open_frozen.take()
+                    && d.opens_on_paren(stmt_doc, self.source)
+                {
+                    body_parts[open] = d.concat(&[body_parts[open], d.text(";")]);
+                }
+                if self.ends_in_open_frozen_slice(stmt) {
+                    open_frozen = Some(body_parts.len());
+                }
             }
             body_parts.push(stmt_doc);
 

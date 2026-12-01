@@ -540,6 +540,7 @@ impl<'a> Printer<'a> {
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
 
+        let may_freeze = self.statement_list_may_freeze(body_has_comments);
         let label_parts_len = parts.len();
         // The previous statement's line when it ends in a frozen slice without a `;`
         // ([`Printer::ends_in_open_frozen_slice`]): where it sits in `parts`, the docs it was
@@ -649,7 +650,7 @@ impl<'a> Printer<'a> {
             // ([`Printer::statement_freeze`]). Resolved BEFORE the gap start it gates: a frozen
             // slice already holds its terminator-gap comment, so handing it over prints it
             // TWICE ([`Printer::statement_emitted_end`]).
-            let freeze = if body_has_comments {
+            let freeze = if may_freeze {
                 self.statement_freeze(prev_end, stmt, || {
                     let emitted_end = self.statement_emitted_end(stmt, false);
                     let claim_end =
@@ -843,7 +844,8 @@ impl<'a> Printer<'a> {
                 };
                 // A frozen statement above that ASI ended takes its `;` if this one opens on
                 // a `(`, as in the block walk.
-                if let Some((line, mut docs, at)) = open_frozen.take()
+                if may_freeze
+                    && let Some((line, mut docs, at)) = open_frozen.take()
                     && d.opens_on_paren(stmt_doc, self.source)
                 {
                     docs[at] = d.concat(&[docs[at], d.text(";")]);
@@ -852,7 +854,7 @@ impl<'a> Printer<'a> {
                 let stmt_at = stmt_parts.len();
                 stmt_parts.push(stmt_doc);
                 stmt_parts.extend(trailing);
-                if self.ends_in_open_frozen_slice(stmt) {
+                if may_freeze && self.ends_in_open_frozen_slice(stmt) {
                     open_frozen = Some((parts.len(), stmt_parts.clone(), stmt_at));
                 }
 

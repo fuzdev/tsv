@@ -1285,8 +1285,23 @@ impl<'a> Printer<'a> {
     /// The list then gives it the `;` if the next statement prints a `(` first
     /// ([`tsv_lang::doc::arena::DocArena::opens_on_paren`]). Such a paren is always the
     /// printer's: one the author wrote would have made the two statements one.
+    ///
+    /// Only a list that can hold a frozen slice asks ([`Self::statement_list_may_freeze`]).
     pub(in crate::printer) fn ends_in_open_frozen_slice(&self, stmt: &ast::Statement) -> bool {
-        self.has_format_ignore && self.open_frozen_end.get() == Some(stmt.span().end)
+        self.open_frozen_end.get() == Some(stmt.span().end)
+    }
+
+    /// Whether a statement list can hold a frozen slice, `list_has_comments` being whether its
+    /// window holds a comment **on page**. Asked once per list, for the per-statement freeze
+    /// questions ([`Self::statement_freeze`], [`Self::ends_in_open_frozen_slice`]).
+    ///
+    /// A directive freezes from inside that window whichever statement it freezes: one of the
+    /// list's own is frozen from its leading gap or its trailing run, and a body in its tail
+    /// from a gap within the statement. *On page* counts every comment *in source* does, so
+    /// none of them is missed.
+    #[inline]
+    pub(in crate::printer) fn statement_list_may_freeze(&self, list_has_comments: bool) -> bool {
+        list_has_comments && self.has_format_ignore
     }
 
     /// Whether and how a directive freezes the statement `stmt` of a statement list, whose
@@ -1299,18 +1314,14 @@ impl<'a> Printer<'a> {
     /// (`a(); /* prettier-ignore */ b();`) is not in it. Nor is one behind a `//`, which ends
     /// the run: such a directive prints on a line of its own.
     ///
-    /// `run` is that run's `(upper_bound, printed_tail)`, taken lazily — only a document with a
-    /// directive asks.
-    #[inline]
+    /// `run` is that run's `(upper_bound, printed_tail)`, taken lazily. Only a list that can
+    /// hold a frozen slice asks ([`Self::statement_list_may_freeze`]).
     pub(in crate::printer) fn statement_freeze(
         &self,
         prev_end: u32,
         stmt: &ast::Statement,
         run: impl FnOnce() -> (u32, u32),
     ) -> Option<StatementFreeze> {
-        if !self.has_format_ignore {
-            return None;
-        }
         if self.member_gap_frozen(prev_end, stmt.span().start) {
             return Some(StatementFreeze::Above);
         }
