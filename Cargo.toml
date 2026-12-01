@@ -202,7 +202,7 @@ cognitive_complexity = "allow"
 future_not_send = "allow"
 unnecessary_literal_bound = "allow"
 equatable_if_let = "allow"
-# Zero-variant enums are type-level tags (the stores' text-pool families); `!` is not a stable type
+# Zero-variant enums are type-level tags (the stores' text-pool families), each a distinct type; `!` would make them one
 empty_enums = "allow"
 useless_let_if_seq = "allow"
 # Lifetimes - explicit can be clearer

@@ -811,8 +811,8 @@ fn collect_module_declared(
 ) -> Option<NameSet> {
     let mut declared = NameSet::default();
     let mut opaque = false;
-    let result: Result<(), CompileError> =
-        each_script_declaration(view, module_body, VarScope::WithHoistedVars, &mut |decl| {
+    let Ok(()) =
+        each_script_declaration::<!>(view, module_body, VarScope::WithHoistedVars, &mut |decl| {
             match decl {
                 ScriptDeclaration::Declarator { declarator, .. } => {
                     let mut names = Vec::new();
@@ -837,7 +837,7 @@ fn collect_module_declared(
             }
             Ok(())
         });
-    if result.is_err() || opaque {
+    if opaque {
         return None;
     }
     Some(declared)
