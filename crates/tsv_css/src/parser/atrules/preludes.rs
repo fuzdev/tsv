@@ -1,5 +1,6 @@
 use super::{CssParser, is_boolean_operator_keyword};
 use crate::ast::*;
+use crate::escapes::ends_in_hex_terminator;
 use crate::lexer::TokenKind;
 use crate::parser::selectors::{parse_complex_selector_list, parse_forgiving_selector_list};
 use crate::whitespace::{Comments, Edge, holds_boundary_member, spell_run};
@@ -848,7 +849,10 @@ fn parse_condition_part(
         // bound rides inside `is_bool_op`, which its after-space reads too.
         let pads_comment = is_comment && general_enclosed_selector.is_none();
         let pads_before = is_bool_op || pads_comment;
-        if pads_before && needs_separator_before(prev_token_kind, trailing_spaces) {
+        if pads_before
+            && needs_separator_before(prev_token_kind, trailing_spaces)
+            && !(is_comment && ends_in_hex_terminator(&part_buf))
+        {
             part_buf.push(' ');
             trailing_spaces += 1;
         }

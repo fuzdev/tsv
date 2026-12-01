@@ -500,6 +500,13 @@ pub(crate) fn strip_hex_terminator(token: &str) -> Option<&str> {
     live_hex_escape_ends_at(body.as_bytes(), body.len()).then_some(body)
 }
 
+/// Does `text` end in the whitespace a hex escape took for its terminator? A comment behind it
+/// takes no pad of its own: the comment ends the escape by itself, so the terminator is the one
+/// space the pad would be, and a second one would read back as a gap.
+pub(crate) fn ends_in_hex_terminator(text: &str) -> bool {
+    strip_hex_terminator(text).is_some()
+}
+
 /// `text` with each hex escape's `\t` / `\n` terminator written as the one space every other
 /// terminator is. A comment is stepped whole, so its text is never rewritten.
 ///
@@ -596,6 +603,7 @@ mod tests {
         assert_eq!(strip_hex_terminator(r"a\31 "), Some(r"a\31"));
         assert_eq!(strip_hex_terminator(r"a\31"), None);
         assert_eq!(strip_hex_terminator(r"a\ "), None);
+        assert!(ends_in_hex_terminator("a\\31\n") && !ends_in_hex_terminator("a\\31"));
     }
 
     #[test]

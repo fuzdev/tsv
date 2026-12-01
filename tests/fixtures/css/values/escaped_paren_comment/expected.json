@@ -1,0 +1,268 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 497,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 488,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 94,
+							"end": 113,
+							"property": "color",
+							"value": "\\( b"
+						},
+						{
+							"type": "Declaration",
+							"start": 117,
+							"end": 137,
+							"property": "width",
+							"value": "\\( -1"
+						},
+						{
+							"type": "Declaration",
+							"start": 141,
+							"end": 163,
+							"property": "height",
+							"value": "b \\( d"
+						},
+						{
+							"type": "Declaration",
+							"start": 167,
+							"end": 188,
+							"property": "margin",
+							"value": "b\\( d"
+						},
+						{
+							"type": "Declaration",
+							"start": 192,
+							"end": 209,
+							"property": "top",
+							"value": "\\) b"
+						},
+						{
+							"type": "Declaration",
+							"start": 213,
+							"end": 233,
+							"property": "left",
+							"value": "\\( b  d"
+						},
+						{
+							"type": "Declaration",
+							"start": 237,
+							"end": 262,
+							"property": "right",
+							"value": "f( \\( b, d)"
+						},
+						{
+							"type": "Declaration",
+							"start": 266,
+							"end": 288,
+							"property": "cursor",
+							"value": "\\( 'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 292,
+							"end": 310,
+							"property": "fill",
+							"value": "\\(  b"
+						},
+						{
+							"type": "Declaration",
+							"start": 361,
+							"end": 380,
+							"property": "stroke",
+							"value": "\\( b"
+						},
+						{
+							"type": "Declaration",
+							"start": 384,
+							"end": 401,
+							"property": "--a",
+							"value": "\\( b"
+						},
+						{
+							"type": "Declaration",
+							"start": 440,
+							"end": 460,
+							"property": "bottom",
+							"value": "f(b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 464,
+							"end": 484,
+							"property": "inset",
+							"value": "(b) d"
+						}
+					]
+				},
+				"start": 9,
+				"end": 488
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " an escaped paren opens no group, so the space behind it is a separator ",
+				"start": 15,
+				"end": 91
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 101,
+				"end": 108,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 124,
+				"end": 131,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 149,
+				"end": 156,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 175,
+				"end": 182,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 197,
+				"end": 204,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 224,
+				"end": 231,
+				"position": 5
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 246,
+				"end": 253,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 274,
+				"end": 281,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 301,
+				"end": 308,
+				"position": 3
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comment glued behind one stays glued ",
+				"start": 314,
+				"end": 358
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 371,
+				"end": 378,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 389,
+				"end": 396,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " controls: an unescaped one ",
+				"start": 405,
+				"end": 437
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 448,
+				"end": 455,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 471,
+				"end": 478,
+				"position": 0
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 489,
+			"styles": "\n\ta {\n\t\t/* an escaped paren opens no group, so the space behind it is a separator */\n\t\tcolor: /* c */ \\( b;\n\t\twidth: /* c */ \\( -1;\n\t\theight: /* c */ b \\( d;\n\t\tmargin: /* c */ b\\( d;\n\t\ttop: /* c */ \\) b;\n\t\tleft: \\( b /* c */ d;\n\t\tright: f(/* c */ \\( b, d);\n\t\tcursor: /* c */ \\( 'b';\n\t\tfill: \\( /* c */ b;\n\t\t/* a comment glued behind one stays glued */\n\t\tstroke: \\(/* c */ b;\n\t\t--a: /* c */ \\( b;\n\t\t/* controls: an unescaped one */\n\t\tbottom: /* c */ f(b);\n\t\tinset: /* c */ (b) d;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 498,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

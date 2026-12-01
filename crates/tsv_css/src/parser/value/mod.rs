@@ -390,7 +390,20 @@ fn parse_operator_run(
             // verdict against a position the member no longer sits at (the `-` in
             // `1.5*-` is a whole run of its own here, and a whole-run `-` IS an
             // operator — see `operators::ValueToken::is_operator`).
-            parse_leaf_value(member, member_span, stores)
+            let operand = parse_leaf_value(member, member_span, stores);
+            // Not ahead of a `-`, which the escape's own name would take in: `5\31 -b` is one
+            // dimension, and its terminator is no gap.
+            match operand {
+                CssValue::Dimension { span }
+                    if member.as_bytes().last().is_some_and(|&b| b <= b' ')
+                        && s.as_bytes().get(token.end) != Some(&b'-') =>
+                {
+                    CssValue::Dimension {
+                        span: without_hex_terminator(span, member),
+                    }
+                }
+                operand => operand,
+            }
         };
         stores.runs.value_scratch.push(member);
     }
@@ -400,6 +413,19 @@ fn parse_operator_run(
         mark,
     );
     CssValue::List { values, span }
+}
+
+/// A dimension's span without the whitespace its unit's hex escape took for a terminator
+/// (`5\31 / b`): the operator behind it ends the escape by itself, so that whitespace is the
+/// gap's, which the printer spells.
+fn without_hex_terminator(span: Span, text: &str) -> Span {
+    match crate::escapes::strip_hex_terminator(text) {
+        Some(body) => Span {
+            end: span.start + body.len() as u32,
+            ..span
+        },
+        None => span,
+    }
 }
 
 /// Classify one already-delimited value token — a string, a function or colour function,

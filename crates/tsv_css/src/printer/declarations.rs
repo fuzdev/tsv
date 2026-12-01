@@ -1098,7 +1098,7 @@ impl<'a> Printer<'a> {
                 self.write("\n");
                 self.write_indent();
             } else {
-                if self.value_gap_holds_hex_terminator(&members[i - 1], &members[i]) {
+                if self.value_gap_holds_hex_terminator(&members[i - 1], &members[i], ctx) {
                     self.write(" ");
                 }
                 self.write(" ");
@@ -1182,7 +1182,11 @@ impl<'a> Printer<'a> {
                     Some(members) if i == 0 => members,
                     _ => self.view.values(*list_values),
                 };
-                self.build_space_fill_value_doc(members, ctx)
+                let item = ValueCtx {
+                    comma_item: true,
+                    ..ctx
+                };
+                self.build_space_fill_value_doc(members, item)
             } else {
                 self.build_css_value_doc(val)
             };

@@ -122,15 +122,20 @@ pub(crate) struct ValueCtx {
     /// walk: prettier reads `path.grandparent` — the function whose paren group holds this
     /// very comma group — so a nameless group nested inside an adjuster clears it.
     pub(crate) in_color_adjuster: bool,
+    /// The members are one item's of a broken comma list, whose layout turns on the item being
+    /// more than one word. Cleared at every function and group.
+    pub(crate) comma_item: bool,
 }
 
 impl ValueCtx {
     /// The context a function's arguments inherit: `calc()` is sticky once entered, where
-    /// the adjuster bit belongs to this function alone and is rewritten at every level.
+    /// the adjuster bit belongs to this function alone and is rewritten at every level, and the
+    /// comma-item bit to the item's own members.
     fn within_function(self, is_calc: bool, is_color_adjuster: bool) -> Self {
         Self {
             in_calc: self.in_calc || is_calc,
             in_color_adjuster: is_color_adjuster,
+            comma_item: false,
             ..self
         }
     }
@@ -403,6 +408,7 @@ impl<'a> Printer<'a> {
             scope: self.value_scope,
             in_calc: false,
             in_color_adjuster: false,
+            comma_item: false,
         }
     }
 
@@ -549,12 +555,14 @@ impl<'a> Printer<'a> {
         match value_normalization::normalize_dimension_from_source(raw) {
             Cow::Borrowed(_) => {
                 if raw.bytes().any(tsv_lang::printing::is_width_relevant) {
-                    self.d().source_span(span, self.source)
+                    self.respaced_leaf_doc(span)
                 } else {
                     self.plain_span_doc(span)
                 }
             }
-            Cow::Owned(s) => self.d().text_pooled(&s),
+            Cow::Owned(s) => self
+                .d()
+                .text_pooled(&crate::escapes::respace_hex_terminators(&s)),
         }
     }
 
@@ -897,7 +905,7 @@ impl<'a> Printer<'a> {
             }
             if !last {
                 parts.push(
-                    if self.value_gap_holds_hex_terminator(value, &values[i + 1]) {
+                    if self.value_gap_holds_hex_terminator(value, &values[i + 1], ctx) {
                         self.behind_hex_terminator(separator)
                     } else {
                         separator
@@ -911,13 +919,20 @@ impl<'a> Printer<'a> {
 
     /// Does the gap between two members open on a hex escape's terminator, so that its
     /// separator needs a space of its own (`\31  2s`)? Not ahead of a member that needs no gap
-    /// ([`needs_no_gap`](crate::escapes::needs_no_gap)).
+    /// ([`needs_no_gap`](crate::escapes::needs_no_gap)), but for a word in an item of a broken
+    /// comma list (`b, a\31  =c`): there the gap is what made the item two words and broke the
+    /// list, so with one space the list would read back as one that does not break.
     ///
     /// Only a leaf's text can end in an escape, and the one byte that tells the ordinary gap
     /// apart is read here, inline: what stands one past the gap's first byte is no whitespace
     /// where the gap is a single space.
     #[inline]
-    pub(super) fn value_gap_holds_hex_terminator(&self, prev: &CssValue, next: &CssValue) -> bool {
+    pub(super) fn value_gap_holds_hex_terminator(
+        &self,
+        prev: &CssValue,
+        next: &CssValue,
+        ctx: ValueCtx,
+    ) -> bool {
         let (CssValue::Identifier { span } | CssValue::Dimension { span }) = prev else {
             return false;
         };
@@ -926,14 +941,19 @@ impl<'a> Printer<'a> {
             .as_bytes()
             .get(end + 1)
             .is_some_and(|&b| b <= b' ')
-            && self.wide_gap_holds_hex_terminator(end, next)
+            && self.wide_gap_holds_hex_terminator(end, next, ctx)
     }
 
     /// [`Self::value_gap_holds_hex_terminator`] past its one-byte gate.
     #[inline(never)]
-    fn wide_gap_holds_hex_terminator(&self, end: usize, next: &CssValue) -> bool {
-        crate::escapes::hex_terminator_then_gap(self.source, end)
-            && !crate::escapes::needs_no_gap(next.span().extract(self.source))
+    fn wide_gap_holds_hex_terminator(&self, end: usize, next: &CssValue, ctx: ValueCtx) -> bool {
+        if !crate::escapes::hex_terminator_then_gap(self.source, end) {
+            return false;
+        }
+        let text = next.span().extract(self.source);
+        // An operator and a comment are members of their own whatever stands ahead of them.
+        let is_word = !matches!(next, CssValue::Operator { .. }) && !text.starts_with("/*");
+        !crate::escapes::needs_no_gap(text) || (ctx.comma_item && is_word)
     }
 
     /// The one item a glued run's member docs make.

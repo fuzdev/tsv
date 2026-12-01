@@ -1,0 +1,197 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 480,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 423,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 142,
+							"end": 157,
+							"property": "width",
+							"value": "5\\31 / b"
+						},
+						{
+							"type": "Declaration",
+							"start": 161,
+							"end": 177,
+							"property": "height",
+							"value": "5\\31 * b"
+						},
+						{
+							"type": "Declaration",
+							"start": 181,
+							"end": 198,
+							"property": "margin",
+							"value": "5p\\31 / b"
+						},
+						{
+							"type": "Declaration",
+							"start": 202,
+							"end": 221,
+							"property": "top",
+							"value": "calc(5\\31 / 2)"
+						},
+						{
+							"type": "Declaration",
+							"start": 225,
+							"end": 245,
+							"property": "left",
+							"value": "calc(5\\31 * 2)"
+						},
+						{
+							"type": "Declaration",
+							"start": 249,
+							"end": 264,
+							"property": "right",
+							"value": "5\\31 + b"
+						},
+						{
+							"type": "Declaration",
+							"start": 268,
+							"end": 293,
+							"property": "grid-area",
+							"value": "1 5\\32 \\32 / c"
+						},
+						{
+							"type": "Declaration",
+							"start": 351,
+							"end": 375,
+							"property": "bottom",
+							"value": "calc(5\\31 + 2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 379,
+							"end": 402,
+							"property": "inset",
+							"value": "calc(5\\31 - 2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 406,
+							"end": 419,
+							"property": "--a",
+							"value": "5\\31 / b"
+						}
+					]
+				},
+				"start": 9,
+				"end": 423
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 425,
+					"end": 426,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 425,
+							"end": 426,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "b",
+											"start": 425,
+											"end": 426
+										}
+									],
+									"start": 425,
+									"end": 426
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 427,
+					"end": 471,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 431,
+							"end": 467,
+							"property": "grid-template",
+							"value": "5\\32\n\t\t\t\\32\n\t\t\t/ c"
+						}
+					]
+				},
+				"start": 425,
+				"end": 471
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a hex escape that ends a unit takes one whitespace as its terminator, and an operator behind\n\t\tit needs no other space ",
+				"start": 15,
+				"end": 139
+			},
+			{
+				"type": "CSSComment",
+				"value": " in a math function the space is the sum's own ",
+				"start": 297,
+				"end": 348
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 472,
+			"styles": "\n\ta {\n\t\t/* a hex escape that ends a unit takes one whitespace as its terminator, and an operator behind\n\t\tit needs no other space */\n\t\twidth: 5\\31 / b;\n\t\theight: 5\\31 * b;\n\t\tmargin: 5p\\31 / b;\n\t\ttop: calc(5\\31 / 2);\n\t\tleft: calc(5\\31 * 2);\n\t\tright: 5\\31 + b;\n\t\tgrid-area: 1 5\\32 \\32 / c;\n\t\t/* in a math function the space is the sum's own */\n\t\tbottom: calc(5\\31 + 2px);\n\t\tinset: calc(5\\31 - 2px);\n\t\t--a: 5\\31 / b;\n\t}\n\tb {\n\t\tgrid-template:\n\t\t\t5\\32\n\t\t\t\\32\n\t\t\t/ c;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 481,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

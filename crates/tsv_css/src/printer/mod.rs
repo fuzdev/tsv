@@ -491,7 +491,7 @@ impl<'a> Printer<'a> {
     /// [`Self::leaf_span_doc`] for a leaf whose width is not its byte length.
     #[cold]
     #[inline(never)]
-    fn respaced_leaf_doc(&self, span: Span) -> DocId {
+    pub(crate) fn respaced_leaf_doc(&self, span: Span) -> DocId {
         match crate::escapes::respace_hex_terminators(span.extract(self.source)) {
             Cow::Borrowed(_) => self.d().source_span(span, self.source),
             Cow::Owned(text) => self.d().text_pooled(&text),

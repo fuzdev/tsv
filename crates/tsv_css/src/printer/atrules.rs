@@ -594,10 +594,16 @@ impl<'a> Printer<'a> {
                 self.write(&kept);
             }
             self.write(n);
-            // Separate the name from its condition.
-            self.write(" ");
             // The name opens the span, so it ends `n.len()` past the span's start.
-            prelude_span.start + n.len() as u32
+            let name_end = prelude_span.start + n.len() as u32;
+            // Separate the name from its condition — but for a comment behind a hex escape's
+            // terminator, which is the one space the pair takes.
+            if !(crate::escapes::ends_in_hex_terminator(n)
+                && crate::comments::is_comment_start(self.source.as_bytes(), name_end as usize))
+            {
+                self.write(" ");
+            }
+            name_end
         } else {
             atrule.name_span.end
         };

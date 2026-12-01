@@ -122,14 +122,19 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
     // throws on the unbalanced paren and freezes the whole value verbatim, so it keeps it
     // too — see `stray_close_paren`).
     let mut paren_depth = 0usize;
-    // How far into `result` the last **literal whitespace escape** emitted below reaches.
-    // The `)` and `,` arms strip the spaces before their delimiter, and an escape's payload
-    // IS a space (`(1px\ )`, `(a\ ,b)`) — stripping it strands the backslash onto the
-    // delimiter the arm is about to push, which is either output that no longer parses
-    // (`(1px\)`) or a different value (`(a\, b)`, one argument where there were two).
-    // Neither strip may cross this mark. Position, not kind: only the escape's own payload
-    // is protected, so a separator space pushed after it still strips.
+    // How far into `result` the last **literal escape** emitted below reaches, whose payload is
+    // content whatever it is. The `)` and `,` arms strip the spaces before their delimiter, and
+    // a payload can BE a space (`(1px\ )`, `(a\ ,b)`) — stripping it strands the backslash onto
+    // the delimiter the arm is about to push, which is either output that no longer parses
+    // (`(1px\)`) or a different value (`(a\, b)`, one argument where there were two). And it can
+    // be a `(`, which opens no group (`opens_group`). Neither reads past this mark. Position,
+    // not kind: only the escape's own payload is protected, so a separator space pushed after
+    // it still strips.
     let mut escape_payload_end = 0usize;
+    // Does the text written so far end in a group's `(`, which takes no space behind it?
+    let opens_group = |result: &str, escape_payload_end: usize| {
+        result.ends_with('(') && result.len() > escape_payload_end
+    };
 
     while let Some(ch) = chars.next() {
         let ch_start = byte_pos;
@@ -140,7 +145,12 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
         // `*/bar` → `*/ bar` via `pending_space` — which is what makes a glued comment
         // normalize the same way in every value position.
         if !in_string && crate::comments::is_comment_start(s.as_bytes(), ch_start) {
-            if !result.is_empty() && !result.ends_with(' ') && !result.ends_with('(') {
+            if !result.is_empty()
+                && !result.ends_with(' ')
+                && !opens_group(&result, escape_payload_end)
+                // an escaped paren takes the author's separator and no pad, as in prettier
+                && (pending_space || !result.ends_with('('))
+            {
                 result.push(' ');
             }
             let end = crate::comments::comment_end(s.as_bytes(), ch_start);
@@ -151,7 +161,7 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
 
         // String delimiter handling (outside comments)
         if !in_string && (ch == '\'' || ch == '"') {
-            if pending_space && !result.is_empty() && !result.ends_with('(') {
+            if pending_space && !result.is_empty() && !opens_group(&result, escape_payload_end) {
                 result.push(' ');
             }
             pending_space = false;
@@ -213,16 +223,16 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
                 &mut byte_pos,
                 &crate::escapes::respace_hex_terminators(&s[ch_start..ch_start + len]),
             );
-            // A **literal** escape of a whitespace character — `\` plus that one code point,
-            // so exactly two bytes, CSS whitespace being ASCII. §4.3.4's "anything else"
-            // branch *returns the current input code point*, so the payload is the escaped
-            // character itself: content the strips below must not reach. A **hex** escape's
+            // A **literal** escape — `\` plus one code point that is no hex digit. §4.3.4's
+            // "anything else" branch *returns the current input code point*, so the payload is
+            // the escaped character itself: content the strips below must not reach, and no
+            // structure. A **hex** escape's
             // trailing whitespace is the optional *terminator* of §4.3.7 ("if the next input
             // code point is whitespace, consume it as well", the returned code point being
             // the hex value), so it carries nothing and both formatters drop it
             // (`a\41 ` → `a\41`) — deliberately unguarded, the same split
             // `trim_end_preserving_escape` makes at the value's own end.
-            if len == 2 && is_css_whitespace(s.as_bytes()[ch_start + 1] as char) {
+            if !s.as_bytes()[ch_start + 1].is_ascii_hexdigit() {
                 escape_payload_end = result.len();
             }
             continue;
@@ -296,7 +306,7 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
         // other Unicode whitespace fall through to the regular-character branch
         // and are preserved verbatim as value content.
         if is_css_whitespace(ch) {
-            if !result.is_empty() && !result.ends_with('(') {
+            if !result.is_empty() && !opens_group(&result, escape_payload_end) {
                 pending_space = true;
             }
             continue;
