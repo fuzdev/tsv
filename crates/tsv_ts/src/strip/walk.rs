@@ -38,11 +38,12 @@ use crate::ast::{
     ClassBody, ClassDeclaration, ClassExpression, ClassMember, Decorator, ExportDefaultDeclaration,
     ExportDefaultValue, ExportKind, ExportNamedDeclaration, Expression, ExpressionKind,
     ForInOfLeft, ForInit, FunctionDeclaration, FunctionExpression, Identifier, ImportDeclaration,
-    ImportKind, ImportSpecifier, MethodDefinition, MethodKind, ObjectPatternProperty,
-    ObjectProperty, Program, Property, PropertyDefinition, PropertyModifier, RestElement, Span,
-    Statement, StatementKind, TSInterfaceHeritage, TSModuleDeclaration, TSModuleDeclarationBody,
-    TSModuleDeclarationKind, TSModuleName, TSParameterProperty, TSType, TSTypeAnnotation,
-    TSTypeParameterDeclaration, TSTypeParameterInstantiation, VariableDeclaration,
+    ImportKind, ImportSpecifier, MemberExpression, MethodDefinition, MethodKind,
+    ObjectPatternProperty, ObjectProperty, Program, Property, PropertyDefinition, PropertyModifier,
+    RestElement, Span, Statement, StatementKind, TSInterfaceHeritage, TSModuleDeclaration,
+    TSModuleDeclarationBody, TSModuleDeclarationKind, TSModuleName, TSParameterProperty, TSType,
+    TSTypeAnnotation, TSTypeParameterDeclaration, TSTypeParameterInstantiation,
+    VariableDeclaration,
 };
 use crate::ast::{AstView, Run, StmtId};
 use crate::ast::{
@@ -1262,7 +1263,7 @@ impl<'s, 'b> Walk<'s, 'b> {
                     self.expr(self.view.expr(*argument));
                 }
             }
-            ExpressionKind::MemberExpression(member) => self.expr(self.view.expr(member.property)),
+            ExpressionKind::MemberExpression(member) => self.member_property(*member),
             &ExpressionKind::TaggedTemplateExpression(tagged) => {
                 let tagged = self.view.tagged_tpl(tagged);
                 self.type_arguments(tagged.type_arguments.as_ref());
@@ -1346,7 +1347,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
             ExpressionKind::MemberExpression(member) => {
                 self.link_operand(self.view.expr(member.object));
-                self.expr(self.view.expr(member.property));
+                self.member_property(*member);
             }
             ExpressionKind::ConditionalExpression(conditional) => {
                 self.expr(self.view.expr(conditional.test));
@@ -1463,6 +1464,27 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
         }
         self.mark(e.span.end);
+    }
+
+    /// A member past its object: the index walked, a name after `.` / `?.` left unread. The
+    /// parser gives that name no binding state (`Parser::parse_dot_property`: an identifier
+    /// with no `extra` and not `optional`, or a private name), so walking it would only mark
+    /// its end ([`Self::expr`]), and the member's own mark, the next thing both callers do,
+    /// overwrites that.
+    #[inline]
+    fn member_property(&mut self, member: MemberExpression) {
+        if member.computed {
+            self.expr(self.view.expr(member.property));
+        } else {
+            debug_assert!(
+                match &self.view.expr(member.property).kind {
+                    ExpressionKind::Identifier(id) => id.extra.is_none() && !id.optional,
+                    ExpressionKind::PrivateIdentifier(_) => true,
+                    _ => false,
+                },
+                "a non-computed member's property is a bare name"
+            );
+        }
     }
 
     /// A binding identifier's TypeScript: parameter decorators stay (walked for the type
