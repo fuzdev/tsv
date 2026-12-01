@@ -1027,9 +1027,8 @@ fn build_long_chain_doc<'a>(
 /// soft line would end the measurement ahead of the `{`, and the state would be admitted
 /// past the band where prettier breaks the chain.
 ///
-/// The argument printer decides whether the state exists, as for the assumed-hug state:
-/// this builder rebuilds the last group with the request set and keeps the state only when
-/// the printer consumed it.
+/// The argument printer decides whether the state exists, as for the assumed-hug state
+/// ([`print_group_with_hug_request`]).
 fn build_return_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1047,19 +1046,28 @@ fn build_return_hug_state<'a>(
     };
     function_return_hug_break(printer, printer.view.expr(*last))?;
     let (last_group, prefix) = rest_groups.split_last()?;
-    let outer = printer.force_assumed_param_hug.replace(Some((
-        printer.view.expr(*last).span.start,
-        AssumedHugKind::ReturnType,
-    )));
-    let last_doc = print_group(last_group, printer);
-    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
-    if !taken {
-        return None;
-    }
+    let last_doc =
+        print_group_with_hug_request(last_group, *last, AssumedHugKind::ReturnType, printer)?;
     let mut parts = build_groups_flat_docs(first_groups, printer);
     parts.extend(prefix.iter().map(|g| print_group(g, printer)));
     parts.push(last_doc);
     Some(d.concat(&parts))
+}
+
+/// `group` printed with the hug `kind` requested of its call's argument `arg`
+/// (`Printer::force_assumed_param_hug`), or `None` when the argument printer did not consume
+/// the request — it owns every refusal, so an unconsumed request means there is no hug.
+fn print_group_with_hug_request(
+    group: &ChainGroup<'_>,
+    arg: crate::ast::ExprId,
+    kind: AssumedHugKind,
+    printer: &Printer<'_>,
+) -> Option<DocId> {
+    let request = (printer.view.expr(arg).span.start, kind);
+    let outer = printer.force_assumed_param_hug.replace(Some(request));
+    let doc = print_group(group, printer);
+    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
+    taken.then_some(doc)
 }
 
 /// Build doc for chains ending with member access (e.g., `.length`).
@@ -1266,9 +1274,8 @@ fn build_flat_object_hug_state<'a>(
 /// lone, expand-last or expand-first hug opens.
 ///
 /// The argument printer decides whether the hug state exists (every refusal it asks), so
-/// this builder only asks for it: it rebuilds the last group with the request set and keeps
-/// the state only when the printer consumed it. The rebuild is cheap — every argument doc
-/// in it is a chain-share hit.
+/// this builder only asks for it ([`print_group_with_hug_request`]). The rebuild is cheap —
+/// every argument doc in it is a chain-share hit.
 fn build_assumed_param_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1292,15 +1299,7 @@ fn build_assumed_param_hug_state<'a>(
         _ => return None,
     };
     let (last, prefix) = rest_groups.split_last()?;
-    let outer = printer.force_assumed_param_hug.replace(Some((
-        printer.view.expr(arg).span.start,
-        AssumedHugKind::ParamLiteral,
-    )));
-    let last_doc = print_group(last, printer);
-    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
-    if !taken {
-        return None;
-    }
+    let last_doc = print_group_with_hug_request(last, arg, AssumedHugKind::ParamLiteral, printer)?;
     let mut parts = build_groups_flat_docs(first_groups, printer);
     parts.extend(prefix.iter().map(|g| print_group(g, printer)));
     parts.push(d.group_break(last_doc));

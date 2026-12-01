@@ -897,10 +897,13 @@ impl<'a> Printer<'a> {
                 // STRUCTURE: it puts each continuation directly in the outer group, so a
                 // break forced there breaks every operand, where the default's sub-group
                 // lets the continuation re-evaluate and stay flat.
-                // TODO: fold into `Printer::build_binary_chain_doc` — the group-structure
-                // difference this builder keeps no longer shows in any output the suites
-                // reach; the `(expr)!` caller (`build_expression_doc_with_indent_on_break`)
-                // has not been measured.
+                // TODO: fold into `Printer::build_binary_chain_doc`. A comment-free chain
+                // prints the same through either, here and in the `(expr)!` caller
+                // (`build_expression_doc_with_indent_on_break`); what is left is the
+                // commented chain, whose group this builder closes before the chain hoists
+                // a stripped shell's leading run, so an own-line block there
+                // (`f((/* c */⏎a || b) && c)`) joins the chain's line where the shared
+                // builder keeps the break.
                 self.build_binary_chain_doc_indented(binary, expr.span)
             }
             ExpressionKind::ConditionalExpression(cond) => {
@@ -2218,27 +2221,9 @@ impl<'a> Printer<'a> {
         operands: &mut DocBuf,
         operators: &mut OperatorBuf,
     ) {
-        // Down the left side while it flattens (`flattenable_left`, shared with
-        // `collect_binary_chain_with_spans`), without recursing — the walk order
-        // `collect_binary_chain_with_spans` states; otherwise the left operand is built with
+        // Down the left side while it flattens; otherwise the left operand is built with
         // parens if needed.
-        let mut spine: SmallVec<[&BinaryExpression; 8]> = smallvec![expr];
-        let mut node = expr;
-        // Whether a link above has walked the chain's region, which covers every link
-        // below it ([`Self::mark_relational_chain_region`]).
-        let mut chain_region_walked = false;
-        loop {
-            self.mark_dividend_tail(node);
-            self.withhold_clarity_pairs_behind_region_close(node);
-            if !chain_region_walked {
-                chain_region_walked = self.mark_relational_chain_region(node);
-            }
-            let Some(left_binary) = self.flattenable_left(node) else {
-                break;
-            };
-            spine.push(left_binary);
-            node = left_binary;
-        }
+        let (spine, node) = self.binary_left_spine(expr);
         operands.push(self.build_binary_operand_doc(
             self.view.expr(node.left),
             node.operator,

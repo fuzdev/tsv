@@ -1582,6 +1582,40 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// The flattened left spine of `expr`'s chain, outermost first (`expr` itself the first),
+    /// and its innermost binary — the one whose left operand opens the chain. Each binary's
+    /// own marks are made on the way down, so a collector owes the rest in this order: the
+    /// leftmost operand, then each binary's operator and right side, innermost first — the
+    /// order a recursion down the left visits them in.
+    ///
+    /// Walked down without recursing: the chain's length is bounded only by `SPINE_LIMIT`,
+    /// so a recursion per link would spend a frame per operator.
+    pub(super) fn binary_left_spine<'e>(
+        &'e self,
+        expr: &'e ast::BinaryExpression,
+    ) -> (
+        SmallVec<[&'e ast::BinaryExpression; 8]>,
+        &'e ast::BinaryExpression,
+    ) {
+        let mut spine = smallvec![expr];
+        let mut node = expr;
+        // Whether a link above has walked the chain's region, which covers every link
+        // below it ([`Self::mark_relational_chain_region`]).
+        let mut chain_region_walked = false;
+        loop {
+            self.mark_dividend_tail(node);
+            self.withhold_clarity_pairs_behind_region_close(node);
+            if !chain_region_walked {
+                chain_region_walked = self.mark_relational_chain_region(node);
+            }
+            let Some(left_binary) = self.flattenable_left(node) else {
+                return (spine, node);
+            };
+            spine.push(left_binary);
+            node = left_binary;
+        }
+    }
+
     /// Collect all operands (with spans) and operators from a chain of binary expressions
     ///
     /// Uses `should_flatten()` to determine which operators can be chained together.
@@ -1599,28 +1633,7 @@ impl<'a> Printer<'a> {
         chain_start: u32,
         ends_chain: bool,
     ) {
-        // The flattened left spine, walked down without recursing — the chain's length is
-        // bounded only by `SPINE_LIMIT`, so a recursion per link would spend a frame per
-        // operator: each binary's own marks in spine order, outermost first, then the
-        // leftmost operand, then each binary's operator and right side, innermost first —
-        // the order a recursion down the left visits them in.
-        let mut spine: SmallVec<[&ast::BinaryExpression; 8]> = smallvec![expr];
-        let mut node = expr;
-        // Whether a link above has walked the chain's region, which covers every link
-        // below it ([`Self::mark_relational_chain_region`]).
-        let mut chain_region_walked = false;
-        loop {
-            self.mark_dividend_tail(node);
-            self.withhold_clarity_pairs_behind_region_close(node);
-            if !chain_region_walked {
-                chain_region_walked = self.mark_relational_chain_region(node);
-            }
-            let Some(left_binary) = self.flattenable_left(node) else {
-                break;
-            };
-            spine.push(left_binary);
-            node = left_binary;
-        }
+        let (spine, node) = self.binary_left_spine(expr);
         let left = self.view.expr(node.left);
         // The LEFTMOST operand — the first one the collector pushes — takes the erased-paren
         // freeze over the chain's leading region, which the chain itself emits
