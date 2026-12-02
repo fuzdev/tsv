@@ -16,7 +16,7 @@ docs.fuz.dev css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 earbetter svelte match=33 known=11 partial=0 unknown=0 errors=0 expected_errors=0
 earbetter typescript match=25 known=1 partial=0 unknown=0 errors=0 expected_errors=0
 earbetter css match=2 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-flowbite-svelte svelte match=166 known=17 partial=0 unknown=0 errors=0 expected_errors=0
+flowbite-svelte svelte match=167 known=16 partial=0 unknown=0 errors=0 expected_errors=0
 flowbite-svelte typescript match=176 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_app svelte match=34 known=3 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_app typescript match=881 known=0 partial=0 unknown=1 errors=0 expected_errors=0

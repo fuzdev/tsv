@@ -1314,10 +1314,11 @@ impl TagFacts {
     /// `crate::html::collapses_child_whitespace` — a whitespace-collapsing container (`<table>`,
     /// `<select>`, …) whose inter-sibling whitespace the compiler removes entirely.
     const WS_COLLAPSING: u16 = 1 << 10;
-    /// `crate::html::is_line_break_element` (`<br>` alone — the element that IS a rendered line
-    /// break). Deliberately narrower than [`VOID`](Self::VOID): the other void elements render
-    /// inline, so a `<img>`/`<input>`/`<wbr>` flows where a `<br>` owns its line.
-    const LINE_BREAK: u16 = 1 << 11;
+    /// `crate::html::is_line_holding_element` (`<br>`, which IS a rendered line break, and
+    /// `<source>` / `<track>`, which render nothing). Deliberately narrower than
+    /// [`VOID`](Self::VOID): the other void elements render inline, so a
+    /// `<img>`/`<input>`/`<wbr>` flows where a `<br>` owns its line.
+    const HOLDS_LINE: u16 = 1 << 11;
 
     /// [`TagFacts::compute`] for `tag_name`, a slice of `source`, answered from a per-thread memo
     /// when the name was seen before.
@@ -1393,8 +1394,8 @@ impl TagFacts {
         if tag_name.starts_with('!') {
             bits |= Self::DECLARATION;
         }
-        if crate::html::is_line_break_element(tag_name) {
-            bits |= Self::LINE_BREAK;
+        if crate::html::is_line_holding_element(tag_name) {
+            bits |= Self::HOLDS_LINE;
         }
         Self(bits)
     }
@@ -1444,8 +1445,8 @@ impl TagFacts {
     pub(crate) fn is_declaration(self) -> bool {
         self.0 & Self::DECLARATION != 0
     }
-    pub(crate) fn is_line_break(self) -> bool {
-        self.0 & Self::LINE_BREAK != 0
+    pub(crate) fn holds_line(self) -> bool {
+        self.0 & Self::HOLDS_LINE != 0
     }
 }
 
@@ -2686,9 +2687,12 @@ mod tests {
             "pre",
             "hr",
             "blockquote",
-            // void members (incl. the case-insensitive !doctype family; wbr is the line-break
+            // void members (incl. the case-insensitive !doctype family; wbr is the line-holding
             // bit's decided-against near-miss — a break OPPORTUNITY, so it flows)
             "br",
+            "source",
+            "track",
+            "Source",
             "img",
             "input",
             "wbr",
@@ -2797,9 +2801,9 @@ mod tests {
                 "declaration: {tag:?}"
             );
             assert_eq!(
-                facts.is_line_break(),
-                crate::html::is_line_break_element(tag),
-                "line break: {tag:?}"
+                facts.holds_line(),
+                crate::html::is_line_holding_element(tag),
+                "holds its line: {tag:?}"
             );
         }
     }

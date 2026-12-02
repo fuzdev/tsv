@@ -1479,17 +1479,20 @@ impl<'a> Printer<'a> {
     /// - a **comment**, whose authored position is authorship — folding one into a text fill
     ///   would relocate it across a semantic boundary (§Comment Position Philosophy);
     /// - a **`<br>`**, which IS a rendered line break, so the source newline beside it mirrors
-    ///   the render rather than spelling a space — the one licence this rule runs on. It is
+    ///   the render rather than spelling a space — the licence this rule runs on. It is
     ///   line-owning exactly as a comment is: it BOUNDS the run without sterilizing it (the runs
     ///   on either side still flow), and its space spelling stays as authored (`text <br /> text`
     ///   is never forced open). Prettier holds it too, so this is parity
     ///   (`elements/void_br_newline`; the bounding control is in
-    ///   `inline_sibling_newline_flow_prettier_divergence`). The other void elements (`<img>`,
-    ///   `<input>`, …) render inline and flow like any inline element — `<wbr>` included: the
-    ///   spec calls it a line break *opportunity*, a hint inside prose rather than a break, and
-    ///   prettier formats it exactly as it formats a `<span>` in these shapes (so its flowing is
-    ///   an instance of the cataloged inline-flow divergence, not a class of its own). The class
-    ///   is [`crate::html::is_line_break_element`], packed as `TagFacts::is_line_break`;
+    ///   `inline_sibling_newline_flow_prettier_divergence`). A **`<source>`** or **`<track>`**
+    ///   holds its line the same way, and as parity (`elements/void_media_newline`): it renders
+    ///   nothing, so the newline beside it spells no rendered space either. The other void
+    ///   elements (`<img>`, `<input>`, …) render inline and flow like any inline element —
+    ///   `<wbr>` included: the spec calls it a line break *opportunity*, a hint inside prose
+    ///   rather than a break, and prettier formats it exactly as it formats a `<span>` in these
+    ///   shapes (so its flowing is an instance of the cataloged inline-flow divergence, not a
+    ///   class of its own). The class is [`crate::html::is_line_holding_element`], packed as
+    ///   `TagFacts::holds_line`;
     /// - a **block element**, which owns its own line via `handle_block_child`;
     /// - a **blank line** (2+ newlines), a Tier-2 authoring signal, screened by the callers;
     /// - a **control-flow block** (`{#if}` / `{#each}` / `{#key}` / `{#await}` / `{#snippet}`),
@@ -1528,11 +1531,11 @@ impl<'a> Printer<'a> {
             FragmentNode::ExpressionTag(_)
             | FragmentNode::RenderTag(_)
             | FragmentNode::HtmlTag(_) => true,
-            // A `<br>` is a rendered line break — line-owning, like a comment (the doc comment's
-            // second exclusion). The class argument lives on `crate::html::is_line_break_element`;
-            // it is deliberately narrower than `TagFacts::is_void` — the other void elements
-            // render inline.
-            FragmentNode::Element(el) if el.facts.is_line_break() => false,
+            // A `<br>` is a rendered line break, a `<source>` / `<track>` renders nothing —
+            // line-owning, like a comment (the doc comment's second exclusion). The class
+            // argument lives on `crate::html::is_line_holding_element`; it is deliberately
+            // narrower than `TagFacts::is_void` — the other void elements render inline.
+            FragmentNode::Element(el) if el.facts.holds_line() => false,
             // An inline element/component flows; a block one owns its line — asked by position,
             // so a global `svelte:*` element glued to content on both sides flows as the inline
             // element it lays out as (`is_glued_global_element`).

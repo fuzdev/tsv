@@ -205,10 +205,14 @@ pub(crate) fn is_void_element(tag_name: &str) -> bool {
     shape_admits(&VOID_SHAPE, tag_name) && void_set_contains(tag_name)
 }
 
-/// Whether this element IS a rendered line break — `<br>` alone. The [spec][br] says it
-/// outright: the element "represents a line break", to "be used only for line breaks that are
-/// actually part of the content, as in poems or addresses" — so the break is authored CONTENT,
-/// not layout.
+/// Whether an authored newline beside this element holds, so the element owns its line:
+/// `<br>`, `<source>` and `<track>` — where the newline is not a spelling of a rendered space.
+///
+/// - `<br>` IS a rendered line break. The [spec][br] says it outright: the element "represents
+///   a line break", to "be used only for line breaks that are actually part of the content, as
+///   in poems or addresses" — so the break is authored CONTENT, not layout.
+/// - `<source>` and `<track>` render nothing: they are data for the media element they sit in,
+///   and the spec says of [each][source] that it "does not represent anything on its own".
 ///
 /// Deliberately narrower than [`is_void_element`]: the other void elements (`<img>`,
 /// `<input>`, …) render inline, and prose reflows around them as around any inline element —
@@ -220,10 +224,11 @@ pub(crate) fn is_void_element(tag_name: &str) -> bool {
 /// exactly as it formats a `<span>` in the same shapes, and a `<br>` unlike either.
 ///
 /// [br]: https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-br-element
+/// [source]: https://html.spec.whatwg.org/multipage/embedded-content.html#the-source-element
 /// [wbr]: https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-wbr-element
 #[inline]
-pub(crate) fn is_line_break_element(tag_name: &str) -> bool {
-    tag_name == "br"
+pub(crate) fn is_line_holding_element(tag_name: &str) -> bool {
+    matches!(tag_name, "br" | "source" | "track")
 }
 
 /// Whether inter-sibling whitespace inside this element is removed **entirely** by Svelte's
@@ -408,17 +413,21 @@ mod tests {
     }
 
     #[test]
-    fn test_is_line_break_element() {
-        assert!(is_line_break_element("br"));
+    fn test_is_line_holding_element() {
+        assert!(is_line_holding_element("br"));
+        // These render nothing.
+        assert!(is_line_holding_element("source"));
+        assert!(is_line_holding_element("track"));
         // Narrower than void: the other void elements render inline.
-        assert!(!is_line_break_element("img"));
-        assert!(!is_line_break_element("input"));
-        assert!(!is_line_break_element("hr"));
+        assert!(!is_line_holding_element("img"));
+        assert!(!is_line_holding_element("input"));
+        assert!(!is_line_holding_element("hr"));
         // A line break OPPORTUNITY, not a break — it reflows with the prose around it.
-        assert!(!is_line_break_element("wbr"));
+        assert!(!is_line_holding_element("wbr"));
         // Case-sensitive like the other regular-element predicates.
-        assert!(!is_line_break_element("BR"));
-        assert!(!is_line_break_element("div"));
+        assert!(!is_line_holding_element("BR"));
+        assert!(!is_line_holding_element("Source"));
+        assert!(!is_line_holding_element("div"));
     }
 
     #[test]
