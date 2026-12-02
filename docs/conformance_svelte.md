@@ -1499,6 +1499,12 @@ them reads as another program —
   and chains over a dynamic import to acorn-typescript. Claimed at the list's own level
   only: inside an index a dynamic import is the expression acorn-typescript reads
   (`a < b[import(c)] > d`, `f<A[B | import(c)]>(x)`), where tsc reads a generic call.
+  The claim covers the head tsc's import type reads — the group, if any, and the member
+  run behind it — and is the follower's to keep, as behind any name: an operator there
+  ends the region for both parsers (`n < import.meta.env.MIN || m > (k)`,
+  `n < import(c).then && m > (k)`), and so does a `,` behind a head with no group
+  (`f(n < import.meta.env.MIN, m > (k))`), which tsc's import type reads as the opening
+  of import attributes that close at no `>`.
 - **a second list behind a nested one** — `f<A<B><C>>(x)`, `f<A<B><C> + 1>(x)`.
   acorn-typescript reads an instantiation instantiated again; tsc rejects the first and
   reads a chain through a type assertion in the second, and the pair the printed chain

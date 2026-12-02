@@ -1355,7 +1355,7 @@ enum Frame {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Region {
     /// The type-argument list's own level. A head that runs to the end of its region — a
-    /// function type's return, a `keyof`'s operand, a leading-bar union — is settled by
+    /// function type's return, a leading-bar union — is settled by
     /// the closing-`>` scan, which finds that end and reads the follower past it.
     List,
     /// Inside an index, or a paren shell within one. The region ends at a delimiter and
@@ -1410,7 +1410,8 @@ enum OperandEnd {
     /// (`typeof x`), or one behind `readonly`. With the two import kinds below, the only
     /// operand a `<` opens an argument list of its own behind.
     Name,
-    /// An import type (`import('m').A`): a type name like any other, apart from the one
+    /// An import type (`import('m').A`), or a head tsc reads as one at the list's level
+    /// (`import(c).A`, `import.meta.a`): a type name like any other, apart from the one
     /// place the two parse oracles read it differently — a `<` past a line break, which
     /// acorn-typescript takes for its list and tsc does not.
     ImportName,
@@ -1430,8 +1431,7 @@ enum OperandEnd {
     /// stripping a shell inside (`(typeof (b))`, `((b).c)`) — and the printed `<` then
     /// opens the bare name's own list, which runs on to the region's close
     /// ([`broken_off_head_list_claims`] names the shapes); around other contents it keeps
-    /// the shell, or strips it from a head that claims the region by itself (`(-1)`,
-    /// `(keyof)`, `(import(c))`).
+    /// the shell, or strips it from a head that claims the region by itself (`(-1)`).
     ///
     /// Deciding which contents print as what would mean reading the printer's paren
     /// rules from here, and a region read wrongly is a chain one parser reads as another
@@ -2661,21 +2661,25 @@ fn type_operator_grade(
     }
 
     match op {
-        // acorn speculatively parses ANY type operand (`p < keyof - 1 > `t`` and
-        // `p < unique [0] > (t, u)` are instantiations), so once an operand can start,
-        // only the closing-`>` scan decides. Inside a nested region there is no such
-        // scan and the keyword is as readily a callee (`b[keyof(c, d)]`), so the operand
-        // is graded like any other.
+        // The operand is any type, and it is graded like any other operand, in either
+        // region: tsc parses each argument with `parseType` and then needs the list's `,`
+        // or `>` next, and acorn-typescript's speculative parse fails in the same place.
+        // So the type the keyword could begin ends where the type grammar stops, and the
+        // token there decides — `p < keyof - 1 > `t`` and `p < unique [0] > (t, u)` are
+        // instantiations, while `n < unique(xs).length && m > (k)` and
+        // `n < unique - 1 && m > (k)` are comparisons. Inside a nested region the keyword
+        // is as readily a callee (`b[keyof(c, d)]`), which the same grade answers.
         TypeOperator::Keyof | TypeOperator::Unique => {
             if !can_start_type_operand(bytes, after_kw) {
                 return HeadGrade::Decided(false);
             }
-            match region {
-                Region::List => {
-                    HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, kw_start, scan))
-                }
-                Region::Nested => HeadGrade::Prefix(after_kw),
+            // A lone bar behind the keyword is no union of the operand's: the operator
+            // takes a type below the union level, so the member behind the bar is what
+            // the grade reads (`n < keyof | T && m > (k)` is a comparison).
+            if matches!(bytes.get(after_kw), Some(b'|' | b'&')) {
+                return HeadGrade::prefix(bytes, after_kw + 1);
             }
+            HeadGrade::Prefix(after_kw)
         }
 
         // The operand is an entity name (`x`, `Ns.x`) or an `import('m')` head with a
@@ -2708,6 +2712,12 @@ fn type_operator_grade(
                         None => return HeadGrade::Decided(false),
                     }
                 } else {
+                    // A group-less head is the meta-property's (`typeof import.meta.url`),
+                    // and a `,` behind it ends the list for neither parser
+                    // ([`check_identifier_type_arg_pattern`]).
+                    if region == Region::List && import_meta_run_meets_comma(bytes, head_end) {
+                        return HeadGrade::Decided(false);
+                    }
                     head_end
                 }
             } else {
@@ -2884,21 +2894,23 @@ enum WordHead {
 ///
 /// Leading keywords that introduce a *non-reference* type are handled first:
 /// - `import('m').T` — an import type: the specifier's group, then a qualified tail, and
-///   a name like any other from there. An `import` with no `(` behind it is the
-///   meta-property's head or nothing at all, never a type.
+///   a name like any other from there.
 ///
 ///   A specifier that is no STRING literal is where the two parse oracles part, as they
-///   do on the non-null `!` ([`TypeArgScan`]): tsc's import type takes any type there and
-///   leaves the string rule to its checker, while acorn-typescript's takes a string alone
-///   and reads everything else as a dynamic import in a comparison: `f<import(c)>(x)`
-///   and `a < b | import(c)[K] > (d)` are generic calls to the compiler and chains to
-///   acorn-typescript, and no printed form keeps both readings. So at the list's own
-///   level such a head keeps the region CLAIMED wherever the closing-`>` scan finds its
-///   end — the meta-property's head (`import.meta`) with it — and the type parse rejects
-///   the specifier; where the follower refuses the list the chain is every parser's
-///   (`a < import(b) > c`). The reading of the PRINTED form, which answers for the
-///   compiler too, makes the same list-level claim over every import head, so a chain
-///   takes its pair (`(a < import(b)) > c`).
+///   do on the non-null `!` ([`TypeArgScan`]): tsc's import type takes any type there —
+///   and a missing `(` too, so the meta-property's head (`import.meta`) is one to it —
+///   leaving the rest to its diagnostics, while acorn-typescript's takes a string alone
+///   and reads everything else as a dynamic import or a meta-property in a comparison:
+///   `f<import(c)>(x)` and `a < b | import(c)[K] > (d)` are generic calls to the compiler
+///   and chains to acorn-typescript, and no printed form keeps both readings. So at the
+///   list's own level every import head is the operand tsc reads — the group, if any,
+///   then the member run — and the token behind it decides as it does behind any name:
+///   where the follower keeps the region claimed the type parse rejects the specifier,
+///   and where it refuses the list (`n < import.meta.env.MIN || m > (k)`,
+///   `n < import(x).then && m > (k)`, `a < import(b) > c`) the chain is every parser's.
+///   A group-less head ahead of a `,` is a comparison to both
+///   ([`import_meta_run_meets_comma`]). Inside an index such a head is the expression it
+///   looks like.
 /// - `new (…) => R` / `abstract new (…) => R`, each also generic (`new <T>(…) => R`) — a
 ///   construct-signature type; the `(…) =>` shape distinguishes it from a `new Foo()`
 ///   value expression (which stays a comparison). At the list's level the closing-`>`
@@ -2936,34 +2948,32 @@ fn check_identifier_type_arg_pattern(
     // the construct shape so `f<new B()>(x)` and `a < new B() > (c)` stay comparisons.
     match &bytes[pos..end] {
         b"import" => {
-            // The reading of the printed form answers for tsc too, whose import type takes
-            // any specifier and whose list parse then claims whatever follows it: at the
-            // list's own level it keeps the claim the closing-`>` scan makes.
-            if !scan.reads_source_as_written() && region == Region::List {
-                return HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, pos, scan));
-            }
             let paren = skip_whitespace_and_comments(bytes, end);
-            let is_import_type = bytes.get(paren) == Some(&b'(')
+            let group_close = if bytes.get(paren) == Some(&b'(') {
+                match matching_delimiter_close(bytes, paren) {
+                    Some(close) => Some(close),
+                    None => return HeadGrade::Decided(false),
+                }
+            } else {
+                None
+            };
+            let is_import_type = group_close.is_some()
                 && matches!(
                     bytes.get(skip_whitespace_and_comments(bytes, paren + 1)),
                     Some(b'\'' | b'"')
                 );
-            if !is_import_type {
-                // A dynamic import (`import(c)`), the meta-property's head (`import.meta`),
-                // or nothing at all. Inside an index it is the expression it looks like; at
-                // the list's own level the region stays claimed wherever it closes, as
-                // tsc's import type claims it, and the type parse rejects it.
-                return HeadGrade::Decided(
-                    region == Region::List && scan_for_closing_angle_bracket(bytes, pos, scan),
-                );
+            // A dynamic import (`import(c)`), the meta-property's head (`import.meta`), or
+            // nothing at all: inside an index, the expression it looks like.
+            if !is_import_type && region == Region::Nested {
+                return HeadGrade::Decided(false);
             }
-            return matching_delimiter_close(bytes, paren).map_or(
-                HeadGrade::Decided(false),
-                |close| HeadGrade::Operand {
-                    end: skip_qualified_tail(bytes, close + 1),
-                    kind: OperandEnd::ImportName,
-                },
-            );
+            if group_close.is_none() && import_meta_run_meets_comma(bytes, end) {
+                return HeadGrade::Decided(false);
+            }
+            return HeadGrade::Operand {
+                end: skip_qualified_tail(bytes, group_close.map_or(end, |close| close + 1)),
+                kind: OperandEnd::ImportName,
+            };
         }
         b"new" => {
             return match (construct_type_arrow_end(bytes, pos), region) {
@@ -3166,12 +3176,25 @@ fn skip_qualified_tail(bytes: &[u8], after_head: usize) -> usize {
     }
 }
 
+/// Whether a GROUP-LESS `import` head, whose keyword ends at `keyword_end`, is followed by
+/// a `,` past its member run (`import.meta.env.MIN,`).
+///
+/// tsc's import type takes such a head too, the specifier's `(` missing, and reads a `,`
+/// behind its type as the opening of import attributes — a parse that reaches no `>` of
+/// the list's, so the speculation rolls back and the `<` is the less-than operator, as it
+/// is to acorn-typescript (`f(n < import.meta.env.MIN, m > (k))`). Behind a head with its
+/// `(` group the `,` separates the list's arguments, and the claim stands.
+fn import_meta_run_meets_comma(bytes: &[u8], keyword_end: usize) -> bool {
+    let tail = skip_qualified_tail(bytes, keyword_end);
+    bytes.get(skip_whitespace_and_comments(bytes, tail)) == Some(&b',')
+}
+
 /// Whether the token at `pos` can BEGIN a type — the same head classes
 /// [`Parser::is_type_arguments_start`]'s own dispatch admits: an identifier or keyword,
-/// a group or literal opener, a leading `|`/`&`, or a numeric sign or point. The
-/// `keyof`/`unique` arm peeks this to tell `f<keyof U>()` (an operand follows — the
-/// closing-`>` scan decides) from `p < keyof ? q : r` (no operand can start at `?`, so
-/// `keyof` is an ordinary value name and nothing can commit).
+/// a group or literal opener, a lone leading `|`/`&`, or a numeric sign or point. The
+/// `keyof`/`unique` arm peeks this to tell `f<keyof U>()` (an operand follows, graded like
+/// any other) from `p < keyof ? q : r` (no operand can start at `?`, so `keyof` is an
+/// ordinary value name and nothing can commit).
 ///
 /// ⚠️ The class must stay the dispatch's own. A head admitted there and refused here
 /// reads the same literal two ways, and the second reading is silent: it was what left
@@ -3182,7 +3205,10 @@ fn skip_qualified_tail(bytes: &[u8], after_head: usize) -> usize {
 /// reading.
 fn can_start_type_operand(bytes: &[u8], pos: usize) -> bool {
     match bytes.get(pos) {
-        Some(b'(' | b'<' | b'{' | b'[' | b'\'' | b'"' | b'`' | b'|' | b'&') => true,
+        Some(b'(' | b'<' | b'{' | b'[' | b'\'' | b'"' | b'`') => true,
+        // A lone bar only: `||`, `&&`, `|=` and `&=` are operators of the expression the
+        // keyword is a value name in (`n < unique && m > (k)`).
+        Some(b'|' | b'&') => !matches!(bytes.get(pos + 1), Some(b'|' | b'&' | b'=')),
         Some(_) => numeric_literal_starts_at(bytes, pos) || identifier_starts_at(bytes, pos),
         None => false,
     }
