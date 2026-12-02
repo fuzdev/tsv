@@ -39,9 +39,9 @@ spells that closer:
 - the block heads drop their `}` to base whatever broke the head
   ([§Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks);
   [condition_breaking_comment](../../../blocks/if/condition_breaking_comment_prettier_divergence/)
-  is that shape's own fixture), and the `{#each}` **key** is a head of its own inside the
-  head: its `)` drops the same way and the tag's `}` continues on that line, and the construct
-  goes multiline for a broken key exactly as for a broken head expression — the two `{#each}`
+  is that shape's own fixture), and the `{#each}` **key** opens
+  parens of its own inside the head: its `)` drops to base whatever the key is and the tag's `}`
+  continues on that line, and the construct goes multiline for a broken key exactly as for a broken head expression — the two `{#each}`
   cases here are the same shape asked of the head and of its key
   ([each/key_long](../../../blocks/each/key_long_prettier_divergence/));
 - a directive value that block-wraps (`bind:` always; `class:`, `use:` and `on:` whenever the

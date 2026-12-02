@@ -1346,9 +1346,8 @@ pub fn build_bare_sequence_operand_docs(
 /// The comment-broken layout of a Svelte **block binding pattern** (`{#each … as P}`,
 /// `{#await … then P}`, `{:then P}`, `{:catch P}`), in the caller's arena — `Some` exactly when
 /// a comment in `pattern` breaks its TypeScript twin (`const P = x`) open: then the twin's
-/// expanded object or array pattern, `: T` tail included. `None` for every other pattern, which
-/// the host keeps on one line — at any width, and whatever it nests, as prettier-plugin-svelte
-/// keeps these heads.
+/// expanded object or array pattern, `: T` tail included. `None` for every other pattern, whose
+/// layout is the host's own.
 pub fn build_block_pattern_broken_doc(
     arena: &DocArena,
     pattern: &Expression,

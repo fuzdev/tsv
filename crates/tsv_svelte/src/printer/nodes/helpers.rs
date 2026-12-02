@@ -11,9 +11,27 @@ use smallvec::{SmallVec, smallvec};
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 use tsv_lang::source_scan::find_char_skipping_comments;
-use tsv_lang::{Comment, Span};
+use tsv_lang::{Comment, EmbedContext, RootChain, Span};
 use tsv_ts::ast::AstView;
 use tsv_ts::ast::{Expression, ExpressionKind};
+
+/// How a block's binding pattern lays out where no comment breaks it
+/// ([`Printer::build_block_pattern_doc`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum PatternLayout {
+    /// One line at any width, as prettier-plugin-svelte keeps every block pattern: an
+    /// `{#await}` block's bindings, and an `{#each}` head that may not wrap.
+    Inline,
+    /// A pattern over printWidth breaks one entry per line — an `{#each}` head's.
+    Breakable,
+}
+
+/// Which delimiters a pattern wears ([`Printer::pattern_can_open`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PatternDelims {
+    Braces,
+    Brackets,
+}
 
 /// What a block head's own syntax prints right after its expression — the question the
 /// instantiation pair asks of the host ([`Printer::build_expression_doc_for_block`]).
@@ -423,15 +441,15 @@ impl<'a> Printer<'a> {
     /// keeping each comment on the side of the delimiter the author wrote it: comments
     /// before `delim` trail the left piece, comments after lead the right piece — so an
     /// association like `a /* c */ = 1` (comment on the binding) is never flipped onto the
-    /// value. `delim_text` is the rendered separator (`", "`, `": "`, `" = "`). Falls back
-    /// to the bare separator when the delimiter isn't found (defensive — the parser
-    /// guarantees one in every gap this is called on).
+    /// value. `delim_doc` is the rendered separator (`", "` or a breakable comma, `": "`,
+    /// `" = "`). Falls back to the bare separator when the delimiter isn't found (defensive —
+    /// the parser guarantees one in every gap this is called on).
     fn build_pattern_delim_gap(
         &self,
         left_end: u32,
         right_start: u32,
         delim: u8,
-        delim_text: &'static str,
+        delim_doc: DocId,
     ) -> DocId {
         let d = self.d();
         match find_char_skipping_comments(
@@ -444,9 +462,9 @@ impl<'a> Printer<'a> {
                 let pos = pos as u32;
                 let before = self.build_pattern_trailing_comments(left_end, pos);
                 let after = self.build_pattern_leading_comments(pos + 1, right_start);
-                d.concat(&[before, d.text(delim_text), after])
+                d.concat(&[before, delim_doc, after])
             }
-            None => d.text(delim_text),
+            None => delim_doc,
         }
     }
 
@@ -461,11 +479,20 @@ impl<'a> Printer<'a> {
     /// the whole pattern to the twin's layout, [`Self::build_block_pattern_doc`]), so there
     /// is no own-line share to split off, and one run is what lets each comment take its
     /// separator from the one before it.
-    fn build_rest_pattern_doc(&self, rest_span_start: u32, argument: &Expression) -> DocId {
+    fn build_rest_pattern_doc(
+        &self,
+        rest_span_start: u32,
+        argument: &Expression,
+        layout: PatternLayout,
+    ) -> DocId {
         let d = self.d();
         let dots_end = rest_span_start + 3; // past "..."
         let lead = self.build_pattern_leading_comments(dots_end, argument.span().start);
-        d.concat(&[d.text("..."), lead, self.build_pattern_doc(argument)])
+        d.concat(&[
+            d.text("..."),
+            lead,
+            self.build_pattern_doc(argument, layout),
+        ])
     }
 
     /// Build a property key for a non-shorthand object-pattern property, returning
@@ -529,16 +556,18 @@ impl<'a> Printer<'a> {
         key: &Expression,
         value: &Expression,
         prop_start: u32,
+        layout: PatternLayout,
     ) -> DocId {
         let d = self.d();
         if shorthand {
-            self.build_pattern_doc(value)
+            self.build_pattern_doc(value, layout)
         } else {
             let value_start = value.span().start;
             let (key_doc, key_region_end) =
                 self.build_pattern_key_doc(computed, key, prop_start, value_start);
-            let colon_gap = self.build_pattern_delim_gap(key_region_end, value_start, b':', ": ");
-            d.concat(&[key_doc, colon_gap, self.build_pattern_doc(value)])
+            let colon = d.text(": ");
+            let colon_gap = self.build_pattern_delim_gap(key_region_end, value_start, b':', colon);
+            d.concat(&[key_doc, colon_gap, self.build_pattern_doc(value, layout)])
         }
     }
 
@@ -546,6 +575,7 @@ impl<'a> Printer<'a> {
     fn build_object_pattern_property_doc(
         &self,
         prop: &tsv_ts::ast::ObjectPatternProperty,
+        layout: PatternLayout,
     ) -> DocId {
         match prop {
             tsv_ts::ast::ObjectPatternProperty::Property(p) => self.build_pattern_property_kv(
@@ -554,9 +584,10 @@ impl<'a> Printer<'a> {
                 self.view.expr(p.key),
                 self.view.expr(p.value),
                 p.span.start,
+                layout,
             ),
             tsv_ts::ast::ObjectPatternProperty::RestElement(r) => {
-                self.build_rest_pattern_doc(r.span.start, self.view.expr(r.argument))
+                self.build_rest_pattern_doc(r.span.start, self.view.expr(r.argument), layout)
             }
         }
     }
@@ -564,7 +595,11 @@ impl<'a> Printer<'a> {
     /// Property dispatcher for an `ObjectExpression` reached as an assignment-pattern
     /// **default value** (`{ a = { b: /* c */ 1 } }`). Same shape as the binding
     /// dispatcher; only the enum (`ObjectProperty` / `SpreadElement`) differs.
-    fn build_object_expr_property_doc(&self, prop: &tsv_ts::ast::ObjectProperty) -> DocId {
+    fn build_object_expr_property_doc(
+        &self,
+        prop: &tsv_ts::ast::ObjectProperty,
+        layout: PatternLayout,
+    ) -> DocId {
         match prop {
             tsv_ts::ast::ObjectProperty::Property(p) => self.build_pattern_property_kv(
                 p.shorthand,
@@ -572,10 +607,75 @@ impl<'a> Printer<'a> {
                 self.view.expr(p.key),
                 self.view.expr(p.value),
                 p.span.start,
+                layout,
             ),
             tsv_ts::ast::ObjectProperty::SpreadElement(s) => {
-                self.build_rest_pattern_doc(s.span.start, self.view.expr(s.argument))
+                self.build_rest_pattern_doc(s.span.start, self.view.expr(s.argument), layout)
             }
+        }
+    }
+
+    /// Whether a pattern's own delimiters may open under `layout`, given its entries' built docs
+    /// (`count` of them, an array's holes included) — the one answer for a pattern and for
+    /// every pattern or object / array default nested in one.
+    ///
+    /// - Two entries or more open.
+    /// - A lone object entry opens its braces only where something inside it could break (a
+    ///   nested pattern that can open, a breakable default), so the braces open ahead of it;
+    ///   with nothing to break (`{ a }`, `{ ...a }`, `{ a: b }`, `{ a = 1 }`) opening would only
+    ///   move the one name, and the head expression gives instead.
+    /// - A lone array element never opens its brackets: the element breaks inside them
+    ///   (`[{⏎…⏎}]`).
+    /// - An entry that is broken at any width (a default's block body) opens nothing around it:
+    ///   the forced break is the entry's own, and the delimiters it sits in stay shut.
+    fn pattern_can_open(
+        &self,
+        layout: PatternLayout,
+        delims: PatternDelims,
+        count: usize,
+        mut entries: impl Iterator<Item = DocId> + Clone,
+    ) -> bool {
+        let d = self.d();
+        let admits = match (layout, count, delims) {
+            (PatternLayout::Inline, ..) | (_, 0, _) | (_, 1, PatternDelims::Brackets) => false,
+            (_, 1, PatternDelims::Braces) => entries.clone().any(|doc| d.can_break(doc)),
+            _ => true,
+        };
+        admits && !entries.any(|doc| d.will_break(doc))
+    }
+
+    /// Close a pattern's delimiters around `parts` — the opening token, the padding and the
+    /// entries — with its `: T` tail behind them, and group the result where the delimiters may
+    /// open, so each pattern answers for its own width. The tail is inside that group: the
+    /// pattern opens ahead of a type literal in it.
+    fn close_pattern_delims(
+        &self,
+        mut parts: DocBuf,
+        pad: Option<DocId>,
+        close: &'static str,
+        tail: Option<DocId>,
+        opens: bool,
+    ) -> DocId {
+        let d = self.d();
+        if opens {
+            let entries = d.indent(d.concat(&parts[1..]));
+            parts.truncate(1);
+            parts.push(entries);
+        }
+        parts.extend(pad);
+        parts.push(d.text(close));
+        parts.extend(tail);
+        let doc = d.concat(&parts);
+        if opens { d.group(doc) } else { doc }
+    }
+
+    /// The separator between two entries of a pattern whose delimiters may open, or may not.
+    fn pattern_comma(&self, opens: bool) -> DocId {
+        let d = self.d();
+        if opens {
+            d.concat(&[d.text(","), d.line()])
+        } else {
+            d.text(", ")
         }
     }
 
@@ -594,29 +694,40 @@ impl<'a> Printer<'a> {
         span_start: u32,
         span_end: u32,
         entries: &[(u32, u32, DocId)],
+        tail: Option<DocId>,
+        layout: PatternLayout,
     ) -> DocId {
         let d = self.d();
         let mut parts: DocBuf = smallvec![d.text("{")];
-        if entries.is_empty() {
+        let opens = self.pattern_can_open(
+            layout,
+            PatternDelims::Braces,
+            entries.len(),
+            entries.iter().map(|&(.., doc)| doc),
+        );
+        let pad = if entries.is_empty() {
             // Empty pattern stays tight (`{}`), but preserve a dangling comment.
             parts.push(self.build_pattern_leading_comments(span_start + 1, span_end - 1));
+            None
         } else {
-            parts.push(d.text(" "));
+            let pad = if opens { d.line() } else { d.text(" ") };
+            parts.push(pad);
+            let comma = self.pattern_comma(opens);
             let mut prev_end = span_start + 1; // past `{`
             for (i, &(estart, eend, edoc)) in entries.iter().enumerate() {
                 if i == 0 {
                     parts.push(self.build_pattern_leading_comments(prev_end, estart));
                 } else {
-                    parts.push(self.build_pattern_delim_gap(prev_end, estart, b',', ", "));
+                    parts.push(self.build_pattern_delim_gap(prev_end, estart, b',', comma));
                 }
                 parts.push(edoc);
                 prev_end = eend;
             }
             parts.push(self.build_pattern_trailing_comments(prev_end, span_end - 1));
-            parts.push(d.text(" "));
-        }
-        parts.push(d.text("}"));
-        self.claim_owned_leading_comment(d.concat(&parts), span_start)
+            Some(pad)
+        };
+        let doc = self.close_pattern_delims(parts, pad, "}", tail, opens);
+        self.claim_owned_leading_comment(doc, span_start)
     }
 
     /// Build comment-aware array brackets (`[ … ]`) — no bracket spacing in either
@@ -630,23 +741,39 @@ impl<'a> Printer<'a> {
         elements: &[Option<tsv_ts::ast::ExprId>],
         span_start: u32,
         span_end: u32,
+        tail: Option<DocId>,
+        layout: PatternLayout,
     ) -> DocId {
         let d = self.d();
+        // The elements first: whether the brackets may open is read off their docs.
+        let docs: SmallVec<[Option<DocId>; 8]> = elements
+            .iter()
+            .map(|elem| elem.map(|e| self.build_pattern_doc(self.view.expr(e), layout)))
+            .collect();
+        let opens = self.pattern_can_open(
+            layout,
+            PatternDelims::Brackets,
+            elements.len(),
+            docs.iter().copied().flatten(),
+        );
         let mut parts: DocBuf = smallvec![d.text("[")];
+        let pad = opens.then(|| d.softline());
+        parts.extend(pad);
+        let comma = self.pattern_comma(opens);
         let mut prev_end = span_start + 1; // past `[`
-        for (i, elem) in elements.iter().enumerate() {
+        for (i, (elem, doc)) in elements.iter().zip(&docs).enumerate() {
             let elem = elem.map(|e| self.view.expr(e));
             if i == 0 {
                 if let Some(e) = elem {
                     parts.push(self.build_pattern_leading_comments(prev_end, e.span().start));
                 }
             } else if let Some(e) = elem {
-                parts.push(self.build_pattern_delim_gap(prev_end, e.span().start, b',', ", "));
+                parts.push(self.build_pattern_delim_gap(prev_end, e.span().start, b',', comma));
             } else {
-                parts.push(d.text(", "));
+                parts.push(comma);
             }
-            if let Some(e) = elem {
-                parts.push(self.build_pattern_doc(e));
+            if let (Some(e), Some(doc)) = (elem, *doc) {
+                parts.push(doc);
                 // The element's PRINTED end: a rest's or a default value's stripped parens
                 // (`[b, ...(a /* c */)]`, `[a = (1 /* c */), b]`) are this gap's.
                 prev_end =
@@ -654,39 +781,31 @@ impl<'a> Printer<'a> {
             }
         }
         parts.push(self.build_pattern_trailing_comments(prev_end, span_end - 1));
-        parts.push(d.text("]"));
-        self.claim_owned_leading_comment(d.concat(&parts), span_start)
+        let doc = self.close_pattern_delims(parts, pad, "]", tail, opens);
+        self.claim_owned_leading_comment(doc, span_start)
     }
 
-    /// Append a destructuring pattern's `: T` tail (`{#each xs as { a }: T}`).
+    /// A destructuring pattern's `: T` tail (`{#each xs as { a }: T}`), printed behind its
+    /// closing delimiter.
     ///
     /// A binding **identifier** carries its annotation through the TypeScript
     /// pattern printer, which `build_pattern_doc`'s default arm routes to. A
     /// destructuring pattern does not: its braces/brackets are built here, on the
-    /// Svelte side's own comment-preserving path, so the tail has to be appended
+    /// Svelte side's own comment-preserving path, so the tail has to be built
     /// explicitly or it prints nowhere — and an annotation that prints nowhere is
     /// content loss on a format round-trip, not a formatting choice.
-    fn append_pattern_type_annotation(
-        &self,
-        pattern: DocId,
-        type_annotation: Option<&tsv_ts::ast::TSTypeAnnotation>,
-    ) -> DocId {
-        let Some(annotation) = type_annotation else {
-            return pattern;
-        };
-        let d = self.d();
-        let tail = tsv_ts::__private::build_type_annotation_doc(
-            d,
+    fn pattern_type_annotation_doc(&self, annotation: &tsv_ts::ast::TSTypeAnnotation) -> DocId {
+        tsv_ts::__private::build_type_annotation_doc(
+            self.d(),
             annotation,
             &self.ts_inputs(),
             self.embed,
-        );
-        d.concat(&[pattern, tail])
+        )
     }
 
     /// Build a **block binding pattern** — the `{#each … as P}`, `{#await … then P}`,
     /// `{:then P}` and `{:catch P}` binding — as a whole: the one entry the block builders
-    /// call, where [`Self::build_pattern_doc`] is the inline builder it recurses through.
+    /// call, where [`Self::build_pattern_doc`] is the builder it recurses through.
     ///
     /// **A block pattern lays out like its TypeScript twin wherever a comment breaks it.** A
     /// `//`, a multi-line block, or a block the author put on its own line opens the twin
@@ -694,15 +813,19 @@ impl<'a> Printer<'a> {
     /// way, through the twin's own builder
     /// (`tsv_ts::__private::build_block_pattern_broken_doc`), so the delimiter-line rule, the
     /// element-comma seam, the author blanks and the `: T` tail are the twin's by
-    /// construction. Every other pattern stays on one line — at any width, and whatever it
-    /// nests — which is how prettier-plugin-svelte keeps these heads, and is the one twin rule
-    /// the block pattern does not take (the declaration's nested-pattern break). See
+    /// construction. Every other pattern takes `layout`: one line at any width, or a break
+    /// where it does not fit. The one twin rule no block pattern takes is the declaration's
+    /// nested-pattern break — whatever it nests, a pattern that fits stays whole. See
     /// conformance_prettier_svelte.md §Svelte: destructuring binding-pattern comments.
     ///
     /// A caller whose layout depends on whether the pattern broke asks `will_break` of this
     /// doc before wrapping it — the `{#each}` clause rides inside an `if_break`, which
     /// `will_break` cannot see through.
-    pub(super) fn build_block_pattern_doc(&self, expr: &Expression) -> DocId {
+    pub(super) fn build_block_pattern_doc(
+        &self,
+        expr: &Expression,
+        layout: PatternLayout,
+    ) -> DocId {
         if matches!(
             expr.kind,
             ExpressionKind::ObjectPattern(_) | ExpressionKind::ArrayPattern(_)
@@ -717,12 +840,15 @@ impl<'a> Printer<'a> {
         ) {
             return doc;
         }
-        self.build_pattern_doc(expr)
+        self.build_pattern_doc(expr, layout)
     }
 
-    /// Build the **inline** layout of a pattern (destructuring context) — every block
-    /// pattern no comment breaks, reached through [`Self::build_block_pattern_doc`], and the
+    /// Build a pattern (destructuring context) no comment breaks — every block pattern's
+    /// ordinary layout, reached through [`Self::build_block_pattern_doc`], and the
     /// patterns and default values nested in one.
+    ///
+    /// Under [`PatternLayout::Breakable`] each pattern's delimiters may open where it does not
+    /// fit ([`Self::pattern_can_open`] says which), each pattern answering for its own width.
     ///
     /// Patterns use specific whitespace rules:
     /// - Object patterns: `{ a, b }` (inner-padded braces, `bracketSpacing: true`)
@@ -736,7 +862,7 @@ impl<'a> Printer<'a> {
     /// **Comments are preserved in place.** A single-line block comment in any position —
     /// after a brace/bracket, around a `,` / `:` / `=`, inside a property, before the close —
     /// is threaded through via `comments_to_emit_in_range` and kept where the author wrote
-    /// it, on the pattern's one line. A comment that breaks the twin (`const P = x`) never
+    /// it, beside its entry. A comment that breaks the twin (`const P = x`) never
     /// reaches here — a `//`, a multi-line block, an own-line block in a list gap or one that
     /// opens a default value: the caller hands the whole pattern to the twin's layout. An
     /// own-line block anywhere else (at a key's `:`, a default's `=`) collapses onto the
@@ -748,7 +874,7 @@ impl<'a> Printer<'a> {
     /// numeric form), where prettier-plugin-svelte preserves the author's source
     /// token — a separate deliberate divergence (see conformance_prettier_svelte.md §Svelte:
     /// destructuring literal normalization).
-    pub(super) fn build_pattern_doc(&self, expr: &Expression) -> DocId {
+    fn build_pattern_doc(&self, expr: &Expression, layout: PatternLayout) -> DocId {
         match &expr.kind {
             // Comments thread through every gap so a comment in any pattern position is
             // preserved in place — a `_svelte_prettier_divergence` from prettier-plugin-svelte,
@@ -776,11 +902,17 @@ impl<'a> Printer<'a> {
                             p.paren_interior(self.view),
                             p.value_end(self.view),
                         );
-                        (s.start, end, self.build_object_pattern_property_doc(p))
+                        (
+                            s.start,
+                            end,
+                            self.build_object_pattern_property_doc(p, layout),
+                        )
                     })
                     .collect();
-                let braces = self.build_object_braces(expr.span.start, expr.span.end, &entries);
-                self.append_pattern_type_annotation(braces, obj.type_annotation(self.view))
+                let tail = obj
+                    .type_annotation(self.view)
+                    .map(|t| self.pattern_type_annotation_doc(t));
+                self.build_object_braces(expr.span.start, expr.span.end, &entries, tail, layout)
             }
             ExpressionKind::ObjectExpression(obj) => {
                 let entries: SmallVec<[(u32, u32, DocId); 8]> = self
@@ -793,26 +925,32 @@ impl<'a> Printer<'a> {
                             p.paren_interior(self.view),
                             p.value_end(self.view),
                         );
-                        (s.start, end, self.build_object_expr_property_doc(p))
+                        (s.start, end, self.build_object_expr_property_doc(p, layout))
                     })
                     .collect();
-                self.build_object_braces(expr.span.start, expr.span.end, &entries)
+                self.build_object_braces(expr.span.start, expr.span.end, &entries, None, layout)
             }
             ExpressionKind::ArrayPattern(arr) => {
-                let brackets = self.build_array_brackets(
+                let tail = arr
+                    .type_annotation(self.view)
+                    .map(|t| self.pattern_type_annotation_doc(t));
+                self.build_array_brackets(
                     self.view.expr_opt_list(arr.elements),
                     expr.span.start,
                     expr.span.end,
-                );
-                self.append_pattern_type_annotation(brackets, arr.type_annotation(self.view))
+                    tail,
+                    layout,
+                )
             }
             ExpressionKind::ArrayExpression(arr) => self.build_array_brackets(
                 self.view.expr_opt_list(arr.elements),
                 expr.span.start,
                 expr.span.end,
+                None,
+                layout,
             ),
             ExpressionKind::RestElement(rest) => {
-                self.build_rest_pattern_doc(rest.span.start, self.view.expr(rest.argument))
+                self.build_rest_pattern_doc(rest.span.start, self.view.expr(rest.argument), layout)
             }
             // Comments around the `=` stay on the side the author wrote them
             // (`a /* c */ = 1` vs `a = /* c */ 1`). The `Expression` variant is the
@@ -820,10 +958,12 @@ impl<'a> Printer<'a> {
             ExpressionKind::AssignmentPattern(assign) => self.build_pattern_assignment(
                 self.view.expr(assign.left),
                 self.view.expr(assign.right),
+                layout,
             ),
             ExpressionKind::AssignmentExpression(assign) => self.build_pattern_assignment(
                 self.view.expr(assign.left),
                 self.view.expr(assign.right),
+                layout,
             ),
             // Default: build doc through the comment-aware TS builder. Literals route
             // here too, so string and numeric defaults normalize through the TS printer
@@ -859,11 +999,17 @@ impl<'a> Printer<'a> {
     /// value's line (`{ v = a || b /* c */ }`) — the same-line block the next pass reads, which
     /// the inline pattern keeps. A `//` never reaches this: it breaks the pattern into its
     /// twin's layout first ([`Self::build_block_pattern_doc`]).
-    fn build_pattern_assignment(&self, left: &Expression, right: &Expression) -> DocId {
+    fn build_pattern_assignment(
+        &self,
+        left: &Expression,
+        right: &Expression,
+        layout: PatternLayout,
+    ) -> DocId {
         let d = self.d();
-        let left_doc = self.build_pattern_doc(left);
-        let eq = self.build_pattern_delim_gap(left.span().end, right.span().start, b'=', " = ");
-        let right_doc = self.build_pattern_doc(right);
+        let left_doc = self.build_pattern_doc(left, layout);
+        let eq = d.text(" = ");
+        let eq = self.build_pattern_delim_gap(left.span().end, right.span().start, b'=', eq);
+        let right_doc = self.build_pattern_doc(right, layout);
         if !self.gap_known_comment_free(right.span().start, right.span().end)
             && d.holds_line_suffix(right_doc)
         {
@@ -927,10 +1073,10 @@ impl<'a> Printer<'a> {
     /// - **Multiline context** (`in_multiline_context=true`): The condition is on its own line.
     ///   No `remove_lines()` is applied, allowing long chains to wrap naturally.
     ///   Uses `LayoutMode::Embedded` for continuation indent on a wrapped ROOT binary, plus
-    ///   `EmbedContext::root_sequence_indents` for the same indent on a wrapped ROOT
-    ///   sequence — the block head's own field, which the shared recipe deliberately omits
-    ///   (see [`Printer::head_embed`]). Both reach the `{#each}` key built through here too;
-    ///   it is inside the head prettier declines to wrap, so the same argument covers it.
+    ///   `RootChain::BlockHead` for the same indent on a wrapped ROOT sequence — the block
+    ///   head's own, which the shared recipe deliberately omits (see
+    ///   [`Printer::head_embed`]). Both reach an `{#each}` key that opens no parens of its own
+    ///   too ([`Self::build_each_key_expr`]).
     ///
     /// # Parameters
     /// - `in_multiline_context` - Whether the block is on its own line (multiline) or inline
@@ -960,13 +1106,13 @@ impl<'a> Printer<'a> {
         // continuation for the mode to style. The leading-cast reflow applies on both
         // arms — an inline head is still a braced head with no hang to offer.
         let embed = if in_multiline_context {
-            // `root_sequence_indents` is the block head's own field, not the shared
-            // recipe's: it is the one braced head prettier never width-wraps, so a root
+            // `RootChain::BlockHead` is the block head's own, not the shared recipe's: it is
+            // the one braced head prettier never width-wraps, so a root
             // sequence's wrapped operands take the continuation indent a root binary
             // already takes here. A prefixed tag builds under the same recipe WITHOUT it
             // — prettier wraps `{@html (a,⏎b)}` flush and is the oracle there.
-            tsv_lang::EmbedContext {
-                root_sequence_indents: true,
+            EmbedContext {
+                root_chain: RootChain::BlockHead,
                 ..self.head_embed()
             }
         } else {
@@ -988,7 +1134,7 @@ impl<'a> Printer<'a> {
                 && d.pending_run_at_end(inner_doc, self.source).is_some())
                 || d.may_end_on_comment_text(inner_doc, self.source))
         {
-            let embed = tsv_lang::EmbedContext {
+            let embed = EmbedContext {
                 value_end_takes_no_comment: true,
                 ..embed
             };
@@ -1044,11 +1190,10 @@ impl<'a> Printer<'a> {
         )
     }
 
-    /// The `{#each (key)}` twin of [`Printer::build_block_head_expr`]: the key expression
-    /// sits inside parens the head assembles itself, so the comment scan comes from the
-    /// key's own paren span rather than an opening literal — it covers the paren interior.
-    /// One statement of that arithmetic for the two each-key layouts (the block builder and
-    /// the whitespace-sensitive element's inline form).
+    /// The `{#each (key)}` twin of [`Printer::build_block_head_expr`], for a key whose parens
+    /// stay shut (`Printer::build_opening_each_key_doc` is the one that opens them): the key
+    /// expression sits inside parens the head assembles itself, so the comment scan comes from
+    /// the key's own paren span rather than an opening literal — it covers the paren interior.
     pub(super) fn build_each_key_expr(&self, key: &EachKey, wrapping: bool) -> HeadExpr {
         self.build_expression_doc_for_block(
             self.view.expr(key.expression),

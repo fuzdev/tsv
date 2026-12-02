@@ -1092,18 +1092,39 @@ impl<'a> Printer<'a> {
     /// value hugs its prefix, so a leading cast's own-line hardline has no matching hang and
     /// must reflow (see [`Self::build_head_value_doc`]).
     ///
-    /// ⚠️ `EmbedContext::root_sequence_indents` is deliberately **not** part of the recipe:
-    /// the two heads have different oracles for a root sequence's wrap. Prettier
+    /// ⚠️ `EmbedContext::root_chain` is deliberately **not** part of the recipe: the heads have
+    /// different oracles for a root chain's wrap. Prettier
     /// width-wraps `{@html (a,⏎b)}` flush, so a prefixed tag must keep that shape; it never
-    /// width-wraps a block head at all, so the block head owns its geometry and sets the
-    /// field itself ([`Self::build_expression_doc_for_block`]). Everything the two heads do
-    /// share stays here.
+    /// width-wraps a block head, so the block head owns its geometry and sets the field itself
+    /// ([`Self::build_expression_doc_for_block`]), and an `{#each}` key's opened parens do too
+    /// (`build_opening_each_key_doc`). Everything the heads do share stays here.
     pub(in crate::printer) fn head_embed(&self) -> EmbedContext {
         EmbedContext {
             mode: LayoutMode::Embedded,
             jsdoc_cast_cannot_hang: true,
             ..self.embed
         }
+    }
+
+    /// The far end of a braced head's leading-comment gap: the value's **printed** start
+    /// (`tsv_ts::__private::expression_printed_start`), which is its span start advanced past every
+    /// grouping paren the TS printer strips off its left spine.
+    ///
+    /// The one spelling of that end, because three seams read this gap and a shell run reaches
+    /// each of them: [`Self::head_layout`]'s two callers and the `{@const}` init's
+    /// `gap_comment_hangs_value`. A comment inside a stripped shell (`{#if ( // c⏎a).b}`) is
+    /// *inside* the value's span, but the TS printer hoists it ahead of the node and prints it
+    /// exactly where a comment in this gap lands — so bounding the scan at `span().start`
+    /// makes the shell authoring and the paren-free one disagree about one layout
+    /// (`docs/comments.md` §The left-spine shell run; the catalog entry is
+    /// conformance_prettier.md §Uniform Forced-Continuation Indent, **Svelte braced heads**).
+    ///
+    /// ⚠️ **Layout gates only** — the run is printed by the value's own doc, so
+    /// [`Self::leading_comment_docs`] must keep scanning to `span().start` or it prints the
+    /// comment a second time. The two axes are the point: this asks what occupies the page,
+    /// the emitter asks what it must print.
+    pub(in crate::printer) fn head_gap_end(&self, value: &Expression) -> u32 {
+        tsv_ts::__private::expression_printed_start(self.d(), value, &self.ts_inputs())
     }
 
     /// Resolve a braced head's [`HeadLayout`] from its `head`→value gap — the ONE spelling of
@@ -1128,28 +1149,7 @@ impl<'a> Printer<'a> {
     /// multi-line one's newlines live *inside* its verbatim source span, which renders with no
     /// context indent by design (the interior stays as authored), so its continuation is the
     /// comment's own line and there is nothing to indent. A gap holding only blocks is
-    /// `Inline`.
-    /// The far end of a braced head's leading-comment gap: the value's **printed** start
-    /// (`tsv_ts::__private::expression_printed_start`), which is its span start advanced past every
-    /// grouping paren the TS printer strips off its left spine.
-    ///
-    /// The one spelling of that end, because three seams read this gap and a shell run reaches
-    /// each of them: [`Self::head_layout`]'s two callers and the `{@const}` init's
-    /// `gap_comment_hangs_value`. A comment inside a stripped shell (`{#if ( // c⏎a).b}`) is
-    /// *inside* the value's span, but the TS printer hoists it ahead of the node and prints it
-    /// exactly where a comment in this gap lands — so bounding the scan at `span().start`
-    /// makes the shell authoring and the paren-free one disagree about one layout
-    /// (`docs/comments.md` §The left-spine shell run; the catalog entry is
-    /// conformance_prettier.md §Uniform Forced-Continuation Indent, **Svelte braced heads**).
-    ///
-    /// ⚠️ **Layout gates only** — the run is printed by the value's own doc, so
-    /// [`Self::leading_comment_docs`] must keep scanning to `span().start` or it prints the
-    /// comment a second time. The two axes are the point: this asks what occupies the page,
-    /// the emitter asks what it must print.
-    pub(in crate::printer) fn head_gap_end(&self, value: &Expression) -> u32 {
-        tsv_ts::__private::expression_printed_start(self.d(), value, &self.ts_inputs())
-    }
-
+    /// `Inline`; a builder that knows such a run breaks asks [`Self::breaking_run_head_layout`].
     pub(in crate::printer) fn head_layout(
         &self,
         gap_start: u32,
@@ -1170,6 +1170,31 @@ impl<'a> Printer<'a> {
         if !run.any(|c| !c.is_block) {
             return HeadLayout::Inline;
         }
+        Self::hanging_head_layout(first_own_line)
+    }
+
+    /// [`Self::head_layout`]'s answer for a leading run the caller already knows breaks a
+    /// line with no `//` in it — a block the author wrote with the value on the line below.
+    /// The run's first comment keeps its line exactly as a `//` in that position does, so the
+    /// two comment kinds hang one way. Only a builder whose own layout can tell the run breaks
+    /// asks it; [`Self::head_layout`] alone reads a block-only run as [`HeadLayout::Inline`].
+    pub(in crate::printer) fn breaking_run_head_layout(
+        &self,
+        gap_start: u32,
+        value_start: u32,
+    ) -> HeadLayout {
+        let first_own_line = self
+            .comments_to_emit_between(gap_start, value_start)
+            .next()
+            .is_some_and(|first| {
+                tsv_lang::source_scan::has_newline_before_position(self.source, first.span.start)
+            });
+        Self::hanging_head_layout(first_own_line)
+    }
+
+    /// The hanging arm a breaking leading run takes: [`HeadLayout::OpensOwnLine`] when its
+    /// first comment sits on a line of its own, else [`HeadLayout::HangsAfterOpen`].
+    const fn hanging_head_layout(first_own_line: bool) -> HeadLayout {
         if first_own_line {
             HeadLayout::OpensOwnLine
         } else {

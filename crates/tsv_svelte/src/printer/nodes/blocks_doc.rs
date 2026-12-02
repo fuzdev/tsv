@@ -8,14 +8,15 @@
 #![expect(clippy::literal_string_with_formatting_args)]
 
 use crate::ast::{self, Fragment, FragmentNode, SvelteView};
-use crate::printer::{HeadExpr, Printer};
+use crate::printer::{HeadExpr, HeadLayout, Printer};
 use smallvec::smallvec;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
+use tsv_lang::{EmbedContext, RootChain};
 use tsv_ts::ast::AstView;
 
 use super::fragment_doc::LeadingEdge;
-use super::helpers::{HeadTail, each_expr_comment_end};
+use super::helpers::{HeadTail, PatternLayout, each_expr_comment_end};
 
 // Opening-tag literals for control-flow blocks. Every offset that locates the
 // embedded expression past the opening tag derives from `.len()` of these, so
@@ -61,7 +62,7 @@ pub(super) struct AwaitPieces {
 /// line, and the clause + the tag's own closer continue on it (`) as item}`, `)}`, `}}`,
 /// `] as x}`, an `{#each}` key's `))}`). When it is no they take their own line at base.
 /// Named for the question rather than the effect, because two callers ask it of two
-/// different closers.
+/// different closers ([`Printer::build_block_head`], [`Printer::build_opening_each_key_doc`]).
 ///
 /// ⚠️ Answering it for **calls only** was a long-lived under-read of that very argument:
 /// every bracket-delimited literal dedents its closer exactly the same way, so an object,
@@ -143,36 +144,57 @@ fn ends_at_base_closer(view: AstView<'_>, expr: &tsv_ts::ast::Expression) -> boo
     }
 }
 
-/// Which head [`Printer::build_block_head`] is assembling — the token it dangles and (for a
-/// block tag) the clause that rides ahead of it.
-///
-/// Two heads take this exact shape, and they are one function because the closer rule is one
-/// rule: the head wraps ⇒ the closer drops to the tag's base indent, unless the content's own
-/// last line already ends there on its own closer ([`ends_at_base_closer`]). Spelling it twice
-/// is how the key came to answer it differently from the head it sits in.
-#[derive(Clone, Copy)]
-enum HeadCloser {
-    /// A block tag (`{#if …}`, `{#each …}`, …): closes `}`, with the optional
-    /// ` as item` / ` then value` / ` catch e` clause dropping ahead of it.
-    BlockTag(Option<DocId>),
-    /// An `{#each}` key's parens (`… as item (key)}`): closes `)`, and a key never has a
-    /// clause of its own. The `}` that follows is the enclosing tag's, emitted by the block
-    /// tag around this — so a dropped `)` lands at base and the `}` continues on its line.
-    EachKey,
+/// Whether an `{#each}` key prints no break of its own: a name, or a member chain with no call
+/// in it and a name or literal at each computed index (`id`, `item.id`, `row[0].id`,
+/// `organization!.id`). The caller rules out comments.
+fn key_has_no_break(view: AstView<'_>, key: &tsv_ts::ast::Expression) -> bool {
+    use tsv_ts::ast::ExpressionKind as E;
+    let mut e = key;
+    // A loop down the spine, not a recursion, as `ends_at_base_closer`'s.
+    loop {
+        match &e.kind {
+            E::Identifier(_) | E::ThisExpression(_) => return true,
+            // A `!` prints no break of its own (`organization!.id`).
+            E::TSNonNullExpression(t) => e = view.expr(t.expression),
+            E::MemberExpression(m) => {
+                if m.computed
+                    && !matches!(view.expr(m.property).kind, E::Identifier(_) | E::Literal(_))
+                {
+                    return false;
+                }
+                e = view.expr(m.object);
+            }
+            _ => return false,
+        }
+    }
 }
 
-impl HeadCloser {
-    /// Everything this head contributes, as one row per variant: the **token** it dangles
-    /// and the **clause** that rides between the content and that token.
-    ///
-    /// One table rather than two parallel `match self` accessors: the caller wants both at
-    /// once, and a third head is then a single line instead of two edits that could
-    /// disagree about which head is which.
-    fn parts(self) -> (&'static str, Option<DocId>) {
-        match self {
-            Self::BlockTag(clause) => ("}", clause),
-            Self::EachKey => (")", None),
+/// Whether an `{#each}` binding is too small to open ahead of the head: a name, or a pattern of
+/// at most two bare entries (`{ a, b }`, `[name, value]` — a shorthand or a name, no nested
+/// pattern, no default, no rest, no `: T`). The caller rules out comments.
+fn pattern_is_bare_pair(view: AstView<'_>, pattern: &tsv_ts::ast::Expression) -> bool {
+    use tsv_ts::ast::{ExpressionKind as E, ObjectPatternProperty};
+    if tsv_ts::__private::pattern_binding_end(view, pattern) != pattern.span.end {
+        return false;
+    }
+    let is_name = |id: tsv_ts::ast::ExprId| matches!(view.expr(id).kind, E::Identifier(_));
+    match &pattern.kind {
+        E::Identifier(_) => true,
+        E::ObjectPattern(obj) => {
+            let props = view.pat_props(obj.properties);
+            props.len() <= 2
+                && props.iter().all(|p| match p {
+                    ObjectPatternProperty::Property(p) => {
+                        p.shorthand && !p.computed && is_name(p.value)
+                    }
+                    ObjectPatternProperty::RestElement(_) => false,
+                })
         }
+        E::ArrayPattern(arr) => {
+            let elements = view.expr_opt_list(arr.elements);
+            elements.len() <= 2 && elements.iter().all(|e| e.is_some_and(is_name))
+        }
+        _ => false,
     }
 }
 
@@ -366,16 +388,21 @@ impl<'a> Printer<'a> {
         (allow_wrapping || in_multiline_context) && self.block_dangle_allowed()
     }
 
-    /// The shared head tail: wrap a head so its closing token dangles on its own line at the
-    /// tag's base indent when the head wraps.
+    /// The shared head tail: wrap a head so its closing `}`, with the optional ` as …` /
+    /// ` then …` / ` catch …` `clause` ahead of it, dangles on its own line at the tag's base
+    /// indent when the head wraps — unless the content's last line already ends there on its own
+    /// closer.
     ///
-    /// `closer` names which head this is ([`HeadCloser`]) — a block tag closing `}` after its
-    /// optional ` as …` / ` then …` / ` catch …` clause, or an `{#each}` **key** closing `)`.
-    /// The two share this function because they share the rule: the head wraps ⇒ the closer
-    /// drops to base, unless the content's last line already ends there with a `)`. A key that
-    /// spelled the rule itself is exactly how it came to hug where the head it sits in dangles.
+    /// **This is where the head expression and the clause are ordered.** The expression's group
+    /// is measured with the clause behind it, as far as the clause's first possible break, so an
+    /// `{#each}` pattern or key that can open ([`PatternLayout::Breakable`],
+    /// [`Self::build_opening_each_key_doc`]) gives first, and the expression breaks only where
+    /// the line up to that opener is over width. `clause_waits` reverses that order behind an
+    /// expression that ends on its own closer ([`Self::each_clause_waits_for_head`] says when):
+    /// the expression's group is measured against the whole clause with its breaks removed, so
+    /// the expression gives first, and the clause opens only once the expression has broken.
     ///
-    /// `open` is the opening literal (`{#if `, `{#each `, `(`, …); `head` carries the
+    /// `open` is the opening literal (`{#if `, `{#each `, …); `head` carries the
     /// already-built expression doc (the `{#each}` degenerate index/key form passes a concat of
     /// the expression plus its tail, so `head.doc` and `expr` are distinct) plus the freeze and
     /// trailing-line-comment verdicts; `expr` is the head expression, used only for
@@ -410,7 +437,8 @@ impl<'a> Printer<'a> {
         open: &'static str,
         expr: &tsv_ts::ast::Expression,
         head: HeadExpr,
-        closer: HeadCloser,
+        clause: Option<DocId>,
+        clause_waits: bool,
         can_wrap: bool,
     ) -> DocId {
         let d = self.d();
@@ -424,8 +452,7 @@ impl<'a> Printer<'a> {
         } = head;
         let hug = ends_at_base_closer(self.view, expr) && !layout.opens_own_line();
         let open_doc = self.head_open_doc(open, layout.opens_own_line());
-        let (close_text, clause) = closer.parts();
-        let close = d.text(close_text);
+        let close = d.text("}");
         if ends_with_line_comment {
             // The trailing line comment leaves the break to whatever follows it, so the
             // clause + closer drop themselves to the next line at base indent — no dangle/hug
@@ -446,27 +473,36 @@ impl<'a> Printer<'a> {
                 // The expression renders ending with `)` on its own line at base (a
                 // single call whose args wrapped). Per the layout rule, don't break a
                 // line that starts with `)` — the clause + closer continue on it
-                // (`) as item}`, `)}`, and a key's `))}`), in both the flat and broken head.
+                // (`) as item}`, `)}`), in both the flat and broken head.
                 // Nothing reads the group's mode, so it is a plain group.
-                let grouped = d.group(expr_doc);
                 match clause {
+                    // A clause that waits is measured whole, its own breaks removed, so the
+                    // expression gives first; once the expression has broken, the clause
+                    // behind its `)` answers for its own width again.
+                    Some(c) if clause_waits => {
+                        let head_group = d.group_with_id(expr_doc);
+                        let space = d.text(" ");
+                        let flat = d.concat(&[space, d.remove_lines(c)]);
+                        let opening = d.concat(&[space, c]);
+                        let tail = d.if_break_with_id(opening, flat, head_group);
+                        d.concat(&[open_doc, head_group.doc(), tail, close])
+                    }
                     Some(c) => {
+                        let grouped = d.group(expr_doc);
                         let space = d.text(" ");
                         d.concat(&[open_doc, grouped, space, c, close])
                     }
-                    None => d.concat(&[open_doc, grouped, close]),
+                    None => d.concat(&[open_doc, d.group(expr_doc), close]),
                 }
             } else {
                 // Binary chain / member chain / etc.: the clause + closer drop to their
                 // own line at the tag's base indent when the head wraps (`expr⏎as item}`,
-                // `expr⏎}`, a key's `expr⏎)`); when it fits they hug inline
-                // (`expr as item}`).
+                // `expr⏎}`); when it fits they hug inline (`expr as item}`).
                 //
                 // The dangle keys on the expression's own group. That group's `fits()`
                 // counts the trailing clause + closer (they sit in rest-commands / resolve
-                // flat during the fits test), so the head breaks at the right boundary. The
-                // id is this group's own, so an `{#each}` key's group, resolved inside the
-                // head's clause, never answers for the head (nor the head for the key).
+                // flat during the fits test) as far as the clause can break, so the head breaks
+                // at the right boundary.
                 let head_group = d.group_with_id(expr_doc);
                 let hardline = d.hardline();
                 let (break_tail, flat_tail) = match clause {
@@ -698,7 +734,8 @@ impl<'a> Printer<'a> {
                     ELSE_IF_BLOCK_OPEN,
                     self.view.expr(else_if.test),
                     head_expr,
-                    HeadCloser::BlockTag(None),
+                    None,
+                    false,
                     self.block_dangle_allowed(),
                 );
                 let body = self.build_section_body_doc(else_if.consequent);
@@ -781,7 +818,8 @@ impl<'a> Printer<'a> {
             IF_BLOCK_OPEN,
             self.view.expr(block.test),
             head,
-            HeadCloser::BlockTag(None),
+            None,
+            false,
             can_wrap,
         );
 
@@ -907,7 +945,8 @@ impl<'a> Printer<'a> {
                 ELSE_IF_BLOCK_OPEN,
                 self.view.expr(else_if.test),
                 head_expr,
-                HeadCloser::BlockTag(None),
+                None,
+                false,
                 in_multiline_context && self.block_dangle_allowed(),
             );
             let mut parts: DocBuf = smallvec![head_doc, indented_body];
@@ -971,51 +1010,165 @@ impl<'a> Printer<'a> {
         d.concat(&parts)
     }
 
-    /// Build an `{#each}` key's whole ` (…)` doc — `None` when the block has no key.
+    /// Build an `{#each}` key's whole `(…)` doc — `None` when the block has no key.
     ///
-    /// A key is a **head of its own**: its `(` opens the gap and its `)` is a dangling
-    /// closer, so it routes through the same assembler the block tag does
-    /// ([`HeadCloser::EachKey`]) and answers the closer rule the same way — the key wraps ⇒
-    /// `)` drops to the tag's base indent and the tag's own `}` continues on that line
-    /// (`⏎)}`), unless the key's expression already ends on a dedented closer
-    /// ([`ends_at_base_closer`]), which puts both on its line (`))}`).
+    /// A key opens its own parens ([`Self::build_opening_each_key_doc`]) unless it has none to
+    /// open:
     ///
-    /// Two shapes decline that and take the plain prefixed-head assembly instead:
-    ///
-    /// - **A frozen key** — its content is a verbatim slice that already begins with its own
-    ///   hardline, so the `)` break is unconditional rather than a width verdict. It is also
-    ///   the one shape that can meet `can_wrap == false` (an `{#each}` behind a breakable
-    ///   sibling) and still need the break, which the dangling assembler has no group to
-    ///   hang on.
+    /// - **The head may not wrap** (an `{#each}` behind a breakable sibling): the key stays on
+    ///   the head's line, and only a comment or a freeze breaks it.
     /// - **The degenerate no-`as` form** (`{#each xs, i (key)}` — Svelte's parser accepts it,
     ///   its compiler rejects it) — with no clause to sit behind, the key is not a sibling of
     ///   the head expression but part of it, concatenated into the head group by the caller.
     ///   A key that breaks there already breaks that group, so the tag's `}` is the closer
     ///   drop the rule asks for and a second one would stack two closer lines (`…cccc⏎)⏎}`).
     ///
-    /// `can_wrap` is the **block's** own verdict rather than the head-expression build flag:
-    /// the two differ inside a whitespace-sensitive element, where the expression still wraps
-    /// for width but no closer may dangle. (That element has its own builder, so the gate is
-    /// inert here — it is spelled to keep the key and its tag one answer.)
+    /// `can_wrap` is the **block's** own verdict ([`Self::block_head_can_wrap`]), `wrapping` the
+    /// head-expression build flag: the two differ inside a whitespace-sensitive element, where
+    /// the expression still wraps for width but no closer may dangle. (That element has its own
+    /// builder, so the difference is inert here — it is spelled to keep the key and its tag one
+    /// answer.)
     fn build_each_key_doc(
         &self,
         block: &ast::EachBlock,
-        allow_wrapping: bool,
-        in_multiline_context: bool,
+        can_wrap: bool,
+        wrapping: bool,
     ) -> Option<DocId> {
         let key = block.key.as_ref()?;
-        let key_head = self.build_each_key_expr(key, allow_wrapping || in_multiline_context);
-        if key_head.layout.opens_own_line() || block.context.is_none() {
-            return Some(self.build_prefixed_head_doc("(", key_head, self.d().text(")")));
+        if can_wrap && block.context.is_some() {
+            return Some(self.build_opening_each_key_doc(key));
         }
-        let can_wrap = self.block_head_can_wrap(allow_wrapping, in_multiline_context);
-        Some(self.build_block_head(
-            "(",
-            self.view.expr(key.expression),
-            key_head,
-            HeadCloser::EachKey,
-            can_wrap,
-        ))
+        let key_head = self.build_each_key_expr(key, wrapping);
+        Some(self.build_prefixed_head_doc("(", key_head, self.d().text(")")))
+    }
+
+    /// An `{#each}` key whose parens open when it does not fit, as an `if (⏎…⏎)` test's do: the
+    /// content moves one level in, the `)` drops to the tag's base indent and the `}` follows it
+    /// there (`as item (⏎\tkey⏎)}`).
+    ///
+    /// The softline behind the `(` is what makes the key give before the rest of its head: the
+    /// pattern's group and the head expression's are measured up to it, so each breaks only
+    /// where the line as far as the `(` is itself over width.
+    ///
+    /// A key that ends on its own dedented closer ([`ends_at_base_closer`]) **hugs** instead —
+    /// it is open already (`(fn(⏎…⏎))}`) — unless a comment beside it breaks a line: a `//`, a
+    /// multi-line block, a block with the key on the line below it, or the `//` a value defers
+    /// to its end. Such a comment opens the parens whatever the key is, since the line the
+    /// closer would hug is then the comment's rather than the key's own. Asked of the built
+    /// runs, so it reads what prints, and **on page** for a multi-line block ahead of the key,
+    /// which the key's own doc may be the one to print.
+    fn build_opening_each_key_doc(&self, key: &ast::EachKey) -> DocId {
+        let d = self.d();
+        let expr = self.view.expr(key.expression);
+        let (start, end) = (key.span.start + 1, key.span.end - 1);
+        let frozen = self.honored_directive_in_gap(start, expr.span.start);
+        let embed = EmbedContext {
+            root_chain: RootChain::OpenedParens,
+            ..self.head_embed()
+        };
+        let value = self.build_head_value_doc(expr, frozen, embed);
+        let mut value = self.wrap_value_clarity_parens(expr, value);
+        let printed_start = self.head_gap_end(expr);
+        let layout = self.head_layout(start, printed_start, frozen);
+        let leading = self.leading_comment_docs(start, expr.span.start);
+        let mut trailing = self.value_trailing_docs(value, expr.span, expr.span.end, end, true);
+
+        let breaks = |docs: &DocBuf| docs.iter().any(|&doc| d.will_break(doc));
+        if ends_at_base_closer(self.view, expr)
+            && !layout.indents_content()
+            && !breaks(&leading)
+            && !self
+                .comments_on_page_between(start, printed_start)
+                .any(|c| c.multiline)
+            && !breaks(&trailing.docs)
+        {
+            // A `//` only SOME layouts carry to the key's end (the sole hugged arrow's body)
+            // must not land there: printed behind the hugged key, it is the `//` that opens the
+            // parens on the next pass. The pair the author wrote around it is kept instead.
+            if trailing.embed_end.is_some()
+                && d.pending_run_at_end(value, self.source)
+                    .is_some_and(|run| run.has_line_comment)
+            {
+                let embed = EmbedContext {
+                    value_end_takes_no_comment: true,
+                    ..embed
+                };
+                value = self.wrap_value_clarity_parens(
+                    expr,
+                    self.build_head_value_doc(expr, frozen, embed),
+                );
+                // Asked again of the rebuilt value, which defers no `//` to its end: the run the
+                // first build pended is printed inside the kept pair, so nothing is left for the
+                // embed end the first answer carried. Only a run that cannot break reaches here.
+                trailing = self.value_trailing_docs(value, expr.span, expr.span.end, end, false);
+            }
+            let body = self.concat_with_surrounding_comments(leading, value, trailing.docs);
+            return d.parens(body);
+        }
+
+        // A block run that breaks ahead of the key (`(/* c */⏎item.id)`) keeps its first
+        // comment's line as a `//` there does: the run hangs after the `(` instead of being
+        // pulled onto a line of its own.
+        let layout = if layout == HeadLayout::Inline && breaks(&leading) {
+            self.breaking_run_head_layout(start, printed_start)
+        } else {
+            layout
+        };
+        let body = self.concat_with_surrounding_comments(leading, value, trailing.docs);
+        // A `//` behind the key breaks the parens outright, and supplies the closer's break.
+        let layout = if trailing.ends_with_line_comment && !layout.indents_content() {
+            HeadLayout::OpensOwnLine
+        } else {
+            layout
+        };
+        if layout.indents_content() {
+            let head = HeadExpr {
+                doc: self.indent_head_content(body, layout),
+                layout,
+                ends_with_line_comment: trailing.ends_with_line_comment,
+                owes_continuation_indent: false,
+            };
+            return self.build_prefixed_head_doc("(", head, d.text(")"));
+        }
+        d.group(d.concat(&[
+            d.text("("),
+            d.indent_softline(body),
+            d.softline(),
+            d.text(")"),
+        ]))
+    }
+
+    /// Whether an `{#each}` clause is too small to open ahead of a head expression that ends on
+    /// its own closer ([`Self::build_block_head`]'s `clause_waits`): a binding of at most two
+    /// bare entries ([`pattern_is_bare_pair`]) **and**, when there is a key, a name or a member
+    /// chain with no call in it ([`key_has_no_break`]) — with no comment anywhere from the head
+    /// expression's end to the clause's. Such a clause is the idiom (`as item (item.id)}`,
+    /// `as [name, value], i}`), and opening it would spend two lines on it while the long part
+    /// of the head stays whole; a key that can break (`id ?? index`), or a larger or typed
+    /// pattern, keyed or not, still opens first. A clause too long for the broken head's `)`
+    /// line opens behind it as well.
+    fn each_clause_waits_for_head(&self, block: &ast::EachBlock) -> bool {
+        let Some(context) = self.view.opt_expr(block.context) else {
+            return false;
+        };
+        let clause_end = match (&block.key, block.index) {
+            (Some(key), _) => key.span.end,
+            (None, Some(index)) => index.end,
+            (None, None) => tsv_ts::__private::pattern_binding_end(self.view, context),
+        };
+        let head_end = self.view.expr(block.expression).span.end;
+        if self
+            .comments_in_source_between(head_end, clause_end)
+            .next()
+            .is_some()
+        {
+            return false;
+        }
+        pattern_is_bare_pair(self.view, context)
+            && block
+                .key
+                .as_ref()
+                .is_none_or(|key| key_has_no_break(self.view, self.view.expr(key.expression)))
     }
 
     /// Build each block doc with full context (multiline + preceding content).
@@ -1041,7 +1194,9 @@ impl<'a> Printer<'a> {
             HeadTail::of_each(block),
         );
 
-        let key_doc = self.build_each_key_doc(block, allow_wrapping, in_multiline_context);
+        let can_wrap = self.block_head_can_wrap(allow_wrapping, in_multiline_context);
+        let key_doc =
+            self.build_each_key_doc(block, can_wrap, allow_wrapping || in_multiline_context);
 
         // Whether the key is forced open regardless of width — a leading `//`, or prettier's
         // 3+-group member-chain rule. The body-expand cannot read this off `head_doc`: the key
@@ -1066,7 +1221,12 @@ impl<'a> Printer<'a> {
             // A comment-broken binding pattern breaks the head the way a forced-open key does,
             // and for the same reason the verdict is asked of the pattern's own doc here: the
             // clause rides inside the dangle's `if_break`, which `will_break` cannot see into.
-            let pattern_doc = self.build_block_pattern_doc(context);
+            let layout = if can_wrap {
+                PatternLayout::Breakable
+            } else {
+                PatternLayout::Inline
+            };
+            let pattern_doc = self.build_block_pattern_doc(context, layout);
             clause_forced_break |= d.will_break(pattern_doc);
             clause_parts.push(pattern_doc);
             if let Some(index) = block.index {
@@ -1098,12 +1258,13 @@ impl<'a> Printer<'a> {
             )
         };
 
-        let can_wrap = self.block_head_can_wrap(allow_wrapping, in_multiline_context);
+        let clause_waits = !clause_forced_break && self.each_clause_waits_for_head(block);
         let head_doc = self.build_block_head(
             EACH_BLOCK_OPEN,
             self.view.expr(block.expression),
             head_expr,
-            HeadCloser::BlockTag(clause),
+            clause,
+            clause_waits,
             can_wrap,
         );
 
@@ -1197,7 +1358,7 @@ impl<'a> Printer<'a> {
         match block.value {
             Some(value) => d.concat(&[
                 d.text("{:then "),
-                self.build_block_pattern_doc(self.view.expr(value)),
+                self.build_block_pattern_doc(self.view.expr(value), PatternLayout::Inline),
                 d.text("}"),
             ]),
             None => d.text("{:then}"),
@@ -1218,7 +1379,7 @@ impl<'a> Printer<'a> {
         if let Some(error) = self.view.opt_expr(block.error) {
             Some(d.concat(&[
                 d.text("{:catch "),
-                self.build_block_pattern_doc(error),
+                self.build_block_pattern_doc(error, PatternLayout::Inline),
                 d.text("}"),
             ]))
         } else if block.catch.is_some() {
@@ -1241,14 +1402,14 @@ impl<'a> Printer<'a> {
             AwaitShorthand::Then => Some(match block.value {
                 Some(value) => d.concat(&[
                     d.text("then "),
-                    self.build_block_pattern_doc(self.view.expr(value)),
+                    self.build_block_pattern_doc(self.view.expr(value), PatternLayout::Inline),
                 ]),
                 None => d.text("then"),
             }),
             AwaitShorthand::Catch => Some(match block.error {
                 Some(error) => d.concat(&[
                     d.text("catch "),
-                    self.build_block_pattern_doc(self.view.expr(error)),
+                    self.build_block_pattern_doc(self.view.expr(error), PatternLayout::Inline),
                 ]),
                 None => d.text("catch"),
             }),
@@ -1409,7 +1570,8 @@ impl<'a> Printer<'a> {
             AWAIT_BLOCK_OPEN,
             self.view.expr(block.expression),
             head,
-            HeadCloser::BlockTag(clause),
+            clause,
+            false,
             can_wrap,
         );
 
@@ -1487,7 +1649,8 @@ impl<'a> Printer<'a> {
             KEY_BLOCK_OPEN,
             self.view.expr(block.expression),
             head,
-            HeadCloser::BlockTag(None),
+            None,
+            false,
             can_wrap,
         );
         let close = d.text("{/key}");

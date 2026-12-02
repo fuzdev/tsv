@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1090,
+	"end": 1326,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -350,24 +350,24 @@
 			{
 				"type": "Comment",
 				"start": 888,
-				"end": 972,
-				"data": " the same key at 101: same indent, and its `)` drops like a block head's `}` "
+				"end": 974,
+				"data": " the same key at 101: it opens its parens, the sequence in its own pair inside "
 			},
 			{
 				"type": "Text",
-				"start": 972,
-				"end": 973,
+				"start": 974,
+				"end": 975,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "EachBlock",
-				"start": 973,
-				"end": 1089,
+				"start": 975,
+				"end": 1092,
 				"expression": {
 					"type": "Identifier",
-					"start": 980,
-					"end": 982,
+					"start": 982,
+					"end": 984,
 					"name": "xs"
 				},
 				"body": {
@@ -375,26 +375,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1076,
-							"end": 1078,
+							"start": 1079,
+							"end": 1081,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 1078,
-							"end": 1081,
+							"start": 1081,
+							"end": 1084,
 							"expression": {
 								"type": "Identifier",
-								"start": 1079,
-								"end": 1080,
+								"start": 1082,
+								"end": 1083,
 								"name": "x"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 1081,
-							"end": 1082,
+							"start": 1084,
+							"end": 1085,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -403,25 +403,111 @@
 				"context": {
 					"type": "Identifier",
 					"name": "x",
-					"start": 986,
-					"end": 987
+					"start": 988,
+					"end": 989
 				},
 				"key": {
 					"type": "SequenceExpression",
-					"start": 990,
-					"end": 1072,
+					"start": 994,
+					"end": 1075,
 					"expressions": [
 						{
 							"type": "Identifier",
-							"start": 990,
-							"end": 1030,
+							"start": 994,
+							"end": 1034,
 							"name": "expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						{
 							"type": "Identifier",
-							"start": 1033,
-							"end": 1072,
+							"start": 1036,
+							"end": 1075,
 							"name": "expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1092,
+				"end": 1094,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1094,
+				"end": 1175,
+				"data": " a key sequence still over width inside: its own pair, the operands flush "
+			},
+			{
+				"type": "Text",
+				"start": 1175,
+				"end": 1176,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1176,
+				"end": 1325,
+				"expression": {
+					"type": "Identifier",
+					"start": 1183,
+					"end": 1185,
+					"name": "xs"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1312,
+							"end": 1314,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1314,
+							"end": 1317,
+							"expression": {
+								"type": "Identifier",
+								"start": 1315,
+								"end": 1316,
+								"name": "x"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1317,
+							"end": 1318,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "x",
+					"start": 1189,
+					"end": 1190
+				},
+				"key": {
+					"type": "SequenceExpression",
+					"start": 1195,
+					"end": 1308,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 1195,
+							"end": 1250,
+							"name": "expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						{
+							"type": "Identifier",
+							"start": 1253,
+							"end": 1308,
+							"name": "expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 						}
 					]
 				}

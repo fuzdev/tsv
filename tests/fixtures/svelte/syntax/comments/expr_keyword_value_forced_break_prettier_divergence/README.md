@@ -24,7 +24,7 @@ Prettier leaves it flush (`output_prettier.svelte`):
 
 The cases cover the `{expr}` tag, `{@html}`, a braced attribute value, `{@const}`, and a block
 head. In the block head prettier welds the run onto the keyword's line instead
-(`{#if a && new /* x */ /* y⏎ */ C()}`), since it never wraps a block head; tsv's head wraps, its
+(`{#if a && new /* x */ /* y⏎ */ C()}`), gluing its `}` behind the break; tsv's head wraps, its
 `}` dangling to base as at every wrapped block head
 ([§Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks)).
 

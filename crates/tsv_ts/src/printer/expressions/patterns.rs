@@ -1906,11 +1906,10 @@ impl<'a> Printer<'a> {
 /// `{:catch P}`) — the host's two seams into the destructuring layout above.
 ///
 /// The rule the host states: a block pattern lays out like its TypeScript twin wherever a
-/// COMMENT breaks it, and stays inline everywhere else — at any width, and whatever it nests
-/// (prettier-plugin-svelte keeps these heads on one line, and the declaration twin's
-/// nested-pattern break is a declarator's rule). So the gate here is the comment half of the
-/// object and array patterns' expansion gates only, asked of the whole binding, and the doc is
-/// the expanded builder those gates select.
+/// COMMENT breaks it; every other pattern's layout is the host's own (the declaration twin's
+/// nested-pattern break is a declarator's rule, which no block pattern takes). So the gate here
+/// is the comment half of the object and array patterns' expansion gates only, asked of the
+/// whole binding, and the doc is the expanded builder those gates select.
 impl Printer<'_> {
     /// Whether a comment in the destructuring pattern `expr` takes the declaration twin's
     /// layout — any comment in an EMPTY pattern, which only the twin's empty-brace builder

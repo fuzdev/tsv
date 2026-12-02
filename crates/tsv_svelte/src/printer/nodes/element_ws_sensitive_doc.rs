@@ -16,7 +16,7 @@ use super::blocks_doc::{
     KEY_BLOCK_OPEN, SectionWhitespace, await_expr_comment_end,
 };
 use super::element_doc::{AttrListEmission, ElementAttrsDoc};
-use super::helpers::{HeadTail, each_expr_comment_end};
+use super::helpers::{HeadTail, PatternLayout, each_expr_comment_end};
 use crate::ast::{self, Fragment, FragmentNode, is_collapsible_ws_char};
 use crate::printer::Printer;
 use crate::printer::classification::element::has_raw_content;
@@ -684,7 +684,7 @@ impl<'a> Printer<'a> {
 
         if let Some(context) = self.view.opt_expr(block.context) {
             opening.push(d.text(" as "));
-            let pattern_doc = self.build_block_pattern_doc(context);
+            let pattern_doc = self.build_block_pattern_doc(context, PatternLayout::Inline);
             opening.push(pattern_doc);
             if let Some(index) = block.index {
                 opening.push(d.text(", "));

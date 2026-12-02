@@ -45,9 +45,9 @@ use crate::printer::{
     ParenContext, PatternContext, Printer, SecondTypeArgs, chain, class_expr_has_decorators,
 };
 use smallvec::{SmallVec, smallvec};
-use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
+use tsv_lang::{RootChain, Span};
 
 /// One level of a commented non-null run ([`Printer::build_commented_non_null_operand_doc`]):
 /// the level's expression, its non-null, and its stripped-paren leading run.
@@ -200,11 +200,12 @@ impl<'a> Printer<'a> {
     /// The single position where the host's `LayoutMode` decides binary chain style: an
     /// Embedded root binary takes ContinuationIndent — the template `{…}` value indents
     /// continuation lines one level past the first operand (prettier reaches the same
-    /// shape through its svelte expression-root wrapper). Every NESTED binary inside the
-    /// expression formats exactly as it would in a `<script>` — the parent position keys
-    /// the style (assignment layouts flush, call args and array elements indent),
-    /// mirroring prettier's parent-keyed `shouldNotIndent` chain (`print/binaryish.js`) — which
-    /// is what keeps TS formatting context-free below the root. A Standalone-mode root
+    /// shape through its svelte expression-root wrapper) — unless the host opens parens
+    /// around it (`RootChain::OpenedParens`), whose indent the chain sits flush in. Every
+    /// NESTED binary inside the expression formats exactly as it would in a `<script>` — the
+    /// parent position keys the style (assignment layouts flush, call args and array elements
+    /// indent), mirroring prettier's parent-keyed `shouldNotIndent` chain (`print/binaryish.js`)
+    /// — which is what keeps TS formatting context-free below the root. A Standalone-mode root
     /// (`{@const}`'s init, inheriting the host document's mode) takes the ordinary
     /// dispatch, where the host's assignment-value mark answers FLAT: that layout owns the
     /// indent, and a continuation indent would stack on top.
@@ -224,6 +225,11 @@ impl<'a> Printer<'a> {
         if !self.embed.is_embedded() {
             return self.build_expression_doc(expr);
         }
+        // Parens the host opens own the indent, so the root chain sits flush in them as the
+        // test of an `if (⏎…⏎)` does.
+        if self.embed.root_chain == RootChain::OpenedParens {
+            return self.build_flat_chain_expression_doc(expr);
+        }
         if let ExpressionKind::BinaryExpression(binary) = &expr.kind {
             // The owned-comment obligation `build_flat_chain_expression_doc` states, on the
             // other style: reaching past `build_expression_doc` means discharging it here.
@@ -234,12 +240,12 @@ impl<'a> Printer<'a> {
         // same shape of chain: prettier's svelte expression-root wrapper reaches the
         // continuation indent through the binaryish parent rule, which a sequence's
         // `group(join([",", line]))` never consults — so prettier breaks `{(a,⏎b)}` flush
-        // and tsv matches it at every head prettier width-wraps. The one head it does not
-        // wrap at all — a block head — asks for the indent explicitly
-        // (`EmbedContext::root_sequence_indents`), since there tsv's wrap is its own and
+        // and tsv matches it at every head prettier width-wraps. The one head it never
+        // width-wraps — a block head — asks for the indent explicitly
+        // (`RootChain::BlockHead`), since there tsv's wrap is its own and
         // owes its own geometry rather than a shape inherited from a position prettier
         // answered.
-        if self.embed.root_sequence_indents
+        if self.embed.root_chain == RootChain::BlockHead
             && let ExpressionKind::SequenceExpression(seq) = &expr.kind
         {
             // `build_sequence_doc` is not `build_expression_doc`, so the owned leading

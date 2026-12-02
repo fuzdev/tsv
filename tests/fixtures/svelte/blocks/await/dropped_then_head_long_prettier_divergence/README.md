@@ -10,7 +10,7 @@ head's arguments wrapping once it passes print width and the close staying on th
   (`{#await fn(…) then value} {/await}`); tsv normalizes it to `input.svelte`.
 - `unformatted_ours_then_section.svelte` — the section written in full
   (`{#await fn(…)} {:then value} {/await}`); tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier drops the section too, but never wraps the block head, so the
+- `output_prettier.svelte` — prettier drops the section too, but never width-wraps the block head, so the
   101-column row stays on one line past print width.
 
 A dropped section decides nothing about the block's layout beyond what its authored boundary says:

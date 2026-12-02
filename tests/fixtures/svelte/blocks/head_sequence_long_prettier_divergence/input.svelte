@@ -25,9 +25,17 @@ as item}
 	{x}
 {/each}
 
-<!-- the same key at 101: same indent, and its `)` drops like a block head's `}` -->
-{#each xs as x ((expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
-	expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+<!-- the same key at 101: it opens its parens, the sequence in its own pair inside -->
+{#each xs as x (
+	(expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+)}
+	{x}
+{/each}
+
+<!-- a key sequence still over width inside: its own pair, the operands flush -->
+{#each xs as x (
+	(expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+	expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
 )}
 	{x}
 {/each}

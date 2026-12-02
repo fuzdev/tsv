@@ -37,5 +37,5 @@ for why tsv treats the width as a limit where prettier lets a block head overflo
 ## Related
 
 - [if/long](../if/long_prettier_divergence/) · [each/long](../each/long_prettier_divergence/) — the call/`new` hug and the dangle it is the exception to, per block head
-- [each/key_long](../each/key_long_prettier_divergence/) — the same closer rule asked of an `{#each}` key
+- [each/key_long](../each/key_long_prettier_divergence/) — the `{#each}` key's own parens, which a key that ends on its own closer hugs instead of opening
 - [head_sequence_long](../head_sequence_long_prettier_divergence/) — a sequence, whose `)` is glued to the last operand one indent in and so does **not** hug

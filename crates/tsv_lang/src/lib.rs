@@ -27,7 +27,7 @@
 // - `DepthBudget` / `NESTING_LIMIT` / `SPINE_LIMIT` - the parsers' depth limits
 // - `OutputBuffer` - shared printer output utilities
 // - `PRINT_WIDTH` / `TAB_WIDTH` / `INDENT` - hardcoded formatter settings, and
-//   `EmbedContext` / `LayoutMode` - the per-input embedding state
+//   `EmbedContext` / `LayoutMode` / `RootChain` - the per-input embedding state
 // - `Comment` - shared comment type
 // - `census` - opt-in perf census counters (`_internal_census` feature)
 // - `comment_ledger` - print-once comment ledger (`_internal_comment_check` feature)
@@ -123,7 +123,7 @@ pub use comment::{
     range_too_narrow_for_a_comment,
 };
 #[doc(hidden)]
-pub use config::{EmbedContext, INDENT, LayoutMode, PRINT_WIDTH, TAB_WIDTH};
+pub use config::{EmbedContext, INDENT, LayoutMode, PRINT_WIDTH, RootChain, TAB_WIDTH};
 #[doc(hidden)]
 pub use depth::{
     DepthBudget, DepthLimit, NESTING_FLOOR, NESTING_LIMIT, NESTING_SPINE_WEIGHT, SPINE_LIMIT,

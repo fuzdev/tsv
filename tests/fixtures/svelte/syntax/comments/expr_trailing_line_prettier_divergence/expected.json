@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 743,
+	"end": 745,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -294,7 +294,7 @@
 			{
 				"type": "EachBlock",
 				"start": 179,
-				"end": 232,
+				"end": 234,
 				"expression": {
 					"type": "Identifier",
 					"start": 186,
@@ -306,26 +306,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 216,
-							"end": 218,
+							"start": 218,
+							"end": 220,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 218,
-							"end": 224,
+							"start": 220,
+							"end": 226,
 							"expression": {
 								"type": "Identifier",
-								"start": 219,
-								"end": 223,
+								"start": 221,
+								"end": 225,
 								"name": "item"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 224,
-							"end": 225,
+							"start": 226,
+							"end": 227,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -339,18 +339,18 @@
 				},
 				"key": {
 					"type": "MemberExpression",
-					"start": 201,
-					"end": 208,
+					"start": 203,
+					"end": 210,
 					"object": {
 						"type": "Identifier",
-						"start": 201,
-						"end": 205,
+						"start": 203,
+						"end": 207,
 						"name": "item"
 					},
 					"property": {
 						"type": "Identifier",
-						"start": 206,
-						"end": 208,
+						"start": 208,
+						"end": 210,
 						"name": "id"
 					},
 					"computed": false,
@@ -359,42 +359,42 @@
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 209,
-							"end": 213
+							"start": 211,
+							"end": 215
 						}
 					]
 				}
 			},
 			{
 				"type": "Text",
-				"start": 232,
-				"end": 233,
+				"start": 234,
+				"end": 235,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "AwaitBlock",
-				"start": 233,
-				"end": 279,
+				"start": 235,
+				"end": 281,
 				"expression": {
 					"type": "Identifier",
-					"start": 241,
-					"end": 248,
+					"start": 243,
+					"end": 250,
 					"name": "promise",
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 249,
-							"end": 253
+							"start": 251,
+							"end": 255
 						}
 					]
 				},
 				"value": {
 					"type": "Identifier",
 					"name": "val",
-					"start": 259,
-					"end": 262
+					"start": 261,
+					"end": 264
 				},
 				"error": null,
 				"pending": null,
@@ -403,26 +403,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 263,
-							"end": 265,
+							"start": 265,
+							"end": 267,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 265,
-							"end": 270,
+							"start": 267,
+							"end": 272,
 							"expression": {
 								"type": "Identifier",
-								"start": 266,
-								"end": 269,
+								"start": 268,
+								"end": 271,
 								"name": "val"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 270,
-							"end": 271,
+							"start": 272,
+							"end": 273,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -432,26 +432,26 @@
 			},
 			{
 				"type": "Text",
-				"start": 279,
-				"end": 280,
+				"start": 281,
+				"end": 282,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "KeyBlock",
-				"start": 280,
-				"end": 310,
+				"start": 282,
+				"end": 312,
 				"expression": {
 					"type": "Identifier",
-					"start": 286,
-					"end": 290,
+					"start": 288,
+					"end": 292,
 					"name": "expr",
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 291,
-							"end": 295
+							"start": 293,
+							"end": 297
 						}
 					]
 				},
@@ -460,8 +460,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 297,
-							"end": 304,
+							"start": 299,
+							"end": 306,
 							"raw": "\n\ttext\n",
 							"data": "\n\ttext\n"
 						}
@@ -470,19 +470,19 @@
 			},
 			{
 				"type": "Text",
-				"start": 310,
-				"end": 311,
+				"start": 312,
+				"end": 313,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "EachBlock",
-				"start": 311,
-				"end": 367,
+				"start": 313,
+				"end": 369,
 				"expression": {
 					"type": "Identifier",
-					"start": 318,
-					"end": 322,
+					"start": 320,
+					"end": 324,
 					"name": "list"
 				},
 				"body": {
@@ -490,15 +490,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 329,
-							"end": 331,
+							"start": 331,
+							"end": 333,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ConstTag",
-							"start": 331,
-							"end": 353,
+							"start": 333,
+							"end": 355,
 							"declaration": {
 								"type": "VariableDeclaration",
 								"kind": "const",
@@ -508,53 +508,53 @@
 										"id": {
 											"type": "Identifier",
 											"name": "y",
-											"start": 339,
-											"end": 340
+											"start": 341,
+											"end": 342
 										},
 										"init": {
 											"type": "Identifier",
-											"start": 343,
-											"end": 345,
+											"start": 345,
+											"end": 347,
 											"name": "it",
 											"trailingComments": [
 												{
 													"type": "Line",
 													"value": " c",
-													"start": 346,
-													"end": 350
+													"start": 348,
+													"end": 352
 												}
 											]
 										},
-										"start": 339,
-										"end": 350
+										"start": 341,
+										"end": 352
 									}
 								],
-								"start": 333,
-								"end": 352
+								"start": 335,
+								"end": 354
 							}
 						},
 						{
 							"type": "Text",
-							"start": 353,
-							"end": 355,
+							"start": 355,
+							"end": 357,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 355,
-							"end": 359,
+							"start": 357,
+							"end": 361,
 							"expression": {
 								"type": "Identifier",
-								"start": 356,
-								"end": 358,
+								"start": 358,
+								"end": 360,
 								"name": "it"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 359,
-							"end": 360,
+							"start": 361,
+							"end": 362,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -563,38 +563,38 @@
 				"context": {
 					"type": "Identifier",
 					"name": "it",
-					"start": 326,
-					"end": 328
+					"start": 328,
+					"end": 330
 				}
 			},
 			{
 				"type": "Text",
-				"start": 367,
-				"end": 368,
+				"start": 369,
+				"end": 370,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 368,
-				"end": 398,
+				"start": 370,
+				"end": 400,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "SpreadAttribute",
-						"start": 374,
-						"end": 390,
+						"start": 376,
+						"end": 392,
 						"expression": {
 							"type": "Identifier",
-							"start": 378,
-							"end": 382,
+							"start": 380,
+							"end": 384,
 							"name": "expr",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 383,
-									"end": 387
+									"start": 385,
+									"end": 389
 								}
 							]
 						}
@@ -607,33 +607,33 @@
 			},
 			{
 				"type": "Text",
-				"start": 398,
-				"end": 399,
+				"start": 400,
+				"end": 401,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 399,
-				"end": 433,
+				"start": 401,
+				"end": 435,
 				"name": "input",
 				"attributes": [
 					{
-						"start": 407,
-						"end": 430,
+						"start": 409,
+						"end": 432,
 						"type": "BindDirective",
 						"name": "value",
 						"expression": {
 							"type": "Identifier",
-							"start": 419,
-							"end": 422,
+							"start": 421,
+							"end": 424,
 							"name": "val",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 423,
-									"end": 427
+									"start": 425,
+									"end": 429
 								}
 							]
 						},
@@ -647,32 +647,32 @@
 			},
 			{
 				"type": "Text",
-				"start": 433,
-				"end": 434,
+				"start": 435,
+				"end": 436,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 434,
-				"end": 467,
+				"start": 436,
+				"end": 469,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "AttachTag",
-						"start": 440,
-						"end": 459,
+						"start": 442,
+						"end": 461,
 						"expression": {
 							"type": "Identifier",
-							"start": 449,
-							"end": 451,
+							"start": 451,
+							"end": 453,
 							"name": "fn",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 452,
-									"end": 456
+									"start": 454,
+									"end": 458
 								}
 							]
 						}
@@ -685,37 +685,37 @@
 			},
 			{
 				"type": "Text",
-				"start": 467,
-				"end": 468,
+				"start": 469,
+				"end": 470,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 468,
-				"end": 505,
+				"start": 470,
+				"end": 507,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 474,
-						"end": 497,
+						"start": 476,
+						"end": 499,
 						"name": "data-attr",
 						"value": {
 							"type": "ExpressionTag",
-							"start": 484,
-							"end": 497,
+							"start": 486,
+							"end": 499,
 							"expression": {
 								"type": "Identifier",
-								"start": 485,
-								"end": 489,
+								"start": 487,
+								"end": 491,
 								"name": "expr",
 								"trailingComments": [
 									{
 										"type": "Line",
 										"value": " c",
-										"start": 490,
-										"end": 494
+										"start": 492,
+										"end": 496
 									}
 								]
 							}
@@ -729,33 +729,33 @@
 			},
 			{
 				"type": "Text",
-				"start": 505,
-				"end": 506,
+				"start": 507,
+				"end": 508,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 506,
-				"end": 553,
+				"start": 508,
+				"end": 555,
 				"name": "button",
 				"attributes": [
 					{
-						"start": 515,
-						"end": 535,
+						"start": 517,
+						"end": 537,
 						"type": "OnDirective",
 						"name": "click",
 						"expression": {
 							"type": "Identifier",
-							"start": 525,
-							"end": 527,
+							"start": 527,
+							"end": 529,
 							"name": "fn",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 528,
-									"end": 532
+									"start": 530,
+									"end": 534
 								}
 							]
 						},
@@ -767,8 +767,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 537,
-							"end": 544,
+							"start": 539,
+							"end": 546,
 							"raw": "\n\ttext\n",
 							"data": "\n\ttext\n"
 						}
@@ -777,33 +777,33 @@
 			},
 			{
 				"type": "Text",
-				"start": 553,
-				"end": 554,
+				"start": 555,
+				"end": 556,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 554,
-				"end": 594,
+				"start": 556,
+				"end": 596,
 				"name": "div",
 				"attributes": [
 					{
-						"start": 560,
-						"end": 586,
+						"start": 562,
+						"end": 588,
 						"type": "ClassDirective",
 						"name": "class1",
 						"expression": {
 							"type": "Identifier",
-							"start": 574,
-							"end": 578,
+							"start": 576,
+							"end": 580,
 							"name": "cond",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 579,
-									"end": 583
+									"start": 581,
+									"end": 585
 								}
 							]
 						},
@@ -817,33 +817,33 @@
 			},
 			{
 				"type": "Text",
-				"start": 594,
-				"end": 595,
+				"start": 596,
+				"end": 597,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 595,
-				"end": 629,
+				"start": 597,
+				"end": 631,
 				"name": "div",
 				"attributes": [
 					{
-						"start": 601,
-						"end": 621,
+						"start": 603,
+						"end": 623,
 						"type": "UseDirective",
 						"name": "fn",
 						"expression": {
 							"type": "Identifier",
-							"start": 609,
-							"end": 613,
+							"start": 611,
+							"end": 615,
 							"name": "expr",
 							"trailingComments": [
 								{
 									"type": "Line",
 									"value": " c",
-									"start": 614,
-									"end": 618
+									"start": 616,
+									"end": 620
 								}
 							]
 						},
@@ -857,15 +857,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 629,
-				"end": 630,
+				"start": 631,
+				"end": 632,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SvelteElement",
-				"start": 630,
-				"end": 683,
+				"start": 632,
+				"end": 685,
 				"name": "svelte:element",
 				"attributes": [],
 				"fragment": {
@@ -874,30 +874,30 @@
 				},
 				"tag": {
 					"type": "Identifier",
-					"start": 653,
-					"end": 656,
+					"start": 655,
+					"end": 658,
 					"name": "tag",
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 657,
-							"end": 661
+							"start": 659,
+							"end": 663
 						}
 					]
 				}
 			},
 			{
 				"type": "Text",
-				"start": 683,
-				"end": 684,
+				"start": 685,
+				"end": 686,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SvelteComponent",
-				"start": 684,
-				"end": 742,
+				"start": 686,
+				"end": 744,
 				"name": "svelte:component",
 				"attributes": [],
 				"fragment": {
@@ -906,15 +906,15 @@
 				},
 				"expression": {
 					"type": "Identifier",
-					"start": 709,
-					"end": 713,
+					"start": 711,
+					"end": 715,
 					"name": "Comp",
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 714,
-							"end": 718
+							"start": 716,
+							"end": 720
 						}
 					]
 				}
@@ -968,80 +968,80 @@
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 209,
-			"end": 213
+			"start": 211,
+			"end": 215
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 249,
-			"end": 253
+			"start": 251,
+			"end": 255
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 291,
-			"end": 295
+			"start": 293,
+			"end": 297
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 346,
-			"end": 350
+			"start": 348,
+			"end": 352
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 383,
-			"end": 387
+			"start": 385,
+			"end": 389
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 423,
-			"end": 427
+			"start": 425,
+			"end": 429
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 452,
-			"end": 456
+			"start": 454,
+			"end": 458
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 490,
-			"end": 494
+			"start": 492,
+			"end": 496
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 528,
-			"end": 532
+			"start": 530,
+			"end": 534
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 579,
-			"end": 583
+			"start": 581,
+			"end": 585
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 614,
-			"end": 618
+			"start": 616,
+			"end": 620
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 657,
-			"end": 661
+			"start": 659,
+			"end": 663
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 714,
-			"end": 718
+			"start": 716,
+			"end": 720
 		}
 	]
 }

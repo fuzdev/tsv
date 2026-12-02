@@ -1,0 +1,7426 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 8350,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 43,
+				"data": " keyed, the whole head at 100: flat "
+			},
+			{
+				"type": "Text",
+				"start": 43,
+				"end": 44,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 44,
+				"end": 157,
+				"expression": {
+					"type": "Identifier",
+					"start": 51,
+					"end": 56,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 144,
+							"end": 146,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 146,
+							"end": 149,
+							"expression": {
+								"type": "Identifier",
+								"start": 147,
+								"end": 148,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 149,
+							"end": 150,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 60,
+					"end": 90,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 62,
+							"end": 63,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 62,
+								"end": 63,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 62,
+								"end": 63,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 65,
+							"end": 69,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 65,
+								"end": 66,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 68,
+								"end": 69,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 71,
+							"end": 88,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 71,
+								"end": 88,
+								"name": "ddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 71,
+								"end": 88,
+								"name": "ddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 99,
+					"end": 142,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 99,
+						"end": 133,
+						"left": {
+							"type": "Identifier",
+							"start": 99,
+							"end": 100,
+							"name": "a"
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 104,
+							"end": 133,
+							"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 137,
+						"end": 142,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 157,
+				"end": 159,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 159,
+				"end": 226,
+				"data": " at 101: the key's parens open first, pattern and key whole "
+			},
+			{
+				"type": "Text",
+				"start": 226,
+				"end": 227,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 227,
+				"end": 344,
+				"expression": {
+					"type": "Identifier",
+					"start": 234,
+					"end": 239,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 331,
+							"end": 333,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 333,
+							"end": 336,
+							"expression": {
+								"type": "Identifier",
+								"start": 334,
+								"end": 335,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 336,
+							"end": 337,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 243,
+					"end": 273,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 245,
+							"end": 246,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 245,
+								"end": 246,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 245,
+								"end": 246,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 248,
+							"end": 252,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 248,
+								"end": 249,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 251,
+								"end": 252,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 254,
+							"end": 271,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 254,
+								"end": 271,
+								"name": "ddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 254,
+								"end": 271,
+								"name": "ddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 284,
+					"end": 328,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 284,
+						"end": 319,
+						"left": {
+							"type": "Identifier",
+							"start": 284,
+							"end": 285,
+							"name": "a"
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 289,
+							"end": 319,
+							"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 323,
+						"end": 328,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 344,
+				"end": 346,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 346,
+				"end": 415,
+				"data": " the line up to the key's `(` at 100: the pattern stays whole "
+			},
+			{
+				"type": "Text",
+				"start": 415,
+				"end": 416,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 416,
+				"end": 544,
+				"expression": {
+					"type": "Identifier",
+					"start": 423,
+					"end": 428,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 531,
+							"end": 533,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 533,
+							"end": 536,
+							"expression": {
+								"type": "Identifier",
+								"start": 534,
+								"end": 535,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 536,
+							"end": 537,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 432,
+					"end": 507,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 434,
+							"end": 435,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 434,
+								"end": 435,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 434,
+								"end": 435,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 437,
+							"end": 441,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 437,
+								"end": 438,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 440,
+								"end": 441,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 443,
+							"end": 505,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 443,
+								"end": 505,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 443,
+								"end": 505,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 518,
+					"end": 528,
+					"left": {
+						"type": "Identifier",
+						"start": 518,
+						"end": 519,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 523,
+						"end": 528,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 544,
+				"end": 546,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 546,
+				"end": 620,
+				"data": " at 101: the pattern breaks, and the key that then fits stays flat "
+			},
+			{
+				"type": "Text",
+				"start": 620,
+				"end": 621,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 621,
+				"end": 750,
+				"expression": {
+					"type": "Identifier",
+					"start": 628,
+					"end": 633,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 737,
+							"end": 739,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 739,
+							"end": 742,
+							"expression": {
+								"type": "Identifier",
+								"start": 740,
+								"end": 741,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 742,
+							"end": 743,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 637,
+					"end": 716,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 640,
+							"end": 641,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 640,
+								"end": 641,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 640,
+								"end": 641,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 644,
+							"end": 648,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 644,
+								"end": 645,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 647,
+								"end": 648,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 651,
+							"end": 714,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 651,
+								"end": 714,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 651,
+								"end": 714,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 725,
+					"end": 735,
+					"left": {
+						"type": "Identifier",
+						"start": 725,
+						"end": 726,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 730,
+						"end": 735,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 750,
+				"end": 752,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 752,
+				"end": 838,
+				"data": " the key that still does not fit after the broken pattern opens its parens too "
+			},
+			{
+				"type": "Text",
+				"start": 838,
+				"end": 839,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 839,
+				"end": 1070,
+				"expression": {
+					"type": "Identifier",
+					"start": 846,
+					"end": 851,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1057,
+							"end": 1059,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1059,
+							"end": 1062,
+							"expression": {
+								"type": "Identifier",
+								"start": 1060,
+								"end": 1061,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1062,
+							"end": 1063,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 855,
+					"end": 934,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 858,
+							"end": 859,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 858,
+								"end": 859,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 858,
+								"end": 859,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 862,
+							"end": 866,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 862,
+								"end": 863,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 865,
+								"end": 866,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 869,
+							"end": 932,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 869,
+								"end": 932,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 869,
+								"end": 932,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 945,
+					"end": 1054,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 945,
+						"end": 1044,
+						"left": {
+							"type": "LogicalExpression",
+							"start": 945,
+							"end": 1009,
+							"left": {
+								"type": "Identifier",
+								"start": 945,
+								"end": 974,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"operator": "??",
+							"right": {
+								"type": "Identifier",
+								"start": 979,
+								"end": 1009,
+								"name": "ffffffffffffffffffffffffffffff"
+							}
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 1014,
+							"end": 1044,
+							"name": "gggggggggggggggggggggggggggggg"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 1049,
+						"end": 1054,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1070,
+				"end": 1072,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1072,
+				"end": 1138,
+				"data": " a body and an `{:else}` on the head's line expand with it "
+			},
+			{
+				"type": "Text",
+				"start": 1138,
+				"end": 1139,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1139,
+				"end": 1274,
+				"expression": {
+					"type": "Identifier",
+					"start": 1146,
+					"end": 1151,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1248,
+							"end": 1250,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1250,
+							"end": 1253,
+							"expression": {
+								"type": "Identifier",
+								"start": 1251,
+								"end": 1252,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1253,
+							"end": 1254,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1155,
+					"end": 1240,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1158,
+							"end": 1159,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1158,
+								"end": 1159,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1158,
+								"end": 1159,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1162,
+							"end": 1166,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1162,
+								"end": 1163,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1165,
+								"end": 1166,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1169,
+							"end": 1238,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1169,
+								"end": 1238,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1169,
+								"end": 1238,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"fallback": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1261,
+							"end": 1263,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1263,
+							"end": 1266,
+							"expression": {
+								"type": "Identifier",
+								"start": 1264,
+								"end": 1265,
+								"name": "e"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1266,
+							"end": 1267,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1274,
+				"end": 1276,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1276,
+				"end": 1293,
+				"data": " no index "
+			},
+			{
+				"type": "Text",
+				"start": 1293,
+				"end": 1294,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1294,
+				"end": 1414,
+				"expression": {
+					"type": "Identifier",
+					"start": 1301,
+					"end": 1306,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1401,
+							"end": 1403,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1403,
+							"end": 1406,
+							"expression": {
+								"type": "Identifier",
+								"start": 1404,
+								"end": 1405,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1406,
+							"end": 1407,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1310,
+					"end": 1396,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1313,
+							"end": 1314,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1313,
+								"end": 1314,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1313,
+								"end": 1314,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1317,
+							"end": 1321,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1317,
+								"end": 1318,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1320,
+								"end": 1321,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1324,
+							"end": 1394,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1324,
+								"end": 1394,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1324,
+								"end": 1394,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"key": {
+					"type": "Identifier",
+					"start": 1398,
+					"end": 1399,
+					"name": "a"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1414,
+				"end": 1416,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1416,
+				"end": 1495,
+				"data": " a call key keeps its own hug: the line up to the call at 100, then 101 "
+			},
+			{
+				"type": "Text",
+				"start": 1495,
+				"end": 1496,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1496,
+				"end": 1620,
+				"expression": {
+					"type": "Identifier",
+					"start": 1503,
+					"end": 1508,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1607,
+							"end": 1609,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1609,
+							"end": 1612,
+							"expression": {
+								"type": "Identifier",
+								"start": 1610,
+								"end": 1611,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1612,
+							"end": 1613,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1512,
+					"end": 1591,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1514,
+							"end": 1515,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1514,
+								"end": 1515,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1514,
+								"end": 1515,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1517,
+							"end": 1521,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1517,
+								"end": 1518,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1520,
+								"end": 1521,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1523,
+							"end": 1589,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1523,
+								"end": 1589,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1523,
+								"end": 1589,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1593,
+					"end": 1605,
+					"callee": {
+						"type": "Identifier",
+						"start": 1593,
+						"end": 1595,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1598,
+							"end": 1599,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 1602,
+							"end": 1603,
+							"name": "c"
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1620,
+				"end": 1622,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1622,
+				"end": 1746,
+				"expression": {
+					"type": "Identifier",
+					"start": 1629,
+					"end": 1634,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1733,
+							"end": 1735,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1735,
+							"end": 1738,
+							"expression": {
+								"type": "Identifier",
+								"start": 1736,
+								"end": 1737,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1738,
+							"end": 1739,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1638,
+					"end": 1721,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1641,
+							"end": 1642,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1641,
+								"end": 1642,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1641,
+								"end": 1642,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1645,
+							"end": 1649,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1645,
+								"end": 1646,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1648,
+								"end": 1649,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1652,
+							"end": 1719,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1652,
+								"end": 1719,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1652,
+								"end": 1719,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1723,
+					"end": 1731,
+					"callee": {
+						"type": "Identifier",
+						"start": 1723,
+						"end": 1725,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1726,
+							"end": 1727,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 1729,
+							"end": 1730,
+							"name": "c"
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1746,
+				"end": 1748,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1748,
+				"end": 1790,
+				"data": " no key: the head at 100, then 101 "
+			},
+			{
+				"type": "Text",
+				"start": 1790,
+				"end": 1791,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1791,
+				"end": 1904,
+				"expression": {
+					"type": "Identifier",
+					"start": 1798,
+					"end": 1803,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1891,
+							"end": 1893,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1893,
+							"end": 1896,
+							"expression": {
+								"type": "Identifier",
+								"start": 1894,
+								"end": 1895,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1896,
+							"end": 1897,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1807,
+					"end": 1883,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1809,
+							"end": 1810,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1809,
+								"end": 1810,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1809,
+								"end": 1810,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1812,
+							"end": 1816,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1812,
+								"end": 1813,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1815,
+								"end": 1816,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1818,
+							"end": 1881,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1818,
+								"end": 1881,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1818,
+								"end": 1881,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 1904,
+				"end": 1906,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1906,
+				"end": 2023,
+				"expression": {
+					"type": "Identifier",
+					"start": 1913,
+					"end": 1918,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2010,
+							"end": 2012,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2012,
+							"end": 2015,
+							"expression": {
+								"type": "Identifier",
+								"start": 2013,
+								"end": 2014,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2015,
+							"end": 2016,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1922,
+					"end": 2002,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1925,
+							"end": 1926,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1925,
+								"end": 1926,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1925,
+								"end": 1926,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1929,
+							"end": 1933,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1929,
+								"end": 1930,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1932,
+								"end": 1933,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 1936,
+							"end": 2000,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1936,
+								"end": 2000,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 1936,
+								"end": 2000,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 2023,
+				"end": 2025,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2025,
+				"end": 2050,
+				"data": " no key, no index "
+			},
+			{
+				"type": "Text",
+				"start": 2050,
+				"end": 2051,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2051,
+				"end": 2168,
+				"expression": {
+					"type": "Identifier",
+					"start": 2058,
+					"end": 2063,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2155,
+							"end": 2157,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2157,
+							"end": 2160,
+							"expression": {
+								"type": "Identifier",
+								"start": 2158,
+								"end": 2159,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2160,
+							"end": 2161,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 2067,
+					"end": 2154,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 2070,
+							"end": 2071,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2070,
+								"end": 2071,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2070,
+								"end": 2071,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 2074,
+							"end": 2078,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2074,
+								"end": 2075,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2077,
+								"end": 2078,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 2081,
+							"end": 2152,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2081,
+								"end": 2152,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2081,
+								"end": 2152,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2168,
+				"end": 2170,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2170,
+				"end": 2268,
+				"data": " two bare entries and no key wait for a head that ends on its own closer: at 100, then 101 "
+			},
+			{
+				"type": "Text",
+				"start": 2268,
+				"end": 2269,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2269,
+				"end": 2385,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2276,
+					"end": 2348,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2276,
+						"end": 2290,
+						"object": {
+							"type": "Identifier",
+							"start": 2276,
+							"end": 2282,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2283,
+							"end": 2290,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 2291,
+							"end": 2347,
+							"object": {
+								"type": "MemberExpression",
+								"start": 2291,
+								"end": 2313,
+								"object": {
+									"type": "MemberExpression",
+									"start": 2291,
+									"end": 2308,
+									"object": {
+										"type": "MemberExpression",
+										"start": 2291,
+										"end": 2300,
+										"object": {
+											"type": "Identifier",
+											"start": 2291,
+											"end": 2295,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2296,
+											"end": 2300,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2301,
+										"end": 2308,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 2309,
+									"end": 2313,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 2314,
+								"end": 2347,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2369,
+							"end": 2371,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2371,
+							"end": 2377,
+							"expression": {
+								"type": "Identifier",
+								"start": 2372,
+								"end": 2376,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2377,
+							"end": 2378,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 2352,
+					"end": 2365,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 2353,
+							"end": 2357,
+							"name": "name"
+						},
+						{
+							"type": "Identifier",
+							"start": 2359,
+							"end": 2364,
+							"name": "value"
+						}
+					]
+				},
+				"index": "i"
+			},
+			{
+				"type": "Text",
+				"start": 2385,
+				"end": 2387,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2387,
+				"end": 2507,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2394,
+					"end": 2470,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2394,
+						"end": 2408,
+						"object": {
+							"type": "Identifier",
+							"start": 2394,
+							"end": 2400,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2401,
+							"end": 2408,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 2411,
+							"end": 2468,
+							"object": {
+								"type": "MemberExpression",
+								"start": 2411,
+								"end": 2433,
+								"object": {
+									"type": "MemberExpression",
+									"start": 2411,
+									"end": 2428,
+									"object": {
+										"type": "MemberExpression",
+										"start": 2411,
+										"end": 2420,
+										"object": {
+											"type": "Identifier",
+											"start": 2411,
+											"end": 2415,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2416,
+											"end": 2420,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2421,
+										"end": 2428,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 2429,
+									"end": 2433,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 2434,
+								"end": 2468,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2491,
+							"end": 2493,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2493,
+							"end": 2499,
+							"expression": {
+								"type": "Identifier",
+								"start": 2494,
+								"end": 2498,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2499,
+							"end": 2500,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 2474,
+					"end": 2487,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 2475,
+							"end": 2479,
+							"name": "name"
+						},
+						{
+							"type": "Identifier",
+							"start": 2481,
+							"end": 2486,
+							"name": "value"
+						}
+					]
+				},
+				"index": "i"
+			},
+			{
+				"type": "Text",
+				"start": 2507,
+				"end": 2509,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2509,
+				"end": 2648,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2516,
+					"end": 2612,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2516,
+						"end": 2536,
+						"object": {
+							"type": "MemberExpression",
+							"start": 2516,
+							"end": 2529,
+							"object": {
+								"type": "Identifier",
+								"start": 2516,
+								"end": 2520,
+								"name": "data"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 2521,
+								"end": 2529,
+								"name": "settings"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2530,
+							"end": 2536,
+							"name": "filter"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 2539,
+							"end": 2610,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 2540,
+									"end": 2547,
+									"name": "setting"
+								}
+							],
+							"body": {
+								"type": "LogicalExpression",
+								"start": 2552,
+								"end": 2610,
+								"left": {
+									"type": "MemberExpression",
+									"start": 2552,
+									"end": 2567,
+									"object": {
+										"type": "Identifier",
+										"start": 2552,
+										"end": 2559,
+										"name": "setting"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2560,
+										"end": 2567,
+										"name": "visible"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"operator": "&&",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 2571,
+									"end": 2610,
+									"left": {
+										"type": "MemberExpression",
+										"start": 2571,
+										"end": 2587,
+										"object": {
+											"type": "Identifier",
+											"start": 2571,
+											"end": 2578,
+											"name": "setting"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2579,
+											"end": 2587,
+											"name": "category"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"operator": "===",
+									"right": {
+										"type": "MemberExpression",
+										"start": 2592,
+										"end": 2610,
+										"object": {
+											"type": "Identifier",
+											"start": 2592,
+											"end": 2600,
+											"name": "category"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2601,
+											"end": 2610,
+											"name": "idddddddd"
+										},
+										"computed": false,
+										"optional": false
+									}
+								}
+							}
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2632,
+							"end": 2634,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2634,
+							"end": 2640,
+							"expression": {
+								"type": "Identifier",
+								"start": 2635,
+								"end": 2639,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2640,
+							"end": 2641,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 2616,
+					"end": 2631,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 2618,
+							"end": 2622,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2618,
+								"end": 2622,
+								"name": "name"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2618,
+								"end": 2622,
+								"name": "name"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 2624,
+							"end": 2629,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2624,
+								"end": 2629,
+								"name": "value"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2624,
+								"end": 2629,
+								"name": "value"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2648,
+				"end": 2650,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2650,
+				"end": 2736,
+				"data": " control: three entries, a rename, a default or a rest opens the pattern first "
+			},
+			{
+				"type": "Text",
+				"start": 2736,
+				"end": 2737,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2737,
+				"end": 2866,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2744,
+					"end": 2817,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2744,
+						"end": 2758,
+						"object": {
+							"type": "Identifier",
+							"start": 2744,
+							"end": 2750,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2751,
+							"end": 2758,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 2759,
+							"end": 2816,
+							"object": {
+								"type": "MemberExpression",
+								"start": 2759,
+								"end": 2781,
+								"object": {
+									"type": "MemberExpression",
+									"start": 2759,
+									"end": 2776,
+									"object": {
+										"type": "MemberExpression",
+										"start": 2759,
+										"end": 2768,
+										"object": {
+											"type": "Identifier",
+											"start": 2759,
+											"end": 2763,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2764,
+											"end": 2768,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2769,
+										"end": 2776,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 2777,
+									"end": 2781,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 2782,
+								"end": 2816,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2850,
+							"end": 2852,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2852,
+							"end": 2858,
+							"expression": {
+								"type": "Identifier",
+								"start": 2853,
+								"end": 2857,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2858,
+							"end": 2859,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 2821,
+					"end": 2846,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 2824,
+							"end": 2828,
+							"name": "name"
+						},
+						{
+							"type": "Identifier",
+							"start": 2831,
+							"end": 2836,
+							"name": "value"
+						},
+						{
+							"type": "Identifier",
+							"start": 2839,
+							"end": 2844,
+							"name": "extra"
+						}
+					]
+				},
+				"index": "i"
+			},
+			{
+				"type": "Text",
+				"start": 2866,
+				"end": 2868,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2868,
+				"end": 2989,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2875,
+					"end": 2948,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2875,
+						"end": 2889,
+						"object": {
+							"type": "Identifier",
+							"start": 2875,
+							"end": 2881,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2882,
+							"end": 2889,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 2890,
+							"end": 2947,
+							"object": {
+								"type": "MemberExpression",
+								"start": 2890,
+								"end": 2912,
+								"object": {
+									"type": "MemberExpression",
+									"start": 2890,
+									"end": 2907,
+									"object": {
+										"type": "MemberExpression",
+										"start": 2890,
+										"end": 2899,
+										"object": {
+											"type": "Identifier",
+											"start": 2890,
+											"end": 2894,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 2895,
+											"end": 2899,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2900,
+										"end": 2907,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 2908,
+									"end": 2912,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 2913,
+								"end": 2947,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2973,
+							"end": 2975,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2975,
+							"end": 2981,
+							"expression": {
+								"type": "Identifier",
+								"start": 2976,
+								"end": 2980,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2981,
+							"end": 2982,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 2952,
+					"end": 2972,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 2955,
+							"end": 2962,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2955,
+								"end": 2959,
+								"name": "name"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2961,
+								"end": 2962,
+								"name": "n"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 2965,
+							"end": 2970,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 2965,
+								"end": 2970,
+								"name": "value"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 2965,
+								"end": 2970,
+								"name": "value"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2989,
+				"end": 2991,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2991,
+				"end": 3113,
+				"expression": {
+					"type": "CallExpression",
+					"start": 2998,
+					"end": 3071,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 2998,
+						"end": 3012,
+						"object": {
+							"type": "Identifier",
+							"start": 2998,
+							"end": 3004,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3005,
+							"end": 3012,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 3013,
+							"end": 3070,
+							"object": {
+								"type": "MemberExpression",
+								"start": 3013,
+								"end": 3035,
+								"object": {
+									"type": "MemberExpression",
+									"start": 3013,
+									"end": 3030,
+									"object": {
+										"type": "MemberExpression",
+										"start": 3013,
+										"end": 3022,
+										"object": {
+											"type": "Identifier",
+											"start": 3013,
+											"end": 3017,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 3018,
+											"end": 3022,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 3023,
+										"end": 3030,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 3031,
+									"end": 3035,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 3036,
+								"end": 3070,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3097,
+							"end": 3099,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3099,
+							"end": 3105,
+							"expression": {
+								"type": "Identifier",
+								"start": 3100,
+								"end": 3104,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3105,
+							"end": 3106,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 3075,
+					"end": 3096,
+					"elements": [
+						{
+							"type": "AssignmentPattern",
+							"start": 3078,
+							"end": 3086,
+							"left": {
+								"type": "Identifier",
+								"start": 3078,
+								"end": 3082,
+								"name": "name"
+							},
+							"right": {
+								"type": "Literal",
+								"start": 3085,
+								"end": 3086,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "Identifier",
+							"start": 3089,
+							"end": 3094,
+							"name": "value"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3113,
+				"end": 3115,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3115,
+				"end": 3235,
+				"expression": {
+					"type": "CallExpression",
+					"start": 3122,
+					"end": 3195,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 3122,
+						"end": 3136,
+						"object": {
+							"type": "Identifier",
+							"start": 3122,
+							"end": 3128,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3129,
+							"end": 3136,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 3137,
+							"end": 3194,
+							"object": {
+								"type": "MemberExpression",
+								"start": 3137,
+								"end": 3159,
+								"object": {
+									"type": "MemberExpression",
+									"start": 3137,
+									"end": 3154,
+									"object": {
+										"type": "MemberExpression",
+										"start": 3137,
+										"end": 3146,
+										"object": {
+											"type": "Identifier",
+											"start": 3137,
+											"end": 3141,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 3142,
+											"end": 3146,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 3147,
+										"end": 3154,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 3155,
+									"end": 3159,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 3160,
+								"end": 3194,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3219,
+							"end": 3221,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3221,
+							"end": 3227,
+							"expression": {
+								"type": "Identifier",
+								"start": 3222,
+								"end": 3226,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3227,
+							"end": 3228,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3199,
+					"end": 3218,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3202,
+							"end": 3206,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3202,
+								"end": 3206,
+								"name": "name"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3202,
+								"end": 3206,
+								"name": "name"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "RestElement",
+							"start": 3209,
+							"end": 3216,
+							"argument": {
+								"type": "Identifier",
+								"start": 3212,
+								"end": 3216,
+								"name": "rest"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3235,
+				"end": 3237,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3237,
+				"end": 3363,
+				"expression": {
+					"type": "CallExpression",
+					"start": 3244,
+					"end": 3317,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 3244,
+						"end": 3258,
+						"object": {
+							"type": "Identifier",
+							"start": 3244,
+							"end": 3250,
+							"name": "Object"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3251,
+							"end": 3258,
+							"name": "entries"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "MemberExpression",
+							"start": 3259,
+							"end": 3316,
+							"object": {
+								"type": "MemberExpression",
+								"start": 3259,
+								"end": 3281,
+								"object": {
+									"type": "MemberExpression",
+									"start": 3259,
+									"end": 3276,
+									"object": {
+										"type": "MemberExpression",
+										"start": 3259,
+										"end": 3268,
+										"object": {
+											"type": "Identifier",
+											"start": 3259,
+											"end": 3263,
+											"name": "page"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 3264,
+											"end": 3268,
+											"name": "data"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 3269,
+										"end": 3276,
+										"name": "session"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 3277,
+									"end": 3281,
+									"name": "user"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 3282,
+								"end": 3316,
+								"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3347,
+							"end": 3349,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3349,
+							"end": 3355,
+							"expression": {
+								"type": "Identifier",
+								"start": 3350,
+								"end": 3354,
+								"name": "name"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3355,
+							"end": 3356,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3321,
+					"end": 3346,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3324,
+							"end": 3328,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3324,
+								"end": 3328,
+								"name": "name"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3324,
+								"end": 3328,
+								"name": "name"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3331,
+							"end": 3336,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3331,
+								"end": 3336,
+								"name": "value"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3331,
+								"end": 3336,
+								"name": "value"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3339,
+							"end": 3344,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3339,
+								"end": 3344,
+								"name": "extra"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3339,
+								"end": 3344,
+								"name": "extra"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3363,
+				"end": 3365,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3365,
+				"end": 3428,
+				"data": " the pattern breaks before a head expression that could "
+			},
+			{
+				"type": "Text",
+				"start": 3428,
+				"end": 3429,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3429,
+				"end": 3555,
+				"expression": {
+					"type": "CallExpression",
+					"start": 3436,
+					"end": 3444,
+					"callee": {
+						"type": "Identifier",
+						"start": 3436,
+						"end": 3438,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 3439,
+							"end": 3440,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 3442,
+							"end": 3443,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3542,
+							"end": 3544,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3544,
+							"end": 3547,
+							"expression": {
+								"type": "Identifier",
+								"start": 3545,
+								"end": 3546,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3547,
+							"end": 3548,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3448,
+					"end": 3518,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3450,
+							"end": 3451,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3450,
+								"end": 3451,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3450,
+								"end": 3451,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3453,
+							"end": 3457,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3453,
+								"end": 3454,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3456,
+								"end": 3457,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3459,
+							"end": 3516,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3459,
+								"end": 3516,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3459,
+								"end": 3516,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 3529,
+					"end": 3539,
+					"left": {
+						"type": "Identifier",
+						"start": 3529,
+						"end": 3530,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 3534,
+						"end": 3539,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3555,
+				"end": 3557,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3557,
+				"end": 3674,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 3564,
+					"end": 3576,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 3564,
+						"end": 3570,
+						"left": {
+							"type": "Identifier",
+							"start": 3564,
+							"end": 3565,
+							"name": "e"
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 3569,
+							"end": 3570,
+							"name": "f"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 3574,
+						"end": 3576,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3661,
+							"end": 3663,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3663,
+							"end": 3666,
+							"expression": {
+								"type": "Identifier",
+								"start": 3664,
+								"end": 3665,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3666,
+							"end": 3667,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3580,
+					"end": 3653,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3583,
+							"end": 3584,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3583,
+								"end": 3584,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3583,
+								"end": 3584,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3587,
+							"end": 3591,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3587,
+								"end": 3588,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3590,
+								"end": 3591,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3594,
+							"end": 3651,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3594,
+								"end": 3651,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3594,
+								"end": 3651,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 3674,
+				"end": 3676,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3676,
+				"end": 3793,
+				"expression": {
+					"type": "CallExpression",
+					"start": 3683,
+					"end": 3699,
+					"callee": {
+						"type": "MemberExpression",
+						"start": 3683,
+						"end": 3687,
+						"object": {
+							"type": "Identifier",
+							"start": 3683,
+							"end": 3684,
+							"name": "e"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3685,
+							"end": 3687,
+							"name": "fn"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 3688,
+							"end": 3698,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 3689,
+									"end": 3690,
+									"name": "f"
+								}
+							],
+							"body": {
+								"type": "MemberExpression",
+								"start": 3695,
+								"end": 3698,
+								"object": {
+									"type": "Identifier",
+									"start": 3695,
+									"end": 3696,
+									"name": "f"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 3697,
+									"end": 3698,
+									"name": "g"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3780,
+							"end": 3782,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3782,
+							"end": 3785,
+							"expression": {
+								"type": "Identifier",
+								"start": 3783,
+								"end": 3784,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3785,
+							"end": 3786,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3703,
+					"end": 3779,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3706,
+							"end": 3707,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3706,
+								"end": 3707,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3706,
+								"end": 3707,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3710,
+							"end": 3714,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3710,
+								"end": 3711,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3713,
+								"end": 3714,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3717,
+							"end": 3777,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3717,
+								"end": 3777,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3717,
+								"end": 3777,
+								"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3793,
+				"end": 3795,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3795,
+				"end": 3889,
+				"data": " a head expression over width alone breaks, and the pattern that then fits stays whole "
+			},
+			{
+				"type": "Text",
+				"start": 3889,
+				"end": 3890,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3890,
+				"end": 4039,
+				"expression": {
+					"type": "CallExpression",
+					"start": 3897,
+					"end": 3990,
+					"callee": {
+						"type": "Identifier",
+						"start": 3897,
+						"end": 3899,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 3902,
+							"end": 3903,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 3906,
+							"end": 3988,
+							"name": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4026,
+							"end": 4028,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4028,
+							"end": 4031,
+							"expression": {
+								"type": "Identifier",
+								"start": 4029,
+								"end": 4030,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4031,
+							"end": 4032,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 3994,
+					"end": 4005,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 3996,
+							"end": 3997,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3996,
+								"end": 3997,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 3996,
+								"end": 3997,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 3999,
+							"end": 4003,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 3999,
+								"end": 4000,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 4002,
+								"end": 4003,
+								"name": "c"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 4014,
+					"end": 4024,
+					"left": {
+						"type": "Identifier",
+						"start": 4014,
+						"end": 4015,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 4019,
+						"end": 4024,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4039,
+				"end": 4041,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4041,
+				"end": 4187,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4048,
+					"end": 4136,
+					"callee": {
+						"type": "Identifier",
+						"start": 4048,
+						"end": 4050,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4051,
+							"end": 4052,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4054,
+							"end": 4135,
+							"name": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4174,
+							"end": 4176,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4176,
+							"end": 4179,
+							"expression": {
+								"type": "Identifier",
+								"start": 4177,
+								"end": 4178,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4179,
+							"end": 4180,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 4140,
+					"end": 4153,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 4143,
+							"end": 4144,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 4143,
+								"end": 4144,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 4143,
+								"end": 4144,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 4147,
+							"end": 4151,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 4147,
+								"end": 4148,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 4150,
+								"end": 4151,
+								"name": "c"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 4162,
+					"end": 4172,
+					"left": {
+						"type": "Identifier",
+						"start": 4162,
+						"end": 4163,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 4167,
+						"end": 4172,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4187,
+				"end": 4189,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 4189,
+				"end": 4278,
+				"data": " a lone entry with nothing in it to break never opens: the head expression breaks "
+			},
+			{
+				"type": "Text",
+				"start": 4278,
+				"end": 4279,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4279,
+				"end": 4404,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4286,
+					"end": 4298,
+					"callee": {
+						"type": "Identifier",
+						"start": 4286,
+						"end": 4288,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4291,
+							"end": 4292,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4295,
+							"end": 4296,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4391,
+							"end": 4393,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4393,
+							"end": 4396,
+							"expression": {
+								"type": "Identifier",
+								"start": 4394,
+								"end": 4395,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4396,
+							"end": 4397,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 4302,
+					"end": 4375,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 4304,
+							"end": 4373,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 4304,
+								"end": 4373,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 4304,
+								"end": 4373,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 4384,
+					"end": 4389,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4404,
+				"end": 4406,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4406,
+				"end": 4531,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4413,
+					"end": 4425,
+					"callee": {
+						"type": "Identifier",
+						"start": 4413,
+						"end": 4415,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4418,
+							"end": 4419,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4422,
+							"end": 4423,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4518,
+							"end": 4520,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4520,
+							"end": 4523,
+							"expression": {
+								"type": "Identifier",
+								"start": 4521,
+								"end": 4522,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4523,
+							"end": 4524,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 4429,
+					"end": 4502,
+					"properties": [
+						{
+							"type": "RestElement",
+							"start": 4431,
+							"end": 4500,
+							"argument": {
+								"type": "Identifier",
+								"start": 4434,
+								"end": 4500,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 4511,
+					"end": 4516,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4531,
+				"end": 4533,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4533,
+				"end": 4658,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4540,
+					"end": 4552,
+					"callee": {
+						"type": "Identifier",
+						"start": 4540,
+						"end": 4542,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4545,
+							"end": 4546,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4549,
+							"end": 4550,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4645,
+							"end": 4647,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4647,
+							"end": 4650,
+							"expression": {
+								"type": "Identifier",
+								"start": 4648,
+								"end": 4649,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4650,
+							"end": 4651,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 4556,
+					"end": 4629,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 4557,
+							"end": 4628,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 4638,
+					"end": 4643,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4658,
+				"end": 4660,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4660,
+				"end": 4785,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4667,
+					"end": 4679,
+					"callee": {
+						"type": "Identifier",
+						"start": 4667,
+						"end": 4669,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4672,
+							"end": 4673,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4676,
+							"end": 4677,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4772,
+							"end": 4774,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4774,
+							"end": 4777,
+							"expression": {
+								"type": "Identifier",
+								"start": 4775,
+								"end": 4776,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4777,
+							"end": 4778,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 4683,
+					"end": 4756,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 4685,
+							"end": 4754,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 4685,
+								"end": 4686,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 4688,
+								"end": 4754,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 4765,
+					"end": 4770,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4785,
+				"end": 4787,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4787,
+				"end": 4912,
+				"expression": {
+					"type": "CallExpression",
+					"start": 4794,
+					"end": 4806,
+					"callee": {
+						"type": "Identifier",
+						"start": 4794,
+						"end": 4796,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 4799,
+							"end": 4800,
+							"name": "e"
+						},
+						{
+							"type": "Identifier",
+							"start": 4803,
+							"end": 4804,
+							"name": "f"
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 4899,
+							"end": 4901,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 4901,
+							"end": 4904,
+							"expression": {
+								"type": "Identifier",
+								"start": 4902,
+								"end": 4903,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 4904,
+							"end": 4905,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 4810,
+					"end": 4883,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 4812,
+							"end": 4881,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 4812,
+								"end": 4813,
+								"name": "a"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 4812,
+								"end": 4881,
+								"left": {
+									"type": "Identifier",
+									"start": 4812,
+									"end": 4813,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 4816,
+									"end": 4881,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 4892,
+					"end": 4897,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4912,
+				"end": 4914,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 4914,
+				"end": 4988,
+				"data": " a lone shorthand or element after an identifier: the clause hangs "
+			},
+			{
+				"type": "Text",
+				"start": 4988,
+				"end": 4989,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 4989,
+				"end": 5109,
+				"expression": {
+					"type": "Identifier",
+					"start": 4996,
+					"end": 5001,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 5096,
+							"end": 5098,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5098,
+							"end": 5101,
+							"expression": {
+								"type": "Identifier",
+								"start": 5099,
+								"end": 5100,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 5101,
+							"end": 5102,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 5005,
+					"end": 5088,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 5007,
+							"end": 5086,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5007,
+								"end": 5086,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 5007,
+								"end": 5086,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 5109,
+				"end": 5111,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 5111,
+				"end": 5231,
+				"expression": {
+					"type": "Identifier",
+					"start": 5118,
+					"end": 5123,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 5218,
+							"end": 5220,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5220,
+							"end": 5223,
+							"expression": {
+								"type": "Identifier",
+								"start": 5221,
+								"end": 5222,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 5223,
+							"end": 5224,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 5127,
+					"end": 5210,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 5128,
+							"end": 5209,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 5231,
+				"end": 5233,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 5233,
+				"end": 5288,
+				"data": " and the key after it opens where it still must "
+			},
+			{
+				"type": "Text",
+				"start": 5288,
+				"end": 5289,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 5289,
+				"end": 5425,
+				"expression": {
+					"type": "Identifier",
+					"start": 5296,
+					"end": 5301,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 5412,
+							"end": 5414,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5414,
+							"end": 5417,
+							"expression": {
+								"type": "Identifier",
+								"start": 5415,
+								"end": 5416,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 5417,
+							"end": 5418,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 5305,
+					"end": 5388,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 5307,
+							"end": 5386,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5307,
+								"end": 5386,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 5307,
+								"end": 5386,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 5399,
+					"end": 5409,
+					"left": {
+						"type": "Identifier",
+						"start": 5399,
+						"end": 5400,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 5404,
+						"end": 5409,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 5425,
+				"end": 5427,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 5427,
+				"end": 5489,
+				"data": " the key alone opens where the line up to its `(` fits "
+			},
+			{
+				"type": "Text",
+				"start": 5489,
+				"end": 5490,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 5490,
+				"end": 5617,
+				"expression": {
+					"type": "MemberExpression",
+					"start": 5497,
+					"end": 5504,
+					"object": {
+						"type": "Identifier",
+						"start": 5497,
+						"end": 5502,
+						"name": "items"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 5503,
+						"end": 5504,
+						"name": "b"
+					},
+					"computed": false,
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 5604,
+							"end": 5606,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5606,
+							"end": 5609,
+							"expression": {
+								"type": "Identifier",
+								"start": 5607,
+								"end": 5608,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 5609,
+							"end": 5610,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 5508,
+					"end": 5513,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 5510,
+							"end": 5511,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5510,
+								"end": 5511,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 5510,
+								"end": 5511,
+								"name": "a"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 5524,
+					"end": 5601,
+					"left": {
+						"type": "Identifier",
+						"start": 5524,
+						"end": 5525,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "TemplateLiteral",
+						"start": 5529,
+						"end": 5601,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 5532,
+								"end": 5569,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							{
+								"type": "Identifier",
+								"start": 5572,
+								"end": 5599,
+								"name": "ccccccccccccccccccccccccccc"
+							}
+						],
+						"quasis": [
+							{
+								"type": "TemplateElement",
+								"start": 5530,
+								"end": 5530,
+								"value": {
+									"raw": "",
+									"cooked": ""
+								},
+								"tail": false
+							},
+							{
+								"type": "TemplateElement",
+								"start": 5570,
+								"end": 5570,
+								"value": {
+									"raw": "",
+									"cooked": ""
+								},
+								"tail": false
+							},
+							{
+								"type": "TemplateElement",
+								"start": 5600,
+								"end": 5600,
+								"value": {
+									"raw": "",
+									"cooked": ""
+								},
+								"tail": true
+							}
+						]
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 5617,
+				"end": 5619,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 5619,
+				"end": 5703,
+				"data": " an unbreakable head expression, the line up to the pattern's `{` over width "
+			},
+			{
+				"type": "Text",
+				"start": 5703,
+				"end": 5704,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 5704,
+				"end": 5850,
+				"expression": {
+					"type": "Identifier",
+					"start": 5711,
+					"end": 5801,
+					"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 5837,
+							"end": 5839,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5839,
+							"end": 5842,
+							"expression": {
+								"type": "Identifier",
+								"start": 5840,
+								"end": 5841,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 5842,
+							"end": 5843,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 5805,
+					"end": 5816,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 5807,
+							"end": 5808,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5807,
+								"end": 5808,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 5807,
+								"end": 5808,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 5810,
+							"end": 5814,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5810,
+								"end": 5811,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 5813,
+								"end": 5814,
+								"name": "c"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 5825,
+					"end": 5835,
+					"left": {
+						"type": "Identifier",
+						"start": 5825,
+						"end": 5826,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 5830,
+						"end": 5835,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 5850,
+				"end": 5852,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 5852,
+				"end": 5933,
+				"data": " a lone entry that holds something to break opens, ahead of what it holds "
+			},
+			{
+				"type": "Text",
+				"start": 5933,
+				"end": 5934,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 5934,
+				"end": 6057,
+				"expression": {
+					"type": "Identifier",
+					"start": 5941,
+					"end": 5946,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6044,
+							"end": 6046,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6046,
+							"end": 6049,
+							"expression": {
+								"type": "Identifier",
+								"start": 6047,
+								"end": 6048,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6049,
+							"end": 6050,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 5950,
+					"end": 6025,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 5952,
+							"end": 6023,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 5952,
+								"end": 5953,
+								"name": "a"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 5955,
+								"end": 6023,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 5957,
+										"end": 5973,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 5957,
+											"end": 5973,
+											"name": "bbbbbbbbbbbbbbbb"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 5957,
+											"end": 5973,
+											"name": "bbbbbbbbbbbbbbbb"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 5975,
+										"end": 5991,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 5975,
+											"end": 5991,
+											"name": "cccccccccccccccc"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 5975,
+											"end": 5991,
+											"name": "cccccccccccccccc"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 5993,
+										"end": 6009,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 5993,
+											"end": 6009,
+											"name": "dddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 5993,
+											"end": 6009,
+											"name": "dddddddddddddddd"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6011,
+										"end": 6021,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6011,
+											"end": 6021,
+											"name": "eeeeeeeeee"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6011,
+											"end": 6021,
+											"name": "eeeeeeeeee"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 6036,
+					"end": 6041,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 6057,
+				"end": 6059,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6059,
+				"end": 6195,
+				"expression": {
+					"type": "Identifier",
+					"start": 6066,
+					"end": 6071,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6182,
+							"end": 6184,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6184,
+							"end": 6187,
+							"expression": {
+								"type": "Identifier",
+								"start": 6185,
+								"end": 6186,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6187,
+							"end": 6188,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 6075,
+					"end": 6166,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 6078,
+							"end": 6164,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 6078,
+								"end": 6079,
+								"name": "a"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 6081,
+								"end": 6164,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 6083,
+										"end": 6099,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6083,
+											"end": 6099,
+											"name": "bbbbbbbbbbbbbbbb"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6083,
+											"end": 6099,
+											"name": "bbbbbbbbbbbbbbbb"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6101,
+										"end": 6117,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6101,
+											"end": 6117,
+											"name": "cccccccccccccccc"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6101,
+											"end": 6117,
+											"name": "cccccccccccccccc"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6119,
+										"end": 6135,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6119,
+											"end": 6135,
+											"name": "dddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6119,
+											"end": 6135,
+											"name": "dddddddddddddddd"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6137,
+										"end": 6162,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6137,
+											"end": 6162,
+											"name": "eeeeeeeeeeeeeeeeeeeeeeeee"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6137,
+											"end": 6162,
+											"name": "eeeeeeeeeeeeeeeeeeeeeeeee"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 6175,
+					"end": 6180,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 6195,
+				"end": 6197,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6197,
+				"end": 6359,
+				"expression": {
+					"type": "Identifier",
+					"start": 6204,
+					"end": 6209,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6346,
+							"end": 6348,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6348,
+							"end": 6351,
+							"expression": {
+								"type": "Identifier",
+								"start": 6349,
+								"end": 6350,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6351,
+							"end": 6352,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 6213,
+					"end": 6330,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 6216,
+							"end": 6328,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 6216,
+								"end": 6217,
+								"name": "a"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 6219,
+								"end": 6328,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 6223,
+										"end": 6243,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6223,
+											"end": 6243,
+											"name": "bbbbbbbbbbbbbbbbbbbb"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6223,
+											"end": 6243,
+											"name": "bbbbbbbbbbbbbbbbbbbb"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6247,
+										"end": 6267,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6247,
+											"end": 6267,
+											"name": "cccccccccccccccccccc"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6247,
+											"end": 6267,
+											"name": "cccccccccccccccccccc"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6271,
+										"end": 6291,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6271,
+											"end": 6291,
+											"name": "dddddddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6271,
+											"end": 6291,
+											"name": "dddddddddddddddddddd"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 6295,
+										"end": 6325,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6295,
+											"end": 6325,
+											"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 6295,
+											"end": 6325,
+											"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "Identifier",
+					"start": 6339,
+					"end": 6344,
+					"name": "index"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 6359,
+				"end": 6361,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6361,
+				"end": 6487,
+				"expression": {
+					"type": "Identifier",
+					"start": 6368,
+					"end": 6373,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6474,
+							"end": 6476,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6476,
+							"end": 6479,
+							"expression": {
+								"type": "Identifier",
+								"start": 6477,
+								"end": 6478,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6479,
+							"end": 6480,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 6377,
+					"end": 6466,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 6380,
+							"end": 6464,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 6380,
+								"end": 6381,
+								"name": "a"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 6383,
+								"end": 6464,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 6385,
+										"end": 6462,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 6385,
+											"end": 6386,
+											"name": "b"
+										},
+										"value": {
+											"type": "ObjectPattern",
+											"start": 6388,
+											"end": 6462,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 6390,
+													"end": 6422,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 6390,
+														"end": 6422,
+														"name": "cccccccccccccccccccccccccccccccc"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 6390,
+														"end": 6422,
+														"name": "cccccccccccccccccccccccccccccccc"
+													},
+													"kind": "init"
+												},
+												{
+													"type": "Property",
+													"start": 6424,
+													"end": 6460,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 6424,
+														"end": 6460,
+														"name": "dddddddddddddddddddddddddddddddddddd"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 6424,
+														"end": 6460,
+														"name": "dddddddddddddddddddddddddddddddddddd"
+													},
+													"kind": "init"
+												}
+											]
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 6487,
+				"end": 6489,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6489,
+				"end": 6613,
+				"expression": {
+					"type": "Identifier",
+					"start": 6496,
+					"end": 6501,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6600,
+							"end": 6602,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6602,
+							"end": 6605,
+							"expression": {
+								"type": "Identifier",
+								"start": 6603,
+								"end": 6604,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6605,
+							"end": 6606,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 6505,
+					"end": 6599,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 6508,
+							"end": 6597,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 6508,
+								"end": 6509,
+								"name": "a"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 6508,
+								"end": 6597,
+								"left": {
+									"type": "Identifier",
+									"start": 6508,
+									"end": 6509,
+									"name": "a"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 6512,
+									"end": 6597,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 6513,
+											"end": 6528,
+											"value": 111111111111111,
+											"raw": "111111111111111"
+										},
+										{
+											"type": "Literal",
+											"start": 6530,
+											"end": 6545,
+											"value": 222222222222222,
+											"raw": "222222222222222"
+										},
+										{
+											"type": "Literal",
+											"start": 6547,
+											"end": 6562,
+											"value": 333333333333333,
+											"raw": "333333333333333"
+										},
+										{
+											"type": "Literal",
+											"start": 6564,
+											"end": 6579,
+											"value": 444444444444444,
+											"raw": "444444444444444"
+										},
+										{
+											"type": "Literal",
+											"start": 6581,
+											"end": 6596,
+											"value": 555555555555555,
+											"raw": "555555555555555"
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 6613,
+				"end": 6615,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 6615,
+				"end": 6694,
+				"data": " a one-element array keeps its brackets shut, the element opens in them "
+			},
+			{
+				"type": "Text",
+				"start": 6694,
+				"end": 6695,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6695,
+				"end": 6828,
+				"expression": {
+					"type": "Identifier",
+					"start": 6702,
+					"end": 6707,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6815,
+							"end": 6817,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6817,
+							"end": 6820,
+							"expression": {
+								"type": "Identifier",
+								"start": 6818,
+								"end": 6819,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6820,
+							"end": 6821,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 6711,
+					"end": 6807,
+					"elements": [
+						{
+							"type": "ObjectPattern",
+							"start": 6712,
+							"end": 6806,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 6715,
+									"end": 6735,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 6715,
+										"end": 6735,
+										"name": "bbbbbbbbbbbbbbbbbbbb"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 6715,
+										"end": 6735,
+										"name": "bbbbbbbbbbbbbbbbbbbb"
+									},
+									"kind": "init"
+								},
+								{
+									"type": "Property",
+									"start": 6738,
+									"end": 6758,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 6738,
+										"end": 6758,
+										"name": "cccccccccccccccccccc"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 6738,
+										"end": 6758,
+										"name": "cccccccccccccccccccc"
+									},
+									"kind": "init"
+								},
+								{
+									"type": "Property",
+									"start": 6761,
+									"end": 6781,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 6761,
+										"end": 6781,
+										"name": "dddddddddddddddddddd"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 6761,
+										"end": 6781,
+										"name": "dddddddddddddddddddd"
+									},
+									"kind": "init"
+								},
+								{
+									"type": "Property",
+									"start": 6784,
+									"end": 6804,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 6784,
+										"end": 6804,
+										"name": "eeeeeeeeeeeeeeeeeeee"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 6784,
+										"end": 6804,
+										"name": "eeeeeeeeeeeeeeeeeeee"
+									},
+									"kind": "init"
+								}
+							]
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 6828,
+				"end": 6830,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 6830,
+				"end": 6855,
+				"data": " an array pattern "
+			},
+			{
+				"type": "Text",
+				"start": 6855,
+				"end": 6856,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6856,
+				"end": 6973,
+				"expression": {
+					"type": "Identifier",
+					"start": 6863,
+					"end": 6868,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 6960,
+							"end": 6962,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 6962,
+							"end": 6965,
+							"expression": {
+								"type": "Identifier",
+								"start": 6963,
+								"end": 6964,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 6965,
+							"end": 6966,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 6872,
+					"end": 6936,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 6873,
+							"end": 6874,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 6876,
+							"end": 6935,
+							"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 6947,
+					"end": 6957,
+					"left": {
+						"type": "Identifier",
+						"start": 6947,
+						"end": 6948,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 6952,
+						"end": 6957,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 6973,
+				"end": 6975,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 6975,
+				"end": 7105,
+				"expression": {
+					"type": "Identifier",
+					"start": 6982,
+					"end": 6987,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7092,
+							"end": 7094,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 7094,
+							"end": 7097,
+							"expression": {
+								"type": "Identifier",
+								"start": 7095,
+								"end": 7096,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7097,
+							"end": 7098,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 6991,
+					"end": 7071,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 6994,
+							"end": 6995,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 6998,
+							"end": 7069,
+							"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 7080,
+					"end": 7090,
+					"left": {
+						"type": "Identifier",
+						"start": 7080,
+						"end": 7081,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 7085,
+						"end": 7090,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 7105,
+				"end": 7107,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 7107,
+				"end": 7226,
+				"expression": {
+					"type": "Identifier",
+					"start": 7114,
+					"end": 7119,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7213,
+							"end": 7215,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 7215,
+							"end": 7218,
+							"expression": {
+								"type": "Identifier",
+								"start": 7216,
+								"end": 7217,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7218,
+							"end": 7219,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 7123,
+					"end": 7205,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 7126,
+							"end": 7127,
+							"name": "a"
+						},
+						null,
+						{
+							"type": "Identifier",
+							"start": 7133,
+							"end": 7203,
+							"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 7226,
+				"end": 7228,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 7228,
+				"end": 7305,
+				"data": " nested patterns, defaults and a rest: the outer pattern breaks first "
+			},
+			{
+				"type": "Text",
+				"start": 7305,
+				"end": 7306,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 7306,
+				"end": 7426,
+				"expression": {
+					"type": "Identifier",
+					"start": 7313,
+					"end": 7318,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7413,
+							"end": 7415,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 7415,
+							"end": 7418,
+							"expression": {
+								"type": "Identifier",
+								"start": 7416,
+								"end": 7417,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7418,
+							"end": 7419,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 7322,
+					"end": 7405,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 7325,
+							"end": 7326,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7325,
+								"end": 7326,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7325,
+								"end": 7326,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7329,
+							"end": 7340,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7329,
+								"end": 7330,
+								"name": "b"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 7332,
+								"end": 7340,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 7334,
+										"end": 7335,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7334,
+											"end": 7335,
+											"name": "c"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7334,
+											"end": 7335,
+											"name": "c"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7337,
+										"end": 7338,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7337,
+											"end": 7338,
+											"name": "d"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7337,
+											"end": 7338,
+											"name": "d"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7343,
+							"end": 7352,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7343,
+								"end": 7344,
+								"name": "e"
+							},
+							"value": {
+								"type": "ArrayPattern",
+								"start": 7346,
+								"end": 7352,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 7347,
+										"end": 7348,
+										"name": "f"
+									},
+									{
+										"type": "Identifier",
+										"start": 7350,
+										"end": 7351,
+										"name": "g"
+									}
+								]
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7355,
+							"end": 7360,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7355,
+								"end": 7356,
+								"name": "h"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 7355,
+								"end": 7360,
+								"left": {
+									"type": "Identifier",
+									"start": 7355,
+									"end": 7356,
+									"name": "h"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 7359,
+									"end": 7360,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7363,
+							"end": 7375,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7363,
+								"end": 7364,
+								"name": "k"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 7363,
+								"end": 7375,
+								"left": {
+									"type": "Identifier",
+									"start": 7363,
+									"end": 7364,
+									"name": "k"
+								},
+								"right": {
+									"type": "ObjectExpression",
+									"start": 7367,
+									"end": 7375,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 7369,
+											"end": 7373,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 7369,
+												"end": 7370,
+												"name": "l"
+											},
+											"value": {
+												"type": "Literal",
+												"start": 7372,
+												"end": 7373,
+												"value": 1,
+												"raw": "1"
+											},
+											"kind": "init"
+										}
+									]
+								}
+							},
+							"kind": "init"
+						},
+						{
+							"type": "RestElement",
+							"start": 7378,
+							"end": 7403,
+							"argument": {
+								"type": "Identifier",
+								"start": 7381,
+								"end": 7403,
+								"name": "mmmmmmmmmmmmmmmmmmmmmm"
+							}
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 7426,
+				"end": 7428,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 7428,
+				"end": 7609,
+				"expression": {
+					"type": "Identifier",
+					"start": 7435,
+					"end": 7440,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7596,
+							"end": 7598,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 7598,
+							"end": 7601,
+							"expression": {
+								"type": "Identifier",
+								"start": 7599,
+								"end": 7600,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7601,
+							"end": 7602,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 7444,
+					"end": 7595,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 7447,
+							"end": 7448,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7447,
+								"end": 7448,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7447,
+								"end": 7448,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7451,
+							"end": 7589,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7451,
+								"end": 7452,
+								"name": "b"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 7454,
+								"end": 7589,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 7458,
+										"end": 7476,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7458,
+											"end": 7476,
+											"name": "cccccccccccccccccc"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7458,
+											"end": 7476,
+											"name": "cccccccccccccccccc"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7480,
+										"end": 7498,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7480,
+											"end": 7498,
+											"name": "dddddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7480,
+											"end": 7498,
+											"name": "dddddddddddddddddd"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7502,
+										"end": 7520,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7502,
+											"end": 7520,
+											"name": "eeeeeeeeeeeeeeeeee"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7502,
+											"end": 7520,
+											"name": "eeeeeeeeeeeeeeeeee"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7524,
+										"end": 7542,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7524,
+											"end": 7542,
+											"name": "ffffffffffffffffff"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7524,
+											"end": 7542,
+											"name": "ffffffffffffffffff"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7546,
+										"end": 7564,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7546,
+											"end": 7564,
+											"name": "gggggggggggggggggg"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7546,
+											"end": 7564,
+											"name": "gggggggggggggggggg"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7568,
+										"end": 7586,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7568,
+											"end": 7586,
+											"name": "hhhhhhhhhhhhhhhhhh"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7568,
+											"end": 7586,
+											"name": "hhhhhhhhhhhhhhhhhh"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7592,
+							"end": 7593,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7592,
+								"end": 7593,
+								"name": "i"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7592,
+								"end": 7593,
+								"name": "i"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 7609,
+				"end": 7611,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 7611,
+				"end": 7671,
+				"data": " inside an inline element and beside a glued sibling "
+			},
+			{
+				"type": "Text",
+				"start": 7671,
+				"end": 7672,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 7672,
+				"end": 7807,
+				"name": "span",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7678,
+							"end": 7680,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "EachBlock",
+							"start": 7680,
+							"end": 7799,
+							"expression": {
+								"type": "Identifier",
+								"start": 7687,
+								"end": 7692,
+								"name": "items"
+							},
+							"body": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 7784,
+										"end": 7787,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 7787,
+										"end": 7790,
+										"expression": {
+											"type": "Identifier",
+											"start": 7788,
+											"end": 7789,
+											"name": "a"
+										}
+									},
+									{
+										"type": "Text",
+										"start": 7790,
+										"end": 7792,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							},
+							"context": {
+								"type": "ObjectPattern",
+								"start": 7696,
+								"end": 7758,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 7698,
+										"end": 7699,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7698,
+											"end": 7699,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7698,
+											"end": 7699,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7701,
+										"end": 7705,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7701,
+											"end": 7702,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7704,
+											"end": 7705,
+											"name": "c"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 7707,
+										"end": 7756,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 7707,
+											"end": 7756,
+											"name": "ddddddddddddddddddddddddddddddddddddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 7707,
+											"end": 7756,
+											"name": "ddddddddddddddddddddddddddddddddddddddddddddddddd"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"index": "index",
+							"key": {
+								"type": "LogicalExpression",
+								"start": 7770,
+								"end": 7780,
+								"left": {
+									"type": "Identifier",
+									"start": 7770,
+									"end": 7771,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 7775,
+									"end": 7780,
+									"name": "index"
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7799,
+							"end": 7800,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 7807,
+				"end": 7809,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 7809,
+				"end": 7818,
+				"name": "b",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7812,
+							"end": 7813,
+							"raw": "g",
+							"data": "g"
+						}
+					]
+				}
+			},
+			{
+				"type": "EachBlock",
+				"start": 7818,
+				"end": 7947,
+				"expression": {
+					"type": "Identifier",
+					"start": 7825,
+					"end": 7830,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7934,
+							"end": 7936,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 7936,
+							"end": 7939,
+							"expression": {
+								"type": "Identifier",
+								"start": 7937,
+								"end": 7938,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 7939,
+							"end": 7940,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 7834,
+					"end": 7913,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 7837,
+							"end": 7838,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7837,
+								"end": 7838,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7837,
+								"end": 7838,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7841,
+							"end": 7845,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7841,
+								"end": 7842,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7844,
+								"end": 7845,
+								"name": "c"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 7848,
+							"end": 7911,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 7848,
+								"end": 7911,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 7848,
+								"end": 7911,
+								"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 7922,
+					"end": 7932,
+					"left": {
+						"type": "Identifier",
+						"start": 7922,
+						"end": 7923,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 7927,
+						"end": 7932,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 7947,
+				"end": 7949,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 7949,
+				"end": 7971,
+				"data": " each indented "
+			},
+			{
+				"type": "Text",
+				"start": 7971,
+				"end": 7972,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 7972,
+				"end": 8139,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 7977,
+							"end": 7979,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 7979,
+							"end": 8132,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 7984,
+										"end": 7987,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "EachBlock",
+										"start": 7987,
+										"end": 8124,
+										"expression": {
+											"type": "Identifier",
+											"start": 7994,
+											"end": 7999,
+											"name": "items"
+										},
+										"body": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 8107,
+													"end": 8111,
+													"raw": "\n\t\t\t",
+													"data": "\n\t\t\t"
+												},
+												{
+													"type": "ExpressionTag",
+													"start": 8111,
+													"end": 8114,
+													"expression": {
+														"type": "Identifier",
+														"start": 8112,
+														"end": 8113,
+														"name": "a"
+													}
+												},
+												{
+													"type": "Text",
+													"start": 8114,
+													"end": 8117,
+													"raw": "\n\t\t",
+													"data": "\n\t\t"
+												}
+											]
+										},
+										"context": {
+											"type": "ObjectPattern",
+											"start": 8003,
+											"end": 8086,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 8008,
+													"end": 8009,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 8008,
+														"end": 8009,
+														"name": "a"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 8008,
+														"end": 8009,
+														"name": "a"
+													},
+													"kind": "init"
+												},
+												{
+													"type": "Property",
+													"start": 8014,
+													"end": 8018,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 8014,
+														"end": 8015,
+														"name": "b"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 8017,
+														"end": 8018,
+														"name": "c"
+													},
+													"kind": "init"
+												},
+												{
+													"type": "Property",
+													"start": 8023,
+													"end": 8082,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 8023,
+														"end": 8082,
+														"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 8023,
+														"end": 8082,
+														"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+													},
+													"kind": "init"
+												}
+											]
+										},
+										"index": "index",
+										"key": {
+											"type": "LogicalExpression",
+											"start": 8095,
+											"end": 8105,
+											"left": {
+												"type": "Identifier",
+												"start": 8095,
+												"end": 8096,
+												"name": "a"
+											},
+											"operator": "??",
+											"right": {
+												"type": "Identifier",
+												"start": 8100,
+												"end": 8105,
+												"name": "index"
+											}
+										}
+									},
+									{
+										"type": "Text",
+										"start": 8124,
+										"end": 8126,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 8132,
+							"end": 8133,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 8139,
+				"end": 8141,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 8141,
+				"end": 8223,
+				"data": " control: inside a whitespace-sensitive element the head stays on its line "
+			},
+			{
+				"type": "Text",
+				"start": 8223,
+				"end": 8224,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 8224,
+				"end": 8349,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "EachBlock",
+							"start": 8229,
+							"end": 8343,
+							"expression": {
+								"type": "Identifier",
+								"start": 8236,
+								"end": 8241,
+								"name": "items"
+							},
+							"body": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 8333,
+										"end": 8336,
+										"expression": {
+											"type": "Identifier",
+											"start": 8334,
+											"end": 8335,
+											"name": "a"
+										}
+									}
+								]
+							},
+							"context": {
+								"type": "ObjectPattern",
+								"start": 8245,
+								"end": 8312,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 8247,
+										"end": 8248,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 8247,
+											"end": 8248,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 8247,
+											"end": 8248,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 8250,
+										"end": 8254,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 8250,
+											"end": 8251,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 8253,
+											"end": 8254,
+											"name": "c"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 8256,
+										"end": 8310,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 8256,
+											"end": 8310,
+											"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 8256,
+											"end": 8310,
+											"name": "dddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"index": "index",
+							"key": {
+								"type": "LogicalExpression",
+								"start": 8321,
+								"end": 8331,
+								"left": {
+									"type": "Identifier",
+									"start": 8321,
+									"end": 8322,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 8326,
+									"end": 8331,
+									"name": "index"
+								}
+							}
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

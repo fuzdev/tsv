@@ -20,7 +20,8 @@
 as item}
 	{item}
 {/each}
-{#each items as item (item.id // c
+{#each items as item (
+	item.id // c
 )}
 	{item}
 {/each}

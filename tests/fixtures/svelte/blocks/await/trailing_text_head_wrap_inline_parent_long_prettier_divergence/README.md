@@ -13,7 +13,7 @@ and the tail hugs the intact closing tag.
 - `prettier_variant_hug.svelte` — prettier's form of the compact authoring: the element's
   delimiters dangle (`<b⏎\t\t>…</b⏎\t>`) and the block stays inline past print width.
   Prettier-stable; tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never wraps a
+- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never width-wraps a
   block head, so it rejoins each wrapped head onto one line, past print width.
 
 ## Reason
