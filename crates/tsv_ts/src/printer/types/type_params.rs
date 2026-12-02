@@ -1249,6 +1249,141 @@ impl<'a> Printer<'a> {
             SoleTypeArgHug::Union(_) => None,
         }
     }
+
+    /// The break that prints a brace type standing in a type-argument list prettier does NOT
+    /// hug expanded ([`AssumedBreak`]), with the index of the argument holding it — or `None`
+    /// unless exactly one argument has the shape and every other one is simple.
+    ///
+    /// The shape is a brace type whose own line, once the `<…>` breaks, is the argument's
+    /// line, ending where the argument does (or at its comma): the brace type itself (an
+    /// argument of a non-hugging list beside simple ones), an array of it (`{…}[]`, `{…}[][]`),
+    /// a type operator over that (`readonly {…}[]`, `keyof {…}`), a one-element tuple
+    /// (`[{…}]`, whose broken brackets put the brace type one level deeper — the same columns
+    /// its two bracket characters take flat), a reference hugging it as its sole argument
+    /// (`Partial<{…}>`), or an intersection led by it whose other members are simple
+    /// (`{…} & Base`, `{…} & A & B`), where the line ends at the intersection's end, or past
+    /// a second member at the `&` that follows it ([`Self::nonhug_type_arg_line_doc`]). Each
+    /// other argument is simple (`is_simple_type_arg`), so nothing else in the list can
+    /// break. A brace type one list deeper (`Record<K, {…}>`), behind a union member's `| `,
+    /// or inside a type that breaks around it (`Promise<{…}[]>`, `readonly [{…}]`) has a
+    /// line of another width, and a comment in the `<…>` its own layout: neither is read. A
+    /// list that hugs is [`Self::sole_type_arg_hug_break`]'s.
+    pub(in crate::printer) fn nonhug_type_arg_break(
+        &self,
+        inst: &ast::TSTypeParameterInstantiation,
+    ) -> Option<(AssumedBreak, usize)> {
+        if self.has_comments_on_page_between(inst.span.start, inst.span.end)
+            || self.sole_type_arg_hug(inst, false).is_some()
+        {
+            return None;
+        }
+        let mut found = None;
+        for (i, &param) in self.view.ty_list(inst.params).iter().enumerate() {
+            let ty = self.view.ty(param);
+            if let Some(assumed) = self.nonhug_type_arg_brace(ty) {
+                if found.is_some() {
+                    return None;
+                }
+                found = Some((assumed, i));
+            } else if !is_simple_type_arg(self.view, ty) {
+                return None;
+            }
+        }
+        found
+    }
+
+    /// The line [`Self::nonhug_type_arg_break`]'s argument at `index` takes once the `<…>`
+    /// breaks, flat: the argument, and its comma when another follows. An intersection of
+    /// three or more members breaks after its second (prettier's `indent([" &", line, …])`
+    /// between two members that are not object types), so its line is the brace type, the
+    /// second member and the ` &` after it, with no comma.
+    pub(in crate::printer) fn nonhug_type_arg_line_doc(
+        &self,
+        inst: &ast::TSTypeParameterInstantiation,
+        index: usize,
+    ) -> DocId {
+        let d = self.d();
+        let params = self.view.ty_list(inst.params);
+        let arg = self.view.ty(params[index]);
+        if let TSType::Intersection(intersection) = self.unwrap_redundant_parens(arg)
+            && let &[first, second, _, ..] = self.view.ty_list(intersection.types)
+        {
+            return d.concat(&[
+                self.build_type_arg_doc(self.view.ty(first), true),
+                d.text(" & "),
+                self.build_type_arg_doc(self.view.ty(second), true),
+                d.text(" &"),
+            ]);
+        }
+        let arg = self.build_type_arg_doc(arg, true);
+        if index + 1 < params.len() {
+            d.concat(&[arg, d.text(",")])
+        } else {
+            arg
+        }
+    }
+
+    /// [`Self::nonhug_type_arg_break`]'s per-argument shape.
+    fn nonhug_type_arg_brace(&self, ty: &TSType) -> Option<AssumedBreak> {
+        let ty = self.unwrap_redundant_parens(ty);
+        match ty {
+            TSType::Array(_) | TSType::TypeOperator(_) => self.nonhug_array_brace(ty),
+            TSType::Tuple(tuple) => match self.view.ty_list(tuple.element_types) {
+                &[element] => self.brace_type_break(self.view.ty(element)),
+                _ => None,
+            },
+            // The enclosing `<…>` is comment-free, so this one is too.
+            TSType::TypeReference(reference) => {
+                match self.view.ty_list(reference.type_arguments.as_ref()?.params) {
+                    &[arg] => self.brace_type_break(self.view.ty(arg)),
+                    _ => None,
+                }
+            }
+            // Simple members after the brace type only. Prettier puts a `line` between two
+            // consecutive members that are not object types, so past a second member the
+            // intersection breaks there and the brace type's line ends at that `&`
+            // ([`Printer::nonhug_type_arg_line_doc`]).
+            TSType::Intersection(intersection) => {
+                let (&first, rest) = self.view.ty_list(intersection.types).split_first()?;
+                if rest
+                    .iter()
+                    .all(|&member| is_simple_type_arg(self.view, self.view.ty(member)))
+                {
+                    self.brace_type_break(self.view.ty(first))
+                } else {
+                    None
+                }
+            }
+            _ => self.brace_type_break(ty),
+        }
+    }
+
+    /// A brace type under any run of array suffixes and type operators (`readonly {…}[]`,
+    /// `keyof {…}`, `{…}[][]`) — [`Self::nonhug_type_arg_brace`]'s array arm.
+    fn nonhug_array_brace<'t>(&self, mut ty: &'t TSType) -> Option<AssumedBreak>
+    where
+        'a: 't,
+    {
+        loop {
+            ty = match self.unwrap_redundant_parens(ty) {
+                TSType::Array(array) => self.view.ty(array.element_type),
+                TSType::TypeOperator(operator) => self.view.ty(operator.type_annotation),
+                other => return self.brace_type_break(other),
+            };
+        }
+    }
+
+    /// The break of a non-empty object type literal or a mapped type, read through redundant
+    /// parens.
+    fn brace_type_break(&self, ty: &TSType) -> Option<AssumedBreak> {
+        match self.unwrap_redundant_parens(ty) {
+            TSType::TypeLiteral(literal) if !literal.members.is_empty() => {
+                Some(AssumedBreak::TypeLiteral(literal.span.start))
+            }
+            TSType::Mapped(mapped) => Some(AssumedBreak::MappedType(mapped.span.start)),
+            _ => None,
+        }
+    }
 }
 
 /// How a sole type argument hugs its `<…>` ([`Printer::sole_type_arg_hug`]).

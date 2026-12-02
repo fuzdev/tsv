@@ -989,8 +989,9 @@ fn build_long_chain_doc<'a>(
     // which prettier's second pass reads as own-line ([`build_arrow_comment_line_state`]).
     //
     // The last builder keys on the last call's TYPE argument rather than its value arguments:
-    // a hugged object or mapped type written flat, whose hug is the settled form from
-    // prettier's second pass when the type breaks for width ([`build_type_arg_hug_state`]).
+    // an object or mapped type written flat, hugged or on its own line in a broken `<…>`, whose
+    // expansion is the settled form from prettier's second pass when the type breaks for width
+    // ([`build_type_arg_hug_state`]).
     //
     // Ahead of the middle state, and alongside it rather than one of its alternatives: a
     // `function` last argument whose hug is measured only to its return type's `{`
@@ -1414,7 +1415,8 @@ fn build_arrow_comment_line_state<'a>(
 /// Build the gated hug state for a last group whose call's sole type argument is an object
 /// type or a mapped type that hugs its `<…>`, written flat — the member-chain type-argument
 /// hug convergence window (`docs/conformance_prettier_ts.md` §Member-chain type-argument hug
-/// convergence).
+/// convergence) — or whose type-argument list does not hug but holds one such brace type on
+/// a line of its own once the list breaks ([`Printer::nonhug_type_arg_break`]).
 ///
 /// Prettier's pass 1 reads the flat type literal whole in the chain's one-line measurement,
 /// overflows, and expands the chain, the literal breaking for width on the expanded chain's
@@ -1444,6 +1446,17 @@ fn build_arrow_comment_line_state<'a>(
 /// comment-bearing object argument — reaches this state like any other argument. Only the
 /// first call of the last group carrying type arguments is read: a later one
 /// (`f<{…}>(x)!<B>(y)`) prints after the `(` the probe measures to.
+///
+/// A list that does not hug (`{…}[]`, `Key, {…}`, `Partial<{…}>`) converges the same way,
+/// one line lower: prettier's pass 1 expands the chain and breaks the `<…>`, the brace type
+/// breaking for width on its own line inside it, and pass 2 reads that break as authored, so
+/// the `<…>` is broken, the one-line measurement ends at the `<`, and the chain collapses back
+/// to flat. The state is the same flat chain over the assumed break; its gate is that line —
+/// the argument flat, two levels below the chain, up to its end, its comma, or the `&` a
+/// longer intersection breaks at ([`Printer::nonhug_type_arg_line_doc`]). The `<…>` the
+/// assumed break leaves broken is a broken group up front
+/// ([`Printer::build_type_arguments_group_doc`]), so the state's own fit ends at the `<` as
+/// prettier's does.
 fn build_type_arg_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1468,7 +1481,16 @@ fn build_type_arg_hug_state<'a>(
                 }
                 _ => None,
             })?;
-    let assumed = printer.sole_type_arg_hug_break(type_args)?;
+    // The hugged brace type's line is the call's; a brace type in a list that does not hug
+    // has its own line inside the broken `<…>`.
+    let hug = printer.sole_type_arg_hug_break(type_args);
+    let (assumed, nonhug_index) = match hug {
+        Some(assumed) => (assumed, None),
+        None => {
+            let (assumed, i) = printer.nonhug_type_arg_break(type_args)?;
+            (assumed, Some(i))
+        }
+    };
     if other_calls_have_function_arguments(printer.view, first_groups, rest_groups) {
         return None;
     }
@@ -1485,7 +1507,11 @@ fn build_type_arg_hug_state<'a>(
         && !printer
             .find_char_outside_comments(type_args.span.end, span.end, b'(')
             .is_some_and(|paren| printer.has_comments_on_page_between(paren, span.end));
-    let probe = if bare_empty_list {
+    let probe = if let Some(i) = nonhug_index {
+        // The argument's own line in the expanded chain's broken `<…>`: two levels below the
+        // chain (one past the probe's own).
+        d.line_probe(1, printer.nonhug_type_arg_line_doc(type_args, i))
+    } else if bare_empty_list {
         last_flat
     } else {
         // The expanded chain's line up to the `(`: the group's nodes ahead of the call, flat,
