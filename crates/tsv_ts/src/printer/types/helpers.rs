@@ -9,7 +9,7 @@ use super::Printer;
 use crate::ast::AstView;
 use crate::ast::{
     self, TSIntersectionType, TSKeywordKind, TSLiteralType, TSParenthesizedType, TSType,
-    TSUnionType,
+    TSUnionType, TyId,
 };
 use tsv_lang::Span;
 use tsv_lang::source_scan::find_char_skipping_comments;
@@ -690,7 +690,7 @@ pub(super) fn type_needs_parens_in_union_or_intersection(
 }
 
 //
-// Nested brace types
+// Nested types
 //
 
 /// Whether one of `literal`'s members holds a non-empty **brace-delimited** type
@@ -707,186 +707,233 @@ pub(in crate::printer) fn type_literal_members_hold_brace_type(
 ) -> bool {
     view.type_members(literal.members)
         .iter()
-        .any(|member| type_element_holds_brace_type(view, member))
+        .any(|member| type_element_holds(view, member, brace_type_answer))
 }
 
-/// [`type_literal_members_hold_brace_type`] for one member.
-fn type_element_holds_brace_type(view: AstView<'_>, member: &ast::TSTypeElement) -> bool {
+/// [`type_literal_members_hold_brace_type`]'s answer at one type: a brace type is the find
+/// unless it is an empty literal.
+fn brace_type_answer(_: AstView<'_>, ty: &TSType) -> Option<bool> {
+    match ty {
+        TSType::TypeLiteral(l) => Some(!l.members.is_empty()),
+        TSType::Mapped(_) => Some(true),
+        _ => None,
+    }
+}
+
+/// Whether a type-argument list holds, outside every brace type's body, an intersection with
+/// an object type (a non-empty type literal or a mapped type) after its first member, or a
+/// member after it that holds one outside its own braces — `{…} & { x: 1 }`,
+/// `{ x: 1 } & {…}`, `Base & {…}`, `{…} & Partial<{ x: 1 }>`, `{…} & { x: 1 }[]` — at any
+/// depth (`Promise<{…} & { x: 1 }>`, `(a: {…} & { x: 1 }) => void`).
+///
+/// Prettier glues an object type to either neighbour of an intersection with `" & "`
+/// (`printIntersectionType` puts no `line` between an object type and the member beside
+/// it), so when the intersection does not fit, the object type breaks for width inside its
+/// braces. A brace type keeps an authored expansion, so the next pass reads that width break
+/// as authored.
+pub(in crate::printer) fn type_arguments_hold_later_brace_intersection(
+    view: AstView<'_>,
+    args: &ast::TSTypeParameterInstantiation,
+) -> bool {
+    type_arguments_hold(view, Some(args), later_brace_intersection_answer)
+}
+
+/// [`type_arguments_hold_later_brace_intersection`]'s answer at one type.
+fn later_brace_intersection_answer(view: AstView<'_>, ty: &TSType) -> Option<bool> {
+    match ty {
+        TSType::Intersection(intersection)
+            if view
+                .ty_list(intersection.types)
+                .iter()
+                .skip(1)
+                .any(|&member| type_holds(view, view.ty(member), brace_type_answer)) =>
+        {
+            Some(true)
+        }
+        _ => None,
+    }
+}
+
+/// The nested-type walk's question: `Some(answer)` settles a type without walking into it,
+/// `None` walks on into the types it holds.
+type TypeAnswer = fn(AstView<'_>, &TSType) -> Option<bool>;
+
+/// [`type_holds`] for one type-literal member.
+fn type_element_holds(view: AstView<'_>, member: &ast::TSTypeElement, answer: TypeAnswer) -> bool {
     use ast::TSTypeElement;
     match member {
         TSTypeElement::PropertySignature(p) => {
-            annotation_holds_brace_type(view, p.type_annotation.as_ref())
+            annotation_holds(view, p.type_annotation.as_ref(), answer)
         }
-        TSTypeElement::MethodSignature(m) => signature_holds_brace_type(
+        TSTypeElement::MethodSignature(m) => signature_holds(
             view,
             m.type_parameters.as_ref(),
             view.exprs(m.params),
             m.return_type.as_ref(),
+            answer,
         ),
-        TSTypeElement::CallSignature(c) => signature_holds_brace_type(
+        TSTypeElement::CallSignature(c) => signature_holds(
             view,
             c.type_parameters.as_ref(),
             view.exprs(c.params),
             c.return_type.as_ref(),
+            answer,
         ),
-        TSTypeElement::ConstructSignature(c) => signature_holds_brace_type(
+        TSTypeElement::ConstructSignature(c) => signature_holds(
             view,
             c.type_parameters.as_ref(),
             view.exprs(c.params),
             c.return_type.as_ref(),
+            answer,
         ),
         TSTypeElement::IndexSignature(i) => {
-            annotation_holds_brace_type(view, i.type_annotation.as_ref())
+            annotation_holds(view, i.type_annotation.as_ref(), answer)
                 || view
                     .index_params(i.parameters)
                     .iter()
-                    .any(|param| annotation_holds_brace_type(view, param.type_annotation(view)))
+                    .any(|param| annotation_holds(view, param.type_annotation(view), answer))
         }
     }
 }
 
-fn annotation_holds_brace_type(
+fn annotation_holds(
     view: AstView<'_>,
     annotation: Option<&ast::TSTypeAnnotation>,
+    answer: TypeAnswer,
 ) -> bool {
-    annotation.is_some_and(|a| type_holds_brace_type(view, view.ty(a.type_annotation)))
+    annotation.is_some_and(|a| type_holds(view, view.ty(a.type_annotation), answer))
 }
 
-fn signature_holds_brace_type(
+fn signature_holds(
     view: AstView<'_>,
     type_parameters: Option<&ast::TSTypeParameterDeclaration>,
     params: &[ast::Expression],
     return_type: Option<&ast::TSTypeAnnotation>,
+    answer: TypeAnswer,
 ) -> bool {
-    type_parameters.is_some_and(|decl| type_parameters_hold_brace_type(view, decl))
-        || params
-            .iter()
-            .any(|param| param_holds_brace_type(view, param))
-        || annotation_holds_brace_type(view, return_type)
+    type_parameters.is_some_and(|decl| type_parameters_hold(view, decl, answer))
+        || params.iter().any(|param| param_holds(view, param, answer))
+        || annotation_holds(view, return_type, answer)
 }
 
-fn type_parameters_hold_brace_type(
+fn type_parameters_hold(
     view: AstView<'_>,
     decl: &ast::TSTypeParameterDeclaration,
+    answer: TypeAnswer,
 ) -> bool {
     view.type_params(decl.params)
         .iter()
-        .any(|param| type_parameter_holds_brace_type(view, param))
+        .any(|param| type_parameter_holds(view, param, answer))
 }
 
-fn type_parameter_holds_brace_type(view: AstView<'_>, param: &ast::TSTypeParameter) -> bool {
+fn type_parameter_holds(
+    view: AstView<'_>,
+    param: &ast::TSTypeParameter,
+    answer: TypeAnswer,
+) -> bool {
     param
         .constraint
-        .is_some_and(|ty| type_holds_brace_type(view, view.ty(ty)))
+        .is_some_and(|ty| type_holds(view, view.ty(ty), answer))
         || param
             .default
-            .is_some_and(|ty| type_holds_brace_type(view, view.ty(ty)))
+            .is_some_and(|ty| type_holds(view, view.ty(ty), answer))
 }
 
-fn type_arguments_hold_brace_type(
+fn type_arguments_hold(
     view: AstView<'_>,
     args: Option<&ast::TSTypeParameterInstantiation>,
+    answer: TypeAnswer,
 ) -> bool {
     args.is_some_and(|args| {
         view.ty_list(args.params)
             .iter()
-            .any(|&ty| type_holds_brace_type(view, view.ty(ty)))
+            .any(|&ty| type_holds(view, view.ty(ty), answer))
     })
 }
 
 /// A signature parameter's annotation. A destructuring pattern itself is not a brace type:
 /// its width break does not read back as authored, so only its annotation is walked.
-fn param_holds_brace_type(view: AstView<'_>, param: &ast::Expression) -> bool {
+fn param_holds(view: AstView<'_>, param: &ast::Expression, answer: TypeAnswer) -> bool {
     use ast::ExpressionKind;
     match &param.kind {
-        ExpressionKind::Identifier(id) => {
-            annotation_holds_brace_type(view, id.type_annotation(view))
-        }
-        ExpressionKind::ObjectPattern(p) => {
-            annotation_holds_brace_type(view, p.type_annotation(view))
-        }
-        ExpressionKind::ArrayPattern(p) => {
-            annotation_holds_brace_type(view, p.type_annotation(view))
-        }
+        ExpressionKind::Identifier(id) => annotation_holds(view, id.type_annotation(view), answer),
+        ExpressionKind::ObjectPattern(p) => annotation_holds(view, p.type_annotation(view), answer),
+        ExpressionKind::ArrayPattern(p) => annotation_holds(view, p.type_annotation(view), answer),
         ExpressionKind::RestElement(r) => {
-            param_holds_brace_type(view, view.expr(r.argument))
-                || annotation_holds_brace_type(view, r.type_annotation(view))
+            param_holds(view, view.expr(r.argument), answer)
+                || annotation_holds(view, r.type_annotation(view), answer)
         }
-        ExpressionKind::AssignmentPattern(p) => param_holds_brace_type(view, view.expr(p.left)),
+        ExpressionKind::AssignmentPattern(p) => param_holds(view, view.expr(p.left), answer),
         _ => false,
     }
 }
 
-/// [`type_literal_members_hold_brace_type`] for one type, the type itself included.
-fn type_holds_brace_type(view: AstView<'_>, ty: &TSType) -> bool {
+/// Whether `ty`, or a type it holds, is one `answer` settles as found. A brace type's body
+/// is not walked: a type inside it breaks under the brace type's own layout.
+fn type_holds(view: AstView<'_>, ty: &TSType, answer: TypeAnswer) -> bool {
+    if let Some(found) = answer(view, ty) {
+        return found;
+    }
+    let holds = |ty: TyId| type_holds(view, view.ty(ty), answer);
     match ty {
-        // An empty literal has nothing to break.
-        TSType::TypeLiteral(l) => !l.members.is_empty(),
-        TSType::Mapped(_) => true,
-        TSType::Keyword(_) | TSType::ThisType(_) => false,
-        TSType::Literal(TSLiteralType::TemplateLiteral(t)) => view
-            .ty_list(t.types)
-            .iter()
-            .any(|&ty| type_holds_brace_type(view, view.ty(ty))),
+        TSType::TypeLiteral(_) | TSType::Mapped(_) | TSType::Keyword(_) | TSType::ThisType(_) => {
+            false
+        }
+        TSType::Literal(TSLiteralType::TemplateLiteral(t)) => {
+            view.ty_list(t.types).iter().any(|&ty| holds(ty))
+        }
         TSType::Literal(_) => false,
-        TSType::Array(a) => type_holds_brace_type(view, view.ty(a.element_type)),
+        TSType::Array(a) => holds(a.element_type),
         &TSType::Union(TSUnionType { types, .. })
-        | &TSType::Intersection(TSIntersectionType { types, .. }) => view
-            .ty_list(types)
-            .iter()
-            .any(|&ty| type_holds_brace_type(view, view.ty(ty))),
-        TSType::Tuple(t) => view
-            .ty_list(t.element_types)
-            .iter()
-            .any(|&ty| type_holds_brace_type(view, view.ty(ty))),
-        TSType::TypeReference(r) => type_arguments_hold_brace_type(view, r.type_arguments.as_ref()),
+        | &TSType::Intersection(TSIntersectionType { types, .. }) => {
+            view.ty_list(types).iter().any(|&ty| holds(ty))
+        }
+        TSType::Tuple(t) => view.ty_list(t.element_types).iter().any(|&ty| holds(ty)),
+        TSType::TypeReference(r) => type_arguments_hold(view, r.type_arguments.as_ref(), answer),
         &TSType::Function(_, f) => {
             let f = view.fn_type(f);
-            signature_holds_brace_type(
+            signature_holds(
                 view,
                 f.type_parameters.as_ref(),
                 view.exprs(f.params),
                 Some(&f.return_type),
+                answer,
             )
         }
         &TSType::Constructor(_, c) => {
             let c = view.ctor_type(c);
-            signature_holds_brace_type(
+            signature_holds(
                 view,
                 c.type_parameters.as_ref(),
                 view.exprs(c.params),
                 Some(&c.return_type),
+                answer,
             )
         }
         &TSType::Parenthesized(TSParenthesizedType {
             type_annotation, ..
-        }) => type_holds_brace_type(view, view.ty(type_annotation)),
-        TSType::TypePredicate(p) => p
-            .type_annotation
-            .is_some_and(|ty| type_holds_brace_type(view, view.ty(ty))),
+        }) => holds(type_annotation),
+        TSType::TypePredicate(p) => p.type_annotation.is_some_and(holds),
         TSType::Conditional(c) => [c.check_type, c.extends_type, c.true_type, c.false_type]
             .into_iter()
-            .any(|ty| type_holds_brace_type(view, view.ty(ty))),
-        TSType::TypeOperator(o) => type_holds_brace_type(view, view.ty(o.type_annotation)),
+            .any(holds),
+        TSType::TypeOperator(o) => holds(o.type_annotation),
         // An import type's options object (`import('m', { with: … })`) is an expression,
         // not a type; only its type arguments are walked.
         &TSType::Import(_, i) => {
-            type_arguments_hold_brace_type(view, view.import_type(i).type_arguments.as_ref())
+            type_arguments_hold(view, view.import_type(i).type_arguments.as_ref(), answer)
         }
         TSType::TypeQuery(q) => {
-            type_arguments_hold_brace_type(view, q.type_arguments.as_ref())
+            type_arguments_hold(view, q.type_arguments.as_ref(), answer)
                 || matches!(&q.expr_name, &ast::TSTypeQueryExprName::Import(_, i)
-                    if type_arguments_hold_brace_type(view, view.import_type(i).type_arguments.as_ref()))
+                    if type_arguments_hold(view, view.import_type(i).type_arguments.as_ref(), answer))
         }
-        TSType::IndexedAccess(i) => {
-            type_holds_brace_type(view, view.ty(i.object_type))
-                || type_holds_brace_type(view, view.ty(i.index_type))
-        }
-        TSType::Rest(r) => type_holds_brace_type(view, view.ty(r.type_annotation)),
-        TSType::Optional(o) => type_holds_brace_type(view, view.ty(o.type_annotation)),
-        TSType::NamedTupleMember(n) => type_holds_brace_type(view, view.ty(n.element_type)),
+        TSType::IndexedAccess(i) => holds(i.object_type) || holds(i.index_type),
+        TSType::Rest(r) => holds(r.type_annotation),
+        TSType::Optional(o) => holds(o.type_annotation),
+        TSType::NamedTupleMember(n) => holds(n.element_type),
         &TSType::Infer(_, i) => {
-            type_parameter_holds_brace_type(view, &view.infer_type(i).type_parameter)
+            type_parameter_holds(view, &view.infer_type(i).type_parameter, answer)
         }
     }
 }
