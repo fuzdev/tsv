@@ -8,7 +8,7 @@ use crate::parser::element::ElementParent;
 use crate::whitespace::is_svelte_ws;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia_run};
 use tsv_lang::store::{PoolText, Run};
-use tsv_lang::{Error, Span};
+use tsv_lang::{Error, ErrorKind, Span};
 use tsv_ts::__private::{BareIsland, TopLevelAs, first_function_declaration};
 use tsv_ts::ast::ExprId;
 use tsv_ts::ast::{AstStores, Expression, ExpressionKind};
@@ -150,11 +150,25 @@ enum EachHeadSplit {
     /// begins and `binding` where the binding after it does, with nothing but the keyword
     /// and its whitespace between them.
     LaterAs { separator: usize, binding: usize },
-    /// The run holds no separator at all — it ends on `satisfies`, so the whole run is
-    /// the iterable and the head has NO binding, the same shape a head with no `as` at
-    /// all produces: `{#each xs as A satisfies B}`, which canonical reads as a
-    /// binding-less each block. `run_end` is where the run's last type ends.
+    /// The head holds no separator at all — its run ends on `satisfies`, or its
+    /// expression goes on past the run and no `as` ends it — so the head has NO binding,
+    /// the same shape a head with no `as` at all produces: `{#each xs as A satisfies B}`
+    /// and `{#each xs as A[] ?? []}`, which canonical reads as binding-less each blocks.
+    /// `run_end` is where the iterable ends: the run's last type, or the expression.
     NoBinding { run_end: usize },
+}
+
+/// What [`each_binding_separator`] read of one assertion run.
+#[derive(Debug, PartialEq, Eq)]
+struct EachRun {
+    /// The run's answer, as if the head's expression ended with it.
+    split: EachHeadSplit,
+    /// Where the walk stopped on a complete type — the head ran out of items rather than
+    /// reaching one that is no type — as an absolute offset; `None` where the item it
+    /// stopped at is the binding. Only here can the expression go on past the run, with an
+    /// operator after the type (`xs as A[] ?? [] as item`), which the caller asks of the
+    /// head's expression grammar ([`SvelteParser::split_each_head`]).
+    run_end: Option<usize>,
 }
 
 /// Split a `{#each}` head's assertion run, given `s` — the head text that follows its
@@ -199,7 +213,7 @@ fn each_binding_separator(
     s_offset: usize,
     host_nesting: u32,
     stores: &mut AstStores,
-) -> EachHeadSplit {
+) -> EachRun {
     // Every position the walk names is a subslice of `s`, so one rule converts them all
     // and no offset is ever summed from parts. Via [`subslice_offset`] rather than a
     // length subtraction, which is the same value only while the slice stays a SUFFIX —
@@ -249,11 +263,12 @@ fn each_binding_separator(
         item = rest;
     }
 
-    match (separator, run_end) {
+    let split = match (separator, run_end) {
         (Some((separator, binding)), _) => EachHeadSplit::LaterAs { separator, binding },
         (None, Some(run_end)) if linked => EachHeadSplit::NoBinding { run_end },
         _ => EachHeadSplit::FirstAs,
-    }
+    };
+    EachRun { split, run_end }
 }
 
 /// The clause an `{#await}` head's shorthand fills — `{#await promise then value}` /
@@ -500,6 +515,93 @@ impl<'a> SvelteParser<'a> {
         })
     }
 
+    /// Where an `{#each}` head's binding separator is, given `binding_str` — the head past
+    /// its FIRST `as`, a suffix of `content` (the head after `each`, at `content_offset`)
+    /// — and `expr_str`, the head from its expression's first byte, at `expr_offset`.
+    ///
+    /// Canonical reads the head as ONE expression, every `as` in it TypeScript's, and the
+    /// separator is the `as` of the outermost assertion ENDING that expression. So the
+    /// assertion run [`each_binding_separator`] walks is the answer only where the
+    /// expression ends with it: an operator after the run's last type goes on
+    /// (`xs as A[] ?? [] as item` is `(xs as A[]) ?? ([] as item)`, whose iterable is
+    /// `xs as A[] ?? []`), and so does a conditional's alternate
+    /// (`c ? xs as A[] : [] as item`). Where the run stops on a complete type, the head's
+    /// extent with every `as` the walk passed read as TypeScript's
+    /// (`tsv_ts::__private::parse_expression_extent`) says whether it does. If it ends
+    /// past the run, the next host `as` is the new candidate and the walk starts again
+    /// behind it — or, with none, the head has no binding and its iterable ends with the
+    /// expression. Each round starts behind a later `as`, so the loop ends.
+    ///
+    /// A walk that stops on what is no type stays the answer: that item is a pattern, and
+    /// canonical's backtrack to the `as` before it, after its whole-head parse fails,
+    /// lands on the same keyword (`xs as A[] ?? [] as { a = 1 }`).
+    ///
+    /// The probe is read-only like the walk's, and skipped where nothing but the head's
+    /// end, a `,` or a `(` follows the run — no assignment expression goes on past a type
+    /// there: the `,` ends one and a `(` continues no assertion — which is every head the
+    /// common `{#each xs as item}`, `, i` and `(key)` spellings write.
+    ///
+    /// # Errors
+    ///
+    /// The probe's depth refusal ([`ErrorKind::TooDeep`]): a head too deep for its
+    /// expression grammar is refused as too deep, as the same expression is in a tag. Any
+    /// other probe error leaves the walk's split standing, for the real parses to read.
+    fn split_each_head(
+        &mut self,
+        content: &str,
+        content_offset: usize,
+        expr_str: &str,
+        expr_offset: usize,
+        binding_str: &str,
+    ) -> Result<EachHeadSplit, Error> {
+        let offset_of = |part: &str| content_offset + subslice_offset(content, part);
+        let mut binding_str = binding_str;
+        // The `as` the current walk starts behind, where it is not the head's first:
+        // `(separator, binding)`, as [`EachHeadSplit::LaterAs`] spells them.
+        let mut later_as = None;
+        loop {
+            let binding_offset = offset_of(binding_str);
+            let EachRun { split, run_end } = self.with_island_stores(|this, stores| {
+                each_binding_separator(binding_str, binding_offset, this.island_nesting(), stores)
+            });
+            let split = match (split, later_as) {
+                (EachHeadSplit::FirstAs, Some((separator, binding))) => {
+                    EachHeadSplit::LaterAs { separator, binding }
+                }
+                (split, _) => split,
+            };
+            let Some(run_end) = run_end else {
+                return Ok(split);
+            };
+            let after_run = skip_ws_and_comments(&content[run_end - content_offset..]);
+            if after_run.is_empty() || after_run.starts_with([',', '(']) {
+                return Ok(split);
+            }
+            let probe = self.with_island_stores(|this, stores| {
+                tsv_ts::__private::parse_expression_extent(
+                    expr_str,
+                    expr_offset,
+                    this.island_nesting(),
+                    stores,
+                    run_end,
+                )
+            });
+            let (expr_end, stop) = match probe {
+                Ok(extent) => extent,
+                Err(error) if error.kind() == ErrorKind::TooDeep => return Err(error),
+                Err(_) => return Ok(split),
+            };
+            if expr_end <= run_end {
+                return Ok(split);
+            }
+            let Some(next) = strip_head_keyword(&content[stop - content_offset..], "as") else {
+                return Ok(EachHeadSplit::NoBinding { run_end: expr_end });
+            };
+            later_as = Some((stop, offset_of(next)));
+            binding_str = next;
+        }
+    }
+
     /// Whether an `{#each}` head continues as its grammar requires where the iterable's
     /// partial parse stopped — `parse_each_block`'s host check on that parse
     /// (`parse_ts_expression_partial`). An `as` there leaves the rest to the binding; with
@@ -581,10 +683,12 @@ impl<'a> SvelteParser<'a> {
 
         // Where the binding is, if this head has one at all. A SECOND `as` in the binding
         // means the first was a TypeScript type assertion (`items as A[] as item`), not
-        // the Svelte binding separator; a run ENDING on `satisfies` (`items as A satisfies
-        // B`) means there is no binding at all and the whole run is the iterable — see
-        // [`EachHeadSplit`]. Only the slice each side owns differs between the cases; the
-        // binding is read once whichever it is.
+        // the Svelte binding separator, and so does one past an operator the expression
+        // goes on with (`items as A[] ?? [] as item`); a run ENDING on `satisfies`
+        // (`items as A satisfies B`), or an expression no `as` ends, means there is no
+        // binding at all — see [`EachHeadSplit`] and [`Self::split_each_head`]. Only the
+        // slice each side owns differs between the cases; the binding is read once
+        // whichever it is.
         let mut expression = expression;
         let binding = match strip_head_keyword(after_expr, "as") {
             None => None,
@@ -593,14 +697,13 @@ impl<'a> SvelteParser<'a> {
                 // one rule the separator walk uses — and `content[abs - content_offset]`
                 // is how every absolute position below indexes back into the head.
                 let binding_offset = content_offset + subslice_offset(content, binding_str);
-                match self.with_island_stores(|this, stores| {
-                    each_binding_separator(
-                        binding_str,
-                        binding_offset,
-                        this.island_nesting(),
-                        stores,
-                    )
-                }) {
+                match self.split_each_head(
+                    content,
+                    content_offset,
+                    expr_str,
+                    expr_offset,
+                    binding_str,
+                )? {
                     EachHeadSplit::FirstAs => Some((binding_str, binding_offset)),
                     EachHeadSplit::LaterAs { separator, binding } => {
                         let iterable = &content[..separator - content_offset];
@@ -1982,7 +2085,7 @@ mod tests {
             let EachHeadSplit::LaterAs {
                 separator,
                 binding: start,
-            } = each_binding_separator(input, 0, 0, &mut AstStores::new())
+            } = each_binding_separator(input, 0, 0, &mut AstStores::new()).split
             else {
                 panic!("expected a later `as` in {input:?}");
             };
@@ -2015,7 +2118,7 @@ mod tests {
             "A satisfies { a = 1 }",
         ] {
             assert_eq!(
-                each_binding_separator(input, 0, 0, &mut AstStores::new()),
+                each_binding_separator(input, 0, 0, &mut AstStores::new()).split,
                 EachHeadSplit::FirstAs,
                 "{input:?}"
             );
@@ -2037,7 +2140,7 @@ mod tests {
             ("A satisfies B, i (i)", "A satisfies B"),
         ] {
             assert_eq!(
-                each_binding_separator(input, 0, 0, &mut AstStores::new()),
+                each_binding_separator(input, 0, 0, &mut AstStores::new()).split,
                 EachHeadSplit::NoBinding { run_end: run.len() },
                 "{input:?}"
             );

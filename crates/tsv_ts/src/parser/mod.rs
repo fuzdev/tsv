@@ -49,7 +49,9 @@ pub(crate) use scan::skip_trivia_in_grammar;
 ///   own at the clause keyword.
 /// - [`TopLevelAs::HostSeparator`] — `{#each xs as item}`, where the separator *is* `as`.
 ///   The parse must leave the keyword for the block reader, which then walks the
-///   assertion run itself (`tsv_svelte`'s `each_binding_separator`).
+///   assertion run itself (`tsv_svelte`'s `each_binding_separator`) and asks how far the
+///   expression goes on past it ([`Parser::expression_extent`], whose probe hands every
+///   `as` the walk has passed back to TypeScript).
 ///
 /// ⚠️ The axis is `as` **alone**, which is why the name says so. `satisfies` is a type
 /// assertion too, but no host separator is spelled `satisfies`, so it is never in
@@ -565,6 +567,11 @@ pub(crate) struct Parser<'a> {
     /// `satisfies` is deliberately NOT gated by this: no host separator collides with it,
     /// so it is an assertion in every context.
     top_level_as_is_assertion: bool,
+    /// Where a top-level `as` starts being the host's while
+    /// [`Parser::top_level_as_is_assertion`] is false, as a local offset: one that
+    /// starts before it is TypeScript's. `0` — every such `as` the host's — except in
+    /// [`Parser::expression_extent`].
+    host_as_from: u32,
     /// Nesting depth inside grouping delimiters (`(...)`, `[...]`, `{...}`, `${...}`),
     /// maintained by [`Parser::enter_grouping`] / [`Parser::exit_grouping`].
     /// Used to disambiguate context-sensitive keywords inside nested expressions:
@@ -1142,6 +1149,7 @@ impl<'a> Parser<'a> {
             had_line_terminator: false, // No line terminator before first token
             prev_end: 0,
             top_level_as_is_assertion: true, // Enable by default (TypeScript context)
+            host_as_from: 0,                 // Every host-owned `as` the host's
             grouping_depth: 0,               // Not inside any grouping delimiters
             depth: DepthBudget::at(0),       // An embedded parse seeds the host's nesting
             spine: SpineCount::default(),    // No link counted yet
@@ -4260,6 +4268,31 @@ impl<'a> Parser<'a> {
         // Return the start of the current (unconsumed) token
         let next_pos = self.current.start as usize + self.base_offset;
         Ok((expr, next_pos))
+    }
+
+    /// How far the assignment expression at the current position reaches when every
+    /// top-level `as` starting before the absolute offset `host_as_from` is TypeScript's
+    /// and every later one the host's — its semantic end and where the parse stopped,
+    /// both absolute. The extent, not the node.
+    ///
+    /// The measurement behind Svelte's `{#each}` head split, which walks the head's
+    /// assertion run one type at a time (`tsv_svelte`'s `each_binding_separator`) and
+    /// then asks whether the expression goes on past the run with an operator
+    /// (`{#each xs as A[] ?? [] as item}`). The reasoning lives with that caller; this
+    /// side only measures. Like [`Parser::type_extent`], the end is the node's own
+    /// `span.end`, never the stop position, which the lexer's lookahead has carried past
+    /// any trailing trivia.
+    pub(crate) fn expression_extent(
+        &mut self,
+        host_as_from: usize,
+    ) -> Result<(usize, usize), Error> {
+        let local_from =
+            u32::try_from(host_as_from.saturating_sub(self.base_offset)).unwrap_or(u32::MAX);
+        let saved_from = std::mem::replace(&mut self.host_as_from, local_from);
+        let result = self.parse_assignment_expression_partial(TopLevelAs::HostSeparator);
+        self.host_as_from = saved_from;
+        let (expr, stop) = result?;
+        Ok((self.expr(expr).span().end as usize, stop))
     }
 
     /// Convert an expression to a Svelte block or tag pattern — an `{#each}` context, a

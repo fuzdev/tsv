@@ -1,0 +1,1703 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1297,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 159,
+				"end": 161,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 161,
+				"end": 253,
+				"data": " the head expression goes on past an assertion: the binding is the `as` that ends it "
+			},
+			{
+				"type": "Text",
+				"start": 253,
+				"end": 254,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 254,
+				"end": 314,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 261,
+					"end": 276,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 261,
+						"end": 270,
+						"expression": {
+							"type": "Identifier",
+							"start": 261,
+							"end": 263,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 267,
+							"end": 270,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 267,
+								"end": 268,
+								"typeName": {
+									"type": "Identifier",
+									"start": 267,
+									"end": 268,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 274,
+						"end": 276,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 285,
+							"end": 287,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 287,
+							"end": 306,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 292,
+										"end": 300,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 293,
+											"end": 299,
+											"object": {
+												"type": "Identifier",
+												"start": 293,
+												"end": 297,
+												"name": "item"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 298,
+												"end": 299,
+												"name": "a"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 306,
+							"end": 307,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 280,
+					"end": 284
+				}
+			},
+			{
+				"type": "Text",
+				"start": 314,
+				"end": 316,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 316,
+				"end": 376,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 323,
+					"end": 338,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 323,
+						"end": 332,
+						"expression": {
+							"type": "Identifier",
+							"start": 323,
+							"end": 325,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 329,
+							"end": 332,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 329,
+								"end": 330,
+								"typeName": {
+									"type": "Identifier",
+									"start": 329,
+									"end": 330,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 336,
+						"end": 338,
+						"name": "ys"
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 347,
+							"end": 349,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 349,
+							"end": 368,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 354,
+										"end": 362,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 355,
+											"end": 361,
+											"object": {
+												"type": "Identifier",
+												"start": 355,
+												"end": 359,
+												"name": "item"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 360,
+												"end": 361,
+												"name": "a"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 368,
+							"end": 369,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 342,
+					"end": 346
+				}
+			},
+			{
+				"type": "Text",
+				"start": 376,
+				"end": 378,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 378,
+				"end": 413,
+				"data": " ...with an index and a key "
+			},
+			{
+				"type": "Text",
+				"start": 413,
+				"end": 414,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 414,
+				"end": 491,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 421,
+					"end": 436,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 421,
+						"end": 430,
+						"expression": {
+							"type": "Identifier",
+							"start": 421,
+							"end": 423,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 427,
+							"end": 430,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 427,
+								"end": 428,
+								"typeName": {
+									"type": "Identifier",
+									"start": 427,
+									"end": 428,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "||",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 434,
+						"end": 436,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 457,
+							"end": 459,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 459,
+							"end": 483,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 464,
+										"end": 467,
+										"expression": {
+											"type": "Identifier",
+											"start": 465,
+											"end": 466,
+											"name": "i"
+										}
+									},
+									{
+										"type": "Text",
+										"start": 467,
+										"end": 469,
+										"raw": ": ",
+										"data": ": "
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 469,
+										"end": 477,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 470,
+											"end": 476,
+											"object": {
+												"type": "Identifier",
+												"start": 470,
+												"end": 474,
+												"name": "item"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 475,
+												"end": 476,
+												"name": "a"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 483,
+							"end": 484,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 440,
+					"end": 444
+				},
+				"index": "i",
+				"key": {
+					"type": "MemberExpression",
+					"start": 449,
+					"end": 455,
+					"object": {
+						"type": "Identifier",
+						"start": 449,
+						"end": 453,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 454,
+						"end": 455,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 491,
+				"end": 493,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 493,
+				"end": 555,
+				"data": " an arithmetic operator, and a conditional's alternate "
+			},
+			{
+				"type": "Text",
+				"start": 555,
+				"end": 556,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 556,
+				"end": 614,
+				"expression": {
+					"type": "BinaryExpression",
+					"start": 563,
+					"end": 578,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 563,
+						"end": 574,
+						"expression": {
+							"type": "Identifier",
+							"start": 563,
+							"end": 564,
+							"name": "n"
+						},
+						"typeAnnotation": {
+							"type": "TSNumberKeyword",
+							"start": 568,
+							"end": 574
+						}
+					},
+					"operator": "/",
+					"right": {
+						"type": "Literal",
+						"start": 577,
+						"end": 578,
+						"value": 2,
+						"raw": "2"
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 587,
+							"end": 589,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 589,
+							"end": 606,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 594,
+										"end": 600,
+										"expression": {
+											"type": "Identifier",
+											"start": 595,
+											"end": 599,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 606,
+							"end": 607,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 582,
+					"end": 586
+				}
+			},
+			{
+				"type": "Text",
+				"start": 614,
+				"end": 616,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 616,
+				"end": 682,
+				"expression": {
+					"type": "ConditionalExpression",
+					"start": 623,
+					"end": 644,
+					"test": {
+						"type": "Identifier",
+						"start": 623,
+						"end": 627,
+						"name": "cond"
+					},
+					"consequent": {
+						"type": "TSAsExpression",
+						"start": 630,
+						"end": 639,
+						"expression": {
+							"type": "Identifier",
+							"start": 630,
+							"end": 632,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 636,
+							"end": 639,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 636,
+								"end": 637,
+								"typeName": {
+									"type": "Identifier",
+									"start": 636,
+									"end": 637,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"alternate": {
+						"type": "ArrayExpression",
+						"start": 642,
+						"end": 644,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 653,
+							"end": 655,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 655,
+							"end": 674,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 660,
+										"end": 668,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 661,
+											"end": 667,
+											"object": {
+												"type": "Identifier",
+												"start": 661,
+												"end": 665,
+												"name": "item"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 666,
+												"end": 667,
+												"name": "a"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 674,
+							"end": 675,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 648,
+					"end": 652
+				}
+			},
+			{
+				"type": "Text",
+				"start": 682,
+				"end": 684,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 684,
+				"end": 750,
+				"data": " a later assertion in the expression, and a chain of three "
+			},
+			{
+				"type": "Text",
+				"start": 750,
+				"end": 751,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 751,
+				"end": 819,
+				"expression": {
+					"type": "TSAsExpression",
+					"start": 758,
+					"end": 783,
+					"expression": {
+						"type": "BinaryExpression",
+						"start": 758,
+						"end": 773,
+						"left": {
+							"type": "TSAsExpression",
+							"start": 758,
+							"end": 769,
+							"expression": {
+								"type": "Identifier",
+								"start": 758,
+								"end": 759,
+								"name": "n"
+							},
+							"typeAnnotation": {
+								"type": "TSNumberKeyword",
+								"start": 763,
+								"end": 769
+							}
+						},
+						"operator": "/",
+						"right": {
+							"type": "Literal",
+							"start": 772,
+							"end": 773,
+							"value": 2,
+							"raw": "2"
+						}
+					},
+					"typeAnnotation": {
+						"type": "TSNumberKeyword",
+						"start": 777,
+						"end": 783
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 792,
+							"end": 794,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 794,
+							"end": 811,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 799,
+										"end": 805,
+										"expression": {
+											"type": "Identifier",
+											"start": 800,
+											"end": 804,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 811,
+							"end": 812,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 787,
+					"end": 791
+				}
+			},
+			{
+				"type": "Text",
+				"start": 819,
+				"end": 821,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 821,
+				"end": 894,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 828,
+					"end": 856,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 828,
+						"end": 850,
+						"left": {
+							"type": "TSAsExpression",
+							"start": 828,
+							"end": 837,
+							"expression": {
+								"type": "Identifier",
+								"start": 828,
+								"end": 830,
+								"name": "xs"
+							},
+							"typeAnnotation": {
+								"type": "TSArrayType",
+								"start": 834,
+								"end": 837,
+								"elementType": {
+									"type": "TSTypeReference",
+									"start": 834,
+									"end": 835,
+									"typeName": {
+										"type": "Identifier",
+										"start": 834,
+										"end": 835,
+										"name": "A"
+									}
+								}
+							}
+						},
+						"operator": "??",
+						"right": {
+							"type": "TSAsExpression",
+							"start": 841,
+							"end": 850,
+							"expression": {
+								"type": "Identifier",
+								"start": 841,
+								"end": 843,
+								"name": "ys"
+							},
+							"typeAnnotation": {
+								"type": "TSArrayType",
+								"start": 847,
+								"end": 850,
+								"elementType": {
+									"type": "TSTypeReference",
+									"start": 847,
+									"end": 848,
+									"typeName": {
+										"type": "Identifier",
+										"start": 847,
+										"end": 848,
+										"name": "A"
+									}
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 854,
+						"end": 856,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 865,
+							"end": 867,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 867,
+							"end": 886,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 872,
+										"end": 880,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 873,
+											"end": 879,
+											"object": {
+												"type": "Identifier",
+												"start": 873,
+												"end": 877,
+												"name": "item"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 878,
+												"end": 879,
+												"name": "a"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 886,
+							"end": 887,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 860,
+					"end": 864
+				}
+			},
+			{
+				"type": "Text",
+				"start": 894,
+				"end": 896,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 896,
+				"end": 955,
+				"data": " a destructuring default is a pattern, never a type "
+			},
+			{
+				"type": "Text",
+				"start": 955,
+				"end": 956,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 956,
+				"end": 1018,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 963,
+					"end": 978,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 963,
+						"end": 972,
+						"expression": {
+							"type": "Identifier",
+							"start": 963,
+							"end": 965,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 969,
+							"end": 972,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 969,
+								"end": 970,
+								"typeName": {
+									"type": "Identifier",
+									"start": 969,
+									"end": 970,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 976,
+						"end": 978,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 994,
+							"end": 996,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 996,
+							"end": 1010,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 1001,
+										"end": 1004,
+										"expression": {
+											"type": "Identifier",
+											"start": 1002,
+											"end": 1003,
+											"name": "a"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1010,
+							"end": 1011,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 982,
+					"end": 993,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 984,
+							"end": 991,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 984,
+								"end": 985,
+								"name": "a"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 984,
+								"end": 991,
+								"left": {
+									"type": "Identifier",
+									"start": 984,
+									"end": 985,
+									"name": "a"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 988,
+									"end": 991,
+									"value": "b",
+									"raw": "'b'"
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1018,
+				"end": 1020,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1020,
+				"end": 1068,
+				"data": " no `as` ends the expression: no binding "
+			},
+			{
+				"type": "Text",
+				"start": 1068,
+				"end": 1069,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1069,
+				"end": 1117,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 1076,
+					"end": 1091,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 1076,
+						"end": 1085,
+						"expression": {
+							"type": "Identifier",
+							"start": 1076,
+							"end": 1078,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 1082,
+							"end": 1085,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 1082,
+								"end": 1083,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1082,
+									"end": 1083,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 1089,
+						"end": 1091,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1092,
+							"end": 1094,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1094,
+							"end": 1109,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1099,
+										"end": 1103,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1109,
+							"end": 1110,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			},
+			{
+				"type": "Text",
+				"start": 1117,
+				"end": 1119,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1119,
+				"end": 1188,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 1126,
+					"end": 1162,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 1126,
+						"end": 1135,
+						"expression": {
+							"type": "Identifier",
+							"start": 1126,
+							"end": 1128,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 1132,
+							"end": 1135,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 1132,
+								"end": 1133,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1132,
+									"end": 1133,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "TSSatisfiesExpression",
+						"start": 1139,
+						"end": 1162,
+						"expression": {
+							"type": "TSAsExpression",
+							"start": 1139,
+							"end": 1148,
+							"expression": {
+								"type": "ArrayExpression",
+								"start": 1139,
+								"end": 1141,
+								"elements": []
+							},
+							"typeAnnotation": {
+								"type": "TSArrayType",
+								"start": 1145,
+								"end": 1148,
+								"elementType": {
+									"type": "TSTypeReference",
+									"start": 1145,
+									"end": 1146,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1145,
+										"end": 1146,
+										"name": "A"
+									}
+								}
+							}
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 1159,
+							"end": 1162,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 1159,
+								"end": 1160,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1159,
+									"end": 1160,
+									"name": "B"
+								}
+							}
+						}
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1163,
+							"end": 1165,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1165,
+							"end": 1180,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1170,
+										"end": 1174,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1180,
+							"end": 1181,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			},
+			{
+				"type": "Text",
+				"start": 1188,
+				"end": 1190,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1190,
+				"end": 1240,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 1197,
+					"end": 1212,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 1197,
+						"end": 1206,
+						"expression": {
+							"type": "Identifier",
+							"start": 1197,
+							"end": 1199,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 1203,
+							"end": 1206,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 1203,
+								"end": 1204,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1203,
+									"end": 1204,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 1210,
+						"end": 1212,
+						"elements": []
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1216,
+							"end": 1218,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1218,
+							"end": 1232,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 1223,
+										"end": 1226,
+										"expression": {
+											"type": "Identifier",
+											"start": 1224,
+											"end": 1225,
+											"name": "i"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1232,
+							"end": 1233,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null,
+				"index": "i"
+			},
+			{
+				"type": "Text",
+				"start": 1240,
+				"end": 1242,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1242,
+				"end": 1296,
+				"expression": {
+					"type": "ConditionalExpression",
+					"start": 1249,
+					"end": 1270,
+					"test": {
+						"type": "Identifier",
+						"start": 1249,
+						"end": 1253,
+						"name": "cond"
+					},
+					"consequent": {
+						"type": "TSAsExpression",
+						"start": 1256,
+						"end": 1265,
+						"expression": {
+							"type": "Identifier",
+							"start": 1256,
+							"end": 1258,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 1262,
+							"end": 1265,
+							"elementType": {
+								"type": "TSTypeReference",
+								"start": 1262,
+								"end": 1263,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1262,
+									"end": 1263,
+									"name": "A"
+								}
+							}
+						}
+					},
+					"alternate": {
+						"type": "Identifier",
+						"start": 1268,
+						"end": 1270,
+						"name": "ys"
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1271,
+							"end": 1273,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1273,
+							"end": 1288,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1278,
+										"end": 1282,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1288,
+							"end": 1289,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 159,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 150,
+			"body": [
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 20,
+					"end": 49,
+					"id": {
+						"type": "Identifier",
+						"start": 30,
+						"end": 31,
+						"name": "A"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 32,
+						"end": 49,
+						"body": [
+							{
+								"type": "TSPropertySignature",
+								"start": 36,
+								"end": 46,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 36,
+									"end": 37,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 37,
+									"end": 45,
+									"typeAnnotation": {
+										"type": "TSStringKeyword",
+										"start": 39,
+										"end": 45
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 51,
+					"end": 80,
+					"id": {
+						"type": "Identifier",
+						"start": 61,
+						"end": 62,
+						"name": "B"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 63,
+						"end": 80,
+						"body": [
+							{
+								"type": "TSPropertySignature",
+								"start": 67,
+								"end": 77,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 67,
+									"end": 68,
+									"name": "b"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 68,
+									"end": 76,
+									"typeAnnotation": {
+										"type": "TSStringKeyword",
+										"start": 70,
+										"end": 76
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 82,
+					"end": 98,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 86,
+							"end": 97,
+							"id": {
+								"type": "Identifier",
+								"start": 86,
+								"end": 97,
+								"name": "xs",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 88,
+									"end": 97,
+									"typeAnnotation": {
+										"type": "TSUnknownKeyword",
+										"start": 90,
+										"end": 97
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 100,
+					"end": 112,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 104,
+							"end": 111,
+							"id": {
+								"type": "Identifier",
+								"start": 104,
+								"end": 111,
+								"name": "ys",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 106,
+									"end": 111,
+									"typeAnnotation": {
+										"type": "TSArrayType",
+										"start": 108,
+										"end": 111,
+										"elementType": {
+											"type": "TSTypeReference",
+											"start": 108,
+											"end": 109,
+											"typeName": {
+												"type": "Identifier",
+												"start": 108,
+												"end": 109,
+												"name": "A"
+											}
+										}
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 114,
+					"end": 129,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 118,
+							"end": 128,
+							"id": {
+								"type": "Identifier",
+								"start": 118,
+								"end": 128,
+								"name": "n",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 119,
+									"end": 128,
+									"typeAnnotation": {
+										"type": "TSUnknownKeyword",
+										"start": 121,
+										"end": 128
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 131,
+					"end": 149,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 135,
+							"end": 148,
+							"id": {
+								"type": "Identifier",
+								"start": 135,
+								"end": 148,
+								"name": "cond",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 139,
+									"end": 148,
+									"typeAnnotation": {
+										"type": "TSBooleanKeyword",
+										"start": 141,
+										"end": 148
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

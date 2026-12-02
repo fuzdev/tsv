@@ -1161,6 +1161,45 @@ pub fn parse_expression_partial(
     )
 }
 
+/// How far the assignment expression at the start of `source` reaches when every
+/// top-level `as` starting before the absolute offset `host_as_from` is TypeScript's and
+/// every later one the host's: its semantic end and the position the parse stopped at,
+/// both absolute — or an error if no expression parses there.
+///
+/// The probe behind Svelte's `{#each}` head split, beside [`parse_type_extent`]: the
+/// separator walk reads the head's assertion run a type at a time, and where the run ends
+/// on a complete type this asks whether the expression goes on past it
+/// (`{#each xs as A[] ?? [] as item}`, whose binding is the `as` that ends the
+/// expression).
+///
+/// Read-only for the same reason as [`parse_type_extent`]: the node and the comments the
+/// probe collected are dropped, since the caller re-reads the head with the real iterable
+/// and binding parses.
+///
+/// # Errors
+///
+/// As [`parse_embedded`]'s: positioned in the host document, with no point until the
+/// host fills its context.
+pub fn parse_expression_extent(
+    source: &str,
+    base_offset: usize,
+    host_nesting: u32,
+    stores: &mut AstStores,
+    host_as_from: usize,
+) -> Result<(usize, usize)> {
+    // the parse exists for its extent: every row it builds is discarded
+    #[cfg(feature = "_internal_ast_census")]
+    let _ast_census_rewind = tsv_lang::ast_census_probe::RewindOnDrop::new();
+    with_embedding_parser(
+        source,
+        base_offset,
+        host_nesting,
+        stores,
+        |parser| parser.expression_extent(host_as_from),
+        |_, _| Ok(()),
+    )
+}
+
 /// How far a **bare** type (no leading `:`) reaches from the start of `source`, as an
 /// absolute offset — or an error if no type parses there.
 ///
