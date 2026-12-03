@@ -4157,8 +4157,7 @@
 				{
 					"alias": "FragmentNode",
 					"union": [
-						"Element",
-						"SpecialElement",
+						"ElementLike",
 						"ExpressionTag",
 						"Text",
 						"Comment",
@@ -4242,11 +4241,34 @@
 					]
 				},
 				{
-					"type": "Component",
-					"interface": "Element",
+					"alias": "ElementLike",
+					"doc": ["Every element-like template node, one interface per `type`."],
+					"union": ["Component", "RegularElement", "SpecialElement"]
+				},
+				{
+					"alias": "SpecialElement",
 					"doc": [
-						"HTML element or component tag (the `type` field distinguishes them at runtime)."
+						"The special elements: every `<svelte:*>` tag but `<svelte:options>` (which is `Root.options`),",
+						"`<slot>`, and `<title>` inside `<svelte:head>`."
 					],
+					"union": [
+						"SvelteHead",
+						"SvelteWindow",
+						"SvelteBody",
+						"SvelteDocument",
+						"SvelteElement",
+						"SvelteComponent",
+						"SvelteSelf",
+						"SlotElement",
+						"SvelteFragment",
+						"SvelteBoundary",
+						"TitleElement"
+					]
+				},
+				{
+					"type": "Component",
+					"interface": "Component",
+					"doc": ["A component tag: a capitalized or dotted name (`<Widget>`, `<ui.Button>`)."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -4260,7 +4282,8 @@
 				},
 				{
 					"type": "RegularElement",
-					"interface": "Element",
+					"interface": "RegularElement",
+					"doc": ["An HTML, SVG or MathML element."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -4274,27 +4297,14 @@
 				},
 				{
 					"type": "SvelteHead",
-					"interface": "SpecialElement",
-					"doc": [
-						"Special Svelte elements: `<svelte:head>`, `<svelte:window>`,",
-						"`<svelte:body>`, `<svelte:document>`, `<svelte:element>`,",
-						"`<svelte:component>`, `<svelte:self>`, `<slot>`, `<svelte:fragment>`,",
-						"`<svelte:boundary>`, and `<title>` inside `<svelte:head>`."
-					],
+					"interface": "SvelteHead",
+					"doc": ["`<svelte:head>`."],
 					"fields": [
-						{
-							"key": "type",
-							"kind": "type",
-							"doc": [
-								"The closed set `ast::SpecialElementKind::node_type` emits — spelled as a literal",
-								"union rather than `string` so consumers narrow on it, and so the wire-type coverage",
-								"arm of `scripts/check_ast_types.ts` can see these names declared."
-							]
-						},
+						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:head'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4302,13 +4312,14 @@
 				},
 				{
 					"type": "SvelteWindow",
-					"interface": "SpecialElement",
+					"interface": "SvelteWindow",
+					"doc": ["`<svelte:window>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:window'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4316,13 +4327,14 @@
 				},
 				{
 					"type": "SvelteBody",
-					"interface": "SpecialElement",
+					"interface": "SvelteBody",
+					"doc": ["`<svelte:body>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:body'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4330,13 +4342,14 @@
 				},
 				{
 					"type": "SvelteDocument",
-					"interface": "SpecialElement",
+					"interface": "SvelteDocument",
+					"doc": ["`<svelte:document>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:document'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4344,13 +4357,14 @@
 				},
 				{
 					"type": "SvelteElement",
-					"interface": "SpecialElement",
+					"interface": "SvelteElement",
+					"doc": ["`<svelte:element this={…}>`: an element whose tag is chosen at run time."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:element'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"},
@@ -4368,13 +4382,14 @@
 				},
 				{
 					"type": "SvelteComponent",
-					"interface": "SpecialElement",
+					"interface": "SvelteComponent",
+					"doc": ["`<svelte:component this={…}>`: a component chosen at run time."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:component'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"},
@@ -4388,13 +4403,14 @@
 				},
 				{
 					"type": "SvelteSelf",
-					"interface": "SpecialElement",
+					"interface": "SvelteSelf",
+					"doc": ["`<svelte:self>`: the component rendering itself."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:self'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4402,13 +4418,14 @@
 				},
 				{
 					"type": "SlotElement",
-					"interface": "SpecialElement",
+					"interface": "SlotElement",
+					"doc": ["`<slot>` (outside a shadow-root `<template>`)."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'slot'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4416,13 +4433,14 @@
 				},
 				{
 					"type": "SvelteFragment",
-					"interface": "SpecialElement",
+					"interface": "SvelteFragment",
+					"doc": ["`<svelte:fragment>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:fragment'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4430,13 +4448,14 @@
 				},
 				{
 					"type": "SvelteBoundary",
-					"interface": "SpecialElement",
+					"interface": "SvelteBoundary",
+					"doc": ["`<svelte:boundary>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:boundary'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4444,13 +4463,14 @@
 				},
 				{
 					"type": "TitleElement",
-					"interface": "SpecialElement",
+					"interface": "TitleElement",
+					"doc": ["`<title>` inside `<svelte:head>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'title'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}

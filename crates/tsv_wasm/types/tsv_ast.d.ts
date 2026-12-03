@@ -2216,8 +2216,7 @@ export interface Fragment {
 }
 
 export type FragmentNode =
-	| Element
-	| SpecialElement
+	| ElementLike
 	| ExpressionTag
 	| Text
 	| Comment
@@ -2253,9 +2252,29 @@ export interface Comment {
 	data: string;
 }
 
-/** HTML element or component tag (the `type` field distinguishes them at runtime). */
-export interface Element {
-	type: 'Component' | 'RegularElement';
+/** Every element-like template node, one interface per `type`. */
+export type ElementLike = Component | RegularElement | SpecialElement;
+
+/**
+ * The special elements: every `<svelte:*>` tag but `<svelte:options>` (which is `Root.options`),
+ * `<slot>`, and `<title>` inside `<svelte:head>`.
+ */
+export type SpecialElement =
+	| SvelteHead
+	| SvelteWindow
+	| SvelteBody
+	| SvelteDocument
+	| SvelteElement
+	| SvelteComponent
+	| SvelteSelf
+	| SlotElement
+	| SvelteFragment
+	| SvelteBoundary
+	| TitleElement;
+
+/** A component tag: a capitalized or dotted name (`<Widget>`, `<ui.Button>`). */
+export interface Component {
+	type: 'Component';
 	start: number;
 	end: number;
 	loc?: SourceLocation;
@@ -2265,30 +2284,9 @@ export interface Element {
 	fragment: Fragment;
 }
 
-/**
- * Special Svelte elements: `<svelte:head>`, `<svelte:window>`,
- * `<svelte:body>`, `<svelte:document>`, `<svelte:element>`,
- * `<svelte:component>`, `<svelte:self>`, `<slot>`, `<svelte:fragment>`,
- * `<svelte:boundary>`, and `<title>` inside `<svelte:head>`.
- */
-export interface SpecialElement {
-	/**
-	 * The closed set `ast::SpecialElementKind::node_type` emits — spelled as a literal
-	 * union rather than `string` so consumers narrow on it, and so the wire-type coverage
-	 * arm of `scripts/check_ast_types.ts` can see these names declared.
-	 */
-	type:
-		| 'SvelteHead'
-		| 'SvelteWindow'
-		| 'SvelteBody'
-		| 'SvelteDocument'
-		| 'SvelteElement'
-		| 'SvelteComponent'
-		| 'SvelteSelf'
-		| 'SlotElement'
-		| 'SvelteFragment'
-		| 'SvelteBoundary'
-		| 'TitleElement';
+/** An HTML, SVG or MathML element. */
+export interface RegularElement {
+	type: 'RegularElement';
 	start: number;
 	end: number;
 	loc?: SourceLocation;
@@ -2296,14 +2294,146 @@ export interface SpecialElement {
 	name_loc?: NameLocation;
 	attributes: AttributeNode[];
 	fragment: Fragment;
-	/** Component expression for `<svelte:component this={Component}>`. */
-	expression?: Expression;
+}
+
+/** `<svelte:head>`. */
+export interface SvelteHead {
+	type: 'SvelteHead';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:head';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:window>`. */
+export interface SvelteWindow {
+	type: 'SvelteWindow';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:window';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:body>`. */
+export interface SvelteBody {
+	type: 'SvelteBody';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:body';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:document>`. */
+export interface SvelteDocument {
+	type: 'SvelteDocument';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:document';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:element this={…}>`: an element whose tag is chosen at run time. */
+export interface SvelteElement {
+	type: 'SvelteElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:element';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
 	/**
 	 * The `this` binding of `<svelte:element>`: an `Expression` for `this={tag}`, or a
 	 * `SvelteFusedLiteral` for the plain-string `this="div"` — the two forms serialize
 	 * differently, which is why this is not simply `Expression`.
 	 */
-	tag?: Expression | SvelteFusedLiteral;
+	tag: Expression | SvelteFusedLiteral;
+}
+
+/** `<svelte:component this={…}>`: a component chosen at run time. */
+export interface SvelteComponent {
+	type: 'SvelteComponent';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:component';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+	/** Component expression for `<svelte:component this={Component}>`. */
+	expression: Expression;
+}
+
+/** `<svelte:self>`: the component rendering itself. */
+export interface SvelteSelf {
+	type: 'SvelteSelf';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:self';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<slot>` (outside a shadow-root `<template>`). */
+export interface SlotElement {
+	type: 'SlotElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'slot';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:fragment>`. */
+export interface SvelteFragment {
+	type: 'SvelteFragment';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:fragment';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:boundary>`. */
+export interface SvelteBoundary {
+	type: 'SvelteBoundary';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:boundary';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<title>` inside `<svelte:head>`. */
+export interface TitleElement {
+	type: 'TitleElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'title';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
 }
 
 /**
