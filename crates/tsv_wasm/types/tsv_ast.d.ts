@@ -396,7 +396,7 @@ export interface VariableDeclaration extends AcornCommentAttachment {
 	/** Omitted from JSON when false. */
 	declare?: boolean;
 	declarations: VariableDeclarator[];
-	kind: string;
+	kind: 'var' | 'let' | 'const' | 'using' | 'await using';
 }
 
 export interface VariableDeclarator extends AcornCommentAttachment {
@@ -481,7 +481,7 @@ export interface UnaryExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: '-' | '+' | '!' | '~' | 'typeof' | 'void' | 'delete';
 	prefix: boolean;
 	argument: Expression;
 }
@@ -492,7 +492,7 @@ export interface UpdateExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: '++' | '--';
 	prefix: boolean;
 	argument: Expression;
 }
@@ -503,7 +503,29 @@ export interface BinaryExpression {
 	end: number;
 	loc?: SourceLocation;
 	left: Expression;
-	operator: string;
+	operator:
+		| '=='
+		| '!='
+		| '==='
+		| '!=='
+		| '<'
+		| '<='
+		| '>'
+		| '>='
+		| '<<'
+		| '>>'
+		| '>>>'
+		| '+'
+		| '-'
+		| '*'
+		| '/'
+		| '%'
+		| '**'
+		| '|'
+		| '^'
+		| '&'
+		| 'in'
+		| 'instanceof';
 	right: Expression;
 }
 
@@ -519,7 +541,7 @@ export interface LogicalExpression {
 	end: number;
 	loc?: SourceLocation;
 	left: Expression;
-	operator: string;
+	operator: '||' | '&&' | '??';
 	right: Expression;
 }
 
@@ -717,8 +739,11 @@ export interface RegexLiteral {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Always serializes as an empty object (regex can't be represented in JSON). */
-	value: unknown;
+	/**
+	 * An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the
+	 * pattern and flags are `regex`'s.
+	 */
+	value: Record<string, never>;
 	raw: string;
 	regex: RegexValue;
 }
@@ -747,7 +772,23 @@ export interface AssignmentExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator:
+		| '='
+		| '+='
+		| '-='
+		| '*='
+		| '/='
+		| '%='
+		| '**='
+		| '<<='
+		| '>>='
+		| '>>>='
+		| '|='
+		| '^='
+		| '&='
+		| '||='
+		| '&&='
+		| '??=';
 	/**
 	 * A TypeScript assertion wrapping the target survives here — `(x as T) = 1` is a
 	 * `TSAsExpression`, not the bare `Identifier`.
@@ -767,7 +808,7 @@ export interface Property extends AcornCommentAttachment {
 	computed: boolean;
 	key: Expression;
 	value: Expression;
-	kind: string;
+	kind: 'init' | 'get' | 'set';
 }
 
 /** `<Type>expr` angle-bracket type assertion. */
@@ -881,7 +922,7 @@ export interface MethodDefinition extends AcornCommentAttachment {
 	end: number;
 	loc?: SourceLocation;
 	abstract?: boolean;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	/** Omitted from JSON when false. */
 	override?: boolean;
 	static: boolean;
@@ -889,7 +930,7 @@ export interface MethodDefinition extends AcornCommentAttachment {
 	key: Expression;
 	/** Optional method (`m?()`); omitted from JSON when false. */
 	optional?: boolean;
-	kind: string;
+	kind: 'constructor' | 'method' | 'get' | 'set';
 	typeParameters?: TSTypeParameterDeclaration;
 	value: MethodValue;
 	decorators?: Decorator[];
@@ -919,7 +960,7 @@ export interface PropertyDefinition extends AcornCommentAttachment {
 	declare?: boolean;
 	abstract?: boolean;
 	accessor?: boolean;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	readonly?: boolean;
 	override?: boolean;
 	static: boolean;
@@ -967,7 +1008,7 @@ export interface TSParameterProperty {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	/** Omitted from JSON when false. */
 	readonly?: boolean;
 	/** Omitted from JSON when false. */
@@ -1127,7 +1168,7 @@ export interface ExportNamedDeclaration {
 	end: number;
 	loc?: SourceLocation;
 	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind?: 'type' | 'value';
 	declaration: Statement | null;
 	specifiers: ExportSpecifier[];
 	source: Literal | null;
@@ -1141,7 +1182,7 @@ export interface ExportDefaultDeclaration {
 	end: number;
 	loc?: SourceLocation;
 	/** Omitted in Svelte non-`lang="ts"` context. */
-	exportKind?: string;
+	exportKind?: 'value';
 	declaration: ExportDefaultValue;
 }
 
@@ -1162,7 +1203,7 @@ export interface ExportAllDeclaration {
 	end: number;
 	loc?: SourceLocation;
 	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind?: 'type' | 'value';
 	exported: ModuleExportName | null;
 	source: Literal;
 	/** Present in Svelte non-`lang="ts"` context; omitted in TS context when empty. */
@@ -1195,7 +1236,7 @@ export interface ExportSpecifier extends AcornCommentAttachment {
 	local: ModuleExportName;
 	exported: ModuleExportName;
 	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind?: 'type' | 'value';
 }
 
 export interface ImportDeclaration {
@@ -1204,7 +1245,7 @@ export interface ImportDeclaration {
 	end: number;
 	loc?: SourceLocation;
 	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: string;
+	importKind?: 'type' | 'value';
 	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise. */
 	phase?: 'source' | 'defer';
 	specifiers: ImportDeclarationSpecifier[];
@@ -1232,7 +1273,7 @@ export interface ImportSpecifier extends AcornCommentAttachment {
 	imported: ModuleExportName;
 	local: Identifier;
 	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: string;
+	importKind?: 'type' | 'value';
 }
 
 export interface ImportNamespaceSpecifier extends AcornCommentAttachment {
@@ -1259,7 +1300,7 @@ export interface TSImportEqualsDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	importKind: string;
+	importKind: 'type' | 'value';
 	isExport: boolean;
 	id: Identifier;
 	moduleReference: TSModuleReference;
@@ -1589,7 +1630,7 @@ export interface TSMethodSignature {
 	/** Return type. Serialized as `typeAnnotation` to match acorn-typescript. */
 	typeAnnotation?: TSTypeAnnotation;
 	/** `"get"` or `"set"` for accessor signatures, `"method"` otherwise. */
-	kind: string;
+	kind: 'method' | 'get' | 'set';
 }
 
 /** `(): T`. */
@@ -1808,7 +1849,7 @@ export interface TSTypeOperator {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: 'keyof' | 'unique' | 'readonly';
 	typeAnnotation: TSType;
 }
 
@@ -2289,10 +2330,10 @@ export interface SvelteOptions {
 	attributes: AttributeNode[];
 	runes?: boolean;
 	immutable?: boolean;
-	css?: string;
+	css?: 'injected';
 	accessors?: boolean;
 	preserveWhitespace?: boolean;
-	namespace?: string;
+	namespace?: 'html' | 'svg' | 'mathml';
 	customElement?: unknown;
 }
 
@@ -2502,7 +2543,7 @@ export interface Script {
 	end: number;
 	loc?: SourceLocation;
 	/** `"default"` or `"module"`. */
-	context: string;
+	context: 'default' | 'module';
 	content: Program;
 	attributes: AttributeNode[];
 }

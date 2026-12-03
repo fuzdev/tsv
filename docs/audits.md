@@ -1403,8 +1403,8 @@ C keeps reporting truthfully about the `.d.ts`. That freshness is `fixtures_test
 **Blind spots.**
 
 - **A position under an `unknown`-typed field is not graded** — arm B covers only the *names*
-  under it. Few such fields remain, and the shape of the list is the point: two single nodes (a
-  regex `value`, which acorn itself emits as `{}`, and `<svelte:options customElement>`).
+  under it. Only one such field remains, and its shape is the point: one single node
+  (`<svelte:options customElement>`).
   Everything else is typed. Widening one is how a region gets *behind* the gate rather than
   merely inside it — typing `Script.content` (`unknown` → `Program`) is what put the `<script>`
   side of every `.svelte` fixture under arm C at all, and typing the CSS tree below the

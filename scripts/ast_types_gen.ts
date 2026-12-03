@@ -40,8 +40,20 @@ function doc_block(lines: string[] | undefined, indent: string): string[] {
 	];
 }
 
-/** A field's member type: its `ts`, or the `type`-less entry an `object` or `loc` field holds. */
-const member_ts = (field: AstSchemaField): string | undefined => field.ts ?? field.entry;
+/**
+ * A field's member type: its `ts`; the `type`-less entry an `object` or `loc` field holds; or,
+ * for a `keyword` string, the literal union of its `values` — the vocabulary `schema:audit`
+ * grades the writers against, so the `.d.ts` cannot name a spelling the wire never carries.
+ */
+function member_ts(field: AstSchemaField): string | undefined {
+	if (field.ts !== undefined) return field.ts;
+	if (field.entry !== undefined) return field.entry;
+	if (field.string !== 'keyword' || field.values === undefined) return undefined;
+	// a multi-kind field's other kinds are not in `values`: it spells its own `ts`
+	if (Array.isArray(field.kind) && field.kind.length > 1) return undefined;
+	const literals = field.values.map((value) => `'${value.replace(/[\\']/g, '\\$&')}'`);
+	return [...literals, ...(field.nullable ? ['null'] : [])].join(' | ');
+}
 
 /** A member is optional unless every merged entry carries it, emitted on every wire. */
 function is_required(field: AstSchemaField): boolean {

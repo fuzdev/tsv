@@ -275,7 +275,6 @@
 						{
 							"key": "sourceType",
 							"kind": "string",
-							"ts": "'script' | 'module'",
 							"string": "keyword",
 							"values": ["script", "module"],
 							"doc": ["The parse goal the program was read at — the writer emits no other value."]
@@ -683,7 +682,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["var", "let", "const", "using", "await using"]
 						},
@@ -811,7 +809,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["-", "+", "!", "~", "typeof", "void", "delete"]
 						},
@@ -830,13 +827,7 @@
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{
-							"key": "operator",
-							"kind": "string",
-							"ts": "string",
-							"string": "keyword",
-							"values": ["++", "--"]
-						},
+						{"key": "operator", "kind": "string", "string": "keyword", "values": ["++", "--"]},
 						{"key": "prefix", "kind": "boolean", "ts": "boolean"},
 						{"key": "argument", "kind": "child", "ts": "Expression"},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
@@ -855,7 +846,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": [
 								"==",
@@ -905,7 +895,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["||", "&&", "??"]
 						},
@@ -982,7 +971,6 @@
 						{
 							"key": "phase",
 							"kind": "string",
-							"ts": "'source' | 'defer'",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -1286,8 +1274,11 @@
 						{
 							"key": "value",
 							"kind": "data",
-							"ts": "unknown",
-							"doc": ["Always serializes as an empty object (regex can't be represented in JSON)."]
+							"ts": "Record<string, never>",
+							"doc": [
+								"An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the",
+								"pattern and flags are `regex`'s."
+							]
 						},
 						{"key": "raw", "kind": "string", "ts": "string", "string": "own"},
 						{"key": "regex", "kind": "object", "entry": "RegexValue"},
@@ -1337,7 +1328,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": [
 								"=",
@@ -1390,7 +1380,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["init", "get", "set"]
 						},
@@ -1655,7 +1644,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -1683,7 +1671,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["constructor", "method", "get", "set"]
 						},
@@ -1776,7 +1763,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -1910,7 +1896,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"string": "keyword",
 							"values": ["public", "private", "protected"]
@@ -2278,7 +2263,6 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["type", "value"],
@@ -2312,7 +2296,6 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["value"],
@@ -2354,7 +2337,6 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["type", "value"],
@@ -2418,7 +2400,6 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["type", "value"],
@@ -2439,7 +2420,6 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["type", "value"],
@@ -2448,7 +2428,6 @@
 						{
 							"key": "phase",
 							"kind": "string",
-							"ts": "'source' | 'defer'",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -2505,7 +2484,6 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
 							"values": ["type", "value"],
@@ -2561,7 +2539,6 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["type", "value"]
 						},
@@ -3134,7 +3111,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["method", "get", "set"],
 							"doc": ["`\"get\"` or `\"set\"` for accessor signatures, `\"method\"` otherwise."]
@@ -3566,7 +3542,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["keyof", "unique", "readonly"]
 						},
@@ -3814,7 +3789,6 @@
 						{
 							"key": "name",
 							"kind": "string",
-							"ts": "' ' | '>' | '+' | '~' | '||'",
 							"string": "keyword",
 							"values": [" ", ">", "+", "~", "||"],
 							"doc": ["One space for any whitespace run between compound selectors."],
@@ -4515,7 +4489,7 @@
 						{
 							"key": "css",
 							"kind": "string",
-							"ts": "string",
+							"ts": "'injected'",
 							"presence": "optional",
 							"string": "cooked"
 						},
@@ -4529,7 +4503,7 @@
 						{
 							"key": "namespace",
 							"kind": "string",
-							"ts": "string",
+							"ts": "'html' | 'svg' | 'mathml'",
 							"presence": "optional",
 							"string": "cooked"
 						},
@@ -4817,7 +4791,6 @@
 						{
 							"key": "context",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["default", "module"],
 							"doc": ["`\"default\"` or `\"module\"`."]
@@ -4982,13 +4955,7 @@
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
 						{"key": "declarations", "kind": "list", "ts": "[SvelteConstDeclarator]"},
-						{
-							"key": "kind",
-							"kind": "string",
-							"ts": "'const'",
-							"string": "keyword",
-							"values": ["const"]
-						}
+						{"key": "kind", "kind": "string", "string": "keyword", "values": ["const"]}
 					]
 				},
 				{

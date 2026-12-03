@@ -765,8 +765,10 @@ item:
   `strings`, `child`, `list`, `object`, `comments`, `data` for opaque JSON, `null` for a slot
   that is always `null`; several where the value varies); `ts`, the member's `.d.ts` type (an
   `object` or `loc` field's defaults to its `entry`, the `type`-less entry it holds; a comment
-  list's is the mixin's); `presence` (default always; `optional` when emitted only
-  conditionally, `locations` on the `loc`-bearing wire alone, `absent`) and `vanilla_acorn`, the
+  list's is the mixin's; a string-only `keyword` field's is the literal union of its `values`
+  (plus `null` when `nullable`), and it takes no `ts` of its own); `presence` (default always;
+  `optional` when emitted only conditionally, `locations` on the `loc`-bearing wire alone,
+  `absent`) and `vanilla_acorn`, the
   presence in a non-`lang="ts"` component where it differs; `nullable`, `items_nullable` (array
   holes); `string`, the class of a string's text, each a promise a consumer (a decoder) may rely
   on — `own` (its node's own span of the source: graded per value), `slice` (a range of the

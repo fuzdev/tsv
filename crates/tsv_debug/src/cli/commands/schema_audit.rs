@@ -302,11 +302,12 @@ struct Schema {
     interfaces: HashSet<String>,
 }
 
-/// The type names a TypeScript type expression mentions (quoted literals skipped), or `None`
-/// for an expression that admits anything (`unknown`).
+/// The type names a TypeScript type expression mentions (quoted literals and TypeScript's own
+/// names skipped), or `None` for an expression that admits anything (`unknown`).
 fn type_names(ts: &str) -> Option<Vec<&str>> {
+    // `Record` is TypeScript's: the regex literal's always-empty `value` is `Record<string, never>`
     const PRIMITIVES: &[&str] = &[
-        "null", "true", "false", "string", "number", "boolean", "never", "bigint",
+        "null", "true", "false", "string", "number", "boolean", "never", "bigint", "Record",
     ];
     let mut names = Vec::new();
     let mut quoted = false;
