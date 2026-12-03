@@ -17,7 +17,8 @@
  *   import records' result narrowing (in the two packages that carry them), plus
  *   `// @ts-expect-error` negatives for what must NOT compile — the parse family, the AST types
  *   and the helper absent from a root that formats, the formatter from `./parse` (an unused
- *   one is itself an error, so the negatives are pinned too);
+ *   one is itself an error, so the negatives are pinned too) — and the lifecycle `./parse`
+ *   re-exports from a wasm root and lacks in the native loader;
  * - every ```ts / ```typescript block of the README the package ships, each as its own
  *   module, and every ```js / ```javascript block under `checkJs`;
  * - under a strict matrix (`strict`, `exactOptionalPropertyTypes`,
@@ -506,6 +507,34 @@ reinstantiate();
 void wasm_module;
 `;
 
+/** The lifecycle on `./parse`: a wasm package's re-exports its root's (less `wasm_module`, the
+ * Node root's alone, since one `parse.d.ts` types both conditions), so a parse-only consumer
+ * imports from one path; the native `./parse` has none of it, as its root has none. */
+const parse_lifecycle_module = (pkg: PackageSpec): string =>
+	pkg.engine === 'wasm'
+		? `
+import {init, init_sync, parse_css, reinstantiate} from '${pkg.name}/parse';
+import {init as root_init} from '${pkg.name}';
+// @ts-expect-error \`./parse\` types both conditions, and only the Node root compiles a module
+import {wasm_module} from '${pkg.name}/parse';
+
+${EXACT}
+
+const same: Exact<typeof init, typeof root_init> = true;
+await init();
+init_sync({module: new WebAssembly.Module(new Uint8Array(0))});
+reinstantiate();
+parse_css('a {}');
+void [same, wasm_module];
+`
+		: `
+// @ts-expect-error a native engine has no lifecycle, on \`./parse\` as at the root
+import {init} from '${pkg.name}/parse';
+// @ts-expect-error a native engine has no lifecycle, on \`./parse\` as at the root
+import {reinstantiate} from '${pkg.name}/parse';
+void [init, reinstantiate];
+`;
+
 /** What a family-less package must not export. */
 const absent_module = (pkg: PackageSpec): string => {
 	const lines: Array<string> = [];
@@ -662,6 +691,7 @@ function consumer_files(pkg: PackageSpec, readme: string): Array<ConsumerFile> {
 		// the parse-only package keeps the family at its root as well
 		if (!pkg.format) add('parse_root', parse_module(pkg.name));
 		add('locations', locations_module(pkg), { dom: false });
+		add('parse_lifecycle', parse_lifecycle_module(pkg));
 	}
 	if (pkg.strip) add('strip', strip_module(pkg));
 	if (pkg.imports) add('imports', imports_module(pkg));

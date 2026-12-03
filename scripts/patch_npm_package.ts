@@ -733,17 +733,26 @@ export function init_sync(...args) {
 	initSync(...args);
 }
 `;
+	// The lifecycle the root exports, on the `./parse` entry too — the same bindings, re-exported
+	// from the module that owns them — so a parse-only consumer initializes (and recovers) through
+	// the path it parses from. `wasm_module` stays the Node root's: `parse.d.ts` serves both
+	// conditions, and the browser one compiles nothing to export.
+	const parse_lifecycle = (init_module: string): string =>
+		`// the lifecycle the root exports too, the same bindings, so a parse-only consumer imports\n` +
+		`// \`init\` / \`init_sync\` / \`reinstantiate\` from the path it parses from\n` +
+		`export { init, init_sync } from './${init_module}';\n` +
+		`export { reinstantiate } from './${main_js}';\n`;
 	const parse_js = `// The \`${pkg_name}/parse\` entry under Node and Bun: the parse family, \`parse_<lang>\` decoding
 // the engine's tape. Importing it compiles and initializes the module (\`${node_init_file}\`,
 // the instance the root entry shares).
 import './${node_init_file}';
 ${parse_imports}
-${parse_facade((raw) => raw)}${locations_reexport}`;
+${parse_facade((raw) => raw)}${locations_reexport}${parse_lifecycle(node_init_file)}`;
 	const parse_browser_js = `// The \`${pkg_name}/parse\` entry everywhere but Node and Bun: the parse family behind the
 // not-initialized guard the root's \`init()\` lifts (\`${lazy_file}\`, the flag both share).
 ${parse_imports}import { _guarded } from './${lazy_file}';
 
-${parse_facade((raw) => `_guarded(${raw})`)}${locations_reexport}`;
+${parse_facade((raw) => `_guarded(${raw})`)}${locations_reexport}${parse_lifecycle(lazy_file)}`;
 	/** The modules the split adds beside the two root entries. */
 	const split_modules: Array<[string, string]> = [];
 
@@ -1026,21 +1035,10 @@ export * from './browser.js';
 		names.length
 			? `export ${type_only ? 'type ' : ''}{ ${names.join(', ')} } from './${from}';\n`
 			: '';
-	// the `./parse` entry's declarations: the parse family, its AST, option and result types,
-	// the reconstruction helper, and the error types a failed result carries — on that entry
-	// alone (the `@fuzdev/tsv-parse-wasm` root re-exports it whole)
-	const parse_entry_dts = `export type * from './tsv_ast.js';\n${locations_reexport}${named_reexport(api_parse_types, dts_specifier(parse_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(parse_fns, dts_specifier(parse_dts), false)}`;
-	// `@fuzdev/tsv-parse-wasm`'s root carries the `./parse` entry whole, types included
-	const parse_entry_reexport = variant === 'parse' ? `export * from './${parse_file}';\n` : '';
-	// Everything all three entries share. `wasm_module` is deliberately NOT here:
-	// only `index.js` compiles at import and exports it, so declaring it for the
-	// browser and `./worker` entries would name an export that does not exist —
-	// under a bundler that is a build error TypeScript said was fine, which is a
-	// worse failure than a nullable type. Hence one `.d.ts` per entry, and the
-	// per-condition `types` in `exports` that lets each be reached.
-	const shared_dts = `${parse_entry_reexport}${named_reexport(api_types, dts_specifier(format_dts), true)}${named_reexport(api_strip_types, dts_specifier(strip_dts), true)}${named_reexport(api_imports_types, dts_specifier(imports_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(format_fns, dts_specifier(format_dts), false)}${named_reexport(strip_fns, dts_specifier(strip_dts), false)}${named_reexport(imports_fns, dts_specifier(imports_dts), false)}${
-		classes.length ? `export { ${classes.join(', ')} } from '${dts_module}';\n` : ''
-	}${init_doc}
+	// The lifecycle every entry declares — the root's, the browser and `./worker` entries', and the
+	// `./parse` entry's, whose two conditions re-export the root's bindings. `wasm_module` is not
+	// part of it (only the Node root compiles one; see `index_dts`).
+	const lifecycle_dts = `${init_doc}
 export declare function init(module_or_path?: {
 	module_or_path: RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 }): Promise<void>;
@@ -1066,6 +1064,21 @@ export declare function init_sync(module: {
  */
 export declare function reinstantiate(): void;
 `;
+	// the `./parse` entry's declarations: the parse family, its AST, option and result types,
+	// the reconstruction helper, and the error types a failed result carries — on that entry
+	// alone (the `@fuzdev/tsv-parse-wasm` root re-exports it whole) — and the lifecycle
+	const parse_entry_dts = `export type * from './tsv_ast.js';\n${locations_reexport}${named_reexport(api_parse_types, dts_specifier(parse_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(parse_fns, dts_specifier(parse_dts), false)}${lifecycle_dts}`;
+	// `@fuzdev/tsv-parse-wasm`'s root carries the `./parse` entry whole, types included
+	const parse_entry_reexport = variant === 'parse' ? `export * from './${parse_file}';\n` : '';
+	// Everything all three entries share. `wasm_module` is deliberately NOT here:
+	// only `index.js` compiles at import and exports it, so declaring it for the
+	// browser and `./worker` entries would name an export that does not exist —
+	// under a bundler that is a build error TypeScript said was fine, which is a
+	// worse failure than a nullable type. Hence one `.d.ts` per entry, and the
+	// per-condition `types` in `exports` that lets each be reached.
+	const shared_dts = `${parse_entry_reexport}${named_reexport(api_types, dts_specifier(format_dts), true)}${named_reexport(api_strip_types, dts_specifier(strip_dts), true)}${named_reexport(api_imports_types, dts_specifier(imports_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(format_fns, dts_specifier(format_dts), false)}${named_reexport(strip_fns, dts_specifier(strip_dts), false)}${named_reexport(imports_fns, dts_specifier(imports_dts), false)}${
+		classes.length ? `export { ${classes.join(', ')} } from '${dts_module}';\n` : ''
+	}${lifecycle_dts}`;
 
 	const index_dts = `${shared_dts}/**
  * The compiled WASM module backing this package's exports, for handing to a

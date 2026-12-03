@@ -1,7 +1,9 @@
 /**
  * `@fuzdev/tsv/parse` — the parse family over the native addon: `parse_<lang>` (the
  * span-only AST as objects, `{locations: true}` adding `loc`) and the `locations.js`
- * reconstruction helpers. The same entry, and the same names, as `@fuzdev/tsv-wasm/parse`.
+ * reconstruction helpers. The same entry, and the same names, as `@fuzdev/tsv-wasm/parse`, less
+ * the WASM lifecycle that entry re-exports from its root (`init`, `init_sync`, `reinstantiate`),
+ * which a native addon has no use for.
  *
  * `parse_<lang>` takes the tape route: the addon's raw `parse_tape_<lang>` lays the wire down
  * as words, copied into a buffer the JS engine owns, and `tape_engine.js` decodes it with the

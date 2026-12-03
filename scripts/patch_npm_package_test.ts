@@ -866,4 +866,20 @@ test('parse: the ./parse entry decodes the tape, and the root re-exports it whol
 	for (const name of ['parse_tape_', 'parse_internal_']) {
 		ok(!(await pkg.read_text('parse.d.ts')).includes(name), name);
 	}
+	// the lifecycle rides `./parse` too, each condition re-exporting the bindings its root
+	// exports — never a second copy — and declared for both; `wasm_module` stays the Node root's
+	for (const [file, init_module] of [
+		['parse.js', 'node_init.js'],
+		['parse_browser.js', 'lazy.js']
+	] as const) {
+		const text = await pkg.read_text(file);
+		ok(text.includes(`export { init, init_sync } from './${init_module}';\n`), text);
+		ok(text.includes("export { reinstantiate } from './tsv_wasm.js';\n"), text);
+		ok(!text.includes('wasm_module'), text);
+	}
+	const parse_dts = await pkg.read_text('parse.d.ts');
+	for (const name of ['init', 'init_sync', 'reinstantiate']) {
+		ok(parse_dts.includes(`export declare function ${name}(`), name);
+	}
+	ok(!parse_dts.includes('wasm_module'), parse_dts);
 });

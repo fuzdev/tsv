@@ -143,7 +143,8 @@ native `--locations` wire's key order); a failure is
 `{ok: false, error}`. No export emits the JSON wire itself. The root `index.js`
 imports the format, strip and imports facade files and `parse.js` the parse half, each of
 which sits beside it only once staged; the root loads no parse code and no decoder. The deliberately
-absent exports are the four WASM lifecycle ones — `init()`/`init_sync()`
+absent exports are the four WASM lifecycle ones (the wasm `./parse` entries re-export three of
+them, all but `wasm_module`, so they are absent from this `./parse` too) — `init()`/`init_sync()`
 (nothing to initialize), `wasm_module` (no compiled module), and
 `reinstantiate()` (no instance to poison; a native overflow is a process-fatal
 SIGSEGV) — whose absence is itself the engine signal `cli.js` keys on, plus
@@ -156,7 +157,7 @@ name-only walk would miss `[Symbol.dispose]`, which is half of what the
 sentence above claims. It runs whenever the wasm package is staged AND fresh,
 and SKIPS otherwise: `npm run test:napi:npm` does not build that package, and
 an export set captured before the delta moved reads as clean. The diff is entry by entry
-— the roots, then the two `./parse` entries, which must match exactly. Neither package
+— the roots, then the two `./parse` entries, which differ by that lifecycle's three alone. Neither package
 exports the engine-only `parse_internal_*` / `parse_tape_*` families
 (`scripts/patch_npm_package.ts` filters both out of the wasm wrappers too —
 `ENGINE_ONLY_PREFIXES`).

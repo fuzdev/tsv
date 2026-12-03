@@ -396,7 +396,9 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 			const wasm_parse = await import(pathToFileURL(wasm_package_parse).href);
 			for (const [label, wasm_entry, native_entry, lifecycle] of [
 				['the root', wasm, root_api, ['init', 'init_sync', 'reinstantiate', 'wasm_module']],
-				['./parse', wasm_parse, parse_api, []]
+				// the wasm `./parse` re-exports its root's lifecycle, less `wasm_module` (the Node
+				// root's alone), so the native `./parse` is short those three
+				['./parse', wasm_parse, parse_api, ['init', 'init_sync', 'reinstantiate']]
 			] as const) {
 				assert.deepEqual(
 					Object.keys(wasm_entry)

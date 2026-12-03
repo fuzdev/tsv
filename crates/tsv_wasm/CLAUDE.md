@@ -205,7 +205,14 @@ The generated wasm entries (`scripts/patch_npm_package.ts`) for the parse-capabl
 compile-and-`initSync`-at-import module the root's `index.js` re-exports `wasm_module` / `init` /
 `init_sync` from, so both entries share one instance) and `parse_browser.js` elsewhere (its
 engine calls behind `lazy.js`'s guard — the ready flag, `init` and `init_sync` the root's
-`browser.js` re-exports, so one `init()` serves both); one `parse.d.ts` types both.
+`browser.js` re-exports, so one `init()` serves both); one `parse.d.ts` types both. Each
+condition also re-exports the root's lifecycle — `init` / `init_sync` from the module that owns
+them (`node_init.js` / `lazy.js`) and `reinstantiate` from the glue — so a parse-only consumer
+imports it from the path it parses from: the same bindings, never a second copy, and no
+`wasm_module` (the Node root's alone, and `parse.d.ts` serves both conditions). These generated
+entries are the aggregation over wasm-pack's `pkg/` output that the no-re-exports rule exempts.
+The native `@fuzdev/tsv/parse` has none of the three — the lifecycle delta
+([../tsv_napi/CLAUDE.md](../tsv_napi/CLAUDE.md) §The npm packages).
 `@fuzdev/tsv-parse-wasm`'s root re-exports its `./parse` entry whole (`export *`), so its root
 carries the whole parse family and `./parse` is an alias a consumer can swap package names under.
 `./worker` stays `browser.js`: in the umbrella it carries no parser, and a Node worker that

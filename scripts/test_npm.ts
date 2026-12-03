@@ -1158,6 +1158,16 @@ describe(`browser entry (browser.js): ${pkg_dir}`, () => {
 		browser_all = { ...browser, ...browser_parse };
 	});
 
+	// a parse-only consumer initializes through the path it parses from: the lazy `./parse`
+	// entry re-exports the root's lifecycle — the same bindings, so one ready flag
+	it('the lazy ./parse entry carries the root lifecycle', { skip: !has_parse }, () => {
+		for (const name of ['init', 'init_sync', 'reinstantiate']) {
+			assert.equal(typeof browser_parse[name], 'function', name);
+			assert.strictEqual(browser_parse[name], browser[name], name);
+		}
+		assert.equal(browser_parse.wasm_module, undefined);
+	});
+
 	// the lazy entry builds its own facade over the guarded engine functions, and writes
 	// its own `init` / `init_sync` / class wrappers, so its names are graded apart from
 	// the node entry's — and its lone-surrogate refusal BEFORE init, which the facade
@@ -1583,7 +1593,9 @@ report.parse = await import(${JSON.stringify(`${pkg_name}/parse`)}).then(
 	(mod) => ({
 		names: Object.keys(mod).sort(),
 		// the subpath shares the root's instance: no init of its own, and a parse works
-		works: mod.parse_typescript('const x = 1;').ast.type
+		works: mod.parse_typescript('const x = 1;').ast.type,
+		// its lifecycle is the root's own bindings, re-exported, not a second copy
+		same_lifecycle: ['init', 'init_sync', 'reinstantiate'].every((name) => mod[name] === main[name])
 	}),
 	(error) => error.code
 );
@@ -1652,21 +1664,27 @@ console.log(JSON.stringify(report));
 		);
 	});
 
-	// The parse family by its subpath: exactly the family and the helper, initialized by the
-	// import (the Node condition), and the same names in every package that parses.
-	it('the ./parse subpath exposes exactly the parse family, initialized', () => {
+	// The parse family by its subpath: exactly the family, the helper and the root's lifecycle
+	// (so a parse-only consumer initializes from the path it parses from — the root's own
+	// bindings), initialized by the import (the Node condition), and the same names in every
+	// package that parses.
+	it('the ./parse subpath exposes exactly the parse family and the lifecycle, initialized', () => {
 		assert.deepEqual(
 			report?.parse,
 			has_parse
 				? {
 						names: [
 							'create_locator',
+							'init',
+							'init_sync',
 							'parse_css',
 							'parse_svelte',
 							'parse_typescript',
-							'reconstruct_locations'
+							'reconstruct_locations',
+							'reinstantiate'
 						],
-						works: 'Program'
+						works: 'Program',
+						same_lifecycle: true
 					}
 				: 'ERR_PACKAGE_PATH_NOT_EXPORTED'
 		);
