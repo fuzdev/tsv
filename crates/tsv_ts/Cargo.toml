@@ -42,6 +42,10 @@ _internal_buffer_stats = []
 # the program's comments, `build_comment_doc` records each emit, and the format-ignore
 # verbatim seam records its range. Off in production builds.
 _internal_comment_check = ["tsv_lang/_internal_comment_check"]
+# Opt-in store check: `tsv_lang`'s instance + generation stamps, plus the printer memos'
+# store-range guard (`NodeAddr::of`), which is otherwise debug-only — so the `--profile corpus`
+# audits (debug assertions off) run it too. Changes layout and codegen; off in production builds.
+_internal_store_check = ["tsv_lang/_internal_store_check"]
 
 # Opt-in parser allocation-demand counters for `tsv_debug ast_demand_census` (diagnostic). Off by
 # default and outside the `_internal_audits` umbrella; every call site is `#[cfg]`-removed without

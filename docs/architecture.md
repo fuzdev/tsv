@@ -1105,13 +1105,15 @@ silently. The TypeScript printer's address-keyed memos (the chain share map, the
 descent's memo) key a `NodeAddr`, minted only by `NodeAddr::of` over a reference an accessor
 returned (or a field of one) and bounded by a sealed trait to the row types some memo keys, so
 a `&&Expression` or an id slot is refused at compile time; what the bound cannot see, a
-by-value copy, a debug build catches, asserting the address lies in a store row
+by-value copy, the store-range guard catches, asserting the address lies in a store row
 (`AstStores::holds_address`). The Svelte printer's fragment memos (the edge index
 `fragment_edges`, the glue cache, the root's `format-ignore` pairing) key a run of fragment
-nodes by its slice's address the same way (`NodeSliceAddr`, `NodeSliceKey`), asserted in
-debug builds against `SvelteView::holds_node_address`, so a reader hands them a slice of the
-store, never one over a copied node. A build without debug assertions (every release-style
-profile but `corpus-debug`) carries neither guard.
+nodes by its slice's address the same way (`NodeSliceAddr`, `NodeSliceKey`), asserted against
+`SvelteView::holds_node_address`, so a reader hands them a slice of the store, never one over a
+copied node. Both guards compile in a build with debug assertions or with the language crate's
+`_internal_store_check` feature (`tsv_debug`'s `_internal_audits` turns it on, so every
+`--profile corpus` audit runs them), and are `#[cfg]`-removed everywhere else: a shipped
+artifact carries neither, its `.text` byte-identical to one built without the guards.
 
 **Inline-by-value layout, size-minimized only at the variants that set an enum's
 width.** A node holds its children inline by value where they were owned inline

@@ -50,10 +50,16 @@ _internal_census = ["tsv_lang/_internal_census"]
 # arms them (one relaxed load per site), so the other audits sharing the build pay nothing
 # else.
 _internal_fanout_check = ["tsv_lang/_internal_fanout_check"]
-# Opt-in: the stores' instance + generation stamps (`tsv_lang::store`), in every audit build so a
-# stale or foreign handle fails an audit run even in bounds. Widens the handles, so a binary
-# carrying it supplies no performance number.
-_internal_store_check = ["tsv_lang/_internal_store_check"]
+# Opt-in: the stores' instance + generation stamps (`tsv_lang::store`), and the printers'
+# store-range guards on their address-keyed memos (tsv_ts's `NodeAddr::of`, tsv_svelte's
+# `NodeSliceAddr::of`, otherwise debug-only), in every audit build so a stale or foreign handle,
+# or a memo keyed by a copied row's address, fails an audit run even in bounds. Widens the
+# handles, so a binary carrying it supplies no performance number.
+_internal_store_check = [
+	"tsv_lang/_internal_store_check",
+	"tsv_ts/_internal_store_check",
+	"tsv_svelte/_internal_store_check",
+]
 # Compiles render timers into this binary so `profile` splits its `format` column into doc build
 # and render. Off by default and outside `_internal_audits`: a timed render pays two clock reads,
 # which a default profile must not.
@@ -75,8 +81,10 @@ _internal_ast_census = [
 # seam (`scan:audit`, `fanout:audit`, `conformance:audit`, `render:audit`) — so all of
 # them share ONE `corpus+_internal_audits` build instead of splitting the workspace into a
 # feature-on and a feature-off world that each recompile `tsv_ts` and `tsv_debug`.
-# The instrumentation is inert unless armed (both seams are `AtomicBool` false by
-# default), so carrying it costs those commands nothing but the compile it saves.
+# The ledger and swallow seams are inert unless armed (`AtomicBool` false by default); the
+# store check (handle stamps, the printers' address-key guards) always runs, so a stale handle
+# or a memo keyed by a copied node fails any audit. Neither costs those commands more than the
+# compile it saves, beyond the check itself.
 # Forwards to each member's fan-out (no need to also name `tsv_lang/_internal_audits` —
 # `_internal_swallow_check`+`_internal_comment_check`+`_internal_fanout_check`+`_internal_store_check`
 # already cover its members).
