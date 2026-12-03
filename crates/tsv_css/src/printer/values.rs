@@ -122,20 +122,35 @@ pub(crate) struct ValueCtx {
     /// walk: prettier reads `path.grandparent` — the function whose paren group holds this
     /// very comma group — so a nameless group nested inside an adjuster clears it.
     pub(crate) in_color_adjuster: bool,
-    /// The members are one item's of a broken comma list, whose layout turns on the item being
-    /// more than one word. Cleared at every function and group.
-    pub(crate) comma_item: bool,
+    /// Which list the members are, where that changes their gap rule. Cleared to
+    /// [`MemberList::Plain`] at every function and group.
+    pub(crate) members: MemberList,
+}
+
+/// Which list a value's members are, as their gap rule reads it ([`ValueCtx::members`]) —
+/// one axis, since a member list is at most one of these.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MemberList {
+    /// Any other member list.
+    Plain,
+    /// One item's of a broken comma list, whose layout turns on the item being more than
+    /// one word.
+    CommaItem,
+    /// A grid property's TOP-LEVEL members (`Printer::is_grid_row_property`) — prettier's
+    /// `isGridValue`, whose `parentNode.type === "value-value"` reaches no deeper, and whose
+    /// arm answers every gap there ahead of the operator arm.
+    GridRows,
 }
 
 impl ValueCtx {
     /// The context a function's arguments inherit: `calc()` is sticky once entered, where
     /// the adjuster bit belongs to this function alone and is rewritten at every level, and the
-    /// comma-item bit to the item's own members.
+    /// member-list role to the list's own members.
     fn within_function(self, is_calc: bool, is_color_adjuster: bool) -> Self {
         Self {
             in_calc: self.in_calc || is_calc,
             in_color_adjuster: is_color_adjuster,
-            comma_item: false,
+            members: MemberList::Plain,
             ..self
         }
     }
@@ -234,6 +249,22 @@ fn is_func_member(value: &CssValue, source: &str) -> bool {
         CssValue::SupportsCondition { .. } => true,
         _ => false,
     }
+}
+
+/// Can this member break across lines — a function or a parenthesized group, the operand
+/// [`Printer::value_gap_joins_operator`] folds its operator into? A nameless group counts
+/// here where [`is_func_member`] declines it: the question is the doc's shape, not
+/// prettier's node kind.
+fn can_break_member(value: &CssValue) -> bool {
+    matches!(
+        value,
+        CssValue::Function { .. }
+            | CssValue::Color {
+                color: Color::Rgb { .. } | Color::Hsl { .. },
+                ..
+            }
+            | CssValue::SupportsCondition { .. }
+    )
 }
 
 /// Could this member stand where a `font` shorthand's font-size does — prettier's
@@ -408,7 +439,7 @@ impl<'a> Printer<'a> {
             scope: self.value_scope,
             in_calc: false,
             in_color_adjuster: false,
-            comma_item: false,
+            members: MemberList::Plain,
         }
     }
 
@@ -856,10 +887,12 @@ impl<'a> Printer<'a> {
     /// `separator` standing in every gap that takes one.
     ///
     /// **One walk for both shapes**: a flat list spends a `" "` and a wrapping fill spends
-    /// a `line`, and that is the whole of the difference. Spelled twice, the two would
-    /// drift on which gaps exist — the hazard the call-argument printers already paid for
-    /// — and a gap that is a separator in one and glue in the other is a formatter that
-    /// contradicts itself across the print-width boundary.
+    /// a `line` (`wraps`), and that is the whole of the difference. Spelled twice, the two
+    /// would drift on which gaps exist — the hazard the call-argument printers already paid
+    /// for — and a gap that is a separator in one and glue in the other is a formatter that
+    /// contradicts itself across the print-width boundary. The operator join
+    /// ([`Self::value_gap_joins_operator`]) is read by the wrapping shape alone: its space
+    /// is the flat shape's separator already, so both spell the same text.
     ///
     /// The parts ALTERNATE — an item, a separator, an item — which is what a fill reads by
     /// position, so a glued gap may not simply contribute nothing: its members would shift
@@ -887,22 +920,41 @@ impl<'a> Printer<'a> {
         values: &[CssValue],
         ctx: ValueCtx,
         separator: DocId,
+        wraps: bool,
     ) -> DocBuf {
         let mut parts = DocBuf::with_capacity(values.len() * 2);
-        // Where the item being built opens in `parts`.
+        // Where the item being built opens in `parts`, and whether a glued gap joined it.
         let mut item_start = 0;
+        let mut item_glued = false;
         for (i, value) in values.iter().enumerate() {
             parts.push(self.build_css_value_doc_in(value, ctx));
             let last = i + 1 == values.len();
             let glued = !last && self.value_gap_is_glued(values, i, ctx);
             if glued {
+                item_glued = true;
+                continue;
+            }
+            // Only the wrapping spelling asks: in the flat one every open gap is a space
+            // already, so the join would change nothing but the doc's size.
+            if wraps
+                && matches!(values.get(i + 1), Some(CssValue::Operator { .. }))
+                && self.value_gap_joins_operator(values, i, ctx)
+            {
+                parts.push(self.d().text(" "));
                 continue;
             }
             if parts.len() - item_start > 1 {
-                let item = self.glued_run_doc(&parts[item_start..]);
+                // A run a glued gap joined is a group ([`Self::glued_run_doc`]); one only
+                // operator joins made is a plain concat, prettier's own `[item, " ", op]`.
+                let item = if item_glued {
+                    self.glued_run_doc(&parts[item_start..])
+                } else {
+                    self.d().concat(&parts[item_start..])
+                };
                 parts.truncate(item_start);
                 parts.push(item);
             }
+            item_glued = false;
             if !last {
                 parts.push(
                     if self.value_gap_holds_hex_terminator(value, &values[i + 1], ctx) {
@@ -953,7 +1005,45 @@ impl<'a> Printer<'a> {
         let text = next.span().extract(self.source);
         // An operator and a comment are members of their own whatever stands ahead of them.
         let is_word = !matches!(next, CssValue::Operator { .. }) && !text.starts_with("/*");
-        !crate::escapes::needs_no_gap(text) || (ctx.comma_item && is_word)
+        !crate::escapes::needs_no_gap(text) || (ctx.members == MemberList::CommaItem && is_word)
+    }
+
+    /// Does the gap between members `i` and `i + 1` — one [`Self::value_gap_is_glued`]
+    /// leaves open — take a plain space that is no wrap point, folding the operator after it
+    /// into the member before it?
+    ///
+    /// prettier's `isNextMathOperator` arm (`parts.push([parts.pop(), " "])`), the last
+    /// before the default `line`: the gap BEFORE a math operator is a space inside the
+    /// item, so the operator always ends its operand's line. Read where the operand is a
+    /// FUNCTION or a parenthesized GROUP — something that can break instead — so a group
+    /// that breaks keeps the operator on its closing line (`)⏎* 1ms` → `) *⏎1ms`) and a
+    /// function whose operator would reach column 101 opens its parens.
+    ///
+    /// ⚠️ After a LEAF operand — a word, number or dimension — tsv keeps the separator, a
+    /// deliberate divergence: the leaf cannot break, so joining it to its operator could
+    /// only push the operator past the width, where prettier overruns
+    /// (`css/values/operators/operator_after_leaf_operand_long_prettier_divergence`). The
+    /// fill already keeps the operator on the leaf's line wherever it fits.
+    ///
+    /// A grid property's top-level members are out ([`MemberList::GridRows`]): prettier's
+    /// grid arm answers every gap there before its operator arm is reached.
+    fn value_gap_joins_operator(&self, values: &[CssValue], i: usize, ctx: ValueCtx) -> bool {
+        let Some(next) = values.get(i + 1) else {
+            return false;
+        };
+        // The operand's kind first: a tag test, and a leaf operand — the common case —
+        // never reaches the span read below.
+        can_break_member(&values[i])
+            && ctx.members != MemberList::GridRows
+            && matches!(
+                ValueOperator::of(next, self.source),
+                Some(
+                    ValueOperator::Division
+                        | ValueOperator::Multiplication
+                        | ValueOperator::Addition
+                        | ValueOperator::Subtraction
+                )
+            )
     }
 
     /// The one item a glued run's member docs make.
@@ -973,7 +1063,7 @@ impl<'a> Printer<'a> {
     /// [`Self::build_value_member_parts`].
     pub(super) fn build_value_list_doc(&self, values: &[CssValue], ctx: ValueCtx) -> DocId {
         let d = self.d();
-        let parts = self.build_value_member_parts(values, ctx, d.text(" "));
+        let parts = self.build_value_member_parts(values, ctx, d.text(" "), false);
         d.concat(&parts)
     }
 
@@ -983,7 +1073,7 @@ impl<'a> Printer<'a> {
     /// declaration wrapping and function-argument wrapping.
     pub(super) fn build_space_fill_parts(&self, values: &[CssValue], ctx: ValueCtx) -> DocBuf {
         let d = self.d();
-        self.build_value_member_parts(values, ctx, d.line())
+        self.build_value_member_parts(values, ctx, d.line(), true)
     }
 
     /// Does the gap between members `i` and `i + 1` take **no** separator?

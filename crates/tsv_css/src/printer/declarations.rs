@@ -6,7 +6,7 @@
 //! - Width-based wrapping for long lists
 //! - Doc building for width calculations
 
-use super::values::ValueCtx;
+use super::values::{MemberList, ValueCtx};
 use super::{Printer, value_normalization};
 use crate::ast::{self, CssValue};
 use tsv_lang::Span;
@@ -460,13 +460,24 @@ impl<'a> Printer<'a> {
                 self.build_broken_head_value_decl_doc(fill, &[])
             }
             CssValue::List { values, .. } => {
-                let parts = self.build_space_fill_parts(self.view.values(*values), ctx);
+                let grid = Self::is_grid_row_property(decl.property_text(self.view, self.source));
+                // A grid property's top-level members take prettier's grid arm, which
+                // answers every gap ahead of its operator arm (`MemberList::GridRows`).
+                let members_ctx = if grid {
+                    ValueCtx {
+                        members: MemberList::GridRows,
+                        ..ctx
+                    }
+                } else {
+                    ctx
+                };
+                let parts = self.build_space_fill_parts(self.view.values(*values), members_ctx);
                 let fill = self.d().fill(&parts);
                 if self.try_write_value_list_flat(fill) {
                     self.write_declaration_end(decl);
                     return;
                 }
-                if Self::is_grid_row_property(decl.property_text(self.view, self.source)) {
+                if grid {
                     self.build_broken_head_value_decl_doc(fill, &[])
                 } else {
                     self.build_space_value_decl_doc(fill)
@@ -1186,7 +1197,7 @@ impl<'a> Printer<'a> {
                     _ => self.view.values(*list_values),
                 };
                 let item = ValueCtx {
-                    comma_item: true,
+                    members: MemberList::CommaItem,
                     ..ctx
                 };
                 self.build_space_fill_value_doc(members, item)

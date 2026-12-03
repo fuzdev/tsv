@@ -56,7 +56,7 @@ mdz svelte match=20 known=5 partial=0 unknown=0 errors=0 expected_errors=0
 mdz typescript match=50 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 mdz css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 open-props typescript match=11 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-open-props css match=20 known=1 partial=0 unknown=4 errors=0 expected_errors=0
+open-props css match=21 known=1 partial=0 unknown=3 errors=0 expected_errors=0
 prettier-plugin-svelte/test svelte match=276 known=46 partial=0 unknown=0 errors=0 expected_errors=3
 prettier/tests/format/css typescript match=78 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 prettier/tests/format/css css match=88 known=15 partial=8 unknown=13 errors=8 expected_errors=18
