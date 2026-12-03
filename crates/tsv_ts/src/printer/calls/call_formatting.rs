@@ -18,12 +18,11 @@ use super::arg_predicates::{
 use super::arg_wrapping::{
     ArgOpener, append_type_args_with_gap_comments, arg_needs_soft_wrap,
     arrow_hug_refused_by_comments, build_arrow_call_body_states,
-    build_arrow_gap_break_single_arg_doc, build_arrow_hug_printed_doc, build_arrow_sig_doc,
-    build_call_args_expanded, build_call_args_with_blank_lines, build_empty_args_doc,
-    build_expand_first_arg_doc, build_hook_deps_args_doc, build_joined_argument_doc,
-    build_printed_argument_doc, build_single_arrow_hug_doc, build_single_container_arg_doc,
-    build_ternary_arrow_hug_ladder, could_expand_arrow_chain,
-    first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
+    build_arrow_gap_break_single_arg_doc, build_arrow_sig_doc, build_call_args_expanded,
+    build_call_args_with_blank_lines, build_empty_args_doc, build_expand_first_arg_doc,
+    build_hook_deps_args_doc, build_joined_argument_doc, build_printed_argument_doc,
+    build_single_arrow_hug_doc, build_single_container_arg_doc, build_ternary_arrow_hug_ladder,
+    could_expand_arrow_chain, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
     prebuild_expand_last_break_body, should_expand_first_arg, takes_hook_deps_layout,
     try_hug_multiline_template_arg, wrap_call_with_soft_breaks, wrap_call_with_will_break_guard,
 };
@@ -1061,12 +1060,12 @@ fn build_block_arrow_hug_states(
 
     // ⚠️ Both comment refusals are asked BEFORE the pair below and read only the
     // `printedArguments` printing — the pair is a second build of the argument, which
-    // recurses into any call nested in its body ([`build_arrow_hug_printed_doc`]).
+    // recurses into any call nested in its body ([`build_printed_argument_doc`]).
 
     // A signature that will break — a comment forcing it, or a break its own docs carry —
     // refuses the hug: every hug state renders the signature's head on the callee's line.
     if arrow_signature_refuses_hug(printer, arrow, span) {
-        let printed = build_arrow_hug_printed_doc(printer, arg, arrow, build);
+        let printed = build_printed_argument_doc(printer, arg, build);
         return d.concat(&[
             callee,
             d.text("("),

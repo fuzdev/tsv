@@ -900,6 +900,11 @@ pub(crate) struct Printer<'a> {
     /// index in the value breaks, it exempts every other forced break in that value too.
     #[cfg(debug_assertions)]
     pub(crate) computed_index_breaks: Cell<bool>,
+    /// Debug-only: a curried-chain argument's `printedArguments` printing is under way, so a
+    /// chain nested in it skips the injected-body check its outermost one already makes
+    /// (`calls::build_block_chain_printed`).
+    #[cfg(debug_assertions)]
+    pub(crate) block_chain_shadow_armed: Cell<bool>,
     /// Spans of the bare negative literals an array type's element run of indexed accesses
     /// leads (`-1[K][]`), which the indexed-access object rule prints with a pair
     /// (`(-1)[K][]`; `array_run_negative_literal`). Recorded by the array
@@ -1069,6 +1074,8 @@ impl<'a> Printer<'a> {
             chain_ungroups_args: Cell::new(true),
             #[cfg(debug_assertions)]
             computed_index_breaks: Cell::new(false),
+            #[cfg(debug_assertions)]
+            block_chain_shadow_armed: Cell::new(false),
             negative_literal_pair_targets: SpanMarks::default(),
             dividend_tail_targets: SpanMarks::default(),
             withheld_clarity_pair_targets: SpanMarks::default(),

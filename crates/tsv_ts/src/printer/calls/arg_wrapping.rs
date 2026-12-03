@@ -1366,14 +1366,12 @@ impl HugArgDocs {
 ///   linear because the terminal body is [pre-built and
 ///   injected](prebuild_expand_last_obj_array_body) around both builds — which is why that
 ///   prebuild answers this exact shape unconditionally.
-/// - **Break-forcing chain** ([`arrow_chain_should_break`]: a return type with params, type
-///   params, or a non-identifier param anywhere) with a **block** terminal — one doc, the
-///   chain-free one, in every state: the chain layout is built OUTSIDE
-///   [`build_printed_argument_doc`] (no `ArrowChainContext` in scope, so it declines on the
-///   context) with `skip_arrow_chain` set for its *other* job, suppressing the nested-arrow
-///   break so the body still hugs `=>`. `calls/curried_arrow_chain` pins it. No body injection
-///   reaches a block terminal, so a second build here would be 2^depth
-///   (`fanout:audit`'s `ts_nested_curried_arrow_typed`).
+/// - **Break-forcing block-terminal chain** ([`is_break_forcing_block_chain`]) — both
+///   printings too, and here they differ in every state: the hug states print the heads on
+///   the callee's line, while the broken-out state's chain layout puts each head on a line of
+///   its own. The terminal block is [pre-built and injected](prebuild_block_chain_body) the
+///   same way, so the second printing costs the signatures (`fanout:audit`'s
+///   `ts_nested_curried_arrow_typed`).
 /// - **Everything else** — one doc, the progressive layout. Its FLAT rendering is
 ///   byte-identical to the hugged one, so the two remaining states select identically.
 ///
@@ -1384,12 +1382,22 @@ impl HugArgDocs {
 fn build_arrow_hug_arg_docs(
     printer: &Printer<'_>,
     arg: &ast::Expression,
-    arrow: &ast::ArrowFunctionExpression,
     build: impl Fn() -> DocId,
 ) -> HugArgDocs {
+    if let Some(inject) = prebuild_block_chain_body(printer, Some(arg)) {
+        return printer.with_arrow_body_inject(Some(inject), || {
+            let printed = build_block_chain_printed(
+                printer,
+                || build_printed_argument_doc(printer, arg, &build),
+                |&doc| doc,
+            );
+            let expanded = build_expand_last_arg_doc(printer, &build);
+            HugArgDocs { expanded, printed }
+        });
+    }
     let inject = prebuild_expand_last_obj_array_body(printer, Some(arg));
     if inject.is_none() {
-        let one = build_arrow_hug_printed_doc(printer, arg, arrow, build);
+        let one = build_printed_argument_doc(printer, arg, build);
         return HugArgDocs {
             expanded: one,
             printed: one,
@@ -1402,34 +1410,149 @@ fn build_arrow_hug_arg_docs(
     })
 }
 
-/// The `printedArguments` half of [`build_arrow_hug_arg_docs`] alone — what a state that
-/// renders the argument BROKEN OUT reads, and the only printing the comment-refusal states
-/// read at all.
+/// A curried arrow chain whose terminal is a block (`(a) => (b) => {…}`) — the callback
+/// prettier's `couldExpandArg` claims through its `arrowChainRecursion` arm, beside the
+/// directly block-bodied arrow [`is_block_function`] names, so it takes the same expand-last
+/// hug.
 ///
-/// Split out so a refusal pays ONE build: the `expandLastArg` printing beside it is a second
-/// build of the argument, which recurses into any call nested in its body. A caller whose
-/// early-return arms read only this must therefore ask its comment questions **before**
-/// reaching for the pair — the constant-factor shape `docs/audits.md` §Build-Fanout Audit
-/// says to find syntactically, since no depth curve can separate it from the baseline.
-pub(super) fn build_arrow_hug_printed_doc(
+/// Asked of the argument as written: no expand-last arm here reads through a cast to the
+/// callback inside it, and this predicate does not start.
+pub(super) fn is_block_terminal_arrow_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
+    matches!(
+        &arg.kind,
+        &ast::ExpressionKind::ArrowFunctionExpression(arrow)
+            if is_curried_arrow_chain(view, arg)
+                && arrow_terminal_expression_body(view, view.arrow_fn(arrow)).is_none()
+    )
+}
+
+/// A [block-terminal chain](is_block_terminal_arrow_chain) one of whose heads prettier's
+/// `shouldBreakChain` names ([`arrow_chain_should_break`]: a return type with parameters, type
+/// parameters, a parameter that is not a plain identifier).
+///
+/// The one hugged callback whose two printings differ in EVERY state: prettier's
+/// `expandLastArg` printing, which the hug states read, has no chain layout at all
+/// (`shouldPrintAsChain = !args.expandLastArg && …` in `printArrowFunction`), so it keeps the
+/// heads on the callee's line, while the `printedArguments` printing the broken-out state
+/// reads breaks after every head. Every hug site builds both for it, under one pre-built body
+/// ([`prebuild_block_chain_body`]).
+pub(super) fn is_break_forcing_block_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
+    is_block_terminal_arrow_chain(view, arg)
+        && matches!(
+            &arg.kind,
+            &ast::ExpressionKind::ArrowFunctionExpression(arrow)
+                if arrow_chain_should_break(view, view.arrow_fn(arrow))
+        )
+}
+
+/// Pre-build the terminal block of a [break-forcing block-terminal
+/// chain](is_break_forcing_block_chain) once, returning `(block span start, block doc)` — the
+/// injection ([`Printer::inject_arrow_body`]) both of the argument's printings are built under,
+/// so the second costs the chain's signatures and not the subtree. `None` for any other
+/// argument.
+///
+/// ⚠️ **Built with no `expandLastArg` state and no chain context in force**, and that is a
+/// correctness rule rather than hygiene. Prettier's `expandLastArg` ends at the block: a block
+/// body prints its statements with no `args` to hand down, so a chain nested in it
+/// (`fn(({ a }) => (b) => { return (x = 1) => (y) => z; })`) takes its own layout in the hug
+/// states too. Built under the hug's `skip_arrow_chain` instead, that nested chain would lose
+/// its layout. Cleared here, the doc is the one the `printedArguments` printing's own terminal
+/// arm builds — its heads have consumed the chain context by then, and
+/// [`Printer::arrow_block_body_doc`] clears the stacked-chain flag itself — which is what
+/// lets one doc stand in for both printings
+/// ([`build_block_chain_printed`] checks it in a debug build).
+///
+/// Shared across a member chain's candidates like the other callback bodies
+/// ([`ShareTag::AssumedHugBody`], keyed on the argument): every candidate rebuilds the call's
+/// arguments, and a body built per candidate would compound with the nesting.
+pub(super) fn prebuild_block_chain_body(
     printer: &Printer<'_>,
-    arg: &ast::Expression,
-    arrow: &ast::ArrowFunctionExpression,
-    build: impl FnOnce() -> DocId,
-) -> DocId {
-    // The break-forcing-chain arm is the pair's `None`-injection arm, keyed on the same
-    // question the prebuild answers ([`arrow_body_expands_internally`]) so the two agree on
-    // which shape has no second printing to tell apart.
-    if !arrow_body_expands_internally(printer.view, arrow)
-        && is_curried_arrow_chain(printer.view, arg)
-        && arrow_chain_should_break(printer.view, arrow)
-    {
-        let prev = printer.skip_arrow_chain.replace(true);
-        let doc = build();
-        printer.skip_arrow_chain.set(prev);
-        return doc;
+    arg: Option<&ast::Expression>,
+) -> Option<(u32, DocId)> {
+    let arg = arg?;
+    if !is_break_forcing_block_chain(printer.view, arg) {
+        return None;
     }
-    build_printed_argument_doc(printer, arg, build)
+    let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &arg.kind else {
+        return None;
+    };
+    let ast::ArrowFunctionBody::BlockStatement(block) =
+        &terminal_arrow(printer.view, printer.view.arrow_fn(arrow))
+            .0
+            .body
+    else {
+        return None;
+    };
+    let prev_skip = printer.skip_arrow_chain.replace(false);
+    let prev_flat = printer.expand_last_arg_flat_params.replace(false);
+    let prev_context = printer.arrow_chain_context.replace(ArrowChainContext::None);
+    let doc = shared_callback_body_doc(printer, arg, block, true);
+    printer.arrow_chain_context.set(prev_context);
+    printer.expand_last_arg_flat_params.set(prev_flat);
+    printer.skip_arrow_chain.set(prev_skip);
+    Some((block.span.start, doc))
+}
+
+/// Build the `printedArguments` printing of a [break-forcing block-terminal
+/// chain](is_break_forcing_block_chain) — the argument alone, or the argument list holding it
+/// (`argument` picks the chain's doc out of what `build` returns) — under its armed [pre-built
+/// body](prebuild_block_chain_body).
+///
+/// In a debug build, the outermost such printing is built a second time with no injection and
+/// the two flat renderings must agree: the injected body has to be the body the chain layout
+/// would have built in its place, or every state reading this printing prints a body built
+/// under the wrong state. Outermost only, so the check costs one extra build of the
+/// outermost argument rather than one per nesting level.
+pub(super) fn build_block_chain_printed<R>(
+    printer: &Printer<'_>,
+    build: impl Fn() -> R,
+    argument: impl Fn(&R) -> DocId,
+) -> R {
+    #[cfg(debug_assertions)]
+    {
+        if printer.block_chain_shadow_armed.replace(true) {
+            return build();
+        }
+        let built = build();
+        let injected = printer.arrow_body_inject.replace(None);
+        let runs = printer.deferred_paren_runs.get();
+        let rebuilt = build();
+        printer.deferred_paren_runs.set(runs);
+        printer.arrow_body_inject.set(injected);
+        printer.block_chain_shadow_armed.set(false);
+        debug_assert_eq!(
+            printer.render_arena_doc_flat(argument(&built)),
+            printer.render_arena_doc_flat(argument(&rebuilt)),
+            "a pre-built curried-chain body differs from the body its chain layout builds"
+        );
+        built
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (printer, argument);
+        build()
+    }
+}
+
+/// The `expandLastArg` printing of a call's last argument — what [`build_joined_argument_doc`]
+/// prints as `printedArguments`, printed instead as prettier's `lastArg` — under `inject`.
+///
+/// The hug state of a [break-forcing block-terminal chain](is_break_forcing_block_chain) last
+/// argument reads it, with the chain's [pre-built body](prebuild_block_chain_body) as
+/// `inject`: the plain-call / `new` expand-last arm and the member chain's block-callback arm
+/// both build it here, so the two cannot drift on which printing their hug reads.
+pub(super) fn build_expanded_last_argument_doc(
+    printer: &Printer<'_>,
+    paren_open: u32,
+    args: &[ast::ExprId],
+    inject: Option<(u32, DocId)>,
+) -> DocId {
+    let last = args.len() - 1;
+    printer.with_arrow_body_inject(inject, || {
+        build_expand_last_arg_doc(printer, || {
+            printer.build_arg_item_doc(paren_open, args, last)
+        })
+    })
 }
 
 /// The whole hug layout for a **lone** huggable arrow argument (`callee((x) => …)`) — the
@@ -1442,8 +1565,8 @@ pub(super) fn build_arrow_hug_printed_doc(
 /// two printings, the ladder and its body-kind key are stated once.
 ///
 /// ⚠️ Every comment refusal a caller makes must be asked **before** this, and must read only
-/// [`build_arrow_hug_printed_doc`]: the pair below is a second build of the argument, which
-/// recurses into any call nested in its body.
+/// the `printedArguments` printing ([`build_printed_argument_doc`]): the pair below is a second
+/// build of the argument, which recurses into any call nested in its body.
 pub(super) fn build_single_arrow_hug_doc(
     printer: &Printer<'_>,
     opener: ArgOpener,
@@ -1460,12 +1583,12 @@ pub(super) fn build_single_arrow_hug_doc(
         AssumedParamHug::new(printer, arg)
     };
     let docs = AssumedParamHug::sharing(assumed.as_ref(), printer, || {
-        build_arrow_hug_arg_docs(printer, arg, arrow, &build)
+        build_arrow_hug_arg_docs(printer, arg, &build)
     })
     .with_leading(d, leading);
     let states = assumed.map_or_else(Default::default, |hug| {
         hug.build(printer, false, || {
-            build_arrow_hug_printed_doc(printer, arg, arrow, &build)
+            build_printed_argument_doc(printer, arg, &build)
         })
     });
     let assumed = states
