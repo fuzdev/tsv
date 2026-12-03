@@ -2,9 +2,9 @@
  * The line/column rules tsv's `loc` wire is built from, shared by the two JS modules that
  * build it: `locations.js` (the public reconstruction over a decoded or stored tree) and
  * `tape_decode.js` (the tape decoder, which builds `loc` as it decodes for
- * `parse_*(source, {locations: true})`). One statement of each rule — the text a wire's
+ * `parse_*(source, {locations: true})`). One statement of each rule - the text a wire's
  * offsets index, the line table per document, the line lookup, the Svelte `name_loc` span,
- * and the `character`-bearing positions Svelte's own template reader creates — so the two
+ * and the `character`-bearing positions Svelte's own template reader creates - so the two
  * cannot drift. `locations.js`'s module doc states the definition these implement.
  *
  * Internal: no package entry exports it, though every package that ships `locations.js`
@@ -22,7 +22,7 @@ const BOM = 0xfeff;
 /**
  * The string a language's wire offsets index: `source` itself for TypeScript (acorn counts
  * a leading BOM as whitespace), `source` without a leading U+FEFF for Svelte and CSS
- * (Svelte's `parse` and `parseCss` strip it before parsing — `remove_bom` — so their
+ * (Svelte's `parse` and `parseCss` strip it before parsing - `remove_bom` - so their
  * offsets are one unit lower than the file's from the first character on).
  * @param {string} source
  * @param {'typescript' | 'svelte' | 'css'} language
@@ -33,7 +33,7 @@ export function indexed_text(source, language) {
 	return source;
 }
 
-/** The ECMAScript line terminators other than LF — what makes a TypeScript document's
+/** The ECMAScript line terminators other than LF - what makes a TypeScript document's
  * line starts more than its LFs. */
 const NON_LF_TERMINATOR = /[\r\u2028\u2029]/;
 
@@ -43,9 +43,9 @@ const NON_LF_TERMINATOR = /[\r\u2028\u2029]/;
  * document counts the ECMAScript LineTerminators (`\n`, `\r`, `\r\n` as one, U+2028,
  * U+2029); a Svelte or CSS document counts LF alone.
  *
- * When LF is the only terminator in play — any Svelte or CSS document, and a TypeScript
- * one holding no other terminator — the starts are collected with native `indexOf`
- * rather than a per-unit scan — the common case, and the far cheaper path.
+ * When LF is the only terminator in play - any Svelte or CSS document, and a TypeScript
+ * one holding no other terminator - the starts are collected with native `indexOf`
+ * rather than a per-unit scan - the common case, and the far cheaper path.
  * @param {string} source
  * @param {boolean} ecmascript
  * @returns {number[]}
@@ -73,7 +73,7 @@ export function build_line_starts(source, ecmascript) {
 }
 
 /**
- * Index into `starts` of the line containing `offset` — the rightmost start `<=`
+ * Index into `starts` of the line containing `offset` - the rightmost start `<=`
  * it, by binary search. The two point shapes (`loc`'s `{line, column}` and
  * `name_loc`'s `{line, column, character}`) build on it directly, so neither has
  * to construct the other's object and discard it.
@@ -95,12 +95,12 @@ export function line_index_at(offset, starts) {
 /**
  * `line_index_at`'s answer, searched outward from `hint` (any index into `starts`) rather
  * than across the whole table: the line `hint` names and the one after it are checked
- * first, then the search gallops away from `hint` — steps of 1, 2, 4, … — until it
+ * first, then the search gallops away from `hint` - steps of 1, 2, 4, ... - until it
  * brackets `offset`, and binary-searches the bracket. The walk's offsets are near-monotone
  * (a node's `start` is usually on the line of the node visited before it, its `end`
  * usually on its `start`'s line), so the answer is almost always `hint` or a neighbour,
  * and a far jump costs about twice the binary search's steps. The answer never depends
- * on `hint` — only the work does — so a stale or arbitrary hint is safe.
+ * on `hint` - only the work does - so a stale or arbitrary hint is safe.
  * @param {number} offset
  * @param {number[]} starts
  * @param {number} hint
@@ -146,14 +146,14 @@ export function line_index_near(offset, starts, hint) {
 }
 
 /**
- * Where a Svelte node's `name_loc` span sits, by node type — one lookup for the
+ * Where a Svelte node's `name_loc` span sits, by node type - one lookup for the
  * walk's hottest question (most nodes carry no `name_loc`, and `Identifier` has a
  * `name` field without one):
- * - `element` — the tag-name run right after the opening `<`.
- * - `directive` — the whole head token (`on:click|preventDefault`: prefix, name,
+ * - `element` - the tag-name run right after the opening `<`.
+ * - `directive` - the whole head token (`on:click|preventDefault`: prefix, name,
  *   and modifiers), from the node start to the first name terminator. `in:`/`out:`
  *   are `TransitionDirective`, so they need no entry of their own.
- * - `attribute` — the name run at the node start, or a shorthand's identifier
+ * - `attribute` - the name run at the node start, or a shorthand's identifier
  *   inside the braces.
  * @type {Map<string, 'element' | 'directive' | 'attribute'>}
  */
@@ -183,12 +183,12 @@ export const NAME_LOC_KINDS = new Map([
 ]);
 
 /**
- * The chars that end an attribute/directive name run — Svelte's
+ * The chars that end an attribute/directive name run - Svelte's
  * `regex_token_ending_character` verbatim, which is also what tsv's parser
  * implements, so the derived span always agrees with the wire it reconstructs.
  *
  * Spelled as the regex rather than a character list on purpose: `\s` is Unicode
- * (U+00A0, U+3000, U+FEFF, …), so an enumerated ASCII list would silently under-match
+ * (U+00A0, U+3000, U+FEFF, ...), so an enumerated ASCII list would silently under-match
  * and swallow a Unicode space into a name. Sharing the literal makes drift impossible.
  */
 const NAME_TERMINATORS = /[\s=/>"']/;
@@ -209,7 +209,7 @@ function is_shorthand_attribute(start, name, source) {
 
 /**
  * The `[start, end]` UTF-16 offsets a Svelte node's `name_loc` covers, from the node's own
- * span and `name` — or `null` for a shorthand attribute whose name the braces do not hold.
+ * span and `name` - or `null` for a shorthand attribute whose name the braces do not hold.
  * @param {'element' | 'directive' | 'attribute'} kind - `NAME_LOC_KINDS`' entry for the
  *   node's type
  * @param {number} start - the node's `start`
@@ -229,7 +229,7 @@ function name_span(kind, start, end, name, source) {
 		return [start, stop];
 	}
 	if (is_shorthand_attribute(start, name, source)) {
-		// `{ x }` names just the `x` — Svelte's reader ate the padding before reading the
+		// `{ x }` names just the `x` - Svelte's reader ate the padding before reading the
 		// identifier. The padding is whitespace, so the first occurrence of the name at or
 		// after the `{` IS the identifier, whichever whitespace chars the padding used.
 		const name_start = source.indexOf(name, start + 1);
@@ -240,7 +240,7 @@ function name_span(kind, start, end, name, source) {
 }
 
 /**
- * A Svelte node's `name_loc` — `{start, end}`, each `{line, column, character}` — from its
+ * A Svelte node's `name_loc` - `{start, end}`, each `{line, column, character}` - from its
  * span and `name`, or `null` where `name_span` finds none. The lines are searched outward
  * from `hint` (`line_index_near`), the node's `start` line where the caller has it.
  * @param {'element' | 'directive' | 'attribute'} kind - `NAME_LOC_KINDS`' entry for the
@@ -263,7 +263,7 @@ export function name_loc_of(kind, start, end, name, source, starts, hint) {
 }
 
 /**
- * The `Identifier` a shorthand attribute expands to (`{x}` → `x`), or `null`.
+ * The `Identifier` a shorthand attribute expands to (`{x}` -> `x`), or `null`.
  * @param {any} node - a shorthand `Attribute`
  * @returns {any | null}
  */
@@ -277,7 +277,7 @@ function shorthand_identifier_of(node) {
 }
 
 /**
- * A position carrying `character` — line/column plus the offset itself, the extra
+ * A position carrying `character` - line/column plus the offset itself, the extra
  * field Svelte's `name_loc` (and the `loc` of the few nodes its own reader creates)
  * carries and a plain `loc` does not.
  * @param {number} offset
@@ -313,7 +313,7 @@ function stamp_name_shaped_loc(node, starts) {
 	node.loc = { start: name_loc_at(node.start, starts), end: name_loc_at(node.end, starts) };
 }
 
-/** The node types `stamp_character_locs` acts on — its switch's cases. */
+/** The node types `stamp_character_locs` acts on - its switch's cases. */
 export const STAMP_HOSTS = new Set([
 	'Attribute',
 	'SnippetBlock',
@@ -326,8 +326,8 @@ export const STAMP_HOSTS = new Set([
  * Give the identifiers under `node` the `character`-bearing `loc` Svelte reports on the
  * ones its own reader creates, rather than the plain `{line, column}` an acorn-parsed node
  * carries: a shorthand attribute's expansion (`{x}`), a snippet name, and a block pattern
- * that is a simple identifier (`{#each … as x}`, `{:then x}`, `{:catch x}`,
- * `{@const x = …}`).
+ * that is a simple identifier (`{#each ... as x}`, `{:then x}`, `{:catch x}`,
+ * `{@const x = ...}`).
  * @param {any} node
  * @param {number[]} starts
  * @param {string} source
@@ -367,7 +367,7 @@ export function stamp_character_locs(node, starts, source) {
  * every other comment is collected by acorn and gets the plain shape. Both land in the
  * root `comments` array and the wire writes both in one key order, so which collector
  * built a comment is read off the tree: an in-tag comment lies in an element's opening
- * tag (or `<svelte:options>`'s), outside every positioned value the element holds — its
+ * tag (or `<svelte:options>`'s), outside every positioned value the element holds - its
  * attributes, a `<svelte:element>`'s `tag`, a `<svelte:component>`'s `expression`
  * (`in_tag_head`). Those last two exclude their braces, so an acorn comment inside
  * `this={/* c *\/ x}` sits in the same gap; its nearest neighbours past whitespace and
@@ -477,7 +477,7 @@ function head_holds(node, c) {
 }
 
 /**
- * Every comment's `start` by its `end`, and `end` by `start` — how
+ * Every comment's `start` by its `end`, and `end` by `start` - how
  * `delimited_by_expression` steps over a run of comments.
  * @param {any[]} comments
  */

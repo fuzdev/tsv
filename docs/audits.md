@@ -38,6 +38,7 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Crates publish rehearsal](#crates-publish-rehearsal-publishcrates) | `publish:crates` · `publish:crates:package` | a publishable crate that does not build ALONE from its tarball against its siblings' tarballs (what workspace feature unification hides); with the public-API gate, a crate whose public API breaks its published baseline at the level the version change states — a crate with no published baseline is SKIPPED loudly, never passed | CI's `artifacts` job (`publish:crates:package`, every commit); the release workflow's `crates` job (the full dry run: tag, dispatch, weekly) |
 | [Wire-type drift](#wire-type-drift-check-checkast-types) | `check:ast-types` | the shipped `tsv_ast.d.ts`, generated from the AST schema table, not typing what the wire-JSON writers emit or the canonical parser's committed wire — plus a wire type the table has no entry for | `npm run check` |
 | [Package declarations](#package-declaration-check-typecheckpackages) | `typecheck:packages` | a staged package's published `.d.ts` failing a consumer's strict compile — a lib the consumer did not ask for (TS2550), a name star-export ambiguation drops (TS2308), a type a package must not export, a README example that does not compile | `scripts/publish.ts` Step 6 (all four packages); on demand (needs `npm run bench:install`, so NOT in `npm run check`) |
+| [ASCII scripts](#ascii-scripts-testnode-validateartifacts) | `test:node` (`scripts/ascii_sources_test.ts`) · `validate:artifacts` | a character outside ASCII in a script an npm package ships — one above U+00FF makes V8 hold the whole module two bytes per character on every cold load | `npm run check` (the sources, with no build); `validate:artifacts`: CI's `artifacts` job and `scripts/publish.ts` (the staged wasm packages, the glue included) |
 | [Loc cross-grade](#loc-cross-grade-checkloc) | `check:loc` | tsv's loc wire and the shipped `locations.js` reconstruction of its span-only wire disagreeing on any fixture input — the two implementations of the one `loc` definition drifting apart | `npm run check` |
 | [Tape gate](#tape-gate-checktape) | `check:tape` | the offline JS tape encoder and the Rust transcoder (the oracle) writing different bytes for one fixture wire, a wire writer's own tape (what the bindings ship) not printing back to its wire, or the shipped tape decoder — its fast path, or its iterative interpreter alone — reading back a tree that is not `JSON.parse`'s of the wire, key order included — or, in loc mode (`{locations: true}`), not that of the same parse's `loc`-bearing wire | `npm run check` |
 | [Tape corpus](#tape-corpus-leg-tapecorpus) | `tape:corpus` | the same, over real code, and a stale decoder hot-shape list | `npm run conformance` (release) |
@@ -1637,6 +1638,45 @@ asks for the install. A stale staging is refused as the package suites refuse it
   in the AST declarations is `check:ast-types`'s to catch.
 - **A shipped declaration no entry reaches is not graded** — nor can a consumer's compiler reach
   it (the parse-only package ships the generated `tsv_wasm.d.ts`, which no entry imports).
+
+## ASCII Scripts (`test:node`, `validate:artifacts`)
+
+```bash
+npm run test:node            # the sources (scripts/ascii_sources_test.ts), in check
+npm run validate:artifacts   # the staged wasm packages
+```
+
+**What it proves.** Every script an npm package ships (`.js`, `.cjs`, `.mjs`) is ASCII,
+comments included. V8 keeps a script's source one byte per character only when every
+character fits in Latin-1; one above U+00FF (an em dash, an ellipsis, an arrow) makes the whole
+module two bytes per character, which doubles what it holds and slows the scanner on every cold
+load, the decoder's most of all. The rule is ASCII rather than Latin-1 because it is the
+simpler line to state and to check. A comment respells its prose in ASCII; a string, template
+or regular expression literal that needs a character spells it as its `\u` escape, so the
+runtime value is the same string.
+
+Three readers, one rule (`scripts/ascii_sources.ts`), each failure naming the file, the line,
+the column and the character:
+
+- **The sources** (`scripts/ascii_sources_test.ts`, in `test:node`): every script beneath
+  `crates/tsv_wasm/npm/` and `crates/tsv_napi/npm/` (the facade, the entries, `cli.js`, the napi
+  loader, and the generated tape decoder, whose generator, `scripts/tape_gen.ts`, writes ASCII),
+  and the `///` doc comments of `crates/tsv_wasm/src/lib.rs`, which wasm-bindgen copies into the
+  glue as JSDoc. A directory listing, so a new script is held the day it appears (the directories are flat; a subdirectory is not walked).
+- **The patcher's generated entries** (`scripts/patch_npm_package_test.ts`, in `test:node`):
+  every script the patcher stages for the format and parse variants over a synthetic glue, its
+  appended `reinstantiate` hook and the real checkout's sources included.
+- **The staged packages** (`validate:artifacts`): every script each wasm package's `files`
+  declares, the real wasm-bindgen glue included, and a declared script the staging lacks.
+
+**Blind spots.**
+
+- **The native loader's staged copy is not read.** Its scripts are the sources above plus
+  `version.js`, which `build_napi_packages.ts` writes from a fixed ASCII template and a version.
+- **Declarations are out of scope.** A `.d.ts` is never loaded by a runtime, so it may carry
+  any character.
+- **The glue's other inputs.** wasm-bindgen's own output, and any doc comment a `#[wasm_bindgen]`
+  item outside `crates/tsv_wasm/src/lib.rs` carries, are read only staged.
 
 ## Canonical-Pin Agreement Audit (`pins:audit`)
 

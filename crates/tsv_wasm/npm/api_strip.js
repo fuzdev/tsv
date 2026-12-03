@@ -1,6 +1,6 @@
 /**
  * The type-strip API the strip-capable tsv npm packages export (`@fuzdev/tsv-wasm` and the
- * native `@fuzdev/tsv`) — the strip half of the facade `api.js` opens with (its module
+ * native `@fuzdev/tsv`) - the strip half of the facade `api.js` opens with (its module
  * doc carries the bag's rules, and its `read_options` / `read_source` the error texts).
  *
  * `strip_<lang>(source, options?)` RETURNS what the strip concludes about the source and
@@ -8,8 +8,8 @@
  * that does not parse (`error.kind === 'parse'`, the error `parse_<lang>(source, {sourceType})`
  * returns for the goal the error belongs to) or one holding TypeScript the strip refuses
  * (`error.kind === 'unsupported'`: the `construct`, its one-line `message`, the `frame` under
- * it, and its span as `start` / `end` / `loc: {start, end}`). The error is a plain object —
- * no stack captured per failure, and structured-clone-able, so a worker can post it. What
+ * it, and its span as `start` / `end` / `loc: {start, end}`). The error is a plain object,
+ * with no stack captured per failure, and structured-clone-able, so a worker can post it. What
  * still throws is what throws on every other export: an argument refusal (a `TypeError`), and
  * an engine failure with no point (the size cap, a caught panic, a WASM trap, stack
  * exhaustion).
@@ -18,7 +18,7 @@
  * its refusal. The raw engines (`tsv_wasm`, `tsv_napi`) export
  * `strip_typescript(source, source_type?)`, the flat shape every other export has, with the
  * source type the bag names forwarded as it is (unset stays `undefined`: the module grammar,
- * retried as a script, as a format reads it) — returning the code, or the `{ok: false, error}`
+ * retried as a script, as a format reads it) - returning the code, or the `{ok: false, error}`
  * they built, which the facade checks (`read_failure`, and the `construct` against the set
  * below) and hands back as it is.
  *
@@ -76,7 +76,7 @@ export function create_strip_api(strip) {
  *
  * @param {unknown} value - what the engine returned in place of the code
  * @returns {{ok: false, error: Record<string, any>}}
- * @throws Error when `value` is no such failure — an engine bug
+ * @throws Error when `value` is no such failure - an engine bug
  */
 function read_strip_failure(value) {
 	const failure = read_failure(value, STRIP_KINDS);

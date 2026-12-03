@@ -225,6 +225,13 @@ its `files`, and its entries — the one-file layout, untouched by the split —
 (`scripts/test_npm.ts` asserts both). The parse-only package ships `api.js` too
 (`api_parse.js` imports its reader) but not the format declarations.
 
+**Every shipped script is ASCII**, comments included: one character above U+00FF makes V8 hold
+the whole module two bytes per character, on every cold load. Prose in a comment is respelled
+in ASCII; a literal that needs a character spells its `\u` escape. The `///` doc comments of
+`src/lib.rs` follow the rule too, since wasm-bindgen copies them into the glue. Gated with no
+build by `scripts/ascii_sources_test.ts`, on the staged packages by `validate:artifacts`
+([docs/audits.md §ASCII Scripts](../../docs/audits.md#ascii-scripts-testnode-validateartifacts)).
+
 **Every published function is named for its export.** `create_format_api` /
 `create_parse_api` define each function under a computed key (`Object.assign(api,
 {[name]: …})`), which names it; an assignment to a computed member (`api[name] = …`)
@@ -918,9 +925,9 @@ variant adds CLI subprocess tests), then the parse-failure table under Bun
 (`npm run test:bun -- <variant>`, warn-skipped without bun). The `:run` suffix — e.g.
 `test:npm:run` — skips the rebuild, as in the publish/CI pipelines, and is freshness-guarded:
 `scripts/check_staged_freshness.ts` aborts it when a staged artifact is older than its sources.
-`npm run validate:artifacts` checks tight wasm size bounds and each package's third-party
-`NOTICE` under the same freshness guard, since `pkg/` is gitignored and a stale bundle sizes
-exactly as cleanly as a fresh one. Both run in the publish pipeline, followed by
+`npm run validate:artifacts` checks tight wasm size bounds, each package's third-party
+`NOTICE`, and that its scripts are ASCII, all under the same freshness guard, since `pkg/`
+is gitignored and a stale bundle sizes exactly as cleanly as a fresh one. Both run in the publish pipeline, followed by
 `npm run typecheck:packages`, which compiles the staged packages' declarations as a consumer
 does.
 

@@ -1,7 +1,7 @@
 /**
  * Validates the built WASM artifacts: binary sizes against expected ranges, SIMD in each
- * bundle (`wasm_simd_census`), and the third-party `NOTICE` each npm package must ship
- * (`THIRD_PARTY_NOTICE`).
+ * bundle (`wasm_simd_census`), the third-party `NOTICE` each npm package must ship
+ * (`THIRD_PARTY_NOTICE`), and every script each package ships being ASCII (`non_ascii_sites`).
  *
  * Size bounds are deliberately tight (~±8%) so a legitimate size change
  * fails here and gets acknowledged by updating the constants below — a
@@ -41,6 +41,7 @@ import {
 	wasm_bundle_path,
 	type WasmVariant
 } from '../benches/js/lib/tsv_artifacts.ts';
+import { format_non_ascii_site, is_shipped_script, non_ascii_sites } from './ascii_sources.ts';
 import {
 	type StagedCheck,
 	staged_freshness_report,
@@ -334,6 +335,61 @@ export async function run_validate_artifacts(deps: ValidateArtifactsDeps): Promi
 				(await file_size(`${dir}/${THIRD_PARTY_NOTICE.published}`)) !== null &&
 				(await checkout.read_text(`${dir}/${THIRD_PARTY_NOTICE.published}`)) === notice_source
 		);
+	}
+
+	// --- ASCII scripts ---
+	//
+	// Every script a package ships is ASCII (`scripts/ascii_sources.ts`: one character above
+	// U+00FF makes V8 hold the whole source two bytes per character). The sources are held in
+	// `check`; this holds what staging made of them, the wasm-bindgen glue (whose JSDoc is the
+	// Rust doc comments) and the patcher's generated entries included.
+
+	print('\n=== ASCII scripts ===');
+
+	for (const variant of VARIANTS) {
+		const dir = repo_rel(wasm_bundle_dir(variant, 'npm'));
+		const label = `${variant}/npm`;
+		if (!built.has(variant)) {
+			skip(`${label} ASCII — not built`);
+			continue;
+		}
+		let files: Array<string>;
+		try {
+			const manifest = await checkout.read_text_if_exists(npm_manifest(variant));
+			if (manifest === null) {
+				fail(`${label}: ASCII scripts — no package.json declares them`);
+				continue;
+			}
+			files = (JSON.parse(manifest) as { files?: string[] }).files ?? [];
+		} catch (error) {
+			fail(`${label}: ASCII scripts — package.json threw: ${error}`);
+			continue;
+		}
+		const scripts = files.filter(is_shipped_script);
+		const sites: Array<string> = [];
+		const missing: Array<string> = [];
+		for (const file of scripts) {
+			const text = await checkout.read_text_if_exists(`${dir}/${file}`);
+			if (text === null) {
+				missing.push(`${dir}/${file}`);
+				continue;
+			}
+			for (const site of non_ascii_sites(text)) {
+				sites.push(format_non_ascii_site(`${dir}/${file}`, site));
+			}
+		}
+		if (scripts.length === 0) {
+			fail(`${label}: package.json files declares no script`);
+		} else if (missing.length > 0 || sites.length > 0) {
+			if (missing.length > 0) {
+				fail(`${label}: declared but not staged: ${missing.join(', ')}`);
+			}
+			if (sites.length > 0) {
+				fail(`${label}: ${sites.length} non-ASCII character(s)\n    ${sites.join('\n    ')}`);
+			}
+		} else {
+			pass(`${label}: ${scripts.length} script(s), all ASCII`);
+		}
 	}
 
 	// --- Summary ---

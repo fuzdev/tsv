@@ -1,5 +1,5 @@
 /**
- * The platform addon `@fuzdev/tsv` loads — internal, in no `exports` entry: the triple
+ * The platform addon `@fuzdev/tsv` loads - internal, in no `exports` entry: the triple
  * resolve, the `require` of `@fuzdev/tsv-<triple>` and its load error, in the one module
  * both entries import (`index.js` for format, strip, imports and `IgnoreStack`; `parse.js`
  * for the parse family), so a process importing both loads the addon once.
@@ -9,7 +9,7 @@
  *
  * The loader and the platform package are one release's two halves: the loader pins its
  * platform packages exactly, but an override, a lockfile or a hand install can still pair two
- * releases, and the pair then disagrees silently — a tape this loader's decoder cannot read, a
+ * releases, and the pair then disagrees silently - a tape this loader's decoder cannot read, a
  * format or strip behaving as another release's facade does not describe. So the load compares
  * the addon's own version (its `addon_version` export, the crate version it was built at) with
  * this package's (`version.js`, written at staging from the same workspace version) and refuses
@@ -23,7 +23,7 @@ import { VERSION } from './version.js';
 
 const require = createRequire(import.meta.url);
 
-/** The platform packages that exist — what the load error reports. Keep in
+/** The platform packages that exist - what the load error reports. Keep in
  * sync with `scripts/build_napi_packages.ts`'s `SUPPORTED_TRIPLES`
  * (`scripts/test_napi_npm.ts` gates the agreement via the generated
  * optionalDependencies). */
@@ -46,7 +46,7 @@ try {
 	// lockfile resolved on another OS, `--omit=optional`, npm's optional-dep
 	// bugs). Only the second has a remedy short of switching engines, so name it.
 	const remedy = SUPPORTED.includes(triple)
-		? `This platform is prebuilt, so the package should have installed with @fuzdev/tsv — ` +
+		? `This platform is prebuilt, so the package should have installed with @fuzdev/tsv \u2014 ` +
 			`run \`npm i @fuzdev/tsv-${triple}\`, or delete node_modules and the lockfile and ` +
 			`reinstall (a lockfile from another platform, or --omit=optional, drops it); ` +
 			`@fuzdev/tsv-wasm (universal WASM, same API) needs no native package. `
@@ -59,12 +59,12 @@ try {
 	);
 }
 
-// An addon from before the check exports no version — an older release by construction.
+// An addon from before the check exports no version - an older release by construction.
 const addon_version =
 	typeof loaded.addon_version === 'function' ? loaded.addon_version() : undefined;
 if (addon_version !== VERSION) {
 	throw new Error(
-		`@fuzdev/tsv: version mismatch — @fuzdev/tsv is ${VERSION} but its native binding ` +
+		`@fuzdev/tsv: version mismatch \u2014 @fuzdev/tsv is ${VERSION} but its native binding ` +
 			`@fuzdev/tsv-${triple} is ${addon_version ?? 'an earlier release (it reports no version)'}. ` +
 			`The two must come from the same release: remove any override or resolution that pins ` +
 			`@fuzdev/tsv-${triple}, then reinstall (if it persists, delete node_modules and the ` +

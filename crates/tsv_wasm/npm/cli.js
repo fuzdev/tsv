@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * The `tsv` bin — mirrors the native `tsv_cli` contract (subcommands, flags,
+ * The `tsv` bin - mirrors the native `tsv_cli` contract (subcommands, flags,
  * exit codes, output streams, traversal rules) over whichever engine
  * `./index.js` resolves to: one source shipped verbatim in both
  * `@fuzdev/tsv-wasm` (WASM) and the native `@fuzdev/tsv` (N-API). The Rust
- * `tsv_cli` binary is still the fast path for large trees — the per-file
+ * `tsv_cli` binary is still the fast path for large trees - the per-file
  * engine tax is the gap, not the driver.
  *
  * Path mode formats in parallel on `node:worker_threads` behind `--jobs`,
@@ -17,8 +17,8 @@
  * to the file count, and a worker the host refuses narrows the pool (see
  * `format_files_parallel`) rather than failing the run. `--content`/`--stdin` and
  * `--list` stay on one thread either way. So does a `--jobs 1` run on the WASM
- * engine — except that a file whose format ran out of V8's stack on this thread is
- * retried in a one-worker pool (`retry_overflowed_files`) — while on the N-API
+ * engine - except that a file whose format ran out of V8's stack on this thread is
+ * retried in a one-worker pool (`retry_overflowed_files`) - while on the N-API
  * engine path mode NEVER formats on the main thread: a one-file run takes a pool of
  * one worker (`resolve_route`), since a native stack overflow is a SIGSEGV no catch
  * survives and only a pool worker carries the reserved stack (see
@@ -28,15 +28,15 @@
  * module across and the worker initializes from it (compiled code is shared
  * process-wide, so no worker recompiles), while the N-API package has no such
  * export and its workers just load the addon. That same discriminant sizes the
- * pool — both the threshold and the worker count are per engine, because a WASM
+ * pool - both the threshold and the worker count are per engine, because a WASM
  * run shares its cores with V8's wasm tier-up and a native one doesn't.
  * A WASM trap (deeply nested input) is contained to its file on either path:
  * `format_one` reinstantiates the engine and carries on (see
  * `recover_engine_suffix`).
  *
- * Exit codes: `format` — 0 clean, 1 would-change (`--check`), 2 errors;
- * `parse` — 0 parsed, 1 the input does not parse, 2 a usage or read error;
- * `strip` — 0 stripped, 1 refused, 2 a parse or usage error.
+ * Exit codes: `format` - 0 clean, 1 would-change (`--check`), 2 errors;
+ * `parse` - 0 parsed, 1 the input does not parse, 2 a usage or read error;
+ * `strip` - 0 stripped, 1 refused, 2 a parse or usage error.
  * A malformed command line (argh's own refusals, `--version` beside a subcommand) exits 2
  * for every command, as every command's post-parse usage/validation errors (an invalid
  * `--source-type`, conflicting inputs) and read errors do.
@@ -76,8 +76,8 @@ const inherited_wasm_module = isMainThread ? undefined : workerData?.wasm_module
  * A worker handed a compiled `wasm_module` binds through `./worker.js`, the
  * package's no-auto-init entry, so it initializes from the module the main
  * thread already compiled instead of reading and compiling the `.wasm` again.
- * Every other role — the main thread, and an N-API worker, whose package
- * exports no `wasm_module` — loads `./index.js`, which auto-initializes. The
+ * Every other role - the main thread, and an N-API worker, whose package
+ * exports no `wasm_module` - loads `./index.js`, which auto-initializes. The
  * dynamic import is what makes that choice possible at all: a static one is
  * hoisted above the branch, so the worker would have paid for `./index.js`
  * before it could ask.
@@ -95,7 +95,7 @@ const engine = await (async () => {
  * two engines have different amounts of machine left to give a worker: see
  * `WORKER_FILE_THRESHOLD` and `default_jobs`.
  *
- * Answered per role rather than from `engine` alone — a WASM worker binds
+ * Answered per role rather than from `engine` alone - a WASM worker binds
  * `./worker.js`, which exports no `wasm_module` of its own, so asking the
  * engine there would say "native".
  */
@@ -109,11 +109,11 @@ const { IgnoreStack } = engine;
  * Mirrors `FORMATIGNORE_FILE`. */
 const FORMATIGNORE_FILE = '.formatignore';
 
-/** Prettier's ignore file — read hierarchically inside a git repo (one per
+/** Prettier's ignore file - read hierarchically inside a git repo (one per
  * directory, like `.formatignore`) for drop-in compat, and shadowed by *presence*
  * of a *sibling* `.formatignore` (used alone for that directory when present, even
  * if present-but-unreadable); the shadow is flagged by a heads-up. Never read
- * outside a repo — there a target-root `.prettierignore` triggers a heads-up
+ * outside a repo - there a target-root `.prettierignore` triggers a heads-up
  * warning instead. Mirrors `PRETTIERIGNORE_FILE`. */
 const PRETTIERIGNORE_FILE = '.prettierignore';
 
@@ -147,8 +147,8 @@ async function load_parsers() {
  * How many in-scope files it takes before worker threads are worth their
  * startup. Below this the run stays on the main thread: bringing a pool up
  * costs tens of milliseconds (module resolution and per-isolate setup, paid
- * once per worker), which a small job never earns back — and unlike the native
- * CLI's ~50µs thread spawn, that cost is large enough to have to gate on.
+ * once per worker), which a small job never earns back - and unlike the native
+ * CLI's ~50us thread spawn, that cost is large enough to have to gate on.
  * Clamping the worker count to the file count (as the native CLI does) is not
  * enough on its own: two workers over four files is still a losing trade.
  *
@@ -156,8 +156,8 @@ async function load_parsers() {
  * Measured by sweeping file count against `--jobs 1` on a real tree (outline's
  * 1648-file TypeScript subset, size-stratified subsets, quiet machine, 6
  * physical cores): the pool breaks even at ~565 files on WASM and ~394 on
- * N-API. Both constants sit above their crossover on purpose — below it a pool
- * costs wall time *and* ~1.5× the CPU and RSS, while above it staying serial
+ * N-API. Both constants sit above their crossover on purpose - below it a pool
+ * costs wall time *and* ~1.5x the CPU and RSS, while above it staying serial
  * costs only wall time, so being late is the cheaper error.
  *
  * File count is only a proxy for work: one 500 KB file outweighs a hundred
@@ -173,38 +173,38 @@ const WORKER_FILE_THRESHOLD = IS_WASM_ENGINE
 	? WASM_WORKER_FILE_THRESHOLD
 	: NATIVE_WORKER_FILE_THRESHOLD;
 
-/** Workers per logical CPU an explicit `--jobs` is held to — the native CLI's
+/** Workers per logical CPU an explicit `--jobs` is held to - the native CLI's
  * ceiling (`MAX_WORKERS_PER_LOGICAL_CPU` in `tsv_cli`'s `cli/stack.rs`),
  * restated here by hand like the pool's warning strings; the package test
  * reads both spellings and fails on drift, so the two surfaces refuse the
  * same numbers. Declared with the other pool constants, above the `main()`
- * call — a `const` below it is dead-zoned for the whole run. */
+ * call - a `const` below it is dead-zoned for the whole run. */
 const MAX_WORKERS_PER_LOGICAL_CPU = 4;
 
-/** The stack, in MiB, every pool worker reserves — the native CLI's `STACK_SIZE`
+/** The stack, in MiB, every pool worker reserves - the native CLI's `STACK_SIZE`
  * (`tsv_lang`'s `stack.rs`), restated by hand like the ceiling above and gated against
  * it by the package test. A V8 worker takes Node's `resourceLimits.stackSizeMb` (4 MiB
  * unless set) where the main thread has ~1 MiB, so a deep file formatted on one route
  * and overflowed on the other, and which route ran depended on how many OTHER files the
  * tree held. Reserving the native size in every worker, and retrying a main-thread
- * overflow in one (`retry_overflowed_files`), gives every route the worker's ceiling —
- * on the WASM engine, the module's own stack. The reservation is committed lazily, so it
+ * overflow in one (`retry_overflowed_files`), gives every route the worker's ceiling
+ * (on the WASM engine, the module's own stack). The reservation is committed lazily, so it
  * costs address space and ~no memory. Bun and Deno ignore the option. */
 const WORKER_STACK_SIZE_MB = 32;
 
-/** Valid `--parser` values (shared by `format` and `parse` — `FORMATTERS` and
+/** Valid `--parser` values (shared by `format` and `parse` - `FORMATTERS` and
  * `load_parsers`' tables are keyed by the same names). */
 const PARSER_NAMES = new Set(['svelte', 'typescript', 'css']);
 
-/** The extensions `tsv strip` takes — the native `tsv_discover::STRIPPABLE_EXTENSIONS`,
+/** The extensions `tsv strip` takes - the native `tsv_discover::STRIPPABLE_EXTENSIONS`,
  * restated (pinned by the strip CLI rows both bins run). */
 const STRIPPABLE_EXTENSIONS = ['ts', 'mts', 'cts'];
 
 /** The JavaScript extensions, which `tsv strip` refuses with a message of their own rather
- * than read as TypeScript — restated from `tsv_discover`, as above. */
+ * than read as TypeScript - restated from `tsv_discover`, as above. */
 const JAVASCRIPT_EXTENSIONS = ['js', 'mjs', 'cjs'];
 
-/** Whether a WASM engine reinstantiation already failed on this thread — one
+/** Whether a WASM engine reinstantiation already failed on this thread - one
  * warning per thread, not one per remaining file (each worker is its own module
  * instance with its own copy, so a pool of N can warn N times; the recovery
  * itself is per-instance too, so the scope is the right one). Declared with the
@@ -218,15 +218,15 @@ let engine_recovery_failed = false;
  *
  * A trap poisons the whole instance (the shadow-stack pointer is a mutable
  * global the trap never restores), so without recovery every later file on this
- * thread reports a bogus `memory access out of bounds`. `reinstantiate` — the
+ * thread reports a bogus `memory access out of bounds`. `reinstantiate` - the
  * WASM packages' trap-recovery hook, present on both the auto-init entry and
- * the worker entry — swaps in a fresh instance from the already-compiled
+ * the worker entry - swaps in a fresh instance from the already-compiled
  * module (no recompile), and every already-bound export follows it. The native
  * package exports no such hook and needs none: it runs no instance to poison
  * (its overflow is a process-fatal SIGSEGV), so there the suffix is empty and
  * a `WebAssembly.RuntimeError` cannot arise. `cause` is the error that stranded
- * the instance — a trap, or the `RangeError` V8 raises when a deep call exhausts
- * the engine's native stack first — and only words the suffix. The discovery
+ * the instance - a trap, or the `RangeError` V8 raises when a deep call exhausts
+ * the engine's native stack first - and only words the suffix. The discovery
  * `IgnoreStack`s are freed deterministically (see `discover_files`/`collect_root`),
  * so no stale wasm-backed handle survives into the fresh instance.
  */
@@ -255,8 +255,8 @@ function recover_engine_suffix(cause) {
  * Free a wasm-backed `IgnoreStack` deterministically, so its bytes return to the
  * engine now rather than at GC (and a handle outliving a post-trap
  * `reinstantiate` is leaked by the registry's guard rather than freed). Engine-split: the native addon's
- * `IgnoreStack` is a napi-rs class with no `free()` — napi-rs owns its
- * lifetime, and there is no instance to poison there — so absence is a no-op,
+ * `IgnoreStack` is a napi-rs class with no `free()` - napi-rs owns its
+ * lifetime, and there is no instance to poison there - so absence is a no-op,
  * not an error.
  */
 function free_ignore_stack(stack) {
@@ -340,8 +340,8 @@ such as an enum), 2 a parse error or a usage error.
 `;
 
 /**
- * Each command's argh grammar, as `parse_argv` reads it: every flag — a switch, or a
- * value-taking option whose `parse(value)` returns `{value}` or `{error}` — how many
+ * Each command's argh grammar, as `parse_argv` reads it: every flag - a switch, or a
+ * value-taking option whose `parse(value)` returns `{value}` or `{error}` - how many
  * positionals the command takes, its subcommands, and the help it prints. A flag's
  * key in the parsed `values` is its name in snake_case, the field argh derives the
  * flag from. Declared above the top-level `await`, for the reason `WRITE_BACKOFF` is.
@@ -392,11 +392,11 @@ const TOP_LEVEL_ARGS = {
 };
 
 /**
- * `Atomics.wait`'s timer cell — the one way to sleep synchronously, which is
+ * `Atomics.wait`'s timer cell - the one way to sleep synchronously, which is
  * what `write_fd`'s EAGAIN retry needs. Never notified, so every wait runs its
  * full timeout.
  *
- * ⚠️ Declared HERE, above the top-level `await` below, and not beside
+ * WARNING: Declared HERE, above the top-level `await` below, and not beside
  * `write_fd` where it belongs: module evaluation stops at that await, so every
  * `const`/`let` further down is still in its temporal dead zone for the whole
  * of `main()`. Function declarations hoist and are fine anywhere; module STATE
@@ -404,17 +404,17 @@ const TOP_LEVEL_ARGS = {
  * need it first.
  */
 const WRITE_BACKOFF = new Int32Array(new SharedArrayBuffer(4));
-/** `cpu_topology()`'s one answer per process — declared with the module state, ahead of
+/** `cpu_topology()`'s one answer per process - declared with the module state, ahead of
  * the `main()` call, since a `let` below it would sit in its temporal dead zone. */
 let cpu_topology_cache;
 
 /**
- * The strict UTF-8 decoder every byte read takes — one spelling of the parity
+ * The strict UTF-8 decoder every byte read takes - one spelling of the parity
  * contract with Rust's `read_to_string` (`decode_source` says why), shared by the
  * source reads and the ignore-file reads. `fatal` refuses invalid bytes instead of
  * substituting U+FFFD; `ignoreBOM: true` *keeps* a leading BOM (the option name is
  * inverted), as `read_to_string` does. A decoder built without `{stream: true}` is
- * stateless across `decode` calls, so one instance serves the whole run — and it is
+ * stateless across `decode` calls, so one instance serves the whole run - and it is
  * declared here, above the top-level `await`, for the reason `WRITE_BACKOFF` is.
  */
 const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -429,7 +429,7 @@ if (isMainThread) {
 
 async function main() {
 	const { values, subcommand } = parse_argv(process.argv.slice(2), TOP_LEVEL_ARGS);
-	// the native `TopLevel::run` order: the version switch first, then the subcommand —
+	// the native `TopLevel::run` order: the version switch first, then the subcommand;
 	// and a subcommand beside the switch is refused rather than silently dropped
 	if (values.version) {
 		if (subcommand !== undefined) {
@@ -461,8 +461,8 @@ async function main() {
 	}
 }
 
-/** `tsv --version` — mirrors the native CLI's top-level version switch, exact
- * output shape (`tsv <version>`). The version is this package's own — read
+/** `tsv --version` - mirrors the native CLI's top-level version switch, exact
+ * output shape (`tsv <version>`). The version is this package's own - read
  * lazily from the sibling package.json (cli.js ships at the package root of
  * both `@fuzdev/tsv-wasm` and `@fuzdev/tsv`, and the published sets move in
  * version lockstep with the native binary). */
@@ -472,7 +472,7 @@ function print_version() {
 }
 
 /**
- * Parse argv by argh's grammar — a transcription of argh 0.1's `parse_struct_args`,
+ * Parse argv by argh's grammar - a transcription of argh 0.1's `parse_struct_args`,
  * the loop the native CLI runs, because every word the two parsers read differently
  * is an exit-code or message split between the bins:
  *
@@ -481,15 +481,15 @@ function print_version() {
  *   an earlier bad value or a later extra positional still errors, and the help
  *   prints only once the whole argv has parsed (`tsv format help` never formats a
  *   directory named `help`);
- * - a word naming a subcommand hands it the rest of argv and ends this level — with
+ * - a word naming a subcommand hands it the rest of argv and ends this level - with
  *   `help` prepended when a help word came first, as argh's `prepend_help` does, so
- *   `tsv help format` is `tsv format help` — whether or not a `--` came before it;
+ *   `tsv help format` is `tsv format help` - whether or not a `--` came before it;
  * - a value-taking flag takes the next word verbatim (`--content --check` formats the
  *   text `--check`), refuses a second occurrence (`duplicate values provided`), and
  *   has its value parsed on the spot, so a bad value errors in argh's words and in
  *   argv order;
  * - there are no inline values (`--flag=value`) and no short flags: any other
- *   `-`-prefixed word is unrecognized — looked up as an own key, so an
+ *   `-`-prefixed word is unrecognized - looked up as an own key, so an
  *   `Object.prototype` name (`--constructor`) is unrecognized too;
  * - a positional past the command's last is unrecognized where it appears.
  *
@@ -560,7 +560,7 @@ function parser_type_from_str(name) {
 /**
  * Rust's `usize::from_str`, as argh applies it to a `--jobs` value: the value as a
  * BigInt, since the bound sits past Number's safe range, or `ParseIntError`'s own text. The accepted set is ASCII digits
- * with an OPTIONAL LEADING `+`, refused above `usize::MAX` — both edges restated,
+ * with an OPTIONAL LEADING `+`, refused above `usize::MAX` - both edges restated,
  * since a value one bin calls an error and the other silently clamps is exactly the
  * drift this hand-mirroring exists to prevent. The bound is the 64-bit `usize` every
  * published platform triple has; a 32-bit native target would refuse lower, and this
@@ -575,9 +575,9 @@ function usize_from_str(text) {
 	return { value };
 }
 
-/** Validate a `--source-type` value (the TypeScript goal axis), or exit 2 — the native
+/** Validate a `--source-type` value (the TypeScript goal axis), or exit 2 - the native
  * CLI validates it after argh, in the command (`parse_source_type_arg`), and a bad value
- * is a usage error in every command. Absent →
+ * is a usage error in every command. Absent ->
  * `undefined` (the `module` default); the source type only affects the TypeScript
  * parser. */
 function resolve_source_type(source_type) {
@@ -588,7 +588,7 @@ function resolve_source_type(source_type) {
 	process.exit(2);
 }
 
-/** Refuse a `--source-type` on a language that has no goal axis, exit 2 —
+/** Refuse a `--source-type` on a language that has no goal axis, exit 2:
  * the native CLI's `check_source_type_language`, word for word. Svelte hard-wires
  * `Module` and css has no goal, so a caller naming one there asked for something
  * that cannot be honored and must be told; every binding takes that stance
@@ -609,7 +609,7 @@ function refuse_source_type_language(parser, source_type) {
  * Call `ask` with a throwaway `IgnoreStack`, freeing it on the spot.
  *
  * The argument refusals below are `tsv_discover`'s, taken through the binding so this
- * file never hand-mirrors their text — and they ride the `IgnoreStack` class (the
+ * file never hand-mirrors their text - and they ride the `IgnoreStack` class (the
  * receiver is unused) because a class is what the package facade re-exports. Both come
  * BEFORE any walk has a stack to ask, so each needs one of its own; the `finally` is not
  * optional, since no wasm-backed handle may outlive discovery into a run that can
@@ -625,7 +625,7 @@ function with_arg_policy(ask) {
 }
 
 /** The refusal for a file whose extension tsv does not handle, or `undefined` for one it
- * does — the binding's `tsv_discover::unsupported_extension_error`, message and all, so
+ * does - the binding's `tsv_discover::unsupported_extension_error`, message and all, so
  * this never hand-mirrors the native extension list. */
 function unsupported_extension_error(path, policy) {
 	return policy === undefined
@@ -633,18 +633,18 @@ function unsupported_extension_error(path, policy) {
 		: policy.unsupported_extension_error(path);
 }
 
-/** The traversal error for a relative root the working directory cannot resolve — the
+/** The traversal error for a relative root the working directory cannot resolve - the
  * binding's `tsv_discover::unresolvable_root_error`. */
 function unresolvable_root_error(root) {
 	return with_arg_policy((policy) => policy.unresolvable_root_error(root));
 }
 
-/** Whether `path`'s extension is `ext`, ignoring ASCII case — read as Rust's
+/** Whether `path`'s extension is `ext`, ignoring ASCII case - read as Rust's
  * `Path::extension` reads it, the one reading every dispatch here and in the native CLI
  * takes (`tsv_discover::is_formattable`, `ParserType::from_extension`,
  * `tsv_ts::Goal::from_extension`): off the final component, so a bare dotfile
  * (`dir/.css`) is a stem with no extension; and lowercased, as prettier infers a parser
- * from the lowercased name — `A.TS` is the same kind of file as `a.ts`. */
+ * from the lowercased name - `A.TS` is the same kind of file as `a.ts`. */
 function has_extension_ignoring_case(path, ext) {
 	const name = basename(path);
 	return (
@@ -654,7 +654,7 @@ function has_extension_ignoring_case(path, ext) {
 	);
 }
 
-/** `text` with its ASCII uppercase letters lowered and every other character kept — the fold
+/** `text` with its ASCII uppercase letters lowered and every other character kept - the fold
  * behind Rust's `eq_ignore_ascii_case`, which the native extension reads use. `toLowerCase` is
  * the Unicode mapping, which also folds non-ASCII letters (the Kelvin sign U+212A to `k`). */
 function ascii_lowercase(text) {
@@ -670,14 +670,14 @@ function parser_from_extension(path) {
 
 /**
  * The source type a path's own EXTENSION settles, or `undefined` when it settles
- * none — restated by hand from the native `tsv_ts::Goal::from_extension` (as
+ * none - restated by hand from the native `tsv_ts::Goal::from_extension` (as
  * `clamp_worker_count` is), so both `tsv` bins format a path under the same grammar.
  *
  * `.mjs` and `.mts` are ES modules whatever any config says, so the module-then-script
  * fallback has nothing to fall back to there: it exists to reach a legacy sloppy
  * script, which a file that is a module by name cannot be. Every other extension stays
- * `undefined` and takes the fallback. No source the module grammar accepts is affected
- * — the retry fires only on a module parse failure.
+ * `undefined` and takes the fallback. No source the module grammar accepts is affected:
+ * the retry fires only on a module parse failure.
  */
 function source_type_from_extension(path) {
 	return has_extension_ignoring_case(path, 'mjs') || has_extension_ignoring_case(path, 'mts')
@@ -693,7 +693,7 @@ async function run_format({ values, positionals }) {
 	}
 }
 
-/** `--content`/`--stdin` mode — format one input to stdout (or `--check` it). */
+/** `--content`/`--stdin` mode - format one input to stdout (or `--check` it). */
 function format_single(values, positionals) {
 	if (positionals.length > 0) {
 		exit_with_error(2, 'Error: --content/--stdin cannot be combined with file paths');
@@ -723,7 +723,7 @@ function format_single(values, positionals) {
 	const input = values.content !== undefined ? values.content : read_stdin();
 	let result;
 	try {
-		// one bag, handed to whichever formatter — the refusal above leaves
+		// one bag, handed to whichever formatter - the refusal above leaves
 		// `source_type` undefined on the goalless languages, which reads as the default
 		result = FORMATTERS[values.parser](input, { sourceType: source_type });
 	} catch (error) {
@@ -740,7 +740,7 @@ function format_single(values, positionals) {
 	}
 }
 
-/** Path mode — discover files, format (in parallel above
+/** Path mode - discover files, format (in parallel above
  * `WORKER_FILE_THRESHOLD`), report in sorted order. */
 async function format_paths(values, positionals) {
 	if (positionals.length === 0) {
@@ -790,27 +790,27 @@ async function format_paths(values, positionals) {
 		eprint(`error: ${msg}\n`);
 	}
 	// discovery warnings (e.g. the heuristic-shadow no-op) go to stderr but are
-	// NOT errors — no effect on the exit code or stdout, so --list/--check output
+	// NOT errors - no effect on the exit code or stdout, so --list/--check output
 	// stays clean. Fires in every path mode.
 	for (const msg of warnings) {
 		eprint(`warning: ${msg}\n`);
 	}
-	// --list reports the in-scope set and stops — no formatting, and an empty
+	// --list reports the in-scope set and stops - no formatting, and an empty
 	// result is a valid answer (exit 0), unlike the format action below which
 	// treats "nothing found" as a usage error.
 	if (values.list) {
 		// One write for the whole listing, as the native CLI does (`run_paths` in
 		// `commands/format.rs`): a per-path write re-enters the writer and issues a
 		// syscall for each of (potentially thousands of) lines. It also decides what a
-		// closed reader costs — `write_fd` goes quiet on `EPIPE` by *catching* it, so a
+		// closed reader costs - `write_fd` goes quiet on `EPIPE` by *catching* it, so a
 		// per-path loop pays a throw and a catch once per remaining path, where one
 		// write pays one.
 		print(join_lines(files));
 		if (traversal_errors.length > 0) process.exit(2);
 		return;
 	}
-	// An empty run every argument accounts for — each a named file an ignore rule
-	// excluded — is not the error: what a pre-commit hook hands over when only ignored
+	// An empty run every argument accounts for - each a named file an ignore rule
+	// excluded - is not the error: what a pre-commit hook hands over when only ignored
 	// files are staged. An excluded directory argument keeps the error. Mirrors the native
 	// `exit_if_nothing_in_scope`.
 	if (files.length === 0 && traversal_errors.length === 0 && !all_arguments_excluded) {
@@ -820,7 +820,7 @@ async function format_paths(values, positionals) {
 		// wrong-extension cause. `--list` reports the empty set and exits 0.
 		exit_with_error(
 			2,
-			'Error: No files to format — no unignored .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css files in scope'
+			'Error: No files to format \u2014 no unignored .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css files in scope'
 		);
 	}
 
@@ -828,7 +828,7 @@ async function format_paths(values, positionals) {
 	const run = await resolve_route(files, values.check, jobs);
 	// a deep file's verdict must not turn on which route ran it: a file whose format ran
 	// out of V8's stack on THIS thread is retried in a one-worker pool, whose stack is
-	// the larger reservation — whichever route ran here, the pool's own single-thread
+	// the larger reservation - whichever route ran here, the pool's own single-thread
 	// fallbacks included, which return through `run` too. An overflow inside a pool
 	// worker already had that stack, so a retry there could only repeat it
 	const outcomes = run.on_main_thread
@@ -839,7 +839,7 @@ async function format_paths(values, positionals) {
 	// native CLI: a per-path write re-locks stdout for each of (potentially
 	// thousands of) changed files, which dominates --check on a large
 	// unformatted tree. Errors stay per-line on stderr (rare, and stderr is for
-	// immediate diagnostics). Both report in sorted-path order — `files` is
+	// immediate diagnostics). Both report in sorted-path order - `files` is
 	// sorted and `outcomes` is indexed by it, so parallel execution reports
 	// exactly what the sequential path does.
 	let changed = 0;
@@ -870,7 +870,7 @@ async function format_paths(values, positionals) {
 
 /**
  * Format one discovered file, in place unless `check`. The single definition of
- * what a file's outcome is — the sequential path and every worker call it, so
+ * what a file's outcome is - the sequential path and every worker call it, so
  * the two can't drift on what counts as changed or how an error reads.
  */
 function format_one(path, check) {
@@ -889,11 +889,11 @@ function format_one(path, check) {
 			sourceType: parser === 'typescript' ? source_type_from_extension(path) : undefined
 		});
 	} catch (error) {
-		// A trap (`WebAssembly.RuntimeError` — a parse error is a returned result)
+		// A trap (`WebAssembly.RuntimeError` - a parse error is a returned result)
 		// is not a per-file failure: a stack overflow (input nested past ~2,500
-		// levels — generated or minified code) leaves `__stack_pointer` where the
+		// levels - generated or minified code) leaves `__stack_pointer` where the
 		// deep call left it, poisoning the instance so every later file throws
-		// `memory access out of bounds` too. That held on BOTH paths — a worker's
+		// `memory access out of bounds` too. That held on BOTH paths - a worker's
 		// catch here kept its poisoned instance claiming files, so the parallel
 		// run was only ever saved by whichever files the healthy workers drained
 		// first. So recover before the next file: `reinstantiate` (WASM engine
@@ -927,7 +927,7 @@ function format_one(path, check) {
 	return { kind: 'changed' };
 }
 
-/** A thrown value's message — its own for an `Error`, its string form for anything
+/** A thrown value's message - its own for an `Error`, its string form for anything
  * else, so a non-`Error` throw never reports as `undefined`. The native side always
  * holds a `String` here. */
 function error_message(error) {
@@ -936,9 +936,9 @@ function error_message(error) {
 
 /**
  * Whether a throw out of the engine is the engine failing rather than the input being
- * rejected: a WASM trap (`WebAssembly.RuntimeError` — a deep input overran the module's
+ * rejected: a WASM trap (`WebAssembly.RuntimeError` - a deep input overran the module's
  * own stack) or V8's `RangeError` (its native stack ran out first). A parse error or a
- * format's refusal is a returned result, never a throw, and the size cap a plain `Error` —
+ * format's refusal is a returned result, never a throw, and the size cap a plain `Error`:
  * neither class. `format_one` reads the same split to recover the engine between files.
  */
 function is_engine_failure(error) {
@@ -946,7 +946,7 @@ function is_engine_failure(error) {
 }
 
 /** Whether a throw is an output past the JS string ceiling, which says nothing about the
- * input — rather than a trap or a stack overflow (the input's nesting) or the size cap:
+ * input - rather than a trap or a stack overflow (the input's nesting) or the size cap:
  * Node's `ERR_STRING_TOO_LONG`, a plain `Error` the wasm glue's `TextDecoder` raises
  * decoding the engine's wire string, or V8's `Invalid string length` `RangeError`. */
 function is_output_ceiling(error) {
@@ -957,11 +957,11 @@ function is_output_ceiling(error) {
 }
 
 /**
- * The line a single-input run — `--content`/`--stdin` (`format_single`), `parse` on any of
- * its three inputs, a file path included (`run_parse`), or `strip` — dies with when the
+ * The line a single-input run - `--content`/`--stdin` (`format_single`), `parse` on any of
+ * its three inputs, a file path included (`run_parse`), or `strip` - dies with when the
  * facade returns a failure: `Parse error:` for a source that does not parse (`kind`
  * `'parse'`), and `Error:` for a format's refusal of a source that parses (`'refused'`), as
- * the native CLI splits the two (`exit_with_parse_error`) — and for a strip's refusal
+ * the native CLI splits the two (`exit_with_parse_error`) - and for a strip's refusal
  * (`'unsupported'`).
  */
 function result_failure(error) {
@@ -978,12 +978,12 @@ function failure_text(error) {
 
 /**
  * The line a single-input run dies with when the engine THROWS: `Error:` for a plain
- * `Error` — the size cap, or Node's `ERR_STRING_TOO_LONG` past the string ceiling — with no
+ * `Error` - the size cap, or Node's `ERR_STRING_TOO_LONG` past the string ceiling - with no
  * point; and `Error:` naming the engine for a trap or a stack
- * overflow — the one mode where the message is the whole output, so calling
+ * overflow - the one mode where the message is the whole output, so calling
  * `memory access out of bounds` a parse error blamed the input for the engine's ceiling.
  * No recovery is attempted: the process exits on this line. (On the N-API engine a native
- * overflow is a SIGSEGV that reaches no catch — docs/cli.md §Recursion Depth.)
+ * overflow is a SIGSEGV that reaches no catch - docs/cli.md#recursion-depth.)
  */
 function single_input_failure(error) {
 	if (!is_engine_failure(error)) {
@@ -991,14 +991,14 @@ function single_input_failure(error) {
 	}
 	const message = error_message(error);
 	// a trap and V8's `Maximum call stack size exceeded` are the input's nesting; the one
-	// other `RangeError` the engine can throw — `Invalid string length`, an output past
-	// V8's string ceiling — is not, so the nesting clause is stated only for the first two
+	// other `RangeError` the engine can throw - `Invalid string length`, an output past
+	// V8's string ceiling - is not, so the nesting clause is stated only for the first two
 	return !is_output_ceiling(error)
 		? `Error: the engine failed on this input (${message}): it is nested past the engine's stack`
 		: `Error: the engine failed on this input (${message})`;
 }
 
-/** Format every file on this thread — the path below `WORKER_FILE_THRESHOLD`,
+/** Format every file on this thread - the path below `WORKER_FILE_THRESHOLD`,
  * and the fallback when a pool can't be brought up. */
 function format_files(files, check) {
 	return files.map((path) => format_one(path, check));
@@ -1006,7 +1006,7 @@ function format_files(files, check) {
 
 /**
  * Re-run, in a one-worker pool, each file whose format on this thread ran out of V8's own
- * native stack, and put the retried outcomes in place of the failed ones — `outcomes` is
+ * native stack, and put the retried outcomes in place of the failed ones - `outcomes` is
  * indexed by `files`, and is returned.
  *
  * The main thread has ~1 MiB of V8 stack and a pool worker `WORKER_STACK_SIZE_MB`, so a
@@ -1014,8 +1014,8 @@ function format_files(files, check) {
  * the WASM module's own ceiling, whose trap is the same answer on every route. It costs
  * one worker start, paid only when a file overflowed. Deno ignores the stack option, and
  * there the retry reports the error again; Bun ignores it too, but its retry runs wasm
- * code the failed attempt has already warmed, which recursion reaches deeper on (docs/cli.md
- * §Recursion Depth). The failed attempt wrote nothing, so no file is written twice.
+ * code the failed attempt has already warmed, which recursion reaches deeper on
+ * (docs/cli.md#recursion-depth). The failed attempt wrote nothing, so no file is written twice.
  */
 async function retry_overflowed_files(files, outcomes, check) {
 	const retry = [];
@@ -1035,7 +1035,7 @@ async function retry_overflowed_files(files, outcomes, check) {
 }
 
 /**
- * The process's cgroup CPU quota in whole cores, rounded down — `Infinity` when none
+ * The process's cgroup CPU quota in whole cores, rounded down - `Infinity` when none
  * is set or none can be read. A transcription of the quota Rust's
  * `available_parallelism` applies on Linux (std's `cgroups::quota`), which the native
  * CLI's `--jobs` ceiling and default width both read, while Node's and Bun's
@@ -1086,8 +1086,8 @@ function cgroup_v2_quota(group) {
 	});
 }
 
-/** The smallest cgroup v1 CFS quota from `group` up to its `cpu` controller's mount —
- * the first of `cgroup_v1_mounts` that holds the group. */
+/** The smallest cgroup v1 CFS quota from `group` up to its `cpu` controller's mount
+ * (the first of `cgroup_v1_mounts` that holds the group). */
 function cgroup_v1_quota(group) {
 	for (const [mount, path] of cgroup_v1_mounts(group)) {
 		const dir = join(mount, path);
@@ -1103,7 +1103,7 @@ function cgroup_v1_quota(group) {
 }
 
 /** The smallest quota `read_level` reads from `dir` up to `mount` inclusive, one level at
- * a time — the shape both of std's cgroup walks take. A level whose files cannot be read
+ * a time - the shape both of std's cgroup walks take. A level whose files cannot be read
  * sets nothing (a cgroup2 root has no `cpu.max`). */
 function smallest_quota_upward(dir, mount, read_level) {
 	let quota = Infinity;
@@ -1119,7 +1119,7 @@ function smallest_quota_upward(dir, mount, read_level) {
 
 /** Where a cgroup v1 `cpu` controller may be mounted, each paired with `group`
  * re-rooted under it: the two paths cgroups(7) names, then the first matching
- * `/proc/self/mountinfo` entry — read only once both guesses miss, and trimmed for a
+ * `/proc/self/mountinfo` entry - read only once both guesses miss, and trimmed for a
  * bind mount of a subtree. */
 function* cgroup_v1_mounts(group) {
 	yield ['/sys/fs/cgroup/cpu', group];
@@ -1131,7 +1131,7 @@ function* cgroup_v1_mounts(group) {
 		return;
 	}
 	for (const line of mountinfo.split('\n')) {
-		// `id parent major:minor root mount-point options… - fstype source super-options`
+		// `id parent major:minor root mount-point options... - fstype source super-options`
 		const items = line.trim().split(' ');
 		if (items.length < 7) continue;
 		const [root, mount_point] = [items[3], items[4]];
@@ -1154,10 +1154,10 @@ function cgroup_quota_cores(limit, period) {
 }
 
 /** Logical and physical CPU counts. The logical count is the one the native CLI
- * reads — the affinity mask capped by the cgroup CPU quota (`cgroup_cpu_quota`,
+ * reads - the affinity mask capped by the cgroup CPU quota (`cgroup_cpu_quota`,
  * floored at one core as std floors it). The SMT width is one read of
- * `thread_siblings_list`, not one per CPU; anywhere that read fails — every
- * non-Linux platform included — it reads 1 and physical degrades to logical,
+ * `thread_siblings_list`, not one per CPU; anywhere that read fails - every
+ * non-Linux platform included - it reads 1 and physical degrades to logical,
  * so the topology can only ever lower a worker count, never raise it. */
 function cpu_topology() {
 	// read once per process: the clamp and the default width both ask, and the answer
@@ -1176,7 +1176,7 @@ function cpu_topology() {
 			readFileSync('/sys/devices/system/cpu/cpu0/topology/thread_siblings_list', 'utf-8')
 		);
 	} catch {
-		// unreadable (not Linux, or a kernel without the topology sysfs) — no SMT cap
+		// unreadable (not Linux, or a kernel without the topology sysfs) - no SMT cap
 	}
 	cpu_topology_cache = {
 		logical,
@@ -1188,30 +1188,30 @@ function cpu_topology() {
 /**
  * Worker count when `--jobs` is not given, clamped to the file count.
  *
- * Deliberately **not** the native CLI's `min(logical, ceil(1.5 × physical))`.
+ * Deliberately **not** the native CLI's `min(logical, ceil(1.5 x physical))`.
  * That rule assumes the pool arrives on an otherwise idle machine, and neither
- * engine here does — measured on a 6-physical-core machine over outline's
+ * engine here does - measured on a 6-physical-core machine over outline's
  * 1648-file tree, both peak well below it and *regress* past their peak:
  *
  * | engine | 1 | 2 | 3 | 4 | 6 | 9 | 12 |
  * | --- | --- | --- | --- | --- | --- | --- | --- |
- * | WASM  | 1.00× | 1.31× | **1.40×** | 1.37× | 1.32× | 1.21× | 1.14× |
- * | N-API | 1.00× | 1.34× | 1.64× | 1.82× | **1.90×** | 1.69× | 1.46× |
+ * | WASM  | 1.00x | 1.31x | **1.40x** | 1.37x | 1.32x | 1.21x | 1.14x |
+ * | N-API | 1.00x | 1.34x | 1.64x | 1.82x | **1.90x** | 1.69x | 1.46x |
  *
  * The two knees have different causes, so they get different rules rather than
  * one fitted number:
  *
- * - **WASM — half the physical cores, because V8 already took the other half.**
+ * - **WASM - half the physical cores, because V8 already took the other half.**
  *   Wasm tier-up is itself multithreaded and starts before the first worker
- *   exists: at `--jobs 1` the process already runs at 2.39× CPU/wall, and
+ *   exists: at `--jobs 1` the process already runs at 2.39x CPU/wall, and
  *   tier-up accounts for 3.07G of the run's 8.34G instructions. Format workers
  *   are therefore competing with TurboFan, not filling idle cores. (With
- *   `node --liftoff-only` the same pool scales to 2.31× at 6 workers — which is
+ *   `node --liftoff-only` the same pool scales to 2.31x at 6 workers - which is
  *   the measurement, not an option: the flag can't be set from inside the
  *   process, and Bun has no equivalent.)
- * - **N-API — the physical cores, and no more.** No compiler thread to compete
+ * - **N-API - the physical cores, and no more.** No compiler thread to compete
  *   with (CPU/wall at `--jobs 1` is 1.02), so it scales cleanly to the core
- *   count. It still falls short of the native binary's 1.5× rule because this
+ *   count. It still falls short of the native binary's 1.5x rule because this
  *   driver reads and decodes each file in JS, and that allocation pressure is
  *   per-worker GC the Rust pool never pays.
  */
@@ -1221,7 +1221,7 @@ function default_jobs() {
 }
 
 /** One CPU index, or `undefined` if the field isn't a bare integer. Not
- * `Number()`, which reads the empty string as 0 — a trailing comma would then
+ * `Number()`, which reads the empty string as 0 - a trailing comma would then
  * count as a sibling. Mirrors Rust's `parse::<usize>()`, which rejects it. */
 function cpu_index(field) {
 	return /^\s*\+?\d+\s*$/.test(field) ? Number.parseInt(field, 10) : undefined;
@@ -1234,7 +1234,7 @@ function cpu_list_len(list) {
 	let total = 0;
 	for (const part of list.trim().split(',')) {
 		// split at the FIRST `-` only, as the native `split_once` does: `0-3-5` is then a
-		// low end and a malformed high end, worth 0, where a full split read it as 0–3
+		// low end and a malformed high end, worth 0, where a full split read it as 0-3
 		const dash = part.indexOf('-');
 		const [lo, hi] = dash === -1 ? [part, undefined] : [part.slice(0, dash), part.slice(dash + 1)];
 		const low = cpu_index(lo);
@@ -1250,11 +1250,11 @@ function cpu_list_len(list) {
 }
 
 /**
- * Format `files` by the route `jobs` picks: a pool of `jobs` workers, or — for a width
- * of 1 — this thread, on the WASM engine alone. On the N-API engine a width of 1 is
+ * Format `files` by the route `jobs` picks: a pool of `jobs` workers, or - for a width
+ * of 1 - this thread, on the WASM engine alone. On the N-API engine a width of 1 is
  * still a pool, of one worker: the main thread runs on whatever stack Node inherited
  * (~1 MiB of V8 stack over the process's own), a pool worker on the reserved
- * `WORKER_STACK_SIZE_MB`, and a native overflow is a SIGSEGV that reaches no catch —
+ * `WORKER_STACK_SIZE_MB`, and a native overflow is a SIGSEGV that reaches no catch,
  * so a deep file's verdict turned on how many OTHER files the tree held, and a run that
  * died that way had already rewritten every file ahead of it, having printed none of
  * them. The WASM engine has no such route dependence: its overflow is a trap the file's
@@ -1276,15 +1276,15 @@ async function resolve_route(files, check, jobs) {
  * or `undefined` when the flag was not given.
  *
  * `WORKER_FILE_THRESHOLD` governs the **default** only. An explicit `--jobs N`
- * bypasses it at any file count — the user asked, and an explicit width is also
+ * bypasses it at any file count - the user asked, and an explicit width is also
  * the only way to compare the parallel and sequential paths at a fixed size,
  * which is what calibrating the threshold and `default_jobs` took (every size
  * that calibration uses sits far under the ceiling `clamp_worker_count` holds
  * the flag to).
  *
  * Both forms clamp to the file count (a worker with no file to claim is pure
- * startup cost) and to a floor of 1, so `--jobs 0` means the same as `--jobs 1`
- * — the native clamp, on both its routes (`run_paths` in `commands/format.rs`).
+ * startup cost) and to a floor of 1, so `--jobs 0` means the same as `--jobs 1`,
+ * the native clamp, on both its routes (`run_paths` in `commands/format.rs`).
  */
 function resolve_jobs(explicit, file_count) {
 	if (explicit === undefined) {
@@ -1300,26 +1300,26 @@ function clamp_jobs(jobs, file_count) {
 
 /**
  * Hold an explicit `--jobs` to `MAX_WORKERS_PER_LOGICAL_CPU` per logical CPU,
- * mirroring the native `clamp_worker_count` — same ceiling, same message, said
+ * mirroring the native `clamp_worker_count` - same ceiling, same message, said
  * out loud when it bites and never silently.
  *
  * The native ceiling is about address space and task slots; neither is what
- * bites here. A worker is a whole V8 isolate — ~13 MB resident on either
+ * bites here. A worker is a whole V8 isolate - ~13 MB resident on either
  * engine, where the native worker's reservation is lazily committed and costs
- * ~none — so an unbounded width walks up the machine's *memory* instead, and
+ * ~none - so an unbounded width walks up the machine's *memory* instead, and
  * the file-count clamp is no bound on exactly the trees large enough to
  * matter: measured on a 12-logical-CPU / 16 GB machine, a 1,300-file tree at
  * full width peaked at 787 live threads and 5.2 GB for a run the default
  * width finishes 29x sooner. Past the wall the end state is the kernel's OOM
- * kill — a SIGKILL with zero output that no catch survives — where a thread
+ * kill - a SIGKILL with zero output that no catch survives - where a thread
  * the OS refuses (EAGAIN) throws and narrows the pool gracefully. That
  * narrowing stays; this bound exists for the wall that refuses nothing until
  * it kills.
  */
 function clamp_worker_count(requested) {
 	// `requested` is `usize_from_str`'s BigInt, compared and printed as one: the warning
-	// restates what argh prints — the parsed `usize`, so `+5` and `005` read `5` — and a
-	// Number rounds past 2^53, where `--jobs 18446744073709551615` would print `…552000`.
+	// restates what argh prints - the parsed `usize`, so `+5` and `005` read `5` - and a
+	// Number rounds past 2^53, where `--jobs 18446744073709551615` would print `...552000`.
 	const ceiling = cpu_topology().logical * MAX_WORKERS_PER_LOGICAL_CPU;
 	if (requested > BigInt(ceiling)) {
 		eprint(`warning: --jobs ${requested} exceeds this machine's ceiling; using ${ceiling}\n`);
@@ -1335,9 +1335,9 @@ function clamp_worker_count(requested) {
  * Work is claimed dynamically rather than partitioned up front: every worker
  * takes the next unclaimed index off one shared counter, so a slow file holds
  * up only itself. That mirrors the native pool's claim-by-index design, and for
- * the same reason — a static split strands whole workers behind one large file.
+ * the same reason - a static split strands whole workers behind one large file.
  *
- * A pool that cannot be brought up at all falls back to this thread — whether
+ * A pool that cannot be brought up at all falls back to this thread - whether
  * `new Worker` refused, or every worker died before claiming a file (a torn
  * install whose worker-side import or init rejects: construction succeeds and
  * the death arrives as an `error` event). A worker that dies mid-run does not:
@@ -1345,21 +1345,21 @@ function clamp_worker_count(requested) {
  * because turning one worker's death into a silent "unchanged" would report a
  * clean run over files nobody formatted. A dying worker still posts what it
  * finished (see `run_format_worker`), so "unfilled" means genuinely unformatted
- * rather than "claimed by the worker that died" — and a death that left nothing
+ * rather than "claimed by the worker that died" - and a death that left nothing
  * unfilled (one that died before claiming, while the others drained the list) only
  * narrowed the pool, which is a warning, as a refused spawn is: the native rule is
  * that a thread the OS will not give narrows the pool and never fails the run.
  *
- * Returns `{outcomes, on_main_thread}` — the latter true when the pool never ran and
+ * Returns `{outcomes, on_main_thread}` - the latter true when the pool never ran and
  * this thread formatted everything, the one case a main-thread stack overflow among
  * the outcomes can still be retried on a worker's larger stack.
  */
 async function format_files_parallel(files, check, jobs) {
 	const outcomes = new Array(files.length);
-	// one Int32 the workers bump with Atomics — the whole hand-off, since the
+	// one Int32 the workers bump with Atomics - the whole hand-off, since the
 	// file list itself never changes once discovery is done
 	const cursor = new Int32Array(new SharedArrayBuffer(4));
-	// Every worker gets the identical payload — the cursor is what makes them
+	// Every worker gets the identical payload - the cursor is what makes them
 	// take different work. `wasm_module` is `undefined` on the N-API path, which
 	// is exactly the signal a worker reads to load `./index.js` instead of the
 	// wasm `./worker` entry.
@@ -1376,7 +1376,7 @@ async function format_files_parallel(files, check, jobs) {
 		} catch (error) {
 			// A worker starts claiming the moment it is constructed, so once ANY
 			// came up, falling back to this thread would re-format files that are
-			// already done — reporting them "unchanged" when they changed. A
+			// already done - reporting them "unchanged" when they changed. A
 			// narrower pool is not a problem: the cursor is shared, so however few
 			// workers exist between them drain the whole list.
 			if (workers.length > 0) {
@@ -1412,7 +1412,7 @@ async function format_files_parallel(files, check, jobs) {
 		)
 	);
 
-	// The pool came up and then every worker died before claiming anything — the
+	// The pool came up and then every worker died before claiming anything - the
 	// cursor never moved, so no file was touched. This thread is the floor under the
 	// pool here as it is under a refused spawn (the native `spawn_pool`'s callers
 	// drain on the calling thread when it comes up empty); the sweep below would
@@ -1421,7 +1421,7 @@ async function format_files_parallel(files, check, jobs) {
 	// honest answer.
 	if (Atomics.load(cursor, 0) === 0) {
 		// one reason per distinct death, as the native `could not start format workers`
-		// warning carries its error — a pool of identical failures says it once
+		// warning carries its error - a pool of identical failures says it once
 		const why = worker_errors.length > 0 ? ` (${[...new Set(worker_errors)].join('; ')})` : '';
 		eprint(`warning: no format worker ran${why}; formatting on one thread\n`);
 		return { outcomes: format_files(files, check), on_main_thread: true };
@@ -1453,24 +1453,24 @@ async function format_files_parallel(files, check, jobs) {
 /**
  * The worker role: claim indices off the shared cursor until the list is
  * exhausted, then report every outcome in one message. Batching the report
- * keeps the message count at one per worker instead of one per file — the
+ * keeps the message count at one per worker instead of one per file - the
  * results are tiny and the main thread has nothing to do with them until every
  * worker is done.
  *
  * The `finally` is what makes batching free of its usual cost. Reporting only
  * at the end would mean a worker that dies mid-run loses the files it *did*
  * finish along with the ones it didn't, and in place-formatting mode those were
- * already written — the run would claim a file wasn't formatted when it was on
+ * already written - the run would claim a file wasn't formatted when it was on
  * disk. Posting on the way out of the throw keeps the accounting honest without
  * a per-file message: the send is enqueued before the exception propagates, so
  * the parent gets the partial batch and only then the `error` event (verified
  * on Node and Bun; the package test pins the ordering by spawning this file as
  * a worker with a cursor `Atomics.add` rejects). A termination this `finally`
- * never runs — a heap OOM, a kill — still loses the batch, and there the
+ * never runs - a heap OOM, a kill - still loses the batch, and there the
  * conservative over-report is the right answer anyway. (A Node worker carries its
- * own old-gen cap, 2048 MiB, whether or not `resourceLimits` is passed — the pool
+ * own old-gen cap, 2048 MiB, whether or not `resourceLimits` is passed - the pool
  * passes `stackSizeMb` alone and Node fills the rest with those same defaults, so
- * it neither sets nor moves the heap limit — and exceeding it arrives as an
+ * it neither sets nor moves the heap limit - and exceeding it arrives as an
  * `ERR_WORKER_OUT_OF_MEMORY` `error` event rather than killing the process. The
  * parent survives it; the batch does not, since the worker is terminated before
  * the `finally` can post.)
@@ -1494,7 +1494,7 @@ function run_parse({ values, positionals }, PARSERS) {
 	// --source-type is validated upfront (exit 2) like the native CLI; it only
 	// affects the TypeScript parser (svelte is always a module, css has no goal).
 	const source_type = resolve_source_type(values.source_type);
-	// The parser is settled — and `--source-type` graded against it — before the input
+	// The parser is settled - and `--source-type` graded against it - before the input
 	// is read, whichever arm picks it, as the native `InputArgs::parser_type` orders it: a
 	// `--stdin` this turns away never waits on its writer, and a file arm's refusal does
 	// not turn on whether the file exists. Precedence mirrors it too: --content > --stdin
@@ -1566,12 +1566,12 @@ function run_parse({ values, positionals }, PARSERS) {
 	// exactly what `JSON.stringify` escapes. The package test pins the equality on both
 	// bins, `--pretty`'s tab indent included. --locations adds per-node `loc` (svelte also
 	// `name_loc`) through the facade's `{locations: true}`, which the decoder builds in the
-	// loc wire's key order (`loc` after `end`, `name_loc` after `name`) — so it is the native
+	// loc wire's key order (`loc` after `end`, `name_loc` after `name`) - so it is the native
 	// CLI's `--locations` wire byte for byte too, whose `loc` its Rust emitter writes;
 	// orthogonal to --source-type (the source type drives the TS parser), so they compose.
 	// The engine call and the serialization are caught apart: a throw out of the first is the
 	// engine's (or the input's), one out of the second is this process's own JS failing on a
-	// tree the engine produced fine — reported as the engine's, it would blame the input.
+	// tree the engine produced fine - reported as the engine's, it would blame the input.
 	let result;
 	try {
 		result = PARSERS[parser](
@@ -1616,7 +1616,7 @@ function stringify_tree(tree, pretty) {
 /**
  * `JSON.stringify`'s output for a parse tree, written from an explicit stack: each primitive and
  * each key through `JSON.stringify` itself (its escapes, its number spellings, `null` for a
- * non-finite number), the brackets, separators and — for `pretty` — the newlines and tab indents
+ * non-finite number), the brackets, separators and - for `pretty` - the newlines and tab indents
  * here, as `JSON.stringify(tree, null, '\t')` lays them out. An object's keys are its
  * `Object.keys` order, the order `JSON.stringify` walks; a key whose value `JSON.stringify` drops
  * (`undefined`, a function, a symbol) is dropped, and such an array item reads `null`. A parse
@@ -1680,14 +1680,14 @@ function stringify_iteratively(tree, pretty) {
 }
 
 /**
- * `tsv strip` — the type strip on one input, mirroring the native `StripCommand`: every
+ * `tsv strip` - the type strip on one input, mirroring the native `StripCommand`: every
  * argument graded before anything is read (a path beside `--content` / `--stdin` or
  * `--source-type`, a directory, an extension the strip does not take, a `--source-type`
  * naming neither goal), then the input by `--content` >
  * `--stdin` > file precedence, then the facade's `strip_typescript`, whose result
- * object this turns into the native exit codes and lines — the code to stdout verbatim
+ * object this turns into the native exit codes and lines - the code to stdout verbatim
  * (nothing with `--check`), a parse error as `Parse error:` exit 2, a refusal as
- * `Error: cannot strip …` exit 1. What the facade throws (the size cap, an engine
+ * `Error: cannot strip ...` exit 1. What the facade throws (the size cap, an engine
  * failure) is `single_input_failure`'s, exit 2. Usage errors exit 2.
  */
 function run_strip({ values, positionals }) {
@@ -1757,7 +1757,7 @@ function run_strip({ values, positionals }) {
 }
 
 /**
- * The line `parse` dies with when serializing a tree the engine returned throws — never the
+ * The line `parse` dies with when serializing a tree the engine returned throws - never the
  * input's fault, and never the engine's (an output past the JS engine's string length, say;
  * depth is no such failure, `stringify_tree` serializing any tree the engine returns). Exit 2,
  * trouble running the command: the input parsed, so the verdict code 1 would misreport it.
@@ -1772,18 +1772,18 @@ function serialization_failure(error) {
  * Sync is the requirement: `process.stdout.write` is async on pipes, so a
  * `process.exit` right after it truncates output. But a bare
  * `writeFileSync(fd, text)` is only safe while the fd stays BLOCKING, and this
- * CLI takes that away from itself — spawning the worker pool initializes the
+ * CLI takes that away from itself - spawning the worker pool initializes the
  * parent's `process.stdout`/`stderr` (the workers' stdio is piped through it),
  * which flips the fd to non-blocking. A full pipe then makes the very next
  * write throw `EAGAIN`, which nothing caught: `tsv format .` into `head`,
  * `less`, `grep` or a CI log collector died with a Node stack trace and a
- * half-written path, AFTER having already rewritten files on disk — so the
+ * half-written path, AFTER having already rewritten files on disk - so the
  * report of what changed was lost while the changes were not. Only large trees
  * hit it, because only they spawn workers and only they fill a pipe.
  *
  * So: loop over `writeSync`, honor partial writes, sleep 1 ms and retry on
  * `EAGAIN` (a spin would burn a core against a consumer as slow as a human
- * scrolling `less`), and go quiet on `EPIPE` — the consumer closed, which is
+ * scrolling `less`), and go quiet on `EPIPE` - the consumer closed, which is
  * what `| head` is, and the conventional answer there is to stop, not to
  * throw.
  */
@@ -1809,9 +1809,9 @@ function write_fd(fd, text) {
 	}
 }
 
-/** Any other write error — a full disk — aborts loudly, as the native `cli::out`
+/** Any other write error - a full disk - aborts loudly, as the native `cli::out`
  * panics: the message on stderr, then the exit status of the shipped binary's abort
- * (`panic = "abort"`, SIGABRT, 134) and never a verdict code — an uncaught throw
+ * (`panic = "abort"`, SIGABRT, 134) and never a verdict code - an uncaught throw
  * exited 1 here, which reads as `--check`'s would-change. The message is a
  * best-effort write, since stderr may be the fd that failed. */
 function fail_write(fd, error) {
@@ -1833,7 +1833,7 @@ function eprint(text) {
 	write_fd(2, text);
 }
 
-/** Print `message` as one stderr line and exit with `code` — the shape every
+/** Print `message` as one stderr line and exit with `code` - the shape every
  * argument refusal and single-input failure takes, mirroring the native
  * `cli::out::exit_with_error`. The message is printed verbatim (the caller spells
  * its own `Error:` / `Parse error:` prefix, as the native command does). */
@@ -1848,7 +1848,7 @@ function exit_argh(output) {
 	exit_with_error(2, `${output}\nRun tsv --help for more information.`);
 }
 
-/** Read all of stdin, exiting 2 on failure — a read error, in every command, as the
+/** Read all of stdin, exiting 2 on failure - a read error, in every command, as the
  * native CLI exits. */
 function read_stdin() {
 	try {
@@ -1861,7 +1861,7 @@ function read_stdin() {
 /** Read `fd` to EOF, waiting out `EAGAIN` as `write_fd` does. Whether fd 0 blocks
  * belongs to the open file description this process shares with its parent, and a
  * Node parent that opens its own piped `process.stdin` flips it to non-blocking
- * under the child — where `readFileSync(0)` throws the moment the pipe is
+ * under the child - where `readFileSync(0)` throws the moment the pipe is
  * momentarily empty, reporting a slow writer as a read error. The same rule the
  * native `Input::from_stdin` holds. */
 function read_fd_to_end(fd) {
@@ -1888,13 +1888,13 @@ function read_fd_to_end(fd) {
 }
 
 /**
- * Decode source bytes as **strict** UTF-8, mirroring Rust's `read_to_string`
- * — which is what the native CLI reads every file and stdin with, and which
+ * Decode source bytes as **strict** UTF-8, mirroring Rust's `read_to_string`,
+ * which is what the native CLI reads every file and stdin with, and which
  * REFUSES invalid bytes rather than repairing them.
  *
  * Node's `readFileSync(path, 'utf-8')` does the opposite: it substitutes
  * U+FFFD for every invalid sequence and hands back a string that looks fine.
- * On the format path that is not a wrong message, it is DATA LOSS — a `.ts`
+ * On the format path that is not a wrong message, it is DATA LOSS - a `.ts`
  * file holding one stray byte inside a string literal still parses after the
  * substitution, so the formatter writes the repaired text back over the
  * author's file and reports `1 formatted`, exit 0, where the native CLI
@@ -1918,18 +1918,18 @@ function decode_source(buf) {
 	}
 }
 
-/** Read an ignore file: its content, or `undefined` — silently for ENOENT (missing,
+/** Read an ignore file: its content, or `undefined` - silently for ENOENT (missing,
  * or raced away after the listing), with a non-fatal warning for any other failure,
  * so a present-but-unreadable file is never silently dropped. Which file a
  * directory's override layer is read from was decided by PRESENCE before this read
  * (`override_layer_content`), so an unreadable `.formatignore` still shadows its sibling. **Strict UTF-8** (`decode_source`) to match
- * Rust's `read_to_string` — Node's `readFileSync(path, 'utf-8')` would lossily
+ * Rust's `read_to_string` - Node's `readFileSync(path, 'utf-8')` would lossily
  * replace invalid bytes, silently applying a mangled ignore file the native CLI
- * drops — and, for invalid UTF-8, the same failure text, so that warning reads
+ * drops - and, for invalid UTF-8, the same failure text, so that warning reads
  * identically on both bins (the native one interpolates the `read_to_string` error,
  * whose wording `decode_source` reproduces). Any OTHER read failure carries each
- * runtime's own wording (`EACCES: permission denied, open '…'` here, `Permission
- * denied (os error 13)` natively), as the traversal errors do — the parity
+ * runtime's own wording (`EACCES: permission denied, open '...'` here, `Permission
+ * denied (os error 13)` natively), as the traversal errors do - the parity
  * contract covers the decision, not those texts. Mirrors the native
  * `read_ignore_file`. */
 function read_ignore_file(path, warnings) {
@@ -1947,9 +1947,9 @@ function read_ignore_file(path, warnings) {
 /**
  * A filesystem error's text beside a path the diagnostic already names: Node's own
  * message with the `, open '<path>'` / `, scandir '<path>'` tail it appends taken off,
- * since that path is the one the line spells (quoted) already — the code and
+ * since that path is the one the line spells (quoted) already - the code and
  * description stay (`EACCES: permission denied`), this runtime's wording as sanctioned
- * (docs/cli.md §Multi-File Formatting). One strip for every such line, so the unreadable
+ * (docs/cli.md#multi-file-formatting). One strip for every such line, so the unreadable
  * ignore file and the unreadable directory read alike.
  */
 function runtime_error_text(error) {
@@ -1957,7 +1957,7 @@ function runtime_error_text(error) {
 }
 
 /** Whether `path` names an ignore file: a regular file, reached through a symlink
- * the way reading it is — a directory of that name holds no rules (reading it would
+ * the way reading it is - a directory of that name holds no rules (reading it would
  * fail with EISDIR and warn about rules that were never there), and a dangling link
  * is absent. The one presence rule both walks apply, mirroring the native
  * `is_ignore_file`: the ancestor preload probes with it, and the descent asks it of
@@ -1971,9 +1971,9 @@ function is_ignore_file(path) {
 }
 
 /** How an in-tree `.gitignore` is present, by git's rule rather than `is_ignore_file`'s:
- * `'symlink'` for a symbolic link — git does not follow one in a working tree and applies
+ * `'symlink'` for a symbolic link - git does not follow one in a working tree and applies
  * none of its rules, so the walk warns and treats it as a file whose rules could not be
- * read — `'file'` for a regular file, and `'absent'` otherwise. Asked without following
+ * read - `'file'` for a regular file, and `'absent'` otherwise. Asked without following
  * the link; a listing's own entry type answers the same question for the descent. Mirrors
  * the native `GitignorePresence`. */
 function gitignore_presence(path) {
@@ -1987,7 +1987,7 @@ function gitignore_presence(path) {
 }
 
 /** The nearest ancestor of `start` (inclusive) holding a `.git` entry (dir or
- * file) — the repo root — or null if there is no git tree above `start`.
+ * file) - the repo root - or null if there is no git tree above `start`.
  * Mirrors the native `find_repo_root`. */
 function find_repo_root(start) {
 	let dir = start;
@@ -2020,7 +2020,7 @@ function rel_under(format_root, abs) {
 	const rel = path_relative(format_root, abs);
 	if (rel === '') return '';
 	if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return null;
-	// `path.relative` hands back a normalized path — no `.` or empty component — so
+	// `path.relative` hands back a normalized path - no `.` or empty component - so
 	// the split alone spells it; the split is the platform's (`\` is a filename byte on
 	// posix, and a file named `a\b.ts` must reach the matcher as one segment, as it does
 	// on the native CLI). `path_components` is the other normalizer here, for ORDER,
@@ -2047,7 +2047,7 @@ function ancestor_chain(format_root, leaf) {
 /**
  * Expand files and directories into a sorted, deduplicated list of files to
  * format, mirroring the native `discover_files`: root args are validated
- * upfront (any bad one fails the run with exit 2 — one that resolves to neither
+ * upfront (any bad one fails the run with exit 2 - one that resolves to neither
  * a file nor a directory, or a *file* whose extension tsv doesn't format),
  * a named file or directory is bounded by the ignore files alone (one a rule excludes
  * is skipped, with the warning `excluded_argument_warning` calls for, and
@@ -2091,7 +2091,7 @@ function discover_files(paths) {
 	try {
 		cwd = realpathSync(process.cwd());
 	} catch {
-		// left null — see collect_root
+		// left null - see collect_root
 	}
 
 	let files = [];
@@ -2144,7 +2144,7 @@ function discover_files(paths) {
 	}
 	// both channels sorted and deduped, as the native `discover_into` does: overlapping
 	// roots re-walk the shared subtree, so the same unreadable path or pruned directory
-	// would otherwise report twice — and count twice in the summary's error total
+	// would otherwise report twice - and count twice in the summary's error total
 	return {
 		files,
 		errors: sort_dedup(errors),
@@ -2154,7 +2154,7 @@ function discover_files(paths) {
 }
 
 /** Whether two of `paths` can yield the same file, which is when the canonical dedup
- * above must run — mirroring the native `roots_can_overlap`: a file argument among
+ * above must run - mirroring the native `roots_can_overlap`: a file argument among
  * them (it can repeat, or sit under a directory root), or one canonical directory
  * root an ancestor-or-self of another. Disjoint roots can't share a file (the walk
  * follows no symlink), so `tsv format src lib` pays one `realpathSync` per root, not
@@ -2176,7 +2176,7 @@ function roots_can_overlap(paths, stats) {
 
 /** `lines` sorted with exact duplicates removed (the strings are byte-identical only
  * for the same underlying failure, so this collapses repeats without hiding a
- * distinct one), in the order the native `Vec<String>` sort gives — code points
+ * distinct one), in the order the native `Vec<String>` sort gives - code points
  * (`compare_code_points`), which a plain `sort()` is not. */
 function sort_dedup(lines) {
 	lines.sort(compare_code_points);
@@ -2184,14 +2184,14 @@ function sort_dedup(lines) {
 }
 
 /**
- * String order by code point — the order UTF-8 bytes sort in, which is what the
+ * String order by code point - the order UTF-8 bytes sort in, which is what the
  * native bin sorts paths and diagnostics by (`path_sort_key`, `Vec<String>`). JS's
  * own `<` compares UTF-16 code units, and the two disagree exactly where a surrogate
  * meets a unit at or above U+E000: an astral-plane character (U+10000 and up, two
  * units from U+D800) sorts above every BMP one by code point but below U+E000..U+FFFF
- * by unit — so `😀.ts` would list ahead of `０.ts` here and behind it natively. At the
- * first unit the two strings differ on, `codePointAt` reads the whole character a
- * surrogate pair encodes (a lone surrogate reads as itself, which is also what its
+ * by unit - so a name starting U+1F600 (an emoji) would list ahead of one starting
+ * U+FF10 (a fullwidth digit) here and behind it natively. At the first unit the two
+ * strings differ on, `codePointAt` reads the whole character a surrogate pair encodes (a lone surrogate reads as itself, which is also what its
  * WTF-8 bytes sort as), and a shared prefix sorts first, as its bytes do.
  */
 function compare_code_points(a, b) {
@@ -2202,8 +2202,8 @@ function compare_code_points(a, b) {
 	return a.length - b.length;
 }
 
-/** `paths` as one newline-terminated block — the shape both bulk stdout writes
- * take, so a listing and a changed-path report cannot drift apart — each line one
+/** `paths` as one newline-terminated block - the shape both bulk stdout writes
+ * take, so a listing and a changed-path report cannot drift apart - each line one
  * path as `quote_path` spells it. */
 function join_lines(paths) {
 	let block = '';
@@ -2212,15 +2212,15 @@ function join_lines(paths) {
 }
 
 /**
- * A path as a diagnostic or a listing spells it — `tsv_discover::quote_path`, restated
+ * A path as a diagnostic or a listing spells it - `tsv_discover::quote_path`, restated
  * by hand (as `clamp_worker_count` is) for the paths cli.js names itself; the warnings
  * the binding builds arrive quoted already. Verbatim, unless the path holds a control
- * character (U+0000–U+001F, U+007F) or a double quote, in which case the whole path is
+ * character (U+0000-U+001F, U+007F) or a double quote, in which case the whole path is
  * wrapped in double quotes and C-escaped the way git prints such a path under
  * `core.quotePath=false`: `\a` `\b` `\t` `\n` `\v` `\f` `\r` `\"` `\\` by name, any
  * other control character as three octal digits, everything else as itself. A backslash
- * escapes inside a quoted path but never triggers the quoting — every Windows path holds
- * one — so a quoted path unquotes as git's does and a plain path prints as it is. One
+ * escapes inside a quoted path but never triggers the quoting - every Windows path holds
+ * one - so a quoted path unquotes as git's does and a plain path prints as it is. One
  * rule so a warning naming a path stays one line and a `--list` line stays readable by
  * whatever reads `git ls-files`: a line beginning with `"` is quoted, any other names
  * the file exactly. Over code units, which agrees with the native bytes on every
@@ -2271,19 +2271,19 @@ function quote_path(path) {
  * share: `.formatignore` whenever present (every level, in or out of a repo);
  * inside a repo, a `.prettierignore` is the drop-in fallback at every level
  * (hierarchical, like `.formatignore`), used solely when no *sibling*
- * `.formatignore` is present. Precedence is by PRESENCE, not readability — a
+ * `.formatignore` is present. Precedence is by PRESENCE, not readability - a
  * present-but-unreadable `.formatignore` still shadows: read_ignore_file warns and
  * yields no rules rather than silently falling through to `.prettierignore`.
  *
  * A shadowed `.prettierignore` is warned about here too (decision + text from
  * Rust, single source of truth with the native CLI), at whichever directory the
- * shadow sits — the ancestor preload and the descent both reach this, so the
+ * shadow sits - the ancestor preload and the descent both reach this, so the
  * warning fires whether the shadowing directory is walked or only preloaded. One
  * statement of the ladder, mirroring the native `override_layer_content`; the two
  * callers differ only in how presence was learned (a listing, or an `is_ignore_file` probe).
  *
- * `dir` is the directory's ABSOLUTE path — an ancestor as preloaded, a walked
- * directory as `collect_recursive`'s `dir_abs` — never an argument spelling: the one
+ * `dir` is the directory's ABSOLUTE path - an ancestor as preloaded, a walked
+ * directory as `collect_recursive`'s `dir_abs` - never an argument spelling: the one
  * spelling its ignore files are read by and its diagnostics name it by, whichever root
  * or spelling reached it, so overlapping roots (`tsv format . sub`, `tsv format . ./`)
  * report one warning rather than one per spelling. Mirrors the native `override_layer_content`.
@@ -2317,7 +2317,7 @@ function override_layer_content(
 }
 
 /** Push a `override_layer_content` layer onto `stack` at `anchor`, as the file it was read
- * from — the file a warning about one of its rules names. Mirrors the native
+ * from - the file a warning about one of its rules names. Mirrors the native
  * `OverrideLayer::push_onto`. */
 function push_override_layer(stack, anchor, layer) {
 	if (layer.prettierignore) stack.push_prettierignore(anchor, layer.content);
@@ -2325,9 +2325,9 @@ function push_override_layer(stack, anchor, layer) {
 }
 
 /**
- * Load `stack` with the ignore layers of `dirs` — a directory root's ancestors, from
+ * Load `stack` with the ignore layers of `dirs` - a directory root's ancestors, from
  * `format_root` down to its parent (`collect_root`), reading nothing inside one a rule
- * excludes (`push_dir_layers`), which puts the root out of scope — returning whether the
+ * excludes (`push_dir_layers`), which puts the root out of scope - returning whether the
  * build-output heuristic is still on below them (no `.gitignore` among them was read).
  * Mirrors the native `preload_ancestors`.
  */
@@ -2342,11 +2342,11 @@ function preload_ancestors(stack, dirs, format_root, warnings) {
 }
 
 /**
- * Push the ignore layers of `dir` — a directory no listing is held for — onto `stack`,
+ * Push the ignore layers of `dir` - a directory no listing is held for - onto `stack`,
  * anchored relative to `format_root`, returning which layers it pushed, or `null`,
  * reading nothing, when a rule in the layers already pushed excludes `dir`, itself or
  * through an ancestor: the walk prunes such a directory without listing it, so it never
- * reads — nor warns about — the ignore files inside, and a named file's quiet skip
+ * reads - nor warns about - the ignore files inside, and a named file's quiet skip
  * depends on that. The one preload a named path gets, for a directory root's ancestors
  * (`preload_ancestors`) and for each directory a file argument's scope moves into
  * (`enter_file_scope`); `stack` must already hold what this pushed for every ancestor of
@@ -2365,12 +2365,12 @@ function push_dir_layers(stack, dir, format_root, warnings) {
 }
 
 /**
- * Which of one directory's ignore files are there, probed a file at a time — what a
+ * Which of one directory's ignore files are there, probed a file at a time - what a
  * directory no listing is held for costs. `.formatignore` and `.prettierignore` take the
  * descent's own rule (is_ignore_file), `.gitignore` git's (gitignore_presence).
  *
  * Outside a repo `.prettierignore` is left false unprobed: nothing reads it there but the
- * target root's heads-up, which only the descent raises — and outside a repo the format
+ * target root's heads-up, which only the descent raises - and outside a repo the format
  * root is the FILESYSTEM root, so an ancestor chain is long enough that a stat per level
  * is worth not paying. Mirrors the native `IgnorePresence::probe`.
  * @returns {{formatignore: boolean, prettierignore: boolean, gitignore: string}}
@@ -2384,19 +2384,19 @@ function probe_ignore_presence(dir, in_repo) {
 }
 
 /**
- * Push one directory's ignore layers onto `stack` at `anchor`, returning which it pushed
- * — the single statement of the ladder both walks run, so a preload and a descent cannot
+ * Push one directory's ignore layers onto `stack` at `anchor`, returning which it pushed:
+ * the single statement of the ladder both walks run, so a preload and a descent cannot
  * drift on it.
  *
  * The override layer first (override_layer_content, which also warns about a `.prettierignore` its
  * sibling shadows), then the `.gitignore`, which pushes only from a regular file: a
  * symlinked one git does not follow and an unreadable one has no rules to apply, so both
- * warn and push nothing — leaving the build-output heuristic on for the subtree, which
+ * warn and push nothing - leaving the build-output heuristic on for the subtree, which
  * the warning is what makes visible. Nothing here is gated on `in_repo` beyond what
  * override_layer_content gates itself: outside a repo `presence.gitignore` is already
  * `'absent'`, by the rule each caller read it with.
  *
- * `dir` is the directory's ABSOLUTE path — the one spelling its ignore files are read by
+ * `dir` is the directory's ABSOLUTE path - the one spelling its ignore files are read by
  * and every ignore-file diagnostic names it by, whichever root or argument spelling
  * reached it (see override_layer_content). Mirrors the native `push_layers`.
  * @returns {{overrides: boolean, gitignore: boolean}}
@@ -2415,7 +2415,7 @@ function push_layers(stack, dir, anchor, in_repo, presence, warnings) {
 		push_override_layer(stack, anchor, layer);
 		pushed.overrides = true;
 	}
-	// the path is built only in the two arms that need it — most directories have no
+	// the path is built only in the two arms that need it - most directories have no
 	// `.gitignore`, and outside a repo none is ever read
 	if (presence.gitignore === 'symlink') {
 		warnings.push(stack.gitignore_symlink_warning(join(dir, GITIGNORE_FILE)));
@@ -2429,7 +2429,7 @@ function push_layers(stack, dir, anchor, in_repo, presence, warnings) {
 	return pushed;
 }
 
-/** Take back off `stack` what one `push_layers` put on it — a traversal unwinding out of
+/** Take back off `stack` what one `push_layers` put on it - a traversal unwinding out of
  * a directory, or a file scope popping back to a shallower one. `pushed` may be the
  * `null` `push_dir_layers` returns for a directory a rule excludes, which pushed nothing.
  * Mirrors the native `PushedLayers::pop_from`. */
@@ -2439,7 +2439,7 @@ function pop_layers(stack, pushed) {
 }
 
 /**
- * A named path made absolute: canonicalized, or — when it will not canonicalize —
+ * A named path made absolute: canonicalized, or (when it will not canonicalize)
  * resolved lexically as the native `absolutize` does (`resolve` settles `.` and `..`, and
  * asks the process for no cwd: an absolute path needs none, and a relative one is joined
  * onto the `cwd` already held). `null` is a relative path with no working directory to
@@ -2472,19 +2472,19 @@ function absolute_named_path(path, cwd) {
 /** A path's own name and the parent it sits in, as Rust's `Path::file_name` and
  * `Path::parent` read them: trailing separators and `.` steps drop (so `sub/.` names
  * `sub`), a bare name's parent is `''` (the working directory), and a path with no
- * name of its own — `.`, `..`, a root, a drive — is `null`. */
+ * name of its own - `.`, `..`, a root, a drive - is `null`. */
 function lexical_split(path) {
 	const raw = split_path_components(path);
 	let end = raw.length;
 	while (end > 0 && (raw[end - 1] === '' || raw[end - 1] === '.')) end--;
 	if (end === 0) return null;
 	const name = raw[end - 1];
-	// a drive letter alone (`C:`, `C:\`) has no name of its own — on Windows, where the
+	// a drive letter alone (`C:`, `C:\`) has no name of its own - on Windows, where the
 	// separator split reads it as one component; on posix `a:` is a name like any other
 	if (name === '..' || (sep === '\\' && /^[A-Za-z]:$/.test(name))) return null;
 	const parent_parts = raw.slice(0, end - 1);
 	if (parent_parts.length === 0) {
-		// a drive-relative `C:x` sits in `C:`, the drive's current directory — which is
+		// a drive-relative `C:x` sits in `C:`, the drive's current directory - which is
 		// what Rust's `canonicalize` of that parent resolves to as well
 		const drive = sep === '\\' ? /^([A-Za-z]:)(.+)$/.exec(name) : null;
 		return drive === null ? { parent: '', name } : { parent: drive[1], name: drive[2] };
@@ -2500,8 +2500,8 @@ function lexical_split(path) {
 }
 
 /**
- * The format root above `dir` — `{path, in_repo}`: inside a git repo the repo root (a
- * hard stop — nothing above it is read), where `.gitignore` is consulted and a warning
+ * The format root above `dir` - `{path, in_repo}`: inside a git repo the repo root (a
+ * hard stop - nothing above it is read), where `.gitignore` is consulted and a warning
  * names a path relative to it; outside one the filesystem root (so an ancestor
  * `.formatignore` is honored), where `.gitignore` is not consulted and a warning names a
  * path absolutely. One value for the two facts, read off it (`in_repo`, `loose_root_of`)
@@ -2519,8 +2519,8 @@ function same_format_root(a, b) {
 	return a !== null && b !== null && a.path === b.path && a.in_repo === b.in_repo;
 }
 
-/** The format root's display path where a warning names a path absolutely — outside a
- * git repo, where the root is the filesystem root — and `undefined` inside one. Mirrors
+/** The format root's display path where a warning names a path absolutely - outside a
+ * git repo, where the root is the filesystem root - and `undefined` inside one. Mirrors
  * the native `FormatRoot::loose_root`. */
 function loose_root_of(format_root) {
 	return format_root.in_repo ? undefined : format_root.path;
@@ -2529,8 +2529,8 @@ function loose_root_of(format_root) {
 /**
  * The ignore scope file arguments are graded in: the layers from a format root down
  * through the directory the latest file argument sat in. Each argument moves it to its
- * own directory (`enter_file_scope`) — popping back to the two directories' common
- * ancestor and pushing down — so an ignore file above many named files is read and parsed
+ * own directory (`enter_file_scope`) - popping back to the two directories' common
+ * ancestor and pushing down - so an ignore file above many named files is read and parsed
  * once, and none inside a directory a rule excludes is read at all (`push_dir_layers`,
  * whose `null` a directory's `pushed` holds then, as does every one below it). The caller
  * frees it (`free_file_scope`). Mirrors the native `FileScope`.
@@ -2577,9 +2577,9 @@ function free_file_scope(scope) {
 }
 
 /**
- * One file argument: into `files` unless an ignore rule excludes it — through an ancestor
+ * One file argument: into `files` unless an ignore rule excludes it - through an ancestor
  * directory or at the file itself, as it would exclude the file from the walk that
- * reached it — in which case it is skipped, with the warning the rule's file calls for
+ * reached it - in which case it is skipped, with the warning the rule's file calls for
  * (`excluded_argument_warning`, which keeps a `.formatignore` or `.prettierignore` rule's
  * skip quiet). Returns whether a rule excluded it. The safety nets and the build-output
  * heuristic never apply: they prune what a walk discovers, and the caller named this
@@ -2611,7 +2611,7 @@ function collect_file(path, cwd, scope, files, errors, warnings) {
 
 /**
  * Set up the ignore evaluation for one directory `root`, then recurse. Inside a
- * git repo the format root is the repo root (a hard stop — nothing above it is
+ * git repo the format root is the repo root (a hard stop - nothing above it is
  * read, so `--check` is reproducible); outside one it's the filesystem root (so
  * an ancestor `.formatignore` is honored). Preloads the `IgnoreStack` for the
  * ancestor chain from there down: `.formatignore` at each level (and, inside a
@@ -2631,7 +2631,7 @@ function collect_root(root, symlink, cwd, files, errors, warnings) {
 	// never null); '' means `root` *is* the format root
 	const base_rel = rel_under(format_root.path, root_abs) ?? '';
 
-	// preload the ancestors *above* `root` (format root → `root`'s parent). `root`
+	// preload the ancestors *above* `root` (format root -> `root`'s parent). `root`
 	// and everything below reads its own ignore files in collect_recursive from
 	// the listing it already fetches, so an ignore-file-free subtree costs no
 	// speculative opens; `root` is excluded here to avoid reading its ignores
@@ -2644,16 +2644,16 @@ function collect_root(root, symlink, cwd, files, errors, warnings) {
 	);
 
 	// A named root is bounded by the ignore files alone, gated once with the full
-	// ancestor-walking matcher: a root a rule excludes — through an ancestor (`tsv format
-	// build/sub` with a gitignored `build/`) or at itself — puts nothing under it in
+	// ancestor-walking matcher: a root a rule excludes - through an ancestor (`tsv format
+	// build/sub` with a gitignored `build/`) or at itself - puts nothing under it in
 	// scope, and the run says so. The recursion's leaf-only query (is_ignored_leaf, inside
 	// classify_dir/should_format_file) is exact only once an entry's ancestors are
 	// cleared, which this gate also secures for `root`. The safety nets and the
 	// build-output heuristic grade neither the root nor its ancestors, in either regime:
 	// they prune what a walk discovers, and the caller named this directory. A symlink to
-	// a directory is walked as one but graded by the matcher as git grades it — a link,
+	// a directory is walked as one but graded by the matcher as git grades it - a link,
 	// which a directory-only rule (`foo/`) does not match and a warning's re-include names
-	// as a file (`!/foo`) — and one a rule excludes counts as an excluded FILE argument
+	// as a file (`!/foo`) - and one a rule excludes counts as an excluded FILE argument
 	// (the returned boolean), since it was graded as one. Mirrors the native collect_root.
 	const matcher_dir = !symlink;
 	if (stack.is_ignored(base_rel, matcher_dir)) {
@@ -2683,7 +2683,7 @@ function collect_root(root, symlink, cwd, files, errors, warnings) {
 	// freed deterministically (both exits) rather than left to GC: a wasm-backed
 	// handle finalized after a trap-triggered `reinstantiate` would hold a
 	// pointer into the discarded instance, and the registry's guard then leaks
-	// it — freeing here keeps discovery handle-clean before formatting can trap.
+	// it - freeing here keeps discovery handle-clean before formatting can trap.
 	// (A throw out of discovery aborts the run before any format call, so no
 	// leaked registration can ever meet a reinstantiated engine.)
 	free_ignore_stack(stack);
@@ -2691,14 +2691,14 @@ function collect_root(root, symlink, cwd, files, errors, warnings) {
 }
 
 /** A path's components, split on either separator spelling where the platform
- * has two. `\` is a legal filename byte on posix, so it counts only on Windows
- * — mirroring Rust's `is_sep_byte`. */
+ * has two. `\` is a legal filename byte on posix, so it counts only on Windows,
+ * mirroring Rust's `is_sep_byte`. */
 function split_path_components(path) {
 	return sep === '\\' ? path.split(/[/\\]/) : path.split('/');
 }
 
 /** Does `path` already end in a separator? Same platform rule as
- * `split_path_components` — the `PathBuf::push` test for whether a separator
+ * `split_path_components` - the `PathBuf::push` test for whether a separator
  * must be inserted. */
 function ends_with_sep(path) {
 	return path.endsWith('/') || (sep === '\\' && path.endsWith('\\'));
@@ -2707,7 +2707,7 @@ function ends_with_sep(path) {
 /** A path's components spelled as Rust's `Path::components()` yields them: a
  * leading separator is the root component (its own spelling, `/`), a `.`
  * survives only at the head, and every other `.` and empty component (a
- * doubled or trailing separator) is normalized away — so `t//b/y.ts`,
+ * doubled or trailing separator) is normalized away - so `t//b/y.ts`,
  * `t/./b/y.ts` and `t/b/y.ts` are one sequence. What `compare_paths` orders;
  * the emitted paths keep the argument's spelling, this only decides their order.
  * A Windows UNC path's two leading separators fold to one root component where
@@ -2727,7 +2727,7 @@ function path_components(path) {
 	return components;
 }
 
-/** Component-wise path ordering matching the native CLI's `path_sort_key` — a
+/** Component-wise path ordering matching the native CLI's `path_sort_key` - a
  * separator splits components (normalized by `path_components`, so a doubled
  * or `.` step in the argument's spelling moves nothing), each compares by its
  * own spelling (the root as `/`, `.` and `..` as written), and a shorter
@@ -2751,7 +2751,7 @@ function compare_paths(a, b) {
 
 function collect_recursive(
 	dir,
-	// `dir`'s absolute path — the spelling its ignore files are read by and every
+	// `dir`'s absolute path - the spelling its ignore files are read by and every
 	// ignore-file diagnostic names it by (see override_layer_content); `dir` keeps the
 	// argument's spelling for the paths the walk emits
 	dir_abs,
@@ -2769,18 +2769,18 @@ function collect_recursive(
 	const { in_repo } = format_root;
 	// Entry names come back decoded: a name that is not UTF-8 is spelled with U+FFFD, which
 	// names nothing on disk, so such a file reports `read failed` where the native walk
-	// keeps the bytes and formats it (docs/cli.md §Multi-File Formatting, "A non-UTF-8 file
+	// keeps the bytes and formats it (docs/cli.md#multi-file-formatting, "A non-UTF-8 file
 	// NAME"). A deliberate, permanent split: Node hands the bytes back only as Buffers
 	// (`encoding: 'buffer'`), which would have to travel as a second path type from here
 	// through the ignore-file reads, the sort, the canonical-path dedup (`realpathSync`
 	// resolves a Buffer path through its lossy spelling and fails), the worker handoff and
-	// the report — for a name no published repo holds.
+	// the report - for a name no published repo holds.
 	let entries;
 	try {
 		entries = readdirSync(dir, { withFileTypes: true });
 	} catch (error) {
 		// named by the absolute path, as every ignore-file warning names its directory, so
-		// `tsv format t ./t` reports an unreadable `t/locked` once, not once per spelling —
+		// `tsv format t ./t` reports an unreadable `t/locked` once, not once per spelling,
 		// which is also why the tail Node appends comes off (`runtime_error_text`): that
 		// path is the argument's spelling
 		errors.push(`${quote_path(dir_abs)}: read_dir failed: ${runtime_error_text(error)}`);
@@ -2808,11 +2808,11 @@ function collect_recursive(
 		else presence.prettierignore = true;
 	}
 	// the ladder itself is push_layers, shared with the ancestor preload
-	// (push_dir_layers) — this path differs only in having read presence off the listing
+	// (push_dir_layers) - this path differs only in having read presence off the listing
 	// instead of probing for it
 	const pushed = push_layers(stack, dir_abs, dir_rel, in_repo, presence, warnings);
 	// outside a git repo a target-root `.prettierignore` is silently skipped (tsv
-	// reads `.formatignore` there) — warn (decision + text from Rust, single source
+	// reads `.formatignore` there) - warn (decision + text from Rust, single source
 	// of truth with the native CLI), pointing at the rename / `git init` fixes. The
 	// preload raises it for no ancestor, which is why probe_ignore_presence can leave
 	// `prettierignore` unasked outside a repo where this reads it.
@@ -2826,13 +2826,13 @@ function collect_recursive(
 		if (warning !== undefined) warnings.push(warning);
 	}
 	// this dir's own `.gitignore`, if push_layers pushed one, turns the heuristic off for
-	// its children — an unreadable or symlinked one pushes nothing, so the heuristic stays
+	// its children - an unreadable or symlinked one pushes nothing, so the heuristic stays
 	// on for the subtree and the warning it raised is what makes that visible
 	const child_heuristic = heuristic_active && !pushed.gitignore;
 
 	for (const entry of entries) {
 		// PathBuf::push parity: insert the platform separator, and only when the
-		// dir doesn't already end with one — so a trailing-slash root (`tsv
+		// dir doesn't already end with one - so a trailing-slash root (`tsv
 		// format src/`) yields `src/a.ts`, not `src//a.ts`, on either platform.
 		// The separator has to be `sep` rather than a hardcoded `/`: discovered
 		// paths are what the CLI prints and hands to the formatter, and the
@@ -2842,14 +2842,14 @@ function collect_recursive(
 		// `path` relative to the format root, for matching ('' = the format root)
 		const child_rel = dir_rel === '' ? entry.name : `${dir_rel}/${entry.name}`;
 		if (entry.isDirectory()) {
-			// the per-directory prune/descend decision — safety nets, the
-			// build-output heuristic (+ its shadow warning), and the matcher —
+			// the per-directory prune/descend decision (safety nets, the
+			// build-output heuristic and its shadow warning, and the matcher)
 			// lives in `tsv_discover`, shared with the native CLI via the verdict.
 			// The FS walk + layer push/pop stay here.
 			const verdict = stack.classify_dir(child_rel, child_heuristic);
 			if (verdict !== 'descend') {
 				// on `prune_warn` fetch the message from Rust (single source of
-				// truth — the JS CLI never templates it). One warning per pruned dir.
+				// truth - the JS CLI never templates it). One warning per pruned dir.
 				if (verdict === 'prune_warn') {
 					const warning = stack.shadow_warning(child_rel, loose_root_of(format_root));
 					if (warning !== undefined) warnings.push(warning);

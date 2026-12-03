@@ -67,7 +67,9 @@ Outside the macro, the `format` feature also exports **`IgnoreStack`** — a `#[
 ## The npm packages: `@fuzdev/tsv` + platform packages
 
 Staged by `npm run build:napi:packages` (`scripts/build_napi_packages.ts`)
-into `crates/tsv_napi/pkg/` (gitignored):
+into `crates/tsv_napi/pkg/` (gitignored). Every script the loader ships is ASCII, comments
+included (`npm/*.js` / `npm/*.cjs`, held by `scripts/ascii_sources_test.ts`;
+[docs/audits.md §ASCII Scripts](../../docs/audits.md#ascii-scripts-testnode-validateartifacts)):
 
 - **`pkg/napi/` — `@fuzdev/tsv`**, the loader: two entries — the root `npm/index.js` +
   `npm/index.d.ts` (format, strip, imports, `IgnoreStack`) and the `./parse` entry

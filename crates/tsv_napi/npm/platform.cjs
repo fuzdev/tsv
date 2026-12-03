@@ -1,5 +1,5 @@
 /**
- * Platform-triple detection for `@fuzdev/tsv` — the one copy shared by the
+ * Platform-triple detection for `@fuzdev/tsv` - the one copy shared by the
  * loader (`index.js`, which resolves the platform package's addon) and the
  * `tsv` bin dispatcher (`bin.cjs`, which resolves the same package's native
  * CLI binary without loading the addon). CommonJS because the dispatcher is.
@@ -18,7 +18,7 @@ const { readdirSync, readFileSync } = require('node:fs');
 const LIBC_PROBES = {
 	/**
 	 * Whether `/lib` carries a musl loader (`ld-musl-<arch>.so.1`). ~0.08 ms, and
-	 * false on a stock glibc system — which is why it is asked first.
+	 * false on a stock glibc system - which is why it is asked first.
 	 */
 	musl_loader: () => {
 		try {
@@ -31,7 +31,7 @@ const LIBC_PROBES = {
 	 * The libc mapped into THIS process, read from its own memory map (~0.16 ms):
 	 * `'musl'`, `'gnu'`, or `undefined` when neither is mapped (no `/proc`, or a
 	 * statically linked host binary). Exact where the filesystem is only
-	 * suggestive — a glibc system that merely has musl installed carries the
+	 * suggestive - a glibc system that merely has musl installed carries the
 	 * loader but maps glibc.
 	 */
 	mapped_libc: () => {
@@ -47,7 +47,7 @@ const LIBC_PROBES = {
 	},
 	/**
 	 * The glibc version the diagnostic report names, or `undefined`. Costs
-	 * ~1.8 ms — the reason it is asked last rather than first — and is trusted
+	 * ~1.8 ms - the reason it is asked last rather than first - and is trusted
 	 * only POSITIVELY: a runtime may ship no `process.report` at all, or a header
 	 * without the field.
 	 */
@@ -59,7 +59,7 @@ const LIBC_PROBES = {
 };
 
 /**
- * Whether this Linux runs musl (Alpine) — which platform package's `libc` this
+ * Whether this Linux runs musl (Alpine) - which platform package's `libc` this
  * host wants.
  *
  * Three probes, cheapest first, each able to end it:
@@ -67,7 +67,7 @@ const LIBC_PROBES = {
  * 1. No musl loader in `/lib`: a stock glibc system, and the common case. One
  *    readdir, no further questions.
  * 2. The libc actually mapped into this process. Authoritative for either
- *    verdict, and the answer to the case the filesystem cannot settle — a glibc
+ *    verdict, and the answer to the case the filesystem cannot settle - a glibc
  *    host that merely has musl INSTALLED carries the loader from step 1 and maps
  *    glibc.
  * 3. Only when the map was unreadable or named neither: the diagnostic report's

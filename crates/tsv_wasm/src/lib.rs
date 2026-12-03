@@ -103,8 +103,8 @@ fn install_panic_hook() {
     std::panic::set_hook(Box::new(|info| console_error(&info.to_string())));
 }
 
-/// An argument refusal or an internal failure — a source type the export cannot take, a source over
-/// the size cap — as a plain JS `Error` carrying `message`.
+/// An argument refusal or an internal failure - a source type the export cannot take, a source over
+/// the size cap - as a plain JS `Error` carrying `message`.
 fn err(message: impl ToString) -> JsValue {
     JsError::new(&message.to_string()).into()
 }
@@ -166,7 +166,7 @@ extern "C" {
 }
 
 /// How an export ends that did not produce its product: a failure it RETURNS (the source's
-/// own — a parse failure, a refusal), or an error it THROWS (an argument the raw export
+/// own - a parse failure, a refusal), or an error it THROWS (an argument the raw export
 /// refuses, a source over the size cap).
 #[cfg(feature = "_internal_exports")]
 enum Failure {
@@ -189,8 +189,8 @@ impl Failure {
 }
 
 /// A parse error as the export ends on it: every pointed error RETURNED as
-/// `{ok: false, error}` — `kind` `'parse'` for a syntax error, `'refused'` for a format's
-/// refusal of a source that parses (`Error::to_report`'s `kind`, `ErrorKind::Refusal`) — and a
+/// `{ok: false, error}` - `kind` `'parse'` for a syntax error, `'refused'` for a format's
+/// refusal of a source that parses (`Error::to_report`'s `kind`, `ErrorKind::Refusal`) - and a
 /// positionless one (a source over the size cap) thrown as a plain `Error`.
 #[cfg(feature = "_internal_exports")]
 fn parse_failure(e: &Error) -> Failure {
@@ -210,7 +210,7 @@ fn parse_failure(e: &Error) -> Failure {
 
 /// The `{ok: false, error}` result a failure is returned as, its `error` a plain object
 /// with own `kind`, `construct` (a strip refusal's alone), `message` (the report's), `frame`,
-/// `start`, `end` and `loc: {start: {line, column}, end: {line, column}}` — the span in the
+/// `start`, `end` and `loc: {start: {line, column}, end: {line, column}}` - the span in the
 /// document's wire coordinates, shaped as a wire node's. The npm facade (`npm/api.js`)
 /// hands it to the caller as it is, so this shape is its contract, shared with `tsv_napi`.
 #[cfg(feature = "_internal_exports")]
@@ -300,8 +300,8 @@ pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<Js
     }
 }
 
-/// The import records of a Svelte component (`tsv_svelte::parse_imports`) — both scripts,
-/// in source order, their offsets in Svelte's wire coordinates (a leading BOM elided) — as
+/// The import records of a Svelte component (`tsv_svelte::parse_imports`) - both scripts,
+/// in source order, their offsets in Svelte's wire coordinates (a leading BOM elided) - as
 /// `parse_imports_typescript` returns them. A source type is refused: Svelte hard-wires
 /// `Module`.
 #[cfg(feature = "imports")]
@@ -318,16 +318,16 @@ pub fn parse_imports_svelte(source: &str, source_type: JsValue) -> Result<JsValu
 /// The hierarchical, git-faithful matcher for tsv's discovery ignore files, wrapping
 /// `tsv_ignore::IgnoreStack`. Built up by the caller from a repo's `.gitignore` files plus
 /// one override file per directory (`.formatignore`, or a `.prettierignore` where no sibling
-/// `.formatignore` shadows it), pushed shallowest-first, then queried per path — for the
+/// `.formatignore` shadows it), pushed shallowest-first, then queried per path - for the
 /// raw ignore status (`is_ignored`) and for the discovery verdicts and warning strings it
 /// delegates to `tsv_discover` (`classify_dir`, `should_format_file`, `is_path_pruned`,
-/// `excluded_argument_warning`, …). Exposed so every JS surface (`npm/cli.js`, the VS Code
-/// extension) shares the exact same matcher **and** prune decision as the native CLI —
+/// `excluded_argument_warning`, ...). Exposed so every JS surface (`npm/cli.js`, the VS Code
+/// extension) shares the exact same matcher **and** prune decision as the native CLI:
 /// agreement by construction. Format-capable builds only: discovery exists to feed the
 /// formatter.
 ///
-/// The N-API twin (`tsv_napi`'s `IgnoreStack`) mirrors it — same method names, argument
-/// order and return shapes — so `npm/cli.js` drives either package's copy unchanged. Built
+/// The N-API twin (`tsv_napi`'s `IgnoreStack`) mirrors it - same method names, argument
+/// order and return shapes - so `npm/cli.js` drives either package's copy unchanged. Built
 /// only into `@fuzdev/tsv-format-wasm` and `@fuzdev/tsv-wasm`; the parse-only package omits it.
 #[cfg(feature = "format")]
 #[wasm_bindgen]
@@ -365,7 +365,7 @@ impl IgnoreStack {
         self.inner.push_formatignore(anchor, content);
     }
 
-    /// Push one directory's `.prettierignore` as an override layer — the file read, inside a
+    /// Push one directory's `.prettierignore` as an override layer - the file read, inside a
     /// repo, in a directory with no `.formatignore`. Matched exactly as a `.formatignore`
     /// layer is; what differs is the file a warning about one of its rules names.
     pub fn push_prettierignore(&mut self, anchor: &str, content: &str) {
@@ -379,7 +379,7 @@ impl IgnoreStack {
     }
 
     /// Whether `path` (relative to the format root, `/`-separated) is ignored;
-    /// `is_dir` marks directories so trailing-`/` patterns apply — a symbolic link is
+    /// `is_dir` marks directories so trailing-`/` patterns apply - a symbolic link is
     /// not one, whatever it points at, as git reads one.
     pub fn is_ignored(&self, path: &str, is_dir: bool) -> bool {
         self.inner
@@ -387,8 +387,8 @@ impl IgnoreStack {
     }
 
     /// The discovery verdict for one child **directory**, delegating to
-    /// `tsv_discover::classify_dir` — the safety-net / build-output-heuristic / matcher
-    /// decision shared with the native CLI — as its tag (`DirVerdict::as_tag`):
+    /// `tsv_discover::classify_dir` - the safety-net / build-output-heuristic / matcher
+    /// decision shared with the native CLI - as its tag (`DirVerdict::as_tag`):
     /// `"descend"`, `"prune"`, or `"prune_warn"`. `child_rel` is the directory's
     /// format-root-relative `/`-separated path (its last segment the name), and
     /// `heuristic_active` is true while no `.gitignore` governs this level. On
@@ -417,8 +417,8 @@ impl IgnoreStack {
     }
 
     /// Whether `rel` (a format-root-relative file path) is skipped because some
-    /// ancestor directory would be pruned by discovery — the safety nets, the
-    /// build-output heuristic, or the matcher — delegating to
+    /// ancestor directory would be pruned by discovery - the safety nets, the
+    /// build-output heuristic, or the matcher - delegating to
     /// `tsv_discover::is_path_pruned`. A per-file companion to `classify_dir` for a
     /// consumer with no top-down traversal: it reconstructs each ancestor's
     /// `heuristic_active` from this stack's own pushed `.gitignore` anchors, so it
@@ -431,7 +431,7 @@ impl IgnoreStack {
     /// The shadow warning a walk raises on the way down to `rel` (a format-root-relative
     /// file path), delegating to `tsv_discover::path_shadow_warning`: `shadow_warning`'s
     /// text for the first ancestor directory `is_path_pruned` stops at, when it was pruned
-    /// — by the build-output heuristic or by an ignore rule — under an override-layer
+    /// (by the build-output heuristic or by an ignore rule) under an override-layer
     /// re-include; `undefined` (the JS view of `None`) otherwise. The per-file companion to `classify_dir`'s `"prune_warn"` for a
     /// consumer with no top-down traversal. `loose_root` is the format root's display path
     /// outside a git repo (`undefined` inside one).
@@ -443,7 +443,7 @@ impl IgnoreStack {
     /// doesn't format, delegating to `tsv_discover::unsupported_extension_error`.
     /// Returns `undefined` (the JS view of `None`) when the extension is
     /// formattable. A method (not a free function) so it rides the `IgnoreStack`
-    /// class re-export through the package facade; the receiver is unused — an
+    /// class re-export through the package facade; the receiver is unused - an
     /// argument check runs before any matcher exists. Single source of truth with
     /// the native CLI, including the rendered extension list, so `npm/cli.js`
     /// never hand-mirrors `FORMATTABLE_EXTENSIONS`.
@@ -451,12 +451,12 @@ impl IgnoreStack {
         tsv_discover::unsupported_extension_error(path)
     }
 
-    /// The shadow warning text for a pruned directory `dir` (format-root relative) — pruned
-    /// by the build-output heuristic or by an ignore rule, which the text says —
+    /// The shadow warning text for a pruned directory `dir` (format-root relative), pruned
+    /// by the build-output heuristic or by an ignore rule (the text says which),
     /// delegating to `tsv_discover::shadow_warning`; `undefined` (the JS view of `None`)
     /// when no override-layer re-include is written under `dir`. The text names the file holding that rule, which it reads from this stack.
     /// `loose_root` is the format root's display path outside a git repo (`undefined`
-    /// inside one). Single source of truth with the native CLI — the JS CLI never
+    /// inside one). Single source of truth with the native CLI - the JS CLI never
     /// templates this string.
     pub fn shadow_warning(&self, dir: &str, loose_root: Option<String>) -> Option<String> {
         tsv_discover::shadow_warning(dir, loose_root.as_deref(), &self.inner)
@@ -470,7 +470,7 @@ impl IgnoreStack {
     /// A method (not a free function) so it rides the `IgnoreStack` class
     /// re-export through the package facade; the receiver is unused. The JS CLI
     /// calls this once at the target root and pushes any returned string into its
-    /// warnings channel — single source of truth with the native CLI, never
+    /// warnings channel - single source of truth with the native CLI, never
     /// templated in JS.
     pub fn prettierignore_outside_repo_warning(
         &self,
@@ -490,13 +490,13 @@ impl IgnoreStack {
     }
 
     /// The heads-up when, inside a git repo, a directory holds both a
-    /// `.formatignore` and a `.prettierignore` — the sibling `.formatignore`
+    /// `.formatignore` and a `.prettierignore` - the sibling `.formatignore`
     /// shadows the `.prettierignore`, so its rules go unread there. Thin wrapper
     /// over `tsv_discover::prettierignore_shadowed_warning`. Returns `undefined`
     /// (the JS view of `None`) unless both files are present inside a repo. A
     /// method (not a free function) so it rides the `IgnoreStack` class re-export;
     /// the receiver is unused. The JS CLI calls this per directory and pushes any
-    /// returned string into its warnings channel — single source of truth with the
+    /// returned string into its warnings channel - single source of truth with the
     /// native CLI, never templated in JS.
     pub fn prettierignore_shadowed_warning(
         &self,
@@ -515,8 +515,8 @@ impl IgnoreStack {
         )
     }
 
-    /// The warning for an in-tree `.gitignore` that is a symbolic link — which git does
-    /// not follow, so its rules are not applied — delegating to
+    /// The warning for an in-tree `.gitignore` that is a symbolic link - which git does
+    /// not follow, so its rules are not applied - delegating to
     /// `tsv_discover::gitignore_symlink_warning`. `path` is the link's path. A method (not
     /// a free function) so it rides the `IgnoreStack` class re-export through the package
     /// facade; the receiver is unused. Single source of truth with the native CLI.
@@ -526,20 +526,20 @@ impl IgnoreStack {
 
     /// The traversal error for a relative directory root that the working directory cannot
     /// resolve (it was deleted), delegating to `tsv_discover::unresolvable_root_error`. A
-    /// method so it rides the class re-export; the receiver is unused — the refusal comes
+    /// method so it rides the class re-export; the receiver is unused - the refusal comes
     /// before any matcher is assembled. Single source of truth with the native CLI.
     pub fn unresolvable_root_error(&self, root: &str) -> String {
         tsv_discover::unresolvable_root_error(root)
     }
 
-    /// The warning for a path an argument named — a file, or a directory root — that an
+    /// The warning for a path an argument named - a file, or a directory root - that an
     /// ignore file puts out of scope, delegating to
     /// `tsv_discover::excluded_argument_warning`; `undefined` (the JS view of `None`) when
     /// no rule excludes it, and for a named file a `.formatignore` or `.prettierignore`
     /// excludes, which is skipped quietly. Whether the path is in scope is
     /// `is_ignored(rel, is_dir)`. `display` is the argument as given, `rel` its
     /// format-root-relative path, `loose_root` the format root's display path outside a git
-    /// repo (`undefined` inside one). Single source of truth with the native CLI — the JS
+    /// repo (`undefined` inside one). Single source of truth with the native CLI - the JS
     /// CLI never templates this string.
     pub fn excluded_argument_warning(
         &self,
@@ -598,7 +598,7 @@ impl SourceTypeArg {
 ///
 /// The npm packages' facade (`npm/api.js`) validates its options bag before it calls
 /// here, so this is the decoder a caller importing the raw wasm-bindgen module past
-/// the facade meets — and it still refuses rather than defaulting: a value that is not
+/// the facade meets - and it still refuses rather than defaulting: a value that is not
 /// a string, by its kind (where N-API refuses at its own conversion); then, through
 /// the decoder `tsv_napi` shares (`tsv_arena::decode_source_type`, in the facade's own
 /// words), a source type on a language with no goal axis (Svelte hard-wires `Module`,
@@ -606,7 +606,7 @@ impl SourceTypeArg {
 ///
 /// What an unset one means is the caller's: a parse reads it as `Module` (its wire's
 /// `Program.sourceType` is a claim one settled grammar has to produce), a format or the
-/// strip as "none named" — the module grammar retried as a script
+/// strip as "none named" - the module grammar retried as a script
 /// (`tsv_ts::__private::parse_with_goal_or_fallback_into`).
 #[cfg(feature = "_internal_exports")]
 fn wasm_source_type(
@@ -639,8 +639,8 @@ fn wasm_source_type(
 /// `parse_tape!` lends it), its exact bytes the header's length.
 ///
 /// The words are the thread's parked tape sink's own buffer (`tsv_arena::tape::with_tape_sink`,
-/// take and park, so a trap inside the export leaves the slot empty — the next call starts a
-/// fresh sink — rather than locked), laid out where the writer wrote them, so the one buffer the
+/// take and park, so a trap inside the export leaves the slot empty - the next call starts a
+/// fresh sink - rather than locked), laid out where the writer wrote them, so the one buffer the
 /// sink keeps is the one the host reads, and they stay where they are once the export returns.
 /// The view is built last, from the memory's buffer as it stands after every growth the call
 /// made, and reads through the safe typed-array constructor over that buffer, never
@@ -650,7 +650,7 @@ fn wasm_source_type(
 /// call into this instance: a tape export overwrites the buffer, and any growth of the memory
 /// detaches the view's buffer. The npm facade decodes it synchronously, calling nothing in
 /// between; a host reading the raw export directly must do the same, or copy. The buffer is
-/// parked uncapped — an instance keeps what its largest input grew, like its stores and doc
+/// parked uncapped - an instance keeps what its largest input grew, like its stores and doc
 /// arena (`reinstantiate()` is the release valve).
 #[cfg(feature = "parse")]
 fn tape_view((offset, len): (u32, u32)) -> JsValue {
@@ -677,8 +677,8 @@ fn tape_failure(e: tsv_arena::tape::SinkError) -> Failure {
 /// one language module. The parse exports are gated on `parse` (so the format-only build
 /// excludes the writers)
 /// and `format_*` on `format` (so the parse-only build drops the printers at
-/// link time). Every export shares one flat signature, `(source, source_type?)` —
-/// the same one `tsv_napi`'s addon takes — with `$goalness` (`goal` / `nogoal`)
+/// link time). Every export shares one flat signature, `(source, source_type?)`
+/// (the same one `tsv_napi`'s addon takes), with `$goalness` (`goal` / `nogoal`)
 /// selecting whether a source type is accepted. The options bag, the
 /// `{locations: true}` sugar and the published declarations are the npm
 /// packages' hand-written facade (`npm/api.js` + `facade_format.d.ts`), shared with the
@@ -697,7 +697,7 @@ macro_rules! lang_bindings {
         $format_fn:ident,
         $lang:ident $(,)?
     ) => {
-        /// Parse only, no serialization — the benchmark coverage/throughput probe:
+        /// Parse only, no serialization - the benchmark coverage/throughput probe:
         /// `undefined`, or the `{ok: false, error}` a parse failure is returned as.
         #[cfg(feature = "parse")]
         #[wasm_bindgen]
@@ -718,7 +718,7 @@ macro_rules! lang_bindings {
             }
         }
 
-        /// Parse source into its tape — the binary parse wire (`docs/tape_format.md`) — as a
+        /// Parse source into its tape - the binary parse wire (`docs/tape_format.md`) - as a
         /// `Uint32Array` VIEW of this instance's memory ([`tape_view`]: valid until the next
         /// call into the instance), whose exact bytes are the header's length; or the
         /// `{ok: false, error}` a parse failure is returned as. Engine plumbing: the npm
@@ -747,7 +747,7 @@ macro_rules! lang_bindings {
 
         /// Format source: the formatted string, or the `{ok: false, error}` a parse failure
         /// or a refusal is returned as. The source type shapes only the parse the formatter
-        /// runs; omitted, it means none was named — the module grammar, retried as a script.
+        /// runs; omitted, it means none was named - the module grammar, retried as a script.
         #[cfg(feature = "format")]
         #[wasm_bindgen]
         pub fn $format_fn(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
@@ -874,8 +874,8 @@ mod tests {
         );
     }
 
-    /// A value that is not a string is refused by its kind — never coerced to `""` and
-    /// read as `invalid sourceType ''`, which is what the glue's `Option<String>` did —
+    /// A value that is not a string is refused by its kind (never coerced to `""` and
+    /// read as `invalid sourceType ''`, which is what the glue's `Option<String>` did),
     /// and ahead of the goal-axis refusal, as N-API's conversion refuses it first.
     #[test]
     fn wasm_source_type_names_a_wrong_typed_value() {

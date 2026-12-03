@@ -4,54 +4,54 @@
  * Every tsv parse emits a span-only AST: every node carries its `start`/`end` (UTF-16
  * code-unit offsets) and no per-node `loc` (line/column) object (Svelte also no
  * element/attribute/directive `name_loc`). Line/column is a pure function of an offset
- * plus the source, so a consumer recovers both on demand — no re-parse. This module is
+ * plus the source, so a consumer recovers both on demand - no re-parse. This module is
  * that reconstruction, shipped so callers don't reimplement the line rules, for a tree held
  * apart from its parse (from disk, another process, the native CLI). A package's
  * `parse_*(source, {locations: true})` does not run it: the tape decoder builds the same
- * `loc` into the tree as it decodes (`tape_decode.js`), from the rules this module states —
+ * `loc` into the tree as it decodes (`tape_decode.js`), from the rules this module states:
  * the line rule, the BOM, the Svelte `name_loc` and `character` stamping, which live in the
  * internal sibling module `locations_core.js` both import.
  *
  * Two entry points:
- * - `reconstruct_locations(ast, source, options?)` — one-shot: build the line table once,
+ * - `reconstruct_locations(ast, source, options?)` - one-shot: build the line table once,
  *   walk the tree, add `loc` to every node (and `name_loc` back to the Svelte nodes that
  *   carry one), return the (mutated) ast. The language is inferred from the root when
- *   `options.language` is omitted — a whole parse's root (`Root`, `StyleSheetFile`, or a
+ *   `options.language` is omitted - a whole parse's root (`Root`, `StyleSheetFile`, or a
  *   `Program` spanning the whole source); any other node names no document, a Svelte
  *   `<script>`'s `Program` included, so it throws rather than guess.
- * - `create_locator(source, {language})` — amortized: build the line table once and
+ * - `create_locator(source, {language})` - amortized: build the line table once and
  *   expose `position_at(offset)` (one offset), `loc_of(node)` (one node) and
  *   `reconstruct(ast)` (whole tree) over it, for any number of lookups.
  *
- * `create_locator` takes the language **required** — a bare source names no document, and
+ * `create_locator` takes the language **required** - a bare source names no document, and
  * the language decides the line rule, the BOM, and the Svelte stamping, so a default would
  * silently answer for the wrong document.
  *
- * **Errors.** A bad argument — a `source` that is not a string, a missing or unknown
+ * **Errors.** A bad argument (a `source` that is not a string, a missing or unknown
  * `language`, a root whose language cannot be inferred, an offset handed to `position_at`
- * that is not a number, a node handed to `loc_of` whose `start` or `end` getter throws —
+ * that is not a number, a node handed to `loc_of` whose `start` or `end` getter throws)
  * throws a `TypeError`. A numeric offset outside the indexed text
  * (or not an integer) throws a `RangeError` from a locator's two single lookups
  * (`position_at`, `loc_of`), which check what they are handed; `loc_of` answers `null` for
  * a value without numeric `start` and `end`, as the walk skips one. The whole-tree walk
- * (`reconstruct`, `reconstruct_locations`) is the hot path and checks no node — it trusts
+ * (`reconstruct`, `reconstruct_locations`) is the hot path and checks no node - it trusts
  * the tree to be a parse of `source`, and, like any walk of it, to be acyclic.
  *
  * Every parse-capable package also exports this module alone, as its `./locations`
  * subpath: it imports nothing but `locations_core.js`, so that entry loads no engine.
  *
- * **The definition.** Every object in the tree that carries numeric `start` and `end` —
- * in all three languages, objects without a `type` included (Svelte's `StyleSheet.content`
- * and `options`, comments) — gets `loc: {start: {line, column}, end: {line, column}}`: the
+ * **The definition.** Every object in the tree that carries numeric `start` and `end`
+ * (in all three languages, objects without a `type` included: Svelte's `StyleSheet.content`
+ * and `options`, comments) gets `loc: {start: {line, column}, end: {line, column}}`: the
  * line (1-based) and column (0-based, UTF-16 code units) of that object's own `start` and
  * `end`. One line-terminator rule per **document**: ECMAScript's (LF, CR, CRLF as one,
- * U+2028, U+2029) for a TypeScript document, LF alone for a Svelte document — its
- * `<script>`s, template expressions and `<style>` included — and for a CSS document. That
+ * U+2028, U+2029) for a TypeScript document, LF alone for a Svelte document - its
+ * `<script>`s, template expressions and `<style>` included - and for a CSS document. That
  * is the same definition tsv's Rust `loc` emitter is written to (`tsv parse --locations`),
  * so the two agree on every object: the reconstruction of the span-only wire deep-equals
- * the loc wire of the same parse. (Only key order differs — this module appends `loc`
+ * the loc wire of the same parse. (Only key order differs - this module appends `loc`
  * last on each object, where the Rust wire places it after `end` and a Svelte `name_loc`
- * after `name` — so a deep-equal sees identical data, and a re-serialized tree won't
+ * after `name` - so a deep-equal sees identical data, and a re-serialized tree won't
  * byte-match that wire; a `parse_*(source, {locations: true})` tree, decoded with its
  * `loc` in place, does.)
  *
@@ -72,22 +72,22 @@
  *   braces, so `{ x }` excludes the padding), and a directive names its whole head token
  *   (`on:click|preventDefault`).
  * - `character` in `loc`: a shorthand attribute's expansion (`{x}`), a snippet name, a
- *   simple-identifier block pattern (`{#each … as x}`, `{:then x}`, `{:catch x}`,
- *   `{@const x = …}`), and an **in-tag** comment — one written between an element's
- *   attributes, which Svelte's template reader collects rather than acorn — found by where
+ *   simple-identifier block pattern (`{#each ... as x}`, `{:then x}`, `{:catch x}`,
+ *   `{@const x = ...}`), and an **in-tag** comment - one written between an element's
+ *   attributes, which Svelte's template reader collects rather than acorn - found by where
  *   it sits in the tree (see `stamp_in_tag_comment_locs`).
  *
  * **A leading byte-order mark is read the way each wire reads it.** Svelte's `parse` and
  * `parseCss` strip a U+FEFF at index 0 before parsing, so the Svelte and CSS wires index
  * the BOM-less string; acorn counts it as whitespace, so the TypeScript wire indexes the
  * caller's string as given. The line table and every name span are built over the string
- * the wire's offsets index — `source` with its BOM dropped for Svelte and CSS, `source`
- * itself for TypeScript — so a consumer hands over the source it parsed, BOM and all.
+ * the wire's offsets index - `source` with its BOM dropped for Svelte and CSS, `source`
+ * itself for TypeScript - so a consumer hands over the source it parsed, BOM and all.
  *
  * `reconstruct_locations` and a locator's `reconstruct` **mutate the ast in place** (adding a `loc`
  * key to each node) and return it, for efficiency on large trees. Callers that
  * need the input untouched should `structuredClone(ast)` first. The tree must be
- * **acyclic** — the parse's own tree, or a structured clone of it: the walk keeps no
+ * **acyclic** - the parse's own tree, or a structured clone of it: the walk keeps no
  * visited set, so a tree a caller has given back-pointers (`parent`) never finishes.
  *
  * @module
@@ -118,13 +118,13 @@ function loc_at(offset, starts) {
 
 /**
  * Read the language off the AST root when `options.language` is omitted:
- * `Root` → svelte, `Program` → typescript, `StyleSheetFile` → css. `undefined` for
- * anything else — a subtree (a Svelte `Fragment`, a statement) names no document, and
+ * `Root` -> svelte, `Program` -> typescript, `StyleSheetFile` -> css. `undefined` for
+ * anything else - a subtree (a Svelte `Fragment`, a statement) names no document, and
  * guessing would silently apply the wrong line rule and skip Svelte's `name_loc`.
  *
  * A `Program` is a TypeScript root only when it spans the whole source, as a parse's
  * root always does: a Svelte `<script>`'s program (`instance.content`) is a `Program`
- * too, keyed identically, but it starts after its tag — read as a TypeScript root it
+ * too, keyed identically, but it starts after its tag - read as a TypeScript root it
  * would count ECMAScript terminators and a BOM the Svelte document doesn't.
  * @param {any} ast
  * @param {string} source
@@ -145,20 +145,20 @@ function infer_language(ast, source) {
 }
 
 /**
- * Walk `root`, adding a `loc` object to every object with numeric `start`/`end` —
+ * Walk `root`, adding a `loc` object to every object with numeric `start`/`end`,
  * and, for a Svelte tree, a `name_loc` to every element, attribute, and directive
  * that carries one. Mutates in place. Skips the keys it writes so it never
  * re-walks its own output.
  *
  * An explicit stack, not recursion: a recursive walk spends a JS frame per nesting
  * level and meets the host's JS stack (a `RangeError`) well before the parser's own
- * depth ceiling — on the N-API addon, whose parse runs on the host's native stack, a
+ * depth ceiling - on the N-API addon, whose parse runs on the host's native stack, a
  * few thousand nested elements in. Depth here costs only the stack array.
  *
  * The `character`-bearing identifiers Svelte stamps are re-stamped after the walk
  * (`stamp_character_locs`, per collected `STAMP_HOSTS` node), once the plain shape the
  * walk writes every object has landed on them. No answer depends on the visit order, but the
- * lookup's cost does: children go onto the stack reversed, so they pop in key order — a
+ * lookup's cost does: children go onto the stack reversed, so they pop in key order - a
  * pre-order in source order, where each `start` usually sits on the line of the one before it
  * and `line_index_near` answers from its hint.
  * @param {any} root
@@ -169,7 +169,7 @@ function walk_add_loc(root, ctx) {
 	if (root === null || typeof root !== 'object') return;
 	const stack = [root];
 	const stamp_hosts = is_svelte ? [] : null;
-	// the line of the last `start` looked up — this walk's own, so a nested or concurrent
+	// the line of the last `start` looked up - this walk's own, so a nested or concurrent
 	// reconstruction never sees another's
 	let line = 0;
 	while (stack.length > 0) {
@@ -238,7 +238,7 @@ function reconstruct_in(ast, starts, source, is_svelte) {
 const LANGUAGES = new Set(['typescript', 'svelte', 'css']);
 
 /**
- * Refuse a `source` that is not a string — every entry point reads it as text (its length,
+ * Refuse a `source` that is not a string - every entry point reads it as text (its length,
  * its line terminators), and a number or `null` would otherwise index as a document of no
  * lines. `api.js`'s `read_source` states the same rule for the parse and format exports;
  * restated here rather than imported: this module imports nothing but `locations_core.js`,
@@ -260,7 +260,7 @@ function read_locations_source(source) {
 /**
  * Read the `language` off an options bag, by `api.js`'s `read_options` rules: `undefined` /
  * `null` mean no bag, any other non-object (arrays included) is refused, and so is a key
- * other than `language` — a typo must not silently fall back to inference. The bag is read
+ * other than `language` - a typo must not silently fall back to inference. The bag is read
  * by its own enumerable keys and nothing else, so a `language` it inherits is not read. The
  * value itself is graded by `create_locator`.
  *
@@ -289,7 +289,7 @@ function read_language_option(options) {
 }
 
 /**
- * Read one offset off a node handed to `loc_of`, once — the node is the caller's, so a
+ * Read one offset off a node handed to `loc_of`, once - the node is the caller's, so a
  * getter that throws is named rather than escaping raw, as the option readers name theirs.
  *
  * @param {object} node - the caller's node
@@ -308,7 +308,7 @@ function read_node_offset(node, key) {
 
 /**
  * Whether `offset` is a position in a text of `length` UTF-16 units: an integer from 0
- * through `length` (the end of the text is a position — a node ending there names it).
+ * through `length` (the end of the text is a position - a node ending there names it).
  *
  * @param {unknown} offset
  * @param {number} length
@@ -323,12 +323,12 @@ function is_offset_in(offset, length) {
 }
 
 /**
- * A refused value as an error message's `(got …)` names it: a string quoted, a number or
+ * A refused value as an error message's `(got ...)` names it: a string quoted, a number or
  * boolean as written, `null`, `none` for `undefined`, and anything else by its `typeof`.
  * A string is echoed as a single-quoted literal with JSON's escapes plus the terminal-unsafe
  * characters JSON leaves raw (so a line break, a control, a bidi control or a lone surrogate
  * never reaches the message raw) and clipped past `DESCRIBED_STRING_MAX` UTF-16 units with a
- * `…` inside the quotes. `api.js` states the
+ * `...` inside the quotes. `api.js` states the
  * same rule; restated here rather than imported, like `read_locations_source`.
  *
  * @param {unknown} value - the refused value
@@ -348,7 +348,7 @@ const DESCRIBED_STRING_MAX = 40;
  * `value` as a single-quoted literal, escaped as `JSON.stringify` escapes (with `'` escaped
  * and `"` not, for the other quote) plus `\uXXXX` for what JSON leaves raw but a terminal
  * reads as a line break, a control or a reordering (`TERMINAL_UNSAFE`), clipped to
- * `DESCRIBED_STRING_MAX` units plus `…` — one unit sooner where the cut would split a
+ * `DESCRIBED_STRING_MAX` units plus `...` - one unit sooner where the cut would split a
  * surrogate pair.
  *
  * @param {string} value
@@ -366,7 +366,7 @@ function quote_string(value) {
 		.replace(/\\"/g, '"')
 		.replace(/'/g, "\\'")
 		.replace(TERMINAL_UNSAFE, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-	return `'${body}${cut < value.length ? '…' : ''}'`;
+	return `'${body}${cut < value.length ? '\u2026' : ''}'`;
 }
 
 /** The characters JSON leaves raw that a terminal reads as a line break (NEL, LS, PS), a
@@ -379,7 +379,7 @@ const TERMINAL_UNSAFE = /[\u007f-\u009f\u061c\u2028\u2029\u200e\u200f\u202a-\u20
  * once too; the locator is for lookups one offset or one node at a time.
  *
  * Offsets are in the wire's coordinates: UTF-16 units into the text the parse's offsets
- * index — `source` itself for TypeScript, `source` without a leading BOM for Svelte and
+ * index - `source` itself for TypeScript, `source` without a leading BOM for Svelte and
  * CSS. `position_at` refuses an offset that is not a number with a `TypeError`, and
  * `position_at` and `loc_of` refuse a numeric offset that is not an integer within that
  * text with a `RangeError`; `loc_of` answers `null` for a value without numeric `start`
@@ -409,7 +409,7 @@ export function create_locator(source, options) {
 		);
 	}
 	// Everything below reads the string the wire's offsets index (see `indexed_text`),
-	// never the caller's `source` directly — a Svelte or CSS BOM is not in the wire's
+	// never the caller's `source` directly - a Svelte or CSS BOM is not in the wire's
 	// coordinates.
 	const text = indexed_text(source, language);
 	const starts = build_line_starts(text, language === 'typescript');
@@ -456,14 +456,14 @@ export function create_locator(source, options) {
 
 /**
  * Add a `loc: {start, end}` line/column object to every object of a span-only wire
- * that carries numeric `start`/`end`, derived from those offsets + `source` — and, for
+ * that carries numeric `start`/`end`, derived from those offsets + `source` - and, for
  * a Svelte tree, the `name_loc` its elements, attributes, and directives carry. Builds
  * the line-start table once, **mutates `ast` in place**, and returns it.
  * `structuredClone(ast)` first if you need the input untouched.
  *
- * The result deep-equals the loc-bearing wire of the same parse — see the module doc.
+ * The result deep-equals the loc-bearing wire of the same parse - see the module doc.
  * The walk is the hot path and checks no offset: a tree that is not a parse of `source`
- * gets positions computed from offsets the text may not have. The tree must be acyclic —
+ * gets positions computed from offsets the text may not have. The tree must be acyclic:
  * the parse's own tree, or a structured clone of it; one with back-pointers never finishes.
  *
  * @param {any} ast - a span-only AST, as every tsv parse returns it by default
@@ -478,7 +478,7 @@ export function create_locator(source, options) {
  */
 export function reconstruct_locations(ast, source, options) {
 	read_locations_source(source);
-	// an unset `language` infers; a set one — `null` included — is graded by `create_locator`
+	// an unset `language` infers; a set one - `null` included - is graded by `create_locator`
 	const named = read_language_option(options);
 	const language = named === undefined ? infer_language(ast, source) : named;
 	if (language === undefined) {
@@ -491,7 +491,7 @@ export function reconstruct_locations(ast, source, options) {
 					: 'a root with no type';
 		throw new TypeError(
 			"locations option 'language' is required: cannot infer the document's language " +
-				`from ${root} — ` +
+				`from ${root} \u2014 ` +
 				`pass {language: 'typescript' | 'svelte' | 'css'}, or the parse's own root ` +
 				`(Root, Program or StyleSheetFile)`
 		);

@@ -1,6 +1,6 @@
 /**
  * The import-records API the imports-capable tsv npm packages export (`@fuzdev/tsv-wasm` and
- * the native `@fuzdev/tsv`) — the imports half of the facade `api.js` opens with (its module
+ * the native `@fuzdev/tsv`) - the imports half of the facade `api.js` opens with (its module
  * doc carries the bag's rules, and its `read_options` / `read_source` the error texts).
  *
  * `parse_imports_<lang>(source, options?)` RETURNS what the parse concludes about the source
@@ -13,8 +13,8 @@
  * The raw engines (`tsv_wasm`, `tsv_napi`) export `parse_imports_<lang>(source, source_type?)`,
  * the flat shape every other export has, with the source type the bag names forwarded as it
  * is (unset stays `undefined`: the module grammar, retried as a script, as a strip reads it).
- * They return the records as one JSON string — `{hasModuleSyntax, imports}`, every offset a
- * UTF-16 code unit — which the facade `JSON.parse`s, or the `{ok: false, error}` they built,
+ * They return the records as one JSON string - `{hasModuleSyntax, imports}`, every offset a
+ * UTF-16 code unit - which the facade `JSON.parse`s, or the `{ok: false, error}` they built,
  * which it checks (`read_failure`) and hands back as it is. A string that is not valid JSON is
  * an engine bug, thrown rather than returned.
  *
