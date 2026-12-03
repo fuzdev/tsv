@@ -13,6 +13,7 @@ macro_rules! names_every_reexport {
             let _: PhantomData<$krate::ErrorReport> = PhantomData;
             let _: PhantomData<$krate::Result<()>> = PhantomData;
             let _: PhantomData<$krate::WirePoint> = PhantomData;
+            let _: PhantomData<$krate::Span> = PhantomData;
             let _: usize = $krate::STACK_SIZE;
             let _ = $krate::run_with_stack::<fn(), ()>;
             // plumbing: a `#[doc(hidden)]` item, outside semver, named here because tsv's
@@ -38,6 +39,24 @@ fn the_language_crates_share_one_error_type() {
     assert_eq!(svelte_from_css(css_from_ts(error.clone())), error);
 }
 
+/// The three crates hand out ONE `Span`, `tsv_lang`'s — the type an error's range and an
+/// import record's positions share.
+#[test]
+fn the_language_crates_share_one_span_type() {
+    fn css_from_ts(span: tsv_ts::Span) -> tsv_css::Span {
+        span
+    }
+    fn svelte_from_css(span: tsv_css::Span) -> tsv_svelte::Span {
+        span
+    }
+    let error = tsv_ts::format("let x = (").expect_err("the source must not parse");
+    let span: tsv_lang::Span = error.span().expect("a syntax error has a point");
+    let imports = tsv_ts::parse_imports("import 'a';").expect("the source parses");
+    let record: tsv_lang::Span = imports.records[0].span;
+    assert_eq!(svelte_from_css(css_from_ts(span)), span);
+    assert_eq!(svelte_from_css(css_from_ts(record)), record);
+}
+
 /// `tsv_svelte` hands out `tsv_ts`'s import records: one type under both names.
 #[test]
 fn the_svelte_crate_reexports_the_import_records() {
@@ -45,7 +64,6 @@ fn the_svelte_crate_reexports_the_import_records() {
         imports
     }
     let _: PhantomData<(
-        tsv_svelte::ByteSpan,
         tsv_svelte::ImportPhase,
         tsv_svelte::ImportRecord,
         tsv_svelte::ImportRecordKind,

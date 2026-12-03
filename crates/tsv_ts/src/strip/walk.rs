@@ -50,7 +50,7 @@ use crate::ast::{
     ExportAllDeclaration, ImportAttribute, ImportExpression, LiteralValue, TSEnumDeclaration,
     TSImportEqualsDeclaration, TSModuleReference, VariableDeclarationKind,
 };
-use crate::imports::{ByteSpan, ImportRecord, ImportRecordKind, Imports, TypeOnly};
+use crate::imports::{ImportRecord, ImportRecordKind, Imports, TypeOnly};
 
 use super::blank::{Edit, Mark};
 use super::scan::{Continuation, EXPONENT_PRECEDENCE, Source};
@@ -316,17 +316,17 @@ impl<'s, 'b> Walk<'s, 'b> {
         &mut self,
         kind: ImportRecordKind,
         span: Span,
-        specifier: Option<ByteSpan>,
+        specifier: Option<Span>,
         type_only: TypeOnly,
         phase: crate::ImportPhase,
-        attributes: Option<ByteSpan>,
+        attributes: Option<Span>,
     ) {
         if self.records.len() == self.records.capacity() {
             self.grow_records();
         }
         self.records.push(ImportRecord {
             kind,
-            span: byte_span(span),
+            span,
             specifier,
             type_only,
             phase,
@@ -453,7 +453,7 @@ impl<'s, 'b> Walk<'s, 'b> {
                 .view
                 .quasis(template.quasis)
                 .first()
-                .map(|quasi| byte_span(quasi.raw_span)),
+                .map(|quasi| quasi.raw_span),
             _ => None,
         };
         self.record(
@@ -462,9 +462,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             specifier,
             TypeOnly::No,
             import.phase,
-            import
-                .options
-                .map(|options| byte_span(self.view.expr(options).span)),
+            import.options.map(|options| self.view.expr(options).span),
         );
     }
 
@@ -476,7 +474,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         &self,
         source_end: u32,
         attributes: Option<&[ImportAttribute]>,
-    ) -> Option<ByteSpan> {
+    ) -> Option<Span> {
         let attributes = attributes?;
         let with = self.src.next_significant(source_end);
         let close = match attributes.last() {
@@ -496,7 +494,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         };
         debug_assert!(self.src.bytes[with as usize..].starts_with(b"with"));
         debug_assert_eq!(self.src.bytes.get(close as usize), Some(&b'}'));
-        Some(ByteSpan {
+        Some(Span {
             start: with,
             end: close + 1,
         })
@@ -2063,17 +2061,9 @@ const RECORDS_FIRST_CAPACITY: usize = 16;
 /// is the thread's parked one (`super::strip_into`), grown from here once and reused after.
 pub(super) const EDITS_FIRST_CAPACITY: usize = 64;
 
-/// A node span as a record's.
-const fn byte_span(span: Span) -> ByteSpan {
-    ByteSpan {
-        start: span.start,
-        end: span.end,
-    }
-}
-
 /// A string literal's contents: its span less the two quotes.
-const fn string_contents(literal: Span) -> ByteSpan {
-    ByteSpan {
+const fn string_contents(literal: Span) -> Span {
+    Span {
         start: literal.start + 1,
         end: literal.end - 1,
     }

@@ -18,7 +18,8 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
   while they hold at most 1 MiB (the crate docs' §Memory; the bindings' warm per-thread
   stores reach the same walk through the hidden `__private::parse_imports_into`). `Imports` holds
   `records: Vec<ImportRecord>`, in source order, and `has_module_syntax`. An `ImportRecord` is
-  `Copy`: spans into the source (`ByteSpan`, UTF-8 byte offsets, `span.text(source)` the slice),
+  `Copy`: spans into the source (`Span` — `tsv_lang`'s, re-exported by every language crate, the
+  type `Error::span` returns too — UTF-8 byte offsets, `span.text(source)` the slice),
   never a copy of its text; `specifier_value(source)` decodes the specifier when asked,
   borrowing from the source when there is nothing to decode — `None` only for a record with no
   specifier, and a panic, as `span.text(source)` panics, when `source` is not the text the
@@ -44,10 +45,10 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
 |---|---|---|
 | the request's form | `kind: ImportRecordKind` | `kind`: `'static'` / `'re_export'` / `'dynamic'` / `'import_equals'` |
 | the whole request | `span` | `start` / `end` |
-| the specifier | `specifier: Option<ByteSpan>`, `specifier_value(source)` | `specifier: {value, start, end} \| null` |
+| the specifier | `specifier: Option<Span>`, `specifier_value(source)` | `specifier: {value, start, end} \| null` |
 | types alone | `type_only: TypeOnly` | `typeOnly`: `null` / `'statement'` / `'specifiers'` |
 | the phase | `phase: ImportPhase` | `phase`: `null` / `'source'` / `'defer'` |
-| attributes | `attributes: Option<ByteSpan>` | `attributes: {start, end} \| null` |
+| attributes | `attributes: Option<Span>` | `attributes: {start, end} \| null` |
 
 - **`kind`**. `static` is `import … from 'x'` and `import 'x'`; `re_export` is `export … from 'x'`
   and `export * from 'x'` (a re-export is a request too); `dynamic` is `import(…)`,

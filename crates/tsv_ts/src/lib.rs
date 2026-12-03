@@ -54,11 +54,11 @@
 //! 1-based lines). `{}` prints one line; `{:#}` adds the frame the `tsv` CLI prints.
 //!
 //! ```
-//! use tsv_ts::{ErrorKind, format};
+//! use tsv_ts::{ErrorKind, Span, format};
 //!
 //! let err = format("const x=").unwrap_err();
 //! assert_eq!(err.kind(), ErrorKind::Syntax);
-//! assert_eq!(err.span(), Some(8..8));
+//! assert_eq!(err.span(), Some(Span { start: 8, end: 8 }));
 //! assert_eq!(err.message(), "Expected expression, found end of input");
 //! assert_eq!(err.to_string(), "Expected expression, found end of input (1:9)");
 //! assert_eq!(
@@ -186,7 +186,9 @@ use tsv_lang::doc::arena::{DocArena, DocId, OneShotDocArena, with_one_shot_doc_a
 use tsv_lang::is_format_ignore_directive;
 use tsv_lang::printing::{FoldedSource, LineBreaks, LineTable};
 use tsv_lang::{CommentFreeWindow, EmbedContext};
-pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
+pub use tsv_lang::{
+    Error, ErrorKind, ErrorReport, Result, STACK_SIZE, Span, WirePoint, run_with_stack,
+};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
 
 // `tests/public_reexports.rs` (outside this crate) names every item above through this
@@ -200,7 +202,7 @@ struct ReadmeDoctests;
 pub use formatter::Formatter;
 pub use goal::{Goal, ParseGoalError};
 pub use imports::{
-    ByteSpan, ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly, parse_imports,
+    ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly, parse_imports,
     parse_imports_with_goal,
 };
 pub use strip::{

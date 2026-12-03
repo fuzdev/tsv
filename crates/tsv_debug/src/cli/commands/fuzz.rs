@@ -719,12 +719,12 @@ fn imports_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
 /// attributes span inside its record's. A specifier that does not decode is the writer's
 /// panic (`specifier_value`), not a violation here.
 fn import_record_violations(src: &str, records: &[tsv_ts::ImportRecord]) -> Vec<String> {
-    let in_bounds = |span: tsv_ts::ByteSpan| {
+    let in_bounds = |span: tsv_ts::Span| {
         span.start <= span.end
             && src.is_char_boundary(span.start as usize)
             && src.is_char_boundary(span.end as usize)
     };
-    let inside = |inner: tsv_ts::ByteSpan, outer: tsv_ts::ByteSpan| {
+    let inside = |inner: tsv_ts::Span, outer: tsv_ts::Span| {
         outer.start <= inner.start && inner.end <= outer.end
     };
     let mut broken = Vec::new();

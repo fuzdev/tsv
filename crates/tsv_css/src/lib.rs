@@ -35,11 +35,11 @@
 //! A source that does not parse is an [`Error`]:
 //!
 //! ```
-//! use tsv_css::{ErrorKind, format};
+//! use tsv_css::{ErrorKind, Span, format};
 //!
 //! let err = format("a{").unwrap_err();
 //! assert_eq!(err.kind(), ErrorKind::Syntax);
-//! assert_eq!(err.span(), Some(2..2));
+//! assert_eq!(err.span(), Some(Span { start: 2, end: 2 }));
 //! ```
 //!
 //! Every tsv language crate returns the same [`Error`]: its [`Error::kind`], its
@@ -125,7 +125,9 @@ mod whitespace;
 use __private::{format_folded_in, parse_folded_into};
 use ast::CssStores;
 pub use formatter::Formatter;
-pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
+pub use tsv_lang::{
+    Error, ErrorKind, ErrorReport, Result, STACK_SIZE, Span, WirePoint, run_with_stack,
+};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
 
 // `tests/public_reexports.rs` (outside this crate) names every item above through this

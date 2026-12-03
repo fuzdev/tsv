@@ -42,12 +42,12 @@
 //! A source the format cannot take is an [`Error`] — here a refusal of one that parses:
 //!
 //! ```
-//! use tsv_svelte::{ErrorKind, format};
+//! use tsv_svelte::{ErrorKind, Span, format};
 //!
 //! // formatting folds this `\r` to `\n`, which would end the in-tag comment early
 //! let err = format("<div // a\rb\n></div>").unwrap_err();
 //! assert_eq!(err.kind(), ErrorKind::Refusal);
-//! assert_eq!(err.span(), Some(9..10));
+//! assert_eq!(err.span(), Some(Span { start: 9, end: 10 }));
 //! ```
 //!
 //! Every tsv language crate returns the same [`Error`]: its [`Error::kind`], its
@@ -133,9 +133,11 @@ mod whitespace;
 use __private::{format_folded_in, parse_folded_into};
 use ast::{ParsedSvelte, Root, SvelteStores};
 pub use formatter::Formatter;
-pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
+pub use tsv_lang::{
+    Error, ErrorKind, ErrorReport, Result, STACK_SIZE, Span, WirePoint, run_with_stack,
+};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
-pub use tsv_ts::{ByteSpan, ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly};
+pub use tsv_ts::{ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly};
 
 // `tests/public_reexports.rs` (outside this crate) names every item above through this
 // crate's path: cargo-semver-checks cannot see a dropped or demoted re-export.

@@ -459,7 +459,7 @@ mod tests {
         assert_eq!(nesting.kind(), crate::ErrorKind::TooDeep);
         assert!(nesting.wire_point().is_some());
         assert_eq!(nesting.position(), Some(2));
-        assert_eq!(nesting.span(), Some(2..2));
+        assert_eq!(nesting.span().map(crate::Span::range), Some(2..2));
         assert!(
             format!("{nesting:#}")
                 .starts_with("Nesting exceeds tsv's depth limit of 256 wire levels\n")

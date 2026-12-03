@@ -66,7 +66,7 @@ use std::cell::Cell;
 use std::fmt;
 use std::ops::Range;
 
-use tsv_lang::{Error, ErrorKind, ErrorReport};
+use tsv_lang::{Error, ErrorKind, ErrorReport, Span};
 
 use crate::ast::{AstView, Program};
 use crate::imports::Imports;
@@ -82,7 +82,7 @@ use blank::Edit;
 /// [`strip_with_goal`] names one exactly.
 ///
 /// ```
-/// use tsv_ts::{StripError, UnsupportedConstruct, strip};
+/// use tsv_ts::{Span, StripError, UnsupportedConstruct, strip};
 ///
 /// assert_eq!(strip("let x: number = 1;").unwrap().code, "let x         = 1;");
 ///
@@ -95,7 +95,7 @@ use blank::Edit;
 /// assert_eq!(*construct, UnsupportedConstruct::TypeAssertion);
 /// assert_eq!(construct.as_str(), "type_assertion");
 /// // the refused bytes, and where they start as the JS a binding returns reports it
-/// assert_eq!(error.span(), Some(8..12));
+/// assert_eq!(error.span(), Some(Span { start: 8, end: 12 }));
 /// let report = error.to_report().unwrap();
 /// assert_eq!((report.start.line, report.start.column), (1, 8));
 /// assert_eq!(error.message(), "cannot strip an angle-bracket type assertion");
@@ -476,7 +476,7 @@ impl StripError {
     /// [`Error::span`] (an empty `p..p` at a syntax error or a depth limit, `None` for a
     /// source over the size cap); a refusal's is the refused construct's bytes.
     #[must_use]
-    pub fn span(&self) -> Option<Range<usize>> {
+    pub fn span(&self) -> Option<Span> {
         self.error().span()
     }
 
@@ -518,6 +518,7 @@ impl std::error::Error for StripError {
 #[cfg(test)]
 mod tests {
     use super::{StripError, UnsupportedConstruct, strip};
+    use tsv_lang::Span;
 
     /// A strip collecting the records blanks what the strip's walk blanks — the mode adds
     /// records, never an edit, over a source the strip does not refuse — and an imports walk,
@@ -684,11 +685,11 @@ mod tests {
         let error = strip_error(source);
         let enum_start = source.find("enum").expect("the source holds an enum");
         assert_eq!(
-            error.span(),
+            error.span().map(Span::range),
             Some(enum_start..enum_start + "enum E {}".len())
         );
         assert_eq!(
-            &source[error.span().expect("a refusal has a span")],
+            error.span().expect("a refusal has a span").text(source),
             "enum E {}"
         );
         assert!(std::error::Error::source(&error).is_none());
@@ -705,9 +706,9 @@ mod tests {
             panic!("expected a parse error: {error:?}");
         };
         let span = error.span().expect("a syntax error has a point");
-        assert_eq!(Some(span.clone()), parse.span());
-        assert!(span.is_empty());
-        assert_eq!(&source[span.start..], ";\n");
+        assert_eq!(Some(span), parse.span());
+        assert_eq!(span.start, span.end);
+        assert_eq!(&source[span.range().start..], ";\n");
         assert!(std::error::Error::source(parse).is_none());
         assert!(std::error::Error::source(&error).is_none());
         assert_eq!(error.to_string(), parse.to_string());
@@ -922,7 +923,7 @@ mod tests {
         };
         assert_eq!(*construct, UnsupportedConstruct::AssertionGrouping);
         assert_eq!(
-            &source[error.span().expect("a refusal has a span")],
+            error.span().expect("a refusal has a span").text(source),
             "<T>a + b as U"
         );
     }
