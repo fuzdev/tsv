@@ -656,6 +656,11 @@ impl<'a> Printer<'a> {
     /// `printed_tail` is the item's own [`Printer::printed_tail`] — the second source line
     /// its last PRINTED line holds — and both the emitted run and the cursor read it, or
     /// the cursor lands above a comment the run just emitted.
+    ///
+    /// `closed` — the item's doc ends with a run its terminator printed whose last `//` ENDS the
+    /// output line ([`Printer::handed_tail_closes_line`]): the run then opens a line of its own
+    /// behind it, rather than joining the line it would weld onto, its later comments glued
+    /// to the first as written.
     fn push_trailing_run(
         &self,
         parts: &mut DocBuf,
@@ -663,13 +668,24 @@ impl<'a> Printer<'a> {
         upper_bound: u32,
         claim_end: u32,
         printed_tail: u32,
+        closed: bool,
     ) -> u32 {
-        self.push_trailing_same_line_comment_docs(
-            parts,
-            item_end,
-            upper_bound.min(claim_end),
-            printed_tail,
-        );
+        if closed {
+            self.push_closed_trailing_run(
+                parts,
+                item_end,
+                upper_bound.min(claim_end),
+                printed_tail,
+                0,
+            );
+        } else {
+            self.push_trailing_same_line_comment_docs(
+                parts,
+                item_end,
+                upper_bound.min(claim_end),
+                printed_tail,
+            );
+        }
         self.find_end_with_trailing_comments(item_end, printed_tail)
             .min(claim_end)
     }
@@ -712,7 +728,14 @@ impl<'a> Printer<'a> {
         // and no member slot is ever erased: the caller already opened the gap past the
         // separator ([`MemberGap`]'s floor), so the run's line is the member's own
         // throughout and there is no printed tail to jump to.
-        self.push_trailing_run(parts, member_end, upper_bound, claim_end, u32::MAX)
+        self.push_trailing_run(
+            parts,
+            member_end,
+            upper_bound,
+            claim_end,
+            u32::MAX,
+            self.handed_tail_closes_line(member_end),
+        )
     }
 
     /// The whole trailing arm of the statement-gap seam for `stmt` (`slots[index]`), shared by
@@ -750,6 +773,7 @@ impl<'a> Printer<'a> {
             gap.next_start_or(list_end),
             self.statement_claim_end_with(stmt, gap, None, || stmt_end),
             self.printed_tail(stmt_end, gap.floor),
+            !frozen && self.handed_tail_closes_line(stmt.span().end),
         )
     }
 
@@ -932,6 +956,33 @@ impl<'a> Printer<'a> {
             self.trailing_same_line_comments_through(after_pos, upper_bound, printed_tail)
         {
             parts.push(self.build_trailing_comment_doc(comment));
+        }
+    }
+
+    /// [`Self::push_trailing_same_line_comment_docs`] behind an item whose doc ends with a run
+    /// its terminator printed whose last `//` ENDS the output line
+    /// ([`Printer::handed_tail_closes_line`]): the run's first comment opens a line of its own,
+    /// dedented `dedent` levels from the item's, and the rest glue to it as written — the
+    /// author's order, and no comment welded onto a `//`. A switch consequent's last statement passes 1: the reparse reads a comment
+    /// behind it at the case label's level.
+    pub(crate) fn push_closed_trailing_run(
+        &self,
+        parts: &mut DocBuf,
+        after_pos: u32,
+        upper_bound: u32,
+        printed_tail: u32,
+        dedent: u8,
+    ) {
+        let mut first = true;
+        for comment in
+            self.trailing_same_line_comments_through(after_pos, upper_bound, printed_tail)
+        {
+            parts.push(if first {
+                self.build_clause_tail_comment_doc(comment, false, dedent)
+            } else {
+                self.build_trailing_line_comment_doc(comment)
+            });
+            first = false;
         }
     }
 

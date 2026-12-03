@@ -584,8 +584,12 @@ impl<'a> Printer<'a> {
         // prettier 3.9), a same-line line trails after it via `line_suffix`, an own-line
         // comment drops to its own line after it (emitting a line comment before the `;`
         // would swallow it). See `push_semicolon_with_gap_comments`.
+        let value_end = prop.value.as_ref().map(|v| self.view.expr(*v).span().end);
+        if let (Some(handed), Some(value_end)) = (handed, value_end) {
+            self.note_handed_tail(handed, value_end, prop.span.end);
+        }
         let content_end = handed
-            .or_else(|| prop.value.as_ref().map(|v| self.view.expr(*v).span().end))
+            .or(value_end)
             .or_else(|| prop.type_annotation.as_ref().map(|ta| ta.span.end))
             .unwrap_or(after_modifier);
         self.push_semicolon_with_gap_comments(&mut parts, content_end, prop.span.end, true, None);

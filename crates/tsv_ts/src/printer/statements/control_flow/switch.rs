@@ -728,38 +728,56 @@ impl<'a> Printer<'a> {
             } else {
                 (stmt_gap_start, true)
             };
-            let trailing = if this_defers_line_comment {
-                DocBuf::new()
-            } else if deferred_tail_landing {
-                // Last statement behind a deferred pre-`;` `//`: nothing may share the
-                // flush line (the `//` runs to its end), so each `;`-line comment takes
-                // its own line at case-label level — the after-last-case run's settled
-                // position (see the `has_next_stmt` note above). Dedent 1 mirrors the
-                // consequent's `d.indent(...)` wrap below.
-                let bound = next_bound.min(claim_end);
-                // Two runs, split at the `;`: the terminator gap's own comments trail on the
-                // content's line (empty unless this statement handed its gap over — otherwise
-                // `stmt_gap_start` IS `stmt_end`), and the `;`-line run behind them takes the
-                // own-line landing.
-                let mut docs = self.build_trailing_same_line_comment_docs(
-                    stmt_gap_start,
-                    bound.min(stmt_end),
-                    u32::MAX,
-                );
-                if gap_tail_clear {
-                    docs.extend(self.build_deferred_tail_same_line_comment_docs(
-                        stmt_end.max(stmt_gap_start),
-                        bound,
-                        1,
-                    ));
+            // Built once the statement's doc is: whether that doc closed its last line with a
+            // run its value handed over is known only then ([`Printer::handed_tail_closes_line`]).
+            let build_trailing = || {
+                if this_defers_line_comment {
+                    DocBuf::new()
+                } else if deferred_tail_landing {
+                    // Last statement behind a deferred pre-`;` `//`: nothing may share the
+                    // flush line (the `//` runs to its end), so each `;`-line comment takes
+                    // its own line at case-label level — the after-last-case run's settled
+                    // position (see the `has_next_stmt` note above). Dedent 1 mirrors the
+                    // consequent's `d.indent(...)` wrap below.
+                    let bound = next_bound.min(claim_end);
+                    // Two runs, split at the `;`: the terminator gap's own comments trail on the
+                    // content's line (empty unless this statement handed its gap over — otherwise
+                    // `stmt_gap_start` IS `stmt_end`), and the `;`-line run behind them takes the
+                    // own-line landing.
+                    let mut docs = self.build_trailing_same_line_comment_docs(
+                        stmt_gap_start,
+                        bound.min(stmt_end),
+                        u32::MAX,
+                    );
+                    if gap_tail_clear {
+                        docs.extend(self.build_deferred_tail_same_line_comment_docs(
+                            stmt_end.max(stmt_gap_start),
+                            bound,
+                            1,
+                        ));
+                    }
+                    docs
+                } else if !holds_gap && self.handed_tail_closes_line(stmt_end) {
+                    // The statement's doc ends with a run its value handed the terminator that
+                    // ends the output line ([`Printer::handed_tail_closes_line`]): the trailing
+                    // run opens a line of its own behind it — at the case label's level behind
+                    // the consequent's last statement, where the reparse reads it from.
+                    let mut docs = DocBuf::new();
+                    self.push_closed_trailing_run(
+                        &mut docs,
+                        stmt_gap_start,
+                        next_bound.min(claim_end),
+                        printed_tail,
+                        u8::from(!has_next_stmt),
+                    );
+                    docs
+                } else {
+                    self.build_trailing_same_line_comment_docs(
+                        stmt_gap_start,
+                        next_bound.min(claim_end),
+                        printed_tail,
+                    )
                 }
-                docs
-            } else {
-                self.build_trailing_same_line_comment_docs(
-                    stmt_gap_start,
-                    next_bound.min(claim_end),
-                    printed_tail,
-                )
             };
 
             // A block that is the consequent's only printed statement, with nothing of the
@@ -793,7 +811,7 @@ impl<'a> Printer<'a> {
                     Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
                     None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
                 });
-                parts.extend(trailing);
+                parts.extend(build_trailing());
             } else {
                 // Build the indented content for this statement
                 let mut stmt_parts: DocBuf = smallvec![d.hardline()];
@@ -853,7 +871,7 @@ impl<'a> Printer<'a> {
                 }
                 let stmt_at = stmt_parts.len();
                 stmt_parts.push(stmt_doc);
-                stmt_parts.extend(trailing);
+                stmt_parts.extend(build_trailing());
                 if may_freeze && self.ends_in_open_frozen_slice(stmt) {
                     open_frozen = Some((parts.len(), stmt_parts.clone(), stmt_at));
                 }

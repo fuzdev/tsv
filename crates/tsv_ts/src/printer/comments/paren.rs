@@ -3331,7 +3331,7 @@ impl<'a> Printer<'a> {
     /// ([`Self::build_shell_value_doc`]) — out of line, since almost no shell takes it.
     ///
     /// `None` when the shell keeps its region after all: a sequence (its own pair stands in
-    /// for the shell), a retained shell, or a region that is not a run of same-line blocks.
+    /// for the shell), a retained shell, or a region with no comment to emit.
     #[cold]
     #[inline(never)]
     fn build_handed_shell_value_doc(
@@ -3441,12 +3441,10 @@ impl<'a> Printer<'a> {
         // by `parenthesize_ternary_branch`, so nothing here crosses a surviving `)`.
         // A shell that closes a statement's value — an expression statement, a declaration's
         // last declarator, an `export default` value, a class field — hands its region to
-        // that statement's terminator gap instead, whenever
-        // the region is a run of same-line blocks ([`Self::shell_statement_tail_region`]) —
+        // that statement's terminator gap instead ([`Self::shell_statement_tail_region`]) —
         // for its ASI spelling too, and in order with a comment written after it. This arm
         // answers the rest: a shell no armed statement tail closes at (a `return` / `throw`
-        // argument outside its binary arm) and a region that also holds a `//` or an
-        // own-line comment below the value.
+        // argument outside its binary arm).
         if tail == ShellTail::StatementTerminator
             && self.shell_meets_statement_terminator(boundary_end)
         {

@@ -731,10 +731,13 @@ pub(crate) struct Printer<'a> {
     /// where the region handed to the terminator so far begins. Save/restored around the
     /// value's build, so a statement nested inside the value states its own.
     pub(in crate::printer) statement_tail: Cell<Option<statement_tail::StatementTail>>,
-    /// Whether any block comment in the document is followed, past whitespace, by a `)` — the
-    /// one shape a statement tail can take over ([`Printer::with_statement_tail`]); `None`
-    /// until a statement first asks. A document without one arms no tail at all.
-    pub(in crate::printer) has_paren_closing_block: Cell<Option<bool>>,
+    /// Whether any comment in the document is followed, past whitespace, by a `)` — the one
+    /// shape a statement tail can take over ([`Printer::with_statement_tail`]); `None` until a
+    /// statement first asks. A document without one arms no tail at all.
+    pub(in crate::printer) has_paren_closing_comment: Cell<Option<bool>>,
+    /// The end of the last statement whose terminator printed a handed-over run ending in a
+    /// `//`, which ends its output line ([`Printer::handed_tail_closes_line`]).
+    pub(in crate::printer) handed_tail_closed: Cell<Option<u32>>,
     /// Where the last frozen statement slice printed without a `;` ends, when a `(` printed
     /// after it would continue it ([`Printer::build_frozen_statement_doc`]). A statement list
     /// compares it to the end of the statement it just printed, whose tail the slice then is —
@@ -1053,7 +1056,8 @@ impl<'a> Printer<'a> {
             claimed_type_trailing_run: Cell::new(None),
             tight_follower_operand: Cell::new(None),
             statement_tail: Cell::new(None),
-            has_paren_closing_block: Cell::new(None),
+            has_paren_closing_comment: Cell::new(None),
+            handed_tail_closed: Cell::new(None),
             open_frozen_end: Cell::new(None),
             frozen_chain_base: Cell::new(None),
             arrow_chain_context: Cell::new(ArrowChainContext::None),

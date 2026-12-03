@@ -475,9 +475,11 @@ impl<'a> Printer<'a> {
     /// format alike; `None` arms no tail, and shadows an enclosing statement's. Returns where
     /// the gap now opens, `None` with no tail armed.
     ///
-    /// An expression statement whose value the statement does not wrap calls this; a
-    /// variable declaration that prints its own terminator arms its tail around the
-    /// declarator loop instead ([`Self::arm_statement_tail`]), the shells alone opening it.
+    /// An expression statement whose value the statement does not wrap calls this, as do an
+    /// `export default` value and a class field's value the position prints bare, and a
+    /// `return` / `throw` argument's binary arm; a variable declaration that prints its own
+    /// terminator arms its tail around the declarator loop instead
+    /// ([`Self::arm_statement_tail`]), the shells alone opening it.
     /// Forced: under a plain `#[inline]` the expression statement's call site outlines it.
     #[expect(clippy::inline_always)]
     #[inline(always)]
@@ -506,28 +508,27 @@ impl<'a> Printer<'a> {
     /// enclosing tail, to hand back to [`Self::disarm_statement_tail`].
     #[inline]
     pub(in crate::printer) fn arm_statement_tail(&self, end: Option<u32>) -> Option<StatementTail> {
-        let end = end.filter(|_| self.document_has_paren_closing_block());
+        let end = end.filter(|_| self.document_has_paren_closing_comment());
         self.statement_tail
             .replace(end.map(|end| StatementTail { end, handed: end }))
     }
 
-    /// [`Printer::has_paren_closing_block`], computed on first ask: a region a tail takes over
-    /// ends in a same-line block followed by a shell's `)`, so a document holding no block
+    /// [`Printer::has_paren_closing_comment`], computed on first ask: a region a tail takes
+    /// over ends in a comment followed by a shell's `)`, so a document holding no comment
     /// followed by a `)` has none, and its statements arm no tail.
     #[inline]
-    fn document_has_paren_closing_block(&self) -> bool {
-        if let Some(answer) = self.has_paren_closing_block.get() {
+    fn document_has_paren_closing_comment(&self) -> bool {
+        if let Some(answer) = self.has_paren_closing_comment.get() {
             return answer;
         }
         let bytes = self.source.as_bytes();
         let answer = self.comments.iter().any(|c| {
-            c.is_block
-                && bytes[c.span.end as usize..]
-                    .iter()
-                    .find(|&&b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
-                    == Some(&b')')
+            bytes[c.span.end as usize..]
+                .iter()
+                .find(|&&b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+                == Some(&b')')
         });
-        self.has_paren_closing_block.set(Some(answer));
+        self.has_paren_closing_comment.set(Some(answer));
         answer
     }
 
@@ -545,10 +546,9 @@ impl<'a> Printer<'a> {
     /// from where `expr`'s printed content ends ([`Printer::right_spine_printed_end_with`],
     /// stopping at a pair the printer adds) to `end`, when it holds a comment to emit.
     ///
-    /// `None` when the region holds anything but same-line blocks, and when the value holds
-    /// an honored format-ignore directive: a frozen slice prints its source verbatim, the
-    /// region included, so claiming it too would print it twice. Asked only past the comment
-    /// gate, so the scans cost nothing in the common case.
+    /// `None` when the value holds an honored format-ignore directive: a frozen slice prints
+    /// its source verbatim, the region included, so claiming it too would print it twice.
+    /// Asked only past the comment gate, so the scans cost nothing in the common case.
     #[inline]
     fn statement_tail_region(&self, expr: &ast::Expression, end: u32) -> Option<Span> {
         if !self.statement_tail_bytes_admit(end) {
@@ -557,11 +557,11 @@ impl<'a> Printer<'a> {
         self.statement_tail_region_walk(expr, end)
     }
 
-    /// The byte gate of [`Self::statement_tail_region`]: the region holds only `)`s,
-    /// whitespace and same-line blocks, so one ends it — walking back from `end` over `)`s and
-    /// whitespace reaches a `*/`, which almost no value's end does. A node's span ends at a
-    /// token, so the region's last byte is a shell's `)` — the one byte almost every value
-    /// fails on.
+    /// The byte gate of [`Self::statement_tail_region`]: a comment ends the region, so
+    /// walking back from `end` over `)`s and whitespace reaches a comment's end — a `*/`, or a
+    /// `//`'s last byte — which almost no value's end does. A node's span ends at a token, so
+    /// the region's last byte is a shell's `)` — the one byte almost every value fails on; a
+    /// value that passes it and stops short of a `*/` asks the comment table once.
     #[inline]
     pub(in crate::printer) fn statement_tail_bytes_admit(&self, end: u32) -> bool {
         let bytes = self.source.as_bytes();
@@ -572,7 +572,24 @@ impl<'a> Printer<'a> {
         while i > 0 && matches!(bytes[i - 1], b')' | b' ' | b'\t' | b'\n' | b'\r') {
             i -= 1;
         }
-        i >= 2 && bytes[i - 1] == b'/' && bytes[i - 2] == b'*'
+        if i >= 2 && bytes[i - 1] == b'/' && bytes[i - 2] == b'*' {
+            return true;
+        }
+        // A `//` ends at a line terminator, so one can end the region only where the trimmed
+        // run holds a line break — which a value's own closing `)`s rarely do.
+        bytes[i..end as usize]
+            .iter()
+            .any(|&b| matches!(b, b'\n' | b'\r'))
+            && self.line_comment_ends_at(i as u32, end)
+    }
+
+    /// Whether the content trimmed back to `pos` ends inside a `//` comment that closes no
+    /// later than `end` — the line-comment half of [`Self::statement_tail_bytes_admit`]. A
+    /// `//`'s span may run past `pos` over trailing whitespace of its own text.
+    #[inline(never)]
+    fn line_comment_ends_at(&self, pos: u32, end: u32) -> bool {
+        self.comment_ending_within(pos, end)
+            .is_some_and(|c| !c.is_block && c.span.start < pos)
     }
 
     /// [`Self::statement_tail_region`] past its byte gate, out of line.
@@ -588,19 +605,11 @@ impl<'a> Printer<'a> {
         if start >= end || !self.has_comments_to_emit_between(start, end) {
             return None;
         }
-        // Only a run of blocks on the value's own last line: a `//` or an own-line comment
-        // keeps the deferral its own emitter gives it, which already lands past the `;` —
-        // handed to the terminator it would open a line that a `//` the gap's next owner
-        // defers behind it welds onto.
-        let mut prev_end = start;
-        let same_line_blocks = self.comments_to_emit_between(start, end).all(|c| {
-            let glued = c.is_block && !self.comment_has_newline_between(prev_end, c.span.start);
-            prev_end = c.span.end;
-            glued
-        });
-        if !same_line_blocks {
-            return None;
-        }
+        // Every kind of comment: a `//` or an own-line comment deferred by the value's own
+        // emitter rides that emitter's indent, a line the reparse — which reads it from the
+        // terminator gap — does not give it. The terminator prints it at the statement's, and
+        // when the run ends in a `//`, a comment the author wrote after the `)` then starts a
+        // line of its own behind it ([`Printer::handed_tail_closes_line`]).
         if self
             .comments_in_source_between(expr.span().start, end)
             .any(|c| self.is_honored_directive(c))
@@ -647,7 +656,7 @@ impl<'a> Printer<'a> {
     /// the value's build ([`Self::with_statement_tail_claim`]): the shell does not keep its
     /// pair (`retains_parens` — a comment that needs the pair, or a pair the position prints
     /// anyway, holds the comment inside it), and the region from the value's printed end
-    /// holds a run of same-line blocks.
+    /// holds a comment to emit.
     pub(in crate::printer) fn shell_statement_tail_region(
         &self,
         expr: &ast::Expression,
@@ -669,6 +678,36 @@ impl<'a> Printer<'a> {
         let built = build();
         self.disarm_statement_tail(outer);
         built
+    }
+
+    /// Record what the terminator of the statement ending at `span_end` printed behind its
+    /// `;` from the region `[handed, value_end)` its value handed over
+    /// ([`Self::with_statement_tail`]): whether that run ENDS its output line, which is so
+    /// exactly when its last comment is a `//`. A comment the author wrote past the value's last
+    /// `)` sits on that `)`'s source line, yet its output line is now the run's last one, so the
+    /// statement's trailing run must not join it there, where the `//` would swallow it
+    /// ([`Self::handed_tail_closes_line`]). A run ending in a block — own-line or spanning lines —
+    /// leaves the line open: a comment behind it joins it, as one written past the `;` would.
+    pub(in crate::printer) fn note_handed_tail(&self, handed: u32, value_end: u32, span_end: u32) {
+        if handed >= value_end {
+            return;
+        }
+        let closes = self
+            .comments_to_emit_between(handed, value_end)
+            .last()
+            .is_some_and(|last| !last.is_block);
+        if closes {
+            self.handed_tail_closed.set(Some(span_end));
+        }
+    }
+
+    /// Whether the statement ending at `span_end` closed its output line with a handed-over
+    /// run whose last comment is a `//` ([`Self::note_handed_tail`]). Nothing may join that
+    /// line: the statement's trailing run, which a list or a class body prints behind it, opens
+    /// a line of its own (`Printer::push_trailing_run`) and keeps the authored order.
+    #[inline]
+    pub(in crate::printer) fn handed_tail_closes_line(&self, span_end: u32) -> bool {
+        self.handed_tail_closed.get() == Some(span_end)
     }
 
     /// Whether a statement tail is armed and ends at `end` — the one position a shell inside
