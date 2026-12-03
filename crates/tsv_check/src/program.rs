@@ -21,7 +21,7 @@
 //! ~all real TS), and on failure a `Goal::Script` retry (top-level `await` as an
 //! identifier, no `import`/`export`). Both goals failing is a parse rejection.
 //!
-//! Each unit parses into stores of its own (a one-shot `tsv_ts::ast::Parsed`),
+//! Each unit parses into stores of its own (a one-shot `tsv_ts::ast::ParsedTs`),
 //! which live through that unit's bind, flow, unreachable-candidate and member-check
 //! walks, every one reading the tree through those stores, and are dropped before
 //! the next unit parses; the returned [`CheckResult`] is fully owned (diagnostics
@@ -43,7 +43,7 @@ use crate::merge::{FileMerge, LibBase, LibFile, merge_program};
 use crate::options::CheckOptions;
 use tsv_ts::__private::parse_with_goal_or_fallback;
 use tsv_ts::Goal;
-use tsv_ts::ast::{Parsed, ParsedRef};
+use tsv_ts::ast::{ParsedTs, ParsedTsRef};
 
 /// One source unit to check — a file name (its diagnostic path) and its source.
 pub struct SourceUnit<'a> {
@@ -199,7 +199,7 @@ pub fn bind_program(units: &[SourceUnit<'_>]) -> BoundProgram {
                 // Every walk below reads this one `parsed` in place — the address
                 // map's keys are its rows' addresses (and its `Program`'s), so the
                 // flow and candidate walks must resolve against the same one.
-                let parsed_ref = ParsedRef::from(&parsed);
+                let parsed_ref = ParsedTsRef::from(&parsed);
                 let module_ness = module_ness(parsed_ref);
                 let bound = bind_file(parsed_ref, unit.source, file);
                 total_nodes += u64::from(bound.node_count);
@@ -368,7 +368,7 @@ pub fn bind_lib(name: &str, source: &str) -> Result<LibFile, String> {
 /// failure reports is stated once, there. The program records the goal it parsed
 /// under (`Program::goal`), which is also how a caller learns the `Script` retry won.
 /// A one-shot parse: the tree comes back with fresh stores of its own.
-fn parse_unit(source: &str) -> Result<Parsed, String> {
+fn parse_unit(source: &str) -> Result<ParsedTs, String> {
     parse_with_goal_or_fallback(source, None).map_err(|e| format!("{e:#}"))
 }
 

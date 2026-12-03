@@ -31,7 +31,7 @@ mod selectors;
 pub(crate) mod value_normalization;
 mod values;
 
-use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssParsedRef, CssView};
+use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, ParsedCssRef, CssView};
 use crate::lexer::{Lexer, TokenKind};
 use std::borrow::Cow;
 use tsv_lang::{
@@ -1252,7 +1252,7 @@ fn css_terminator_len(gap: &[u8], i: usize) -> Option<usize> {
 /// instead of a silent, unregistered emit. A declaration's *value* comments are never lexed
 /// as `Comment`s, so they stay out of scope by construction.
 #[cfg(feature = "_internal_comment_check")]
-fn register_stylesheet_comments(parsed: CssParsedRef<'_>, source: &str) {
+fn register_stylesheet_comments(parsed: ParsedCssRef<'_>, source: &str) {
     let stylesheet = parsed.stylesheet;
     tsv_lang::comment_ledger::register_parsed(source, &stylesheet.comments);
     let mut block_comment_spans = Vec::new();
@@ -1323,13 +1323,13 @@ fn collect_block_child_comment_spans(
 
 /// Format CSS stylesheet to a string
 /// Requires source for blank line preservation and raw value extraction
-pub(crate) fn format_css(parsed: CssParsedRef<'_>, source: &str) -> String {
+pub(crate) fn format_css(parsed: ParsedCssRef<'_>, source: &str) -> String {
     let arena = DocArena::for_source(source);
     format_css_in(parsed, source, &arena)
 }
 
 /// Format a CSS stylesheet into a caller-provided doc arena (the reuse path).
-pub(crate) fn format_css_in(parsed: CssParsedRef<'_>, source: &str, arena: &DocArena) -> String {
+pub(crate) fn format_css_in(parsed: ParsedCssRef<'_>, source: &str, arena: &DocArena) -> String {
     // The document's line verdict, over the arena-parked table (one warm table across a
     // multi-file driver's files instead of a fresh Vec per file — filled only if a line
     // question falls back to it).
@@ -1340,7 +1340,7 @@ pub(crate) fn format_css_in(parsed: CssParsedRef<'_>, source: &str, arena: &DocA
 /// [`format_css_in`] over a document the caller folded ahead of the parse: the line
 /// verdict comes from the fold's own pass (`LineBreaks::of_folded`), not a second walk.
 pub(crate) fn format_css_folded_in(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     folded: &FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
@@ -1352,7 +1352,7 @@ pub(crate) fn format_css_folded_in(
 /// build the printer on its line table, print, park the table, and write a BOM ahead of a
 /// leading content U+FEFF (`tsv_lang::printing::encode_leading_zwnbsp`).
 fn format_stylesheet(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     source: &str,
     line_breaks: LineBreaks<'_>,
     arena: &DocArena,
@@ -1392,7 +1392,7 @@ fn format_stylesheet(
 /// nodes are reclaimed at the host driver's next `DocArena::reset()` (between
 /// files) like any other island's.
 pub(crate) fn format_css_embedded_in(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     source: &str,
     line_table: LineTable<'_>,
     indent_level: usize,

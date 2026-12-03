@@ -163,15 +163,15 @@ impl Formatter {
     pub fn new() -> Self;
     pub fn format(&mut self, source: &str) -> Result<String, Error>;
 }
-// `__private` (hidden; the bindings, the CLI and the dev tooling). `Parsed` is the tree with
-// its stores, `ParsedRef` the tree and the view it reads them through (a `&Parsed` converts);
-// each language names its own pair (`ParsedCss` / `CssParsedRef`, `ParsedRoot` / `ParsedRootRef`)
-pub fn parse(source: &str) -> Result<Parsed, Error>;
-pub fn format_ast<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String;
-pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> Vec<u8>;
-pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String;
+// `__private` (hidden; the bindings, the CLI and the dev tooling). `ParsedTs` is the tree with
+// its stores, `ParsedTsRef` the tree and the view it reads them through (a `&ParsedTs` converts);
+// each language names its own pair (`ParsedCss` / `ParsedCssRef`, `ParsedSvelte` / `ParsedSvelteRef`)
+pub fn parse(source: &str) -> Result<ParsedTs, Error>;
+pub fn format_ast<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String;
+pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> Vec<u8>;
+pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String;
 pub fn convert_ast_json_bytes_with_locations<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
 ) -> Vec<u8>;
 ```
@@ -1004,7 +1004,7 @@ template's lists and strings live in the own half of a document's `SvelteStores`
 so a Svelte parse takes none and no Svelte node is in an arena.
 
 **`Expression`, `Statement` and `TSType` nodes and the rare payloads are rows of `AstStores`**
-(`ast/stores.rs`), one per document, kept beside the tree in a `Parsed` and shared across a Svelte component's
+(`ast/stores.rs`), one per document, kept beside the tree in a `ParsedTs` and shared across a Svelte component's
 embedded islands. An edge to an expression is an `ExprId`, an index into the
 `Store<Expression>`; a child list is a `Run` over a store of ids (`Run<ExprId>`: call and
 `new` arguments, sequence and template expressions; `Run<Option<ExprId>>`: array and
@@ -1065,10 +1065,10 @@ pub enum StatementKind {
 }
 ```
 
-A TypeScript parse returns the tree with the stores it wrote (`parse(source)` → `Parsed`, or
+A TypeScript parse returns the tree with the stores it wrote (`parse(source)` → `ParsedTs`, or
 `*_into` a caller's warm stores); a CSS parse does the same (`ParsedCss`, with the `CssStores`
 that hold every list and string of the CSS tree), and a Svelte parse too, its tree bundled
-with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedRoot`, or
+with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedSvelte`, or
 `*_into` a caller's).
 Each language crate parks its stores per thread, boxed, between documents (`with_stores`,
 which every parsing binding export runs under — through `tsv_arena`'s macros, the strip

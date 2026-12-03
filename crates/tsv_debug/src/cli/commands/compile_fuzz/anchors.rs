@@ -70,7 +70,7 @@
 //!   `.`, or `#` inside `<style>`. A source scan over the CSS content span.
 
 use tsv_svelte::ast::{
-    AttributeNode, AttributeValue, Fragment, FragmentNode, ParsedRoot, ScriptContext,
+    AttributeNode, AttributeValue, Fragment, FragmentNode, ParsedSvelte, ScriptContext,
     SpecialElementKind, SvelteView,
 };
 
@@ -447,7 +447,7 @@ fn first_gap(sv: SvelteView<'_>, fragment: Fragment) -> Option<u32> {
 
 /// Build a script's slot: the insertion offset, the `lang="ts"` flag, and the
 /// statement-boundary gaps inside it.
-fn script_slot(root: &ParsedRoot, source: &str, context: ScriptContext) -> Option<ScriptSlot> {
+fn script_slot(root: &ParsedSvelte, source: &str, context: ScriptContext) -> Option<ScriptSlot> {
     let script = match context {
         ScriptContext::Default => root.instance.as_ref()?,
         ScriptContext::Module => root.module.as_ref()?,

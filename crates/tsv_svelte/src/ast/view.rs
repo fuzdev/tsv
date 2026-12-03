@@ -17,7 +17,7 @@ use tsv_lang::store::{PoolText, Run};
 use tsv_ts::ast::AstView;
 
 use super::stores::SvelteRuns;
-use super::{AttributeValue, ParsedRoot, SvelteStores, SvelteText};
+use super::{AttributeValue, ParsedSvelte, SvelteStores, SvelteText};
 
 /// The read access every consumer of the document holds: resolves the template's lists and
 /// strings, and hands out the views of the embedded TypeScript and CSS.
@@ -87,7 +87,7 @@ impl SvelteStores {
     }
 }
 
-impl ParsedRoot {
+impl ParsedSvelte {
     /// The view reading this tree's stores.
     #[inline]
     pub fn view(&self) -> SvelteView<'_> {

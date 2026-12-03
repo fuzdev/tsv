@@ -1683,14 +1683,14 @@ impl<'a> Printer<'a> {
 }
 
 /// Format a Svelte AST back to source code
-pub(crate) fn format_svelte(parsed: ast::ParsedRootRef<'_>, source: &str) -> String {
+pub(crate) fn format_svelte(parsed: ast::ParsedSvelteRef<'_>, source: &str) -> String {
     let arena = DocArena::for_source(source);
     format_svelte_in(parsed, source, &arena)
 }
 
 /// Format a Svelte AST into a caller-provided doc arena (the reuse path).
 pub(crate) fn format_svelte_in(
-    parsed: ast::ParsedRootRef<'_>,
+    parsed: ast::ParsedSvelteRef<'_>,
     source: &str,
     arena: &DocArena,
 ) -> String {
@@ -1709,7 +1709,7 @@ pub(crate) fn format_svelte_in(
 /// [`format_svelte_in`] over a document the caller folded ahead of the parse: the line
 /// verdict comes from the fold's own pass (`LineBreaks::of_folded`), not a second walk.
 pub(crate) fn format_svelte_folded_in(
-    parsed: ast::ParsedRootRef<'_>,
+    parsed: ast::ParsedSvelteRef<'_>,
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
@@ -1775,7 +1775,7 @@ impl Known {
 /// ([`format_lifted_runs`]); or, for a document whose template tail the reorder would expose
 /// to the parse's end-of-document trim, the respelled source ([`format_respelled_tail`]).
 fn format_root<'a>(
-    parsed: ast::ParsedRootRef<'a>,
+    parsed: ast::ParsedSvelteRef<'a>,
     source: &'a str,
     line_breaks: LineBreaks<'a>,
     arena: &'a DocArena,
@@ -1916,7 +1916,7 @@ fn print_document(
 /// `FileTooLarge`), which the few added bytes can cross — nothing proves that. Whatever the
 /// failure, the original is then printed unrespelled.
 fn format_respelled_tail(
-    parsed: ast::ParsedRootRef<'_>,
+    parsed: ast::ParsedSvelteRef<'_>,
     source: &str,
     at: usize,
     ch: char,
@@ -1970,7 +1970,7 @@ fn format_respelled_tail(
 /// proves that. Whatever the failure, the original is then printed with its runs where they
 /// stand (`sections` is its classification).
 fn format_lifted_runs(
-    parsed: ast::ParsedRootRef<'_>,
+    parsed: ast::ParsedSvelteRef<'_>,
     source: &str,
     lifted: &str,
     arena: &DocArena,

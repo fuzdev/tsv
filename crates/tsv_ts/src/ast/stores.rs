@@ -34,7 +34,7 @@
 //! What outlives a parse is the rewound form: [`AstStores::reset`] rewinds the stores in
 //! place, keeping each written store's slot 0 and every allocation's capacity, and never
 //! trims. Handles die with the parse that minted them: nothing id-shaped leaves
-//! [`with_stores`]'s closure or a [`Parsed`], whose stores it keeps beside the tree they
+//! [`with_stores`]'s closure or a [`ParsedTs`], whose stores it keeps beside the tree they
 //! belong to.
 
 use std::cell::Cell;
@@ -787,14 +787,14 @@ impl fmt::Debug for AstStores {
 /// Derefs to the [`Program`] for the tree's own fields. A reading entry point takes `&parsed`,
 /// which is also where it gets the view the tree's edges resolve through.
 #[derive(Debug)]
-pub struct Parsed {
+pub struct ParsedTs {
     /// The tree.
     pub program: Program,
     /// The stores the tree's handles index.
     pub stores: AstStores,
 }
 
-impl Deref for Parsed {
+impl Deref for ParsedTs {
     type Target = Program;
 
     fn deref(&self) -> &Program {
@@ -1017,7 +1017,7 @@ l: ;
 
     /// Pushes a copy of every payload `parsed` holds into its store in `stores`, and returns
     /// each store's field name with the index the push minted.
-    fn push_every_payload(stores: &mut AstStores, parsed: &Parsed) -> Vec<(&'static str, usize)> {
+    fn push_every_payload(stores: &mut AstStores, parsed: &ParsedTs) -> Vec<(&'static str, usize)> {
         let mut minted = Vec::new();
         macro_rules! push {
             ($field:ident, $row:expr) => {
@@ -1172,7 +1172,7 @@ class C {
 
     /// Flushes the first element of every value-run list `parsed` holds, as a one-row run,
     /// into its store in `stores`, and returns each store's field name with the run it minted.
-    fn flush_every_run(stores: &mut AstStores, parsed: &Parsed) -> Vec<(&'static str, String)> {
+    fn flush_every_run(stores: &mut AstStores, parsed: &ParsedTs) -> Vec<(&'static str, String)> {
         push_every_run(stores, parsed, true)
     }
 
@@ -1182,7 +1182,7 @@ class C {
     /// minted, or `open`.
     fn push_every_run(
         stores: &mut AstStores,
-        parsed: &Parsed,
+        parsed: &ParsedTs,
         flush: bool,
     ) -> Vec<(&'static str, String)> {
         let mut minted = Vec::new();

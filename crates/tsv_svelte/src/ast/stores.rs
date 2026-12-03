@@ -22,7 +22,7 @@
 //! parse succeeded or failed, which is what lets the next parse begin without marking them.
 //!
 //! Handles die with the parse that minted them: nothing id-, run- or pool-text-shaped leaves
-//! [`with_stores`]'s closure or a `ParsedRoot`, whose stores it keeps beside the tree they
+//! [`with_stores`]'s closure or a `ParsedSvelte`, whose stores it keeps beside the tree they
 //! belong to.
 
 use std::cell::Cell;
@@ -330,7 +330,7 @@ pub(crate) fn with_one_shot_stores<R>(
 /// retention the free functions' tests read (`tsv_ts::__private::parked_stores_capacity` and
 /// `tsv_css`'s read the other two halves). The half stays parked.
 #[must_use]
-pub fn parked_own_capacity() -> Option<usize> {
+pub fn parked_stores_capacity() -> Option<usize> {
     park::parked_capacity(&PARKED)
 }
 
@@ -854,7 +854,7 @@ mod tests {
     /// The tree's outline: each node's kind and, for an element, its name, attributes and
     /// children, read through the parsed root's view — what a frame left unflushed on a way
     /// out would change (a child's nodes becoming its parent's siblings).
-    fn outline(parsed: &crate::ast::ParsedRoot, source: &str) -> String {
+    fn outline(parsed: &crate::ast::ParsedSvelte, source: &str) -> String {
         fn nodes(view: SvelteView<'_>, list: &[FragmentNode], source: &str, out: &mut String) {
             for node in list {
                 match node {
@@ -947,7 +947,7 @@ mod tests {
             let _ = warm.with(|stores| crate::__private::parse_into(cut, stores).map(|_| ()));
             let reused = warm.with(|stores| {
                 let root = crate::__private::parse_into(source, stores).expect(source);
-                let parsed = crate::ast::ParsedRoot {
+                let parsed = crate::ast::ParsedSvelte {
                     root,
                     stores: std::mem::take(stores),
                 };
@@ -1110,7 +1110,7 @@ mod one_shot_tests {
         for capacity in [
             tsv_ts::__private::parked_stores_capacity(),
             tsv_css::__private::parked_stores_capacity(),
-            crate::__private::parked_own_capacity(),
+            crate::__private::parked_stores_capacity(),
             parked_doc_arena_capacity(),
         ]
         .into_iter()
@@ -1129,7 +1129,7 @@ mod one_shot_tests {
         let big = format!("<script>\n{script}</script>\n");
         assert_eq!(crate::format("<p>x</p>").unwrap(), "<p>x</p>\n");
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
-        assert!(crate::__private::parked_own_capacity().is_some());
+        assert!(crate::__private::parked_stores_capacity().is_some());
         assert!(parked_doc_arena_capacity().is_some());
         let formatted = crate::format(&big).unwrap();
         assert_eq!(
@@ -1143,7 +1143,7 @@ mod one_shot_tests {
         );
         assert_eq!(parked_doc_arena_capacity(), None, "the doc arena drops");
         // the halves that stayed small park back
-        assert!(crate::__private::parked_own_capacity().is_some());
+        assert!(crate::__private::parked_stores_capacity().is_some());
         assert!(tsv_css::__private::parked_stores_capacity().is_some());
         assert_eq!(crate::format("<p>{ x }</p>").unwrap(), "<p>{x}</p>\n");
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
@@ -1165,7 +1165,7 @@ mod one_shot_tests {
             "an over-cap CSS half is dropped"
         );
         // the halves that stayed small park back
-        assert!(crate::__private::parked_own_capacity().is_some());
+        assert!(crate::__private::parked_stores_capacity().is_some());
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
         assert_eq!(
             crate::format("<style>a { b:c }</style>").unwrap(),
@@ -1182,14 +1182,14 @@ mod one_shot_tests {
         let big = "<p class=\"a\">{x}</p>\n".repeat(60_000);
         assert_eq!(crate::format(&big).unwrap(), big);
         assert_eq!(
-            crate::__private::parked_own_capacity(),
+            crate::__private::parked_stores_capacity(),
             None,
             "an over-cap own half is dropped"
         );
         assert!(tsv_css::__private::parked_stores_capacity().is_some());
         assert_eq!(crate::format("<p>{ x }</p>").unwrap(), "<p>{x}</p>\n");
         assert!(
-            crate::__private::parked_own_capacity().is_some(),
+            crate::__private::parked_stores_capacity().is_some(),
             "the cold call parks again"
         );
     }

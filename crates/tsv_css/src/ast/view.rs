@@ -65,17 +65,17 @@ impl ParsedCss {
 /// A stylesheet as a reading entry point takes it: the tree and the view its handles resolve
 /// through.
 #[derive(Clone, Copy)]
-pub struct CssParsedRef<'a> {
+pub struct ParsedCssRef<'a> {
     /// The tree.
     pub stylesheet: &'a CssStyleSheet,
     /// The view over the stores the tree's handles index.
     pub view: CssView<'a>,
 }
 
-impl<'a> From<&'a ParsedCss> for CssParsedRef<'a> {
+impl<'a> From<&'a ParsedCss> for ParsedCssRef<'a> {
     #[inline]
     fn from(parsed: &'a ParsedCss) -> Self {
-        CssParsedRef {
+        ParsedCssRef {
             stylesheet: &parsed.stylesheet,
             view: parsed.view(),
         }

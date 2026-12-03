@@ -289,7 +289,7 @@ json_only! {
     /// the coordinates `crate::WIRE_COORDINATES` states. (An embedded `<style>` takes the
     /// Svelte writer's positions.)
     pub(crate) fn write_stylesheet_file_bytes(
-        parsed: ast::CssParsedRef<'_>,
+        parsed: ast::ParsedCssRef<'_>,
         source: &str,
         wire: Wire,
     ) -> Vec<u8> {
@@ -315,7 +315,7 @@ json_only! {
 /// Svelte document's).
 pub fn write_css_children<'a>(
     w: &mut Sink<'_>,
-    stylesheet: impl Into<ast::CssParsedRef<'a>>,
+    stylesheet: impl Into<ast::ParsedCssRef<'a>>,
     source: &str,
     positions: WirePositions<'_>,
 ) -> CssComments {
@@ -1388,7 +1388,7 @@ tape! {
     /// `crate::WIRE_COORDINATES` states. Finish it with `sink.finish_words()` /
     /// `sink.finish_bytes()`.
     pub(crate) fn write_stylesheet_file_tape(
-        parsed: ast::CssParsedRef<'_>,
+        parsed: ast::ParsedCssRef<'_>,
         source: &str,
         sink: &mut tsv_lang::tape::TapeSink,
     ) {

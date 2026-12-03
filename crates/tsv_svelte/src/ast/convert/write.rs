@@ -205,7 +205,7 @@ json_only! {
     /// `loc` and no `name_loc`; on `Wire::Loc` it adds every line/column object, the
     /// loc-bearing wire `tsv parse --locations` prints.
     pub(crate) fn write_root_bytes(
-        parsed: ast::ParsedRootRef<'_>,
+        parsed: ast::ParsedSvelteRef<'_>,
         source: &str,
         wire: Wire,
     ) -> Vec<u8> {
@@ -228,7 +228,7 @@ tape! {
     /// byte-order mark elided, as Svelte's `parse` strips it). Finish it with
     /// `sink.finish_words()` / `sink.finish_bytes()`.
     pub(crate) fn write_root_tape(
-        parsed: ast::ParsedRootRef<'_>,
+        parsed: ast::ParsedSvelteRef<'_>,
         source: &str,
         sink: &mut tsv_lang::tape::TapeSink,
     ) {

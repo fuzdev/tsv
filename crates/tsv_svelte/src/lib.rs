@@ -131,7 +131,7 @@ mod test_support;
 mod whitespace;
 
 use __private::{format_folded_in, parse_folded_into};
-use ast::{ParsedRoot, Root, SvelteStores};
+use ast::{ParsedSvelte, Root, SvelteStores};
 pub use formatter::Formatter;
 pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};

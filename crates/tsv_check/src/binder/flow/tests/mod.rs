@@ -14,10 +14,10 @@ use super::build::FlowBuilder;
 use super::*;
 use crate::binder::{BoundFile, NodeKind, bind_file};
 use crate::ids::FileId;
-use tsv_ts::ast::Parsed;
+use tsv_ts::ast::ParsedTs;
 
 /// Parse a snippet at the module goal.
-fn parse(source: &str) -> Parsed {
+fn parse(source: &str) -> ParsedTs {
     tsv_ts::__private::parse(source).expect("parse")
 }
 
@@ -45,7 +45,7 @@ fn build_with_bound_script(source: &str) -> (FlowProduct, BoundFile) {
 }
 
 /// Bind + build the flow product of an already parsed snippet.
-fn build_parsed(parsed: &Parsed, source: &str) -> (FlowProduct, BoundFile) {
+fn build_parsed(parsed: &ParsedTs, source: &str) -> (FlowProduct, BoundFile) {
     let bound = bind_file(parsed.into(), source, FileId::ROOT);
     let product = build_flow(parsed.into(), source, &bound);
     (product, bound)

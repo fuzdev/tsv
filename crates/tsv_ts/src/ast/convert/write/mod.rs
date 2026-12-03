@@ -92,7 +92,7 @@ json_only! {
     /// boundaries (`convert_ast_json_string` → `parse_to_json`) pay the one validation at
     /// the edge.
     pub(crate) fn write_program_bytes(
-        parsed: ast::ParsedRef<'_>,
+        parsed: ast::ParsedTsRef<'_>,
         source: &str,
         wire: Wire,
     ) -> Vec<u8> {
@@ -111,7 +111,7 @@ tape! {
     /// byte-order mark counted, as acorn counts it). Finish it with `sink.finish_words()` /
     /// `sink.finish_bytes()`.
     pub(crate) fn write_program_tape(
-        parsed: ast::ParsedRef<'_>,
+        parsed: ast::ParsedTsRef<'_>,
         source: &str,
         sink: &mut tsv_lang::tape::TapeSink,
     ) {

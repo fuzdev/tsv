@@ -181,7 +181,7 @@ mod printer;
 mod strip;
 
 use __private::{PrinterInputs, format_folded_in, parse_folded_into};
-use ast::{AstStores, AstView, ParsedRef, Program};
+use ast::{AstStores, AstView, ParsedTsRef, Program};
 use tsv_lang::doc::arena::{DocArena, DocId, OneShotDocArena, with_one_shot_doc_arena};
 use tsv_lang::is_format_ignore_directive;
 use tsv_lang::printing::{FoldedSource, LineBreaks, LineTable};
@@ -354,7 +354,7 @@ pub(crate) fn format_in<D: std::borrow::Borrow<DocArena>>(
 /// intent-preserving format merges its comments, registers them and hands the printer its
 /// table.
 fn format_document_in(
-    parsed: ParsedRef<'_>,
+    parsed: ParsedTsRef<'_>,
     source: &str,
     line_breaks: LineBreaks<'_>,
     arena: &DocArena,
@@ -382,7 +382,7 @@ fn format_document_in(
 /// `set_canonical` then erases only the *layout* table, so blank-line / expansion reads
 /// collapse while classification keeps the real lines.
 fn format_program_in(
-    parsed: ParsedRef<'_>,
+    parsed: ParsedTsRef<'_>,
     source: &str,
     comments: &[ast::Comment],
     line_breaks: LineBreaks<'_>,

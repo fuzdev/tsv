@@ -18,7 +18,7 @@ use crate::printer::classification::element::has_raw_content;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
-use tsv_ts::ast::{AstStores, Parsed};
+use tsv_ts::ast::{AstStores, ParsedTs};
 
 /// How content relates to an element boundary (opening or closing tag)
 ///
@@ -1341,7 +1341,7 @@ impl<'a> Printer<'a> {
         let program =
             tsv_ts::__private::parse_embedded(content, base_offset, host_nesting, &mut stores)
                 .ok()?;
-        self.build_nested_script_body_doc(&Parsed { program, stores })
+        self.build_nested_script_body_doc(&ParsedTs { program, stores })
     }
 
     /// The body doc of a `<script>` nested in markup: the program's own doc
@@ -1355,7 +1355,7 @@ impl<'a> Printer<'a> {
     /// The embed is [`tsv_lang::EmbedContext::line_owning`], the top-level `<script>`'s: a
     /// nested body's statements end their own lines too, and its closing tag takes a fresh
     /// one, so a `//` deferred to a line end still lands in JS.
-    fn build_nested_script_body_doc(&self, parsed: &Parsed) -> Option<DocId> {
+    fn build_nested_script_body_doc(&self, parsed: &ParsedTs) -> Option<DocId> {
         // The body is raw text to the canonical parser, so the host's `Root.comments` holds
         // none of its comments: they are this island's, registered here under the host
         // source they are spanned against (the MERGED view, the one the TS printer emits),
@@ -1404,7 +1404,7 @@ impl<'a> Printer<'a> {
     /// it emits verbatim (the TODO in the body) would remove it with the second format.
     fn build_nested_style_body_doc(
         &self,
-        stylesheet: tsv_css::ast::CssParsedRef<'_>,
+        stylesheet: tsv_css::ast::ParsedCssRef<'_>,
     ) -> Option<DocId> {
         let level = self.body_indent_level();
         let format_at = |level: usize| {

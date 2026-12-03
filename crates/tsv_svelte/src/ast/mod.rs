@@ -19,7 +19,7 @@ mod view;
 // ## Storage
 //
 // A document's tree lives in its stores (`SvelteStores`, `stores.rs`), held beside it in a
-// `ParsedRoot`. The template's lists are runs (`Run<FragmentNode>`, `Run<AttributeNode>`,
+// `ParsedSvelte`. The template's lists are runs (`Run<FragmentNode>`, `Run<AttributeNode>`,
 // `Run<AttributeValue>`, a directive's `Run<Span>` modifiers, the wire's
 // `Run<SnippetWireParameters>`) over the stores of the own half, and the one string it keeps
 // as text of its own (`SnippetBlock::type_params_raw`) a `PoolText<SvelteText>` in that half's
@@ -36,10 +36,10 @@ use tsv_lang::store::PoolText;
 pub(crate) use stores::SvelteOwn;
 pub(crate) use stores::with_one_shot_stores;
 pub use stores::{
-    SvelteStores, SvelteText, WarmStores, park_stores, parked_own_capacity, take_stores,
+    SvelteStores, SvelteText, WarmStores, park_stores, parked_stores_capacity, take_stores,
     with_stores,
 };
-use tsv_css::ast::{CssParsedRef, CssStyleSheet, CssView};
+use tsv_css::ast::{ParsedCssRef, CssStyleSheet, CssView};
 pub use tsv_lang::{Comment, Span};
 use tsv_ts::ast::{
     AstView, ExprId, Expression, Program, Run, TSTypeParameterDeclaration, VariableDeclaration,
@@ -51,7 +51,7 @@ pub use view::SvelteView;
 /// Derefs to the [`Root`] for the tree's own fields. A reading entry point takes `&parsed`,
 /// which is also where it gets the view the tree's edges resolve through.
 #[derive(Debug)]
-pub struct ParsedRoot {
+pub struct ParsedSvelte {
     /// The tree.
     pub root: Root,
     /// The stores the tree's handles index: the own half the template's lists and strings,
@@ -63,7 +63,7 @@ pub struct ParsedRoot {
 /// A document as a reading entry point takes it: the tree and the view its lists and edges
 /// resolve through.
 #[derive(Clone, Copy)]
-pub struct ParsedRootRef<'a> {
+pub struct ParsedSvelteRef<'a> {
     /// The tree.
     pub root: &'a Root,
     /// The view over the stores the tree's handles index, and through it the views of the
@@ -71,17 +71,17 @@ pub struct ParsedRootRef<'a> {
     pub view: SvelteView<'a>,
 }
 
-impl<'a> From<&'a ParsedRoot> for ParsedRootRef<'a> {
+impl<'a> From<&'a ParsedSvelte> for ParsedSvelteRef<'a> {
     #[inline]
-    fn from(parsed: &'a ParsedRoot) -> Self {
-        ParsedRootRef {
+    fn from(parsed: &'a ParsedSvelte) -> Self {
+        ParsedSvelteRef {
             root: &parsed.root,
             view: parsed.view(),
         }
     }
 }
 
-impl std::ops::Deref for ParsedRoot {
+impl std::ops::Deref for ParsedSvelte {
     type Target = Root;
 
     fn deref(&self) -> &Root {
@@ -2281,8 +2281,8 @@ impl Style {
     /// The stylesheet as a CSS reading entry point takes it, paired with `css`, the view of
     /// the document's CSS half, which is where its handles resolve.
     #[inline]
-    pub(crate) fn css_parsed<'a>(&'a self, css: CssView<'a>) -> CssParsedRef<'a> {
-        CssParsedRef {
+    pub(crate) fn css_parsed<'a>(&'a self, css: CssView<'a>) -> ParsedCssRef<'a> {
+        ParsedCssRef {
             stylesheet: &self.css_stylesheet,
             view: css,
         }

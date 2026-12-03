@@ -30,7 +30,7 @@ use duplicate_members::MemberCtx;
 use tsv_ts::ast::{
     ArrowFunctionBody, AstView, ClassBody, ClassMember, Decorator, ExportDefaultValue, ExprId,
     Expression, ExpressionKind, ForInOfLeft, ForInit, ObjectPatternProperty, ObjectProperty,
-    ParsedRef, Run, Statement, StatementKind, StmtId, TSInterfaceDeclaration, TSInterfaceHeritage,
+    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSInterfaceDeclaration, TSInterfaceHeritage,
     TSLiteralType, TSModuleDeclaration, TSModuleDeclarationBody, TSType, TSTypeAnnotation,
     TSTypeElement, TSTypeParameterDeclaration, TSTypeParameterInstantiation, TyId,
     VariableDeclaration,
@@ -39,8 +39,8 @@ use tsv_ts::ast::{
 /// Run the syntactic check pass over one parsed file, returning its check-time
 /// diagnostics (unsorted — the program-wide sort/dedup canonicalizes order).
 #[must_use]
-pub fn check_file_members(parsed: ParsedRef<'_>, source: &str, file: FileId) -> Vec<Diagnostic> {
-    let ParsedRef { program, view } = parsed;
+pub fn check_file_members(parsed: ParsedTsRef<'_>, source: &str, file: FileId) -> Vec<Diagnostic> {
+    let ParsedTsRef { program, view } = parsed;
     let mut walk = CheckWalk {
         view,
         source,
@@ -761,9 +761,9 @@ impl<'a> CheckWalk<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tsv_ts::ast::Parsed;
+    use tsv_ts::ast::ParsedTs;
 
-    fn parse(source: &str) -> Parsed {
+    fn parse(source: &str) -> ParsedTs {
         tsv_ts::__private::parse(source).expect("parse")
     }
 
