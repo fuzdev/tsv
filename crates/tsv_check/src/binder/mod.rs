@@ -75,8 +75,8 @@ use crate::ids::{FileId, NodeId};
 use crate::merge::FileMerge;
 use tsv_lang::{FxHashMap, Span};
 use tsv_ts::ast::{
-    AstView, ExprId, Expression, ExpressionKind, ParsedTsRef, Program, Run, Statement, StatementKind,
-    StmtId, TSModuleReference,
+    AstView, ExprId, Expression, ExpressionKind, ParsedTsRef, Program, Run, Statement,
+    StatementKind, StmtId, TSModuleReference,
 };
 
 /// The pre-order node kinds the SoA walk assigns — one variant per tsv_ts AST enum

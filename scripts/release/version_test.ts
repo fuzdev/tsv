@@ -55,7 +55,7 @@ version = "0.7.1"
 # a comment naming version = "=0.7.1" is kept
 tsv_lang = { path = "crates/tsv_lang", version = "=0.7.1" }
 tsv_ts = { path = "crates/tsv_ts", version = "=0.7.1", default-features = false }
-tsv_arena = { path = "crates/tsv_arena", default-features = false }
+tsv_binding = { path = "crates/tsv_binding", default-features = false }
 pinned_registry = { version = "=1.2.3" }
 serde = "1"
 
@@ -135,7 +135,7 @@ test('cargo_workspace_version_set refuses a path entry pin it cannot move', () =
 	}
 	// a path entry with no version at all (an unpublished member) and a registry pin are not
 	// the bump's to move
-	const untouched = `${head}tsv_arena = { path = "crates/tsv_arena" } # version = "1"\nzmij = { version = "1" }\n`;
+	const untouched = `${head}tsv_binding = { path = "crates/tsv_binding" } # version = "1"\nzmij = { version = "1" }\n`;
 	deepStrictEqual(cargo_workspace_version_set(untouched, '0.8.0'), {
 		ok: true,
 		text: untouched.replace('version = "0.7.1"', 'version = "0.8.0"')

@@ -202,7 +202,7 @@ impl TapeSink {
         ])
     }
 
-    /// The finished tape as words, the form a binding hands its host (`tsv_arena`'s
+    /// The finished tape as words, the form a binding hands its host (`tsv_binding`'s
     /// `parse_tape!`): the header and body stored little-endian, the pool packed after them,
     /// the last word zero-padded. Returns the words and the tape's length in bytes; the sink
     /// keeps the words until its next document, and asking again — either finish — reads them

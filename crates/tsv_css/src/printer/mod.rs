@@ -31,7 +31,7 @@ mod selectors;
 pub(crate) mod value_normalization;
 mod values;
 
-use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, ParsedCssRef, CssView};
+use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssView, ParsedCssRef};
 use crate::lexer::{Lexer, TokenKind};
 use std::borrow::Cow;
 use tsv_lang::{

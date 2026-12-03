@@ -285,7 +285,7 @@ pub fn park_stores(stores: SvelteStores) {
 }
 
 /// Run `f` over this thread's parked stores, or over fresh ones where a slot holds none:
-/// `tsv_arena`'s take-and-park protocol over the slots `tsv_ts`, `tsv_css` and this crate own.
+/// `tsv_binding`'s take-and-park protocol over the slots `tsv_ts`, `tsv_css` and this crate own.
 /// Parks whatever `f` grew, uncapped — the bindings' protocol; the free functions park each
 /// half capped ([`with_one_shot_stores`]).
 ///

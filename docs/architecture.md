@@ -89,7 +89,7 @@ tsv/
 ├── tsv_check    # experimental TypeScript binder/checker, may never ship (uses tsv_ts + tsv_lang; consumed only by tsv_debug)
 ├── tsv_cli      # Production CLI binary (pure Rust)
 ├── tsv_debug    # Dev utilities (uses a Node sidecar for JS tools)
-├── tsv_arena    # Shared binding substrate: the format path over tsv_lang's per-thread doc arena + the goal axis
+├── tsv_binding    # Shared binding substrate: the format path over tsv_lang's per-thread doc arena + the goal axis
 ├── tsv_ffi      # C FFI bindings
 ├── tsv_napi     # N-API bindings (Node/Bun native path)
 └── tsv_wasm     # WebAssembly bindings
@@ -130,7 +130,7 @@ closed-scope/open-convention stance below.
                         consumed ONLY by tsv_debug and the integration tests, so no shipped artifact links it)
 
    tsv_cli, tsv_wasm, and tsv_napi also consume tsv_discover (→ tsv_ignore).
-   tsv_ffi, tsv_napi, and tsv_wasm also consume tsv_arena — the shared
+   tsv_ffi, tsv_napi, and tsv_wasm also consume tsv_binding — the shared
    binding substrate: the goal-axis macros and the parse/format
    export bodies built on them, the format body printing into
    tsv_lang's per-thread doc arena (→ tsv_lang under `format`).
@@ -144,7 +144,7 @@ closed-scope/open-convention stance below.
 
 **Clean API Boundaries** — Each language exports `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()` and a `Formatter` (`format()` over a doc arena and stores kept warm across calls), over the hidden AST-taking `__private::parse()` and `__private::convert_ast_json_bytes()` / `convert_ast_json_string()` (the span-only wire, which `tsv parse` and `tsv_ffi` emit as JSON and every binding ships as the tape through `__private::write_tape()`; `convert_ast_json_bytes_with_locations` adds `loc`; no shipped crate reads the wire back — `tsv_debug::json` is the one reader). tsv_ts and tsv_css also carry hidden embedding APIs in `__private` (`parse_embedded`, expression formatting, `build_*_doc`) used by tsv_svelte for nested language support.
 
-**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_arena`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`; `tsv_linter`/`tsv_lsp`/`tsv_md` planned).
+**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_binding`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`; `tsv_linter`/`tsv_lsp`/`tsv_md` planned).
 
 ### Closed Scope, Open Convention
 
@@ -356,7 +356,7 @@ What's shared through tsv_lang vs reimplemented per language, and why:
 - Error types (shared: Yes, should-be: Yes) — Error with context enrichment
 - Position tracking (shared: Yes, should-be: Yes) — Span (u32), LocationTracker
 
-**Code distribution** (`metrics` groups foundation = `tsv_lang` + `tsv_arena` + `tsv_html` + `tsv_ignore` + `tsv_discover` and languages = `tsv_ts` + `tsv_css` + `tsv_svelte`, counting the experimental compiler/checker and the tooling separately): a small foundation share against a language share several times larger reflects genuine domain complexity, not missing extraction opportunities. The doc builder already factors out the rendering algorithm (the expensive shared part); what remains language-specific is the _formatting decisions_ themselves — when to break, how to indent, where to attach comments — which differ fundamentally between TypeScript, CSS, and Svelte.
+**Code distribution** (`metrics` groups foundation = `tsv_lang` + `tsv_binding` + `tsv_html` + `tsv_ignore` + `tsv_discover` and languages = `tsv_ts` + `tsv_css` + `tsv_svelte`, counting the experimental compiler/checker and the tooling separately): a small foundation share against a language share several times larger reflects genuine domain complexity, not missing extraction opportunities. The doc builder already factors out the rendering algorithm (the expensive shared part); what remains language-specific is the _formatting decisions_ themselves — when to break, how to indent, where to attach comments — which differ fundamentally between TypeScript, CSS, and Svelte.
 
 ### What Not to Extract
 
@@ -1071,7 +1071,7 @@ that hold every list and string of the CSS tree), and a Svelte parse too, its tr
 with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedSvelte`, or
 `*_into` a caller's).
 Each language crate parks its stores per thread, boxed, between documents (`with_stores`,
-which every parsing binding export runs under — through `tsv_arena`'s macros, the strip
+which every parsing binding export runs under — through `tsv_binding`'s macros, the strip
 exports directly — and `WarmStores` for a slot the caller owns, as each `Formatter` does); a
 Svelte document's language halves are the boxes `tsv_ts`'s and `tsv_css`'s slots hand over,
 and its own half the box `tsv_svelte`'s slot hands over, so a thread parks one TypeScript

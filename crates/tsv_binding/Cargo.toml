@@ -1,5 +1,5 @@
 [package]
-name = "tsv_arena"
+name = "tsv_binding"
 version.workspace = true
 edition.workspace = true
 description = "Shared substrate for tsv's bindings: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export"
@@ -18,7 +18,7 @@ tsv_lang = { workspace = true, optional = true }
 
 [features]
 # `format` adds `parse_format!`, over tsv_lang's per-thread doc arena. Default-on so a
-# standalone `cargo test -p tsv_arena` exercises it; the binding crates set `default-features = false` and re-enable `format`
+# standalone `cargo test -p tsv_binding` exercises it; the binding crates set `default-features = false` and re-enable `format`
 # from their own `format` feature.
 default = ["format"]
 format = ["dep:tsv_lang"]

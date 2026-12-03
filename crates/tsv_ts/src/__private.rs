@@ -1,5 +1,5 @@
 //! Plumbing for the sibling tsv crates — the Svelte embedding (`tsv_svelte`), the
-//! bindings' shared format path (`tsv_arena`), and the dev tooling. Not public API:
+//! bindings' shared format path (`tsv_binding`), and the dev tooling. Not public API:
 //! nothing here is covered by semver, and any item may change or go away in any release.
 
 use super::*;

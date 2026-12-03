@@ -12,7 +12,7 @@
  * options reader: staged verbatim into every package (`scripts/patch_npm_package.ts`,
  * `scripts/build_napi_packages.ts`), so the error a caller matches on is the same text
  * whichever package they installed. The texts are the facade's own: the raw engines refuse
- * a bad source type in their own words (`tsv_arena`'s, shared by the WASM and N-API
+ * a bad source type in their own words (`tsv_binding`'s, shared by the WASM and N-API
  * decoders), and the facade never lets one reach them.
  *
  * The bag: `parse_<lang>(source, {locations?, sourceType?})`,

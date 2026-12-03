@@ -66,7 +66,7 @@ const EVERY = ['cli', 'napi', 'ffi'] as const;
  * bindings' tape route: the root of each language's wire-writer tape copy (the document entry
  * its `__private::write_tape` forwards to — that generic wrapper is monomorphized in the
  * binding and inlined ahead of instrumentation, so it keeps no record — called once per tape
- * through `tsv_arena`'s `parse_tape!`) and the sink's `finish_words`, which lays out every
+ * through `tsv_binding`'s `parse_tape!`) and the sink's `finish_words`, which lays out every
  * tape whatever its language (the per-language roots' floors sum to its own, but it is the
  * sink's record, compiled in another crate). A profile that misses any of them trained
  * nothing that matters, however many records it holds: "zero hash mismatches" passes

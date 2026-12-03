@@ -27,28 +27,28 @@
 use wasm_bindgen::prelude::*;
 
 // The per-thread reusable doc arena, shared with the native bindings via the
-// `tsv_arena` crate. WASM is single-threaded, so the thread-local is effectively
+// `tsv_binding` crate. WASM is single-threaded, so the thread-local is effectively
 // a module static: the arena's capacity is retained across calls and
 // `reset()` rewinds it, removing the per-call `DocArena` allocation (the
 // documented WASM-format allocation-count lever). Soundness matches the native
 // bindings — the doc is fully consumed into an owned return value before the
 // next call's `reset()`, and the helper parks its arena outside the
 // thread-local while it is in use, so a trap here leaves a callable instance
-// (see `tsv_arena`'s §Abort safety — this is the target that made it necessary).
+// (see `tsv_binding`'s §Abort safety — this is the target that made it necessary).
 // The goal-axis macros and every export body (`parse_tape!`, `parse_internal!`,
 // `parse_format!`, `parse_imports_json!`) come from the same crate, so the bindings
 // share ONE definition of which languages have a goal and of what each export does,
 // rather than hand-synced copies.
 #[cfg(feature = "_internal_exports")]
-use tsv_arena::Family;
+use tsv_binding::Family;
 #[cfg(any(feature = "parse", feature = "format"))]
-use tsv_arena::goal_allowed;
+use tsv_binding::goal_allowed;
 #[cfg(feature = "format")]
-use tsv_arena::parse_format;
+use tsv_binding::parse_format;
 #[cfg(feature = "imports")]
-use tsv_arena::parse_imports_json;
+use tsv_binding::parse_imports_json;
 #[cfg(feature = "parse")]
-use tsv_arena::{parse_internal, parse_tape};
+use tsv_binding::{parse_internal, parse_tape};
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -81,7 +81,7 @@ static ALLOCATOR: talc::cell::TalcSyncCell<talc::wasm::WasmGrowAndExtend, talc::
 // the panic hook before aborting, which is the one place the message is still
 // in hand, so the hook forwards it to `console.error`. Purely diagnostic: the
 // call still traps, and the instance stays callable afterwards because the
-// arena helpers park (see the `tsv_arena` note above).
+// arena helpers park (see the `tsv_binding` note above).
 //
 // `console.error` is declared directly rather than pulled from `web_sys` /
 // `console_error_panic_hook`: the binding is three lines, and `console` lives in
@@ -600,7 +600,7 @@ impl SourceTypeArg {
 /// here, so this is the decoder a caller importing the raw wasm-bindgen module past
 /// the facade meets - and it still refuses rather than defaulting: a value that is not
 /// a string, by its kind (where N-API refuses at its own conversion); then, through
-/// the decoder `tsv_napi` shares (`tsv_arena::decode_source_type`, in the facade's own
+/// the decoder `tsv_napi` shares (`tsv_binding::decode_source_type`, in the facade's own
 /// words), a source type on a language with no goal axis (Svelte hard-wires `Module`,
 /// CSS has none), and a value naming neither goal.
 ///
@@ -629,7 +629,7 @@ fn wasm_source_type(
             ));
         }
     };
-    tsv_arena::decode_source_type(source_type.as_deref(), allowed, family, |source_type| {
+    tsv_binding::decode_source_type(source_type.as_deref(), allowed, family, |source_type| {
         source_type.parse::<tsv_ts::Goal>().ok()
     })
 }
@@ -638,7 +638,7 @@ fn wasm_source_type(
 /// `words` (`(offset, len)`, the address and word count [`tape_words_at`] reads off the words
 /// `parse_tape!` lends it), its exact bytes the header's length.
 ///
-/// The words are the thread's parked tape sink's own buffer (`tsv_arena::tape::with_tape_sink`,
+/// The words are the thread's parked tape sink's own buffer (`tsv_binding::tape::with_tape_sink`,
 /// take and park, so a trap inside the export leaves the slot empty - the next call starts a
 /// fresh sink - rather than locked), laid out where the writer wrote them, so the one buffer the
 /// sink keeps is the one the host reads, and they stay where they are once the export returns.
@@ -669,7 +669,7 @@ fn tape_words_at(words: &[u32], _len: usize) -> (u32, u32) {
 /// on size (a source too long for the tape's signed string offsets), or for a writer bug the
 /// sink caught.
 #[cfg(feature = "parse")]
-fn tape_failure(e: tsv_arena::tape::SinkError) -> Failure {
+fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
     Failure::Thrown(err(format!("the parse does not fit a tape: {e}")))
 }
 

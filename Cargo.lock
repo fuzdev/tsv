@@ -570,7 +570,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tsv_arena"
+name = "tsv_binding"
 version = "0.8.1"
 dependencies = [
  "tsv_lang",
@@ -641,7 +641,7 @@ name = "tsv_ffi"
 version = "0.8.1"
 dependencies = [
  "serde_json",
- "tsv_arena",
+ "tsv_binding",
  "tsv_css",
  "tsv_svelte",
  "tsv_ts",
@@ -677,7 +677,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "tsv_arena",
+ "tsv_binding",
  "tsv_css",
  "tsv_discover",
  "tsv_ignore",
@@ -742,7 +742,7 @@ version = "0.8.1"
 dependencies = [
  "js-sys",
  "talc",
- "tsv_arena",
+ "tsv_binding",
  "tsv_css",
  "tsv_discover",
  "tsv_ignore",

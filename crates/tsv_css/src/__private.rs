@@ -1,10 +1,10 @@
 //! Plumbing for the sibling tsv crates — the Svelte embedding (`tsv_svelte`), the
-//! bindings' shared format path (`tsv_arena`), and the dev tooling. Not public API:
+//! bindings' shared format path (`tsv_binding`), and the dev tooling. Not public API:
 //! nothing here is covered by semver, and any item may change or go away in any release.
 
 use super::*;
-use crate::ast::{ParsedCssRef, CssStores, CssStyleSheet, ParsedCss};
-/// The stores' per-thread parking and the slot a caller owns (`tsv_arena`'s macros, the
+use crate::ast::{CssStores, CssStyleSheet, ParsedCss, ParsedCssRef};
+/// The stores' per-thread parking and the slot a caller owns (`tsv_binding`'s macros, the
 /// Svelte host and the `Formatter`s reach them here).
 pub use crate::ast::{
     WarmStores, park_stores, park_stores_capped, parked_stores_capacity, take_stores, with_stores,

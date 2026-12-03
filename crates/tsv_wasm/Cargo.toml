@@ -31,16 +31,16 @@ wasm-opt = [
 default = ["format", "parse", "strip", "imports"]
 # `format_*` exports + the `IgnoreStack` discovery matcher and its
 # `tsv_discover` verdict methods (@fuzdev/tsv-format-wasm when alone).
-# `tsv_arena/format` adds the format path over the per-thread doc arena.
+# `tsv_binding/format` adds the format path over the per-thread doc arena.
 format = [
     "_internal_exports",
     "dep:tsv_ignore",
     "dep:tsv_discover",
-    "tsv_arena/format",
+    "tsv_binding/format",
 ]
 # The `parse_tape_*` and `parse_internal_*` exports (@fuzdev/tsv-parse-wasm when alone): the
 # binary parse wire, written by each language crate's wire writer — its tape copy (`_tape`) —
-# into `tsv_arena/tape`'s parked sink. No export emits the JSON wire, so its copy of the writer
+# into `tsv_binding/tape`'s parked sink. No export emits the JSON wire, so its copy of the writer
 # drops out at link time, as the printers do in the parse-only build — no printer feature gates
 # in the language crates.
 parse = [
@@ -49,7 +49,7 @@ parse = [
     "tsv_css/_tape",
     "tsv_svelte/_tape",
     "dep:js-sys",
-    "tsv_arena/tape",
+    "tsv_binding/tape",
 ]
 # The `strip_typescript` export — the type strip, `tsv_ts::strip` (@fuzdev/tsv-wasm
 # only: neither subset package carries it). Needs nothing beyond the parser.
@@ -72,10 +72,10 @@ tsv_css.workspace = true
 tsv_lang.workspace = true
 # The goal-axis macros and the format path over the per-thread doc arena (shared with the
 # native bindings). The workspace entry is default-features = false; the
-# `format` feature adds `tsv_arena/format` for the format path. WASM is
+# `format` feature adds `tsv_binding/format` for the format path. WASM is
 # single-threaded, so the thread-local reuse is sound and removes the per-call
 # arena allocation.
-tsv_arena = { workspace = true }
+tsv_binding = { workspace = true }
 # gitignore-style discovery matcher, exposed as `IgnoreStack` for the JS CLI
 # and VS Code extension. Format-only — pulled in by the `format` feature.
 tsv_ignore = { workspace = true, optional = true }

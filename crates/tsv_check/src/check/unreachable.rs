@@ -51,8 +51,8 @@ use tsv_lang::{Comment, Span};
 use tsv_ts::ast::{
     ArrowFunctionBody, AstView, ClassBody, ClassMember, Decorator, ExportDefaultValue, ExprId,
     Expression, ExpressionKind, ForInOfLeft, ForInit, ObjectPatternProperty, ObjectProperty,
-    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSModuleDeclaration, TSModuleDeclarationBody,
-    VariableDeclaration,
+    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSModuleDeclaration,
+    TSModuleDeclarationBody, VariableDeclaration,
 };
 
 /// A namespace body's instantiation classification — tsgo's

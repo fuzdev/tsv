@@ -70,7 +70,7 @@ or lone surrogate reaches a message; a number or boolean as written; `null`; `no
 its kind alone (its `typeof`, or `null`), never echoed; a string source that is not well-formed
 UTF-16 is refused too, naming the offset of its first lone surrogate
 (`<noun> source must be well-formed UTF-16 (a lone surrogate at offset N)`) — both engines read the source as UTF-8,
-whose conversion would silently turn it into U+FFFD. The raw decoders below keep `tsv_arena`'s
+whose conversion would silently turn it into U+FFFD. The raw decoders below keep `tsv_binding`'s
 own texts (`decode_source_type`, the string-axis decoder both raw engines share), which no
 facade call reaches, since the facade grades the source type first.
 
@@ -131,7 +131,7 @@ parse of the source returns at the goal the error belongs to) or `'unsupported'`
 Argument misuse is still a `TypeError` (the shared `read_source` / `read_options`, whose `'strip'`
 kind takes `sourceType` as a format's does), and an engine failure with no point still throws as
 itself. The raw export is `strip_typescript(source, source_type?)` — the flat shape, its unset
-source type read as a format reads one (`tsv_arena::Family::Strip`) — returning the code or the
+source type read as a format reads one (`tsv_binding::Family::Strip`) — returning the code or the
 `{ok: false, error}` it built, the refusal's `construct` the construct's snake_case name
 (`UnsupportedConstruct::as_str`), which `api_strip.js` checks against the set it knows. `api_strip.js`
 imports nothing but `api.js`'s readers, and the patcher stages it into the `all` variant alone.
@@ -144,7 +144,7 @@ records `tests/fixtures_imports/*/expected.json` pins, offsets in UTF-16 units �
 error}`, `error.kind` `'parse'`. `read_options`' `'imports'` kind takes `sourceType` on
 TypeScript alone, as a strip's; Svelte refuses a set one. The raw exports
 `parse_imports_<lang>(source, source_type?)` read an unset source type as a strip does
-(`tsv_arena::Family::Imports`) and return the records as ONE JSON string
+(`tsv_binding::Family::Imports`) and return the records as ONE JSON string
 (`tsv_ts::__private::write_imports_json_string`, in the language's `WIRE_COORDINATES`) or the
 `{ok: false, error}` they built; the facade `JSON.parse`s the string into the result, and a
 string that is not JSON is thrown as `Error('internal error: import records serialized to
@@ -166,10 +166,10 @@ tests pin the texts.
 
 **The raw exports refuse rather than default.** A caller importing the wasm-bindgen
 module past the facade gets a typed error, not a silent `Module`: `wasm_source_type` in
-`src/lib.rs` decodes the optional string through `tsv_arena::decode_source_type`, the decoder
+`src/lib.rs` decodes the optional string through `tsv_binding::decode_source_type`, the decoder
 `tsv_napi`'s `napi_source_type` shares — a source type on a goalless language and a value naming
 neither goal both throw, in
-`tsv_arena`'s words (`invalid sourceType 'sloppy' (expected 'script' or 'module')`), not the
+`tsv_binding`'s words (`invalid sourceType 'sloppy' (expected 'script' or 'module')`), not the
 facade's. The argument is a `JsValue`, not an `Option<String>`, because
 wasm-bindgen's release glue coerces a wrong-typed string argument rather than refusing it
 (a number, boolean or object becomes `""`, an array throws from inside the glue); read off
@@ -279,7 +279,7 @@ the `console.error` binding is hand-rolled rather than a dep — is in the comme
 above the hook in `src/lib.rs`.
 
 Diagnostic only: the call still traps. What makes the **instance survive** it is
-[`tsv_arena`](../tsv_arena/CLAUDE.md#abort-safety-take-and-park)'s take/park.
+[`tsv_binding`](../tsv_binding/CLAUDE.md#abort-safety-take-and-park)'s take/park.
 
 ⚠️ **A stack overflow is the one trap the instance does NOT survive** — a different
 trap with a different cause, and take/park has no reach over it. The shadow stack is
@@ -344,13 +344,13 @@ would after a trap.
 
 The binary parse wire ([../../docs/tape_format.md](../../docs/tape_format.md)) — the AST crosses
 the JS↔WASM boundary as nothing else: the raw `parse_tape_<lang>(source, source_type?)` writes
-the span-only wire's tape with the language's wire writer, its tape copy (`tsv_arena`'s
+the span-only wire's tape with the language's wire writer, its tape copy (`tsv_binding`'s
 `parse_tape!`, the body all three bindings share), and returns a `Uint32Array` **view** of this
 instance's linear memory — no copy — or the `{ok: false, error}` every parse export returns. An
 object graph built node by node across the boundary (`serde_wasm_bindgen`) is measurably slower,
 and no export writes the JSON wire, so the writers' JSON copies drop out of the bundles at link
 time. `js-sys` rides the `parse` feature alone; the format-only build does not link it.
-The words are the thread's parked tape sink's own buffer (`tsv_arena::tape::with_tape_sink`,
+The words are the thread's parked tape sink's own buffer (`tsv_binding::tape::with_tape_sink`,
 `tape_view` in `src/lib.rs`), the one the tape was written into, so the instance keeps one
 tape-sized buffer: the sink is taken for the call and parked back before the view is built
 (take and park, so a trap leaves the slot empty, never locked), and the view is made last, by
@@ -874,7 +874,7 @@ exceed.
 
 ## Files
 
-- `src/lib.rs` — WASM bindings (`lang_bindings!` macro, its bodies the `parse_tape!` / `parse_internal!` / `parse_format!` macros shared with the two native bindings via [`tsv_arena`](../tsv_arena/), and the two imports exports' `parse_imports_json!` shared with `tsv_napi`, every export flat `(source, source_type?)`, + `wasm_source_type`, the raw module's source-type decoder; what every export family shares is gated on the private `_internal_exports` feature each family enables) + the wasm32-gated talc `#[global_allocator]` and panic hook
+- `src/lib.rs` — WASM bindings (`lang_bindings!` macro, its bodies the `parse_tape!` / `parse_internal!` / `parse_format!` macros shared with the two native bindings via [`tsv_binding`](../tsv_binding/), and the two imports exports' `parse_imports_json!` shared with `tsv_napi`, every export flat `(source, source_type?)`, + `wasm_source_type`, the raw module's source-type decoder; what every export family shares is gated on the private `_internal_exports` feature each family enables) + the wasm32-gated talc `#[global_allocator]` and panic hook
 - `src/layout.rs` — the wasm32 layout pins for the types the shipped bundles are most sensitive to (compiled by `typecheck:wasm32`); the one reader of the crate's `tsv_lang` edge
 - `types/tsv_ast_schema.json` — the AST schema table: every wire node type and named variant, its fields in wire order (§TS Type Maintenance)
 - `types/tsv_ast.d.ts` — TS types GENERATED from the table (`npm run ast-schema:update`), bundled into the parse-capable packages

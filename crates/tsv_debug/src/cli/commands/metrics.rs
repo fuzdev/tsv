@@ -30,7 +30,7 @@ const GROUPS: &[CrateGroup] = &[
         name: "foundation",
         crates: &[
             "tsv_lang",
-            "tsv_arena",
+            "tsv_binding",
             "tsv_html",
             "tsv_ignore",
             "tsv_discover",

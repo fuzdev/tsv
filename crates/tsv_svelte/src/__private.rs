@@ -1,4 +1,4 @@
-//! Plumbing for the sibling tsv crates — the bindings' shared format path (`tsv_arena`)
+//! Plumbing for the sibling tsv crates — the bindings' shared format path (`tsv_binding`)
 //! and the dev tooling. Not public API: nothing here is covered by semver, and any item
 //! may change or go away in any release.
 

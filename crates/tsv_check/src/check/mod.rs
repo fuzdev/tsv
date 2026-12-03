@@ -30,10 +30,10 @@ use duplicate_members::MemberCtx;
 use tsv_ts::ast::{
     ArrowFunctionBody, AstView, ClassBody, ClassMember, Decorator, ExportDefaultValue, ExprId,
     Expression, ExpressionKind, ForInOfLeft, ForInit, ObjectPatternProperty, ObjectProperty,
-    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSInterfaceDeclaration, TSInterfaceHeritage,
-    TSLiteralType, TSModuleDeclaration, TSModuleDeclarationBody, TSType, TSTypeAnnotation,
-    TSTypeElement, TSTypeParameterDeclaration, TSTypeParameterInstantiation, TyId,
-    VariableDeclaration,
+    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSInterfaceDeclaration,
+    TSInterfaceHeritage, TSLiteralType, TSModuleDeclaration, TSModuleDeclarationBody, TSType,
+    TSTypeAnnotation, TSTypeElement, TSTypeParameterDeclaration, TSTypeParameterInstantiation,
+    TyId, VariableDeclaration,
 };
 
 /// Run the syntactic check pass over one parsed file, returning its check-time

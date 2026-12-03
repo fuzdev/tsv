@@ -192,12 +192,12 @@ const PARSE_SAMPLE_STRIDE = 8;
 const PROFILED_CRATES = ['tsv_lang', 'tsv_ts', 'tsv_css', 'tsv_svelte'] as const;
 
 /** The workspace crates a world compiles beyond `PROFILED_CRATES` and its own crate, held to the
- * same flag: the bindings' shared substrate, `tsv_arena` — its format path and the tape route's
+ * same flag: the bindings' shared substrate, `tsv_binding` — its format path and the tape route's
  * parked sink (the CLI links no binding substrate). */
 const WORLD_EXTRA_CRATES: Record<World, readonly string[]> = {
 	cli: [],
-	napi: ['tsv_arena'],
-	ffi: ['tsv_arena']
+	napi: ['tsv_binding'],
+	ffi: ['tsv_binding']
 };
 
 /** The band the PGO FFI library's size must sit in, as a multiple of the plain library the same

@@ -33,7 +33,11 @@ pub(super) use predicates::is_narrowable_reference;
 /// per-unit loop for parsed non-lib units (lib files skip flow construction —
 /// no consumer reads lib flow and ambient files have no executable code).
 #[must_use]
-pub fn build_flow<'a>(parsed: ParsedTsRef<'a>, source: &'a str, bound: &'a BoundFile) -> FlowProduct {
+pub fn build_flow<'a>(
+    parsed: ParsedTsRef<'a>,
+    source: &'a str,
+    bound: &'a BoundFile,
+) -> FlowProduct {
     let mut b = FlowBuilder::new(parsed.view, bound, source);
     b.run(parsed.program);
     b.finish()

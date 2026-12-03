@@ -355,7 +355,7 @@ tsv/
 ├── Cargo.toml         # workspace root
 ├── crates/
 │   ├── tsv_lang/      # shared foundation (Span, Error, the doc printer, the wire writer)
-│   ├── tsv_arena/     # shared binding substrate: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export
+│   ├── tsv_binding/   # shared binding substrate: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export
 │   ├── tsv_html/      # HTML spec data: named character references
 │   ├── tsv_ignore/    # gitignore-aware discovery matcher (.gitignore/.formatignore/.prettierignore)
 │   ├── tsv_discover/  # file-discovery policy (build-output heuristic + safety nets) over tsv_ignore

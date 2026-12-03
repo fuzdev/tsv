@@ -26,9 +26,9 @@
 //! addon builds with the workspace `napi` profile (`release` + `panic =
 //! "unwind"`), so a Rust panic — always a tsv bug — surfaces as a thrown JS
 //! `Error` whose message is `panic: <payload>`, the text the C FFI reports
-//! (`tsv_arena::format_panic`), rather than aborting the host process, and the
+//! (`tsv_binding::format_panic`), rather than aborting the host process, and the
 //! per-thread doc arena and stores stay usable afterwards (each slot's take/park —
-//! `tsv_arena`'s for the doc arena, the language crates' `with_stores` for the stores —
+//! `tsv_lang`'s `with_doc_arena` for the doc arena, the language crates' `with_stores` for the stores —
 //! leaves it empty while a call runs, so unwind and abort converge on the same state).
 //! Each export also carries `#[napi(catch_unwind)]`, the backstop for a panic in
 //! napi-rs's own conversions. Neither catch is reachable without the unwinding
@@ -44,24 +44,24 @@ use napi::bindgen_prelude::Undefined;
 use napi::bindgen_prelude::{Either, JsObjectValue, Object};
 use napi::{Env, JsValue};
 use napi_derive::napi;
-// The per-thread reusable doc arena lives in the shared `tsv_arena` crate (used by both
-// native bindings — see its module docs for the reuse rationale + soundness).
-// The goal-axis macros and every export body (`parse_tape!`, `parse_internal!`,
-// `parse_format!`, `parse_imports_json!`) come from the same crate, so the bindings
-// share ONE definition of which languages have a goal and of what each export does,
+// The per-thread reusable doc arena lives in `tsv_lang` (`tsv_lang::doc::arena::with_doc_arena`,
+// reached through `tsv_binding`'s `parse_format!` — see the arena module's docs for the reuse
+// rationale + soundness). The goal-axis macros and every export body (`parse_tape!`,
+// `parse_internal!`, `parse_format!`, `parse_imports_json!`) come from `tsv_binding`, so the
+// bindings share ONE definition of which languages have a goal and of what each export does,
 // rather than hand-synced copies.
 #[cfg(feature = "parse")]
 use napi::bindgen_prelude::{Uint32ArraySlice, Unknown};
 #[cfg(feature = "_internal_exports")]
-use tsv_arena::Family;
+use tsv_binding::Family;
 #[cfg(any(feature = "parse", feature = "format"))]
-use tsv_arena::goal_allowed;
+use tsv_binding::goal_allowed;
 #[cfg(feature = "format")]
-use tsv_arena::parse_format;
+use tsv_binding::parse_format;
 #[cfg(feature = "imports")]
-use tsv_arena::parse_imports_json;
+use tsv_binding::parse_imports_json;
 #[cfg(feature = "parse")]
-use tsv_arena::{parse_internal, parse_tape};
+use tsv_binding::{parse_internal, parse_tape};
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -95,7 +95,7 @@ fn napi_source_type(
     // the refusal names the export family, as the npm facade's options reader and
     // `tsv_wasm` spell it — this addon is published on its own (`@fuzdev/tsv-<triple>`),
     // so it says the whole sentence itself
-    tsv_arena::decode_source_type(source_type.as_deref(), allowed, family, |source_type| {
+    tsv_binding::decode_source_type(source_type.as_deref(), allowed, family, |source_type| {
         source_type.parse::<tsv_ts::Goal>().ok()
     })
     .map_err(Failure::Plain)
@@ -226,7 +226,7 @@ fn plain_error(env: Env, message: &str) -> napi::Error {
 }
 
 /// Run an export's whole body, a caught panic thrown as `panic: <payload>`
-/// (`tsv_arena::format_panic`, the text `tsv_ffi` reports), so a caller that classifies a
+/// (`tsv_binding::format_panic`, the text `tsv_ffi` reports), so a caller that classifies a
 /// failure as a crash reads one prefix from either native binding. Every `#[napi]` export
 /// in this crate calls it around everything it does, so a panic anywhere in tsv's code
 /// reaches the host as that text.
@@ -244,8 +244,11 @@ fn plain_error(env: Env, message: &str) -> napi::Error {
 /// that stack as the panic left it, as the attribute's catch did. A panic is a tsv bug
 /// either way, reported rather than repaired.
 fn catch_panic<T>(body: impl FnOnce() -> napi::Result<T>) -> napi::Result<T> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
-        .unwrap_or_else(|payload| Err(napi::Error::from_reason(tsv_arena::format_panic(&*payload))))
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).unwrap_or_else(|payload| {
+        Err(napi::Error::from_reason(tsv_binding::format_panic(
+            &*payload,
+        )))
+    })
 }
 
 /// An engine export's body over its engine half (see `lang_bindings!`): the product, or the
@@ -266,7 +269,7 @@ fn engine_export<T>(
 /// on size (a source too long for the tape's signed string offsets), or for a writer bug the
 /// sink caught.
 #[cfg(feature = "parse")]
-fn tape_failure(e: tsv_arena::tape::SinkError) -> Failure {
+fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
     Failure::Plain(format!("the parse does not fit a tape: {e}"))
 }
 
@@ -293,7 +296,7 @@ fn tape_failure(e: tsv_arena::tape::SinkError) -> Failure {
 //
 // `tsv_ffi` spells the same axis as a `u32` source-type code and `tsv_wasm` as the
 // same trailing optional string this addon takes; each binding's own
-// `lang_bindings!` builds its bodies from the SAME `tsv_arena` macros, over one
+// `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
 // rather than three that agree today.
 macro_rules! lang_bindings {
@@ -913,7 +916,7 @@ pub fn panic_probe() -> napi::Result<()> {
 }
 
 /// The probe's twin with a payload that is no string (`std::panic::panic_any` with an
-/// integer), which `tsv_arena::format_panic` renders `panic: <unknown>`, as the C FFI does.
+/// integer), which `tsv_binding::format_panic` renders `panic: <unknown>`, as the C FFI does.
 #[cfg(feature = "panic_probe")]
 #[napi(js_name = "__panic_probe_any", catch_unwind)]
 #[allow(clippy::panic)] // as `panic_probe`'s
@@ -942,7 +945,7 @@ mod tests {
             #[cfg(feature = "parse")]
             fn $name(source: &str, source_type: Option<String>) -> Result<String, Failure> {
                 let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
-                tsv_arena::parse_convert!(
+                tsv_binding::parse_convert!(
                     $goalness,
                     $lang,
                     convert_ast_json_string,
@@ -1219,7 +1222,7 @@ mod tests {
     /// stores of its own — what the export must hand back word for word.
     #[cfg(feature = "parse")]
     fn writer_tape(label: &str, source: &str) -> Result<Vec<u32>, Failure> {
-        let mut sink = tsv_arena::tape::TapeSink::new();
+        let mut sink = tsv_binding::tape::TapeSink::new();
         match label {
             "typescript" => {
                 let ast = tsv_ts::__private::parse(source).map_err(|e| Failure::parse(&e))?;
@@ -1531,7 +1534,7 @@ mod tests {
     #[test]
     #[cfg(all(feature = "format", feature = "parse"))]
     fn warm_stores_answer_as_the_one_shot_functions_do() {
-        // Every engine half parses into stores `tsv_arena`'s macros take out of the
+        // Every engine half parses into stores `tsv_binding`'s macros take out of the
         // thread's slots and park rewound: TypeScript's, CSS's, and for a Svelte document
         // one of each. A run of documents through the assembled exports, the three
         // languages interleaved on one thread and a failed parse among them, must answer

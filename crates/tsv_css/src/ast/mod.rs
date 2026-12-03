@@ -21,7 +21,7 @@ pub use tsv_lang::Comment;
 use tsv_lang::Span;
 pub use tsv_lang::packed::PackedF64;
 use tsv_lang::store::{PoolText, Run};
-pub use view::{ParsedCssRef, CssView};
+pub use view::{CssView, ParsedCssRef};
 
 /// CSS Stylesheet - top-level container for CSS nodes and comments
 ///

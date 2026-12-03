@@ -840,7 +840,7 @@ pub fn park_stores(stores: Box<AstStores>) {
 }
 
 /// Run `f` over this thread's parked stores, or over fresh ones when there are none:
-/// `tsv_arena`'s take-and-park protocol, here because that crate cannot name these types.
+/// `tsv_binding`'s take-and-park protocol, here because that crate cannot name these types.
 /// Parks whatever `f` grew, uncapped — the bindings' protocol; the free functions park
 /// through [`park_stores_capped`].
 ///
