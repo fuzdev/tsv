@@ -138,7 +138,8 @@ export function refuse_ffi_profile_override(entry: string): void {
 /**
  * The report's disclosure of the native rows' build (`native_build`, report `version` 23):
  * the library this runtime's native rows actually loaded — the FFI library under Deno, the
- * N-API addon under Node and Bun, the `+locations` and `-internal` variants included — hashed,
+ * N-API addon under Node and Bun, the `+locations` variant included (and the `-internal` one,
+ * Deno's alone) — hashed,
  * and called profile-guided only when the stamp names those exact bytes.
  */
 export interface NativeBuild {

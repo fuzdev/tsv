@@ -843,7 +843,6 @@ describe(`raw engine parse failure (tsv_wasm.js): ${pkg_dir}`, () => {
 		const calls: Array<() => any> = [];
 		if (has_parse) {
 			calls.push(() => raw.parse_tape_typescript(source));
-			calls.push(() => raw.parse_internal_typescript(source));
 		}
 		if (has_format) calls.push(() => raw.format_typescript(source));
 		for (const call of calls) {
@@ -865,8 +864,12 @@ describe(`raw engine parse failure (tsv_wasm.js): ${pkg_dir}`, () => {
 		// export emits the JSON wire
 		if (has_parse) {
 			assert.ok(raw.parse_tape_typescript('x;') instanceof Uint32Array);
-			assert.equal(raw.parse_internal_typescript('x;'), undefined);
-			for (const gone of ['parse_typescript', 'parse_typescript_json']) {
+			// nor does a published build compile the bench-only `parse_internal_*`
+			for (const gone of [
+				'parse_typescript',
+				'parse_typescript_json',
+				'parse_internal_typescript'
+			]) {
 				assert.equal(raw[gone], undefined, gone);
 			}
 		}

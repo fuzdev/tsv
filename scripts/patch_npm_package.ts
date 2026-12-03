@@ -42,9 +42,9 @@
  * `tsv_wasm.js` (every `export function format_*` / `strip_*` / `parse_imports_*`, and a
  * `parse_<lang>` per raw `parse_tape_<lang>`, which the facade decodes), so adding a language to
  * `lang_bindings!` flows through the entries with no changes here. The engine-only exports
- * (`ENGINE_ONLY_PREFIXES`: the bench's `parse_internal_*`, the tape's `parse_tape_*`) are not
- * published. Its TYPES do not flow through — the published declarations are the facade's
- * hand-written `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a
+ * (`ENGINE_ONLY_PREFIXES`: the tape's `parse_tape_*`) are not published, and the bench-only
+ * `parse_internal_*` (`tsv_wasm`'s `bench` feature) must not be compiled in at all. Its TYPES
+ * do not flow through — the published declarations are the facade's hand-written `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a
  * declaration added there. This script fails the build when one is missing (the declaration check
  * alongside the export validations), because the omission is otherwise silent all the way to a
  * consumer. The facade's option and error types are re-exported by the names those files declare
@@ -149,11 +149,12 @@ const strip_dts = 'facade_strip.d.ts';
 const api_imports_file = 'api_imports.js';
 const imports_dts = 'facade_imports.d.ts';
 /**
- * The raw exports no published entry names: `parse_internal_*` (bench-only — it parses and
- * hands JS nothing) and `parse_tape_*` (the binary parse wire, engine plumbing the facade's
- * `parse_<lang>` decodes). Both still ship in the raw glue; neither is a facade name.
+ * The raw exports no published entry names: `parse_tape_*` (the binary parse wire, engine
+ * plumbing the facade's `parse_<lang>` decodes). They ship in the raw glue; none is a facade
+ * name. The bench-only `parse_internal_*` is not among them: a published build never compiles
+ * it (`tsv_wasm`'s `bench` feature), and the patch refuses a glue that exports it.
  */
-export const ENGINE_ONLY_PREFIXES: ReadonlyArray<string> = ['parse_internal_', 'parse_tape_'];
+export const ENGINE_ONLY_PREFIXES: ReadonlyArray<string> = ['parse_tape_'];
 
 /** A facade declaration file as an import specifier (`.js`, as `dts_module` explains). */
 const dts_specifier = (file: string): string => file.replace(/\.d\.ts$/, '.js');
@@ -264,6 +265,16 @@ export async function run_patch_npm_package(
 	}
 	if (!has_parse_exports && has_parse) {
 		print_error(`FAIL: ${variant} variant contains parse_tape_* exports — stale build dir?`);
+		return 1;
+	}
+	// the bench's `parse_internal_*` is no package's: a build that has it passed the bench
+	// feature, which only the bench's own `deno` / `nodejs` builds do
+	const bench_only = fns.filter((name) => name.startsWith('parse_internal_'));
+	if (bench_only.length) {
+		print_error(
+			`FAIL: generated ${main_js} exports the bench-only ${bench_only.join(', ')} — ` +
+				`built with \`--features bench\`?`
+		);
 		return 1;
 	}
 	// no raw export of the parse family is published: the facade's `parse_<lang>` decodes the

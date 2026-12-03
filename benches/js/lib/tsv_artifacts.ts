@@ -235,7 +235,8 @@ export const TSV_ARTIFACTS = {
 	},
 	// Three WASM builds from one crate via the `format`/`parse` features:
 	// @fuzdev/tsv-format-wasm, @fuzdev/tsv-parse-wasm, and @fuzdev/tsv-wasm (both —
-	// the bundle the bench executes).
+	// the bundle the bench executes, which adds the `bench` feature's `parse_internal_*`
+	// exports the package does not compile).
 	tsv_format_wasm: {
 		label: 'tsv-format-wasm',
 		kind: 'wasm',

@@ -144,8 +144,8 @@ Things the published numbers measure that aren't quite what they look like.
   cost-benefit inliner off, and gated byte-identical to a plain build
   (`scripts/pgo/pgo.ts`). Native-only — the WASM packages are not. **Every
   native tsv row in the report measures a profile-guided build** — the FFI row
-  under Deno and the N-API rows under Node and Bun, `+locations` and `-internal`
-  included — under the same row names; there is no plain twin row. The policy:
+  under Deno and the N-API rows under Node and Bun, `+locations` included (and
+  `-internal`, Deno's alone) — under the same row names; there is no plain twin row. The policy:
   **(1) measure what ships** — the N-API rows load the addon the shipped
   pipeline builds (`npm run build:bench:pgo` runs that pipeline, every gate but
   the depth one). The C FFI ships in no package, so its library is profile-guided
@@ -280,7 +280,10 @@ Things the published numbers measure that aren't quite what they look like.
   the call a consumer makes (`parse_<lang>(source)`, `parse_<lang>(source,
   {locations: true})`, `format_<lang>(source)`) and pays its own front door, as
   every third-party row pays its package's. The `-internal` rows stay on the raw
-  export: bench-only, published by no package, behind no facade. The bench builds those
+  export: bench-only, published by no package, behind no facade. The native one is
+  Deno's alone: the C FFI compiles `parse_internal_*`, while the N-API addon the
+  Node and Bun rows time is the shipped one, built without `tsv_napi`'s `bench`
+  feature, so those runtimes report `tsv-wasm-internal` and no `tsv-internal`. The bench builds those
   tables by hand, so each binding's init asks, untimed, that the row's parse runs through
   the tape export — and, over the C FFI, which also emits the JSON wire, that it returns the
   tree `JSON.parse` makes of that wire, key order included (`lib/tape_probe.ts`); a wiring
@@ -290,8 +293,8 @@ Things the published numbers measure that aren't quite what they look like.
   imported from the source tree — the files the packages stage verbatim, not a
   staged copy. The WASM rows run it over the runtime's own wasm-bindgen target
   (`deno` / `nodejs`) where `@fuzdev/tsv-wasm` ships the `web` target's glue: the
-  same engine and the same facade, and the package's bundle curates out the
-  `parse_internal_*` the `-internal` row needs. And under Deno the native row is
+  same engine and the same facade, and the bench's build adds the `bench` feature's
+  `parse_internal_*`, which the `-internal` row needs and no package compiles. And under Deno the native row is
   the C FFI, which no package ships, so the facade over it is the one tsv would
   publish — taken so `tsv` means the published API over the runtime's native
   binding under all three runtimes.
@@ -310,7 +313,8 @@ Things the published numbers measure that aren't quite what they look like.
   row under Bun, the one place the target's glue shows.
 - **`tsv-wasm` is measured on the full build.** The WASM bench loads
   `pkg/all/deno` (`pkg/all/nodejs` under Node/Bun; the default both-features build, ~2.7 MB — the
-  engine `@fuzdev/tsv-wasm` ships, behind that target's glue) for _both_ parse and format, while subset consumers
+  engine `@fuzdev/tsv-wasm` ships, behind that target's glue, plus the `bench` feature's
+  `parse_internal_*` exports, which the package does not compile) for _both_ parse and format, while subset consumers
   ship the smaller `@fuzdev/tsv-format-wasm` (~2.5 MB, no convert layer) or
   `@fuzdev/tsv-parse-wasm` (~1.0 MB, no printers). Same story natively: the perf
   row loads the full profile-guided `libtsv_ffi` (the profile-guided N-API addon under Node/Bun), while the Binary Sizes table also lists the
@@ -1061,7 +1065,9 @@ with nothing else wrong.
   larger); each size row says which it is (`binary_sizes[].build`). `tsv (napi)` is the
   Node/Bun native path, the profile-guided addon from `.pgo/bench/`, built with the `napi`
   profile (`release` + `panic = "unwind"`, the shipped panic contract), so its size carries
-  unwind tables the abort-profile FFI rows don't.
+  unwind tables the abort-profile FFI rows don't. The `tsv-wasm` row measures the bench's
+  `pkg/all/deno`: the engine `@fuzdev/tsv-wasm` ships plus the `bench` feature's
+  `parse_internal_*`, a KB or two over the package's own `.wasm`.
   Native-kind labels name the binding (`ffi`/`napi`), not just "native". `npm run
   bench` builds all of them; subset rows are omitted if those builds haven't run.
 - **prettier + the canonical parsers**: three `js bundle` rows, the one family that is

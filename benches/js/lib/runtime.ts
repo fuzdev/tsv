@@ -24,6 +24,22 @@ export type Runtime = 'deno' | 'node' | 'bun';
  * old `Deno.build.os` values used for binary/library path construction. */
 export type Os = 'linux' | 'darwin' | 'windows';
 
+/**
+ * The rows the harness defines on some runtimes alone, each with the runtimes it runs on —
+ * every other row is defined on all of them. `tsv-internal` times the native binding's
+ * bench-only `parse_internal_*`, which Deno's C FFI compiles and the N-API addon Node and Bun
+ * load does not: the bench's addon is the shipped one, built without `tsv_napi`'s `bench`
+ * feature. Read by the row registry (`implementations.ts`) and by the composer, which then
+ * reads the row's absence elsewhere as by design rather than as a stale sibling.
+ */
+export const RUNTIME_SCOPED_ROWS: Readonly<Record<string, readonly Runtime[]>> = {
+	'tsv-internal': ['deno']
+};
+
+/** Whether the row `name` is defined on `runtime` (`RUNTIME_SCOPED_ROWS`). */
+export const row_runs_on = (name: string, runtime: Runtime): boolean =>
+	RUNTIME_SCOPED_ROWS[name]?.includes(runtime) ?? true;
+
 /** Detect the current runtime. `typeof` on the undeclared globals is safe in
  * every runtime (no ReferenceError). Order matters: Bun also defines a partial
  * `process`, and Deno defines neither `Bun` nor a Node-only marker, so probe the

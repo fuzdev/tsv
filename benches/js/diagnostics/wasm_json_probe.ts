@@ -17,7 +17,8 @@
  *
  * The native side is the bench's own: the profile-guided N-API addon
  * (`npm run build:bench:pgo`), beside the `nodejs` WASM bundle (`npm run build:wasm:all:nodejs`),
- * so the split it prints is the one the bench's rows pay.
+ * so the split it prints is the one the bench's rows pay. That addon is the shipped one, which
+ * compiles no `parse_internal_*`, so the native side has no pure-parse split.
  *
  * Run: node --disable-warning=ExperimentalWarning benches/js/roots/wasm_json_probe.ts 2>&1 >/dev/null
  *
@@ -36,6 +37,8 @@ const ITERS = 5;
 export interface JsonParseBinding {
 	parse(source: string, language: 'typescript'): unknown;
 	parse_internal(source: string, language: 'typescript'): void;
+	/** `false` for a build that compiles no `parse_internal_*` — the shipped N-API addon. */
+	readonly has_parse_internal?: boolean;
 }
 
 /** What `run_wasm_json_probe` reaches the world through. */
@@ -58,6 +61,7 @@ export async function run_wasm_json_probe(deps: WasmJsonProbeDeps): Promise<void
 	const ts = group_by_language(files).typescript;
 	const native = impls.native;
 	const wasm = impls.wasm;
+	const native_has_internal = native.has_parse_internal !== false;
 
 	// Use only files both native and wasm materialize (parity with bench
 	// intersection). The filter pass's native parse doubles as the wire-payload
@@ -93,8 +97,10 @@ export async function run_wasm_json_probe(deps: WasmJsonProbeDeps): Promise<void
 
 	for (let i = 0; i < ITERS; i++) {
 		for (const f of ok) native_total += time(() => void native.parse(f.content, 'typescript'));
-		for (const f of ok) {
-			native_internal += time(() => native.parse_internal(f.content, 'typescript'));
+		if (native_has_internal) {
+			for (const f of ok) {
+				native_internal += time(() => native.parse_internal(f.content, 'typescript'));
+			}
 		}
 		for (const f of ok) wasm_total += time(() => void wasm.parse(f.content, 'typescript'));
 		for (const f of ok) {
@@ -113,10 +119,14 @@ export async function run_wasm_json_probe(deps: WasmJsonProbeDeps): Promise<void
 
 	console.error(`wire JSON size (one pass, UTF-8 bytes): ${wire_mb.toFixed(1)} MB\n`);
 	console.error(`native parse total          ${ms(native_total)} ms`);
-	console.error(`native parse_internal       ${ms(native_internal)} ms  (pure parse)`);
-	console.error(
-		`  -> native materialization ${ms(native_total - native_internal)} ms  (tape write+copy+decode)`
-	);
+	if (native_has_internal) {
+		console.error(`native parse_internal       ${ms(native_internal)} ms  (pure parse)`);
+		console.error(
+			`  -> native materialization ${ms(native_total - native_internal)} ms  (tape write+copy+decode)`
+		);
+	} else {
+		console.error('native parse_internal          n/a  (the shipped N-API addon compiles none)');
+	}
 	console.error(`wasm   parse total          ${ms(wasm_total)} ms`);
 	console.error(`wasm   parse_internal       ${ms(wasm_internal)} ms  (pure parse)`);
 	console.error(

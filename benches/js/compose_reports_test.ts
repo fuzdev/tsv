@@ -132,6 +132,33 @@ describe('run_compose_reports', () => {
 		]);
 	});
 
+	test('a row defined on some runtimes alone is no partial row where it is not defined', async () => {
+		const with_rows = (runtime: string, names: string[]): string => {
+			const report = JSON.parse(sibling(runtime));
+			for (const name of names) {
+				report.entries.push({
+					name,
+					group: 'parse/css',
+					mean_ns: 500,
+					ops_per_second: 2000,
+					files_iterated: 10,
+					runtime
+				});
+			}
+			return JSON.stringify(report);
+		};
+		const results = results_of({
+			// `tsv-internal` is Deno's alone (`RUNTIME_SCOPED_ROWS`); `tsv-wasm-internal` is
+			// every runtime's, so its absence under Node is a stale sibling's
+			'report.deno.json': with_rows('deno', ['tsv-internal', 'tsv-wasm-internal']),
+			'report.node.json': sibling('node')
+		});
+		strictEqual(await run_compose_reports({ results }), 0);
+		deepStrictEqual(JSON.parse(results.writes.get('report.json')!).partial_rows, [
+			{ group: 'parse/css', name: 'tsv-wasm-internal', missing: ['node'] }
+		]);
+	});
+
 	test('a sibling that is not JSON is absent, with a warning naming its path', async () => {
 		const results = results_of({ 'report.deno.json': sibling('deno'), 'report.bun.json': '{' });
 		strictEqual(await run_compose_reports({ results }), 0);

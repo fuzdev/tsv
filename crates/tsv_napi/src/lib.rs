@@ -16,7 +16,8 @@
 //! `{ok: false, error}` object (`Failure::Returned`), no `Error` built and nothing thrown;
 //! an engine failure with no point (an argument refusal, the size cap) still throws
 //! (`napi::Error`). `parse_internal_<lang>` parses without converting (benchmark-only, AST
-//! kept live via `black_box`). `parse_tape_<lang>` returns the tape's words copied into a
+//! kept live via `black_box`; compiled only under the `bench` feature, which no shipped build
+//! enables). `parse_tape_<lang>` returns the tape's words copied into a
 //! `Uint32Array` the engine owns (4-aligned by type), which the npm loader's `parse_<lang>`
 //! decodes. A copy, not an external buffer: an external buffer's finalizer runs only once the
 //! event loop turns, so a synchronous loop of parses would hold every tape it made until it
@@ -39,7 +40,7 @@
 //! `parse` cargo features gate which entry points are emitted (mirrors
 //! `tsv_ffi` / `tsv_wasm`).
 
-#[cfg(any(feature = "parse", feature = "format"))]
+#[cfg(any(feature = "bench", feature = "format"))]
 use napi::bindgen_prelude::Undefined;
 use napi::bindgen_prelude::{Either, JsObjectValue, Object};
 use napi::{Env, JsValue};
@@ -60,8 +61,10 @@ use tsv_binding::goal_allowed;
 use tsv_binding::parse_format;
 #[cfg(feature = "imports")]
 use tsv_binding::parse_imports_json;
+#[cfg(feature = "bench")]
+use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
-use tsv_binding::{parse_internal, parse_tape};
+use tsv_binding::parse_tape;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -273,8 +276,8 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
     Failure::Plain(format!("the parse does not fit a tape: {e}"))
 }
 
-/// Generate `parse_internal_<lang>` / `parse_tape_<lang>` / `format_<lang>` N-API functions for
-/// one language module. The `js_name` literals keep the JS export names snake_case for parity
+/// Generate `parse_internal_<lang>` (under `bench`) / `parse_tape_<lang>` / `format_<lang>` N-API
+/// functions for one language module. The `js_name` literals keep the JS export names snake_case for parity
 /// with `tsv_wasm` (napi-rs would otherwise camelCase them).
 ///
 /// Each export is two halves: the engine work, in a module named for the language
@@ -315,7 +318,7 @@ macro_rules! lang_bindings {
             use super::*;
 
             /// Parse only, no conversion.
-            #[cfg(feature = "parse")]
+            #[cfg(feature = "bench")]
             pub(super) fn parse_internal(
                 source: &str,
                 source_type: Option<String>,
@@ -368,7 +371,8 @@ macro_rules! lang_bindings {
         /// Parse source to the internal AST only (no conversion, no
         /// serialization). Benchmark-only: `black_box` keeps the AST live so the
         /// parse can't be optimized away. `undefined`, or the returned `{ok: false, error}`.
-        #[cfg(feature = "parse")]
+        /// Compiled only under the `bench` feature, which no shipped build enables.
+        #[cfg(feature = "bench")]
         #[napi(js_name = $parse_internal_js, catch_unwind)]
         pub fn $parse_internal_fn(
             env: &Env,
@@ -960,7 +964,7 @@ mod tests {
     json_wire!(css_json, nogoal, tsv_css);
     json_wire!(svelte_json, nogoal, tsv_svelte);
     /// Signature shared by every `parse_internal` engine half.
-    #[cfg(feature = "parse")]
+    #[cfg(feature = "bench")]
     type UnitFn = fn(&str, Option<String>) -> Result<(), Failure>;
 
     /// Call at the default (Module) goal, i.e. with the `source_type` argument omitted —
@@ -1011,16 +1015,20 @@ mod tests {
     #[test]
     #[cfg(all(feature = "format", feature = "parse"))]
     fn typescript_goal_switches_await() {
-        use typescript_engine::{format, parse_internal, parse_tape};
+        use typescript_engine::{format, parse_tape};
         // `await` is an ordinary identifier at Script goal, reserved at Module goal.
         let src = "var await = 1;\n";
         assert!(parse_tape(src, Some("script".to_owned())).is_ok());
         assert!(parse_tape(src, Some("module".to_owned())).is_err());
         // An omitted goal is the Module default, not a third behavior.
         assert!(parse_tape(src, None).is_err());
-        assert!(parse_internal(src, Some("script".to_owned())).is_ok());
-        assert!(parse_internal(src, Some("module".to_owned())).is_err());
-        assert!(parse_internal(src, None).is_err());
+        #[cfg(feature = "bench")]
+        {
+            use typescript_engine::parse_internal;
+            assert!(parse_internal(src, Some("script".to_owned())).is_ok());
+            assert!(parse_internal(src, Some("module".to_owned())).is_err());
+            assert!(parse_internal(src, None).is_err());
+        }
         // The format twin: the goal shapes the parse the formatter runs.
         assert_eq!(
             at_goal(format, "var   await=1", "script").unwrap(),
@@ -1093,6 +1101,7 @@ mod tests {
             f(src, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
         }
 
+        #[cfg(feature = "bench")]
         let internal: [(&str, UnitFn, &str); 2] = [
             (
                 "svelte parse_internal",
@@ -1105,6 +1114,7 @@ mod tests {
                 "a { color: red }",
             ),
         ];
+        #[cfg(feature = "bench")]
         for (label, f, src) in internal {
             for goal in ["script", "module"] {
                 assert_eq!(
@@ -1122,7 +1132,7 @@ mod tests {
     // --- parse_internal: parses without converting (Ok, no JSON), every language ---
 
     #[test]
-    #[cfg(feature = "parse")]
+    #[cfg(feature = "bench")]
     fn parse_internal_ok_per_language() {
         let cases: [(&str, UnitFn, &str); 3] = [
             (
@@ -1146,37 +1156,23 @@ mod tests {
         // Parse and format both fail a source that does not parse with a returned
         // `Failure` (`{ok: false, error}` across the boundary), its message and frame the
         // engine's, and the point the frame's header prints.
-        type Engine = (&'static str, TapeFn, StringFn, UnitFn);
+        type Engine = (&'static str, TapeFn, StringFn);
         let cases: [(Engine, &str); 3] = [
             (
                 (
                     "typescript",
                     typescript_engine::parse_tape,
                     typescript_engine::format,
-                    typescript_engine::parse_internal,
                 ),
                 "const = ;",
             ),
+            (("css", css_engine::parse_tape, css_engine::format), "a {"),
             (
-                (
-                    "css",
-                    css_engine::parse_tape,
-                    css_engine::format,
-                    css_engine::parse_internal,
-                ),
-                "a {",
-            ),
-            (
-                (
-                    "svelte",
-                    svelte_engine::parse_tape,
-                    svelte_engine::format,
-                    svelte_engine::parse_internal,
-                ),
+                ("svelte", svelte_engine::parse_tape, svelte_engine::format),
                 "<div {",
             ),
         ];
-        for ((label, parse_fn, format_fn, internal_fn), src) in cases {
+        for ((label, parse_fn, format_fn), src) in cases {
             let parse_err = parse_fn(src, None).unwrap_err();
             let Failure::Returned {
                 kind: "parse",
@@ -1204,11 +1200,19 @@ mod tests {
                 parse_err,
                 "{label} format: the same failure as the parse"
             );
-            assert_eq!(
-                internal_fn(src, None).unwrap_err(),
-                parse_err,
-                "{label} parse_internal: the same failure as the parse"
-            );
+            #[cfg(feature = "bench")]
+            {
+                let internal_fn: UnitFn = match label {
+                    "typescript" => typescript_engine::parse_internal,
+                    "css" => css_engine::parse_internal,
+                    _ => svelte_engine::parse_internal,
+                };
+                assert_eq!(
+                    internal_fn(src, None).unwrap_err(),
+                    parse_err,
+                    "{label} parse_internal: the same failure as the parse"
+                );
+            }
         }
     }
 

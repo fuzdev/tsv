@@ -45,7 +45,6 @@ const GLUE = `export class IgnoreStack {
 export function format_css(source, source_type) {}
 export function format_svelte(source, source_type) {}
 export function format_typescript(source, source_type) {}
-export function parse_internal_bench(source) {}
 const IgnoreStackFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_ignorestack_free(ptr, 1));
@@ -274,7 +273,6 @@ const GENERATED_FORMAT: Record<string, string> = {
 export function format_css(source, source_type) {}
 export function format_svelte(source, source_type) {}
 export function format_typescript(source, source_type) {}
-export function parse_internal_bench(source) {}
 const IgnoreStackFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(({ ptr, gen }) => {
@@ -641,7 +639,7 @@ test('format: the generated files and the summary, whole', async () => {
 		'Patched crates/tsv_wasm/pkg/format/npm/package.json: name → @fuzdev/tsv-format-wasm, version 0.8.1',
 		'\nPackage contents (crates/tsv_wasm/pkg/format/npm):',
 		'  tsv_wasm_bg.wasm    4.1 KB  →  1.5 KB gzipped',
-		'  tsv_wasm.js         3.8 KB',
+		'  tsv_wasm.js         3.7 KB',
 		'  browser.js          2.1 KB',
 		'  index.d.ts          2.0 KB',
 		'  browser.d.ts        1.6 KB',
@@ -717,6 +715,13 @@ const REFUSALS: Array<[name: string, variant: string, glue: string, error: strin
 		'all',
 		GLUE + 'export function parse_tape_css(source) {}\nexport function parse_css_json(source) {}\n',
 		'FAIL: generated tsv_wasm.js exports raw parse function(s) the facade does not publish (parse_css_json) — stale build dir?'
+	],
+	[
+		'the bench-only parse_internal export',
+		'all',
+		GLUE +
+			'export function parse_tape_css(source) {}\nexport function parse_internal_css(source) {}\n',
+		'FAIL: generated tsv_wasm.js exports the bench-only parse_internal_css — built with `--features bench`?'
 	],
 	[
 		'strip exports in the format variant',

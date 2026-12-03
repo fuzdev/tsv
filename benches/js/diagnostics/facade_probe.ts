@@ -26,7 +26,8 @@
  * With `--transfer`, the `parse` cells add three arms that split the tape route itself —
  * diagnostics, not rows, each a raw export called bare:
  *
- *   - `internal` `parse_internal_<lang>`: the parse alone, nothing written or handed over
+ *   - `internal` `parse_internal_<lang>`: the parse alone, nothing written or handed over —
+ *                absent over the N-API addon, the shipped build, which compiles none
  *   - `json`     (the C FFI alone) `tsv_parse_<lang>`: the JSON wire written and crossed as a
  *                string — the npm engines emit none, so the arm is absent over them
  *   - `tape`     `parse_tape_<lang>`'s export: the wire's tape, written by the language's
@@ -255,8 +256,9 @@ const transfer_arms = (impl: TsvBinding): BindingArms['arms'] => {
 	const { engine } = impl;
 	return {
 		internal: (operation, language) => {
-			if (operation !== 'parse') return undefined;
-			const internal = engine.parse_internal[language];
+			// the N-API addon is the shipped one, which compiles no `parse_internal_*`
+			const internal = engine.parse_internal?.[language];
+			if (operation !== 'parse' || internal === undefined) return undefined;
 			// its success hands back nothing; `pass` refuses an `undefined`
 			return (source) => (internal(source), true);
 		},

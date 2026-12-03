@@ -493,6 +493,16 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		assert.deepEqual(addon.parse_tape_typescript('const = ;'), api.parse_typescript('const = ;'));
 	});
 
+	// The bench-only `parse_internal_<lang>` is `tsv_napi`'s `bench` feature, which no shipped
+	// build passes: the platform package's addon does not carry it.
+	it('the addon compiles no bench-only parse_internal_*', () => {
+		const addon = createRequire(loader_path)(`@fuzdev/tsv-${platform_triple()}`);
+		assert.deepEqual(
+			Object.keys(addon).filter((name) => name.startsWith('parse_internal_')),
+			[]
+		);
+	});
+
 	// The tape is a buffer V8 owns, which its GC reclaims like any other, not an external one
 	// whose napi finalizer waits for the event loop to turn: a synchronous loop over many files
 	// would otherwise hold every tape it made until it yields. Node's `arrayBuffers` counts only

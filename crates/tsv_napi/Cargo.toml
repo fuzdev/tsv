@@ -58,6 +58,11 @@ imports = ["_internal_exports", "tsv_ts/json"]
 # on — named once for the `cfg`s, rather than spelled at each as an `any` over the
 # families. On with any family; no build names it.
 _internal_exports = []
+# The benchmark-only `parse_internal_<lang>` exports (parse, hand JS nothing), `tsv_wasm`'s
+# twin. No shipped build turns it on, and so no bench build: the bench's addon is the shipped
+# one (`build:bench:pgo`), so no row times it under Node or Bun. `build:napi:corpus` does, for
+# the conformance tools' accept-or-reject verdict.
+bench = ["parse"]
 # Test-only: compiles the `__panic_probe` export that `npm run test:napi`
 # drives to prove the panic contract end to end (panic → thrown JS error →
 # addon still usable). Never enabled by a published build; `test_napi.ts` skips

@@ -362,9 +362,11 @@ the array padded to a whole word.
 **The view is valid until the next call into the instance** — a tape export there overwrites
 the buffer, and any memory growth detaches the view's buffer. A reader decodes it
 synchronously, calling nothing in between, or copies it. The buffer, like the stores and the doc
-arena, is parked uncapped ([Memory Residency](#memory-residency)). Like `parse_internal_*`, the
-export is engine plumbing: `patch_npm_package.ts` names it in `ENGINE_ONLY_PREFIXES`, so no
-published entry re-exports it, though the raw glue carries it.
+arena, is parked uncapped ([Memory Residency](#memory-residency)). The export is engine
+plumbing: `patch_npm_package.ts` names it in `ENGINE_ONLY_PREFIXES`, so no published entry
+re-exports it, though the raw glue carries it. The bench-only `parse_internal_*` (parse, hand JS
+nothing) goes further: it compiles only under the `bench` feature, which only the bench's own
+`deno` / `nodejs` builds pass, and `patch_npm_package.ts` refuses a glue that exports it.
 
 ## Format Options
 
@@ -903,7 +905,9 @@ exceed.
 
 Variant-first output dirs (`pkg/<variant>/<target>/`) so builds never clobber
 each other. Subsets build `--no-default-features --features format|parse`;
-the `all` builds use the default features (all four).
+the `all` builds use the default features (all four), the bench's two (`pkg/all/deno/`,
+`pkg/all/nodejs/`) adding `bench` — the benchmark-only `parse_internal_*` exports the
+`-internal` row times, which no published package carries.
 
 | Target | format output dir  | parse output dir  | all output dir  | Command (format / parse / all)                                      |
 | ------ | ------------------ | ----------------- | --------------- | ------------------------------------------------------------------- |
@@ -911,7 +915,7 @@ the `all` builds use the default features (all four).
 | npm    | `pkg/format/npm/`  | `pkg/parse/npm/`  | `pkg/all/npm/`  | `build:npm:format` / `build:npm:parse` / `build:npm:all`            |
 | nodejs | —                  | —                 | `pkg/all/nodejs/` | — / — / `build:wasm:all:nodejs` (bench-only)                      |
 
-The `pkg/all/deno` build feeds the Deno benches (it has every export); the deno builds —
+The `pkg/all/deno` build feeds the Deno benches (it has every export, `bench`'s included); the deno builds —
 subsets and `all` — are size-tracked by `binary_sizes.ts`. The `npm` builds are the published
 artifacts: a wasm-pack `web`-target build patched by `scripts/patch_npm_package.ts` into the
 multi-entry package shape (Node auto-init entry, guarded browser entry, conditional `exports`,

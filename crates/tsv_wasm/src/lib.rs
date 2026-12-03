@@ -8,8 +8,12 @@
 //! - `--no-default-features --features format` (`@fuzdev/tsv-format-wasm`):
 //!   `format_*` exports only.
 //! - `--no-default-features --features parse` (`@fuzdev/tsv-parse-wasm`):
-//!   `parse_tape_*` and `parse_internal_*`, over the language crates' wire writers' tape copies;
-//!   the printers drop out at link time.
+//!   `parse_tape_*`, over the language crates' wire writers' tape copies; the printers drop
+//!   out at link time.
+//!
+//! The `bench` feature adds the benchmark-only `parse_internal_*` exports (parse, hand JS
+//! nothing) to a build — the bench's own `pkg/all/deno` and `pkg/all/nodejs`, never a
+//! published package.
 //!
 //! The AST crosses the JS boundary as the tape (`parse_tape_*`, `docs/tape_format.md`): the
 //! span-only wire every binding emits, written by the language crate's wire writer straight into
@@ -47,8 +51,10 @@ use tsv_binding::goal_allowed;
 use tsv_binding::parse_format;
 #[cfg(feature = "imports")]
 use tsv_binding::parse_imports_json;
+#[cfg(feature = "bench")]
+use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
-use tsv_binding::{parse_internal, parse_tape};
+use tsv_binding::parse_tape;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -675,7 +681,7 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 
 /// Generate `parse_internal_<lang>` / `parse_tape_<lang>` / `format_<lang>` WASM functions for
 /// one language module. The parse exports are gated on `parse` (so the format-only build
-/// excludes the writers)
+/// excludes the writers; `parse_internal_*` on `bench`, which implies it)
 /// and `format_*` on `format` (so the parse-only build drops the printers at
 /// link time). Every export shares one flat signature, `(source, source_type?)`
 /// (the same one `tsv_napi`'s addon takes), with `$goalness` (`goal` / `nogoal`)
@@ -698,8 +704,9 @@ macro_rules! lang_bindings {
         $lang:ident $(,)?
     ) => {
         /// Parse only, no serialization - the benchmark coverage/throughput probe:
-        /// `undefined`, or the `{ok: false, error}` a parse failure is returned as.
-        #[cfg(feature = "parse")]
+        /// `undefined`, or the `{ok: false, error}` a parse failure is returned as. Compiled
+        /// only under the `bench` feature, which no published package enables.
+        #[cfg(feature = "bench")]
         #[wasm_bindgen]
         pub fn $parse_internal_fn(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
             let goal = wasm_source_type(

@@ -157,8 +157,9 @@ delta on the same row is the detector.
   (../../docs/benchmarks.md §Fairness caveats, the PGO entry).
 - **The WASM row uses each runtime's own wasm-pack target bundle** (same
   `tsv_wasm_bg.wasm`, different JS glue) — Deno the `deno` target, Node the `nodejs`
-  target — both with the full export set incl. `parse_internal_*`. The shipped web
-  bundle is deliberately not used (it curates `parse_internal_*` out).
+  target — both built with `tsv_wasm`'s `bench` feature, the default export set plus
+  `parse_internal_*`. The shipped web bundle is deliberately not used (no published build
+  compiles `parse_internal_*`).
 - **tsv's rows call the packages' published API over each binding.** The three wrappers
   (`ffi.ts`, `napi.ts`, `wasm.ts`) hand their flat exports to `lib/tsv_api.ts`, which builds
   the packages' own facade over them (`crates/tsv_wasm/npm/api.js` + `api_parse.js`, wired as
@@ -1072,7 +1073,10 @@ facade (`lib/tsv_api.ts`): the span-only parse (on the tape route) in the
 `parse/*` groups, the format in the `format/*` groups. So a row is identified by `group` + `name`,
 never `name` alone. A variant is named for what it adds — `+locations` for the option
 (`{locations: true}`: the default parse's tape decoded with `loc` built in; perf surface only), `-internal`
-for the bench-only parse that hands JS nothing. Third-party rows read the same way: the package's
+for the bench-only parse that hands JS nothing — `tsv-internal` under Deno alone, since the N-API
+addon Node and Bun time is the shipped one, which compiles no `parse_internal_*`
+(`RUNTIME_SCOPED_ROWS` in `lib/runtime.ts`, which the composer reads so the row's absence there is
+no partial row). Third-party rows read the same way: the package's
 name for its default call, a suffix for an option (`rsvelte-parse-skip-expr-loc`).
 
 **The report JSON** (per-runtime schema version `bench.ts` `REPORT_SCHEMA_VERSION` — a committed
@@ -1938,8 +1942,8 @@ state) shows in the coverage report and skip counts without `--verbose`.
   in unrelated languages.
 - **Parse benchmark overhead**: the transfer — the tape written, handed over and decoded —
   not parsing, dominates tsv's default parse rows (the report's
-  **Transfer overhead** line, `parse_ns / internal_ns`). Use `tsv-internal` for raw parse
-  speed. Every binding's default row takes the packages' tape route
+  **Transfer overhead** line, `parse_ns / internal_ns`). Use `tsv-internal` (Deno) or
+  `tsv-wasm-internal` for raw parse speed. Every binding's default row takes the packages' tape route
   ([../../docs/tape_format.md](../../docs/tape_format.md)): the span-only wire's writer
   writing the tape directly from the internal AST in one walk (its tape copy, no JSON text and
   no typed public tree — [../../docs/architecture.md
