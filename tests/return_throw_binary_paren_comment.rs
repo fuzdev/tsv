@@ -4,8 +4,7 @@
 //!
 //! The fixed points are pinned by the `statements/return_throw/operand_paren_binary_*`
 //! fixtures. These rows hold the authorings a fixture cannot: spellings prettier needs a
-//! second pass for, carriers a fixture would have to repeat per variant, and the one cell
-//! that converges in two passes on purpose.
+//! second pass for, and carriers a fixture would have to repeat per variant.
 
 /// Format a TypeScript document.
 fn format(source: &str) -> String {
@@ -283,48 +282,29 @@ fn held_run_does_not_break_an_enclosing_list() {
 }
 
 /// The one run that does NOT hold the pair: single-line block comments trailing an
-/// operand that fits. The pair is conditional on the operand breaking, so the comment
-/// prints ahead of the `;` on the first pass and trails it on the second — the same two
-/// steps from the semicolon-free authoring as from the terminated one, and no comment
-/// lost on the way.
+/// operand that fits. The pair is conditional on the operand breaking, so where it fits there
+/// is no `)` to hold the comment, and it trails the `;` — in one pass, from the
+/// semicolon-free authoring as from the terminated one.
 #[test]
-fn fitting_same_line_block_converges_in_two_passes() {
-    for (keyword, asi, terminated) in [
+fn fitting_same_line_block_trails_the_semicolon_in_one_pass() {
+    assert_all_one_pass(&[
         (
-            "return",
             "function f() {\n\treturn (a && b /* c */)\n}\n",
-            "function f() {\n\treturn (a && b /* c */);\n}\n",
+            "function f() {\n\treturn a && b; /* c */\n}\n",
         ),
         (
-            "throw",
-            "function f() {\n\tthrow (\n\t\ta && b /* c */\n\t)\n}\n",
-            "function f() {\n\tthrow (\n\t\ta && b /* c */\n\t);\n}\n",
+            "function f() {\n\treturn (a && b /* c */);\n}\n",
+            "function f() {\n\treturn a && b; /* c */\n}\n",
         ),
-    ] {
-        let first = format(asi);
-        assert_eq!(
-            first,
-            format!("function f() {{\n\t{keyword} a && b /* c */;\n}}\n"),
-            "the first pass keeps the comment ahead of the `;` for {asi:?}"
-        );
-        assert_eq!(
-            first,
-            format(terminated),
-            "both authorings take the same first pass"
-        );
-        let second = format(&first);
-        assert_eq!(
-            second,
-            format!("function f() {{\n\t{keyword} a && b; /* c */\n}}\n"),
-            "the second pass trails the `;` for {asi:?}"
-        );
-        assert_eq!(format(&second), second, "and that form is a fixed point");
-        assert_eq!(
-            comments(asi),
-            comments(&second),
-            "the comment survives for {asi:?}"
-        );
-    }
+        (
+            "function f() {\n\tthrow (\n\t\ta && b /* c */\n\t)\n}\n",
+            "function f() {\n\tthrow a && b; /* c */\n}\n",
+        ),
+        (
+            "function f() {\n\tthrow (\n\t\ta && b /* c */\n\t);\n}\n",
+            "function f() {\n\tthrow a && b; /* c */\n}\n",
+        ),
+    ]);
 }
 
 /// Assert every Svelte (authoring, fixed point) row is reached in one pass and stays there,

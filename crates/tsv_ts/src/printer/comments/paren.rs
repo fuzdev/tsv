@@ -3439,12 +3439,13 @@ impl<'a> Printer<'a> {
         // A ternary ALTERNATE is terminator-adjacent and does reach this arm, which is
         // prettier's answer there too; the pair its branch may print is applied outside,
         // by `parenthesize_ternary_branch`, so nothing here crosses a surviving `)`.
-        // A shell that closes the value of an expression statement or a declaration's last
-        // declarator hands its region to that statement's terminator gap instead, whenever
+        // A shell that closes a statement's value — an expression statement, a declaration's
+        // last declarator, an `export default` value, a class field — hands its region to
+        // that statement's terminator gap instead, whenever
         // the region is a run of same-line blocks ([`Self::shell_statement_tail_region`]) —
         // for its ASI spelling too, and in order with a comment written after it. This arm
-        // answers the rest: the positions with no statement tail (a class field, a `return`
-        // / `throw` / `export default` value) and a region that also holds a `//` or an
+        // answers the rest: a shell no armed statement tail closes at (a `return` / `throw`
+        // argument outside its binary arm) and a region that also holds a `//` or an
         // own-line comment below the value.
         if tail == ShellTail::StatementTerminator
             && self.shell_meets_statement_terminator(boundary_end)

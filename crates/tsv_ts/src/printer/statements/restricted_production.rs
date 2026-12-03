@@ -286,12 +286,15 @@ impl<'a> Printer<'a> {
         }
 
         if let ExpressionKind::BinaryExpression(binary) = &arg.kind {
+            // A comment written last in a pair whose `)` ends the argument is the terminator
+            // gap's ([`Printer::with_statement_tail`]): the chain lays out as its comment-free
+            // twin, and the pair below places the run it hands over.
+            let (chain_doc, handed) = self.with_statement_tail(Some(arg), || {
+                self.build_binary_chain_doc_ungrouped(binary, arg.span)
+            });
             // The arm's own conditional pair holds a line its group may break; only one
             // ended in every layout needs the hanging form.
-            let expr_doc = self.prepend_opt(
-                inline_comments,
-                self.build_binary_chain_doc_ungrouped(binary, arg.span),
-            );
+            let expr_doc = self.prepend_opt(inline_comments, chain_doc);
             let expr_doc = match leading_break(expr_doc) {
                 LeadingBreak::Hard => {
                     return self.build_comment_paren_doc(keyword, keyword_end, arg, span_end, gap);
@@ -306,7 +309,9 @@ impl<'a> Printer<'a> {
                     .unwrap_or(expr_doc),
                 LeadingBreak::None => expr_doc,
             };
-            return self.build_binary_paren_doc(keyword, expr_doc, arg.span, span_end, gap);
+            let run_start = handed.unwrap_or(argument_end);
+            return self
+                .build_binary_paren_doc(keyword, expr_doc, arg.span, run_start, span_end, gap);
         }
 
         // Ternary in return/throw: binary test expressions need continuation indent.
@@ -1073,20 +1078,26 @@ impl<'a> Printer<'a> {
     /// Our renderer's `will_break` can't see through `IfBreak` nodes, so we detect
     /// hardlines in the expression doc and force the group to break explicitly.
     ///
-    /// A comment the author wrote between the operand and the `)` of grouping parens
-    /// around it stays inside the pair this prints, and holds it open, unless it is a
-    /// single-line block trailing the operand's line — the same whether the statement
-    /// ends in a `;` or ASI ends it at that `)`.
+    /// A comment the author wrote last inside the argument — between the operand and the
+    /// `)` of grouping parens around it, or in a stripped shell down the chain's right edge
+    /// that the chain handed over (`run_start`, [`Printer::with_statement_tail`]) — stays
+    /// inside the pair this prints, and holds it open, unless it is a single-line block
+    /// trailing the operand's line. Such a block is inside the pair only when the pair
+    /// prints: on the flat arm there is no `)` to hold it, and it trails the `;`, where the
+    /// reparse reads it. The same whether the statement ends in a `;` or ASI ends it at
+    /// that `)`.
     ///
     /// `expr_doc` is the ungrouped chain with the keyword gap's run ahead of it, built by
     /// the caller so it can read the doc's leading edge first: a line the run ends there
     /// only when a group breaks is this pair's to hold, since the flat arm prints with the
-    /// group flat.
+    /// group flat. `run_start` is where the run opens: the start of the region the chain
+    /// handed over, else the operand's end.
     fn build_binary_paren_doc(
         &self,
         keyword: &'static str,
         expr_doc: DocId,
         span: Span,
+        run_start: u32,
         span_end: u32,
         gap: TerminatorGap,
     ) -> DocId {
@@ -1124,11 +1135,15 @@ impl<'a> Printer<'a> {
         // comment past the `;`, out of the pair it was written in.
         let mut inline_trailing = DocBuf::new();
         let mut held_close = None;
-        if let Some(close) = self.retained_grouping_close(expr_end, gap_end) {
+        // The run ends at the author's `)` around the operand, or — with no such pair — at
+        // the operand's own end, behind the handed region's last stripped `)`.
+        let close = self.retained_grouping_close(expr_end, gap_end);
+        let run_end = close.unwrap_or(expr_end);
+        if run_start < run_end {
             let deferred =
-                self.append_trailing_paren_comments(&mut inline_trailing, expr_end, close);
-            if deferred || self.has_multiline_block_comments_on_page_between(expr_end, close) {
-                held_close = Some(close);
+                self.append_trailing_paren_comments(&mut inline_trailing, run_start, run_end);
+            if deferred || self.has_multiline_block_comments_on_page_between(run_start, run_end) {
+                held_close = Some(run_end);
             } else {
                 // The run is single-line blocks on the operand's line alone, which the
                 // split below places by its own rule. Nothing built for it is on the page
@@ -1148,10 +1163,10 @@ impl<'a> Printer<'a> {
         } else {
             // No pair, or a pair whose run is same-line single-line blocks alone. Such a
             // block does not hold the pair open: it stays before the `)` when the operand
-            // breaks (`return (⏎\ta +⏎\tb /* c */⏎);`) and before the `;` when it fits,
-            // while a comment written past the `)` trails *after* the `;`
-            // (`return a + b; /* c */`). See `split_terminator_gap_comments`.
-            self.split_terminator_gap_comments(&mut inline_trailing, expr_end, gap_end, true, gap)
+            // breaks (`return (⏎\ta +⏎\tb /* c */⏎);`) and trails the `;` when it fits
+            // (below), as does a comment written past the `)` (`return a + b; /* c */`).
+            // See `split_terminator_gap_comments`.
+            self.split_terminator_gap_comments(&mut inline_trailing, run_start, gap_end, true, gap)
         };
         let trailing_comments_doc = d.concat(&inline_trailing);
 
@@ -1183,33 +1198,30 @@ impl<'a> Printer<'a> {
         // The trailing-comment doc is `empty()` when the terminator gap has no comment
         // (the common case) — omit it so neither `if_break` branch (both are materialized)
         // carries a wasted empty child. Byte-identical: an empty child renders to nothing.
-        let (broken_doc, flat_doc) = if inline_trailing.is_empty() {
-            (
-                d.concat(&[
-                    d.text(" ("),
-                    d.indent(d.concat(&[d.softline(), d.group(expr_doc)])),
-                    d.softline(),
-                    d.text(")"),
-                ]),
-                d.concat(&[d.text(" "), expr_doc]),
-            )
+        let broken_body = if inline_trailing.is_empty() {
+            d.concat(&[d.softline(), d.group(expr_doc)])
         } else {
-            (
-                d.concat(&[
-                    d.text(" ("),
-                    d.indent(d.concat(&[d.softline(), d.group(expr_doc), trailing_comments_doc])),
-                    d.softline(),
-                    d.text(")"),
-                ]),
-                d.concat(&[d.text(" "), expr_doc, trailing_comments_doc]),
-            )
+            d.concat(&[d.softline(), d.group(expr_doc), trailing_comments_doc])
         };
+        let broken_doc = d.concat(&[
+            d.text(" ("),
+            d.indent(broken_body),
+            d.softline(),
+            d.text(")"),
+        ]);
+        let flat_doc = d.concat(&[d.text(" "), expr_doc]);
 
         let mut inner_parts: DocBuf = smallvec![
             d.text(keyword),
             d.if_break(broken_doc, flat_doc),
             d.text(";"),
         ];
+        // The flat arm prints no `)` to hold the run, so it trails the `;` there, ahead of
+        // any comment written past the author's `)`: the reparse reads it in the terminator
+        // gap. In the same group as the pair, so it is charged to the pair's fit.
+        if !inline_trailing.is_empty() {
+            inner_parts.push(d.if_break(d.empty(), trailing_comments_doc));
+        }
         inner_parts.extend(after_semi);
         let inner = d.concat(&inner_parts);
 

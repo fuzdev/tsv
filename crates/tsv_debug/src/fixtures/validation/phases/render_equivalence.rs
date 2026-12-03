@@ -103,6 +103,13 @@ const BENIGN_FALLBACK_DIVERGENCES: &[&str] = &[
     // directive pair above.
     "svelte/syntax/comments/expr_trailing_multiline_prettier_divergence/unformatted_ours_flat.svelte",
     "svelte/syntax/comments/expr_trailing_multiline_prettier_divergence/unformatted_ours_indented.svelte",
+    // Multiline-comment INTERIOR indentation in a `<script>`: the hanging pair a `return`
+    // argument takes puts the block on a deeper line than the authored shell did, and the
+    // parse's comment value is read against that line. The fixture holds an `export
+    // default`, which the analyzer rejects. Verified: with that line removed from both
+    // sides, the compile arm reports the render key equal (no template at all).
+    "typescript/syntax/comments/statement_end_paren_trailing_block_comment_return_export_field_prettier_divergence/unformatted_ours_parens.svelte",
+    "typescript/syntax/comments/statement_end_paren_trailing_block_comment_return_export_field_prettier_divergence/unformatted_ours_parens_asi.svelte",
     // `{#await x then y}` ↔ `{#await x}{:then y}` — the block's structural shape
     // differs (shorthand has no pending branch, the explicit form an empty one).
     // Verified: compiles byte-identical. Retiring it needs await-shorthand structural
