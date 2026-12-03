@@ -794,6 +794,58 @@ impl<'a> Printer<'a> {
         delimiter_pull_pos: Option<u32>,
         in_program_or_block: bool,
     ) -> StatementListTail {
+        // Zero-comment fast gate: one binary search over the whole statement-list
+        // window short-circuits every per-statement comment sub-query (leading
+        // collect, format-ignore lookup, trailing same-line scan, and the
+        // trailing-comment end walk). Sound because comments are disjoint +
+        // start-sorted and every sub-range lies within `body_span`,
+        // so when none sit inside the block all sub-queries are provably
+        // empty/false. Blank-line preservation and the `prev_end` cursor are
+        // comment-independent and stay outside the gate. Canonical reference:
+        // `build_params_doc_with_comments`.
+        let body_has_comments = self.has_comments_on_page_between(body_span.start, body_span.end);
+        if self.statement_list_may_freeze(body_has_comments) {
+            self.build_statement_list_docs_walk::<true>(
+                body_parts,
+                body,
+                body_span,
+                has_leading,
+                delimiter_pull_pos,
+                in_program_or_block,
+                body_has_comments,
+            )
+        } else {
+            self.build_statement_list_docs_walk::<false>(
+                body_parts,
+                body,
+                body_span,
+                has_leading,
+                delimiter_pull_pos,
+                in_program_or_block,
+                body_has_comments,
+            )
+        }
+    }
+
+    /// [`Self::build_statement_list_docs_into`]'s walk, monomorphized on whether the list can
+    /// hold a frozen slice (`MAY_FREEZE`, [`Self::statement_list_may_freeze`]). The freeze
+    /// bookkeeping (the freeze lookup, the open-frozen `;` handoff) is live across the whole
+    /// loop, and its register pressure lands on every statement, frozen or not; the `false`
+    /// copy, which nearly every list takes, carries none of it.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the entry's arguments plus `body_has_comments`, computed once by the entry"
+    )]
+    fn build_statement_list_docs_walk<const MAY_FREEZE: bool>(
+        &self,
+        body_parts: &mut DocBuf,
+        body: &[ast::StmtId],
+        body_span: Span,
+        has_leading: bool,
+        delimiter_pull_pos: Option<u32>,
+        in_program_or_block: bool,
+        body_has_comments: bool,
+    ) -> StatementListTail {
         let Span {
             start: body_start,
             end: body_end,
@@ -816,18 +868,6 @@ impl<'a> Printer<'a> {
         // Where in `body_parts` the previous statement's doc sits, when it ends in a frozen
         // slice without a `;` ([`Printer::ends_in_open_frozen_slice`]).
         let mut open_frozen: Option<usize> = None;
-
-        // Zero-comment fast gate: one binary search over the whole statement-list
-        // window short-circuits every per-statement comment sub-query (leading
-        // collect, format-ignore lookup, trailing same-line scan, and the
-        // trailing-comment end walk). Sound because comments are disjoint +
-        // start-sorted and every sub-range lies within `[body_start, body_end]`,
-        // so when none sit inside the block all sub-queries are provably
-        // empty/false. Blank-line preservation and the `prev_end` cursor are
-        // comment-independent and stay outside the gate. Canonical reference:
-        // `build_params_doc_with_comments`.
-        let body_has_comments = self.has_comments_on_page_between(body_start, body_end);
-        let may_freeze = self.statement_list_may_freeze(body_has_comments);
 
         for (i, stmt) in body.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -953,7 +993,7 @@ impl<'a> Printer<'a> {
             // claims the block comment **glued** before the statement — owned by whatever
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
-            let freeze = if may_freeze {
+            let freeze = if MAY_FREEZE {
                 self.statement_freeze(prev_end, stmt, || {
                     self.statement_trailing_run_bounds(stmt, body, i, body_end)
                 })
@@ -972,7 +1012,7 @@ impl<'a> Printer<'a> {
                     },
                 ),
             };
-            if may_freeze {
+            if MAY_FREEZE {
                 // A frozen statement above that ASI ended takes its `;` if this one opens on a
                 // `(`.
                 if let Some(open) = open_frozen.take()
