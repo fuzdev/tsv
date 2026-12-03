@@ -440,9 +440,16 @@ fn classify_expression_body(view: AstView<'_>, expr: &ast::Expression) -> ChainA
         }
         // Ternaries hug but need trailing comma wrapper
         ast::ExpressionKind::ConditionalExpression(_) => ChainArgKind::NeedsWrapper,
-        // Nested arrows inherit their body's classification
+        // A curried chain hugs only through its TERMINAL — a block, object or array, prettier's
+        // `couldExpandArg(body, arrowChainRecursion)`, which drops the ternary (and the call)
+        // one level down. A ternary terminal is no hug: the call breaks the argument out, as
+        // the plain call's ladder does (`calls/chained/curried_ternary_chain_arg_long`).
         &ast::ExpressionKind::ArrowFunctionExpression(inner) => {
-            classify_arrow_body(view, view.arrow_fn(inner))
+            if could_expand_arrow_chain(view, view.arrow_fn(inner)) {
+                ChainArgKind::HugsNaturally
+            } else {
+                ChainArgKind::NeedsSoftWrap
+            }
         }
         // Everything else needs soft wrap
         _ => ChainArgKind::NeedsSoftWrap,
