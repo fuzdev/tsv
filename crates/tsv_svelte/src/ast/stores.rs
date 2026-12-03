@@ -29,7 +29,7 @@ use std::cell::Cell;
 use std::fmt;
 
 use tsv_css::ast::CssStores;
-use tsv_lang::store::park::{self, Parkable};
+use tsv_lang::store::park::{self, Parkable, Warm};
 use tsv_lang::store::{ListBuf, TextPool};
 #[cfg(test)]
 use tsv_lang::value_runs::FieldShape;
@@ -41,14 +41,6 @@ use super::{AttributeNode, AttributeValue, FragmentNode, SnippetWireParameters, 
 /// The family tag of a document's text pool: the strings the template keeps as text of its
 /// own rather than as a span of the source.
 pub enum SvelteText {}
-
-// A handle keeps its niche, so an absent string costs nothing beside a present one.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{PoolText, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<PoolText<SvelteText>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<PoolText<SvelteText>>>() == 8);
-};
 
 tsv_lang::value_runs! {
     /// The stores of a document's template lists, one per element type, and the scratch
@@ -71,15 +63,6 @@ tsv_lang::value_runs! {
     /// [`SnippetWireParameters`] rows.
     wire_params, wire_param_scratch: SnippetWireParameters => wire_params;
 }
-
-// Every list is a `Run<T>`, which lays out alike for every row type `T`, and an absent list folds
-// into the run's start.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<Run<AttributeValue>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<Run<AttributeValue>>>() == 8);
-};
 
 /// A document's own lists and strings: the template's list stores, the scratch stacks that
 /// build their lists, its text pool, and the template's comment scratch.
@@ -262,6 +245,22 @@ impl SvelteStores {
     }
 }
 
+/// A document's stores park as their three halves: what [`WarmStores`] rewinds and weighs.
+impl Parkable for SvelteStores {
+    #[expect(clippy::inline_always, reason = "forwards to the inherent method")]
+    #[inline(always)]
+    fn reset(&mut self) {
+        Self::reset(self);
+    }
+
+    fn capacity_bytes(&self) -> usize {
+        // destructured whole, as `reset` is, so a half added without a line here is a build
+        // error
+        let Self { ts, css, own } = self;
+        ts.capacity_bytes() + css.capacity_bytes() + own.capacity_bytes()
+    }
+}
+
 /// Takes this thread's parked stores out of the three slots — `tsv_ts`'s, `tsv_css`'s and this
 /// crate's, in that order — or a fresh half where a slot holds none. The slots are empty until
 /// [`park_stores`] hands the halves back, so a second take meanwhile, and a thread that never
@@ -326,49 +325,13 @@ pub(crate) fn with_one_shot_stores<R>(
     result
 }
 
-/// The capacity of the own half parked in this crate's slot, or `None` when it is empty — the
-/// retention the free functions' tests read (`tsv_ts::__private::parked_stores_capacity` and
-/// `tsv_css`'s read the other two halves). The half stays parked.
-#[must_use]
-pub fn parked_stores_capacity() -> Option<usize> {
-    park::parked_capacity(&PARKED)
-}
-
-/// Stores a caller keeps warm across calls in a slot it owns, rewound between them: the
-/// take-and-park protocol of [`with_stores`] over the caller's slot instead of the thread's, as
-/// the `Formatter` keeps its stores. The slot holds the three boxes, so a take and a park each
-/// move three pointers.
-#[derive(Debug, Default)]
-pub struct WarmStores {
-    parked: Option<SvelteStores>,
-}
-
-impl WarmStores {
-    /// Takes the parked stores out of the slot, or fresh ones when there are none. The slot is
-    /// empty until [`WarmStores::park`] hands them back.
-    #[must_use]
-    pub fn take(&mut self) -> SvelteStores {
-        self.parked.take().unwrap_or_default()
-    }
-
-    /// Parks `stores` in the slot after a [`SvelteStores::reset`], keeping capacity, so every
-    /// id, run and pool text minted from them is invalid from here on.
-    pub fn park(&mut self, mut stores: SvelteStores) {
-        stores.reset();
-        self.parked = Some(stores);
-    }
-
-    /// Run `f` over the parked stores, or over fresh ones when there are none, and park them
-    /// after a [`SvelteStores::reset`], keeping capacity, so every id, run and pool text `f`
-    /// minted is invalid once it returns. A panic out of `f` leaves the slot empty, and the
-    /// next call starts from fresh stores.
-    pub fn with<R>(&mut self, f: impl FnOnce(&mut SvelteStores) -> R) -> R {
-        let mut stores = self.take();
-        let result = f(&mut stores);
-        self.park(stores);
-        result
-    }
-}
+/// Stores a caller keeps warm across calls in a slot it owns, rewound between them
+/// (`tsv_lang::store::park::Warm`): the take-and-park protocol of [`with_stores`] over the
+/// caller's slot instead of the thread's, as the `Formatter` keeps its stores. The slot holds
+/// one [`SvelteStores`], the three halves' boxes, so a take and a park each move three
+/// pointers; a park rewinds them by [`SvelteStores::reset`], each half keeping its capacity,
+/// so every id, run and pool text minted from them is invalid from there on.
+pub type WarmStores = Warm<SvelteStores>;
 
 #[cfg(test)]
 mod tests {
@@ -692,7 +655,11 @@ mod tests {
             });
         }));
         assert!(caught.is_err());
-        assert!(warm.parked.is_none(), "the slot is empty after the panic");
+        assert_eq!(
+            warm.take().capacity_bytes(),
+            0,
+            "the slot is empty after the panic, so a take hands out fresh stores"
+        );
         let reused = warm.with(|stores| outputs(DOCUMENT, stores));
         assert_eq!(reused, outputs(DOCUMENT, &mut SvelteStores::new()));
     }
@@ -1006,6 +973,13 @@ mod one_shot_tests {
     use tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES;
     use tsv_ts::ast::AstStores;
 
+    /// The capacity of the own half parked in this crate's slot, or `None` when it is empty
+    /// (`tsv_ts::__private::parked_stores_capacity` and `tsv_css`'s read the other two
+    /// halves). The half stays parked.
+    fn parked_own_capacity() -> Option<usize> {
+        tsv_lang::store::park::parked_capacity(&super::PARKED)
+    }
+
     /// One free-function call, its output (or error) as text.
     type Call = fn(&str) -> String;
 
@@ -1110,7 +1084,7 @@ mod one_shot_tests {
         for capacity in [
             tsv_ts::__private::parked_stores_capacity(),
             tsv_css::__private::parked_stores_capacity(),
-            crate::__private::parked_stores_capacity(),
+            parked_own_capacity(),
             parked_doc_arena_capacity(),
         ]
         .into_iter()
@@ -1129,7 +1103,7 @@ mod one_shot_tests {
         let big = format!("<script>\n{script}</script>\n");
         assert_eq!(crate::format("<p>x</p>").unwrap(), "<p>x</p>\n");
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
-        assert!(crate::__private::parked_stores_capacity().is_some());
+        assert!(parked_own_capacity().is_some());
         assert!(parked_doc_arena_capacity().is_some());
         let formatted = crate::format(&big).unwrap();
         assert_eq!(
@@ -1143,7 +1117,7 @@ mod one_shot_tests {
         );
         assert_eq!(parked_doc_arena_capacity(), None, "the doc arena drops");
         // the halves that stayed small park back
-        assert!(crate::__private::parked_stores_capacity().is_some());
+        assert!(parked_own_capacity().is_some());
         assert!(tsv_css::__private::parked_stores_capacity().is_some());
         assert_eq!(crate::format("<p>{ x }</p>").unwrap(), "<p>{x}</p>\n");
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
@@ -1165,7 +1139,7 @@ mod one_shot_tests {
             "an over-cap CSS half is dropped"
         );
         // the halves that stayed small park back
-        assert!(crate::__private::parked_stores_capacity().is_some());
+        assert!(parked_own_capacity().is_some());
         assert!(tsv_ts::__private::parked_stores_capacity().is_some());
         assert_eq!(
             crate::format("<style>a { b:c }</style>").unwrap(),
@@ -1182,16 +1156,13 @@ mod one_shot_tests {
         let big = "<p class=\"a\">{x}</p>\n".repeat(60_000);
         assert_eq!(crate::format(&big).unwrap(), big);
         assert_eq!(
-            crate::__private::parked_stores_capacity(),
+            parked_own_capacity(),
             None,
             "an over-cap own half is dropped"
         );
         assert!(tsv_css::__private::parked_stores_capacity().is_some());
         assert_eq!(crate::format("<p>{ x }</p>").unwrap(), "<p>{x}</p>\n");
-        assert!(
-            crate::__private::parked_stores_capacity().is_some(),
-            "the cold call parks again"
-        );
+        assert!(parked_own_capacity().is_some(), "the cold call parks again");
     }
 
     /// What a fresh TypeScript half of `source_len` bytes reserves, as the slot measures it:

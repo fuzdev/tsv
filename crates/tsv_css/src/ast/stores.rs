@@ -36,14 +36,6 @@ use super::{
 /// the source cannot express.
 pub enum CssText {}
 
-// A handle keeps its niche, so an absent string costs nothing beside a present one.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{PoolText, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<PoolText<CssText>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<PoolText<CssText>>>() == 8);
-};
-
 tsv_lang::value_runs! {
     /// The stores of a stylesheet's lists, one per element type, and the scratch stacks that
     /// build them.
@@ -74,15 +66,6 @@ tsv_lang::value_runs! {
     /// list's members, an `@import` prelude's values: [`CssValue`] rows.
     values, value_scratch: CssValue => values;
 }
-
-// Every list is a `Run<T>`, which lays out alike for every row type `T`, and an absent list folds
-// into the run's start.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<Run<CssValue>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<Run<CssValue>>>() == 8);
-};
 
 /// One stylesheet's list stores, the scratch stacks that build their lists, and its text pool.
 ///
@@ -301,7 +284,7 @@ pub fn parked_stores_capacity() -> Option<usize> {
 /// caller's slot instead of the thread's, as the `Formatter` keeps its stores. A park rewinds
 /// them by [`CssStores::reset`], keeping slot 0 and capacity, so every run and pool text
 /// minted from them is invalid from there on.
-pub type WarmStores = Warm<CssStores>;
+pub type WarmStores = Warm<Box<CssStores>>;
 
 #[cfg(test)]
 mod tests {

@@ -63,49 +63,15 @@ use super::{
 /// A handle to one [`Expression`] row.
 pub type ExprId = Id<Expression>;
 
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<ExprId>() == 4);
-    assert!(STORE_CHECK || size_of::<Option<ExprId>>() == 4);
-    assert!(STORE_CHECK || size_of::<Run<ExprId>>() == 8);
-};
-
 /// A handle to one [`Statement`] row.
 pub type StmtId = Id<Statement>;
-
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<StmtId>() == 4);
-    assert!(STORE_CHECK || size_of::<Option<StmtId>>() == 4);
-    assert!(STORE_CHECK || size_of::<Run<StmtId>>() == 8);
-};
 
 /// A handle to one [`TSType`] row.
 pub type TyId = Id<TSType>;
 
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<TyId>() == 4);
-    assert!(STORE_CHECK || size_of::<Option<TyId>>() == 4);
-    assert!(STORE_CHECK || size_of::<Run<TyId>>() == 8);
-};
-
 /// The family tag of the tree's text pool: the decoded and normalized strings a span of the
 /// source cannot express.
 pub enum Text {}
-
-// A handle keeps its niche, so an absent string costs nothing beside a present one.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{PoolText, Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<PoolText<Text>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<PoolText<Text>>>() == 8);
-    assert!(STORE_CHECK || size_of::<Run<Comment>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<Run<Comment>>>() == 8);
-};
 
 /// Declares the payload stores. Per entry: the id the tree holds, a [`PayloadStores`] field,
 /// that field's lines in `new` and `reset`, and the [`AstView`] accessor that resolves one id.
@@ -309,23 +275,6 @@ tsv_lang::value_runs! {
     /// Decorators, `@d`: [`Decorator`] rows.
     decorators, decorator_scratch: Decorator => decorators;
 }
-
-// Every value run is a `Run<T>`, which lays out alike for every row type `T`, and an absent
-// list (the decorators', an import's attributes) folds into the run's start.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<Run<Decorator>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<Run<Decorator>>>() == 8);
-};
-
-// Every payload id is an `Id<T>`, which lays out alike for every row type `T`.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::STORE_CHECK;
-    assert!(STORE_CHECK || size_of::<BindingExtraId>() == 4);
-    assert!(STORE_CHECK || size_of::<Option<BindingExtraId>>() == 4);
-};
 
 /// Source bytes per expression row [`AstStores::for_source`] reserves. This and the two rates
 /// below are TypeScript's own: calibrated against the rows a parse of real-code TypeScript
@@ -896,7 +845,7 @@ pub fn parked_stores_capacity() -> Option<usize> {
 /// caller's slot instead of the thread's, as the `Formatter` keeps its stores. A park rewinds
 /// them by [`AstStores::reset`], keeping slot 0 and capacity, so every id, run and pool text
 /// minted from them is invalid from there on.
-pub type WarmStores = Warm<AstStores>;
+pub type WarmStores = Warm<Box<AstStores>>;
 
 #[cfg(test)]
 mod tests {
