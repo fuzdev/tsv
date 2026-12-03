@@ -865,9 +865,10 @@ impl<'a> Printer<'a> {
     /// `,` on the continuation, the same decline `hoistable_leading_run` makes.
     ///
     /// Each element splits at its top-level spaces into its own `group(indent(fill))`, the
-    /// per-element continuation the comment-free twin gives a space-separated item, and the
-    /// closing comma is spelled back onto the last element (`has_closing_comma`) — the same
-    /// reasons as there.
+    /// per-element continuation the comment-free twin gives a space-separated item, its
+    /// comma rides the element's content with a bare `line` after it, and the closing comma
+    /// is spelled back onto the last element (`has_closing_comma`) — the same reasons as
+    /// there.
     fn build_comma_fill_doc_from_text(&self, value: &str) -> DocId {
         let d = self.d();
         let content = crate::escapes::trim_end_preserving_escape(value);
@@ -891,9 +892,11 @@ impl<'a> Printer<'a> {
                     d.group(d.indent(fill))
                 }
             };
-            parts.push(element_doc);
             if i < elements.len() - 1 {
-                parts.push(d.concat(&[d.text(","), d.line()]));
+                parts.push(d.concat(&[element_doc, d.text(",")]));
+                parts.push(d.line());
+            } else {
+                parts.push(element_doc);
             }
         }
         if closing_comma && let Some(last) = parts.pop() {
@@ -1211,6 +1214,14 @@ impl<'a> Printer<'a> {
     /// items with continuation indent. This matches prettier's
     /// `printCommaSeparatedValueGroup` which returns `group(indent(fill(parts)))`.
     ///
+    /// Each element's `,` is part of the element's CONTENT, and the separator is a bare
+    /// `line` — prettier's `chunk(join(",", groups), 2)` in `printParenthesizedValueGroup`.
+    /// The fill measures a content by itself and a separator by the content after it, so
+    /// the comma has to ride the content for either measurement to see it: an element that
+    /// fits only without its comma breaks (a function opens its parens), and a word whose
+    /// comma would reach column 101 wraps (`comma_item_comma_long`). Carried by the
+    /// separator instead, the comma was charged to neither, and both landed it at 101.
+    ///
     /// `list_end` bounds the list in the source so an authored **closing** comma is spelled
     /// back (`list_has_closing_comma`). It rides on the last element's part rather than
     /// becoming a part of its own: `fill` reads the parts as alternating content and
@@ -1223,7 +1234,7 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let mut parts = DocBuf::new();
         for (i, val) in values.iter().enumerate() {
-            if let CssValue::List {
+            let element = if let CssValue::List {
                 values: list_values,
                 ..
             } = val
@@ -1233,15 +1244,15 @@ impl<'a> Printer<'a> {
                 let sub_parts = self.build_space_fill_parts(self.view.values(*list_values), ctx);
                 let sub_fill = d.fill(&sub_parts);
                 let sub_indented = d.indent(sub_fill);
-                parts.push(d.group(sub_indented));
+                d.group(sub_indented)
             } else {
-                parts.push(self.build_css_value_doc_in(val, ctx));
-            }
+                self.build_css_value_doc_in(val, ctx)
+            };
             if i < values.len() - 1 {
-                // Separator: ", " in flat mode, ",\n" when broken
-                let comma = d.text(",");
-                let line = d.line();
-                parts.push(d.concat(&[comma, line]));
+                parts.push(d.concat(&[element, d.text(",")]));
+                parts.push(d.line());
+            } else {
+                parts.push(element);
             }
         }
         if list_has_closing_comma(self.source, values, list_end)

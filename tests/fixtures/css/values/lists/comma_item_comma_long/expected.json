@@ -1,0 +1,193 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 2045,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 2036,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 88,
+							"end": 247,
+							"property": "background-image",
+							"value": "linear-gradient(135deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 10000000000000000000000%),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 325,
+							"end": 502,
+							"property": "background-image",
+							"value": "linear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 583,
+							"end": 805,
+							"property": "background-image",
+							"value": "linear-gradient(0deg, red 0%, blue 100%),\n\t\t\tlinear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 880,
+							"end": 1044,
+							"property": "--a",
+							"value": "linear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1117,
+							"end": 1276,
+							"property": "background-image",
+							"value": "linear-gradient(0deg, red 0%, blue 100%),\n\t\t\tlinear-gradient(135deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 10000000000000000000000%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1348,
+							"end": 1480,
+							"property": "transition-property",
+							"value": "aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, bbbbbbbbb,\n\t\t\tcccc, dddd"
+						},
+						{
+							"type": "Declaration",
+							"start": 1553,
+							"end": 1686,
+							"property": "transition-property",
+							"value": "aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa,\n\t\t\tbbbbbbbbbb, cccc, dddd"
+						},
+						{
+							"type": "Declaration",
+							"start": 1747,
+							"end": 1887,
+							"property": "transition-property",
+							"value": "aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, bbbbbbbbb,\n\t\t\tcccc, dddd"
+						},
+						{
+							"type": "Declaration",
+							"start": 1891,
+							"end": 2032,
+							"property": "transition-property",
+							"value": "aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa,\n\t\t\tbbbbbbbbbb, cccc, dddd"
+						}
+					]
+				},
+				"start": 9,
+				"end": 2036
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " first function item at 100 chars with its comma - stays inline ",
+				"start": 17,
+				"end": 85
+			},
+			{
+				"type": "CSSComment",
+				"value": " first function item at 101 chars with its comma - the item breaks ",
+				"start": 251,
+				"end": 322
+			},
+			{
+				"type": "CSSComment",
+				"value": " a middle function item at 101 chars with its comma - the item breaks ",
+				"start": 506,
+				"end": 580
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property's comma list - the same 101-char item breaks ",
+				"start": 809,
+				"end": 877
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last item at 100 chars with its semicolon - stays inline ",
+				"start": 1048,
+				"end": 1114
+			},
+			{
+				"type": "CSSComment",
+				"value": " a word item whose comma reaches 100 chars stays on the line ",
+				"start": 1280,
+				"end": 1345
+			},
+			{
+				"type": "CSSComment",
+				"value": " one char more - its comma would reach 101, so the word wraps ",
+				"start": 1484,
+				"end": 1550
+			},
+			{
+				"type": "CSSComment",
+				"value": " the comment-bearing list takes the same boundary ",
+				"start": 1690,
+				"end": 1744
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1768,
+				"end": 1775,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1912,
+				"end": 1919,
+				"position": 0
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 2037,
+			"styles": "\n\tdiv {\n\t\t/* first function item at 100 chars with its comma - stays inline */\n\t\tbackground-image:\n\t\t\tlinear-gradient(135deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 10000000000000000000000%),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%);\n\t\t/* first function item at 101 chars with its comma - the item breaks */\n\t\tbackground-image:\n\t\t\tlinear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%);\n\t\t/* a middle function item at 101 chars with its comma - the item breaks */\n\t\tbackground-image:\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%),\n\t\t\tlinear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%);\n\t\t/* a custom property's comma list - the same 101-char item breaks */\n\t\t--a:\n\t\t\tlinear-gradient(\n\t\t\t\t135deg,\n\t\t\t\trgba(0, 0, 0, 0) 0%,\n\t\t\t\trgba(255, 255, 255, 1) 100000000000000000000000%\n\t\t\t),\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%);\n\t\t/* the last item at 100 chars with its semicolon - stays inline */\n\t\tbackground-image:\n\t\t\tlinear-gradient(0deg, red 0%, blue 100%),\n\t\t\tlinear-gradient(135deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 10000000000000000000000%);\n\t\t/* a word item whose comma reaches 100 chars stays on the line */\n\t\ttransition-property:\n\t\t\taaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, bbbbbbbbb,\n\t\t\tcccc, dddd;\n\t\t/* one char more - its comma would reach 101, so the word wraps */\n\t\ttransition-property:\n\t\t\taaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa,\n\t\t\tbbbbbbbbbb, cccc, dddd;\n\t\t/* the comment-bearing list takes the same boundary */\n\t\ttransition-property: /* c */\n\t\t\taaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, bbbbbbbbb,\n\t\t\tcccc, dddd;\n\t\ttransition-property: /* c */\n\t\t\taaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa, aaaaaaaaaa,\n\t\t\tbbbbbbbbbb, cccc, dddd;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 2046,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

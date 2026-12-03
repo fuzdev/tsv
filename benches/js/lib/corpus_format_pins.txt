@@ -9,7 +9,7 @@ continue typescript match=940 known=11 partial=0 unknown=0 errors=0 expected_err
 cosmicplayground svelte match=83 known=48 partial=0 unknown=0 errors=0 expected_errors=0
 cosmicplayground typescript match=84 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 cosmicplayground css match=1 known=1 partial=0 unknown=0 errors=0 expected_errors=0
-daisyui css match=66 known=4 partial=0 unknown=2 errors=0 expected_errors=0
+daisyui css match=67 known=4 partial=0 unknown=1 errors=0 expected_errors=0
 docs.fuz.dev svelte match=37 known=5 partial=0 unknown=0 errors=0 expected_errors=0
 docs.fuz.dev typescript match=19 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 docs.fuz.dev css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
