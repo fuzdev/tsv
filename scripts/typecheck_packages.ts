@@ -12,7 +12,8 @@
  *   (parse-capable; the parse-only package's root graded as a parser too) —
  *   through lean consumer modules that call the surface with typed returns, forwarded
  *   option bags, the format / parse result narrowing (`TsvParseError`, the format's
- *   `FormatRefusedError`), the `IgnoreStack` verdict union and the type strip's and the
+ *   `FormatRefusedError`), the `IgnoreStack` verdict union and loose-root parameters (one
+ *   declared type in both engines' packages), the type strip's and the
  *   import records' result narrowing (in the two packages that carry them), plus
  *   `// @ts-expect-error` negatives for what must NOT compile — the parse family, the AST types
  *   and the helper absent from a root that formats, the formatter from `./parse` (an unused
@@ -248,7 +249,13 @@ ${pkg.engine === 'wasm' ? 'using stack = new IgnoreStack();' : 'const stack = ne
 stack.push_gitignore('', 'build/\\n');
 const verdict: 'descend' | 'prune' | 'prune_warn' = stack.classify_dir('build', true);
 const warning: string | undefined = stack.shadow_warning('src');
-void [returns, formatted, script, css, verdict, warning];
+// a loose root is declared alike in both packages: a display path, or \`null\` / omitted for none
+const loose_roots: [
+	Exact<Parameters<IgnoreStack['path_shadow_warning']>[1], string | null | undefined>,
+	Exact<Parameters<IgnoreStack['shadow_warning']>[1], string | null | undefined>,
+	Exact<Parameters<IgnoreStack['excluded_argument_warning']>[3], string | null | undefined>
+] = [true, true, true];
+void [returns, formatted, script, css, verdict, warning, loose_roots];
 `;
 
 /** The parse family and the locator, over the entry `specifier` names: every parse-capable

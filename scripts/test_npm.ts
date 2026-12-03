@@ -701,6 +701,8 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 		// the inert re-include is warned of, where a plain excluded directory is pruned quietly
 		assert.equal(stack.classify_dir('build', false), 'prune_warn');
 		assert.match(stack.shadow_warning('build', undefined), /re-include under it/);
+		// `loose_root` is `string | null` optional: `null` names no root, as `undefined` does
+		assert.equal(stack.shadow_warning('build', null), stack.shadow_warning('build', undefined));
 		assert.equal(stack.classify_dir('src', false), 'descend');
 		assert.equal(stack.should_format_file('src/app.ts'), true);
 		assert.equal(stack.should_format_file('ignored.ts'), false);

@@ -91,11 +91,11 @@ export class IgnoreStack {
 	/** Whether an ancestor directory of `rel` would be pruned by discovery. */
 	is_path_pruned(rel: string): boolean;
 	/** The shadow warning for the first ancestor directory of `rel` discovery prunes under an override-layer re-include, else `undefined`. `loose_root` is the format root outside a git repo. */
-	path_shadow_warning(rel: string, loose_root?: string): string | undefined;
+	path_shadow_warning(rel: string, loose_root?: string | null): string | undefined;
 	/** The argument error for a named file tsv doesn't format, else `undefined`. */
 	unsupported_extension_error(path: string): string | undefined;
 	/** The warning for a directory the build-output heuristic or an ignore rule pruned under an override-layer re-include, else `undefined`. `loose_root` is the format root outside a git repo. */
-	shadow_warning(dir: string, loose_root?: string): string | undefined;
+	shadow_warning(dir: string, loose_root?: string | null): string | undefined;
 	/** The `.prettierignore`-outside-a-repo warning, else `undefined`. */
 	prettierignore_outside_repo_warning(
 		dir: string,
@@ -119,6 +119,6 @@ export class IgnoreStack {
 		display: string,
 		rel: string,
 		is_dir: boolean,
-		loose_root?: string
+		loose_root?: string | null
 	): string | undefined;
 }

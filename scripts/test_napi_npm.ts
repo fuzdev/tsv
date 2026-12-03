@@ -678,6 +678,17 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		const loose = new api.IgnoreStack();
 		loose.push_formatignore('', '!dist/a.ts\n');
 		assert.match(loose.path_shadow_warning('dist/a.ts')!, /build-output heuristic/);
+		// `loose_root` is `string | null` optional, as wasm-bindgen declares it: napi-rs's
+		// `Option<String>` reads `null` as it reads `undefined` (no root named), so the
+		// declared type is true of both packages
+		for (const unnamed of [undefined, null]) {
+			assert.equal(
+				loose.path_shadow_warning('dist/a.ts', unnamed),
+				loose.path_shadow_warning('dist/a.ts')
+			);
+			assert.equal(loose.shadow_warning('dist', unnamed), loose.shadow_warning('dist'));
+		}
+		assert.match(loose.path_shadow_warning('dist/a.ts', 'root')!, /^root\/dist is skipped/);
 		// the re-include popped, `dist` is pruned with nothing written under it
 		loose.pop_override();
 		assert.strictEqual(loose.path_shadow_warning('dist/a.ts'), undefined);
