@@ -40,7 +40,9 @@ use crate::ast::{ArrowFunctionBody, CallExpression, Expression, ExpressionKind};
 use crate::printer::calls::{
     AssumedHugKind, AssumedParamHug, arrow_body_hugs_call_parens, is_memberish,
 };
-use crate::printer::expressions::functions::{flat_sole_param_literal, function_return_hug_break};
+use crate::printer::expressions::functions::{
+    flat_sole_param_literal, function_return_hug_break, nested_member_lines, sole_param_literal,
+};
 use crate::printer::{AssumedBreak, Printer, ShareTag};
 
 use smallvec::SmallVec;
@@ -940,11 +942,12 @@ fn build_long_chain_doc<'a>(
     // never consults them. Wired into a builder instead, the refusal is inert — the
     // flat authoring settles on the expanded chain while the broken authoring settles
     // on the hug, two tsv fixed points for one document where prettier has one.
-    let last_group_breaking_call = groups
+    let last_group_is_call = groups
         .last()
         .and_then(|g| g.nodes.last())
-        .is_some_and(ChainNode::is_call)
-        && on_line.last().is_some_and(|&doc| d.will_break(doc));
+        .is_some_and(ChainNode::is_call);
+    let last_group_breaking_call =
+        last_group_is_call && on_line.last().is_some_and(|&doc| d.will_break(doc));
     let force_expand_from_refusal = last_group_breaking_call
         && other_calls_have_function_arguments(printer.view, first_groups, rest_groups);
 
@@ -1009,7 +1012,90 @@ fn build_long_chain_doc<'a>(
     states.extend(return_hug_state);
     states.extend(middle_state);
     states.push(expanded);
+
+    // A last call whose callback's sole parameter takes the nested shape
+    // ([`nested_hug_refusal`]): where the expanded chain's broken-out argument would break a
+    // nested type, the chain keeps the authored hug on the flat chain — gated on that member's
+    // line, right after `on_line`, which cannot fit there. Where that authored hug breaks the
+    // last group and an earlier call takes a function argument, the fourth force-expand
+    // condition above holds of it, so the gated state is the expanded chain instead, broken as
+    // the fallback would render it.
+    if let Some(refusal) = nested_hug_refusal(rest_groups, printer) {
+        let refused = printer.with_nested_hug_refused(refusal.literal, || {
+            let on_line: DocBuf = groups.iter().map(|g| print_group(g, printer)).collect();
+            if last_group_is_call
+                && on_line.last().is_some_and(|&doc| d.will_break(doc))
+                && other_calls_have_function_arguments(printer.view, first_groups, rest_groups)
+            {
+                d.group_break(build_expanded_doc(groups, should_merge, printer))
+            } else {
+                d.concat(&on_line)
+            }
+        });
+        states.insert_many(
+            1,
+            refusal
+                .lines
+                .iter()
+                .map(|&line| d.gated_state(d.line_probe(2, line), refused)),
+        );
+    }
     d.conditional_group(&states)
+}
+
+/// A last call's callback whose sole parameter's object type takes the nested shape
+/// ([`SoleParamLiteral::nested`]) — `None` for any other — with the line of each member of
+/// that type holding a nested brace type ([`nested_member_lines`]), which the chain probes in
+/// the expanded chain's broken-out argument, three levels below the chain.
+///
+/// The shape's hug states print the literal flat, and the chain's `on_line` measures the call
+/// through the first of them, so where that flat hug overflows the chain expands. Its
+/// broken-out form is a fixed point only while it holds each nested type flat: where a
+/// member's line overflows there, the nested type breaks for width, the next pass reads that
+/// break as authored, the hug is refused around it, and the chain goes back flat around the
+/// broken-out argument — a form prettier does not settle on in one pass either. There the
+/// chain keeps the flat chain with the authored hug, while that fits — or the expanded chain,
+/// where the authored hug breaks the last group and an earlier call takes a function argument
+/// (the fourth force-expand condition, asked again of that hug).
+///
+/// [`SoleParamLiteral::nested`]: crate::printer::expressions::functions::SoleParamLiteral::nested
+fn nested_hug_refusal(
+    rest_groups: &[ChainGroup<'_>],
+    printer: &Printer<'_>,
+) -> Option<NestedHugRefusal> {
+    let call = rest_groups
+        .last()?
+        .nodes
+        .iter()
+        .rev()
+        .find_map(ChainNode::as_call_expression)?;
+    let args = printer.view.expr_list(call.arguments);
+    // The sites whose hug flattens the parameters: an arrow anywhere, a `function` as the last
+    // of several arguments (`calls::AssumedParamHug::build`).
+    let nested = |arg: &crate::ast::ExprId, flattens_params: bool| {
+        sole_param_literal(printer, printer.view.expr(*arg))
+            .filter(|sole| sole.nested && (sole.is_arrow || flattens_params))
+    };
+    let sole = match args {
+        [] => return None,
+        [.., last] => nested(last, args.len() > 1),
+    }
+    .or_else(|| match args {
+        [first, _] => nested(first, false),
+        _ => None,
+    })?;
+    Some(NestedHugRefusal {
+        literal: sole.literal,
+        lines: nested_member_lines(printer, sole.node),
+    })
+}
+
+/// [`nested_hug_refusal`]'s answer.
+struct NestedHugRefusal {
+    /// The literal's span start ([`Printer::nested_hug_refused`]).
+    literal: u32,
+    /// One line per member holding a nested brace type.
+    lines: SmallVec<[DocId; 2]>,
 }
 
 /// Build the state for a last call whose last of several arguments is a `function` callback

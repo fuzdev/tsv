@@ -1260,8 +1260,9 @@ fn build_chain_args_single(
                             d.concat(&[prefix, assumed_arg, d.text(")")]),
                         );
                     }
-                    match hug.build(printer, false, build_arg).literal {
-                        Some(assumed) => {
+                    let states = hug.build(printer, false, build_arg);
+                    match (states.literal, states.nested) {
+                        (Some(assumed), _) => {
                             let state_assumed =
                                 d.concat(&[prefix, with_trailing(assumed.doc), d.text(")")]);
                             d.conditional_group(&[
@@ -1270,7 +1271,22 @@ fn build_chain_args_single(
                                 state_expand,
                             ])
                         }
-                        None => d.conditional_group(&[state_hug, state_expand]),
+                        // A nested literal: the hug reads its expansion unread, and the
+                        // authored hug follows through its own gate ([`UnforcedHugDocs`]). No
+                        // refused state, unlike the call printers' ladders: a chain whose own
+                        // states lay this argument out refuses the shape there
+                        // (`chain::builder`'s nested-hug refusal), and a chain expanded on its
+                        // own cannot go back flat around the broken-out argument, so that form
+                        // is prettier's fixed point even where it breaks the nested type.
+                        (None, Some(nested)) => {
+                            let unforced_arg = with_trailing(nested.doc);
+                            d.conditional_group(&[
+                                d.concat(&[prefix, unforced_arg, d.text(")")]),
+                                nested.state(d, unforced_arg, state_hug),
+                                state_expand,
+                            ])
+                        }
+                        (None, None) => d.conditional_group(&[state_hug, state_expand]),
                     }
                 }
                 None => d.conditional_group(&[state_hug, state_expand]),

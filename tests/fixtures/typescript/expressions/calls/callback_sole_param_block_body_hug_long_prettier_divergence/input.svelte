@@ -192,6 +192,107 @@
 		g(a);
 	});
 
+	// An object type holding a nested object type, written expanded, keeps the hug between two
+	// boundaries: at 101 the whole hug no longer fits flat on the call's line
+	fn(lead, (a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}) => {
+		g(a);
+	});
+
+	// At 100 the broken-out argument line still holds the object type flat
+	fn(lead, (a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}) => {
+		g(a);
+	});
+
+	// A `function` callback with an object return type ends that line at the return type's `{`:
+	// at 100 it holds the object type flat
+	fn(lead, function (a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}): { x: X } {
+		g(a);
+	});
+
+	// As the first argument that line ends at its comma: at 100 it holds the object type flat
+	reduce((a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}) => {}, '');
+
+	// As a lone argument the window is one column wide: at 101 the whole hug, at 100 the broken-out
+	// argument line
+	fn((a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}) => {
+		g(a);
+	});
+
+	// In a member chain the hug kept in the window sits in the expanded chain
+	obj
+		.a()
+		.fn(lead, (a: {
+			b: { c: C; e: E };
+			d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+		}) => {
+			g(a);
+		});
+
+	// Where the broken-out argument would break the nested type for width (its member line at 101
+	// there), the hug is kept: in a member chain, whose broken-out argument is in the expanded chain
+	obj.a().fn((a: {
+		b: { c: C; e: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE };
+		d: E;
+	}) => {
+		g(a);
+	});
+
+	// as a lone argument
+	fn((a: {
+		b: { c: C; e: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE };
+		d: E;
+	}) => {
+		g(a);
+	});
+
+	// after a preceding argument
+	fn(lead, (a: {
+		b: { c: C; e: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE };
+		d: E;
+	}) => {
+		g(a);
+	});
+
+	// as the first argument
+	reduce((a: {
+		b: { c: C; e: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE };
+		d: E;
+	}) => {
+		return 1;
+	}, '');
+
+	// as the first argument in a member chain whose earlier call takes a function, the authored hug
+	// breaking the last call expands the chain: the hug is kept in the expanded chain
+	obj
+		.a(() => 1)
+		.fn((a: {
+			b: { c: C; e: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE };
+			d: E;
+		}) => {}, '');
+
+	// A comment in the signature keeps the authored hug even where the flat hug would fit
+	fn((a: {
+		b: { c: C; e: E };
+		/* c */ d: EEEEEEEEEEEEEEEE;
+	}) => {
+		g(a);
+	});
+
 	// control: an expression body breaks every argument out, the object type broken by width
 	fn(
 		lead,

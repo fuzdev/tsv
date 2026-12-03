@@ -707,7 +707,15 @@ pub(in crate::printer) fn type_literal_members_hold_brace_type(
 ) -> bool {
     view.type_members(literal.members)
         .iter()
-        .any(|member| type_element_holds(view, member, brace_type_answer))
+        .any(|member| type_element_holds_brace_type(view, member))
+}
+
+/// [`type_literal_members_hold_brace_type`] for one member.
+pub(in crate::printer) fn type_element_holds_brace_type(
+    view: AstView<'_>,
+    member: &ast::TSTypeElement,
+) -> bool {
+    type_element_holds(view, member, brace_type_answer)
 }
 
 /// [`type_literal_members_hold_brace_type`]'s answer at one type: a brace type is the find

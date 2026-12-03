@@ -163,6 +163,13 @@ pub(crate) enum ShareTag {
     /// [`ShareTag::ChainParenBase`] for a base whose left-spine ternary takes the expanded
     /// pair — a verdict one candidate's build can change for the next, so it keys apart.
     ChainExpandedParenBase = 12 * 4,
+    /// `calls::AssumedParamHug::build` — the callback argument printed with its sole
+    /// parameter's expanded object type unread (`Printer::unforced_param_type_literal`), the
+    /// hug its states measure flat.
+    UnforcedHugArg = 13 * 4,
+    /// `calls::AssumedParamHug::build` — a `function` callback argument printed with its
+    /// sole parameter's expanded object type unread and its return type's `{` assumed broken.
+    UnforcedHugProbe = 14 * 4,
 }
 
 impl ShareTag {
@@ -189,6 +196,8 @@ const _: () = assert!(ShareTag::ChainTypeArgs as u8 & ShareTag::STATE_BITS == 0)
 const _: () = assert!(ShareTag::SignatureParamsProbe as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::ChainParenBase as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::ChainExpandedParenBase as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::UnforcedHugArg as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::UnforcedHugProbe as u8 & ShareTag::STATE_BITS == 0);
 
 /// One break a doc build reads as AUTHORED although the source does not hold it — the state
 /// [`Printer::assumed_break`] carries while a convergence state is built.
@@ -431,7 +440,9 @@ pub(crate) struct Printer<'a> {
     pub(crate) test_call_flat_params: Cell<bool>,
     /// The span start of one object-type literal whose **authored** expansion is not read —
     /// set only while the arrow-hug signature policy asks whether a hugged sole parameter
-    /// will break (`expressions/functions.rs`, `sole_param_object_type_start`).
+    /// will break (`expressions/functions.rs`, `sole_param_object_type_start`), and while a
+    /// hug ladder prints the hug states of a callback whose expanded literal holds a nested
+    /// brace type (`calls::AssumedParamHug`, [`Self::with_unforced_param_type_literal`]).
     ///
     /// Prettier's `printObject` returns a hugged sole parameter's top-level object type
     /// without a group, so the author's expansion of that one literal never reaches
@@ -440,6 +451,13 @@ pub(crate) struct Printer<'a> {
     /// by the literal's own position, so a nested literal built under the question keeps
     /// its authored expansion — and refuses the hug, as prettier's does.
     pub(crate) unforced_param_type_literal: Cell<Option<u32>>,
+    /// The span start of one sole-parameter object type whose nested shape
+    /// (`expressions::functions::SoleParamLiteral::nested`) has no hug states — set only while
+    /// a member chain builds the states it takes where its expanded form's broken-out argument
+    /// would break the literal's nested type (`chain::builder`,
+    /// [`Self::with_nested_hug_refused`]). Those states print the callback as a literal
+    /// without the shape does, which keeps the chain flat around the authored hug.
+    pub(crate) nested_hug_refused: Cell<Option<u32>>,
     /// The one break the doc being built reads as authored ([`AssumedBreak`]), or `None`.
     ///
     /// Set only around the build of a convergence state's contents
@@ -1009,6 +1027,7 @@ impl<'a> Printer<'a> {
             expand_last_arg_flat_params: Cell::new(false),
             test_call_flat_params: Cell::new(false),
             unforced_param_type_literal: Cell::new(None),
+            nested_hug_refused: Cell::new(None),
             assumed_break: Cell::new(None),
             force_assumed_param_hug: Cell::new(None),
             deferred_paren_runs: Cell::new(0),
@@ -1136,6 +1155,30 @@ impl<'a> Printer<'a> {
         let prev = self.inject_arrow_body(span, doc);
         let out = build();
         self.restore_arrow_body_inject(prev);
+        out
+    }
+
+    /// Run `build` with `literal` (a span start) as the
+    /// [unforced literal](Self::unforced_param_type_literal), restoring the previous one
+    /// after — the scope a hug state that does not read that literal's authored expansion is
+    /// printed in (`calls::AssumedParamHug`).
+    pub(crate) fn with_unforced_param_type_literal<R>(
+        &self,
+        literal: u32,
+        build: impl FnOnce() -> R,
+    ) -> R {
+        let prev = self.unforced_param_type_literal.replace(Some(literal));
+        let out = build();
+        self.unforced_param_type_literal.set(prev);
+        out
+    }
+
+    /// Run `build` with `literal` (a span start) as the
+    /// [refused nested literal](Self::nested_hug_refused), restoring the previous one after.
+    pub(crate) fn with_nested_hug_refused<R>(&self, literal: u32, build: impl FnOnce() -> R) -> R {
+        let prev = self.nested_hug_refused.replace(Some(literal));
+        let out = build();
+        self.nested_hug_refused.set(prev);
         out
     }
 
@@ -1700,6 +1743,10 @@ impl<'a> Printer<'a> {
     /// every other node keeps its key, so the subtrees a convergence state rebuilds beside the
     /// assumption still share. A tag bit could not stand in for it — two assumptions at two
     /// positions would read each other's entries.
+    /// The [unforced literal](Self::unforced_param_type_literal) and the
+    /// [refused nested literal](Self::nested_hug_refused) are keyed out the same way. The
+    /// refused literal's key-out is defensive: no build under its scope reads an entry whose
+    /// span holds the literal today, and the key-out keeps that true.
     pub(crate) fn chain_share_key(
         &self,
         node: &ast::Expression,
@@ -1726,6 +1773,16 @@ impl<'a> Printer<'a> {
         }
         if let Some(assumed) = self.assumed_break.get()
             && (span.start..span.end).contains(&assumed.position())
+        {
+            return None;
+        }
+        if let Some(unforced) = self.unforced_param_type_literal.get()
+            && (span.start..span.end).contains(&unforced)
+        {
+            return None;
+        }
+        if let Some(refused) = self.nested_hug_refused.get()
+            && (span.start..span.end).contains(&refused)
         {
             return None;
         }
