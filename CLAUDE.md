@@ -366,7 +366,7 @@ tsv/
 │   ├── tsv_html/    # HTML spec data: named character references
 │   ├── tsv_ignore/  # gitignore-aware matcher: hierarchical .gitignore + .formatignore/.prettierignore
 │   ├── tsv_discover/# file-discovery policy (build-output heuristic + safety nets) over tsv_ignore
-│   ├── tsv_ts/      # TypeScript: parse_to_json(), format(), strip(), parse_imports(), strip_with_imports()
+│   ├── tsv_ts/      # TypeScript: parse_to_json(), format(), strip(), parse_imports(), strip_and_parse_imports()
 │   ├── tsv_css/     # CSS: parse_to_json(), format()
 │   ├── tsv_svelte/  # Svelte: parse_to_json(), format(), parse_imports()
 │   ├── tsv_svelte_compile/ # Svelte→JS compiler (Svelte's compile() oracle) + JS canonicalizer; consumed by tsv_debug — no shipped artifact links it

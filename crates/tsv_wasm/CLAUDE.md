@@ -152,7 +152,7 @@ invalid JSON', {cause})` — an engine bug, never a result. A string, not engine
 the records would cost a property set per field across the boundary, and a prototype that built
 them engine-side measured slower than the string plus the facade's `JSON.parse`. Kept out of
 the parse family on purpose — `patch_npm_package.ts` reads the `parse_imports_` prefix ahead
-of `parse_`, and `facade_surface_suite.ts` names its noun `imports`. `strip_with_imports`
+of `parse_`, and `facade_surface_suite.ts` names its noun `imports`. `strip_and_parse_imports`
 stays Rust-only.
 
 **Why the reader is JS.** Both package sets need it, and the native one has no WASM to host a

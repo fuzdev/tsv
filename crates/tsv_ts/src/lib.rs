@@ -38,7 +38,7 @@
 //!
 //! [`parse_imports`] collects a source's import records — every module it requests, with
 //! its specifier, span, kind and whether it is for types alone — and
-//! [`strip_with_imports`] returns the stripped JS and those records from one parse and one
+//! [`strip_and_parse_imports`] returns the stripped JS and those records from one parse and one
 //! walk. Plain [`strip()`] collects no records.
 //!
 //! The wire JSON is the AST as JSON in the canonical parser's shape — acorn-typescript's
@@ -82,7 +82,7 @@
 //! A TypeScript source parses against a [`Goal`] — ECMAScript's `Module` or `Script` grammar —
 //! and each entry point reads it in one of two tiers:
 //!
-//! - **The bare name** names no goal. [`format()`], [`strip()`], [`strip_with_imports`] and
+//! - **The bare name** names no goal. [`format()`], [`strip()`], [`strip_and_parse_imports`] and
 //!   [`parse_imports`] parse at `Module` and retry at `Script` only if that fails, so a
 //!   legacy sloppy script (a `with` statement, a leading-zero literal, `await` as a name)
 //!   formats and strips while a module-valid source is never reinterpreted — no output
@@ -91,7 +91,7 @@
 //!   `Program.sourceType` is a claim about which grammar produced it, which a retry would
 //!   make depend on the input.
 //! - **A named goal** — [`format_with_goal`], [`strip_with_goal`],
-//!   [`strip_with_imports_with_goal`], [`parse_imports_with_goal`], and
+//!   [`strip_and_parse_imports_with_goal`], [`parse_imports_with_goal`], and
 //!   `JsonOptions::goal` for `parse_to_json_with` — parses at exactly that goal, with
 //!   no retry: a source the goal's grammar rejects is an error even when the other goal
 //!   would accept it.
@@ -112,7 +112,7 @@
 //! ## Memory
 //!
 //! The free functions — [`format()`], [`format_with_goal`], [`strip()`], [`strip_with_goal`],
-//! [`strip_with_imports`], [`strip_with_imports_with_goal`], [`parse_imports`],
+//! [`strip_and_parse_imports`], [`strip_and_parse_imports_with_goal`], [`parse_imports`],
 //! [`parse_imports_with_goal`], `parse_to_json` and `parse_to_json_with` — reuse their
 //! thread's allocations: each call runs on the thread's parked AST stores, and a format call
 //! on its parked doc arena too, each taken for the call and parked back after it. A slot is
@@ -206,8 +206,8 @@ pub use imports::{
     parse_imports_with_goal,
 };
 pub use strip::{
-    StripError, Stripped, UnsupportedConstruct, strip, strip_with_goal, strip_with_imports,
-    strip_with_imports_with_goal,
+    StripError, Stripped, UnsupportedConstruct, strip, strip_and_parse_imports,
+    strip_and_parse_imports_with_goal, strip_with_goal,
 };
 
 /// The coordinates a TypeScript document's positions are reported in — acorn's: a

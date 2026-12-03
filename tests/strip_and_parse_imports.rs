@@ -1,4 +1,4 @@
-//! The combined entry, `tsv_ts::strip_with_imports`, against its two halves: over every
+//! The combined entry, `tsv_ts::strip_and_parse_imports`, against its two halves: over every
 //! TypeScript input of the import and strip fixture trees, at the unset goal and at each
 //! named one, the pair is exactly `(strip(source), parse_imports(source))` wherever the
 //! strip accepts the source, and the strip's own error wherever it does not. The warm
@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 
 use tsv_ts::__private::{WarmStores, parse_imports_into, strip_into};
 use tsv_ts::{
-    Goal, parse_imports, parse_imports_with_goal, strip, strip_with_goal, strip_with_imports,
-    strip_with_imports_with_goal,
+    Goal, parse_imports, parse_imports_with_goal, strip, strip_and_parse_imports,
+    strip_and_parse_imports_with_goal, strip_with_goal,
 };
 
 const ROOTS: [&str; 2] = ["tests/fixtures_imports", "tests/fixtures_strip"];
@@ -54,7 +54,7 @@ fn the_combined_entry_is_its_two_halves() {
                 Err(error) => panic!("reading {}: {error}", path.display()),
             };
             let name = path.display();
-            let combined = strip_with_imports(&source);
+            let combined = strip_and_parse_imports(&source);
             match strip(&source) {
                 Ok(stripped) => {
                     accepted += 1;
@@ -90,7 +90,7 @@ fn the_combined_entry_is_its_two_halves() {
                     (stripped, imports)
                 });
                 assert_eq!(
-                    strip_with_imports_with_goal(&source, goal),
+                    strip_and_parse_imports_with_goal(&source, goal),
                     expected,
                     "{name} at {goal:?}"
                 );

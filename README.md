@@ -209,7 +209,7 @@ without `parse_to_json*`.
 | `strip_typescript(src, {sourceType})`                  | `tsv_ts::strip` / `strip_with_goal`                                        |
 | `parse_imports_typescript(src, {sourceType})`          | `tsv_ts::parse_imports` / `parse_imports_with_goal`                        |
 | `parse_imports_svelte(src)`                            | `tsv_svelte::parse_imports`                                                |
-| -                                                      | `tsv_ts::strip_with_imports`: the strip and the records from one parse     |
+| -                                                      | `tsv_ts::strip_and_parse_imports`: the strip and the records from one parse |
 | `JSON.stringify(parse_typescript(src, {sourceType}).ast)` | `tsv_ts::parse_to_json` / `parse_to_json_with` with `JsonOptions::goal`    |
 | `parse_typescript(src, {sourceType})` (an object)      | - (`parse_to_json` and a JSON reader)                                      |
 | `parse_*(src, {locations: true})`, `reconstruct_locations` | `JsonOptions::new().locations(true)` (`locations` feature)                 |

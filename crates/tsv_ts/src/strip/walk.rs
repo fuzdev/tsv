@@ -14,7 +14,7 @@
 //! name is the one JS node not marked, as ts-blank-space never visits it.
 //!
 //! **The import records.** The walk is also the one producer of [`crate::Imports`], in a
-//! collecting mode ([`Mode::Imports`], [`Mode::StripWithImports`]): a record is pushed where
+//! collecting mode ([`Mode::Imports`], [`Mode::StripAndParseImports`]): a record is pushed where
 //! its node is visited, before any type-only early return, so the records come out in
 //! source order (the walk is pre-order, and a chain walks its base before its links), and
 //! `has_module_syntax` is set where its evidence is met. A [`Mode::Imports`] walk also
@@ -26,7 +26,7 @@
 //! either, is still recorded: a field written in place at a construct the strip refuses,
 //! which allocates nothing. A [`Mode::Strip`] walk collects nothing: it pushes no record and
 //! tracks no module syntax, each site asking the mode with a branch, so the strip pays for no
-//! record. A [`Mode::StripWithImports`] walk is the strip's walk collecting as it goes: the
+//! record. A [`Mode::StripAndParseImports`] walk is the strip's walk collecting as it goes: the
 //! strip's edits and refusal, and, over a source the strip accepts, the records an imports
 //! walk collects (the two walks part only inside a subtree the strip refuses). The mode is a
 //! runtime value rather than a type parameter, so the bindings link one walk.
@@ -74,10 +74,10 @@ pub(crate) enum Mode {
     /// `parse_imports`: the records are collected, and the subtrees the strip refuses are
     /// walked for theirs. No edit is pushed: nothing reads them.
     Imports,
-    /// `strip_with_imports`: the strip's walk, collecting the records as it goes. The
+    /// `strip_and_parse_imports`: the strip's walk, collecting the records as it goes. The
     /// subtrees the strip refuses are not walked: a refusal returns no records either, so
     /// over every source the strip accepts the records are an imports walk's.
-    StripWithImports,
+    StripAndParseImports,
 }
 
 /// The walk's state: the edits it has collected, the first refusal, the import records,
@@ -212,7 +212,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     fn collects(&self) -> bool {
         match self.mode {
             Mode::Strip => false,
-            Mode::Imports | Mode::StripWithImports => true,
+            Mode::Imports | Mode::StripAndParseImports => true,
         }
     }
 
@@ -252,7 +252,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     }
 
     /// The collected edits and import records, or the refusal — the
-    /// [`Mode::StripWithImports`] product. A refusal discards the records.
+    /// [`Mode::StripAndParseImports`] product. A refusal discards the records.
     pub(super) fn finish_with_imports(self) -> Result<(Vec<Edit>, Imports), StripError> {
         match self.refusal {
             Some((kind, span)) => Err(StripError::unsupported(kind, self.src.text, span.range())),

@@ -1019,10 +1019,10 @@ mod one_shot_tests {
     fn ts_strip(source: &str) -> String {
         format!("{:?}", tsv_ts::strip(source).map(|s| s.code))
     }
-    fn ts_strip_with_imports(source: &str) -> String {
+    fn ts_strip_and_parse_imports(source: &str) -> String {
         format!(
             "{:?}",
-            tsv_ts::strip_with_imports(source).map(|(s, i)| (s.code, i))
+            tsv_ts::strip_and_parse_imports(source).map(|(s, i)| (s.code, i))
         )
     }
     fn ts_imports(source: &str) -> String {
@@ -1085,7 +1085,7 @@ mod one_shot_tests {
             ),
             (ts_imports, "import t from 't'; import('./u');".into()),
             (
-                ts_strip_with_imports,
+                ts_strip_and_parse_imports,
                 "import type {T} from 't'; let v: T;".into(),
             ),
             // over the cap mid-sequence: each drops the slots it grew past the cap

@@ -23,7 +23,7 @@
 //! `tsv_lang::source_scan`; then one copy of the source (`blank`) writes the blanks. The
 //! strip shares nothing with the printer. The same walk, in its imports mode, is what
 //! `crate::parse_imports` collects import records with; the strip's walk collects none,
-//! and [`strip_with_imports`]'s collects them as it strips, from the one parse.
+//! and [`strip_and_parse_imports`]'s collects them as it strips, from the one parse.
 //!
 //! **The hazards.** Each substitution is one character inside a blanked range:
 //!
@@ -164,14 +164,14 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// walk collects as it strips, so a loader wanting both pays for the walk once; plain
 /// [`strip`] collects nothing, and pays for no record. The goal is read as [`strip`] reads
 /// it: a module, retried as a script only if that fails (see [Goals](crate#goals));
-/// [`strip_with_imports_with_goal`] names one exactly.
+/// [`strip_and_parse_imports_with_goal`] names one exactly.
 ///
 /// ```
-/// use tsv_ts::{ImportRecordKind, TypeOnly, strip_with_imports};
+/// use tsv_ts::{ImportRecordKind, TypeOnly, strip_and_parse_imports};
 ///
 /// # fn main() -> Result<(), tsv_ts::StripError> {
 /// let source = "import type {T} from './t';\nconst b: T = await import('./b');";
-/// let (stripped, imports) = strip_with_imports(source)?;
+/// let (stripped, imports) = strip_and_parse_imports(source)?;
 /// assert_eq!(
 ///     stripped.code,
 ///     "                           \nconst b    = await import('./b');"
@@ -195,23 +195,23 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// # Errors
 ///
 /// As [`strip`].
-pub fn strip_with_imports(source: &str) -> Result<(Stripped, Imports), StripError> {
-    strip_with_imports_one_shot(source, None)
+pub fn strip_and_parse_imports(source: &str) -> Result<(Stripped, Imports), StripError> {
+    strip_and_parse_imports_one_shot(source, None)
 }
 
-/// [`strip_with_imports`] at exactly `goal`, with no Module-to-Script fallback: the pair
+/// [`strip_and_parse_imports`] at exactly `goal`, with no Module-to-Script fallback: the pair
 /// [`strip_with_goal`] and [`parse_imports_with_goal`](crate::parse_imports_with_goal())
 /// return apart.
 ///
 /// ```
-/// use tsv_ts::{Goal, StripError, strip_with_imports_with_goal};
+/// use tsv_ts::{Goal, StripError, strip_and_parse_imports_with_goal};
 ///
 /// let source = "import a from 'a'; let x: T;";
 /// assert!(matches!(
-///     strip_with_imports_with_goal(source, Goal::Script),
+///     strip_and_parse_imports_with_goal(source, Goal::Script),
 ///     Err(StripError::Parse(_))
 /// ));
-/// let (stripped, imports) = strip_with_imports_with_goal(source, Goal::Module).unwrap();
+/// let (stripped, imports) = strip_and_parse_imports_with_goal(source, Goal::Module).unwrap();
 /// assert_eq!(stripped.code, "import a from 'a'; let x   ;");
 /// assert_eq!(imports.records.len(), 1);
 /// ```
@@ -222,24 +222,24 @@ pub fn strip_with_imports(source: &str) -> Result<(Stripped, Imports), StripErro
 /// # Errors
 ///
 /// As [`strip_with_goal`].
-pub fn strip_with_imports_with_goal(
+pub fn strip_and_parse_imports_with_goal(
     source: &str,
     goal: crate::Goal,
 ) -> Result<(Stripped, Imports), StripError> {
-    strip_with_imports_one_shot(source, Some(goal))
+    strip_and_parse_imports_one_shot(source, Some(goal))
 }
 
-/// [`strip_with_imports`] and [`strip_with_imports_with_goal`] over this thread's parked stores,
+/// [`strip_and_parse_imports`] and [`strip_and_parse_imports_with_goal`] over this thread's parked stores,
 /// parked back capped on return, as [`strip_one_shot`]'s — the output is owned. The parse is
 /// [`strip_into`]'s.
-fn strip_with_imports_one_shot(
+fn strip_and_parse_imports_one_shot(
     source: &str,
     goal: Option<crate::Goal>,
 ) -> Result<(Stripped, Imports), StripError> {
     crate::ast::with_one_shot_stores(source.len(), |stores| {
         let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
             .map_err(StripError::Parse)?;
-        let mut walk = walk::Walk::new(source, walk::Mode::StripWithImports, stores.view());
+        let mut walk = walk::Walk::new(source, walk::Mode::StripAndParseImports, stores.view());
         walk.program(&program);
         let (mut edits, imports) = walk.finish_with_imports()?;
         Ok((stripped(source, &mut edits), imports))
@@ -312,7 +312,7 @@ fn stripped(source: &str, edits: &mut [Edit]) -> Stripped {
     Stripped { code }
 }
 
-/// A successful [`strip`]: the JS alone. [`strip_with_imports`] hands the import records
+/// A successful [`strip`]: the JS alone. [`strip_and_parse_imports`] hands the import records
 /// out beside it, so `strip` collects none.
 ///
 /// ```
@@ -546,11 +546,12 @@ mod tests {
             let imports = edits(super::walk::Mode::Imports);
             assert_eq!((imports.len(), imports.capacity()), (0, 0), "{source:?}");
             assert_eq!(
-                code(super::walk::Mode::StripWithImports),
+                code(super::walk::Mode::StripAndParseImports),
                 code(super::walk::Mode::Strip),
                 "{source:?}"
             );
-            let (stripped, imports) = super::strip_with_imports(source).expect("the source strips");
+            let (stripped, imports) =
+                super::strip_and_parse_imports(source).expect("the source strips");
             assert_eq!(
                 stripped,
                 strip(source).expect("the source strips"),
@@ -578,7 +579,7 @@ mod tests {
             "let x =",
         ] {
             assert_eq!(
-                super::strip_with_imports(source).map(|(stripped, _)| stripped),
+                super::strip_and_parse_imports(source).map(|(stripped, _)| stripped),
                 strip(source),
                 "{source:?}"
             );
