@@ -41,7 +41,7 @@ Feedback is welcome to help navigate these tradeoffs.
 See the [benchmarks](https://tsv.fuz.dev/docs/benchmarks) for measurements.
 Compared to Oxfmt and Biome, tsv formats faster with smaller artifacts and less memory,
 but lacks their features, extensibility, and broad language support.
-Parsing into JS is mixed, since Oxc's raw transfer and Yuku hand over their trees faster than tsv's tape decode.
+Parsing into JS, tsv's native addon is ahead of Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's.
 One reason for tsv to exist is to help find the performance left on the table
 in the Web's implementations.
 
@@ -106,7 +106,7 @@ packages for browsers and platforms without a prebuilt binary:
 - [`@fuzdev/tsv`](https://www.npmjs.com/package/@fuzdev/tsv) - the full tool (formatter + parser + type stripper + import records) as a prebuilt native N-API addon, shipping tsv's real native CLI binary as the `tsv` command
 - [`@fuzdev/tsv-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-wasm) - the full tool with the same `tsv` CLI, as WASM
 - [`@fuzdev/tsv-format-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-format-wasm) - formatter only (smaller)
-- [`@fuzdev/tsv-parse-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-parse-wasm) - parser + JSON AST only (smallest)
+- [`@fuzdev/tsv-parse-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-parse-wasm) - parser + AST types only (smallest)
 
 ```bash
 npm i -D @fuzdev/tsv

@@ -2307,7 +2307,7 @@ export interface Attribute {
 	name_loc?: NameLocation;
 	/**
 	 * `true` for a valueless attribute (`hidden`); a single `ExpressionTag` for a bare
-	 * `a={x}`; otherwise the attribute-value SEQUENCE — one `AttributeText` for a plain
+	 * `a={x}`; otherwise the attribute-value SEQUENCE — one `Text` for a plain
 	 * quoted value, text and tag parts interleaved for `a="x{y}z"`.
 	 */
 	value: true | ExpressionTag | AttributeValue[];

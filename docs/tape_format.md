@@ -82,7 +82,7 @@ can view it in place. The header:
 | 2 | `SHAPES_HASH` |
 | 3 | N, the body's word count |
 | 4 | M, the pool's byte count |
-| 5 | `0` |
+| 5 | reserved: written `0`, read by no decoder |
 | 6 | the pool's length in UTF-16 code units |
 | 7 | the source's length in UTF-16 code units — the text the tape's offsets index |
 
@@ -349,8 +349,8 @@ length disagrees with its header, whose source length (word 7) is not the given 
 Svelte or CSS source handed over with the byte-order mark its wire elides, say, every slice of
 which would read one unit early — or whose body holds a header or tag no shape or entry names;
 and a big-endian host, whose typed-array views would read the little-endian words backwards.
-Beyond those checks a corrupted tape is out of scope: a tape never crosses a boundary the
-producer does not own.
+Beyond those checks a corrupted tape is out of scope: a tape is read only by the decoder its
+producer was released with ([§Stability](#stability)).
 
 ## The transcoder: the oracle
 
@@ -385,6 +385,16 @@ It refuses (`TapeError`) text that is not compact JSON, a string holding a lone 
 source or tape past the format's sizes — a pool reaching `i32::MAX` UTF-16 units among them,
 past which a pool ref's first word would read as a source slice. Its buffers keep their capacity
 across calls.
+
+## Stability
+
+The tape is internal transport, not an interface. `TAPE_FORMAT_VERSION` and `SHAPES_HASH` can
+change in any release — a new fast shape alone moves the hash — and a producer and a decoder agree
+only when they come from the same release: an npm package carries both, and the `@fuzdev/tsv`
+loader (the decoder) pins its platform packages (the producer) exactly. The supported surface is
+`parse_<lang>`, whose tree is the contract; no package entry point exports the tape or the decoder
+(a platform package's addon, loaded directly, is not a supported surface), and the C FFI's
+`tsv_parse_tape_<lang>` carries no compatibility promise from one release to the next.
 
 ## Where it ships
 

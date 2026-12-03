@@ -62,7 +62,7 @@
 //! parked stores (a component's TypeScript and CSS halves are `tsv_ts`'s and `tsv_css`'s
 //! slots, its template's half this crate's), and a format call on its parked doc arena too,
 //! each taken for the call and parked back after it. A slot is parked back only while its
-//! capacity is at most 1 MiB, and dropped otherwise, so a thread keeps at most about 4 MiB
+//! capacity is at most 1 MiB, and dropped otherwise, so a thread keeps at most 1 MiB a slot
 //! across every tsv language crate it calls until it exits; a larger component's allocations
 //! are freed when its call returns, and the next call starts cold. No output depends on it. A
 //! [`Formatter`] keeps its allocations in the value instead, uncapped, for as long as the
@@ -92,7 +92,7 @@
 //! - `locations` — `JsonOptions::locations`, adding a `loc` (line and column) to every
 //!   positioned object of the wire, and a `name_loc` to elements, attributes and directives.
 //!
-//! The `_internal_*` features are tsv's own diagnostics, not for consumers
+//! The underscored features (`_tape`, `_internal_*`) are tsv's own plumbing, not for consumers
 //! ([Stability](#stability)).
 //!
 //! ## Stability
@@ -103,8 +103,8 @@
 //! [`tsv_ast.d.ts`]: https://github.com/fuzdev/tsv/blob/main/crates/tsv_wasm/types/tsv_ast.d.ts
 //!
 //! Items hidden from these docs (`__private`, `ast` and every other `#[doc(hidden)]` item)
-//! and the `_internal_*` features are tsv's own plumbing for its sibling crates, which pin
-//! each other exactly; they change in any release, outside semver.
+//! and the underscored features (`_tape`, `_internal_*`) are tsv's own plumbing for its sibling
+//! crates, which pin each other exactly; they change in any release, outside semver.
 
 #![warn(missing_docs)]
 

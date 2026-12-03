@@ -53,7 +53,7 @@
 //! thread's allocations: each call runs on the thread's parked stores, and a format call on
 //! its parked doc arena too, each taken for the call and parked back after it. A slot is
 //! parked back only while its capacity is at most 1 MiB, and dropped otherwise, so a thread
-//! keeps at most about 4 MiB across every tsv language crate it calls (`tsv_ts` and
+//! keeps at most 1 MiB a slot across every tsv language crate it calls (`tsv_ts` and
 //! `tsv_svelte` share these slots) until it exits; a larger stylesheet's allocations are freed
 //! when its call returns, and the next call starts cold. No output depends on it. A
 //! [`Formatter`] keeps its allocations in the value instead, uncapped, for as long as the
@@ -81,7 +81,7 @@
 //! - `locations` — `JsonOptions::locations`, adding a `loc` (line and column) to every
 //!   positioned object of the wire.
 //!
-//! The `_internal_*` features are tsv's own diagnostics, not for consumers
+//! The underscored features (`_tape`, `_internal_*`) are tsv's own plumbing, not for consumers
 //! ([Stability](#stability)).
 //!
 //! ## Stability
@@ -92,8 +92,8 @@
 //! [`tsv_ast.d.ts`]: https://github.com/fuzdev/tsv/blob/main/crates/tsv_wasm/types/tsv_ast.d.ts
 //!
 //! Items hidden from these docs (`__private`, `ast` and every other `#[doc(hidden)]` item)
-//! and the `_internal_*` features are tsv's own plumbing for its sibling crates, which pin
-//! each other exactly; they change in any release, outside semver.
+//! and the underscored features (`_tape`, `_internal_*`) are tsv's own plumbing for its sibling
+//! crates, which pin each other exactly; they change in any release, outside semver.
 
 #![warn(missing_docs)]
 

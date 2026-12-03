@@ -1086,6 +1086,7 @@ const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<CssValue>() == 6
 #[cfg(all(test, target_pointer_width = "64"))]
 const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<CssBlockChild>() == 112);
 // `Verbatim`'s length rides beside `Pooled`'s non-zero start, which tags the two.
+#[cfg(test)]
 const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<PropertyName>() == 8);
 
 // An optional list-bearing node folds its absence into its run's niche: an absent `of S`, an

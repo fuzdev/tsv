@@ -5,7 +5,7 @@ Covers the packages published from this repo — the crates.io crates and the np
 N-API set (`@fuzdev/tsv` and its `@fuzdev/tsv-<triple>` platform packages). All move
 together at the `Cargo.toml [workspace.package]` version.
 Each `## Unreleased` section must be non-empty and carry a
-`<!-- bump: patch|minor|major -->` marker; `deno task publish
+`<!-- bump: patch|minor|major -->` marker; `npm run release --
 --wetrun --bump <level>` requires `<level>` to match it, then stamps the section
 (marker removed) into the released version's section and seeds a fresh empty
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
@@ -14,7 +14,7 @@ Each `## Unreleased` section must be non-empty and carry a
 <!-- bump: minor -->
 
 - **breaking** fix: an unknown functional pseudo-class keeps an argument that is not a
-  selector list (`a:foo(1 + 2)` formatted to `a:foo`); an empty argument (`a:foo()`), an
+  selector list (0.8.1 formatted `a:foo(1 + 2)` to `a:foo`); an empty argument (`a:foo()`), an
   unmatched bracket, or a bad url or string inside one is now a parse error
 - **breaking** feat: the parse wire's key order is tsv's own, one order per node type; keys,
   values and key presence still match Svelte's parser, except that comments in an
@@ -33,10 +33,27 @@ Each `## Unreleased` section must be non-empty and carry a
 - **breaking** feat: with `{locations: true}`, `loc` comes right after `end` and a Svelte
   `name_loc` right after `name`, as `tsv parse --locations` writes them (values unchanged);
   `reconstruct_locations` still appends them last
+- **breaking** fix: `accessor` on a class method (`accessor m() {}`) and `async` before a
+  class index signature are parse errors, as tsc and Prettier have them; 0.8.1 formatted both
+  with the keyword dropped
+- **breaking** fix: `<svelte:options>` is checked as Svelte's parser checks it — an unknown
+  option, a value of the wrong kind or an invalid `customElement` tag name is a parse error
+- **breaking** chore: the minimum supported Rust version is 1.100
 
 - feat: `tsv_ast.d.ts` types the CSS tree (`CSSRule`, `CSSAtrule`, the selector nodes, plus
   `CSSSimpleSelector` and `CSSNode` aliases) where it was `unknown[]`
+- feat: a `format-ignore` or `prettier-ignore` comment at the end of a TypeScript statement's
+  or `case` clause's line keeps that statement or clause verbatim; it did nothing there
+- feat: class members and type parameters accept repeated and reordered modifiers
+  (`static public readonly x`, `<const const T>`), formatted once each in canonical order
 - perf: parsing and formatting are faster
+- perf: the Rust free functions (`format`, `parse_to_json`, `strip`, `parse_imports`) reuse
+  per-thread working memory, keeping each reused buffer only while it holds at most 1 MiB,
+  released when the thread exits
+- fix: the parser accepts more valid TypeScript, CSS and Svelte and matches the canonical
+  trees in more places; the formatter keeps more comments and blank lines where the author
+  wrote them, leaves a CSS number or escape as written where rewriting it would change how
+  it reads, and fixes many rare layouts
 - feat: an internal panic in `@fuzdev/tsv`'s addon throws an `Error` whose message is
   `panic: ` and the panic's message
 - chore: the npm packages no longer list Deno as a supported runtime

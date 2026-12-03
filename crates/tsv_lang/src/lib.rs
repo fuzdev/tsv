@@ -7,7 +7,7 @@
 //! [`run_with_stack`].
 //! Everything else here — the source spans, the wire coordinates, the doc IR, the printing
 //! helpers, the wire-JSON writer, the comment scans, the depth limits, every item hidden from these docs — and the
-//! underscored features (`_json`, `_locations`, `_tape`, `_internal_*`) are tsv's own plumbing for its sibling crates, which pin each other
+//! underscored features (`_json`, `_locations`, `_tape`, `_tape_literals`, `_internal_*`) are tsv's own plumbing for its sibling crates, which pin each other
 //! exactly; they change in any release, outside semver.
 //!
 //! Part of [tsv](https://github.com/fuzdev/tsv).

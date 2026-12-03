@@ -8,7 +8,7 @@ The shared foundation of tsv's language crates. Its public items — the error t
 `ErrorKind`, `ErrorReport`, `Result`, and `WirePoint`, the position an `ErrorReport` carries)
 and the sized-stack pair (`STACK_SIZE`, `run_with_stack`) — are
 re-exported by the language crates whose APIs use them; the rest is hidden plumbing, as are
-the underscored features (`_json`, `_locations`, `_internal_*`), which change in any release outside semver. Part of [tsv](https://github.com/fuzdev/tsv).
+the underscored features (`_json`, `_locations`, `_tape`, `_tape_literals`, `_internal_*`), which change in any release outside semver. Part of [tsv](https://github.com/fuzdev/tsv).
 
 API docs: [docs.rs/tsv_lang](https://docs.rs/tsv_lang).
 

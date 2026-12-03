@@ -738,6 +738,7 @@ enum PendingLink<'a> {
 type PendingLinks<'a> = SmallVec<[PendingLink<'a>; 8]>;
 
 // The held link stays a reference, a span and a verdict, never a row.
+#[cfg(test)]
 const _: () = assert!(size_of::<PendingLink<'static>>() == 2 * size_of::<usize>() + 8);
 
 /// The link frames [`linearize_spine`] recurses through before it walks the rest of a chain
