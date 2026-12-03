@@ -1472,11 +1472,25 @@ pub(super) fn is_break_forcing_block_chain(view: AstView<'_>, arg: &ast::Express
 /// Shared across a member chain's candidates like the other callback bodies
 /// ([`ShareTag::AssumedHugBody`], keyed on the argument): every candidate rebuilds the call's
 /// arguments, and a body built per candidate would compound with the nesting.
+#[inline]
 pub(super) fn prebuild_block_chain_body(
     printer: &Printer<'_>,
     arg: Option<&ast::Expression>,
 ) -> Option<(u32, DocId)> {
     let arg = arg?;
+    // Every chain candidate asks for every argument: only a curried arrow can be a
+    // block-terminal chain, so every other argument leaves here without the call.
+    if !is_curried_arrow_chain(printer.view, arg) {
+        return None;
+    }
+    prebuild_block_chain_body_of(printer, arg)
+}
+
+/// [`prebuild_block_chain_body`] past its inlined shape test.
+fn prebuild_block_chain_body_of(
+    printer: &Printer<'_>,
+    arg: &ast::Expression,
+) -> Option<(u32, DocId)> {
     if !is_break_forcing_block_chain(printer.view, arg) {
         return None;
     }
