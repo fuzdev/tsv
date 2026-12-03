@@ -1545,7 +1545,7 @@ pub(in crate::printer) enum AssumedHugKind {
 /// [`AssumedParamHug::build`]'s states for one site: the literal's gated state, the
 /// return-type hug, and the nested literal's printings, each `None` where the callback or
 /// the site has none.
-#[derive(Clone, Default)]
+#[derive(Default)]
 pub(super) struct AssumedHugStates {
     /// The literal's state ([`AssumedHugDoc`]).
     pub(super) literal: Option<AssumedHugDoc>,
@@ -1580,7 +1580,6 @@ pub(super) struct AssumedHugStates {
 /// chain goes back flat, an enclosing hug takes the call). There the site takes the hug a
 /// literal without the shape takes, the authored one, while that hug holds the member's line
 /// a level shallower ([`Self::refused`]).
-#[derive(Clone)]
 pub(super) struct UnforcedHugDocs {
     /// The callback printed with the literal's expansion unread — the hug states' printing.
     pub(super) doc: DocId,

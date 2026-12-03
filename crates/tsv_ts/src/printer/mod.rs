@@ -1771,18 +1771,13 @@ impl<'a> Printer<'a> {
         if !self.chain_arg_share_active.get() {
             return None;
         }
-        if let Some(assumed) = self.assumed_break.get()
-            && (span.start..span.end).contains(&assumed.position())
-        {
-            return None;
-        }
-        if let Some(unforced) = self.unforced_param_type_literal.get()
-            && (span.start..span.end).contains(&unforced)
-        {
-            return None;
-        }
-        if let Some(refused) = self.nested_hug_refused.get()
-            && (span.start..span.end).contains(&refused)
+        // A doc printed under one of the scoped readings keys out where its span holds the
+        // reading's position.
+        let holds =
+            |position: Option<u32>| position.is_some_and(|p| span.start <= p && p < span.end);
+        if holds(self.assumed_break.get().map(AssumedBreak::position))
+            || holds(self.unforced_param_type_literal.get())
+            || holds(self.nested_hug_refused.get())
         {
             return None;
         }

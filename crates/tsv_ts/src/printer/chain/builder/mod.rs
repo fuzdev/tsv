@@ -946,10 +946,13 @@ fn build_long_chain_doc<'a>(
         .last()
         .and_then(|g| g.nodes.last())
         .is_some_and(ChainNode::is_call);
-    let last_group_breaking_call =
-        last_group_is_call && on_line.last().is_some_and(|&doc| d.will_break(doc));
-    let force_expand_from_refusal = last_group_breaking_call
-        && other_calls_have_function_arguments(printer.view, first_groups, rest_groups);
+    // Asked of `on_line` here and again of the nested hug's refused printing below.
+    let refuses_hug = |on_line: &[DocId]| {
+        last_group_is_call
+            && on_line.last().is_some_and(|&doc| d.will_break(doc))
+            && other_calls_have_function_arguments(printer.view, first_groups, rest_groups)
+    };
+    let force_expand_from_refusal = refuses_hug(&on_line);
 
     // Build expanded variant
     let expanded = build_expanded_doc(groups, should_merge, printer);
@@ -1023,10 +1026,7 @@ fn build_long_chain_doc<'a>(
     if let Some(refusal) = nested_hug_refusal(rest_groups, printer) {
         let refused = printer.with_nested_hug_refused(refusal.literal, || {
             let on_line: DocBuf = groups.iter().map(|g| print_group(g, printer)).collect();
-            if last_group_is_call
-                && on_line.last().is_some_and(|&doc| d.will_break(doc))
-                && other_calls_have_function_arguments(printer.view, first_groups, rest_groups)
-            {
+            if refuses_hug(&on_line) {
                 d.group_break(build_expanded_doc(groups, should_merge, printer))
             } else {
                 d.concat(&on_line)
