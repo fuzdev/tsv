@@ -15,7 +15,7 @@ second pass.
 
 - **tsv**: one pass to `/* c1 */ case 2:` from either authoring.
 - **prettier**: two passes from the pre-`;` authoring — pass 1 leaves the comment at the
-  CONSEQUENT's level (`prettier_intermediate_to_variant_pre_terminator.svelte`), pass 2
+  CONSEQUENT's level (`audit_signature_pre_terminator.txt`, its first pass), pass 2
   re-reads it as the next case's leading run and dedents it to `variant_own_line.svelte`.
 
 **Both landings are dual-stable and lossless**: each formatter keeps whichever of the two

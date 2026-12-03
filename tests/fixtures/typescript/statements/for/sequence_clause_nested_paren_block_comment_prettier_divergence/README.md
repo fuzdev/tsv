@@ -23,10 +23,10 @@ pair (`const x = (aa, (bb, cc /* c */));` → `const x = (aa, (bb, cc) /* c */);
 point and prettier's answer too), where the clause operand keeps it in. Only a `for` header
 routes its last operand through a shell builder; at a value position that operand is an
 operand like any other, so the shell erased inside it has no claimant and the sequence's own
-float-out envelope carries the comment past the pair. Deeper nesting climbs the same way,
-at least one pair per pass and never to a drop:
-`const x = (aa, (bb, (cc, (dd /* c */))));` converges in two
-(`(aa, (bb, (cc, dd) /* c */))`, then `(aa, (bb, (cc, dd)) /* c */)`), a fifth level in three.
+float-out envelope carries the comment past the pair. Deeper nesting lands behind the pair
+the outer sequence's last operand prints, in one pass and never to a drop:
+`const x = (aa, (bb, (cc, (dd /* c */))));` → `const x = (aa, (bb, (cc, dd)) /* c */);`,
+a fifth level the same, where prettier walks the comment out one pair per pass.
 
 Two authorings therefore reach one form: the comment written in the shell erased from the
 inner sequence's own last operand, and the comment written in the shell around that

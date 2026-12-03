@@ -8,8 +8,7 @@ break under ordinary layout, breaking the tuple one member per line.
 Prettier honors the glued placement and freezes the member — for a multi-line
 member it keeps the container flat and glues the separators around the frozen
 slice. `prettier_variant_frozen.svelte` holds those prettier-stable forms; tsv
-normalizes them to `input.svelte`. `unformatted_ours_perturbed.svelte` carries
-whitespace perturbations only tsv normalizes.
+normalizes them to `input.svelte`.
 
 ## Reason
 
