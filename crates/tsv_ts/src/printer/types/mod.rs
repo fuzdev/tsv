@@ -2131,7 +2131,7 @@ impl<'a> Printer<'a> {
 
     /// The `downstream_owns_run` answer for an **intersection's first member**, which is
     /// the one link whose head is built by the maybe-parens builder
-    /// (`build_intersection_member_type_doc`) rather than by the plain required-pair seam.
+    /// (`build_type_doc_maybe_bare_parens`) rather than by the plain required-pair seam.
     ///
     /// ⚠️ That builder's parenthesized-**union** arm runs BEFORE its open-pair arm, so a
     /// member whose unwrapped inner is a union never reaches

@@ -12,12 +12,20 @@
 	// a nested conditional's check type
 	type F = G extends H
 		? (
-			I /* m3
+				I /* m3
 	m4 */
-		) extends J
+			) extends J
 			? K
 			: L
 		: M;
+	type F2 = G extends H
+		? M
+		: (
+					I /* m3
+m4 */
+			  ) extends J
+			? K
+			: L;
 
 	// an optional tuple element's `?`
 	type N = [

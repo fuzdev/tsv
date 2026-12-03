@@ -14,7 +14,7 @@ use super::helpers::{
     unwrap_parenthesized,
 };
 use super::{
-    ArrayTypeHead, BlankRule, CommentFilter, CommentSpacing, KeywordValueHead, Printer,
+    ArrayTypeHead, BlankRule, CommentFilter, CommentSpacing, EdgeRun, KeywordValueHead, Printer,
     TrailingBlock, UnionValueDoc,
 };
 use crate::ast::AstView;
@@ -56,6 +56,30 @@ struct TupleElementHead {
 /// per-branch `indent` then doubled the nested conditional's own always-on indent.
 fn conditional_branch_is_nested(view: AstView<'_>, branch: &TSType) -> bool {
     matches!(unwrap_parenthesized(view, branch), TSType::Conditional(_))
+}
+
+/// Which slot of a parent conditional type a conditional type fills — the axis prettier's
+/// `printTernaryOld` keys a nested conditional's TEST geometry on (`printTernaryTest` +
+/// `printBranch`), the type-side twin of the value ternary's `TernaryNesting`.
+///
+/// The `?`/`:` lines land one level past the parent's in every slot: tsv keeps them under
+/// the nested conditional's OWN always-on `indent` rather than under a branch indent
+/// ([`Printer::build_conditional_branch_tail_doc`]). Only the test — `check extends
+/// extends` — differs, and only once it breaks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ConditionalNesting {
+    /// Not a branch of another conditional type: the test sits at the conditional's own
+    /// level.
+    Root,
+    /// A parent's true branch. Prettier's `printBranch` indents the whole nested
+    /// conditional under the `? `, so its test continues one level past the `?`.
+    Consequent,
+    /// A parent's false branch — the chain `A extends B ? C : D extends E ? F : G`.
+    /// `printBranch` indents it the same way and `printTernaryTest` adds an `align(2)`
+    /// under the `: `, so the test continues one level plus two columns past the `:`; a
+    /// type-argument list or object inside it flushes that align to a whole tab (two
+    /// levels), its closer back at the two-column offset.
+    Alternate,
 }
 
 /// How an array type renders its `[]` suffix — the verdict
@@ -192,6 +216,19 @@ impl<'a> Printer<'a> {
                         );
                     }
                 }
+                // A nested conditional's leading-edge shell — around its check type, the
+                // first thing it prints — gives up ANY run, a glued block included, to this
+                // gap: the gap prints it inside the nested test's indent and outside its
+                // `align(2)` ([`Self::place_conditional_test`]), where the reparse finds it
+                // once the shell is gone. Left to the shell, a multi-line block printed
+                // inside the align, two columns past where the shell-free spelling lands
+                // it, so the output took a second pass — prettier's own two passes
+                // (`conditional/nested_check_shell_comment_prettier_divergence`).
+                if conditional_branch_is_nested(self.view, branch)
+                    && let Some(claim) = self.leading_edge_region(branch, EdgeRun::LineOrBlock)
+                {
+                    return (Some(claim), claim.end);
+                }
                 self.leading_edge_claim_and_start(false, branch)
             }
         }
@@ -235,6 +272,16 @@ impl<'a> Printer<'a> {
     ///
     /// Structure: `check extends extends_type [indent: line, "? ", true_type, line, ": ", false_type]`
     pub(super) fn build_conditional_type_doc_inner(&self, c: &TSConditionalType) -> DocId {
+        self.build_conditional_type_doc_in(c, ConditionalNesting::Root)
+    }
+
+    /// [`Self::build_conditional_type_doc_inner`] for a conditional in `nesting`'s slot —
+    /// the slot gives the TEST its geometry ([`Self::place_conditional_test`]).
+    fn build_conditional_type_doc_in(
+        &self,
+        c: &TSConditionalType,
+        nesting: ConditionalNesting,
+    ) -> DocId {
         let d = self.d();
         let extends_type = self.view.ty(c.extends_type);
 
@@ -346,7 +393,7 @@ impl<'a> Printer<'a> {
             || routes.any();
 
         if needs_breaking {
-            return self.build_conditional_type_doc_with_line_comments(c, routes);
+            return self.build_conditional_type_doc_with_line_comments(c, routes, nesting);
         }
 
         // Branch docs, built lazily inside the arms: a union / intersection branch
@@ -360,7 +407,11 @@ impl<'a> Printer<'a> {
                 // Nested conditional in true position:
                 // - Flat: add parens for readability: `T extends A ? (T extends B ? C : D) : E`
                 // - Broken: no parens (the line breaks provide clarity)
-                let inner_doc = self.build_nested_conditional_branch_doc(true_type, inner);
+                let inner_doc = self.build_nested_conditional_branch_doc(
+                    true_type,
+                    inner,
+                    ConditionalNesting::Consequent,
+                );
                 if d.will_break(inner_doc) {
                     // Inner doc forces breaking — use broken layout directly
                     inner_doc
@@ -374,7 +425,8 @@ impl<'a> Printer<'a> {
 
         // No parens needed for nested conditionals in false position (right-associative),
         // so the false branch is the plain branch doc in both layouts.
-        let false_type_doc = || self.build_conditional_branch_doc(false_type);
+        let false_type_doc =
+            || self.build_conditional_branch_doc(false_type, ConditionalNesting::Alternate);
 
         // Comments trailing on extends_type (between extends_type and ?). The mirror
         // of `trailing_on_true` below: this path assembles the conditional from its
@@ -441,14 +493,37 @@ impl<'a> Printer<'a> {
             )
         });
 
-        d.concat(&[
+        let test = d.concat(&[
             self.build_conditional_check_doc(check_type),
             comments_before_extends,
             d.text(" extends"),
             extends_type_doc,
             trailing_on_extends,
+        ]);
+        d.concat(&[
+            self.place_conditional_test(nesting, test),
             d.indent(d.concat(&[d.line(), true_arm, trailing_on_true, d.line(), false_arm])),
         ])
+    }
+
+    /// Give a conditional type's TEST the geometry its slot takes ([`ConditionalNesting`]):
+    /// the indent prettier's `printBranch` gives a nested conditional, plus the alternate's
+    /// `align(2)` (`conditional/nested_test_long`). One seam for both layouts, around the
+    /// whole test — check type, the comments before `extends`, the extends type and what
+    /// trails it — since prettier's `printTernaryTest` carries all of those inside its
+    /// `align`.
+    ///
+    /// The `?`/`:`→branch gap's comment run is the other half of the same geometry: it
+    /// leads the nested conditional, so prettier prints it inside `printBranch`'s indent
+    /// but outside the test's `align(2)`. [`Self::build_conditional_branch_tail_doc`]
+    /// places it there, ahead of this doc.
+    fn place_conditional_test(&self, nesting: ConditionalNesting, test: DocId) -> DocId {
+        let d = self.d();
+        match nesting {
+            ConditionalNesting::Root => test,
+            ConditionalNesting::Consequent => d.indent(test),
+            ConditionalNesting::Alternate => d.indent(d.align(2, test)),
+        }
     }
 
     /// The doc for a conditional branch that renders as a **nested conditional**
@@ -475,12 +550,13 @@ impl<'a> Printer<'a> {
         &self,
         branch: &TSType,
         inner: &TSConditionalType,
+        nesting: ConditionalNesting,
     ) -> DocId {
         let d = self.d();
         let Some((leading, trailing)) =
             outermost_paren(branch).map(|shell| paren_shell_gaps(self.view, shell))
         else {
-            return self.build_conditional_type_doc_inner(inner);
+            return self.build_conditional_type_doc_in(inner, nesting);
         };
         if self.nested_branch_shell_retains(branch) {
             // The shell survives, so its own emitter owns BOTH gaps — this seam claims
@@ -490,16 +566,26 @@ impl<'a> Printer<'a> {
         let mut parts: DocBuf = DocBuf::new();
         // `Stripped`: this branch's shell is gone (the retained one returned above), so
         // the run's layout is the branch gap's. A shell the gap claimed whole owes nothing.
+        //
+        // The run leads the nested conditional, so it takes the level the gap's own run
+        // does ([`Self::build_conditional_branch_tail_doc`]): inside the indent the nested
+        // test takes, outside its `align(2)`. At the parent's level an indentable block's
+        // continuation lines landed one level short of where the reparse — the shell gone,
+        // the comment in the gap — puts them, so the output took a second pass.
         if !self.shell_leading_run_claimed(branch.span().start, leading.end) {
+            let mut run: DocBuf = DocBuf::new();
             self.push_paren_shell_leading_run(
-                &mut parts,
+                &mut run,
                 leading.start,
                 leading.end,
                 ShellLeadingRun::Here,
                 ShellPair::Stripped,
             );
+            if !run.is_empty() {
+                parts.push(self.d().indent(self.d().concat(&run)));
+            }
         }
-        parts.push(self.build_conditional_type_doc_inner(inner));
+        parts.push(self.build_conditional_type_doc_in(inner, nesting));
         self.push_trailing_comments_in_range(&mut parts, trailing.start, trailing.end);
         d.concat(&parts)
     }
@@ -578,7 +664,8 @@ impl<'a> Printer<'a> {
                 d.group(d.indent(d.concat(&[d.softline(), union_doc])))
             }
             TSType::Intersection(i) => self.intersection_hanging_with_indent(i),
-            _ => self.build_type_doc_maybe_parens(check, type_needs_parens_for_conditional_check),
+            _ => self
+                .build_type_doc_maybe_bare_parens(check, type_needs_parens_for_conditional_check),
         }
     }
 
@@ -634,16 +721,10 @@ impl<'a> Printer<'a> {
         branch_start: u32,
     ) -> DocId {
         let d = self.d();
-        // A nested-conditional branch levels itself (see the Conditional arm of the
-        // tail), so its soft separator shifts only the first line (`indent(line)`); every
-        // other branch nests its run inside the branch's structural indent with a bare
-        // `line`.
-        let soft_sep = if conditional_branch_is_nested(self.view, branch_type) {
-            d.indent(d.line())
-        } else {
-            d.line()
-        };
-        let run = self.build_branch_comment_run(op_end, branch_start, soft_sep);
+        // Every branch nests its run inside an indent with a bare `line` — the branch's
+        // structural indent, or for a nested conditional the indent its test takes (the
+        // Conditional arm of the tail).
+        let run = self.build_branch_comment_run(op_end, branch_start, d.line());
         self.build_conditional_branch_tail_doc(
             branch_type,
             branch_doc,
@@ -734,7 +815,7 @@ impl<'a> Printer<'a> {
         // the operator's space. `structural_indent` is Prettier's `printBranch` =
         // `indent(print(branch))` under useTabs — every non-conditional branch (tuple,
         // mapped, object, function/constructor type, …) sits one level past the operator.
-        let plain = |branch_doc: DocId, structural_indent: bool| {
+        let plain = |branch_doc: DocId, structural_indent: bool, run: Option<DocId>| {
             if placement.on_own_line {
                 blank_lead(d.concat(&[d.hardline(), d.text(INDENT), branch_doc]))
             } else {
@@ -764,8 +845,15 @@ impl<'a> Printer<'a> {
         // too: `unwrap_redundant_parens` stops at a shell holding comments, so a comment
         // there dropped the branch into the generic arm and double-indented it while the
         // closure went on building the bare nested conditional.
+        //
+        // Its operator→branch run is the exception to declining: the run leads the nested
+        // conditional, so prettier prints it inside `printBranch`'s indent — one level past
+        // the operator, where an indentable block's continuation lines and the run's
+        // collapsible break land — and outside the test's `align(2)`
+        // ([`Self::place_conditional_test`]). Indenting the run alone gives it that level
+        // without shifting the nested conditional's own `?`/`:` lines.
         if conditional_branch_is_nested(self.view, branch_type) {
-            return plain(branch_doc(), false);
+            return plain(branch_doc(), false, run.map(|run| d.indent(run)));
         }
         match self.unwrap_redundant_parens(branch_type) {
             // The seam's glue answer (or, with no gap on hand, `union_prints_hugged`),
@@ -785,10 +873,10 @@ impl<'a> Printer<'a> {
                     hang(doc, if run_handed { None } else { run })
                 }
                 None if !self.union_prints_hugged(u) => hang(self.build_union_type_doc(u), run),
-                _ => plain(branch_doc(), true),
+                _ => plain(branch_doc(), true, run),
             },
             TSType::Intersection(i) => hang(self.intersection_hanging_with_indent(i), run),
-            _ => plain(branch_doc(), true),
+            _ => plain(branch_doc(), true, run),
         }
     }
 
@@ -1100,8 +1188,9 @@ impl<'a> Printer<'a> {
         branch_type: &TSType,
         branch_start: u32,
         claim: Option<Span>,
+        nesting: ConditionalNesting,
     ) {
-        let branch_doc = || self.build_conditional_branch_doc(branch_type);
+        let branch_doc = || self.build_conditional_branch_doc(branch_type, nesting);
         if self.comments_force_own_line_between(gap_start, branch_start) {
             let placement = self.push_conditional_branch_gap_run(parts, gap_start, branch_start);
             parts.push(self.with_claimed_shell_leading_run(claim, || {
@@ -1132,6 +1221,7 @@ impl<'a> Printer<'a> {
         &self,
         c: &TSConditionalType,
         routes: BranchRoutes<'_>,
+        nesting: ConditionalNesting,
     ) -> DocId {
         let d = self.d();
         let extends_type = self.view.ty(c.extends_type);
@@ -1236,6 +1326,7 @@ impl<'a> Printer<'a> {
                 true_type,
                 true_type_start,
                 true_claim,
+                ConditionalNesting::Consequent,
             );
             extends_trailing
         };
@@ -1277,6 +1368,7 @@ impl<'a> Printer<'a> {
                 false_type,
                 false_type_start,
                 false_claim,
+                ConditionalNesting::Alternate,
             );
         }
 
@@ -1284,12 +1376,15 @@ impl<'a> Printer<'a> {
         let comments_before_extends =
             self.build_comments_between(check_type_end, extends_kw_start, CommentSpacing::Leading);
 
-        d.concat(&[
+        let test = d.concat(&[
             self.build_conditional_check_doc(check_type),
             comments_before_extends,
             d.text(" extends"),
             extends_type_doc,
             trailing_on_extends_doc,
+        ]);
+        d.concat(&[
+            self.place_conditional_test(nesting, test),
             d.indent(d.concat(&q_parts)),
         ])
     }
@@ -1303,13 +1398,13 @@ impl<'a> Printer<'a> {
     ///
     /// Built lazily by [`Self::build_conditional_branch_tail_doc`], whose union /
     /// intersection arms rebuild the branch from parts and would discard it.
-    fn build_conditional_branch_doc(&self, branch: &TSType) -> DocId {
+    fn build_conditional_branch_doc(&self, branch: &TSType, nesting: ConditionalNesting) -> DocId {
         // The nested-conditional question comes FIRST, and unconditionally: routing a
         // branch through the grouped `build_type_doc` instead gave the nested
         // conditional a group of its own, so it printed FLAT inside an already-broken
         // parent where prettier breaks it with the parent.
         if let TSType::Conditional(inner) = unwrap_parenthesized(self.view, branch) {
-            self.build_nested_conditional_branch_doc(branch, inner)
+            self.build_nested_conditional_branch_doc(branch, inner, nesting)
         } else {
             self.build_type_doc(branch)
         }

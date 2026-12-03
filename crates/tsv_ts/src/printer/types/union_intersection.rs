@@ -1027,7 +1027,7 @@ impl<'a> Printer<'a> {
             // paren, then apply the offset — the old inner `d.indent` faked the offset as a
             // whole tab and stranded the closing.
             MemberPairLayout::Flat => {
-                d.align(2, self.build_intersection_member_type_doc(t, member_parens))
+                d.align(2, self.build_type_doc_maybe_bare_parens(t, member_parens))
             }
             // A pure paren-union carries its own expanding layout, and a member with no
             // pair is just the bare type; both take the offset over whatever they print.
@@ -1481,7 +1481,7 @@ impl<'a> Printer<'a> {
             LeadingGlue::Adjacent,
         );
         parts.push(self.with_claimed_shell_leading_run(Some(claim), || {
-            self.build_intersection_member_type_doc(member, member_parens)
+            self.build_type_doc_maybe_bare_parens(member, member_parens)
         }));
     }
 
@@ -3643,10 +3643,10 @@ impl<'a> Printer<'a> {
                 &mut first_parts,
                 first_type,
                 inner,
-                self.build_intersection_member_type_doc(inner, member_parens),
+                self.build_type_doc_maybe_bare_parens(inner, member_parens),
             ));
         } else {
-            first_parts.push(self.build_intersection_member_type_doc(first_type, member_parens));
+            first_parts.push(self.build_type_doc_maybe_bare_parens(first_type, member_parens));
         }
 
         // Add trailing block comments after first type
@@ -4412,7 +4412,7 @@ impl<'a> Printer<'a> {
         {
             self.build_parenthesized_union_doc(inner_union, Some(p), ShellLeadingRun::Here)
         } else {
-            self.build_intersection_member_type_doc(t, member_parens)
+            self.build_type_doc_maybe_bare_parens(t, member_parens)
         }
     }
 
@@ -4708,12 +4708,12 @@ impl<'a> Printer<'a> {
                     &mut parts,
                     t,
                     inner,
-                    self.build_intersection_member_type_doc(inner, member_parens),
+                    self.build_type_doc_maybe_bare_parens(inner, member_parens),
                 ))
             });
         } else {
             parts.push(self.with_claimed_shell_leading_run(shell_claim, || {
-                self.build_intersection_member_type_doc(t, member_parens)
+                self.build_type_doc_maybe_bare_parens(t, member_parens)
             }));
         }
 
