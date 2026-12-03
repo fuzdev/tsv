@@ -2457,7 +2457,7 @@
 								"Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise."
 							]
 						},
-						{"key": "specifiers", "kind": "list", "ts": "ImportSpecifier[]"},
+						{"key": "specifiers", "kind": "list", "ts": "ImportDeclarationSpecifier[]"},
 						{"key": "source", "kind": "child", "ts": "Literal"},
 						{
 							"key": "attributes",
@@ -2474,8 +2474,8 @@
 					]
 				},
 				{
-					"alias": "ImportSpecifier",
-					"union": ["ImportDefaultSpecifier", "ImportNamedSpecifier", "ImportNamespaceSpecifier"]
+					"alias": "ImportDeclarationSpecifier",
+					"union": ["ImportDefaultSpecifier", "ImportSpecifier", "ImportNamespaceSpecifier"]
 				},
 				{
 					"type": "ImportDefaultSpecifier",
@@ -2493,14 +2493,10 @@
 				},
 				{
 					"type": "ImportSpecifier",
-					"interface": "ImportNamedSpecifier",
+					"interface": "ImportSpecifier",
 					"extends": ["AcornCommentAttachment"],
 					"fields": [
-						{
-							"key": "type",
-							"kind": "type",
-							"doc": ["Acorn names named imports `\"ImportSpecifier\"` (no `Named` prefix)."]
-						},
+						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},

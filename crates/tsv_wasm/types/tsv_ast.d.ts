@@ -1207,14 +1207,14 @@ export interface ImportDeclaration {
 	importKind?: string;
 	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise. */
 	phase?: 'source' | 'defer';
-	specifiers: ImportSpecifier[];
+	specifiers: ImportDeclarationSpecifier[];
 	source: Literal;
 	/** Present in Svelte non-`lang="ts"` context (even when empty); omitted in TS context when empty. */
 	attributes?: ImportAttribute[];
 }
 
-export type ImportSpecifier =
-	ImportDefaultSpecifier | ImportNamedSpecifier | ImportNamespaceSpecifier;
+export type ImportDeclarationSpecifier =
+	ImportDefaultSpecifier | ImportSpecifier | ImportNamespaceSpecifier;
 
 export interface ImportDefaultSpecifier extends AcornCommentAttachment {
 	type: 'ImportDefaultSpecifier';
@@ -1224,8 +1224,7 @@ export interface ImportDefaultSpecifier extends AcornCommentAttachment {
 	local: Identifier;
 }
 
-export interface ImportNamedSpecifier extends AcornCommentAttachment {
-	/** Acorn names named imports `"ImportSpecifier"` (no `Named` prefix). */
+export interface ImportSpecifier extends AcornCommentAttachment {
 	type: 'ImportSpecifier';
 	start: number;
 	end: number;
