@@ -8,7 +8,7 @@
 //! | question | class | where |
 //! | --- | --- | --- |
 //! | does this END A TOKEN / separate a keyword? (parse) | [`is_svelte_ws`] — JS `\s` | parser, lexer, and any printer read that MIRRORS one |
-//! | may a formatter add, drop or respell this without changing what RENDERS? | [`is_collapsible_ws`](crate::ast::is_collapsible_ws) — `[ \t\n\r]` | printer text/fill |
+//! | may a formatter add, drop or respell this without changing what RENDERS? | [`is_collapsible_ws`] — `[ \t\n\r]` | printer text/fill |
 //!
 //! A third question is the DIFFERENCE of the two: which characters does the parse delete at the
 //! very end of the document (`template.trimEnd()`, JS `\s`) that the compiler renders
@@ -81,7 +81,7 @@
 /// two ⚠️ traps (`char::is_whitespace()` differs in both directions; U+FEFF and U+0085 are
 /// the witnesses) live with the definition.
 ///
-/// ⚠️ Not [`is_collapsible_ws`](crate::ast::is_collapsible_ws), the narrower render
+/// ⚠️ Not [`is_collapsible_ws`], the narrower render
 /// class (`[ \t\n\r]`). That one answers "may a formatter add, drop or respell this without
 /// changing what renders"; this one answers "does this end a token". A form feed is
 /// whitespace here and rendered content there.
@@ -91,6 +91,249 @@
 /// so that predicate deliberately omits `<LF>`/`<CR>`/`<LS>`/`<PS>`. This class is the
 /// union of both productions (that is what `\s` means), so it is a strict superset.
 pub(crate) use tsv_lang::is_js_whitespace as is_svelte_ws;
+
+/// Whether `b` is **collapsible whitespace** — the characters CSS white-space processing
+/// actually acts on, and therefore the ones a formatter may add, drop or respell without
+/// changing what renders: `[ \t\n\r]`.
+///
+/// ⚠️ This is **narrower than Rust's `is_ascii_whitespace`**, which includes the form feed
+/// `\x0c`, and the difference is not cosmetic. CSS Text 3 §White Space Processing: "white
+/// space processing in CSS affects only the document white space characters: spaces
+/// (U+0020), tabs (U+0009), and segment breaks" — and in HTML the segment break is U+000A,
+/// since the DOM normalizes CR/CRLF away. U+000C is in none of those, so it is *rendered
+/// content*: Svelte's `clean_nodes` classifies with `regex_not_whitespace` = `/[^ \t\r\n]/`
+/// and keeps a form feed verbatim. Classifying one as whitespace lets the render-free
+/// boundary trim delete it and the inter-sibling collapse respell it as a space — both
+/// content changes, invisible to a corpus diff against prettier, whose own class
+/// (`[\t\n\f\r ]`) has the same defect. See
+/// [text_form_feed_prettier_divergence](../../../tests/fixtures/svelte/elements/text_form_feed_prettier_divergence/).
+///
+/// ⚠️ It is equally **not** the *tokenizer's* whitespace, which does include the form feed (a
+/// form feed separates attributes) and every Unicode space besides. This is a question about
+/// what RENDERS, so it is the printer's and `Text`'s class alone — the parser and lexer ask
+/// the token-separator question instead, and answer it with
+/// [`is_svelte_ws`].
+#[inline]
+pub(crate) const fn is_collapsible_ws(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\n' | b'\r')
+}
+
+/// `is_collapsible_ws` over a `char`, for the `str` pattern positions
+/// (`starts_with`, `ends_with`, `split`, …).
+///
+/// ⚠️ Not for a trim: `trim_matches(f)` and its halves build a searcher that decodes a char
+/// from an end before it can reject, and a text node's edges are asked once per node — use
+/// `trim_start_collapsible_ws` / `trim_end_collapsible_ws`, which are the same answer on
+/// bytes, since every member of this class is one ASCII byte.
+#[inline]
+pub fn is_collapsible_ws_char(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r')
+}
+
+/// Byte length of the [`is_collapsible_ws`] run at the head of `s` — exact, since every
+/// member is one ASCII byte, so the answer is a byte boundary and a char boundary at once.
+#[inline]
+pub(crate) fn collapsible_ws_prefix_len(s: &str) -> usize {
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() && is_collapsible_ws(bytes[i]) {
+        i += 1;
+    }
+    i
+}
+
+/// Byte length of the [`is_collapsible_ws`] run at the tail of `s` — the mirror of
+/// [`collapsible_ws_prefix_len`].
+#[inline]
+pub(crate) fn collapsible_ws_suffix_len(s: &str) -> usize {
+    let bytes = s.as_bytes();
+    let mut i = bytes.len();
+    while i > 0 && is_collapsible_ws(bytes[i - 1]) {
+        i -= 1;
+    }
+    bytes.len() - i
+}
+
+/// Whether `s` is [`is_collapsible_ws`] throughout (an empty `s` is).
+#[inline]
+pub(crate) fn is_collapsible_ws_str(s: &str) -> bool {
+    collapsible_ws_prefix_len(s) == s.len()
+}
+
+/// `s.trim_start_matches(is_collapsible_ws_char)` on bytes — see [`is_collapsible_ws_char`].
+#[inline]
+pub(crate) fn trim_start_collapsible_ws(s: &str) -> &str {
+    &s[collapsible_ws_prefix_len(s)..]
+}
+
+/// `s.trim_end_matches(is_collapsible_ws_char)` on bytes — see [`is_collapsible_ws_char`].
+#[inline]
+pub(crate) fn trim_end_collapsible_ws(s: &str) -> &str {
+    &s[..s.len() - collapsible_ws_suffix_len(s)]
+}
+
+/// The runs of `s` between [`is_collapsible_ws_char`] characters, empties skipped, each as a
+/// slice of `s` — the split the printer counts a text node's prose words with. It steps the
+/// same walk as [`collapsible_word_ranges`], the fill's splitter, so a word counted here is a
+/// word packed there.
+#[inline]
+pub(crate) fn split_collapsible_ws(s: &str) -> impl Iterator<Item = &str> {
+    CollapsibleWords { s, pos: 0 }
+}
+
+/// The runs of `s` between [`is_collapsible_ws_char`] characters, empties skipped, each as
+/// its byte range in `s` — the word split of a text node's fill (prettier's
+/// `splitTextToDocs`, `/[\t\n\f\r ]+/`). A range rather than a slice because `s` is itself a
+/// span of a longer document, and the fill names each word by position (a doc text resolved
+/// against the source at render) rather than copying it.
+///
+/// A word split *is* a whitespace classification — every character it splits at is deleted along
+/// with the run it stood for — so it shares [`is_collapsible_ws_char`] rather than restating the
+/// class. `str::split_ascii_whitespace` is the same function over the **wider** set, and using it
+/// here dropped a form feed out of the middle of a word; `str::split_whitespace` is wider still
+/// and would drop a non-breaking space.
+///
+/// A byte walk, not `str::split(is_collapsible_ws_char)`: that searcher decodes a char per
+/// byte of every text node's prose to find a class that is four ASCII bytes, and the fill asks
+/// it of every content text it packs.
+#[inline]
+pub(crate) fn collapsible_word_ranges(s: &str) -> impl Iterator<Item = CollapsibleWord> {
+    CollapsibleWordRanges {
+        bytes: s.as_bytes(),
+        pos: 0,
+    }
+}
+
+/// One word of [`collapsible_word_ranges`]: a maximal run of non-[`is_collapsible_ws`] bytes,
+/// as offsets into the string that was split.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct CollapsibleWord {
+    pub(crate) start: u32,
+    pub(crate) end: u32,
+    /// Whether every byte of the word is ASCII, read off the walk that found its end. A
+    /// word holds no `\t` and no `\n` (both end one), so an ASCII word is one column a
+    /// byte: its display width is its byte length.
+    pub(crate) is_ascii: bool,
+}
+
+impl CollapsibleWord {
+    /// The word's text, sliced from the string it was split out of.
+    #[inline]
+    pub(crate) fn extract<'a>(&self, s: &'a str) -> &'a str {
+        &s[self.start as usize..self.end as usize]
+    }
+}
+
+/// The next word of `bytes` at or after `from`, as `(start, end, bits)` — the one walk both
+/// word iterators step. The class being ASCII is what makes each cut a char boundary.
+/// `bits` is the OR of the word's bytes, so its top bit says whether any is non-ASCII; a
+/// caller that does not read it pays nothing for it.
+#[inline]
+fn next_collapsible_word(bytes: &[u8], from: usize) -> Option<(usize, usize, u8)> {
+    let mut start = from;
+    while start < bytes.len() && is_collapsible_ws(bytes[start]) {
+        start += 1;
+    }
+    if start == bytes.len() {
+        return None;
+    }
+    // `bytes[start]` is a non-member by construction, so the word scan begins past it.
+    let mut bits = bytes[start];
+    let mut end = start + 1;
+    while end < bytes.len() && !is_collapsible_ws(bytes[end]) {
+        bits |= bytes[end];
+        end += 1;
+    }
+    Some((start, end, bits))
+}
+
+/// The iterator behind [`split_collapsible_ws`]: `pos` is where the unconsumed tail begins.
+struct CollapsibleWords<'a> {
+    s: &'a str,
+    pos: usize,
+}
+
+impl<'a> Iterator for CollapsibleWords<'a> {
+    type Item = &'a str;
+
+    #[inline]
+    fn next(&mut self) -> Option<&'a str> {
+        let Some((start, end, _)) = next_collapsible_word(self.s.as_bytes(), self.pos) else {
+            self.pos = self.s.len();
+            return None;
+        };
+        self.pos = end;
+        Some(&self.s[start..end])
+    }
+}
+
+/// The iterator behind [`collapsible_word_ranges`].
+struct CollapsibleWordRanges<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl Iterator for CollapsibleWordRanges<'_> {
+    type Item = CollapsibleWord;
+
+    #[inline]
+    fn next(&mut self) -> Option<CollapsibleWord> {
+        let Some((start, end, bits)) = next_collapsible_word(self.bytes, self.pos) else {
+            self.pos = self.bytes.len();
+            return None;
+        };
+        self.pos = end;
+        Some(CollapsibleWord {
+            start: start as u32,
+            end: end as u32,
+            is_ascii: bits < 0x80,
+        })
+    }
+}
+
+/// The `leading` (else trailing) edge whitespace run of a text node's `raw` — its
+/// [`is_collapsible_ws_char`] prefix (else suffix), empty when that edge is content. The one
+/// slice every edge question reads (a newline count, a blank-line presence, a boundary's
+/// authoring), so the edge is delimited by the same class the fill collapses.
+#[inline]
+pub fn text_edge_ws(raw: &str, leading: bool) -> &str {
+    if leading {
+        &raw[..collapsible_ws_prefix_len(raw)]
+    } else {
+        &raw[raw.len() - collapsible_ws_suffix_len(raw)..]
+    }
+}
+
+/// The number of newlines in a text node's `leading` (else trailing) edge whitespace run
+/// ([`text_edge_ws`]) — `0` for a glued edge, `1` for an authored line break, `2+` for an
+/// authored blank line. The one count every edge-newline question reads.
+///
+/// Counted in the walk that finds the edge — every member of the class is one ASCII byte, so
+/// the run is the [`collapsible_ws_prefix_len`] / [`collapsible_ws_suffix_len`] walk and the
+/// count is its `\n` bytes — rather than delimiting the edge first and then counting through
+/// `matches('\n')`, whose `char` searcher is an out-of-line call per newline on a run of a
+/// few bytes.
+#[inline]
+pub(crate) fn text_edge_newlines(raw: &str, leading: bool) -> usize {
+    let bytes = raw.as_bytes();
+    let mut newlines = 0;
+    if leading {
+        for &b in bytes {
+            if !is_collapsible_ws(b) {
+                break;
+            }
+            newlines += usize::from(b == b'\n');
+        }
+    } else {
+        for &b in bytes.iter().rev() {
+            if !is_collapsible_ws(b) {
+                break;
+            }
+            newlines += usize::from(b == b'\n');
+        }
+    }
+    newlines
+}
 
 /// The character at byte offset `i` in `source` and its UTF-8 width, or `None` at or past
 /// the end. `i` must be a character boundary.
@@ -197,13 +440,13 @@ pub(crate) fn brace_interior_start(source: &str, brace_pos: usize) -> usize {
 /// The parser reads `template.trimEnd()`, and JavaScript's trim class is ECMAScript `WhiteSpace`
 /// plus `LineTerminator` ([`is_svelte_ws`], JS `\s`). The compiler's own whitespace, the one
 /// that decides what renders, is only `[ \t\r\n]`
-/// ([`is_collapsible_ws_char`](crate::ast::is_collapsible_ws_char)) — so the
+/// ([`is_collapsible_ws_char`]) — so the
 /// difference is a set of characters that render as text anywhere but at the very end of the
 /// source: `<VT>`, `<FF>`, U+00A0, U+FEFF, the other `Zs` spaces, U+2028 and U+2029. Not Rust's
 /// `char::is_whitespace`, which lacks U+FEFF and adds U+0085; and nothing in the C1 range, which
 /// Svelte's character-reference decoder remaps through windows-1252, is ever a member.
 pub(crate) fn is_end_trimmed_content(c: char) -> bool {
-    is_svelte_ws(c) && !crate::ast::is_collapsible_ws_char(c)
+    is_svelte_ws(c) && !is_collapsible_ws_char(c)
 }
 
 #[cfg(test)]
@@ -272,5 +515,109 @@ mod tests {
         assert_eq!(svelte_ws_width_at("a", 0), None);
         assert_eq!(svelte_ws_width_at("", 0), None);
         assert_eq!(svelte_ws_width_at("a", 9), None);
+    }
+}
+
+#[cfg(test)]
+mod collapsible_ws_tests {
+    use super::*;
+
+    /// Every arrangement of the four members, a non-member ASCII space relative (`<FF>`), a
+    /// multi-byte space (`<NBSP>`), content, and the two ASCII controls at the ends of the
+    /// range (`<NUL>`, `<DEL>`), zero to four pieces long — the axis a corpus samples
+    /// arbitrarily and a byte walk must get right at every offset.
+    fn for_every_arrangement(check: impl FnMut(&str)) {
+        let nul = char::from(0_u8).to_string();
+        let del = char::from(0x7f_u8).to_string();
+        let pieces = [
+            " ", "\t", "\n", "\r", "\u{c}", "\u{a0}", "x", "é", &nul, &del,
+        ];
+        crate::test_support::for_every_arrangement(&pieces, 4, check);
+    }
+
+    /// The byte trims agree with the char-predicate searchers.
+    #[test]
+    fn byte_trims_match_the_searchers() {
+        for_every_arrangement(|s| {
+            assert_eq!(
+                trim_start_collapsible_ws(s),
+                s.trim_start_matches(is_collapsible_ws_char),
+                "{s:?}"
+            );
+            assert_eq!(
+                trim_end_collapsible_ws(s),
+                s.trim_end_matches(is_collapsible_ws_char),
+                "{s:?}"
+            );
+            assert_eq!(
+                text_edge_ws(s, true).len(),
+                collapsible_ws_prefix_len(s),
+                "{s:?}"
+            );
+            assert_eq!(
+                text_edge_ws(s, false).len(),
+                collapsible_ws_suffix_len(s),
+                "{s:?}"
+            );
+        });
+    }
+
+    /// The edge newline count is the `\n` count of the edge run [`text_edge_ws`] delimits, at
+    /// both ends — a `\r` (alone or before a `\n`) is edge whitespace but no newline, and a
+    /// form feed or a no-break space ends the edge like content.
+    #[test]
+    fn edge_newlines_match_the_edge_run() {
+        for_every_arrangement(|s| {
+            for leading in [true, false] {
+                assert_eq!(
+                    text_edge_newlines(s, leading),
+                    text_edge_ws(s, leading).matches('\n').count(),
+                    "{s:?} leading={leading}"
+                );
+            }
+        });
+        assert_eq!(text_edge_newlines("\r\n\r\n\tx", true), 2);
+        assert_eq!(text_edge_newlines("x\n\t\r\n  ", false), 2);
+        assert_eq!(text_edge_newlines("\n\u{c}\nx", true), 1);
+        assert_eq!(text_edge_newlines("x\n\u{a0}\n", false), 1);
+        assert_eq!(text_edge_newlines("\n\n", true), 2);
+        assert_eq!(text_edge_newlines("", false), 0);
+    }
+
+    /// The byte splitter yields exactly the words `split(is_collapsible_ws_char)` yields with
+    /// the empties dropped.
+    #[test]
+    fn byte_split_matches_the_searcher() {
+        for_every_arrangement(|s| {
+            let words: Vec<&str> = split_collapsible_ws(s).collect();
+            let reference: Vec<&str> = s
+                .split(is_collapsible_ws_char)
+                .filter(|w| !w.is_empty())
+                .collect();
+            assert_eq!(words, reference, "{s:?}");
+        });
+    }
+
+    /// The range splitter names exactly the words the slice splitter yields, each range
+    /// extracting to its word and flagged ASCII exactly when the word is — which, for a word,
+    /// is exactly when it holds no byte a width depends on.
+    #[test]
+    fn word_ranges_match_the_slice_split() {
+        for_every_arrangement(|s| {
+            let words: Vec<&str> = split_collapsible_ws(s).collect();
+            let ranged: Vec<&str> = collapsible_word_ranges(s)
+                .map(|word| {
+                    let text = word.extract(s);
+                    assert_eq!(word.is_ascii, text.is_ascii(), "{s:?} word {text:?}");
+                    assert_eq!(
+                        word.is_ascii,
+                        !text.bytes().any(tsv_lang::printing::is_width_relevant),
+                        "{s:?} word {text:?}"
+                    );
+                    text
+                })
+                .collect();
+            assert_eq!(ranged, words, "{s:?}");
+        });
     }
 }

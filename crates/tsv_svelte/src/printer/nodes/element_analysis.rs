@@ -6,8 +6,9 @@
 // `ElementLayout`, `ElementKind`, `ElementContext`) live in `element_doc.rs`
 // alongside the build half that also consumes them.
 
-use crate::ast::{FragmentNode, trim_end_collapsible_ws, trim_start_collapsible_ws};
+use crate::ast::FragmentNode;
 use crate::printer::Printer;
+use crate::whitespace::{trim_end_collapsible_ws, trim_start_collapsible_ws};
 use tsv_lang::doc::arena::DocId;
 use tsv_ts::ast::AstView;
 use tsv_ts::ast::{Expression, ExpressionKind};

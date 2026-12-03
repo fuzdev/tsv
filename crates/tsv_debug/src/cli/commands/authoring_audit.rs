@@ -84,7 +84,8 @@ use std::path::{Path, PathBuf};
 
 use crate::format_source::format_source;
 use tsv_cli::cli::input::ParserType;
-use tsv_svelte::ast::{FragmentNode, SvelteView, is_collapsible_ws_char, text_edge_ws};
+use tsv_svelte::__private::{is_collapsible_ws_char, text_edge_ws};
+use tsv_svelte::ast::{FragmentNode, SvelteView};
 
 use crate::audit::excerpt::line_context;
 use crate::audit::panic_hook::SuppressedPanicHook;

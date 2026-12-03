@@ -10,8 +10,9 @@
 use super::element_doc::{BoundaryMode, PreparedElement};
 use super::fragment_doc::LeadingEdge;
 use super::helpers::is_control_flow_block;
-use crate::ast::{FragmentNode, is_collapsible_ws_char};
+use crate::ast::FragmentNode;
 use crate::printer::Printer;
+use crate::whitespace::is_collapsible_ws_char;
 use smallvec::SmallVec;
 use tsv_lang::doc::arena::DocId;
 

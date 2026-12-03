@@ -132,7 +132,7 @@ struct PendingFreeze {
 /// A byte loop rather than a `str` pattern: the class is three ASCII bytes, and a
 /// pattern-taking trim builds a searcher per ask at a site asked once per block child.
 ///
-/// [`is_collapsible_ws`]: crate::ast::is_collapsible_ws
+/// [`is_collapsible_ws`]: crate::whitespace::is_collapsible_ws
 pub(super) fn text_starts_with_linebreak(raw: &str) -> bool {
     let bytes = raw.as_bytes();
     let mut i = 0;
@@ -925,7 +925,7 @@ impl<'a> Printer<'a> {
         let span = node.span();
         let trailing = match node {
             FragmentNode::Text(text) if trailing_owned => {
-                ast::text_edge_ws(text.raw(self.source), false).len() as u32
+                crate::whitespace::text_edge_ws(text.raw(self.source), false).len() as u32
             }
             FragmentNode::Element(elem) if trailing_owned => self.implied_end_trailing_ws(elem),
             _ => 0,
@@ -952,7 +952,7 @@ impl<'a> Printer<'a> {
         }
         match self.svelte.nodes(innermost.fragment.nodes).last() {
             Some(FragmentNode::Text(text)) if text.span.end == innermost.span.end => {
-                ast::text_edge_ws(text.raw(self.source), false).len() as u32
+                crate::whitespace::text_edge_ws(text.raw(self.source), false).len() as u32
             }
             _ => 0,
         }
@@ -1137,7 +1137,7 @@ impl<'a> Printer<'a> {
     fn format_ignore_slice_carries_gap(&self, frozen: Span) -> bool {
         frozen
             .extract(self.source)
-            .starts_with(ast::is_collapsible_ws_char)
+            .starts_with(crate::whitespace::is_collapsible_ws_char)
     }
 
     /// Push an already-built inline child doc with its leading-boundary treatment
@@ -1202,7 +1202,7 @@ impl<'a> Printer<'a> {
     }
 
     /// The number of **words** `node` gives a `fill` to pack — its prose. A content text counts
-    /// its collapsible-whitespace-separated words ([`ast::split_collapsible_ws`]) over its
+    /// its collapsible-whitespace-separated words ([`crate::whitespace::split_collapsible_ws`]) over its
     /// SOURCE BYTES (`raw`) — the fill's own item split, so the count and the fill cannot
     /// disagree about where a seam is: an NBSP-joined pair is one word because it is one fill
     /// item, and so is an entity-encoded space (`text1&#32;text2` — the entity's bytes print
@@ -1243,7 +1243,7 @@ impl<'a> Printer<'a> {
                 if Self::text_is_separator_like(t, self.source) {
                     0
                 } else {
-                    ast::split_collapsible_ws(t.raw(self.source))
+                    crate::whitespace::split_collapsible_ws(t.raw(self.source))
                         .take(Self::PROSE_WORDS_CAP)
                         .count()
                 }
@@ -1349,7 +1349,7 @@ impl<'a> Printer<'a> {
     /// The node-unwrap alone: the blank question itself is the printer's one seam pair,
     /// [`text::has_leading_blank_line`] / [`text::has_trailing_blank_line`], asked of the whole
     /// `raw` so this caller never holds an edge slice of its own. Counting newlines inside a
-    /// slice of [`ast::text_edge_ws`] answers the same thing and is the near miss that
+    /// slice of [`crate::whitespace::text_edge_ws`] answers the same thing and is the near miss that
     /// module's doc names — it is a newline TOTAL, correct only because the slice happens to be
     /// pure whitespace.
     ///
@@ -1634,7 +1634,7 @@ impl<'a> Printer<'a> {
     /// - *Does the fill have a word to pack here?* — **this** one, WIDE. An NBSP is not a word,
     ///   so a node made only of NBSPs is a separator and its run is not reflowable.
     /// - *Is this separator interchangeable with a plain space?* — the NARROW
-    ///   [`ast::is_collapsible_ws`] class, which every boundary and separator decision on
+    ///   [`crate::whitespace::is_collapsible_ws`] class, which every boundary and separator decision on
     ///   this path asks instead. An NBSP is **not**: it renders as itself and never collapses,
     ///   so it may not be respelled and may not pick a layout.
     ///

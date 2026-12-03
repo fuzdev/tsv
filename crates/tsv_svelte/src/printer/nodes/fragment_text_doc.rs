@@ -13,10 +13,9 @@
 
 use super::fragment_doc::{DeferredBoundary, LeadingEdge, text_starts_with_linebreak};
 use super::helpers::{is_control_flow_block, is_inline_content};
-use crate::ast::{
-    CollapsibleWord, FragmentNode, Text, collapsible_word_ranges, text_edge_newlines,
-};
+use crate::ast::{FragmentNode, Text};
 use crate::printer::Printer;
+use crate::whitespace::{CollapsibleWord, collapsible_word_ranges, text_edge_newlines};
 use smallvec::SmallVec;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};

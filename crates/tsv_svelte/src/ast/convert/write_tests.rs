@@ -243,14 +243,14 @@ fn name_loc_line_repeats_at_every_digit_width() {
 /// `write_raw_then_data` hands `JsonWriter::string_pair_whitespace` every text whose
 /// `is_collapsible_ws_only` flag is set, and that window's escape table restates the
 /// flag's class, `[ \t\n\r]`, because `tsv_lang` cannot see this crate's
-/// [`is_collapsible_ws`](crate::ast::is_collapsible_ws). Graded here, where
+/// [`is_collapsible_ws`](crate::whitespace::is_collapsible_ws). Graded here, where
 /// both are in reach: every byte the class admits must write byte-identical to
 /// `serde_json` — a lone byte and a run on the window's arm, a run on its long arm, each
 /// into a full buffer and one with room — so a widened class fails this test rather
 /// than writing an unescaped control byte into a release build's wire.
 #[test]
 fn whitespace_window_covers_the_collapsible_class() {
-    for byte in (0..=u8::MAX).filter(|&b| crate::ast::is_collapsible_ws(b)) {
+    for byte in (0..=u8::MAX).filter(|&b| crate::whitespace::is_collapsible_ws(b)) {
         for len in [1, 16, 17] {
             let text = String::from_utf8(vec![byte; len]).expect("an ASCII run");
             let quoted = serde_json::to_string(&text).expect("serde_json serializes a str");

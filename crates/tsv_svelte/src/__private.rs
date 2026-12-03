@@ -11,6 +11,9 @@ pub use crate::ast::{WarmStores, park_stores, take_stores, with_stores};
 /// The Svelte-shaped HTML answers `tsv_svelte_compile` and `tsv_debug` read — the crate's own
 /// `html` module, where each item's doc says where it departs from the spec.
 pub use crate::html::{is_mathml_element, is_svg_element, preserves_whitespace};
+/// The Svelte compiler's collapsible-whitespace class and a text's edge run, which
+/// `tsv_debug`'s audits read — the crate's own `whitespace` module.
+pub use crate::whitespace::{is_collapsible_ws_char, text_edge_ws};
 use tsv_ts::ast::AstStores;
 
 /// Parse a document the format path folded (`tsv_lang::printing::normalize_carriage_returns`)

@@ -2242,7 +2242,7 @@ impl<'a> Printer<'a> {
     /// `extractRegionEndTrailAfterHoistedEnd`), asked the plugin's way — of each hoisted END,
     /// not of each comment, so a document's template comments pay nothing for it. The one
     /// byte the two readings differ on is the form feed: the plugin's whitespace gate is
-    /// `[\t\n\f\r ]`, [`ast::is_collapsible_ws`] deliberately lacks `\f`.
+    /// `[\t\n\f\r ]`, [`crate::whitespace::is_collapsible_ws`] deliberately lacks `\f`.
     ///
     /// A candidate only: the plugin's precedence is its evaluation order, and `print_root`
     /// applies it against the classification. A `#endregion` that a FOLLOWING `<script>` or
@@ -2271,7 +2271,9 @@ impl<'a> Printer<'a> {
                 return None;
             };
             let start = comment.span.start as usize;
-            (bytes[end..start].iter().all(|&b| ast::is_collapsible_ws(b))
+            (bytes[end..start]
+                .iter()
+                .all(|&b| crate::whitespace::is_collapsible_ws(b))
                 && is_region_end_marker(comment.content(self.source))
                 && range_marker(comment, self.source).is_none()
                 && !self.ignore_ranges(root.fragment).contains(idx))
@@ -2453,7 +2455,7 @@ impl<'a> Printer<'a> {
             }
         }
         let (idx, text) = tail?;
-        let content = ast::trim_end_collapsible_ws(text.raw(self.source));
+        let content = crate::whitespace::trim_end_collapsible_ws(text.raw(self.source));
         let ch = content.chars().next_back()?;
         if !crate::whitespace::is_end_trimmed_content(ch) {
             return None;

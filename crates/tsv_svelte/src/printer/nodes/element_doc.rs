@@ -12,9 +12,10 @@
 // `ElementKind`, `ElementContext`) are defined here and used by both.
 
 use super::fragment_doc::LeadingEdge;
-use crate::ast::{self, FragmentNode, is_collapsible_ws_char};
+use crate::ast::{self, FragmentNode};
 use crate::printer::Printer;
 use crate::printer::classification::element::has_raw_content;
+use crate::whitespace::is_collapsible_ws_char;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};

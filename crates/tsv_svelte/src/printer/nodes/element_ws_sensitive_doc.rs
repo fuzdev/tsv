@@ -17,9 +17,10 @@ use super::blocks_doc::{
 };
 use super::element_doc::{AttrListEmission, ElementAttrsDoc};
 use super::helpers::{HeadTail, PatternLayout, each_expr_comment_end};
-use crate::ast::{self, Fragment, FragmentNode, is_collapsible_ws_char};
+use crate::ast::{self, Fragment, FragmentNode};
 use crate::printer::Printer;
 use crate::printer::classification::element::has_raw_content;
+use crate::whitespace::is_collapsible_ws_char;
 use smallvec::smallvec;
 use tsv_lang::doc::{DocBuf, arena::DocId};
 

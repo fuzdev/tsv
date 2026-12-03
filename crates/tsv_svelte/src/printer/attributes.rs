@@ -838,7 +838,7 @@ impl<'a> Printer<'a> {
     /// [`directives/style/value_whitespace_prettier_divergence`](../../../../tests/fixtures/svelte/directives/style/value_whitespace_prettier_divergence/).
     ///
     /// ⚠️ The class is the host's render class,
-    /// [`is_collapsible_ws`](ast::is_collapsible_ws) — `[ \t\n\r]` — and **not** CSS's
+    /// [`is_collapsible_ws`](crate::whitespace::is_collapsible_ws) — `[ \t\n\r]` — and **not** CSS's
     /// own (`is_css_whitespace`, which adds the form feed because §3.3 folds one to a newline
     /// before §4.2 ever sees it). Two authorities bear on "may this be respelled", and where
     /// they disagree tsv takes the narrower: a form feed is *content* to every instrument in
