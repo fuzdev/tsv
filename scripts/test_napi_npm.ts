@@ -8,7 +8,8 @@
  * wasm packages; the platform `.node` rides a `createRequire` shim), the
  * wasm-parity `(source, options?)` bags with their
  * exact error strings, the package.json
- * selection fields, the unsupported-platform error, and the `tsv` bin —
+ * selection fields, the unsupported-platform error, the refusal of a platform
+ * package from another release, and the `tsv` bin —
  * `bin.cjs`, the dispatcher that execs the platform package's native
  * `tsv_cli` binary: that it really dispatches (argh's help output), that it
  * forwards exit codes, stdio, and stdin, that `--version` matches the staged
@@ -69,6 +70,7 @@ import {
 	wasm_package_checks,
 	wasm_package_dir
 } from './check_staged_freshness.ts';
+import { LOADER_VERSION_FILE, loader_version_module } from './build_napi_packages.ts';
 import { cli_binary_name } from './napi_host.ts';
 import {
 	ALL_FAMILIES,
@@ -173,6 +175,16 @@ const staged_bare = stage(false);
 // removed — bin.cjs must degrade to the cli.js JS mirror over the native engine.
 const staged_no_binary = stage(true);
 rmSync(join(staged_no_binary, 'node_modules', '@fuzdev', `tsv-${triple}`, cli_binary));
+// The mismatched-pair staging: the loader stamped with a version the platform addon was not
+// built at, which `addon.js` must refuse at load. The addon's version is compiled in, so the
+// loader's side is the one a test can move without a second build — the comparison is the
+// same either way round.
+const MISMATCHED_VERSION = '0.0.0-mismatch';
+const staged_mismatch = stage(true);
+writeFileSync(
+	join(staged_mismatch, 'node_modules', '@fuzdev', 'tsv', LOADER_VERSION_FILE),
+	loader_version_module(MISMATCHED_VERSION)
+);
 
 // Degraded-binary stagings, posix-only: Windows has no execute bit, and the
 // signal fake is a shell script.
@@ -239,6 +251,7 @@ after(() => {
 		staged,
 		staged_bare,
 		staged_no_binary,
+		staged_mismatch,
 		staged_bad_mode,
 		staged_signal,
 		staged_signal_usr1,
@@ -719,7 +732,7 @@ const unexported = await import('@fuzdev/tsv/cli.js').then(() => 'resolved', (er
 const locations = Object.keys(await import('@fuzdev/tsv/locations')).sort();
 const parse = await import('@fuzdev/tsv/parse');
 const internals = {};
-for (const file of ['addon.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
+for (const file of ['addon.js', 'version.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
 	internals[file] = await import('@fuzdev/tsv/' + file).then(() => 'resolved', (error) => error.code);
 }
 process.stdout.write(JSON.stringify({
@@ -740,6 +753,7 @@ process.stdout.write(JSON.stringify({
 			unexported,
 			internals: {
 				'addon.js': unexported,
+				'version.js': unexported,
 				'tape_engine.js': unexported,
 				'tape_decode.js': unexported,
 				'api_parse.js': unexported
@@ -869,6 +883,56 @@ process.stdout.write(JSON.stringify({
 			);
 			return true;
 		});
+	});
+
+	// The loader and the platform package are one release's two halves; a pair from two (an
+	// override, a lockfile, a hand install) is refused at load, from either entry, naming both
+	// versions and the reinstall — not left to surface as an undecodable tape.
+	it('a platform package from another release is refused at load, naming both versions', async () => {
+		const { version } = JSON.parse(
+			readFileSync(join(staged, 'node_modules', '@fuzdev', 'tsv', 'package.json'), 'utf8')
+		);
+		for (const entry of ['index.js', 'parse.js']) {
+			const path = join(staged_mismatch, 'node_modules', '@fuzdev', 'tsv', entry);
+			await assert.rejects(import(pathToFileURL(path).href), (e: unknown) => {
+				assert.ok(e instanceof Error);
+				assert.ok(
+					e.message.startsWith('@fuzdev/tsv: version mismatch'),
+					`${entry}: names the mismatch: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`@fuzdev/tsv is ${MISMATCHED_VERSION}`),
+					`${entry}: names the loader's version: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`@fuzdev/tsv-${triple} is ${version}`),
+					`${entry}: names the addon's version: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`remove any override or resolution that pins @fuzdev/tsv-${triple}`),
+					`${entry}: names the reinstall: ${e.message}`
+				);
+				return true;
+			});
+		}
+	});
+
+	// The matched pair: the addon reports the version both packages carry, which is why every
+	// other row here loads.
+	it("a matched pair loads: the addon reports the packages' version", () => {
+		const loader_dir = join(staged, 'node_modules', '@fuzdev', 'tsv');
+		const { version } = JSON.parse(readFileSync(join(loader_dir, 'package.json'), 'utf8'));
+		const platform_pkg = JSON.parse(
+			readFileSync(join(staged, 'node_modules', '@fuzdev', `tsv-${triple}`, 'package.json'), 'utf8')
+		);
+		assert.equal(platform_pkg.version, version);
+		const addon = createRequire(join(loader_dir, 'index.js'))(`@fuzdev/tsv-${triple}`);
+		assert.equal(addon.addon_version(), version);
+		assert.equal(
+			readFileSync(join(loader_dir, LOADER_VERSION_FILE), 'utf8'),
+			loader_version_module(version)
+		);
+		assert.equal(typeof api.format_typescript, 'function');
 	});
 });
 

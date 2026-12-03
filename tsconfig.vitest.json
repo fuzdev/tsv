@@ -132,6 +132,7 @@
 		"scripts/stage_file_test.ts",
 		"scripts/staging_sources_test.ts",
 		"scripts/tape_encode_test.ts",
+		"scripts/tape_engine_test.ts",
 		"scripts/tape_schema_test.ts",
 		"scripts/typecheck_packages_run_test.ts",
 		"scripts/typecheck_packages_test.ts",

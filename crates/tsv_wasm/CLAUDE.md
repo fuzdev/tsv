@@ -191,8 +191,11 @@ built by `npm/tape_engine.js` (`create_tape_parse`) over the raw `parse_tape_<la
 wire indexes (a Svelte or CSS source less its leading BOM) — into `{ok: true, ast}`, the tree
 `JSON.parse` makes of the span-only wire (whose `JSON.stringify` is that wire, byte for byte —
 what `npm/cli.js`'s `parse` prints), and passes any other value through for `read_failure`;
-a tape that does not decode throws `Error('internal error: the engine returned a tape that
-does not decode', {cause})`. `{locations: true}` decodes the same tape in the decoder's loc
+a tape whose header names another format version or `SHAPES_HASH` than the decoder's throws an
+`Error` starting `tape version skew: ` that names both sides (the engine and the decoder come from
+two releases), and any other tape that does not decode throws `Error('internal error: the engine
+returned a tape that does not decode', {cause})` — both carrying the decoder's error as `cause`
+(`scripts/tape_engine_test.ts`). `{locations: true}` decodes the same tape in the decoder's loc
 mode ([The Span-Only Wire](#the-span-only-wire-and-locations-true)). The tape is the parse family's only route: no package publishes a JSON-wire export
 (the native CLI, the C FFI and the Rust API keep the JSON wire), and the bench's tables pass the
 same route (`benches/js/lib/tsv_api.ts`).

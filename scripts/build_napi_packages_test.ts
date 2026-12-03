@@ -10,6 +10,8 @@ import { describe, test } from 'vitest';
 
 import {
 	type BuildNapiPackagesDeps,
+	LOADER_VERSION_FILE,
+	loader_version_module,
 	native_library_filename,
 	platform_fields,
 	run_build_napi_packages,
@@ -156,6 +158,15 @@ describe('the loader package', () => {
 		);
 		ok(world.files.get(at(`${LOADER}/package.json`))!.endsWith('}\n'));
 		ok(world.files.get(at(`${LOADER}/package.json`))!.includes('\n\t"name"'), 'tab-indented');
+	});
+
+	test('its version.js carries the workspace version, and ships', async () => {
+		const world = fake_world();
+		await run_build_napi_packages(world.deps, ['--loader-only']);
+		const text = world.files.get(at(`${LOADER}/${LOADER_VERSION_FILE}`));
+		strictEqual(text, loader_version_module('1.2.3'));
+		ok(text!.includes(`export const VERSION = "1.2.3";\n`));
+		ok((json_at(world, `${LOADER}/package.json`).files as Array<string>).includes('version.js'));
 	});
 
 	test('a Cargo.toml with no workspace version throws before staging anything', async () => {

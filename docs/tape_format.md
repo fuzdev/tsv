@@ -391,7 +391,10 @@ across calls.
 The tape is internal transport, not an interface. `TAPE_FORMAT_VERSION` and `SHAPES_HASH` can
 change in any release — a new fast shape alone moves the hash — and a producer and a decoder agree
 only when they come from the same release: an npm package carries both, and the `@fuzdev/tsv`
-loader (the decoder) pins its platform packages (the producer) exactly. The supported surface is
+loader (the decoder) pins its platform packages (the producer) exactly and refuses a mismatched
+pair at load, comparing its own version with the one the addon reports (`addon_version`). A tape
+the decoder still refuses for its version or `SHAPES_HASH` is reported as a version skew between
+producer and decoder (`tape_engine.js`), not as an internal error. The supported surface is
 `parse_<lang>`, whose tree is the contract; no package entry point exports the tape or the decoder
 (a platform package's addon, loaded directly, is not a supported surface), and the C FFI's
 `tsv_parse_tape_<lang>` carries no compatibility promise from one release to the next.

@@ -249,7 +249,9 @@ export function generate_tape_decoder(schema: TapeSchema, hot: ReadonlySet<numbe
 		'/** The hash of the schema and shape list this decoder was generated from. */',
 		`export const SHAPES_HASH = ${hex(schema.hash)};`,
 		'',
-		`const MAGIC = ${hex(TAPE_MAGIC)};`,
+		"/** The tape's magic, the header's first word: what says the bytes are a tape at all. */",
+		`export const TAPE_MAGIC = ${hex(TAPE_MAGIC)};`,
+		'',
 		`const HEADER_WORDS = ${TAPE_HEADER_WORDS};`,
 		`const HEADER_BYTES = ${TAPE_HEADER_WORDS * 4};`,
 		'const NULL_REF = -0x80000000;',
@@ -477,7 +479,7 @@ function open(bytes, source, language) {
 	if (bytes.byteOffset % 4 !== 0) bytes = bytes.slice();
 	if (bytes.byteLength < HEADER_BYTES) throw new Error('tape: shorter than its header');
 	const header = new Uint32Array(bytes.buffer, bytes.byteOffset, HEADER_WORDS);
-	if (header[0] !== MAGIC) throw new Error('tape: not a tape (bad magic)');
+	if (header[0] !== TAPE_MAGIC) throw new Error('tape: not a tape (bad magic)');
 	if (header[1] !== TAPE_FORMAT_VERSION) {
 		throw new Error(\`tape: format version \${header[1]}, this decoder reads \${TAPE_FORMAT_VERSION}\`);
 	}

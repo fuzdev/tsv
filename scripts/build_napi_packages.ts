@@ -11,7 +11,8 @@
  *   `facade_error.d.ts`, `locations.d.ts`, `tsv_ast.d.ts`), the table
  *   `scripts/npm_facade.ts` names — + the shared `cli.js` + the `bin.cjs` dispatcher wired
  *   as the `tsv` bin + README + LICENSE + the third-party NOTICE + generated package.json
- *   with the exact-pinned platform `optionalDependencies`).
+ *   with the exact-pinned platform `optionalDependencies` + the generated `version.js`, the
+ *   version `addon.js` holds the platform addon's own to at load).
  * - `pkg/<triple>/` — ONE platform package, `@fuzdev/tsv-<triple>`: the
  *   built cdylib copied to `tsv_napi.node` (a byte-identical rename), the
  *   real `tsv_cli` binary copied to `tsv`/`tsv.exe` (what `bin.cjs` execs —
@@ -70,6 +71,17 @@ export const NAPI_LOADER_FILES: ReadonlyArray<string> = [
 	'addon.js',
 	'platform.cjs'
 ];
+
+/** The loader module staging writes rather than copies: `loader_version_module`'s text. */
+export const LOADER_VERSION_FILE = 'version.js';
+
+/**
+ * The text of the loader's `version.js`: the package's version, which `addon.js` compares with
+ * the platform addon's `addon_version()` at load.
+ */
+export const loader_version_module = (version: string): string =>
+	`/** The version of \`@fuzdev/tsv\` this file was staged into, written at staging. */\n` +
+	`export const VERSION = ${JSON.stringify(version)};\n`;
 
 /** The platform packages the loader pins — keep in sync with `npm/addon.js`'s
  * `SUPPORTED` (`scripts/test_napi_npm.ts` gates the agreement, via the
@@ -234,6 +246,7 @@ export async function run_build_napi_packages(
 		bin: { tsv: 'bin.cjs' },
 		files: [
 			...NAPI_LOADER_FILES,
+			LOADER_VERSION_FILE,
 			'bin.cjs',
 			...facade_files(ALL_FAMILIES).map((file) => file.published),
 			'cli.js',
@@ -263,6 +276,9 @@ export async function run_build_napi_packages(
 			SUPPORTED_TRIPLES.map((t) => [`@fuzdev/tsv-${t}`, version])
 		)
 	});
+	// The loader's own version as a module, so `addon.js` reads it through the import graph —
+	// no `require` and no file read at load — and refuses a platform addon built at another.
+	await fs.write_text(at(`${loader_dir}/${LOADER_VERSION_FILE}`), loader_version_module(version));
 	deps.print(`Staged ${loader_dir}: @fuzdev/tsv ${version}`);
 
 	if (args['loader-only']) return 0;

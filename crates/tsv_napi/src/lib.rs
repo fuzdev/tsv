@@ -545,6 +545,18 @@ pub fn parse_imports_svelte(
     engine_export(env, || parse_imports_svelte_engine(&source, source_type))
 }
 
+/// The release this addon was built from, its crate's `CARGO_PKG_VERSION` — the workspace
+/// version every published package and crate carries. Engine plumbing, like
+/// `parse_tape_<lang>`: no package entry exports it. The `@fuzdev/tsv` loader (`npm/addon.js`)
+/// compares it with its own version once, at load, and refuses a pair from two releases — the
+/// loader's tape decoder reads only its own release's tapes, and its facade states its own
+/// release's behavior. In every build, whatever its features: the loader asks it before
+/// anything else.
+#[napi(js_name = "addon_version", catch_unwind)]
+pub fn addon_version() -> napi::Result<&'static str> {
+    catch_panic(|| Ok(env!("CARGO_PKG_VERSION")))
+}
+
 //
 // Discovery: the gitignore-aware matcher + its `tsv_discover` verdicts
 //

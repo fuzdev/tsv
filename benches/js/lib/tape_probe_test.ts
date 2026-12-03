@@ -163,26 +163,34 @@ test('a timed row’s own process makes the row’s call alone: no JSON export, 
 });
 
 test('a tape the decoder refuses is rethrown naming the artifact and its rebuild', () => {
-	const refused = new Error('internal error: the engine returned a tape that does not decode', {
-		cause: new Error('tape: written against another schema or shape list (SHAPES_HASH differs)')
-	});
-	throws(
-		() =>
-			assert_binding_parses_through_tape(
-				'tsv (probe)',
-				artifact,
-				target(engine(), () => {
-					throw refused;
-				}),
-				['typescript'],
-				null
-			),
-		(e: Error) =>
-			e.message.includes(artifact.path) &&
-			e.message.includes(artifact.rebuild) &&
-			e.message.includes('SHAPES_HASH') &&
-			e.cause === refused
-	);
+	// both of `tape_engine.js`'s wordings: a version skew, and any other refusal
+	for (const message of [
+		'tape version skew: the engine wrote tape format 2 with shapes 0x00000001, but this ' +
+			"package's decoder reads format 2 with shapes 0x00000002 — the engine and the decoder " +
+			'come from different releases; reinstall so their versions match',
+		'internal error: the engine returned a tape that does not decode'
+	]) {
+		const refused = new Error(message, {
+			cause: new Error('tape: written against another schema or shape list (SHAPES_HASH differs)')
+		});
+		throws(
+			() =>
+				assert_binding_parses_through_tape(
+					'tsv (probe)',
+					artifact,
+					target(engine(), () => {
+						throw refused;
+					}),
+					['typescript'],
+					null
+				),
+			(e: Error) =>
+				e.message.includes(artifact.path) &&
+				e.message.includes(artifact.rebuild) &&
+				e.message.includes('SHAPES_HASH') &&
+				e.cause === refused
+		);
+	}
 	// any other throw passes through as itself
 	const other = new Error('a rejection');
 	throws(

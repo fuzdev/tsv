@@ -64,8 +64,12 @@ export interface TapeProbeTarget {
 	parse(source: string, language: Language, goal?: ParseGoal): unknown;
 }
 
-/** The message `tape_engine.js` throws for a tape the decoder refuses. */
-const UNDECODABLE = 'internal error: the engine returned a tape that does not decode';
+/** The messages `tape_engine.js` throws for a tape the decoder refuses: a version skew (the
+ * header names another format version or shape list), or any other refusal. */
+const UNDECODABLE = [
+	'tape version skew: ',
+	'internal error: the engine returned a tape that does not decode'
+];
 
 /**
  * Assert `impl`'s default parse runs through the tape and, where the binding emits the JSON
@@ -101,7 +105,7 @@ export function assert_binding_parses_through_tape(
 			try {
 				tree = impl.parse(source, language, goal);
 			} catch (e) {
-				if (e instanceof Error && e.message.startsWith(UNDECODABLE)) {
+				if (e instanceof Error && UNDECODABLE.some((prefix) => e.message.startsWith(prefix))) {
 					throw new Error(
 						`${binding}: ${call}() returned a tape the generated decoder cannot read ` +
 							`(${(e.cause as Error | undefined)?.message ?? 'no cause'}) — the artifact at ` +
