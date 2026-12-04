@@ -606,7 +606,7 @@ exposes the two distinct shapes Prettier uses — and they are **not** interchan
 
 Intersection types use a related-but-distinct idiom (`group(indent(x))` with no
 leading `line` — the first member stays on the operator line, continuations indent
-with a trailing `&`), kept separate in `union_intersection.rs` /
+with a trailing `&`), kept separate in `union_intersection/` /
 `type_annotation.rs`. The continuation indent is owned by the caller — the
 type-alias, annotation, and function-return callers wrap the result in `indent` —
 except the generic `build_type_doc` path, where `build_intersection_type_doc`

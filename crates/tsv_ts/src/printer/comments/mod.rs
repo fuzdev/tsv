@@ -2682,7 +2682,7 @@ impl<'a> Printer<'a> {
     /// differs:
     ///
     /// - the **import/export specifier list** (`specifier_list.rs`);
-    /// - the **union's inter-member run** (`types/union_intersection.rs`
+    /// - the **union's inter-member run** (`types/union_intersection/`
     ///   `push_union_member_leading_run` / `build_member_leading_block_comments`), which
     ///   brackets the `| ` separator and preserves blanks in different positions;
     /// - the **control-flow gap builder's** `GapCommentRun::Leading` arm

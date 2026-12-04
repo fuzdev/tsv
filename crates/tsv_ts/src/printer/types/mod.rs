@@ -13,7 +13,7 @@
 // - type_members.rs: Type literal members (PropertySignature, MethodSignature, etc.)
 // - type_literal.rs: Type literals (`{ a: T }`) and object alignment
 // - function_types.rs: Function types, constructor types, signature params
-// - union_intersection.rs: Union and intersection types
+// - union_intersection/: Union and intersection types
 // - composite.rs: Conditional, mapped, tuple, array types
 // - literal_types.rs: Literal types (string, number, template literal)
 
