@@ -579,7 +579,7 @@ impl<'a> Printer<'a> {
         // Only the orphan arm asks here, and an orphan `;` is never frozen.
         self.statement_claim_end_with(
             stmt,
-            StatementGap::of(self.view, stmt, slots, index),
+            self.statement_gap(stmt, slots, index),
             tail_target,
             || self.statement_emitted_end(stmt, false),
         )
@@ -787,7 +787,7 @@ impl<'a> Printer<'a> {
         // before it — which that `;`'s orphan run then cannot find, a DROP. Raising is the
         // claim SCAN's rule, not the anchor's.
         let stmt_end = self.statement_emitted_end(stmt, frozen);
-        let gap = StatementGap::of(self.view, stmt, slots, index);
+        let gap = self.statement_gap(stmt, slots, index);
         self.push_trailing_run(
             parts,
             stmt_end,
@@ -808,7 +808,7 @@ impl<'a> Printer<'a> {
         list_end: u32,
     ) -> (u32, u32) {
         let stmt_end = self.statement_emitted_end(stmt, false);
-        let gap = StatementGap::of(self.view, stmt, slots, index);
+        let gap = self.statement_gap(stmt, slots, index);
         let claim_end = self.statement_claim_end_with(stmt, gap, None, || stmt_end);
         (
             gap.next_start_or(list_end).min(claim_end),

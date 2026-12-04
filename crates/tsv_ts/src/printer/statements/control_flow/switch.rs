@@ -8,9 +8,7 @@ use crate::ast::{self, StatementKind};
 use crate::printer::expressions::blocks::{OrphanSemiCursor, StatementBlankScan};
 use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
-use crate::printer::{
-    CommentFilter, CommentSpacing, CommentVec, LeadingGlue, Printer, StatementGap,
-};
+use crate::printer::{CommentFilter, CommentSpacing, CommentVec, LeadingGlue, Printer};
 use smallvec::smallvec;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
@@ -564,9 +562,8 @@ impl<'a> Printer<'a> {
                 // bound is the printing arm's own `has_next_stmt`, asked of the next PRINTED
                 // statement, so a `;` in the middle of a run of them answers for the whole
                 // run rather than for its immediate neighbour.
-                let trailing_semi_run = StatementGap::of(self.view, stmt, consequent, i)
-                    .next_start
-                    .is_none();
+                let trailing_semi_run =
+                    self.statement_gap(stmt, consequent, i).next_start.is_none();
                 let slot = self.orphan_semi_slot(
                     stmt,
                     consequent,
@@ -644,7 +641,7 @@ impl<'a> Printer<'a> {
             // block walk states the same pair ([`Printer::push_statement_trailing_run`]).
             // The gap after this statement, walked once for every question below that reads
             // it: the next printed statement's start and the slot floor.
-            let gap = StatementGap::of(self.view, stmt, consequent, i);
+            let gap = self.statement_gap(stmt, consequent, i);
             let next_bound = gap.next_start_or(inline_comment_boundary);
             // Rule A over the consequent list, plus the trailing directive
             // ([`Printer::statement_freeze`]). Resolved BEFORE the gap start it gates: a frozen

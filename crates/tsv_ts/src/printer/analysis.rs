@@ -85,33 +85,114 @@ pub(crate) struct StatementGap {
 }
 
 impl StatementGap {
-    /// The gap after `stmt`, which is `slots[index]`.
-    pub(crate) fn of(
+    /// The gap after `stmt`, which is `slots[index]`, and the index of the next printed
+    /// statement (`slots.len()` when none follows) — every slot strictly between the two is a
+    /// dropped `;` whose own gap is this one ([`StatementGapMemo`]).
+    fn walk(
         view: AstView<'_>,
         stmt: &ast::Statement,
         slots: &[ast::StmtId],
         index: usize,
-    ) -> Self {
+    ) -> (Self, usize) {
         let mut floor = stmt.span().end;
-        for slot in &slots[index + 1..] {
+        for (next_index, slot) in slots.iter().enumerate().skip(index + 1) {
+            tsv_lang::fanout_probe::predicate();
             let next = view.stmt(*slot);
             if !matches!(&next.kind, ast::StatementKind::EmptyStatement(_)) {
-                return Self {
+                let gap = Self {
                     next_start: Some(next.span().start),
                     floor,
                 };
+                return (gap, next_index);
             }
             floor = next.span().end;
         }
-        Self {
+        let gap = Self {
             next_start: None,
             floor,
-        }
+        };
+        (gap, slots.len())
     }
 
     /// [`Self::next_start`], falling back to `list_end` when nothing printed follows.
     pub(crate) fn next_start_or(self, list_end: u32) -> u32 {
         self.next_start.unwrap_or(list_end)
+    }
+}
+
+/// The last run of dropped `;`s [`Printer::statement_gap`] walked: every statement in
+/// `slots[from..next)` has the same gap, because each one's walk is a suffix of the first
+/// one's and stops at the same printed statement `slots[next]` — so a run of `n` dropped `;`s
+/// asked one by one (the switch consequent asks for every one, a block's orphan arm for each
+/// that carries a comment) walks it once rather than `n` times (quadratic in the run).
+///
+/// Keyed by the list's address and length: a printer's statement lists are disjoint runs of
+/// one store.
+#[derive(Clone, Copy)]
+pub(crate) struct StatementGapMemo {
+    slots: *const ast::StmtId,
+    len: usize,
+    from: usize,
+    next: usize,
+    gap: StatementGap,
+}
+
+impl Printer<'_> {
+    /// [`StatementGap`] of `stmt`, which is `slots[index]` — the one spelling for every
+    /// statement-list walk, memoized by run ([`StatementGapMemo`]).
+    pub(crate) fn statement_gap(
+        &self,
+        stmt: &ast::Statement,
+        slots: &[ast::StmtId],
+        index: usize,
+    ) -> StatementGap {
+        // Nearly every statement is followed by a printed one or by nothing: a one-step
+        // answer, which neither reads nor records the memo.
+        let floor = stmt.span().end;
+        match slots.get(index + 1) {
+            None => {
+                return StatementGap {
+                    next_start: None,
+                    floor,
+                };
+            }
+            Some(slot) => {
+                let next = self.view.stmt(*slot);
+                if !matches!(&next.kind, ast::StatementKind::EmptyStatement(_)) {
+                    return StatementGap {
+                        next_start: Some(next.span().start),
+                        floor,
+                    };
+                }
+            }
+        }
+        if let Some(memo) = self.statement_gap_memo.get()
+            && core::ptr::eq(memo.slots, slots.as_ptr())
+            && memo.len == slots.len()
+            && memo.from <= index
+            && index < memo.next
+        {
+            #[cfg(debug_assertions)]
+            {
+                let (walked, next) = StatementGap::walk(self.view, stmt, slots, index);
+                debug_assert!(
+                    next == memo.next
+                        && walked.next_start == memo.gap.next_start
+                        && walked.floor == memo.gap.floor,
+                    "statement gap memo disagrees with the walk at slot {index}"
+                );
+            }
+            return memo.gap;
+        }
+        let (gap, next) = StatementGap::walk(self.view, stmt, slots, index);
+        self.statement_gap_memo.set(Some(StatementGapMemo {
+            slots: slots.as_ptr(),
+            len: slots.len(),
+            from: index,
+            next,
+            gap,
+        }));
+        gap
     }
 }
 

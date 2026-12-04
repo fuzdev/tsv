@@ -754,6 +754,21 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["class A { a = 1; ", "/* c */ ", "b = 2; }", "", "\n"],
         ),
+        // a run of dropped `;`s, each asking where the next PRINTED statement starts: the
+        // answer is the run's, so no `;` may re-walk the rest of the run — a switch
+        // consequent asks for every `;`, a block only for one carrying a comment
+        hand(
+            "flat_ts_switch_empty_statement_run",
+            Ts,
+            Flat,
+            ["switch (x) {\ncase 1:\na();", ";", "\nb();", "", "\n}\n"],
+        ),
+        hand(
+            "flat_ts_block_commented_empty_statement_run",
+            Ts,
+            Flat,
+            ["{\na(); ", "/* c */ ; ", "\nb();", "", "\n}\n"],
+        ),
         // sibling `<` / `<<` operands, each asking whether a type-argument list opens there:
         // its close scan must not re-walk the rest of the enclosing list from every sibling
         hand(

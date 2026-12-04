@@ -1000,6 +1000,9 @@ pub(crate) struct Printer<'a> {
     /// comment inside a walked chain has the same answer, so a run of `n` glued comments
     /// asked one by one walks it once rather than `n` times (quadratic in the run).
     pub(in crate::printer) leads_memo: Cell<Option<comments::LeadsMemo>>,
+    /// The last run of dropped `;`s [`Self::statement_gap`] walked
+    /// ([`analysis::StatementGapMemo`]).
+    pub(in crate::printer) statement_gap_memo: Cell<Option<analysis::StatementGapMemo>>,
 }
 
 impl<'a> Printer<'a> {
@@ -1098,6 +1101,7 @@ impl<'a> Printer<'a> {
             has_relational_chain_walks: Cell::new(false),
             comment_free_gap,
             leads_memo: Cell::new(None),
+            statement_gap_memo: Cell::new(None),
         }
     }
 
