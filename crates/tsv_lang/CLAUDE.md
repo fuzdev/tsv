@@ -106,7 +106,7 @@ arena_print_doc*()           — render doc tree to formatted string
 
 **Rendering variants** (the `_resolved_*_into` forms are the production seam):
 
-- `arena_print_doc()` — standard (column 0, no source: for docs with no `SourceSpan`)
+- `arena_print_doc()` — test-only (`#[cfg(test)]`): column 0, no source, for docs with no `SourceSpan`
 - `arena_print_doc_with_indent_resolved_into()` — source-resolved render into a caller-provided buffer (full control)
 - `arena_print_doc_with_indent_resolved_preserve_whitespace_into()` — same, preserving last-line whitespace (HTML pre/textarea)
 - `arena_print_css_doc_into()` — the CSS printer's: the preserve-whitespace entry whose line-break trims also spare a literal escape's whitespace payload (`b\ ` before a break — `RenderConfig::keeps_escaped_whitespace`; trimmed, the `\` would sit before the newline, no escape at all); every other language's breaks trim as prettier's `trim()`

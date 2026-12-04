@@ -592,7 +592,10 @@ fn flush_suffix_ahead_of_multiline_text(
 // Public API
 //
 
-/// Convert an arena doc tree to a formatted string (starting at column 0).
+/// Convert an arena doc tree to a formatted string (starting at column 0). Test-only: no
+/// `SourceSpan` leaf resolves without a source, so production renders through the
+/// `*_resolved_into` forms.
+#[cfg(test)]
 pub fn arena_print_doc(arena: &DocArena, doc: DocId) -> String {
     arena_print_doc_with_indent_and_render(arena, doc, 0, 0, &RenderConfig::default())
 }
@@ -768,8 +771,10 @@ fn render_untrimmed_into(
 
 /// Test-only entry point: render with explicit width/indent overrides.
 ///
-/// Production callers should use [`arena_print_doc`] (which uses
-/// [`crate::PRINT_WIDTH`] / [`crate::TAB_WIDTH`] / [`crate::INDENT`]).
+/// Production callers render through the `*_resolved_into` forms
+/// ([`arena_print_doc_with_indent_resolved_into`] and its siblings), which use
+/// [`crate::PRINT_WIDTH`] / [`crate::TAB_WIDTH`] / [`crate::INDENT`].
+#[cfg(test)]
 pub(crate) fn arena_print_doc_with_indent_and_render(
     arena: &DocArena,
     doc: DocId,
