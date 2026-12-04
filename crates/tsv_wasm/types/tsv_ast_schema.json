@@ -258,14 +258,7 @@
 					"type": "Program",
 					"interface": "Program",
 					"extends": ["AcornCommentAttachment"],
-					"doc": [
-						"Acorn `Program` node — root of a TypeScript/JS source file.",
-						"",
-						"When the source is a Svelte `<script>` block (non-`lang=\"ts\"`), some",
-						"import/export fields take vanilla acorn's shape, as Svelte's parser emits",
-						"it (notably `importKind`/`exportKind` may be omitted). The resulting shape is a",
-						"subset of this interface; no extra fields are added."
-					],
+					"doc": ["Acorn `Program` node — root of a TypeScript/JS source file."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -971,39 +964,19 @@
 						{
 							"key": "phase",
 							"kind": "string",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
+							"nullable": true,
 							"string": "keyword",
 							"values": ["source", "defer"],
 							"doc": [
-								"Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; omitted otherwise."
-							]
-						},
-						{
-							"key": "arguments",
-							"kind": "list",
-							"ts": "Expression[]",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
-							"doc": [
-								"The second argument, acorn-typescript's spelling: a single-element array.",
-								"Omitted from JSON when there is no second argument, and absent entirely",
-								"under vanilla acorn, which spells it `options`."
+								"Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; `null` otherwise."
 							]
 						},
 						{
 							"key": "options",
 							"kind": "child",
 							"ts": "Expression | null",
-							"presence": "absent",
-							"vanilla_acorn": "always",
 							"nullable": true,
-							"doc": [
-								"The second argument, vanilla acorn's ESTree spelling (a Svelte",
-								"non-`lang=\"ts\"` component): always present there, `null` when there is no",
-								"second argument. Absent under acorn-typescript, which spells it",
-								"`arguments`."
-							]
+							"doc": ["The second argument (ESTree's `options`): `null` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2263,10 +2236,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "declaration", "kind": "child", "ts": "Statement | null", "nullable": true},
 						{"key": "specifiers", "kind": "list", "ts": "ExportSpecifier[]"},
@@ -2275,11 +2246,7 @@
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context; omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2293,14 +2260,7 @@
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{
-							"key": "exportKind",
-							"kind": "string",
-							"vanilla_acorn": "absent",
-							"string": "keyword",
-							"values": ["value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context."]
-						},
+						{"key": "exportKind", "kind": "string", "string": "keyword", "values": ["value"]},
 						{"key": "declaration", "kind": "child", "ts": "ExportDefaultValue"},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2337,10 +2297,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "exported", "kind": "child", "ts": "ModuleExportName | null", "nullable": true},
 						{"key": "source", "kind": "child", "ts": "Literal"},
@@ -2348,11 +2306,7 @@
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context; omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2400,10 +2354,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2420,20 +2372,17 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{
 							"key": "phase",
 							"kind": "string",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
+							"nullable": true,
 							"string": "keyword",
 							"values": ["source", "defer"],
 							"doc": [
-								"Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise."
+								"Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; `null` otherwise."
 							]
 						},
 						{"key": "specifiers", "kind": "list", "ts": "ImportDeclarationSpecifier[]"},
@@ -2442,11 +2391,7 @@
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context (even when empty); omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2484,10 +2429,8 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}

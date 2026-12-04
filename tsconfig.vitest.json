@@ -56,6 +56,7 @@
 		"benches/js/lib/locations_probe_test.ts",
 		"benches/js/lib/loc_tolerance_test.ts",
 		"benches/js/lib/napi_test.ts",
+		"benches/js/lib/oracle_dialect_test.ts",
 		"benches/js/lib/parse_diff_test.ts",
 		"benches/js/lib/parse_divergences_test.ts",
 		"benches/js/lib/perf_omit_test.ts",

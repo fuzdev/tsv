@@ -398,7 +398,9 @@ signatures with every bug intact).
 Method: ASTs are **raw-diffed with no pre-diff normalization**; diffs are classified
 against the documented divergences (`docs/conformance_svelte.md`) at the reporting
 layer only, so a bug in our own divergence reasoning surfaces as an undocumented
-group instead of being silently absorbed. The canonical AST is serialized exactly
+group instead of being silently absorbed. The one pre-diff step is no divergence: the
+oracle's module dialect is read as tsv's one import/export shape (`lib/oracle_dialect.ts`,
+`docs/conformance_svelte.md` §Module dialect). The canonical AST is serialized exactly
 like the fixture sidecar (JSON round-trip, BigInt → string) so corpus and fixture
 semantics match. Every difference is classified; the per-file cap
 (`MAX_DIFFS_PER_FILE`) bounds only what a file KEEPS, per class, so documented entries
@@ -1788,6 +1790,9 @@ benches/js/
     ├── oxc.ts             # OXC native wrappers (oxc-parser + oxfmt)
     ├── oxc_raw.ts         # oxc-parser over raw transfer (`oxc-parser-raw`; native only, eager, byte-graded vs `oxc-parser`)
     ├── oxc_wasm.ts        # OXC WASM wrapper (oxc-parser via wasm32-wasi; per-runtime entry)
+    ├── oracle_dialect.ts  # The oracles' two module dialects read as tsv's one import/export shape —
+    │                      # the compare-time normalizer `diff_asts` and `check:ast-types` apply
+    │                      # (twin of tsv_debug's `oracle_dialect`; unit-tested by oracle_dialect_test.ts)
     ├── parse_diff.ts      # The parse-comparison diff engine (`diff_asts`): raw deep diff, then
     │                      # classification at the reporting layer (shared by corpus_compare_parse
     │                      # and fixtures_gate; node-modules-free, unit-tested by parse_diff_test.ts)

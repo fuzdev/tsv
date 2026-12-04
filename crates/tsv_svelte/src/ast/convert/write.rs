@@ -139,7 +139,7 @@ use super::comment_attachment::{
     attach_expression_list, attach_script, attach_statement, grouping_parens_around,
     is_template_comment, pattern_comment_window,
 };
-use super::special::{component_is_typescript, find_option};
+use super::special::find_option;
 use super::{
     write_array, write_attribute_header, write_css_children, write_css_comments,
     write_custom_element_field, write_element_header, write_element_name_field,
@@ -190,9 +190,6 @@ macro_rules! document_ctx {
             css: $parsed.view.css(),
             snippet_wire_parameters: $parsed.view.wire_params($root.snippet_wire_parameters),
             comments: &$comments,
-            // Component-global: `lang="ts"` on any script makes *every* script emit the
-            // acorn-typescript wire shape (Svelte's single `this.ts` flag).
-            component_is_ts: component_is_typescript($parsed.view, $root, $source),
         };
     };
 }
@@ -260,12 +257,6 @@ pub(super) struct Ctx<'a> {
     /// Template comments, sorted by position (empty on the common no-comment
     /// template — the whole spine then fuses).
     pub(super) comments: &'a [&'a Comment],
-    /// Whether the component parses as TypeScript (component-global, from the first
-    /// lang-bearing `<script>` — see `component_is_typescript`). Selects the parser variant
-    /// every embedded writer reads (`EmbedWriter::vanilla_acorn`, via `Ctx::embed`), so a
-    /// plain `<script>` beside a `lang="ts"` sibling still emits the acorn-typescript
-    /// import/export shape.
-    pub(super) component_is_ts: bool,
 }
 
 impl<'a> Ctx<'a> {
@@ -288,14 +279,9 @@ impl<'a> Ctx<'a> {
             .map(|i| self.view.exprs(wire[i].parameters))
     }
 
-    /// The shared inputs for an embedded `tsv_ts` writer — this document's `source`,
-    /// positions and parser variant, plus the per-call comment `mode`.
-    ///
-    /// Every embedded emission funnels through here — each `<script>`'s `Program`
-    /// and every expression island — which is what makes the parser variant reach
-    /// them: it is component-global, so a `<script>`, a `{expr}` tag, an attribute
-    /// or directive value, a `{@const}` and a `{#snippet}` body all carry vanilla
-    /// acorn's wire quirks in a non-TS component.
+    /// The shared inputs for an embedded `tsv_ts` writer — this document's `source` and
+    /// positions, plus the per-call comment `mode`. Every embedded emission funnels through
+    /// here — each `<script>`'s `Program` and every expression island.
     #[inline]
     pub(super) fn embed(&self, mode: CommentMode<'a>) -> EmbedWriter<'a> {
         EmbedWriter {
@@ -303,7 +289,6 @@ impl<'a> Ctx<'a> {
             positions: self.positions,
             view: self.view,
             comments: mode,
-            vanilla_acorn: !self.component_is_ts,
             // Only `embed_pattern` fills this: a block pattern is the one island that
             // can be two parses.
             annotation_comments: CommentMode::Off,
@@ -1785,15 +1770,10 @@ fn write_style_sheet(
     raw!(w, "}}");
 }
 
-/// A `<script>` block. `content` always fuses via `write_program_embedded`; the
-/// parser variant and (when needed) the island's online comment attach handle the
-/// acorn quirks:
+/// A `<script>` block. `content` always fuses via `write_program_embedded`, in the one
+/// module shape every document takes, `lang="ts"` or not; when needed the island's online
+/// comment attach handles the acorn quirks:
 ///
-/// - **Parser variant**: component-global (Svelte's single `this.ts`), read through
-///   `Ctx::embed` like every expression island's — a TS component emits acorn-typescript's
-///   wire for *every* script, a non-TS one vanilla acorn's (omit
-///   `importKind`/`exportKind="value"`, always emit `attributes`, and the expression
-///   quirks — see `Ctx::vanilla_acorn` in `tsv_ts`).
 /// - **Comments**: a script whose `Program` carries comments (its own or a
 ///   preceding HTML comment) runs acorn's leading/trailing attach online off this
 ///   emit (`attach_script`); the common comment-free case fuses without one.

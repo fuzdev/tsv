@@ -130,14 +130,7 @@ export interface PrivateIdentifier {
 	name: string;
 }
 
-/**
- * Acorn `Program` node — root of a TypeScript/JS source file.
- *
- * When the source is a Svelte `<script>` block (non-`lang="ts"`), some
- * import/export fields take vanilla acorn's shape, as Svelte's parser emits
- * it (notably `importKind`/`exportKind` may be omitted). The resulting shape is a
- * subset of this interface; no extra fields are added.
- */
+/** Acorn `Program` node — root of a TypeScript/JS source file. */
 export interface Program extends AcornCommentAttachment {
 	type: 'Program';
 	start: number;
@@ -575,21 +568,10 @@ export interface ImportExpression {
 	end: number;
 	loc?: SourceLocation;
 	source: Expression;
-	/** Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; omitted otherwise. */
-	phase?: 'source' | 'defer';
-	/**
-	 * The second argument, acorn-typescript's spelling: a single-element array.
-	 * Omitted from JSON when there is no second argument, and absent entirely
-	 * under vanilla acorn, which spells it `options`.
-	 */
-	arguments?: Expression[];
-	/**
-	 * The second argument, vanilla acorn's ESTree spelling (a Svelte
-	 * non-`lang="ts"` component): always present there, `null` when there is no
-	 * second argument. Absent under acorn-typescript, which spells it
-	 * `arguments`.
-	 */
-	options?: Expression | null;
+	/** Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; `null` otherwise. */
+	phase: 'source' | 'defer' | null;
+	/** The second argument (ESTree's `options`): `null` when there is none. */
+	options: Expression | null;
 }
 
 /** `import.meta` or `new.target`. */
@@ -1167,13 +1149,12 @@ export interface ExportNamedDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: 'type' | 'value';
+	exportKind: 'type' | 'value';
 	declaration: Statement | null;
 	specifiers: ExportSpecifier[];
 	source: Literal | null;
-	/** Present in Svelte non-`lang="ts"` context; omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
 export interface ExportDefaultDeclaration {
@@ -1181,8 +1162,7 @@ export interface ExportDefaultDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context. */
-	exportKind?: 'value';
+	exportKind: 'value';
 	declaration: ExportDefaultValue;
 }
 
@@ -1202,12 +1182,11 @@ export interface ExportAllDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: 'type' | 'value';
+	exportKind: 'type' | 'value';
 	exported: ModuleExportName | null;
 	source: Literal;
-	/** Present in Svelte non-`lang="ts"` context; omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
 /** `export = value;`. */
@@ -1235,8 +1214,7 @@ export interface ExportSpecifier extends AcornCommentAttachment {
 	loc?: SourceLocation;
 	local: ModuleExportName;
 	exported: ModuleExportName;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: 'type' | 'value';
+	exportKind: 'type' | 'value';
 }
 
 export interface ImportDeclaration {
@@ -1244,14 +1222,13 @@ export interface ImportDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: 'type' | 'value';
-	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise. */
-	phase?: 'source' | 'defer';
+	importKind: 'type' | 'value';
+	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; `null` otherwise. */
+	phase: 'source' | 'defer' | null;
 	specifiers: ImportDeclarationSpecifier[];
 	source: Literal;
-	/** Present in Svelte non-`lang="ts"` context (even when empty); omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
 export type ImportDeclarationSpecifier =
@@ -1272,8 +1249,7 @@ export interface ImportSpecifier extends AcornCommentAttachment {
 	loc?: SourceLocation;
 	imported: ModuleExportName;
 	local: Identifier;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: 'type' | 'value';
+	importKind: 'type' | 'value';
 }
 
 export interface ImportNamespaceSpecifier extends AcornCommentAttachment {

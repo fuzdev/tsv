@@ -477,7 +477,6 @@ fn assert_slice_parse_builds_island(
             positions: tables.positions(),
             view,
             comments: CommentMode::Off,
-            vanilla_acorn: false,
             annotation_comments: CommentMode::Off,
         };
         write_expression_embedded(&mut w, view.expr(expr), env);

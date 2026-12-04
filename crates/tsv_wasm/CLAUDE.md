@@ -869,10 +869,11 @@ by the acorn interfaces that positions reference directly by name
 (`Identifier`, `Property`, `BlockStatement`, `SwitchCase`, …) — the entry's `extends`. A new
 acorn node reachable only by name needs the `extends`; the gate is what says so.
 
-The acorn-typescript vs vanilla-acorn deltas the writer emits (`Ctx::vanilla_acorn`) are each
-field's `vanilla_acorn` presence, and so is a TypeScript-only field's `absent` there: the
-presence a canonical-accepted vanilla component can show, which tsv's permissive parser can
-exceed.
+The writer emits one module shape in every document; the canonical parsers' two dialects of it
+(acorn-typescript's, vanilla acorn's in a non-`lang="ts"` component) are read as that shape at
+compare time, never stated in the table ([../../docs/conformance_svelte.md §Module dialect](../../docs/conformance_svelte.md#module-dialect)).
+A field's `vanilla_acorn` presence is a TypeScript-only field's `absent` there: the presence a
+canonical-accepted vanilla component can show, which tsv's permissive parser can exceed.
 
 ## Files
 

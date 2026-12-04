@@ -32,8 +32,9 @@ pub(super) const STRUCTURE_RULE_COUNT: usize = 24;
 /// S14: `expected_ours.json` MUST be in svelte divergence dirs
 /// S15: `expected_svelte.json` MUST be in svelte divergence dirs
 /// S16: Svelte divergence dirs CANNOT have `expected.json`
-/// S17: `expected_ours.json` and `expected_svelte.json` must differ as values (key order is
-///      tsv's own, so two ASTs that differ only in it are no divergence)
+/// S17: `expected_ours.json` and `expected_svelte.json` must differ as values (key order and
+///      the module dialect are tsv's own, so two ASTs that differ only in them are no
+///      divergence — `oracle_dialect`)
 /// S18: `prettier_nonconvergent.txt` requires a prettier divergence dir and CANNOT
 ///      coexist with prettier-claim files (`output_prettier.*`, `unformatted_*`,
 ///      `unformatted_prettier_*`, `prettier_variant_*`, `variant_*`, `divergent_variant_*`,
@@ -191,17 +192,21 @@ pub(super) fn validate_fixture_structure(
         }
 
         // S17: expected_ours.json and expected_svelte.json must differ as values — key order
-        // is tsv's own, so a pair equal but for it is no divergence and the pattern is pointless
+        // is tsv's own, and so is the module dialect (the oracle's normalized), so a pair equal
+        // but for either is no divergence and the pattern is pointless
         let expected_ours_content = read_file(&expected_ours_path)?;
         let expected_svelte_content = read_file(&expected_svelte_path)?;
         let same = expected_ours_content == expected_svelte_content
-            || matches!(
-                (
-                    crate::json::from_str::<serde_json::Value>(&expected_ours_content),
-                    crate::json::from_str::<serde_json::Value>(&expected_svelte_content),
-                ),
-                (Ok(ours), Ok(svelte)) if ours == svelte
-            );
+            || match (
+                crate::json::from_str::<serde_json::Value>(&expected_ours_content),
+                crate::json::from_str::<serde_json::Value>(&expected_svelte_content),
+            ) {
+                (Ok(ours), Ok(mut svelte)) => {
+                    crate::oracle_dialect::normalize_oracle_dialect(&mut svelte);
+                    ours == svelte
+                }
+                _ => false,
+            };
         if same {
             return Err(
                 "expected_ours.json and expected_svelte.json are the same AST (key order aside).\n\

@@ -93,6 +93,7 @@
 					},
 					"specifiers": [],
 					"source": null,
+					"attributes": [],
 					"leadingComments": [
 						{
 							"type": "Line",
@@ -168,7 +169,8 @@
 						"declare": true
 					},
 					"specifiers": [],
-					"source": null
+					"source": null,
+					"attributes": []
 				}
 			],
 			"sourceType": "module"

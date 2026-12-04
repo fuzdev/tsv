@@ -539,22 +539,12 @@ fn write_expression_full_dispatch(
             keyed!(w, "ImportExpression", ",\"source\":");
             write_expression(w, ctx.view.expr(import_expr.source), ctx);
             phase_keyword!(w, import_expr.phase, "ImportExpression", ",\"phase\":");
-            // The two parser variants spell the second argument differently, and
-            // each spells it exclusively. Vanilla acorn (a Svelte non-`lang="ts"`
-            // script) is ESTree: the argument IS `options`, always emitted and
-            // `null` when absent, with no `arguments` field. acorn-typescript uses
-            // its own dialect instead: a single-element `arguments` array,
-            // skip-if-empty, with no `options` field.
-            if ctx.vanilla_acorn {
-                raw!(w, "ImportExpression", ",\"options\":");
-                match &import_expr.options {
-                    Some(opts) => write_expression(w, ctx.view.expr(*opts), ctx),
-                    None => raw!(w, "null"),
-                }
-            } else if let Some(opts) = ctx.view.opt_expr(import_expr.options) {
-                raw!(w, "ImportExpression", ",\"arguments\":[");
-                write_expression(w, opts, ctx);
-                raw!(w, "]");
+            // The second argument is ESTree's `options`, always emitted and `null` when
+            // absent (acorn-typescript's own `arguments` array is read as it at compare time).
+            raw!(w, "ImportExpression", ",\"options\":");
+            match &import_expr.options {
+                Some(opts) => write_expression(w, ctx.view.expr(*opts), ctx),
+                None => raw!(w, "null"),
             }
             close_node(w, "ImportExpression", expr.span, ctx);
         }

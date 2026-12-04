@@ -42,7 +42,7 @@ import {
 export const TAPE_FORMAT_VERSION = 2;
 
 /** The hash of the schema and shape list this decoder was generated from. */
-export const SHAPES_HASH = 0xde85cc32;
+export const SHAPES_HASH = 0x0153e4c1;
 
 /** The tape's magic, the header's first word: what says the bytes are a tape at all. */
 export const TAPE_MAGIC = 0x54565354;
@@ -88,7 +88,7 @@ let hosts = null;
 
 /** The keyword vocabularies, indexed by a keyword field's word. */
 const KW = JSON.parse(
-	'[["script","module"],["var","let","const","using","await using"],["-","+","!","~","typeof","void","delete"],["++","--"],["==","!=","===","!==","<","<=",">",">=","<<",">>",">>>","+","-","*","/","%","**","|","^","&","in","instanceof"],["||","&&","??"],["source","defer"],["=","+=","-=","*=","/=","%=","**=","<<=",">>=",">>>=","|=","^=","&=","||=","&&=","??="],["init","get","set"],["public","private","protected"],["constructor","method","get","set"],["type","value"],["value"],["method","get","set"],["keyof","unique","readonly"],[" ",">","+","~","||"],["default","module"],["const"]]'
+	'[["script","module"],["var","let","const","using","await using"],["-","+","!","~","typeof","void","delete"],["++","--"],["==","!=","===","!==","<","<=",">",">=","<<",">>",">>>","+","-","*","/","%","**","|","^","&","in","instanceof"],["||","&&","??"],["=","+=","-=","*=","/=","%=","**=","<<=",">>=",">>>=","|=","^=","&=","||=","&&=","??="],["init","get","set"],["public","private","protected"],["constructor","method","get","set"],["type","value"],["value"],["method","get","set"],["keyof","unique","readonly"],[" ",">","+","~","||"],["default","module"],["const"]]'
 );
 const K0 = KW[0];
 const K1 = KW[1];
@@ -107,34 +107,33 @@ const K13 = KW[13];
 const K14 = KW[14];
 const K15 = KW[15];
 const K16 = KW[16];
-const K17 = KW[17];
 /** Per tape entry: its `type` (`null` when it has none). */
 const ENTRY_TYPE = JSON.parse(
 	'[null,null,"Line","Block","Line","Decorator","Literal","Identifier","PrivateIdentifier","Program","ExpressionStatement","BlockStatement","FunctionDeclaration","ReturnStatement","IfStatement","ForStatement","ForInStatement","ForOfStatement","WhileStatement","DoWhileStatement","WithStatement","SwitchStatement","SwitchCase","TryStatement","CatchClause","ThrowStatement","BreakStatement","ContinueStatement","LabeledStatement","EmptyStatement","DebuggerStatement","VariableDeclaration","VariableDeclarator","ObjectExpression","ArrayExpression","UnaryExpression","UpdateExpression","BinaryExpression","LogicalExpression","CallExpression","NewExpression","ImportExpression","MetaProperty","MemberExpression","ChainExpression","ConditionalExpression","ArrowFunctionExpression","SpreadElement","TemplateLiteral","TemplateElement",null,"TaggedTemplateExpression","AwaitExpression","YieldExpression","SequenceExpression","ParenthesizedExpression","Literal",null,"ThisExpression","Super","AssignmentExpression","Property","TSTypeAssertion","TSAsExpression","TSSatisfiesExpression","TSInstantiationExpression","TSNonNullExpression","ClassDeclaration","ClassExpression","ClassBody","StaticBlock","MethodDefinition","TSDeclareMethod","PropertyDefinition","FunctionExpression","TSExpressionWithTypeArguments","TSParameterProperty","ObjectPattern","ArrayPattern","AssignmentPattern","RestElement","TSInterfaceDeclaration","TSDeclareFunction","TSEnumDeclaration","TSEnumMember","TSModuleDeclaration","TSModuleBlock","ExportNamedDeclaration","ExportDefaultDeclaration","ExportAllDeclaration","TSExportAssignment","TSNamespaceExportDeclaration","ExportSpecifier","ImportDeclaration","ImportDefaultSpecifier","ImportSpecifier","ImportNamespaceSpecifier","ImportAttribute","TSImportEqualsDeclaration","TSExternalModuleReference","TSTypeAnnotation","TSTypeAnnotation","TSArrayType","TSIndexedAccessType","TSNumberKeyword","TSStringKeyword","TSBooleanKeyword","TSAnyKeyword","TSVoidKeyword","TSUndefinedKeyword","TSNullKeyword","TSNeverKeyword","TSUnknownKeyword","TSObjectKeyword","TSSymbolKeyword","TSBigIntKeyword","TSTypeAliasDeclaration","TSLiteralType","TSQualifiedName","TSTypeParameterInstantiation","TSTypeParameterDeclaration",null,"TSTypeParameter","TSInterfaceBody","TSPropertySignature","TSMethodSignature","TSCallSignatureDeclaration","TSConstructSignatureDeclaration","TSIndexSignature","TSUnionType","TSIntersectionType","TSTypeReference","TSTypeLiteral","TSFunctionType","TSConstructorType","TSTupleType","TSRestType","TSOptionalType","TSNamedTupleMember","TSInferType","TSThisType","TSParenthesizedType","TSTypePredicate","TSConditionalType","TSMappedType","TSTypeOperator","TSImportType","TSTypeQuery","StyleSheet","StyleSheetFile","CSSComment",null,"Atrule","AttributeSelector","Block","ClassSelector","Combinator","ComplexSelector","Declaration","IdSelector","NestingSelector","Nth","Percentage","PseudoClassSelector","PseudoElementSelector","RelativeSelector","Rule","SelectorList","TypeSelector",null,null,null,null,null,"Root","Fragment","Comment","Component","RegularElement","SvelteHead","SvelteWindow","SvelteBody","SvelteDocument","SvelteElement","SvelteComponent","SvelteSelf","SlotElement","SvelteFragment","SvelteBoundary","TitleElement","Literal",null,"Attribute","AttachTag","SpreadAttribute","OnDirective","BindDirective","ClassDirective","Identifier","StyleDirective","UseDirective","TransitionDirective","AnimateDirective","LetDirective","Text","ExpressionTag","Script","IfBlock","EachBlock","AwaitBlock","KeyBlock","SnippetBlock","HtmlTag","ConstTag","VariableDeclaration","VariableDeclarator","DeclarationTag","DebugTag","RenderTag"]'
 );
 /** Per tape entry: its keys, in wire order. */
 const ENTRY_KEYS = JSON.parse(
-	'[["line","column","character"],["start","end"],["type","value","start","end"],["type","value","start","end"],["type","value"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","bigint","leadingComments","trailingComments"],["type","start","end","name","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","name","leadingComments","trailingComments"],["type","start","end","body","sourceType","trailingComments","leadingComments"],["type","start","end","expression","directive","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","init","test","update","body","leadingComments","trailingComments"],["type","start","end","left","right","body","leadingComments","trailingComments"],["type","start","end","await","left","right","body","leadingComments","trailingComments"],["type","start","end","test","body","leadingComments","trailingComments"],["type","start","end","body","test","leadingComments","trailingComments"],["type","start","end","object","body","leadingComments","trailingComments"],["type","start","end","discriminant","cases","leadingComments","trailingComments"],["type","start","end","consequent","test","leadingComments","trailingComments"],["type","start","end","block","handler","finalizer","leadingComments","trailingComments"],["type","start","end","param","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","body","label","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","declare","declarations","kind","leadingComments","trailingComments"],["type","start","end","id","definite","init","leadingComments","trailingComments"],["type","start","end","properties","leadingComments","trailingComments"],["type","start","end","elements","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","callee","arguments","typeArguments","optional","leadingComments","trailingComments"],["type","start","end","callee","typeArguments","arguments","leadingComments","trailingComments"],["type","start","end","source","phase","arguments","options","leadingComments","trailingComments"],["type","start","end","meta","property","leadingComments","trailingComments"],["type","start","end","object","property","computed","optional","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","returnType","id","expression","generator","async","params","body","typeParameters","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","expressions","quasis","leadingComments","trailingComments"],["type","start","end","value","tail","leadingComments","trailingComments"],["raw","cooked"],["type","start","end","tag","quasi","typeArguments","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","delegate","argument","leadingComments","trailingComments"],["type","start","end","expressions","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","regex","leadingComments","trailingComments"],["pattern","flags"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","operator","left","right","leadingComments","trailingComments"],["type","start","end","method","shorthand","computed","key","value","kind","leadingComments","trailingComments"],["type","start","end","typeAnnotation","expression","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeArguments","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","declare","abstract","decorators","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","decorators","abstract","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","body","decorators","leadingComments","trailingComments"],["type","start","end","abstract","accessibility","override","static","computed","key","optional","kind","typeParameters","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","params","returnType","leadingComments","trailingComments"],["type","start","end","declare","abstract","accessor","accessibility","readonly","override","static","computed","key","optional","definite","typeAnnotation","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","expression","typeParameters","leadingComments","trailingComments"],["type","start","end","accessibility","readonly","override","parameter","leadingComments","trailingComments"],["type","start","end","properties","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","elements","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","left","right","decorators","leadingComments","trailingComments"],["type","start","end","argument","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","declare","id","typeParameters","extends","body","leadingComments","trailingComments"],["type","start","end","declare","id","expression","generator","async","typeParameters","params","returnType","leadingComments","trailingComments"],["type","start","end","const","declare","id","members","leadingComments","trailingComments"],["type","start","end","id","initializer","leadingComments","trailingComments"],["type","start","end","global","id","body","declare","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","leadingComments","trailingComments"],["type","start","end","exportKind","exported","source","attributes","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","id","leadingComments","trailingComments"],["type","start","end","local","exported","exportKind","leadingComments","trailingComments"],["type","start","end","importKind","phase","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","imported","local","importKind","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","key","value","leadingComments","trailingComments"],["type","start","end","importKind","isExport","id","moduleReference","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","typeAnnotation"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementType","leadingComments","trailingComments"],["type","start","end","objectType","indexType","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","id","typeParameters","typeAnnotation","declare","leadingComments","trailingComments"],["type","start","end","literal","leadingComments","trailingComments"],["type","start","end","left","right","leadingComments","trailingComments"],["type","start","end","params","leadingComments","trailingComments"],["type","start","end","params","extra","leadingComments","trailingComments"],["trailingComma"],["type","start","end","const","in","out","name","constraint","default","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeParameters","parameters","typeAnnotation","kind","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","static","readonly","parameters","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","typeName","typeArguments","leadingComments","trailingComments"],["type","start","end","members","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","abstract","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementTypes","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","label","optional","elementType","leadingComments","trailingComments"],["type","start","end","typeParameter","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","parameterName","typeAnnotation","asserts","leadingComments","trailingComments"],["type","start","end","checkType","extendsType","trueType","falseType","leadingComments","trailingComments"],["type","start","end","readonly","typeParameter","nameType","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","operator","typeAnnotation","leadingComments","trailingComments"],["type","start","end","argument","options","qualifier","typeArguments","leadingComments","trailingComments"],["type","start","end","exprName","typeArguments","leadingComments","trailingComments"],["type","start","end","attributes","children","comments","content"],["type","start","end","children","comments"],["type","value","start","end","position"],["start","end","styles","comment"],["type","start","end","name","prelude","block"],["type","start","end","name","matcher","value","flags","namespace"],["type","start","end","children"],["type","name","start","end"],["type","name","start","end"],["type","start","end","children","metadata"],["type","start","end","property","value"],["type","name","start","end"],["type","name","start","end"],["type","value","start","end","selector"],["type","value","start","end"],["type","name","args","start","end"],["type","name","start","end","args"],["type","combinator","selectors","start","end","metadata"],["type","prelude","block","start","end","metadata"],["type","start","end","children"],["type","name","namespace","start","end"],["parent_rule","has_local_selectors","has_global_selectors","is_global_block"],["rule","is_global","used"],["is_global","is_global_like","scoped"],["start","end"],["line","column","character"],["css","js","start","end","type","fragment","options","comments","module","instance"],["type","nodes"],["type","start","end","data"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment","tag"],["type","start","end","name","attributes","fragment","expression"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","value","raw"],["start","end","attributes","runes","immutable","css","accessors","preserveWhitespace","namespace","customElement"],["type","start","end","name","value"],["type","start","end","expression"],["type","start","end","expression"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","name"],["start","end","type","name","modifiers","value"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers","intro","outro"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","raw","data"],["type","start","end","expression"],["type","start","end","context","content","attributes"],["type","elseif","start","end","test","consequent","alternate"],["type","start","end","expression","body","context","index","key","fallback"],["type","start","end","expression","value","error","pending","then","catch"],["type","start","end","expression","fragment"],["type","start","end","expression","typeParams","parameters","body"],["type","start","end","expression"],["type","start","end","declaration"],["type","start","end","declarations","kind"],["type","start","end","id","init"],["type","start","end","declaration"],["type","start","end","identifiers"],["type","start","end","expression"]]'
+	'[["line","column","character"],["start","end"],["type","value","start","end"],["type","value","start","end"],["type","value"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","bigint","leadingComments","trailingComments"],["type","start","end","name","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","name","leadingComments","trailingComments"],["type","start","end","body","sourceType","trailingComments","leadingComments"],["type","start","end","expression","directive","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","init","test","update","body","leadingComments","trailingComments"],["type","start","end","left","right","body","leadingComments","trailingComments"],["type","start","end","await","left","right","body","leadingComments","trailingComments"],["type","start","end","test","body","leadingComments","trailingComments"],["type","start","end","body","test","leadingComments","trailingComments"],["type","start","end","object","body","leadingComments","trailingComments"],["type","start","end","discriminant","cases","leadingComments","trailingComments"],["type","start","end","consequent","test","leadingComments","trailingComments"],["type","start","end","block","handler","finalizer","leadingComments","trailingComments"],["type","start","end","param","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","body","label","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","declare","declarations","kind","leadingComments","trailingComments"],["type","start","end","id","definite","init","leadingComments","trailingComments"],["type","start","end","properties","leadingComments","trailingComments"],["type","start","end","elements","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","callee","arguments","typeArguments","optional","leadingComments","trailingComments"],["type","start","end","callee","typeArguments","arguments","leadingComments","trailingComments"],["type","start","end","source","phase","options","leadingComments","trailingComments"],["type","start","end","meta","property","leadingComments","trailingComments"],["type","start","end","object","property","computed","optional","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","returnType","id","expression","generator","async","params","body","typeParameters","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","expressions","quasis","leadingComments","trailingComments"],["type","start","end","value","tail","leadingComments","trailingComments"],["raw","cooked"],["type","start","end","tag","quasi","typeArguments","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","delegate","argument","leadingComments","trailingComments"],["type","start","end","expressions","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","regex","leadingComments","trailingComments"],["pattern","flags"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","operator","left","right","leadingComments","trailingComments"],["type","start","end","method","shorthand","computed","key","value","kind","leadingComments","trailingComments"],["type","start","end","typeAnnotation","expression","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeArguments","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","declare","abstract","decorators","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","decorators","abstract","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","body","decorators","leadingComments","trailingComments"],["type","start","end","abstract","accessibility","override","static","computed","key","optional","kind","typeParameters","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","params","returnType","leadingComments","trailingComments"],["type","start","end","declare","abstract","accessor","accessibility","readonly","override","static","computed","key","optional","definite","typeAnnotation","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","expression","typeParameters","leadingComments","trailingComments"],["type","start","end","accessibility","readonly","override","parameter","leadingComments","trailingComments"],["type","start","end","properties","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","elements","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","left","right","decorators","leadingComments","trailingComments"],["type","start","end","argument","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","declare","id","typeParameters","extends","body","leadingComments","trailingComments"],["type","start","end","declare","id","expression","generator","async","typeParameters","params","returnType","leadingComments","trailingComments"],["type","start","end","const","declare","id","members","leadingComments","trailingComments"],["type","start","end","id","initializer","leadingComments","trailingComments"],["type","start","end","global","id","body","declare","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","leadingComments","trailingComments"],["type","start","end","exportKind","exported","source","attributes","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","id","leadingComments","trailingComments"],["type","start","end","local","exported","exportKind","leadingComments","trailingComments"],["type","start","end","importKind","phase","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","imported","local","importKind","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","key","value","leadingComments","trailingComments"],["type","start","end","importKind","isExport","id","moduleReference","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","typeAnnotation"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementType","leadingComments","trailingComments"],["type","start","end","objectType","indexType","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","id","typeParameters","typeAnnotation","declare","leadingComments","trailingComments"],["type","start","end","literal","leadingComments","trailingComments"],["type","start","end","left","right","leadingComments","trailingComments"],["type","start","end","params","leadingComments","trailingComments"],["type","start","end","params","extra","leadingComments","trailingComments"],["trailingComma"],["type","start","end","const","in","out","name","constraint","default","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeParameters","parameters","typeAnnotation","kind","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","static","readonly","parameters","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","typeName","typeArguments","leadingComments","trailingComments"],["type","start","end","members","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","abstract","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementTypes","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","label","optional","elementType","leadingComments","trailingComments"],["type","start","end","typeParameter","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","parameterName","typeAnnotation","asserts","leadingComments","trailingComments"],["type","start","end","checkType","extendsType","trueType","falseType","leadingComments","trailingComments"],["type","start","end","readonly","typeParameter","nameType","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","operator","typeAnnotation","leadingComments","trailingComments"],["type","start","end","argument","options","qualifier","typeArguments","leadingComments","trailingComments"],["type","start","end","exprName","typeArguments","leadingComments","trailingComments"],["type","start","end","attributes","children","comments","content"],["type","start","end","children","comments"],["type","value","start","end","position"],["start","end","styles","comment"],["type","start","end","name","prelude","block"],["type","start","end","name","matcher","value","flags","namespace"],["type","start","end","children"],["type","name","start","end"],["type","name","start","end"],["type","start","end","children","metadata"],["type","start","end","property","value"],["type","name","start","end"],["type","name","start","end"],["type","value","start","end","selector"],["type","value","start","end"],["type","name","args","start","end"],["type","name","start","end","args"],["type","combinator","selectors","start","end","metadata"],["type","prelude","block","start","end","metadata"],["type","start","end","children"],["type","name","namespace","start","end"],["parent_rule","has_local_selectors","has_global_selectors","is_global_block"],["rule","is_global","used"],["is_global","is_global_like","scoped"],["start","end"],["line","column","character"],["css","js","start","end","type","fragment","options","comments","module","instance"],["type","nodes"],["type","start","end","data"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment","tag"],["type","start","end","name","attributes","fragment","expression"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","value","raw"],["start","end","attributes","runes","immutable","css","accessors","preserveWhitespace","namespace","customElement"],["type","start","end","name","value"],["type","start","end","expression"],["type","start","end","expression"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","name"],["start","end","type","name","modifiers","value"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers","intro","outro"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","raw","data"],["type","start","end","expression"],["type","start","end","context","content","attributes"],["type","elseif","start","end","test","consequent","alternate"],["type","start","end","expression","body","context","index","key","fallback"],["type","start","end","expression","value","error","pending","then","catch"],["type","start","end","expression","fragment"],["type","start","end","expression","typeParams","parameters","body"],["type","start","end","expression"],["type","start","end","declaration"],["type","start","end","declarations","kind"],["type","start","end","id","init"],["type","start","end","declaration"],["type","start","end","identifiers"],["type","start","end","expression"]]'
 );
 /** Per tape entry: each field's encoding (0 type, 1 offset, 2 boolean, 3 number, 4 null, 5 own, 6 keyword, 7 ref, 8 ref_nullable, 9 strings, 10 record, 11 list, 12 value). */
 const ENTRY_ENCODINGS = JSON.parse(
-	'[[3,3,3],[10,10],[0,7,1,1],[0,7,1,1],[0,7],[0,1,1,10,11,11],[0,1,1,12,5,7,11,11],[0,1,1,7,2,10,11,11,11],[0,1,1,7,11,11],[0,1,1,11,6,11,11],[0,1,1,10,7,11,11],[0,1,1,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,2,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11,11],[0,1,1,11,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,2,11,6,11,11],[0,1,1,10,2,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,6,2,10,11,11],[0,1,1,6,2,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,11,10,2,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,6,11,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,2,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,4,2,2,2,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11,11,11],[0,1,1,10,2,11,11],[7,8],[0,1,1,10,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,12,5,10,11,11],[7,7],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,6,10,10,11,11],[0,1,1,2,2,2,10,10,6,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,2,11,10,10,10,10,11,10,11,11],[0,1,1,11,2,10,10,10,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11,11],[0,1,1,2,6,2,2,2,10,2,6,10,10,11,11,11],[0,1,1,4,2,2,2,11,10,11,11],[0,1,1,2,2,2,6,2,2,2,2,10,2,2,10,10,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,2,10,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,2,10,11,11],[0,1,1,2,10,10,11,10,11,11],[0,1,1,2,10,2,2,2,10,11,10,11,11],[0,1,1,2,2,10,11,11,11],[0,1,1,10,10,11,11],[0,1,1,2,10,10,2,11,11],[0,1,1,11,11,11],[0,1,1,6,10,11,10,11,11,11],[0,1,1,6,10,11,11],[0,1,1,6,10,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,6,6,11,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,10,10,10,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,11,10,11,11],[3],[0,1,1,2,2,2,7,10,10,11,11],[0,1,1,11,11,11],[0,1,1,2,2,10,2,10,11,11],[0,1,1,2,2,10,2,10,11,10,6,11,11],[0,1,1,10,11,10,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,2,11,10,11,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,2,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11],[0,1,1,10,11,11],[0,1,1,10,10,2,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,12,10,10,12,10,11,11],[0,1,1,6,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11,10],[0,1,1,11,11],[0,7,1,1,3],[1,1,5,10],[0,1,1,7,7,10],[0,1,1,7,8,8,8,7],[0,1,1,11],[0,7,1,1],[0,6,1,1],[0,1,1,11,10],[0,1,1,7,7],[0,7,1,1],[0,7,1,1],[0,7,1,1,10],[0,7,1,1],[0,7,10,1,1],[0,7,1,1,10],[0,10,11,1,1,10],[0,10,10,1,1,10],[0,1,1,11],[0,7,7,1,1],[4,2,2,2],[4,2,2],[2,2,2],[10,10],[3,3,3],[10,11,1,1,0,10,10,11,10,10],[0,11],[0,1,1,7],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,7],[1,1,11,2,2,7,2,2,7,12],[0,1,1,7,12],[0,1,1,10],[0,1,1,10],[1,1,0,7,10,9],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,7],[1,1,0,7,9,12],[1,1,0,7,10,9],[1,1,0,7,10,9,2,2],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,5,7],[0,1,1,10],[0,1,1,6,10,11],[0,2,1,1,10,10,10],[0,1,1,10,10,10,7,10,10],[0,1,1,10,10,10,10,10,10],[0,1,1,10,10],[0,1,1,10,7,11,10],[0,1,1,10],[0,1,1,10],[0,1,1,11,6],[0,1,1,10,10],[0,1,1,10],[0,1,1,11],[0,1,1,10]]'
+	'[[3,3,3],[10,10],[0,7,1,1],[0,7,1,1],[0,7],[0,1,1,10,11,11],[0,1,1,12,5,7,11,11],[0,1,1,7,2,10,11,11,11],[0,1,1,7,11,11],[0,1,1,11,6,11,11],[0,1,1,10,7,11,11],[0,1,1,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,2,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11,11],[0,1,1,11,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,2,11,6,11,11],[0,1,1,10,2,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,6,2,10,11,11],[0,1,1,6,2,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,11,10,2,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,12,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,2,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,4,2,2,2,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11,11,11],[0,1,1,10,2,11,11],[7,8],[0,1,1,10,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,12,5,10,11,11],[7,7],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,6,10,10,11,11],[0,1,1,2,2,2,10,10,6,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,2,11,10,10,10,10,11,10,11,11],[0,1,1,11,2,10,10,10,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11,11],[0,1,1,2,6,2,2,2,10,2,6,10,10,11,11,11],[0,1,1,4,2,2,2,11,10,11,11],[0,1,1,2,2,2,6,2,2,2,2,10,2,2,10,10,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,2,10,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,2,10,11,11],[0,1,1,2,10,10,11,10,11,11],[0,1,1,2,10,2,2,2,10,11,10,11,11],[0,1,1,2,2,10,11,11,11],[0,1,1,10,10,11,11],[0,1,1,2,10,10,2,11,11],[0,1,1,11,11,11],[0,1,1,6,10,11,10,11,11,11],[0,1,1,6,10,11,11],[0,1,1,6,10,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,6,12,11,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,10,10,10,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,11,10,11,11],[3],[0,1,1,2,2,2,7,10,10,11,11],[0,1,1,11,11,11],[0,1,1,2,2,10,2,10,11,11],[0,1,1,2,2,10,2,10,11,10,6,11,11],[0,1,1,10,11,10,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,2,11,10,11,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,2,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11],[0,1,1,10,11,11],[0,1,1,10,10,2,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,12,10,10,12,10,11,11],[0,1,1,6,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11,10],[0,1,1,11,11],[0,7,1,1,3],[1,1,5,10],[0,1,1,7,7,10],[0,1,1,7,8,8,8,7],[0,1,1,11],[0,7,1,1],[0,6,1,1],[0,1,1,11,10],[0,1,1,7,7],[0,7,1,1],[0,7,1,1],[0,7,1,1,10],[0,7,1,1],[0,7,10,1,1],[0,7,1,1,10],[0,10,11,1,1,10],[0,10,10,1,1,10],[0,1,1,11],[0,7,7,1,1],[4,2,2,2],[4,2,2],[2,2,2],[10,10],[3,3,3],[10,11,1,1,0,10,10,11,10,10],[0,11],[0,1,1,7],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,7],[1,1,11,2,2,7,2,2,7,12],[0,1,1,7,12],[0,1,1,10],[0,1,1,10],[1,1,0,7,10,9],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,7],[1,1,0,7,9,12],[1,1,0,7,10,9],[1,1,0,7,10,9,2,2],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,5,7],[0,1,1,10],[0,1,1,6,10,11],[0,2,1,1,10,10,10],[0,1,1,10,10,10,7,10,10],[0,1,1,10,10,10,10,10,10],[0,1,1,10,10],[0,1,1,10,7,11,10],[0,1,1,10],[0,1,1,10],[0,1,1,11,6],[0,1,1,10,10],[0,1,1,10],[0,1,1,11],[0,1,1,10]]'
 );
 /** Per tape entry: each field's mask bit, -1 when every record carries it. */
 const ENTRY_BITS = JSON.parse(
-	'[[-1,-1,0],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,-1,-1,-1,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,2,-1,3,-1,4,5,-1,6,7],[-1,-1,-1,0,1,-1,2,-1,3,4,-1,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,-1,-1,3,-1,4,-1,5,6,7],[-1,-1,-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,3,4,5,-1,-1,-1,6,7,8,-1,9,10,11],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,0,-1,1,2,-1,3,4],[-1,-1,-1,0,-1,-1,-1,-1,1,-1,2,3,4],[-1,-1,-1,0,1,-1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,-1,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,-1,1,2,3],[-1,-1,-1,0,-1,1,2],[-1,-1,-1,0,-1,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,-1,-1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1],[-1,-1,-1,0,1,2,-1,3,4,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,0,-1,-1,1,2,-1,3,-1,4,5],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2,3,4],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,0,1,2,3,4,5,6],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
+	'[[-1,-1,0],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,-1,-1,-1,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,2,-1,3,-1,4,5,-1,6,7],[-1,-1,-1,0,1,-1,2,-1,3,4,-1,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,-1,-1,3,-1,4,-1,5,6,7],[-1,-1,-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,3,4,5,-1,-1,-1,6,7,8,-1,9,10,11],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,0,-1,1,2,-1,3,4],[-1,-1,-1,0,-1,-1,-1,-1,1,-1,2,3,4],[-1,-1,-1,0,1,-1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,-1,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1],[-1,-1,-1,0,1,2,-1,3,4,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,0,-1,-1,1,2,-1,3,-1,4,5],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2,3,4],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,0,1,2,3,4,5,6],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
 );
 /** Per tape entry: each keyword field's vocabulary in KW, -1 for any other field. */
 const ENTRY_KEYWORDS = JSON.parse(
-	'[[-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,2,-1,-1,-1,-1],[-1,-1,-1,3,-1,-1,-1,-1],[-1,-1,-1,-1,4,-1,-1,-1],[-1,-1,-1,-1,5,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,6,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,7,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,8,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,9,-1,-1,-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,9,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1,-1,-1,-1],[-1,-1,-1,12,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,11,-1,-1],[-1,-1,-1,11,6,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,11,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,13,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,14,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,15,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,16,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,17],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
+	'[[-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,2,-1,-1,-1,-1],[-1,-1,-1,3,-1,-1,-1,-1],[-1,-1,-1,-1,4,-1,-1,-1],[-1,-1,-1,-1,5,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,6,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,7,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,8,-1,-1,-1,-1,-1,9,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,8,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,8,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,12,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,13,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,14,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,15,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,16],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
 );
 /** Per fast shape id: its entry. */
 const SHAPE_ENTRY = JSON.parse(
-	'[0,0,1,2,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,9,9,9,9,10,10,10,10,10,10,10,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,14,14,14,14,15,15,16,16,17,17,17,17,18,18,18,19,19,19,19,20,21,21,21,21,22,22,22,22,23,23,23,24,24,25,25,25,25,26,26,26,27,27,27,27,28,28,28,28,29,29,29,30,30,30,30,31,31,31,31,31,31,32,32,32,32,32,33,33,33,33,34,34,34,34,35,35,35,36,36,36,36,37,37,37,37,38,38,38,38,39,39,39,39,39,39,39,39,40,40,40,40,41,41,41,41,42,42,43,43,43,43,43,44,44,44,44,45,45,45,45,46,46,46,46,46,46,46,46,46,47,47,47,47,48,48,48,48,49,49,50,51,51,51,51,51,52,52,53,53,53,54,54,54,54,55,55,56,56,57,58,58,59,60,60,60,60,61,61,61,61,62,62,63,63,63,63,64,64,64,65,65,65,66,66,66,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,69,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,72,72,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,74,74,74,74,74,74,74,74,75,75,75,75,75,76,76,76,76,76,76,76,76,76,77,77,77,77,77,77,77,77,77,77,78,78,78,78,78,78,78,79,79,79,79,79,79,80,80,80,80,80,80,80,81,81,81,81,81,81,81,81,81,81,81,81,81,81,82,82,82,82,82,82,82,82,82,82,82,83,83,83,83,83,83,83,84,84,84,84,84,84,84,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,86,86,87,87,87,87,87,87,87,87,87,88,88,88,88,88,88,88,88,89,89,89,89,89,89,89,89,90,90,90,90,91,91,92,92,92,92,92,92,93,93,93,93,93,93,93,93,93,93,93,93,93,93,94,94,94,95,95,95,95,95,95,95,95,96,96,96,97,97,97,98,98,98,99,99,100,101,101,101,102,102,102,102,103,103,103,103,104,104,104,104,105,105,105,105,106,106,107,108,109,110,110,110,111,112,113,114,114,115,116,116,116,116,116,116,116,116,116,117,117,117,118,118,118,119,119,119,120,120,120,120,121,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,123,123,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,126,126,126,126,126,126,127,127,127,127,127,127,128,128,128,128,128,128,128,128,128,128,128,128,128,129,129,129,129,130,130,130,130,131,131,131,131,131,131,131,132,132,132,132,133,133,133,133,133,133,133,134,134,134,134,134,135,135,135,136,136,137,137,137,138,138,138,139,139,140,140,141,141,141,142,142,142,143,143,143,143,144,144,144,144,144,144,144,145,145,145,146,146,146,146,146,146,147,147,147,148,149,150,150,151,152,153,153,154,155,156,157,157,158,159,160,161,161,162,163,164,164,165,165,166,166,167,168,168,169,170,171,172,173,174,174,174,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,191,191,191,191,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,208,208,208,208,209,210,211,211,212,213,214,215,216,217,218]'
+	'[0,0,1,2,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,9,9,9,9,10,10,10,10,10,10,10,10,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,14,14,14,14,15,15,15,16,16,16,17,17,17,17,18,18,18,19,19,19,19,20,21,21,21,21,22,22,22,22,23,23,23,23,24,24,24,25,25,25,25,26,26,26,27,27,27,27,28,28,28,28,29,29,29,30,30,30,30,31,31,31,31,31,31,31,32,32,32,32,32,33,33,33,33,34,34,34,34,35,35,35,36,36,36,36,37,37,37,37,38,38,38,38,39,39,39,39,39,39,39,39,40,40,40,40,41,42,42,43,43,43,43,43,44,44,44,44,45,45,45,45,46,46,46,46,46,46,46,46,46,47,47,47,47,48,48,48,48,49,49,50,51,51,51,51,51,52,52,53,53,53,54,54,54,54,55,55,56,56,57,58,58,59,60,60,60,60,61,61,61,61,62,62,63,63,63,63,64,64,64,65,65,65,66,66,66,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,69,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,72,72,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,74,74,74,74,74,74,74,74,75,75,75,75,75,76,76,76,76,76,76,76,76,76,77,77,77,77,77,77,77,77,77,77,78,78,78,78,78,78,78,79,79,79,79,79,79,80,80,80,80,80,80,80,81,81,81,81,81,81,81,81,81,81,81,81,81,81,82,82,82,82,82,82,82,82,82,82,82,82,82,83,83,83,83,83,83,83,83,84,84,84,84,84,84,84,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,86,86,87,87,87,87,88,88,88,88,89,89,89,89,90,90,90,90,91,91,92,92,92,93,93,93,93,94,94,94,95,95,95,95,96,96,96,97,97,97,98,98,98,98,99,99,100,101,101,101,102,102,102,102,103,103,103,103,104,104,104,104,105,105,105,105,106,106,107,108,109,110,110,110,111,112,113,114,114,115,116,116,116,116,116,116,116,116,116,117,117,117,118,118,118,119,119,119,120,120,120,120,121,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,123,123,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,126,126,126,126,126,126,127,127,127,127,127,127,128,128,128,128,128,128,128,128,128,128,128,128,128,129,129,129,129,130,130,130,130,131,131,131,131,131,131,131,132,132,132,132,133,133,133,133,133,133,133,134,134,134,134,134,135,135,135,136,136,137,137,137,138,138,138,139,139,140,140,141,141,141,142,142,142,143,143,143,143,144,144,144,144,144,144,144,145,145,145,146,146,146,146,146,146,147,147,147,148,149,150,150,151,152,153,153,154,155,156,157,157,158,159,160,161,161,162,163,164,164,165,165,166,166,167,168,168,169,170,171,172,173,174,174,174,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,191,191,191,191,191,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,208,208,208,208,208,209,210,211,211,212,213,214,215,216,217,218]'
 );
 /** Per fast shape id: its mask. */
 const SHAPE_MASK = JSON.parse(
-	'[0,0,0,0,0,0,0,1,2,0,1,2,3,4,6,0,1,2,3,4,6,8,10,11,12,14,16,17,18,24,0,1,0,1,2,3,0,1,2,3,4,6,7,0,1,2,3,0,1,2,3,4,5,6,7,8,10,12,13,0,1,2,3,0,1,2,3,0,1,0,1,0,1,2,3,0,1,2,0,1,2,3,0,0,1,2,3,0,1,2,3,0,1,3,0,1,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,4,6,0,1,2,4,5,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,5,6,10,14,0,1,2,3,0,1,2,4,0,2,0,1,3,5,7,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,8,12,0,1,2,3,0,1,2,3,0,1,0,0,1,2,3,4,0,2,0,1,2,0,1,2,3,0,1,0,2,0,0,2,0,0,1,2,3,0,1,2,3,0,1,0,1,2,3,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,8,9,16,17,25,32,33,41,48,57,64,65,66,68,69,71,72,73,74,76,77,80,88,89,90,96,104,105,106,120,121,122,192,193,200,208,0,1,3,4,8,12,16,20,32,33,35,64,65,96,0,1,0,1,0,1,2,4,5,6,7,8,9,16,17,21,32,64,72,80,96,128,129,144,0,1,0,4,8,16,32,40,48,56,64,128,256,257,258,260,262,264,265,272,273,274,280,288,290,298,320,322,328,336,352,384,392,400,408,416,512,768,772,1024,1040,1088,1152,1280,1296,1344,1408,1536,1540,1544,1552,1792,2048,2304,2306,2368,3072,0,1,2,3,4,5,6,8,0,1,2,4,6,0,1,2,3,4,5,7,9,10,0,1,2,3,6,8,10,14,16,18,0,1,2,3,6,8,16,0,1,2,3,4,6,0,1,2,3,4,6,8,0,1,2,4,6,8,9,10,12,14,16,24,26,28,0,4,5,6,7,12,13,14,15,24,25,0,1,2,3,4,5,12,0,1,2,3,4,5,7,0,2,3,4,6,7,10,11,12,13,14,15,18,26,28,31,0,1,0,1,2,5,6,7,9,13,14,0,1,2,3,4,5,6,7,0,1,2,5,6,7,9,14,0,1,2,3,0,1,0,1,2,3,4,5,0,1,3,4,5,9,11,12,13,17,21,25,28,29,0,1,2,0,1,2,3,4,5,6,7,0,1,2,0,1,2,0,1,3,0,1,0,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,0,0,0,1,2,0,0,0,0,1,0,0,1,2,4,5,6,8,12,13,0,1,2,0,1,2,0,1,2,0,1,2,4,0,0,1,2,3,4,5,6,7,8,9,16,24,32,40,56,64,72,80,96,104,0,1,0,2,3,6,7,8,10,11,12,14,15,24,26,27,30,42,43,46,47,58,62,0,2,8,9,10,11,12,13,14,16,24,26,28,30,40,42,44,60,0,2,3,6,7,10,0,2,3,6,7,10,0,2,4,5,6,7,12,16,17,18,20,22,36,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,6,0,1,2,0,2,0,1,2,0,1,2,0,2,0,2,0,1,2,0,1,2,0,1,2,3,0,1,2,4,5,6,7,0,1,2,0,1,2,3,6,7,0,1,4,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,1,0,0,0,0,0,0,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,30,32,33,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,0,0,0,1,0,0,0,0,0,0,0]'
+	'[0,0,0,0,0,0,0,1,2,0,1,2,3,4,6,0,1,2,3,4,6,8,10,11,12,14,16,18,24,0,1,0,1,2,3,0,1,2,3,4,5,6,7,0,1,2,3,0,1,2,3,4,5,6,7,8,10,12,13,0,1,2,3,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,5,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,5,6,10,14,0,1,2,3,0,0,2,0,1,3,5,7,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,8,12,0,1,2,3,0,1,2,3,0,1,0,0,1,2,3,4,0,2,0,1,2,0,1,2,3,0,1,0,2,0,0,2,0,0,1,2,3,0,1,2,3,0,1,0,1,2,3,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,8,9,16,17,25,32,33,41,48,57,64,65,66,68,69,71,72,73,74,76,77,80,88,89,90,96,104,105,106,120,121,122,128,130,132,192,193,200,208,0,1,3,4,8,12,16,20,32,33,35,64,65,96,0,1,0,1,0,1,2,4,5,6,7,8,9,16,17,21,32,64,72,80,96,128,129,144,0,1,0,4,8,16,24,32,40,48,56,64,128,256,257,258,260,262,264,265,266,272,273,274,280,288,290,298,314,320,322,328,336,352,384,392,400,408,416,512,520,768,772,1024,1040,1088,1152,1280,1296,1344,1408,1536,1540,1544,1552,1792,2048,2056,2304,2306,2368,3072,3328,0,1,2,3,4,5,6,8,0,1,2,4,6,0,1,2,3,4,5,7,9,10,0,1,2,3,6,8,10,14,16,18,0,1,2,3,6,8,16,0,1,2,3,4,6,0,1,2,3,4,6,8,0,1,2,4,6,8,9,10,12,14,16,24,26,28,0,4,5,6,7,12,13,14,15,20,21,24,25,0,1,2,3,4,5,8,12,0,1,2,3,4,5,7,0,2,3,4,6,7,10,11,12,13,14,15,18,26,28,31,0,1,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,0,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,0,0,0,1,2,0,0,0,0,1,0,0,1,2,4,5,6,8,12,13,0,1,2,0,1,2,0,1,2,0,1,2,4,0,0,1,2,3,4,5,6,7,8,9,16,24,32,40,56,64,72,80,96,104,0,1,0,2,3,6,7,8,10,11,12,14,15,24,26,27,30,42,43,46,47,58,62,0,2,8,9,10,11,12,13,14,16,24,26,28,30,40,42,44,60,0,2,3,6,7,10,0,2,3,6,7,10,0,2,4,5,6,7,12,16,17,18,20,22,36,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,6,0,1,2,0,2,0,1,2,0,1,2,0,2,0,2,0,1,2,0,1,2,0,1,2,3,0,1,2,4,5,6,7,0,1,2,0,1,2,3,6,7,0,1,4,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,1,0,0,0,0,0,0,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,30,32,33,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,0,0,0,1,0,0,0,0,0,0,0]'
 );
 
 /**
@@ -819,20 +818,8 @@ function s26() {
 	};
 }
 
-/** Identifier, mask 17 */
-function s27() {
-	return {
-		type: 'Identifier',
-		start: u[p++],
-		end: u[p++],
-		name: S(),
-		optional: u[p++] !== 0,
-		trailingComments: A()
-	};
-}
-
 /** Identifier, mask 18 */
-function s28() {
+function s27() {
 	return {
 		type: 'Identifier',
 		start: u[p++],
@@ -844,7 +831,7 @@ function s28() {
 }
 
 /** Identifier, mask 24 */
-function s29() {
+function s28() {
 	return {
 		type: 'Identifier',
 		start: u[p++],
@@ -856,7 +843,7 @@ function s29() {
 }
 
 /** PrivateIdentifier, mask 0 */
-function s30() {
+function s29() {
 	return {
 		type: 'PrivateIdentifier',
 		start: u[p++],
@@ -866,7 +853,7 @@ function s30() {
 }
 
 /** PrivateIdentifier, mask 1 */
-function s31() {
+function s30() {
 	return {
 		type: 'PrivateIdentifier',
 		start: u[p++],
@@ -877,7 +864,7 @@ function s31() {
 }
 
 /** Program, mask 0 */
-function s32() {
+function s31() {
 	return {
 		type: 'Program',
 		start: u[p++],
@@ -888,7 +875,7 @@ function s32() {
 }
 
 /** Program, mask 1 */
-function s33() {
+function s32() {
 	return {
 		type: 'Program',
 		start: u[p++],
@@ -900,7 +887,7 @@ function s33() {
 }
 
 /** Program, mask 2 */
-function s34() {
+function s33() {
 	return {
 		type: 'Program',
 		start: u[p++],
@@ -912,7 +899,7 @@ function s34() {
 }
 
 /** Program, mask 3 */
-function s35() {
+function s34() {
 	return {
 		type: 'Program',
 		start: u[p++],
@@ -925,7 +912,7 @@ function s35() {
 }
 
 /** ExpressionStatement, mask 0 */
-function s36() {
+function s35() {
 	return {
 		type: 'ExpressionStatement',
 		start: u[p++],
@@ -935,7 +922,7 @@ function s36() {
 }
 
 /** ExpressionStatement, mask 1 */
-function s37() {
+function s36() {
 	return {
 		type: 'ExpressionStatement',
 		start: u[p++],
@@ -946,7 +933,7 @@ function s37() {
 }
 
 /** ExpressionStatement, mask 2 */
-function s38() {
+function s37() {
 	return {
 		type: 'ExpressionStatement',
 		start: u[p++],
@@ -957,7 +944,7 @@ function s38() {
 }
 
 /** ExpressionStatement, mask 3 */
-function s39() {
+function s38() {
 	return {
 		type: 'ExpressionStatement',
 		start: u[p++],
@@ -969,12 +956,24 @@ function s39() {
 }
 
 /** ExpressionStatement, mask 4 */
+function s39() {
+	return {
+		type: 'ExpressionStatement',
+		start: u[p++],
+		end: u[p++],
+		expression: R(),
+		trailingComments: A()
+	};
+}
+
+/** ExpressionStatement, mask 5 */
 function s40() {
 	return {
 		type: 'ExpressionStatement',
 		start: u[p++],
 		end: u[p++],
 		expression: R(),
+		directive: S(),
 		trailingComments: A()
 	};
 }
@@ -1371,8 +1370,22 @@ function s68() {
 	};
 }
 
-/** ForInStatement, mask 0 */
+/** ForStatement, mask 2 */
 function s69() {
+	return {
+		type: 'ForStatement',
+		start: u[p++],
+		end: u[p++],
+		init: R(),
+		test: R(),
+		update: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
+/** ForInStatement, mask 0 */
+function s70() {
 	return {
 		type: 'ForInStatement',
 		start: u[p++],
@@ -1384,7 +1397,7 @@ function s69() {
 }
 
 /** ForInStatement, mask 1 */
-function s70() {
+function s71() {
 	return {
 		type: 'ForInStatement',
 		start: u[p++],
@@ -1396,8 +1409,21 @@ function s70() {
 	};
 }
 
+/** ForInStatement, mask 2 */
+function s72() {
+	return {
+		type: 'ForInStatement',
+		start: u[p++],
+		end: u[p++],
+		left: R(),
+		right: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
 /** ForOfStatement, mask 0 */
-function s71() {
+function s73() {
 	return {
 		type: 'ForOfStatement',
 		start: u[p++],
@@ -1410,7 +1436,7 @@ function s71() {
 }
 
 /** ForOfStatement, mask 1 */
-function s72() {
+function s74() {
 	return {
 		type: 'ForOfStatement',
 		start: u[p++],
@@ -1424,7 +1450,7 @@ function s72() {
 }
 
 /** ForOfStatement, mask 2 */
-function s73() {
+function s75() {
 	return {
 		type: 'ForOfStatement',
 		start: u[p++],
@@ -1438,7 +1464,7 @@ function s73() {
 }
 
 /** ForOfStatement, mask 3 */
-function s74() {
+function s76() {
 	return {
 		type: 'ForOfStatement',
 		start: u[p++],
@@ -1453,7 +1479,7 @@ function s74() {
 }
 
 /** WhileStatement, mask 0 */
-function s75() {
+function s77() {
 	return {
 		type: 'WhileStatement',
 		start: u[p++],
@@ -1464,7 +1490,7 @@ function s75() {
 }
 
 /** WhileStatement, mask 1 */
-function s76() {
+function s78() {
 	return {
 		type: 'WhileStatement',
 		start: u[p++],
@@ -1476,7 +1502,7 @@ function s76() {
 }
 
 /** WhileStatement, mask 2 */
-function s77() {
+function s79() {
 	return {
 		type: 'WhileStatement',
 		start: u[p++],
@@ -1488,7 +1514,7 @@ function s77() {
 }
 
 /** DoWhileStatement, mask 0 */
-function s78() {
+function s80() {
 	return {
 		type: 'DoWhileStatement',
 		start: u[p++],
@@ -1499,7 +1525,7 @@ function s78() {
 }
 
 /** DoWhileStatement, mask 1 */
-function s79() {
+function s81() {
 	return {
 		type: 'DoWhileStatement',
 		start: u[p++],
@@ -1511,7 +1537,7 @@ function s79() {
 }
 
 /** DoWhileStatement, mask 2 */
-function s80() {
+function s82() {
 	return {
 		type: 'DoWhileStatement',
 		start: u[p++],
@@ -1523,7 +1549,7 @@ function s80() {
 }
 
 /** DoWhileStatement, mask 3 */
-function s81() {
+function s83() {
 	return {
 		type: 'DoWhileStatement',
 		start: u[p++],
@@ -1536,7 +1562,7 @@ function s81() {
 }
 
 /** WithStatement, mask 0 */
-function s82() {
+function s84() {
 	return {
 		type: 'WithStatement',
 		start: u[p++],
@@ -1547,7 +1573,7 @@ function s82() {
 }
 
 /** SwitchStatement, mask 0 */
-function s83() {
+function s85() {
 	return {
 		type: 'SwitchStatement',
 		start: u[p++],
@@ -1558,7 +1584,7 @@ function s83() {
 }
 
 /** SwitchStatement, mask 1 */
-function s84() {
+function s86() {
 	return {
 		type: 'SwitchStatement',
 		start: u[p++],
@@ -1570,7 +1596,7 @@ function s84() {
 }
 
 /** SwitchStatement, mask 2 */
-function s85() {
+function s87() {
 	return {
 		type: 'SwitchStatement',
 		start: u[p++],
@@ -1582,7 +1608,7 @@ function s85() {
 }
 
 /** SwitchStatement, mask 3 */
-function s86() {
+function s88() {
 	return {
 		type: 'SwitchStatement',
 		start: u[p++],
@@ -1595,7 +1621,7 @@ function s86() {
 }
 
 /** SwitchCase, mask 0 */
-function s87() {
+function s89() {
 	return {
 		type: 'SwitchCase',
 		start: u[p++],
@@ -1606,7 +1632,7 @@ function s87() {
 }
 
 /** SwitchCase, mask 1 */
-function s88() {
+function s90() {
 	return {
 		type: 'SwitchCase',
 		start: u[p++],
@@ -1618,7 +1644,7 @@ function s88() {
 }
 
 /** SwitchCase, mask 2 */
-function s89() {
+function s91() {
 	return {
 		type: 'SwitchCase',
 		start: u[p++],
@@ -1630,7 +1656,7 @@ function s89() {
 }
 
 /** SwitchCase, mask 3 */
-function s90() {
+function s92() {
 	return {
 		type: 'SwitchCase',
 		start: u[p++],
@@ -1643,7 +1669,7 @@ function s90() {
 }
 
 /** TryStatement, mask 0 */
-function s91() {
+function s93() {
 	return {
 		type: 'TryStatement',
 		start: u[p++],
@@ -1655,7 +1681,7 @@ function s91() {
 }
 
 /** TryStatement, mask 1 */
-function s92() {
+function s94() {
 	return {
 		type: 'TryStatement',
 		start: u[p++],
@@ -1667,8 +1693,21 @@ function s92() {
 	};
 }
 
+/** TryStatement, mask 2 */
+function s95() {
+	return {
+		type: 'TryStatement',
+		start: u[p++],
+		end: u[p++],
+		block: R(),
+		handler: R(),
+		finalizer: R(),
+		trailingComments: A()
+	};
+}
+
 /** TryStatement, mask 3 */
-function s93() {
+function s96() {
 	return {
 		type: 'TryStatement',
 		start: u[p++],
@@ -1682,7 +1721,7 @@ function s93() {
 }
 
 /** CatchClause, mask 0 */
-function s94() {
+function s97() {
 	return {
 		type: 'CatchClause',
 		start: u[p++],
@@ -1693,7 +1732,7 @@ function s94() {
 }
 
 /** CatchClause, mask 1 */
-function s95() {
+function s98() {
 	return {
 		type: 'CatchClause',
 		start: u[p++],
@@ -1704,8 +1743,20 @@ function s95() {
 	};
 }
 
+/** CatchClause, mask 2 */
+function s99() {
+	return {
+		type: 'CatchClause',
+		start: u[p++],
+		end: u[p++],
+		param: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
 /** ThrowStatement, mask 0 */
-function s96() {
+function s100() {
 	return {
 		type: 'ThrowStatement',
 		start: u[p++],
@@ -1715,7 +1766,7 @@ function s96() {
 }
 
 /** ThrowStatement, mask 1 */
-function s97() {
+function s101() {
 	return {
 		type: 'ThrowStatement',
 		start: u[p++],
@@ -1726,7 +1777,7 @@ function s97() {
 }
 
 /** ThrowStatement, mask 2 */
-function s98() {
+function s102() {
 	return {
 		type: 'ThrowStatement',
 		start: u[p++],
@@ -1737,7 +1788,7 @@ function s98() {
 }
 
 /** ThrowStatement, mask 3 */
-function s99() {
+function s103() {
 	return {
 		type: 'ThrowStatement',
 		start: u[p++],
@@ -1749,7 +1800,7 @@ function s99() {
 }
 
 /** BreakStatement, mask 0 */
-function s100() {
+function s104() {
 	return {
 		type: 'BreakStatement',
 		start: u[p++],
@@ -1759,7 +1810,7 @@ function s100() {
 }
 
 /** BreakStatement, mask 1 */
-function s101() {
+function s105() {
 	return {
 		type: 'BreakStatement',
 		start: u[p++],
@@ -1770,7 +1821,7 @@ function s101() {
 }
 
 /** BreakStatement, mask 2 */
-function s102() {
+function s106() {
 	return {
 		type: 'BreakStatement',
 		start: u[p++],
@@ -1781,7 +1832,7 @@ function s102() {
 }
 
 /** ContinueStatement, mask 0 */
-function s103() {
+function s107() {
 	return {
 		type: 'ContinueStatement',
 		start: u[p++],
@@ -1791,7 +1842,7 @@ function s103() {
 }
 
 /** ContinueStatement, mask 1 */
-function s104() {
+function s108() {
 	return {
 		type: 'ContinueStatement',
 		start: u[p++],
@@ -1802,7 +1853,7 @@ function s104() {
 }
 
 /** ContinueStatement, mask 2 */
-function s105() {
+function s109() {
 	return {
 		type: 'ContinueStatement',
 		start: u[p++],
@@ -1813,7 +1864,7 @@ function s105() {
 }
 
 /** ContinueStatement, mask 3 */
-function s106() {
+function s110() {
 	return {
 		type: 'ContinueStatement',
 		start: u[p++],
@@ -1825,7 +1876,7 @@ function s106() {
 }
 
 /** LabeledStatement, mask 0 */
-function s107() {
+function s111() {
 	return {
 		type: 'LabeledStatement',
 		start: u[p++],
@@ -1836,7 +1887,7 @@ function s107() {
 }
 
 /** LabeledStatement, mask 1 */
-function s108() {
+function s112() {
 	return {
 		type: 'LabeledStatement',
 		start: u[p++],
@@ -1848,7 +1899,7 @@ function s108() {
 }
 
 /** LabeledStatement, mask 2 */
-function s109() {
+function s113() {
 	return {
 		type: 'LabeledStatement',
 		start: u[p++],
@@ -1860,7 +1911,7 @@ function s109() {
 }
 
 /** LabeledStatement, mask 3 */
-function s110() {
+function s114() {
 	return {
 		type: 'LabeledStatement',
 		start: u[p++],
@@ -1873,7 +1924,7 @@ function s110() {
 }
 
 /** EmptyStatement, mask 0 */
-function s111() {
+function s115() {
 	return {
 		type: 'EmptyStatement',
 		start: u[p++],
@@ -1882,7 +1933,7 @@ function s111() {
 }
 
 /** EmptyStatement, mask 1 */
-function s112() {
+function s116() {
 	return {
 		type: 'EmptyStatement',
 		start: u[p++],
@@ -1892,7 +1943,7 @@ function s112() {
 }
 
 /** EmptyStatement, mask 2 */
-function s113() {
+function s117() {
 	return {
 		type: 'EmptyStatement',
 		start: u[p++],
@@ -1902,7 +1953,7 @@ function s113() {
 }
 
 /** DebuggerStatement, mask 0 */
-function s114() {
+function s118() {
 	return {
 		type: 'DebuggerStatement',
 		start: u[p++],
@@ -1911,7 +1962,7 @@ function s114() {
 }
 
 /** DebuggerStatement, mask 1 */
-function s115() {
+function s119() {
 	return {
 		type: 'DebuggerStatement',
 		start: u[p++],
@@ -1921,7 +1972,7 @@ function s115() {
 }
 
 /** DebuggerStatement, mask 2 */
-function s116() {
+function s120() {
 	return {
 		type: 'DebuggerStatement',
 		start: u[p++],
@@ -1931,7 +1982,7 @@ function s116() {
 }
 
 /** DebuggerStatement, mask 3 */
-function s117() {
+function s121() {
 	return {
 		type: 'DebuggerStatement',
 		start: u[p++],
@@ -1942,7 +1993,7 @@ function s117() {
 }
 
 /** VariableDeclaration, mask 0 */
-function s118() {
+function s122() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -1953,7 +2004,7 @@ function s118() {
 }
 
 /** VariableDeclaration, mask 1 */
-function s119() {
+function s123() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -1965,7 +2016,7 @@ function s119() {
 }
 
 /** VariableDeclaration, mask 2 */
-function s120() {
+function s124() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -1977,7 +2028,7 @@ function s120() {
 }
 
 /** VariableDeclaration, mask 3 */
-function s121() {
+function s125() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -1990,7 +2041,7 @@ function s121() {
 }
 
 /** VariableDeclaration, mask 4 */
-function s122() {
+function s126() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -2001,8 +2052,21 @@ function s122() {
 	};
 }
 
+/** VariableDeclaration, mask 5 */
+function s127() {
+	return {
+		type: 'VariableDeclaration',
+		start: u[p++],
+		end: u[p++],
+		declare: u[p++] !== 0,
+		declarations: A(),
+		kind: K1[u[p++]],
+		trailingComments: A()
+	};
+}
+
 /** VariableDeclaration, mask 6 */
-function s123() {
+function s128() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -2015,7 +2079,7 @@ function s123() {
 }
 
 /** VariableDeclarator, mask 0 */
-function s124() {
+function s129() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -2026,7 +2090,7 @@ function s124() {
 }
 
 /** VariableDeclarator, mask 1 */
-function s125() {
+function s130() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -2038,7 +2102,7 @@ function s125() {
 }
 
 /** VariableDeclarator, mask 2 */
-function s126() {
+function s131() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -2050,7 +2114,7 @@ function s126() {
 }
 
 /** VariableDeclarator, mask 4 */
-function s127() {
+function s132() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -2062,7 +2126,7 @@ function s127() {
 }
 
 /** VariableDeclarator, mask 5 */
-function s128() {
+function s133() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -2075,7 +2139,7 @@ function s128() {
 }
 
 /** ObjectExpression, mask 0 */
-function s129() {
+function s134() {
 	return {
 		type: 'ObjectExpression',
 		start: u[p++],
@@ -2085,7 +2149,7 @@ function s129() {
 }
 
 /** ObjectExpression, mask 1 */
-function s130() {
+function s135() {
 	return {
 		type: 'ObjectExpression',
 		start: u[p++],
@@ -2096,7 +2160,7 @@ function s130() {
 }
 
 /** ObjectExpression, mask 2 */
-function s131() {
+function s136() {
 	return {
 		type: 'ObjectExpression',
 		start: u[p++],
@@ -2107,7 +2171,7 @@ function s131() {
 }
 
 /** ObjectExpression, mask 3 */
-function s132() {
+function s137() {
 	return {
 		type: 'ObjectExpression',
 		start: u[p++],
@@ -2119,7 +2183,7 @@ function s132() {
 }
 
 /** ArrayExpression, mask 0 */
-function s133() {
+function s138() {
 	return {
 		type: 'ArrayExpression',
 		start: u[p++],
@@ -2129,7 +2193,7 @@ function s133() {
 }
 
 /** ArrayExpression, mask 1 */
-function s134() {
+function s139() {
 	return {
 		type: 'ArrayExpression',
 		start: u[p++],
@@ -2140,7 +2204,7 @@ function s134() {
 }
 
 /** ArrayExpression, mask 2 */
-function s135() {
+function s140() {
 	return {
 		type: 'ArrayExpression',
 		start: u[p++],
@@ -2151,7 +2215,7 @@ function s135() {
 }
 
 /** ArrayExpression, mask 3 */
-function s136() {
+function s141() {
 	return {
 		type: 'ArrayExpression',
 		start: u[p++],
@@ -2163,7 +2227,7 @@ function s136() {
 }
 
 /** UnaryExpression, mask 0 */
-function s137() {
+function s142() {
 	return {
 		type: 'UnaryExpression',
 		start: u[p++],
@@ -2175,7 +2239,7 @@ function s137() {
 }
 
 /** UnaryExpression, mask 1 */
-function s138() {
+function s143() {
 	return {
 		type: 'UnaryExpression',
 		start: u[p++],
@@ -2188,7 +2252,7 @@ function s138() {
 }
 
 /** UnaryExpression, mask 2 */
-function s139() {
+function s144() {
 	return {
 		type: 'UnaryExpression',
 		start: u[p++],
@@ -2201,7 +2265,7 @@ function s139() {
 }
 
 /** UpdateExpression, mask 0 */
-function s140() {
+function s145() {
 	return {
 		type: 'UpdateExpression',
 		start: u[p++],
@@ -2213,7 +2277,7 @@ function s140() {
 }
 
 /** UpdateExpression, mask 1 */
-function s141() {
+function s146() {
 	return {
 		type: 'UpdateExpression',
 		start: u[p++],
@@ -2226,7 +2290,7 @@ function s141() {
 }
 
 /** UpdateExpression, mask 2 */
-function s142() {
+function s147() {
 	return {
 		type: 'UpdateExpression',
 		start: u[p++],
@@ -2239,7 +2303,7 @@ function s142() {
 }
 
 /** UpdateExpression, mask 3 */
-function s143() {
+function s148() {
 	return {
 		type: 'UpdateExpression',
 		start: u[p++],
@@ -2253,7 +2317,7 @@ function s143() {
 }
 
 /** BinaryExpression, mask 0 */
-function s144() {
+function s149() {
 	return {
 		type: 'BinaryExpression',
 		start: u[p++],
@@ -2265,7 +2329,7 @@ function s144() {
 }
 
 /** BinaryExpression, mask 1 */
-function s145() {
+function s150() {
 	return {
 		type: 'BinaryExpression',
 		start: u[p++],
@@ -2278,7 +2342,7 @@ function s145() {
 }
 
 /** BinaryExpression, mask 2 */
-function s146() {
+function s151() {
 	return {
 		type: 'BinaryExpression',
 		start: u[p++],
@@ -2291,7 +2355,7 @@ function s146() {
 }
 
 /** BinaryExpression, mask 3 */
-function s147() {
+function s152() {
 	return {
 		type: 'BinaryExpression',
 		start: u[p++],
@@ -2305,7 +2369,7 @@ function s147() {
 }
 
 /** LogicalExpression, mask 0 */
-function s148() {
+function s153() {
 	return {
 		type: 'LogicalExpression',
 		start: u[p++],
@@ -2317,7 +2381,7 @@ function s148() {
 }
 
 /** LogicalExpression, mask 1 */
-function s149() {
+function s154() {
 	return {
 		type: 'LogicalExpression',
 		start: u[p++],
@@ -2330,7 +2394,7 @@ function s149() {
 }
 
 /** LogicalExpression, mask 2 */
-function s150() {
+function s155() {
 	return {
 		type: 'LogicalExpression',
 		start: u[p++],
@@ -2343,7 +2407,7 @@ function s150() {
 }
 
 /** LogicalExpression, mask 3 */
-function s151() {
+function s156() {
 	return {
 		type: 'LogicalExpression',
 		start: u[p++],
@@ -2357,7 +2421,7 @@ function s151() {
 }
 
 /** CallExpression, mask 0 */
-function s152() {
+function s157() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2368,7 +2432,7 @@ function s152() {
 }
 
 /** CallExpression, mask 1 */
-function s153() {
+function s158() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2380,7 +2444,7 @@ function s153() {
 }
 
 /** CallExpression, mask 2 */
-function s154() {
+function s159() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2392,7 +2456,7 @@ function s154() {
 }
 
 /** CallExpression, mask 3 */
-function s155() {
+function s160() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2405,7 +2469,7 @@ function s155() {
 }
 
 /** CallExpression, mask 5 */
-function s156() {
+function s161() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2418,7 +2482,7 @@ function s156() {
 }
 
 /** CallExpression, mask 6 */
-function s157() {
+function s162() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2431,7 +2495,7 @@ function s157() {
 }
 
 /** CallExpression, mask 10 */
-function s158() {
+function s163() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2444,7 +2508,7 @@ function s158() {
 }
 
 /** CallExpression, mask 14 */
-function s159() {
+function s164() {
 	return {
 		type: 'CallExpression',
 		start: u[p++],
@@ -2458,7 +2522,7 @@ function s159() {
 }
 
 /** NewExpression, mask 0 */
-function s160() {
+function s165() {
 	return {
 		type: 'NewExpression',
 		start: u[p++],
@@ -2469,7 +2533,7 @@ function s160() {
 }
 
 /** NewExpression, mask 1 */
-function s161() {
+function s166() {
 	return {
 		type: 'NewExpression',
 		start: u[p++],
@@ -2481,7 +2545,7 @@ function s161() {
 }
 
 /** NewExpression, mask 2 */
-function s162() {
+function s167() {
 	return {
 		type: 'NewExpression',
 		start: u[p++],
@@ -2493,7 +2557,7 @@ function s162() {
 }
 
 /** NewExpression, mask 3 */
-function s163() {
+function s168() {
 	return {
 		type: 'NewExpression',
 		start: u[p++],
@@ -2506,50 +2570,19 @@ function s163() {
 }
 
 /** ImportExpression, mask 0 */
-function s164() {
-	return {
-		type: 'ImportExpression',
-		start: u[p++],
-		end: u[p++],
-		source: R()
-	};
-}
-
-/** ImportExpression, mask 1 */
-function s165() {
+function s169() {
 	return {
 		type: 'ImportExpression',
 		start: u[p++],
 		end: u[p++],
 		source: R(),
-		phase: K6[u[p++]]
-	};
-}
-
-/** ImportExpression, mask 2 */
-function s166() {
-	return {
-		type: 'ImportExpression',
-		start: u[p++],
-		end: u[p++],
-		source: R(),
-		arguments: A()
-	};
-}
-
-/** ImportExpression, mask 4 */
-function s167() {
-	return {
-		type: 'ImportExpression',
-		start: u[p++],
-		end: u[p++],
-		source: R(),
+		phase: V(),
 		options: R()
 	};
 }
 
 /** MetaProperty, mask 0 */
-function s168() {
+function s170() {
 	return {
 		type: 'MetaProperty',
 		start: u[p++],
@@ -2560,7 +2593,7 @@ function s168() {
 }
 
 /** MetaProperty, mask 2 */
-function s169() {
+function s171() {
 	return {
 		type: 'MetaProperty',
 		start: u[p++],
@@ -2572,7 +2605,7 @@ function s169() {
 }
 
 /** MemberExpression, mask 0 */
-function s170() {
+function s172() {
 	return {
 		type: 'MemberExpression',
 		start: u[p++],
@@ -2584,7 +2617,7 @@ function s170() {
 }
 
 /** MemberExpression, mask 1 */
-function s171() {
+function s173() {
 	return {
 		type: 'MemberExpression',
 		start: u[p++],
@@ -2597,7 +2630,7 @@ function s171() {
 }
 
 /** MemberExpression, mask 3 */
-function s172() {
+function s174() {
 	return {
 		type: 'MemberExpression',
 		start: u[p++],
@@ -2611,7 +2644,7 @@ function s172() {
 }
 
 /** MemberExpression, mask 5 */
-function s173() {
+function s175() {
 	return {
 		type: 'MemberExpression',
 		start: u[p++],
@@ -2625,7 +2658,7 @@ function s173() {
 }
 
 /** MemberExpression, mask 7 */
-function s174() {
+function s176() {
 	return {
 		type: 'MemberExpression',
 		start: u[p++],
@@ -2640,7 +2673,7 @@ function s174() {
 }
 
 /** ChainExpression, mask 0 */
-function s175() {
+function s177() {
 	return {
 		type: 'ChainExpression',
 		start: u[p++],
@@ -2650,7 +2683,7 @@ function s175() {
 }
 
 /** ChainExpression, mask 1 */
-function s176() {
+function s178() {
 	return {
 		type: 'ChainExpression',
 		start: u[p++],
@@ -2661,7 +2694,7 @@ function s176() {
 }
 
 /** ChainExpression, mask 2 */
-function s177() {
+function s179() {
 	return {
 		type: 'ChainExpression',
 		start: u[p++],
@@ -2672,7 +2705,7 @@ function s177() {
 }
 
 /** ChainExpression, mask 3 */
-function s178() {
+function s180() {
 	return {
 		type: 'ChainExpression',
 		start: u[p++],
@@ -2684,7 +2717,7 @@ function s178() {
 }
 
 /** ConditionalExpression, mask 0 */
-function s179() {
+function s181() {
 	return {
 		type: 'ConditionalExpression',
 		start: u[p++],
@@ -2696,7 +2729,7 @@ function s179() {
 }
 
 /** ConditionalExpression, mask 1 */
-function s180() {
+function s182() {
 	return {
 		type: 'ConditionalExpression',
 		start: u[p++],
@@ -2709,7 +2742,7 @@ function s180() {
 }
 
 /** ConditionalExpression, mask 2 */
-function s181() {
+function s183() {
 	return {
 		type: 'ConditionalExpression',
 		start: u[p++],
@@ -2722,7 +2755,7 @@ function s181() {
 }
 
 /** ConditionalExpression, mask 3 */
-function s182() {
+function s184() {
 	return {
 		type: 'ConditionalExpression',
 		start: u[p++],
@@ -2736,7 +2769,7 @@ function s182() {
 }
 
 /** ArrowFunctionExpression, mask 0 */
-function s183() {
+function s185() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2751,7 +2784,7 @@ function s183() {
 }
 
 /** ArrowFunctionExpression, mask 1 */
-function s184() {
+function s186() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2767,7 +2800,7 @@ function s184() {
 }
 
 /** ArrowFunctionExpression, mask 2 */
-function s185() {
+function s187() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2783,7 +2816,7 @@ function s185() {
 }
 
 /** ArrowFunctionExpression, mask 3 */
-function s186() {
+function s188() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2800,7 +2833,7 @@ function s186() {
 }
 
 /** ArrowFunctionExpression, mask 4 */
-function s187() {
+function s189() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2816,7 +2849,7 @@ function s187() {
 }
 
 /** ArrowFunctionExpression, mask 5 */
-function s188() {
+function s190() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2833,7 +2866,7 @@ function s188() {
 }
 
 /** ArrowFunctionExpression, mask 6 */
-function s189() {
+function s191() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2850,7 +2883,7 @@ function s189() {
 }
 
 /** ArrowFunctionExpression, mask 8 */
-function s190() {
+function s192() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2866,7 +2899,7 @@ function s190() {
 }
 
 /** ArrowFunctionExpression, mask 12 */
-function s191() {
+function s193() {
 	return {
 		type: 'ArrowFunctionExpression',
 		start: u[p++],
@@ -2883,7 +2916,7 @@ function s191() {
 }
 
 /** SpreadElement, mask 0 */
-function s192() {
+function s194() {
 	return {
 		type: 'SpreadElement',
 		start: u[p++],
@@ -2893,7 +2926,7 @@ function s192() {
 }
 
 /** SpreadElement, mask 1 */
-function s193() {
+function s195() {
 	return {
 		type: 'SpreadElement',
 		start: u[p++],
@@ -2904,7 +2937,7 @@ function s193() {
 }
 
 /** SpreadElement, mask 2 */
-function s194() {
+function s196() {
 	return {
 		type: 'SpreadElement',
 		start: u[p++],
@@ -2915,7 +2948,7 @@ function s194() {
 }
 
 /** SpreadElement, mask 3 */
-function s195() {
+function s197() {
 	return {
 		type: 'SpreadElement',
 		start: u[p++],
@@ -2927,7 +2960,7 @@ function s195() {
 }
 
 /** TemplateLiteral, mask 0 */
-function s196() {
+function s198() {
 	return {
 		type: 'TemplateLiteral',
 		start: u[p++],
@@ -2938,7 +2971,7 @@ function s196() {
 }
 
 /** TemplateLiteral, mask 1 */
-function s197() {
+function s199() {
 	return {
 		type: 'TemplateLiteral',
 		start: u[p++],
@@ -2950,7 +2983,7 @@ function s197() {
 }
 
 /** TemplateLiteral, mask 2 */
-function s198() {
+function s200() {
 	return {
 		type: 'TemplateLiteral',
 		start: u[p++],
@@ -2962,7 +2995,7 @@ function s198() {
 }
 
 /** TemplateLiteral, mask 3 */
-function s199() {
+function s201() {
 	return {
 		type: 'TemplateLiteral',
 		start: u[p++],
@@ -2975,7 +3008,7 @@ function s199() {
 }
 
 /** TemplateElement, mask 0 */
-function s200() {
+function s202() {
 	return {
 		type: 'TemplateElement',
 		start: u[p++],
@@ -2986,7 +3019,7 @@ function s200() {
 }
 
 /** TemplateElement, mask 1 */
-function s201() {
+function s203() {
 	return {
 		type: 'TemplateElement',
 		start: u[p++],
@@ -2998,7 +3031,7 @@ function s201() {
 }
 
 /** ~TemplateElementValue, mask 0 */
-function s202() {
+function s204() {
 	return {
 		raw: S(),
 		cooked: SN()
@@ -3006,7 +3039,7 @@ function s202() {
 }
 
 /** TaggedTemplateExpression, mask 0 */
-function s203() {
+function s205() {
 	return {
 		type: 'TaggedTemplateExpression',
 		start: u[p++],
@@ -3017,7 +3050,7 @@ function s203() {
 }
 
 /** TaggedTemplateExpression, mask 1 */
-function s204() {
+function s206() {
 	return {
 		type: 'TaggedTemplateExpression',
 		start: u[p++],
@@ -3029,7 +3062,7 @@ function s204() {
 }
 
 /** TaggedTemplateExpression, mask 2 */
-function s205() {
+function s207() {
 	return {
 		type: 'TaggedTemplateExpression',
 		start: u[p++],
@@ -3041,7 +3074,7 @@ function s205() {
 }
 
 /** TaggedTemplateExpression, mask 3 */
-function s206() {
+function s208() {
 	return {
 		type: 'TaggedTemplateExpression',
 		start: u[p++],
@@ -3054,7 +3087,7 @@ function s206() {
 }
 
 /** TaggedTemplateExpression, mask 4 */
-function s207() {
+function s209() {
 	return {
 		type: 'TaggedTemplateExpression',
 		start: u[p++],
@@ -3066,7 +3099,7 @@ function s207() {
 }
 
 /** AwaitExpression, mask 0 */
-function s208() {
+function s210() {
 	return {
 		type: 'AwaitExpression',
 		start: u[p++],
@@ -3076,7 +3109,7 @@ function s208() {
 }
 
 /** AwaitExpression, mask 2 */
-function s209() {
+function s211() {
 	return {
 		type: 'AwaitExpression',
 		start: u[p++],
@@ -3087,7 +3120,7 @@ function s209() {
 }
 
 /** YieldExpression, mask 0 */
-function s210() {
+function s212() {
 	return {
 		type: 'YieldExpression',
 		start: u[p++],
@@ -3098,7 +3131,7 @@ function s210() {
 }
 
 /** YieldExpression, mask 1 */
-function s211() {
+function s213() {
 	return {
 		type: 'YieldExpression',
 		start: u[p++],
@@ -3110,7 +3143,7 @@ function s211() {
 }
 
 /** YieldExpression, mask 2 */
-function s212() {
+function s214() {
 	return {
 		type: 'YieldExpression',
 		start: u[p++],
@@ -3122,7 +3155,7 @@ function s212() {
 }
 
 /** SequenceExpression, mask 0 */
-function s213() {
+function s215() {
 	return {
 		type: 'SequenceExpression',
 		start: u[p++],
@@ -3132,7 +3165,7 @@ function s213() {
 }
 
 /** SequenceExpression, mask 1 */
-function s214() {
+function s216() {
 	return {
 		type: 'SequenceExpression',
 		start: u[p++],
@@ -3143,7 +3176,7 @@ function s214() {
 }
 
 /** SequenceExpression, mask 2 */
-function s215() {
+function s217() {
 	return {
 		type: 'SequenceExpression',
 		start: u[p++],
@@ -3154,7 +3187,7 @@ function s215() {
 }
 
 /** SequenceExpression, mask 3 */
-function s216() {
+function s218() {
 	return {
 		type: 'SequenceExpression',
 		start: u[p++],
@@ -3166,7 +3199,7 @@ function s216() {
 }
 
 /** ParenthesizedExpression, mask 0 */
-function s217() {
+function s219() {
 	return {
 		type: 'ParenthesizedExpression',
 		start: u[p++],
@@ -3176,7 +3209,7 @@ function s217() {
 }
 
 /** ParenthesizedExpression, mask 1 */
-function s218() {
+function s220() {
 	return {
 		type: 'ParenthesizedExpression',
 		start: u[p++],
@@ -3187,7 +3220,7 @@ function s218() {
 }
 
 /** Literal/RegexLiteral, mask 0 */
-function s219() {
+function s221() {
 	let s, e;
 	return {
 		type: 'Literal',
@@ -3200,7 +3233,7 @@ function s219() {
 }
 
 /** Literal/RegexLiteral, mask 2 */
-function s220() {
+function s222() {
 	let s, e;
 	return {
 		type: 'Literal',
@@ -3214,7 +3247,7 @@ function s220() {
 }
 
 /** ~RegexValue, mask 0 */
-function s221() {
+function s223() {
 	return {
 		pattern: S(),
 		flags: S()
@@ -3222,7 +3255,7 @@ function s221() {
 }
 
 /** ThisExpression, mask 0 */
-function s222() {
+function s224() {
 	return {
 		type: 'ThisExpression',
 		start: u[p++],
@@ -3231,7 +3264,7 @@ function s222() {
 }
 
 /** ThisExpression, mask 2 */
-function s223() {
+function s225() {
 	return {
 		type: 'ThisExpression',
 		start: u[p++],
@@ -3241,7 +3274,7 @@ function s223() {
 }
 
 /** Super, mask 0 */
-function s224() {
+function s226() {
 	return {
 		type: 'Super',
 		start: u[p++],
@@ -3250,24 +3283,24 @@ function s224() {
 }
 
 /** AssignmentExpression, mask 0 */
-function s225() {
+function s227() {
 	return {
 		type: 'AssignmentExpression',
 		start: u[p++],
 		end: u[p++],
-		operator: K7[u[p++]],
+		operator: K6[u[p++]],
 		left: R(),
 		right: R()
 	};
 }
 
 /** AssignmentExpression, mask 1 */
-function s226() {
+function s228() {
 	return {
 		type: 'AssignmentExpression',
 		start: u[p++],
 		end: u[p++],
-		operator: K7[u[p++]],
+		operator: K6[u[p++]],
 		left: R(),
 		right: R(),
 		leadingComments: A()
@@ -3275,12 +3308,12 @@ function s226() {
 }
 
 /** AssignmentExpression, mask 2 */
-function s227() {
+function s229() {
 	return {
 		type: 'AssignmentExpression',
 		start: u[p++],
 		end: u[p++],
-		operator: K7[u[p++]],
+		operator: K6[u[p++]],
 		left: R(),
 		right: R(),
 		trailingComments: A()
@@ -3288,12 +3321,12 @@ function s227() {
 }
 
 /** AssignmentExpression, mask 3 */
-function s228() {
+function s230() {
 	return {
 		type: 'AssignmentExpression',
 		start: u[p++],
 		end: u[p++],
-		operator: K7[u[p++]],
+		operator: K6[u[p++]],
 		left: R(),
 		right: R(),
 		leadingComments: A(),
@@ -3302,37 +3335,6 @@ function s228() {
 }
 
 /** Property, mask 0 */
-function s229() {
-	return {
-		type: 'Property',
-		start: u[p++],
-		end: u[p++],
-		method: u[p++] !== 0,
-		shorthand: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		value: R(),
-		kind: K8[u[p++]]
-	};
-}
-
-/** Property, mask 1 */
-function s230() {
-	return {
-		type: 'Property',
-		start: u[p++],
-		end: u[p++],
-		method: u[p++] !== 0,
-		shorthand: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		value: R(),
-		kind: K8[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** Property, mask 2 */
 function s231() {
 	return {
 		type: 'Property',
@@ -3343,12 +3345,11 @@ function s231() {
 		computed: u[p++] !== 0,
 		key: R(),
 		value: R(),
-		kind: K8[u[p++]],
-		trailingComments: A()
+		kind: K7[u[p++]]
 	};
 }
 
-/** Property, mask 3 */
+/** Property, mask 1 */
 function s232() {
 	return {
 		type: 'Property',
@@ -3359,14 +3360,46 @@ function s232() {
 		computed: u[p++] !== 0,
 		key: R(),
 		value: R(),
-		kind: K8[u[p++]],
+		kind: K7[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** Property, mask 2 */
+function s233() {
+	return {
+		type: 'Property',
+		start: u[p++],
+		end: u[p++],
+		method: u[p++] !== 0,
+		shorthand: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		value: R(),
+		kind: K7[u[p++]],
+		trailingComments: A()
+	};
+}
+
+/** Property, mask 3 */
+function s234() {
+	return {
+		type: 'Property',
+		start: u[p++],
+		end: u[p++],
+		method: u[p++] !== 0,
+		shorthand: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		value: R(),
+		kind: K7[u[p++]],
 		leadingComments: A(),
 		trailingComments: A()
 	};
 }
 
 /** TSTypeAssertion, mask 0 */
-function s233() {
+function s235() {
 	return {
 		type: 'TSTypeAssertion',
 		start: u[p++],
@@ -3377,7 +3410,7 @@ function s233() {
 }
 
 /** TSTypeAssertion, mask 1 */
-function s234() {
+function s236() {
 	return {
 		type: 'TSTypeAssertion',
 		start: u[p++],
@@ -3389,7 +3422,7 @@ function s234() {
 }
 
 /** TSAsExpression, mask 0 */
-function s235() {
+function s237() {
 	return {
 		type: 'TSAsExpression',
 		start: u[p++],
@@ -3400,7 +3433,7 @@ function s235() {
 }
 
 /** TSAsExpression, mask 1 */
-function s236() {
+function s238() {
 	return {
 		type: 'TSAsExpression',
 		start: u[p++],
@@ -3412,7 +3445,7 @@ function s236() {
 }
 
 /** TSAsExpression, mask 2 */
-function s237() {
+function s239() {
 	return {
 		type: 'TSAsExpression',
 		start: u[p++],
@@ -3424,7 +3457,7 @@ function s237() {
 }
 
 /** TSAsExpression, mask 3 */
-function s238() {
+function s240() {
 	return {
 		type: 'TSAsExpression',
 		start: u[p++],
@@ -3437,7 +3470,7 @@ function s238() {
 }
 
 /** TSSatisfiesExpression, mask 0 */
-function s239() {
+function s241() {
 	return {
 		type: 'TSSatisfiesExpression',
 		start: u[p++],
@@ -3448,7 +3481,7 @@ function s239() {
 }
 
 /** TSSatisfiesExpression, mask 1 */
-function s240() {
+function s242() {
 	return {
 		type: 'TSSatisfiesExpression',
 		start: u[p++],
@@ -3460,7 +3493,7 @@ function s240() {
 }
 
 /** TSSatisfiesExpression, mask 2 */
-function s241() {
+function s243() {
 	return {
 		type: 'TSSatisfiesExpression',
 		start: u[p++],
@@ -3472,7 +3505,7 @@ function s241() {
 }
 
 /** TSInstantiationExpression, mask 0 */
-function s242() {
+function s244() {
 	return {
 		type: 'TSInstantiationExpression',
 		start: u[p++],
@@ -3483,7 +3516,7 @@ function s242() {
 }
 
 /** TSInstantiationExpression, mask 1 */
-function s243() {
+function s245() {
 	return {
 		type: 'TSInstantiationExpression',
 		start: u[p++],
@@ -3495,7 +3528,7 @@ function s243() {
 }
 
 /** TSInstantiationExpression, mask 2 */
-function s244() {
+function s246() {
 	return {
 		type: 'TSInstantiationExpression',
 		start: u[p++],
@@ -3507,7 +3540,7 @@ function s244() {
 }
 
 /** TSNonNullExpression, mask 0 */
-function s245() {
+function s247() {
 	return {
 		type: 'TSNonNullExpression',
 		start: u[p++],
@@ -3517,7 +3550,7 @@ function s245() {
 }
 
 /** TSNonNullExpression, mask 1 */
-function s246() {
+function s248() {
 	return {
 		type: 'TSNonNullExpression',
 		start: u[p++],
@@ -3528,7 +3561,7 @@ function s246() {
 }
 
 /** TSNonNullExpression, mask 2 */
-function s247() {
+function s249() {
 	return {
 		type: 'TSNonNullExpression',
 		start: u[p++],
@@ -3539,7 +3572,7 @@ function s247() {
 }
 
 /** ClassDeclaration, mask 0 */
-function s248() {
+function s250() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3551,7 +3584,7 @@ function s248() {
 }
 
 /** ClassDeclaration, mask 1 */
-function s249() {
+function s251() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3564,7 +3597,7 @@ function s249() {
 }
 
 /** ClassDeclaration, mask 2 */
-function s250() {
+function s252() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3577,7 +3610,7 @@ function s250() {
 }
 
 /** ClassDeclaration, mask 3 */
-function s251() {
+function s253() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3591,7 +3624,7 @@ function s251() {
 }
 
 /** ClassDeclaration, mask 4 */
-function s252() {
+function s254() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3604,7 +3637,7 @@ function s252() {
 }
 
 /** ClassDeclaration, mask 5 */
-function s253() {
+function s255() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3618,7 +3651,7 @@ function s253() {
 }
 
 /** ClassDeclaration, mask 6 */
-function s254() {
+function s256() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3632,7 +3665,7 @@ function s254() {
 }
 
 /** ClassDeclaration, mask 8 */
-function s255() {
+function s257() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3645,7 +3678,7 @@ function s255() {
 }
 
 /** ClassDeclaration, mask 9 */
-function s256() {
+function s258() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3659,7 +3692,7 @@ function s256() {
 }
 
 /** ClassDeclaration, mask 16 */
-function s257() {
+function s259() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3672,7 +3705,7 @@ function s257() {
 }
 
 /** ClassDeclaration, mask 17 */
-function s258() {
+function s260() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3686,7 +3719,7 @@ function s258() {
 }
 
 /** ClassDeclaration, mask 25 */
-function s259() {
+function s261() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3701,7 +3734,7 @@ function s259() {
 }
 
 /** ClassDeclaration, mask 32 */
-function s260() {
+function s262() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3714,7 +3747,7 @@ function s260() {
 }
 
 /** ClassDeclaration, mask 33 */
-function s261() {
+function s263() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3728,7 +3761,7 @@ function s261() {
 }
 
 /** ClassDeclaration, mask 41 */
-function s262() {
+function s264() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3743,7 +3776,7 @@ function s262() {
 }
 
 /** ClassDeclaration, mask 48 */
-function s263() {
+function s265() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3757,7 +3790,7 @@ function s263() {
 }
 
 /** ClassDeclaration, mask 57 */
-function s264() {
+function s266() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3773,7 +3806,7 @@ function s264() {
 }
 
 /** ClassDeclaration, mask 64 */
-function s265() {
+function s267() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3786,7 +3819,7 @@ function s265() {
 }
 
 /** ClassDeclaration, mask 65 */
-function s266() {
+function s268() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3800,7 +3833,7 @@ function s266() {
 }
 
 /** ClassDeclaration, mask 66 */
-function s267() {
+function s269() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3814,7 +3847,7 @@ function s267() {
 }
 
 /** ClassDeclaration, mask 68 */
-function s268() {
+function s270() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3828,7 +3861,7 @@ function s268() {
 }
 
 /** ClassDeclaration, mask 69 */
-function s269() {
+function s271() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3843,7 +3876,7 @@ function s269() {
 }
 
 /** ClassDeclaration, mask 71 */
-function s270() {
+function s272() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3859,7 +3892,7 @@ function s270() {
 }
 
 /** ClassDeclaration, mask 72 */
-function s271() {
+function s273() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3873,7 +3906,7 @@ function s271() {
 }
 
 /** ClassDeclaration, mask 73 */
-function s272() {
+function s274() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3888,7 +3921,7 @@ function s272() {
 }
 
 /** ClassDeclaration, mask 74 */
-function s273() {
+function s275() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3903,7 +3936,7 @@ function s273() {
 }
 
 /** ClassDeclaration, mask 76 */
-function s274() {
+function s276() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3918,7 +3951,7 @@ function s274() {
 }
 
 /** ClassDeclaration, mask 77 */
-function s275() {
+function s277() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3934,7 +3967,7 @@ function s275() {
 }
 
 /** ClassDeclaration, mask 80 */
-function s276() {
+function s278() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3948,7 +3981,7 @@ function s276() {
 }
 
 /** ClassDeclaration, mask 88 */
-function s277() {
+function s279() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3963,7 +3996,7 @@ function s277() {
 }
 
 /** ClassDeclaration, mask 89 */
-function s278() {
+function s280() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3979,7 +4012,7 @@ function s278() {
 }
 
 /** ClassDeclaration, mask 90 */
-function s279() {
+function s281() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -3995,7 +4028,7 @@ function s279() {
 }
 
 /** ClassDeclaration, mask 96 */
-function s280() {
+function s282() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4009,7 +4042,7 @@ function s280() {
 }
 
 /** ClassDeclaration, mask 104 */
-function s281() {
+function s283() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4024,7 +4057,7 @@ function s281() {
 }
 
 /** ClassDeclaration, mask 105 */
-function s282() {
+function s284() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4040,7 +4073,7 @@ function s282() {
 }
 
 /** ClassDeclaration, mask 106 */
-function s283() {
+function s285() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4056,7 +4089,7 @@ function s283() {
 }
 
 /** ClassDeclaration, mask 120 */
-function s284() {
+function s286() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4072,7 +4105,7 @@ function s284() {
 }
 
 /** ClassDeclaration, mask 121 */
-function s285() {
+function s287() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4089,7 +4122,7 @@ function s285() {
 }
 
 /** ClassDeclaration, mask 122 */
-function s286() {
+function s288() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4105,8 +4138,49 @@ function s286() {
 	};
 }
 
+/** ClassDeclaration, mask 128 */
+function s289() {
+	return {
+		type: 'ClassDeclaration',
+		start: u[p++],
+		end: u[p++],
+		id: R(),
+		superClass: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
+/** ClassDeclaration, mask 130 */
+function s290() {
+	return {
+		type: 'ClassDeclaration',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		id: R(),
+		superClass: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
+/** ClassDeclaration, mask 132 */
+function s291() {
+	return {
+		type: 'ClassDeclaration',
+		start: u[p++],
+		end: u[p++],
+		decorators: A(),
+		id: R(),
+		superClass: R(),
+		body: R(),
+		trailingComments: A()
+	};
+}
+
 /** ClassDeclaration, mask 192 */
-function s287() {
+function s292() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4120,7 +4194,7 @@ function s287() {
 }
 
 /** ClassDeclaration, mask 193 */
-function s288() {
+function s293() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4135,7 +4209,7 @@ function s288() {
 }
 
 /** ClassDeclaration, mask 200 */
-function s289() {
+function s294() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4150,7 +4224,7 @@ function s289() {
 }
 
 /** ClassDeclaration, mask 208 */
-function s290() {
+function s295() {
 	return {
 		type: 'ClassDeclaration',
 		start: u[p++],
@@ -4165,7 +4239,7 @@ function s290() {
 }
 
 /** ClassExpression, mask 0 */
-function s291() {
+function s296() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4177,7 +4251,7 @@ function s291() {
 }
 
 /** ClassExpression, mask 1 */
-function s292() {
+function s297() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4190,7 +4264,7 @@ function s292() {
 }
 
 /** ClassExpression, mask 3 */
-function s293() {
+function s298() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4204,7 +4278,7 @@ function s293() {
 }
 
 /** ClassExpression, mask 4 */
-function s294() {
+function s299() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4217,7 +4291,7 @@ function s294() {
 }
 
 /** ClassExpression, mask 8 */
-function s295() {
+function s300() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4230,7 +4304,7 @@ function s295() {
 }
 
 /** ClassExpression, mask 12 */
-function s296() {
+function s301() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4244,7 +4318,7 @@ function s296() {
 }
 
 /** ClassExpression, mask 16 */
-function s297() {
+function s302() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4257,7 +4331,7 @@ function s297() {
 }
 
 /** ClassExpression, mask 20 */
-function s298() {
+function s303() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4271,7 +4345,7 @@ function s298() {
 }
 
 /** ClassExpression, mask 32 */
-function s299() {
+function s304() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4284,7 +4358,7 @@ function s299() {
 }
 
 /** ClassExpression, mask 33 */
-function s300() {
+function s305() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4298,7 +4372,7 @@ function s300() {
 }
 
 /** ClassExpression, mask 35 */
-function s301() {
+function s306() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4313,7 +4387,7 @@ function s301() {
 }
 
 /** ClassExpression, mask 64 */
-function s302() {
+function s307() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4326,7 +4400,7 @@ function s302() {
 }
 
 /** ClassExpression, mask 65 */
-function s303() {
+function s308() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4340,7 +4414,7 @@ function s303() {
 }
 
 /** ClassExpression, mask 96 */
-function s304() {
+function s309() {
 	return {
 		type: 'ClassExpression',
 		start: u[p++],
@@ -4354,7 +4428,7 @@ function s304() {
 }
 
 /** ClassBody, mask 0 */
-function s305() {
+function s310() {
 	return {
 		type: 'ClassBody',
 		start: u[p++],
@@ -4364,7 +4438,7 @@ function s305() {
 }
 
 /** ClassBody, mask 1 */
-function s306() {
+function s311() {
 	return {
 		type: 'ClassBody',
 		start: u[p++],
@@ -4375,7 +4449,7 @@ function s306() {
 }
 
 /** StaticBlock, mask 0 */
-function s307() {
+function s312() {
 	return {
 		type: 'StaticBlock',
 		start: u[p++],
@@ -4385,7 +4459,7 @@ function s307() {
 }
 
 /** StaticBlock, mask 1 */
-function s308() {
+function s313() {
 	return {
 		type: 'StaticBlock',
 		start: u[p++],
@@ -4396,193 +4470,114 @@ function s308() {
 }
 
 /** MethodDefinition, mask 0 */
-function s309() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R()
-	};
-}
-
-/** MethodDefinition, mask 1 */
-function s310() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		abstract: u[p++] !== 0,
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R()
-	};
-}
-
-/** MethodDefinition, mask 2 */
-function s311() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		accessibility: K9[u[p++]],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R()
-	};
-}
-
-/** MethodDefinition, mask 4 */
-function s312() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		override: u[p++] !== 0,
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R()
-	};
-}
-
-/** MethodDefinition, mask 5 */
-function s313() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		abstract: u[p++] !== 0,
-		override: u[p++] !== 0,
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R()
-	};
-}
-
-/** MethodDefinition, mask 6 */
 function s314() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
-		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 7 */
+/** MethodDefinition, mask 1 */
 function s315() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
 		abstract: u[p++] !== 0,
-		accessibility: K9[u[p++]],
-		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 8 */
+/** MethodDefinition, mask 2 */
 function s316() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		optional: u[p++] !== 0,
-		kind: K10[u[p++]],
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 9 */
+/** MethodDefinition, mask 4 */
 function s317() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
-		abstract: u[p++] !== 0,
+		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		optional: u[p++] !== 0,
-		kind: K10[u[p++]],
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 16 */
+/** MethodDefinition, mask 5 */
 function s318() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
+		abstract: u[p++] !== 0,
+		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
-		typeParameters: R(),
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 17 */
+/** MethodDefinition, mask 6 */
 function s319() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
-		abstract: u[p++] !== 0,
+		accessibility: K8[u[p++]],
+		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
-		typeParameters: R(),
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 21 */
+/** MethodDefinition, mask 7 */
 function s320() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
 		end: u[p++],
 		abstract: u[p++] !== 0,
+		accessibility: K8[u[p++]],
 		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
-		typeParameters: R(),
+		kind: K9[u[p++]],
 		value: R()
 	};
 }
 
-/** MethodDefinition, mask 32 */
+/** MethodDefinition, mask 8 */
 function s321() {
 	return {
 		type: 'MethodDefinition',
@@ -4591,92 +4586,14 @@ function s321() {
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
-		value: R(),
-		decorators: A()
-	};
-}
-
-/** MethodDefinition, mask 64 */
-function s322() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R(),
-		leadingComments: A()
-	};
-}
-
-/** MethodDefinition, mask 72 */
-function s323() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
 		optional: u[p++] !== 0,
-		kind: K10[u[p++]],
-		value: R(),
-		leadingComments: A()
+		kind: K9[u[p++]],
+		value: R()
 	};
 }
 
-/** MethodDefinition, mask 80 */
-function s324() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		typeParameters: R(),
-		value: R(),
-		leadingComments: A()
-	};
-}
-
-/** MethodDefinition, mask 96 */
-function s325() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R(),
-		decorators: A(),
-		leadingComments: A()
-	};
-}
-
-/** MethodDefinition, mask 128 */
-function s326() {
-	return {
-		type: 'MethodDefinition',
-		start: u[p++],
-		end: u[p++],
-		static: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		kind: K10[u[p++]],
-		value: R(),
-		trailingComments: A()
-	};
-}
-
-/** MethodDefinition, mask 129 */
-function s327() {
+/** MethodDefinition, mask 9 */
+function s322() {
 	return {
 		type: 'MethodDefinition',
 		start: u[p++],
@@ -4685,13 +4602,91 @@ function s327() {
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
-		value: R(),
-		trailingComments: A()
+		optional: u[p++] !== 0,
+		kind: K9[u[p++]],
+		value: R()
 	};
 }
 
-/** MethodDefinition, mask 144 */
+/** MethodDefinition, mask 16 */
+function s323() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		typeParameters: R(),
+		value: R()
+	};
+}
+
+/** MethodDefinition, mask 17 */
+function s324() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		typeParameters: R(),
+		value: R()
+	};
+}
+
+/** MethodDefinition, mask 21 */
+function s325() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		override: u[p++] !== 0,
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		typeParameters: R(),
+		value: R()
+	};
+}
+
+/** MethodDefinition, mask 32 */
+function s326() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		value: R(),
+		decorators: A()
+	};
+}
+
+/** MethodDefinition, mask 64 */
+function s327() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		value: R(),
+		leadingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 72 */
 function s328() {
 	return {
 		type: 'MethodDefinition',
@@ -4700,7 +4695,86 @@ function s328() {
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
-		kind: K10[u[p++]],
+		optional: u[p++] !== 0,
+		kind: K9[u[p++]],
+		value: R(),
+		leadingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 80 */
+function s329() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		typeParameters: R(),
+		value: R(),
+		leadingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 96 */
+function s330() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		value: R(),
+		decorators: A(),
+		leadingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 128 */
+function s331() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		value: R(),
+		trailingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 129 */
+function s332() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
+		value: R(),
+		trailingComments: A()
+	};
+}
+
+/** MethodDefinition, mask 144 */
+function s333() {
+	return {
+		type: 'MethodDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		kind: K9[u[p++]],
 		typeParameters: R(),
 		value: R(),
 		trailingComments: A()
@@ -4708,7 +4782,7 @@ function s328() {
 }
 
 /** TSDeclareMethod, mask 0 */
-function s329() {
+function s334() {
 	return {
 		type: 'TSDeclareMethod',
 		start: u[p++],
@@ -4722,7 +4796,7 @@ function s329() {
 }
 
 /** TSDeclareMethod, mask 1 */
-function s330() {
+function s335() {
 	return {
 		type: 'TSDeclareMethod',
 		start: u[p++],
@@ -4737,7 +4811,7 @@ function s330() {
 }
 
 /** PropertyDefinition, mask 0 */
-function s331() {
+function s336() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4750,7 +4824,7 @@ function s331() {
 }
 
 /** PropertyDefinition, mask 4 */
-function s332() {
+function s337() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4764,12 +4838,12 @@ function s332() {
 }
 
 /** PropertyDefinition, mask 8 */
-function s333() {
+function s338() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -4778,7 +4852,7 @@ function s333() {
 }
 
 /** PropertyDefinition, mask 16 */
-function s334() {
+function s339() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4791,8 +4865,23 @@ function s334() {
 	};
 }
 
+/** PropertyDefinition, mask 24 */
+function s340() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		accessibility: K8[u[p++]],
+		readonly: u[p++] !== 0,
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		value: R()
+	};
+}
+
 /** PropertyDefinition, mask 32 */
-function s335() {
+function s341() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4806,12 +4895,12 @@ function s335() {
 }
 
 /** PropertyDefinition, mask 40 */
-function s336() {
+function s342() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
@@ -4821,7 +4910,7 @@ function s336() {
 }
 
 /** PropertyDefinition, mask 48 */
-function s337() {
+function s343() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4836,12 +4925,12 @@ function s337() {
 }
 
 /** PropertyDefinition, mask 56 */
-function s338() {
+function s344() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		readonly: u[p++] !== 0,
 		override: u[p++] !== 0,
 		static: u[p++] !== 0,
@@ -4852,7 +4941,7 @@ function s338() {
 }
 
 /** PropertyDefinition, mask 64 */
-function s339() {
+function s345() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4866,7 +4955,7 @@ function s339() {
 }
 
 /** PropertyDefinition, mask 128 */
-function s340() {
+function s346() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4880,7 +4969,7 @@ function s340() {
 }
 
 /** PropertyDefinition, mask 256 */
-function s341() {
+function s347() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4894,7 +4983,7 @@ function s341() {
 }
 
 /** PropertyDefinition, mask 257 */
-function s342() {
+function s348() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4909,7 +4998,7 @@ function s342() {
 }
 
 /** PropertyDefinition, mask 258 */
-function s343() {
+function s349() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4924,7 +5013,7 @@ function s343() {
 }
 
 /** PropertyDefinition, mask 260 */
-function s344() {
+function s350() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4939,7 +5028,7 @@ function s344() {
 }
 
 /** PropertyDefinition, mask 262 */
-function s345() {
+function s351() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -4955,12 +5044,12 @@ function s345() {
 }
 
 /** PropertyDefinition, mask 264 */
-function s346() {
+function s352() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -4970,13 +5059,29 @@ function s346() {
 }
 
 /** PropertyDefinition, mask 265 */
-function s347() {
+function s353() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
 		declare: u[p++] !== 0,
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		typeAnnotation: R(),
+		value: R()
+	};
+}
+
+/** PropertyDefinition, mask 266 */
+function s354() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -4986,7 +5091,7 @@ function s347() {
 }
 
 /** PropertyDefinition, mask 272 */
-function s348() {
+function s355() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5001,7 +5106,7 @@ function s348() {
 }
 
 /** PropertyDefinition, mask 273 */
-function s349() {
+function s356() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5017,7 +5122,7 @@ function s349() {
 }
 
 /** PropertyDefinition, mask 274 */
-function s350() {
+function s357() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5033,12 +5138,12 @@ function s350() {
 }
 
 /** PropertyDefinition, mask 280 */
-function s351() {
+function s358() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		readonly: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
@@ -5049,7 +5154,7 @@ function s351() {
 }
 
 /** PropertyDefinition, mask 288 */
-function s352() {
+function s359() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5064,7 +5169,7 @@ function s352() {
 }
 
 /** PropertyDefinition, mask 290 */
-function s353() {
+function s360() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5080,13 +5185,31 @@ function s353() {
 }
 
 /** PropertyDefinition, mask 298 */
-function s354() {
+function s361() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
 		abstract: u[p++] !== 0,
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
+		override: u[p++] !== 0,
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		typeAnnotation: R(),
+		value: R()
+	};
+}
+
+/** PropertyDefinition, mask 314 */
+function s362() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		abstract: u[p++] !== 0,
+		accessibility: K8[u[p++]],
+		readonly: u[p++] !== 0,
 		override: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
@@ -5097,7 +5220,7 @@ function s354() {
 }
 
 /** PropertyDefinition, mask 320 */
-function s355() {
+function s363() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5112,7 +5235,7 @@ function s355() {
 }
 
 /** PropertyDefinition, mask 322 */
-function s356() {
+function s364() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5128,12 +5251,12 @@ function s356() {
 }
 
 /** PropertyDefinition, mask 328 */
-function s357() {
+function s365() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -5144,7 +5267,7 @@ function s357() {
 }
 
 /** PropertyDefinition, mask 336 */
-function s358() {
+function s366() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5160,7 +5283,7 @@ function s358() {
 }
 
 /** PropertyDefinition, mask 352 */
-function s359() {
+function s367() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5176,7 +5299,7 @@ function s359() {
 }
 
 /** PropertyDefinition, mask 384 */
-function s360() {
+function s368() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5191,12 +5314,12 @@ function s360() {
 }
 
 /** PropertyDefinition, mask 392 */
-function s361() {
+function s369() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -5207,7 +5330,7 @@ function s361() {
 }
 
 /** PropertyDefinition, mask 400 */
-function s362() {
+function s370() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5223,12 +5346,12 @@ function s362() {
 }
 
 /** PropertyDefinition, mask 408 */
-function s363() {
+function s371() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		readonly: u[p++] !== 0,
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
@@ -5240,7 +5363,7 @@ function s363() {
 }
 
 /** PropertyDefinition, mask 416 */
-function s364() {
+function s372() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5256,7 +5379,7 @@ function s364() {
 }
 
 /** PropertyDefinition, mask 512 */
-function s365() {
+function s373() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5269,8 +5392,23 @@ function s365() {
 	};
 }
 
+/** PropertyDefinition, mask 520 */
+function s374() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		accessibility: K8[u[p++]],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		value: R(),
+		decorators: A()
+	};
+}
+
 /** PropertyDefinition, mask 768 */
-function s366() {
+function s375() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5285,7 +5423,7 @@ function s366() {
 }
 
 /** PropertyDefinition, mask 772 */
-function s367() {
+function s376() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5301,7 +5439,7 @@ function s367() {
 }
 
 /** PropertyDefinition, mask 1024 */
-function s368() {
+function s377() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5315,7 +5453,7 @@ function s368() {
 }
 
 /** PropertyDefinition, mask 1040 */
-function s369() {
+function s378() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5330,7 +5468,7 @@ function s369() {
 }
 
 /** PropertyDefinition, mask 1088 */
-function s370() {
+function s379() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5345,7 +5483,7 @@ function s370() {
 }
 
 /** PropertyDefinition, mask 1152 */
-function s371() {
+function s380() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5360,7 +5498,7 @@ function s371() {
 }
 
 /** PropertyDefinition, mask 1280 */
-function s372() {
+function s381() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5375,7 +5513,7 @@ function s372() {
 }
 
 /** PropertyDefinition, mask 1296 */
-function s373() {
+function s382() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5391,7 +5529,7 @@ function s373() {
 }
 
 /** PropertyDefinition, mask 1344 */
-function s374() {
+function s383() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5407,7 +5545,7 @@ function s374() {
 }
 
 /** PropertyDefinition, mask 1408 */
-function s375() {
+function s384() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5423,7 +5561,7 @@ function s375() {
 }
 
 /** PropertyDefinition, mask 1536 */
-function s376() {
+function s385() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5438,7 +5576,7 @@ function s376() {
 }
 
 /** PropertyDefinition, mask 1540 */
-function s377() {
+function s386() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5454,12 +5592,12 @@ function s377() {
 }
 
 /** PropertyDefinition, mask 1544 */
-function s378() {
+function s387() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: R(),
@@ -5470,7 +5608,7 @@ function s378() {
 }
 
 /** PropertyDefinition, mask 1552 */
-function s379() {
+function s388() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5486,7 +5624,7 @@ function s379() {
 }
 
 /** PropertyDefinition, mask 1792 */
-function s380() {
+function s389() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5502,7 +5640,7 @@ function s380() {
 }
 
 /** PropertyDefinition, mask 2048 */
-function s381() {
+function s390() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5515,8 +5653,23 @@ function s381() {
 	};
 }
 
+/** PropertyDefinition, mask 2056 */
+function s391() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		accessibility: K8[u[p++]],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		value: R(),
+		trailingComments: A()
+	};
+}
+
 /** PropertyDefinition, mask 2304 */
-function s382() {
+function s392() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5531,7 +5684,7 @@ function s382() {
 }
 
 /** PropertyDefinition, mask 2306 */
-function s383() {
+function s393() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5547,7 +5700,7 @@ function s383() {
 }
 
 /** PropertyDefinition, mask 2368 */
-function s384() {
+function s394() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5563,7 +5716,7 @@ function s384() {
 }
 
 /** PropertyDefinition, mask 3072 */
-function s385() {
+function s395() {
 	return {
 		type: 'PropertyDefinition',
 		start: u[p++],
@@ -5577,8 +5730,24 @@ function s385() {
 	};
 }
 
+/** PropertyDefinition, mask 3328 */
+function s396() {
+	return {
+		type: 'PropertyDefinition',
+		start: u[p++],
+		end: u[p++],
+		static: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		typeAnnotation: R(),
+		value: R(),
+		leadingComments: A(),
+		trailingComments: A()
+	};
+}
+
 /** FunctionExpression, mask 0 */
-function s386() {
+function s397() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5593,7 +5762,7 @@ function s386() {
 }
 
 /** FunctionExpression, mask 1 */
-function s387() {
+function s398() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5609,7 +5778,7 @@ function s387() {
 }
 
 /** FunctionExpression, mask 2 */
-function s388() {
+function s399() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5625,7 +5794,7 @@ function s388() {
 }
 
 /** FunctionExpression, mask 3 */
-function s389() {
+function s400() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5642,7 +5811,7 @@ function s389() {
 }
 
 /** FunctionExpression, mask 4 */
-function s390() {
+function s401() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5658,7 +5827,7 @@ function s390() {
 }
 
 /** FunctionExpression, mask 5 */
-function s391() {
+function s402() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5675,7 +5844,7 @@ function s391() {
 }
 
 /** FunctionExpression, mask 6 */
-function s392() {
+function s403() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5692,7 +5861,7 @@ function s392() {
 }
 
 /** FunctionExpression, mask 8 */
-function s393() {
+function s404() {
 	return {
 		type: 'FunctionExpression',
 		start: u[p++],
@@ -5708,7 +5877,7 @@ function s393() {
 }
 
 /** TSExpressionWithTypeArguments, mask 0 */
-function s394() {
+function s405() {
 	return {
 		type: 'TSExpressionWithTypeArguments',
 		start: u[p++],
@@ -5718,7 +5887,7 @@ function s394() {
 }
 
 /** TSExpressionWithTypeArguments, mask 1 */
-function s395() {
+function s406() {
 	return {
 		type: 'TSExpressionWithTypeArguments',
 		start: u[p++],
@@ -5729,7 +5898,7 @@ function s395() {
 }
 
 /** TSExpressionWithTypeArguments, mask 2 */
-function s396() {
+function s407() {
 	return {
 		type: 'TSExpressionWithTypeArguments',
 		start: u[p++],
@@ -5740,7 +5909,7 @@ function s396() {
 }
 
 /** TSExpressionWithTypeArguments, mask 4 */
-function s397() {
+function s408() {
 	return {
 		type: 'TSExpressionWithTypeArguments',
 		start: u[p++],
@@ -5751,7 +5920,7 @@ function s397() {
 }
 
 /** TSExpressionWithTypeArguments, mask 6 */
-function s398() {
+function s409() {
 	return {
 		type: 'TSExpressionWithTypeArguments',
 		start: u[p++],
@@ -5763,7 +5932,7 @@ function s398() {
 }
 
 /** TSParameterProperty, mask 0 */
-function s399() {
+function s410() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
@@ -5773,18 +5942,18 @@ function s399() {
 }
 
 /** TSParameterProperty, mask 1 */
-function s400() {
+function s411() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		parameter: R()
 	};
 }
 
 /** TSParameterProperty, mask 2 */
-function s401() {
+function s412() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
@@ -5795,19 +5964,19 @@ function s401() {
 }
 
 /** TSParameterProperty, mask 3 */
-function s402() {
+function s413() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		readonly: u[p++] !== 0,
 		parameter: R()
 	};
 }
 
 /** TSParameterProperty, mask 4 */
-function s403() {
+function s414() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
@@ -5818,24 +5987,24 @@ function s403() {
 }
 
 /** TSParameterProperty, mask 5 */
-function s404() {
+function s415() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		override: u[p++] !== 0,
 		parameter: R()
 	};
 }
 
 /** TSParameterProperty, mask 7 */
-function s405() {
+function s416() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		readonly: u[p++] !== 0,
 		override: u[p++] !== 0,
 		parameter: R()
@@ -5843,19 +6012,19 @@ function s405() {
 }
 
 /** TSParameterProperty, mask 9 */
-function s406() {
+function s417() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
 		end: u[p++],
-		accessibility: K9[u[p++]],
+		accessibility: K8[u[p++]],
 		parameter: R(),
 		leadingComments: A()
 	};
 }
 
 /** TSParameterProperty, mask 10 */
-function s407() {
+function s418() {
 	return {
 		type: 'TSParameterProperty',
 		start: u[p++],
@@ -5867,7 +6036,7 @@ function s407() {
 }
 
 /** ObjectPattern, mask 0 */
-function s408() {
+function s419() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5877,7 +6046,7 @@ function s408() {
 }
 
 /** ObjectPattern, mask 1 */
-function s409() {
+function s420() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5888,7 +6057,7 @@ function s409() {
 }
 
 /** ObjectPattern, mask 2 */
-function s410() {
+function s421() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5899,7 +6068,7 @@ function s410() {
 }
 
 /** ObjectPattern, mask 3 */
-function s411() {
+function s422() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5911,7 +6080,7 @@ function s411() {
 }
 
 /** ObjectPattern, mask 6 */
-function s412() {
+function s423() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5923,7 +6092,7 @@ function s412() {
 }
 
 /** ObjectPattern, mask 8 */
-function s413() {
+function s424() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5934,7 +6103,7 @@ function s413() {
 }
 
 /** ObjectPattern, mask 10 */
-function s414() {
+function s425() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5946,7 +6115,7 @@ function s414() {
 }
 
 /** ObjectPattern, mask 14 */
-function s415() {
+function s426() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5959,7 +6128,7 @@ function s415() {
 }
 
 /** ObjectPattern, mask 16 */
-function s416() {
+function s427() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5970,7 +6139,7 @@ function s416() {
 }
 
 /** ObjectPattern, mask 18 */
-function s417() {
+function s428() {
 	return {
 		type: 'ObjectPattern',
 		start: u[p++],
@@ -5982,7 +6151,7 @@ function s417() {
 }
 
 /** ArrayPattern, mask 0 */
-function s418() {
+function s429() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -5992,7 +6161,7 @@ function s418() {
 }
 
 /** ArrayPattern, mask 1 */
-function s419() {
+function s430() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6003,7 +6172,7 @@ function s419() {
 }
 
 /** ArrayPattern, mask 2 */
-function s420() {
+function s431() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6014,7 +6183,7 @@ function s420() {
 }
 
 /** ArrayPattern, mask 3 */
-function s421() {
+function s432() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6026,7 +6195,7 @@ function s421() {
 }
 
 /** ArrayPattern, mask 6 */
-function s422() {
+function s433() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6038,7 +6207,7 @@ function s422() {
 }
 
 /** ArrayPattern, mask 8 */
-function s423() {
+function s434() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6049,7 +6218,7 @@ function s423() {
 }
 
 /** ArrayPattern, mask 16 */
-function s424() {
+function s435() {
 	return {
 		type: 'ArrayPattern',
 		start: u[p++],
@@ -6060,7 +6229,7 @@ function s424() {
 }
 
 /** AssignmentPattern, mask 0 */
-function s425() {
+function s436() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6071,7 +6240,7 @@ function s425() {
 }
 
 /** AssignmentPattern, mask 1 */
-function s426() {
+function s437() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6083,7 +6252,7 @@ function s426() {
 }
 
 /** AssignmentPattern, mask 2 */
-function s427() {
+function s438() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6095,7 +6264,7 @@ function s427() {
 }
 
 /** AssignmentPattern, mask 3 */
-function s428() {
+function s439() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6108,7 +6277,7 @@ function s428() {
 }
 
 /** AssignmentPattern, mask 4 */
-function s429() {
+function s440() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6120,7 +6289,7 @@ function s429() {
 }
 
 /** AssignmentPattern, mask 6 */
-function s430() {
+function s441() {
 	return {
 		type: 'AssignmentPattern',
 		start: u[p++],
@@ -6133,7 +6302,7 @@ function s430() {
 }
 
 /** RestElement, mask 0 */
-function s431() {
+function s442() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6143,7 +6312,7 @@ function s431() {
 }
 
 /** RestElement, mask 1 */
-function s432() {
+function s443() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6154,7 +6323,7 @@ function s432() {
 }
 
 /** RestElement, mask 2 */
-function s433() {
+function s444() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6165,7 +6334,7 @@ function s433() {
 }
 
 /** RestElement, mask 3 */
-function s434() {
+function s445() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6177,7 +6346,7 @@ function s434() {
 }
 
 /** RestElement, mask 4 */
-function s435() {
+function s446() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6188,7 +6357,7 @@ function s435() {
 }
 
 /** RestElement, mask 6 */
-function s436() {
+function s447() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6200,7 +6369,7 @@ function s436() {
 }
 
 /** RestElement, mask 8 */
-function s437() {
+function s448() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6211,7 +6380,7 @@ function s437() {
 }
 
 /** TSInterfaceDeclaration, mask 0 */
-function s438() {
+function s449() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6222,7 +6391,7 @@ function s438() {
 }
 
 /** TSInterfaceDeclaration, mask 1 */
-function s439() {
+function s450() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6234,7 +6403,7 @@ function s439() {
 }
 
 /** TSInterfaceDeclaration, mask 2 */
-function s440() {
+function s451() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6246,7 +6415,7 @@ function s440() {
 }
 
 /** TSInterfaceDeclaration, mask 4 */
-function s441() {
+function s452() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6258,7 +6427,7 @@ function s441() {
 }
 
 /** TSInterfaceDeclaration, mask 6 */
-function s442() {
+function s453() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6271,7 +6440,7 @@ function s442() {
 }
 
 /** TSInterfaceDeclaration, mask 8 */
-function s443() {
+function s454() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6283,7 +6452,7 @@ function s443() {
 }
 
 /** TSInterfaceDeclaration, mask 9 */
-function s444() {
+function s455() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6296,7 +6465,7 @@ function s444() {
 }
 
 /** TSInterfaceDeclaration, mask 10 */
-function s445() {
+function s456() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6309,7 +6478,7 @@ function s445() {
 }
 
 /** TSInterfaceDeclaration, mask 12 */
-function s446() {
+function s457() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6322,7 +6491,7 @@ function s446() {
 }
 
 /** TSInterfaceDeclaration, mask 14 */
-function s447() {
+function s458() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6336,7 +6505,7 @@ function s447() {
 }
 
 /** TSInterfaceDeclaration, mask 16 */
-function s448() {
+function s459() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6348,7 +6517,7 @@ function s448() {
 }
 
 /** TSInterfaceDeclaration, mask 24 */
-function s449() {
+function s460() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6361,7 +6530,7 @@ function s449() {
 }
 
 /** TSInterfaceDeclaration, mask 26 */
-function s450() {
+function s461() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6375,7 +6544,7 @@ function s450() {
 }
 
 /** TSInterfaceDeclaration, mask 28 */
-function s451() {
+function s462() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6389,7 +6558,7 @@ function s451() {
 }
 
 /** TSDeclareFunction, mask 0 */
-function s452() {
+function s463() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6403,7 +6572,7 @@ function s452() {
 }
 
 /** TSDeclareFunction, mask 4 */
-function s453() {
+function s464() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6418,7 +6587,7 @@ function s453() {
 }
 
 /** TSDeclareFunction, mask 5 */
-function s454() {
+function s465() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6434,7 +6603,7 @@ function s454() {
 }
 
 /** TSDeclareFunction, mask 6 */
-function s455() {
+function s466() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6450,7 +6619,7 @@ function s455() {
 }
 
 /** TSDeclareFunction, mask 7 */
-function s456() {
+function s467() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6467,7 +6636,7 @@ function s456() {
 }
 
 /** TSDeclareFunction, mask 12 */
-function s457() {
+function s468() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6483,7 +6652,7 @@ function s457() {
 }
 
 /** TSDeclareFunction, mask 13 */
-function s458() {
+function s469() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6500,7 +6669,7 @@ function s458() {
 }
 
 /** TSDeclareFunction, mask 14 */
-function s459() {
+function s470() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6517,7 +6686,7 @@ function s459() {
 }
 
 /** TSDeclareFunction, mask 15 */
-function s460() {
+function s471() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6534,8 +6703,41 @@ function s460() {
 	};
 }
 
+/** TSDeclareFunction, mask 20 */
+function s472() {
+	return {
+		type: 'TSDeclareFunction',
+		start: u[p++],
+		end: u[p++],
+		id: R(),
+		expression: u[p++] !== 0,
+		generator: u[p++] !== 0,
+		async: u[p++] !== 0,
+		params: A(),
+		returnType: R(),
+		trailingComments: A()
+	};
+}
+
+/** TSDeclareFunction, mask 21 */
+function s473() {
+	return {
+		type: 'TSDeclareFunction',
+		start: u[p++],
+		end: u[p++],
+		declare: u[p++] !== 0,
+		id: R(),
+		expression: u[p++] !== 0,
+		generator: u[p++] !== 0,
+		async: u[p++] !== 0,
+		params: A(),
+		returnType: R(),
+		trailingComments: A()
+	};
+}
+
 /** TSDeclareFunction, mask 24 */
-function s461() {
+function s474() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6551,7 +6753,7 @@ function s461() {
 }
 
 /** TSDeclareFunction, mask 25 */
-function s462() {
+function s475() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6568,7 +6770,7 @@ function s462() {
 }
 
 /** TSEnumDeclaration, mask 0 */
-function s463() {
+function s476() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6579,7 +6781,7 @@ function s463() {
 }
 
 /** TSEnumDeclaration, mask 1 */
-function s464() {
+function s477() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6591,7 +6793,7 @@ function s464() {
 }
 
 /** TSEnumDeclaration, mask 2 */
-function s465() {
+function s478() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6603,7 +6805,7 @@ function s465() {
 }
 
 /** TSEnumDeclaration, mask 3 */
-function s466() {
+function s479() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6616,7 +6818,7 @@ function s466() {
 }
 
 /** TSEnumDeclaration, mask 4 */
-function s467() {
+function s480() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6628,7 +6830,7 @@ function s467() {
 }
 
 /** TSEnumDeclaration, mask 5 */
-function s468() {
+function s481() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6640,8 +6842,20 @@ function s468() {
 	};
 }
 
+/** TSEnumDeclaration, mask 8 */
+function s482() {
+	return {
+		type: 'TSEnumDeclaration',
+		start: u[p++],
+		end: u[p++],
+		id: R(),
+		members: A(),
+		trailingComments: A()
+	};
+}
+
 /** TSEnumDeclaration, mask 12 */
-function s469() {
+function s483() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6654,7 +6868,7 @@ function s469() {
 }
 
 /** TSEnumMember, mask 0 */
-function s470() {
+function s484() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6664,7 +6878,7 @@ function s470() {
 }
 
 /** TSEnumMember, mask 1 */
-function s471() {
+function s485() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6675,7 +6889,7 @@ function s471() {
 }
 
 /** TSEnumMember, mask 2 */
-function s472() {
+function s486() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6686,7 +6900,7 @@ function s472() {
 }
 
 /** TSEnumMember, mask 3 */
-function s473() {
+function s487() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6698,7 +6912,7 @@ function s473() {
 }
 
 /** TSEnumMember, mask 4 */
-function s474() {
+function s488() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6709,7 +6923,7 @@ function s474() {
 }
 
 /** TSEnumMember, mask 5 */
-function s475() {
+function s489() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6721,7 +6935,7 @@ function s475() {
 }
 
 /** TSEnumMember, mask 7 */
-function s476() {
+function s490() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6734,7 +6948,7 @@ function s476() {
 }
 
 /** TSModuleDeclaration, mask 0 */
-function s477() {
+function s491() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6744,7 +6958,7 @@ function s477() {
 }
 
 /** TSModuleDeclaration, mask 2 */
-function s478() {
+function s492() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6755,7 +6969,7 @@ function s478() {
 }
 
 /** TSModuleDeclaration, mask 3 */
-function s479() {
+function s493() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6767,7 +6981,7 @@ function s479() {
 }
 
 /** TSModuleDeclaration, mask 4 */
-function s480() {
+function s494() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6778,7 +6992,7 @@ function s480() {
 }
 
 /** TSModuleDeclaration, mask 6 */
-function s481() {
+function s495() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6790,7 +7004,7 @@ function s481() {
 }
 
 /** TSModuleDeclaration, mask 7 */
-function s482() {
+function s496() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6803,7 +7017,7 @@ function s482() {
 }
 
 /** TSModuleDeclaration, mask 10 */
-function s483() {
+function s497() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6815,7 +7029,7 @@ function s483() {
 }
 
 /** TSModuleDeclaration, mask 11 */
-function s484() {
+function s498() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6828,7 +7042,7 @@ function s484() {
 }
 
 /** TSModuleDeclaration, mask 12 */
-function s485() {
+function s499() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6840,7 +7054,7 @@ function s485() {
 }
 
 /** TSModuleDeclaration, mask 13 */
-function s486() {
+function s500() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6853,7 +7067,7 @@ function s486() {
 }
 
 /** TSModuleDeclaration, mask 14 */
-function s487() {
+function s501() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6866,7 +7080,7 @@ function s487() {
 }
 
 /** TSModuleDeclaration, mask 15 */
-function s488() {
+function s502() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6880,7 +7094,7 @@ function s488() {
 }
 
 /** TSModuleDeclaration, mask 18 */
-function s489() {
+function s503() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6892,7 +7106,7 @@ function s489() {
 }
 
 /** TSModuleDeclaration, mask 26 */
-function s490() {
+function s504() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6905,7 +7119,7 @@ function s490() {
 }
 
 /** TSModuleDeclaration, mask 28 */
-function s491() {
+function s505() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6918,7 +7132,7 @@ function s491() {
 }
 
 /** TSModuleDeclaration, mask 31 */
-function s492() {
+function s506() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -6933,7 +7147,7 @@ function s492() {
 }
 
 /** TSModuleBlock, mask 0 */
-function s493() {
+function s507() {
 	return {
 		type: 'TSModuleBlock',
 		start: u[p++],
@@ -6943,7 +7157,7 @@ function s493() {
 }
 
 /** TSModuleBlock, mask 1 */
-function s494() {
+function s508() {
 	return {
 		type: 'TSModuleBlock',
 		start: u[p++],
@@ -6954,36 +7168,12 @@ function s494() {
 }
 
 /** ExportNamedDeclaration, mask 0 */
-function s495() {
+function s509() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
 		end: u[p++],
-		declaration: R(),
-		specifiers: A(),
-		source: R()
-	};
-}
-
-/** ExportNamedDeclaration, mask 1 */
-function s496() {
-	return {
-		type: 'ExportNamedDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K11[u[p++]],
-		declaration: R(),
-		specifiers: A(),
-		source: R()
-	};
-}
-
-/** ExportNamedDeclaration, mask 2 */
-function s497() {
-	return {
-		type: 'ExportNamedDeclaration',
-		start: u[p++],
-		end: u[p++],
+		exportKind: K10[u[p++]],
 		declaration: R(),
 		specifiers: A(),
 		source: R(),
@@ -6991,26 +7181,13 @@ function s497() {
 	};
 }
 
-/** ExportNamedDeclaration, mask 5 */
-function s498() {
+/** ExportNamedDeclaration, mask 1 */
+function s510() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K11[u[p++]],
-		declaration: R(),
-		specifiers: A(),
-		source: R(),
-		leadingComments: A()
-	};
-}
-
-/** ExportNamedDeclaration, mask 6 */
-function s499() {
-	return {
-		type: 'ExportNamedDeclaration',
-		start: u[p++],
-		end: u[p++],
+		exportKind: K10[u[p++]],
 		declaration: R(),
 		specifiers: A(),
 		source: R(),
@@ -7019,56 +7196,28 @@ function s499() {
 	};
 }
 
-/** ExportNamedDeclaration, mask 7 */
-function s500() {
+/** ExportNamedDeclaration, mask 2 */
+function s511() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K11[u[p++]],
+		exportKind: K10[u[p++]],
 		declaration: R(),
 		specifiers: A(),
 		source: R(),
 		attributes: A(),
-		leadingComments: A()
-	};
-}
-
-/** ExportNamedDeclaration, mask 9 */
-function s501() {
-	return {
-		type: 'ExportNamedDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K11[u[p++]],
-		declaration: R(),
-		specifiers: A(),
-		source: R(),
 		trailingComments: A()
 	};
 }
 
-/** ExportNamedDeclaration, mask 13 */
-function s502() {
+/** ExportNamedDeclaration, mask 3 */
+function s512() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K11[u[p++]],
-		declaration: R(),
-		specifiers: A(),
-		source: R(),
-		leadingComments: A(),
-		trailingComments: A()
-	};
-}
-
-/** ExportNamedDeclaration, mask 14 */
-function s503() {
-	return {
-		type: 'ExportNamedDeclaration',
-		start: u[p++],
-		end: u[p++],
+		exportKind: K10[u[p++]],
 		declaration: R(),
 		specifiers: A(),
 		source: R(),
@@ -7079,91 +7228,47 @@ function s503() {
 }
 
 /** ExportDefaultDeclaration, mask 0 */
-function s504() {
+function s513() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
 		end: u[p++],
+		exportKind: K11[u[p++]],
 		declaration: R()
 	};
 }
 
 /** ExportDefaultDeclaration, mask 1 */
-function s505() {
+function s514() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K12[u[p++]],
-		declaration: R()
+		exportKind: K11[u[p++]],
+		declaration: R(),
+		leadingComments: A()
 	};
 }
 
 /** ExportDefaultDeclaration, mask 2 */
-function s506() {
+function s515() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
 		end: u[p++],
+		exportKind: K11[u[p++]],
 		declaration: R(),
-		leadingComments: A()
+		trailingComments: A()
 	};
 }
 
 /** ExportDefaultDeclaration, mask 3 */
-function s507() {
+function s516() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K12[u[p++]],
-		declaration: R(),
-		leadingComments: A()
-	};
-}
-
-/** ExportDefaultDeclaration, mask 4 */
-function s508() {
-	return {
-		type: 'ExportDefaultDeclaration',
-		start: u[p++],
-		end: u[p++],
-		declaration: R(),
-		trailingComments: A()
-	};
-}
-
-/** ExportDefaultDeclaration, mask 5 */
-function s509() {
-	return {
-		type: 'ExportDefaultDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K12[u[p++]],
-		declaration: R(),
-		trailingComments: A()
-	};
-}
-
-/** ExportDefaultDeclaration, mask 6 */
-function s510() {
-	return {
-		type: 'ExportDefaultDeclaration',
-		start: u[p++],
-		end: u[p++],
-		declaration: R(),
-		leadingComments: A(),
-		trailingComments: A()
-	};
-}
-
-/** ExportDefaultDeclaration, mask 7 */
-function s511() {
-	return {
-		type: 'ExportDefaultDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K12[u[p++]],
+		exportKind: K11[u[p++]],
 		declaration: R(),
 		leadingComments: A(),
 		trailingComments: A()
@@ -7171,99 +7276,53 @@ function s511() {
 }
 
 /** ExportAllDeclaration, mask 0 */
-function s512() {
+function s517() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exported: R(),
-		source: R()
-	};
-}
-
-/** ExportAllDeclaration, mask 1 */
-function s513() {
-	return {
-		type: 'ExportAllDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K11[u[p++]],
-		exported: R(),
-		source: R()
-	};
-}
-
-/** ExportAllDeclaration, mask 2 */
-function s514() {
-	return {
-		type: 'ExportAllDeclaration',
-		start: u[p++],
-		end: u[p++],
+		exportKind: K10[u[p++]],
 		exported: R(),
 		source: R(),
 		attributes: A()
 	};
 }
 
-/** ExportAllDeclaration, mask 5 */
-function s515() {
-	return {
-		type: 'ExportAllDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K11[u[p++]],
-		exported: R(),
-		source: R(),
-		leadingComments: A()
-	};
-}
-
-/** ExportAllDeclaration, mask 6 */
-function s516() {
-	return {
-		type: 'ExportAllDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exported: R(),
-		source: R(),
-		attributes: A(),
-		leadingComments: A()
-	};
-}
-
-/** ExportAllDeclaration, mask 7 */
-function s517() {
-	return {
-		type: 'ExportAllDeclaration',
-		start: u[p++],
-		end: u[p++],
-		exportKind: K11[u[p++]],
-		exported: R(),
-		source: R(),
-		attributes: A(),
-		leadingComments: A()
-	};
-}
-
-/** ExportAllDeclaration, mask 9 */
+/** ExportAllDeclaration, mask 1 */
 function s518() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
 		end: u[p++],
-		exportKind: K11[u[p++]],
+		exportKind: K10[u[p++]],
 		exported: R(),
 		source: R(),
-		trailingComments: A()
+		attributes: A(),
+		leadingComments: A()
 	};
 }
 
-/** ExportAllDeclaration, mask 14 */
+/** ExportAllDeclaration, mask 2 */
 function s519() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
 		end: u[p++],
+		exportKind: K10[u[p++]],
+		exported: R(),
+		source: R(),
+		attributes: A(),
+		trailingComments: A()
+	};
+}
+
+/** ExportAllDeclaration, mask 3 */
+function s520() {
+	return {
+		type: 'ExportAllDeclaration',
+		start: u[p++],
+		end: u[p++],
+		exportKind: K10[u[p++]],
 		exported: R(),
 		source: R(),
 		attributes: A(),
@@ -7273,7 +7332,7 @@ function s519() {
 }
 
 /** TSExportAssignment, mask 0 */
-function s520() {
+function s521() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7283,7 +7342,7 @@ function s520() {
 }
 
 /** TSExportAssignment, mask 1 */
-function s521() {
+function s522() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7294,7 +7353,7 @@ function s521() {
 }
 
 /** TSExportAssignment, mask 2 */
-function s522() {
+function s523() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7305,7 +7364,7 @@ function s522() {
 }
 
 /** TSExportAssignment, mask 3 */
-function s523() {
+function s524() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7317,7 +7376,7 @@ function s523() {
 }
 
 /** TSNamespaceExportDeclaration, mask 0 */
-function s524() {
+function s525() {
 	return {
 		type: 'TSNamespaceExportDeclaration',
 		start: u[p++],
@@ -7327,7 +7386,7 @@ function s524() {
 }
 
 /** TSNamespaceExportDeclaration, mask 1 */
-function s525() {
+function s526() {
 	return {
 		type: 'TSNamespaceExportDeclaration',
 		start: u[p++],
@@ -7338,17 +7397,6 @@ function s525() {
 }
 
 /** ExportSpecifier, mask 0 */
-function s526() {
-	return {
-		type: 'ExportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		local: R(),
-		exported: R()
-	};
-}
-
-/** ExportSpecifier, mask 1 */
 function s527() {
 	return {
 		type: 'ExportSpecifier',
@@ -7356,11 +7404,11 @@ function s527() {
 		end: u[p++],
 		local: R(),
 		exported: R(),
-		exportKind: K11[u[p++]]
+		exportKind: K10[u[p++]]
 	};
 }
 
-/** ExportSpecifier, mask 2 */
+/** ExportSpecifier, mask 1 */
 function s528() {
 	return {
 		type: 'ExportSpecifier',
@@ -7368,11 +7416,12 @@ function s528() {
 		end: u[p++],
 		local: R(),
 		exported: R(),
+		exportKind: K10[u[p++]],
 		leadingComments: A()
 	};
 }
 
-/** ExportSpecifier, mask 3 */
+/** ExportSpecifier, mask 2 */
 function s529() {
 	return {
 		type: 'ExportSpecifier',
@@ -7380,213 +7429,63 @@ function s529() {
 		end: u[p++],
 		local: R(),
 		exported: R(),
-		exportKind: K11[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** ExportSpecifier, mask 4 */
-function s530() {
-	return {
-		type: 'ExportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		local: R(),
-		exported: R(),
-		trailingComments: A()
-	};
-}
-
-/** ExportSpecifier, mask 5 */
-function s531() {
-	return {
-		type: 'ExportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		local: R(),
-		exported: R(),
-		exportKind: K11[u[p++]],
+		exportKind: K10[u[p++]],
 		trailingComments: A()
 	};
 }
 
 /** ImportDeclaration, mask 0 */
+function s530() {
+	return {
+		type: 'ImportDeclaration',
+		start: u[p++],
+		end: u[p++],
+		importKind: K10[u[p++]],
+		phase: V(),
+		specifiers: A(),
+		source: R(),
+		attributes: A()
+	};
+}
+
+/** ImportDeclaration, mask 1 */
+function s531() {
+	return {
+		type: 'ImportDeclaration',
+		start: u[p++],
+		end: u[p++],
+		importKind: K10[u[p++]],
+		phase: V(),
+		specifiers: A(),
+		source: R(),
+		attributes: A(),
+		leadingComments: A()
+	};
+}
+
+/** ImportDeclaration, mask 2 */
 function s532() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
 		end: u[p++],
+		importKind: K10[u[p++]],
+		phase: V(),
 		specifiers: A(),
-		source: R()
+		source: R(),
+		attributes: A(),
+		trailingComments: A()
 	};
 }
 
-/** ImportDeclaration, mask 1 */
+/** ImportDeclaration, mask 3 */
 function s533() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
 		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R()
-	};
-}
-
-/** ImportDeclaration, mask 3 */
-function s534() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		phase: K6[u[p++]],
-		specifiers: A(),
-		source: R()
-	};
-}
-
-/** ImportDeclaration, mask 4 */
-function s535() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		specifiers: A(),
-		source: R(),
-		attributes: A()
-	};
-}
-
-/** ImportDeclaration, mask 5 */
-function s536() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		attributes: A()
-	};
-}
-
-/** ImportDeclaration, mask 9 */
-function s537() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		leadingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 11 */
-function s538() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		phase: K6[u[p++]],
-		specifiers: A(),
-		source: R(),
-		leadingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 12 */
-function s539() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		specifiers: A(),
-		source: R(),
-		attributes: A(),
-		leadingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 13 */
-function s540() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		attributes: A(),
-		leadingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 17 */
-function s541() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		trailingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 21 */
-function s542() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		attributes: A(),
-		trailingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 25 */
-function s543() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
-		specifiers: A(),
-		source: R(),
-		leadingComments: A(),
-		trailingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 28 */
-function s544() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		specifiers: A(),
-		source: R(),
-		attributes: A(),
-		leadingComments: A(),
-		trailingComments: A()
-	};
-}
-
-/** ImportDeclaration, mask 29 */
-function s545() {
-	return {
-		type: 'ImportDeclaration',
-		start: u[p++],
-		end: u[p++],
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
+		phase: V(),
 		specifiers: A(),
 		source: R(),
 		attributes: A(),
@@ -7596,7 +7495,7 @@ function s545() {
 }
 
 /** ImportDefaultSpecifier, mask 0 */
-function s546() {
+function s534() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7606,7 +7505,7 @@ function s546() {
 }
 
 /** ImportDefaultSpecifier, mask 1 */
-function s547() {
+function s535() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7617,7 +7516,7 @@ function s547() {
 }
 
 /** ImportDefaultSpecifier, mask 2 */
-function s548() {
+function s536() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7628,107 +7527,59 @@ function s548() {
 }
 
 /** ImportSpecifier, mask 0 */
-function s549() {
+function s537() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
 		end: u[p++],
 		imported: R(),
-		local: R()
+		local: R(),
+		importKind: K10[u[p++]]
 	};
 }
 
 /** ImportSpecifier, mask 1 */
-function s550() {
+function s538() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
 		end: u[p++],
 		imported: R(),
 		local: R(),
-		importKind: K11[u[p++]]
+		importKind: K10[u[p++]],
+		leadingComments: A()
 	};
 }
 
 /** ImportSpecifier, mask 2 */
-function s551() {
+function s539() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
 		end: u[p++],
 		imported: R(),
 		local: R(),
-		leadingComments: A()
+		importKind: K10[u[p++]],
+		trailingComments: A()
 	};
 }
 
 /** ImportSpecifier, mask 3 */
-function s552() {
+function s540() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
 		end: u[p++],
 		imported: R(),
 		local: R(),
-		importKind: K11[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** ImportSpecifier, mask 4 */
-function s553() {
-	return {
-		type: 'ImportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		imported: R(),
-		local: R(),
-		trailingComments: A()
-	};
-}
-
-/** ImportSpecifier, mask 5 */
-function s554() {
-	return {
-		type: 'ImportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		imported: R(),
-		local: R(),
-		importKind: K11[u[p++]],
-		trailingComments: A()
-	};
-}
-
-/** ImportSpecifier, mask 6 */
-function s555() {
-	return {
-		type: 'ImportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		imported: R(),
-		local: R(),
-		leadingComments: A(),
-		trailingComments: A()
-	};
-}
-
-/** ImportSpecifier, mask 7 */
-function s556() {
-	return {
-		type: 'ImportSpecifier',
-		start: u[p++],
-		end: u[p++],
-		imported: R(),
-		local: R(),
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
 		leadingComments: A(),
 		trailingComments: A()
 	};
 }
 
 /** ImportNamespaceSpecifier, mask 0 */
-function s557() {
+function s541() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7738,7 +7589,7 @@ function s557() {
 }
 
 /** ImportNamespaceSpecifier, mask 1 */
-function s558() {
+function s542() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7749,7 +7600,7 @@ function s558() {
 }
 
 /** ImportNamespaceSpecifier, mask 2 */
-function s559() {
+function s543() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7760,7 +7611,7 @@ function s559() {
 }
 
 /** ImportAttribute, mask 0 */
-function s560() {
+function s544() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7771,7 +7622,7 @@ function s560() {
 }
 
 /** ImportAttribute, mask 1 */
-function s561() {
+function s545() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7783,7 +7634,7 @@ function s561() {
 }
 
 /** ImportAttribute, mask 2 */
-function s562() {
+function s546() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7795,12 +7646,12 @@ function s562() {
 }
 
 /** TSImportEqualsDeclaration, mask 0 */
-function s563() {
+function s547() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
 		end: u[p++],
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
 		isExport: u[p++] !== 0,
 		id: R(),
 		moduleReference: R()
@@ -7808,12 +7659,12 @@ function s563() {
 }
 
 /** TSImportEqualsDeclaration, mask 1 */
-function s564() {
+function s548() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
 		end: u[p++],
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
 		isExport: u[p++] !== 0,
 		id: R(),
 		moduleReference: R(),
@@ -7821,13 +7672,27 @@ function s564() {
 	};
 }
 
-/** TSImportEqualsDeclaration, mask 3 */
-function s565() {
+/** TSImportEqualsDeclaration, mask 2 */
+function s549() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
 		end: u[p++],
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
+		isExport: u[p++] !== 0,
+		id: R(),
+		moduleReference: R(),
+		trailingComments: A()
+	};
+}
+
+/** TSImportEqualsDeclaration, mask 3 */
+function s550() {
+	return {
+		type: 'TSImportEqualsDeclaration',
+		start: u[p++],
+		end: u[p++],
+		importKind: K10[u[p++]],
 		isExport: u[p++] !== 0,
 		id: R(),
 		moduleReference: R(),
@@ -7837,7 +7702,7 @@ function s565() {
 }
 
 /** TSExternalModuleReference, mask 0 */
-function s566() {
+function s551() {
 	return {
 		type: 'TSExternalModuleReference',
 		start: u[p++],
@@ -7847,7 +7712,7 @@ function s566() {
 }
 
 /** TSExternalModuleReference, mask 1 */
-function s567() {
+function s552() {
 	return {
 		type: 'TSExternalModuleReference',
 		start: u[p++],
@@ -7858,7 +7723,7 @@ function s567() {
 }
 
 /** TSTypeAnnotation/SvelteBlockTypeAnnotation, mask 0 */
-function s568() {
+function s553() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7868,7 +7733,7 @@ function s568() {
 }
 
 /** TSTypeAnnotation, mask 0 */
-function s569() {
+function s554() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7878,7 +7743,7 @@ function s569() {
 }
 
 /** TSTypeAnnotation, mask 1 */
-function s570() {
+function s555() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7889,7 +7754,7 @@ function s570() {
 }
 
 /** TSTypeAnnotation, mask 2 */
-function s571() {
+function s556() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7900,7 +7765,7 @@ function s571() {
 }
 
 /** TSArrayType, mask 0 */
-function s572() {
+function s557() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7910,7 +7775,7 @@ function s572() {
 }
 
 /** TSArrayType, mask 1 */
-function s573() {
+function s558() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7921,7 +7786,7 @@ function s573() {
 }
 
 /** TSArrayType, mask 2 */
-function s574() {
+function s559() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7932,7 +7797,7 @@ function s574() {
 }
 
 /** TSArrayType, mask 3 */
-function s575() {
+function s560() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7944,7 +7809,7 @@ function s575() {
 }
 
 /** TSIndexedAccessType, mask 0 */
-function s576() {
+function s561() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7955,7 +7820,7 @@ function s576() {
 }
 
 /** TSIndexedAccessType, mask 1 */
-function s577() {
+function s562() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7967,7 +7832,7 @@ function s577() {
 }
 
 /** TSIndexedAccessType, mask 2 */
-function s578() {
+function s563() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7979,7 +7844,7 @@ function s578() {
 }
 
 /** TSIndexedAccessType, mask 3 */
-function s579() {
+function s564() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7992,7 +7857,7 @@ function s579() {
 }
 
 /** TSNumberKeyword, mask 0 */
-function s580() {
+function s565() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -8001,7 +7866,7 @@ function s580() {
 }
 
 /** TSNumberKeyword, mask 1 */
-function s581() {
+function s566() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -8011,7 +7876,7 @@ function s581() {
 }
 
 /** TSNumberKeyword, mask 2 */
-function s582() {
+function s567() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -8021,7 +7886,7 @@ function s582() {
 }
 
 /** TSNumberKeyword, mask 3 */
-function s583() {
+function s568() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -8032,7 +7897,7 @@ function s583() {
 }
 
 /** TSStringKeyword, mask 0 */
-function s584() {
+function s569() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -8041,7 +7906,7 @@ function s584() {
 }
 
 /** TSStringKeyword, mask 1 */
-function s585() {
+function s570() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -8051,7 +7916,7 @@ function s585() {
 }
 
 /** TSStringKeyword, mask 2 */
-function s586() {
+function s571() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -8061,7 +7926,7 @@ function s586() {
 }
 
 /** TSStringKeyword, mask 3 */
-function s587() {
+function s572() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -8072,7 +7937,7 @@ function s587() {
 }
 
 /** TSBooleanKeyword, mask 0 */
-function s588() {
+function s573() {
 	return {
 		type: 'TSBooleanKeyword',
 		start: u[p++],
@@ -8081,7 +7946,7 @@ function s588() {
 }
 
 /** TSBooleanKeyword, mask 1 */
-function s589() {
+function s574() {
 	return {
 		type: 'TSBooleanKeyword',
 		start: u[p++],
@@ -8091,7 +7956,7 @@ function s589() {
 }
 
 /** TSAnyKeyword, mask 0 */
-function s590() {
+function s575() {
 	return {
 		type: 'TSAnyKeyword',
 		start: u[p++],
@@ -8100,7 +7965,7 @@ function s590() {
 }
 
 /** TSVoidKeyword, mask 0 */
-function s591() {
+function s576() {
 	return {
 		type: 'TSVoidKeyword',
 		start: u[p++],
@@ -8109,7 +7974,7 @@ function s591() {
 }
 
 /** TSUndefinedKeyword, mask 0 */
-function s592() {
+function s577() {
 	return {
 		type: 'TSUndefinedKeyword',
 		start: u[p++],
@@ -8118,7 +7983,7 @@ function s592() {
 }
 
 /** TSNullKeyword, mask 0 */
-function s593() {
+function s578() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8127,7 +7992,7 @@ function s593() {
 }
 
 /** TSNullKeyword, mask 1 */
-function s594() {
+function s579() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8137,7 +8002,7 @@ function s594() {
 }
 
 /** TSNullKeyword, mask 2 */
-function s595() {
+function s580() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8147,7 +8012,7 @@ function s595() {
 }
 
 /** TSNeverKeyword, mask 0 */
-function s596() {
+function s581() {
 	return {
 		type: 'TSNeverKeyword',
 		start: u[p++],
@@ -8156,7 +8021,7 @@ function s596() {
 }
 
 /** TSUnknownKeyword, mask 0 */
-function s597() {
+function s582() {
 	return {
 		type: 'TSUnknownKeyword',
 		start: u[p++],
@@ -8165,7 +8030,7 @@ function s597() {
 }
 
 /** TSObjectKeyword, mask 0 */
-function s598() {
+function s583() {
 	return {
 		type: 'TSObjectKeyword',
 		start: u[p++],
@@ -8174,7 +8039,7 @@ function s598() {
 }
 
 /** TSSymbolKeyword, mask 0 */
-function s599() {
+function s584() {
 	return {
 		type: 'TSSymbolKeyword',
 		start: u[p++],
@@ -8183,7 +8048,7 @@ function s599() {
 }
 
 /** TSSymbolKeyword, mask 1 */
-function s600() {
+function s585() {
 	return {
 		type: 'TSSymbolKeyword',
 		start: u[p++],
@@ -8193,7 +8058,7 @@ function s600() {
 }
 
 /** TSBigIntKeyword, mask 0 */
-function s601() {
+function s586() {
 	return {
 		type: 'TSBigIntKeyword',
 		start: u[p++],
@@ -8202,7 +8067,7 @@ function s601() {
 }
 
 /** TSTypeAliasDeclaration, mask 0 */
-function s602() {
+function s587() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8213,7 +8078,7 @@ function s602() {
 }
 
 /** TSTypeAliasDeclaration, mask 1 */
-function s603() {
+function s588() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8225,7 +8090,7 @@ function s603() {
 }
 
 /** TSTypeAliasDeclaration, mask 2 */
-function s604() {
+function s589() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8237,7 +8102,7 @@ function s604() {
 }
 
 /** TSTypeAliasDeclaration, mask 4 */
-function s605() {
+function s590() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8249,7 +8114,7 @@ function s605() {
 }
 
 /** TSTypeAliasDeclaration, mask 5 */
-function s606() {
+function s591() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8262,7 +8127,7 @@ function s606() {
 }
 
 /** TSTypeAliasDeclaration, mask 6 */
-function s607() {
+function s592() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8275,7 +8140,7 @@ function s607() {
 }
 
 /** TSTypeAliasDeclaration, mask 8 */
-function s608() {
+function s593() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8287,7 +8152,7 @@ function s608() {
 }
 
 /** TSTypeAliasDeclaration, mask 12 */
-function s609() {
+function s594() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8300,7 +8165,7 @@ function s609() {
 }
 
 /** TSTypeAliasDeclaration, mask 13 */
-function s610() {
+function s595() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8314,7 +8179,7 @@ function s610() {
 }
 
 /** TSLiteralType, mask 0 */
-function s611() {
+function s596() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8324,7 +8189,7 @@ function s611() {
 }
 
 /** TSLiteralType, mask 1 */
-function s612() {
+function s597() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8335,7 +8200,7 @@ function s612() {
 }
 
 /** TSLiteralType, mask 2 */
-function s613() {
+function s598() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8346,7 +8211,7 @@ function s613() {
 }
 
 /** TSQualifiedName, mask 0 */
-function s614() {
+function s599() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8357,7 +8222,7 @@ function s614() {
 }
 
 /** TSQualifiedName, mask 1 */
-function s615() {
+function s600() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8369,7 +8234,7 @@ function s615() {
 }
 
 /** TSQualifiedName, mask 2 */
-function s616() {
+function s601() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8381,7 +8246,7 @@ function s616() {
 }
 
 /** TSTypeParameterInstantiation, mask 0 */
-function s617() {
+function s602() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8391,7 +8256,7 @@ function s617() {
 }
 
 /** TSTypeParameterInstantiation, mask 1 */
-function s618() {
+function s603() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8402,7 +8267,7 @@ function s618() {
 }
 
 /** TSTypeParameterInstantiation, mask 2 */
-function s619() {
+function s604() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8413,7 +8278,7 @@ function s619() {
 }
 
 /** TSTypeParameterDeclaration, mask 0 */
-function s620() {
+function s605() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8423,7 +8288,7 @@ function s620() {
 }
 
 /** TSTypeParameterDeclaration, mask 1 */
-function s621() {
+function s606() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8434,7 +8299,7 @@ function s621() {
 }
 
 /** TSTypeParameterDeclaration, mask 2 */
-function s622() {
+function s607() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8445,7 +8310,7 @@ function s622() {
 }
 
 /** TSTypeParameterDeclaration, mask 4 */
-function s623() {
+function s608() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8456,14 +8321,14 @@ function s623() {
 }
 
 /** ~TSTypeParameterExtra, mask 0 */
-function s624() {
+function s609() {
 	return {
 		trailingComma: N()
 	};
 }
 
 /** TSTypeParameter, mask 0 */
-function s625() {
+function s610() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8473,7 +8338,7 @@ function s625() {
 }
 
 /** TSTypeParameter, mask 1 */
-function s626() {
+function s611() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8484,7 +8349,7 @@ function s626() {
 }
 
 /** TSTypeParameter, mask 2 */
-function s627() {
+function s612() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8495,7 +8360,7 @@ function s627() {
 }
 
 /** TSTypeParameter, mask 3 */
-function s628() {
+function s613() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8507,7 +8372,7 @@ function s628() {
 }
 
 /** TSTypeParameter, mask 4 */
-function s629() {
+function s614() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8518,7 +8383,7 @@ function s629() {
 }
 
 /** TSTypeParameter, mask 5 */
-function s630() {
+function s615() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8530,7 +8395,7 @@ function s630() {
 }
 
 /** TSTypeParameter, mask 6 */
-function s631() {
+function s616() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8542,7 +8407,7 @@ function s631() {
 }
 
 /** TSTypeParameter, mask 7 */
-function s632() {
+function s617() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8555,7 +8420,7 @@ function s632() {
 }
 
 /** TSTypeParameter, mask 8 */
-function s633() {
+function s618() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8566,7 +8431,7 @@ function s633() {
 }
 
 /** TSTypeParameter, mask 9 */
-function s634() {
+function s619() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8578,7 +8443,7 @@ function s634() {
 }
 
 /** TSTypeParameter, mask 16 */
-function s635() {
+function s620() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8589,7 +8454,7 @@ function s635() {
 }
 
 /** TSTypeParameter, mask 24 */
-function s636() {
+function s621() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8601,7 +8466,7 @@ function s636() {
 }
 
 /** TSTypeParameter, mask 32 */
-function s637() {
+function s622() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8612,7 +8477,7 @@ function s637() {
 }
 
 /** TSTypeParameter, mask 40 */
-function s638() {
+function s623() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8624,7 +8489,7 @@ function s638() {
 }
 
 /** TSTypeParameter, mask 56 */
-function s639() {
+function s624() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8637,7 +8502,7 @@ function s639() {
 }
 
 /** TSTypeParameter, mask 64 */
-function s640() {
+function s625() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8648,7 +8513,7 @@ function s640() {
 }
 
 /** TSTypeParameter, mask 72 */
-function s641() {
+function s626() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8660,7 +8525,7 @@ function s641() {
 }
 
 /** TSTypeParameter, mask 80 */
-function s642() {
+function s627() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8672,7 +8537,7 @@ function s642() {
 }
 
 /** TSTypeParameter, mask 96 */
-function s643() {
+function s628() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8684,7 +8549,7 @@ function s643() {
 }
 
 /** TSTypeParameter, mask 104 */
-function s644() {
+function s629() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8697,7 +8562,7 @@ function s644() {
 }
 
 /** TSInterfaceBody, mask 0 */
-function s645() {
+function s630() {
 	return {
 		type: 'TSInterfaceBody',
 		start: u[p++],
@@ -8707,7 +8572,7 @@ function s645() {
 }
 
 /** TSInterfaceBody, mask 1 */
-function s646() {
+function s631() {
 	return {
 		type: 'TSInterfaceBody',
 		start: u[p++],
@@ -8718,7 +8583,7 @@ function s646() {
 }
 
 /** TSPropertySignature, mask 0 */
-function s647() {
+function s632() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8728,7 +8593,7 @@ function s647() {
 }
 
 /** TSPropertySignature, mask 2 */
-function s648() {
+function s633() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8739,7 +8604,7 @@ function s648() {
 }
 
 /** TSPropertySignature, mask 3 */
-function s649() {
+function s634() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8751,7 +8616,7 @@ function s649() {
 }
 
 /** TSPropertySignature, mask 6 */
-function s650() {
+function s635() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8763,7 +8628,7 @@ function s650() {
 }
 
 /** TSPropertySignature, mask 7 */
-function s651() {
+function s636() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8776,7 +8641,7 @@ function s651() {
 }
 
 /** TSPropertySignature, mask 8 */
-function s652() {
+function s637() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8787,7 +8652,7 @@ function s652() {
 }
 
 /** TSPropertySignature, mask 10 */
-function s653() {
+function s638() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8799,7 +8664,7 @@ function s653() {
 }
 
 /** TSPropertySignature, mask 11 */
-function s654() {
+function s639() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8812,7 +8677,7 @@ function s654() {
 }
 
 /** TSPropertySignature, mask 12 */
-function s655() {
+function s640() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8824,7 +8689,7 @@ function s655() {
 }
 
 /** TSPropertySignature, mask 14 */
-function s656() {
+function s641() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8837,7 +8702,7 @@ function s656() {
 }
 
 /** TSPropertySignature, mask 15 */
-function s657() {
+function s642() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8851,7 +8716,7 @@ function s657() {
 }
 
 /** TSPropertySignature, mask 24 */
-function s658() {
+function s643() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8863,7 +8728,7 @@ function s658() {
 }
 
 /** TSPropertySignature, mask 26 */
-function s659() {
+function s644() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8876,7 +8741,7 @@ function s659() {
 }
 
 /** TSPropertySignature, mask 27 */
-function s660() {
+function s645() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8890,7 +8755,7 @@ function s660() {
 }
 
 /** TSPropertySignature, mask 30 */
-function s661() {
+function s646() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8904,7 +8769,7 @@ function s661() {
 }
 
 /** TSPropertySignature, mask 42 */
-function s662() {
+function s647() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8917,7 +8782,7 @@ function s662() {
 }
 
 /** TSPropertySignature, mask 43 */
-function s663() {
+function s648() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8931,7 +8796,7 @@ function s663() {
 }
 
 /** TSPropertySignature, mask 46 */
-function s664() {
+function s649() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8945,7 +8810,7 @@ function s664() {
 }
 
 /** TSPropertySignature, mask 47 */
-function s665() {
+function s650() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8960,7 +8825,7 @@ function s665() {
 }
 
 /** TSPropertySignature, mask 58 */
-function s666() {
+function s651() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8974,7 +8839,7 @@ function s666() {
 }
 
 /** TSPropertySignature, mask 62 */
-function s667() {
+function s652() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8989,6 +8854,233 @@ function s667() {
 }
 
 /** TSMethodSignature, mask 0 */
+function s653() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 2 */
+function s654() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		parameters: A(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 8 */
+function s655() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 9 */
+function s656() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		readonly: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 10 */
+function s657() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 11 */
+function s658() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		readonly: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 12 */
+function s659() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		typeParameters: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 13 */
+function s660() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		readonly: u[p++] !== 0,
+		computed: u[p++] !== 0,
+		key: R(),
+		typeParameters: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 14 */
+function s661() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		typeParameters: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]]
+	};
+}
+
+/** TSMethodSignature, mask 16 */
+function s662() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		kind: K12[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 24 */
+function s663() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 26 */
+function s664() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 28 */
+function s665() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		typeParameters: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 30 */
+function s666() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		optional: u[p++] !== 0,
+		typeParameters: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		leadingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 40 */
+function s667() {
+	return {
+		type: 'TSMethodSignature',
+		start: u[p++],
+		end: u[p++],
+		computed: u[p++] !== 0,
+		key: R(),
+		parameters: A(),
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		trailingComments: A()
+	};
+}
+
+/** TSMethodSignature, mask 42 */
 function s668() {
 	return {
 		type: 'TSMethodSignature',
@@ -8996,12 +9088,15 @@ function s668() {
 		end: u[p++],
 		computed: u[p++] !== 0,
 		key: R(),
+		optional: u[p++] !== 0,
 		parameters: A(),
-		kind: K13[u[p++]]
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		trailingComments: A()
 	};
 }
 
-/** TSMethodSignature, mask 2 */
+/** TSMethodSignature, mask 44 */
 function s669() {
 	return {
 		type: 'TSMethodSignature',
@@ -9009,13 +9104,15 @@ function s669() {
 		end: u[p++],
 		computed: u[p++] !== 0,
 		key: R(),
-		optional: u[p++] !== 0,
+		typeParameters: R(),
 		parameters: A(),
-		kind: K13[u[p++]]
+		typeAnnotation: R(),
+		kind: K12[u[p++]],
+		trailingComments: A()
 	};
 }
 
-/** TSMethodSignature, mask 8 */
+/** TSMethodSignature, mask 60 */
 function s670() {
 	return {
 		type: 'TSMethodSignature',
@@ -9023,249 +9120,17 @@ function s670() {
 		end: u[p++],
 		computed: u[p++] !== 0,
 		key: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 9 */
-function s671() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		readonly: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 10 */
-function s672() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 11 */
-function s673() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		readonly: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 12 */
-function s674() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
 		typeParameters: R(),
 		parameters: A(),
 		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 13 */
-function s675() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		readonly: u[p++] !== 0,
-		computed: u[p++] !== 0,
-		key: R(),
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 14 */
-function s676() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]]
-	};
-}
-
-/** TSMethodSignature, mask 16 */
-function s677() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		parameters: A(),
-		kind: K13[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 24 */
-function s678() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 26 */
-function s679() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 28 */
-function s680() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 30 */
-function s681() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		leadingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 40 */
-function s682() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		trailingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 42 */
-function s683() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		optional: u[p++] !== 0,
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		trailingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 44 */
-function s684() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
-		trailingComments: A()
-	};
-}
-
-/** TSMethodSignature, mask 60 */
-function s685() {
-	return {
-		type: 'TSMethodSignature',
-		start: u[p++],
-		end: u[p++],
-		computed: u[p++] !== 0,
-		key: R(),
-		typeParameters: R(),
-		parameters: A(),
-		typeAnnotation: R(),
-		kind: K13[u[p++]],
+		kind: K12[u[p++]],
 		leadingComments: A(),
 		trailingComments: A()
 	};
 }
 
 /** TSCallSignatureDeclaration, mask 0 */
-function s686() {
+function s671() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9275,7 +9140,7 @@ function s686() {
 }
 
 /** TSCallSignatureDeclaration, mask 2 */
-function s687() {
+function s672() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9286,7 +9151,7 @@ function s687() {
 }
 
 /** TSCallSignatureDeclaration, mask 3 */
-function s688() {
+function s673() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9298,7 +9163,7 @@ function s688() {
 }
 
 /** TSCallSignatureDeclaration, mask 6 */
-function s689() {
+function s674() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9310,7 +9175,7 @@ function s689() {
 }
 
 /** TSCallSignatureDeclaration, mask 7 */
-function s690() {
+function s675() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9323,7 +9188,7 @@ function s690() {
 }
 
 /** TSCallSignatureDeclaration, mask 10 */
-function s691() {
+function s676() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9335,7 +9200,7 @@ function s691() {
 }
 
 /** TSConstructSignatureDeclaration, mask 0 */
-function s692() {
+function s677() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9345,7 +9210,7 @@ function s692() {
 }
 
 /** TSConstructSignatureDeclaration, mask 2 */
-function s693() {
+function s678() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9356,7 +9221,7 @@ function s693() {
 }
 
 /** TSConstructSignatureDeclaration, mask 3 */
-function s694() {
+function s679() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9368,7 +9233,7 @@ function s694() {
 }
 
 /** TSConstructSignatureDeclaration, mask 6 */
-function s695() {
+function s680() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9380,7 +9245,7 @@ function s695() {
 }
 
 /** TSConstructSignatureDeclaration, mask 7 */
-function s696() {
+function s681() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9393,7 +9258,7 @@ function s696() {
 }
 
 /** TSConstructSignatureDeclaration, mask 10 */
-function s697() {
+function s682() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9405,7 +9270,7 @@ function s697() {
 }
 
 /** TSIndexSignature, mask 0 */
-function s698() {
+function s683() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9415,7 +9280,7 @@ function s698() {
 }
 
 /** TSIndexSignature, mask 2 */
-function s699() {
+function s684() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9426,7 +9291,7 @@ function s699() {
 }
 
 /** TSIndexSignature, mask 4 */
-function s700() {
+function s685() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9437,7 +9302,7 @@ function s700() {
 }
 
 /** TSIndexSignature, mask 5 */
-function s701() {
+function s686() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9449,7 +9314,7 @@ function s701() {
 }
 
 /** TSIndexSignature, mask 6 */
-function s702() {
+function s687() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9461,7 +9326,7 @@ function s702() {
 }
 
 /** TSIndexSignature, mask 7 */
-function s703() {
+function s688() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9474,7 +9339,7 @@ function s703() {
 }
 
 /** TSIndexSignature, mask 12 */
-function s704() {
+function s689() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9486,7 +9351,7 @@ function s704() {
 }
 
 /** TSIndexSignature, mask 16 */
-function s705() {
+function s690() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9497,7 +9362,7 @@ function s705() {
 }
 
 /** TSIndexSignature, mask 17 */
-function s706() {
+function s691() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9509,7 +9374,7 @@ function s706() {
 }
 
 /** TSIndexSignature, mask 18 */
-function s707() {
+function s692() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9521,7 +9386,7 @@ function s707() {
 }
 
 /** TSIndexSignature, mask 20 */
-function s708() {
+function s693() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9533,7 +9398,7 @@ function s708() {
 }
 
 /** TSIndexSignature, mask 22 */
-function s709() {
+function s694() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9546,7 +9411,7 @@ function s709() {
 }
 
 /** TSIndexSignature, mask 36 */
-function s710() {
+function s695() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9558,7 +9423,7 @@ function s710() {
 }
 
 /** TSUnionType, mask 0 */
-function s711() {
+function s696() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9568,7 +9433,7 @@ function s711() {
 }
 
 /** TSUnionType, mask 1 */
-function s712() {
+function s697() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9579,7 +9444,7 @@ function s712() {
 }
 
 /** TSUnionType, mask 2 */
-function s713() {
+function s698() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9590,7 +9455,7 @@ function s713() {
 }
 
 /** TSUnionType, mask 3 */
-function s714() {
+function s699() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9602,7 +9467,7 @@ function s714() {
 }
 
 /** TSIntersectionType, mask 0 */
-function s715() {
+function s700() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9612,7 +9477,7 @@ function s715() {
 }
 
 /** TSIntersectionType, mask 1 */
-function s716() {
+function s701() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9623,7 +9488,7 @@ function s716() {
 }
 
 /** TSIntersectionType, mask 2 */
-function s717() {
+function s702() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9634,7 +9499,7 @@ function s717() {
 }
 
 /** TSIntersectionType, mask 3 */
-function s718() {
+function s703() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9646,7 +9511,7 @@ function s718() {
 }
 
 /** TSTypeReference, mask 0 */
-function s719() {
+function s704() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9656,7 +9521,7 @@ function s719() {
 }
 
 /** TSTypeReference, mask 1 */
-function s720() {
+function s705() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9667,7 +9532,7 @@ function s720() {
 }
 
 /** TSTypeReference, mask 2 */
-function s721() {
+function s706() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9678,7 +9543,7 @@ function s721() {
 }
 
 /** TSTypeReference, mask 3 */
-function s722() {
+function s707() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9690,7 +9555,7 @@ function s722() {
 }
 
 /** TSTypeReference, mask 4 */
-function s723() {
+function s708() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9701,7 +9566,7 @@ function s723() {
 }
 
 /** TSTypeReference, mask 5 */
-function s724() {
+function s709() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9713,7 +9578,7 @@ function s724() {
 }
 
 /** TSTypeReference, mask 6 */
-function s725() {
+function s710() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9725,7 +9590,7 @@ function s725() {
 }
 
 /** TSTypeLiteral, mask 0 */
-function s726() {
+function s711() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9735,7 +9600,7 @@ function s726() {
 }
 
 /** TSTypeLiteral, mask 1 */
-function s727() {
+function s712() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9746,7 +9611,7 @@ function s727() {
 }
 
 /** TSTypeLiteral, mask 2 */
-function s728() {
+function s713() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9757,7 +9622,7 @@ function s728() {
 }
 
 /** TSTypeLiteral, mask 3 */
-function s729() {
+function s714() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9769,7 +9634,7 @@ function s729() {
 }
 
 /** TSFunctionType, mask 0 */
-function s730() {
+function s715() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9780,7 +9645,7 @@ function s730() {
 }
 
 /** TSFunctionType, mask 1 */
-function s731() {
+function s716() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9792,7 +9657,7 @@ function s731() {
 }
 
 /** TSFunctionType, mask 2 */
-function s732() {
+function s717() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9804,7 +9669,7 @@ function s732() {
 }
 
 /** TSFunctionType, mask 3 */
-function s733() {
+function s718() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9817,7 +9682,7 @@ function s733() {
 }
 
 /** TSFunctionType, mask 4 */
-function s734() {
+function s719() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9829,7 +9694,7 @@ function s734() {
 }
 
 /** TSFunctionType, mask 5 */
-function s735() {
+function s720() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9842,7 +9707,7 @@ function s735() {
 }
 
 /** TSFunctionType, mask 6 */
-function s736() {
+function s721() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9855,7 +9720,7 @@ function s736() {
 }
 
 /** TSConstructorType, mask 0 */
-function s737() {
+function s722() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9867,7 +9732,7 @@ function s737() {
 }
 
 /** TSConstructorType, mask 1 */
-function s738() {
+function s723() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9880,7 +9745,7 @@ function s738() {
 }
 
 /** TSConstructorType, mask 2 */
-function s739() {
+function s724() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9893,7 +9758,7 @@ function s739() {
 }
 
 /** TSConstructorType, mask 4 */
-function s740() {
+function s725() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9906,7 +9771,7 @@ function s740() {
 }
 
 /** TSConstructorType, mask 6 */
-function s741() {
+function s726() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9920,7 +9785,7 @@ function s741() {
 }
 
 /** TSTupleType, mask 0 */
-function s742() {
+function s727() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9930,7 +9795,7 @@ function s742() {
 }
 
 /** TSTupleType, mask 1 */
-function s743() {
+function s728() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9941,7 +9806,7 @@ function s743() {
 }
 
 /** TSTupleType, mask 2 */
-function s744() {
+function s729() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9952,7 +9817,7 @@ function s744() {
 }
 
 /** TSRestType, mask 0 */
-function s745() {
+function s730() {
 	return {
 		type: 'TSRestType',
 		start: u[p++],
@@ -9962,7 +9827,7 @@ function s745() {
 }
 
 /** TSRestType, mask 2 */
-function s746() {
+function s731() {
 	return {
 		type: 'TSRestType',
 		start: u[p++],
@@ -9973,7 +9838,7 @@ function s746() {
 }
 
 /** TSOptionalType, mask 0 */
-function s747() {
+function s732() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -9983,7 +9848,7 @@ function s747() {
 }
 
 /** TSOptionalType, mask 1 */
-function s748() {
+function s733() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -9994,7 +9859,7 @@ function s748() {
 }
 
 /** TSOptionalType, mask 2 */
-function s749() {
+function s734() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -10005,7 +9870,7 @@ function s749() {
 }
 
 /** TSNamedTupleMember, mask 0 */
-function s750() {
+function s735() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -10017,7 +9882,7 @@ function s750() {
 }
 
 /** TSNamedTupleMember, mask 1 */
-function s751() {
+function s736() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -10030,7 +9895,7 @@ function s751() {
 }
 
 /** TSNamedTupleMember, mask 2 */
-function s752() {
+function s737() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -10043,7 +9908,7 @@ function s752() {
 }
 
 /** TSInferType, mask 0 */
-function s753() {
+function s738() {
 	return {
 		type: 'TSInferType',
 		start: u[p++],
@@ -10053,7 +9918,7 @@ function s753() {
 }
 
 /** TSInferType, mask 2 */
-function s754() {
+function s739() {
 	return {
 		type: 'TSInferType',
 		start: u[p++],
@@ -10064,7 +9929,7 @@ function s754() {
 }
 
 /** TSThisType, mask 0 */
-function s755() {
+function s740() {
 	return {
 		type: 'TSThisType',
 		start: u[p++],
@@ -10073,7 +9938,7 @@ function s755() {
 }
 
 /** TSThisType, mask 2 */
-function s756() {
+function s741() {
 	return {
 		type: 'TSThisType',
 		start: u[p++],
@@ -10083,7 +9948,7 @@ function s756() {
 }
 
 /** TSParenthesizedType, mask 0 */
-function s757() {
+function s742() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10093,7 +9958,7 @@ function s757() {
 }
 
 /** TSParenthesizedType, mask 1 */
-function s758() {
+function s743() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10104,7 +9969,7 @@ function s758() {
 }
 
 /** TSParenthesizedType, mask 2 */
-function s759() {
+function s744() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10115,7 +9980,7 @@ function s759() {
 }
 
 /** TSTypePredicate, mask 0 */
-function s760() {
+function s745() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10127,7 +9992,7 @@ function s760() {
 }
 
 /** TSTypePredicate, mask 1 */
-function s761() {
+function s746() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10140,7 +10005,7 @@ function s761() {
 }
 
 /** TSTypePredicate, mask 2 */
-function s762() {
+function s747() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10153,7 +10018,7 @@ function s762() {
 }
 
 /** TSConditionalType, mask 0 */
-function s763() {
+function s748() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10166,7 +10031,7 @@ function s763() {
 }
 
 /** TSConditionalType, mask 1 */
-function s764() {
+function s749() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10180,7 +10045,7 @@ function s764() {
 }
 
 /** TSConditionalType, mask 2 */
-function s765() {
+function s750() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10194,7 +10059,7 @@ function s765() {
 }
 
 /** TSConditionalType, mask 3 */
-function s766() {
+function s751() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10209,7 +10074,7 @@ function s766() {
 }
 
 /** TSMappedType, mask 0 */
-function s767() {
+function s752() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10220,7 +10085,7 @@ function s767() {
 }
 
 /** TSMappedType, mask 1 */
-function s768() {
+function s753() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10232,7 +10097,7 @@ function s768() {
 }
 
 /** TSMappedType, mask 2 */
-function s769() {
+function s754() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10244,7 +10109,7 @@ function s769() {
 }
 
 /** TSMappedType, mask 4 */
-function s770() {
+function s755() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10256,7 +10121,7 @@ function s770() {
 }
 
 /** TSMappedType, mask 5 */
-function s771() {
+function s756() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10269,7 +10134,7 @@ function s771() {
 }
 
 /** TSMappedType, mask 6 */
-function s772() {
+function s757() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10282,7 +10147,7 @@ function s772() {
 }
 
 /** TSMappedType, mask 7 */
-function s773() {
+function s758() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10296,42 +10161,42 @@ function s773() {
 }
 
 /** TSTypeOperator, mask 0 */
-function s774() {
+function s759() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
 		end: u[p++],
-		operator: K14[u[p++]],
+		operator: K13[u[p++]],
 		typeAnnotation: R()
 	};
 }
 
 /** TSTypeOperator, mask 1 */
-function s775() {
+function s760() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
 		end: u[p++],
-		operator: K14[u[p++]],
+		operator: K13[u[p++]],
 		typeAnnotation: R(),
 		leadingComments: A()
 	};
 }
 
 /** TSTypeOperator, mask 2 */
-function s776() {
+function s761() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
 		end: u[p++],
-		operator: K14[u[p++]],
+		operator: K13[u[p++]],
 		typeAnnotation: R(),
 		trailingComments: A()
 	};
 }
 
 /** TSImportType, mask 0 */
-function s777() {
+function s762() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10341,7 +10206,7 @@ function s777() {
 }
 
 /** TSImportType, mask 1 */
-function s778() {
+function s763() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10352,7 +10217,7 @@ function s778() {
 }
 
 /** TSImportType, mask 2 */
-function s779() {
+function s764() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10363,7 +10228,7 @@ function s779() {
 }
 
 /** TSImportType, mask 3 */
-function s780() {
+function s765() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10375,7 +10240,7 @@ function s780() {
 }
 
 /** TSImportType, mask 6 */
-function s781() {
+function s766() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10387,7 +10252,7 @@ function s781() {
 }
 
 /** TSImportType, mask 7 */
-function s782() {
+function s767() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10400,7 +10265,7 @@ function s782() {
 }
 
 /** TSTypeQuery, mask 0 */
-function s783() {
+function s768() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10410,7 +10275,7 @@ function s783() {
 }
 
 /** TSTypeQuery, mask 1 */
-function s784() {
+function s769() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10421,7 +10286,7 @@ function s784() {
 }
 
 /** TSTypeQuery, mask 4 */
-function s785() {
+function s770() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10432,7 +10297,7 @@ function s785() {
 }
 
 /** css:StyleSheet, mask 0 */
-function s786() {
+function s771() {
 	return {
 		type: 'StyleSheet',
 		start: u[p++],
@@ -10445,7 +10310,7 @@ function s786() {
 }
 
 /** css:StyleSheetFile, mask 0 */
-function s787() {
+function s772() {
 	return {
 		type: 'StyleSheetFile',
 		start: u[p++],
@@ -10456,7 +10321,7 @@ function s787() {
 }
 
 /** css:CSSComment, mask 0 */
-function s788() {
+function s773() {
 	return {
 		type: 'CSSComment',
 		value: S(),
@@ -10466,7 +10331,7 @@ function s788() {
 }
 
 /** css:CSSComment, mask 1 */
-function s789() {
+function s774() {
 	return {
 		type: 'CSSComment',
 		value: S(),
@@ -10477,7 +10342,7 @@ function s789() {
 }
 
 /** ~StyleContent, mask 0 */
-function s790() {
+function s775() {
 	let s, e;
 	return {
 		start: (s = u[p++]),
@@ -10488,7 +10353,7 @@ function s790() {
 }
 
 /** css:Atrule, mask 0 */
-function s791() {
+function s776() {
 	return {
 		type: 'Atrule',
 		start: u[p++],
@@ -10500,7 +10365,7 @@ function s791() {
 }
 
 /** css:AttributeSelector, mask 0 */
-function s792() {
+function s777() {
 	return {
 		type: 'AttributeSelector',
 		start: u[p++],
@@ -10513,7 +10378,7 @@ function s792() {
 }
 
 /** css:AttributeSelector, mask 1 */
-function s793() {
+function s778() {
 	return {
 		type: 'AttributeSelector',
 		start: u[p++],
@@ -10527,7 +10392,7 @@ function s793() {
 }
 
 /** css:Block, mask 0 */
-function s794() {
+function s779() {
 	return {
 		type: 'Block',
 		start: u[p++],
@@ -10537,7 +10402,7 @@ function s794() {
 }
 
 /** css:ClassSelector, mask 0 */
-function s795() {
+function s780() {
 	return {
 		type: 'ClassSelector',
 		name: S(),
@@ -10547,17 +10412,17 @@ function s795() {
 }
 
 /** css:Combinator, mask 0 */
-function s796() {
+function s781() {
 	return {
 		type: 'Combinator',
-		name: K15[u[p++]],
+		name: K14[u[p++]],
 		start: u[p++],
 		end: u[p++]
 	};
 }
 
 /** css:ComplexSelector, mask 0 */
-function s797() {
+function s782() {
 	return {
 		type: 'ComplexSelector',
 		start: u[p++],
@@ -10567,7 +10432,7 @@ function s797() {
 }
 
 /** css:ComplexSelector, mask 1 */
-function s798() {
+function s783() {
 	return {
 		type: 'ComplexSelector',
 		start: u[p++],
@@ -10578,7 +10443,7 @@ function s798() {
 }
 
 /** css:Declaration, mask 0 */
-function s799() {
+function s784() {
 	return {
 		type: 'Declaration',
 		start: u[p++],
@@ -10589,7 +10454,7 @@ function s799() {
 }
 
 /** css:IdSelector, mask 0 */
-function s800() {
+function s785() {
 	return {
 		type: 'IdSelector',
 		name: S(),
@@ -10599,7 +10464,7 @@ function s800() {
 }
 
 /** css:NestingSelector, mask 0 */
-function s801() {
+function s786() {
 	return {
 		type: 'NestingSelector',
 		name: S(),
@@ -10609,7 +10474,7 @@ function s801() {
 }
 
 /** css:Nth, mask 0 */
-function s802() {
+function s787() {
 	return {
 		type: 'Nth',
 		value: S(),
@@ -10619,7 +10484,7 @@ function s802() {
 }
 
 /** css:Nth, mask 1 */
-function s803() {
+function s788() {
 	return {
 		type: 'Nth',
 		value: S(),
@@ -10630,7 +10495,7 @@ function s803() {
 }
 
 /** css:Percentage, mask 0 */
-function s804() {
+function s789() {
 	return {
 		type: 'Percentage',
 		value: S(),
@@ -10640,7 +10505,7 @@ function s804() {
 }
 
 /** css:PseudoClassSelector, mask 0 */
-function s805() {
+function s790() {
 	return {
 		type: 'PseudoClassSelector',
 		name: S(),
@@ -10651,7 +10516,7 @@ function s805() {
 }
 
 /** css:PseudoElementSelector, mask 0 */
-function s806() {
+function s791() {
 	return {
 		type: 'PseudoElementSelector',
 		name: S(),
@@ -10661,7 +10526,7 @@ function s806() {
 }
 
 /** css:PseudoElementSelector, mask 1 */
-function s807() {
+function s792() {
 	return {
 		type: 'PseudoElementSelector',
 		name: S(),
@@ -10672,7 +10537,7 @@ function s807() {
 }
 
 /** css:RelativeSelector, mask 0 */
-function s808() {
+function s793() {
 	return {
 		type: 'RelativeSelector',
 		combinator: R(),
@@ -10683,7 +10548,7 @@ function s808() {
 }
 
 /** css:RelativeSelector, mask 1 */
-function s809() {
+function s794() {
 	return {
 		type: 'RelativeSelector',
 		combinator: R(),
@@ -10695,7 +10560,7 @@ function s809() {
 }
 
 /** css:Rule, mask 0 */
-function s810() {
+function s795() {
 	return {
 		type: 'Rule',
 		prelude: R(),
@@ -10706,7 +10571,7 @@ function s810() {
 }
 
 /** css:Rule, mask 1 */
-function s811() {
+function s796() {
 	return {
 		type: 'Rule',
 		prelude: R(),
@@ -10718,7 +10583,7 @@ function s811() {
 }
 
 /** css:SelectorList, mask 0 */
-function s812() {
+function s797() {
 	return {
 		type: 'SelectorList',
 		start: u[p++],
@@ -10728,7 +10593,7 @@ function s812() {
 }
 
 /** css:TypeSelector, mask 0 */
-function s813() {
+function s798() {
 	return {
 		type: 'TypeSelector',
 		name: S(),
@@ -10738,7 +10603,7 @@ function s813() {
 }
 
 /** css:TypeSelector, mask 1 */
-function s814() {
+function s799() {
 	return {
 		type: 'TypeSelector',
 		name: S(),
@@ -10749,7 +10614,7 @@ function s814() {
 }
 
 /** ~CSSRuleMetadata, mask 0 */
-function s815() {
+function s800() {
 	return {
 		parent_rule: null,
 		has_local_selectors: u[p++] !== 0,
@@ -10759,7 +10624,7 @@ function s815() {
 }
 
 /** ~CSSComplexSelectorMetadata, mask 0 */
-function s816() {
+function s801() {
 	return {
 		rule: null,
 		is_global: u[p++] !== 0,
@@ -10768,7 +10633,7 @@ function s816() {
 }
 
 /** ~CSSRelativeSelectorMetadata, mask 0 */
-function s817() {
+function s802() {
 	return {
 		is_global: u[p++] !== 0,
 		is_global_like: u[p++] !== 0,
@@ -10777,7 +10642,7 @@ function s817() {
 }
 
 /** ~NameLocation, mask 0 */
-function s818() {
+function s803() {
 	return {
 		start: R(),
 		end: R()
@@ -10785,7 +10650,7 @@ function s818() {
 }
 
 /** ~NamePosition, mask 0 */
-function s819() {
+function s804() {
 	return {
 		line: N(),
 		column: N(),
@@ -10794,7 +10659,7 @@ function s819() {
 }
 
 /** Root, mask 0 */
-function s820() {
+function s805() {
 	return {
 		css: R(),
 		js: A(),
@@ -10808,7 +10673,7 @@ function s820() {
 }
 
 /** Root, mask 1 */
-function s821() {
+function s806() {
 	return {
 		css: R(),
 		js: A(),
@@ -10823,7 +10688,7 @@ function s821() {
 }
 
 /** Root, mask 2 */
-function s822() {
+function s807() {
 	return {
 		css: R(),
 		js: A(),
@@ -10838,7 +10703,7 @@ function s822() {
 }
 
 /** Root, mask 3 */
-function s823() {
+function s808() {
 	return {
 		css: R(),
 		js: A(),
@@ -10854,7 +10719,7 @@ function s823() {
 }
 
 /** Fragment, mask 0 */
-function s824() {
+function s809() {
 	return {
 		type: 'Fragment',
 		nodes: A()
@@ -10862,7 +10727,7 @@ function s824() {
 }
 
 /** Comment, mask 0 */
-function s825() {
+function s810() {
 	return {
 		type: 'Comment',
 		start: u[p++],
@@ -10872,7 +10737,7 @@ function s825() {
 }
 
 /** Component, mask 0 */
-function s826() {
+function s811() {
 	return {
 		type: 'Component',
 		start: u[p++],
@@ -10884,7 +10749,7 @@ function s826() {
 }
 
 /** RegularElement, mask 0 */
-function s827() {
+function s812() {
 	return {
 		type: 'RegularElement',
 		start: u[p++],
@@ -10896,7 +10761,7 @@ function s827() {
 }
 
 /** SvelteHead, mask 0 */
-function s828() {
+function s813() {
 	return {
 		type: 'SvelteHead',
 		start: u[p++],
@@ -10908,7 +10773,7 @@ function s828() {
 }
 
 /** SvelteWindow, mask 0 */
-function s829() {
+function s814() {
 	return {
 		type: 'SvelteWindow',
 		start: u[p++],
@@ -10920,7 +10785,7 @@ function s829() {
 }
 
 /** SvelteBody, mask 0 */
-function s830() {
+function s815() {
 	return {
 		type: 'SvelteBody',
 		start: u[p++],
@@ -10932,7 +10797,7 @@ function s830() {
 }
 
 /** SvelteDocument, mask 0 */
-function s831() {
+function s816() {
 	return {
 		type: 'SvelteDocument',
 		start: u[p++],
@@ -10944,7 +10809,7 @@ function s831() {
 }
 
 /** SvelteElement, mask 0 */
-function s832() {
+function s817() {
 	return {
 		type: 'SvelteElement',
 		start: u[p++],
@@ -10957,7 +10822,7 @@ function s832() {
 }
 
 /** SvelteComponent, mask 0 */
-function s833() {
+function s818() {
 	return {
 		type: 'SvelteComponent',
 		start: u[p++],
@@ -10970,7 +10835,7 @@ function s833() {
 }
 
 /** SvelteSelf, mask 0 */
-function s834() {
+function s819() {
 	return {
 		type: 'SvelteSelf',
 		start: u[p++],
@@ -10982,7 +10847,7 @@ function s834() {
 }
 
 /** SlotElement, mask 0 */
-function s835() {
+function s820() {
 	return {
 		type: 'SlotElement',
 		start: u[p++],
@@ -10994,7 +10859,7 @@ function s835() {
 }
 
 /** SvelteFragment, mask 0 */
-function s836() {
+function s821() {
 	return {
 		type: 'SvelteFragment',
 		start: u[p++],
@@ -11006,7 +10871,7 @@ function s836() {
 }
 
 /** SvelteBoundary, mask 0 */
-function s837() {
+function s822() {
 	return {
 		type: 'SvelteBoundary',
 		start: u[p++],
@@ -11018,7 +10883,7 @@ function s837() {
 }
 
 /** TitleElement, mask 0 */
-function s838() {
+function s823() {
 	return {
 		type: 'TitleElement',
 		start: u[p++],
@@ -11030,7 +10895,7 @@ function s838() {
 }
 
 /** Literal/SvelteFusedLiteral, mask 0 */
-function s839() {
+function s824() {
 	return {
 		type: 'Literal',
 		start: u[p++],
@@ -11041,7 +10906,7 @@ function s839() {
 }
 
 /** ~SvelteOptions, mask 0 */
-function s840() {
+function s825() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11050,7 +10915,7 @@ function s840() {
 }
 
 /** ~SvelteOptions, mask 1 */
-function s841() {
+function s826() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11059,8 +10924,18 @@ function s841() {
 	};
 }
 
+/** ~SvelteOptions, mask 4 */
+function s827() {
+	return {
+		start: u[p++],
+		end: u[p++],
+		attributes: A(),
+		css: S()
+	};
+}
+
 /** ~SvelteOptions, mask 30 */
-function s842() {
+function s828() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11073,7 +10948,7 @@ function s842() {
 }
 
 /** ~SvelteOptions, mask 32 */
-function s843() {
+function s829() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11083,7 +10958,7 @@ function s843() {
 }
 
 /** ~SvelteOptions, mask 33 */
-function s844() {
+function s830() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11094,7 +10969,7 @@ function s844() {
 }
 
 /** ~SvelteOptions, mask 64 */
-function s845() {
+function s831() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11104,7 +10979,7 @@ function s845() {
 }
 
 /** Attribute, mask 0 */
-function s846() {
+function s832() {
 	return {
 		type: 'Attribute',
 		start: u[p++],
@@ -11115,7 +10990,7 @@ function s846() {
 }
 
 /** AttachTag, mask 0 */
-function s847() {
+function s833() {
 	return {
 		type: 'AttachTag',
 		start: u[p++],
@@ -11125,7 +11000,7 @@ function s847() {
 }
 
 /** SpreadAttribute, mask 0 */
-function s848() {
+function s834() {
 	return {
 		type: 'SpreadAttribute',
 		start: u[p++],
@@ -11135,7 +11010,7 @@ function s848() {
 }
 
 /** OnDirective, mask 0 */
-function s849() {
+function s835() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11147,7 +11022,7 @@ function s849() {
 }
 
 /** BindDirective, mask 0 */
-function s850() {
+function s836() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11159,7 +11034,7 @@ function s850() {
 }
 
 /** ClassDirective, mask 0 */
-function s851() {
+function s837() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11171,7 +11046,7 @@ function s851() {
 }
 
 /** Identifier/SvelteShorthandIdentifier, mask 0 */
-function s852() {
+function s838() {
 	return {
 		type: 'Identifier',
 		start: u[p++],
@@ -11181,7 +11056,7 @@ function s852() {
 }
 
 /** StyleDirective, mask 0 */
-function s853() {
+function s839() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11193,7 +11068,7 @@ function s853() {
 }
 
 /** UseDirective, mask 0 */
-function s854() {
+function s840() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11205,7 +11080,7 @@ function s854() {
 }
 
 /** TransitionDirective, mask 0 */
-function s855() {
+function s841() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11219,7 +11094,7 @@ function s855() {
 }
 
 /** AnimateDirective, mask 0 */
-function s856() {
+function s842() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11231,7 +11106,7 @@ function s856() {
 }
 
 /** LetDirective, mask 0 */
-function s857() {
+function s843() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11243,7 +11118,7 @@ function s857() {
 }
 
 /** Text, mask 0 */
-function s858() {
+function s844() {
 	let s, e;
 	return {
 		type: 'Text',
@@ -11255,7 +11130,7 @@ function s858() {
 }
 
 /** ExpressionTag, mask 0 */
-function s859() {
+function s845() {
 	return {
 		type: 'ExpressionTag',
 		start: u[p++],
@@ -11265,19 +11140,19 @@ function s859() {
 }
 
 /** Script, mask 0 */
-function s860() {
+function s846() {
 	return {
 		type: 'Script',
 		start: u[p++],
 		end: u[p++],
-		context: K16[u[p++]],
+		context: K15[u[p++]],
 		content: R(),
 		attributes: A()
 	};
 }
 
 /** IfBlock, mask 0 */
-function s861() {
+function s847() {
 	return {
 		type: 'IfBlock',
 		elseif: u[p++] !== 0,
@@ -11290,7 +11165,7 @@ function s861() {
 }
 
 /** EachBlock, mask 0 */
-function s862() {
+function s848() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11302,7 +11177,7 @@ function s862() {
 }
 
 /** EachBlock, mask 1 */
-function s863() {
+function s849() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11315,7 +11190,7 @@ function s863() {
 }
 
 /** EachBlock, mask 2 */
-function s864() {
+function s850() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11328,7 +11203,7 @@ function s864() {
 }
 
 /** EachBlock, mask 3 */
-function s865() {
+function s851() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11342,7 +11217,7 @@ function s865() {
 }
 
 /** EachBlock, mask 4 */
-function s866() {
+function s852() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11354,8 +11229,22 @@ function s866() {
 	};
 }
 
+/** EachBlock, mask 5 */
+function s853() {
+	return {
+		type: 'EachBlock',
+		start: u[p++],
+		end: u[p++],
+		expression: R(),
+		body: R(),
+		context: R(),
+		index: S(),
+		fallback: R()
+	};
+}
+
 /** AwaitBlock, mask 0 */
-function s867() {
+function s854() {
 	return {
 		type: 'AwaitBlock',
 		start: u[p++],
@@ -11370,7 +11259,7 @@ function s867() {
 }
 
 /** KeyBlock, mask 0 */
-function s868() {
+function s855() {
 	return {
 		type: 'KeyBlock',
 		start: u[p++],
@@ -11381,7 +11270,7 @@ function s868() {
 }
 
 /** SnippetBlock, mask 0 */
-function s869() {
+function s856() {
 	return {
 		type: 'SnippetBlock',
 		start: u[p++],
@@ -11393,7 +11282,7 @@ function s869() {
 }
 
 /** SnippetBlock, mask 1 */
-function s870() {
+function s857() {
 	return {
 		type: 'SnippetBlock',
 		start: u[p++],
@@ -11406,7 +11295,7 @@ function s870() {
 }
 
 /** HtmlTag, mask 0 */
-function s871() {
+function s858() {
 	return {
 		type: 'HtmlTag',
 		start: u[p++],
@@ -11416,7 +11305,7 @@ function s871() {
 }
 
 /** ConstTag, mask 0 */
-function s872() {
+function s859() {
 	return {
 		type: 'ConstTag',
 		start: u[p++],
@@ -11426,18 +11315,18 @@ function s872() {
 }
 
 /** VariableDeclaration/SvelteConstDeclaration, mask 0 */
-function s873() {
+function s860() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
 		end: u[p++],
 		declarations: A(),
-		kind: K17[u[p++]]
+		kind: K16[u[p++]]
 	};
 }
 
 /** VariableDeclarator/SvelteConstDeclarator, mask 0 */
-function s874() {
+function s861() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -11448,7 +11337,7 @@ function s874() {
 }
 
 /** DeclarationTag, mask 0 */
-function s875() {
+function s862() {
 	return {
 		type: 'DeclarationTag',
 		start: u[p++],
@@ -11458,7 +11347,7 @@ function s875() {
 }
 
 /** DebugTag, mask 0 */
-function s876() {
+function s863() {
 	return {
 		type: 'DebugTag',
 		start: u[p++],
@@ -11468,7 +11357,7 @@ function s876() {
 }
 
 /** RenderTag, mask 0 */
-function s877() {
+function s864() {
 	return {
 		type: 'RenderTag',
 		start: u[p++],
@@ -12343,20 +12232,7 @@ const SHAPES = [
 	s861,
 	s862,
 	s863,
-	s864,
-	s865,
-	s866,
-	s867,
-	s868,
-	s869,
-	s870,
-	s871,
-	s872,
-	s873,
-	s874,
-	s875,
-	s876,
-	s877
+	s864
 ];
 
 /**
@@ -12590,7 +12466,7 @@ function q18() {
 }
 
 /** PrivateIdentifier, mask 0, with its loc-wire fields */
-function q30() {
+function q29() {
 	let s, e;
 	return {
 		type: 'PrivateIdentifier',
@@ -12602,7 +12478,7 @@ function q30() {
 }
 
 /** Program, mask 0, with its loc-wire fields */
-function q32() {
+function q31() {
 	let s, e;
 	return {
 		type: 'Program',
@@ -12615,7 +12491,7 @@ function q32() {
 }
 
 /** ExpressionStatement, mask 0, with its loc-wire fields */
-function q36() {
+function q35() {
 	let s, e;
 	return {
 		type: 'ExpressionStatement',
@@ -12627,7 +12503,7 @@ function q36() {
 }
 
 /** ExpressionStatement, mask 2, with its loc-wire fields */
-function q38() {
+function q37() {
 	let s, e;
 	return {
 		type: 'ExpressionStatement',
@@ -12708,7 +12584,7 @@ function q67() {
 }
 
 /** ForOfStatement, mask 0, with its loc-wire fields */
-function q71() {
+function q73() {
 	let s, e;
 	return {
 		type: 'ForOfStatement',
@@ -12723,7 +12599,7 @@ function q71() {
 }
 
 /** WhileStatement, mask 0, with its loc-wire fields */
-function q75() {
+function q77() {
 	let s, e;
 	return {
 		type: 'WhileStatement',
@@ -12736,7 +12612,7 @@ function q75() {
 }
 
 /** SwitchCase, mask 0, with its loc-wire fields */
-function q87() {
+function q89() {
 	let s, e;
 	return {
 		type: 'SwitchCase',
@@ -12749,7 +12625,7 @@ function q87() {
 }
 
 /** TryStatement, mask 0, with its loc-wire fields */
-function q91() {
+function q93() {
 	let s, e;
 	return {
 		type: 'TryStatement',
@@ -12763,7 +12639,7 @@ function q91() {
 }
 
 /** CatchClause, mask 0, with its loc-wire fields */
-function q94() {
+function q97() {
 	let s, e;
 	return {
 		type: 'CatchClause',
@@ -12776,7 +12652,7 @@ function q94() {
 }
 
 /** ThrowStatement, mask 0, with its loc-wire fields */
-function q96() {
+function q100() {
 	let s, e;
 	return {
 		type: 'ThrowStatement',
@@ -12788,7 +12664,7 @@ function q96() {
 }
 
 /** BreakStatement, mask 0, with its loc-wire fields */
-function q100() {
+function q104() {
 	let s, e;
 	return {
 		type: 'BreakStatement',
@@ -12800,7 +12676,7 @@ function q100() {
 }
 
 /** ContinueStatement, mask 0, with its loc-wire fields */
-function q103() {
+function q107() {
 	let s, e;
 	return {
 		type: 'ContinueStatement',
@@ -12812,7 +12688,7 @@ function q103() {
 }
 
 /** LabeledStatement, mask 0, with its loc-wire fields */
-function q107() {
+function q111() {
 	let s, e;
 	return {
 		type: 'LabeledStatement',
@@ -12825,7 +12701,7 @@ function q107() {
 }
 
 /** VariableDeclaration, mask 0, with its loc-wire fields */
-function q118() {
+function q122() {
 	let s, e;
 	return {
 		type: 'VariableDeclaration',
@@ -12838,7 +12714,7 @@ function q118() {
 }
 
 /** VariableDeclaration, mask 2, with its loc-wire fields */
-function q120() {
+function q124() {
 	let s, e;
 	return {
 		type: 'VariableDeclaration',
@@ -12852,7 +12728,7 @@ function q120() {
 }
 
 /** VariableDeclaration, mask 4, with its loc-wire fields */
-function q122() {
+function q126() {
 	let s, e;
 	return {
 		type: 'VariableDeclaration',
@@ -12866,7 +12742,7 @@ function q122() {
 }
 
 /** VariableDeclarator, mask 0, with its loc-wire fields */
-function q124() {
+function q129() {
 	let s, e;
 	return {
 		type: 'VariableDeclarator',
@@ -12879,7 +12755,7 @@ function q124() {
 }
 
 /** ObjectExpression, mask 0, with its loc-wire fields */
-function q129() {
+function q134() {
 	let s, e;
 	return {
 		type: 'ObjectExpression',
@@ -12891,7 +12767,7 @@ function q129() {
 }
 
 /** ArrayExpression, mask 0, with its loc-wire fields */
-function q133() {
+function q138() {
 	let s, e;
 	return {
 		type: 'ArrayExpression',
@@ -12903,7 +12779,7 @@ function q133() {
 }
 
 /** UnaryExpression, mask 0, with its loc-wire fields */
-function q137() {
+function q142() {
 	let s, e;
 	return {
 		type: 'UnaryExpression',
@@ -12917,7 +12793,7 @@ function q137() {
 }
 
 /** UpdateExpression, mask 0, with its loc-wire fields */
-function q140() {
+function q145() {
 	let s, e;
 	return {
 		type: 'UpdateExpression',
@@ -12931,7 +12807,7 @@ function q140() {
 }
 
 /** BinaryExpression, mask 0, with its loc-wire fields */
-function q144() {
+function q149() {
 	let s, e;
 	return {
 		type: 'BinaryExpression',
@@ -12945,7 +12821,7 @@ function q144() {
 }
 
 /** LogicalExpression, mask 0, with its loc-wire fields */
-function q148() {
+function q153() {
 	let s, e;
 	return {
 		type: 'LogicalExpression',
@@ -12959,7 +12835,7 @@ function q148() {
 }
 
 /** CallExpression, mask 1, with its loc-wire fields */
-function q153() {
+function q158() {
 	let s, e;
 	return {
 		type: 'CallExpression',
@@ -12973,7 +12849,7 @@ function q153() {
 }
 
 /** CallExpression, mask 2, with its loc-wire fields */
-function q154() {
+function q159() {
 	let s, e;
 	return {
 		type: 'CallExpression',
@@ -12987,7 +12863,7 @@ function q154() {
 }
 
 /** NewExpression, mask 0, with its loc-wire fields */
-function q160() {
+function q165() {
 	let s, e;
 	return {
 		type: 'NewExpression',
@@ -13000,7 +12876,7 @@ function q160() {
 }
 
 /** NewExpression, mask 1, with its loc-wire fields */
-function q161() {
+function q166() {
 	let s, e;
 	return {
 		type: 'NewExpression',
@@ -13014,19 +12890,21 @@ function q161() {
 }
 
 /** ImportExpression, mask 0, with its loc-wire fields */
-function q164() {
+function q169() {
 	let s, e;
 	return {
 		type: 'ImportExpression',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e),
-		source: RL()
+		source: RL(),
+		phase: VL(),
+		options: RL()
 	};
 }
 
 /** MemberExpression, mask 1, with its loc-wire fields */
-function q171() {
+function q173() {
 	let s, e;
 	return {
 		type: 'MemberExpression',
@@ -13041,7 +12919,7 @@ function q171() {
 }
 
 /** ChainExpression, mask 0, with its loc-wire fields */
-function q175() {
+function q177() {
 	let s, e;
 	return {
 		type: 'ChainExpression',
@@ -13053,7 +12931,7 @@ function q175() {
 }
 
 /** ConditionalExpression, mask 0, with its loc-wire fields */
-function q179() {
+function q181() {
 	let s, e;
 	return {
 		type: 'ConditionalExpression',
@@ -13067,7 +12945,7 @@ function q179() {
 }
 
 /** ArrowFunctionExpression, mask 0, with its loc-wire fields */
-function q183() {
+function q185() {
 	let s, e;
 	return {
 		type: 'ArrowFunctionExpression',
@@ -13084,7 +12962,7 @@ function q183() {
 }
 
 /** ArrowFunctionExpression, mask 1, with its loc-wire fields */
-function q184() {
+function q186() {
 	let s, e;
 	return {
 		type: 'ArrowFunctionExpression',
@@ -13102,7 +12980,7 @@ function q184() {
 }
 
 /** ArrowFunctionExpression, mask 3, with its loc-wire fields */
-function q186() {
+function q188() {
 	let s, e;
 	return {
 		type: 'ArrowFunctionExpression',
@@ -13121,7 +12999,7 @@ function q186() {
 }
 
 /** SpreadElement, mask 0, with its loc-wire fields */
-function q192() {
+function q194() {
 	let s, e;
 	return {
 		type: 'SpreadElement',
@@ -13133,7 +13011,7 @@ function q192() {
 }
 
 /** TemplateLiteral, mask 0, with its loc-wire fields */
-function q196() {
+function q198() {
 	let s, e;
 	return {
 		type: 'TemplateLiteral',
@@ -13146,7 +13024,7 @@ function q196() {
 }
 
 /** TemplateElement, mask 0, with its loc-wire fields */
-function q200() {
+function q202() {
 	let s, e;
 	return {
 		type: 'TemplateElement',
@@ -13159,7 +13037,7 @@ function q200() {
 }
 
 /** AwaitExpression, mask 0, with its loc-wire fields */
-function q208() {
+function q210() {
 	let s, e;
 	return {
 		type: 'AwaitExpression',
@@ -13171,7 +13049,7 @@ function q208() {
 }
 
 /** Literal/RegexLiteral, mask 0, with its loc-wire fields */
-function q219() {
+function q221() {
 	let s, e;
 	return {
 		type: 'Literal',
@@ -13185,7 +13063,7 @@ function q219() {
 }
 
 /** ThisExpression, mask 0, with its loc-wire fields */
-function q222() {
+function q224() {
 	let s, e;
 	return {
 		type: 'ThisExpression',
@@ -13196,21 +13074,21 @@ function q222() {
 }
 
 /** AssignmentExpression, mask 0, with its loc-wire fields */
-function q225() {
+function q227() {
 	let s, e;
 	return {
 		type: 'AssignmentExpression',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e),
-		operator: K7[u[p++]],
+		operator: K6[u[p++]],
 		left: RL(),
 		right: RL()
 	};
 }
 
 /** Property, mask 0, with its loc-wire fields */
-function q229() {
+function q231() {
 	let s, e;
 	return {
 		type: 'Property',
@@ -13222,12 +13100,12 @@ function q229() {
 		computed: u[p++] !== 0,
 		key: RL(),
 		value: RL(),
-		kind: K8[u[p++]]
+		kind: K7[u[p++]]
 	};
 }
 
 /** TSAsExpression, mask 0, with its loc-wire fields */
-function q235() {
+function q237() {
 	let s, e;
 	return {
 		type: 'TSAsExpression',
@@ -13240,7 +13118,7 @@ function q235() {
 }
 
 /** TSSatisfiesExpression, mask 0, with its loc-wire fields */
-function q239() {
+function q241() {
 	let s, e;
 	return {
 		type: 'TSSatisfiesExpression',
@@ -13253,7 +13131,7 @@ function q239() {
 }
 
 /** TSNonNullExpression, mask 0, with its loc-wire fields */
-function q245() {
+function q247() {
 	let s, e;
 	return {
 		type: 'TSNonNullExpression',
@@ -13265,7 +13143,7 @@ function q245() {
 }
 
 /** ClassDeclaration, mask 0, with its loc-wire fields */
-function q248() {
+function q250() {
 	let s, e;
 	return {
 		type: 'ClassDeclaration',
@@ -13279,7 +13157,7 @@ function q248() {
 }
 
 /** ClassBody, mask 0, with its loc-wire fields */
-function q305() {
+function q310() {
 	let s, e;
 	return {
 		type: 'ClassBody',
@@ -13291,7 +13169,7 @@ function q305() {
 }
 
 /** MethodDefinition, mask 0, with its loc-wire fields */
-function q309() {
+function q314() {
 	let s, e;
 	return {
 		type: 'MethodDefinition',
@@ -13301,13 +13179,13 @@ function q309() {
 		static: u[p++] !== 0,
 		computed: u[p++] !== 0,
 		key: RL(),
-		kind: K10[u[p++]],
+		kind: K9[u[p++]],
 		value: RL()
 	};
 }
 
 /** PropertyDefinition, mask 0, with its loc-wire fields */
-function q331() {
+function q336() {
 	let s, e;
 	return {
 		type: 'PropertyDefinition',
@@ -13322,7 +13200,7 @@ function q331() {
 }
 
 /** PropertyDefinition, mask 256, with its loc-wire fields */
-function q341() {
+function q347() {
 	let s, e;
 	return {
 		type: 'PropertyDefinition',
@@ -13338,7 +13216,7 @@ function q341() {
 }
 
 /** PropertyDefinition, mask 272, with its loc-wire fields */
-function q348() {
+function q355() {
 	let s, e;
 	return {
 		type: 'PropertyDefinition',
@@ -13355,7 +13233,7 @@ function q348() {
 }
 
 /** FunctionExpression, mask 0, with its loc-wire fields */
-function q386() {
+function q397() {
 	let s, e;
 	return {
 		type: 'FunctionExpression',
@@ -13372,7 +13250,7 @@ function q386() {
 }
 
 /** FunctionExpression, mask 2, with its loc-wire fields */
-function q388() {
+function q399() {
 	let s, e;
 	return {
 		type: 'FunctionExpression',
@@ -13390,7 +13268,7 @@ function q388() {
 }
 
 /** TSExpressionWithTypeArguments, mask 0, with its loc-wire fields */
-function q394() {
+function q405() {
 	let s, e;
 	return {
 		type: 'TSExpressionWithTypeArguments',
@@ -13402,7 +13280,7 @@ function q394() {
 }
 
 /** ObjectPattern, mask 0, with its loc-wire fields */
-function q408() {
+function q419() {
 	let s, e;
 	return {
 		type: 'ObjectPattern',
@@ -13414,7 +13292,7 @@ function q408() {
 }
 
 /** ObjectPattern, mask 2, with its loc-wire fields */
-function q410() {
+function q421() {
 	let s, e;
 	return {
 		type: 'ObjectPattern',
@@ -13427,7 +13305,7 @@ function q410() {
 }
 
 /** ArrayPattern, mask 0, with its loc-wire fields */
-function q418() {
+function q429() {
 	let s, e;
 	return {
 		type: 'ArrayPattern',
@@ -13439,7 +13317,7 @@ function q418() {
 }
 
 /** AssignmentPattern, mask 0, with its loc-wire fields */
-function q425() {
+function q436() {
 	let s, e;
 	return {
 		type: 'AssignmentPattern',
@@ -13452,7 +13330,7 @@ function q425() {
 }
 
 /** RestElement, mask 0, with its loc-wire fields */
-function q431() {
+function q442() {
 	let s, e;
 	return {
 		type: 'RestElement',
@@ -13464,7 +13342,7 @@ function q431() {
 }
 
 /** TSInterfaceDeclaration, mask 0, with its loc-wire fields */
-function q438() {
+function q449() {
 	let s, e;
 	return {
 		type: 'TSInterfaceDeclaration',
@@ -13477,7 +13355,7 @@ function q438() {
 }
 
 /** TSInterfaceDeclaration, mask 4, with its loc-wire fields */
-function q441() {
+function q452() {
 	let s, e;
 	return {
 		type: 'TSInterfaceDeclaration',
@@ -13490,52 +13368,57 @@ function q441() {
 	};
 }
 
-/** ExportNamedDeclaration, mask 1, with its loc-wire fields */
-function q496() {
+/** ExportNamedDeclaration, mask 0, with its loc-wire fields */
+function q509() {
 	let s, e;
 	return {
 		type: 'ExportNamedDeclaration',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e),
-		exportKind: K11[u[p++]],
+		exportKind: K10[u[p++]],
 		declaration: RL(),
 		specifiers: AL(),
-		source: RL()
+		source: RL(),
+		attributes: AL()
+	};
+}
+
+/** ImportDeclaration, mask 0, with its loc-wire fields */
+function q530() {
+	let s, e;
+	return {
+		type: 'ImportDeclaration',
+		start: (s = u[p++]),
+		end: (e = u[p++]),
+		loc: LOC(s, e),
+		importKind: K10[u[p++]],
+		phase: VL(),
+		specifiers: AL(),
+		source: RL(),
+		attributes: AL()
 	};
 }
 
 /** ImportDeclaration, mask 1, with its loc-wire fields */
-function q533() {
+function q531() {
 	let s, e;
 	return {
 		type: 'ImportDeclaration',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e),
-		importKind: K11[u[p++]],
-		specifiers: AL(),
-		source: RL()
-	};
-}
-
-/** ImportDeclaration, mask 9, with its loc-wire fields */
-function q537() {
-	let s, e;
-	return {
-		type: 'ImportDeclaration',
-		start: (s = u[p++]),
-		end: (e = u[p++]),
-		loc: LOC(s, e),
-		importKind: K11[u[p++]],
+		importKind: K10[u[p++]],
+		phase: VL(),
 		specifiers: AL(),
 		source: RL(),
+		attributes: AL(),
 		leadingComments: AL()
 	};
 }
 
 /** ImportDefaultSpecifier, mask 0, with its loc-wire fields */
-function q546() {
+function q534() {
 	let s, e;
 	return {
 		type: 'ImportDefaultSpecifier',
@@ -13546,8 +13429,8 @@ function q546() {
 	};
 }
 
-/** ImportSpecifier, mask 1, with its loc-wire fields */
-function q550() {
+/** ImportSpecifier, mask 0, with its loc-wire fields */
+function q537() {
 	let s, e;
 	return {
 		type: 'ImportSpecifier',
@@ -13556,12 +13439,12 @@ function q550() {
 		loc: LOC(s, e),
 		imported: RL(),
 		local: RL(),
-		importKind: K11[u[p++]]
+		importKind: K10[u[p++]]
 	};
 }
 
 /** TSTypeAnnotation/SvelteBlockTypeAnnotation, mask 0, with its loc-wire fields */
-function q568() {
+function q553() {
 	let s, e;
 	return {
 		type: 'TSTypeAnnotation',
@@ -13573,7 +13456,7 @@ function q568() {
 }
 
 /** TSIndexedAccessType, mask 0, with its loc-wire fields */
-function q576() {
+function q561() {
 	let s, e;
 	return {
 		type: 'TSIndexedAccessType',
@@ -13586,7 +13469,7 @@ function q576() {
 }
 
 /** TSNumberKeyword, mask 0, with its loc-wire fields */
-function q580() {
+function q565() {
 	let s, e;
 	return {
 		type: 'TSNumberKeyword',
@@ -13597,7 +13480,7 @@ function q580() {
 }
 
 /** TSStringKeyword, mask 0, with its loc-wire fields */
-function q584() {
+function q569() {
 	let s, e;
 	return {
 		type: 'TSStringKeyword',
@@ -13608,7 +13491,7 @@ function q584() {
 }
 
 /** TSBooleanKeyword, mask 0, with its loc-wire fields */
-function q588() {
+function q573() {
 	let s, e;
 	return {
 		type: 'TSBooleanKeyword',
@@ -13619,7 +13502,7 @@ function q588() {
 }
 
 /** TSAnyKeyword, mask 0, with its loc-wire fields */
-function q590() {
+function q575() {
 	let s, e;
 	return {
 		type: 'TSAnyKeyword',
@@ -13630,7 +13513,7 @@ function q590() {
 }
 
 /** TSVoidKeyword, mask 0, with its loc-wire fields */
-function q591() {
+function q576() {
 	let s, e;
 	return {
 		type: 'TSVoidKeyword',
@@ -13641,7 +13524,7 @@ function q591() {
 }
 
 /** TSUndefinedKeyword, mask 0, with its loc-wire fields */
-function q592() {
+function q577() {
 	let s, e;
 	return {
 		type: 'TSUndefinedKeyword',
@@ -13652,7 +13535,7 @@ function q592() {
 }
 
 /** TSNullKeyword, mask 0, with its loc-wire fields */
-function q593() {
+function q578() {
 	let s, e;
 	return {
 		type: 'TSNullKeyword',
@@ -13663,7 +13546,7 @@ function q593() {
 }
 
 /** TSUnknownKeyword, mask 0, with its loc-wire fields */
-function q597() {
+function q582() {
 	let s, e;
 	return {
 		type: 'TSUnknownKeyword',
@@ -13674,7 +13557,7 @@ function q597() {
 }
 
 /** TSTypeAliasDeclaration, mask 0, with its loc-wire fields */
-function q602() {
+function q587() {
 	let s, e;
 	return {
 		type: 'TSTypeAliasDeclaration',
@@ -13687,7 +13570,7 @@ function q602() {
 }
 
 /** TSLiteralType, mask 0, with its loc-wire fields */
-function q611() {
+function q596() {
 	let s, e;
 	return {
 		type: 'TSLiteralType',
@@ -13699,7 +13582,7 @@ function q611() {
 }
 
 /** TSQualifiedName, mask 0, with its loc-wire fields */
-function q614() {
+function q599() {
 	let s, e;
 	return {
 		type: 'TSQualifiedName',
@@ -13712,7 +13595,7 @@ function q614() {
 }
 
 /** TSTypeParameterInstantiation, mask 0, with its loc-wire fields */
-function q617() {
+function q602() {
 	let s, e;
 	return {
 		type: 'TSTypeParameterInstantiation',
@@ -13724,7 +13607,7 @@ function q617() {
 }
 
 /** TSTypeParameterDeclaration, mask 0, with its loc-wire fields */
-function q620() {
+function q605() {
 	let s, e;
 	return {
 		type: 'TSTypeParameterDeclaration',
@@ -13736,7 +13619,7 @@ function q620() {
 }
 
 /** TSTypeParameter, mask 0, with its loc-wire fields */
-function q625() {
+function q610() {
 	let s, e;
 	return {
 		type: 'TSTypeParameter',
@@ -13748,7 +13631,7 @@ function q625() {
 }
 
 /** TSTypeParameter, mask 8, with its loc-wire fields */
-function q633() {
+function q618() {
 	let s, e;
 	return {
 		type: 'TSTypeParameter',
@@ -13761,7 +13644,7 @@ function q633() {
 }
 
 /** TSInterfaceBody, mask 0, with its loc-wire fields */
-function q645() {
+function q630() {
 	let s, e;
 	return {
 		type: 'TSInterfaceBody',
@@ -13773,7 +13656,7 @@ function q645() {
 }
 
 /** TSPropertySignature, mask 10, with its loc-wire fields */
-function q653() {
+function q638() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13787,7 +13670,7 @@ function q653() {
 }
 
 /** TSPropertySignature, mask 11, with its loc-wire fields */
-function q654() {
+function q639() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13802,7 +13685,7 @@ function q654() {
 }
 
 /** TSPropertySignature, mask 14, with its loc-wire fields */
-function q656() {
+function q641() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13817,7 +13700,7 @@ function q656() {
 }
 
 /** TSPropertySignature, mask 15, with its loc-wire fields */
-function q657() {
+function q642() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13833,7 +13716,7 @@ function q657() {
 }
 
 /** TSPropertySignature, mask 30, with its loc-wire fields */
-function q661() {
+function q646() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13849,7 +13732,7 @@ function q661() {
 }
 
 /** TSUnionType, mask 0, with its loc-wire fields */
-function q711() {
+function q696() {
 	let s, e;
 	return {
 		type: 'TSUnionType',
@@ -13861,7 +13744,7 @@ function q711() {
 }
 
 /** TSIntersectionType, mask 0, with its loc-wire fields */
-function q715() {
+function q700() {
 	let s, e;
 	return {
 		type: 'TSIntersectionType',
@@ -13873,7 +13756,7 @@ function q715() {
 }
 
 /** TSTypeReference, mask 0, with its loc-wire fields */
-function q719() {
+function q704() {
 	let s, e;
 	return {
 		type: 'TSTypeReference',
@@ -13885,7 +13768,7 @@ function q719() {
 }
 
 /** TSTypeReference, mask 1, with its loc-wire fields */
-function q720() {
+function q705() {
 	let s, e;
 	return {
 		type: 'TSTypeReference',
@@ -13898,7 +13781,7 @@ function q720() {
 }
 
 /** TSTypeLiteral, mask 0, with its loc-wire fields */
-function q726() {
+function q711() {
 	let s, e;
 	return {
 		type: 'TSTypeLiteral',
@@ -13910,7 +13793,7 @@ function q726() {
 }
 
 /** TSFunctionType, mask 0, with its loc-wire fields */
-function q730() {
+function q715() {
 	let s, e;
 	return {
 		type: 'TSFunctionType',
@@ -13923,7 +13806,7 @@ function q730() {
 }
 
 /** TSTupleType, mask 0, with its loc-wire fields */
-function q742() {
+function q727() {
 	let s, e;
 	return {
 		type: 'TSTupleType',
@@ -13935,7 +13818,7 @@ function q742() {
 }
 
 /** TSParenthesizedType, mask 0, with its loc-wire fields */
-function q757() {
+function q742() {
 	let s, e;
 	return {
 		type: 'TSParenthesizedType',
@@ -13947,7 +13830,7 @@ function q757() {
 }
 
 /** TSTypeQuery, mask 0, with its loc-wire fields */
-function q783() {
+function q768() {
 	let s, e;
 	return {
 		type: 'TSTypeQuery',
@@ -13959,7 +13842,7 @@ function q783() {
 }
 
 /** css:StyleSheet, mask 0, with its loc-wire fields */
-function q786() {
+function q771() {
 	let s, e;
 	return {
 		type: 'StyleSheet',
@@ -13974,7 +13857,7 @@ function q786() {
 }
 
 /** css:StyleSheetFile, mask 0, with its loc-wire fields */
-function q787() {
+function q772() {
 	let s, e;
 	return {
 		type: 'StyleSheetFile',
@@ -13987,7 +13870,7 @@ function q787() {
 }
 
 /** css:CSSComment, mask 0, with its loc-wire fields */
-function q788() {
+function q773() {
 	let s, e;
 	return {
 		type: 'CSSComment',
@@ -13999,7 +13882,7 @@ function q788() {
 }
 
 /** css:CSSComment, mask 1, with its loc-wire fields */
-function q789() {
+function q774() {
 	let s, e;
 	return {
 		type: 'CSSComment',
@@ -14012,7 +13895,7 @@ function q789() {
 }
 
 /** ~StyleContent, mask 0, with its loc-wire fields */
-function q790() {
+function q775() {
 	let s, e;
 	return {
 		start: (s = u[p++]),
@@ -14024,7 +13907,7 @@ function q790() {
 }
 
 /** css:Atrule, mask 0, with its loc-wire fields */
-function q791() {
+function q776() {
 	let s, e;
 	return {
 		type: 'Atrule',
@@ -14038,7 +13921,7 @@ function q791() {
 }
 
 /** css:AttributeSelector, mask 0, with its loc-wire fields */
-function q792() {
+function q777() {
 	let s, e;
 	return {
 		type: 'AttributeSelector',
@@ -14053,7 +13936,7 @@ function q792() {
 }
 
 /** css:Block, mask 0, with its loc-wire fields */
-function q794() {
+function q779() {
 	let s, e;
 	return {
 		type: 'Block',
@@ -14065,7 +13948,7 @@ function q794() {
 }
 
 /** css:ClassSelector, mask 0, with its loc-wire fields */
-function q795() {
+function q780() {
 	let s, e;
 	return {
 		type: 'ClassSelector',
@@ -14077,11 +13960,11 @@ function q795() {
 }
 
 /** css:Combinator, mask 0, with its loc-wire fields */
-function q796() {
+function q781() {
 	let s, e;
 	return {
 		type: 'Combinator',
-		name: K15[u[p++]],
+		name: K14[u[p++]],
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e)
@@ -14089,7 +13972,7 @@ function q796() {
 }
 
 /** css:ComplexSelector, mask 0, with its loc-wire fields */
-function q797() {
+function q782() {
 	let s, e;
 	return {
 		type: 'ComplexSelector',
@@ -14101,7 +13984,7 @@ function q797() {
 }
 
 /** css:ComplexSelector, mask 1, with its loc-wire fields */
-function q798() {
+function q783() {
 	let s, e;
 	return {
 		type: 'ComplexSelector',
@@ -14114,7 +13997,7 @@ function q798() {
 }
 
 /** css:Declaration, mask 0, with its loc-wire fields */
-function q799() {
+function q784() {
 	let s, e;
 	return {
 		type: 'Declaration',
@@ -14127,7 +14010,7 @@ function q799() {
 }
 
 /** css:Percentage, mask 0, with its loc-wire fields */
-function q804() {
+function q789() {
 	let s, e;
 	return {
 		type: 'Percentage',
@@ -14139,7 +14022,7 @@ function q804() {
 }
 
 /** css:PseudoClassSelector, mask 0, with its loc-wire fields */
-function q805() {
+function q790() {
 	let s, e;
 	return {
 		type: 'PseudoClassSelector',
@@ -14152,7 +14035,7 @@ function q805() {
 }
 
 /** css:PseudoElementSelector, mask 0, with its loc-wire fields */
-function q806() {
+function q791() {
 	let s, e;
 	return {
 		type: 'PseudoElementSelector',
@@ -14164,7 +14047,7 @@ function q806() {
 }
 
 /** css:PseudoElementSelector, mask 1, with its loc-wire fields */
-function q807() {
+function q792() {
 	let s, e;
 	return {
 		type: 'PseudoElementSelector',
@@ -14177,7 +14060,7 @@ function q807() {
 }
 
 /** css:RelativeSelector, mask 0, with its loc-wire fields */
-function q808() {
+function q793() {
 	let s, e;
 	return {
 		type: 'RelativeSelector',
@@ -14190,7 +14073,7 @@ function q808() {
 }
 
 /** css:RelativeSelector, mask 1, with its loc-wire fields */
-function q809() {
+function q794() {
 	let s, e;
 	return {
 		type: 'RelativeSelector',
@@ -14204,7 +14087,7 @@ function q809() {
 }
 
 /** css:Rule, mask 0, with its loc-wire fields */
-function q810() {
+function q795() {
 	let s, e;
 	return {
 		type: 'Rule',
@@ -14217,7 +14100,7 @@ function q810() {
 }
 
 /** css:Rule, mask 1, with its loc-wire fields */
-function q811() {
+function q796() {
 	let s, e;
 	return {
 		type: 'Rule',
@@ -14231,7 +14114,7 @@ function q811() {
 }
 
 /** css:SelectorList, mask 0, with its loc-wire fields */
-function q812() {
+function q797() {
 	let s, e;
 	return {
 		type: 'SelectorList',
@@ -14243,7 +14126,7 @@ function q812() {
 }
 
 /** css:TypeSelector, mask 0, with its loc-wire fields */
-function q813() {
+function q798() {
 	let s, e;
 	return {
 		type: 'TypeSelector',
@@ -14255,7 +14138,7 @@ function q813() {
 }
 
 /** Root, mask 2, with its loc-wire fields */
-function q822() {
+function q807() {
 	let s, e;
 	return {
 		css: RL(),
@@ -14272,7 +14155,7 @@ function q822() {
 }
 
 /** Fragment, mask 0, with its loc-wire fields */
-function q824() {
+function q809() {
 	return {
 		type: 'Fragment',
 		nodes: AL()
@@ -14280,7 +14163,7 @@ function q824() {
 }
 
 /** Comment, mask 0, with its loc-wire fields */
-function q825() {
+function q810() {
 	let s, e;
 	return {
 		type: 'Comment',
@@ -14292,7 +14175,7 @@ function q825() {
 }
 
 /** Component, mask 0, with its loc-wire fields */
-function q826() {
+function q811() {
 	let s, e, n;
 	return {
 		type: 'Component',
@@ -14307,7 +14190,7 @@ function q826() {
 }
 
 /** RegularElement, mask 0, with its loc-wire fields */
-function q827() {
+function q812() {
 	let s, e, n;
 	return {
 		type: 'RegularElement',
@@ -14322,7 +14205,7 @@ function q827() {
 }
 
 /** Attribute, mask 0, with its loc-wire fields */
-function q846() {
+function q832() {
 	let s, e, n;
 	const o = {
 		type: 'Attribute',
@@ -14338,7 +14221,7 @@ function q846() {
 }
 
 /** SpreadAttribute, mask 0, with its loc-wire fields */
-function q848() {
+function q834() {
 	let s, e;
 	return {
 		type: 'SpreadAttribute',
@@ -14350,7 +14233,7 @@ function q848() {
 }
 
 /** OnDirective, mask 0, with its loc-wire fields */
-function q849() {
+function q835() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14365,7 +14248,7 @@ function q849() {
 }
 
 /** BindDirective, mask 0, with its loc-wire fields */
-function q850() {
+function q836() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14380,7 +14263,7 @@ function q850() {
 }
 
 /** ClassDirective, mask 0, with its loc-wire fields */
-function q851() {
+function q837() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14395,7 +14278,7 @@ function q851() {
 }
 
 /** StyleDirective, mask 0, with its loc-wire fields */
-function q853() {
+function q839() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14410,7 +14293,7 @@ function q853() {
 }
 
 /** TransitionDirective, mask 0, with its loc-wire fields */
-function q855() {
+function q841() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14427,7 +14310,7 @@ function q855() {
 }
 
 /** Text, mask 0, with its loc-wire fields */
-function q858() {
+function q844() {
 	let s, e;
 	return {
 		type: 'Text',
@@ -14440,7 +14323,7 @@ function q858() {
 }
 
 /** ExpressionTag, mask 0, with its loc-wire fields */
-function q859() {
+function q845() {
 	let s, e;
 	return {
 		type: 'ExpressionTag',
@@ -14452,21 +14335,21 @@ function q859() {
 }
 
 /** Script, mask 0, with its loc-wire fields */
-function q860() {
+function q846() {
 	let s, e;
 	return {
 		type: 'Script',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
 		loc: LOC(s, e),
-		context: K16[u[p++]],
+		context: K15[u[p++]],
 		content: RL(),
 		attributes: AL()
 	};
 }
 
 /** IfBlock, mask 0, with its loc-wire fields */
-function q861() {
+function q847() {
 	let s, e;
 	return {
 		type: 'IfBlock',
@@ -14481,7 +14364,7 @@ function q861() {
 }
 
 /** EachBlock, mask 2, with its loc-wire fields */
-function q864() {
+function q850() {
 	let s, e;
 	const o = {
 		type: 'EachBlock',
@@ -14498,7 +14381,7 @@ function q864() {
 }
 
 /** SnippetBlock, mask 0, with its loc-wire fields */
-function q869() {
+function q856() {
 	let s, e;
 	const o = {
 		type: 'SnippetBlock',
@@ -14514,7 +14397,7 @@ function q869() {
 }
 
 /** ConstTag, mask 0, with its loc-wire fields */
-function q872() {
+function q859() {
 	let s, e;
 	const o = {
 		type: 'ConstTag',
@@ -14528,7 +14411,7 @@ function q872() {
 }
 
 /** RenderTag, mask 0, with its loc-wire fields */
-function q877() {
+function q864() {
 	let s, e;
 	return {
 		type: 'RenderTag',
@@ -14570,16 +14453,16 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q29,
 	X,
-	q30,
-	X,
-	q32,
-	X,
+	q31,
 	X,
 	X,
-	q36,
 	X,
-	q38,
+	q35,
+	X,
+	q37,
+	X,
 	X,
 	X,
 	X,
@@ -14612,46 +14495,47 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q71,
+	X,
+	X,
+	q73,
 	X,
 	X,
 	X,
-	q75,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
+	q77,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q87,
 	X,
 	X,
 	X,
-	q91,
 	X,
 	X,
-	q94,
 	X,
-	q96,
+	q89,
 	X,
+	X,
+	X,
+	q93,
+	X,
+	X,
+	X,
+	q97,
 	X,
 	X,
 	q100,
 	X,
 	X,
-	q103,
 	X,
+	q104,
 	X,
 	X,
 	q107,
 	X,
 	X,
 	X,
+	q111,
 	X,
 	X,
 	X,
@@ -14659,98 +14543,98 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q118,
 	X,
-	q120,
+	X,
 	X,
 	q122,
 	X,
 	q124,
 	X,
-	X,
+	q126,
 	X,
 	X,
 	q129,
 	X,
 	X,
 	X,
-	q133,
+	X,
+	q134,
 	X,
 	X,
 	X,
-	q137,
-	X,
-	X,
-	q140,
+	q138,
 	X,
 	X,
 	X,
-	q144,
+	q142,
+	X,
+	X,
+	q145,
 	X,
 	X,
 	X,
-	q148,
-	X,
+	q149,
 	X,
 	X,
 	X,
 	q153,
-	q154,
+	X,
+	X,
+	X,
+	X,
+	q158,
+	q159,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q160,
-	q161,
+	q165,
+	q166,
 	X,
 	X,
-	q164,
-	X,
-	X,
-	X,
+	q169,
 	X,
 	X,
 	X,
-	q171,
+	q173,
 	X,
 	X,
 	X,
-	q175,
+	q177,
 	X,
 	X,
 	X,
-	q179,
+	q181,
 	X,
 	X,
 	X,
-	q183,
-	q184,
-	X,
+	q185,
 	q186,
 	X,
+	q188,
 	X,
 	X,
 	X,
 	X,
-	q192,
 	X,
+	q194,
 	X,
 	X,
-	q196,
 	X,
+	q198,
 	X,
 	X,
-	q200,
 	X,
-	s202,
+	q202,
 	X,
+	s204,
 	X,
 	X,
 	X,
 	X,
-	q208,
 	X,
+	q210,
 	X,
 	X,
 	X,
@@ -14760,37 +14644,37 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q219,
 	X,
-	s221,
-	q222,
+	q221,
 	X,
+	s223,
+	q224,
 	X,
-	q225,
 	X,
+	q227,
 	X,
 	X,
-	q229,
 	X,
+	q231,
 	X,
 	X,
 	X,
 	X,
-	q235,
 	X,
+	q237,
 	X,
 	X,
-	q239,
 	X,
+	q241,
 	X,
 	X,
 	X,
 	X,
-	q245,
 	X,
+	q247,
 	X,
-	q248,
 	X,
+	q250,
 	X,
 	X,
 	X,
@@ -14846,15 +14730,15 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q305,
 	X,
 	X,
 	X,
-	q309,
 	X,
+	q310,
 	X,
 	X,
 	X,
+	q314,
 	X,
 	X,
 	X,
@@ -14872,30 +14756,30 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q331,
 	X,
 	X,
 	X,
 	X,
+	q336,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q341,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q347,
 	X,
-	q348,
 	X,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q355,
 	X,
 	X,
 	X,
@@ -14927,31 +14811,29 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q386,
 	X,
-	q388,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q394,
 	X,
 	X,
 	X,
 	X,
+	q397,
 	X,
+	q399,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q405,
 	X,
 	X,
 	X,
-	q408,
 	X,
-	q410,
 	X,
 	X,
 	X,
@@ -14959,40 +14841,42 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q418,
 	X,
 	X,
+	q419,
 	X,
+	q421,
 	X,
 	X,
 	X,
-	q425,
 	X,
 	X,
 	X,
 	X,
+	q429,
 	X,
-	q431,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q436,
 	X,
-	q438,
 	X,
 	X,
-	q441,
 	X,
 	X,
+	q442,
 	X,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q449,
 	X,
 	X,
+	q452,
 	X,
 	X,
 	X,
@@ -15037,7 +14921,6 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q496,
 	X,
 	X,
 	X,
@@ -15050,6 +14933,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q509,
 	X,
 	X,
 	X,
@@ -15070,12 +14954,11 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q530,
+	q531,
 	X,
 	X,
-	X,
-	X,
-	q533,
-	X,
+	q534,
 	X,
 	X,
 	q537,
@@ -15087,11 +14970,6 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q546,
-	X,
-	X,
-	X,
-	q550,
 	X,
 	X,
 	X,
@@ -15099,6 +14977,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q553,
 	X,
 	X,
 	X,
@@ -15106,87 +14985,93 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q561,
 	X,
 	X,
 	X,
-	q568,
+	q565,
 	X,
 	X,
 	X,
+	q569,
 	X,
 	X,
 	X,
+	q573,
 	X,
+	q575,
 	q576,
+	q577,
+	q578,
 	X,
 	X,
 	X,
-	q580,
+	q582,
 	X,
 	X,
 	X,
-	q584,
+	X,
+	q587,
 	X,
 	X,
 	X,
-	q588,
-	X,
-	q590,
-	q591,
-	q592,
-	q593,
 	X,
 	X,
 	X,
-	q597,
 	X,
 	X,
+	q596,
+	X,
+	X,
+	q599,
 	X,
 	X,
 	q602,
 	X,
 	X,
+	q605,
 	X,
 	X,
 	X,
+	s609,
+	q610,
 	X,
 	X,
 	X,
-	q611,
 	X,
 	X,
-	q614,
 	X,
 	X,
-	q617,
+	q618,
 	X,
 	X,
-	q620,
 	X,
 	X,
 	X,
-	s624,
-	q625,
 	X,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q630,
 	X,
-	q633,
 	X,
 	X,
 	X,
 	X,
 	X,
 	X,
+	q638,
+	q639,
 	X,
+	q641,
+	q642,
 	X,
 	X,
 	X,
+	q646,
 	X,
-	q645,
 	X,
 	X,
 	X,
@@ -15194,15 +15079,10 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q653,
-	q654,
 	X,
-	q656,
-	q657,
 	X,
 	X,
 	X,
-	q661,
 	X,
 	X,
 	X,
@@ -15240,13 +15120,16 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q696,
 	X,
 	X,
 	X,
+	q700,
 	X,
 	X,
 	X,
-	X,
+	q704,
+	q705,
 	X,
 	X,
 	X,
@@ -15260,18 +15143,18 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q719,
-	q720,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q726,
 	X,
 	X,
 	X,
-	q730,
+	q727,
+	X,
+	X,
+	X,
 	X,
 	X,
 	X,
@@ -15298,7 +15181,6 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q757,
 	X,
 	X,
 	X,
@@ -15310,65 +15192,51 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q768,
 	X,
 	X,
+	q771,
+	q772,
+	q773,
+	q774,
+	q775,
+	q776,
+	q777,
 	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
+	q779,
+	q780,
+	q781,
+	q782,
 	q783,
+	q784,
 	X,
 	X,
-	q786,
-	q787,
-	q788,
+	X,
+	X,
 	q789,
 	q790,
 	q791,
 	q792,
-	X,
+	q793,
 	q794,
 	q795,
 	q796,
 	q797,
 	q798,
-	q799,
+	X,
+	s800,
+	s801,
+	s802,
+	X,
+	s804,
 	X,
 	X,
-	X,
-	X,
-	q804,
-	q805,
-	q806,
 	q807,
-	q808,
+	X,
 	q809,
 	q810,
 	q811,
 	q812,
-	q813,
-	X,
-	s815,
-	s816,
-	s817,
-	X,
-	s819,
-	X,
-	X,
-	q822,
-	X,
-	q824,
-	q825,
-	q826,
-	q827,
 	X,
 	X,
 	X,
@@ -15387,36 +15255,38 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	X,
+	q832,
+	X,
+	q834,
+	q835,
+	q836,
+	q837,
+	X,
+	q839,
+	X,
+	q841,
+	X,
+	X,
+	q844,
+	q845,
 	q846,
+	q847,
 	X,
-	q848,
-	q849,
+	X,
 	q850,
-	q851,
-	X,
-	q853,
-	X,
-	q855,
 	X,
 	X,
-	q858,
+	X,
+	X,
+	X,
+	q856,
+	X,
+	X,
 	q859,
-	q860,
-	q861,
-	X,
-	X,
-	q864,
 	X,
 	X,
 	X,
 	X,
-	q869,
-	X,
-	X,
-	q872,
-	X,
-	X,
-	X,
-	X,
-	q877
+	q864
 ];

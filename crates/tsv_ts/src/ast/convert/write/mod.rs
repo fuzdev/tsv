@@ -247,13 +247,10 @@ fn write_program(w: &mut Sink<'_>, program: &ast::Program, ctx: &Ctx<'_>) {
 
 /// Emit an embedded `<script>` `Program`'s wire JSON into a caller-owned writer —
 /// for `tsv_svelte` composing a `<script>` block's `content` into its own buffer.
-/// Shares the host document's `WirePositions` (spans are host-file coordinates)
-/// and takes the island's parser variant from `env.vanilla_acorn` (a plain
-/// `<script>` in a non-TS component is vanilla acorn's: `importKind`/`exportKind`
-/// omitted when `"value"`, `attributes` always emitted on import/export
-/// declarations, plus every expression quirk the islands carry); the node is
-/// emitted exactly as a standalone `Program` is, its `loc` included (the content
-/// span's, under the host document's line table). `env.annotation_comments` is
+/// Shares the host document's `WirePositions` (spans are host-file coordinates);
+/// the node is emitted exactly as a standalone `Program` is — one module shape in
+/// every document, `lang="ts"` or not — its `loc` included (the content span's,
+/// under the host document's line table). `env.annotation_comments` is
 /// inert here — only a block pattern carries a second parse.
 pub fn write_program_embedded(w: &mut Sink<'_>, program: &ast::Program, env: EmbedWriter<'_>) {
     let ctx = Ctx::from_embed(env);
@@ -282,20 +279,6 @@ pub(super) struct Ctx<'a> {
     /// ordinary emission, so the hot path pays only a never-taken compare per
     /// node open and close.
     pub(super) comments: CommentMode<'a>,
-    /// The canonical parser for this document is **vanilla acorn** (a Svelte
-    /// non-`lang="ts"` component), not acorn-typescript. Drives the
-    /// vanilla-only wire quirks: `options` rather than `arguments` for an
-    /// `ImportExpression`'s second argument (vanilla acorn always emits the
-    /// field, `null` when absent; acorn-typescript emits a skip-if-empty
-    /// `arguments` array instead), `importKind`/`exportKind` omitted where
-    /// `"value"`, and `attributes` always emitted on import/export declarations.
-    /// `false` for standalone TS and every `lang="ts"` component.
-    ///
-    /// The fact is **component-global** (Svelte's single `this.ts`), so it is
-    /// not `<script>`-scoped: every expression island — `{expr}`, an attribute
-    /// or directive value, `{@const}`, a `{#snippet}` body — carries the same
-    /// variant, and reaches this field through `EmbedWriter`.
-    pub(super) vanilla_acorn: bool,
     /// The block pattern's trailing `: T` is a second acorn parse, so it is a second
     /// comment island too: the top-level annotation (`pattern_ann_span`) is emitted under
     /// this mode instead of `comments`. Svelte's `add_comments` runs once per parse over
@@ -307,13 +290,11 @@ pub(super) struct Ctx<'a> {
 }
 
 impl<'a> Ctx<'a> {
-    /// The per-document context for a standalone TypeScript document — acorn-typescript's
-    /// wire, so never vanilla acorn's.
+    /// The per-document context for a standalone TypeScript document.
     ///
     /// Every per-document field is set in the initializer, like `from_embed`:
     /// a field that a caller must remember to overwrite afterwards is a default
-    /// waiting to be inherited by the next caller, which is exactly how the
-    /// embedded path shipped `vanilla_acorn: false` to every expression island.
+    /// waiting to be inherited by the next caller.
     #[inline]
     pub(super) fn new(
         source: &'a str,
@@ -327,7 +308,6 @@ impl<'a> Ctx<'a> {
             view,
             pattern_ann_span: Span::new(u32::MAX, u32::MAX),
             comments,
-            vanilla_acorn: false,
             annotation_comments: CommentMode::Off,
         }
     }
@@ -345,7 +325,6 @@ impl<'a> Ctx<'a> {
             view: env.view,
             pattern_ann_span: Span::new(u32::MAX, u32::MAX),
             comments: env.comments,
-            vanilla_acorn: env.vanilla_acorn,
             annotation_comments: env.annotation_comments,
         }
     }
@@ -645,40 +624,27 @@ pub(super) fn write_function_flags_fields<const E: u16>(
     w.bool(r#async);
 }
 
-/// Whether a `"value"` `importKind` / `exportKind` is omitted: under vanilla acorn (Svelte
-/// non-`lang="ts"` context, see `Ctx::vanilla_acorn`); acorn-typescript writes it. A `"type"`
-/// kind is always written.
-#[inline]
-pub(super) fn omits_value_kind(ctx: &Ctx<'_>) -> bool {
-    ctx.vanilla_acorn
-}
-
-/// Emit `,"importKind":"type"|"value"`, `"value"` as [`omits_value_kind`] says. Each emitting
-/// arm appends the whole field as one literal rather than the key followed by a runtime-chosen
-/// token.
+/// Emit `,"importKind":"type"|"value"`. Each arm appends the whole field as one literal rather
+/// than the key followed by a runtime-chosen token.
 #[inline]
 pub(super) fn write_import_kind_field<const E: u16>(
     w: &mut Sink<'_>,
     import_kind: ast::ImportKind,
-    ctx: &Ctx<'_>,
 ) {
     match import_kind {
         ast::ImportKind::Type => raw!(w, @E, ",\"importKind\":\"type\""),
-        ast::ImportKind::Value if omits_value_kind(ctx) => {}
         ast::ImportKind::Value => raw!(w, @E, ",\"importKind\":\"value\""),
     }
 }
 
-/// Emit `,"exportKind":"type"|"value"`, `"value"` as [`omits_value_kind`] says.
+/// Emit `,"exportKind":"type"|"value"`.
 #[inline]
 pub(super) fn write_export_kind_field<const E: u16>(
     w: &mut Sink<'_>,
     export_kind: ast::ExportKind,
-    ctx: &Ctx<'_>,
 ) {
     match export_kind {
         ast::ExportKind::Type => raw!(w, @E, ",\"exportKind\":\"type\""),
-        ast::ExportKind::Value if omits_value_kind(ctx) => {}
         ast::ExportKind::Value => raw!(w, @E, ",\"exportKind\":\"value\""),
     }
 }

@@ -32,8 +32,8 @@
 //! `(start, end, type)` can hold an entry no node ever closes with (a silently dropped
 //! comment) and needs a consume-once rule to tell two same-span nodes apart; and a
 //! separate pass that builds such a map must be configured *identically* to the emit
-//! that reads it (the parser variant). Here the node that closes first **is** the
-//! node that attached first, and one emission carries the configuration.
+//! that reads it. Here the node that closes first **is** the node that attached first,
+//! and one emission carries the configuration.
 //!
 //! **A subtree that provably takes no comment is skipped.** Most of a comment-bearing
 //! island's nodes sit nowhere near a comment, so at every non-root open the attach asks
@@ -113,7 +113,7 @@ impl CommentMode<'_> {
 /// `write_expression_embedded`, `write_pattern_embedded`,
 /// `write_variable_declaration_embedded`,
 /// `write_identifier_expression_with_character`) — the source text, positions,
-/// comment role and parser variant each one funnels into a `Ctx`.
+/// comment role each one funnels into a `Ctx`.
 ///
 /// Bundled into one `Copy` value so the call sites stop re-threading the same
 /// arguments. It is an entry-boundary value: each writer destructures it into a
@@ -126,10 +126,6 @@ pub struct EmbedWriter<'a> {
     /// Resolves the tree's ids, runs and pool text.
     pub view: ast::AstView<'a>,
     pub comments: CommentMode<'a>,
-    /// The canonical parser for this document — see `Ctx::vanilla_acorn`. It is
-    /// component-global, so an island carries the same variant as the
-    /// component's `<script>` blocks.
-    pub vanilla_acorn: bool,
     /// The block pattern's trailing `: T` — its comment role, see
     /// `Ctx::annotation_comments`. `Off` for every other entry.
     pub annotation_comments: CommentMode<'a>,

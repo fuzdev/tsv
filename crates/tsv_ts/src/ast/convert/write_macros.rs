@@ -193,7 +193,7 @@ macro_rules! keyed {
 
 /// A keyword field's key, stated (`t_stated!`'s `keyword` form): the key of a site whose value
 /// is a keyword index in the vocabulary `tsv_lang::tape::stated_vocab` reads from the same key
-/// literal `$s` — `keyword!`'s and `phase_keyword!`'s key, and a hand-written keyword site's.
+/// literal `$s` — `keyword!`'s key, and a hand-written keyword site's.
 macro_rules! keyword_key {
     ($w:ident, $e:literal, $s:literal) => {{
         tape! { t_stated!($w, keyword [$e], $s); }
@@ -321,30 +321,15 @@ macro_rules! lit_bytes {
     }};
 }
 
-/// An import's `phase` field (`$p`, a `crate::imports::ImportPhase`), when it has a word: its
-/// key (`keyword_key!`), then the word — `keyword!` for a word `as_str` returns as an
-/// `Option`, its index in the vocabulary of the field the key literal `$s` names.
+/// An import's `phase` field (`$p`, a `crate::imports::ImportPhase`), always written: its key,
+/// then the word (`'source'` / `'defer'`) or `null` — a nullable keyword field, so a tagged value
+/// on the tape (the key is `raw!`'s, its value the data call's).
 macro_rules! phase_keyword {
     ($w:ident, $p:expr, $e:literal, $s:literal) => {{
-        if let Some(word) = $p.as_str() {
-            keyword_key!($w, $e, $s);
-            json_only! { $w.token(word); }
-            tape! {
-                let _ = word;
-                type P = crate::imports::ImportPhase;
-                const VOCAB: u16 = ::tsv_lang::tape::stated_vocab(entry!($e), $s);
-                const fn index(p: P) -> u32 {
-                    match p.as_str() {
-                        Some(word) => ::tsv_lang::tape::keyword_id(VOCAB, word),
-                        None => u32::MAX,
-                    }
-                }
-                match $p {
-                    P::Source => $w.t_keyword_id(VOCAB, const { index(P::Source) }),
-                    P::Defer => $w.t_keyword_id(VOCAB, const { index(P::Defer) }),
-                    P::None => $w.t_wrong_entry(),
-                }
-            }
+        raw!($w, $e, $s);
+        match $p.as_str() {
+            Some(word) => $w.token(word),
+            None => $w.null(),
         }
     }};
 }

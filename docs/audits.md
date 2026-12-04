@@ -2697,13 +2697,15 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
 - **Every object conforms to one of them**: each key a field of the entry (`EXTRA`), in the field
   order (`ORDER`); each field the entry requires on this wire, in this document's dialect,
   present and each it rules out absent (`PRESENCE` — the dialect is vanilla acorn's in a Svelte
-  component whose first `lang`-bearing script is not `lang="ts"` by its raw text, the writer's
-  rule); each value one of the field's kinds, `null` only where nullable (`VALUE`), a `loc`
-  carrying `character` only where its field says so; a string true to its class (`STRING`) — an
-  `own` one the node's own span of the source, a `slice` one a range of the source within the
-  nearest positioned object around it, a `keyword` one among its field's `values`. Every
-  candidate that conforms counts as exercised; the findings reported are the base entry's where
-  it conforms, else the narrowest conforming variant's, else the candidate's with the fewest.
+  component whose first `lang`-bearing script is not `lang="ts"` by its raw text, Svelte's own
+  `this.ts` rule, and it decides only the TypeScript-only fields' `vanilla_acorn` claims: the
+  module nodes take one shape in both); each value one of the field's kinds, `null` only where
+  nullable (`VALUE`), a `loc` carrying `character` only where its field says so; a string true
+  to its class (`STRING`) — an `own` one the node's own span of the source, a `slice` one a
+  range of the source within the nearest positioned object around it, a `keyword` one among its
+  field's `values`. Every candidate that conforms counts as exercised; the findings reported are
+  the base entry's where it conforms, else the narrowest conforming variant's, else the
+  candidate's with the fewest.
 - **The table says nothing the fixtures do not show** (`UNEXERCISED`), as far as an observation
   can say it: every entry is resolved to at least once and every field present on some object;
   in each dialect an object of an acorn entry was met in, a field `optional` there is seen
@@ -2722,7 +2724,8 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
   `Program`'s preceding-HTML entry is a positionless `{type, value}`, so content alone would
   miss its list. The audit reads the oracle's own sequences from the committed oracle files
   (`expected.json`, `expected_svelte.json`, each `expected_<stem>.json` pin; the
-  `{"error": …}` marker skipped), cuts them and the table's order for the type to the
+  `{"error": …}` marker skipped), read in tsv's module dialect (`oracle_dialect` — the oracle's
+  `ImportExpression.arguments` is `options`, in its place), cuts them and the table's order for the type to the
   child-bearing keys, and requires the edges together to still sort — `CHILD-ORDER` when they
   don't. This is the order Svelte's `add_comments` and its compiler's visitors walk. An oracle
   type whose child-bearing keys take more than one order on their own fails the run (`ORACLE`)

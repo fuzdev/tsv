@@ -1511,13 +1511,12 @@ impl Element {
 /// The decode borrows the source slice whenever the value carries no `&` (the overwhelming
 /// case), so the `Cow` costs nothing there; only an entity-bearing value allocates.
 ///
-/// ⚠️ This is the **formatting** question, and it is the only one that decodes. The wire
-/// schema asks a different one — "is this component TypeScript?" — whose oracle is Svelte's
-/// own `this.ts`, a regex over the RAW template bytes (`1-parse/index.js`:
-/// `lang=(["'])?([^"' >]+)` compared against `ts`). So `<script lang="&#116;s">` is a
-/// TypeScript body to *this* reader and NOT TypeScript to the wire, and `convert`'s
-/// `script_lang` deliberately stays a separate raw-keyed reader rather than sharing this one.
-/// Pinned by `tests/fixtures/svelte/attributes/lang_entity`, which holds both answers.
+/// ⚠️ This is the **formatting** question, and it decodes. Svelte's own "is this component
+/// TypeScript?" (`this.ts`, which picks its parser) is a regex over the RAW template bytes
+/// (`1-parse/index.js`: `lang=(["'])?([^"' >]+)` compared against `ts`), so
+/// `<script lang="&#116;s">` is a TypeScript body to *this* reader and a JavaScript one to
+/// Svelte's parser. tsv's wire is one module shape either way; the fixture tooling's dialect
+/// reading follows the raw bytes. Pinned by `tests/fixtures/svelte/attributes/lang_entity`.
 fn lang_attribute<'s>(
     view: SvelteView<'_>,
     attributes: Run<AttributeNode>,
@@ -1653,8 +1652,7 @@ impl EmbeddedLang {
 /// (`lang="<NEL>css"`). The union closes both; `attributes/lang_unicode_space` carries them
 /// side by side.
 ///
-/// (The wire's `lang` question is a different reader on the RAW bytes — `script_lang` — and
-/// stays separate; `attributes/lang_entity` holds both answers.)
+/// (Svelte's own `lang` question reads the RAW bytes instead — see `lang_attribute`.)
 fn narrow_lang_value(value: Cow<'_, str>) -> Cow<'_, str> {
     /// The padding a `lang` name may carry: JS `\s` ∪ Rust's `White_Space`. See above — the
     /// two disagree at U+FEFF and U+0085, and only the union keeps both off the name.

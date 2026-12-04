@@ -29,6 +29,17 @@ The order is free only where nothing walks it:
 
 **Key order alone is never a `_svelte_divergence`.** The fixture gate compares tsv's wire with the canonical parser's `expected*.json` as values, and a divergence's two files must differ as values ([fixture_overview.md §All Validation Rules](./fixture_overview.md#all-validation-rules), P2b, P4 and S17). The order itself is the AST schema table's (`crates/tsv_wasm/types/tsv_ast_schema.json`, each entry's fields in wire order), held by `npm run schema:audit` — every object of every fixture document in its entry's order, no duplicate key, and the table's child-bearing order against the one the oracle's files show ([audits.md §Schema Audit](./audits.md#schema-audit-schemaaudit)).
 
+### Module dialect
+
+**The import/export nodes take one shape in every document, and the oracles' two dialects of it are read as that shape — a normalization class, never a `_svelte_divergence`.** Svelte hands a `lang="ts"` component to acorn-typescript and any other to vanilla acorn, and the two spell the module nodes differently: acorn-typescript writes an `ImportExpression`'s second argument as a skip-if-empty `arguments` array and omits `attributes` with no `with` clause, vanilla acorn omits a `"value"` `importKind` / `exportKind`, and neither writes a `phase` the import does not have. tsv writes the full ESTree shape — typescript-estree's, and ESTree's stage 3 — everywhere:
+
+- `ImportExpression.options`: always present, `Expression | null`;
+- `attributes` on `ImportDeclaration`, `ExportNamedDeclaration` and `ExportAllDeclaration`: always present, `[]` with no `with` clause;
+- `importKind` (`ImportDeclaration`, `ImportSpecifier`) and `exportKind` (`ExportNamedDeclaration`, `ExportDefaultDeclaration`, `ExportAllDeclaration`, `ExportSpecifier`): always present, `"value"` included;
+- `phase` on `ImportDeclaration` and `ImportExpression`: always present, `'source' | 'defer' | null`.
+
+Svelte's compiler reads either spelling (`remove_typescript_nodes` and its scope analysis test a kind against `"type"`, esrap prints both). An `expected*.json` stays the oracle's raw output; every place that compares tsv's wire with an oracle's first reads the oracle through one normalizer with that rule list — `arguments: [x]` becomes `options: x` in its place (`options: null` with neither key), and each absent key above is added with its empty value. It has two twins with the same rules, each tested: `tsv_debug`'s `oracle_dialect` (the fixture gate's P2b, P4 and S17, and `schema:audit`'s oracle-order read) and `benches/js/lib/oracle_dialect.ts` (`diff_asts`, so `corpus:compare:parse` and the parse-conformance gates, and `check:ast-types`' fixture cover). `imports` reads either spelling of `import()`'s second argument directly.
+
 ---
 
 ## Corrections Catalog
@@ -1790,9 +1801,8 @@ document** — `lang="ts"` on any `<script>` sets `parser.ts` — and
 every reader keys on that flag: a plain `<script>` goes to vanilla acorn, the snippet
 reader matches `<` only under `parser.ts`, the block readers hand a typed binding to
 plain acorn, and the expression readers refuse `as` / `satisfies` / `!` / `<T>x`. tsv's
-Svelte parser does not carry the document flag (`component_is_typescript` lives in the
-wire-JSON convert layer, where it shapes the acorn-vs-acorn-typescript emission but
-cannot gate the parse), so it accepts TypeScript in **every** island of a no-`ts`
+Svelte parser does not carry the document flag (nor does its wire writer, which emits one
+module shape either way), so it accepts TypeScript in **every** island of a no-`ts`
 document — the script itself, `{#snippet}` heads (generics and typed params),
 `{#each}` / `{#await}` typed bindings, an `as` / `satisfies` assertion in an `{#each}` or
 `{#await}` head, `{@const}` annotations, casts in expression tags, attribute values and
