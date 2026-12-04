@@ -11,7 +11,9 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: minor -->
+<!-- bump: patch -->
+
+## 0.9.0
 
 - **breaking** feat: in `@fuzdev/tsv` and `@fuzdev/tsv-wasm` the parse family
   (`parse_<lang>`, `reconstruct_locations`, `create_locator`, the AST and parse types) moves
