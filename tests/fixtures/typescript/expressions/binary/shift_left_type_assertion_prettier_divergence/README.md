@@ -27,7 +27,7 @@ as it does everywhere, a one-member union peels, a line break folds
 extra space.
 
 The positions where tsc does split stay glued in both tools
-([shift_left_vs_type_args](../shift_left_vs_type_args/)); the sibling no-split positions are
+([shift_left_vs_type_args](../shift_left_vs_type_args_svelte_divergence/)); the sibling no-split positions are
 [shift_left_typeof_query](../shift_left_typeof_query_prettier_divergence/) and
 [shift_left_heritage](../shift_left_heritage_prettier_divergence/), and the width boundary is
 [shift_left_no_split_long](../shift_left_no_split_long_prettier_divergence/).

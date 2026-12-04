@@ -31,7 +31,7 @@ reference nested in the query stays glued (`typeof f<A<<T>() => void>>`), a quer
 type reference keeps its space. The sibling no-split positions are
 [shift_left_type_assertion](../shift_left_type_assertion_prettier_divergence/) and
 [shift_left_heritage](../shift_left_heritage_prettier_divergence/); the positions where tsc
-does split are [shift_left_vs_type_args](../shift_left_vs_type_args/).
+does split are [shift_left_vs_type_args](../shift_left_vs_type_args_svelte_divergence/).
 
 ## Reason
 

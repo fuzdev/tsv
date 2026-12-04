@@ -1,4 +1,4 @@
-# type_arg_hug_convergence_long_prettier_divergence
+# type_arg_hug_convergence_long_svelte_prettier_divergence
 
 A member chain whose last call's sole type argument is an object type (alone, or in a union with
 `null` or `void`) or a mapped type written flat, too wide to fit flat on the expanded chain's line
@@ -53,3 +53,12 @@ point. tsv prints prettier's own settled form in one pass — a convergence-spee
 a single authoring-independent fixed point.
 
 See [conformance_prettier_ts.md §TypeScript](../../../../../../../docs/conformance_prettier_ts.md#typescript) (Member-chain type-argument hug convergence).
+
+## Svelte divergence
+
+The optional-call rows (`.select?./* c */ <{…}>(…)`) parse differently: acorn-typescript marks
+the callee of an optional call with type arguments optional too, which Svelte's compiler prints
+as a second `?.`; tsv writes each node's own `optional` (`expected_ours.json`; acorn-typescript's
+tree is `expected_svelte.json`).
+
+See [conformance_svelte.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte.md#typescript-corrections) (The callee of an optional call with type arguments).

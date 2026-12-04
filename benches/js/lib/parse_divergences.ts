@@ -1083,6 +1083,69 @@ export const DOCUMENTED_MATCHERS: DocumentedMatcher[] = [
 		}
 	},
 	{
+		// acorn-typescript's `parseSubscript` marks the CALLEE of an optional call with type
+		// arguments (`a.b?.<T>(x)`) `optional: true` too; tsv writes each node's own
+		// `optional` (stock Svelte compiles the flag to `a?.b?.(x)`). Gated on the call: the
+		// entry is its callee's `optional`, the call is an optional `CallExpression` with
+		// `typeArguments`, canonical's value is `true`, and ours is `false` on a member or call
+		// callee whose own span holds no `?.`, so a dropped `a?.b?.<T>(x)` stays undocumented.
+		// On any other callee (`fn`, `this`, `a!`, `new A()`, a tagged template, `(a?.b)`) the
+		// node has no `optional` of its own and ours omits it.
+		name: 'optional_call_type_args_callee',
+		conformance_section:
+			'TypeScript Corrections — The callee of an optional call with type arguments',
+		matches: (entry, canonical_parent, ctx) => {
+			const m = /^(.*)\.callee\.optional$/.exec(entry.path);
+			if (!m || entry.canonical !== true) return false;
+			const call = get_at_path(ctx.canonical_root, m[1]!) as {
+				type?: unknown;
+				optional?: unknown;
+				typeArguments?: unknown;
+			} | null;
+			if (call?.type !== 'CallExpression' || call.optional !== true || !call.typeArguments) {
+				return false;
+			}
+			const callee = canonical_parent as Record<string, unknown> | null;
+			const text = offset_text(ctx);
+			const span = (node: unknown): { start: number; end: number } | null => {
+				const n = node as { start?: unknown; end?: unknown } | null;
+				return typeof n?.start === 'number' && typeof n.end === 'number'
+					? { start: n.start, end: n.end }
+					: null;
+			};
+			switch (callee?.type) {
+				case 'Identifier':
+					return entry.kind === 'missing_ours';
+				case 'MemberExpression': {
+					const object = span(callee.object);
+					const property = span(callee.property);
+					return (
+						entry.kind === 'value_mismatch' &&
+						entry.ours === false &&
+						object !== null &&
+						property !== null &&
+						!text.slice(object.end, property.start).includes('?.')
+					);
+				}
+				case 'CallExpression': {
+					const inner = span(callee.callee);
+					const args = callee.arguments as unknown[] | undefined;
+					const next =
+						span(callee.typeArguments)?.start ?? span(args?.[0])?.start ?? span(callee)?.end;
+					return (
+						entry.kind === 'value_mismatch' &&
+						entry.ours === false &&
+						inner !== null &&
+						next !== undefined &&
+						!text.slice(inner.end, next).includes('?.')
+					);
+				}
+				default:
+					return entry.kind === 'missing_ours' && callee?.type !== undefined;
+			}
+		}
+	},
+	{
 		// acorn-typescript ends a typed RestElement at the binding, excluding the
 		// type annotation (`(...args: Array<any>)` → end after `args`) — inconsistent
 		// with its own Identifier params, and with babel/TS-ESLint, which include

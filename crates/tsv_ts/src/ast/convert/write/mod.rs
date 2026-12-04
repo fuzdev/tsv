@@ -34,11 +34,10 @@
 //! `write_tape.rs`): the staged runs, the name window, a literal's fused fields, a number's
 //! spelling. crates/tsv_ts/CLAUDE.md §Distinctives says how to edit a site.
 //!
-//! Three conversion-time mutations of already-converted children become
+//! Two conversion-time mutations of already-converted children become
 //! pre-computed decisions threaded down as flags (see `ExprFlags` in
-//! `expressions`): the `?.<T>()` callee-optional force, the unparenthesized
-//! decorator spine optional-strip, and the `TSParameterProperty`
-//! assignment-pattern span override. The super-class
+//! `expressions`): the unparenthesized decorator spine optional-strip, and the
+//! `TSParameterProperty` assignment-pattern span override. The super-class
 //! `TSInstantiationExpression` wrap is decided before its fields are emitted.
 
 use super::bigint_to_decimal;

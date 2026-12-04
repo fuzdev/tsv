@@ -1,0 +1,2782 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2565,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A unicode escape is an identifier character, so an escaped name opens type",
+			"start": 20,
+			"end": 97
+		},
+		{
+			"type": "Line",
+			"value": " arguments exactly as its decoded spelling does. Prettier decodes the escape,",
+			"start": 99,
+			"end": 178
+		},
+		{
+			"type": "Line",
+			"value": " so the frozen rows below are where the escaped spelling survives formatting.",
+			"start": 180,
+			"end": 259
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 261,
+			"end": 279
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 311,
+			"end": 329
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 362,
+			"end": 380
+		},
+		{
+			"type": "Line",
+			"value": " An indexed access asks the same question about its index, an array type",
+			"start": 414,
+			"end": 488
+		},
+		{
+			"type": "Line",
+			"value": " about its element, and a `keyof` operand about its operand.",
+			"start": 490,
+			"end": 552
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 554,
+			"end": 572
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 607,
+			"end": 625
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 659,
+			"end": 677
+		},
+		{
+			"type": "Line",
+			"value": " An escape continues a name, so a keyword an escape follows is an ordinary",
+			"start": 716,
+			"end": 792
+		},
+		{
+			"type": "Line",
+			"value": " identifier — `keyofA`, not the `keyof` operator.",
+			"start": 794,
+			"end": 845
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 847,
+			"end": 865
+		},
+		{
+			"type": "Line",
+			"value": " The braced spelling is the same identifier character.",
+			"start": 903,
+			"end": 959
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 961,
+			"end": 979
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1011,
+			"end": 1029
+		},
+		{
+			"type": "Line",
+			"value": " Every callee shape asks the same question of its head.",
+			"start": 1065,
+			"end": 1122
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1124,
+			"end": 1142
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1179,
+			"end": 1197
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1228,
+			"end": 1246
+		},
+		{
+			"type": "Line",
+			"value": " A qualified tail and a nested argument list continue the type, and `unique`",
+			"start": 1279,
+			"end": 1357
+		},
+		{
+			"type": "Line",
+			"value": " takes an operand exactly as `keyof` does.",
+			"start": 1359,
+			"end": 1403
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1405,
+			"end": 1423
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1458,
+			"end": 1476
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1512,
+			"end": 1530
+		},
+		{
+			"type": "Line",
+			"value": " The word boundary holds for every operator keyword, not just `keyof`.",
+			"start": 1571,
+			"end": 1643
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1645,
+			"end": 1663
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1702,
+			"end": 1720
+		},
+		{
+			"type": "Line",
+			"value": " The decoded spellings those normalize to.",
+			"start": 1760,
+			"end": 1804
+		},
+		{
+			"type": "Line",
+			"value": " An escaped name past the would-be closing `>` starts an expression, so the",
+			"start": 2231,
+			"end": 2308
+		},
+		{
+			"type": "Line",
+			"value": " `<` is the less-than operator and the line is a comparison chain…",
+			"start": 2310,
+			"end": 2378
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2380,
+			"end": 2398
+		},
+		{
+			"type": "Line",
+			"value": " …and a follow token that cannot continue a type keeps it one too.",
+			"start": 2429,
+			"end": 2497
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2499,
+			"end": 2517
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2564,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2555,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 281,
+					"end": 309,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 287,
+							"end": 308,
+							"id": {
+								"type": "Identifier",
+								"start": 287,
+								"end": 289,
+								"name": "a1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 292,
+								"end": 308,
+								"callee": {
+									"type": "Identifier",
+									"start": 292,
+									"end": 294,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 303,
+										"end": 304,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 306,
+										"end": 307,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 294,
+									"end": 302,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 295,
+											"end": 301,
+											"typeName": {
+												"type": "Identifier",
+												"start": 295,
+												"end": 301,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A unicode escape is an identifier character, so an escaped name opens type",
+							"start": 20,
+							"end": 97
+						},
+						{
+							"type": "Line",
+							"value": " arguments exactly as its decoded spelling does. Prettier decodes the escape,",
+							"start": 99,
+							"end": 178
+						},
+						{
+							"type": "Line",
+							"value": " so the frozen rows below are where the escaped spelling survives formatting.",
+							"start": 180,
+							"end": 259
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 261,
+							"end": 279
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 331,
+					"end": 360,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 337,
+							"end": 359,
+							"id": {
+								"type": "Identifier",
+								"start": 337,
+								"end": 339,
+								"name": "a2"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 342,
+								"end": 359,
+								"callee": {
+									"type": "Identifier",
+									"start": 342,
+									"end": 344,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 357,
+										"end": 358,
+										"name": "t"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 344,
+									"end": 356,
+									"params": [
+										{
+											"type": "TSUnionType",
+											"start": 345,
+											"end": 355,
+											"types": [
+												{
+													"type": "TSTypeReference",
+													"start": 345,
+													"end": 351,
+													"typeName": {
+														"type": "Identifier",
+														"start": 345,
+														"end": 351,
+														"name": "T"
+													}
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 354,
+													"end": 355,
+													"typeName": {
+														"type": "Identifier",
+														"start": 354,
+														"end": 355,
+														"name": "U"
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 311,
+							"end": 329
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 382,
+					"end": 411,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 388,
+							"end": 410,
+							"id": {
+								"type": "Identifier",
+								"start": 388,
+								"end": 390,
+								"name": "a3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 393,
+								"end": 410,
+								"callee": {
+									"type": "Identifier",
+									"start": 393,
+									"end": 395,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 405,
+										"end": 406,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 408,
+										"end": 409,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 395,
+									"end": 404,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 396,
+											"end": 403,
+											"typeName": {
+												"type": "Identifier",
+												"start": 396,
+												"end": 403,
+												"name": "TU"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 362,
+							"end": 380
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 574,
+					"end": 605,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 580,
+							"end": 604,
+							"id": {
+								"type": "Identifier",
+								"start": 580,
+								"end": 582,
+								"name": "a4"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 585,
+								"end": 604,
+								"callee": {
+									"type": "Identifier",
+									"start": 585,
+									"end": 587,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 599,
+										"end": 600,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 602,
+										"end": 603,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 587,
+									"end": 598,
+									"params": [
+										{
+											"type": "TSIndexedAccessType",
+											"start": 588,
+											"end": 597,
+											"objectType": {
+												"type": "TSTypeReference",
+												"start": 588,
+												"end": 589,
+												"typeName": {
+													"type": "Identifier",
+													"start": 588,
+													"end": 589,
+													"name": "A"
+												}
+											},
+											"indexType": {
+												"type": "TSTypeReference",
+												"start": 590,
+												"end": 596,
+												"typeName": {
+													"type": "Identifier",
+													"start": 590,
+													"end": 596,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An indexed access asks the same question about its index, an array type",
+							"start": 414,
+							"end": 488
+						},
+						{
+							"type": "Line",
+							"value": " about its element, and a `keyof` operand about its operand.",
+							"start": 490,
+							"end": 552
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 554,
+							"end": 572
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 627,
+					"end": 657,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 633,
+							"end": 656,
+							"id": {
+								"type": "Identifier",
+								"start": 633,
+								"end": 635,
+								"name": "a5"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 638,
+								"end": 656,
+								"callee": {
+									"type": "Identifier",
+									"start": 638,
+									"end": 640,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 651,
+										"end": 652,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 654,
+										"end": 655,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 640,
+									"end": 650,
+									"params": [
+										{
+											"type": "TSArrayType",
+											"start": 641,
+											"end": 649,
+											"elementType": {
+												"type": "TSTypeReference",
+												"start": 641,
+												"end": 647,
+												"typeName": {
+													"type": "Identifier",
+													"start": 641,
+													"end": 647,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 607,
+							"end": 625
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 679,
+					"end": 713,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 685,
+							"end": 712,
+							"id": {
+								"type": "Identifier",
+								"start": 685,
+								"end": 687,
+								"name": "a6"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 690,
+								"end": 712,
+								"callee": {
+									"type": "Identifier",
+									"start": 690,
+									"end": 692,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 707,
+										"end": 708,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 710,
+										"end": 711,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 692,
+									"end": 706,
+									"params": [
+										{
+											"type": "TSTypeOperator",
+											"start": 693,
+											"end": 705,
+											"operator": "keyof",
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 699,
+												"end": 705,
+												"typeName": {
+													"type": "Identifier",
+													"start": 699,
+													"end": 705,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 659,
+							"end": 677
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 867,
+					"end": 900,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 873,
+							"end": 899,
+							"id": {
+								"type": "Identifier",
+								"start": 873,
+								"end": 875,
+								"name": "a7"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 878,
+								"end": 899,
+								"callee": {
+									"type": "Identifier",
+									"start": 878,
+									"end": 880,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 894,
+										"end": 895,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 897,
+										"end": 898,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 880,
+									"end": 893,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 881,
+											"end": 892,
+											"typeName": {
+												"type": "Identifier",
+												"start": 881,
+												"end": 892,
+												"name": "keyofA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An escape continues a name, so a keyword an escape follows is an ordinary",
+							"start": 716,
+							"end": 792
+						},
+						{
+							"type": "Line",
+							"value": " identifier — `keyofA`, not the `keyof` operator.",
+							"start": 794,
+							"end": 845
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 847,
+							"end": 865
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 981,
+					"end": 1009,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 987,
+							"end": 1008,
+							"id": {
+								"type": "Identifier",
+								"start": 987,
+								"end": 989,
+								"name": "a8"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 992,
+								"end": 1008,
+								"callee": {
+									"type": "Identifier",
+									"start": 992,
+									"end": 994,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1003,
+										"end": 1004,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1006,
+										"end": 1007,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 994,
+									"end": 1002,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 995,
+											"end": 1001,
+											"typeName": {
+												"type": "Identifier",
+												"start": 995,
+												"end": 1001,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The braced spelling is the same identifier character.",
+							"start": 903,
+							"end": 959
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 961,
+							"end": 979
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1031,
+					"end": 1062,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1037,
+							"end": 1061,
+							"id": {
+								"type": "Identifier",
+								"start": 1037,
+								"end": 1039,
+								"name": "a9"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1042,
+								"end": 1061,
+								"callee": {
+									"type": "Identifier",
+									"start": 1042,
+									"end": 1044,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1056,
+										"end": 1057,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1059,
+										"end": 1060,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1044,
+									"end": 1055,
+									"params": [
+										{
+											"type": "TSIndexedAccessType",
+											"start": 1045,
+											"end": 1054,
+											"objectType": {
+												"type": "TSTypeReference",
+												"start": 1045,
+												"end": 1046,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1045,
+													"end": 1046,
+													"name": "A"
+												}
+											},
+											"indexType": {
+												"type": "TSTypeReference",
+												"start": 1047,
+												"end": 1053,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1047,
+													"end": 1053,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1011,
+							"end": 1029
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1144,
+					"end": 1177,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1150,
+							"end": 1176,
+							"id": {
+								"type": "Identifier",
+								"start": 1150,
+								"end": 1153,
+								"name": "a10"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 1156,
+								"end": 1176,
+								"callee": {
+									"type": "Identifier",
+									"start": 1160,
+									"end": 1162,
+									"name": "fn"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1162,
+									"end": 1170,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1163,
+											"end": 1169,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1163,
+												"end": 1169,
+												"name": "T"
+											}
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1171,
+										"end": 1172,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1174,
+										"end": 1175,
+										"name": "u"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Every callee shape asks the same question of its head.",
+							"start": 1065,
+							"end": 1122
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1124,
+							"end": 1142
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1199,
+					"end": 1226,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1205,
+							"end": 1225,
+							"id": {
+								"type": "Identifier",
+								"start": 1205,
+								"end": 1208,
+								"name": "a11"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1211,
+								"end": 1225,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1211,
+									"end": 1214,
+									"object": {
+										"type": "Identifier",
+										"start": 1211,
+										"end": 1212,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1213,
+										"end": 1214,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1223,
+										"end": 1224,
+										"name": "t"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1214,
+									"end": 1222,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1215,
+											"end": 1221,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1215,
+												"end": 1221,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1179,
+							"end": 1197
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1248,
+					"end": 1276,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1254,
+							"end": 1275,
+							"id": {
+								"type": "Identifier",
+								"start": 1254,
+								"end": 1257,
+								"name": "a12"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1260,
+								"end": 1275,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1260,
+									"end": 1275,
+									"callee": {
+										"type": "Identifier",
+										"start": 1260,
+										"end": 1262,
+										"name": "fn"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1273,
+											"end": 1274,
+											"name": "t"
+										}
+									],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 1264,
+										"end": 1272,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 1265,
+												"end": 1271,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1265,
+													"end": 1271,
+													"name": "T"
+												}
+											}
+										]
+									},
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1228,
+							"end": 1246
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1425,
+					"end": 1456,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1431,
+							"end": 1455,
+							"id": {
+								"type": "Identifier",
+								"start": 1431,
+								"end": 1434,
+								"name": "a13"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1437,
+								"end": 1455,
+								"callee": {
+									"type": "Identifier",
+									"start": 1437,
+									"end": 1439,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1450,
+										"end": 1451,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1453,
+										"end": 1454,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1439,
+									"end": 1449,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1440,
+											"end": 1448,
+											"typeName": {
+												"type": "TSQualifiedName",
+												"start": 1440,
+												"end": 1448,
+												"left": {
+													"type": "Identifier",
+													"start": 1440,
+													"end": 1446,
+													"name": "T"
+												},
+												"right": {
+													"type": "Identifier",
+													"start": 1447,
+													"end": 1448,
+													"name": "B"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A qualified tail and a nested argument list continue the type, and `unique`",
+							"start": 1279,
+							"end": 1357
+						},
+						{
+							"type": "Line",
+							"value": " takes an operand exactly as `keyof` does.",
+							"start": 1359,
+							"end": 1403
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1405,
+							"end": 1423
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1478,
+					"end": 1510,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1484,
+							"end": 1509,
+							"id": {
+								"type": "Identifier",
+								"start": 1484,
+								"end": 1487,
+								"name": "a14"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1490,
+								"end": 1509,
+								"callee": {
+									"type": "Identifier",
+									"start": 1490,
+									"end": 1492,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1504,
+										"end": 1505,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1507,
+										"end": 1508,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1492,
+									"end": 1503,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1493,
+											"end": 1502,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1493,
+												"end": 1499,
+												"name": "T"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 1499,
+												"end": 1502,
+												"params": [
+													{
+														"type": "TSTypeReference",
+														"start": 1500,
+														"end": 1501,
+														"typeName": {
+															"type": "Identifier",
+															"start": 1500,
+															"end": 1501,
+															"name": "X"
+														}
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1458,
+							"end": 1476
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1532,
+					"end": 1568,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1538,
+							"end": 1567,
+							"id": {
+								"type": "Identifier",
+								"start": 1538,
+								"end": 1541,
+								"name": "a15"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1544,
+								"end": 1567,
+								"callee": {
+									"type": "Identifier",
+									"start": 1544,
+									"end": 1546,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1562,
+										"end": 1563,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1565,
+										"end": 1566,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1546,
+									"end": 1561,
+									"params": [
+										{
+											"type": "TSTypeOperator",
+											"start": 1547,
+											"end": 1560,
+											"operator": "unique",
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 1554,
+												"end": 1560,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1554,
+													"end": 1560,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1512,
+							"end": 1530
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1665,
+					"end": 1700,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1671,
+							"end": 1699,
+							"id": {
+								"type": "Identifier",
+								"start": 1671,
+								"end": 1674,
+								"name": "a16"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1677,
+								"end": 1699,
+								"callee": {
+									"type": "Identifier",
+									"start": 1677,
+									"end": 1679,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1694,
+										"end": 1695,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1697,
+										"end": 1698,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1679,
+									"end": 1693,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1680,
+											"end": 1692,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1680,
+												"end": 1692,
+												"name": "typeofA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The word boundary holds for every operator keyword, not just `keyof`.",
+							"start": 1571,
+							"end": 1643
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1645,
+							"end": 1663
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1722,
+					"end": 1757,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1728,
+							"end": 1756,
+							"id": {
+								"type": "Identifier",
+								"start": 1728,
+								"end": 1731,
+								"name": "a17"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1734,
+								"end": 1756,
+								"callee": {
+									"type": "Identifier",
+									"start": 1734,
+									"end": 1736,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1751,
+										"end": 1752,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1754,
+										"end": 1755,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1736,
+									"end": 1750,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1737,
+											"end": 1749,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1737,
+												"end": 1749,
+												"name": "uniqueA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 1702,
+							"end": 1720
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1806,
+					"end": 1829,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1812,
+							"end": 1828,
+							"id": {
+								"type": "Identifier",
+								"start": 1812,
+								"end": 1814,
+								"name": "b1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1817,
+								"end": 1828,
+								"callee": {
+									"type": "Identifier",
+									"start": 1817,
+									"end": 1819,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1823,
+										"end": 1824,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1826,
+										"end": 1827,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1819,
+									"end": 1822,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1820,
+											"end": 1821,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1820,
+												"end": 1821,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The decoded spellings those normalize to.",
+							"start": 1760,
+							"end": 1804
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1831,
+					"end": 1855,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1837,
+							"end": 1854,
+							"id": {
+								"type": "Identifier",
+								"start": 1837,
+								"end": 1839,
+								"name": "b2"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1842,
+								"end": 1854,
+								"callee": {
+									"type": "Identifier",
+									"start": 1842,
+									"end": 1844,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1852,
+										"end": 1853,
+										"name": "t"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1844,
+									"end": 1851,
+									"params": [
+										{
+											"type": "TSUnionType",
+											"start": 1845,
+											"end": 1850,
+											"types": [
+												{
+													"type": "TSTypeReference",
+													"start": 1845,
+													"end": 1846,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1845,
+														"end": 1846,
+														"name": "T"
+													}
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 1849,
+													"end": 1850,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1849,
+														"end": 1850,
+														"name": "U"
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1857,
+					"end": 1881,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1863,
+							"end": 1880,
+							"id": {
+								"type": "Identifier",
+								"start": 1863,
+								"end": 1865,
+								"name": "b3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1868,
+								"end": 1880,
+								"callee": {
+									"type": "Identifier",
+									"start": 1868,
+									"end": 1870,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1875,
+										"end": 1876,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1878,
+										"end": 1879,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1870,
+									"end": 1874,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1871,
+											"end": 1873,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1871,
+												"end": 1873,
+												"name": "TU"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1883,
+					"end": 1909,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1889,
+							"end": 1908,
+							"id": {
+								"type": "Identifier",
+								"start": 1889,
+								"end": 1891,
+								"name": "b4"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1894,
+								"end": 1908,
+								"callee": {
+									"type": "Identifier",
+									"start": 1894,
+									"end": 1896,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1903,
+										"end": 1904,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1906,
+										"end": 1907,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1896,
+									"end": 1902,
+									"params": [
+										{
+											"type": "TSIndexedAccessType",
+											"start": 1897,
+											"end": 1901,
+											"objectType": {
+												"type": "TSTypeReference",
+												"start": 1897,
+												"end": 1898,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1897,
+													"end": 1898,
+													"name": "A"
+												}
+											},
+											"indexType": {
+												"type": "TSTypeReference",
+												"start": 1899,
+												"end": 1900,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1899,
+													"end": 1900,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1911,
+					"end": 1936,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1917,
+							"end": 1935,
+							"id": {
+								"type": "Identifier",
+								"start": 1917,
+								"end": 1919,
+								"name": "b5"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1922,
+								"end": 1935,
+								"callee": {
+									"type": "Identifier",
+									"start": 1922,
+									"end": 1924,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1930,
+										"end": 1931,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1933,
+										"end": 1934,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1924,
+									"end": 1929,
+									"params": [
+										{
+											"type": "TSArrayType",
+											"start": 1925,
+											"end": 1928,
+											"elementType": {
+												"type": "TSTypeReference",
+												"start": 1925,
+												"end": 1926,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1925,
+													"end": 1926,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1938,
+					"end": 1967,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1944,
+							"end": 1966,
+							"id": {
+								"type": "Identifier",
+								"start": 1944,
+								"end": 1946,
+								"name": "b6"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1949,
+								"end": 1966,
+								"callee": {
+									"type": "Identifier",
+									"start": 1949,
+									"end": 1951,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1961,
+										"end": 1962,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1964,
+										"end": 1965,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1951,
+									"end": 1960,
+									"params": [
+										{
+											"type": "TSTypeOperator",
+											"start": 1952,
+											"end": 1959,
+											"operator": "keyof",
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 1958,
+												"end": 1959,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1958,
+													"end": 1959,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1969,
+					"end": 1997,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1975,
+							"end": 1996,
+							"id": {
+								"type": "Identifier",
+								"start": 1975,
+								"end": 1977,
+								"name": "b7"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1980,
+								"end": 1996,
+								"callee": {
+									"type": "Identifier",
+									"start": 1980,
+									"end": 1982,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1991,
+										"end": 1992,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 1994,
+										"end": 1995,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1982,
+									"end": 1990,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1983,
+											"end": 1989,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1983,
+												"end": 1989,
+												"name": "keyofA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1999,
+					"end": 2026,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2005,
+							"end": 2025,
+							"id": {
+								"type": "Identifier",
+								"start": 2005,
+								"end": 2007,
+								"name": "b8"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 2010,
+								"end": 2025,
+								"callee": {
+									"type": "Identifier",
+									"start": 2014,
+									"end": 2016,
+									"name": "fn"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2016,
+									"end": 2019,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2017,
+											"end": 2018,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2017,
+												"end": 2018,
+												"name": "T"
+											}
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2020,
+										"end": 2021,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2023,
+										"end": 2024,
+										"name": "u"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2028,
+					"end": 2049,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2034,
+							"end": 2048,
+							"id": {
+								"type": "Identifier",
+								"start": 2034,
+								"end": 2036,
+								"name": "b9"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2039,
+								"end": 2048,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2039,
+									"end": 2042,
+									"object": {
+										"type": "Identifier",
+										"start": 2039,
+										"end": 2040,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2041,
+										"end": 2042,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2046,
+										"end": 2047,
+										"name": "t"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2042,
+									"end": 2045,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2043,
+											"end": 2044,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2043,
+												"end": 2044,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2051,
+					"end": 2074,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2057,
+							"end": 2073,
+							"id": {
+								"type": "Identifier",
+								"start": 2057,
+								"end": 2060,
+								"name": "b10"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 2063,
+								"end": 2073,
+								"expression": {
+									"type": "CallExpression",
+									"start": 2063,
+									"end": 2073,
+									"callee": {
+										"type": "Identifier",
+										"start": 2063,
+										"end": 2065,
+										"name": "fn"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 2071,
+											"end": 2072,
+											"name": "t"
+										}
+									],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 2067,
+										"end": 2070,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 2068,
+												"end": 2069,
+												"typeName": {
+													"type": "Identifier",
+													"start": 2068,
+													"end": 2069,
+													"name": "T"
+												}
+											}
+										]
+									},
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2076,
+					"end": 2102,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2082,
+							"end": 2101,
+							"id": {
+								"type": "Identifier",
+								"start": 2082,
+								"end": 2085,
+								"name": "b11"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2088,
+								"end": 2101,
+								"callee": {
+									"type": "Identifier",
+									"start": 2088,
+									"end": 2090,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2096,
+										"end": 2097,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2099,
+										"end": 2100,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2090,
+									"end": 2095,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2091,
+											"end": 2094,
+											"typeName": {
+												"type": "TSQualifiedName",
+												"start": 2091,
+												"end": 2094,
+												"left": {
+													"type": "Identifier",
+													"start": 2091,
+													"end": 2092,
+													"name": "T"
+												},
+												"right": {
+													"type": "Identifier",
+													"start": 2093,
+													"end": 2094,
+													"name": "B"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2104,
+					"end": 2131,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2110,
+							"end": 2130,
+							"id": {
+								"type": "Identifier",
+								"start": 2110,
+								"end": 2113,
+								"name": "b12"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2116,
+								"end": 2130,
+								"callee": {
+									"type": "Identifier",
+									"start": 2116,
+									"end": 2118,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2125,
+										"end": 2126,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2128,
+										"end": 2129,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2118,
+									"end": 2124,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2119,
+											"end": 2123,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2119,
+												"end": 2120,
+												"name": "T"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 2120,
+												"end": 2123,
+												"params": [
+													{
+														"type": "TSTypeReference",
+														"start": 2121,
+														"end": 2122,
+														"typeName": {
+															"type": "Identifier",
+															"start": 2121,
+															"end": 2122,
+															"name": "X"
+														}
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2133,
+					"end": 2164,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2139,
+							"end": 2163,
+							"id": {
+								"type": "Identifier",
+								"start": 2139,
+								"end": 2142,
+								"name": "b13"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2145,
+								"end": 2163,
+								"callee": {
+									"type": "Identifier",
+									"start": 2145,
+									"end": 2147,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2158,
+										"end": 2159,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2161,
+										"end": 2162,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2147,
+									"end": 2157,
+									"params": [
+										{
+											"type": "TSTypeOperator",
+											"start": 2148,
+											"end": 2156,
+											"operator": "unique",
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 2155,
+												"end": 2156,
+												"typeName": {
+													"type": "Identifier",
+													"start": 2155,
+													"end": 2156,
+													"name": "T"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2166,
+					"end": 2196,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2172,
+							"end": 2195,
+							"id": {
+								"type": "Identifier",
+								"start": 2172,
+								"end": 2175,
+								"name": "b14"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2178,
+								"end": 2195,
+								"callee": {
+									"type": "Identifier",
+									"start": 2178,
+									"end": 2180,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2190,
+										"end": 2191,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2193,
+										"end": 2194,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2180,
+									"end": 2189,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2181,
+											"end": 2188,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2181,
+												"end": 2188,
+												"name": "typeofA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2198,
+					"end": 2228,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2204,
+							"end": 2227,
+							"id": {
+								"type": "Identifier",
+								"start": 2204,
+								"end": 2207,
+								"name": "b15"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2210,
+								"end": 2227,
+								"callee": {
+									"type": "Identifier",
+									"start": 2210,
+									"end": 2212,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2222,
+										"end": 2223,
+										"name": "t"
+									},
+									{
+										"type": "Identifier",
+										"start": 2225,
+										"end": 2226,
+										"name": "u"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2212,
+									"end": 2221,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 2213,
+											"end": 2220,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2213,
+												"end": 2220,
+												"name": "uniqueA"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2400,
+					"end": 2426,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2406,
+							"end": 2425,
+							"id": {
+								"type": "Identifier",
+								"start": 2406,
+								"end": 2408,
+								"name": "c1"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 2411,
+								"end": 2425,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 2411,
+									"end": 2416,
+									"left": {
+										"type": "Identifier",
+										"start": 2411,
+										"end": 2412,
+										"name": "a"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 2415,
+										"end": 2416,
+										"name": "b"
+									}
+								},
+								"operator": ">",
+								"right": {
+									"type": "Identifier",
+									"start": 2419,
+									"end": 2425,
+									"name": "A"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An escaped name past the would-be closing `>` starts an expression, so the",
+							"start": 2231,
+							"end": 2308
+						},
+						{
+							"type": "Line",
+							"value": " `<` is the less-than operator and the line is a comparison chain…",
+							"start": 2310,
+							"end": 2378
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 2380,
+							"end": 2398
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2519,
+					"end": 2554,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2525,
+							"end": 2553,
+							"id": {
+								"type": "Identifier",
+								"start": 2525,
+								"end": 2527,
+								"name": "c2"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 2530,
+								"end": 2553,
+								"test": {
+									"type": "BinaryExpression",
+									"start": 2530,
+									"end": 2541,
+									"left": {
+										"type": "Identifier",
+										"start": 2530,
+										"end": 2531,
+										"name": "p"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 2534,
+										"end": 2541,
+										"name": "TA"
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 2544,
+									"end": 2545,
+									"name": "q"
+								},
+								"alternate": {
+									"type": "BinaryExpression",
+									"start": 2548,
+									"end": 2553,
+									"left": {
+										"type": "Identifier",
+										"start": 2548,
+										"end": 2549,
+										"name": "r"
+									},
+									"operator": ">",
+									"right": {
+										"type": "Identifier",
+										"start": 2552,
+										"end": 2553,
+										"name": "s"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " …and a follow token that cannot continue a type keeps it one too.",
+							"start": 2429,
+							"end": 2497
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 2499,
+							"end": 2517
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

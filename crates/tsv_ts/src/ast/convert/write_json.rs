@@ -509,7 +509,6 @@ fn write_chain_staged(w: &mut JsonWriter, expr: &ast::Expression, ctx: &Ctx<'_>,
     loop {
         let Some(link) = chain_link(ctx.view, expr, flags) else {
             if let ast::ExpressionKind::Identifier(id) = &expr.kind
-                && !flags.force_optional
                 && let Some(name) = plain_identifier_stage_name(id, ctx)
             {
                 run.spill_unless_room::<PLAIN_IDENTIFIER_MAX>();
@@ -563,11 +562,7 @@ fn stage_chain_tail(
     ctx: &Ctx<'_>,
 ) -> bool {
     match *tail {
-        ChainTail::Member {
-            member,
-            force,
-            strip,
-        } => {
+        ChainTail::Member { member, strip } => {
             if member.computed {
                 return false;
             }
@@ -582,22 +577,20 @@ fn stage_chain_tail(
             stage_identifier_plain(run, id.span, name, ctx);
             if strip {
                 run.raw(",\"computed\":false}");
-            } else if force || member.optional {
+            } else if member.optional {
                 run.raw(",\"computed\":false,\"optional\":true}");
             } else {
                 run.raw(",\"computed\":false,\"optional\":false}");
             }
         }
-        ChainTail::Call {
-            call, force, strip, ..
-        } => {
+        ChainTail::Call { call, strip, .. } => {
             if call.type_args.is_some() || !ctx.view.expr_list(call.arguments).is_empty() {
                 return false;
             }
             run.spill_unless_room::<CALL_TAIL_MAX>();
             if strip {
                 run.raw(",\"arguments\":[]}");
-            } else if force || call.optional {
+            } else if call.optional {
                 run.raw(",\"arguments\":[],\"optional\":true}");
             } else {
                 run.raw(",\"arguments\":[],\"optional\":false}");

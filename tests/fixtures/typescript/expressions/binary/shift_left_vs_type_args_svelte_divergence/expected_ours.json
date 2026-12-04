@@ -1,0 +1,886 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 771,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " `<<` is the left-shift operator in expression position",
+			"start": 20,
+			"end": 77
+		},
+		{
+			"type": "Line",
+			"value": " a shift then a comparison — `b > c` is a relational chain, not a",
+			"start": 127,
+			"end": 194
+		},
+		{
+			"type": "Line",
+			"value": " type-argument close (no `=>` after the would-be close)",
+			"start": 196,
+			"end": 253
+		},
+		{
+			"type": "Line",
+			"value": " `<<` splits into `<` `<` when type arguments open with a generic function type",
+			"start": 280,
+			"end": 361
+		},
+		{
+			"type": "Line",
+			"value": " the same split in an optional call, a bare instantiation expression, and",
+			"start": 483,
+			"end": 558
+		},
+		{
+			"type": "Line",
+			"value": " with an untyped parameter",
+			"start": 560,
+			"end": 588
+		},
+		{
+			"type": "Line",
+			"value": " the same split at a type position",
+			"start": 699,
+			"end": 735
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 770,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 761,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 79,
+					"end": 97,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 85,
+							"end": 96,
+							"id": {
+								"type": "Identifier",
+								"start": 85,
+								"end": 87,
+								"name": "a1"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 90,
+								"end": 96,
+								"left": {
+									"type": "Identifier",
+									"start": 90,
+									"end": 91,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 95,
+									"end": 96,
+									"name": "b"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `<<` is the left-shift operator in expression position",
+							"start": 20,
+							"end": 77
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 99,
+					"end": 124,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 105,
+							"end": 123,
+							"id": {
+								"type": "Identifier",
+								"start": 105,
+								"end": 107,
+								"name": "a2"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 110,
+								"end": 123,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 111,
+									"end": 117,
+									"left": {
+										"type": "Identifier",
+										"start": 111,
+										"end": 112,
+										"name": "a"
+									},
+									"operator": "<<",
+									"right": {
+										"type": "Literal",
+										"start": 116,
+										"end": 117,
+										"value": 2,
+										"raw": "2"
+									}
+								},
+								"operator": ">>",
+								"right": {
+									"type": "Identifier",
+									"start": 122,
+									"end": 123,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 255,
+					"end": 277,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 261,
+							"end": 276,
+							"id": {
+								"type": "Identifier",
+								"start": 261,
+								"end": 263,
+								"name": "a3"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 266,
+								"end": 276,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 266,
+									"end": 272,
+									"left": {
+										"type": "Identifier",
+										"start": 266,
+										"end": 267,
+										"name": "a"
+									},
+									"operator": "<<",
+									"right": {
+										"type": "Identifier",
+										"start": 271,
+										"end": 272,
+										"name": "b"
+									}
+								},
+								"operator": ">",
+								"right": {
+									"type": "Identifier",
+									"start": 275,
+									"end": 276,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a shift then a comparison — `b > c` is a relational chain, not a",
+							"start": 127,
+							"end": 194
+						},
+						{
+							"type": "Line",
+							"value": " type-argument close (no `=>` after the would-be close)",
+							"start": 196,
+							"end": 253
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 363,
+					"end": 398,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 369,
+							"end": 397,
+							"id": {
+								"type": "Identifier",
+								"start": 369,
+								"end": 371,
+								"name": "b1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 374,
+								"end": 397,
+								"callee": {
+									"type": "Identifier",
+									"start": 374,
+									"end": 376,
+									"name": "fn"
+								},
+								"arguments": [],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 376,
+									"end": 395,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 377,
+											"end": 394,
+											"typeParameters": {
+												"type": "TSTypeParameterDeclaration",
+												"start": 377,
+												"end": 380,
+												"params": [
+													{
+														"type": "TSTypeParameter",
+														"start": 378,
+														"end": 379,
+														"name": "T"
+													}
+												]
+											},
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 381,
+													"end": 385,
+													"name": "v",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 382,
+														"end": 385,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 384,
+															"end": 385,
+															"typeName": {
+																"type": "Identifier",
+																"start": 384,
+																"end": 385,
+																"name": "T"
+															}
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 387,
+												"end": 394,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 390,
+													"end": 394
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `<<` splits into `<` `<` when type arguments open with a generic function type",
+							"start": 280,
+							"end": 361
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 400,
+					"end": 439,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 406,
+							"end": 438,
+							"id": {
+								"type": "Identifier",
+								"start": 406,
+								"end": 408,
+								"name": "b2"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 411,
+								"end": 438,
+								"callee": {
+									"type": "Identifier",
+									"start": 415,
+									"end": 417,
+									"name": "Fn"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 417,
+									"end": 436,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 418,
+											"end": 435,
+											"typeParameters": {
+												"type": "TSTypeParameterDeclaration",
+												"start": 418,
+												"end": 421,
+												"params": [
+													{
+														"type": "TSTypeParameter",
+														"start": 419,
+														"end": 420,
+														"name": "T"
+													}
+												]
+											},
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 422,
+													"end": 426,
+													"name": "v",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 423,
+														"end": 426,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 425,
+															"end": 426,
+															"typeName": {
+																"type": "Identifier",
+																"start": 425,
+																"end": 426,
+																"name": "T"
+															}
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 428,
+												"end": 435,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 431,
+													"end": 435
+												}
+											}
+										}
+									]
+								},
+								"arguments": []
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 441,
+					"end": 480,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 447,
+							"end": 479,
+							"id": {
+								"type": "Identifier",
+								"start": 447,
+								"end": 449,
+								"name": "b3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 452,
+								"end": 479,
+								"callee": {
+									"type": "Identifier",
+									"start": 452,
+									"end": 454,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 477,
+										"end": 478,
+										"name": "x"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 454,
+									"end": 476,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 455,
+											"end": 472,
+											"typeParameters": {
+												"type": "TSTypeParameterDeclaration",
+												"start": 455,
+												"end": 458,
+												"params": [
+													{
+														"type": "TSTypeParameter",
+														"start": 456,
+														"end": 457,
+														"name": "T"
+													}
+												]
+											},
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 459,
+													"end": 463,
+													"name": "v",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 460,
+														"end": 463,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 462,
+															"end": 463,
+															"typeName": {
+																"type": "Identifier",
+																"start": 462,
+																"end": 463,
+																"name": "T"
+															}
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 465,
+												"end": 472,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 468,
+													"end": 472
+												}
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 474,
+											"end": 475,
+											"typeName": {
+												"type": "Identifier",
+												"start": 474,
+												"end": 475,
+												"name": "U"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 590,
+					"end": 627,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 596,
+							"end": 626,
+							"id": {
+								"type": "Identifier",
+								"start": 596,
+								"end": 598,
+								"name": "b4"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 601,
+								"end": 626,
+								"expression": {
+									"type": "CallExpression",
+									"start": 601,
+									"end": 626,
+									"callee": {
+										"type": "Identifier",
+										"start": 601,
+										"end": 603,
+										"name": "fn"
+									},
+									"arguments": [],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 605,
+										"end": 624,
+										"params": [
+											{
+												"type": "TSFunctionType",
+												"start": 606,
+												"end": 623,
+												"typeParameters": {
+													"type": "TSTypeParameterDeclaration",
+													"start": 606,
+													"end": 609,
+													"params": [
+														{
+															"type": "TSTypeParameter",
+															"start": 607,
+															"end": 608,
+															"name": "T"
+														}
+													]
+												},
+												"parameters": [
+													{
+														"type": "Identifier",
+														"start": 610,
+														"end": 614,
+														"name": "v",
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 611,
+															"end": 614,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 613,
+																"end": 614,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 613,
+																	"end": 614,
+																	"name": "T"
+																}
+															}
+														}
+													}
+												],
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 616,
+													"end": 623,
+													"typeAnnotation": {
+														"type": "TSVoidKeyword",
+														"start": 619,
+														"end": 623
+													}
+												}
+											}
+										]
+									},
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the same split in an optional call, a bare instantiation expression, and",
+							"start": 483,
+							"end": 558
+						},
+						{
+							"type": "Line",
+							"value": " with an untyped parameter",
+							"start": 560,
+							"end": 588
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 629,
+					"end": 662,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 635,
+							"end": 661,
+							"id": {
+								"type": "Identifier",
+								"start": 635,
+								"end": 637,
+								"name": "b5"
+							},
+							"init": {
+								"type": "TSInstantiationExpression",
+								"start": 640,
+								"end": 661,
+								"expression": {
+									"type": "Identifier",
+									"start": 640,
+									"end": 642,
+									"name": "fn"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 642,
+									"end": 661,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 643,
+											"end": 660,
+											"typeParameters": {
+												"type": "TSTypeParameterDeclaration",
+												"start": 643,
+												"end": 646,
+												"params": [
+													{
+														"type": "TSTypeParameter",
+														"start": 644,
+														"end": 645,
+														"name": "T"
+													}
+												]
+											},
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 647,
+													"end": 651,
+													"name": "v",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 648,
+														"end": 651,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 650,
+															"end": 651,
+															"typeName": {
+																"type": "Identifier",
+																"start": 650,
+																"end": 651,
+																"name": "T"
+															}
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 653,
+												"end": 660,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 656,
+													"end": 660
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 664,
+					"end": 696,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 670,
+							"end": 695,
+							"id": {
+								"type": "Identifier",
+								"start": 670,
+								"end": 672,
+								"name": "b6"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 675,
+								"end": 695,
+								"callee": {
+									"type": "Identifier",
+									"start": 675,
+									"end": 677,
+									"name": "fn"
+								},
+								"arguments": [],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 677,
+									"end": 693,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 678,
+											"end": 692,
+											"typeParameters": {
+												"type": "TSTypeParameterDeclaration",
+												"start": 678,
+												"end": 681,
+												"params": [
+													{
+														"type": "TSTypeParameter",
+														"start": 679,
+														"end": 680,
+														"name": "T"
+													}
+												]
+											},
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 682,
+													"end": 683,
+													"name": "v"
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 685,
+												"end": 692,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 688,
+													"end": 692
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 737,
+					"end": 760,
+					"id": {
+						"type": "Identifier",
+						"start": 742,
+						"end": 743,
+						"name": "X"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 746,
+						"end": 759,
+						"typeName": {
+							"type": "Identifier",
+							"start": 746,
+							"end": 747,
+							"name": "A"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 747,
+							"end": 759,
+							"params": [
+								{
+									"type": "TSFunctionType",
+									"start": 748,
+									"end": 758,
+									"typeParameters": {
+										"type": "TSTypeParameterDeclaration",
+										"start": 748,
+										"end": 751,
+										"params": [
+											{
+												"type": "TSTypeParameter",
+												"start": 749,
+												"end": 750,
+												"name": "T"
+											}
+										]
+									},
+									"parameters": [],
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 754,
+										"end": 758,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 757,
+											"end": 758,
+											"typeName": {
+												"type": "Identifier",
+												"start": 757,
+												"end": 758,
+												"name": "R"
+											}
+										}
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the same split at a type position",
+							"start": 699,
+							"end": 735
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

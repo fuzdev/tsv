@@ -2,7 +2,7 @@
 
 An **optional call with arguments** splits the callee→`(` gap at its `?.`, and both
 formatters preserve the side the author wrote on — the position itself is a match,
-pinned in [callee_comment_optional_args](../callee_comment_optional_args/). What is
+pinned in [callee_comment_optional_args](../callee_comment_optional_args_svelte_divergence/). What is
 left here are the two differences the empty-argument twin already carries, reached
 through the same gap.
 

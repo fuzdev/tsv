@@ -259,6 +259,109 @@ test('svelte_empty_container_comment_drain: a comment walked as a node in an emp
 	strictEqual(drain({ ...missing_ours, path: not_comment }), false);
 });
 
+test('optional_call_type_args_callee: the callee of `?.<`, never one with its own `?.`', () => {
+	const call = (callee: Record<string, unknown>) => ({
+		body: [
+			{
+				expression: {
+					expression: {
+						type: 'CallExpression',
+						optional: true,
+						typeArguments: { type: 'TSTypeParameterInstantiation', start: 7, end: 10 },
+						callee
+					}
+				}
+			}
+		]
+	});
+	const path = 'body[0].expression.expression.callee.optional';
+	const flipped: Entry = { kind: 'value_mismatch', path, ours: false, canonical: true };
+	const dropped: Entry = { kind: 'missing_ours', path, ours: undefined, canonical: true };
+	const member = (object_end: number, property_start: number) => ({
+		type: 'MemberExpression',
+		optional: true,
+		object: { type: 'Identifier', start: 0, end: object_end },
+		property: { type: 'Identifier', start: property_start, end: property_start + 1 }
+	});
+	// `a.b?.<T>(1)`: the member's `.` is no `?.`
+	strictEqual(
+		claims(
+			'optional_call_type_args_callee',
+			flipped,
+			call(member(1, 2)),
+			'typescript',
+			'a.b?.<T>(1)'
+		),
+		true
+	);
+	// `a?.b?.<T>(1)`: the member's own `?.` keeps its `optional: true`
+	strictEqual(
+		claims(
+			'optional_call_type_args_callee',
+			flipped,
+			call(member(1, 3)),
+			'typescript',
+			'a?.b?.<T>(1)'
+		),
+		false
+	);
+	// an identifier callee loses the key, it does not flip it
+	const id = { type: 'Identifier', start: 0, end: 2, optional: true };
+	strictEqual(
+		claims('optional_call_type_args_callee', dropped, call(id), 'typescript', 'fn?.<T>(1)'),
+		true
+	);
+	strictEqual(
+		claims('optional_call_type_args_callee', flipped, call(id), 'typescript', 'fn?.<T>(1)'),
+		false
+	);
+	// so does every other callee, whatever its type: `this?.<T>(1)`, `a!?.<T>(1)`
+	const this_callee = { type: 'ThisExpression', start: 0, end: 4, optional: true };
+	strictEqual(
+		claims(
+			'optional_call_type_args_callee',
+			dropped,
+			call(this_callee),
+			'typescript',
+			'this?.<T>(1)'
+		),
+		true
+	);
+	const non_null = {
+		type: 'TSNonNullExpression',
+		start: 0,
+		end: 2,
+		optional: true,
+		expression: { type: 'Identifier', start: 0, end: 1 }
+	};
+	strictEqual(
+		claims('optional_call_type_args_callee', dropped, call(non_null), 'typescript', 'a!?.<T>(1)'),
+		true
+	);
+	strictEqual(
+		claims('optional_call_type_args_callee', flipped, call(non_null), 'typescript', 'a!?.<T>(1)'),
+		false
+	);
+	// a call without type arguments is no `?.<` call
+	const plain = call(member(1, 2));
+	delete (plain.body[0]!.expression.expression as { typeArguments?: unknown }).typeArguments;
+	strictEqual(
+		claims('optional_call_type_args_callee', flipped, plain, 'typescript', 'a.b?.(1)'),
+		false
+	);
+	// the other direction is a tsv bug
+	strictEqual(
+		claims(
+			'optional_call_type_args_callee',
+			{ ...flipped, ours: true, canonical: false },
+			call(member(1, 2)),
+			'typescript',
+			'a.b?.<T>(1)'
+		),
+		false
+	);
+});
+
 test('rest_param_type_end: the annotation end against the binding end, nothing else', () => {
 	// `(...args: Array<any>) => 1`, offsets as acorn-typescript writes them
 	const rest = (fields: Record<string, unknown>) => ({

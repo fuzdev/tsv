@@ -18,7 +18,7 @@
 //! The oracle-backed rest of the rule lives in
 //! `typescript/expressions/binary/shift_left_{type_assertion,typeof_query,heritage,no_split_long}_prettier_divergence`,
 //! and the positions where tsc DOES split — which stay glued — in
-//! `typescript/expressions/binary/shift_left_vs_type_args`.
+//! `typescript/expressions/binary/shift_left_vs_type_args_svelte_divergence`.
 
 fn format(source: &str) -> String {
     let program = tsv_ts::__private::parse(source).expect("parse failed");

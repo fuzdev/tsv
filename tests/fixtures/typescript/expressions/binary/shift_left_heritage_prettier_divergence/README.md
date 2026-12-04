@@ -31,7 +31,7 @@ extra space.
 
 A CALLED superclass's list is a call's, and a nested list a type reference's — tsc splits the
 `<<` at both, so they stay glued in both tools, as every position in
-[shift_left_vs_type_args](../shift_left_vs_type_args/) does. The sibling no-split positions are
+[shift_left_vs_type_args](../shift_left_vs_type_args_svelte_divergence/) does. The sibling no-split positions are
 [shift_left_type_assertion](../shift_left_type_assertion_prettier_divergence/) and
 [shift_left_typeof_query](../shift_left_typeof_query_prettier_divergence/).
 

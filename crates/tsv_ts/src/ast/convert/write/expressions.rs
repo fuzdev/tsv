@@ -45,27 +45,25 @@ pub(in crate::ast::convert) enum ChainState {
 
 /// Emission-time expression state.
 ///
-/// `chain` is the inherited optional-chain verdict (see [`ChainState`]). The
-/// two flags are pre-computed decisions that adjust the `optional` field along
-/// a call/member spine:
+/// `chain` is the inherited optional-chain verdict (see [`ChainState`]).
+/// `strip_optional` is a pre-computed decision that adjusts the `optional` field along
+/// a call/member spine — the unparenthesized-decorator quirk: `optional` is omitted
+/// along the call/member spine.
 ///
-/// - `force_optional` — the acorn `?.<T>(...)` quirk: the callee node of an
-///   optional call with type arguments is itself marked optional.
-/// - `strip_optional` — the unparenthesized-decorator quirk: `optional` is
-///   omitted along the call/member spine.
+/// `strip_optional` survives a `CommentBoundPair` unwrap (it acts on the unwrapped inner
+/// expression) and dies at a `ChainExpression` wrap ([`flags_after_wrap`]). It is read by
+/// the call/member arms alone. Every other arm drops it, save `TSInstantiationExpression`,
+/// which passes it through to its expression (a call-less decorator `@a.b<T>` wraps its
+/// member spine in one). `chain` does *not* survive the unwrap: a cast's parens seal the
+/// chain.
 ///
-/// Both flags survive a `CommentBoundPair` unwrap (they act on the unwrapped inner
-/// expression) and die at a `ChainExpression` wrap ([`flags_after_wrap`]).
-/// `force_optional` is read by the call/member arms and by the `Identifier` arm — the
-/// bare callee of `a?.<T>(x)` is the node it marks optional — and `strip_optional` by
-/// the call/member arms alone. Every other arm drops both, save `TSInstantiationExpression`,
-/// which passes `strip_optional` through to its expression (a call-less decorator
-/// `@a.b<T>` wraps its member spine in one). `chain` does *not* survive the unwrap: a
-/// cast's parens seal the chain.
+/// Every node writes its own `optional`: the callee of an optional call with type
+/// arguments (`a.b?.<T>(x)`) is not optional unless it carries its own `?.`, where
+/// acorn-typescript marks it so (a correction, `docs/conformance_svelte.md` §TypeScript
+/// Corrections).
 #[derive(Clone, Copy, Default)]
 pub(in crate::ast::convert) struct ExprFlags {
     pub(in crate::ast::convert) chain: ChainState,
-    pub(in crate::ast::convert) force_optional: bool,
     pub(in crate::ast::convert) strip_optional: bool,
 }
 
@@ -119,17 +117,12 @@ pub(in crate::ast::convert) fn write_expression_inner(
 ) {
     match &expr.kind {
         ast::ExpressionKind::Literal(lit) => write_literal(w, lit, ctx),
-        // A variable reference — no `?` (its own or a forced one), no binding extra — is
-        // the bare node `write_identifier_plain` writes, in a smaller frame than the
-        // general form.
-        ast::ExpressionKind::Identifier(id)
-            if id.extra.is_none() && !id.optional && !flags.force_optional =>
-        {
+        // A variable reference — no `?`, no binding extra — is the bare node
+        // `write_identifier_plain` writes, in a smaller frame than the general form.
+        ast::ExpressionKind::Identifier(id) if id.extra.is_none() && !id.optional => {
             write_identifier_plain(w, id, ctx);
         }
-        ast::ExpressionKind::Identifier(id) => {
-            write_expression_identifier(w, id, flags.force_optional, ctx);
-        }
+        ast::ExpressionKind::Identifier(id) => write_expression_identifier(w, id, ctx),
         _ => write_expression_full_dispatch(w, expr, ctx, flags),
     }
 }
@@ -157,21 +150,15 @@ fn write_comment_bound_pair_paren_frame(
 }
 
 /// An `Identifier` in expression position — the arm both dispatches share.
-/// `force_optional` is the acorn `?.<T>(...)` quirk ([`ExprFlags::force_optional`]).
 // Out of line so the front stays frameless: inlined, this arm's frame is set up on entry
 // to the front, ahead of its kind test, by every kind.
 #[inline(never)]
-fn write_expression_identifier(
-    w: &mut Sink<'_>,
-    id: &ast::Identifier,
-    force_optional: bool,
-    ctx: &Ctx<'_>,
-) {
+fn write_expression_identifier(w: &mut Sink<'_>, id: &ast::Identifier, ctx: &Ctx<'_>) {
     write_identifier_parts(
         w,
         id.span,
         id.ident_name(),
-        id.optional || force_optional,
+        id.optional,
         id.type_annotation(ctx.view),
         id.decorators(ctx.view),
         ctx,
@@ -260,7 +247,7 @@ fn write_expression_full_dispatch(
     match &expr.kind {
         // JSDoc cast is internal-only: emit the inner expression (paren-free
         // public AST). `chain: ChainState::Unresolved` — the cast's parens seal any chain;
-        // force/strip pass through (they act on the converted inner).
+        // strip passes through (it acts on the converted inner).
         ast::ExpressionKind::CommentBoundPair(cast) => {
             let flags = ExprFlags {
                 // The cast's parens seal the chain, so the inner
@@ -302,9 +289,7 @@ fn write_expression_full_dispatch(
         // kinds first; kept so the match stays total. Leaf behavior belongs in the front
         // and the shared writers, or it never runs.
         ast::ExpressionKind::Literal(lit) => write_literal(w, lit, ctx),
-        ast::ExpressionKind::Identifier(id) => {
-            write_expression_identifier(w, id, flags.force_optional, ctx);
-        }
+        ast::ExpressionKind::Identifier(id) => write_expression_identifier(w, id, ctx),
         ast::ExpressionKind::PrivateIdentifier(pid) => {
             node_header!(w, "PrivateIdentifier", expr.span, ctx);
             // The name excludes the leading `#` (the public shape): the
@@ -540,7 +525,6 @@ fn write_expression_full_dispatch(
                 ctx,
                 ExprFlags {
                     chain: ChainState::Unresolved,
-                    force_optional: false,
                     // A call-less decorator (`@a.b<T>`) wraps its member spine in one
                     // of these, so the strip walks through it too.
                     strip_optional: flags.strip_optional,
@@ -645,12 +629,10 @@ pub(in crate::ast::convert) enum ChainTail<'e> {
     Call {
         call: &'e ast::CallExpression,
         callee_chain: ChainState,
-        force: bool,
         strip: bool,
     },
     Member {
         member: &'e ast::MemberExpression,
-        force: bool,
         strip: bool,
     },
     NonNull,
@@ -721,14 +703,11 @@ pub(in crate::ast::convert) fn write_chain_tails(
             ChainTail::Call {
                 call,
                 callee_chain,
-                force,
                 strip,
-            } => write_call_expression_tail(w, call, span, ctx, callee_chain, force, strip),
-            ChainTail::Member {
-                member,
-                force,
-                strip,
-            } => write_member_expression_tail(w, member, span, ctx, force, strip),
+            } => write_call_expression_tail(w, call, span, ctx, callee_chain, strip),
+            ChainTail::Member { member, strip } => {
+                write_member_expression_tail(w, member, span, ctx, strip);
+            }
             ChainTail::NonNull => close_node(w, "TSNonNullExpression", span, ctx),
         }
         if needs_chain {
@@ -770,17 +749,16 @@ pub(in crate::ast::convert) fn chain_link<'e>(
                 needs_chain,
                 flags,
             );
-            let (force, strip) = flags_after_wrap(flags, needs_chain);
+            let strip = flags_after_wrap(flags, needs_chain);
             ChainLink {
                 needs_chain,
                 node_type: "CallExpression",
                 child_key: child_key!("CallExpression", ",\"callee\":"),
                 child: call.callee,
-                child_flags: call_callee_flags(call, callee_chain, strip),
+                child_flags: call_callee_flags(callee_chain, strip),
                 tail: ChainTail::Call {
                     call,
                     callee_chain,
-                    force,
                     strip,
                 },
             }
@@ -793,7 +771,7 @@ pub(in crate::ast::convert) fn chain_link<'e>(
                 needs_chain,
                 flags,
             );
-            let (force, strip) = flags_after_wrap(flags, needs_chain);
+            let strip = flags_after_wrap(flags, needs_chain);
             ChainLink {
                 needs_chain,
                 node_type: "MemberExpression",
@@ -801,14 +779,9 @@ pub(in crate::ast::convert) fn chain_link<'e>(
                 child: member.object,
                 child_flags: ExprFlags {
                     chain: object_chain,
-                    force_optional: false,
                     strip_optional: strip,
                 },
-                tail: ChainTail::Member {
-                    member,
-                    force,
-                    strip,
-                },
+                tail: ChainTail::Member { member, strip },
             }
         }
         ast::ExpressionKind::TSNonNullExpression(non_null) => {
@@ -826,7 +799,7 @@ pub(in crate::ast::convert) fn chain_link<'e>(
                 node_type: "TSNonNullExpression",
                 child_key: child_key!("TSNonNullExpression", ",\"expression\":"),
                 child: non_null.expression,
-                // force/strip die here: TSNonNullExpression is not a call/member
+                // strip dies here: TSNonNullExpression is not a call/member
                 // spine node.
                 child_flags: ExprFlags {
                     chain: inner_chain,
@@ -890,14 +863,10 @@ fn child_chain(
     }
 }
 
-/// The force/strip flags a call/member node keeps for itself: a
-/// `ChainExpression` wrap kills both (the flags don't reach past the wrapper).
-fn flags_after_wrap(flags: ExprFlags, needs_chain: bool) -> (bool, bool) {
-    if needs_chain {
-        (false, false)
-    } else {
-        (flags.force_optional, flags.strip_optional)
-    }
+/// The strip flag a call/member node keeps for itself: a `ChainExpression` wrap kills it
+/// (the flag doesn't reach past the wrapper).
+fn flags_after_wrap(flags: ExprFlags, needs_chain: bool) -> bool {
+    !needs_chain && flags.strip_optional
 }
 
 /// Emit an object-literal property (a `Property` or a `SpreadElement`).

@@ -1713,7 +1713,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // Claiming the region and letting the type parse refuse is the only reading that
         // is neither a different program nor an AST no oracle has; both are pinned as the
         // `input_invalid_*` files of
-        // `tests/fixtures/typescript/syntax/disambiguation/less_than_function_type_head`.
+        // `tests/fixtures/typescript/syntax/disambiguation/less_than_function_type_head_svelte_divergence`.
         //
         // Without that `=>` the group is a parenthesized type or a value, and the ordinary
         // path decides: skip the balanced group and ask the shared follow-token

@@ -2119,7 +2119,7 @@ fn build_single_arrow_arg_states(
 /// places the callee once, in front of the whole layout ([`Self::after_callee`]). A callee
 /// written into each state instead was measured as part of it: the fits walk then stopped
 /// at the callee's first break — a width-broken type-argument list
-/// (`calls/type_args_broken_last_arg_hug_long`), a multiline tagged template
+/// (`calls/type_args_broken_last_arg_hug_long_svelte_divergence`), a multiline tagged template
 /// (`calls/tagged_template_callee_multiline_last_arg_long`) — and judged the state on a line
 /// the arguments never print on.
 #[derive(Clone, Copy)]
