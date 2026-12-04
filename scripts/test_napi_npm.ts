@@ -959,6 +959,142 @@ process.stdout.write(JSON.stringify({
 	});
 });
 
+// A caller in another realm — vitest's `vmThreads` / `vmForks` pools, any `node:vm` context —
+// loads the package graph into its own context, so every object the facade hands back must be
+// built there: the N-API addon builds its objects in the host's main realm, and only the
+// facade's copy (`read_failure`) and its own decoder stand between them and the caller. The
+// unit test in `scripts/npm_api_test.ts` drives `read_failure` with a synthetic foreign
+// object; this loads the real staged graph into a fresh context and asks the context's own
+// constructors. ESM in a context needs `vm.SourceTextModule`, behind
+// `--experimental-vm-modules`, so it runs in a child: node builtins and the `.cjs` platform
+// detection come from the child's main realm, as a vm pool links them, and every `.js` module
+// is evaluated in the context.
+const VM_REALM_PROBE = `import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const loader_dir = process.env.TSV_LOADER_DIR;
+const require = createRequire(import.meta.url);
+const context = vm.createContext({ TextDecoder, TextEncoder });
+const modules = new Map();
+const synthetic = (namespace, identifier) => {
+	const keys = Object.keys(namespace);
+	return new vm.SyntheticModule(
+		keys,
+		function () {
+			for (const key of keys) this.setExport(key, namespace[key]);
+		},
+		{ context, identifier }
+	);
+};
+const load = (file) => {
+	let module = modules.get(file);
+	if (module) return module;
+	const url = pathToFileURL(file).href;
+	module = file.endsWith('.cjs')
+		? synthetic(require(file), url)
+		: new vm.SourceTextModule(readFileSync(file, 'utf8'), {
+				context,
+				identifier: url,
+				initializeImportMeta: (meta) => {
+					meta.url = url;
+				}
+			});
+	modules.set(file, module);
+	return module;
+};
+const link = async (specifier, referrer) => {
+	if (specifier.startsWith('node:')) return synthetic({ ...(await import(specifier)) }, specifier);
+	if (!specifier.startsWith('.')) throw new Error('unexpected bare specifier ' + specifier);
+	return load(resolve(dirname(fileURLToPath(referrer.identifier)), specifier));
+};
+const entry = async (name) => {
+	const module = load(resolve(loader_dir, name));
+	await module.link(link);
+	await module.evaluate();
+	return module.namespace;
+};
+const root = await entry('index.js');
+const parse = await entry('parse.js');
+
+context.root = root;
+context.parse = parse;
+context.lone_cr = process.env.TSV_LONE_CR_SOURCE;
+const verdicts = vm.runInContext(
+	\`(() => {
+	const own = (value, seen = new Set()) => {
+		if (value === null || typeof value !== 'object' || seen.has(value)) return true;
+		seen.add(value);
+		return value instanceof Object && Object.values(value).every((v) => own(v, seen));
+	};
+	const thrown = (f) => {
+		try {
+			f();
+		} catch (error) {
+			return error;
+		}
+		return undefined;
+	};
+	const ok = (result) => result.ok === true && own(result);
+	const failed = (result) => result.ok === false && own(result);
+	return {
+		format_ok: ok(root.format_typescript('let a=1')),
+		format_parse_failure: failed(root.format_typescript('let = ;')),
+		format_refusal: failed(root.format_svelte(lone_cr)),
+		parse_ok: ok(parse.parse_typescript('let a = 1')),
+		parse_ok_svelte: ok(parse.parse_svelte('<p>{a}</p>')),
+		parse_ok_css: ok(parse.parse_css('a { color: red }')),
+		parse_failure: failed(parse.parse_typescript('let = ;')),
+		parse_locations_ok: ok(parse.parse_typescript('let a = 1', { locations: true })),
+		parse_locations_failure: failed(parse.parse_typescript('let = ;', { locations: true })),
+		strip_ok: ok(root.strip_typescript('let a: number = 1')),
+		strip_refusal: failed(root.strip_typescript('enum E {}')),
+		strip_parse_failure: failed(root.strip_typescript('let = ;')),
+		imports_ok: ok(root.parse_imports_typescript("import a from 'b'")),
+		imports_ok_svelte: ok(root.parse_imports_svelte("<script>import a from 'b'</script>")),
+		imports_failure: failed(root.parse_imports_typescript('import')),
+		source_type_error: thrown(() => root.format_typescript(42)) instanceof TypeError,
+		options_type_error: thrown(() => parse.parse_typescript('a', { locatons: true })) instanceof TypeError
+	};
+})()\`,
+	context
+);
+process.stdout.write(JSON.stringify(verdicts));
+`;
+
+describe('@fuzdev/tsv in a foreign realm (node:vm)', () => {
+	it("every facade family's results and argument errors are the caller realm's own", () => {
+		const probe = spawnSync(
+			process.execPath,
+			[
+				'--experimental-vm-modules',
+				'--no-warnings',
+				'--input-type=module',
+				'--eval',
+				VM_REALM_PROBE
+			],
+			{
+				cwd: staged,
+				encoding: 'utf-8',
+				env: {
+					...process.env,
+					TSV_LOADER_DIR: dirname(loader_path),
+					TSV_LONE_CR_SOURCE: LONE_CR_TAG_COMMENT
+				}
+			}
+		);
+		assert.equal(probe.status, 0, probe.stderr);
+		const verdicts: Record<string, boolean> = JSON.parse(probe.stdout);
+		assert.deepEqual(
+			Object.keys(verdicts).filter((name) => verdicts[name] !== true),
+			[],
+			'results built outside the caller realm'
+		);
+	});
+});
+
 // Libc detection — the one piece of the loader that decides which package to
 // resolve before anything is loaded, and the one that cannot be exercised on
 // the host that runs this suite: every question it asks is about a machine
