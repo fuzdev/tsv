@@ -257,6 +257,11 @@ impl ImplicitClose {
     }
 }
 
+/// Svelte's `svelte_element_missing_this`, raised for an absent `this` (at the element) and a
+/// valueless one (at the attribute).
+const SVELTE_ELEMENT_MISSING_THIS: &str =
+    "`<svelte:element>` must have a 'this' attribute with a value";
+
 /// What the `this` attribute of a special element bound to, if it was there at all.
 ///
 /// The two tags accept different forms — `<svelte:element>` takes either (`this="div"` and
@@ -265,10 +270,11 @@ impl ImplicitClose {
 /// always an `ExpressionTag`. One enum rather than a pair of `Option`s because the forms are
 /// mutually exclusive: a value can't be built that claims to be both.
 enum SpecialThisBinding {
-    /// Nothing bound: either no `this` was written, or the one that was is valueless
-    /// (`<svelte:element this>`). The two need no distinction — Svelte rejects both under
-    /// the one `svelte_element_missing_this`, and because the binding is taken **by index**
-    /// a valueless `this` cannot hand its position to a later one.
+    /// No `this` was written. A written but unusable one never gets here: it is rejected
+    /// where it was found, at the attribute (Svelte's `svelte_element_missing_this` for a
+    /// valueless `<svelte:element this>`, `svelte_component_invalid_this` for a
+    /// non-`{expression}` component `this`), and because the binding is taken **by index** it
+    /// cannot hand its position to a later one.
     Absent,
     /// `<svelte:element this={tag}>` / `<svelte:element this="div">`.
     Element(SpecialThis),
@@ -558,7 +564,7 @@ impl<'a> SvelteParser<'a> {
 
         // Construct the final SpecialElementKind, rejecting a `this`-less element/component
         // the way Svelte's parser does.
-        let kind = self.build_special_element_kind(tag, this, name_span)?;
+        let kind = self.build_special_element_kind(tag, this, start)?;
 
         let opening = self.finish_opening_tag()?;
 
@@ -610,24 +616,23 @@ impl<'a> SvelteParser<'a> {
     /// wrote (a spurious `this=""` / `this={null}`), and the element's zero-span placeholder
     /// literal panics when formatted (`format_string_literal_from_ast` slicing `""[1..len-1]`).
     ///
-    /// The component's *other* rejection — a `this` that is not an `{expression}` — belongs
-    /// to [`Self::parse_special_element_attributes`] instead, which is where the difference
-    /// between "no `this` at all" and "a `this` we cannot use" is still visible.
+    /// A missing `this` is reported at the element's `<` (`start`), as Svelte does. A `this`
+    /// that is written but unusable — valueless on the element, not an `{expression}` on the
+    /// component — belongs to [`Self::parse_special_element_attributes`] instead, which is
+    /// where the difference between "no `this` at all" and "a `this` we cannot use" is still
+    /// visible, and where the attribute's position is at hand.
     fn build_special_element_kind(
         &self,
         tag: SpecialElementTag,
         this: SpecialThisBinding,
-        name_span: Span,
+        start: usize,
     ) -> Result<SpecialElementKind, Error> {
         Ok(match tag {
             SpecialElementTag::SvelteElement => {
-                // A missing `this` and a valueless one are both `Absent` — Svelte reports
-                // them with the one `svelte_element_missing_this`.
+                // Only `Absent` can reach the `else`: a valueless `this` was already rejected
+                // as it was parsed.
                 let SpecialThisBinding::Element(tag) = this else {
-                    return Err(self.error_msg_at(
-                        "`<svelte:element>` must have a 'this' attribute with a value",
-                        name_span.start as usize,
-                    ));
+                    return Err(self.error_msg_at(SVELTE_ELEMENT_MISSING_THIS, start));
                 };
                 SpecialElementKind::SvelteElement { tag }
             }
@@ -635,10 +640,8 @@ impl<'a> SvelteParser<'a> {
                 // Only `Absent` can reach the `else`: a component's valueless or
                 // non-`{expression}` `this` was already rejected as it was parsed.
                 let SpecialThisBinding::Component(expression) = this else {
-                    return Err(self.error_msg_at(
-                        "`<svelte:component>` must have a 'this' attribute",
-                        name_span.start as usize,
-                    ));
+                    return Err(self
+                        .error_msg_at("`<svelte:component>` must have a 'this' attribute", start));
                 };
                 SpecialElementKind::SvelteComponent { expression }
             }
@@ -701,8 +704,8 @@ impl<'a> SvelteParser<'a> {
         let this = if tag == SpecialElementTag::SvelteElement {
             // Svelte keeps chunk[0] and warns (`svelte_element_invalid_this`) when the value
             // is not a lone `{expression}` — a Svelte 4 behaviour it preserves on purpose. A
-            // valueless `this` is the one it rejects, which it leaves to
-            // [`Self::build_special_element_kind`].
+            // valueless `this` is the one it rejects, at the attribute
+            // (`svelte_element_missing_this` with the attribute as its node).
             match value.and_then(<[_]>::first) {
                 // Keep the whole tag, not just its expression: the `{…}` span is where the
                 // printer looks for comments.
@@ -715,7 +718,11 @@ impl<'a> SvelteParser<'a> {
                 Some(&AttributeValue::Text(t)) => {
                     SpecialThisBinding::Element(SpecialThis::Plain(t))
                 }
-                None => SpecialThisBinding::Absent,
+                None => {
+                    return Err(
+                        self.error_msg_at(SVELTE_ELEMENT_MISSING_THIS, attribute_start as usize)
+                    );
+                }
             }
         } else {
             // `<svelte:component>`, the only other tag `takes_this` admits. Svelte's
