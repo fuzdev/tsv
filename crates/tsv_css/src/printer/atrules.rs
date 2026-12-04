@@ -189,7 +189,7 @@ impl<'a> Printer<'a> {
         // and emitting that verbatim would inject it into the output (content loss on
         // reparse). `lowercase_at_rule_name` leaves an escaped (`\`) name verbatim,
         // so the escape is preserved — matching how property names / preludes emit.
-        let name_src = atrule.name_span.extract(self.source);
+        let name_src = atrule.name_span.text(self.source);
         self.write(&value_normalization::lowercase_at_rule_name(name_src));
 
         // Print prelude based on type
@@ -232,7 +232,7 @@ impl<'a> Printer<'a> {
                             // Normalize from source (comment-aware) so embedded comments and
                             // their spacing survive (`screen /* c */ and (...)`).
                             let normalized = value_normalization::normalize_css_whitespace(
-                                value_span.extract(self.source),
+                                value_span.text(self.source),
                             );
                             // The whole media condition routes here, not only a wrappable one:
                             // this is the single place the prelude's value normalization runs,
@@ -1167,7 +1167,7 @@ impl<'a> Printer<'a> {
 
                 // Empty limit parens (`to ()`) have no break of their own, so the root's
                 // line runs on through the tail.
-                let limit_paren = limit.clause.paren.extract(self.source);
+                let limit_paren = limit.clause.paren.text(self.source);
                 let limit_is_empty = limit_paren[1..limit_paren.len() - 1]
                     .bytes()
                     .all(|b| b.is_ascii_whitespace());
@@ -1229,7 +1229,7 @@ impl<'a> Printer<'a> {
 
         let d = self.d();
         let mut parts = DocBuf::new();
-        parts.push(d.text_pooled(name.extract(self.source)));
+        parts.push(d.text_pooled(name.text(self.source)));
         // The name→list gap is this prelude's to claim, as a pseudo-argument's `(` claims its
         // list's lead: the list's first selector is not told the name bounds it, so its own
         // backward scan would reach into the NAME, which a run glued to it is part of, and

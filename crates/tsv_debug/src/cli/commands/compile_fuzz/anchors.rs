@@ -151,10 +151,10 @@ impl Anchors {
         anchors.instance = script_slot(&root, source, ScriptContext::Default);
         anchors.module = script_slot(&root, source, ScriptContext::Module);
         if let Some(script) = &root.instance {
-            anchors.declared = declared_names(script.content.span.extract(source));
+            anchors.declared = declared_names(script.content.span.text(source));
         }
         if let Some(script) = &root.module {
-            let text = script.content.span.extract(source);
+            let text = script.content.span.text(source);
             anchors.module_declared = declared_names(text);
             anchors.module_exported = exported_names(text);
         }
@@ -231,11 +231,11 @@ impl Anchors {
             }
             FragmentNode::ExpressionTag(tag) => {
                 self.expr_interiors.push(tag.span.start + 1);
-                self.push_reads(ts.expr(tag.expression).span().extract(source));
+                self.push_reads(ts.expr(tag.expression).span().text(source));
             }
             FragmentNode::IfBlock(block) => {
                 self.wrappable.push((block.span.start, block.span.end));
-                self.push_reads(ts.expr(block.test).span().extract(source));
+                self.push_reads(ts.expr(block.test).span().text(source));
                 self.walk_fragment(sv, block.consequent, source, dropped);
                 if let Some(alternate) = &block.alternate {
                     self.walk_fragment(sv, *alternate, source, dropped);
@@ -243,10 +243,10 @@ impl Anchors {
             }
             FragmentNode::EachBlock(block) => {
                 self.wrappable.push((block.span.start, block.span.end));
-                self.push_reads(ts.expr(block.expression).span().extract(source));
+                self.push_reads(ts.expr(block.expression).span().text(source));
                 if let Some(context) = block.context
                     && let Some(gap) = first_gap(sv, block.body)
-                    && let Some(name) = plain_identifier(ts.expr(context).span().extract(source))
+                    && let Some(name) = plain_identifier(ts.expr(context).span().text(source))
                 {
                     self.block_bindings.push(BlockBinding {
                         name,
@@ -260,7 +260,7 @@ impl Anchors {
             }
             FragmentNode::AwaitBlock(block) => {
                 self.wrappable.push((block.span.start, block.span.end));
-                self.push_reads(ts.expr(block.expression).span().extract(source));
+                self.push_reads(ts.expr(block.expression).span().text(source));
                 if let Some(pending) = &block.pending {
                     self.walk_fragment(sv, *pending, source, dropped);
                 }
@@ -274,22 +274,21 @@ impl Anchors {
             }
             FragmentNode::KeyBlock(block) => {
                 self.wrappable.push((block.span.start, block.span.end));
-                self.push_reads(ts.expr(block.expression).span().extract(source));
+                self.push_reads(ts.expr(block.expression).span().text(source));
                 self.walk_fragment(sv, block.fragment, source, dropped);
             }
             FragmentNode::SnippetBlock(block) => {
-                if let Some(name) =
-                    plain_identifier(ts.expr(block.expression).span().extract(source))
+                if let Some(name) = plain_identifier(ts.expr(block.expression).span().text(source))
                 {
                     self.snippets.push((name, dropped));
                 }
                 self.walk_fragment(sv, block.body, source, dropped);
             }
             FragmentNode::HtmlTag(tag) => {
-                self.push_reads(ts.expr(tag.expression).span().extract(source));
+                self.push_reads(ts.expr(tag.expression).span().text(source));
             }
             FragmentNode::RenderTag(tag) => {
-                self.push_reads(ts.expr(tag.expression).span().extract(source));
+                self.push_reads(ts.expr(tag.expression).span().text(source));
             }
             FragmentNode::ConstTag(_)
             | FragmentNode::DeclarationTag(_)
@@ -364,7 +363,7 @@ const fn is_js_ascii_whitespace(b: u8) -> bool {
 /// enough, the string-literal `LineContinuation` guarded below.
 fn push_whitespace_runs(out: &mut Vec<u32>, source: &str, span: tsv_lang::Span) {
     let base = span.start as usize;
-    let bytes = span.extract(source).as_bytes();
+    let bytes = span.text(source).as_bytes();
     let mut i = 0usize;
     while i < bytes.len() {
         if !is_js_ascii_whitespace(bytes[i]) {
@@ -410,7 +409,7 @@ fn push_whitespace_runs(out: &mut Vec<u32>, source: &str, span: tsv_lang::Span) 
 /// here rather than fixed so the fn's reach is not read as narrower than it is.
 fn push_css_ident_ends(out: &mut Vec<u32>, source: &str, span: tsv_lang::Span) {
     let base = span.start as usize;
-    let bytes = span.extract(source).as_bytes();
+    let bytes = span.text(source).as_bytes();
     let mut i = 0usize;
     while i < bytes.len() {
         match bytes[i] {
@@ -472,7 +471,7 @@ fn script_slot(root: &ParsedSvelte, source: &str, context: ScriptContext) -> Opt
 /// text — the attribute list is an AST slice of interned names, and the tag text is
 /// both shorter to state and exactly what the oracle's own `lang === 'ts'` test sees.
 pub(super) fn script_is_ts(span: tsv_lang::Span, source: &str) -> bool {
-    let text = span.extract(source);
+    let text = span.text(source);
     let head = &text[..text.find('>').map_or(text.len(), |i| i + 1)];
     head.contains("lang=\"ts\"") || head.contains("lang='ts'")
 }

@@ -1648,7 +1648,7 @@ fn walk_each_block(block: &EachBlock, nc: &mut Nc<'_>) {
     }
     let mut index_added = Vec::new();
     if let Some(index) = block.index {
-        let index = index.extract(nc.source);
+        let index = index.text(nc.source);
         nc.shadowed.insert(index.to_string());
         // `('template' | 'static', 'const')` at the `EachBlock` visitor in
         // `phases/scope.js` — so unlike the ITEM beside it (`('each', 'const')`,

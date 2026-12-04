@@ -730,7 +730,7 @@ pub(crate) fn emit_each_block(
     let array_name = env.next_each_array_name();
     let generated_index = env.each_index_name(each.span)?;
     let index_name = match each.index {
-        Some(i) => i.extract(env.source).to_string(),
+        Some(i) => i.text(env.source).to_string(),
         None => generated_index,
     };
     check_name_free(env, &array_name)?;

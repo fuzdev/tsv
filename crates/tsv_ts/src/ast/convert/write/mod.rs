@@ -715,7 +715,7 @@ pub(super) fn write_literal_fields(w: &mut Sink<'_>, lit: &ast::Literal, ctx: &C
         ast::LiteralValue::Boolean(b) => w.bool(*b),
         ast::LiteralValue::Null => w.null(),
     }
-    let raw = lit.span.extract(ctx.source);
+    let raw = lit.span.text(ctx.source);
     if let ast::LiteralValue::String(_) = lit.value {
         raw!(w, "Literal", ",\"raw\":");
         w.string(raw);

@@ -869,8 +869,8 @@ mod payload_span_tests {
                 inline,
                 payload,
                 "{ty:?}: inline span {:?} vs payload span {:?} in {source:?}",
-                inline.extract(source),
-                payload.extract(source)
+                inline.text(source),
+                payload.text(source)
             );
         };
         match *ty {

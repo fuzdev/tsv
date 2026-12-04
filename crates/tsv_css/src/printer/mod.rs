@@ -293,7 +293,7 @@ impl<'a> Printer<'a> {
     /// value re-lex.
     #[inline(never)]
     fn has_value_comments_in_decl_scan(&self, decl: &CssDeclaration) -> bool {
-        let decl_source = decl.span.extract(self.source);
+        let decl_source = decl.span.text(self.source);
         let value_start = decl.colon_pos() + 1;
         let value_part = &decl_source[value_start..];
         // Fast path: no `/*` at all → no block comment possible.
@@ -350,7 +350,7 @@ impl<'a> Printer<'a> {
         if start >= span.end {
             return 0;
         }
-        let text = Span::new(start, span.end).extract(self.source);
+        let text = Span::new(start, span.end).text(self.source);
         let mut lexer = Lexer::at_offset(text, start as usize);
         let mut paren_depth: u32 = 0;
         let mut count = 0usize;
@@ -408,7 +408,7 @@ impl<'a> Printer<'a> {
     /// (`multi_comment_before_colon`). Spans rather than built text keeps this allocation-
     /// free, so the predicate path can ask the question as cheaply as the emit path.
     pub(crate) fn leading_value_comment_run(&self, value_span: Span) -> Option<(Span, u32)> {
-        let text = value_span.extract(self.source);
+        let text = value_span.text(self.source);
         let mut lexer = Lexer::at_offset(text, value_span.start as usize);
         let mut run_end = None;
         loop {
@@ -492,7 +492,7 @@ impl<'a> Printer<'a> {
     #[cold]
     #[inline(never)]
     pub(crate) fn respaced_leaf_doc(&self, span: Span) -> DocId {
-        match crate::escapes::respace_hex_terminators(span.extract(self.source)) {
+        match crate::escapes::respace_hex_terminators(span.text(self.source)) {
             Cow::Borrowed(_) => self.d().source_span(span, self.source),
             Cow::Owned(text) => self.d().text_pooled(&text),
         }
@@ -917,7 +917,7 @@ impl<'a> Printer<'a> {
         #[cfg(feature = "_internal_comment_check")]
         tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
 
-        self.write(span.extract(self.source));
+        self.write(span.text(self.source));
     }
 
     pub(crate) fn print_css_comment(&mut self, comment: &Comment) {

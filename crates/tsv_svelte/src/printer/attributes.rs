@@ -998,7 +998,7 @@ impl<'a> Printer<'a> {
             && !(value.has_shorthand_form()
                 && self.value_collapses_to_shorthand(
                     expr,
-                    name_span.extract(self.source),
+                    name_span.text(self.source),
                     expression_tag_span,
                 ))
         {
@@ -1052,7 +1052,7 @@ impl<'a> Printer<'a> {
     /// Build a Doc for style:prop directive
     fn build_style_directive_doc(&self, dir: &ast::StyleDirective) -> DocId {
         let d = self.d();
-        let name = dir.name_span.extract(self.source);
+        let name = dir.name_span.text(self.source);
         let mut parts = self.directive_head_parts(
             d.text("style:"),
             dir.name_span,
@@ -1727,8 +1727,8 @@ impl<'a> Printer<'a> {
         let d = self.d();
         if Self::tag_is_plain_path(self.view, tag) && super::fuses_source_spans() {
             debug_assert!(
-                tag.span.extract(self.source).starts_with('{')
-                    && tag.span.extract(self.source).ends_with('}'),
+                tag.span.text(self.source).starts_with('{')
+                    && tag.span.text(self.source).ends_with('}'),
                 "a tag one byte wider than its path on each side is that path in its braces"
             );
             return self.plain_source_span_doc(tag.span);
@@ -1889,8 +1889,8 @@ mod tests {
                 "no comment parsed from {source:?} — the case stopped exercising the rule"
             );
             for comment in root.view().ts().comments(root.comments) {
-                let whole = comment.span.extract(source);
-                let content = comment.content_span.extract(source);
+                let whole = comment.span.text(source);
+                let content = comment.content_span.text(source);
                 let rebuilt = if comment.is_block {
                     format!("/*{content}*/")
                 } else {
@@ -1935,8 +1935,8 @@ mod tests {
                     match node {
                         FragmentNode::Comment(comment) => {
                             seen += 1;
-                            let whole = comment.span.extract(source);
-                            let content = comment.content_span.extract(source);
+                            let whole = comment.span.text(source);
+                            let content = comment.content_span.text(source);
                             assert_eq!(
                                 whole,
                                 format!("<!--{content}-->"),

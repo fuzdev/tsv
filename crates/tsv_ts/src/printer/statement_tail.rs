@@ -197,7 +197,7 @@ impl<'a> Printer<'a> {
         if self.statement_terminator(stmt) == StatementTerminator::Never {
             return span.end;
         }
-        let Some(content) = span.extract(self.source).strip_suffix(';') else {
+        let Some(content) = span.text(self.source).strip_suffix(';') else {
             // ASI supplied the terminator: there is no authored `;` for content to end before.
             return span.end;
         };
@@ -357,7 +357,7 @@ impl<'a> Printer<'a> {
         if !self.statement_hands_off_terminator_gap(stmt) {
             return span.end;
         }
-        let Some(content) = span.extract(self.source).strip_suffix(';') else {
+        let Some(content) = span.text(self.source).strip_suffix(';') else {
             // ASI supplied the terminator: no authored `;`, so no trivia region to eject.
             return span.end;
         };
@@ -435,7 +435,7 @@ impl<'a> Printer<'a> {
         let mut pos = end;
         loop {
             let untrimmed = pos;
-            let before = Span::new(floor, pos).extract(self.source);
+            let before = Span::new(floor, pos).text(self.source);
             let trimmed =
                 before.trim_end_matches(|c| is_es_whitespace(c) || is_es_line_terminator(c));
             pos = floor + trimmed.len() as u32;

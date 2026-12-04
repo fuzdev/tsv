@@ -1361,7 +1361,7 @@ impl<'a> Printer<'a> {
             return self.d().text_pooled(word.extract(raw));
         };
         let span = Span::new(raw_start + word.start, raw_start + word.end);
-        debug_assert_eq!(span.extract(self.source), word.extract(raw));
+        debug_assert_eq!(span.text(self.source), word.extract(raw));
         if word.is_ascii {
             debug_assert!(
                 !word

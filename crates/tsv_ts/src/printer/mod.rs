@@ -3698,7 +3698,7 @@ impl<'a> Printer<'a> {
                 debug_assert_eq!(
                     name.plain_ascii,
                     !span
-                        .extract(self.source)
+                        .text(self.source)
                         .bytes()
                         .any(printing::is_width_relevant),
                     "`IdentName::plain_ascii` disagrees with the name's own bytes"

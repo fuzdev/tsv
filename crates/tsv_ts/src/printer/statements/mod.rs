@@ -494,7 +494,7 @@ impl<'a> Printer<'a> {
     fn build_directive_doc(&self, stmt: ast::ExpressionStatement) -> DocId {
         let d = self.d();
         let span = self.view.expr(stmt.expression).span();
-        let text = d.text_pooled(&format_directive(span.extract(self.source)));
+        let text = d.text_pooled(&format_directive(span.text(self.source)));
         self.prepend_owned_leading_comment_at(span.start, text)
     }
 

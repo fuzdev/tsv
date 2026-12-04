@@ -82,7 +82,7 @@ fn strip_one_terminator_back(s: &str) -> Option<&str> {
 /// range the freeze *covers* (what the comment ledger is told rode out), not the bytes a
 /// writer emits, so the trim belongs to the emitter rather than to the bounds.
 pub(in crate::printer) fn frozen_body_span(source: &str, content: Span) -> Span {
-    let raw = content.extract(source);
+    let raw = content.text(source);
     let rest = raw.trim_start_matches(DELIMITER_LINE_FILLER);
     let start = match strip_one_terminator_front(rest) {
         Some(after) => raw.len() - after.len(),
@@ -115,7 +115,7 @@ impl<'a> Printer<'a> {
             tsv_lang::comment_ledger::record_verbatim_range(self.source, body.start, body.end);
             // The `&'a str` field, not `self.source()` — that accessor's return borrows
             // `&self`, which the `write` calls below would conflict with.
-            let bytes = body.extract(self.source);
+            let bytes = body.text(self.source);
             self.write("\n");
             // The slice's last line owes the trailing-whitespace trim every rendered line
             // owes — the doc-path freeze gets it from its closing `hardline`, and prettier's
@@ -160,7 +160,7 @@ mod tests {
 
     /// The slice a body contributes, as the freeze emitters take it.
     fn body(raw: &str) -> &str {
-        frozen_body_span(raw, Span::new(0, raw.len() as u32)).extract(raw)
+        frozen_body_span(raw, Span::new(0, raw.len() as u32)).text(raw)
     }
 
     #[test]
@@ -182,8 +182,8 @@ mod tests {
     fn body_bounds_are_absolute_in_the_host_source() {
         let src = "<style lang=\"less\">\na\n</style>";
         let content = Span::new(19, 22);
-        assert_eq!(content.extract(src), "\na\n");
-        assert_eq!(frozen_body_span(src, content).extract(src), "a");
+        assert_eq!(content.text(src), "\na\n");
+        assert_eq!(frozen_body_span(src, content).text(src), "a");
     }
 
     #[test]

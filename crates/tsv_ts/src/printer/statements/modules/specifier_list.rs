@@ -99,7 +99,7 @@ impl<'a> Printer<'a> {
         // Only the bytes ahead of the module source can hold the braces and the `from`
         // keyword: the source string itself (`import '{} from x'`) and an attribute clause
         // after it are text the scan must never read as syntax.
-        let text = Span::new(span.start, decl.source.span.start).extract(self.source);
+        let text = Span::new(span.start, decl.source.span.start).text(self.source);
         // Find the `from` keyword, skipping comments and not matching inside an
         // identifier — so empty-brace detection isn't fooled by a `from` in a
         // comment (`import // {} from\n'a'`) or a specifier name (`fromage`).
@@ -621,7 +621,7 @@ impl<'a> Printer<'a> {
                     // One text node (`/*content*/ `; full span = the verbatim
                     // comment, delimiters included), like the lists.rs twins.
                     let mut w = d.pool_writer();
-                    w.push_str(comment.span.extract(self.source));
+                    w.push_str(comment.span.text(self.source));
                     w.push(' ');
                     let doc = w.finish_text();
                     // A comment emission that can't route through `build_comment_doc`

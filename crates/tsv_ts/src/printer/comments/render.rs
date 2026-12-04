@@ -115,7 +115,7 @@ impl<'a> Printer<'a> {
     /// rode out in tsv's output where prettier deletes it. Trimming the SPAN rather than the
     /// text keeps the emit allocation-free; the ledger still tags the comment's full span.
     fn line_comment_span(&self, comment: &ast::Comment) -> Span {
-        let text = comment.span.extract(self.source);
+        let text = comment.span.text(self.source);
         Span {
             start: comment.span.start,
             end: comment.span.start + trim_comment_end(text).len() as u32,

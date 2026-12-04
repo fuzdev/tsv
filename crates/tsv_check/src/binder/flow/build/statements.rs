@@ -739,13 +739,13 @@ impl<'a> FlowBuilder<'a> {
     fn find_active_label(&self, name: &str) -> Option<usize> {
         self.active_label_list
             .iter()
-            .rposition(|e| self.bound.spans[e.label_node_id.index()].extract(self.source) == name)
+            .rposition(|e| self.bound.spans[e.label_node_id.index()].text(self.source) == name)
     }
 
     /// The source text of a label identifier (the break/continue label name).
     fn label_text(&self, ident: &'a Identifier) -> &'a str {
         let id = self.require(addr_of(ident), NodeKind::Identifier);
-        self.bound.spans[id.index()].extract(self.source)
+        self.bound.spans[id.index()].text(self.source)
     }
 
     // --- containers -------------------------------------------------------

@@ -472,7 +472,7 @@ fn is_call_with_complex_type_arguments(call: &ast::CallExpression, printer: &Pri
     // force-broke, so the `=` broke *and* the `<…>` opened — two breaks where prettier
     // takes one, and a second fixed point (prettier's form was not tsv-stable).
     if printer.has_comments_on_page_between(type_args.span.start, type_args.span.end)
-        && type_args.span.extract(printer.source).contains('\n')
+        && type_args.span.text(printer.source).contains('\n')
     {
         return true;
     }
@@ -493,7 +493,7 @@ fn is_call_with_complex_type_arguments(call: &ast::CallExpression, printer: &Pri
     // comment reaches this build: a `<…>` with a comment on page and a newline returned
     // through the comment leg above, and one with no newline stops at the cheap gate.
     listed
-        || (type_args.span.extract(printer.source).contains('\n')
+        || (type_args.span.text(printer.source).contains('\n')
             && printer
                 .d()
                 .will_break(printer.build_type_parameter_instantiation_doc(type_args)))
@@ -839,7 +839,7 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
 
     match &expr.kind {
         // Prettier: node.type === "Identifier" && node.name.length <= threshold
-        ExpressionKind::Identifier(id) => id.span.extract(source).len() <= threshold,
+        ExpressionKind::Identifier(id) => id.span.text(source).len() <= threshold,
 
         // Prettier: isSignedNumericLiteral(node) && !hasComment(node.argument)
         // + general UnaryExpression recursion (line 471-472)
@@ -871,7 +871,7 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
         ExpressionKind::CallExpression(call) => {
             call.arguments.is_empty()
                 && matches!(&view.expr(call.callee).kind, ExpressionKind::Identifier(id)
-                    if id.span.extract(source).len() <= threshold.saturating_sub(2))
+                    if id.span.text(source).len() <= threshold.saturating_sub(2))
         }
 
         // Prettier: isLiteral(node) — numbers, booleans, null, bigint (line 483)

@@ -265,7 +265,7 @@ fn parse_atrule_body(parser: &mut CssParser<'_>, nested_in_rule: bool) -> Result
         // rules rather than falling to the verbatim raw branch below. The `--name` it
         // leads with is an `<extension-name>` (css-extensions-1), preserved as any
         // case-sensitive feature name is. Routing is printer-only: the wire prelude is
-        // `strip_css_comments(span.extract(source))` for both this arm and `Raw`, and
+        // `strip_css_comments(span.text(source))` for both this arm and `Raw`, and
         // `parse_raw_prelude_content`'s span is flag-independent.
         let (content, span) = parse_raw_prelude_content(parser, true, false)?;
         PreludeValue::Media { content, span }

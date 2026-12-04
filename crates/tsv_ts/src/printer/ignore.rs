@@ -1253,7 +1253,7 @@ impl<'a> Printer<'a> {
     /// bare `return`, `i  ++`, an arrow with a block body): their `;` is needless, not wrong.
     fn frozen_slice_is_open(&self, stmt: &ast::Statement) -> bool {
         use ast::StatementKind as K;
-        if stmt.span().extract(self.source).ends_with(';') {
+        if stmt.span().text(self.source).ends_with(';') {
             return false;
         }
         let mut stmt = stmt;

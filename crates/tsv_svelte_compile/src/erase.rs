@@ -1199,7 +1199,7 @@ impl Eraser<'_, '_> {
         let ExpressionKind::Identifier(id) = &param.kind else {
             return false;
         };
-        id.name_span().extract(self.source) == "this"
+        id.name_span().text(self.source) == "this"
     }
 
     fn function_declaration(

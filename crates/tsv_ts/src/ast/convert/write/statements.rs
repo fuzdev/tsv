@@ -80,11 +80,7 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
                 // acorn stores the raw string contents without quotes. A
                 // directive is a string-literal expression, so its slice
                 // includes both quotes (≥2 bytes).
-                let raw = ctx
-                    .view
-                    .expr(expr_stmt.expression)
-                    .span()
-                    .extract(ctx.source);
+                let raw = ctx.view.expr(expr_stmt.expression).span().text(ctx.source);
                 keyed!(w, "ExpressionStatement", ",\"directive\":");
                 w.string(&raw[1..raw.len() - 1]);
             }

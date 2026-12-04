@@ -43,18 +43,6 @@ impl Span {
         }
     }
 
-    /// The span's text in `source` — the same slice as [`Span::text`].
-    ///
-    /// # Panics
-    ///
-    /// When the span is out of bounds of `source` or not on a character boundary — a span
-    /// read against a source other than the one it was reported for, or an inverted span.
-    #[inline]
-    #[must_use]
-    pub fn extract<'a>(&self, source: &'a str) -> &'a str {
-        &source[self.start as usize..self.end as usize]
-    }
-
     /// Whether `inner` lies wholly within this span (inclusive on both ends, so a
     /// span contains itself).
     // The question every "does this comment belong to that node rather than to the gap
@@ -82,7 +70,11 @@ impl Span {
     ///
     /// When the span is out of bounds of `source` or not on a character boundary — a span
     /// read against a source other than the one it was reported for, or an inverted span.
-    #[inline]
+    // `inline(always)` is a placement pin: `text` has every caller, and LLVM outlined it from
+    // the doc renderer's text resolution (`resolve_text` in `FlatWalk::write`,
+    // `GapLineWalk::walk_one`, `DocArena::glue_walk`).
+    #[expect(clippy::inline_always)]
+    #[inline(always)]
     #[must_use]
     pub fn text(self, source: &str) -> &str {
         &source[self.range()]

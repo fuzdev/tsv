@@ -418,7 +418,7 @@ fn recurse_children(
 ) {
     match node {
         FragmentNode::Element(el) => {
-            let tag = el.name_span.extract(src).to_ascii_lowercase();
+            let tag = el.name_span.text(src).to_ascii_lowercase();
             let child_ws_sig = ws_sig || tsv_svelte::__private::preserves_whitespace(&tag);
             // The content boundary is render-free only outside `<pre>`/`<textarea>`, where
             // it is literal content and the dangle is mandatory.

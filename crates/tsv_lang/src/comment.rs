@@ -126,7 +126,7 @@ impl Comment {
     /// against (the host document for embedded `<script>`/`{expr}` comments).
     #[inline]
     pub fn content<'s>(&self, source: &'s str) -> &'s str {
-        self.content_span.extract(source)
+        self.content_span.text(source)
     }
 
     /// The comment's **wire** `value`: [`Comment::content`] with Svelte's acorn

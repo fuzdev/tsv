@@ -89,7 +89,7 @@ pub(super) fn parse_value_from_source_into(
     stores: &mut CssStores,
     out: &mut CssValue,
 ) -> Result<(), u32> {
-    let value_str = source_relative_span.extract(source);
+    let value_str = source_relative_span.text(source);
     let absolute_start = base_offset + source_relative_span.start;
 
     // A custom property's leading-comma value is unusual syntax, kept raw.

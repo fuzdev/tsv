@@ -923,7 +923,7 @@ impl<'a> Printer<'a> {
     /// slice itself is materialized only when there is a trim to run.
     fn span_leaf_doc(&self, span: Span, is_last_in_compound: bool) -> DocId {
         let kept = if is_last_in_compound {
-            let text = crate::escapes::trim_end_preserving_escape(span.extract(self.source));
+            let text = crate::escapes::trim_end_preserving_escape(span.text(self.source));
             Span {
                 start: span.start,
                 end: span.start + text.len() as u32,
@@ -978,10 +978,10 @@ impl<'a> Printer<'a> {
         let leading = namespace_span.unwrap_or(name_span).start;
         result.push_str(&self.preserved_boundary_ws(span.start, leading));
         if let Some(ns) = namespace_span {
-            result.push_str(ns.extract(self.source));
+            result.push_str(ns.text(self.source));
             result.push('|');
         }
-        result.push_str(name_span.extract(self.source));
+        result.push_str(name_span.text(self.source));
         // A matcher always brings a value (the parser reads them as one), so the two gaps
         // around it are claimed together — and SEPARATELY, each flush against the token that
         // follows it: the name→matcher run stays on its side of the `=` (`[a <NBSP>=b]`), the
@@ -1045,7 +1045,7 @@ impl<'a> Printer<'a> {
                 // never a scan for `|`, which an escaped one inside the prefix
                 // (`[a\|b|attr]`) or one in a comment's content (`[svg/* | */|attr]`)
                 // would both answer wrong.
-                result.push_str(ns.extract(self.source));
+                result.push_str(ns.text(self.source));
                 let pipe = skip_gap_trivia(self.source, ns.end, name_span.start);
                 self.push_attribute_gap(&mut result, ns.end, pipe, AttributeGap::Glued);
                 result.push('|');
@@ -1065,7 +1065,7 @@ impl<'a> Printer<'a> {
                 );
             }
         }
-        result.push_str(name_span.extract(self.source));
+        result.push_str(name_span.text(self.source));
 
         let tail_from = match (matcher, value_span) {
             (Some(m), Some(vs)) => {
@@ -1385,7 +1385,7 @@ impl<'a> Printer<'a> {
             start: span.start,
             end: name_end,
         }
-        .extract(self.source);
+        .text(self.source);
         // The sigil (`:` / `::`) and any comment glued to it are emitted verbatim; only
         // what follows is a name that can fold. Splitting here rather than trimming `:`
         // is what keeps a comment's CONTENT out of the fold (`:/* C */HOVER` must lower
@@ -1439,7 +1439,7 @@ impl<'a> Printer<'a> {
                 // non-ASCII space (`FROM<NBSP>`) is not the keyword, and a Unicode trim
                 // would both lowercase it and drop the space.
                 if self.in_keyframes {
-                    let text = crate::escapes::trim_css(span.extract(self.source));
+                    let text = crate::escapes::trim_css(span.text(self.source));
                     if text.eq_ignore_ascii_case("from") || text.eq_ignore_ascii_case("to") {
                         return d.text_pooled(&text.to_ascii_lowercase());
                     }
@@ -1530,7 +1530,7 @@ impl<'a> Printer<'a> {
                 // in the glued compound — or with the boundary run the fold carried in its
                 // place (`of_keyword_text`; `2n of<NBSP>.x` keeps its `<NBSP>`, which is
                 // the separator the author wrote and the one prettier keeps).
-                let raw = span.extract(self.source);
+                let raw = span.text(self.source);
                 match split_nth_of(raw) {
                     Some(split) => {
                         let mut w = d.pool_writer();
@@ -1562,7 +1562,7 @@ impl<'a> Printer<'a> {
                 // and they ride out inside this slice — see `tsv_lang::comment_ledger`.
                 #[cfg(feature = "_internal_comment_check")]
                 tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
-                let raw = span.extract(self.source);
+                let raw = span.text(self.source);
                 let item = crate::escapes::trim_css(raw);
                 d.text_pooled(&value_normalization::collapse_whitespace_runs(item))
             }
@@ -1651,9 +1651,8 @@ impl<'a> Printer<'a> {
                 // registered for the wire but printed here, inside the normalized text.
                 #[cfg(feature = "_internal_comment_check")]
                 tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
-                let text = value_normalization::normalize_any_value_with_comments(
-                    span.extract(self.source),
-                );
+                let text =
+                    value_normalization::normalize_any_value_with_comments(span.text(self.source));
                 self.paren_wrap(d.text_pooled(&text))
             }
             ast::PseudoClassArgs::Nth {

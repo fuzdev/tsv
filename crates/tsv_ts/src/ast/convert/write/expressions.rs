@@ -432,7 +432,7 @@ fn write_expression_full_dispatch(
             // the tape's `Literal/RegexLiteral` variant: a `regex` record, no `bigint`
             node_header!(w, "Literal" @ "Literal/RegexLiteral", expr.span, ctx);
             raw!(w, "Literal/RegexLiteral", ",\"value\":{},\"raw\":");
-            w.string(expr.span.extract(ctx.source));
+            w.string(expr.span.text(ctx.source));
             raw!(w, "Literal/RegexLiteral", ",\"regex\":{\"pattern\":");
             w.string(regex.pattern(ctx.source));
             keyed!(w, "~RegexValue", ",\"flags\":");

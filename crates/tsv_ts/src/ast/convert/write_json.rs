@@ -212,10 +212,10 @@ pub(super) fn write_number_value(w: &mut JsonWriter, n: f64) {
 fn write_literal_fields_fused(w: &mut JsonWriter, lit: &ast::Literal, ctx: &Ctx<'_>) -> bool {
     match lit.value {
         ast::LiteralValue::String(ast::StringCooked::Verbatim) => {
-            w.try_string_value_raw(lit.span.extract(ctx.source).as_bytes())
+            w.try_string_value_raw(lit.span.text(ctx.source).as_bytes())
         }
         ast::LiteralValue::Number(_) => {
-            w.try_number_value_raw(lit.span.extract(ctx.source).as_bytes())
+            w.try_number_value_raw(lit.span.text(ctx.source).as_bytes())
         }
         ast::LiteralValue::Boolean(true) => {
             w.raw(",\"value\":true,\"raw\":\"true\"");

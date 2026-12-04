@@ -356,7 +356,7 @@ fn member_key(
                 let start = bracket_start(ctx.source, lit.span.start);
                 let end = bracket_end(ctx.source, lit.span.end);
                 let span = Span::new(start, end);
-                Some((k, span.extract(ctx.source).to_string(), span))
+                Some((k, span.text(ctx.source).to_string(), span))
             }
             // A dynamic computed name is late-bound (bucket G, deferred) — skip.
             _ => None,
@@ -411,11 +411,9 @@ fn literal_key(ctx: &MemberCtx<'_>, lit: &Literal) -> Option<String> {
         // known to carry NaN. Were one to, key it on its verbatim source (like the
         // bigint arm) — `ecma_number_to_string(NaN)` would collapse every such form to
         // `"NaN"` and collide.
-        LiteralValue::Number(n) if n.get().is_nan() => {
-            Some(lit.span.extract(ctx.source).to_string())
-        }
+        LiteralValue::Number(n) if n.get().is_nan() => Some(lit.span.text(ctx.source).to_string()),
         LiteralValue::Number(n) => Some(ecma_number_to_string(n.get())),
-        LiteralValue::BigInt => Some(lit.span.extract(ctx.source).to_string()),
+        LiteralValue::BigInt => Some(lit.span.text(ctx.source).to_string()),
         LiteralValue::Boolean(_) | LiteralValue::Null => None,
     }
 }

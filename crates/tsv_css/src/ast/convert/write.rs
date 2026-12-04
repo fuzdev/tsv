@@ -446,7 +446,7 @@ fn write_comments(
         // between the delimiters it has already eaten.
         let interior = Span::new(c.span.start + 2, c.span.end - 2);
         raw!(w; open CSSComment key CSSComment.value);
-        put_string(w, interior.extract(source));
+        put_string(w, interior.text(source));
         w.span_start_end_field(positions, c.span.start, c.span.end);
         if let Some(position) = c.position {
             raw!(w; key CSSComment.position);
@@ -580,7 +580,7 @@ fn collect_prelude_comments(
         .as_ref()
         .map_or(atrule.span.end - 1, |b| b.span.start);
     let region = Span::new(start, end.max(start));
-    strip_css_comments_collecting(region.extract(source), region.start, comments);
+    strip_css_comments_collecting(region.text(source), region.start, comments);
 }
 
 /// Emits a `Block` node. A `Comment` child produces no output — it is collected
@@ -1146,7 +1146,7 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
             // here (only the dedicated `:nth-*()` path nests `S` under
             // `Nth.selector`).
             raw!(w; open Nth key Nth.value);
-            put_string(w, span.extract(ctx.source));
+            put_string(w, span.text(ctx.source));
             w.span_start_end_field(ctx.positions, span.start, span.end);
             raw!(w; close);
         }

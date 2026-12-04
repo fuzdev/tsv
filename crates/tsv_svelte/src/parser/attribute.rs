@@ -1567,7 +1567,7 @@ mod tests {
                         panic!("{source:?}: not an element");
                     };
                     let spans = modifiers(view, &view.attributes(element.attributes)[0]);
-                    let texts: Vec<&str> = spans.iter().map(|s| s.extract(&source)).collect();
+                    let texts: Vec<&str> = spans.iter().map(|s| s.text(&source)).collect();
                     assert_eq!(texts, list, "{source:?}");
                     for span in spans {
                         assert_eq!(

@@ -346,7 +346,7 @@ impl StringCooked {
     pub fn resolve<'s>(&'s self, span: Span, source: &'s str, view: AstView<'s>) -> &'s str {
         match *self {
             StringCooked::Verbatim => {
-                let raw = span.extract(source);
+                let raw = span.text(source);
                 // The string token's source slice always includes both quote
                 // delimiters (≥2 bytes), so stripping one from each end is in bounds.
                 &raw[1..raw.len() - 1]
@@ -373,7 +373,7 @@ impl Literal {
     /// The BigInt digits — the literal source minus the trailing `n`.
     #[inline]
     pub fn bigint_digits<'s>(&self, source: &'s str) -> &'s str {
-        let raw = self.span.extract(source);
+        let raw = self.span.text(source);
         &raw[..raw.len() - 1]
     }
 }

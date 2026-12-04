@@ -1136,7 +1136,7 @@ impl<'a> Printer<'a> {
     /// printer overwriting a slice it was told not to touch.
     fn format_ignore_slice_carries_gap(&self, frozen: Span) -> bool {
         frozen
-            .extract(self.source)
+            .text(self.source)
             .starts_with(crate::whitespace::is_collapsible_ws_char)
     }
 

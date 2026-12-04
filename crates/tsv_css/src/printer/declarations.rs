@@ -528,8 +528,7 @@ impl<'a> Printer<'a> {
         // braces are ordinary members once parsed.
         let value_span = decl.value.span();
         self.value_scope.whole_value_block =
-            crate::parser::is_whole_value_block(value_span.extract(self.source))
-                .then_some(value_span);
+            crate::parser::is_whole_value_block(value_span.text(self.source)).then_some(value_span);
         self.print_css_declaration_in(decl);
         self.value_scope = was_scope;
     }
@@ -549,7 +548,7 @@ impl<'a> Printer<'a> {
         // lowercase it (property names are ASCII case-insensitive; prettier
         // lowercases — custom properties and escaped/comment-bearing names are
         // preserved by `lowercase_property_name`).
-        let decl_source = decl.span.extract(self.source);
+        let decl_source = decl.span.text(self.source);
         let property_normalized = value_normalization::lowercase_property_name(
             value_normalization::extract_property_name(
                 decl_source,
@@ -711,7 +710,7 @@ impl<'a> Printer<'a> {
     /// One spelling for the span-based emitters (`write_broken_value_head`,
     /// `print_decl_progid_opaque`); the text-path twins join their already-split words.
     fn write_hoisted_run(&mut self, run: Span) {
-        let text = value_normalization::normalize_css_whitespace(run.extract(self.source));
+        let text = value_normalization::normalize_css_whitespace(run.text(self.source));
         self.write(&text);
     }
 
@@ -782,7 +781,7 @@ impl<'a> Printer<'a> {
         // NORMALIZED text and not the author's, because normalizing shortens
         // (`1.50px` → `1.5px`): measuring the raw form wraps a value that fits, which is
         // what prettier's own group does not do — it measures the doc it printed.
-        let func_source = span.extract(self.source);
+        let func_source = span.text(self.source);
         // Named for its slice: this is the FUNCTION's own text, while the inline arm below
         // emits the whole post-colon value. The two coincide here — `extract_function_parts`
         // accepts a value as a function only when the matching `)` is its last byte, so a
@@ -803,7 +802,7 @@ impl<'a> Printer<'a> {
         self.write(": ");
         if needs_wrap {
             // Wrapped: func(\n\targ1,\n\targ2\n)
-            self.write(name_span.extract(self.source));
+            self.write(name_span.text(self.source));
             self.write("(\n");
             self.indent_level += 1;
             self.print_function_args_from_source(span, args);
@@ -966,7 +965,7 @@ impl<'a> Printer<'a> {
         // The rest of the tail is the shared walk's, so a comment around the bang
         // (`--a: !important /* c */;`) prints where the author wrote it.
         if decl.is_important()
-            && matches!(&decl.value, CssValue::Identifier { span } if crate::escapes::trim_start_css(span.extract(self.source)).is_empty())
+            && matches!(&decl.value, CssValue::Identifier { span } if crate::escapes::trim_start_css(span.text(self.source)).is_empty())
         {
             self.write_important_tail_after_separator(decl);
             self.write(";\n");
@@ -1077,7 +1076,7 @@ impl<'a> Printer<'a> {
         // A comment run is an `Identifier` member, so its text is the one thing that
         // tells it from a word.
         (from <= to && self.source.as_bytes()[from..to].contains(&b'\n'))
-            || prev.span().extract(self.source).starts_with("/*")
+            || prev.span().text(self.source).starts_with("/*")
             || !self.value_gap_is_glued(members, i - 1, ctx)
     }
 
@@ -1411,7 +1410,7 @@ impl<'a> Printer<'a> {
         if span.end_usize() > self.source.len() {
             return None;
         }
-        let raw = span.extract(self.source);
+        let raw = span.text(self.source);
         let open = raw.as_bytes().iter().position(|&b| b == b'(')?;
         raw.get(open + 1..raw.len().checked_sub(1)?)
     }

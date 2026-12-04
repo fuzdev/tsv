@@ -52,7 +52,7 @@ impl ValueOperator {
         let CssValue::Operator { span } = value else {
             return None;
         };
-        match span.extract(source).as_bytes() {
+        match span.text(source).as_bytes() {
             [b'/'] => Some(Self::Division),
             [b'*'] => Some(Self::Multiplication),
             [b'+'] => Some(Self::Addition),
@@ -62,11 +62,7 @@ impl ValueOperator {
             // one of the five above. Reading an operand rather than defaulting to a kind
             // keeps the conservative answer (an ordinary member gap) if it ever isn't.
             _ => {
-                debug_assert!(
-                    false,
-                    "a CssValue::Operator over {:?}",
-                    span.extract(source)
-                );
+                debug_assert!(false, "a CssValue::Operator over {:?}", span.text(source));
                 None
             }
         }
@@ -241,7 +237,7 @@ fn is_number_or_hex_member(value: &CssValue) -> bool {
 /// rule turns on that. A colour *function* is one, tsv having folded it into `Color`.
 fn is_func_member(value: &CssValue, source: &str) -> bool {
     match value {
-        CssValue::Function { name_span, .. } => !name_span.extract(source).is_empty(),
+        CssValue::Function { name_span, .. } => !name_span.text(source).is_empty(),
         CssValue::Color {
             color: Color::Rgb { .. } | Color::Hsl { .. },
             ..
@@ -273,7 +269,7 @@ fn is_possible_font_size(value: &CssValue, source: &str) -> bool {
     match value {
         CssValue::Dimension { .. } => true,
         CssValue::Function { name_span, .. } => {
-            let name = name_span.extract(source);
+            let name = name_span.text(source);
             ["var", "calc", "min", "max", "clamp"]
                 .iter()
                 .any(|kw| name.eq_ignore_ascii_case(kw))
@@ -299,7 +295,7 @@ fn is_plain_operand(value: &CssValue) -> bool {
 /// the run splitter emits, which postcss also carries as `value-word` nodes keyed on
 /// their text (`isLeftCurlyBraceNode`, `isRightCurlyBraceNode`, the empty `atword`)?
 fn is_word_spelled(value: &CssValue, source: &str, text: &str) -> bool {
-    matches!(value, CssValue::Identifier { span } if span.extract(source) == text)
+    matches!(value, CssValue::Identifier { span } if span.text(source) == text)
 }
 
 /// Would gluing a head operator to the member after it change what the pair LEXES AS —
@@ -380,11 +376,11 @@ impl<'a> Printer<'a> {
                 );
                 assert_eq!(
                     rendered,
-                    span.extract(source),
+                    span.text(source),
                     "a lone source-span value rendered as something other than its slice"
                 );
             }
-            self.write(span.extract(source));
+            self.write(span.text(source));
             return;
         }
         self.write_arena_doc(doc);
@@ -410,11 +406,11 @@ impl<'a> Printer<'a> {
     fn plain_span_doc(&self, span: Span) -> DocId {
         debug_assert!(
             !span
-                .extract(self.source)
+                .text(self.source)
                 .bytes()
                 .any(tsv_lang::printing::is_width_relevant),
             "a CSS leaf claimed plain holds a width-relevant byte: {:?}",
-            span.extract(self.source)
+            span.text(self.source)
         );
         self.d().source_span_plain(span)
     }
@@ -502,7 +498,7 @@ impl<'a> Printer<'a> {
         let d = self.d();
         // The identifier text is recovered from source (escapes preserved verbatim).
         if span.end_usize() <= self.source.len() {
-            let raw = span.extract(self.source);
+            let raw = span.text(self.source);
             if !raw.is_empty() {
                 // The verbatim case first, asked of the document's word: a value holding no
                 // byte the normalizer acts on — the overwhelmingly-common single-token
@@ -546,7 +542,7 @@ impl<'a> Printer<'a> {
     /// span is unavailable.
     fn build_string_doc(&self, content: StringCooked, span: Span) -> DocId {
         if span.end_usize() <= self.source.len() {
-            let raw = span.extract(self.source);
+            let raw = span.text(self.source);
             // The span covers the full literal including quotes (see
             // `parse_string_literal`); strip them and re-emit with quote normalization.
             // The original quote is the first byte of the span (recovered from source,
@@ -582,7 +578,7 @@ impl<'a> Printer<'a> {
     /// (`px`, `rem`, `%`), in line rather than through `DocArena::source_span`'s
     /// outlined measure.
     fn build_dimension_doc(&self, span: Span) -> DocId {
-        let raw = span.extract(self.source);
+        let raw = span.text(self.source);
         match value_normalization::normalize_dimension_from_source(raw) {
             Cow::Borrowed(_) => {
                 if raw.bytes().any(tsv_lang::printing::is_width_relevant) {
@@ -668,7 +664,7 @@ impl<'a> Printer<'a> {
         // `insideValueFunctionNode(path, "calc")` — an ancestor walk, not a parent test.
         let ctx = ctx.within_function(
             self.function_name_is(name_span, "calc"),
-            is_color_adjuster_function(name_span.extract(self.source)),
+            is_color_adjuster_function(name_span.text(self.source)),
         );
         // `url` is opaque whether or not its content was parsed, so it answers first and
         // in one place — the prelude path leaves `@import url(a.css)` unparsed (empty
@@ -714,7 +710,7 @@ impl<'a> Printer<'a> {
             // `None` arm here needs the pool; `trim_url_raw`'s `Borrowed` arm is the
             // document's own bytes and would take the span form directly.
             if span.end_usize() <= self.source.len() {
-                let raw = span.extract(self.source);
+                let raw = span.text(self.source);
                 return match crate::url::trim_url_raw(raw) {
                     Some(trimmed) => d.text_pooled(&trimmed),
                     None => d.text_pooled(raw),
@@ -741,7 +737,7 @@ impl<'a> Printer<'a> {
         // leaving real content behind no argument. That text is the only record of it, so it
         // stays verbatim.
         if args.is_empty() && span.end_usize() <= self.source.len() {
-            let raw = span.extract(self.source);
+            let raw = span.text(self.source);
             if let Some(interior) = function_paren_interior(raw, name_span, span)
                 && crate::escapes::trim_css(interior).is_empty()
             {
@@ -879,7 +875,7 @@ impl<'a> Printer<'a> {
     #[cold]
     #[inline(never)]
     fn escaped_function_name_is(&self, name_span: Span, kw: &[u8]) -> bool {
-        let name = name_span.extract(self.source);
+        let name = name_span.text(self.source);
         name.as_bytes().contains(&b'\\') && crate::escapes::decodes_to_ascii_ignore_case(name, kw)
     }
 
@@ -1002,7 +998,7 @@ impl<'a> Printer<'a> {
         if !crate::escapes::hex_terminator_then_gap(self.source, end) {
             return false;
         }
-        let text = next.span().extract(self.source);
+        let text = next.span().text(self.source);
         // An operator and a comment are members of their own whatever stands ahead of them.
         let is_word = !matches!(next, CssValue::Operator { .. }) && !text.starts_with("/*");
         !crate::escapes::needs_no_gap(text) || (ctx.members == MemberList::CommaItem && is_word)
@@ -1181,7 +1177,7 @@ impl<'a> Printer<'a> {
         // like any other and reached the same `/*` through its own door
         // (`css/values/operators/slash_before_star_prettier_divergence`).
         let introduces_merge = !authored_glued(current, next)
-            && current_op.is_some_and(|op| operator_glue_merges(op, next.span().extract(source)));
+            && current_op.is_some_and(|op| operator_glue_merges(op, next.span().text(source)));
 
         // A `/` with nothing before it binds to what follows (prettier's
         // `!iPrevNode && isDivisionNode(iNode)`, written for `-fb-url(/abs/path/)`).

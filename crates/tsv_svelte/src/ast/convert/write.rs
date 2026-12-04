@@ -889,7 +889,7 @@ fn write_each_block(w: &mut Sink<'_>, block: &ast::EachBlock, ctx: &Ctx<'_>) {
     });
     if let Some(index) = block.index {
         keyed!(w, "EachBlock", ",\"index\":");
-        w.string(index.extract(ctx.source));
+        w.string(index.text(ctx.source));
     }
     if let Some(key) = &block.key {
         keyed!(w, "EachBlock", ",\"key\":");
@@ -1543,7 +1543,7 @@ fn write_directive_head<const E: u16>(
         let _ = node_type;
     }
     keyed!(w, @E, "\",\"name\":");
-    w.string(name_span.extract(ctx.source));
+    w.string(name_span.text(ctx.source));
     if let Some(lines) = ctx.positions.lines() {
         write_name_loc_field(w, head_span, lines);
     }
@@ -1552,8 +1552,8 @@ fn write_directive_head<const E: u16>(
 /// The `modifiers` array (each modifier's source span → a JSON string of its bytes).
 fn write_modifiers(w: &mut Sink<'_>, modifiers: &[Span], source: &str) {
     write_array(w, modifiers, |w, m| {
-        tape! { w.t_list_ref(m.extract(source).as_bytes()); }
-        json_only! { w.string(m.extract(source)); }
+        tape! { w.t_list_ref(m.text(source).as_bytes()); }
+        json_only! { w.string(m.text(source)); }
     });
 }
 
@@ -1778,7 +1778,7 @@ fn write_style_sheet(
         ctx
     );
     raw!(w, "~StyleContent", ",\"styles\":");
-    w.string(style.content_span.extract(ctx.source));
+    w.string(style.content_span.text(ctx.source));
     keyed!(w, "~StyleContent", ",\"comment\":");
     // Same `{type:"Comment", start, end, data}` shape as a fragment HTML comment.
     write_or_null(w, preceding_comment, |w, c| write_html_comment(w, c, ctx));

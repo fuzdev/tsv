@@ -1696,6 +1696,6 @@ impl<'a> Printer<'a> {
     /// Whether the source slice for `span` ends with a self-closing `/>` (for doc
     /// building). Shared by regular and special elements.
     pub(super) fn span_was_self_closing(&self, span: Span) -> bool {
-        span.extract(self.source).trim_end().ends_with("/>")
+        span.text(self.source).trim_end().ends_with("/>")
     }
 }

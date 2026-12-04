@@ -286,7 +286,7 @@ pub(crate) fn attribute_value_quote_and_text(
     source: &str,
     value_span: Span,
 ) -> (Option<char>, &str) {
-    let raw = value_span.extract(source);
+    let raw = value_span.text(source);
     match raw.as_bytes().first() {
         Some(&q @ (b'\'' | b'"')) => (Some(q as char), &raw[1..raw.len() - 1]),
         _ => (None, raw),
@@ -491,7 +491,7 @@ impl CssDeclaration {
         self.important_end.is_some()
     }
 
-    /// Byte offset of the `property : value` colon **within `span.extract(source)`**
+    /// Byte offset of the `property : value` colon **within `span.text(source)`**
     /// (equivalently `ctx.source[span.start..]`) — the absolute [`colon_offset`] rebased
     /// to the declaration slice. Every source-extracting path indexes its slice by this
     /// and finds the value at `colon_pos() + 1`; recorded at parse time, so no path
@@ -884,7 +884,7 @@ pub struct ConditionQuery {
     /// Held as one normalized text rather than a keyword list because the comments among
     /// the operators keep their authored positions (`/* c */ and` and `and /* c */` are
     /// distinct), and it is the query's **span** that makes it whole: the span reaches
-    /// past the run, so the wire prelude (`span.extract`) carries it too.
+    /// past the run, so the wire prelude (`span.text`) carries it too.
     pub trailing_operators: Option<PoolText<CssText>>,
 }
 

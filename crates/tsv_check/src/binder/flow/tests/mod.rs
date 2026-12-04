@@ -90,7 +90,7 @@ fn nodes_of_kind(bound: &BoundFile, kind: NodeKind) -> Vec<NodeId> {
 /// The `NodeId` of the identifier whose source text is exactly `text`.
 fn ident(bound: &BoundFile, source: &str, text: &str) -> NodeId {
     for (i, k) in bound.kinds.iter().enumerate() {
-        if *k == NodeKind::Identifier && bound.spans[i].extract(source) == text {
+        if *k == NodeKind::Identifier && bound.spans[i].text(source) == text {
             return NodeId::from_index(i);
         }
     }

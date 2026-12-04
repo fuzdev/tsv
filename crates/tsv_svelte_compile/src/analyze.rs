@@ -621,7 +621,7 @@ fn quasi_cooked(
     use tsv_ts::ast::TemplateCooked;
     let quasi = &view.quasis(template.quasis)[i];
     match quasi.cooked {
-        TemplateCooked::Verbatim => Some(quasi.raw_span.extract(source).to_string()),
+        TemplateCooked::Verbatim => Some(quasi.raw_span.text(source).to_string()),
         TemplateCooked::Decoded(text) => Some(view.text(text).to_string()),
         TemplateCooked::Invalid => None,
     }
@@ -645,7 +645,7 @@ fn literal_value(view: AstView<'_>, lit: &tsv_ts::ast::Literal, source: &str) ->
         LiteralValue::Boolean(b) => Ok(Evaluation::known(Value::Bool(b))),
         LiteralValue::Null => Ok(Evaluation::known(Value::Null)),
         LiteralValue::String(cooked) => {
-            let raw = lit.span.extract(source);
+            let raw = lit.span.text(source);
             let inner = &raw[1..raw.len() - 1];
             let value = match cooked {
                 StringCooked::Verbatim => inner.to_string(),

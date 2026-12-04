@@ -171,7 +171,7 @@ impl<'a> Printer<'a> {
             // every other span-identity name reaches that function and its own two-sided assert.
             debug_assert!(
                 !id.name_span()
-                    .extract(self.source)
+                    .text(self.source)
                     .bytes()
                     .any(tsv_lang::printing::is_width_relevant),
                 "`IdentName::plain_ascii` disagrees with the name's own bytes"

@@ -431,7 +431,7 @@ pub(crate) fn each_emitted_directive_name<'s>(
             }
             _ => continue,
         };
-        f(name_span.extract(source));
+        f(name_span.text(source));
     }
 }
 
@@ -553,7 +553,7 @@ pub(crate) fn each_reference_bearing_directive_name<'s>(
             }
             _ => continue,
         };
-        f(name_span.extract(source));
+        f(name_span.text(source));
     }
 }
 

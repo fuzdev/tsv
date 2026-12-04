@@ -429,7 +429,7 @@ impl<'a> Printer<'a> {
                 // way: whatever precedes c on its line is content, not a comment).
                 return true;
             }
-            if prev.span.extract(self.source).contains('\n') {
+            if prev.span.text(self.source).contains('\n') {
                 // Glued to a MULTILINE predecessor: c is on its end line, which is
                 // not the line the content ended on.
                 return false;
@@ -2273,7 +2273,7 @@ impl<'a> Printer<'a> {
         if side == InlineBlockSide::Trailing {
             w.push(' ');
         }
-        w.push_str(comment.span.extract(self.source));
+        w.push_str(comment.span.text(self.source));
         if side == InlineBlockSide::Leading {
             w.push(' ');
         }

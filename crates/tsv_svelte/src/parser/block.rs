@@ -1016,7 +1016,7 @@ impl<'a> SvelteParser<'a> {
             let idx_offset = offset + 1 + comma_ws;
             if let Some(name) = self.read_identifier(after_comma_trimmed, idx_offset)? {
                 let span = Span::new(idx_offset as u32, (idx_offset + name.len()) as u32);
-                debug_assert_eq!(span.extract(self.source), name);
+                debug_assert_eq!(span.text(self.source), name);
                 index = Some(span);
                 rest = &after_comma_trimmed[name.len()..];
                 rest_offset = idx_offset + name.len();
@@ -2175,7 +2175,7 @@ mod tests {
             else {
                 panic!("{source:?}: not an each block");
             };
-            assert_eq!(block.index.map(|s| s.extract(source)), index, "{source:?}");
+            assert_eq!(block.index.map(|s| s.text(source)), index, "{source:?}");
         }
     }
 }

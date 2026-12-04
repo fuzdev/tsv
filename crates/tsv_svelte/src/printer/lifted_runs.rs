@@ -249,7 +249,7 @@ impl RangeSeam {
     /// The seam's text.
     pub(super) fn text<'s>(&self, source: &'s str) -> &'s str {
         match self {
-            Self::Kept(span) => span.extract(source),
+            Self::Kept(span) => span.text(source),
             Self::Space => " ",
             Self::Glued => "",
         }
@@ -300,16 +300,16 @@ pub(super) fn range_cuts(source: &str, floor: u32, sections: &[Span]) -> SmallVe
                 RangeSeam::Kept(run)
             }
         };
-        let mut sep = Separation::of(after.extract(source), true);
+        let mut sep = Separation::of(after.text(source), true);
         let mut seam = edge_seam(after, sep);
-        let before_sep = Separation::of(before.extract(source), true);
+        let before_sep = Separation::of(before.text(source), true);
         if before_sep > sep {
             sep = before_sep;
             seam = edge_seam(before, sep);
         }
         for pair in sections[i..=j].windows(2) {
             let between = Span::new(pair[0].end, pair[1].start);
-            let text = between.extract(source);
+            let text = between.text(source);
             let between_sep = Separation::of(text, false);
             if between_sep > sep {
                 sep = between_sep;
@@ -400,7 +400,7 @@ impl Printer<'_> {
             .collect();
         heads.sort_by_key(|run| run.section.slot());
         for run in heads {
-            out.push_str(run.extent.extract(source));
+            out.push_str(run.extent.text(source));
             out.push_str("\n\n");
         }
 
@@ -445,16 +445,16 @@ impl Printer<'_> {
             let last = group[group.len() - 1].extent.end;
             if group[0].between {
                 let (before, after) = ws_edges(source, cursor as u32, first, last);
-                let mut sep = Separation::of(before.extract(source), true)
-                    .max(Separation::of(after.extract(source), true));
+                let mut sep = Separation::of(before.text(source), true)
+                    .max(Separation::of(after.text(source), true));
                 for (k, run) in group.iter().enumerate() {
                     for pair in run.pieces.windows(2) {
                         let inside = Span::new(pair[0].end, pair[1].start);
-                        sep = sep.max(Separation::of(inside.extract(source), false));
+                        sep = sep.max(Separation::of(inside.text(source), false));
                     }
                     if let Some(next) = group.get(k + 1) {
                         let between = Span::new(run.extent.end, next.extent.start);
-                        sep = sep.max(Separation::of(between.extract(source), false));
+                        sep = sep.max(Separation::of(between.text(source), false));
                     }
                 }
                 template.push_str(&source[cursor..before.start as usize]);
@@ -482,7 +482,7 @@ impl Printer<'_> {
             Some(style) => {
                 out.push_str(&template);
                 out.push_str("\n\n");
-                out.push_str(style.extent.extract(source));
+                out.push_str(style.extent.text(source));
                 out.push('\n');
             }
             None => {

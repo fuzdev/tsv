@@ -135,7 +135,7 @@ fn build_class_directives_object(
     let obrace = env.b.mint("{").start;
     let mut properties: Vec<ObjectProperty> = Vec::with_capacity(class_directives.len());
     for directive in class_directives {
-        let name = directive.name_span.extract(env.source);
+        let name = directive.name_span.text(env.source);
         let key = env.b.string_literal_expr(name);
         let key_span = key.span();
         let key = env.b.push(key);
@@ -171,7 +171,7 @@ pub(crate) fn build_spread_class_object(
     let obrace = env.b.mint("{").start;
     let mut properties: Vec<ObjectProperty> = Vec::with_capacity(class_directives.len());
     for directive in class_directives {
-        let name = directive.name_span.extract(env.source).to_string();
+        let name = directive.name_span.text(env.source).to_string();
         // The oracle's same-named-identifier shorthand fork, read on the RAW node:
         // the value is the bare `b.id(directive.name)` (no transform / derived
         // rewrite), exactly like a `style:` shorthand.
@@ -308,7 +308,7 @@ fn validate_style_modifiers(
 ) -> Result<(), CompileError> {
     match env.sv.modifiers(directive.modifiers) {
         [] => Ok(()),
-        [modifier] if modifier.extract(env.source) == "important" => Ok(()),
+        [modifier] if modifier.text(env.source) == "important" => Ok(()),
         _ => Err(unsupported(Refusal::StyleDirectiveInvalidModifier)),
     }
 }
@@ -318,7 +318,7 @@ fn is_important(env: &EmitEnv<'_>, directive: &StyleDirective) -> bool {
     env.sv
         .modifiers(directive.modifiers)
         .iter()
-        .any(|modifier| modifier.extract(env.source) == "important")
+        .any(|modifier| modifier.text(env.source) == "important")
 }
 
 /// Build the base (1st) argument of a `$.attr_style(base, directives)` call from
@@ -376,7 +376,7 @@ fn build_style_property(
     env: &mut EmitEnv<'_>,
     directive: &StyleDirective,
 ) -> Result<Property, CompileError> {
-    let raw_name = directive.name_span.extract(env.source).to_string();
+    let raw_name = directive.name_span.text(env.source).to_string();
     // The oracle lowercases the property name unless it is a `--custom-property`.
     let key_name = if raw_name.starts_with("--") {
         raw_name.clone()

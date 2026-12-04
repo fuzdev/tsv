@@ -1174,7 +1174,7 @@ impl<'a> Printer<'a> {
         if !is_valid_js_identifier(content) {
             return false;
         }
-        let raw = lit.span.extract(self.source);
+        let raw = lit.span.text(self.source);
         // Strip the surrounding quotes; compare the raw inner text to the
         // decoded value. Equal ⇒ no escapes ⇒ safe to unquote.
         raw.len() >= 2 && raw[1..raw.len() - 1] == *content
@@ -1197,7 +1197,7 @@ impl<'a> Printer<'a> {
             // source slice (`string_key_unquotes` requires a valid identifier, so
             // there are no escapes) — emit that inner span verbatim, no allocation.
             let inner = Span::new(lit.span.start + 1, lit.span.end - 1);
-            debug_assert_eq!(inner.extract(self.source), content);
+            debug_assert_eq!(inner.text(self.source), content);
             d.source_span(inner, self.source)
         } else {
             self.build_string_literal_doc(lit)

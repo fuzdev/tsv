@@ -51,7 +51,7 @@ fn string_literal_prints_verbatim(literal: &ast::Literal, source: &str) -> Optio
 /// The printed text of a string literal whose quote swaps — the `None` arm of
 /// [`string_literal_prints_verbatim`], and the only path that allocates.
 fn rebuild_string_literal(literal: &ast::Literal, source: &str) -> String {
-    let raw_literal = literal.span.extract(source);
+    let raw_literal = literal.span.text(source);
     format_string_literal(
         &raw_literal[1..raw_literal.len() - 1],
         literal.string_quote(source) as char,
@@ -67,7 +67,7 @@ pub(crate) fn format_string_literal_from_ast<'s>(
     source: &'s str,
 ) -> Cow<'s, str> {
     match string_literal_prints_verbatim(literal, source) {
-        Some(_) => Cow::Borrowed(literal.span.extract(source)),
+        Some(_) => Cow::Borrowed(literal.span.text(source)),
         None => Cow::Owned(rebuild_string_literal(literal, source)),
     }
 }
@@ -307,7 +307,7 @@ impl<'a> Printer<'a> {
     /// canonical float) and allocating only when normalization rewrites it.
     /// Mirrors [`Self::build_string_literal_doc`].
     pub(in crate::printer) fn build_number_literal_doc(&self, lit: &ast::Literal) -> DocId {
-        let raw = lit.span.extract(self.source);
+        let raw = lit.span.text(self.source);
         match normalize_number_literal(raw) {
             // ⭐ A numeric literal is plain ASCII **by grammar**, so the verbatim arm
             // never measures: `NumericLiteral` admits digits, `.`, `_`, `e`/`E`, the
@@ -338,7 +338,7 @@ impl<'a> Printer<'a> {
     fn verbatim_literal_doc(&self, span: Span, plain: bool) -> DocId {
         debug_assert_eq!(
             plain,
-            !span.extract(self.source).bytes().any(is_width_relevant),
+            !span.text(self.source).bytes().any(is_width_relevant),
             "a verbatim literal's `plain` claim disagrees with its own bytes"
         );
         let d = self.d();

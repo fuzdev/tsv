@@ -692,7 +692,7 @@ impl<'a> SymbolBinder<'a> {
                 (a, a, id.name_span())
             }
             TSModuleName::Literal(lit) => {
-                let raw = lit.span.extract(self.source);
+                let raw = lit.span.text(self.source);
                 let key = self.atoms.intern(raw);
                 (key, key, lit.span)
             }

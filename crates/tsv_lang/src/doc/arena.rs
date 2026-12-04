@@ -1077,7 +1077,7 @@ fn pooled_text_width(s: &str) -> u16 {
 /// bytes of the document's end, where a word genuinely is not readable).
 /// [`next_width_relevant_in`] reads the host's word and ignores what falls past the span.
 ///
-/// ⭐ **And the width question wants BYTES, not a `&str`.** `Span::extract` is a `str`
+/// ⭐ **And the width question wants BYTES, not a `&str`.** `Span::text` is a `str`
 /// index, so it pays [`str::is_char_boundary`] at both ends — two loads and four compares
 /// the measurement never asked for — and the slice it returns is then read as
 /// `as_bytes()` anyway. The `&str` is materialized only on the cold arm, which needs it
@@ -1088,7 +1088,7 @@ fn pooled_text_width(s: &str) -> u16 {
 /// above `0x80` and so always reaches the cold arm: if `end` is not a boundary the
 /// character's lead byte lies at or after `start`, and if `start` is not a boundary it is
 /// itself a continuation byte; either way the class scan hits it and the cold arm's
-/// `span.extract` panics exactly where it always did. The one case that changes is a
+/// `span.text` panics exactly where it always did. The one case that changes is a
 /// **degenerate empty span at a non-boundary offset**, which now measures 0 instead of
 /// panicking here — and still panics at render, where `render_text` re-slices the same
 /// span out of the same document.
@@ -1128,10 +1128,10 @@ fn source_span_width(span: Span, source: &str) -> u16 {
 #[cold]
 #[inline(never)]
 fn source_span_width_cold(span: Span, source: &str, first: usize) -> u16 {
-    pooled_text_width_cold(span.extract(source), first)
+    pooled_text_width_cold(span.text(source), first)
 }
 
-/// A span outside its document, or inverted — where `span.extract`'s `str` index is
+/// A span outside its document, or inverted — where `span.text`'s `str` index is
 /// what raises the panic, before the width is ever asked for. Spelled as a delegation
 /// rather than an `unreachable!` so it stays correct if the guard above is ever
 /// loosened, and outlined so the arm never widens [`source_span_width`] past what LLVM
@@ -1140,7 +1140,7 @@ fn source_span_width_cold(span: Span, source: &str, first: usize) -> u16 {
 #[cold]
 #[inline(never)]
 fn source_span_width_invalid(span: Span, source: &str) -> u16 {
-    pooled_text_width(span.extract(source))
+    pooled_text_width(span.text(source))
 }
 
 /// The arm [`pooled_text_width`]'s scan hands a slice to once it finds a byte the
@@ -3209,7 +3209,7 @@ impl DocArena {
 
     /// Create a text doc from a verbatim source slice, resolved at render time
     /// against `source` (no `String` allocation). The doc renders byte-identically
-    /// to `text_pooled(span.extract(source))` — use it wherever a
+    /// to `text_pooled(span.text(source))` — use it wherever a
     /// printer emits an unmodified source slice (comments, template chunks,
     /// already-canonical literals). `source` is read only to precompute width
     /// (the eager [`pooled_text_width`] policy: a real width or the newline
@@ -5920,7 +5920,7 @@ impl DocArena {
     ///
     /// Through the **preserve-whitespace** render entry
     /// (`arena_print_doc_with_indent_resolved_preserve_whitespace_into`) such a doc
-    /// renders as `span.extract(source)` and nothing else, at any column, indent and
+    /// renders as `span.text(source)` and nothing else, at any column, indent and
     /// width: a lone text holds no line for the renderer to decide, and the text arm
     /// appends the resolved slice whatever the width slot says. A printer that writes
     /// each piece through that entry to a buffer of its own can therefore append the
@@ -6792,7 +6792,7 @@ mod source_span_width_tests {
 
     /// A non-empty span that splits a multi-byte character panics exactly where the `str`
     /// index always did — it always contains a byte at or above `0x80`, so it reaches the
-    /// cold arm and its `span.extract`. Both ends are graded: a split `end` (the lead
+    /// cold arm and its `span.text`. Both ends are graded: a split `end` (the lead
     /// byte is inside) and a split `start` (the start is itself a continuation byte).
     #[test]
     fn a_span_off_a_char_boundary_still_panics() {

@@ -1523,7 +1523,7 @@ mod tests {
             let this = element.kind.tag().expect("`<svelte:element>` binds `this`");
             let (got_raw, got_data) = match this {
                 SpecialThis::Plain(text) => {
-                    assert_eq!(text.span.extract(source), text.raw(source), "{source:?}");
+                    assert_eq!(text.span.text(source), text.raw(source), "{source:?}");
                     (Some(text.raw(source)), Some(text.data(source).into_owned()))
                 }
                 SpecialThis::Braced(_) => (None, None),

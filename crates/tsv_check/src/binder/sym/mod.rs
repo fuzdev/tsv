@@ -429,7 +429,7 @@ impl<'a> SymbolBinder<'a> {
             }
             // Non-string literals (numbers etc.) key on their source text.
             _ => {
-                let s = lit.span.extract(self.source);
+                let s = lit.span.text(self.source);
                 self.atoms.intern(s)
             }
         }

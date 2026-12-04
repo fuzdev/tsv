@@ -382,7 +382,7 @@ fn refuse_comment_reflushed_into_block(
         .max()
         .is_some_and(|end| {
             !Span::new(end, comment.span.start)
-                .extract(source)
+                .text(source)
                 .contains('\n')
         });
     if flushed_ahead {

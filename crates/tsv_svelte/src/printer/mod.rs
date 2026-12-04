@@ -848,7 +848,7 @@ impl<'a> Printer<'a> {
         #[cfg(feature = "_internal_comment_check")]
         tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
 
-        self.write(span.extract(self.source));
+        self.write(span.text(self.source));
     }
 
     /// A doc emitting `span` of the source **verbatim** and **layout-opaque** — the doc-side
@@ -1030,7 +1030,7 @@ impl<'a> Printer<'a> {
     pub(in crate::printer) fn plain_source_span_doc(&self, span: Span) -> DocId {
         debug_assert!(
             !span
-                .extract(self.source)
+                .text(self.source)
                 .bytes()
                 .any(tsv_lang::printing::is_width_relevant),
             "a fused span holds a byte its width depends on"
@@ -3047,6 +3047,6 @@ impl<'a> Printer<'a> {
 
         // Verbatim whole span (`<!--…-->`), not re-assembled delimiters — see
         // `build_html_comment_doc`, the doc-path twin.
-        self.write(comment.span.extract(self.source));
+        self.write(comment.span.text(self.source));
     }
 }

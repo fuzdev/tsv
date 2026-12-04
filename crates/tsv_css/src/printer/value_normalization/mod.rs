@@ -2,7 +2,7 @@
 //
 // Internal AST stores semantic data + spans. When formatting we usually format
 // semantically (normalize spacing, apply prettier rules); raw-source extraction
-// uses `span.extract(source)` directly at the callsite when needed.
+// uses `span.text(source)` directly at the callsite when needed.
 
 mod colors;
 mod numbers;

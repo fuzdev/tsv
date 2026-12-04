@@ -205,7 +205,7 @@ pub(crate) fn is_multiline_string_literal(expr: &ast::Expression, source: &str) 
     if let ast::ExpressionKind::Literal(lit) = &expr.kind
         && let ast::LiteralValue::String { .. } = &lit.value
     {
-        let raw = lit.span.extract(source);
+        let raw = lit.span.text(source);
         // Check for line continuation: backslash followed by newline
         raw.contains("\\\n") || raw.contains("\\\r")
     } else {
@@ -218,7 +218,7 @@ pub(crate) fn is_multiline_string_literal(expr: &ast::Expression, source: &str) 
 /// Detects newline immediately after opening brace: `{\n  ...}` vs `{ ... }`
 /// Used for type literals, mapped types, and other brace-delimited constructs.
 pub(crate) fn is_brace_block_multiline(source: &str, span: Span) -> bool {
-    let source_text = span.extract(source);
+    let source_text = span.text(source);
     let after_brace = source_text.strip_prefix('{').unwrap_or("");
     after_brace.starts_with('\n')
         || after_brace.starts_with("\r\n")

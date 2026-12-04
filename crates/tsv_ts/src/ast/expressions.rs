@@ -1158,7 +1158,7 @@ impl TemplateElement {
     /// The PRINTER's view — verbatim author bytes, `<CR>`s included.
     #[inline]
     pub fn raw<'s>(&self, source: &'s str) -> &'s str {
-        self.raw_span.extract(source)
+        self.raw_span.text(source)
     }
 
     /// The element's TRV — the raw text as a *value*, with `<CR>` / `<CR><LF>`
@@ -1244,13 +1244,13 @@ impl RegexLiteral {
     /// The pattern between the slashes (a verbatim sub-slice of `source`).
     #[inline]
     pub fn pattern<'s>(&self, source: &'s str) -> &'s str {
-        self.pattern_span.extract(source)
+        self.pattern_span.text(source)
     }
 
     /// The flags after the closing slash (a verbatim sub-slice of `source`).
     #[inline]
     pub fn flags<'s>(&self, source: &'s str) -> &'s str {
-        self.flags_span.extract(source)
+        self.flags_span.text(source)
     }
 }
 

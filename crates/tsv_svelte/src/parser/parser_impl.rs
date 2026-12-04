@@ -1096,7 +1096,7 @@ mod tests {
             .ts()
             .comments(parsed.comments)
             .iter()
-            .map(|comment| comment.span.extract(source).to_owned())
+            .map(|comment| comment.span.text(source).to_owned())
             .collect()
     }
 

@@ -564,7 +564,7 @@ Worked example + full design: ./docs/architecture.md §Two-AST Design.
 - **Span**: `u32` start/end (8 bytes total, 50% savings vs usize)
 - **`Token`**: `u32` start/end, a small size-pinned POD written in place on the parser's hot path (`next_token_into`); layout and the out-of-band decoded value: ./docs/architecture.md §Allocation & Memory
 - **Lexer/Parser positions**: `usize` (natural for `source[pos]` indexing)
-- **Convert at boundaries only**: `as u32` when creating Spans/`Token` fields, `as usize` when extracting; prefer `span.extract(source)` / `span.range()` over manual casts
+- **Convert at boundaries only**: `as u32` when creating Spans/`Token` fields, `as usize` when extracting; prefer `span.text(source)` / `span.range()` over manual casts
 
 ### Comment Handling: Detached Model
 

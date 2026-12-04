@@ -100,7 +100,7 @@ pub(crate) fn guard_inert_special_element(
                 }));
             }
             AttributeNode::BindDirective(d) => {
-                let name = d.name_span.extract(env.source).to_string();
+                let name = d.name_span.text(env.source).to_string();
                 // (1) the bind NAME must be in the per-kind whitelist, and (2) its
                 // TARGET must be a reassignable lvalue — the SAME two-part rule
                 // regular elements enforce (`attribute_bind::validate_inert_bind_target`
@@ -166,7 +166,7 @@ pub(crate) fn guard_inert_special_element(
 /// `on`. tsv always wraps an attribute value in an array, so the oracle's
 /// `is_expression_attribute` is exactly the single-`ExpressionTag` case here.
 fn is_event_attribute(sv: SvelteView<'_>, attr: &Attribute, source: &str) -> bool {
-    attr.name_span.extract(source).starts_with("on")
+    attr.name_span.text(source).starts_with("on")
         && matches!(
             sv.opt_attribute_values(attr.value),
             Some([AttributeValue::ExpressionTag(_)])

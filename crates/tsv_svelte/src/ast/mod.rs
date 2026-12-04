@@ -208,7 +208,7 @@ impl HtmlComment {
     /// Content between `<!--` and `-->` — a sub-slice of `source`, no allocation.
     /// `source` must be the host document the spans were recorded against.
     pub fn content<'s>(&self, source: &'s str) -> &'s str {
-        self.content_span.extract(source)
+        self.content_span.text(source)
     }
 }
 
@@ -236,7 +236,7 @@ pub struct EachBlock {
     pub expression: ExprId,
     pub context: Option<ExprId>, // Pattern (identifier or destructuring), None if no `as`
     /// The `, index` binding's name — a bare identifier, so a **verbatim** source slice,
-    /// recovered via `span.extract(source)`.
+    /// recovered via `span.text(source)`.
     pub index: Option<Span>,
     pub key: Option<EachKey>,
     pub body: Fragment,
@@ -416,12 +416,12 @@ pub struct AttachTag {
 pub struct OnDirective {
     /// Span of the directive name only (e.g. "click"). A **verbatim** source slice —
     /// HTML/Svelte attribute names are never entity-decoded — recovered via
-    /// `name_span.extract(source)`. Distinct from `head_span` below, which is the whole
+    /// `name_span.text(source)`. Distinct from `head_span` below, which is the whole
     /// directive head token ("on:click|preventDefault", prefix + name + modifiers).
     pub name_span: Span,
     pub expression: Option<ExprId>, // Handler function
     /// One span per `|modifier` after the name (`preventDefault`, `stopPropagation`, …), each a
-    /// **verbatim** source slice like `name_span`, recovered via `span.extract(source)`. The
+    /// **verbatim** source slice like `name_span`, recovered via `span.text(source)`. The
     /// `|` separators are not part of any span; an empty modifier (`on:click|`) is an empty span.
     pub modifiers: Run<Span>,
     pub span: Span,
@@ -1933,7 +1933,7 @@ impl Text {
     /// Raw text (entities preserved) — a sub-slice of `source`, no allocation.
     /// `source` must be the host document the spans were recorded against.
     pub fn raw<'s>(&self, source: &'s str) -> &'s str {
-        self.raw_span.extract(source)
+        self.raw_span.text(source)
     }
 
     /// Decoded text (`&lt;` → `<`, `&#65;` → `A`), computed lazily from `raw`.

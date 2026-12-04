@@ -534,7 +534,7 @@ pub(super) fn resolve_text<'a>(
     match text {
         DocText::Static(s, _) => s,
         DocText::Pooled(span, _) => span.slice(pool),
-        DocText::SourceSpan(span, _) | DocText::VerbatimSpan(span, _) => span.extract(
+        DocText::SourceSpan(span, _) | DocText::VerbatimSpan(span, _) => span.text(
             source.expect("SourceSpan encountered in Doc but no source provided for resolution"),
         ),
     }

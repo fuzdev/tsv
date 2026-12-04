@@ -2363,7 +2363,7 @@ none. Tail bytes fell to **16,805**, and only **72** spans in a pass sit within
 eight bytes of a document's end, where no word is readable at all.
 
 - ⭐⭐⭐ **A measure that wants bytes should not be handed a `&str`.**
-  `Span::extract` is a `str` index, so it pays `is_char_boundary` at both ends —
+  `Span::text` is a `str` index, so it pays `is_char_boundary` at both ends —
   two loads and four compares, 16 instructions — for a question that reads
   `as_bytes()` immediately afterwards. Take the `&str` on the cold arm only. The
   boundary check is not lost: a **non-empty** span that splits a multi-byte
