@@ -7,6 +7,7 @@
  */
 
 import { ok, strictEqual, throws } from 'node:assert';
+import { runInNewContext } from 'node:vm';
 import { test } from 'vitest';
 
 import {
@@ -77,4 +78,14 @@ test('any other refusal is an internal error', () => {
 test('a returned failure passes through untouched', () => {
 	const failure = { ok: false, error: { kind: 'parse' } };
 	strictEqual(parse_returning(failure), failure);
+});
+
+test('a tape built in another realm is still decoded, not handed back as the product', () => {
+	const words = [TAPE_MAGIC, TAPE_FORMAT_VERSION + 1, SHAPES_HASH, 0, 0, 0, 0, 0];
+	const foreign = runInNewContext('new Uint32Array(words)', { words }) as Uint32Array;
+	ok(!(foreign instanceof Uint32Array));
+	throws(
+		() => parse_returning(foreign),
+		(e: Error) => e.message.startsWith('tape version skew: ')
+	);
 });

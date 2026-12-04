@@ -52,7 +52,10 @@ export function create_tape_parse(parse_tape) {
 		const document = /** @type {'typescript' | 'svelte' | 'css'} */ (language);
 		engine[language] = (source, source_type, locations) => {
 			const returned = raw(source, source_type);
-			if (!(returned instanceof Uint32Array)) return returned;
+			// a tape is told from a failure without `instanceof`: the addon builds its
+			// `Uint32Array` in Node's main realm, and a caller in another (vitest's, jsdom's)
+			// holds a different `Uint32Array`
+			if (!ArrayBuffer.isView(returned)) return returned;
 			let ast;
 			try {
 				ast = decode_tape(
