@@ -11,9 +11,9 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-tsv_svelte = { workspace = true }
+tsv_svelte = { workspace = true, optional = true }
 tsv_ts = { workspace = true }
-tsv_css = { workspace = true }
+tsv_css = { workspace = true, optional = true }
 # The goal-axis macros and the format path over the per-thread doc arena, shared with
 # tsv_ffi. The workspace entry is default-features = false; the `format` feature below
 # re-enables the format path.
@@ -42,18 +42,18 @@ napi-build = { workspace = true }
 # what ships.
 default = ["format", "parse", "strip", "imports"]
 # Pulls the format path over the per-thread doc arena (`tsv_binding/format`), plus the `IgnoreStack` discovery matcher and its verdict methods.
-format = ["_internal_exports", "tsv_binding/format", "dep:tsv_ignore", "dep:tsv_discover"]
+format = ["_internal_exports", "dep:tsv_svelte", "dep:tsv_css", "tsv_binding/format", "dep:tsv_ignore", "dep:tsv_discover"]
 # The `parse_tape_<lang>` exports write the binary parse wire with each language crate's wire
 # writer — its tape copy (`_tape`) — into `tsv_binding/tape`'s parked sink; no export emits the
 # JSON wire.
-parse = ["_internal_exports", "tsv_ts/_tape", "tsv_css/_tape", "tsv_svelte/_tape", "tsv_binding/tape"]
+parse = ["_internal_exports", "dep:tsv_svelte", "dep:tsv_css", "tsv_ts/_tape", "tsv_css/_tape", "tsv_svelte/_tape", "tsv_binding/tape"]
 # The `strip_typescript` export — the type strip, `tsv_ts::strip` (the same export
 # `tsv_wasm`'s `strip` feature adds to `@fuzdev/tsv-wasm`).
 strip = ["_internal_exports"]
 # The `parse_imports_typescript` / `parse_imports_svelte` exports — `tsv_ts::parse_imports`
 # and `tsv_svelte::parse_imports`, their records written as JSON by the TypeScript crate's
 # `json` layer (the same exports `tsv_wasm`'s `imports` feature adds to `@fuzdev/tsv-wasm`).
-imports = ["_internal_exports", "tsv_ts/json"]
+imports = ["_internal_exports", "dep:tsv_svelte", "tsv_ts/json"]
 # What every export family shares — the source-type decoder and the failure an export ends
 # on — named once for the `cfg`s, rather than spelled at each as an `any` over the
 # families. On with any family; no build names it.
