@@ -26,7 +26,8 @@ Each `## Unreleased` section must be non-empty and carry a
 - **breaking** feat: in `@fuzdev/tsv` and `@fuzdev/tsv-wasm` the parse family
   (`parse_<lang>`, `reconstruct_locations`, `create_locator`, the AST and parse types) moves
   from the root to the `./parse` subpath (`@fuzdev/tsv-parse-wasm` keeps it at its root too);
-  `parse_<lang>` decodes a binary tape, a faster route to the same tree
+  `parse_<lang>` decodes a binary tape, a faster route to the same tree; in the WASM packages
+  `./parse` also carries `init`, `init_sync` and `reinstantiate`
 - **breaking** feat: the npm packages drop `parse_<lang>_json` and its types —
   `JSON.stringify(parse_<lang>(source).ast)` is the same wire; the CLI, the C FFI and the Rust
   crates keep the JSON wire
@@ -38,6 +39,22 @@ Each `## Unreleased` section must be non-empty and carry a
   with the keyword dropped
 - **breaking** fix: `<svelte:options>` is checked as Svelte's parser checks it — an unknown
   option, a value of the wrong kind or an invalid `customElement` tag name is a parse error
+- **breaking** chore: the AST types name the named-import node `ImportSpecifier`, as ESTree
+  does (`ImportDeclaration.specifiers` holds `ImportDeclarationSpecifier`); give each closed
+  vocabulary (operators, every `kind`, `importKind` / `exportKind`, `accessibility`, …) its
+  literal union; and declare one interface per Svelte element `type` (`RegularElement`,
+  `Component`, `SvelteElement`, …), so a `type` check narrows — `SpecialElement` and
+  `ElementLike` are their unions, and `Element` is gone
+- **breaking** feat: the import and export nodes take one full ESTree shape in every document:
+  `importKind` / `exportKind`, `attributes` and `phase` are always present, and a dynamic
+  `import()`'s second argument is `ImportExpression.options` (`null` when absent), not
+  `arguments`
+- **breaking** fix: the callee of an optional call with type arguments (`a.b?.<T>(x)`) is no
+  longer marked `optional: true`
+- **breaking** feat: in Rust, `Error::span()` and `StripError::span()` return `Option<Span>`
+  (`tsv_lang`'s byte range, re-exported by each language crate; `.range()` gives the old
+  value), `ByteSpan` and `Span::extract` are gone, and `strip_with_imports[_with_goal]` is
+  renamed `strip_and_parse_imports[_with_goal]`
 - **breaking** chore: the minimum supported Rust version is 1.100
 
 - feat: `tsv_ast.d.ts` types the CSS tree (`CSSRule`, `CSSAtrule`, the selector nodes, plus
@@ -54,6 +71,11 @@ Each `## Unreleased` section must be non-empty and carry a
   trees in more places; the formatter keeps more comments and blank lines where the author
   wrote them, leaves a CSS number or escape as written where rewriting it would change how
   it reads, and fixes many rare layouts
+- feat: `@fuzdev/tsv` refuses a platform package from another release at load, naming both
+  versions
+- fix: the JS `tsv` CLI exits 2 with an error line when its engine fails to load, instead of
+  1 (which `format --check` means as "would change")
+- perf: every script in the npm packages is ASCII, so `./parse` imports faster
 - feat: an internal panic in `@fuzdev/tsv`'s addon throws an `Error` whose message is
   `panic: ` and the panic's message
 - chore: the npm packages no longer list Deno as a supported runtime
