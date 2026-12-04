@@ -677,7 +677,13 @@ impl<'a> SvelteParser<'a> {
 
     /// Create "Duplicate X found" error at current position
     pub(crate) fn error_duplicate(&self, what: &str) -> Error {
-        Error::invalid_syntax(format!("Duplicate {what} found"), self.current_start())
+        self.error_duplicate_at(what, self.current_start())
+    }
+
+    /// Create "Duplicate X found" error at `position` — the repeated construct's start,
+    /// for a repeat that is only known once the whole construct has been read.
+    pub(crate) fn error_duplicate_at(&self, what: &str, position: usize) -> Error {
+        Error::invalid_syntax(format!("Duplicate {what} found"), position)
     }
 
     /// Create "Duplicate {:kw} clause found" error at current position — a block

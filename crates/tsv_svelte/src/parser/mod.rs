@@ -110,13 +110,16 @@ impl<'a> SvelteParser<'a> {
                 match script.context {
                     ScriptContext::Module => {
                         if module.is_some() {
-                            return Err(self.error_duplicate("module script"));
+                            return Err(
+                                self.error_duplicate_at("module script", script.span.start_usize())
+                            );
                         }
                         module = Some(script);
                     }
                     ScriptContext::Default => {
                         if instance.is_some() {
-                            return Err(self.error_duplicate("instance script"));
+                            return Err(self
+                                .error_duplicate_at("instance script", script.span.start_usize()));
                         }
                         instance = Some(script);
                     }
@@ -130,7 +133,7 @@ impl<'a> SvelteParser<'a> {
                 last_end = style.span.end_usize();
 
                 if css.is_some() {
-                    return Err(self.error_duplicate("style tag"));
+                    return Err(self.error_duplicate_at("style tag", style.span.start_usize()));
                 }
                 css = Some(style);
             } else {

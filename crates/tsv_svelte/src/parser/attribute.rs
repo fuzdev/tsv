@@ -565,14 +565,18 @@ impl<'a> SvelteParser<'a> {
         } else if self.check(TokenKind::String) {
             // Quoted mustache form: "{expr}" — must be exactly one ExpressionTag
             // with no text parts. The lone part is copied out and its frame discarded.
+            // Anything else is reported at the value's first byte inside the quote, where
+            // Svelte reports it (an empty value starts at the closing quote).
+            let value_start = self.current_start() + 1;
             let mark = self.parse_attribute_value()?;
             let scratch = &mut self.own.runs.attribute_value_scratch;
             if let [AttributeValue::ExpressionTag(expr_tag)] = *scratch.frame(mark) {
                 scratch.truncate(mark);
                 Ok((expr_tag.expression, expr_tag.span))
             } else {
-                Err(self.error_msg(
+                Err(self.error_msg_at(
                     "Quoted directive value must contain a single expression, e.g. \"{expr}\"",
+                    value_start,
                 ))
             }
         } else {
