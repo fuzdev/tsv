@@ -8,7 +8,7 @@
 // breaks) is wrapped in parens that HOLD it to the keyword's line, and prettier's
 // `printReturnOrThrowArgument` is the shape mirrored here.
 //
-// `yield` reaches the same helpers from `expressions/operators.rs` — it is the same
+// `yield` reaches the same helpers from `expressions/operators/await_yield.rs` — it is the same
 // production asking the same question, and answering it twice would let the two drift.
 
 use super::Printer;

@@ -1138,7 +1138,7 @@ impl<'a> Printer<'a> {
     /// separator is the comma gap's own `,` + `line`, so a clause too wide for the
     /// header breaks per operand instead of running past the print width.
     ///
-    /// ⚠️ **This is a THIRD sequence printer**, beside `operators.rs`'s
+    /// ⚠️ **This is a THIRD sequence printer**, beside `operators/sequence.rs`'s
     /// `build_sequence_doc_inner` and its line-comment twin, and it stays separate on
     /// purpose: the head's comma gaps take the DECLARATOR's comment rules
     /// ([`Printer::push_for_clause_comma_gap`], shared with a multi-declarator init) rather

@@ -7,7 +7,7 @@
 // - patterns.rs: All destructuring patterns (object, array, assignment, rest)
 // - objects.rs: Object expressions and property handling
 // - arrays.rs: Array expressions
-// - operators.rs: Unary, binary, and update expressions
+// - operators/: Unary, binary, and update expressions
 // - assignment.rs: Assignment layout engine (declarators, properties, returns)
 // - conditional.rs: Ternary/conditional expressions
 // - template_literal.rs: Template literals (both regular and tagged)

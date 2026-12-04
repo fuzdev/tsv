@@ -2676,7 +2676,7 @@ impl<'a> Printer<'a> {
     /// against prettier's relocation, `operator_trailing_block_comment_prettier_divergence`.
     ///
     /// ⚠️ **Site-specific — the name says which.** This serves binary/logical
-    /// operands only (`operators.rs`), where prettier *keeps* an own-line operand break
+    /// operands only (`operators/binary_chain.rs`), where prettier *keeps* an own-line operand break
     /// so hanging is the smaller divergence than collapsing. It is NOT a
     /// general keyword→value gate: `export default` reached for it (under its old,
     /// general-sounding name) and became the lone value gap preserving an unforced
