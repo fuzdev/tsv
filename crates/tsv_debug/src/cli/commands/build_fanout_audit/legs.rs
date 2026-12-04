@@ -74,8 +74,7 @@ const BUDGET: Budget = Budget {
 /// The most doc nodes one format may allocate, in this leg and the doc-node growth leg alike:
 /// the bound on a doc's memory whatever printer builds it (a `DocNode` is 24 bytes, so this
 /// many is under a hundred megabytes of node store). The largest doc a shape no bug is known
-/// in builds is about 52,000 nodes (a flat Svelte block run at 4,000); the largest a known
-/// bug's sweep reaches without being stopped is about 8,000 (`sibling_run_svelte_tag` at 4,000).
+/// in builds is about 52,000 nodes (a flat Svelte block run at 4,000).
 /// A real file at the corpus's densest (0.69 nodes per byte) reaches it only past 5 MB, ten times
 /// the snapshot's largest file.
 pub(super) const NODE_BUDGET: u64 = 4_000_000;
@@ -171,7 +170,7 @@ const NO_CAUSE: &str = "-";
 /// prefix, any other the whole name. A shape written for a bug is named for what it builds; a
 /// group of them shares a prefix, and any other shape that fails is listed by its full name.
 /// Each later fix removes its entries (and the ratchet's lines with them).
-const KNOWN_CAUSES: &[(&str, &str)] = &[("sibling_run_*", "sibling-run-predicates")];
+const KNOWN_CAUSES: &[(&str, &str)] = &[];
 
 fn known_cause(shape: &str) -> &'static str {
     KNOWN_CAUSES
@@ -1000,10 +999,6 @@ mod tests {
         assert!(known_family(&other, "scans", 2.0).is_none());
         // the member's own name pins nothing: every other finding on it fails as NEW
         assert_eq!(known_cause(&member.shape.name), NO_CAUSE);
-        assert_eq!(
-            known_cause("sibling_run_svelte_tag"),
-            "sibling-run-predicates"
-        );
         assert_eq!(known_cause("nonnull_member_operand"), NO_CAUSE);
     }
 }

@@ -835,7 +835,8 @@ impl<'a> Printer<'a> {
         marks.clear();
         let mut i = 0;
         while i < nodes.len() {
-            if let Some(run_end) = self.detect_root_inline_run(nodes, i) {
+            let (run_end, qualifies) = self.detect_root_inline_run(nodes, i);
+            if qualifies {
                 let run = &nodes[i..=run_end];
                 let multiline = run
                     .iter()
@@ -847,10 +848,10 @@ impl<'a> Printer<'a> {
                         }
                     }
                 }
-                i = run_end + 1;
-            } else {
-                i += 1;
             }
+            // A refused walk refuses every later start inside it too (see
+            // `detect_root_inline_run`), so the next search starts past it.
+            i = run_end + 1;
         }
     }
 
@@ -902,10 +903,15 @@ impl<'a> Printer<'a> {
     /// element, comment, `{@const}`/`{@debug}`, `{const}`/`{let}`). A content-text node
     /// bridges across the boundary (its content hugs, its own internal/edge newlines
     /// become line breaks in the multiline layout). Lone blocks and pure-inline (no control-flow)
-    /// sequences return `None`, keeping the per-node path's behavior for them.
+    /// sequences are refused, keeping the per-node path's behavior for them.
     ///
-    /// Returns `Some(end_idx)` (inclusive) for a qualifying run, else `None`.
-    fn detect_root_inline_run(&self, nodes: &[FragmentNode], start_idx: usize) -> Option<usize> {
+    /// Returns the walk's last participating index (inclusive) and whether `start_idx..=end`
+    /// is a qualifying run. A refusal holds for every later start up to that end: each walks
+    /// to the same break (the break is a fact about a node and its predecessor, not the
+    /// start) over a subset of the nodes, so it lacks whatever this walk lacked — the caller
+    /// resumes past it rather than re-walking a long adjacent run once per node (quadratic
+    /// in a root-level `{a}{b}{c}…` line).
+    fn detect_root_inline_run(&self, nodes: &[FragmentNode], start_idx: usize) -> (usize, bool) {
         let is_content_text =
             |n: &FragmentNode| matches!(n, FragmentNode::Text(t) if !t.is_collapsible_ws_only);
 
@@ -915,7 +921,7 @@ impl<'a> Printer<'a> {
             || self.is_inline_run_node(start)
             || nodes::is_control_flow_block(start))
         {
-            return None;
+            return (start_idx, false);
         }
 
         let mut last_idx = start_idx;
@@ -952,7 +958,10 @@ impl<'a> Printer<'a> {
         // Only route runs that genuinely need hugging: a control-flow block plus an
         // adjacent content-text/inline node. A lone block (`last_idx == start_idx`) or a
         // pure-inline / pure-block sequence keeps the per-node path's existing behavior.
-        (has_control_flow && has_content_or_inline && last_idx > start_idx).then_some(last_idx)
+        (
+            last_idx,
+            has_control_flow && has_content_or_inline && last_idx > start_idx,
+        )
     }
 
     /// Check if a fragment node can participate in an inline run (as start or intermediate node).
