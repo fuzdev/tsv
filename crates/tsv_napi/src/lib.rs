@@ -175,9 +175,10 @@ impl Failure {
 /// The `{ok: false, error}` result a failure is returned as, its `error` a plain object
 /// with own `kind`, `construct` (a strip refusal's alone), `message` (the report's), `frame`,
 /// `start`, `end` and `loc: {start: {line, column}, end: {line, column}}` — the span in the
-/// document's wire coordinates, shaped as a wire node's. The npm facade (`npm/api.js`) hands
-/// it to the caller as it is, so this shape is its contract, shared with `tsv_wasm` (whose
-/// setters run in this order, so the two objects' keys read alike).
+/// document's wire coordinates, shaped as a wire node's. The npm facade (`npm/api.js`'s
+/// `read_failure`) checks this shape and hands the caller a copy of it, key for key, so the
+/// shape is its contract, shared with `tsv_wasm` (whose setters run in this order, so the two
+/// objects' keys read alike).
 fn failure_result<'env>(
     env: &'env Env,
     kind: &str,

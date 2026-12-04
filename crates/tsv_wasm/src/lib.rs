@@ -217,8 +217,9 @@ fn parse_failure(e: &Error) -> Failure {
 /// The `{ok: false, error}` result a failure is returned as, its `error` a plain object
 /// with own `kind`, `construct` (a strip refusal's alone), `message` (the report's), `frame`,
 /// `start`, `end` and `loc: {start: {line, column}, end: {line, column}}` - the span in the
-/// document's wire coordinates, shaped as a wire node's. The npm facade (`npm/api.js`)
-/// hands it to the caller as it is, so this shape is its contract, shared with `tsv_napi`.
+/// document's wire coordinates, shaped as a wire node's. The npm facade (`npm/api.js`'s
+/// `read_failure`) checks this shape and hands the caller a copy of it, key for key, so the
+/// shape is its contract, shared with `tsv_napi`.
 #[cfg(feature = "_internal_exports")]
 fn failure_result(kind: &str, construct: Option<&str>, report: &tsv_ts::ErrorReport) -> JsValue {
     let error = PlainObject::new();

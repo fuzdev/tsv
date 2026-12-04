@@ -1,5 +1,5 @@
-//! Svelte formatting, and parsing to the wire JSON of Svelte's modern `parse()` — part of
-//! [tsv](https://github.com/fuzdev/tsv).
+//! Svelte formatting, import records, and parsing to the wire JSON of Svelte's modern
+//! `parse()` — part of [tsv](https://github.com/fuzdev/tsv).
 //!
 //! [`format()`] formats one component in one call; a [`Formatter`] formats many on one
 //! thread, keeping its allocations warm between calls. Each `<script>`, `<style>` and template

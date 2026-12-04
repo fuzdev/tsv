@@ -5,9 +5,9 @@
  * returns. See `locations.js` for the definition both the helper and the Rust `loc`
  * emitter (`tsv parse --locations`) implement.
  *
- * The position types are `tsv_ast.d.ts`'s, IMPORTED and never re-exported: a package's
- * `index.d.ts` star-exports both files, so a name both exported would be ambiguated away
- * (TS2308). This file ships only beside `tsv_ast.d.ts`.
+ * The position types are `tsv_ast.d.ts`'s, IMPORTED and never re-exported: a package's parse
+ * entry (`parse.d.ts`) star-exports both files, so a name both exported would be ambiguated
+ * away (TS2308). This file ships only beside `tsv_ast.d.ts`.
  */
 
 import type { Position, SourceLocation } from './tsv_ast.js';

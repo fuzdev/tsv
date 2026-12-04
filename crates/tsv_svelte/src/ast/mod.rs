@@ -997,7 +997,8 @@ impl FragmentNode {
     /// A `{#snippet}` belongs here on both counts: it declares a binding (the snippet name) and
     /// renders nothing where it is written — `<C>docs{#snippet icon()}…{/snippet}</C>` compiles
     /// byte-identically with the snippet broken onto its own line
-    /// (`../test-svelte-prettier-whitespace/hoisted-tags.md` carries the full oracle matrix).
+    /// ([conformance_prettier_svelte.md §Scope: every fragment in the language](../../../../docs/conformance_prettier_svelte.md#scope-every-fragment-in-the-language)
+    /// carries the rule and its fixtures).
     ///
     /// ⚠️ `{@debug}` is hoisted alike but is **not** a declaration: it is a transient debugging
     /// aid, so it keeps the edge *trim* the hoist also licenses rather than a line of its own.

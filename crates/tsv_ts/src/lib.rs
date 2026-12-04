@@ -1,5 +1,5 @@
-//! TypeScript and JavaScript formatting, type stripping, and parsing to acorn-typescript's
-//! wire JSON — part of [tsv](https://github.com/fuzdev/tsv).
+//! TypeScript and JavaScript formatting, type stripping, import records, and parsing to
+//! acorn-typescript's wire JSON — part of [tsv](https://github.com/fuzdev/tsv).
 //!
 //! [`format()`] formats one source in one call; a [`Formatter`] formats many on one thread,
 //! keeping its allocations warm between calls. The formatter is non-configurable: Prettier's style

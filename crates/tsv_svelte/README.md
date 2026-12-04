@@ -1,7 +1,7 @@
 # tsv_svelte
 
-Svelte formatting and parsing to the wire JSON of Svelte's modern parser (TypeScript in `<script>`,
-CSS in `<style>`) — part of [tsv](https://github.com/fuzdev/tsv)
+Svelte formatting, import records, and parsing to the wire JSON of Svelte's modern parser
+(TypeScript in `<script>`, CSS in `<style>`) — part of [tsv](https://github.com/fuzdev/tsv)
 ([tsv.fuz.dev](https://tsv.fuz.dev/)).
 
 - `format` formats one source; a `Formatter` formats many on one thread, keeping its

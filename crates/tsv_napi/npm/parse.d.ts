@@ -1,8 +1,9 @@
 /**
- * Hand-written types for `@fuzdev/tsv/parse` — `@fuzdev/tsv-wasm/parse`'s surface: the parse
- * family (re-exported from the staged `facade_parse.d.ts`), the AST types it returns (the
- * generated `tsv_ast` re-export, which lives on this entry alone), the `locations.js` helper's
- * functions and types, and the error types a failed result carries.
+ * Hand-written types for `@fuzdev/tsv/parse` — `@fuzdev/tsv-wasm/parse`'s surface less the WASM
+ * lifecycle that entry re-exports (`init`, `init_sync`, `reinstantiate`): the parse family
+ * (re-exported from the staged `facade_parse.d.ts`), the AST types it returns (the generated
+ * `tsv_ast` re-export, which lives on this entry alone), the `locations.js` helper's functions
+ * and types, and the error types a failed result carries.
  *
  * Relative specifiers carry the **`.js`** extension, as in `index.d.ts`.
  */

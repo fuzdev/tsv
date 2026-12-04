@@ -647,8 +647,8 @@ impl<'a> Printer<'a> {
     /// compiles to `a b`, exactly like the own-line form). The break is therefore render-free and
     /// the layout question is free, so tsv answers it with the declaration's own line — where
     /// authors already write declarations, and what makes a run of them read as what they are.
-    /// The full oracle matrix — every glue position × node kind, graded by `render_compare` —
-    /// is `../test-svelte-prettier-whitespace/hoisted-tags.md`.
+    /// The rule and its fixtures — every glue position × node kind — are
+    /// [conformance_prettier_svelte.md §Scope: every fragment in the language](../../../../../docs/conformance_prettier_svelte.md#scope-every-fragment-in-the-language).
     ///
     /// ⚠️ **The exception is a declaration glued to content on BOTH sides**, the one shape where
     /// the break is not render-free: `{#if c}a{@const x = 1}b{/if}` compiles to `ab` while the
