@@ -223,7 +223,7 @@ fn widened_binding_name_is_an_identifier_node() {
     }
 }
 
-/// The bug258 parser-widening hazard: a newly-admitted shape must survive
+/// The parser-widening hazard: a newly-admitted shape must survive
 /// format → reparse → format unchanged, so the printer can't corrupt what the
 /// parser just started accepting.
 #[test]

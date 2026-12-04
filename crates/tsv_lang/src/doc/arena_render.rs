@@ -1677,9 +1677,8 @@ fn render_doc_core<P: RenderPolicy>(
 /// ⚠️ **`#[inline]` is load-bearing.** LTO folded this wrapper into
 /// `render_fill_iterative` on its own until the sub-render's command stack
 /// became a parked one — the two extra calls grew the body past the threshold
-/// and it was emitted out of line, one call per fill segment. Same signature as
-/// every other case of it in this arc: `.text` moving the wrong way for the
-/// source change.
+/// and it was emitted out of line, one call per fill segment. The signature of
+/// that failure is `.text` moving the wrong way for the source change.
 #[inline]
 pub(super) fn render_single_doc(
     ctx: &RenderCtx<'_>,

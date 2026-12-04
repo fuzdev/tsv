@@ -164,8 +164,8 @@ impl BoundProgram {
 
     /// A unit's dark-carried flow product (`None` for a rejected unit or an
     /// out-of-range index) — the natural accessor for a bound program's flow
-    /// product, which the CFA type engine (P3) will consume.
-    // TODO: no consumer wires this yet — P3's CFA reads a bound program's flow
+    /// product, which a CFA type engine will consume.
+    // TODO: no consumer wires this yet — a CFA type engine reads a bound program's flow
     // here (`--dump-flow` renders via `bind_file` + `build_flow` directly, not this).
     #[must_use]
     pub fn unit_flow(&self, index: usize) -> Option<&FlowProduct> {

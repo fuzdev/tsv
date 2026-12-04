@@ -75,8 +75,8 @@ const BUDGET: Budget = Budget {
 /// the bound on a doc's memory whatever printer builds it (a `DocNode` is 24 bytes, so this
 /// many is under a hundred megabytes of node store). The largest doc a shape no bug is known
 /// in builds is about 52,000 nodes (a flat Svelte block run at 4,000); the largest a known
-/// bug's sweep reaches without being stopped is about 8,000 (K285's tag run at 4,000). A real
-/// file at the corpus's densest (0.69 nodes per byte) reaches it only past 5 MB, ten times
+/// bug's sweep reaches without being stopped is about 8,000 (`k285_svelte_tag_run` at 4,000).
+/// A real file at the corpus's densest (0.69 nodes per byte) reaches it only past 5 MB, ten times
 /// the snapshot's largest file.
 pub(super) const NODE_BUDGET: u64 = 4_000_000;
 
@@ -171,7 +171,7 @@ const NO_CAUSE: &str = "-";
 /// prefix, any other the whole name. A shape written for a bug carries its number in its
 /// name; any other shape that fails is listed by its full name. Each later fix removes its
 /// entries (and the ratchet's lines with them).
-const KNOWN_CAUSES: &[(&str, &str)] = &[("k285_*", "K285"), ("k289_*", "K289")];
+const KNOWN_CAUSES: &[(&str, &str)] = &[("k285_*", "K285")];
 
 fn known_cause(shape: &str) -> &'static str {
     KNOWN_CAUSES
@@ -649,7 +649,8 @@ pub(super) fn bug_inputs() -> Vec<Input> {
     ]
 }
 
-/// The K289 reproducer's expression, as found (no smaller form of it reproduces yet).
+/// The `k289_assign_or_nonnull_repro` shape's expression, as found (no smaller form of it
+/// reproduced).
 const K289_ASSIGN_OR_NONNULL: &str = concat!(
     "(a = (((a = (a = ((a = (a = (a = (a = ((a = ((a = ((a = (a = ((a = ((a = ((a = (a = ",
     "((((a = (a = (a = ((a = ((((((a = ((a = (a = (a = (a = (a = (a = (a = ((((a = (a = ((a = ",
@@ -958,6 +959,7 @@ mod tests {
         assert!(known_family(&other, "scans", 2.0).is_none());
         // the member's own name pins nothing: every other finding on it fails as NEW
         assert_eq!(known_cause(&member.shape.name), NO_CAUSE);
-        assert_eq!(known_cause("k289_nonnull_member_operand"), "K289");
+        assert_eq!(known_cause("k285_svelte_tag_run"), "K285");
+        assert_eq!(known_cause("k289_nonnull_member_operand"), NO_CAUSE);
     }
 }

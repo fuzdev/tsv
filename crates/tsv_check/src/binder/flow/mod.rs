@@ -82,8 +82,8 @@
 //!   gates the `QualifiedName` stamp on `IsPartOfTypeQuery` (binder.go:611). So
 //!   the omitted type-position identifier stamp (for `typeof x`) and the
 //!   `QualifiedName`-inside-`typeof` stamp are **not** dead weight — they are a
-//!   **P3 prerequisite** for typeof-query narrowing (ledgered as such), not
-//!   inert. Nothing before P3 reads them, so deferring is safe now.
+//!   **prerequisite** for the checker's typeof-query narrowing, not
+//!   inert. Nothing reads them until that narrowing exists, so deferring is safe now.
 //! - **No `Start` region for the bodiless signature/type function-likes**
 //!   (`TSFunctionType` / `TSConstructorType` / method-/call-/construct-signature)
 //!   — a corollary of not descending types.

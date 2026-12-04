@@ -23,7 +23,7 @@ struct ClusterRow {
     example_shape: String,
     /// Exact per-[`Kind`] hit tallies — the kind-composition cell. Read before slicing a
     /// cluster: an all-SWALLOW #1 has zero pinned-ratchet presence, so its yield is
-    /// silent-corruption fixes, not line retirement (slice 1's lesson, now a column).
+    /// silent-corruption fixes, not line retirement, and this column shows it up front.
     kinds: BTreeMap<Kind, usize>,
     /// The edge's boundary class — `leading` / `trailing` / `interior` (see [`edge_class`]).
     /// Boundary edges are the fused-`text()`-with-no-query territory; interior edges are the

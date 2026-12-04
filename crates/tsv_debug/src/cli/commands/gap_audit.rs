@@ -432,7 +432,7 @@ impl ExampleOrd for Example {
 ///
 /// One example gives a single Confirmed/Unconfirmed bit, which cannot tell "uniformly an
 /// instrument gap" (every example unconfirmed) from "a mixed real drop" (some confirmed) —
-/// the distinction phase 0 of the gaps arc turns on. Keeping the N *smallest* by
+/// the distinction a shape's triage turns on. Keeping the N *smallest* by
 /// [`ExampleOrd::sort_key`] samples the shape while staying bounded in memory and cheap to
 /// verify (each example is two extra formats, run once per shape — not per site). Five is
 /// enough to separate all-vs-none-vs-mixed without inflating the verify pass.

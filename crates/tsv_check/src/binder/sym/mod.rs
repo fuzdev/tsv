@@ -20,12 +20,12 @@
 //!   an exported member follows a same-name **non-exported** local, the export's
 //!   local half (full excludes) collides with the prior plain local in the
 //!   `locals` table and issues a duplicate-identifier error. Collapsing to
-//!   export-only drops that one collision, but it is sound for the **P1 family**
+//!   export-only drops that one collision, but it is sound for the **duplicate-declaration family**
 //!   because the local↔export mixing it would catch surfaces instead as the
 //!   check-time **TS2395** ("individual declarations … must be all exported or all
 //!   local"), which is out of the bind/merge family; and the functions-first pass
 //!   defuses the common function-overload cases before they reach the locals
-//!   table. It is sound for the **S4 merge** for a separate reason: the global
+//!   table. It is sound for the **global merge** for a separate reason: the global
 //!   merge folds a *script's* `file.Locals` (no dual split — scripts declare
 //!   straight into locals with full flags) and `declare global` / augmentation
 //!   *exports* (the export halves, full flags), and **never** an external module's

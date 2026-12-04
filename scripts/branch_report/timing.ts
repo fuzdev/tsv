@@ -49,7 +49,7 @@ export interface TimingOptions {
 	bench_env: Readonly<Record<string, string>>;
 }
 
-/** Sub-400-byte sources: the class the arc tracks separately. */
+/** Sub-400-byte sources: the class the report tracks separately. */
 const SMALL_FILE_LIMIT = 400;
 
 /** The median, or null for no samples, so a one-sided row reads added / removed and never NaN. */

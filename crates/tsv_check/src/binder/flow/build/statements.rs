@@ -907,7 +907,7 @@ impl<'a> FlowBuilder<'a> {
         // A **class-expression** method/accessor (never a constructor, never a
         // class-declaration member) gets the outer-flow write on the METHOD node
         // (bindPropertyOrMethodOrAccessor, binder.go:981) and becomes the body
-        // Start's subject (binder.go:1534) — the P3 narrowing hint
+        // Start's subject (binder.go:1534) — the checker's narrowing hint
         // (`IsObjectLiteralOrClassExpressionMethodOrAccessor`, utilities.go:566;
         // the object-literal half lives in `visit_object_expr_property`).
         let start_subject = if is_class_expression && !is_ctor {

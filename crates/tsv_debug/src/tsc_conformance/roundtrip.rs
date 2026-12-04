@@ -1,10 +1,10 @@
-//! The P0 round-trip self-check: parse every tsgo `.errors.txt` baseline,
+//! The round-trip self-check: parse every tsgo `.errors.txt` baseline,
 //! re-render it through [`super::render`], and byte-compare against the original.
 //!
 //! This proves the parser and the renderer in one move, with zero checker code:
 //! a 100% byte-identical pass means the recovered model is a faithful,
 //! reversible view of the baseline format. Failures are bucketed by their most
-//! salient format feature (the P0 work-list); the pass count is a two-sided
+//! salient format feature (the round-trip's work-list); the pass count is a two-sided
 //! regression pin.
 //!
 //! Scope (measured vs pin `168e7015`): every baseline is in scope. The plain
@@ -253,7 +253,7 @@ fn first_diff(original: &str, rendered: &str) -> (usize, String, String) {
 
 /// Bucket a failing baseline by its most salient format feature (priority
 /// order). This is a heuristic taxonomy — the correlate of the failure, not a
-/// proof of its cause — and doubles as the P0 work-list.
+/// proof of its cause — and doubles as the round-trip's work-list.
 fn categorize(content: &str) -> &'static str {
     if is_pretty(content) {
         // A pretty-path baseline that failed its own model/parser/renderer.

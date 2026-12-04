@@ -2040,9 +2040,9 @@ impl<'a> Printer<'a> {
     /// does, in BOTH multiline arms, so a component pair packs per width from either spelling
     /// (`inline_adjacent_component_flow`). Holding it instead — prettier's answer — gives one
     /// prose run two answers, the text-adjacent boundaries hugging while the pair splits; and
-    /// holding it in only ONE arm is the two-pass cycle `bug371` hit. A **block** component is
-    /// excluded for the same reason `next_is_inline_element` excludes block elements: it owns its
-    /// own line already.
+    /// holding it in only ONE arm is a two-pass cycle (pass 2 undoes pass 1). A **block**
+    /// component is excluded for the same reason `next_is_inline_element` excludes block
+    /// elements: it owns its own line already.
     pub(super) fn next_is_component(&self, trimmed_nodes: &[FragmentNode], i: usize) -> bool {
         matches!(trimmed_nodes.get(i + 1), Some(FragmentNode::Element(el))
             if el.kind == ast::ElementKind::Component && !self.is_block_element(el))

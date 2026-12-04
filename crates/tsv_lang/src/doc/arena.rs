@@ -3959,20 +3959,20 @@ impl DocArena {
     /// WASM bundle — the `parse` bundle is byte-identical, since it links no
     /// doc builder at all.
     ///
-    /// ⚠️ **The split is right and the reason first recorded for it was not.**
-    /// It was landed on an `instructions:u` win of −0.40…−0.50%, measured
-    /// before the static-node cache was sized against its collision draw (see
-    /// [`STATIC_CACHE_SLOTS`]) — i.e. inside a 0.4–0.6% per-exec lottery of
-    /// exactly that magnitude. Re-measured on the fixed instrument, against the
-    /// un-split spelling built four times over, the split reads **+0.108%
-    /// instructions** — the opposite sign — for **−167 KB** of `.text`. The
+    /// ⚠️ **The split stands on `.text`, not on instructions.** An
+    /// `instructions:u` win of −0.40…−0.50% measured before the static-node
+    /// cache was sized against its collision draw (see [`STATIC_CACHE_SLOTS`])
+    /// sits inside a 0.4–0.6% per-exec lottery of exactly that magnitude.
+    /// Measured on the fixed instrument, against the un-split spelling built four times
+    /// over, the split reads **+0.108% instructions** — the opposite sign — for **−167 KB**
+    /// of `.text`. The
     /// un-split body is small enough that LLVM folds it whole at the
     /// literal-array sites and constant-folds the dispatch, which is where its
     /// instructions go and why its i-cache footprint explodes. **The split
     /// stands on the 167 KB**, not on the instruction count, which reads it
     /// backwards.
     ///
-    /// ⚠️ The same re-grade also recorded **−1.29% cycles / −1.2% wall**, and
+    /// ⚠️ The same measurement also recorded **−1.29% cycles / −1.2% wall**, and
     /// that half does *not* stand: those four builds a side were perturbed by a
     /// constant in [`Self::text`]'s slot hash, which leaves code layout
     /// untouched, so both groups sampled one layout apiece and the figure is a

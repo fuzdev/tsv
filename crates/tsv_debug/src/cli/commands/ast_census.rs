@@ -1,14 +1,13 @@
 //! Per-node-kind census over a corpus — how many of each AST node a parse
 //! actually builds, and what that population costs in slot bytes.
 //!
-//! **The recurring input the perf arc has never had a tool for.** Every density
-//! trade asks the same two questions — *is this variant rare enough that boxing
-//! it is free?* and *is this container populous enough that narrowing it is
-//! worth anything?* — and every session has answered them by hand: a throwaway
-//! counter table wired into the parser's construction sites, run once, read
-//! off, and reverted. That instrument is right but unrepeatable, and the
-//! sessions before it used grep proxies (lines-containing-`;` as a statement
-//! denominator) crude enough to mis-rank a lever by 2×.
+//! **The recurring input of every density trade.** Each asks the same two
+//! questions — *is this variant rare enough that boxing it is free?* and *is
+//! this container populous enough that narrowing it is worth anything?* — and
+//! the answer is a population count. A throwaway counter table wired into the
+//! parser's construction sites gets it right but is unrepeatable, and grep
+//! proxies (lines-containing-`;` as a statement denominator) are crude enough
+//! to mis-rank a lever by 2×.
 //!
 //! The census also answers a question that has nothing to do with perf: *which
 //! node kinds does the fixture tree never exercise?* — the same query, pointed
@@ -43,7 +42,7 @@
 //!
 //! Joins each row against [`type_sizes`]' `size_of` board by
 //! name, giving `count × size` — the slot-megabyte column that ranks a density
-//! lever, and the whole table a session would otherwise build by hand. A wire
+//! lever, and the whole table one would otherwise build by hand. A wire
 //! name with no type of that name on the board (or with two, in different
 //! language crates) reports its count and leaves the byte columns blank rather
 //! than guessing.
@@ -466,8 +465,8 @@ fn print_table(
         skipped
     );
     if bytes {
-        // The board's own headline: slot bytes against source bytes. perf160
-        // read 1.37x for the containers it narrowed, and retired 80% of it.
+        // The board's own headline: slot bytes against source bytes — the ratio a
+        // narrowed container moves directly.
         let slot_bytes: usize = rows
             .iter()
             .filter_map(|r| r.size.map(|s| s * r.count))

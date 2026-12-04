@@ -233,7 +233,7 @@ impl<'a> Printer<'a> {
         // authored newline after the closing tag"); `elements/sibling_newline_after_multiline`.
         //
         // Both arms below ask it, so one run's interior does not depend on WHY its container
-        // went multiline — a hold in one arm alone is the two-pass cycle `bug371` hit.
+        // went multiline — a hold in one arm alone is a two-pass cycle (pass 2 undoes pass 1).
         let arm_hold = |child_docs: &mut DocBuf, deferred: &mut DeferredBoundary| {
             if !self.leading_boundary_glued(
                 trimmed_nodes,
