@@ -1936,7 +1936,9 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 	// it and the compact and `--locations` legs take the fallback; on a Node with that fast path
 	// only `--pretty`, which always takes the recursive path, does. So `--pretty` is graded on a
 	// shallower chain under a still smaller stack, which reaches the fallback on every Node (at
-	// the deepest tree its output is hundreds of megabytes of indent). The `--locations` leg
+	// the deepest tree its output is hundreds of megabytes of indent). That stack still leaves
+	// Node's own module bootstrap room: macOS runners need more of it than Linux, and one sized
+	// to the Linux minimum overflowed in the bootstrap, before `cli.js` ran. The `--locations` leg
 	// is byte-equal too: the decoder builds `loc` in the native wire's key order.
 	it('a tree too deep for JSON.stringify prints on the mirror as the native bin prints it', () => {
 		const chain = (terms: number) => `x = ${Array.from({ length: terms }, () => '1').join('+')};\n`;
@@ -1974,13 +1976,13 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 		});
 		assert.equal(native_located.status, 0, native_located.stderr);
 		assert.ok(located.stdout === native_located.stdout, "the --locations wire is the native bin's");
-		const shallow = ['parse', '--pretty', '--content', chain(1_500), '--parser', 'typescript'];
+		const shallow = ['parse', '--pretty', '--content', chain(3_000), '--parser', 'typescript'];
 		const pretty_native = spawnSync(native_path, shallow, {
 			encoding: 'utf-8',
 			maxBuffer: 1024 * 1024 * 1024
 		});
 		assert.equal(pretty_native.status, 0, pretty_native.stderr);
-		const pretty = mirror_at(60, shallow);
+		const pretty = mirror_at(200, shallow);
 		assert.equal(pretty.status, 0, pretty.stderr);
 		assert.ok(pretty.stdout === pretty_native.stdout, "the --pretty wire is the native bin's");
 	});
