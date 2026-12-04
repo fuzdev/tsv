@@ -8,7 +8,7 @@ High-performance Rust parser, a drop-in replacement for Svelte's modern parser (
 
 ## Releases
 
-Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make the source/doc/fixture edits and never touch `CHANGELOG.md` (including `## Unreleased` and its `<!-- bump: … -->` marker); the user stamps it at release time.
+Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make the source/doc/fixture edits and touch `CHANGELOG.md` (including `## Unreleased` and its `<!-- bump: … -->` marker) only when explicitly asked by the user; the user stamps it at release time.
 
 ## Priorities
 
