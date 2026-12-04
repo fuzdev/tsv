@@ -601,18 +601,17 @@ Things the published numbers measure that aren't quite what they look like.
 - **The `yuku-parser` rows need two corrections to be honest, and both are
   load-bearing.** yuku is payload-matched to oxc (span-only AST, same padding
   fields), so read it against `oxc-parser` / `tsv`. **Both halves of
-  that are measured, not inferred**: on a 15.7 KB TS
-  file the forced tree is 1,318 plain objects at depth 24 with **zero accessor
-  properties** anywhere — so nothing stays lazy behind `.program`, and a deep walk
-  afterwards adds no measurable time (a lazily-decoded tree would pay exactly
-  there) — and `JSON.stringify` of it is **128,567 chars against oxc's 128,570**,
-  a payload ratio of 1.000. Its JS API carries two traps `lib/yuku.ts`
+  that are measured, not inferred**: on a real TS file the forced tree is plain
+  objects with **zero accessor properties** anywhere — so nothing stays lazy behind
+  `.program`, and a deep walk afterwards adds no measurable time (a lazily-decoded
+  tree would pay exactly there) — and `JSON.stringify` of it matches oxc's length to
+  within a few characters. Its JS API carries two traps `lib/yuku.ts`
   `parse_yuku` defuses, reached by BOTH rows since one `YukuImplementation` drives
   both cores:
   - **`parse()` is LAZY.** It returns memoized getters over the binary buffer the
     Zig side produced; the JS AST decodes only when `.program` is read. Forcing it
-    costs **1.69x** (native) / **1.91x** (wasm) in the harness path — an unforced
-    row would publish that much more throughput for a tree nobody built, and
+    is a large share of the row's time in the harness path, on both cores — an
+    unforced row would publish that much more throughput for a tree nobody built, and
     wouldn't be measuring the deliverable `oxc-parser` and `tsv` produce. The
     wrapper returns `result.program`; never "simplify" that to `return result`.
   - **The parser is ERROR-TOLERANT — it never throws.** An invalid file yields an
@@ -632,7 +631,7 @@ Things the published numbers measure that aren't quite what they look like.
   — neither oxc's `.program` nor tsv's wire AST carries comments), and
   `preserveParens: true`. That last is yuku's *and* oxc's default while acorn — and
   so tsv — effectively parses with it off; measured on this corpus it is
-  immaterial (7–14 extra nodes out of ~5,600, inside the noise floor), so it is
+  immaterial (a handful of extra nodes per file, inside the noise floor), so it is
   pinned to oxc's value to keep the two span-only rows like-for-like rather than
   re-baselining oxc's committed numbers over a rounding error. Because the module
   is consumed through a cast, `init()` **asserts the pins actually land** — a
@@ -1099,11 +1098,14 @@ with nothing else wrong.
   size-compares against the format-only tsv builds.
 - **oxc-parser**: N-API binding + WASM (`binding-wasm32-wasi`).
 - **oxfmt**: N-API binding (no WASM variant).
-- **yuku-parser**: N-API binding + WASM, both parse-only artifacts — pair each
-  against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against a
-  bundle carrying the printers it would size a scope difference and read as an
+- **yuku-parser**: N-API binding + WASM, parse-only in scope (no formatter) — pair
+  each against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against
+  a bundle carrying the printers it would size a scope difference and read as an
   engine one. As for `oxc-parser` and `dprint`, that pairing is the reader's to
-  make: the emitted `vs tsv` ratio anchors every row on the full build.
+  make: the emitted `vs tsv` ratio anchors every row on the full build. ⚠ Neither
+  artifact is a parse-only *build*: both are yuku's shared core, which also carries
+  the analyzer its sibling packages run on, so even that pairing leaves a wider
+  scope on yuku's side.
 - **malva**: WASM (`dprint-plugin-malva`'s `plugin.wasm` — the package ships only
   `*.wasm`, with no JS entry and so no `getPath()` helper like `@dprint/typescript`
   has). CSS-only scope, and tsv has no CSS-only build, so pair it against

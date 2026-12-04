@@ -188,7 +188,7 @@ NOT in `check` (sidecar, built packages, or real-code corpora): `audit:corpus` (
 Three binding crates:
 
 - `tsv_ffi` (C ABI) — any FFI (Deno, Python, etc.); `libtsv_ffi.so` / `.dylib` / `.dll`
-- `tsv_wasm` (wasm-bindgen) — browser, Deno, Node; format / parse / all variants via cargo features (the three npm packages under [Publishing](#publishing))
+- `tsv_wasm` (wasm-bindgen) — browser, Node, Bun (a `deno` target for the bench's Deno row alone); format / parse / all variants via cargo features (the three npm packages under [Publishing](#publishing))
 - `tsv_napi` (napi-rs) — Node.js / Bun native addon (`libtsv_napi.*`, loaded via `process.dlopen`), built with the `napi` profile (`release` + `panic = "unwind"` → `target/napi/`; every export catches a panic, so it throws a JS `Error` whose message is `panic: <payload>`, the C FFI's text, instead of aborting the host). Its npm surface (`@fuzdev/tsv`, wasm-API-parity by contract) is in [Publishing](#publishing); tested per OS by `test:napi:npm`. See ./crates/tsv_napi/CLAUDE.md.
 
 `tsv_wasm` and `tsv_napi` carry the `strip` and `imports` features in their default sets; `tsv_ffi` has neither.

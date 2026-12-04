@@ -639,8 +639,8 @@ contract holds there:
 | N-API addon on the host's main thread | the host process's `RLIMIT_STACK` | holds at 2 MiB and up |
 | N-API addon on a `worker_threads` worker | Node's 4 MiB `stackSizeMb` default | holds |
 | FFI library | the calling thread (Deno's main thread: the process stack) | the `release` contract: holds at 2 MiB and up |
-| WASM on Node, Deno or Bun, main thread | the 1 MiB shadow stack, and the engine's own | holds, cold and tiered up |
-| WASM on a Node, Deno or Bun worker | as above, on the worker's stack | holds |
+| WASM on Node or Bun, main thread | the 1 MiB shadow stack, and the engine's own | holds, cold and tiered up |
+| WASM on a Node or Bun worker | as above, on the worker's stack | holds |
 
 Every row was measured with every shape `tests/depth_limit.rs` generates, at its deepest
 accepted depth, through the packages' API (parse with and without `locations`, format,

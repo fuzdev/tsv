@@ -4,11 +4,12 @@
 //!
 //! The tape schema every tape producer writes against and `tsv_debug`'s printer reads: the
 //! tape entries with their fields in wire order, the keyword vocabularies, the fast shapes,
-//! the byte-keyed lookup of the keys an entry carries ahead of its `type` (the transcoder
-//! builds its `type` lookup from `ENTRIES` itself, at compile time), and the name lookups a
-//! direct writer's sites ask — an entry by name, a field by key, a keyword by its text —
-//! as `const fn` matches, answered at compile time in a `const` and as a jump and a compare
-//! at run time.
+//! the name lookups a direct writer's sites ask — an entry by name, a field by key, a keyword
+//! by its text — as `const fn` matches, answered at compile time in a `const` and as a jump
+//! and a compare at run time — and, behind `_internal_tape_transcoder` (`tsv_debug`'s transcoder is
+//! their only reader), the byte-keyed lookup of the keys an entry carries ahead of its
+//! `type` and their most per entry (the transcoder builds its `type` lookup from `ENTRIES`
+//! itself, at compile time).
 
 use super::{Enc, Entry, Field, NO_AUX, NO_BIT};
 
@@ -17,6 +18,7 @@ pub const TAPE_FORMAT_VERSION: u32 = 2;
 
 /// The most keys a typed entry carries ahead of its `type`: what the transcoder holds
 /// while it reads them, before the `type` names a candidate.
+#[cfg(feature = "_internal_tape_transcoder")]
 pub const PRE_TYPE_MAX: usize = 4;
 
 /// The hash of the schema and shape list these tables were generated from.
@@ -3704,6 +3706,7 @@ pub static SHAPES: [(u16, u32); 877] = [
 ];
 
 /// The encoding of a key some typed entry carries ahead of its `type`.
+#[cfg(feature = "_internal_tape_transcoder")]
 #[must_use]
 pub fn pre_type_encoding(key: &[u8]) -> Option<Enc> {
     match key {

@@ -296,7 +296,7 @@ template, a link that re-enters the expression printer) are set so every accepte
 the 1 MiB shadow stack and a V8 main thread's own stack, cold and with its code tiered up
 under V8's default tiering —
 graded by `npm run test:depth:wasm` over every shape `tests/depth_limit.rs` generates,
-and measured on Node, Deno and Bun, main thread and worker
+and measured on Node and Bun, main thread and worker
 ([docs/cli.md §Recursion Depth](../../docs/cli.md#recursion-depth)). What still overflows is
 a host stack below those.
 

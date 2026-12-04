@@ -92,8 +92,9 @@ _internal_audits = ["_internal_swallow_check", "_internal_comment_check", "_inte
 
 [dependencies]
 tsv_cli = { path = "../tsv_cli" }
-# `_tape`: the tape's format and schema tables, which `tape_to_json` reads (`src/tape.rs`).
-tsv_lang = { workspace = true, features = ["_tape"] }
+# `_tape`: the tape's format and schema tables, which `tape_to_json` reads (`src/tape.rs`);
+# `_internal_tape_transcoder`: the pre-`type` key tables the transcoder alone reads.
+tsv_lang = { workspace = true, features = ["_tape", "_internal_tape_transcoder"] }
 tsv_svelte = { workspace = true, features = ["json", "locations", "_tape"] }
 tsv_ts = { workspace = true, features = ["json", "locations", "_tape", "_internal_debug_lex"] }
 tsv_css = { workspace = true, features = ["json", "locations", "_tape", "_internal_debug_lex"] }

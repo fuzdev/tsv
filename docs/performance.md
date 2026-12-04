@@ -883,7 +883,9 @@ measurement below. The rest of the recipe — training on the snapshot's own col
 LLVM's cost-benefit inliner off in the profile-use build — rests on one measurement,
 recorded here because the bench no longer shows a plain native row to compare against:
 
-**Measured 2026-11-05**, rustc 1.94.1, one machine (AMD Ryzen 7
+**Measured 2026-11-05 on rustc 1.94.1** — an older toolchain than the pin in
+`rust-toolchain.toml`, so the figures are that toolchain's reading of the recipe, not the
+current one's — one machine (AMD Ryzen 7
 5800X, `performance` governor, boost on, frequency unpinned), the machine's quiescence
 checked before and after (the instruction and task-clock spread of repeated pinned runs). Both binaries trained on the own collections and
 measured on the held-out third-party set; each PGO output graded byte-identical to the plain

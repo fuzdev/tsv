@@ -82,6 +82,9 @@ _tape = []
 # the C FFI, so only the worlds with a tape copy that reads literals (`tsv_ts`'s and
 # `tsv_svelte`'s `_tape`) carry them.
 _tape_literals = ["_tape", "_json"]
+# The tables only `tsv_debug`'s JSON → tape transcoder reads (`tape::shapes::PRE_TYPE_MAX`,
+# `pre_type_encoding`): no producer or binding asks them, so no shipped crate world compiles them.
+_internal_tape_transcoder = ["_tape"]
 
 # Opt-in parser allocation-demand counters for `tsv_debug ast_demand_census` (diagnostic). Off by
 # default and outside the `_internal_audits` umbrella; every call site is `#[cfg]`-removed without
