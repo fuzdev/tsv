@@ -24,23 +24,14 @@ pub struct Span {
     pub end: u32,
 }
 
+// The hidden methods are the internal trees' helpers, outside semver like every hidden
+// item (the crate doc): the public surface is the fields, `new`, `range` and `text`.
 impl Span {
     /// The span `start..end`. Nothing checks that `start <= end`: an inverted span reads
     /// as empty through [`Span::range`] and panics in [`Span::text`].
     #[must_use]
     pub const fn new(start: u32, end: u32) -> Self {
         Self { start, end }
-    }
-
-    /// The span from `start`'s start to `end`'s end — the range covering both when `start`
-    /// comes first. Nothing reorders them: with `end` ahead of `start` the result is
-    /// inverted, as [`Span::new`] describes.
-    #[must_use]
-    pub const fn combine(start: Span, end: Span) -> Self {
-        Self {
-            start: start.start,
-            end: end.end,
-        }
     }
 
     /// Whether `inner` lies wholly within this span (inclusive on both ends, so a
@@ -51,6 +42,7 @@ impl Span {
     // Spelled once here because the inclusive/exclusive choice at each end is the whole
     // content of the predicate, and five hand-written copies is five chances to pick
     // differently.
+    #[doc(hidden)]
     #[inline]
     #[must_use]
     pub const fn contains(&self, inner: Span) -> bool {
@@ -81,6 +73,7 @@ impl Span {
     }
 
     /// The start offset as a `usize`, for indexing.
+    #[doc(hidden)]
     #[inline]
     #[must_use]
     pub const fn start_usize(&self) -> usize {
@@ -88,6 +81,7 @@ impl Span {
     }
 
     /// The end offset as a `usize`, for indexing.
+    #[doc(hidden)]
     #[inline]
     #[must_use]
     pub const fn end_usize(&self) -> usize {
