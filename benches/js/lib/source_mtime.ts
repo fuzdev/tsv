@@ -62,7 +62,7 @@ const read_source = async <T>(path: string, op: () => Promise<T>): Promise<T> =>
  * today, so an edit to it stales the native artifacts too, once: a stamped build re-dates
  * its artifact, and a re-staging its copy, but a bare `cargo build` relinks nothing for it.
  */
-export const WORKSPACE_BUILD_FILES = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml'];
+const WORKSPACE_BUILD_FILES = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml'];
 
 /**
  * Newest mtime across every file under `src/`, the crate's `build.rs`, and its `Cargo.toml`,

@@ -439,7 +439,7 @@ impl<'a> Printer<'a> {
     /// in the same inline formatting context: `a<script>…</script>b` renders `ab`, and a break on
     /// either side renders a space. The block-boundary licence a block box earns does not reach
     /// it.
-    pub(super) fn is_boxless_raw_text_element(&self, node: &FragmentNode) -> bool {
+    fn is_boxless_raw_text_element(&self, node: &FragmentNode) -> bool {
         matches!(node, FragmentNode::Element(el)
             if el.facts.is_raw_text() && self.is_block_element(el))
     }

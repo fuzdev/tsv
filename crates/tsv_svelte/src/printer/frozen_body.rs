@@ -81,7 +81,7 @@ fn strip_one_terminator_back(s: &str) -> Option<&str> {
 /// The slice's own **last line** still owes [`RENDERED_LINE_TRAILING_WS`]; this returns the
 /// range the freeze *covers* (what the comment ledger is told rode out), not the bytes a
 /// writer emits, so the trim belongs to the emitter rather than to the bounds.
-pub(in crate::printer) fn frozen_body_span(source: &str, content: Span) -> Span {
+fn frozen_body_span(source: &str, content: Span) -> Span {
     let raw = content.text(source);
     let rest = raw.trim_start_matches(DELIMITER_LINE_FILLER);
     let start = match strip_one_terminator_front(rest) {

@@ -10,11 +10,11 @@
  * parse family, the AST types and the `locations.js` helper are the `./parse` entry's
  * (`parse.d.ts`), not this root's.
  *
- * Relative specifiers carry the **`.js`** extension, here and in every
- * `import(...)` below: under `moduleResolution: node16`/`nodenext` a relative
- * specifier inside a declaration file must have the runtime extension or the
- * consumer gets TS2834, and TypeScript resolves `./facade_format.js` to
- * `./facade_format.d.ts`. Same rule the wasm packages' generated declarations follow.
+ * Relative specifiers carry the **`.js`** extension: under
+ * `moduleResolution: node16`/`nodenext` a relative specifier inside a declaration file
+ * must have the runtime extension or the consumer gets TS2834, and TypeScript resolves
+ * `./facade_format.js` to `./facade_format.d.ts`. Same rule the wasm packages' generated
+ * declarations follow.
  */
 
 // The format surface is the shared facade's, declared once beside it (`facade_format.d.ts`,

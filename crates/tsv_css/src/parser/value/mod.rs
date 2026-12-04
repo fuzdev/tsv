@@ -281,11 +281,6 @@ fn locate_value(value_str: &str) -> Option<(&str, usize)> {
     Some((trimmed, value_str.len() - after_leading.len()))
 }
 
-// Old parsing functions removed - replaced by ValueParser with same-source recursion
-// - parse_value_string() → use parse_value_from_source_into() instead
-// - parse_value_or_list() → handled internally by ValueParser
-// See: parser::ValueParser for the new implementation
-
 /// Parse a single CSS value (no lists).
 ///
 /// `s` is expected already trimmed: the sole caller (`ValueParser::build_scanned_leaf`)
@@ -891,7 +886,7 @@ mod function_name_tests {
     /// `\` is the one code point this sweep cannot grade, because mid-name it is not a bare
     /// character at all: `aa\bb` holds the valid escape `\b`, which IS word content. Its
     /// exclusion is about the **dangling** spelling and
-    /// [`a_dangling_backslash_is_not_word_content`] owns it.
+    /// [`the_first_paren_byte_locates_the_function_or_refuses_it`] grades it.
     #[test]
     fn the_word_class_is_exactly_this_exclusion_set() {
         /// Every printable-ASCII code point `is_value_word_code_point` refuses, with the
@@ -902,7 +897,8 @@ mod function_name_tests {
             ' ', ',', ':', '@', '*', '+', '\'', '"', '{', '}',
             // cannot occur in the region
             ';', '(',
-            // soundness (`\` is graded by the dangling-backslash test, not here)
+            // soundness (`\` is graded by
+            // `the_first_paren_byte_locates_the_function_or_refuses_it`, not here)
             ')',
         ];
         for c in (0x20u8..=0x7e).map(char::from) {

@@ -509,6 +509,9 @@ of the two lines bracketing the invented blank (`{:catch` ⇢ blank ⇢ `{/await
 so the snapshot is corpus-portable and states the bug rather than a location. Every line is a
 bug; the file shrinking is the goal. Currently EMPTY (born green).
 
+`npm run fabrication:audit:update` regenerates the snapshot after fixing a pinned shape (or
+pinning a newly found one); it refuses a narrowed run.
+
 **The metric.** Blank *runs*, not blank lines: collapsing `a⏎⏎⏎⏎b` to `a⏎⏎b` removes newlines but not the author's "there is a break here" signal. A finding is `unsanctioned_runs(output) > runs(input)`.
 
 **The three sanctioned fabrications** are structural carve-outs in the audit, deliberately not snapshot lines — mixing sanctioned rules into a known-bug list would make "every line is a bug" false:
@@ -826,7 +829,8 @@ it first appears, the graded point or any deeper one. The whole run takes a few 
 short kebab-case key. A key pins only with a cause beside it — `KNOWN_CAUSES` in `legs.rs` names
 them, by the shape's prefix or its whole name — so a NEW blowup fails as unpinnable until
 someone names it;
-a panic never pins. A fix turns its lines stale, and re-pinning removes them.
+a panic never pins. A fix turns its lines stale; `npm run fanout:audit:update` re-pins,
+removing them, and refuses a narrowed run.
 
 A bug the generated sweep reproduces across many shapes is a **family** (`KNOWN_FAMILIES`),
 pinned as one line whose shape column is the family's label; the report still lists every

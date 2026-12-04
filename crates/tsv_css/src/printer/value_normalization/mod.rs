@@ -28,7 +28,7 @@ use tsv_lang::printing::format_string_literal;
 /// [`ValueReader::AnyValue`], for a text no prettier reader has a grammar for.
 ///
 /// The axis is the READER, not the construct: `parser-postcss.js` hands a **declaration
-/// value** (line 195) and an `@supports` / `isModuleRuleName` **prelude** to the same
+/// value** and an `@supports` / `isModuleRuleName` **prelude** to the same
 /// `parseValue`, and only `@media` (with `@custom-media`) to `parseMediaQuery`. tsv's own
 /// at-rule routing (`parser/atrules/mod.rs`) tests the same pair, so a `@custom-media`
 /// prelude reaches this function on the media path like a `@media` one. The two readers
@@ -1378,8 +1378,9 @@ pub(crate) fn extract_value_with_comments(decl_source: &str, colon_pos: usize) -
 /// CSS value comments live outside the AST, so a comment-bearing value cannot become a doc
 /// and the printer copies its text instead (`printer/declarations.rs`). Copying it is not
 /// the same as printing it: prettier reads that value with `parseValue` either way
-/// (`parser-postcss.js` line 195 — the reader an `@supports` prelude also takes), so its
-/// numbers, hex colors, units and quotes normalize exactly as they do without a comment.
+/// (`parser-postcss.js`'s declaration-value `parseValue` call — the reader an `@supports`
+/// prelude also takes), so its numbers, hex colors, units and quotes normalize exactly as
+/// they do without a comment.
 ///
 /// Two passes, because they answer different questions: [`normalize_css_whitespace`] for
 /// the gaps the comments sit in, then [`normalize_value_text`] for the tokens between

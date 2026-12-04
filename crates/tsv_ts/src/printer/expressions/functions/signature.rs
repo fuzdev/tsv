@@ -296,7 +296,7 @@ impl<'a> Printer<'a> {
     /// ranges hold the same comments and this one needs no arithmetic on a keyword
     /// position. (An async arrow's span starts at `async` — the `<T>async (…)` graft
     /// acorn admits is a type assertion to tsv and does not parse.)
-    pub(crate) fn push_async_arrow_head(
+    fn push_async_arrow_head(
         &self,
         parts: &mut DocBuf,
         arrow: &ast::ArrowFunctionExpression,

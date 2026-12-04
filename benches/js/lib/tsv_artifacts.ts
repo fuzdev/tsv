@@ -81,7 +81,7 @@ const NAPI_LIB = native_library_filename('tsv_napi');
  * profile-guided library instead (`pgo_bench_library_path('ffi')`). The profile is the
  * caller's axis; the layout is this module's.
  */
-export function ffi_library_path(profile: string): string {
+function ffi_library_path(profile: string): string {
 	return `${PROJECT_ROOT}/target/${profile}/${FFI_LIB}`;
 }
 

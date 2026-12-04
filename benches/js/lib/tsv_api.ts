@@ -139,7 +139,7 @@ const per_language = <T>(of: (language: Language) => T): Record<Language, T> => 
  * The call a scoped init probes: the row's own when it names one, else its
  * operation's default — the default parse, or the format.
  */
-export const scope_call = (scope: InitScope): BindingCall =>
+const scope_call = (scope: InitScope): BindingCall =>
 	scope.call ?? (scope.operation === 'parse' ? 'parse' : 'format');
 
 /**

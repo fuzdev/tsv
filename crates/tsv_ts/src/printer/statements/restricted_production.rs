@@ -989,11 +989,7 @@ impl<'a> Printer<'a> {
     /// the two survive as two. The paren must be **authored** — with no grouping shell
     /// there is nothing to keep the comment inside, and the terminator gap is its only
     /// home (`return x // c⏎;` → `return x; // c`).
-    pub(in crate::printer) fn operand_parens_hold_line_comment(
-        &self,
-        argument_end: u32,
-        span_end: u32,
-    ) -> bool {
+    fn operand_parens_hold_line_comment(&self, argument_end: u32, span_end: u32) -> bool {
         self.retained_grouping_close(argument_end, span_end)
             .is_some_and(|close| self.has_line_comments_between(argument_end, close))
     }

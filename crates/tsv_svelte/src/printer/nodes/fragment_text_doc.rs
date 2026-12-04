@@ -453,8 +453,8 @@ impl<'a> Printer<'a> {
             child_docs.push(d.hardline());
             return;
         }
-        // Multiline middle whitespace-only text — mirror prettier-plugin-svelte's
-        // `handleTextChild` (`index.ts:1308`) + `splitTextToDocs` (`:1353`). The boundary is
+        // Multiline middle whitespace-only text — mirror `handleTextChild` + `splitTextToDocs`
+        // (prettier-plugin-svelte's `print/index.ts`). The boundary is
         // *trimmed* to a collapsible break — emitted by the next sibling (an inline element's
         // `group([line, …])`, a block element's `handle_block_child` softline) — only when
         // prettier would trim it:

@@ -200,11 +200,7 @@ impl<'a> Printer<'a> {
     /// whose `}` nothing leads. The one spelling for every reader of a member gap (the
     /// shared force-multiline walk's trailing collect, the width-aware trailing collect,
     /// and the width-aware handed-over run), so the two sides cannot disagree.
-    pub(in crate::printer) fn type_member_claim_end(
-        &self,
-        member_content_end: u32,
-        next_start: Option<u32>,
-    ) -> u32 {
+    fn type_member_claim_end(&self, member_content_end: u32, next_start: Option<u32>) -> u32 {
         match next_start {
             Some(start) => self
                 .trailing_claim_end(self.type_member_gap_floor(member_content_end, start), start),

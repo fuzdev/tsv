@@ -43,7 +43,7 @@ export const PGO_BENCH_STAMP_NAME = 'stamp.json';
 /** Where the gated copies live. */
 export const PGO_BENCH_DIR = `${PROJECT_ROOT}/.pgo/${PGO_BENCH_SUBDIR}`;
 
-export const PGO_BENCH_STAMP_PATH = `${PGO_BENCH_DIR}/${PGO_BENCH_STAMP_NAME}`;
+const PGO_BENCH_STAMP_PATH = `${PGO_BENCH_DIR}/${PGO_BENCH_STAMP_NAME}`;
 
 /** The stamp's shape version — bumped when a field changes, so a reader can refuse an older one. */
 export const PGO_BENCH_STAMP_VERSION = 1;
@@ -89,7 +89,7 @@ function sha256_file(path: string): string {
 }
 
 /** The stamp, or `null` when it is absent, unreadable, or of another version. */
-export function read_pgo_bench_stamp(): PgoBenchStamp | null {
+function read_pgo_bench_stamp(): PgoBenchStamp | null {
 	try {
 		const stamp = JSON.parse(readFileSync(PGO_BENCH_STAMP_PATH, 'utf8')) as PgoBenchStamp;
 		return stamp.version === PGO_BENCH_STAMP_VERSION ? stamp : null;

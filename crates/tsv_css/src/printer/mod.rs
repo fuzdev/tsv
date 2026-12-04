@@ -112,7 +112,7 @@ impl<'a> Printer<'a> {
     /// 0 is a byte-order mark, and an island's content never sits there. `holds_boundary_ws` is
     /// [`source_holds_boundary_ws`] over that whole `source` — taken by the caller so a host
     /// with several islands scans once (`crate::__private::HostBoundaryScan`).
-    pub(crate) fn with_boundary_scan(
+    fn with_boundary_scan(
         arena: &'a DocArena,
         source: &'a str,
         comments: &'a [Comment],
@@ -508,7 +508,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Remove trailing newline from buffer (for inline comment handling)
-    pub(crate) fn buffer_remove_trailing_newline(&mut self) {
+    fn buffer_remove_trailing_newline(&mut self) {
         self.buffer.pop_if_ends_with('\n');
     }
 
@@ -655,7 +655,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Print a list of CSS nodes (rules) with comments interspersed by position
-    pub(crate) fn print_css_nodes(&mut self, nodes: &[CssNode]) {
+    fn print_css_nodes(&mut self, nodes: &[CssNode]) {
         // Use comment index for efficient traversal (comments are sorted)
         let mut comment_idx = 0;
         let mut prev_end: u32 = 0;
@@ -990,7 +990,7 @@ impl<'a> Printer<'a> {
     /// If so, prints it inline and returns the number of comments consumed.
     ///
     /// This consolidates the repeated pattern across rules.rs and atrules.rs.
-    pub(crate) fn try_print_inline_comments(
+    fn try_print_inline_comments(
         &mut self,
         children: &[CssBlockChild],
         current_idx: usize,
@@ -1018,7 +1018,7 @@ impl<'a> Printer<'a> {
     /// Like `try_print_inline_comments`, but a declaration ends with its own `\n`:
     /// pull that newline back before trailing the first same-line comment, then
     /// re-add it after. Delegates the per-comment loop so the two stay in lockstep.
-    pub(crate) fn try_print_inline_comments_after_decl(
+    fn try_print_inline_comments_after_decl(
         &mut self,
         children: &[CssBlockChild],
         current_idx: usize,
@@ -1052,7 +1052,7 @@ impl<'a> Printer<'a> {
     /// the reset into the helper means a caller cannot honor the flag without also
     /// clearing it — the failure mode that left the at-rule body loop ignoring the
     /// directive (it hardcoded `false`, skipping both honor and reset).
-    pub(crate) fn print_decl_with_inline_comments(
+    fn print_decl_with_inline_comments(
         &mut self,
         children: &[CssBlockChild],
         index: usize,
@@ -1164,11 +1164,7 @@ impl<'a> Printer<'a> {
 
     /// Check if there's a blank line before a block child, accounting for the
     /// previous sibling's trailing `;` (not included in declaration spans).
-    pub(crate) fn has_blank_line_before_child(
-        &self,
-        children: &[CssBlockChild],
-        index: usize,
-    ) -> bool {
+    fn has_blank_line_before_child(&self, children: &[CssBlockChild], index: usize) -> bool {
         let Some(prev) = children.get(index.wrapping_sub(1)) else {
             return false;
         };

@@ -51,11 +51,11 @@ import {
 } from './wasm_board.ts';
 import type { WasmMemoryResult } from './wasm_memory.ts';
 
-export const WASM_VARIANTS = ['format', 'parse', 'all'] as const;
+const WASM_VARIANTS = ['format', 'parse', 'all'] as const;
 export type WasmVariant = (typeof WASM_VARIANTS)[number];
 
 /** How many top per-symbol movers a report table carries. */
-export const TOP_MOVERS = 40;
+const TOP_MOVERS = 40;
 
 /** A side's built artifacts, each a path beneath the cache. */
 export interface Artifacts {
@@ -721,7 +721,7 @@ export async function leg_rss(
 }
 
 /** The probe each WASM-memory sweep runs under `node`, a path in the checkout. */
-export const WASM_MEMORY_PROBE = 'scripts/roots/wasm_memory.ts';
+const WASM_MEMORY_PROBE = 'scripts/roots/wasm_memory.ts';
 
 export async function leg_wasm_memory(
 	host: ReportHost,

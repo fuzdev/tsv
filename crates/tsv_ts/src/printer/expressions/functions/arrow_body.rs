@@ -757,10 +757,7 @@ impl<'a> Printer<'a> {
     /// call-argument state that reassembles an arrow from its signature and a body it builds
     /// itself ([`Printer::build_arrow_arg_body_doc`]) — a body built past it prints
     /// `(a) =>⏎\t{}.x ? b : c`, which does not reparse.
-    pub(in crate::printer) fn build_leftmost_parens_arrow_body_doc(
-        &self,
-        expr: &ast::Expression,
-    ) -> Option<DocId> {
+    fn build_leftmost_parens_arrow_body_doc(&self, expr: &ast::Expression) -> Option<DocId> {
         let leftmost_span = leftmost_arrow_body_parens_span(self.view, expr)?;
         let prev = self.leftmost_pair_target.replace(Some(leftmost_span));
         let doc = self.build_flat_chain_expression_doc(expr);

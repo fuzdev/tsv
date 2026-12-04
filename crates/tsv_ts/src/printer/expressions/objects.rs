@@ -69,11 +69,7 @@ impl LiteralRole {
 
     /// [`Self::printed_end`] for an object property: [`ast::ObjectProperty::value_end`],
     /// with the value read in this role.
-    pub(in crate::printer) fn property_printed_end(
-        self,
-        view: AstView<'_>,
-        prop: &ast::ObjectProperty,
-    ) -> u32 {
+    fn property_printed_end(self, view: AstView<'_>, prop: &ast::ObjectProperty) -> u32 {
         match prop {
             ast::ObjectProperty::Property(p) => self.printed_end(view, view.expr(p.value)),
             ast::ObjectProperty::SpreadElement(_) => prop.value_end(view),
@@ -1256,7 +1252,7 @@ impl<'a> Printer<'a> {
 
     /// Find the position of `:` after a position (for finding colon in property)
     /// Skips over comments to avoid matching colons inside them.
-    pub(in crate::printer) fn find_colon_after(&self, start: u32) -> u32 {
+    fn find_colon_after(&self, start: u32) -> u32 {
         find_char_skipping_comments(
             self.source.as_bytes(),
             start as usize,

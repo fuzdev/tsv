@@ -13,17 +13,10 @@
 
 export const REPORT_VERSION = 1;
 
-export const SECTION_IDS = [
-	'sizes',
-	'types',
-	'work',
-	'build_wall',
-	'timing',
-	'store_rows'
-] as const;
+const SECTION_IDS = ['sizes', 'types', 'work', 'build_wall', 'timing', 'store_rows'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
-export const SECTION_LETTERS: Readonly<Record<SectionId, string>> = {
+const SECTION_LETTERS: Readonly<Record<SectionId, string>> = {
 	sizes: 'A',
 	types: 'B',
 	work: 'C',
@@ -32,7 +25,7 @@ export const SECTION_LETTERS: Readonly<Record<SectionId, string>> = {
 	store_rows: 'F'
 };
 
-export const SECTION_TITLES: Readonly<Record<SectionId, string>> = {
+const SECTION_TITLES: Readonly<Record<SectionId, string>> = {
 	sizes: 'Sizes',
 	types: 'Type sizes',
 	work: 'Work counters',
@@ -55,7 +48,7 @@ export type LegStatus =
 	| 'failed'
 	| 'unavailable_on_ref';
 
-export function status_is_gap(status: LegStatus): boolean {
+function status_is_gap(status: LegStatus): boolean {
 	return (
 		status === 'skipped' ||
 		status === 'missing_tool' ||
@@ -188,7 +181,7 @@ export function row_pct(row: Row): number | null {
 	return ((row.cand - row.base) / row.base) * 100;
 }
 
-export function row_delta(row: Row): number | null {
+function row_delta(row: Row): number | null {
 	if (row.base === null || row.cand === null) return null;
 	return row.cand - row.base;
 }
@@ -226,7 +219,7 @@ export function floors_of(report: BranchReport): Map<string, number> {
 }
 
 /** The fields of `draw` that differ from `current`, split by which rows each one voids. */
-export function floor_context_mismatches(
+function floor_context_mismatches(
 	draw: FloorContext,
 	current: FloorContext
 ): { every_row: Array<string>; timing_rows: Array<string> } {
@@ -366,7 +359,7 @@ export function exit_code(report: BranchReport, accept_gaps: boolean): number {
 
 // -- rendering ----------------------------------------------------------------------------------
 
-export function format_quantity(value: number | null, unit: string): string {
+function format_quantity(value: number | null, unit: string): string {
 	if (value === null) return '—';
 	const shown = Number.isInteger(value) ? value.toLocaleString('en-US') : value.toFixed(2);
 	return unit === '' ? shown : `${shown} ${unit}`;

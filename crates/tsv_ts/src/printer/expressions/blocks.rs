@@ -206,7 +206,7 @@ impl StatementBlankScan {
     /// drop the blank BELOW that line, which is the previous statement's own. And it must lie
     /// **ahead** of the anchor — a `;` the previous statement's trailing run already consumed
     /// sits behind it, where bounding inverts the range and every later blank reads as absent.
-    pub(in crate::printer) fn skipped_semi(&mut self, printer: &Printer<'_>, semi_start: u32) {
+    fn skipped_semi(&mut self, printer: &Printer<'_>, semi_start: u32) {
         if semi_start >= self.anchor && !printer.is_same_line(self.anchor, semi_start) {
             self.bound = self.bound.min(semi_start);
         }
@@ -245,7 +245,7 @@ pub(in crate::printer) struct OrphanSemiCursor {
 /// `d.indent`) and stays at each callsite.
 ///
 /// A type for the same reason [`StatementBlankScan`] is one: the two arms were hand-rolled
-/// copies, and the copy is what let them drift THREE ways in a single session — the monotone
+/// copies, and the copy is what let them drift THREE ways — the monotone
 /// cursor clamp only the block walk carried (a real DOUBLE-PRINT, pinned by
 /// `switch/consequent_empty_statement_run_multiline_trailer`), the blank question's axis
 /// (in-source vs to-emit), and the claim-anchor update. Each is stated once here.
@@ -458,11 +458,7 @@ impl<'a> Printer<'a> {
     /// it. Both statement walks ask it here; the consequent's copy had measured to the first
     /// comment it EMITS instead — the same in-source-vs-to-emit drift the leading run's own
     /// question carried ([`StatementBlankScan::blank_before_leading_run`]).
-    pub(in crate::printer) fn blank_before_orphan_run(
-        &self,
-        prev_end: u32,
-        search_end: u32,
-    ) -> bool {
+    fn blank_before_orphan_run(&self, prev_end: u32, search_end: u32) -> bool {
         self.has_blank_line_between(prev_end, self.blank_scan_end(prev_end, search_end))
     }
 

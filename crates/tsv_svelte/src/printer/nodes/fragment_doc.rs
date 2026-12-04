@@ -828,7 +828,7 @@ impl<'a> Printer<'a> {
 
     /// [`Self::is_block_fragment_node`] asked of the node at `i` in its sibling list — see
     /// [`Self::is_block_element_at`].
-    pub(super) fn is_block_fragment_at(&self, nodes: &[FragmentNode], i: usize) -> bool {
+    fn is_block_fragment_at(&self, nodes: &[FragmentNode], i: usize) -> bool {
         self.is_block_fragment_node(&nodes[i]) && !self.is_glued_block_exception(nodes, i)
     }
 

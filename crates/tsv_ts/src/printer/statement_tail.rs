@@ -563,7 +563,7 @@ impl<'a> Printer<'a> {
     /// the region's last byte is a shell's `)` — the one byte almost every value fails on; a
     /// value that passes it and stops short of a `*/` asks the comment table once.
     #[inline]
-    pub(in crate::printer) fn statement_tail_bytes_admit(&self, end: u32) -> bool {
+    fn statement_tail_bytes_admit(&self, end: u32) -> bool {
         let bytes = self.source.as_bytes();
         let mut i = end as usize;
         if i == 0 || bytes[i - 1] != b')' {

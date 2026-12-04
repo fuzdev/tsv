@@ -12,6 +12,34 @@ use tsv_lang::range_too_narrow_for_a_comment;
 use tsv_lang::source_scan::find_char_skipping_comments;
 
 impl<'a> Printer<'a> {
+    /// Split the comments between an opening `(` and the value that follows into the run
+    /// the `(` LINE keeps and the run that LEADS the value, and report whether the caller
+    /// must open its parens ([`Printer::push_leading_comment_run`]'s own report — tsv
+    /// has no `propagateBreaks`, so a hardline in here is invisible to the group).
+    ///
+    /// ⚠️ **The `(`-line share is the call family's, and `import(…)` is a call shape.**
+    /// A `//` the author parked after the `(` stays there in every other spelling —
+    /// `fn( // c`, `new Foo( // c`, `obj.fn( // c`, `require( // c`, a cataloged
+    /// divergence from prettier, which relocates it to the argument's leading line — and
+    /// both `import(…)` spellings take the same answer (a dissent there would be an
+    /// unconsidered difference, not a decision). Routing the share through
+    /// [`Printer::delimiter_line_comment_prefix`] is what makes it one rule: the same
+    /// pull, the same "only when the shell breaks anyway" gate, and the same
+    /// pulled-comment exclusion. Pinned by
+    /// `expressions/calls/import_open_paren_comment_prettier_divergence`, which carries
+    /// both spellings because they share this seam.
+    ///
+    /// The gap is a call-argument leading run — `import(…)`'s first argument, for both
+    /// the dynamic-import EXPRESSION and the TS import TYPE — so it takes the argument
+    /// list's mode and the shared emitter decides its separators per comment.
+    ///
+    /// ⚠️ **The three-way rule cannot be approximated by a whole-range scan**: asking "is
+    /// there a newline anywhere between the `(` and this comment" reads the second comment
+    /// of a run the author GLUED (`import(⏎/* a */ /* b */⏎'./a')`) as own-line, splits the
+    /// pair, and forces the parens open — where prettier keeps the pair and, for a run with
+    /// no line comment, collapses the whole call. Own-line-ness is per comment and anchored
+    /// on its own neighbours ([`Printer::is_own_line_comment`]), and an author blank in the
+    /// run is likewise the emitter's to preserve.
     pub(crate) fn build_paren_leading_value_doc(
         &self,
         open_paren_end: u32,
@@ -354,7 +382,7 @@ impl<'a> Printer<'a> {
     /// Whether a (comment-skipping) `)` appears in `[start, end)` — i.e. a stripped
     /// grouping paren follows a trailing comment before the terminator, marking the
     /// comment as operand-enclosed rather than statement-trailing.
-    pub(crate) fn gap_has_close_paren(&self, start: u32, end: u32) -> bool {
+    fn gap_has_close_paren(&self, start: u32, end: u32) -> bool {
         find_char_skipping_comments(self.source.as_bytes(), start as usize, end as usize, b')')
             .is_some()
     }

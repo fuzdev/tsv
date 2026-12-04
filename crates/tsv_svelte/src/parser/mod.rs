@@ -302,7 +302,7 @@ pub(crate) fn subslice_offset(outer: &str, inner: &str) -> usize {
 /// lowercase name (e.g. `b"script"`), matched as a full token: the byte after it must
 /// be whitespace or `>`, so `</scripts>` never matches.
 ///
-/// A raw byte scan — like Svelte's `read_until(regex_closing_script_tag)` it matches the
+/// A raw byte scan — like Svelte's `read_until_regex(regex_closing_script_tag)` it matches the
 /// first *textual* `</tag…>` regardless of string/comment context, so a literal
 /// `"</script>"` in the body closes the block for both parsers (the shared, documented
 /// raw-text limitation).

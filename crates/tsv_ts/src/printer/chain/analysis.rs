@@ -592,7 +592,7 @@ pub(crate) fn chain_paren_leading_gap(
 ///
 /// `object` is `member.object` as the caller resolved it — every caller holds it for its own
 /// reads.
-pub(crate) fn member_object_paren_leading_start<'a>(
+fn member_object_paren_leading_start<'a>(
     view: AstView<'a>,
     member: &ast::MemberExpression,
     object: &'a Expression,

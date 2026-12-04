@@ -4,7 +4,7 @@
 // AST in one walk, fusing byte→UTF-16 offset translation into the walk (final
 // char-space positions emitted directly via `WirePositions`). It is the sole
 // emission path; `convert_ast_json_bytes` / `convert_ast_json_string` and
-// `convert_ast_json_bytes_with_locations` in `lib.rs` call it.
+// `convert_ast_json_bytes_with_locations` in `__private.rs` call it.
 //
 // The writer is mounted once per sink: here the JSON copy, and behind `_tape` the tape copy
 // (`write_tape.rs`, which mounts `write/` a second time). Each mount defines `tape!` and

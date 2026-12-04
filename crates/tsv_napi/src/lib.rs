@@ -923,7 +923,8 @@ pub fn panic_probe() -> napi::Result<()> {
 /// integer), which `tsv_binding::format_panic` renders `panic: <unknown>`, as the C FFI does.
 #[cfg(feature = "panic_probe")]
 #[napi(js_name = "__panic_probe_any", catch_unwind)]
-#[allow(clippy::panic)] // as `panic_probe`'s
+// `allow`, not `expect`: same `#[napi]`-expansion artifact as `IgnoreStack::new` above.
+#[allow(clippy::panic)] // panicking is the export's entire purpose
 pub fn panic_probe_any() -> napi::Result<()> {
     catch_panic(|| std::panic::panic_any(7_i32))
 }

@@ -611,7 +611,7 @@ impl<'a> Printer<'a> {
 /// ⚠️ The lexer's, not a re-spelling: `IDENT_CONTINUE_LUT` for ASCII and every code point
 /// above it, which is what `read_identifier` will do to this seam on the next parse. A narrower
 /// class here silently re-opens the glue on whatever it stops short of.
-pub(super) fn name_run_separator_after(before: &str) -> &'static str {
+fn name_run_separator_after(before: &str) -> &'static str {
     match before.chars().next_back() {
         Some(c) if continues_identifier(c) => " ",
         _ => "",

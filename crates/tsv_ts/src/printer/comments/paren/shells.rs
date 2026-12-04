@@ -488,7 +488,7 @@ impl<'a> Printer<'a> {
     /// the `//` glued to a `(` that never broke, the operand at the ENCLOSING indent,
     /// and the `)` welded to it — the family's shape at neither gap, and prettier's at
     /// neither either.
-    pub(in crate::printer) fn build_leading_run_expanded_shell_doc(
+    fn build_leading_run_expanded_shell_doc(
         &self,
         gap_start: u32,
         operand_start: u32,

@@ -52,7 +52,7 @@ struct GridMultirowPlan<'v> {
 /// CSS Syntax 3's comma-list algorithm produces a group for it — so it is never dropped;
 /// what it *does* need is a layout rule of its own, since every other break trigger is
 /// phrased in terms of an element holding more than one node and this one holds none.
-pub(super) fn is_empty_element(value: &CssValue) -> bool {
+fn is_empty_element(value: &CssValue) -> bool {
     matches!(value, CssValue::Identifier { span } if span.start >= span.end)
 }
 
@@ -419,8 +419,8 @@ impl<'a> Printer<'a> {
     /// list, as one self-deciding doc: the renderer's own fit check chooses inline
     /// vs. wrapped, so the wrap decision and the emission are a single representation
     /// and cannot drift (the doc-first shape the at-rule prelude and the function /
-    /// multiline-continuation paths already use). Replaces the former measure-then-emit
-    /// pair (a discarded flat-join measured to decide, then a *different* fill emitted).
+    /// multiline-continuation paths already use). One doc both decides and emits — never a
+    /// flat join measured to decide and then a *different* fill emitted.
     /// The flat form is tried first on the fill alone (`try_write_value_list_flat`), the
     /// same fit question the declaration doc's own flat try asks, so that doc is built
     /// only for a list that breaks.
@@ -429,12 +429,12 @@ impl<'a> Printer<'a> {
     /// - **comma** breaks *after* the colon — flat `prop: a, b`, broken
     ///   `prop:\n\ta,\n\tb` — via `group(indent([line, comma_fill]))`. The group's
     ///   flat-fit reserves the `;` through `comma_fill`'s own `trailing_reserve`, while
-    ///   the `line` covers the colon-space, so the boundary matches the old width check
-    ///   (`indent + property + ": " + ";" + join <= PRINT_WIDTH`) exactly.
+    ///   the `line` covers the colon-space, so the boundary is exactly the width check
+    ///   `indent + property + ": " + ";" + join <= PRINT_WIDTH`.
     /// - **space** keeps `: ` literal and wraps only the tail — flat `prop: a b c`,
     ///   broken `prop: a b\n\tc` — via `indent(space_fill)`. A `space_fill` that fits
-    ///   renders byte-identical to the old flat join; its last-item `trailing_reserve`
-    ///   reproduces the old measure pass's wrap decision (and never leaks into the
+    ///   renders byte-identical to a flat join; its last-item `trailing_reserve`
+    ///   makes the wrap decision a measure of the whole flat line would (and never leaks into the
     ///   nested `var`/`calc`/`color-mix` groups, which render in the fill's forced flat
     ///   mode — the boundary the suffix mechanism would have broken wrongly).
     ///

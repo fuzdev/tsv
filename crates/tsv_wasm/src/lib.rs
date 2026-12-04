@@ -30,17 +30,17 @@
 
 use wasm_bindgen::prelude::*;
 
-// The per-thread reusable doc arena, shared with the native bindings via the
-// `tsv_binding` crate. WASM is single-threaded, so the thread-local is effectively
-// a module static: the arena's capacity is retained across calls and
-// `reset()` rewinds it, removing the per-call `DocArena` allocation (the
-// documented WASM-format allocation-count lever). Soundness matches the native
-// bindings — the doc is fully consumed into an owned return value before the
-// next call's `reset()`, and the helper parks its arena outside the
-// thread-local while it is in use, so a trap here leaves a callable instance
-// (see `tsv_binding`'s §Abort safety — this is the target that made it necessary).
+// The per-thread reusable doc arena lives in `tsv_lang` (`tsv_lang::doc::arena::with_doc_arena`,
+// reached through `tsv_binding`'s `parse_format!`), shared with the native bindings. WASM is
+// single-threaded, so the thread-local is effectively a module static: the arena's
+// capacity is retained across calls and `reset()` rewinds it, removing the per-call
+// `DocArena` allocation (the documented WASM-format allocation-count lever). Soundness
+// matches the native bindings — the doc is fully consumed into an owned return value before
+// the next call's `reset()`, and the helper parks its arena outside the thread-local while
+// it is in use, so a trap here leaves a callable instance (see the arena module's §Abort
+// safety — this is the target that made it necessary).
 // The goal-axis macros and every export body (`parse_tape!`, `parse_internal!`,
-// `parse_format!`, `parse_imports_json!`) come from the same crate, so the bindings
+// `parse_format!`, `parse_imports_json!`) come from `tsv_binding`, so the bindings
 // share ONE definition of which languages have a goal and of what each export does,
 // rather than hand-synced copies.
 #[cfg(feature = "_internal_exports")]
@@ -87,7 +87,7 @@ static ALLOCATOR: talc::cell::TalcSyncCell<talc::wasm::WasmGrowAndExtend, talc::
 // the panic hook before aborting, which is the one place the message is still
 // in hand, so the hook forwards it to `console.error`. Purely diagnostic: the
 // call still traps, and the instance stays callable afterwards because the
-// arena helpers park (see the `tsv_binding` note above).
+// arena helpers park (see the doc-arena note above).
 //
 // `console.error` is declared directly rather than pulled from `web_sys` /
 // `console_error_panic_hook`: the binding is three lines, and `console` lives in
@@ -606,9 +606,9 @@ impl SourceTypeArg {
 /// here, so this is the decoder a caller importing the raw wasm-bindgen module past
 /// the facade meets - and it still refuses rather than defaulting: a value that is not
 /// a string, by its kind (where N-API refuses at its own conversion); then, through
-/// the decoder `tsv_napi` shares (`tsv_binding::decode_source_type`, in the facade's own
-/// words), a source type on a language with no goal axis (Svelte hard-wires `Module`,
-/// CSS has none), and a value naming neither goal.
+/// the decoder `tsv_napi` shares (`tsv_binding::decode_source_type`), a source type on a
+/// language with no goal axis (Svelte hard-wires `Module`, CSS has none) - in the facade's
+/// own words - and a value naming neither goal, in the decoder's own.
 ///
 /// What an unset one means is the caller's: a parse reads it as `Module` (its wire's
 /// `Program.sourceType` is a claim one settled grammar has to produce), a format or the

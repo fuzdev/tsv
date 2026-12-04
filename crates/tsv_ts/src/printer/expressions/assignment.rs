@@ -842,21 +842,21 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
         ExpressionKind::Identifier(id) => id.span.text(source).len() <= threshold,
 
         // Prettier: isSignedNumericLiteral(node) && !hasComment(node.argument)
-        // + general UnaryExpression recursion (line 471-472)
+        // + general UnaryExpression recursion
         // We combine both: recurse into all unary arguments.
         ExpressionKind::UnaryExpression(unary) => {
             is_short_arg(view, view.expr(unary.argument), source)
         }
 
-        // Prettier: regexpPattern.length <= threshold (line 456)
+        // Prettier: regexpPattern.length <= threshold
         ExpressionKind::RegexLiteral(regex) => regex.pattern(source).len() <= threshold,
 
-        // Prettier: printString(getRaw(node), options).length <= threshold (line 460)
+        // Prettier: printString(getRaw(node), options).length <= threshold
         ExpressionKind::Literal(lit) if matches!(lit.value, ast::LiteralValue::String { .. }) => {
             format_string_literal_from_ast(lit, source).len() <= threshold
         }
 
-        // Prettier: node.quasis[0].value.raw.length <= threshold && !includes("\n") (line 464-468)
+        // Prettier: node.quasis[0].value.raw.length <= threshold && !includes("\n")
         ExpressionKind::TemplateLiteral(template) => {
             template.expressions.is_empty()
                 && view
@@ -866,7 +866,7 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
                 && !crate::printer::template_literal_has_newlines(view, template)
         }
 
-        // Prettier: CallExpression with 0 args + Identifier callee (line 475-481)
+        // Prettier: CallExpression with 0 args + Identifier callee
         // callee.name.length <= threshold - 2 (accounts for "()")
         ExpressionKind::CallExpression(call) => {
             call.arguments.is_empty()
@@ -874,7 +874,7 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
                     if id.span.text(source).len() <= threshold.saturating_sub(2))
         }
 
-        // Prettier: isLiteral(node) — numbers, booleans, null, bigint (line 483)
+        // Prettier: isLiteral(node) — numbers, booleans, null, bigint
         ExpressionKind::Literal(_) => true,
 
         // this / super — trivially short

@@ -256,7 +256,7 @@ strip = true
 # The audit / corpus-tool profile, and the ONE build world every `npm run check`
 # audit shares — a profile alone does not make it one, so `npm run build:check`
 # builds `tsv_cli` and `tsv_debug` in a single feature resolution and the legs run
-# out of it (see deno.json `//build:check`; a narrower `-p tsv_cli` selection is a
+# out of it (see docs/tasks.md §`build:check`; a narrower `-p tsv_cli` selection is a
 # second, duplicated compile of the whole stack). `panic = "unwind"` is the reason
 # the profile exists: the audits and the fuzzer drive `catch_unwind`, so a formatter
 # panic must be a reported finding rather than a process kill (plain `--release` is

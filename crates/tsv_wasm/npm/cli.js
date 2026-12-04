@@ -1010,7 +1010,7 @@ function format_files(files, check) {
  * indexed by `files`, and is returned.
  *
  * The main thread has ~1 MiB of V8 stack and a pool worker `WORKER_STACK_SIZE_MB`, so a
- * deep file's verdict used to turn on which route the file count picked. A worker reaches
+ * deep file's verdict would otherwise turn on which route the file count picked. A worker reaches
  * the WASM module's own ceiling, whose trap is the same answer on every route. It costs
  * one worker start, paid only when a file overflowed. Deno ignores the stack option, and
  * there the retry reports the error again; Bun ignores it too, but its retry runs wasm

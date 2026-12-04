@@ -99,7 +99,7 @@ export function fake_program(
 }
 
 /** Every tool absent. */
-export const no_tools = (): Record<keyof ReportTools, SpawnProgram | null> =>
+const no_tools = (): Record<keyof ReportTools, SpawnProgram | null> =>
 	Object.fromEntries(TOOL_NAMES.map((name) => [name, null])) as Record<
 		keyof ReportTools,
 		SpawnProgram | null

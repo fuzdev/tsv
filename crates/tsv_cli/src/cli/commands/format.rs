@@ -64,8 +64,8 @@ pub struct FormatCommand {
     /// files and/or directories (directories recurse over .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css)
     // TODO: the list above is a hand copy of `tsv_discover::FORMATTABLE_EXTENSIONS` — argh
     // takes help text from the doc comment alone, so it cannot be rendered from the
-    // const the way `exit_if_nothing_in_scope`'s message is; a ninth language must
-    // update it by hand (as it must `cli.js`'s help)
+    // const the way `exit_if_nothing_in_scope`'s message is; a new formattable extension
+    // must update it by hand (as it must `cli.js`'s help)
     #[argh(positional)]
     paths: Vec<String>,
 }

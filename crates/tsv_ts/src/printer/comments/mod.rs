@@ -558,7 +558,7 @@ impl<'a> Printer<'a> {
     /// load-bearing at the expression gap, where a block the author glued to the branch is
     /// OWNED: the run skips it, and a raw scan to `value_start` would read its interior
     /// newlines as an author blank (`docs/comments.md` §The five hazards, hazard 5).
-    pub(in crate::printer) fn conditional_branch_placement(
+    fn conditional_branch_placement(
         &self,
         run: &[&Comment],
         value_start: u32,

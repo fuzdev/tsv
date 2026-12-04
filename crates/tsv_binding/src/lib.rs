@@ -117,12 +117,14 @@ impl Family {
 /// spelling table (`tsv_ts::Goal`'s `FromStr`), passed in so this crate depends on no
 /// language crate.
 ///
-/// One spelling of both refusals for the two string-axis bindings — the npm facade both
-/// package sets publish through (`crates/tsv_wasm/npm/api.js`) restates them by hand in
-/// JS, the one copy this crate cannot reach — so a caller reads the same text past the
-/// facade or through it, and swapping `@fuzdev/tsv-wasm` for `@fuzdev/tsv` changes
-/// nothing. The C FFI spells the axis as a code, not a string, and words its own; the
-/// CLI's `--source-type` spells the flag instead of the key and keeps its own copy.
+/// One spelling of both refusals for the two string-axis bindings, so swapping
+/// `@fuzdev/tsv-wasm` for `@fuzdev/tsv` changes nothing. The goalless refusal is also the
+/// npm facade's text (`crates/tsv_wasm/npm/api.js` restates it by hand in JS, the one copy
+/// this crate cannot reach), so a caller reads it the same past the facade or through it;
+/// the invalid-value refusal is the raw decoders' own — the facade grades the value first,
+/// in its own words, so no facade call reaches it. The C FFI spells the axis as a code,
+/// not a string, and words its own; the CLI's `--source-type` spells the flag instead of
+/// the key and keeps its own copy.
 ///
 /// # Errors
 ///

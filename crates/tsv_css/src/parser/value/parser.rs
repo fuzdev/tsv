@@ -598,7 +598,7 @@ impl<'a> ValueParser<'a> {
         }
 
         if let Some(mark) = frame {
-            // Final segment runs to EOF (`ve_raw == text.len()`). Every comma-terminated
+            // Final segment runs to EOF (`seg_end == text.len()`). Every comma-terminated
             // segment pushed an element (an empty one the sentinel), so the frame is
             // non-empty here and the leaf guard cannot arm.
             self.push_comma_segment(
@@ -628,7 +628,7 @@ impl<'a> ValueParser<'a> {
     /// reproducing `split_top_level`'s per-element handling: skip leading and trim
     /// trailing whitespace, emit an empty element as the empty-identifier sentinel,
     /// and parse the first element that runs to EOF as a single leaf (the progress
-    /// guard). `seg_end` is the `ve_raw` position — a comma index, or `text.len()` for
+    /// guard). `seg_end` is the segment's end — a comma index, or `text.len()` for
     /// the final segment. `seg_ws` is the segment's first top-level whitespace byte past
     /// its leading run (`usize::MAX` for none), which classifies the element: the segment
     /// holds no comment (`fast_scan` returns at the first comment, before the segment

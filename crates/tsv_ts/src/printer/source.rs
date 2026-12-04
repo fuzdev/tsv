@@ -126,7 +126,7 @@ impl<'a> Printer<'a> {
     /// `)` is the list's own. A span that ended early could only turn this into `None`
     /// (the bytes it left out are not trivia), never into another `)`, unless the bytes it
     /// left out were themselves only `)` the item owns — the case the span rule excludes.
-    pub(in crate::printer) fn close_paren_after_last(
+    fn close_paren_after_last(
         &self,
         from: u32,
         end: u32,

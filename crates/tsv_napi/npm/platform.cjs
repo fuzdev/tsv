@@ -71,9 +71,10 @@ const LIBC_PROBES = {
  *    host that merely has musl INSTALLED carries the loader from step 1 and maps
  *    glibc.
  * 3. Only when the map was unreadable or named neither: the diagnostic report's
- *    `glibcVersionRuntime`, trusted positively. A missing or partial report is
- *    the case that used to resolve to musl on such a host, which is a package
- *    the platform never installed and a load error pointing at the wrong remedy.
+ *    `glibcVersionRuntime`, trusted positively - a missing or partial report reads as
+ *    musl. Hence step 2 first: on a glibc host with musl installed, this probe alone
+ *    would pick a package the platform never installed, and a load error pointing at
+ *    the wrong remedy.
  *
  * With every probe silent the loader from step 1 stands: a musl system whose
  * `/proc` this process cannot read is still a musl system.

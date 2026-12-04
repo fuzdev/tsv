@@ -1137,7 +1137,7 @@ impl<'a> PartitionedComments<'a> {
     /// [`Self::emit_leading_comments_inline_aware`]; the rest — a run ending in a `//`, a
     /// block on a line the author ended after it, blocks above an author blank — stays
     /// behind the interior ([`Printer::push_element_share_and_run`]).
-    pub(super) fn lead_run_blocks_behind_interior(&mut self, printer: &Printer<'_>) {
+    fn lead_run_blocks_behind_interior(&mut self, printer: &Printer<'_>) {
         self.behind_interior = true;
         if self.trailing_line.is_none()
             && printer.run_leads_next_item(

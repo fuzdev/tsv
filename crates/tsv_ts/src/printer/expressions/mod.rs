@@ -1659,7 +1659,7 @@ impl<'a> Printer<'a> {
     /// list asks for, and an optional chain the author sealed keeps its pair
     /// ([`instantiation_operand_is_sealed_chain`]): bare, the list and whatever follows it
     /// join the chain.
-    pub(crate) fn instantiation_operand_context(
+    fn instantiation_operand_context(
         &self,
         inst_expr: &crate::ast::TSInstantiationExpression,
         span: Span,

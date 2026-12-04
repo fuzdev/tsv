@@ -125,7 +125,7 @@ pub(crate) fn is_control_flow_block(node: &FragmentNode) -> bool {
 ///
 /// Only if/each/key blocks force expansion. Await blocks do NOT - they stay inline
 /// in block elements (e.g., `<div>{#await promise}loading{/await}</div>` stays inline).
-pub(super) fn is_expanding_control_flow_block(node: &FragmentNode) -> bool {
+fn is_expanding_control_flow_block(node: &FragmentNode) -> bool {
     matches!(
         node,
         FragmentNode::IfBlock(_) | FragmentNode::EachBlock(_) | FragmentNode::KeyBlock(_)

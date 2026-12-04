@@ -196,7 +196,7 @@ impl<'a> Printer<'a> {
     /// `Foo<A>` does — read as a union it failed the brace-member narrowing, took the
     /// group, and broke inside the `<>` where pass 2 (reading the bare member) breaks
     /// after the `=` instead (`union_single_member_collapse_long`).
-    pub(in crate::printer) fn type_arg_hugs(&self, gap_start: u32, ty: &TSType) -> bool {
+    fn type_arg_hugs(&self, gap_start: u32, ty: &TSType) -> bool {
         let ty = self.unwrap_redundant_parens(ty);
         is_simple_type_arg(self.view, ty)
             || is_huggable_type(self.view, ty)

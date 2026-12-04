@@ -281,7 +281,7 @@ fn strip_trailing_dot(s: Cow<'_, str>) -> Cow<'_, str> {
 ///
 /// Prettier normalizes regex flags to alphabetical order (dgimsvy).
 /// Example: `/pattern/vg` → `/pattern/gv`
-pub(crate) fn sort_regex_flags(flags: &str) -> String {
+fn sort_regex_flags(flags: &str) -> String {
     let mut chars: SmallVec<[char; 8]> = flags.chars().collect();
     chars.sort_unstable();
     chars.into_iter().collect()

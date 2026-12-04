@@ -274,7 +274,7 @@ impl<'a> Printer<'a> {
     ///
     /// Comment-based group mode is OR'd in by each caller using the already
     /// computed position data (avoids duplicate binary searches).
-    pub(in crate::printer) fn should_class_group_mode(
+    fn should_class_group_mode(
         &self,
         super_class: Option<&ast::Expression>,
         super_type_parameters: Option<&ast::TSTypeParameterInstantiation>,

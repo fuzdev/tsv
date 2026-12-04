@@ -945,7 +945,7 @@ impl<'a> Printer<'a> {
     }
 
     /// [`Self::build_trailing_same_line_comment_docs`] into the caller's buffer.
-    pub(crate) fn push_trailing_same_line_comment_docs(
+    fn push_trailing_same_line_comment_docs(
         &self,
         parts: &mut DocBuf,
         after_pos: u32,

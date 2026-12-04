@@ -375,7 +375,7 @@ impl<'a> Printer<'a> {
     /// move it is a list ending on a `//`, which nothing may share a line with; with no
     /// content there is nothing for the `>` to be adjacent to, so it drops to base indent —
     /// where every other element puts it.
-    pub(super) fn build_ws_sensitive_open_tag_doc(
+    fn build_ws_sensitive_open_tag_doc(
         &self,
         name: DocId,
         attr_docs: &[DocId],

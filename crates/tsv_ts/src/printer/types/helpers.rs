@@ -381,7 +381,7 @@ impl<'a> Printer<'a> {
     /// Whether `ts_type`, a bare negative literal indexed-access object, was recorded by an
     /// enclosing array type as leading a run that holds a `[]`
     /// ([`Printer::negative_literal_pair_targets`]).
-    pub(in crate::printer) fn negative_literal_array_run_pairs(&self, ts_type: &TSType) -> bool {
+    fn negative_literal_array_run_pairs(&self, ts_type: &TSType) -> bool {
         self.negative_literal_pair_targets.is_marked(ts_type.span())
     }
 }
@@ -544,7 +544,7 @@ pub(super) fn type_needs_parens_for_conditional_extends(
 /// and it abuts a trailing conditional `?` (so it needs parens as a nested
 /// function/constructor return in a conditional extends-type — see
 /// `return_type_is_constrained_infer`). A bare `infer U` forces neither.
-pub(super) fn is_constrained_infer(view: AstView<'_>, ts_type: &TSType) -> bool {
+fn is_constrained_infer(view: AstView<'_>, ts_type: &TSType) -> bool {
     matches!(*ts_type, TSType::Infer(_, i) if view.infer_type(i).type_parameter.constraint.is_some())
 }
 
@@ -608,7 +608,7 @@ pub(super) fn type_needs_parens_for_operator_operand(p: &Printer<'_>, ts_type: &
 
 /// [`type_needs_parens_for_operator_operand`] under `readonly`: every operand but a
 /// predicate with a type.
-pub(super) fn type_needs_parens_for_readonly_operand(p: &Printer<'_>, ts_type: &TSType) -> bool {
+fn type_needs_parens_for_readonly_operand(p: &Printer<'_>, ts_type: &TSType) -> bool {
     !is_predicate_with_type(p.printed_operand(ts_type))
         && type_needs_parens_for_operator_operand(p, ts_type)
 }

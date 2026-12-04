@@ -468,11 +468,13 @@ fn render_line_node(
 #[expect(clippy::too_many_arguments)]
 #[cold]
 #[inline(never)]
-// `policy` is written only by the `_internal_swallow_check` audit seam; without the feature the
-// `&mut` is a signature the caller's borrow already committed to, not a use.
 #[cfg_attr(
     not(feature = "_internal_swallow_check"),
-    allow(clippy::needless_pass_by_ref_mut)
+    expect(
+        clippy::needless_pass_by_ref_mut,
+        reason = "`policy` is mutated only by the `_internal_swallow_check` audit seam; one \
+                  signature serves both builds"
+    )
 )]
 fn render_multiline_text<P: RenderPolicy>(
     ctx: &RenderCtx<'_>,

@@ -778,7 +778,7 @@ const fn keyword_encode_wide(s: &str) -> u128 {
 #[inline(always)]
 // `allow`, not `expect`: the lint fires without it, but the expectation never registers as
 // fulfilled — neither on the fn nor on the `use` item itself — so `expect` reads as dead.
-#[allow(clippy::enum_glob_use)] // 50 arms — the glob keeps the per-length tables readable
+#[allow(clippy::enum_glob_use)] // per-keyword arms — the glob keeps the per-length tables readable
 fn keyword_swar(word: u64, len: usize) -> Option<KeywordKind> {
     use KeywordKind::*;
     match len {

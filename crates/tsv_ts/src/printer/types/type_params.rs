@@ -50,10 +50,7 @@ impl<'a> Printer<'a> {
     /// Build doc for type parameter declaration: `<T, U extends V = W>`
     /// Non-wrapping version - always inline, unless expanding comments (or a
     /// multi-line frozen parameter) force multiline
-    pub(in crate::printer) fn build_type_parameter_declaration_doc(
-        &self,
-        decl: &TSTypeParameterDeclaration,
-    ) -> DocId {
+    fn build_type_parameter_declaration_doc(&self, decl: &TSTypeParameterDeclaration) -> DocId {
         if self.has_expanding_comments_in_type_param_declaration(decl)
             || self.has_frozen_multiline_type_param(decl)
         {
@@ -109,7 +106,7 @@ impl<'a> Printer<'a> {
 
     /// Build doc for type parameter declaration - inner version without group wrapper
     /// Used when caller wants to control the group (e.g., interface header)
-    pub(in crate::printer) fn build_type_parameter_declaration_doc_inner(
+    fn build_type_parameter_declaration_doc_inner(
         &self,
         decl: &TSTypeParameterDeclaration,
     ) -> DocId {
@@ -157,7 +154,7 @@ impl<'a> Printer<'a> {
 
     /// Build doc for type parameter declaration with expanding comments.
     ///
-    pub(in crate::printer) fn build_type_parameter_declaration_doc_with_line_comments(
+    fn build_type_parameter_declaration_doc_with_line_comments(
         &self,
         decl: &TSTypeParameterDeclaration,
     ) -> DocId {
@@ -178,7 +175,7 @@ impl<'a> Printer<'a> {
     /// Check for expanding comments in type param declarations: line comments,
     /// own-line block comments, or line comments inside param spans (e.g.,
     /// `T extends // comment\n  A`). Used by both wrapping and non-wrapping paths.
-    pub(in crate::printer) fn has_expanding_comments_in_type_param_declaration(
+    fn has_expanding_comments_in_type_param_declaration(
         &self,
         decl: &TSTypeParameterDeclaration,
     ) -> bool {
@@ -900,7 +897,7 @@ impl<'a> Printer<'a> {
     /// always swapped: a value laid out by a conditional group (a member chain of more
     /// than two calls) keeps its caller's layout
     /// ([`Self::value_with_nullable_union_broken`]).
-    pub(in crate::printer) fn value_type_arguments<'v>(
+    fn value_type_arguments<'v>(
         view: AstView<'v>,
         value: &'v ast::Expression,
     ) -> Option<&'v ast::TSTypeParameterInstantiation> {

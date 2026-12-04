@@ -14,35 +14,6 @@ use tsv_lang::Span;
 use tsv_lang::source_scan::{has_newline_after_position, has_newline_before_position};
 
 impl<'a> Printer<'a> {
-    /// Split the comments between an opening `(` and the value that follows into the run
-    /// the `(` LINE keeps and the run that LEADS the value, and report whether the caller
-    /// must open its parens ([`Printer::push_leading_comment_run`]'s own report — tsv
-    /// has no `propagateBreaks`, so a hardline in here is invisible to the group).
-    ///
-    /// ⚠️ **The `(`-line share is the call family's, and `import(…)` is a call shape.**
-    /// A `//` the author parked after the `(` stays there in every other spelling —
-    /// `fn( // c`, `new Foo( // c`, `obj.fn( // c`, `require( // c`, a cataloged
-    /// divergence from prettier, which relocates it to the argument's leading line — and
-    /// both `import(…)` spellings take the same answer (a dissent there would be an
-    /// unconsidered difference, not a decision). Routing the share through
-    /// [`Printer::delimiter_line_comment_prefix`] is what makes it one rule: the same
-    /// pull, the same "only when the shell breaks anyway" gate, and the same
-    /// pulled-comment exclusion. Pinned by
-    /// `expressions/calls/import_open_paren_comment_prettier_divergence`, which carries
-    /// both spellings because they share this seam.
-    ///
-    /// The gap is a call-argument leading run — `import(…)`'s first argument, for both
-    /// the dynamic-import EXPRESSION and the TS import TYPE — so it takes the argument
-    /// list's mode and the shared emitter decides its separators per comment.
-    ///
-    /// ⚠️ **The three-way rule cannot be approximated by a whole-range scan**, which is
-    /// what this site did before: it asked "is there a newline anywhere between the `(`
-    /// and this comment", so the second comment of a run the author GLUED
-    /// (`import(⏎/* a */ /* b */⏎'./a')`) read as own-line, split the pair, and forced
-    /// the parens open — where prettier keeps the pair and, for a run with no line
-    /// comment, collapses the whole call. Own-line-ness is per comment and anchored on
-    /// its own neighbours ([`Printer::is_own_line_comment`]), and the author blank the
-    /// old loop's bare `hardline` deleted is likewise the emitter's to preserve.
     /// The expression's left-side child whose stripped shell's run the printer HOISTS
     /// ahead of the expression's whole doc — prettier's `getLeftSide` ([`left_side_child`])
     /// minus the nodes whose pair RETAINS its leading run, where nothing is hoisted:

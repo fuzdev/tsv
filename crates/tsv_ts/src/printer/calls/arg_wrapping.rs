@@ -122,9 +122,8 @@ pub(super) fn build_arrow_sig_doc(
     );
     // ⚠️ The two arms are NOT interchangeable, and a green fixture suite does not say they
     // are: `remove_lines` and `group` differ inside an outer FLAT `fits` walk, which no
-    // fixture here reaches (the TODO records two such "equivalent" deletions that had to be
-    // reversed). This keeps each arm's historical layout exactly — the fix above is the gap
-    // claim, not the break policy.
+    // fixture here reaches. This keeps each arm's historical layout exactly — the fix above
+    // is the gap claim, not the break policy.
     //
     // An empty list holding a comment takes the grouped arm too: prettier's
     // `printFunctionParameters` returns an empty list ahead of its `removeLines`, so a
@@ -1443,7 +1442,7 @@ pub(super) fn is_block_terminal_arrow_chain(view: AstView<'_>, arg: &ast::Expres
 /// heads on the callee's line, while the `printedArguments` printing the broken-out state
 /// reads breaks after every head. Every hug site builds both for it, under one pre-built body
 /// ([`prebuild_block_chain_body`]).
-pub(super) fn is_break_forcing_block_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
+fn is_break_forcing_block_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
     is_block_terminal_arrow_chain(view, arg)
         && matches!(
             &arg.kind,
@@ -1738,7 +1737,7 @@ pub(super) struct UnforcedHugDocs {
 impl UnforcedHugDocs {
     /// The same printings with `doc` replaced — a site's own wrapping of the hug's printing.
     #[inline]
-    pub(super) fn map_doc(self, f: impl FnOnce(DocId) -> DocId) -> Self {
+    fn map_doc(self, f: impl FnOnce(DocId) -> DocId) -> Self {
         Self {
             doc: f(self.doc),
             ..self
@@ -2154,7 +2153,7 @@ impl ArgOpener {
     /// The same opener without its callee — for an argument layout one of the ladders below
     /// takes as a STATE, which must not carry the callee the ladder places outside it.
     #[inline]
-    pub(super) fn args_only(self) -> Self {
+    fn args_only(self) -> Self {
         Self {
             callee: None,
             open: self.open,
@@ -2166,7 +2165,7 @@ impl ArgOpener {
     /// the callee must not force the argument list open, and a state of the layout is
     /// measured from the `(` (see the type's doc).
     #[inline]
-    pub(super) fn after_callee(self, d: &DocArena, layout: DocId) -> DocId {
+    fn after_callee(self, d: &DocArena, layout: DocId) -> DocId {
         match self.callee {
             Some(callee) => d.concat(&[callee, layout]),
             None => layout,
@@ -2494,7 +2493,7 @@ impl ArgOpener {
     /// states print it, and the authored hug follows them through its own gate
     /// ([`UnforcedHugDocs`]).
     #[inline]
-    pub(super) fn inline_hug_first_or_expand_all(
+    fn inline_hug_first_or_expand_all(
         self,
         d: &DocArena,
         first_arg_doc: DocId,

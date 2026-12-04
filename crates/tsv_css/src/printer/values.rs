@@ -1057,7 +1057,7 @@ impl<'a> Printer<'a> {
 
     /// Build a doc for a space-separated value list — the **flat** spelling of
     /// [`Self::build_value_member_parts`].
-    pub(super) fn build_value_list_doc(&self, values: &[CssValue], ctx: ValueCtx) -> DocId {
+    fn build_value_list_doc(&self, values: &[CssValue], ctx: ValueCtx) -> DocId {
         let d = self.d();
         let parts = self.build_value_member_parts(values, ctx, d.text(" "), false);
         d.concat(&parts)
@@ -1290,11 +1290,7 @@ impl<'a> Printer<'a> {
 
     /// Build a doc for a value list joined by `sep` — `", "` for a comma-separated list
     /// (`CssValue::CommaSeparated`), `" "` for the `url()` string-plus-comment region.
-    pub(crate) fn build_separated_values_doc(
-        &self,
-        values: &[CssValue],
-        sep: &'static str,
-    ) -> DocId {
+    fn build_separated_values_doc(&self, values: &[CssValue], sep: &'static str) -> DocId {
         self.d()
             .join(values.iter().map(|v| self.build_css_value_doc(v)), sep)
     }

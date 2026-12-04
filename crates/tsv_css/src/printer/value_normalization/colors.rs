@@ -11,7 +11,7 @@ use tsv_lang::Span;
 ///
 /// `Named`/`Hex` are not handled here — they carry no text and are rendered from
 /// source by `format_color_from_source`.
-pub(crate) fn format_color_value(color: &Color) -> String {
+fn format_color_value(color: &Color) -> String {
     let mut out = String::new();
     match color {
         // `Named`/`Hex` carry no text — callers with a span use
