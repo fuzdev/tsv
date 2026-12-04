@@ -1,6 +1,6 @@
 // Shared class-printer helpers used by both the class-declaration printer
 // (`statements/class.rs`) and the class-expression printer
-// (`expressions/functions.rs`).
+// (`expressions/functions/`).
 //
 // Class declarations and expressions share their entire heritage layout:
 // position computation, `extends`/`implements` rendering, the group-mode

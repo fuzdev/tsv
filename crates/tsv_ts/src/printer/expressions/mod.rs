@@ -2,7 +2,7 @@
 //
 // This module coordinates expression printing and delegates to specialized submodules:
 // - literals.rs: Literals, identifiers, regex, spread, normalize helper
-// - functions.rs: Arrow functions and function expressions
+// - functions/: Arrow functions and function expressions
 // - blocks.rs: Block statements (reusable utility)
 // - patterns.rs: All destructuring patterns (object, array, assignment, rest)
 // - objects.rs: Object expressions and property handling

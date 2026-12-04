@@ -153,7 +153,7 @@ pub(crate) enum ShareTag {
     /// `calls::chain_args::chain_call_head_doc` — a chain call's type arguments, which every
     /// layout candidate of the chain prints in the call's head.
     ChainTypeArgs = 9 * 4,
-    /// `expressions::functions::function_signature_refuses_hug` — a `function` callback's
+    /// `expressions::functions::hug::function_signature_refuses_hug` — a `function` callback's
     /// parameter list, built only to ask whether it will break, under the asking state
     /// `Printer::ask_signature_params` sets.
     SignatureParamsProbe = 10 * 4,
@@ -440,7 +440,7 @@ pub(crate) struct Printer<'a> {
     pub(crate) test_call_flat_params: Cell<bool>,
     /// The span start of one object-type literal whose **authored** expansion is not read —
     /// set only while the arrow-hug signature policy asks whether a hugged sole parameter
-    /// will break (`expressions/functions.rs`, `sole_param_object_type_start`), and while a
+    /// will break (`expressions/functions/hug.rs`, `sole_param_object_type_start`), and while a
     /// hug ladder prints the hug states of a callback whose expanded literal holds a nested
     /// brace type (`calls::AssumedParamHug`, [`Self::with_unforced_param_type_literal`]).
     ///

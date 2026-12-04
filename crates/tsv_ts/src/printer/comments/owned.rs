@@ -764,7 +764,7 @@ impl<'a> Printer<'a> {
     /// property of this function**, so a new caller owes that argument:
     ///
     /// - `build_arrow_sig_doc` (`calls/arg_wrapping.rs`) and `build_arrow_chain_doc`
-    ///   (`expressions/functions.rs`) reassemble an arrow from signature + body; an arrow is
+    ///   (`expressions/functions/arrow_chain.rs`) reassemble an arrow from signature + body; an arrow is
     ///   always its own left edge.
     /// - `build_export_default_declaration_doc` (`statements/modules/mod.rs`) reassembles
     ///   `export default @dec class {}`; the class expression is the left edge of what
