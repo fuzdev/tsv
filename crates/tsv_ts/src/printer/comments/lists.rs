@@ -6,7 +6,7 @@
 // comment splitting, inline-block comment runs, and comma emission in forced-
 // multiline lists.
 
-use super::{CommentVec, LeadingGlue, Printer, TrailingLineRef};
+use super::{CommentVec, LeadingGlue, LeadsMemo, Printer, TrailingLineRef};
 use crate::ast;
 use crate::printer::StatementGap;
 use crate::printer::statements::TerminatorGap;
@@ -489,23 +489,44 @@ impl<'a> Printer<'a> {
     /// A line comment can never satisfy the test (its own line ends the chain before
     /// anything follows it), so the deferred-`;` machinery never interacts with it. A
     /// multi-line block reads its CLOSING line, so `a(); /* x⏎y */ b();` leads too.
+    ///
+    /// Memoized by chain ([`LeadsMemo`]): the walk from a comment visits every later comment
+    /// of its glued run, each of whose own walks is a suffix of it ending at the same place,
+    /// so one walk answers the whole run — the leading and end-of-body runs ask comment by
+    /// comment, which over `n` glued comments was `n` walks of up to `n` steps.
     pub(crate) fn comment_leads_next_item(
         &self,
         comment: &tsv_lang::Comment,
         next_start: u32,
     ) -> bool {
+        if let Some(memo) = self.leads_memo.get()
+            && memo.next_start == next_start
+            && comment.span.start >= memo.from
+            && comment.span.end <= memo.to
+        {
+            return memo.leads;
+        }
         let mut pos = comment.span.end;
+        let mut leads = None;
         for c in comments_in_source_after_comment(self.comments, comment)
             .iter()
             .take_while(|c| c.span.end <= next_start)
         {
             tsv_lang::fanout_probe::predicate();
             if !self.is_same_line(pos, c.span.start) {
-                return false;
+                leads = Some(false);
+                break;
             }
             pos = c.span.end;
         }
-        self.is_same_line(pos, next_start)
+        let leads = leads.unwrap_or_else(|| self.is_same_line(pos, next_start));
+        self.leads_memo.set(Some(LeadsMemo {
+            next_start,
+            from: comment.span.start,
+            to: pos,
+            leads,
+        }));
+        leads
     }
 
     /// Where the previous item's same-line trailing claim ENDS in the gap

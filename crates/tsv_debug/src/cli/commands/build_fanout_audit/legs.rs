@@ -740,6 +740,21 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["class A { ", "a = /* c */ 1; ", "", "", "}\n"],
         ),
+        // one glued run of block comments in a statement / member gap, asked comment by
+        // comment whether it leads the next item — the trailing side (the run ends its line)
+        // and a class-member gap (`sibling_run_leading_block_comment` is the leading side)
+        hand(
+            "flat_ts_trailing_block_comment_run",
+            Ts,
+            Flat,
+            ["x;", "/* c */ ", "\na;", "", "\n"],
+        ),
+        hand(
+            "flat_ts_member_block_comment_run",
+            Ts,
+            Flat,
+            ["class A { a = 1; ", "/* c */ ", "b = 2; }", "", "\n"],
+        ),
         hand("flat_ts_array", Ts, Flat, ["x = [", "a, ", "a", "", "];\n"]),
         hand(
             "flat_ts_object",

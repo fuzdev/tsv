@@ -460,6 +460,18 @@ pub(in crate::printer) enum OwnLineBlock {
     Defer,
 }
 
+/// One walked glue chain of [`Printer::comment_leads_next_item`]: every comment lying in
+/// `[from, to]` — the asked comment through the last one glued to it before the walk
+/// stopped — answers `leads` toward `next_start`, because each of their walks is a suffix of
+/// this one and stops at the same place.
+#[derive(Clone, Copy)]
+pub(in crate::printer) struct LeadsMemo {
+    pub(in crate::printer) next_start: u32,
+    pub(in crate::printer) from: u32,
+    pub(in crate::printer) to: u32,
+    pub(in crate::printer) leads: bool,
+}
+
 /// A trailing run's **line reference** — the last source position whose PRINTED image is
 /// still on the run's line — stepped one comment at a time.
 ///

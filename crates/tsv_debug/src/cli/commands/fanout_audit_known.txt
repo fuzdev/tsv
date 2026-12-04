@@ -11,7 +11,6 @@
 # counter's work exponent alone: any other finding on a member fails as NEW.
 #
 # Regenerate with `npm run fanout:audit:update`.
-# shapes: 3
+# shapes: 2
 work	chain links holding `<` or `<<` (scans, n^2)	type-arg-lookahead
-work	sibling_run_leading_block_comment	sibling-run-predicates
 work	sibling_run_svelte_tag	sibling-run-predicates

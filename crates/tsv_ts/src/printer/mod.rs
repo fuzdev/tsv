@@ -996,6 +996,10 @@ pub(crate) struct Printer<'a> {
     /// embedding printer's (`PrinterInputs::comment_free_window`) and hands its own back —
     /// and never read against another; a document's own printer starts with the empty one.
     pub(crate) comment_free_gap: CommentFreeWindow<'a>,
+    /// The last glue chain [`Self::comment_leads_next_item`] walked and its answer — every
+    /// comment inside a walked chain has the same answer, so a run of `n` glued comments
+    /// asked one by one walks it once rather than `n` times (quadratic in the run).
+    pub(in crate::printer) leads_memo: Cell<Option<comments::LeadsMemo>>,
 }
 
 impl<'a> Printer<'a> {
@@ -1093,6 +1097,7 @@ impl<'a> Printer<'a> {
             relational_chain_walked_links: SpanMarks::default(),
             has_relational_chain_walks: Cell::new(false),
             comment_free_gap,
+            leads_memo: Cell::new(None),
         }
     }
 
