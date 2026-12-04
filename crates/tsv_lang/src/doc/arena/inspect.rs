@@ -404,7 +404,7 @@ impl DocArena {
         Self::can_break_inner(id, &nodes, &children)
     }
 
-    /// The slice-threaded body of [`Self::can_break`] — `pub(super)` so the
+    /// The slice-threaded body of [`Self::can_break`] — `pub(in crate::doc)` so the
     /// `arena_fits` walk's pending-flush veto asks it through the slices the
     /// walk already holds instead of re-borrowing per call (the threading
     /// idiom of [`Self::subtree_layout_fill`]).
