@@ -13,16 +13,6 @@ Each `## Unreleased` section must be non-empty and carry a
 ## Unreleased
 <!-- bump: minor -->
 
-- **breaking** fix: an unknown functional pseudo-class keeps an argument that is not a
-  selector list (0.8.1 formatted `a:foo(1 + 2)` to `a:foo`); an empty argument (`a:foo()`), an
-  unmatched bracket, or a bad url or string inside one is now a parse error
-- **breaking** feat: the parse wire's key order is tsv's own, one order per node type; keys,
-  values and key presence still match Svelte's parser, except that comments in an
-  `async <T>(…) =>` head attach as that one order places them
-- **breaking** chore: the published AST types (`tsv_ast.d.ts`) are generated from a schema
-  and narrowed to what the wire emits: `AttributeText` is gone (`AttributeValue` is
-  `Text | ExpressionTag`), `RootComment` drops `'CSSComment'`, `TSDeclareMethod.id` is
-  `null`, and `TSMethodSignature.kind` and `Attribute.value` are required
 - **breaking** feat: in `@fuzdev/tsv` and `@fuzdev/tsv-wasm` the parse family
   (`parse_<lang>`, `reconstruct_locations`, `create_locator`, the AST and parse types) moves
   from the root to the `./parse` subpath (`@fuzdev/tsv-parse-wasm` keeps it at its root too);
@@ -34,29 +24,39 @@ Each `## Unreleased` section must be non-empty and carry a
 - **breaking** feat: with `{locations: true}`, `loc` comes right after `end` and a Svelte
   `name_loc` right after `name`, as `tsv parse --locations` writes them (values unchanged);
   `reconstruct_locations` still appends them last
-- **breaking** fix: `accessor` on a class method (`accessor m() {}`) and `async` before a
-  class index signature are parse errors, as tsc and Prettier have them; 0.8.1 formatted both
-  with the keyword dropped
-- **breaking** fix: `<svelte:options>` is checked as Svelte's parser checks it — an unknown
-  option, a value of the wrong kind or an invalid `customElement` tag name is a parse error
-- **breaking** chore: the AST types name the named-import node `ImportSpecifier`, as ESTree
-  does (`ImportDeclaration.specifiers` holds `ImportDeclarationSpecifier`); give each closed
-  vocabulary (operators, every `kind`, `importKind` / `exportKind`, `accessibility`, …) its
-  literal union; and declare one interface per Svelte element `type` (`RegularElement`,
-  `Component`, `SvelteElement`, …), so a `type` check narrows — `SpecialElement` and
-  `ElementLike` are their unions, and `Element` is gone
+- **breaking** feat: the parse wire's key order is tsv's own, one order per node type; keys,
+  values and key presence still match Svelte's parser, except that comments in an
+  `async <T>(…) =>` head attach as that one order places them
 - **breaking** feat: the import and export nodes take one full ESTree shape in every document:
   `importKind` / `exportKind`, `attributes` and `phase` are always present, and a dynamic
   `import()`'s second argument is `ImportExpression.options` (`null` when absent), not
   `arguments`
 - **breaking** fix: the callee of an optional call with type arguments (`a.b?.<T>(x)`) is no
   longer marked `optional: true`
+- **breaking** chore: the published AST types (`tsv_ast.d.ts`) are generated from a schema
+  and narrowed to what the wire emits: `AttributeText` is gone (`AttributeValue` is
+  `Text | ExpressionTag`), `RootComment` drops `'CSSComment'`, `TSDeclareMethod.id` is
+  `null`, and `TSMethodSignature.kind` and `Attribute.value` are required
+- **breaking** chore: the AST types name the named-import node `ImportSpecifier`, as ESTree
+  does (`ImportDeclaration.specifiers` holds `ImportDeclarationSpecifier`); give each closed
+  vocabulary (operators, every `kind`, `importKind` / `exportKind`, `accessibility`, …) its
+  literal union; and declare one interface per Svelte element `type` (`RegularElement`,
+  `Component`, `SvelteElement`, …), so a `type` check narrows — `SpecialElement` and
+  `ElementLike` are their unions, and `Element` is gone
+- **breaking** chore: the strip types name a refusal's `construct` type
+  `StripUnsupportedConstruct` (was `StripUnsupportedKind`)
+- **breaking** fix: an unknown functional pseudo-class keeps an argument that is not a
+  selector list (0.8.1 formatted `a:foo(1 + 2)` to `a:foo`); an empty argument (`a:foo()`), an
+  unmatched bracket, or a bad url or string inside one is now a parse error
+- **breaking** fix: `accessor` on a class method (`accessor m() {}`) and `async` before a
+  class index signature are parse errors, as tsc and Prettier have them; 0.8.1 formatted both
+  with the keyword dropped
+- **breaking** fix: `<svelte:options>` is checked as Svelte's parser checks it — an unknown
+  option, a value of the wrong kind or an invalid `customElement` tag name is a parse error
 - **breaking** feat: in Rust, `Error::span()` and `StripError::span()` return `Option<Span>`
   (`tsv_lang`'s byte range, re-exported by each language crate; `.range()` gives the old
   value), `ByteSpan`, `Span::extract` and `Span::combine` are gone, and
   `strip_with_imports[_with_goal]` is renamed `strip_and_parse_imports[_with_goal]`
-- **breaking** chore: the strip types name a refusal's `construct` type
-  `StripUnsupportedConstruct` (was `StripUnsupportedKind`)
 - **breaking** chore: the minimum supported Rust version is 1.100
 
 - feat: `tsv_ast.d.ts` types the CSS tree (`CSSRule`, `CSSAtrule`, the selector nodes, plus
@@ -65,23 +65,29 @@ Each `## Unreleased` section must be non-empty and carry a
   or `case` clause's line keeps that statement or clause verbatim; it did nothing there
 - feat: class members and type parameters accept repeated and reordered modifiers
   (`static public readonly x`, `<const const T>`), formatted once each in canonical order
+- feat: `@fuzdev/tsv` refuses a platform package from another release at load, naming both
+  versions
+- feat: an internal panic in `@fuzdev/tsv`'s addon throws an `Error` whose message is
+  `panic: ` and the panic's message
 - perf: parsing and formatting are faster
-- perf: long runs of `<` / `<<` operands (flag enums, lists of comparisons) and of block
-  comments on one line (bundler `/* @__PURE__ */` output) parse and format in linear time
+- perf: `tsv format` walks directories on the threads not busy formatting, so `--check` and
+  `--list` over a large tree finish sooner
+- perf: `@fuzdev/tsv`'s `tsv` bin starts sooner, and on Node 26.1+ and Bun (not Windows) it
+  replaces its own process with the native CLI instead of spawning it, so a signal sent to it
+  reaches the CLI
+- perf: long runs of `<` / `<<` operands (flag enums, lists of comparisons), and of block
+  comments or Svelte `{…}` tags on one line (bundler `/* @__PURE__ */` output), parse and
+  format in linear time
 - perf: the Rust free functions (`format`, `parse_to_json`, `strip`, `parse_imports`) reuse
   per-thread working memory, keeping each reused buffer only while it holds at most 1 MiB,
   released when the thread exits
+- perf: every script in the npm packages is ASCII, so `./parse` imports faster
 - fix: the parser accepts more valid TypeScript, CSS and Svelte and matches the canonical
   trees in more places; the formatter keeps more comments and blank lines where the author
   wrote them, leaves a CSS number or escape as written where rewriting it would change how
   it reads, and fixes many rare layouts
-- feat: `@fuzdev/tsv` refuses a platform package from another release at load, naming both
-  versions
 - fix: the JS `tsv` CLI exits 2 with an error line when its engine fails to load, instead of
   1 (which `format --check` means as "would change")
-- perf: every script in the npm packages is ASCII, so `./parse` imports faster
-- feat: an internal panic in `@fuzdev/tsv`'s addon throws an `Error` whose message is
-  `panic: ` and the panic's message
 - chore: the npm packages no longer list Deno as a supported runtime
 - chore: the internal TypeScript, CSS and Svelte ASTs live in per-document stores named by
   typed ids, with decoded text in a pool, instead of bump-arena references; formatted output
