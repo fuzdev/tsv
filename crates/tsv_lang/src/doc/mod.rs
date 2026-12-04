@@ -239,7 +239,7 @@ mod arena_tests {
 
     // `MultilineText::first_width` precomputes the first line's visual width with
     // the same clamp below `TEXT_WIDTH_NEWLINE_FLAG` as `pooled_text_width`
-    // (arena.rs `multiline_text`). No corpus reaches the clamp — it needs a
+    // (`arena/primitives.rs`'s `multiline_text`). No corpus reaches the clamp — it needs a
     // ~32k-column first line — so this is the only gate over that arm (mutation
     // survivor: the `- 1` in the clamp).
     #[test]

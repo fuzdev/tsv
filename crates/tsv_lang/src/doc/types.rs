@@ -41,7 +41,7 @@ pub struct DocContext {
 // has ~8 B of slack before the wasm32 `DocNode` assert blows.
 //
 // Note this is the ONLY budget in play — `WithContext` is not what sizes `DocNode` on either
-// target. See the `DocNode` size assert in `arena.rs` for the variants that actually are.
+// target. See the `DocNode` size assert in `arena/mod.rs` for the variants that actually are.
 //
 // Every exact size pin here is rustc's layout, not a guarantee, so it compiles in the test
 // build only: a layout change fails `cargo test`, never a consumer's build.

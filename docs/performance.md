@@ -1817,7 +1817,7 @@ alike — looked comfortably fast.
 Retired user instructions are the primary verdict because they are supposed
 to be a property of the *code*: same binary, same input, same count. That holds
 only while nothing the program does depends on **where** it was loaded. One thing
-does — [`DocArena`'s `static_cache`](../crates/tsv_lang/src/doc/arena.rs), a
+does — [`DocArena`'s `static_cache`](../crates/tsv_lang/src/doc/arena/mod.rs), a
 direct-mapped table whose index is a multiplicative hash of a `&'static str`'s
 **runtime address** — and while it was small enough to collide, it made the whole
 format board non-deterministic:
@@ -1838,7 +1838,7 @@ format board non-deterministic:
 The table is now sized so the draw stops mattering (per-exec spread ~0.01%), and
 the hottest statics no longer reach it at all — the punctuation that is three
 quarters of a run's `text()` calls is a prelude at fixed ids, folded to a
-constant at its literal call sites (`PRELUDE` in `arena.rs`) — but the shape
+constant at its literal call sites (`PRELUDE` in `arena/prelude.rs`) — but the shape
 generalizes to any address-keyed cache, so the reading rules stand:
 
 - **A real effect moves min, max and mean together; a layout draw moves the
