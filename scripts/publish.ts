@@ -50,8 +50,9 @@
  * version is already on npm refuse both.
  *
  * A wetrun counts a package as published only once the registry lists its version
- * (`PUBLISH_CONFIRM_READS`), since an `npm publish` that exits 0 may have published nothing;
- * one never listed stops the run before git, resumable.
+ * (`PUBLISH_CONFIRM_READS`), since an `npm publish` that exits 0 may have published nothing.
+ * It publishes every package first and then reads the registry for all of them in one shared
+ * wait; one never listed stops the run before git, resumable.
  *
  * The checkout is fingerprinted (`git_checkout_fingerprint`: HEAD, status, and the
  * tracked diff's content) after the bump and again after Step 6: a checkout that moved
@@ -947,36 +948,63 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	// Publish loop is idempotent: already-published packages are skipped, so retry after
 	// partial publish works automatically.
 
-	/** Count `label` as published only once the registry lists it at `version`: an `npm
-	 * publish` that exits 0 may have published nothing (`PUBLISH_CONFIRM_READS`), and git must
-	 * never tag a version that isn't out. Gives up resumable, before any git call. */
-	const confirm_published = async (label: string): Promise<void> => {
+	/** Count each of `labels` as published only once the registry lists it at `version`: an
+	 * `npm publish` that exits 0 may have published nothing (`PUBLISH_CONFIRM_READS`), and git must
+	 * never tag a version that isn't out. Called once, after every publish, so the packages share
+	 * one wait instead of each waiting before the next publishes. Gives up resumable, before any git
+	 * call. */
+	const confirm_published = async (labels: ReadonlyArray<string>): Promise<void> => {
 		const wait_s = PUBLISH_CONFIRM_RETRY_MS / 1000;
-		let last = '';
+		let pending = [...labels];
+		/** The last failed read's error per label still pending; absent when its last read answered. */
+		const failed_reads = new Map<string, string>();
 		for (let read = 1; read <= PUBLISH_CONFIRM_READS; read++) {
-			const listed = await npm_is_published(npm, label, version);
-			if (listed.ok && listed.published) return;
-			last = listed.ok ? '' : `\n${listed.error}`;
+			const unlisted: Array<string> = [];
+			for (const label of pending) {
+				const listed = await npm_is_published(npm, label, version);
+				if (listed.ok && listed.published) {
+					print(`  Published ${label}@${version}`);
+					failed_reads.delete(label);
+					continue;
+				}
+				if (listed.ok) failed_reads.delete(label);
+				else failed_reads.set(label, listed.error);
+				unlisted.push(label);
+			}
+			pending = unlisted;
+			if (pending.length === 0) return;
 			if (read === PUBLISH_CONFIRM_READS) break;
-			print(
-				`  ${listed.ok ? `${label}@${version} is not on the registry yet` : `npm view ${label}@${version} failed`}` +
-					` — reading again in ${wait_s}s (${read}/${PUBLISH_CONFIRM_READS})`
-			);
+			for (const label of pending) {
+				print(
+					`  ${failed_reads.has(label) ? `npm view ${label}@${version} failed` : `${label}@${version} is not on the registry yet`}` +
+						` — reading again in ${wait_s}s (${read}/${PUBLISH_CONFIRM_READS})`
+				);
+			}
 			await deps.sleep(PUBLISH_CONFIRM_RETRY_MS);
 		}
 		const waited_min = ((PUBLISH_CONFIRM_READS - 1) * PUBLISH_CONFIRM_RETRY_MS) / 60_000;
+		const missing = pending.map((label) => `${label}@${version}`).join(', ');
+		const errors = pending
+			.flatMap((label) => {
+				const error = failed_reads.get(label);
+				return error === undefined ? [] : [`\n${error}`];
+			})
+			.join('');
 		print_error(
-			`  FAIL: npm publish ${label} exited 0, but the registry does not list ${label}@${version} ` +
-				`after ${waited_min} minutes${last}`
+			`  FAIL: npm publish exited 0, but the registry does not list ${missing} ` +
+				`after ${waited_min} minutes${errors}`
 		);
 		print_error(
 			'  Either the publish did not happen (npm ran it as a dry run) or the registry is behind.\n' +
-				'  Nothing was committed, tagged, or pushed. A resume skips it once the registry lists it\n' +
+				'  Nothing was committed, tagged, or pushed. A resume skips each once the registry lists it\n' +
 				'  and publishes it while it is absent (a registry still behind then refuses that second\n' +
 				'  publish, and the run stops here again).'
 		);
 		exit_resumable();
 	};
+
+	/** Published by this run and not yet confirmed: `confirm_published` reads them after the loop. */
+	const awaiting_registry: Array<string> = [];
 
 	for (let i = 0; i < packages.length; i++) {
 		const { label, dir } = packages[i]!;
@@ -996,8 +1024,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 				cwd: checkout.dir(dir),
 				fail_hint
 			});
-			await confirm_published(label);
-			print(`  Published ${label}@${version}`);
+			awaiting_registry.push(label);
 		} else {
 			print(`  [dry-run] ${label}:`);
 			const res = await program_capture(
@@ -1024,6 +1051,8 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 			}
 		}
 	}
+
+	if (awaiting_registry.length > 0) await confirm_published(awaiting_registry);
 
 	// Step 8: Git finalize
 

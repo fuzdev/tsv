@@ -950,9 +950,11 @@ const wetrun_tail = (version: string): Array<string> => [
 	...FINGERPRINT,
 	...PUBLISH_PACKAGES.flatMap(({ label, dir }) => [
 		`npm out view ${label}@${version} version --json=false ${W} inherit`,
-		`npm run publish --access public @${ROOT}/${dir}`,
-		`npm out view ${label}@${version} version --json=false ${W} inherit`
+		`npm run publish --access public @${ROOT}/${dir}`
 	]),
+	...PUBLISH_PACKAGES.map(
+		({ label }) => `npm out view ${label}@${version} version --json=false ${W} inherit`
+	),
 	`git_local out status --porcelain -- Cargo.toml Cargo.lock CHANGELOG.md ${W}`,
 	`git_user out commit -m chore: publish v${version} -- Cargo.toml Cargo.lock CHANGELOG.md ${W} inherit`,
 	`git_local out rev-parse -q --verify refs/tags/v${version}^{commit} ${W}`,
@@ -1407,37 +1409,45 @@ describe("npm's dry-run setting", () => {
 	});
 });
 
-describe('the registry confirms each publish', () => {
-	const confirm_reads = (label: string, reads: number): Array<string> =>
-		Array.from({ length: reads }, (_, i) => [
+describe('the registry confirms the publishes, all in one wait', () => {
+	const labels = PUBLISH_PACKAGES.map(({ label }) => label);
+	/** `rounds` rounds of one read per label in `pending`, a sleep between rounds. */
+	const confirm_reads = (pending: ReadonlyArray<string>, rounds: number): Array<string> =>
+		Array.from({ length: rounds }, (_, i) => [
 			...(i > 0 ? ['sleep 10000'] : []),
-			`npm out view ${label}@0.8.2 version --json=false ${W} inherit`
+			...pending.map((label) => `npm out view ${label}@0.8.2 version --json=false ${W} inherit`)
 		]).flat();
+	const last_publish = `npm run publish --access public @${ROOT}/${DIRS[DIRS.length - 1]}`;
 
 	test('a publish that exits 0 with the version absent stops before git, resumably', async () => {
 		const world = make_world();
 		world.noop_publish = true;
 		const failed = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(failed.code, 1);
-		const label = PUBLISH_PACKAGES[0]!.label;
-		const at = failed.calls.indexOf(`npm run publish --access public @${ROOT}/${DIRS[0]}`);
-		// the reads, then nothing: no other publish, no git, no sentinel removal
-		deepStrictEqual(failed.calls.slice(at + 1), confirm_reads(label, 31));
+		// every package publishes before any read
+		strictEqual(failed.calls.filter((c) => c.startsWith('npm run publish')).length, 3);
+		const at = failed.calls.indexOf(last_publish);
+		// the reads, then nothing: no git, no sentinel removal
+		deepStrictEqual(failed.calls.slice(at + 1), confirm_reads(labels, 31));
 		ok(
 			failed.out.includes(
-				`  ${label}@0.8.2 is not on the registry yet — reading again in 10s (1/31)\n` +
-					`  ${label}@0.8.2 is not on the registry yet — reading again in 10s (2/31)`
+				labels
+					.map(
+						(label) => `  ${label}@0.8.2 is not on the registry yet — reading again in 10s (1/31)\n`
+					)
+					.join('') +
+					`  ${labels[0]}@0.8.2 is not on the registry yet — reading again in 10s (2/31)`
 			),
 			failed.out
 		);
 		ok(failed.out.includes('reading again in 10s (30/31)'));
 		ok(!failed.out.includes('(31/31)'));
-		ok(!failed.out.includes(`  Published ${label}`), failed.out);
+		ok(!failed.out.includes('  Published '), failed.out);
 		ok(
 			failed.err.endsWith(
-				`  FAIL: npm publish ${label} exited 0, but the registry does not list ${label}@0.8.2 after 5 minutes\n` +
+				`  FAIL: npm publish exited 0, but the registry does not list ${labels.map((l) => `${l}@0.8.2`).join(', ')} after 5 minutes\n` +
 					'  Either the publish did not happen (npm ran it as a dry run) or the registry is behind.\n' +
-					'  Nothing was committed, tagged, or pushed. A resume skips it once the registry lists it\n' +
+					'  Nothing was committed, tagged, or pushed. A resume skips each once the registry lists it\n' +
 					'  and publishes it while it is absent (a registry still behind then refuses that second\n' +
 					'  publish, and the run stops here again).\n' +
 					'  The bump is in place — fix the cause and run `npm run release -- --wetrun` to resume.'
@@ -1468,9 +1478,8 @@ describe('the registry confirms each publish', () => {
 		// the cause is one the preflight cannot see (an npmrc only the staged directory reads)
 		const resumed = await publish(world, ['--wetrun']);
 		strictEqual(resumed.code, 1);
-		const label = PUBLISH_PACKAGES[0]!.label;
 		ok(
-			resumed.err.includes(`  FAIL: npm publish ${label} exited 0, but the registry does not list`),
+			resumed.err.includes('  FAIL: npm publish exited 0, but the registry does not list'),
 			resumed.err
 		);
 		strictEqual(world.commits, 0);
@@ -1484,12 +1493,17 @@ describe('the registry confirms each publish', () => {
 		world.lag = 3;
 		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(run.code, 0, run.err);
-		for (const [i, { label }] of PUBLISH_PACKAGES.entries()) {
-			const at = run.calls.indexOf(`npm run publish --access public @${ROOT}/${DIRS[i]}`);
-			deepStrictEqual(run.calls.slice(at + 1, at + 8), confirm_reads(label, 4));
-			ok(run.out.includes(`reading again in 10s (3/31)\n  Published ${label}@0.8.2`), run.out);
-		}
-		strictEqual(run.calls.filter((c) => c === 'sleep 10000').length, 9);
+		const at = run.calls.indexOf(last_publish);
+		deepStrictEqual(run.calls.slice(at + 1, at + 1 + 4 * 3 + 3), confirm_reads(labels, 4));
+		ok(
+			run.out.includes(
+				`${labels[2]}@0.8.2 is not on the registry yet — reading again in 10s (3/31)\n` +
+					labels.map((label) => `  Published ${label}@0.8.2\n`).join('')
+			),
+			run.out
+		);
+		// one shared wait: three sleeps in all, not three per package
+		strictEqual(run.calls.filter((c) => c === 'sleep 10000').length, 3);
 		strictEqual(world.pushes, 1);
 		strictEqual(run.err, '');
 	});
@@ -1551,19 +1565,19 @@ describe('the registry confirms each publish', () => {
 		world.lag = 31;
 		const failed = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(failed.code, 1);
-		const label = PUBLISH_PACKAGES[0]!.label;
-		ok(
-			failed.err.includes(`  FAIL: npm publish ${label} exited 0, but the registry does not list`)
+		ok(failed.err.includes('  FAIL: npm publish exited 0, but the registry does not list'));
+		// the registry was behind: every version landed, and lists it now
+		deepStrictEqual(
+			[...world.published],
+			labels.map((label) => `${label}@0.8.2`)
 		);
-		// the registry was behind: the version landed, and lists it now
-		deepStrictEqual([...world.published], [`${label}@0.8.2`]);
-		strictEqual(world.lag_left.get(`${label}@0.8.2`), 0);
+		for (const label of labels) strictEqual(world.lag_left.get(`${label}@0.8.2`), 0);
 		world.lag = 0;
 		const resumed = await publish(world, ['--wetrun']);
 		strictEqual(resumed.code, 0, resumed.err);
-		ok(resumed.out.includes(`  SKIP: ${label}@0.8.2 already published`), resumed.out);
+		ok(resumed.out.includes('  Every package is already on npm at v0.8.2 — only git remains.'));
 		strictEqual(
-			resumed.calls.includes(`npm run publish --access public @${ROOT}/${DIRS[0]}`),
+			resumed.calls.some((c) => c.startsWith('npm run publish')),
 			false
 		);
 		strictEqual(world.publishes, 3);
