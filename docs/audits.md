@@ -801,7 +801,7 @@ The legs, and the inputs they run over:
   links and graded on the flat exponent: each link is a sibling of the one before it to the
   printer. A
   combination the parser rejects is skipped and counted;
-- a shape per **known blowup** (`k<N>_*`, in `build_fanout_audit/legs.rs`), which a fix must
+- a shape per **known blowup** (`bug_inputs` in `build_fanout_audit/legs.rs`), which a fix must
   turn green — a hand-written shape that stops parsing fails the run;
 - **linear nests** (`linear_*`): template literals nested in each other's interpolations — plain,
   tagged, behind a call, and in a Svelte template expression. Each level flattens its
@@ -822,17 +822,18 @@ backstop, and the only one — no allocator cap sits under it. A panic is a find
 it first appears, the graded point or any deeper one. The whole run takes a few seconds.
 
 **A ratchet over the known failures.** The counted legs grade against
-`fanout_audit_known.txt`: one line per failing (leg, shape), with the bug it reproduces. A key
-pins only with a bug number beside it — `KNOWN_CAUSES` in `legs.rs` names them, by the shape's
-`k<N>_` prefix or its whole name — so a NEW blowup fails as unpinnable until someone names it;
+`fanout_audit_known.txt`: one line per failing (leg, shape), with the cause it reproduces, a
+short kebab-case key. A key pins only with a cause beside it — `KNOWN_CAUSES` in `legs.rs` names
+them, by the shape's prefix or its whole name — so a NEW blowup fails as unpinnable until
+someone names it;
 a panic never pins. A fix turns its lines stale, and re-pinning removes them.
 
 A bug the generated sweep reproduces across many shapes is a **family** (`KNOWN_FAMILIES`),
 pinned as one line whose shape column is the family's label; the report still lists every
 member. A family explains one thing: the work exponent of one counter, on shapes of one growth
 whose names hold one of its needles, up to a ceiling. The one family today is the chain links
-holding a `<` or `<<` (K73: each sends the parser's type-argument lookahead over the rest of the
-chain), its `scans` up to n^2.25. Any other finding on a member — another counter, a steeper
+holding a `<` or `<<` (`type-arg-lookahead`: each sends the parser's type-argument lookahead
+over the rest of the chain), its `scans` up to n^2.25. Any other finding on a member — another counter, a steeper
 exponent, a stopped run, a multiplicity, density or panic finding — keys on the shape's own
 name, which no cause names, so it fails as NEW and `--update` refuses to pin it. What a family
 cannot tell apart is a new bug of the same signature: a quadratic in `scans` on a shape the

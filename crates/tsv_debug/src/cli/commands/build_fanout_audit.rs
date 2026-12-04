@@ -55,10 +55,10 @@ const SNAPSHOT_HEADER: &str = "\
 # more than 32 times, or more than 4 builds per built node; `density` — more than
 # 8 doc nodes per byte + 2,000; `work` — a work counter growing faster than n^2 over
 # nesting depths 8/16/32, or n^1.3 over flat runs of 1k/2k/4k or a chain's links at
-# 8/16/32/64/128), the shape's name, and the bug it reproduces. A shape only pins with a bug
-# number beside it (`KNOWN_CAUSES` in build_fanout_audit/legs.rs), so a NEW blowup fails
-# until it is named; a fix removes its lines. A family of generated shapes one bug explains
-# (`KNOWN_FAMILIES`) pins as ONE line, its label in the shape column, and covers one
+# 8/16/32/64/128), the shape's name, and the cause it reproduces. A shape only pins with
+# a cause key beside it (`KNOWN_CAUSES` in build_fanout_audit/legs.rs), so a NEW blowup
+# fails until it is named; a fix removes its lines. A family of generated shapes one cause
+# explains (`KNOWN_FAMILIES`) pins as ONE line, its label in the shape column, and covers one
 # counter's work exponent alone: any other finding on a member fails as NEW.
 #
 # Regenerate with `npm run fanout:audit:update`.
