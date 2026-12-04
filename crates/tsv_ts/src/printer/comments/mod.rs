@@ -12,7 +12,7 @@
 //   generic comment-emission primitives every other module builds on.
 // - **render.rs**: Single-comment text-layout leaves (block-comment framing,
 //   indentable / preserved block comments, trailing line/block comment docs).
-// - **paren.rs**: Stripped-grouping-paren comment handling (promotion across `=`
+// - **paren/**: Stripped-grouping-paren comment handling (promotion across `=`
 //   / operators, trailing-paren comment preservation, removed-paren prepends).
 // - **owned.rs**: The comment/paren binding seam — a comment glued to the token
 //   after it is printed by the node that token begins, so a synthesized paren
