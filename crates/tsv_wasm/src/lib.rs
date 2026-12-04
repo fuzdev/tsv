@@ -334,8 +334,11 @@ pub fn parse_imports_svelte(source: &str, source_type: JsValue) -> Result<JsValu
 /// formatter.
 ///
 /// The N-API twin (`tsv_napi`'s `IgnoreStack`) mirrors it - same method names, argument
-/// order and return shapes - so `npm/cli.js` drives either package's copy unchanged. Built
-/// only into `@fuzdev/tsv-format-wasm` and `@fuzdev/tsv-wasm`; the parse-only package omits it.
+/// order and return shapes - so `npm/cli.js` drives either package's copy unchanged. The two
+/// agree on every call the declared types admit; argument checking past them is each
+/// engine's own (no facade reads this class's arguments), so a wrong-typed argument is
+/// refused or coerced differently by each. Built only into `@fuzdev/tsv-format-wasm` and
+/// `@fuzdev/tsv-wasm`; the parse-only package omits it.
 #[cfg(feature = "format")]
 #[wasm_bindgen]
 pub struct IgnoreStack {
