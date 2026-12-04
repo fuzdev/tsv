@@ -46,10 +46,10 @@
  *   end early; the span is the CR.
  *
  * The engines build that result themselves and RETURN it in the product's place - a string
- * for a format, a `Uint32Array` for a tape - so the facade tells the two apart by type and
- * copies nothing;
- * `read_failure` only checks the shape, and throws a malformed one as the engine bug it is
- * (as it does a `kind` the export never returns: a refusal from a parse export). What still
+ * for a format, a `Uint32Array` for a tape - so the facade tells the two apart by type;
+ * `read_failure` checks the shape, throws a malformed one as the engine bug it is (as it does
+ * a `kind` the export never returns: a refusal from a parse export), and hands back a copy
+ * built in this module's realm. What still
  * THROWS is an engine failure with no point, passed through as itself: a source over the
  * size cap (a plain `Error`), a caught panic, a WASM trap (`RuntimeError`) or stack
  * exhaustion (`RangeError`). The facade's own checks leave an engine no argument to refuse.
@@ -290,10 +290,17 @@ const FORMAT_KINDS = new Set(['parse', 'refused']);
 
 /**
  * An engine's returned failure, checked: the `{ok: false, error}` the engine built, handed
- * back as it is when its `error` is the shape every failure takes - a `kind` this export
- * returns (`kinds`), a string `message` and `frame`, integer `start` and `end`, and a `loc`
- * whose `start` and `end` each hold an integer `line` and `column` - and thrown otherwise, since
- * only an engine bug returns anything else in its product's place.
+ * back when its `error` is the shape every failure takes - a `kind` this export returns
+ * (`kinds`), a string `message` and `frame`, integer `start` and `end`, and a `loc` whose
+ * `start` and `end` each hold an integer `line` and `column` - and thrown otherwise, since only
+ * an engine bug returns anything else in its product's place.
+ *
+ * What it hands back is a copy, same keys in the same order, built from literals in this
+ * module's realm. The N-API addon builds its object in the host's main realm, so a caller in
+ * another one (vitest's `vmThreads` / `vmForks` pools, a `node:vm` context) would otherwise
+ * read a failure whose prototypes are not its `Object.prototype` - `instanceof Object` false,
+ * `toStrictEqual` against a literal failing. The copy costs a few objects on the failure path
+ * alone, and makes both engines' results the caller's own.
  *
  * @param {unknown} value - what the engine returned in place of its product
  * @param {ReadonlySet<string>} kinds - the error kinds this export returns
@@ -315,7 +322,13 @@ export function read_failure(value, kinds) {
 			is_position(error.loc?.start) &&
 			is_position(error.loc?.end)
 		) {
-			return /** @type {{ok: false, error: Record<string, any>}} */ (value);
+			return {
+				ok: false,
+				error: {
+					...error,
+					loc: { start: { ...error.loc.start }, end: { ...error.loc.end } }
+				}
+			};
 		}
 	}
 	throw new Error('internal error: the engine returned neither its product nor a failure', {

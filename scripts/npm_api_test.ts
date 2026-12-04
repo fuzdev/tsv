@@ -13,7 +13,8 @@
  * emitter), and `npm run check:loc` grades the reconstruction itself against that emitter.
  */
 
-import { deepStrictEqual, strictEqual, throws } from 'node:assert';
+import { deepStrictEqual, notStrictEqual, strictEqual, throws } from 'node:assert';
+import { runInNewContext } from 'node:vm';
 import { test } from 'vitest';
 
 import { create_format_api, read_options } from '../crates/tsv_wasm/npm/api.js';
@@ -870,12 +871,35 @@ const engine_failure = (kind: string) => ({
 	}
 });
 
-test("a returned engine failure of kind 'parse' is the result, as it is", () => {
-	let last: unknown;
+test("a returned engine failure of kind 'parse' is the result, copied", () => {
+	let last: any;
 	const { api } = failing_api(() => (last = engine_failure('parse')), 'return');
 	for (const name of PUBLISHED) {
-		// the very object the engine built: nothing copied, nothing added
-		strictEqual(api[name]('x\nx y'), last, name);
+		// the engine's object, copied key for key: nothing added, nothing reordered
+		const result = api[name]('x\nx y');
+		deepStrictEqual(result, last, name);
+		deepStrictEqual(Object.keys(result.error), Object.keys(last.error), name);
+		notStrictEqual(result, last, name);
+	}
+});
+
+test("a failure built in another realm comes back in the caller's", () => {
+	// the N-API addon builds its failures in the host's main realm, which a vitest vm pool
+	// or a `node:vm` caller does not share
+	const foreign = runInNewContext(
+		`({ok: false, error: {kind: 'parse', message: 'm', frame: 'f', start: 0, end: 0,
+			loc: {start: {line: 1, column: 0}, end: {line: 1, column: 0}}}})`
+	);
+	const { api } = failing_api(() => foreign, 'return');
+	for (const name of PUBLISHED) {
+		const result = api[name]('x') as any;
+		strictEqual(Object.getPrototypeOf(foreign) === Object.prototype, false, 'the control');
+		for (const value of [result, result.error, result.error.loc]) {
+			strictEqual(Object.getPrototypeOf(value), Object.prototype, name);
+		}
+		strictEqual(Object.getPrototypeOf(result.error.loc.start), Object.prototype, name);
+		strictEqual(Object.getPrototypeOf(result.error.loc.end), Object.prototype, name);
+		deepStrictEqual(JSON.stringify(result), JSON.stringify(foreign), name);
 	}
 });
 
@@ -884,7 +908,7 @@ test("a format's returned refusal is the result; a parse export throws it", () =
 	const { api } = failing_api(() => (last = engine_failure('refused')), 'return');
 	for (const name of PUBLISHED) {
 		if (name.startsWith('format_')) {
-			strictEqual(api[name]('x'), last, name);
+			deepStrictEqual(api[name]('x'), last, name);
 			continue;
 		}
 		// only a format refuses a source that parses: from a parse export it is an engine bug

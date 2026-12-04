@@ -108,9 +108,11 @@ the two setting the keys in one order. The facade tells product from failure by 
 product of `format_*` and `strip_*` is a string and of `parse_tape_*` a `Uint32Array`, and a
 failure is neither. The success path carries nothing extra: a string export's product is
 returned as a `JsValue` string (one decode, as a `String` return costs), a tape as the words
-(§The Tape Export), and the facade copies nothing:
-`read_failure` (in `api.js`) checks the failure's shape and hands the engine's object back as
-it is. A malformed failure, or a `kind` the export never returns (a refusal from a parse export,
+(§The Tape Export), and the facade copies nothing of it. A failure it does copy:
+`read_failure` (in `api.js`) checks the failure's shape and hands back the engine's object
+rebuilt key for key in the facade's own realm — the N-API addon builds its object in the host's
+main realm, which a caller in a `node:vm` context or a vitest vm pool does not share, so without
+the copy that caller's `toStrictEqual` and `instanceof Object` would fail. A malformed failure, or a `kind` the export never returns (a refusal from a parse export,
 `'unsupported'` from a format), is thrown as `Error('internal error: the engine returned neither
 its product nor a failure', {cause})` — an engine bug, never a result. Both engines' results for
 one input are identical (`scripts/parse_failure_suite.ts` holds both package suites to one

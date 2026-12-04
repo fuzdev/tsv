@@ -61,16 +61,16 @@ test('strip: the code, as an ok result', () => {
 	deepStrictEqual(calls, [['let x: T;', undefined]]);
 });
 
-test('strip: a returned parse failure is the result, as it is', () => {
+test('strip: a returned parse failure is the result, copied', () => {
 	const failure = engine_failure(PARSE_ERROR);
 	const { api } = fake_strip(() => failure);
-	strictEqual(api.strip_typescript('let = ;'), failure);
+	deepStrictEqual(api.strip_typescript('let = ;'), failure);
 });
 
-test('strip: a returned refusal is the result, as it is', () => {
+test('strip: a returned refusal is the result, copied', () => {
 	const failure = engine_failure(refusal('enum'));
 	const { api } = fake_strip(() => failure);
-	strictEqual(api.strip_typescript('x;\n\nenum E {}'), failure);
+	deepStrictEqual(api.strip_typescript('x;\n\nenum E {}'), failure);
 });
 
 test('strip: every construct the engines name is passed through by name', () => {

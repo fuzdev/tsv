@@ -20,7 +20,7 @@
  * source type the bag names forwarded as it is (unset stays `undefined`: the module grammar,
  * retried as a script, as a format reads it) - returning the code, or the `{ok: false, error}`
  * they built, which the facade checks (`read_failure`, and the `construct` against the set
- * below) and hands back as it is.
+ * below) and copies.
  *
  * A module of its own so the packages without the strip load none of it; it imports
  * nothing but `api.js`'s readers.

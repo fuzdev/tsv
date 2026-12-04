@@ -15,7 +15,7 @@
  * is (unset stays `undefined`: the module grammar, retried as a script, as a strip reads it).
  * They return the records as one JSON string - `{hasModuleSyntax, imports}`, every offset a
  * UTF-16 code unit - which the facade `JSON.parse`s, or the `{ok: false, error}` they built,
- * which it checks (`read_failure`) and hands back as it is. A string that is not valid JSON is
+ * which it checks and copies (`read_failure`). A string that is not valid JSON is
  * an engine bug, thrown rather than returned.
  *
  * A module of its own so the packages without the import records load none of it; it imports
