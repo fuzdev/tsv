@@ -1,18 +1,18 @@
 {
 	"css": {
 		"type": "StyleSheet",
-		"start": 806,
-		"end": 861,
+		"start": 860,
+		"end": 915,
 		"attributes": [
 			{
 				"type": "Attribute",
-				"start": 813,
-				"end": 827,
+				"start": 867,
+				"end": 881,
 				"name": "lang",
 				"value": [
 					{
-						"start": 819,
-						"end": 826,
+						"start": 873,
+						"end": 880,
 						"type": "Text",
 						"raw": "&#99;ss",
 						"data": "css"
@@ -25,13 +25,13 @@
 				"type": "Rule",
 				"prelude": {
 					"type": "SelectorList",
-					"start": 830,
-					"end": 833,
+					"start": 884,
+					"end": 887,
 					"children": [
 						{
 							"type": "ComplexSelector",
-							"start": 830,
-							"end": 833,
+							"start": 884,
+							"end": 887,
 							"children": [
 								{
 									"type": "RelativeSelector",
@@ -40,12 +40,12 @@
 										{
 											"type": "TypeSelector",
 											"name": "div",
-											"start": 830,
-											"end": 833
+											"start": 884,
+											"end": 887
 										}
 									],
-									"start": 830,
-									"end": 833
+									"start": 884,
+									"end": 887
 								}
 							]
 						}
@@ -53,90 +53,90 @@
 				},
 				"block": {
 					"type": "Block",
-					"start": 834,
-					"end": 852,
+					"start": 888,
+					"end": 906,
 					"children": [
 						{
 							"type": "Declaration",
-							"start": 838,
-							"end": 848,
+							"start": 892,
+							"end": 902,
 							"property": "color",
 							"value": "red"
 						}
 					]
 				},
-				"start": 830,
-				"end": 852
+				"start": 884,
+				"end": 906
 			}
 		],
 		"comments": [],
 		"content": {
-			"start": 828,
-			"end": 853,
+			"start": 882,
+			"end": 907,
 			"styles": "\n\tdiv {\n\t\tcolor: red;\n\t}\n",
 			"comment": {
 				"type": "Comment",
-				"start": 729,
-				"end": 805,
+				"start": 783,
+				"end": 859,
 				"data": " `lang=\"&#99;ss\"` decodes to `css`, so the stylesheet formats as CSS "
 			}
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 862,
+	"end": 916,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
 		"nodes": [
 			{
 				"type": "Text",
-				"start": 298,
-				"end": 300,
+				"start": 352,
+				"end": 354,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 300,
-				"end": 436,
+				"start": 354,
+				"end": 490,
 				"data": " The `lang` / `type` gate reads the attribute's DECODED value, so an entity-spelled one\n\troutes exactly like its plain spelling. "
 			},
 			{
 				"type": "Text",
-				"start": 436,
-				"end": 438,
+				"start": 490,
+				"end": 492,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 438,
-				"end": 514,
+				"start": 492,
+				"end": 568,
 				"data": " `lang=\"&#104;tml\"` decodes to `html`, so the body formats as markup "
 			},
 			{
 				"type": "Text",
-				"start": 514,
-				"end": 515,
+				"start": 568,
+				"end": 569,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 515,
-				"end": 571,
+				"start": 569,
+				"end": 625,
 				"name": "template",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 525,
-						"end": 541,
+						"start": 579,
+						"end": 595,
 						"name": "lang",
 						"value": [
 							{
-								"start": 531,
-								"end": 540,
+								"start": 585,
+								"end": 594,
 								"type": "Text",
 								"raw": "&#104;tml",
 								"data": "html"
@@ -149,15 +149,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 542,
-							"end": 544,
+							"start": 596,
+							"end": 598,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 544,
-							"end": 559,
+							"start": 598,
+							"end": 613,
 							"name": "div",
 							"attributes": [],
 							"fragment": {
@@ -165,8 +165,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 549,
-										"end": 553,
+										"start": 603,
+										"end": 607,
 										"raw": "text",
 										"data": "text"
 									}
@@ -175,8 +175,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 559,
-							"end": 560,
+							"start": 613,
+							"end": 614,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -185,39 +185,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 571,
-				"end": 573,
+				"start": 625,
+				"end": 627,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 573,
-				"end": 666,
+				"start": 627,
+				"end": 720,
 				"data": " `type=\"text&#47;html\"` decodes to `text/html`, whose `text/` prefix strips to `html` "
 			},
 			{
 				"type": "Text",
-				"start": 666,
-				"end": 667,
+				"start": 720,
+				"end": 721,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 667,
-				"end": 727,
+				"start": 721,
+				"end": 781,
 				"name": "template",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 677,
-						"end": 697,
+						"start": 731,
+						"end": 751,
 						"name": "type",
 						"value": [
 							{
-								"start": 683,
-								"end": 696,
+								"start": 737,
+								"end": 750,
 								"type": "Text",
 								"raw": "text&#47;html",
 								"data": "text/html"
@@ -230,15 +230,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 698,
-							"end": 700,
+							"start": 752,
+							"end": 754,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 700,
-							"end": 715,
+							"start": 754,
+							"end": 769,
 							"name": "div",
 							"attributes": [],
 							"fragment": {
@@ -246,8 +246,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 705,
-										"end": 709,
+										"start": 759,
+										"end": 763,
 										"raw": "text",
 										"data": "text"
 									}
@@ -256,8 +256,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 715,
-							"end": 716,
+							"start": 769,
+							"end": 770,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -266,21 +266,21 @@
 			},
 			{
 				"type": "Text",
-				"start": 727,
-				"end": 729,
+				"start": 781,
+				"end": 783,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 729,
-				"end": 805,
+				"start": 783,
+				"end": 859,
 				"data": " `lang=\"&#99;ss\"` decodes to `css`, so the stylesheet formats as CSS "
 			},
 			{
 				"type": "Text",
-				"start": 805,
-				"end": 806,
+				"start": 859,
+				"end": 860,
 				"raw": "\n",
 				"data": "\n"
 			}
@@ -290,54 +290,60 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " The one reader that must NOT decode: the wire schema follows Svelte's own raw-bytes",
+			"value": " The one reader that must NOT decode is Svelte's own TypeScript test, a regex over the",
 			"start": 25,
-			"end": 111
+			"end": 113
 		},
 		{
 			"type": "Line",
-			"value": " `lang` regex, so this script is not TypeScript. The Svelte import shape in",
-			"start": 113,
-			"end": 190
+			"value": " raw `lang` bytes: to the oracle this script is JavaScript, so expected.json carries",
+			"start": 115,
+			"end": 201
 		},
 		{
 			"type": "Line",
-			"value": " expected.json — `attributes` present, no `importKind` — is the assertion.",
-			"start": 192,
-			"end": 268
+			"value": " vanilla acorn's import shape (`attributes` present, no `importKind`). tsv's wire is",
+			"start": 203,
+			"end": 289
+		},
+		{
+			"type": "Line",
+			"value": " one module shape either way.",
+			"start": 291,
+			"end": 322
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 298,
+		"end": 352,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 23,
-			"end": 289,
+			"end": 343,
 			"body": [
 				{
 					"type": "ImportDeclaration",
-					"start": 270,
-					"end": 288,
+					"start": 324,
+					"end": 342,
 					"specifiers": [
 						{
 							"type": "ImportDefaultSpecifier",
-							"start": 277,
-							"end": 278,
+							"start": 331,
+							"end": 332,
 							"local": {
 								"type": "Identifier",
-								"start": 277,
-								"end": 278,
+								"start": 331,
+								"end": 332,
 								"name": "a"
 							}
 						}
 					],
 					"source": {
 						"type": "Literal",
-						"start": 284,
-						"end": 287,
+						"start": 338,
+						"end": 341,
 						"value": "b",
 						"raw": "'b'"
 					},
@@ -345,21 +351,27 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " The one reader that must NOT decode: the wire schema follows Svelte's own raw-bytes",
+							"value": " The one reader that must NOT decode is Svelte's own TypeScript test, a regex over the",
 							"start": 25,
-							"end": 111
+							"end": 113
 						},
 						{
 							"type": "Line",
-							"value": " `lang` regex, so this script is not TypeScript. The Svelte import shape in",
-							"start": 113,
-							"end": 190
+							"value": " raw `lang` bytes: to the oracle this script is JavaScript, so expected.json carries",
+							"start": 115,
+							"end": 201
 						},
 						{
 							"type": "Line",
-							"value": " expected.json — `attributes` present, no `importKind` — is the assertion.",
-							"start": 192,
-							"end": 268
+							"value": " vanilla acorn's import shape (`attributes` present, no `importKind`). tsv's wire is",
+							"start": 203,
+							"end": 289
+						},
+						{
+							"type": "Line",
+							"value": " one module shape either way.",
+							"start": 291,
+							"end": 322
 						}
 					]
 				}

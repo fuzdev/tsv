@@ -1,7 +1,8 @@
 <script lang="&#116;s">
-	// The one reader that must NOT decode: the wire schema follows Svelte's own raw-bytes
-	// `lang` regex, so this script is not TypeScript. The Svelte import shape in
-	// expected.json — `attributes` present, no `importKind` — is the assertion.
+	// The one reader that must NOT decode is Svelte's own TypeScript test, a regex over the
+	// raw `lang` bytes: to the oracle this script is JavaScript, so expected.json carries
+	// vanilla acorn's import shape (`attributes` present, no `importKind`). tsv's wire is
+	// one module shape either way.
 	import a from 'b';
 </script>
 
