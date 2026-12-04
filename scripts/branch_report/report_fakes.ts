@@ -82,7 +82,9 @@ export function fake_program(
 		},
 		start: async (args, o): Promise<SpawnChild> => {
 			const a = await answer(args, o?.cwd);
-			const chunks = async function* (text: string | undefined): AsyncIterable<Uint8Array<ArrayBuffer>> {
+			const chunks = async function* (
+				text: string | undefined
+			): AsyncIterable<Uint8Array<ArrayBuffer>> {
 				if (text) yield new TextEncoder().encode(text);
 			};
 			return {

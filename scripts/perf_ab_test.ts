@@ -454,7 +454,10 @@ test('a failed build, or one that reports no executable, is a harness error', as
 	// a killed cargo said nothing, so the message offers no cause
 	await rejects(
 		ensure_driver(
-			ensure_deps(fake_build(async () => [], { kind: 'signaled', signal: 'SIGKILL', signal_number: 9 }).program),
+			ensure_deps(
+				fake_build(async () => [], { kind: 'signaled', signal: 'SIGKILL', signal_number: 9 })
+					.program
+			),
 			cache,
 			SIDE,
 			DRIVERS.format

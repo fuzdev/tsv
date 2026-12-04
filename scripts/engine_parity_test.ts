@@ -341,7 +341,12 @@ test('each way the format leg can disagree is a finding of its own', async () =>
 });
 
 /** A run a signal ended, with what it wrote before. */
-const signaled = (signal: string, signal_number: number, stdout = '', stderr = ''): SpawnOutput => ({
+const signaled = (
+	signal: string,
+	signal_number: number,
+	stdout = '',
+	stderr = ''
+): SpawnOutput => ({
 	kind: 'signaled',
 	signal,
 	signal_number,

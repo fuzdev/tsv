@@ -26,6 +26,9 @@ test("loc_wires' code is its exit code, or 128 + N for a signal N", () => {
 	strictEqual(to_ended_code({ kind: 'exited', code: 3 }), 3);
 	strictEqual(to_ended_code({ kind: 'signaled', signal: 'SIGKILL', signal_number: 9 }), 137);
 	strictEqual(to_ended_code({ kind: 'signaled', signal: 'SIGTERM', signal_number: 15 }), 143);
-	strictEqual(to_ended_code({ kind: 'aborted', code: null, signal: 'SIGTERM', signal_number: 15 }), 143);
+	strictEqual(
+		to_ended_code({ kind: 'aborted', code: null, signal: 'SIGTERM', signal_number: 15 }),
+		143
+	);
 	strictEqual(to_ended_code({ kind: 'timed_out', code: 2, signal: null, signal_number: null }), 2);
 });

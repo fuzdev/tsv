@@ -86,7 +86,10 @@ test('a stream runs with the terminal and returns its exit code', async () => {
 
 test('an exit code for each way a call ends', () => {
 	deepStrictEqual(to_ended({ kind: 'exited', code: 0 }), { success: true, code: 0 });
-	deepStrictEqual(to_ended({ kind: 'signaled', signal: 'SIGTERM', signal_number: 15 }), { success: false, code: 143 });
+	deepStrictEqual(to_ended({ kind: 'signaled', signal: 'SIGTERM', signal_number: 15 }), {
+		success: false,
+		code: 143
+	});
 	deepStrictEqual(to_ended({ kind: 'timed_out', code: 4, signal: null, signal_number: null }), {
 		success: false,
 		code: 4
