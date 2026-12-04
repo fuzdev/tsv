@@ -53,8 +53,10 @@ Each `## Unreleased` section must be non-empty and carry a
   longer marked `optional: true`
 - **breaking** feat: in Rust, `Error::span()` and `StripError::span()` return `Option<Span>`
   (`tsv_lang`'s byte range, re-exported by each language crate; `.range()` gives the old
-  value), `ByteSpan` and `Span::extract` are gone, and `strip_with_imports[_with_goal]` is
-  renamed `strip_and_parse_imports[_with_goal]`
+  value), `ByteSpan`, `Span::extract` and `Span::combine` are gone, and
+  `strip_with_imports[_with_goal]` is renamed `strip_and_parse_imports[_with_goal]`
+- **breaking** chore: the strip types name a refusal's `construct` type
+  `StripUnsupportedConstruct` (was `StripUnsupportedKind`)
 - **breaking** chore: the minimum supported Rust version is 1.100
 
 - feat: `tsv_ast.d.ts` types the CSS tree (`CSSRule`, `CSSAtrule`, the selector nodes, plus
@@ -64,6 +66,8 @@ Each `## Unreleased` section must be non-empty and carry a
 - feat: class members and type parameters accept repeated and reordered modifiers
   (`static public readonly x`, `<const const T>`), formatted once each in canonical order
 - perf: parsing and formatting are faster
+- perf: long runs of `<` / `<<` operands (flag enums, lists of comparisons) and of block
+  comments on one line (bundler `/* @__PURE__ */` output) parse and format in linear time
 - perf: the Rust free functions (`format`, `parse_to_json`, `strip`, `parse_imports`) reuse
   per-thread working memory, keeping each reused buffer only while it holds at most 1 MiB,
   released when the thread exits
