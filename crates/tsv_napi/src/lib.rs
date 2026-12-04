@@ -274,7 +274,7 @@ fn engine_export<T>(
 /// sink caught.
 #[cfg(feature = "parse")]
 fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
-    Failure::Plain(format!("the parse does not fit a tape: {e}"))
+    Failure::Plain(tsv_binding::tape::tape_failure_message(e))
 }
 
 /// Generate `parse_internal_<lang>` (under `bench`) / `parse_tape_<lang>` / `format_<lang>` N-API

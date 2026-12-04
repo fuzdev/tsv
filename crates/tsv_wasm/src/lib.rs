@@ -680,7 +680,7 @@ fn tape_words_at(words: &[u32], _len: usize) -> (u32, u32) {
 /// sink caught.
 #[cfg(feature = "parse")]
 fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
-    Failure::Thrown(err(format!("the parse does not fit a tape: {e}")))
+    Failure::Thrown(err(tsv_binding::tape::tape_failure_message(e)))
 }
 
 /// Generate `parse_internal_<lang>` / `parse_tape_<lang>` / `format_<lang>` WASM functions for

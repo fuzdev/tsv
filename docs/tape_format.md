@@ -436,5 +436,7 @@ nothing in between, which is what each binding's hand-over relies on:
   or the `{"error": …}` JSON — a `Box<[u32]>` freed by `tsv_free_tape(ptr, len)`, with
   `*out_len` the byte length.
 
-A tape the sink refuses out of a binding is thrown (`the parse does not fit a tape: …`): a tape
-the writers write is refused only on size, or for a writer bug the sink caught.
+A tape the sink refuses out of a binding is thrown, its message one helper's
+(`tsv_binding::tape::tape_failure_message`): a tape the writers write is refused only on size
+(`the parse does not fit a tape: …`), or for a writer bug the sink caught (`internal error: a
+writer bug: …`).

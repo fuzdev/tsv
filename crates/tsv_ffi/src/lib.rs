@@ -584,7 +584,7 @@ macro_rules! lang_bindings {
                         goal,
                         |words: &[u32], len: usize| (words.to_vec(), len),
                         |e| format!("{e:#}"),
-                        |e| format!("the parse does not fit a tape: {e}")
+                        tsv_binding::tape::tape_failure_message
                     )
                 })
             }

@@ -9,6 +9,22 @@ use std::cell::Cell;
 /// `$map_tape_err` — re-exported, as the bindings take no `tsv_lang` edge for them.
 pub use tsv_lang::tape::{SinkError, TapeSink};
 
+/// The message every binding throws for a tape the sink refused. A tape the writers write is
+/// refused only on size (a source too long for the tape's signed string offsets) — the one
+/// refusal that is the input's — or for a writer bug the sink caught, which says so rather
+/// than blaming the input's size.
+#[must_use]
+pub fn tape_failure_message(e: SinkError) -> String {
+    match e {
+        SinkError::TooLarge => {
+            "the parse does not fit a tape: the source or the tape is too large".to_owned()
+        }
+        SinkError::Keyword | SinkError::Name | SinkError::Unbalanced => {
+            format!("internal error: {e}")
+        }
+    }
+}
+
 thread_local! {
     /// This thread's parked sink, between [`with_tape_sink`] calls.
     static TAPE_SINK: Cell<Option<Box<TapeSink>>> = const { Cell::new(None) };
