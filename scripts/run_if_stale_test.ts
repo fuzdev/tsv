@@ -275,8 +275,8 @@ test("the command's exit is passed on, 128 + N for signal N", async () => {
 	for (const [result, code] of [
 		[{ kind: 'exited', code: 3 }, 3],
 		[{ kind: 'exited', code: 0 }, 0],
-		[{ kind: 'signaled', signal: 'SIGTERM' }, 143],
-		[{ kind: 'signaled', signal: 'SIGKILL' }, 137]
+		[{ kind: 'signaled', signal: 'SIGTERM', signal_number: 15 }, 143],
+		[{ kind: 'signaled', signal: 'SIGKILL', signal_number: 9 }, 137]
 	] as const) {
 		const { program } = fake_program('wasm-pack', result);
 		const { deps } = make_deps(checkout, new Map([['wasm-pack', program]]));

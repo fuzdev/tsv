@@ -180,7 +180,7 @@ test('TSV_BUILD_FORCE drops --reuse', async () => {
 test('a failed pipeline stages nothing, naming its exit code', async () => {
 	for (const [result, shown] of [
 		[{ kind: 'exited', code: 3 }, 'exit 3'],
-		[{ kind: 'signaled', signal: 'SIGTERM' }, 'exit 143']
+		[{ kind: 'signaled', signal: 'SIGTERM', signal_number: 15 }, 'exit 143']
 	] as const) {
 		await using checkout = await fs.temp_dir('tsv_pgo_bench_test_');
 		const node = fake_node(() => write_pipeline_output(checkout), result);
