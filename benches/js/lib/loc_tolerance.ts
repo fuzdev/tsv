@@ -640,7 +640,8 @@ export function classify_loc_difference(
 	// `lang="ts"` alone) leaves at the end of the `as` type its acorn read swallowed: the
 	// oracle's point must sit past
 	// the `as` keyword, at or before the context's end, on a token boundary (the `as` test
-	// is what bounds it below — a point at or before `offset` reads an empty slice)
+	// is what bounds it below — a point at or before `offset` reads an empty slice). Comments
+	// ahead of the `as` are trivia to that read like the whitespace (`a ?? b /* c */ as item`).
 	const oracle = oracle_point(owner!, side, field, canonical);
 	const each_block = side === 'end' ? each_block_of(owner_path, ctx.canonical_root) : null;
 	const context_end = each_block?.context?.end;
@@ -649,7 +650,7 @@ export function classify_loc_difference(
 		if (
 			at !== null &&
 			at <= context_end &&
-			/^\s*as\s+\S/.test(doc.text.slice(offset, at)) &&
+			EACH_AS_HEAD.test(doc.text.slice(offset, at)) &&
 			(at === context_end || /[\s,}():]/.test(doc.text[at] ?? ''))
 		) {
 			return 'each_as_stale_loc';
@@ -686,6 +687,12 @@ export function classify_loc_difference(
 		? 'two_line_classes'
 		: null;
 }
+
+/**
+ * Row 5's gap from tsv's `end` to the oracle's point: trivia — whitespace and closed
+ * comments — then the `as` keyword and the start of the type it reads.
+ */
+const EACH_AS_HEAD = /^(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*as\s+\S/;
 
 /** The oracle's point at the owner's `side`, with the differing `field` read as `canonical`. */
 function oracle_point(

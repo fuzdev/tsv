@@ -429,7 +429,8 @@ inputs, so the corpus AST differential is the regression oracle.
   `loc.end` at the as-expression's end (the column after `section`). tsv's
   `loc` agrees with the corrected offset. The row is scoped to EachBlock
   `expression.loc.end` entries whose oracle point names the end of the swallowed
-  `as` type — past the `as` keyword, at or before the binding's end, on a token
+  `as` type — past the `as` keyword (whitespace and comments ahead of it are trivia,
+  `a ?? b /* c */ as item`), at or before the binding's end, on a token
   boundary; offsets and `loc.start` are never absorbed, so a real loc bug still
   surfaces as undocumented.
 
