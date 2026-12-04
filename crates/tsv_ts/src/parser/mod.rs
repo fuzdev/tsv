@@ -530,6 +530,8 @@ pub(crate) struct Parser<'a> {
     /// lifetime, which the `&mut` borrow shares.
     stores: &'a mut AstStores,
     source: &'a str,
+    /// This parser's entry in the type-argument close scan's memo, for `source`'s bytes.
+    _angle_close_memo: expression_lookahead::AngleCloseMemoGuard,
     lexer: Lexer<'a>,
     /// The current token's classification + span as the lexer's 16-byte POD,
     /// stored in place so `advance()` has the lexer write it directly
@@ -1141,6 +1143,7 @@ impl<'a> Parser<'a> {
         Self {
             stores,
             source,
+            _angle_close_memo: expression_lookahead::AngleCloseMemoGuard::open(source.as_bytes()),
             // The lexer scans `source` (the island) but reports errors against the document
             // it sits in, so it carries the same `base_offset` the spans are shifted by.
             lexer: Lexer::at_offset(source, base_offset),

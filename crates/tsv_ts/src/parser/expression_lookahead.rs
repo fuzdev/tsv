@@ -14,6 +14,7 @@ use super::scan::{
     skip_trivia_in_grammar, skip_whitespace_and_comments,
 };
 use crate::lexer::{KeywordKind, is_es_line_terminator_at, keyword_at};
+use std::cell::{Cell, RefCell};
 use tsv_lang::source_scan::{
     OperandAnchor, PAREN_HOP_NEEDLES, ScanWalk, is_hop_needle, skip_regex_literal,
 };
@@ -906,13 +907,14 @@ pub(super) fn construct_type_arrow_end(bytes: &[u8], pos: usize) -> Option<usize
 /// (`pos` is the first byte after the `<`), or `None` if an unbalanced `)`,
 /// `]`, `}`, or a top-level `;` intervenes.
 ///
-// TODO: this walk is O(distance to the enclosing delimiter) and every `<` in a construct
-// pays it, so a call whose arguments are all comparisons is quadratic in the argument count
-// — `f(a1 < b1, …, aN < bN)` quadruples per doubling of N, against a `+` control that stays
-// flat and unmeasurable. (A wall-clock figure is deliberately not quoted: the ratio is the
-// property, and an absolute second belongs to one machine.) Both readings pay it — a `<` that
-// opens no type-argument list reads to the construct's own close before it can say so. A memo keyed on the enclosing delimiter's span would collapse it; nothing
-// real has the shape, so it has not been worth the state.
+/// The walk is O(distance to the enclosing delimiter) — it stops at no `,` and no line end —
+/// and the parser asks it at every `<` after an operand, so a list of `<` / `<<` siblings
+/// (a flag enum's `A = 1 << 2,` members, `f(a < b, …)`, `[a < b, …]`) re-walked the rest of
+/// the list from each one: quadratic. Under [`TypeArgScan::Parse`] the answers are memoized
+/// per parse ([`AngleCloseMemo`]): the walk from one `<` passes every later top-level `<`
+/// inside it, and each of those is a walk of its own over the same bytes from the same
+/// state, so its answer is read off this one. [`TypeArgScan::Relex`] re-levels an unbalanced
+/// `)`, which a nested walk would not, so it is never memoized.
 ///
 /// Operator disambiguation: `<=` and `>=` are comparison operators (not angle
 /// brackets) and `=>` is an arrow operator (not a closing bracket).
@@ -925,10 +927,350 @@ pub(super) fn construct_type_arrow_end(bytes: &[u8], pos: usize) -> Option<usize
 /// scan at its own `)` and prints back out as `a < b > c`. `]`, `}` and a top-level `;`
 /// stop both readings — a bracket or brace is never a shell the printer strips, and a `;`
 /// ends the statement in either spelling.
-pub(super) fn matching_angle_close(
+pub(super) fn matching_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan) -> Option<usize> {
+    let memoized = scan.reads_source_as_written();
+    // The common ask reads one cell: the live parser has recorded nothing (almost no walk
+    // passes a nested `<`, the only kind recorded), so the plain walk answers.
+    if memoized && memo_may_answer(bytes) {
+        return memoized_angle_close(bytes, pos, scan);
+    }
+    let mut nested = false;
+    let answer = angle_close_walk(bytes, pos, scan, &mut nested);
+    if memoized && nested {
+        record_angle_close(bytes, pos, scan, answer);
+    }
+    answer
+}
+
+/// [`matching_angle_close`] over a memo that holds answers for `bytes`.
+#[inline(never)]
+fn memoized_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan) -> Option<usize> {
+    if let Some(close) = AngleCloseMemo::lookup(bytes, pos) {
+        let answer = (close != NO_CLOSE).then_some(close as usize);
+        #[cfg(debug_assertions)]
+        assert_eq!(
+            answer,
+            angle_close_walk(bytes, pos, scan, &mut false),
+            "a memoized angle close disagrees with its walk at {pos}"
+        );
+        return answer;
+    }
+    let mut nested = false;
+    let answer = angle_close_walk(bytes, pos, scan, &mut nested);
+    if nested {
+        record_angle_close(bytes, pos, scan, answer);
+    }
+    answer
+}
+
+/// Records a walk that passed a nested top-level `<` — the one kind a later ask can start
+/// inside — by walking it again with the log on ([`AngleCloseMemo::record`]). Every other
+/// walk keeps the plain loop: a logged walk on every ask slowed real code.
+#[cold]
+#[inline(never)]
+fn record_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan, answer: Option<usize>) {
+    // A host's scan of its whole document (Svelte's template, full of tags) passes many a
+    // `<` over bytes no live parser reads: settle that before walking again.
+    if owner_of(bytes).is_none() || super::scan::templates_open() {
+        return;
+    }
+    let mut log = AngleCloseLog::new();
+    angle_close_walk(bytes, pos, scan, &mut log);
+    AngleCloseMemo::record(bytes, pos, answer, &log);
+}
+
+/// [`matching_angle_close`]'s answers for the innermost live parser's source, keyed by the
+/// walk's start ([`memo_key`]; `u32::MAX` for no close).
+///
+/// An answer is a pure function of the bytes and the start, so the hazards are all about
+/// WHICH bytes. Every [`Parser`](super::Parser) names itself the thread's current memo owner
+/// for its own slice while it lives ([`AngleCloseMemoGuard`]) and hands the name back when it
+/// drops, and only the current owner's slice is answered: a walk over any other slice — a
+/// truncated re-walk, a host scanning the whole document between its island parses, any walk
+/// once no parser is live — bypasses the memo, so no answer outlives the parser whose bytes
+/// it was taken from (a later buffer at the same address and length included). The one map
+/// is reused: answers recorded under another owner are cleared at the next owner's first
+/// record, and a map grown past [`MEMO_KEPT_ENTRIES`] is dropped rather than kept.
+struct AngleCloseMemo {
+    /// The parser whose answers `closes` holds.
+    owner: u64,
+    closes: tsv_lang::FxHashMap<u32, u32>,
+}
+
+/// The live parser the memo answers for: its id and its slice ([`slice_key`]), id 0 for none,
+/// and whether it has recorded an answer — the one cell the common ask reads.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct MemoOwner {
+    id: u64,
+    source: (usize, usize),
+    recorded: bool,
+}
+
+const NO_OWNER: MemoOwner = MemoOwner {
+    id: 0,
+    source: (0, 0),
+    recorded: false,
+};
+
+/// The most answers a cleared map keeps the capacity for (about 1 MiB of entries): a parse of
+/// a larger list leaves its map to be dropped, not parked on the thread.
+const MEMO_KEPT_ENTRIES: usize = 1 << 16;
+
+thread_local! {
+    static MEMO_OWNER: Cell<MemoOwner> = const { Cell::new(NO_OWNER) };
+    static MEMO_NEXT_ID: Cell<u64> = const { Cell::new(1) };
+    static ANGLE_CLOSE_MEMO: RefCell<AngleCloseMemo> = RefCell::new(AngleCloseMemo {
+        owner: 0,
+        closes: tsv_lang::FxHashMap::default(),
+    });
+}
+
+const NO_CLOSE: u32 = u32::MAX;
+
+fn slice_key(bytes: &[u8]) -> (usize, usize) {
+    (bytes.as_ptr() as usize, bytes.len())
+}
+
+/// A walk's start as the memo keys it: the first byte at or past `pos` the walk does not
+/// step over as a no-op — a delimiter, an angle, a `;`, or a byte that may open trivia
+/// ([`skip_trivia_in_grammar`]'s fast test). Every byte before it falls through the walk
+/// unread, so the walks from both positions are one walk: the start the log records one
+/// past a `<` and the one a caller asks at after grading that `<`'s first operand
+/// (`a < b, …` asks from behind `b`) are one entry.
+#[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
+fn memo_key(bytes: &[u8], pos: usize) -> u32 {
+    let skipped = bytes.get(pos..).map_or(0, |rest| {
+        rest.iter()
+            .position(|&b| {
+                matches!(
+                    b,
+                    b'<' | b'>'
+                        | b'('
+                        | b')'
+                        | b'['
+                        | b']'
+                        | b'{'
+                        | b'}'
+                        | b';'
+                        | b'"'
+                        | b'\''
+                        | b'`'
+                        | b'/'
+                )
+            })
+            .unwrap_or(rest.len())
+    });
+    (pos + skipped) as u32
+}
+
+/// A live parser's claim on [`matching_angle_close`]'s memo, handed back on drop. Parsers
+/// nest strictly (a host's island parse, the driver's retry), so each drop restores the claim
+/// its parser displaced.
+pub(super) struct AngleCloseMemoGuard {
+    own: MemoOwner,
+    displaced: MemoOwner,
+}
+
+impl AngleCloseMemoGuard {
+    /// Claims the memo for `bytes`, the source a parser is about to read.
+    pub(super) fn open(bytes: &[u8]) -> Self {
+        let id = MEMO_NEXT_ID
+            .try_with(|next| {
+                let id = next.get();
+                next.set(id + 1);
+                id
+            })
+            .unwrap_or(0);
+        let own = MemoOwner {
+            id,
+            source: slice_key(bytes),
+            recorded: false,
+        };
+        // id 0 (the thread's locals are gone) claims nothing: every walk bypasses.
+        let displaced = if id == 0 {
+            NO_OWNER
+        } else {
+            MEMO_OWNER
+                .try_with(|owner| owner.replace(own))
+                .unwrap_or(NO_OWNER)
+        };
+        Self { own, displaced }
+    }
+}
+
+impl Drop for AngleCloseMemoGuard {
+    fn drop(&mut self) {
+        if self.own.id == 0 {
+            return;
+        }
+        let Ok(current) = MEMO_OWNER.try_with(|owner| {
+            let current = owner.get();
+            // Out of order (never, today): the displaced owner may be gone, so restore none
+            // rather than revive a dead parser's claim on bytes that may since have changed.
+            owner.set(if current.id == self.own.id {
+                self.displaced
+            } else {
+                NO_OWNER
+            });
+            current
+        }) else {
+            return;
+        };
+        debug_assert!(
+            current.id == self.own.id,
+            "parsers drop in the order they were made"
+        );
+        // A map the parse grew past the kept size goes with it rather than staying parked.
+        if current.recorded {
+            let _ = ANGLE_CLOSE_MEMO.try_with(|memo| {
+                if let Ok(mut memo) = memo.try_borrow_mut()
+                    && memo.owner == self.own.id
+                    && memo.closes.capacity() > MEMO_KEPT_ENTRIES
+                {
+                    memo.closes = tsv_lang::FxHashMap::default();
+                }
+            });
+        }
+    }
+}
+
+/// The live owner, when it reads `bytes`.
+fn owner_of(bytes: &[u8]) -> Option<MemoOwner> {
+    let owner = MEMO_OWNER.try_with(Cell::get).ok()?;
+    (owner.id != 0 && owner.source == slice_key(bytes)).then_some(owner)
+}
+
+/// Whether the live parser reads `bytes` and has recorded an answer — else no ask can hit.
+#[inline]
+fn memo_may_answer(bytes: &[u8]) -> bool {
+    MEMO_OWNER
+        .try_with(|owner| {
+            let owner = owner.get();
+            owner.recorded && owner.source == slice_key(bytes)
+        })
+        .unwrap_or(false)
+}
+
+impl AngleCloseMemo {
+    /// The answer the live owner recorded for the walk from `pos`, if any ([`NO_CLOSE`] for
+    /// a walk that finds no close). A walk inside an
+    /// open template skip reads the thread's template nesting count, not the bytes alone, so
+    /// it is never answered from (nor recorded into) the memo.
+    fn lookup(bytes: &[u8], pos: usize) -> Option<u32> {
+        let owner = owner_of(bytes)?;
+        if super::scan::templates_open() {
+            return None;
+        }
+        ANGLE_CLOSE_MEMO
+            .try_with(|memo| {
+                let memo = memo.borrow();
+                if memo.owner != owner.id {
+                    return None;
+                }
+                memo.closes.get(&memo_key(bytes, pos)).copied()
+            })
+            .ok()
+            .flatten()
+    }
+
+    /// Records the walk from `pos` and every nested walk its log settled — only a walk that
+    /// passed a nested top-level `<` ([`record_angle_close`]): a later ask can start inside no
+    /// other, so the rest are asked again at a cost bounded by their own length.
+    #[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
+    fn record(bytes: &[u8], pos: usize, answer: Option<usize>, log: &AngleCloseLog) {
+        let Some(owner) = owner_of(bytes) else {
+            return;
+        };
+        let _ = MEMO_OWNER.try_with(|cell| {
+            cell.set(MemoOwner {
+                recorded: true,
+                ..owner
+            });
+        });
+        let _ = ANGLE_CLOSE_MEMO.try_with(|memo| {
+            let mut memo = memo.borrow_mut();
+            if memo.owner != owner.id {
+                memo.owner = owner.id;
+                if memo.closes.capacity() > MEMO_KEPT_ENTRIES {
+                    memo.closes = tsv_lang::FxHashMap::default();
+                } else {
+                    memo.closes.clear();
+                }
+            }
+            let encode = |close: Option<usize>| close.map_or(NO_CLOSE, |c| c as u32);
+            memo.closes.insert(memo_key(bytes, pos), encode(answer));
+            for &(start, close) in &log.settled {
+                memo.closes.insert(memo_key(bytes, start as usize), close);
+            }
+            // A walk that found no close leaves every nested walk still open: each of those
+            // reads on to the same stop and finds none either.
+            if answer.is_none() {
+                for &start in &log.open {
+                    memo.closes
+                        .insert(memo_key(bytes, start as usize), NO_CLOSE);
+                }
+            }
+        });
+    }
+}
+
+/// The nested walks one [`angle_close_walk`] passes: the start of every top-level `<` it
+/// opens (one past it), settled with its `>` when that closes. A nested walk starts in the
+/// state the outer one is in there — every delimiter depth 0, its own angle depth 1 — and
+/// reads the same bytes, so it ends where the outer one's count returns below that `<`.
+struct AngleCloseLog {
+    open: smallvec::SmallVec<[u32; 8]>,
+    settled: smallvec::SmallVec<[(u32, u32); 8]>,
+}
+
+impl AngleCloseLog {
+    fn new() -> Self {
+        Self {
+            open: smallvec::SmallVec::new(),
+            settled: smallvec::SmallVec::new(),
+        }
+    }
+}
+
+/// What [`angle_close_walk`] tells its caller of the nested top-level `<`s it passes: the
+/// plain walk's `bool` only that it passed one, the [`AngleCloseLog`] each one's start and
+/// close.
+trait WalkLog {
+    /// A top-level `<` opened, its nested walk starting at `start`.
+    fn opened(&mut self, start: usize);
+    /// The innermost open nested walk closed at `at`.
+    fn closed(&mut self, at: usize);
+}
+
+impl WalkLog for bool {
+    #[inline]
+    fn opened(&mut self, _start: usize) {
+        *self = true;
+    }
+
+    #[inline]
+    fn closed(&mut self, _at: usize) {}
+}
+
+impl WalkLog for AngleCloseLog {
+    #[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
+    fn opened(&mut self, start: usize) {
+        self.open.push(start as u32);
+    }
+
+    #[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
+    fn closed(&mut self, at: usize) {
+        if let Some(start) = self.open.pop() {
+            self.settled.push((start, at as u32));
+        }
+    }
+}
+
+fn angle_close_walk(
     bytes: &[u8],
     mut pos: usize,
     scan: TypeArgScan,
+    log: &mut impl WalkLog,
 ) -> Option<usize> {
     let mut angle_depth: i32 = 1;
     let mut paren_depth: i32 = 0;
@@ -952,6 +1294,7 @@ pub(super) fn matching_angle_close(
             // that delimiter and must not leak into the outer angle count.
             b'<' if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 => {
                 angle_depth += 1;
+                log.opened(pos + 1);
             }
             b'>' if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 => {
                 if is_arrow_close(bytes, pos) {
@@ -963,6 +1306,9 @@ pub(super) fn matching_angle_close(
                     if angle_depth == 0 {
                         return Some(pos);
                     }
+                    // The `>` closing the innermost open `<`: the log's open starts sit at
+                    // depths 2..=the count before this `>`, one each.
+                    log.closed(pos);
                 }
             }
             b'(' => paren_depth += 1,

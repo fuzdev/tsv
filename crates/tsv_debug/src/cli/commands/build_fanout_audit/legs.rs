@@ -754,6 +754,44 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["class A { a = 1; ", "/* c */ ", "b = 2; }", "", "\n"],
         ),
+        // sibling `<` / `<<` operands, each asking whether a type-argument list opens there:
+        // its close scan must not re-walk the rest of the enclosing list from every sibling
+        hand(
+            "flat_ts_shift_flag_enum",
+            Ts,
+            Flat,
+            ["enum F {\n", "A = 1 << 2,\n", "", "", "}\n"],
+        ),
+        hand(
+            "flat_ts_ident_shift_enum",
+            Ts,
+            Flat,
+            ["enum F {\n", "A = x << y,\n", "", "", "}\n"],
+        ),
+        hand(
+            "flat_ts_comparison_array",
+            Ts,
+            Flat,
+            ["x = [", "a < b, ", "a < b", "", "];\n"],
+        ),
+        hand(
+            "flat_ts_comparison_object",
+            Ts,
+            Flat,
+            ["x = {\n", "k: a < b,\n", "", "", "};\n"],
+        ),
+        hand(
+            "flat_ts_comparison_args",
+            Ts,
+            Flat,
+            ["f(", "a < b, ", "a < b", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_shift_or_chain",
+            Ts,
+            Flat,
+            ["x = a << b", " || a << b", "", "", ";\n"],
+        ),
         hand("flat_ts_array", Ts, Flat, ["x = [", "a, ", "a", "", "];\n"]),
         hand(
             "flat_ts_object",
