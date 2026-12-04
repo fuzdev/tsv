@@ -780,7 +780,8 @@ it; with it, a relaxed load until this audit arms the counters). The counters ar
 - **predicates** — one per step of a printer predicate where a blowup no other counter saw was
   found: the type printer's leading-edge shell descents (`head_stripped_paren_shell_step`, whose memo hits are not steps,
   `leading_edge_shell_step`, `stripped_paren_hang_has_leading_run`), the statement-list comment-run
-  lookahead (`comment_leads_next_item`), the Svelte root inline-run lookahead
+  lookahead (`comment_leads_next_item`), the trailing-run line walk (`TrailingLineRef::take`,
+  behind every trailing run and its in-source cursor), the Svelte root inline-run lookahead
   (`detect_root_inline_run`), and the TypeScript parser's chain-link spine walks
   (`spine_first_call` and its bounded twin, `Parser::call_link_units` and the memo walks past
   their bound), which price every member, `!` and call link of a chain;
@@ -812,6 +813,8 @@ The legs, and the inputs they run over:
   takes an atomized subtree as it stands), so its work is graded on the flat exponent over the
   chain sweep's depths, as a chain's links are;
 - **flat runs** no bug is known in (statements, array elements, object members, call arguments,
+  one source line of statements / object members / call arguments / class members each holding a
+  block comment,
   a binary chain, union members, template parts, class members, Svelte elements, blocks,
   attributes and text, CSS rules, declarations and selectors) — the work leg's linear baseline;
 - each doc-node-growth construct at its deepest depth (multiplicity and density only).

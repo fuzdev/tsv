@@ -714,6 +714,32 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["", "// c\na;\n", "", "", ""],
         ),
+        // one source line of siblings, each with a block comment: every trailing walk must
+        // stop at its own sibling's bound, not run on through the rest of the line
+        hand(
+            "flat_ts_block_comment_statements",
+            Ts,
+            Flat,
+            ["", "a = /* c */ f(); ", "", "", "\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_object",
+            Ts,
+            Flat,
+            ["x = {", "a: /* c */ 1, ", "b: 1", "", "};\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_call_args",
+            Ts,
+            Flat,
+            ["f(", "/* c */ a, ", "a", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_class_members",
+            Ts,
+            Flat,
+            ["class A { ", "a = /* c */ 1; ", "", "", "}\n"],
+        ),
         hand("flat_ts_array", Ts, Flat, ["x = [", "a, ", "a", "", "];\n"]),
         hand(
             "flat_ts_object",

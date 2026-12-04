@@ -508,6 +508,7 @@ impl TrailingLineRef {
     /// Whether `comment` is on the run's line — advancing the reference over it when it is.
     /// `false` ends the run.
     pub(in crate::printer) fn take(&mut self, printer: &Printer<'_>, comment: &Comment) -> bool {
+        tsv_lang::fanout_probe::predicate();
         if self.closed {
             return false;
         }

@@ -211,7 +211,8 @@ impl<'a> Printer<'a> {
         // `skipInlineComment` / `skipTrailingComment`: a comment on the element's own line is
         // trivia, whichever side of the comma it sits on (`a /* c */, b` and `a, /* c */ b`).
         // An element gap, not a statement's: no detached terminator to jump to.
-        let mut pos = (self.find_end_with_trailing_comments(from, u32::MAX) as usize).min(end);
+        let mut pos =
+            (self.find_end_with_trailing_comments(from, u32::MAX, upper) as usize).min(end);
         // `skipToLineEnd = skip(",; \t")` — the separator itself is trivia here, which is the
         // whole reason a pre-comma blank is seen.
         while pos < end && matches!(bytes[pos], b',' | b';' | b' ' | b'\t') {
@@ -287,12 +288,19 @@ impl<'a> Printer<'a> {
     ///
     /// The **in-source** axis of [`TrailingLineRef`] — that type states the rule, and
     /// [`Printer::trailing_same_line_comments_through`] is its to-emit twin, so the cursor
-    /// this returns lands exactly past the run that one emits. `printed_tail` is the
+    /// this returns, once the caller clamps it to `bound`, lands exactly past the run that
+    /// one emits. `printed_tail` is the
     /// statement's ([`Printer::printed_tail`]); [`u32::MAX`] everywhere else.
+    ///
+    /// `bound` is the ceiling the caller clamps the answer to (`u32::MAX` for none): the
+    /// walk stops once its cursor reaches it, so only `result.min(bound)` is exact. Without
+    /// it a line of siblings each holding a block comment (`a = /* c */ f(); b = …`) walks
+    /// the rest of the line from every sibling — quadratic in the line's comments.
     pub(in crate::printer) fn find_end_with_trailing_comments(
         &self,
         after_pos: u32,
         printed_tail: u32,
+        bound: u32,
     ) -> u32 {
         // The comment-free window answers first: `after_pos` inside it puts the next
         // comment in source at the window's end, so when that comment is on a later line
@@ -317,6 +325,9 @@ impl<'a> Printer<'a> {
                 break;
             }
             end = comment.span.end;
+            if end >= bound {
+                break;
+            }
         }
         end
     }

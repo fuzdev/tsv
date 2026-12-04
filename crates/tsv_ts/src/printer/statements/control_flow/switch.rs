@@ -192,7 +192,7 @@ impl<'a> Printer<'a> {
                         inline_comment_boundary.min(case_claim_end),
                         u32::MAX,
                     ));
-                    self.find_end_with_trailing_comments(case.span.end, u32::MAX)
+                    self.find_end_with_trailing_comments(case.span.end, u32::MAX, case_claim_end)
                         .min(case_claim_end)
                 }
                 None => {
@@ -512,7 +512,7 @@ impl<'a> Printer<'a> {
             // from, so a claimed comment is neither re-emitted by the leading run
             // (docs/comments.md hazard 3) nor read as an author blank line. The same
             // emitter/cursor pairing the block and class statement lists use.
-            self.find_end_with_trailing_comments(case_label_end, u32::MAX)
+            self.find_end_with_trailing_comments(case_label_end, u32::MAX, inline_comment_end)
                 .min(inline_comment_end)
         } else {
             case_label_end
@@ -723,7 +723,7 @@ impl<'a> Printer<'a> {
             // reads it back from. Reaching past it to the `;` line steps the cursor over a
             // comment nothing emitted: `case 1: fn1()⏎// c⏎;` DROPPED it outright.
             let (gap_run_end, gap_tail_clear) = if deferred_tail_landing {
-                let end = self.find_end_with_trailing_comments(stmt_gap_start, u32::MAX);
+                let end = self.find_end_with_trailing_comments(stmt_gap_start, u32::MAX, u32::MAX);
                 (end, !self.has_comments_to_emit_between(end, stmt_end))
             } else {
                 (stmt_gap_start, true)
@@ -892,7 +892,7 @@ impl<'a> Printer<'a> {
                 // only the first leaves the second ahead of the cursor, where the next leading
                 // run — or the after-last-case run — prints it a SECOND time.
                 let after_gap = gap_run_end.max(stmt_end);
-                self.find_end_with_trailing_comments(after_gap, u32::MAX)
+                self.find_end_with_trailing_comments(after_gap, u32::MAX, claim_end)
                     .min(claim_end)
             } else if deferred_tail_landing {
                 // The `;`-line run was suppressed, so the cursor stops where the
@@ -900,7 +900,7 @@ impl<'a> Printer<'a> {
                 // the case seam's to place.
                 gap_run_end.min(claim_end)
             } else {
-                self.find_end_with_trailing_comments(stmt_gap_start, printed_tail)
+                self.find_end_with_trailing_comments(stmt_gap_start, printed_tail, claim_end)
                     .min(claim_end)
             };
             blanks.printed_statement(self, prev_end, stmt, holds_gap);

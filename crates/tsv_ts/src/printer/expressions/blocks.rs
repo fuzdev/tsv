@@ -537,7 +537,7 @@ impl<'a> Printer<'a> {
         let claim_end = self.statement_claim_end(stmt, slots, index, tail_target);
         // A dropped `;` owns no terminator gap, so its own run reads one line.
         let search_end = self
-            .find_end_with_trailing_comments(stmt_end, u32::MAX)
+            .find_end_with_trailing_comments(stmt_end, u32::MAX, next_start.min(claim_end))
             .min(next_start)
             .min(claim_end)
             // ⚠️ **The cursor is MONOTONE.** Both `min`s above are bounds on this `;`'s own

@@ -686,7 +686,7 @@ impl<'a> Printer<'a> {
                 printed_tail,
             );
         }
-        self.find_end_with_trailing_comments(item_end, printed_tail)
+        self.find_end_with_trailing_comments(item_end, printed_tail, claim_end)
             .min(claim_end)
     }
 
