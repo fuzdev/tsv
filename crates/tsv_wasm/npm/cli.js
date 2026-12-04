@@ -81,13 +81,26 @@ const inherited_wasm_module = isMainThread ? undefined : workerData?.wasm_module
  * dynamic import is what makes that choice possible at all: a static one is
  * hoisted above the branch, so the worker would have paid for `./index.js`
  * before it could ask.
+ *
+ * A main thread whose engine fails to load (`@fuzdev/tsv`'s missing platform package,
+ * a WASM instantiation failure) reports it as an error and exits 2, where an uncaught
+ * throw would exit 1 - `--check`'s would-change. A synchronous, best-effort write: the
+ * output helpers below are not initialized yet. A worker rethrows, to its pool.
  */
 const engine = await (async () => {
 	if (inherited_wasm_module === undefined) return import('./index.js');
 	const lazy = await import('./worker.js');
 	lazy.init_sync({ module: inherited_wasm_module });
 	return lazy;
-})();
+})().catch((error) => {
+	if (!isMainThread) throw error;
+	try {
+		writeSync(2, `Error: ${error_message(error)}\n`);
+	} catch {
+		// nowhere left to say it
+	}
+	process.exit(2);
+});
 
 /**
  * Which engine this copy is bound to. The same `wasm_module` export that

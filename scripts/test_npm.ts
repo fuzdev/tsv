@@ -3077,6 +3077,38 @@ try {
 		}
 	});
 
+	// An engine that fails to load on the main thread is an error, exit 2 — never the
+	// uncaught throw's 1, which `--check` reads as would-change. Staged as a copy of the
+	// package whose `.wasm` is not a module, so `./index.js`'s compile throws.
+	it('an engine that fails to load is an error, exit 2', () => {
+		const pkg_copy = mkdtempSync(join(tmpdir(), 'tsv-torn-wasm-'));
+		try {
+			cpSync(fileURLToPath(new URL(`../${pkg_dir}`, import.meta.url)), pkg_copy, {
+				recursive: true
+			});
+			writeFileSync(join(pkg_copy, 'tsv_wasm_bg.wasm'), 'not a wasm module');
+			const result = spawnSync(
+				process.execPath,
+				[
+					join(pkg_copy, 'cli.js'),
+					'format',
+					'--check',
+					'--content',
+					'const  x=1',
+					'--parser',
+					'ts'
+				],
+				{ encoding: 'utf-8' }
+			);
+			assert.equal(result.status, 2, result.stderr);
+			assert.equal(result.stdout, '');
+			assert.match(result.stderr, /^Error: \S/);
+			assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
+		} finally {
+			rmSync(pkg_copy, { recursive: true, force: true });
+		}
+	});
+
 	/** The logical CPU count both bins size `--jobs` by — Rust's `available_parallelism`, the
 	 * affinity mask capped by the cgroup CPU quota in whole cores, floored at one. Node's
 	 * `availableParallelism()` is libuv's count, which applies the same quota (measured on

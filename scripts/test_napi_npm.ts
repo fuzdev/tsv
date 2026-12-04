@@ -1314,6 +1314,26 @@ describe('cli (bin.cjs): fallback to the JS mirror without the binary', () => {
 		assert.equal(run_fallback(['format', '--content', 'const =', '--parser', 'ts']).status, 2);
 	});
 
+	// With no platform package at all the mirror's engine fails to load. That is an error,
+	// exit 2 — never the uncaught throw's 1, which `--check` reads as would-change.
+	it('reports an engine that fails to load as an error, exit 2', () => {
+		const bare_bin = join(staged_bare, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs');
+		const result = spawnSync(
+			process.execPath,
+			[bare_bin, 'format', '--check', '--content', 'const   x=1', '--parser', 'ts'],
+			{ encoding: 'utf-8' }
+		);
+		assert.equal(result.status, 2, result.stderr);
+		assert.equal(result.stdout, '');
+		assert.ok(
+			result.stderr.startsWith(
+				`Error: @fuzdev/tsv: failed to load the native binding for ${triple}`
+			),
+			result.stderr
+		);
+		assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
+	});
+
 	// The mirror's worker pool over the NATIVE engine. Its wasm sibling gets the
 	// main thread's compiled module handed across; this package exports none, so
 	// its workers load the addon themselves — a different engine-binding path
