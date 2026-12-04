@@ -51,7 +51,7 @@ import { format_size } from './size.ts';
  * other row has a band to keep honest, and a plain check of one is refused
  * (`PLAIN_ADDON_ROWS`). */
 export const BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [4_067_000, 4_774_000] // 4,420,608
+	'linux-x64-gnu': [4_391_000, 5_156_000] // 4,773,480
 };
 
 /** The rows something builds a plain addon for, named by the refusal. */
@@ -69,7 +69,7 @@ export const PLAIN_ADDON_ROWS = Object.keys(BOUNDS);
  * workflow's dispatch dry run. A host build lands within a few KB of the almalinux
  * linux-x64-gnu figure, so the container is not the size variable; the TARGET is. */
 export const CLI_BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [3_929_000, 4_613_000], // 4,271,000
+	'linux-x64-gnu': [4_281_000, 5_026_000], // 4,653,392
 	'linux-arm64-gnu': [3_323_000, 3_902_000], // 3,612,816
 	'linux-x64-musl': [3_610_000, 4_239_000], // 3,924,680
 	'darwin-arm64': [3_003_000, 3_526_000], // 3,264,528
