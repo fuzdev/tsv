@@ -43,7 +43,7 @@
 
 // The shared facade - staged beside this file by `scripts/build_napi_packages.ts` from
 // `crates/tsv_wasm/npm/`, so these resolve in the package, not in the source tree.
-import { addon } from './addon.js';
+import { addon, from_addon } from './addon.js';
 import { create_format_api } from './api.js';
 import { create_imports_api } from './api_imports.js';
 import { create_strip_api } from './api_strip.js';
@@ -52,14 +52,6 @@ import { create_strip_api } from './api_strip.js';
 // staged from `crates/tsv_wasm/npm/` - one options reader, one set of error texts) over the
 // addon's flat exports. The parse family is the `./parse` entry's (`parse.js`), so a
 // process that never parses never loads it or the tape decoder.
-const from_addon = (name) =>
-	Object.fromEntries(
-		['svelte', 'typescript', 'css'].map((language) => [
-			language,
-			addon[name.replace('<lang>', language)]
-		])
-	);
-
 export const { format_svelte, format_typescript, format_css } = create_format_api(
 	from_addon('format_<lang>')
 );

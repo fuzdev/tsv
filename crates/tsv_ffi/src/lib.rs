@@ -296,6 +296,13 @@ unsafe fn bytes_to_ptr(
     Box::into_raw(bytes).cast::<u8>()
 }
 
+/// The `{"error": "…"}` payload every error status carries, `message` JSON-escaped.
+fn error_json(message: &str) -> String {
+    let error = serde_json::json!({ "error": message });
+    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
+    serde_json::to_string(&error).unwrap()
+}
+
 /// Report an error: [`TSV_STATUS_ERROR`] plus a `{"error": "…"}` JSON payload the
 /// caller still owns and must free.
 ///
@@ -303,9 +310,7 @@ unsafe fn bytes_to_ptr(
 /// Same contract as [`bytes_to_ptr`], which renders the payload.
 #[expect(unsafe_code, reason = "forwards the caller's raw out-params")]
 unsafe fn error_result(message: &str, out_len: *mut usize, out_status: *mut u32) -> *mut u8 {
-    let error = serde_json::json!({ "error": message });
-    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
-    let json = serde_json::to_string(&error).unwrap();
+    let json = error_json(message);
     // SAFETY: this function's contract is `bytes_to_ptr`'s, forwarded verbatim.
     unsafe { bytes_to_ptr(json, TSV_STATUS_ERROR, out_len, out_status) }
 }
@@ -363,9 +368,7 @@ fn pack_words(bytes: &[u8]) -> Vec<u32> {
 #[cfg(feature = "parse")]
 #[expect(unsafe_code, reason = "forwards the caller's raw out-params")]
 unsafe fn tape_error_result(message: &str, out_len: *mut usize, out_status: *mut u32) -> *mut u8 {
-    let error = serde_json::json!({ "error": message });
-    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
-    let json = serde_json::to_string(&error).unwrap();
+    let json = error_json(message);
     let words = pack_words(json.as_bytes());
     // SAFETY: this function's contract is `words_to_ptr`'s for the out-params, and the
     // packed words hold exactly `json.len()` bytes, padded to a whole word.

@@ -12,7 +12,6 @@ import {
 	type BuildNapiPackagesDeps,
 	LOADER_VERSION_FILE,
 	loader_version_module,
-	native_library_filename,
 	platform_fields,
 	run_build_napi_packages,
 	SUPPORTED_TRIPLES
@@ -360,10 +359,4 @@ test('platform_fields maps a triple to npm selection fields', () => {
 		libc: ['musl']
 	});
 	deepStrictEqual(platform_fields('win32-x64'), { os: ['win32'], cpu: ['x64'] });
-});
-
-test("native_library_filename is cargo's cdylib name per platform", () => {
-	strictEqual(native_library_filename('linux'), 'libtsv_napi.so');
-	strictEqual(native_library_filename('darwin'), 'libtsv_napi.dylib');
-	strictEqual(native_library_filename('win32'), 'tsv_napi.dll');
 });

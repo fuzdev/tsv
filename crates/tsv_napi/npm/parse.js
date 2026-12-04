@@ -13,17 +13,9 @@
  * The addon comes from `addon.js`, the module the root imports too, so it loads once.
  */
 
-import { addon } from './addon.js';
+import { from_addon } from './addon.js';
 import { create_parse_api } from './api_parse.js';
 import { create_tape_parse } from './tape_engine.js';
-
-const from_addon = (name) =>
-	Object.fromEntries(
-		['svelte', 'typescript', 'css'].map((language) => [
-			language,
-			addon[name.replace('<lang>', language)]
-		])
-	);
 
 export const { parse_svelte, parse_typescript, parse_css } = create_parse_api({
 	parse: create_tape_parse(from_addon('parse_tape_<lang>'))

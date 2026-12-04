@@ -17,6 +17,8 @@ import {
 	versions as node_versions
 } from 'node:process';
 
+import { cdylib_filename } from '../../../scripts/napi_host.ts';
+
 /** The JS runtime executing the harness. Stamped on every report row. */
 export type Runtime = 'deno' | 'node' | 'bun';
 
@@ -78,15 +80,12 @@ export function current_arch(): string {
 	}
 }
 
-/** Platform-shaped filename of a Rust cdylib built from `crate_name` —
- * `libtsv_ffi.so` / `libtsv_ffi.dylib` / `tsv_ffi.dll`, for the FFI and N-API
- * loaders, the binary-size table, the doctor's artifact checks, and the N-API
+/** The host's filename for a Rust cdylib built from `crate_name` (`cdylib_filename` on
+ * this process's platform) — `libtsv_ffi.so` / `libtsv_ffi.dylib` / `tsv_ffi.dll`, for the
+ * FFI and N-API loaders, the binary-size table, the doctor's artifact checks, and the N-API
  * boundary test. */
-export function native_library_filename(crate_name: string): string {
-	const os = current_os();
-	const ext = os === 'darwin' ? 'dylib' : os === 'windows' ? 'dll' : 'so';
-	const prefix = os === 'windows' ? '' : 'lib';
-	return `${prefix}${crate_name}.${ext}`;
+export function native_library_filename(crate_name: 'tsv_ffi' | 'tsv_napi'): string {
+	return cdylib_filename(crate_name, node_platform);
 }
 
 /**

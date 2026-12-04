@@ -74,3 +74,18 @@ if (addon_version !== VERSION) {
 
 /** The platform addon's flat exports. */
 export const addon = loaded;
+
+/**
+ * One addon export per language, keyed by language - the shape the facade's `create_*_api`
+ * takes. `name` spells the export with a `<lang>` placeholder (`'format_<lang>'`).
+ *
+ * @param {string} name
+ * @returns {Record<'svelte' | 'typescript' | 'css', any>}
+ */
+export const from_addon = (name) =>
+	Object.fromEntries(
+		['svelte', 'typescript', 'css'].map((language) => [
+			language,
+			addon[name.replace('<lang>', language)]
+		])
+	);

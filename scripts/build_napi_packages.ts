@@ -50,7 +50,7 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { cli_binary_name } from './napi_host.ts';
+import { cdylib_filename, cli_binary_name } from './napi_host.ts';
 import { ALL_FAMILIES, LOCATIONS_EXPORT, facade_files } from './npm_facade.ts';
 import { NPM_SHARED_METADATA, THIRD_PARTY_NOTICE } from './npm_metadata.ts';
 import { cargo_workspace_version } from './release/version.ts';
@@ -108,13 +108,6 @@ export const platform_fields = (
 	};
 };
 
-/** The cdylib's filename as cargo writes it on `platform` (Node's `process.platform`). */
-export const native_library_filename = (platform: string): string => {
-	const ext = platform === 'darwin' ? 'dylib' : platform === 'win32' ? 'dll' : 'so';
-	const prefix = platform === 'win32' ? '' : 'lib';
-	return `${prefix}tsv_napi.${ext}`;
-};
-
 /** The files the staging reaches, by path (the checkout's, or a binary's as given). */
 export interface NapiStagingFs extends StageFileDeps {
 	read_text: (path: string) => Promise<string>;
@@ -169,7 +162,7 @@ export async function run_build_napi_packages(
 		throw new Error(`unsupported triple '${triple}' (supported: ${SUPPORTED_TRIPLES.join(', ')})`);
 	}
 	// each binary as a flag names it (read as given) or as the checkout's default build
-	const artifact = args.artifact ?? `target/napi/${native_library_filename(deps.platform)}`;
+	const artifact = args.artifact ?? `target/napi/${cdylib_filename('tsv_napi', deps.platform)}`;
 	const artifact_path = args.artifact ?? at(artifact);
 	// The staged NAME follows the triple; the default SOURCE path follows the host
 	// (every matrix leg builds natively or in a same-arch container, so the two agree).

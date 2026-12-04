@@ -15,7 +15,7 @@
 
 import { join } from 'node:path';
 
-import { cli_binary_name } from '../napi_host.ts';
+import { cdylib_filename, cli_binary_name } from '../napi_host.ts';
 
 /** The two shipped training worlds — the abort-profile CLI and the unwind-profile addon train
  * apart, since a profile does not transfer across the panic strategy's CFG changes. */
@@ -64,22 +64,6 @@ export const pgo_paths = (dir: string) => ({
 	depth_shapes: join(dir, 'depth', 'shapes.tsv')
 });
 
-/** The cdylib filename cargo writes for `tsv_napi` on the triple's OS. */
-export const addon_library_name = (triple: string): string =>
-	triple.startsWith('win32-')
-		? 'tsv_napi.dll'
-		: triple.startsWith('darwin-')
-			? 'libtsv_napi.dylib'
-			: 'libtsv_napi.so';
-
-/** The cdylib filename cargo writes for `tsv_ffi` on the triple's OS. */
-export const ffi_library_name = (triple: string): string =>
-	triple.startsWith('win32-')
-		? 'tsv_ffi.dll'
-		: triple.startsWith('darwin-')
-			? 'libtsv_ffi.dylib'
-			: 'libtsv_ffi.so';
-
 /**
  * The artifacts of one cargo target dir: the `release` CLI, the `napi`-profile addon and the
  * `release` FFI library.
@@ -87,11 +71,15 @@ export const ffi_library_name = (triple: string): string =>
 export const cargo_artifacts = (
 	target_dir: string,
 	triple: string
-): { cli: string; addon: string; ffi: string } => ({
-	cli: join(target_dir, 'release', cli_binary_name(triple)),
-	addon: join(target_dir, 'napi', addon_library_name(triple)),
-	ffi: join(target_dir, 'release', ffi_library_name(triple))
-});
+): { cli: string; addon: string; ffi: string } => {
+	// a triple's first segment is its Node platform (`linux`, `darwin`, `win32`)
+	const platform = triple.slice(0, triple.indexOf('-'));
+	return {
+		cli: join(target_dir, 'release', cli_binary_name(triple)),
+		addon: join(target_dir, 'napi', cdylib_filename('tsv_napi', platform)),
+		ffi: join(target_dir, 'release', cdylib_filename('tsv_ffi', platform))
+	};
+};
 
 /** The loader's `index.js` and `cli.js` inside a `pgo_paths().loader` tree. */
 export const loader_entries = (node_modules: string): { index: string; cli: string } => ({
