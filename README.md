@@ -80,11 +80,10 @@ tsv features:
 
 Future features (unknown order):
 
-- minifier
 - JSON support
-- HTML support (formatting as Svelte isn't correct e.g. with whitespace and `{`,
-  but the lift to support it is small)
 - JS parsing diagnostics (test262 negative cases)
+- HTML support (formatting as Svelte isn't correct e.g. with whitespace and `{`,
+  but the effort needed to support it is small)
 - CSS error recovery (recover past invalid CSS per the spec)
 - maybe later or never:
   - TypeScript 7 integration (the Go impl), unlocking
@@ -93,6 +92,7 @@ Future features (unknown order):
     - svelte-check replacement
     - LSP
     - includes an experimental first-party typechecker `tsv_check` (which may never ship)
+  - minifier (maybe in a different project)
   - Svelte compiler (experimental partial implementation, may never ship -
     see [rsvelte](https://github.com/baseballyama/rsvelte))
   - bundling is out of scope
