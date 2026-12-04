@@ -55,7 +55,7 @@ const PANIC_EXIT_CODE: i32 = 101;
 /// slots until the OS starts refusing — which on a systemd machine means the login
 /// session's whole `TasksMax`, wedging every *other* process on it. A formatter should
 /// not be able to do that to a user who mistyped a number.
-pub const MAX_WORKERS_PER_LOGICAL_CPU: usize = 4;
+const MAX_WORKERS_PER_LOGICAL_CPU: usize = 4;
 
 /// Hold an explicit `--jobs` to [`MAX_WORKERS_PER_LOGICAL_CPU`] per logical CPU.
 ///

@@ -630,7 +630,7 @@ pub struct DocArena {
     /// conditional as flat).
     keyed_group_modes: RefCell<Vec<(DocId, bool)>>,
     /// Diagnostic side-set: indices of text nodes that are line comments,
-    /// recorded by `line_comment_text_pooled` only while the swallow check is
+    /// recorded by `line_comment_source_span` only while the swallow check is
     /// enabled (empty and untouched otherwise). Appended in `alloc` order, so
     /// the vec is sorted ascending — the renderer membership-tests via binary
     /// search. See [`super::swallow`]. Compiled in only under the `_internal_swallow_check`

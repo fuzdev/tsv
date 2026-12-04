@@ -611,7 +611,7 @@ pub fn encode_leading_zwnbsp(mut formatted: String) -> String {
 ///
 /// The answer for a lone byte offset with no line table to hand: the diagnostic snippet in
 /// [`crate::error`]. The printer's hot path asks the same question against a prebuilt table
-/// instead ([`is_same_line_fast`] and its siblings, over [`build_line_breaks_into`]), which
+/// instead ([`is_same_line_fast`] and its siblings, over [`LineBreaks::breaks`]), which
 /// is why this one walks rather than bisects — it runs once, on a source that failed to
 /// parse.
 ///
@@ -829,7 +829,7 @@ pub fn has_newline_between(source: &str, start: u32, end: u32) -> bool {
 // Line Breaks Table Functions (O(log n) binary search)
 //
 // The three line questions asked of a BUILT table — a sorted `Vec<u32>` of the byte
-// offsets of each terminator's last byte (`build_line_breaks_into`). No printer calls
+// offsets of each terminator's last byte (`LineBreaks::breaks`). No printer calls
 // these directly any more: they are the search behind the `#[cold]` fallbacks of the scan
 // forms below (`is_same_line_scan` and siblings, which read the source bytes and reach
 // the table only past the scan cap or on a non-LF-only document) and the oracle the
@@ -1049,8 +1049,8 @@ impl<'s> LineBreaks<'s> {
         }
     }
 
-    /// The table itself — one entry per line terminator's LAST byte
-    /// ([`build_line_breaks_into`]) — filled on the first call.
+    /// The table itself — one entry per line terminator's LAST byte, every ECMAScript
+    /// terminator, a `\r\n` recorded at its `\n` — filled on the first call.
     ///
     /// Reached only from the cold fallbacks of the scan forms (and from the two-sided
     /// `debug_assert` in each of them, so a debug build fills every document's table and
@@ -1059,6 +1059,10 @@ impl<'s> LineBreaks<'s> {
         self.table.get_or_init(|| {
             let mut breaks = self.scratch.take();
             breaks.clear();
+            // Pre-size to ~one newline per 32 bytes (average code lines run ~25–40
+            // bytes), so typical files fill in one allocation instead of the doubling
+            // chain (a no-op once the parked table is warm). Capacity-only — never
+            // affects the recorded values.
             breaks.reserve(self.source.len() / 32);
             let lf_only = build_line_breaks_bytes(self.source, &mut breaks);
             // The builder's own verdict re-derives the up-front one; the exhaustive test
@@ -1671,27 +1675,15 @@ fn has_newline_between_scan_capped(
 
 /// Build a line-break table into a caller-provided (empty) one: the byte offset of each
 /// line terminator's LAST byte — every ECMAScript terminator (`\n`, a bare `\r`, U+2028,
-/// U+2029), a `\r\n` recorded at its `\n`. The fill behind [`LineBreaks::breaks`], into
-/// the arena-parked scratch (`DocArena::take_line_breaks_scratch`), which runs only when a
-/// line question falls back to the table.
+/// U+2029), a `\r\n` recorded at its `\n`. The fill behind [`LineBreaks::breaks`], which
+/// reserves the table's capacity first; over bytes, the shape the exhaustive equivalence
+/// test grades against its byte-at-a-time reference.
 ///
 /// Returns whether the table is **LF-only** — every recorded byte is a `\n`, so the
 /// table is exactly the set of `\n` positions. The document's verdict is taken ahead of
 /// any table by [`line_terminators_are_lf_only`]; this is the builder's own re-derivation
 /// of it, on the branch it already takes per line, graded against it wherever the table
-/// is built (the tests' `line_breaks_are_lf_only` reads the same fact off the finished
-/// table).
-pub fn build_line_breaks_into(source: &str, breaks: &mut Vec<u32>) -> bool {
-    // Pre-size to ~one newline per 32 bytes (average code lines run ~25–40
-    // bytes), so typical files fill in one allocation instead of the doubling
-    // chain (a no-op once the parked table is warm). Capacity-only — never
-    // affects the recorded values.
-    breaks.reserve(source.len() / 32);
-    build_line_breaks_bytes(source.as_bytes(), breaks)
-}
-
-/// [`build_line_breaks_into`]'s walk, over bytes and without the capacity reserve — the
-/// shape the exhaustive equivalence test grades against its byte-at-a-time reference.
+/// is built.
 ///
 /// ⛔ **It re-enters [`next_line_terminator_candidate`] per line ON PURPOSE, and the obvious
 /// repair was measured and refused.** That entry point answers "where is the NEXT candidate",
@@ -2604,6 +2596,14 @@ fn is_emoji_modifier(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`build_line_breaks_bytes`] over a whole document, into a caller-provided (empty)
+    /// table, with the capacity reserve [`LineBreaks::breaks`] makes first — the fill's
+    /// string form. Returns the builder's LF-only verdict.
+    fn build_line_breaks_into(source: &str, breaks: &mut Vec<u32>) -> bool {
+        breaks.reserve(source.len() / 32);
+        build_line_breaks_bytes(source.as_bytes(), breaks)
+    }
 
     /// [`build_line_breaks_into`] into a fresh table — the tests' one-document form.
     fn build_line_breaks(source: &str) -> Vec<u32> {

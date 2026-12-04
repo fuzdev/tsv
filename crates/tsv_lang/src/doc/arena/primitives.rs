@@ -189,16 +189,13 @@ impl DocArena {
     /// Create a pooled-text doc (via [`Self::text_pooled`]) for a *line comment*
     /// (`// …` or hashbang) — text whose content runs to end-of-line.
     ///
-    /// Identical to [`Self::text_pooled`] for output. Under the `_internal_swallow_check`
-    /// feature, while the check is enabled (`super::swallow` — not linked, since
-    /// that module only exists under the feature) it additionally
-    /// records the node's id so the renderer can flag any content emitted on the
-    /// same physical line after it (silent content loss). Without the feature it
-    /// is exactly `text_pooled` — no recording, no side-set.
-    #[inline]
-    pub fn line_comment_text_pooled(&self, s: &str) -> DocId {
+    /// The swallow check's tests' form of [`Self::line_comment_source_span`], over text
+    /// that is no slice of a source: identical to [`Self::text_pooled`] for output, and
+    /// while the check is enabled it records the node's id so the renderer can flag any
+    /// content emitted on the same physical line after it.
+    #[cfg(all(test, feature = "_internal_swallow_check"))]
+    pub(crate) fn line_comment_text_pooled(&self, s: &str) -> DocId {
         let id = self.text_pooled(s);
-        #[cfg(feature = "_internal_swallow_check")]
         if swallow_check_enabled() {
             // Recorded in alloc order → sorted ascending (see field doc).
             self.line_comment_ids.borrow_mut().push(id.0);
@@ -346,7 +343,8 @@ impl DocArena {
         self.alloc(DocNode::Text(DocText::VerbatimSpan(span, w)))
     }
 
-    /// Verbatim-source-slice form of [`Self::line_comment_text_pooled`]: emits a
+    /// Create a doc for a *line comment* (`// …` or hashbang) as a verbatim source slice —
+    /// the one-node form every line-comment emitter uses. Emits a
     /// [`DocText::SourceSpan`] (no allocation) and, under the `_internal_swallow_check`
     /// feature while enabled, records the node so the renderer can flag content
     /// emitted on the same physical line after a `//`/hashbang comment. Without

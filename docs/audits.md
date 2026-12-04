@@ -135,9 +135,9 @@ one line (`x; // c2 // c1`) and the first `//` swallows the second.
 
 **What arms it.** ONLY a `//` (and the hashbang) can swallow — `/* */` and `<!-- -->` close at
 their own delimiter, so they carry no tag and appear here only as a swallow's VICTIM. The check
-is armed by a text node carrying the WHOLE comment (`line_comment_source_span` /
-`line_comment_text_pooled`); an emitter that spells one as `text("//") + <content>` is
-invisible to it, so every line-comment emitter in tsv_ts and tsv_svelte uses the one-node form.
+is armed by a text node carrying the WHOLE comment (`line_comment_source_span`); an emitter
+that spells one as `text("//") + <content>` is invisible to it, so every line-comment emitter
+in tsv_ts and tsv_svelte uses the one-node form.
 Out of scope, victim-direction only: content written straight to the output buffer (the Svelte
 hoisted-section `<!-- -->` path), and a `//` left pending across a top-level render boundary
 (each `<script>`/`<style>`/template root node is its own render, which clears the pending

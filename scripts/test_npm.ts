@@ -3152,7 +3152,7 @@ try {
 				new URL('../crates/tsv_cli/src/cli/stack.rs', import.meta.url),
 				'utf-8'
 			);
-			const rust_match = /pub const MAX_WORKERS_PER_LOGICAL_CPU: usize = (\d+);/.exec(rust);
+			const rust_match = /^const MAX_WORKERS_PER_LOGICAL_CPU: usize = (\d+);/m.exec(rust);
 			assert.ok(
 				rust_match,
 				'could not read MAX_WORKERS_PER_LOGICAL_CPU out of cli/stack.rs — did it get renamed?'
