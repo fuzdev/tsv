@@ -1054,7 +1054,7 @@ export function generate_tape_rust(schema: TapeSchema): string {
 		'/// The id of the tape entry named `name` (`ENTRIES[id].name`: `Identifier`, `css:Rule`,',
 		'/// `~CSSRuleMetadata`).',
 		'#[must_use]',
-		'pub const fn entry_named(name: &[u8]) -> Option<u16> {',
+		'pub(crate) const fn entry_named(name: &[u8]) -> Option<u16> {',
 		'    match name {'
 	);
 	schema.entries.forEach((e, id) => out.push(`        b${rust_string(e.name)} => Some(${id}),`));
@@ -1065,7 +1065,7 @@ export function generate_tape_rust(schema: TapeSchema): string {
 		'',
 		"/// The index of the field `key` in entry `entry`'s `fields`.",
 		'#[must_use]',
-		'pub const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {',
+		'pub(crate) const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {',
 		'    match entry {'
 	);
 	schema.entries.forEach((e, id) => {
@@ -1082,7 +1082,7 @@ export function generate_tape_rust(schema: TapeSchema): string {
 		'',
 		'/// The index of the keyword `word` in vocabulary `vocab` (`KEYWORDS[vocab]`).',
 		'#[must_use]',
-		'pub const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {',
+		'pub(crate) const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {',
 		'    match vocab {'
 	);
 	lists.forEach((list, vocab) => {

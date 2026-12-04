@@ -103,7 +103,7 @@ impl DocArena {
     /// each pop a distinct buffer (or `new`), so overlapping assembly stays
     /// correct, and the pool self-sizes to the max concurrent-live buffers.
     #[inline]
-    pub fn acquire_docbuf(&self) -> DocBuf {
+    pub(crate) fn acquire_docbuf(&self) -> DocBuf {
         self.docbuf_pool.borrow_mut().pop().unwrap_or_default()
     }
 
@@ -118,7 +118,7 @@ impl DocArena {
     /// spill malloc. Dropping virgins keeps every pooled entry capacity-bearing,
     /// so the pop always hands back real capacity when any is free.
     #[inline]
-    pub fn release_docbuf(&self, mut buf: DocBuf) {
+    pub(crate) fn release_docbuf(&self, mut buf: DocBuf) {
         if buf.spilled() {
             buf.clear();
             self.docbuf_pool.borrow_mut().push(buf);

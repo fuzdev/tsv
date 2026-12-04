@@ -194,7 +194,7 @@ impl RenderIndent {
     /// The trailing sub-tab alignment, in literal spaces (written after the
     /// whole tabs by the render indentation emitter).
     #[inline]
-    pub fn trailing_align_spaces(self) -> usize {
+    pub(crate) fn trailing_align_spaces(self) -> usize {
         self.raw_align_spaces() as usize
     }
 }

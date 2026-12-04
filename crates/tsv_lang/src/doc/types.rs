@@ -465,7 +465,7 @@ impl DocText {
     /// state to fall back from — which is what lets every width consumer answer
     /// from the node alone, with no document source in hand.
     #[inline]
-    pub const fn cached_width(&self) -> CachedWidth {
+    pub(crate) const fn cached_width(&self) -> CachedWidth {
         match self {
             DocText::Static(_, w)
             | DocText::Pooled(_, w)
@@ -568,7 +568,7 @@ impl Mode {
     /// does not — what every `fits` verdict in the render loop and the fill renderer becomes.
     #[inline]
     #[must_use]
-    pub const fn from_fits(fits: bool) -> Self {
+    pub(crate) const fn from_fits(fits: bool) -> Self {
         if fits { Self::Flat } else { Self::Break }
     }
 }

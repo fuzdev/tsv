@@ -256,7 +256,7 @@ impl Drop for RewindOnDrop {
 
 /// Move the open-list total of `T` by `delta` (positive for a push, negative for a flush or
 /// a drop) and track its peak.
-pub fn list_delta<T>(delta: isize) {
+pub(crate) fn list_delta<T>(delta: isize) {
     with_state(|state| {
         let index = state.index_of::<T>();
         let now = state.scratch_now[index] as i64 + delta as i64;

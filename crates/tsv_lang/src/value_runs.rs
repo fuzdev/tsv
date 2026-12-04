@@ -306,7 +306,7 @@ impl FieldShape {
 
     /// The length a reset leaves: slot 0 of a store and the sentinel of a pool once written,
     /// nothing of a scratch stack.
-    pub fn rewound_len(self) -> usize {
+    pub(crate) fn rewound_len(self) -> usize {
         match self.kind {
             FieldKind::Store | FieldKind::Pool => self.len.min(1),
             FieldKind::Scratch => 0,

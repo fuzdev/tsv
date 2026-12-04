@@ -458,7 +458,7 @@ impl TapeWriter<'_> {
 
     /// An empty self-describing record (`{}` where no entry is named).
     #[inline]
-    pub fn t_empty_object(&mut self) {
+    pub(crate) fn t_empty_object(&mut self) {
         self.enter_record();
         self.count_item();
         self.push2(super::HEADER_ESCAPE, 0);
@@ -488,7 +488,7 @@ impl TapeWriter<'_> {
 
     /// A number's two words.
     #[inline]
-    pub fn t_number(&mut self, n: f64) {
+    pub(crate) fn t_number(&mut self, n: f64) {
         #[cfg(all(feature = "_tape_literals", debug_assertions))]
         self.stated_value(Some(Enc::Number));
         let bits = n.to_bits();
@@ -572,7 +572,7 @@ impl TapeWriter<'_> {
     /// A key: field `field` of the open record is present, its value next.
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
-    pub fn t_field(&mut self, field: Field) {
+    pub(crate) fn t_field(&mut self, field: Field) {
         #[cfg(all(feature = "_tape_literals", debug_assertions))]
         self.stated_value(None);
         if self.pending.is_some() {
@@ -587,7 +587,7 @@ impl TapeWriter<'_> {
     /// site's naming of its entry leaves to run time.
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
-    pub fn t_key(&mut self, entry: u16, field: Field) {
+    pub(crate) fn t_key(&mut self, entry: u16, field: Field) {
         if self.top_entry() != Some(entry) {
             self.fail(SinkError::Name);
         }
@@ -841,7 +841,7 @@ impl TapeWriter<'_> {
     /// would have.
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
-    pub fn t_words(&mut self, entry: u16, bits: u32, n: u8, words: [u32; FOLD_WORDS]) {
+    pub(crate) fn t_words(&mut self, entry: u16, bits: u32, n: u8, words: [u32; FOLD_WORDS]) {
         #[cfg(debug_assertions)]
         self.stated_value(None);
         match self.sink.frames.last_mut() {

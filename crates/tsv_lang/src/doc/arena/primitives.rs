@@ -162,7 +162,7 @@ impl DocArena {
     /// orders of magnitude below the clamp), so fits measures the node without
     /// borrowing the pool.
     #[inline]
-    pub fn multiline_text(&self, s: &str) -> DocId {
+    pub(crate) fn multiline_text(&self, s: &str) -> DocId {
         self.multiline_text_with(s, false)
     }
 
