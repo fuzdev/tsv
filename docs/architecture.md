@@ -535,7 +535,7 @@ Each language has a `printer/` module. Structure varies by language complexity:
 **TypeScript** (`tsv_ts/src/printer/`):
 
 ```
-mod.rs        # Printer struct, constructors, source/comment utilities
+mod.rs        # Printer struct, constructors, hot source/comment accessors
 program.rs    # Program-level printing orchestration (statements, blank lines, comments)
 decorators.rs # Decorator printing (class-level and class-member)
 expressions/  # Expression formatting (literals, functions, patterns, blocks, objects, arrays, operators, assignment, conditionals, template literals)
@@ -547,7 +547,8 @@ chain/        # Member expression chains (analysis, doc construction, rendering)
 
 Cross-cutting concerns live in flat modules alongside these: parenthesis
 requirements (`needs_parens.rs`), the bracketed list body (`layout.rs`), comment
-printing helpers, and shared analysis utilities.
+printing helpers and comment-presence queries (`comment_queries.rs`), source scans
+(`source.rs`), and shared analysis utilities.
 
 **CSS** (`tsv_css/src/printer/`):
 
@@ -564,7 +565,10 @@ value_normalization/    # Semantic value normalization (numbers, colors, whitesp
 **Svelte** (`tsv_svelte/src/printer/`):
 
 ```
-mod.rs                        # Printer struct, entry points, root fragment
+mod.rs                        # Printer struct, shared comment/section vocabulary
+root.rs                       # Format entry points, root driver, root-fragment printing
+root_comments.rs              # Format-ignore directives, section freeze, hoisted-comment printing
+head.rs                       # Braced-head content and layout
 attributes.rs                 # Attribute formatting
 text.rs                       # Text node handling
 script_style.rs               # <script>/<style> formatting
