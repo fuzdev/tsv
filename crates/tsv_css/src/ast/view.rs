@@ -6,7 +6,7 @@
 //!
 //! A list is a `Run` over the store of its element type, read as a slice through the accessor
 //! the stores' macro declares beside them (`nodes`, `block_children`, `complex_selectors`,
-//! `relative_selectors`, `simple_selectors`, `part_spans`, `values`, `condition_parts`,
+//! `relative_selectors`, `simple_selectors`, `part_names`, `values`, `condition_parts`,
 //! `condition_segments`); a string is a `PoolText<CssText>` in the stores' text pool, read
 //! through [`CssView::text`].
 

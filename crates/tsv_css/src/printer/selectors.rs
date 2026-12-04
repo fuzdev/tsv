@@ -1750,16 +1750,14 @@ impl<'a> Printer<'a> {
                     }
                 }
             }
-            ast::PseudoClassArgs::Part {
-                ident_spans, span, ..
-            } => {
+            ast::PseudoClassArgs::Part { names, span, .. } => {
                 // The identifier run spans the first name's start to the last name's
-                // end (`ident_spans` is non-empty — the parser rejects empty
+                // end (`names` is non-empty — the parser rejects empty
                 // `::part()`); leading/trailing comments sit outside it.
-                let idents = self.view.part_spans(*ident_spans);
+                let idents = self.view.part_names(*names);
                 let run_span = Span {
-                    start: idents[0].start,
-                    end: idents[idents.len() - 1].end,
+                    start: idents[0].span.start,
+                    end: idents[idents.len() - 1].span.end,
                 };
                 // Interleave any interior comments between the names, then wrap the
                 // leading/trailing comments outside the run
@@ -1842,34 +1840,34 @@ impl<'a> Printer<'a> {
     /// `\41 x` as `Ax`, and `\a` as a raw line break. `run_span` bounds the run between the first and
     /// last name; leading/trailing comments sit outside it and are handled by the
     /// caller's `wrap_args_gap_comments`.
-    fn build_part_idents_doc(&self, ident_spans: &[Span], run_span: Span) -> DocId {
+    fn build_part_idents_doc(&self, names: &[ast::PartName], run_span: Span) -> DocId {
         let d = self.d();
         // ⚠️ The fast path must ask about the boundary run too, not comments alone: every
         // inter-ident gap is an `allow_comment_or_whitespace` juncture the parser steps a run
         // at (`::part(a <NBSP>b)`), and `join(" ")` regenerates the gap from nothing. This
         // rebuild is the only thing that can carry those characters, so a comment-keyed gate
         // in front of it deletes them — which it did, on input canonical accepts.
-        if ident_spans.len() == 1 {
-            return self.leaf_span_doc(ident_spans[0]);
+        if let [name] = names {
+            return self.leaf_span_doc(name.span);
         }
         if !self.has_comments_to_emit_between(run_span.start, run_span.end)
             && !self.gap_may_hold_boundary_ws(run_span.start, run_span.end)
         {
-            return d.concat_iter(ident_spans.iter().enumerate().flat_map(|(i, &span)| {
+            return d.concat_iter(names.iter().enumerate().flat_map(|(i, name)| {
                 let sep = (i > 0).then(|| d.text(" "));
                 sep.into_iter()
-                    .chain(std::iter::once(self.leaf_span_doc(span)))
+                    .chain(std::iter::once(self.leaf_span_doc(name.span)))
             }));
         }
         let mut parts = DocBuf::new();
-        for (i, &ident) in ident_spans.iter().enumerate() {
+        for (i, name) in names.iter().enumerate() {
             if i > 0 {
                 parts.push(d.text(" "));
                 // A gap holding a member is printed whole, its comments in place among the
                 // members, with the author's separation kept against the name that follows;
                 // a member-free gap keeps the comment spelling. Never parked against the
                 // PREVIOUS name, where it would glue and read as one longer identifier.
-                let (from, to) = (ident_spans[i - 1].end, ident_spans[i].start);
+                let (from, to) = (names[i - 1].span.end, name.span.start);
                 let kept = self.spell_gap_items(from, to, Edge::Flush, Edge::Presence);
                 if kept.is_empty() {
                     let gap = self.comment_blocks_in_range(from, to);
@@ -1881,7 +1879,7 @@ impl<'a> Printer<'a> {
                     parts.push(d.text_pooled(&kept));
                 }
             }
-            parts.push(self.leaf_span_doc(ident));
+            parts.push(self.leaf_span_doc(name.span));
         }
         d.concat(&parts)
     }

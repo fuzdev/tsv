@@ -312,6 +312,17 @@ pub fn attribute_value_text(source: &str, value_span: Span) -> &str {
 ///
 /// Stores semantic data (what the args mean), not output structure.
 /// Conversion layer generates Svelte's wrapper format.
+/// One name of a `::part()` argument ([`PseudoClassArgs::Part`]), read verbatim from its
+/// span. A row of its own rather than a bare [`Span`]: a Svelte document holds the CSS
+/// stores beside Svelte's, whose directive modifiers are `Span` rows, and a store keeps one
+/// element type across every crate a document's stores hold — so a run of one cannot be
+/// read from the other's store.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PartName {
+    /// The name's bytes in the source, escapes included.
+    pub span: Span,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum PseudoClassArgs {
     /// Nth expression for :nth-child(), :nth-of-type(), :nth-last-child(), :nth-last-of-type()
@@ -346,15 +357,15 @@ pub enum PseudoClassArgs {
     ///
     /// Examples: `label`, `tab`, `tab active`, `button primary`
     ///
-    /// `span` covers the argument content (inside the parentheses). `ident_spans`
-    /// holds one span per part name, and the names are read from them: the printer
+    /// `span` covers the argument content (inside the parentheses). `names`
+    /// holds one [`PartName`] per part name, and the names are read from them: the printer
     /// emits each verbatim (an escaped name included), so no decoded copy is stored.
     /// The spans also let the printer find the comments in every gap — around the
     /// run (before the first name, after the last) and *between* names — and derive
     /// the whole-run span (first name's start .. last name's end). Always non-empty
     /// (the parser rejects an empty `::part()`).
     ///
-    /// ⚠️ The **wire** reads `ident_spans` too. `parseCss` has no `::part` grammar
+    /// ⚠️ The **wire** reads `names` too. `parseCss` has no `::part` grammar
     /// — it reads every pseudo-element argument as a selector list — so the writer
     /// projects this run onto that shape (`ast/convert/write.rs`'s
     /// `write_part_args`: one `ComplexSelector` of `TypeSelector`s joined by
@@ -363,7 +374,7 @@ pub enum PseudoClassArgs {
     /// but a plain ident run — must move the projection in the same breath, or the
     /// wire goes wrong rather than merely different.
     Part {
-        ident_spans: Run<Span>, // One span per space-separated part name
+        names: Run<PartName>, // One per space-separated part name
         span: Span,
     },
 

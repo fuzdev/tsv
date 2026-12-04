@@ -27,8 +27,8 @@ use crate::store::{ListBuf, Store, TextPool};
 ///
 ///     /// Declarators, the `a = 1` of `let a = 1`.
 ///     declarators, declarator_scratch: VariableDeclarator => declarators;
-///     /// The spans of a selector's parts.
-///     part_spans, part_span_scratch: Span => part_spans;
+///     /// A `::part()` argument's names.
+///     part_names, part_name_scratch: PartName => part_names;
 ///     /// Tokens no reader asks for.
 ///     tokens, token_scratch: Token;
 /// }
@@ -58,7 +58,10 @@ use crate::store::{ListBuf, Store, TextPool};
 ///
 /// Each entry names a store field, its scratch stack's field and the element type; its doc
 /// comment documents the store field. An element type has one entry: a second store of the
-/// same type would mint runs the first one's accessor also takes. An attribute on an entry
+/// same type would mint runs the first one's accessor also takes. The rule spans crates — a
+/// Svelte document holds the CSS and TypeScript stores beside its own, so no two of them may
+/// share an element type (a bare [`Span`](crate::Span) row would; `tsv_css` wraps its
+/// `::part()` names in a row type of their own). An attribute on an entry
 /// goes on the store field alone, so an entry cannot be `cfg`-gated. An entry's lists are
 /// `Run<T>` of its element type `T`, whichever crate owns the type (a span, an id, a pool
 /// handle). Its optional `=> name` declares the view accessor `name`, which reads one list as

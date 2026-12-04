@@ -1257,8 +1257,8 @@ fn write_pseudo_args(w: &mut Sink<'_>, args: &ast::PseudoClassArgs, ctx: &Ctx<'_
         ast::PseudoClassArgs::SelectorList { selectors, .. } => {
             write_selector_list_filtered(w, selectors, ctx);
         }
-        ast::PseudoClassArgs::Part { ident_spans, .. } => {
-            write_part_args(w, ctx.view.part_spans(*ident_spans), ctx);
+        ast::PseudoClassArgs::Part { names, .. } => {
+            write_part_args(w, ctx.view.part_names(*names), ctx);
         }
     }
 }
@@ -1269,41 +1269,50 @@ fn write_pseudo_args(w: &mut Sink<'_>, args: &ast::PseudoClassArgs, ctx: &Ctx<'_
 /// `ComplexSelector` whose names are `TypeSelector`s joined by descendant
 /// combinators. tsv keeps the run as `PseudoClassArgs::Part` (the printer needs the
 /// per-ident spans to place comments), so the wire shape is synthesized here from
-/// `ident_spans` rather than walking a selector tree that was never built.
+/// `names` rather than walking a selector tree that was never built.
 ///
 /// The gaps come out of the spans: each name after the first takes a `' '`
 /// combinator covering `[prev_end, start)` — Svelte's `read_combinator` returns
 /// exactly the whitespace run it consumed — and its `RelativeSelector` starts at
-/// that combinator. `ident_spans` is always non-empty (the parser rejects an empty
+/// that combinator. `names` is always non-empty (the parser rejects an empty
 /// `::part()`).
-fn write_part_args(w: &mut Sink<'_>, ident_spans: &[Span], ctx: &Ctx<'_>) {
+fn write_part_args(w: &mut Sink<'_>, names: &[ast::PartName], ctx: &Ctx<'_>) {
     #[expect(clippy::unreachable)]
-    let (Some(first), Some(last)) = (ident_spans.first(), ident_spans.last()) else {
+    let (Some(first), Some(last)) = (names.first(), names.last()) else {
         unreachable!("::part() always names at least one part — the parser rejects an empty arg")
     };
-    write_synth_selector_list(w, Span::new(first.start, last.end), ctx, |w, ctx| {
-        put_list(w, ident_spans.iter().enumerate(), |w, (i, span)| {
-            // The compound's own extent starts at the combinator, so the first name
-            // starts at itself and every later one at the end of its predecessor.
-            let rel_start = if i == 0 {
-                span.start
-            } else {
-                ident_spans[i - 1].end
-            };
-            let combinator = (i > 0).then(|| Span::new(rel_start, span.start));
-            write_synth_relative_selector(
+    write_synth_selector_list(
+        w,
+        Span::new(first.span.start, last.span.end),
+        ctx,
+        |w, ctx| {
+            put_list(
                 w,
-                combinator,
-                Span::new(rel_start, span.end),
-                ctx,
-                |w, ctx| {
-                    raw!(w; open TypeSelector key TypeSelector.name);
-                    put_selector_name(w, ctx.source, *span, 0);
-                    tail!(ctx, w; [sep] span.start, span.end; [close]);
+                names.iter().map(|name| &name.span).enumerate(),
+                |w, (i, span)| {
+                    // The compound's own extent starts at the combinator, so the first name
+                    // starts at itself and every later one at the end of its predecessor.
+                    let rel_start = if i == 0 {
+                        span.start
+                    } else {
+                        names[i - 1].span.end
+                    };
+                    let combinator = (i > 0).then(|| Span::new(rel_start, span.start));
+                    write_synth_relative_selector(
+                        w,
+                        combinator,
+                        Span::new(rel_start, span.end),
+                        ctx,
+                        |w, ctx| {
+                            raw!(w; open TypeSelector key TypeSelector.name);
+                            put_selector_name(w, ctx.source, *span, 0);
+                            tail!(ctx, w; [sep] span.start, span.end; [close]);
+                        },
+                    );
                 },
             );
-        });
-    });
+        },
+    );
 }
 
 /// Wrap a single simple selector in the full nesting `parseCss` emits:
