@@ -46,6 +46,12 @@ fails the build without it.
 Every export takes `(source, options?)` with an acorn-style bag:
 `parse_<lang>(source, {locations?, sourceType?})`, `format_<lang>(source, {sourceType?})`.
 
+**Casing.** Functions, methods, parameters and string values are snake_case (`format_svelte`,
+`IgnoreStack.push_gitignore`, `'value_namespace'`); object **keys** — option bags, results,
+error objects, import records — are camelCase, the ESTree/acorn data convention the AST's own
+keys follow (`sourceType`, `hasModuleSyntax`, `typeOnly`). A key Svelte's AST originates keeps
+Svelte's spelling (`name_loc`). A new key follows this rule rather than the fuz-stack default.
+
 - **`locations`** (default `false`) adds per-node `loc` to the span-only tree — see
   [The Span-Only Wire](#the-span-only-wire-and-locations-true).
 - **`sourceType`** (`'script'` / `'module'`) is TypeScript-only — Svelte hard-wires `Module`,

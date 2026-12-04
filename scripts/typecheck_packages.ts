@@ -340,7 +340,7 @@ import type {
 	StripOptions,
 	StripResult,
 	StripUnsupportedError,
-	StripUnsupportedKind,
+	StripUnsupportedConstruct,
 	TsvError
 } from '${pkg.name}';
 
@@ -359,7 +359,7 @@ strip_typescript('let x', {sourceType: 'sloppy'});
 strip_typescript('let x', {locations: true});
 // @ts-expect-error the code is there only once \`ok\` says so
 void result.code;
-let construct: StripUnsupportedKind | undefined;
+let construct: StripUnsupportedConstruct | undefined;
 if (result.ok) {
 	const code: string = result.code;
 	void code;
@@ -380,7 +380,7 @@ if (result.ok) {
 	}
 }
 const kinds: Exact<
-	StripUnsupportedKind,
+	StripUnsupportedConstruct,
 	| 'enum'
 	| 'value_namespace'
 	| 'parameter_property'

@@ -35,7 +35,7 @@ export type {
 	StripFailure,
 	StripResult,
 	StripError,
-	StripUnsupportedKind,
+	StripUnsupportedConstruct,
 	StripUnsupportedError
 } from './facade_strip.js';
 export type {
