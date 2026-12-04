@@ -1,0 +1,36 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 36,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 35,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 32,
+				"name": "customElement",
+				"value": [
+					{
+						"start": 31,
+						"end": 31,
+						"type": "Text",
+						"raw": "",
+						"data": ""
+					}
+				]
+			}
+		],
+		"customElement": {
+			"tag": ""
+		}
+	},
+	"comments": []
+}

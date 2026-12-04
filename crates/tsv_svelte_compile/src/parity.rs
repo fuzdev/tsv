@@ -44,7 +44,7 @@
 
 use tsv_lang::store::Run;
 use tsv_ts::Goal;
-use tsv_ts::ast::Parsed;
+use tsv_ts::ast::ParsedTs;
 
 /// The outcome of comparing two canonical JS strings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,7 +112,7 @@ pub fn compare_canonical(ours: &str, oracle: &str) -> Parity {
 }
 
 /// The text of every comment in `parsed`, in source order.
-fn comment_contents<'a>(parsed: &'a Parsed, source: &'a str) -> impl Iterator<Item = &'a str> {
+fn comment_contents<'a>(parsed: &'a ParsedTs, source: &'a str) -> impl Iterator<Item = &'a str> {
     parsed
         .stores
         .view()
@@ -128,7 +128,7 @@ fn comment_contents<'a>(parsed: &'a Parsed, source: &'a str) -> impl Iterator<It
 /// compared as it stands. The erase pass pushes its rebuild into the parse's own
 /// stores; nothing here holds a frame across the call, so a failed erase leaves
 /// only its own abandoned frames behind.
-fn code_without_comments(parsed: &mut Parsed, source: &str) -> String {
+fn code_without_comments(parsed: &mut ParsedTs, source: &str) -> String {
     let body = parsed.program.body;
     parsed.program.body = crate::erase::erase_statements(&mut parsed.stores, source, body)
         .map_or(body, |erased| erased.body);

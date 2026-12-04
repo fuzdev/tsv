@@ -32,6 +32,7 @@ pub(crate) fn parse_pseudo_selector(
     if !parser.check(TokenKind::Identifier) {
         return Err(parser.error_expected("pseudo-class or pseudo-element name"));
     }
+    parser.selector_name_end()?;
 
     // Classify the argument grammar from the DECODED name (`:nth-child` → Nth,
     // `:is`/`:not` → SelectorList) while the name token is still current, so
@@ -286,7 +287,7 @@ fn parse_part_args(
     // One span per name: the printer emits each name verbatim from its span, finds
     // comments in the interior gaps between them, and derives the whole-run span
     // (first start .. last end); the wire projects the run from them too.
-    let mark = parser.stores.runs.part_span_scratch.mark();
+    let mark = parser.stores.runs.part_name_scratch.mark();
 
     // Parse space-separated identifiers
     while !parser.check(TokenKind::RightParen) && !parser.check(TokenKind::Eof) {
@@ -294,17 +295,17 @@ fn parse_part_args(
             return Err(parser.error_msg("::part() requires identifier arguments"));
         }
 
-        let ident = Span {
+        let span = Span {
             start: parser.span_pos(parser.current_start()),
-            end: parser.span_pos(parser.current_end()),
+            end: parser.selector_name_end()?,
         };
-        parser.stores.runs.part_span_scratch.push(ident);
+        parser.stores.runs.part_name_scratch.push(PartName { span });
         parser.advance()?;
 
         parser.skip_boundary_whitespace_registering_comments()?;
     }
 
-    if parser.stores.runs.part_span_scratch.len_since(mark) == 0 {
+    if parser.stores.runs.part_name_scratch.len_since(mark) == 0 {
         return Err(parser.error_msg_at(
             "::part() requires at least one identifier",
             parser.base_offset() + args_start,
@@ -313,14 +314,14 @@ fn parse_part_args(
 
     let end = parser.expect_and_capture(TokenKind::RightParen)?;
 
-    let ident_spans = flush_run(
-        &mut parser.stores.runs.part_span_scratch,
-        &mut parser.stores.runs.part_spans,
+    let names = flush_run(
+        &mut parser.stores.runs.part_name_scratch,
+        &mut parser.stores.runs.part_names,
         mark,
     );
     Ok((
         Some(PseudoClassArgs::Part {
-            ident_spans,
+            names,
             span: Span {
                 start: parser.span_pos(args_start),
                 end,
@@ -444,7 +445,7 @@ fn parse_nth_args(
     parser.skip_boundary_whitespace_registering_comments()?;
     // The internal span extends to `)` so the printer's `comments_to_emit_in_range` lookup
     // still finds a trailing gap comment (`:nth-child(2n /* c */)`). The wire `end`
-    // is trimmed to the last content token at convert time (`write_pseudo_class_args`),
+    // is trimmed to the last content token at convert time (`write_pseudo_args`),
     // matching Svelte's `read_selector_list`, which captures its end before
     // `allow_comment_or_whitespace`.
     let span_end = parser.span_pos(parser.current_start()); // `)` position

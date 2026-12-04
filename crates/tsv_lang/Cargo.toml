@@ -72,7 +72,7 @@ _json = ["dep:zmij"]
 _locations = ["_json"]
 # The tape's format (`tape`): the binary parse wire's types, constants and generated schema
 # tables, shared by every producer and reader of a tape. Pulls nothing in; the bindings
-# reach it from their `parse` features through `tsv_arena`'s `tape` (the parked sink), so
+# reach it from their `parse` features through `tsv_binding`'s `tape` (the parked sink), so
 # format-only builds never compile the tables. Underscored, like `_json`: tsv's plumbing,
 # outside the semver surface.
 _tape = []
@@ -82,6 +82,9 @@ _tape = []
 # the C FFI, so only the worlds with a tape copy that reads literals (`tsv_ts`'s and
 # `tsv_svelte`'s `_tape`) carry them.
 _tape_literals = ["_tape", "_json"]
+# The tables only `tsv_debug`'s JSON → tape transcoder reads (`tape::shapes::PRE_TYPE_MAX`,
+# `pre_type_encoding`): no producer or binding asks them, so no shipped crate world compiles them.
+_internal_tape_transcoder = ["_tape"]
 
 # Opt-in parser allocation-demand counters for `tsv_debug ast_demand_census` (diagnostic). Off by
 # default and outside the `_internal_audits` umbrella; every call site is `#[cfg]`-removed without

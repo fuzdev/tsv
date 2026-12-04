@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A negative literal type (`-1`, `-1n`) as the operand of a type's postfix brackets — an
 //! array suffix `[]` or an indexed access `[K]` — where the two parsers read the same text
 //! as different programs.

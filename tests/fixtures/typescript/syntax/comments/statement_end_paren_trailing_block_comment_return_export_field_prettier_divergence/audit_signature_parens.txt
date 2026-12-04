@@ -1,0 +1,238 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script lang="ts">
+	// A block comment written last inside a binary chain's stripped operand shell, where that `)`
+	// ends a `return` / `throw` argument, an `export default` value or a class field's value,
+	// trails the statement past its `;` in one pass.
+	function f() {
+		return a && b /* c */;
+	}
+
+	function g() {
+		return a && (b || c) /* d */;
+	}
+
+	function h() {
+		throw a + b /* c */;
+	}
+
+	function k() {
+		return (
+			a &&
+			(b ||
+				c /* m
+		n */)
+		);
+	}
+
+	function l() {
+		return a + b /* c */;
+		z();
+	}
+
+	// A comment written after the shell stays behind the one inside it.
+	function o() {
+		return a + b /* c */; /* d */
+	}
+
+	// A pair the operator requires stays in the output.
+	function r() {
+		return a + (b as T) /* c */;
+	}
+
+	// At the width: an argument that fits trails the comment past the `;`, and one that breaks
+	// prints the pair and keeps the comment inside it.
+	function m() {
+		return aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */;
+	}
+
+	function n() {
+		return (
+			aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */
+		);
+	}
+
+	class A {
+		p = a + b /* c */;
+
+		static q = a && (b || c /* d */);
+
+		r =
+			a +
+			b /* m
+		n */;
+
+		s = a + b /* c */; /* d */
+
+		t = a + b /* c */; // e
+
+		u: T = a + b /* c */;
+
+		// At the width, a field that fits stays flat and one that breaks hangs its value.
+		v = aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */;
+
+		w =
+			aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */;
+	}
+
+	export default a + b /* c */;
+</script>
+
+%%PASS=2%%
+<script lang="ts">
+	// A block comment written last inside a binary chain's stripped operand shell, where that `)`
+	// ends a `return` / `throw` argument, an `export default` value or a class field's value,
+	// trails the statement past its `;` in one pass.
+	function f() {
+		return a && b; /* c */
+	}
+
+	function g() {
+		return a && (b || c); /* d */
+	}
+
+	function h() {
+		throw a + b; /* c */
+	}
+
+	function k() {
+		return (
+			a &&
+			(b || c) /* m
+		n */
+		);
+	}
+
+	function l() {
+		return a + b; /* c */
+		z();
+	}
+
+	// A comment written after the shell stays behind the one inside it.
+	function o() {
+		return a + b; /* c */ /* d */
+	}
+
+	// A pair the operator requires stays in the output.
+	function r() {
+		return a + (b as T); /* c */
+	}
+
+	// At the width: an argument that fits trails the comment past the `;`, and one that breaks
+	// prints the pair and keeps the comment inside it.
+	function m() {
+		return aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+	}
+
+	function n() {
+		return (
+			aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */
+		);
+	}
+
+	class A {
+		p = a + b; /* c */
+
+		static q = a && (b || c) /* d */;
+
+		r = a + b; /* m
+		n */
+
+		s = a + b; /* c */ /* d */
+
+		t = a + b; /* c */ // e
+
+		u: T = a + b; /* c */
+
+		// At the width, a field that fits stays flat and one that breaks hangs its value.
+		v = aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+
+		w =
+			aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+	}
+
+	export default a + b; /* c */
+</script>
+
+%%PASS=3 (fixed point)%%
+<script lang="ts">
+	// A block comment written last inside a binary chain's stripped operand shell, where that `)`
+	// ends a `return` / `throw` argument, an `export default` value or a class field's value,
+	// trails the statement past its `;` in one pass.
+	function f() {
+		return a && b; /* c */
+	}
+
+	function g() {
+		return a && (b || c); /* d */
+	}
+
+	function h() {
+		throw a + b; /* c */
+	}
+
+	function k() {
+		return (
+			a && (b || c) /* m
+		n */
+		);
+	}
+
+	function l() {
+		return a + b; /* c */
+		z();
+	}
+
+	// A comment written after the shell stays behind the one inside it.
+	function o() {
+		return a + b; /* c */ /* d */
+	}
+
+	// A pair the operator requires stays in the output.
+	function r() {
+		return a + (b as T); /* c */
+	}
+
+	// At the width: an argument that fits trails the comment past the `;`, and one that breaks
+	// prints the pair and keeps the comment inside it.
+	function m() {
+		return aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+	}
+
+	function n() {
+		return (
+			aaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */
+		);
+	}
+
+	class A {
+		p = a + b; /* c */
+
+		static q = a && (b || c); /* d */
+
+		r = a + b; /* m
+		n */
+
+		s = a + b; /* c */ /* d */
+
+		t = a + b; /* c */ // e
+
+		u: T = a + b; /* c */
+
+		// At the width, a field that fits stays flat and one that breaks hangs its value.
+		v = aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+
+		w =
+			aaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; /* c */
+	}
+
+	export default a + b; /* c */
+</script>

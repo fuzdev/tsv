@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Formatter coverage for the import-phase proposals — source-phase
 //! imports (`import source …` / `import.source(…)`) and import defer
 //! (`import defer * as ns …` / `import.defer(…)`).

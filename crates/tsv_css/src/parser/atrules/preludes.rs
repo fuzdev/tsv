@@ -1,5 +1,6 @@
 use super::{CssParser, is_boolean_operator_keyword};
 use crate::ast::*;
+use crate::escapes::ends_in_hex_terminator;
 use crate::lexer::TokenKind;
 use crate::parser::selectors::{parse_complex_selector_list, parse_forgiving_selector_list};
 use crate::whitespace::{Comments, Edge, holds_boundary_member, spell_run};
@@ -85,6 +86,21 @@ fn parse_selector_argument(
 /// is the part's first token, which is always that `(`.
 fn needs_separator_before(prev: Option<TokenKind>, trailing_spaces: usize) -> bool {
     trailing_spaces == 0 && !matches!(prev, None | Some(TokenKind::LeftParen))
+}
+
+/// A whitespace run that holds a vertical tab, as a condition's text spells it: the tabs
+/// where they stand and each stretch of CSS whitespace as one space.
+#[cold]
+fn spell_tab_run(run: &str) -> String {
+    let mut out = String::with_capacity(run.len());
+    for c in run.chars() {
+        if c == '\x0b' {
+            out.push(c);
+        } else if !out.ends_with(' ') {
+            out.push(' ');
+        }
+    }
+    out
 }
 
 /// Skip a gap between condition parts, registering its comments and widening `end`
@@ -771,13 +787,33 @@ fn parse_condition_part(
             let skip_whitespace = matches!(prev_token_kind, Some(TokenKind::LeftParen))
                 || (matches!(parser.peek_kind(), Ok(TokenKind::RightParen)) && !after_value_colon);
 
+            let run = parser.current_value();
+            let tabs = (run != " " && run.contains('\x0b')).then(|| spell_tab_run(run));
+
             parser.advance()?;
 
-            if skip_whitespace {
+            // A vertical tab is whitespace to the lexer (JS `\s`) and the condition's own text,
+            // so a run holding one is spelled rather than collapsed, and only its CSS
+            // whitespace takes the rules below.
+            if let Some(tabs) = tabs {
+                let mut run = tabs.as_str();
+                if matches!(prev_token_kind, Some(TokenKind::LeftParen)) {
+                    run = run.trim_start_matches(' ');
+                }
+                if parser.check(TokenKind::RightParen) {
+                    run = run.trim_end_matches(' ');
+                }
+                if after_value_colon && !run.starts_with(' ') {
+                    part_buf.push(' ');
+                }
+                part_buf.push_str(run);
+                trailing_spaces = usize::from(run.ends_with(' '));
+            } else if skip_whitespace {
                 continue;
+            } else {
+                part_buf.push(' ');
+                trailing_spaces += 1;
             }
-            part_buf.push(' ');
-            trailing_spaces += 1;
             prev_token_kind = Some(TokenKind::Whitespace);
             continue;
         }
@@ -813,7 +849,10 @@ fn parse_condition_part(
         // bound rides inside `is_bool_op`, which its after-space reads too.
         let pads_comment = is_comment && general_enclosed_selector.is_none();
         let pads_before = is_bool_op || pads_comment;
-        if pads_before && needs_separator_before(prev_token_kind, trailing_spaces) {
+        if pads_before
+            && needs_separator_before(prev_token_kind, trailing_spaces)
+            && !(is_comment && ends_in_hex_terminator(&part_buf))
+        {
             part_buf.push(' ');
             trailing_spaces += 1;
         }

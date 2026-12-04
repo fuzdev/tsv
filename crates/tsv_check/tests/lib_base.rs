@@ -1,5 +1,5 @@
 //! End-to-end lib-base integration: parse + bind real (small) `.d.ts` lib sources,
-//! fold them into a [`LibBase`], and check a program against it — the full S5 path
+//! fold them into a [`LibBase`], and check a program against it — the full lib-base path
 //! (`bind_lib` -> `LibBase::build` -> `check_program_with_lib`) a single move.
 //!
 //! Distinct from the `merge` unit tests (which drive synthetic `FileMerge`s): these

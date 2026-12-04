@@ -4,7 +4,7 @@
 //! Each set here is a tool's, not the HTML spec's: [`is_block_element`] is
 //! prettier-plugin-svelte's block list, [`preserves_whitespace`] and
 //! [`collapses_child_whitespace`] are the sets Svelte's compiler applies,
-//! [`is_line_break_element`] is the plugin's line-breaking set, [`is_void_element`],
+//! [`is_line_holding_element`] is the set whose neighboring newline holds, [`is_void_element`],
 //! [`is_svg_element`], [`is_mathml_element`] and [`is_foreign_element`] are Svelte's name
 //! lists, [`is_svelte_tag_name_tail_char`] is the tail class of Svelte's tag-name pattern,
 //! [`svelte_autoclosing_row`] is the table Svelte's parser closes an element by when its end
@@ -20,7 +20,7 @@
 //!
 //! **Naming.** A verb predicate says what an element *does* — [`preserves_whitespace`],
 //! [`collapses_child_whitespace`]; an `is_*` predicate says which *category* it belongs to —
-//! [`is_void_element`], [`is_block_element`], [`is_line_break_element`]. Inline-ness is
+//! [`is_void_element`], [`is_block_element`], [`is_line_holding_element`]. Inline-ness is
 //! derived by negation in the consumer (prettier-plugin-svelte's `isInline = !isBlock`); no
 //! positive list exists.
 //!
@@ -33,7 +33,7 @@ mod tags;
 mod whitespace;
 
 pub(crate) use elements::{
-    collapses_child_whitespace, is_block_element, is_foreign_element, is_line_break_element,
+    collapses_child_whitespace, is_block_element, is_foreign_element, is_line_holding_element,
     is_void_element,
 };
 pub use elements::{is_mathml_element, is_svg_element};

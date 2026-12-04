@@ -501,7 +501,7 @@ impl<'s> Collector<'s> {
             self.bind_pattern(self.view.expr(context));
         }
         if let Some(index) = block.index {
-            self.locals.insert(index.extract(self.source).to_string());
+            self.locals.insert(index.text(self.source).to_string());
         }
         self.fragment(block.body);
         if let Some(fallback) = &block.fallback {

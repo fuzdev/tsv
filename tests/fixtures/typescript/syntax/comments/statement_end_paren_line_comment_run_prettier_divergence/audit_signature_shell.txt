@@ -1,0 +1,87 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script>
+	// Two `//` comments written inside and after a stripped shell at a statement's end keep a
+	// line each.
+	const v = b && [1];
+	// c // e
+
+	q =
+		a +
+		b;
+		// c // e
+
+	class A {
+		p =
+			a +
+			b;
+			// c // e
+	}
+
+	// A block written after the `)` keeps its place behind the run, on a line of its own.
+	r =
+		a +
+		b; /* e */ // c
+
+	export default a +
+		b; /* e */ // c
+
+	switch (k) {
+		case 1:
+			q =
+				a +
+				b; /* e */ // c
+	}
+
+	// A run ending in a block leaves its line open: a comment written after the `)` joins it.
+	q =
+		a +
+		b;
+		/* c */ // e
+
+	q =
+		a +
+		b /* x
+	y */ /* z */; // e
+</script>
+
+%%PASS=2 (fixed point)%%
+<script>
+	// Two `//` comments written inside and after a stripped shell at a statement's end keep a
+	// line each.
+	const v = b && [1];
+	// c // e
+
+	q = a + b;
+	// c // e
+
+	class A {
+		p = a + b;
+		// c // e
+	}
+
+	// A block written after the `)` keeps its place behind the run, on a line of its own.
+	r = a + b; /* e */ // c
+
+	export default a + b; /* e */ // c
+
+	switch (k) {
+		case 1:
+			q = a + b; /* e */ // c
+	}
+
+	// A run ending in a block leaves its line open: a comment written after the `)` joins it.
+	q = a + b;
+	/* c */ // e
+
+	q = a + b; /* x
+	y */ /* z */ // e
+</script>

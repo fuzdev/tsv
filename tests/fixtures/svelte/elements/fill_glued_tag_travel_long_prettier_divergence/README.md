@@ -26,6 +26,11 @@ the pair still travels first — the flat measurement fails, so the boundary in 
 — and the expression then breaks internally on the fresh line, rather than opening mid-line
 (prettier opens the tag mid-line and breaks inside it).
 
+The last three cases glue into a conditional again: at exactly 100 the pair packs; at 101 it
+travels and the conditional stays flat on the fresh line, where prettier opens it mid-line; and
+a conditional too wide for a fresh line, with a spaced follower, breaks internally there with the
+follower packing after its closing brace.
+
 `unformatted_ours_compact.svelte` is the compact authoring (tsv → `input.svelte`, prettier
 → `output_prettier.svelte`).
 

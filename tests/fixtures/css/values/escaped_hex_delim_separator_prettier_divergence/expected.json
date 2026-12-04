@@ -1,0 +1,231 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 874,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 865,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 186,
+							"end": 206,
+							"property": "b",
+							"value": "d,\n\t\t\tb\\31  =c"
+						},
+						{
+							"type": "Declaration",
+							"start": 210,
+							"end": 230,
+							"property": "c",
+							"value": "d,\n\t\t\tb\\31  <c"
+						},
+						{
+							"type": "Declaration",
+							"start": 234,
+							"end": 254,
+							"property": "c",
+							"value": "d,\n\t\t\tb\\31  >c"
+						},
+						{
+							"type": "Declaration",
+							"start": 258,
+							"end": 278,
+							"property": "d",
+							"value": "d,\n\t\t\tb\\31  |c"
+						},
+						{
+							"type": "Declaration",
+							"start": 282,
+							"end": 302,
+							"property": "e",
+							"value": "d,\n\t\t\tb\\31  ~c"
+						},
+						{
+							"type": "Declaration",
+							"start": 306,
+							"end": 326,
+							"property": "f",
+							"value": "d,\n\t\t\tb\\31  %c"
+						},
+						{
+							"type": "Declaration",
+							"start": 398,
+							"end": 408,
+							"property": "g",
+							"value": "b\\31 =c"
+						},
+						{
+							"type": "Declaration",
+							"start": 412,
+							"end": 428,
+							"property": "g",
+							"value": "f(d, b\\31 =c)"
+						},
+						{
+							"type": "Declaration",
+							"start": 432,
+							"end": 455,
+							"property": "g",
+							"value": "d,\n\t\t\t(b\\31 =c) e"
+						},
+						{
+							"type": "Declaration",
+							"start": 459,
+							"end": 485,
+							"property": "g",
+							"value": "d,\n\t\t\tf(x b\\31 =c) e"
+						},
+						{
+							"type": "Declaration",
+							"start": 544,
+							"end": 566,
+							"property": "i",
+							"value": "d,\n\t\t\te b\\31  =c"
+						},
+						{
+							"type": "Declaration",
+							"start": 570,
+							"end": 601,
+							"property": "i",
+							"value": "d,\n\t\t\tb\\31  =c !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 605,
+							"end": 633,
+							"property": "i",
+							"value": "d,\n\t\t\tb\\31  =c"
+						},
+						{
+							"type": "Declaration",
+							"start": 699,
+							"end": 712,
+							"property": "h",
+							"value": "d, b\\31 =c"
+						},
+						{
+							"type": "Declaration",
+							"start": 787,
+							"end": 807,
+							"property": "i",
+							"value": "d,\n\t\t\tb\\31 / c"
+						},
+						{
+							"type": "Declaration",
+							"start": 811,
+							"end": 831,
+							"property": "j",
+							"value": "d,\n\t\t\tb\\31 * c"
+						},
+						{
+							"type": "Declaration",
+							"start": 835,
+							"end": 861,
+							"property": "k",
+							"value": "d,\n\t\t\tb\\31  e"
+						}
+					]
+				},
+				"start": 9,
+				"end": 865
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " the whitespace behind a hex escape's terminator separates a word that opens with a\n\t\tdelimiter, so in a list item, which that separator lays out, both spaces stay ",
+				"start": 15,
+				"end": 183
+			},
+			{
+				"type": "CSSComment",
+				"value": " where it decides no layout, the one space is the terminator ",
+				"start": 330,
+				"end": 395
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside another word, `!important` or a comment ",
+				"start": 489,
+				"end": 541
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 608,
+				"end": 615,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " one space is the terminator, and the pair is one word ",
+				"start": 637,
+				"end": 696
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operator is a member of its own, which needs no space ahead ",
+				"start": 716,
+				"end": 784
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 852,
+				"end": 859,
+				"position": 11
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 866,
+			"styles": "\n\ta {\n\t\t/* the whitespace behind a hex escape's terminator separates a word that opens with a\n\t\tdelimiter, so in a list item, which that separator lays out, both spaces stay */\n\t\tb:\n\t\t\td,\n\t\t\tb\\31  =c;\n\t\tc:\n\t\t\td,\n\t\t\tb\\31  <c;\n\t\tc:\n\t\t\td,\n\t\t\tb\\31  >c;\n\t\td:\n\t\t\td,\n\t\t\tb\\31  |c;\n\t\te:\n\t\t\td,\n\t\t\tb\\31  ~c;\n\t\tf:\n\t\t\td,\n\t\t\tb\\31  %c;\n\t\t/* where it decides no layout, the one space is the terminator */\n\t\tg: b\\31 =c;\n\t\tg: f(d, b\\31 =c);\n\t\tg:\n\t\t\td,\n\t\t\t(b\\31 =c) e;\n\t\tg:\n\t\t\td,\n\t\t\tf(x b\\31 =c) e;\n\t\t/* beside another word, `!important` or a comment */\n\t\ti:\n\t\t\td,\n\t\t\te b\\31  =c;\n\t\ti:\n\t\t\td,\n\t\t\tb\\31  =c !important;\n\t\ti: /* c */\n\t\t\td,\n\t\t\tb\\31  =c;\n\t\t/* one space is the terminator, and the pair is one word */\n\t\th: d, b\\31 =c;\n\t\t/* an operator is a member of its own, which needs no space ahead */\n\t\ti:\n\t\t\td,\n\t\t\tb\\31 / c;\n\t\tj:\n\t\t\td,\n\t\t\tb\\31 * c;\n\t\tk:\n\t\t\td,\n\t\t\tb\\31 /* c */ e;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 875,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

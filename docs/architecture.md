@@ -61,7 +61,7 @@ fn write_literal(w: &mut JsonWriter, lit: &Literal, ctx: &Ctx) {
     node_header(w, "Literal", lit.span, ctx);   // "type"/"start"/"end"/"loc"
     // … "value" emitted from lit.value …
     w.raw(",\"raw\":");
-    w.string(lit.span.extract(ctx.source));      // reconstruct from source
+    w.string(lit.span.text(ctx.source));      // reconstruct from source
     w.raw("}");
 }
 ```
@@ -89,7 +89,7 @@ tsv/
 ├── tsv_check    # experimental TypeScript binder/checker, may never ship (uses tsv_ts + tsv_lang; consumed only by tsv_debug)
 ├── tsv_cli      # Production CLI binary (pure Rust)
 ├── tsv_debug    # Dev utilities (uses a Node sidecar for JS tools)
-├── tsv_arena    # Shared binding substrate: the format path over tsv_lang's per-thread doc arena + the goal axis
+├── tsv_binding    # Shared binding substrate: the format path over tsv_lang's per-thread doc arena + the goal axis
 ├── tsv_ffi      # C FFI bindings
 ├── tsv_napi     # N-API bindings (Node/Bun native path)
 └── tsv_wasm     # WebAssembly bindings
@@ -120,7 +120,7 @@ closed-scope/open-convention stance below.
         ↑
    ┌───────────┬─────────────┬──────────┬──────────────────┬─────────────────────┐
  tsv_cli     tsv_debug     tsv_ffi    tsv_napi           tsv_wasm
-(production) (dev, Node)   (C FFI)    (N-API, Node/Bun)  (browser/Node/Deno)
+(production) (dev, Node)   (C FFI)    (N-API, Node/Bun)  (browser/Node/Bun)
                 ↑
             tsv_check  (experimental TypeScript binder/checker, may never ship —
                         depends on tsv_lang + tsv_ts; consumed ONLY by tsv_debug,
@@ -130,7 +130,7 @@ closed-scope/open-convention stance below.
                         consumed ONLY by tsv_debug and the integration tests, so no shipped artifact links it)
 
    tsv_cli, tsv_wasm, and tsv_napi also consume tsv_discover (→ tsv_ignore).
-   tsv_ffi, tsv_napi, and tsv_wasm also consume tsv_arena — the shared
+   tsv_ffi, tsv_napi, and tsv_wasm also consume tsv_binding — the shared
    binding substrate: the goal-axis macros and the parse/format
    export bodies built on them, the format body printing into
    tsv_lang's per-thread doc arena (→ tsv_lang under `format`).
@@ -142,9 +142,9 @@ closed-scope/open-convention stance below.
 
 **Compile-Time Isolation** — Cargo prevents circular dependencies. CSS changes don't trigger TypeScript recompilation.
 
-**Clean API Boundaries** — Each language exports `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()` and a `Formatter` (`format()` over a doc arena and stores kept warm across calls), over the hidden AST-taking `__private::parse()` and `__private::convert_ast_json_bytes()` / `convert_ast_json_string()` (the span-only wire every binding ships; `convert_ast_json_bytes_with_locations` adds `loc`; no shipped crate reads the wire back — `tsv_debug::json` is the one reader). tsv_ts and tsv_css also carry hidden embedding APIs in `__private` (`parse_embedded`, expression formatting, `build_*_doc`) used by tsv_svelte for nested language support.
+**Clean API Boundaries** — Each language exports `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()` and a `Formatter` (`format()` over a doc arena and stores kept warm across calls), over the hidden AST-taking `__private::parse()` and `__private::convert_ast_json_bytes()` / `convert_ast_json_string()` (the span-only wire, which `tsv parse` and `tsv_ffi` emit as JSON and every binding ships as the tape through `__private::write_tape()`; `convert_ast_json_bytes_with_locations` adds `loc`; no shipped crate reads the wire back — `tsv_debug::json` is the one reader). tsv_ts and tsv_css also carry hidden embedding APIs in `__private` (`parse_embedded`, expression formatting, `build_*_doc`) used by tsv_svelte for nested language support.
 
-**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_arena`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`; `tsv_linter`/`tsv_lsp`/`tsv_md` planned).
+**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_binding`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`; `tsv_linter`/`tsv_lsp`/`tsv_md` planned).
 
 ### Closed Scope, Open Convention
 
@@ -163,15 +163,15 @@ impl Formatter {
     pub fn new() -> Self;
     pub fn format(&mut self, source: &str) -> Result<String, Error>;
 }
-// `__private` (hidden; the bindings, the CLI and the dev tooling). `Parsed` is the tree with
-// its stores, `ParsedRef` the tree and the view it reads them through (a `&Parsed` converts);
-// each language names its own pair (`ParsedCss` / `CssParsedRef`, `ParsedRoot` / `ParsedRootRef`)
-pub fn parse(source: &str) -> Result<Parsed, Error>;
-pub fn format_ast<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String;
-pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> Vec<u8>;
-pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String;
+// `__private` (hidden; the bindings, the CLI and the dev tooling). `ParsedTs` is the tree with
+// its stores, `ParsedTsRef` the tree and the view it reads them through (a `&ParsedTs` converts);
+// each language names its own pair (`ParsedCss` / `ParsedCssRef`, `ParsedSvelte` / `ParsedSvelteRef`)
+pub fn parse(source: &str) -> Result<ParsedTs, Error>;
+pub fn format_ast<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String;
+pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> Vec<u8>;
+pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String;
 pub fn convert_ast_json_bytes_with_locations<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
 ) -> Vec<u8>;
 ```
@@ -196,7 +196,7 @@ objects the writer emits without trouble.
 
 The span-only wire is the `_with_locations` one minus every line/column object — the
 per-node `loc`, plus Svelte's `name_loc` — leaving only `start`/`end` offsets. Every
-binding ships it (`tsv_ffi`, `tsv_napi`, `tsv_wasm`), and it is `tsv parse`'s default;
+binding ships it — as JSON from `tsv_ffi`, as the binary tape from all three — and it is `tsv parse`'s default;
 the `loc`-bearing form ships through no binding — it is `tsv parse --locations`'s,
 `tsv_debug`'s, and the oracle comparison's. Line/column is a pure function of offset
 plus source, so the packages derive it consumer-side: `parse_*(source, {locations: true})`
@@ -356,14 +356,14 @@ What's shared through tsv_lang vs reimplemented per language, and why:
 - Error types (shared: Yes, should-be: Yes) — Error with context enrichment
 - Position tracking (shared: Yes, should-be: Yes) — Span (u32), LocationTracker
 
-**Code distribution** (`metrics` groups foundation = `tsv_lang` + `tsv_arena` + `tsv_html` + `tsv_ignore` + `tsv_discover` and languages = `tsv_ts` + `tsv_css` + `tsv_svelte`, counting the experimental compiler/checker and the tooling separately): a small foundation share against a language share several times larger reflects genuine domain complexity, not missing extraction opportunities. The doc builder already factors out the rendering algorithm (the expensive shared part); what remains language-specific is the _formatting decisions_ themselves — when to break, how to indent, where to attach comments — which differ fundamentally between TypeScript, CSS, and Svelte.
+**Code distribution** (`metrics` groups foundation = `tsv_lang` + `tsv_binding` + `tsv_html` + `tsv_ignore` + `tsv_discover` and languages = `tsv_ts` + `tsv_css` + `tsv_svelte`, counting the experimental compiler/checker and the tooling separately): a small foundation share against a language share several times larger reflects genuine domain complexity, not missing extraction opportunities. The doc builder already factors out the rendering algorithm (the expensive shared part); what remains language-specific is the _formatting decisions_ themselves — when to break, how to indent, where to attach comments — which differ fundamentally between TypeScript, CSS, and Svelte.
 
 ### What Not to Extract
 
 Patterns that _look_ duplicated but shouldn't be shared:
 
 - **Lexer utilities** (peek/advance/skip_whitespace): Each lexer's hot loop is different. A shared trait would add vtable indirection on every character for no benefit.
-- **Comment collection during parsing**: Each parser collects its own — `tsv_ts` on its stores' comment scratch stack (a `Run<Comment>`), `tsv_css` and `tsv_svelte` into a `Vec<Comment>`. Simple enough that sharing would add abstraction without reducing code.
+- **Comment collection during parsing**: Each parser collects its own — `tsv_ts` on its stores' comment scratch stack (a `Run<Comment>`), `tsv_svelte` on its own half's (`SvelteOwn::comment_scratch`, merged into a `Run<Comment>`), `tsv_css` into a `Vec<Comment>`. Simple enough that sharing would add abstraction without reducing code.
 - **Printer analysis functions** (parenthesis requirements, expression complexity): These encode _layout decisions_ specific to each language. `needs_parens` in tsv_ts is the strongest extraction candidate (relevant to minifiers/transformers too) — but extraction should wait until a second consumer exists.
 
 ## Doc Builder System
@@ -434,7 +434,7 @@ The precompute itself (`pooled_text_width`) is a **search, not a sum**: a plain 
 
 ## Parser Architecture
 
-All three parsers are **recursive descent** with **fail-fast error handling** (return `Result`, stop at the first error). Each parser owns a lexer and maintains a single-entry peek cache (`peek: Option<Token>`, the lexer's own token POD) to avoid re-lexing during lookahead. Disambiguation is by **byte-scan lookahead** over the source, never by backtracking — except in the TS parser, where a parse may run from a `Parser::checkpoint` and be rewound when what it read turns out not to be there. A parenthesized, generic or async arrow head whose return-type `:` may be an enclosing conditional's (`a ? (b) : c => d`) is rewound when no second `:` follows it (`parse_arrow_or_rewind`, tsc's `allowReturnTypeInArrowFunction`). Even that head is speculated on only where tsc is unsure of it: a head tsc reads as a signature outright (`()`, `(...a)`, `(a: T)`, …) is parsed committed, with the rule lifted for its body. And a type-argument list in an expression is tried past its first separator, the part its lookahead matches without grading: where the tokens there spell no list, the `<` is the comparison operator (`fn(a < b, c + d > (e))`, `{ p: a < b, q: c > (d) }` — `parse_type_arguments_or_rewind`). The checkpoint carries the lexer cursor, the one-token window (its decoded values and line-terminator flags), the previous token's end, a pending lexer error, the comment ledger's length, the grouping depth and the abandoned type-argument record (its regions and error); context flags are restored by their own combinators, and the abandoned parse's store rows are left orphaned. (Fail-fast is current, not final — spec-style error recovery is a tracked goal; see [Open Concerns](#open-concerns).)
+All three parsers are **recursive descent** with **fail-fast error handling** (return `Result`, stop at the first error). Each parser owns a lexer and maintains a single-entry peek cache (`peek: Option<Token>`, the lexer's own token POD) to avoid re-lexing during lookahead. Disambiguation is by **byte-scan lookahead** over the source, never by backtracking — except in the TS parser, where a parse may run from a `Parser::checkpoint` and be rewound when what it read turns out not to be there. A parenthesized, generic or async arrow head whose return-type `:` may be an enclosing conditional's (`a ? (b) : c => d`) is rewound when no second `:` follows it (`parse_arrow_or_rewind`, tsc's `allowReturnTypeInArrowFunction`). Even that head is speculated on only where tsc is unsure of it: a head tsc reads as a signature outright (`()`, `(...a)`, `(a: T)`, …) is parsed committed, with the rule lifted for its body. And a type-argument list in an expression is tried past its first separator, the part its lookahead matches without grading: where the tokens there spell no list, the `<` is the comparison operator (`fn(a < b, c + d > (e))`, `{ p: a < b, q: c > (d) }` — `parse_type_arguments_or_rewind`). The checkpoint (`Checkpoint`) carries the lexer cursor, the one-token window (its decoded values and line-terminator flags), the previous token's end, a pending lexer error, the grouping depth, the depth budget and spine count, the abandoned type-argument record (its regions and error), the bare-head hint, and every scratch stack's top (the comment ledger's among them); context flags are restored by their own combinators, a few facts about the source deliberately survive a rewind (listed on `Checkpoint`), and the abandoned parse's store rows are left orphaned. (Fail-fast is current, not final — spec-style error recovery is a tracked goal; see [Open Concerns](#open-concerns).)
 
 ### TypeScript (`tsv_ts/src/parser/`)
 
@@ -535,7 +535,7 @@ Each language has a `printer/` module. Structure varies by language complexity:
 **TypeScript** (`tsv_ts/src/printer/`):
 
 ```
-mod.rs        # Printer struct, constructors, source/comment utilities
+mod.rs        # Printer struct, constructors, hot source/comment accessors
 program.rs    # Program-level printing orchestration (statements, blank lines, comments)
 decorators.rs # Decorator printing (class-level and class-member)
 expressions/  # Expression formatting (literals, functions, patterns, blocks, objects, arrays, operators, assignment, conditionals, template literals)
@@ -547,7 +547,8 @@ chain/        # Member expression chains (analysis, doc construction, rendering)
 
 Cross-cutting concerns live in flat modules alongside these: parenthesis
 requirements (`needs_parens.rs`), the bracketed list body (`layout.rs`), comment
-printing helpers, and shared analysis utilities.
+printing helpers and comment-presence queries (`comment_queries.rs`), source scans
+(`source.rs`), and shared analysis utilities.
 
 **CSS** (`tsv_css/src/printer/`):
 
@@ -564,7 +565,10 @@ value_normalization/    # Semantic value normalization (numbers, colors, whitesp
 **Svelte** (`tsv_svelte/src/printer/`):
 
 ```
-mod.rs                        # Printer struct, entry points, root fragment
+mod.rs                        # Printer struct, shared comment/section vocabulary
+root.rs                       # Format entry points, root driver, root-fragment printing
+root_comments.rs              # Format-ignore directives, section freeze, hoisted-comment printing
+head.rs                       # Braced-head content and layout
 attributes.rs                 # Attribute formatting
 text.rs                       # Text node handling
 script_style.rs               # <script>/<style> formatting
@@ -606,7 +610,7 @@ exposes the two distinct shapes Prettier uses — and they are **not** interchan
 
 Intersection types use a related-but-distinct idiom (`group(indent(x))` with no
 leading `line` — the first member stays on the operator line, continuations indent
-with a trailing `&`), kept separate in `union_intersection.rs` /
+with a trailing `&`), kept separate in `union_intersection/` /
 `type_annotation.rs`. The continuation indent is owned by the caller — the
 type-alias, annotation, and function-return callers wrap the result in `indent` —
 except the generic `build_type_doc` path, where `build_intersection_type_doc`
@@ -762,7 +766,7 @@ write!("{}", value);
 - Element tag names
 
 **What the AST stores instead of raw text.** Verbatim source text is *not* cached
-on nodes — it is recovered via `span.extract(source)` on demand (string, template,
+on nodes — it is recovered via `span.text(source)` on demand (string, template,
 regex, selector, and comment text all read from spans; `Text` keeps a `raw_span`
 with a lazily-derived `Text::data()` that borrows the slice unless HTML entities are
 present). Two kinds of owned data remain on nodes, both deliberate:
@@ -884,7 +888,7 @@ Higher-level comment attachment helpers were evaluated for extraction to tsv_lan
 
 ### Format-Ignore Directives
 
-A `format-ignore` / `prettier-ignore` comment suppresses formatting of the construct that follows it (single directive), or — in Svelte templates — a `format-ignore-start` … `format-ignore-end` pair suppresses a range. Recognition is a thin string-level layer over this detached model: `tsv_lang::is_format_ignore_directive` (and `is_format_ignore_range_start` / `_end`) match the trimmed comment text and are the single source of truth for the directive set. Recognition alone doesn't honor: in TS a directive freezes only when it is **alone on its line** (the placement floor, `directive_alone_on_line` — any other placement is an ordinary comment; see [directives.md §Placement](./directives.md#placement)). Each printer checks the gap before a node for a recognized, placement-qualified directive and emits the node's raw source span (`span.extract(source)`) instead of a formatted doc. In a Svelte template the frozen span is that span less the one run that is not the construct: the parser folds a text node's own edge whitespace into it, and those runs are *separators* the printer still owns, so the trailing one is dropped wherever the boundary after it is the printer's to emit (`Printer::format_ignore_frozen_span`). The gap in FRONT of a frozen node is the author's and is printed exactly once — never doubled with a break the slice already carries, never invented where they glued the directive to the node (a break there injects a rendered space), never eaten where they wrote one (deleting it removes a rendered space). The tsv-native `format-ignore` family is canonical; the `prettier-ignore` family is honored as a compatibility alias for prettier-authored code. See [directives.md](./directives.md) and [conformance_prettier_ignore.md §Format-ignore directive](./conformance_prettier_ignore.md#format-ignore-directive).
+A `format-ignore` / `prettier-ignore` comment suppresses formatting of the construct that follows it, or of the TypeScript statement it trails (single directive), or — in Svelte templates — a `format-ignore-start` … `format-ignore-end` pair suppresses a range. Recognition is a thin string-level layer over this detached model: `tsv_lang::is_format_ignore_directive` (and `is_format_ignore_range_start` / `_end`) match the trimmed comment text and are the single source of truth for the directive set. Recognition alone doesn't honor: in TS a directive freezes what follows it only when it is **alone on its line** (the placement floor, `directive_alone_on_line`), and a statement it trails only from that statement's own same-line run (`Printer::statement_freeze`); any other placement is an ordinary comment (see [directives.md §Placement](./directives.md#placement)). Each printer checks the gap before a node for a recognized, placement-qualified directive and emits the node's raw source span (`span.text(source)`) instead of a formatted doc. In a Svelte template the frozen span is that span less the one run that is not the construct: the parser folds a text node's own edge whitespace into it, and those runs are *separators* the printer still owns, so the trailing one is dropped wherever the boundary after it is the printer's to emit (`Printer::format_ignore_frozen_span`). The gap in FRONT of a frozen node is the author's and is printed exactly once — never doubled with a break the slice already carries, never invented where they glued the directive to the node (a break there injects a rendered space), never eaten where they wrote one (deleting it removes a rendered space). The tsv-native `format-ignore` family is canonical; the `prettier-ignore` family is honored as a compatibility alias for prettier-authored code. See [directives.md](./directives.md) and [conformance_prettier_ignore.md §Format-ignore directive](./conformance_prettier_ignore.md#format-ignore-directive).
 
 ## Allocation & Memory
 
@@ -892,9 +896,9 @@ Native tsv runs on the system allocator — no `#[global_allocator]`, no alterna
 
 **Lexing — spans, not strings.** Tokens store `u32` byte offsets (`start`, `end`) into the source, never slices or copies — `Token` is a small POD `{kind, start, end}` (16 B; tsv_svelte's 12 B; each size pinned by a `const` assert) that a byte cursor over the source emits — the lexer dispatches on raw bytes (`cur_byte`) and decodes a `char` only at its non-ASCII branches. The exception is deliberate: a string literal's decoded value is materialized only when it actually contains escape sequences, decoded into a **reused scratch buffer held out-of-band on the lexer** (`Lexer::decode_scratch`, borrowed via `decoded_str` and copied out at receipt — into the stores' text pool in `tsv_ts` and `tsv_css`) so no per-literal `String` allocates and the per-token `Token` stays pointer-free. Comments are spans too — the token carries a `content_start` and the `Comment` node a `content_span`, recovered from source on demand and never copied. On the parser's hot path (`advance`, plus the CSS and Svelte lookaheads) the lexers write the token in place into the parser's slot (`next_token_into`) rather than returning a by-value `Result<Token, Error>` through a stack slot the parser would reload and re-scatter; other TS and CSS callers take it by value (`next_token`); the Svelte lexer has no by-value form.
 
-**Internal AST — in stores, span-identity names, no raw text.** TypeScript's expressions, statements, types and rare wide payloads are rows of per-document stores named by typed ids; a child list is a `Run` over a store (of ids, or of the elements themselves for a list built by value); TypeScript's decoded strings and comments live in the same stores, so its whole tree is there; every CSS list but the stylesheet's top-level comments (a `Vec<Comment>`, deliberately — [Comment Handling](#comment-handling)) is a value run over a store of its element type and every CSS string pool text, in a stylesheet's stores; every Svelte template list is a value run in a document's own stores, the one string it keeps as text of its own is pool text there, and its `Root.comments` is a run of its TypeScript half; in all three, small children are kept inline by value (see [Nested AST](#nested-ast-in-stores-inline-by-value-recursive-edges-by-id) for the layout rationale). Identifier names are span-identity — an `IdentName` records the raw name-token length and the name is re-sliced from source; only the rare `\u`-escaped (or oversized) name carries its decoded form, as pool text behind an escaped-name row. Svelte element/attribute names are span-identity too (`source[name_span]`, `.trim()` for the padded-`{ shorthand }` edge), so there is no shared symbol table anywhere. Raw source text is never duplicated into the AST — printers re-slice via `span.extract(source)`; the few deliberate stored-raw caches are cataloged in [Source-Based Printing](#source-based-printing). What remains as owned data is genuinely decoded: string-literal values (only when escaped) and the like, copied once into the text pool.
+**Internal AST — in stores, span-identity names, no raw text.** TypeScript's expressions, statements, types and rare wide payloads are rows of per-document stores named by typed ids; a child list is a `Run` over a store (of ids, or of the elements themselves for a list built by value); TypeScript's decoded strings and comments live in the same stores, so its whole tree is there; every CSS list but the stylesheet's top-level comments (a `Vec<Comment>`, deliberately — [Comment Handling](#comment-handling)) is a value run over a store of its element type and every CSS string pool text, in a stylesheet's stores; every Svelte template list is a value run in a document's own stores, the one string it keeps as text of its own is pool text there, and its `Root.comments` is a run of its TypeScript half; in all three, small children are kept inline by value (see [Nested AST](#nested-ast-in-stores-inline-by-value-recursive-edges-by-id) for the layout rationale). Identifier names are span-identity — an `IdentName` records the raw name-token length and the name is re-sliced from source; only the rare `\u`-escaped (or oversized) name carries its decoded form, as pool text behind an escaped-name row. Svelte element/attribute names are span-identity too (`source[name_span]`, `.trim()` for the padded-`{ shorthand }` edge), so there is no shared symbol table anywhere. Raw source text is never duplicated into the AST — printers re-slice via `span.text(source)`; the few deliberate stored-raw caches are cataloged in [Source-Based Printing](#source-based-printing). What remains as owned data is genuinely decoded: string-literal values (only when escaped) and the like, copied once into the text pool.
 
-**Residency — parked capacity is kept, never trimmed, and capped only for the free functions.** A parked store set (a language crate's per-thread slot, or the one a `Formatter` owns) keeps the capacity its largest document grew: a reset rewinds every store, scratch stack and text pool in place and trims nothing, which is what lets a warm loop parse without allocating. The memory is released by dropping the `Formatter`, by retiring the thread a binding parked its stores on, or, for a WASM instance, by `reinstantiate()`. The public free functions share the bindings' per-thread slots (the stores, and `tsv_lang`'s doc-arena slot, `doc::arena::with_one_shot_doc_arena`) under one bound: each slot is parked back only while its capacity is at most `tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES` (1 MiB) and dropped otherwise, so a library caller's thread retains at most about 4 MiB (the TypeScript, CSS and Svelte-template stores and the doc arena), released at thread exit; a caller that wants the capacity under its own ownership holds a `Formatter`. The bindings' own park stays uncapped — per binding in [tsv_ffi §Architecture Position](../crates/tsv_ffi/CLAUDE.md#architecture-position), [tsv_napi §Threading & host residency](../crates/tsv_napi/CLAUDE.md#threading--host-residency), and [tsv_wasm §Memory Residency](../crates/tsv_wasm/CLAUDE.md#memory-residency).
+**Residency — parked capacity is kept, never trimmed, and capped only for the free functions.** A parked store set (a language crate's per-thread slot, or the one a `Formatter` owns) keeps the capacity its largest document grew: a reset rewinds every store, scratch stack and text pool in place and trims nothing, which is what lets a warm loop parse without allocating. The memory is released by dropping the `Formatter`, by retiring the thread a binding parked its stores on, or, for a WASM instance, by `reinstantiate()`. The public free functions share the bindings' per-thread slots (the stores, and `tsv_lang`'s doc-arena slot, `doc::arena::with_one_shot_doc_arena`) under one bound: each slot is parked back only while its capacity is at most `tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES` (1 MiB) and dropped otherwise, so a library caller's thread retains at most about 4 MiB (the TypeScript, CSS and Svelte-template stores and the doc arena), released at thread exit; a caller that wants the capacity under its own ownership holds a `Formatter`. One further slot is capped the same way on every path, the bindings' included: `tsv_ts`'s comment-attach scratch (`ATTACH_SCRATCH`, `ast/convert/comments.rs`). The bindings' own park of the stores and the arena stays uncapped — per binding in [tsv_ffi §Architecture Position](../crates/tsv_ffi/CLAUDE.md#architecture-position), [tsv_napi §Threading & host residency](../crates/tsv_napi/CLAUDE.md#threading--host-residency), and [tsv_wasm §Memory Residency](../crates/tsv_wasm/CLAUDE.md#memory-residency).
 
 **Svelte template nodes — contiguous storage.** Fragment children are a `Run<FragmentNode>` of enum values rather than boxed nodes, keeping siblings contiguous in their store for the printer's traversal loops.
 
@@ -1004,7 +1008,7 @@ template's lists and strings live in the own half of a document's `SvelteStores`
 so a Svelte parse takes none and no Svelte node is in an arena.
 
 **`Expression`, `Statement` and `TSType` nodes and the rare payloads are rows of `AstStores`**
-(`ast/stores.rs`), one per document, kept beside the tree in a `Parsed` and shared across a Svelte component's
+(`ast/stores.rs`), one per document, kept beside the tree in a `ParsedTs` and shared across a Svelte component's
 embedded islands. An edge to an expression is an `ExprId`, an index into the
 `Store<Expression>`; a child list is a `Run` over a store of ids (`Run<ExprId>`: call and
 `new` arguments, sequence and template expressions; `Run<Option<ExprId>>`: array and
@@ -1065,13 +1069,13 @@ pub enum StatementKind {
 }
 ```
 
-A TypeScript parse returns the tree with the stores it wrote (`parse(source)` → `Parsed`, or
+A TypeScript parse returns the tree with the stores it wrote (`parse(source)` → `ParsedTs`, or
 `*_into` a caller's warm stores); a CSS parse does the same (`ParsedCss`, with the `CssStores`
 that hold every list and string of the CSS tree), and a Svelte parse too, its tree bundled
-with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedRoot`, or
+with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedSvelte`, or
 `*_into` a caller's).
 Each language crate parks its stores per thread, boxed, between documents (`with_stores`,
-which every parsing binding export runs under — through `tsv_arena`'s macros, the strip
+which every parsing binding export runs under — through `tsv_binding`'s macros, the strip
 exports directly — and `WarmStores` for a slot the caller owns, as each `Formatter` does); a
 Svelte document's language halves are the boxes `tsv_ts`'s and `tsv_css`'s slots hand over,
 and its own half the box `tsv_svelte`'s slot hands over, so a thread parks one TypeScript
@@ -1081,7 +1085,7 @@ park, the owned `Warm` slot — is generic, stated once in `tsv_lang::store::par
 functions (`format`, `strip*`, `parse_to_json*`, `parse_imports*`) take the same slots, and a
 format call `tsv_lang`'s one doc-arena slot beside them, but park each back only while its
 capacity is at most `tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES` (1 MiB), dropping it otherwise
-(residency, below). `format`/`convert`
+([residency](#allocation--memory), above). `format`/`convert`
 consume either into an owned `String`/JSON, so nothing borrowed escapes the call (no
 self-referential ownership — `unsafe_code = "forbid"`). Identifier and element/attribute
 names are **span-identity** — recovered from `source[span]` at each consumer, with the rare
@@ -1105,13 +1109,15 @@ silently. The TypeScript printer's address-keyed memos (the chain share map, the
 descent's memo) key a `NodeAddr`, minted only by `NodeAddr::of` over a reference an accessor
 returned (or a field of one) and bounded by a sealed trait to the row types some memo keys, so
 a `&&Expression` or an id slot is refused at compile time; what the bound cannot see, a
-by-value copy, a debug build catches, asserting the address lies in a store row
+by-value copy, the store-range guard catches, asserting the address lies in a store row
 (`AstStores::holds_address`). The Svelte printer's fragment memos (the edge index
 `fragment_edges`, the glue cache, the root's `format-ignore` pairing) key a run of fragment
-nodes by its slice's address the same way (`NodeSliceAddr`, `NodeSliceKey`), asserted in
-debug builds against `SvelteView::holds_node_address`, so a reader hands them a slice of the
-store, never one over a copied node. A build without debug assertions (every release-style
-profile but `corpus-debug`) carries neither guard.
+nodes by its slice's address the same way (`NodeSliceAddr`, `NodeSliceKey`), asserted against
+`SvelteView::holds_node_address`, so a reader hands them a slice of the store, never one over a
+copied node. Both guards compile in a build with debug assertions or with the language crate's
+`_internal_store_check` feature (`tsv_debug`'s `_internal_audits` turns it on, so every
+`--profile corpus` audit runs them), and are `#[cfg]`-removed everywhere else: a shipped
+artifact carries neither, its `.text` byte-identical to one built without the guards.
 
 **Inline-by-value layout, size-minimized only at the variants that set an enum's
 width.** A node holds its children inline by value where they were owned inline
@@ -1355,14 +1361,14 @@ Share parser and AST across tools; let each tool add its own layers:
 The type strip ([strip.md](strip.md)) and the import records ([imports.md](imports.md)) are
 one walk over the internal AST (`tsv_ts/src/strip/walk.rs`), run in a **mode** chosen at the
 call: `Strip` collects the strip's edits and no record, `Imports` the records and no edit,
-and `StripWithImports` (`tsv_ts::strip_with_imports`) both, from one parse. The
+and `StripAndParseImports` (`tsv_ts::strip_and_parse_imports`) both, from one parse. The
 walk already visits every node a record comes from — each import and export declaration, every
 `import(…)`, the import-equals it refuses — and already knows which subtrees are types and
 which code is ambient, so a record is a push at an arm it has; a second walker would restate
 those decisions and could drift from them. Where the two products differ the mode decides: an
 `Imports` walk descends into the four value subtrees the strip refuses without walking (an
 enum's initializers, a value namespace's body, an `export =` operand, a regrouping assertion's
-operand), since their imports run all the same (a `StripWithImports` walk need not: a refusal
+operand), since their imports run all the same (a `StripAndParseImports` walk need not: a refusal
 returns no records).
 
 The mode is a runtime value, not a type parameter, so the walk is compiled once: a build

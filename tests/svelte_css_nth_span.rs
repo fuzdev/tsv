@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! `:nth-*()` argument span end trimming in the CSS parser (Svelte-embedded).
 //!
 //! Svelte's `read_selector_list` (`.../read/style.js`) captures the selector

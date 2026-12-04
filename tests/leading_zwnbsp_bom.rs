@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A Svelte or CSS document whose formatted output **begins with a U+FEFF that is content**
 //! is written with a byte-order mark ahead of it. A UTF-8 decode strips exactly one leading
 //! BOM, so without one the next read takes the content character for a BOM and drops it —

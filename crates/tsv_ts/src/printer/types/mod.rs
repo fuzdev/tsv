@@ -13,7 +13,7 @@
 // - type_members.rs: Type literal members (PropertySignature, MethodSignature, etc.)
 // - type_literal.rs: Type literals (`{ a: T }`) and object alignment
 // - function_types.rs: Function types, constructor types, signature params
-// - union_intersection.rs: Union and intersection types
+// - union_intersection/: Union and intersection types
 // - composite.rs: Conditional, mapped, tuple, array types
 // - literal_types.rs: Literal types (string, number, template literal)
 
@@ -66,7 +66,7 @@ use helpers::paren_shell_gaps;
 use helpers::type_needs_parens_for_array_element;
 use helpers::type_needs_parens_for_conditional_check;
 use helpers::type_needs_parens_for_indexed_access_object;
-use helpers::type_needs_parens_for_optional_element;
+use helpers::type_needs_parens_for_operator_operand;
 use helpers::type_needs_parens_in_union_or_intersection;
 use helpers::type_operator_operand_rule;
 use smallvec::{SmallVec, smallvec};
@@ -1140,7 +1140,7 @@ impl<'a> Printer<'a> {
                 // rather than the shared entry point, which declines it.
                 let inner = self.build_optional_element_type_doc(
                     self.view.ty(o.type_annotation),
-                    type_needs_parens_for_optional_element,
+                    type_needs_parens_for_operator_operand,
                 );
                 let mut parts: DocBuf = smallvec![inner];
                 // Comments in the element→`?` gap (`[T /* c */?]`) take the same
@@ -1823,7 +1823,7 @@ impl<'a> Printer<'a> {
             TSType::Optional(o) => {
                 return self.required_pair_head_shell_step(
                     self.view.ty(o.type_annotation),
-                    type_needs_parens_for_optional_element,
+                    type_needs_parens_for_operator_operand,
                     run,
                 );
             }
@@ -2131,7 +2131,7 @@ impl<'a> Printer<'a> {
 
     /// The `downstream_owns_run` answer for an **intersection's first member**, which is
     /// the one link whose head is built by the maybe-parens builder
-    /// (`build_intersection_member_type_doc`) rather than by the plain required-pair seam.
+    /// (`build_type_doc_maybe_bare_parens`) rather than by the plain required-pair seam.
     ///
     /// ⚠️ That builder's parenthesized-**union** arm runs BEFORE its open-pair arm, so a
     /// member whose unwrapped inner is a union never reaches
@@ -2313,11 +2313,10 @@ impl<'a> Printer<'a> {
     /// up trailing the member either way, so nothing is emitted between the member and the
     /// run to split it around. An INTERSECTION member is the exception — its loop has
     /// already emitted `" &"` by the time it places the run — so the run's inline prefix
-    /// must be emitted back at the member and only the deferred tail travels
-    /// (`Printer::stripped_paren_trailing_run_from`). ⚠️ The two emitters must PARTITION the
-    /// gap: whatever the caller emits itself has to end exactly where `start` begins, or
-    /// the comments between are dropped, and overlap double-prints them
-    /// ([`comments.md`](../../../../docs/comments.md) hazard 3).
+    /// must be emitted back at the member and only the deferred tail travels. ⚠️ The
+    /// two emitters must PARTITION the gap: whatever the caller emits itself has to end
+    /// exactly where `trailing_start` begins, or the comments between are dropped, and
+    /// overlap double-prints them ([`comments.md`](../../../../docs/comments.md) hazard 3).
     pub(in crate::printer) fn with_stripped_paren_trailing_range(
         &self,
         value_doc: DocId,

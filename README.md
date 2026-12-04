@@ -41,7 +41,7 @@ Feedback is welcome to help navigate these tradeoffs.
 See the [benchmarks](https://tsv.fuz.dev/docs/benchmarks) for measurements.
 Compared to Oxfmt and Biome, tsv formats faster with smaller artifacts and less memory,
 but lacks their features, extensibility, and broad language support.
-Parsing into JS is mixed, since Oxc's raw transfer and Yuku hand over their trees faster than tsv's JSON.
+Parsing into JS, tsv's native addon is ahead of Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's.
 One reason for tsv to exist is to help find the performance left on the table
 in the Web's implementations.
 
@@ -106,7 +106,7 @@ packages for browsers and platforms without a prebuilt binary:
 - [`@fuzdev/tsv`](https://www.npmjs.com/package/@fuzdev/tsv) - the full tool (formatter + parser + type stripper + import records) as a prebuilt native N-API addon, shipping tsv's real native CLI binary as the `tsv` command
 - [`@fuzdev/tsv-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-wasm) - the full tool with the same `tsv` CLI, as WASM
 - [`@fuzdev/tsv-format-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-format-wasm) - formatter only (smaller)
-- [`@fuzdev/tsv-parse-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-parse-wasm) - parser + JSON AST only (smallest)
+- [`@fuzdev/tsv-parse-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-parse-wasm) - parser + AST types only (smallest)
 
 ```bash
 npm i -D @fuzdev/tsv
@@ -181,7 +181,7 @@ let js = tsv_ts::strip("let x: number = 1;")?.code; // "let x         = 1;"
 // the modules a source requests: one record each, in source order
 let imports = tsv_ts::parse_imports("import type {T} from './t';")?; // 1 record, type-only
 
-// parse to the wire JSON AST, the same JSON the npm packages return
+// parse to the wire JSON AST: `JSON.stringify` of the tree the npm packages' `parse_*` return
 let json = tsv_ts::parse_to_json("const x = 1;")?;
 ```
 
@@ -209,7 +209,7 @@ without `parse_to_json*`.
 | `strip_typescript(src, {sourceType})`                  | `tsv_ts::strip` / `strip_with_goal`                                        |
 | `parse_imports_typescript(src, {sourceType})`          | `tsv_ts::parse_imports` / `parse_imports_with_goal`                        |
 | `parse_imports_svelte(src)`                            | `tsv_svelte::parse_imports`                                                |
-| -                                                      | `tsv_ts::strip_with_imports`: the strip and the records from one parse     |
+| -                                                      | `tsv_ts::strip_and_parse_imports`: the strip and the records from one parse |
 | `JSON.stringify(parse_typescript(src, {sourceType}).ast)` | `tsv_ts::parse_to_json` / `parse_to_json_with` with `JsonOptions::goal`    |
 | `parse_typescript(src, {sourceType})` (an object)      | - (`parse_to_json` and a JSON reader)                                      |
 | `parse_*(src, {locations: true})`, `reconstruct_locations` | `JsonOptions::new().locations(true)` (`locations` feature)                 |
@@ -355,7 +355,7 @@ tsv/
 ├── Cargo.toml         # workspace root
 ├── crates/
 │   ├── tsv_lang/      # shared foundation (Span, Error, the doc printer, the wire writer)
-│   ├── tsv_arena/     # shared binding substrate: the per-thread reusable doc arena + the goal axis
+│   ├── tsv_binding/   # shared binding substrate: the goal axis, the format path over tsv_lang's per-thread doc arena, and the tape export
 │   ├── tsv_html/      # HTML spec data: named character references
 │   ├── tsv_ignore/    # gitignore-aware discovery matcher (.gitignore/.formatignore/.prettierignore)
 │   ├── tsv_discover/  # file-discovery policy (build-output heuristic + safety nets) over tsv_ignore

@@ -1,0 +1,34 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 66,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 65,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 62,
+				"name": "namespace",
+				"value": [
+					{
+						"start": 27,
+						"end": 61,
+						"type": "Text",
+						"raw": "http://www.w3.org/1998/Math/MathML",
+						"data": "http://www.w3.org/1998/Math/MathML"
+					}
+				]
+			}
+		],
+		"namespace": "mathml"
+	},
+	"comments": []
+}

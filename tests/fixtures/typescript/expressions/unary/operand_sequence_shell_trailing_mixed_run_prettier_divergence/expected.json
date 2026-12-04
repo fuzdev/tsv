@@ -1,0 +1,341 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 340,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A `//` behind the block stays behind it, inside the operator's pair.",
+			"start": 20,
+			"end": 91
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 109,
+			"end": 117
+		},
+		{
+			"type": "Line",
+			"value": " d1",
+			"start": 118,
+			"end": 123
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 142,
+			"end": 150
+		},
+		{
+			"type": "Line",
+			"value": " d2",
+			"start": 153,
+			"end": 158
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 199,
+			"end": 207
+		},
+		{
+			"type": "Line",
+			"value": " d3",
+			"start": 208,
+			"end": 213
+		},
+		{
+			"type": "Line",
+			"value": " A comment behind the shell stays behind the run in it.",
+			"start": 225,
+			"end": 282
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 300,
+			"end": 308
+		},
+		{
+			"type": "Line",
+			"value": " d4",
+			"start": 309,
+			"end": 314
+		},
+		{
+			"type": "Block",
+			"value": " e4 ",
+			"start": 317,
+			"end": 325
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 339,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 330,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 93,
+					"end": 127,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 93,
+						"end": 126,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 103,
+							"end": 107,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 103,
+									"end": 104,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 106,
+									"end": 107,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 109,
+									"end": 117
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `//` behind the block stays behind it, inside the operator's pair.",
+							"start": 20,
+							"end": 91
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 130,
+					"end": 162,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 130,
+						"end": 161,
+						"operator": "!",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 136,
+							"end": 140,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 136,
+									"end": 137,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 139,
+									"end": 140,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 142,
+									"end": 150
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " d1",
+							"start": 118,
+							"end": 123
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 165,
+					"end": 222,
+					"expression": {
+						"type": "ArrowFunctionExpression",
+						"start": 165,
+						"end": 221,
+						"id": null,
+						"expression": false,
+						"generator": false,
+						"async": true,
+						"params": [],
+						"body": {
+							"type": "BlockStatement",
+							"start": 177,
+							"end": 221,
+							"body": [
+								{
+									"type": "ExpressionStatement",
+									"start": 181,
+									"end": 218,
+									"expression": {
+										"type": "AwaitExpression",
+										"start": 181,
+										"end": 217,
+										"argument": {
+											"type": "SequenceExpression",
+											"start": 193,
+											"end": 197,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 193,
+													"end": 194,
+													"name": "a"
+												},
+												{
+													"type": "Identifier",
+													"start": 196,
+													"end": 197,
+													"name": "b"
+												}
+											],
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c3 ",
+													"start": 199,
+													"end": 207
+												}
+											]
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " d3",
+											"start": 208,
+											"end": 213
+										}
+									]
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " d2",
+							"start": 153,
+							"end": 158
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 284,
+					"end": 329,
+					"expression": {
+						"type": "UnaryExpression",
+						"start": 284,
+						"end": 328,
+						"operator": "void",
+						"prefix": true,
+						"argument": {
+							"type": "SequenceExpression",
+							"start": 294,
+							"end": 298,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 294,
+									"end": 295,
+									"name": "a"
+								},
+								{
+									"type": "Identifier",
+									"start": 297,
+									"end": 298,
+									"name": "b"
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c4 ",
+									"start": 300,
+									"end": 308
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment behind the shell stays behind the run in it.",
+							"start": 225,
+							"end": 282
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " d4",
+							"start": 309,
+							"end": 314
+						},
+						{
+							"type": "Block",
+							"value": " e4 ",
+							"start": 317,
+							"end": 325
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

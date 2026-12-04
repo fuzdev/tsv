@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A block comment ahead of a restricted production's argument whose interior holds a
 //! `<LS>` (U+2028) or `<PS>` (U+2029) is a line terminator for ASI (ecma262 sec-comments: a
 //! `MultiLineComment` containing a `LineTerminator` is one), exactly as one holding a `\n` is.

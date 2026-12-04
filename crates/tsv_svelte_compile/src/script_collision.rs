@@ -254,66 +254,70 @@ fn stem_declaration(
     source: &str,
 ) -> Option<StemInit> {
     let mut found = None;
-    let walk = each_script_declaration::<()>(view, stmts, VarScope::WithHoistedVars, &mut |decl| {
-        match decl {
-            ScriptDeclaration::Declarator {
-                declarator,
-                initial_dropped,
-            } => {
-                let mut names = Vec::new();
-                // A pattern the shared walk can't enumerate is not a reason to
-                // refuse on its own — the binding table refuses those shapes on
-                // their own path — but it IS a name this check cannot rule out,
-                // so it counts as declaring the stem (a safe over-refusal). Same
-                // for an escaped binding identifier, which
-                // `pattern_binding_names` skips outright.
-                let pattern = view.expr(declarator.id);
-                let unnameable = pattern_binding_names(view, pattern, source, &mut names).is_err()
-                    || pattern_binds_unnameable_identifier(view, pattern);
-                if !unnameable && !names.iter().any(|n| n == stem) {
-                    return Ok(());
-                }
-                // A `var` that hoisted through a porous scope arrives with NO
-                // initializer (`ScriptDeclaration::Declarator::initial_dropped`),
-                // so the oracle's `get_rune(binding.initial)` sees `null` and the
-                // rune EXEMPTION does not apply however the declarator's own init
-                // reads.
-                found = Some(match declarator.init {
-                    Some(init) if !initial_dropped => {
-                        match classify_rune_init(view, view.expr(init), source) {
-                            Some(RuneInit::Props) => StemInit::PropsRune,
-                            Some(_) => StemInit::OtherRune,
-                            None => StemInit::Plain,
-                        }
+    let Ok(()) = each_script_declaration::<!>(
+        view,
+        stmts,
+        VarScope::WithHoistedVars,
+        &mut |decl| {
+            match decl {
+                ScriptDeclaration::Declarator {
+                    declarator,
+                    initial_dropped,
+                } => {
+                    let mut names = Vec::new();
+                    // A pattern the shared walk can't enumerate is not a reason to
+                    // refuse on its own — the binding table refuses those shapes on
+                    // their own path — but it IS a name this check cannot rule out,
+                    // so it counts as declaring the stem (a safe over-refusal). Same
+                    // for an escaped binding identifier, which
+                    // `pattern_binding_names` skips outright.
+                    let pattern = view.expr(declarator.id);
+                    let unnameable = pattern_binding_names(view, pattern, source, &mut names)
+                        .is_err()
+                        || pattern_binds_unnameable_identifier(view, pattern);
+                    if !unnameable && !names.iter().any(|n| n == stem) {
+                        return Ok(());
                     }
-                    _ => StemInit::Plain,
-                });
-            }
-            ScriptDeclaration::Function(id) | ScriptDeclaration::Class(id) => {
-                if identifier_name(view, &id, source) == stem {
-                    found = Some(StemInit::Plain);
-                }
-            }
-            ScriptDeclaration::Import { local, declaration } => {
-                if identifier_name(view, &local, source) == stem {
-                    let declaration = view.import_decl(declaration);
-                    let from_store = matches!(
-                        &declaration.source.value,
-                        LiteralValue::String(s)
-                            if s.resolve(declaration.source.span, source, view) == "svelte/store"
-                    );
-                    found = Some(if from_store {
-                        StemInit::SvelteStoreImport
-                    } else {
-                        StemInit::Plain
+                    // A `var` that hoisted through a porous scope arrives with NO
+                    // initializer (`ScriptDeclaration::Declarator::initial_dropped`),
+                    // so the oracle's `get_rune(binding.initial)` sees `null` and the
+                    // rune EXEMPTION does not apply however the declarator's own init
+                    // reads.
+                    found = Some(match declarator.init {
+                        Some(init) if !initial_dropped => {
+                            match classify_rune_init(view, view.expr(init), source) {
+                                Some(RuneInit::Props) => StemInit::PropsRune,
+                                Some(_) => StemInit::OtherRune,
+                                None => StemInit::Plain,
+                            }
+                        }
+                        _ => StemInit::Plain,
                     });
                 }
+                ScriptDeclaration::Function(id) | ScriptDeclaration::Class(id) => {
+                    if identifier_name(view, &id, source) == stem {
+                        found = Some(StemInit::Plain);
+                    }
+                }
+                ScriptDeclaration::Import { local, declaration } => {
+                    if identifier_name(view, &local, source) == stem {
+                        let declaration = view.import_decl(declaration);
+                        let from_store = matches!(
+                            &declaration.source.value,
+                            LiteralValue::String(s)
+                                if s.resolve(declaration.source.span, source, view) == "svelte/store"
+                        );
+                        found = Some(if from_store {
+                            StemInit::SvelteStoreImport
+                        } else {
+                            StemInit::Plain
+                        });
+                    }
+                }
             }
-        }
-        Ok(())
-    });
-    // The callback never fails.
-    debug_assert!(walk.is_ok());
+            Ok(())
+        },
+    );
     found
 }
 

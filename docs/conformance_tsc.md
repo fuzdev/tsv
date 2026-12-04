@@ -271,7 +271,10 @@ layering, not a tsv-invented label:
   repeat of a class member's or a type parameter's modifiers, its checker reporting the
   order (TS1029) and the repeat (TS1028, TS1030), so tsv defers both and folds a repeat
   into its flag — but two *different* accessibility modifiers (`public private x`) reject,
-  since the wire holds one `accessibility` (the representability floor). Prettier is the
+  since the wire holds one `accessibility` (the representability floor). `accessor` on a
+  method or an index signature (`accessor m() {}`; TS1275 / TS1071 from the checker) rejects too,
+  as prettier does: acorn keeps it as `accessor: true`, a key tsv declines to add for
+  input tsc and prettier both refuse — a stated exception, not the floor. Prettier is the
   formatting reference only, never by itself an accept/reject signal.
 
 Some rows still sit on the wrong side of the line — early errors that reject inline

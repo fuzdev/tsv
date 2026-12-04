@@ -185,10 +185,7 @@ impl<'a> Printer<'a> {
     /// Shared by the three positions the same restriction covers: an expression
     /// statement, a `for` init, and a for-in left (the for-of / for-in LEFT takes the
     /// wider [`Printer::for_in_of_let_head_target`] instead).
-    pub(in crate::printer) fn let_bracket_head_target(
-        &self,
-        expression: &Expression,
-    ) -> Option<Span> {
+    fn let_bracket_head_target(&self, expression: &Expression) -> Option<Span> {
         self.let_bracket_target_of(leftmost_no_lookahead_reached(
             self.view,
             expression,

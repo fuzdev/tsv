@@ -1,6 +1,6 @@
 //! The thread's parked doc arena: one slot per thread, shared by the two kinds of caller that
 //! format on a thread they do not own — the bindings' format exports ([`with_doc_arena`],
-//! through `tsv_arena`'s `parse_format!`) and the language crates' free `format` functions
+//! through `tsv_binding`'s `parse_format!`) and the language crates' free `format` functions
 //! ([`with_one_shot_doc_arena`]). Re-exported from [`crate::doc::arena`].
 //!
 //! # Why park it
@@ -94,7 +94,7 @@ fn park(arena: Box<DocArena>) {
 }
 
 /// Run `f` with this thread's parked doc arena, reset, or a new one when the slot is empty —
-/// the bindings' protocol (`tsv_arena`'s `parse_format!`): parked back after `f` whatever it
+/// the bindings' protocol (`tsv_binding`'s `parse_format!`): parked back after `f` whatever it
 /// grew, never trimmed.
 ///
 /// See the [module docs](self) for the reuse rationale, the take/park protocol and the
@@ -365,7 +365,7 @@ mod tests {
         impl Drop for FormatsOnDrop {
             fn drop(&mut self) {
                 let binding = with_doc_arena(|arena| render(arena, "binding"));
-                let free = one_shot("free", true).map(|(s, _)| s).unwrap_or_default();
+                let free = one_shot("free", true).map_or_default(|(s, _)| s);
                 let _ = self.0.send((binding, free));
             }
         }

@@ -23,7 +23,7 @@
 //! `tsv_lang::source_scan`; then one copy of the source (`blank`) writes the blanks. The
 //! strip shares nothing with the printer. The same walk, in its imports mode, is what
 //! `crate::parse_imports` collects import records with; the strip's walk collects none,
-//! and [`strip_with_imports`]'s collects them as it strips, from the one parse.
+//! and [`strip_and_parse_imports`]'s collects them as it strips, from the one parse.
 //!
 //! **The hazards.** Each substitution is one character inside a blanked range:
 //!
@@ -66,7 +66,7 @@ use std::cell::Cell;
 use std::fmt;
 use std::ops::Range;
 
-use tsv_lang::{Error, ErrorKind, ErrorReport};
+use tsv_lang::{Error, ErrorKind, ErrorReport, Span};
 
 use crate::ast::{AstView, Program};
 use crate::imports::Imports;
@@ -82,7 +82,7 @@ use blank::Edit;
 /// [`strip_with_goal`] names one exactly.
 ///
 /// ```
-/// use tsv_ts::{StripError, UnsupportedConstruct, strip};
+/// use tsv_ts::{Span, StripError, UnsupportedConstruct, strip};
 ///
 /// assert_eq!(strip("let x: number = 1;").unwrap().code, "let x         = 1;");
 ///
@@ -95,7 +95,7 @@ use blank::Edit;
 /// assert_eq!(*construct, UnsupportedConstruct::TypeAssertion);
 /// assert_eq!(construct.as_str(), "type_assertion");
 /// // the refused bytes, and where they start as the JS a binding returns reports it
-/// assert_eq!(error.span(), Some(8..12));
+/// assert_eq!(error.span(), Some(Span { start: 8, end: 12 }));
 /// let report = error.to_report().unwrap();
 /// assert_eq!((report.start.line, report.start.column), (1, 8));
 /// assert_eq!(error.message(), "cannot strip an angle-bracket type assertion");
@@ -164,14 +164,14 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// walk collects as it strips, so a loader wanting both pays for the walk once; plain
 /// [`strip`] collects nothing, and pays for no record. The goal is read as [`strip`] reads
 /// it: a module, retried as a script only if that fails (see [Goals](crate#goals));
-/// [`strip_with_imports_with_goal`] names one exactly.
+/// [`strip_and_parse_imports_with_goal`] names one exactly.
 ///
 /// ```
-/// use tsv_ts::{ImportRecordKind, TypeOnly, strip_with_imports};
+/// use tsv_ts::{ImportRecordKind, TypeOnly, strip_and_parse_imports};
 ///
 /// # fn main() -> Result<(), tsv_ts::StripError> {
 /// let source = "import type {T} from './t';\nconst b: T = await import('./b');";
-/// let (stripped, imports) = strip_with_imports(source)?;
+/// let (stripped, imports) = strip_and_parse_imports(source)?;
 /// assert_eq!(
 ///     stripped.code,
 ///     "                           \nconst b    = await import('./b');"
@@ -195,23 +195,23 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// # Errors
 ///
 /// As [`strip`].
-pub fn strip_with_imports(source: &str) -> Result<(Stripped, Imports), StripError> {
-    strip_with_imports_one_shot(source, None)
+pub fn strip_and_parse_imports(source: &str) -> Result<(Stripped, Imports), StripError> {
+    strip_and_parse_imports_one_shot(source, None)
 }
 
-/// [`strip_with_imports`] at exactly `goal`, with no Module-to-Script fallback: the pair
+/// [`strip_and_parse_imports`] at exactly `goal`, with no Module-to-Script fallback: the pair
 /// [`strip_with_goal`] and [`parse_imports_with_goal`](crate::parse_imports_with_goal())
 /// return apart.
 ///
 /// ```
-/// use tsv_ts::{Goal, StripError, strip_with_imports_with_goal};
+/// use tsv_ts::{Goal, StripError, strip_and_parse_imports_with_goal};
 ///
 /// let source = "import a from 'a'; let x: T;";
 /// assert!(matches!(
-///     strip_with_imports_with_goal(source, Goal::Script),
+///     strip_and_parse_imports_with_goal(source, Goal::Script),
 ///     Err(StripError::Parse(_))
 /// ));
-/// let (stripped, imports) = strip_with_imports_with_goal(source, Goal::Module).unwrap();
+/// let (stripped, imports) = strip_and_parse_imports_with_goal(source, Goal::Module).unwrap();
 /// assert_eq!(stripped.code, "import a from 'a'; let x   ;");
 /// assert_eq!(imports.records.len(), 1);
 /// ```
@@ -222,24 +222,24 @@ pub fn strip_with_imports(source: &str) -> Result<(Stripped, Imports), StripErro
 /// # Errors
 ///
 /// As [`strip_with_goal`].
-pub fn strip_with_imports_with_goal(
+pub fn strip_and_parse_imports_with_goal(
     source: &str,
     goal: crate::Goal,
 ) -> Result<(Stripped, Imports), StripError> {
-    strip_with_imports_one_shot(source, Some(goal))
+    strip_and_parse_imports_one_shot(source, Some(goal))
 }
 
-/// [`strip_with_imports`] and [`strip_with_imports_with_goal`] over this thread's parked stores,
+/// [`strip_and_parse_imports`] and [`strip_and_parse_imports_with_goal`] over this thread's parked stores,
 /// parked back capped on return, as [`strip_one_shot`]'s — the output is owned. The parse is
 /// [`strip_into`]'s.
-fn strip_with_imports_one_shot(
+fn strip_and_parse_imports_one_shot(
     source: &str,
     goal: Option<crate::Goal>,
 ) -> Result<(Stripped, Imports), StripError> {
     crate::ast::with_one_shot_stores(source.len(), |stores| {
         let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
             .map_err(StripError::Parse)?;
-        let mut walk = walk::Walk::new(source, walk::Mode::StripWithImports, stores.view());
+        let mut walk = walk::Walk::new(source, walk::Mode::StripAndParseImports, stores.view());
         walk.program(&program);
         let (mut edits, imports) = walk.finish_with_imports()?;
         Ok((stripped(source, &mut edits), imports))
@@ -312,7 +312,7 @@ fn stripped(source: &str, edits: &mut [Edit]) -> Stripped {
     Stripped { code }
 }
 
-/// A successful [`strip`]: the JS alone. [`strip_with_imports`] hands the import records
+/// A successful [`strip`]: the JS alone. [`strip_and_parse_imports`] hands the import records
 /// out beside it, so `strip` collects none.
 ///
 /// ```
@@ -476,7 +476,7 @@ impl StripError {
     /// [`Error::span`] (an empty `p..p` at a syntax error or a depth limit, `None` for a
     /// source over the size cap); a refusal's is the refused construct's bytes.
     #[must_use]
-    pub fn span(&self) -> Option<Range<usize>> {
+    pub fn span(&self) -> Option<Span> {
         self.error().span()
     }
 
@@ -518,6 +518,7 @@ impl std::error::Error for StripError {
 #[cfg(test)]
 mod tests {
     use super::{StripError, UnsupportedConstruct, strip};
+    use tsv_lang::Span;
 
     /// A strip collecting the records blanks what the strip's walk blanks — the mode adds
     /// records, never an edit, over a source the strip does not refuse — and an imports walk,
@@ -545,11 +546,12 @@ mod tests {
             let imports = edits(super::walk::Mode::Imports);
             assert_eq!((imports.len(), imports.capacity()), (0, 0), "{source:?}");
             assert_eq!(
-                code(super::walk::Mode::StripWithImports),
+                code(super::walk::Mode::StripAndParseImports),
                 code(super::walk::Mode::Strip),
                 "{source:?}"
             );
-            let (stripped, imports) = super::strip_with_imports(source).expect("the source strips");
+            let (stripped, imports) =
+                super::strip_and_parse_imports(source).expect("the source strips");
             assert_eq!(
                 stripped,
                 strip(source).expect("the source strips"),
@@ -577,7 +579,7 @@ mod tests {
             "let x =",
         ] {
             assert_eq!(
-                super::strip_with_imports(source).map(|(stripped, _)| stripped),
+                super::strip_and_parse_imports(source).map(|(stripped, _)| stripped),
                 strip(source),
                 "{source:?}"
             );
@@ -684,11 +686,11 @@ mod tests {
         let error = strip_error(source);
         let enum_start = source.find("enum").expect("the source holds an enum");
         assert_eq!(
-            error.span(),
+            error.span().map(Span::range),
             Some(enum_start..enum_start + "enum E {}".len())
         );
         assert_eq!(
-            &source[error.span().expect("a refusal has a span")],
+            error.span().expect("a refusal has a span").text(source),
             "enum E {}"
         );
         assert!(std::error::Error::source(&error).is_none());
@@ -705,9 +707,9 @@ mod tests {
             panic!("expected a parse error: {error:?}");
         };
         let span = error.span().expect("a syntax error has a point");
-        assert_eq!(Some(span.clone()), parse.span());
-        assert!(span.is_empty());
-        assert_eq!(&source[span.start..], ";\n");
+        assert_eq!(Some(span), parse.span());
+        assert_eq!(span.start, span.end);
+        assert_eq!(&source[span.range().start..], ";\n");
         assert!(std::error::Error::source(parse).is_none());
         assert!(std::error::Error::source(&error).is_none());
         assert_eq!(error.to_string(), parse.to_string());
@@ -922,7 +924,7 @@ mod tests {
         };
         assert_eq!(*construct, UnsupportedConstruct::AssertionGrouping);
         assert_eq!(
-            &source[error.span().expect("a refusal has a span")],
+            error.span().expect("a refusal has a span").text(source),
             "<T>a + b as U"
         );
     }

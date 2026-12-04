@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 791,
+	"end": 859,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -33,22 +33,28 @@
 			"value": " `yield*` takes the class bare in both tools: acorn reads the `@` after the `*`",
 			"start": 670,
 			"end": 751
+		},
+		{
+			"type": "Line",
+			"value": " control: an undecorated class takes no pair",
+			"start": 781,
+			"end": 827
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 790,
+		"end": 858,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 781,
+			"end": 849,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
 					"start": 199,
-					"end": 780,
+					"end": 848,
 					"id": {
 						"type": "Identifier",
 						"start": 209,
@@ -62,7 +68,7 @@
 					"body": {
 						"type": "BlockStatement",
 						"start": 215,
-						"end": 780,
+						"end": 848,
 						"body": [
 							{
 								"type": "ExpressionStatement",
@@ -605,6 +611,38 @@
 										"value": " `yield*` takes the class bare in both tools: acorn reads the `@` after the `*`",
 										"start": 670,
 										"end": 751
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 830,
+								"end": 845,
+								"expression": {
+									"type": "YieldExpression",
+									"start": 830,
+									"end": 844,
+									"delegate": false,
+									"argument": {
+										"type": "ClassExpression",
+										"start": 836,
+										"end": 844,
+										"id": null,
+										"superClass": null,
+										"body": {
+											"type": "ClassBody",
+											"start": 842,
+											"end": 844,
+											"body": []
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " control: an undecorated class takes no pair",
+										"start": 781,
+										"end": 827
 									}
 								]
 							}

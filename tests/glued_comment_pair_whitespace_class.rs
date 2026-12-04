@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A block glued to a redundant grouping `(` keeps the pair when the pair's interior opens
 //! with a line comment, and "opens with" skips whitespace by the LEXER's class: a non-ASCII
 //! space (NBSP), a vertical tab or a line terminator (`<LS>`) between the `(` and the `//` is

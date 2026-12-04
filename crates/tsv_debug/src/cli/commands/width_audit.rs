@@ -387,7 +387,7 @@ fn head_shape(trimmed: &str) -> String {
     let word = name_run(trimmed);
     if word.is_empty() {
         // Leading punctuation (a continuation line opening on `|`, `?`, `.`, `)`).
-        trimmed.chars().next().map(String::from).unwrap_or_default()
+        trimmed.chars().next().map_or_default(String::from)
     } else if is_structural_keyword(&word) {
         word
     } else {

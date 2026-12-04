@@ -73,7 +73,7 @@ pub struct QueryCommand {
     args: Vec<String>,
 }
 
-/// Round-trip self-check (the P0 gate): parse → re-render → byte-compare every
+/// Round-trip self-check (the baseline-format gate): parse → re-render → byte-compare every
 /// tsgo baseline. Prints files checked, byte-identical count, pass rate, and a
 /// failure-bucket taxonomy. Exit 0 only on the pinned pass count (two-sided).
 #[derive(FromArgs, Debug)]

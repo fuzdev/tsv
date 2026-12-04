@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment run written last inside a redundant pair around a sequence's last operand, at a
 //! position where the sequence prints its own pair and floats its trailing comments out: the
 //! envelope claims the run and prints it after its `)` (`Printer::sequence_float_run`). The

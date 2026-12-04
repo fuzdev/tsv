@@ -227,6 +227,15 @@ thread_local! {
     static TEMPLATE_HINTS: RefCell<Lent> = RefCell::new(Lent::default());
 }
 
+/// Whether a [`skip_template_in_grammar`] skip is open on this thread — a walk inside one
+/// reads the thread's nesting count, not its bytes alone, so it is not memoized
+/// (`expression_lookahead`'s angle-close memo).
+pub(super) fn templates_open() -> bool {
+    OPEN_TEMPLATES
+        .try_with(|open| open.get() > 0)
+        .unwrap_or(true)
+}
+
 /// One open [`skip_template_in_grammar`], until dropped: one of the templates counted toward
 /// the limit.
 struct SkippedTemplate;

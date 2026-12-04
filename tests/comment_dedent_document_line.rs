@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Which LINE the comment dedent measures: the document's own, on every island.
 //!
 //! `onComment` (`svelte/packages/svelte/src/compiler/phases/1-parse/acorn.js`) dedents a

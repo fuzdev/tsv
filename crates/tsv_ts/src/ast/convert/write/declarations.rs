@@ -32,7 +32,6 @@ pub(super) fn write_decorator(w: &mut Sink<'_>, decorator: &ast::Decorator, ctx:
             // A decorator expression is a fresh chain root — nothing above it
             // has resolved its spine either way.
             chain: ChainState::Unresolved,
-            force_optional: false,
             strip_optional: !parenthesized,
         },
     );

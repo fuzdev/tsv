@@ -43,7 +43,7 @@ export const PGO_BENCH_STAMP_NAME = 'stamp.json';
 /** Where the gated copies live. */
 export const PGO_BENCH_DIR = `${PROJECT_ROOT}/.pgo/${PGO_BENCH_SUBDIR}`;
 
-export const PGO_BENCH_STAMP_PATH = `${PGO_BENCH_DIR}/${PGO_BENCH_STAMP_NAME}`;
+const PGO_BENCH_STAMP_PATH = `${PGO_BENCH_DIR}/${PGO_BENCH_STAMP_NAME}`;
 
 /** The stamp's shape version — bumped when a field changes, so a reader can refuse an older one. */
 export const PGO_BENCH_STAMP_VERSION = 1;
@@ -89,7 +89,7 @@ function sha256_file(path: string): string {
 }
 
 /** The stamp, or `null` when it is absent, unreadable, or of another version. */
-export function read_pgo_bench_stamp(): PgoBenchStamp | null {
+function read_pgo_bench_stamp(): PgoBenchStamp | null {
 	try {
 		const stamp = JSON.parse(readFileSync(PGO_BENCH_STAMP_PATH, 'utf8')) as PgoBenchStamp;
 		return stamp.version === PGO_BENCH_STAMP_VERSION ? stamp : null;
@@ -138,7 +138,8 @@ export function refuse_ffi_profile_override(entry: string): void {
 /**
  * The report's disclosure of the native rows' build (`native_build`, report `version` 23):
  * the library this runtime's native rows actually loaded — the FFI library under Deno, the
- * N-API addon under Node and Bun, the `+locations` and `-internal` variants included — hashed,
+ * N-API addon under Node and Bun, the `+locations` variant included (and the `-internal` one,
+ * Deno's alone) — hashed,
  * and called profile-guided only when the stamp names those exact bytes.
  */
 export interface NativeBuild {

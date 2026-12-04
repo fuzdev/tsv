@@ -64,9 +64,13 @@
 //   (`--x: a:+b` → `a: + b`).
 
 use super::scan::{comment_end, is_comment_start, matching_close_paren};
-use crate::escapes::escape_len;
-use crate::lexer::{hyphen_starts_own_token, string_end};
-use crate::number::{number_part_len, starts_number};
+use crate::escapes::{escape_len, live_hex_escape_ends_at};
+use crate::lexer::{IDENT_CONTINUE_LUT, hyphen_starts_own_token, string_end};
+use crate::number::{
+    joined_run, joins_number, number_part_len, range_abutted_len, sign_joins_unit,
+    sign_starts_number, starts_number,
+};
+use std::ops::Range;
 
 /// What the token just emitted was, which is what decides whether a following `/` or `-`
 /// opens an operator or is content.
@@ -79,7 +83,7 @@ enum TokenKind {
     /// A run that ends the member outright: a function or parenthesized group closed by
     /// its `)`, or a `<unicode-range-token>`. Like `Number` it releases `/` and `-`, and
     /// unlike either what follows it starts a new member whatever that is
-    /// (`(1.5)(2.5)`, `f(1.5)g(2.5)`, `(1.5)aa`, `U+26-1.50` → `U+26-1 0.5`).
+    /// (`(1.5)(2.5)`, `f(1.5)g(2.5)`, `(1.5)aa`, `U+26xx` → `U+26 xx`).
     Closed,
 }
 
@@ -374,6 +378,10 @@ fn any_byte_has(bytes: &[u8], bit: u8) -> bool {
             .iter()
             .fold(0u8, |seen, &b| seen | BOUNDARY_BITS[b as usize])
     };
+    #[expect(
+        clippy::chunks_exact_to_as_chunks,
+        reason = "the `as_chunks` spelling of this fold costs CSS parse instructions"
+    )]
     let mut chunks = bytes.chunks_exact(8);
     for chunk in &mut chunks {
         if fold(chunk) & bit != 0 {
@@ -525,7 +533,9 @@ fn operator_stands_here(
         Preceding::Token(TokenKind::Number | TokenKind::Closed) => {
             releases_operator(b, colon_is_operator)
         }
-        Preceding::Token(TokenKind::Word) => ends_word(b, colon_is_operator),
+        Preceding::Token(TokenKind::Word) => {
+            ends_word(b, colon_is_operator) && !(b == b'+' && plus_signs_behind_escape(run, i))
+        }
         // The two positions an OPERAND is expected at differ in exactly one input — whether
         // a `+` here welds onto the word after it — so they are one reading with that input
         // named: at the run's head the caller says, and after an operator every operator but
@@ -535,6 +545,18 @@ fn operator_stands_here(
             operator_at_operand_position(run, i, colon_is_operator, !colon)
         }
     }
+}
+
+/// Is the `+` at `i`, behind a word, the sign of the number after it rather than an operator —
+/// where the word ends in a hex escape? `\31 +.50` is the ident `1` and the number `+.50`
+/// (css-syntax-3 §4.3.7), and the space an operator would print on its other side makes it the
+/// number `.50` behind a `<delim-token>`. Behind a plain word the `+` is the operator all the
+/// same (`x+.50` → `x + 0.5`), as it is to prettier.
+fn plus_signs_behind_escape(run: &str, i: usize) -> bool {
+    let bytes = run.as_bytes();
+    // the escape ends ahead of its terminator, which is the word's
+    let end = i - usize::from(bytes[i - 1].is_ascii_whitespace());
+    live_hex_escape_ends_at(bytes, end) && sign_starts_number(b'+', &run[i + 1..])
 }
 
 /// [`operator_stands_here`] where an OPERAND is expected — at the run's head, or straight
@@ -593,9 +615,10 @@ fn scan_token(run: &str, i: &mut usize, colon_is_operator: bool) -> TokenKind {
     if bytes[*i] == b'(' {
         return close_group(run, i);
     }
-    // A welded `+` (the only way a `+` reaches here — an operator is claimed by
-    // `operator_stands_here` first): the sign is the head of the token after it, which
-    // `starts_word` guaranteed is there and is not a boundary byte.
+    // A welded `+`, or one that signs the number behind an escape (the only ways a `+` reaches
+    // here — an operator is claimed by `operator_stands_here` first): the sign is the head of
+    // the token after it, which `starts_word` or `sign_starts_number` guaranteed is there and
+    // is not a boundary byte.
     if bytes[*i] == b'+' {
         *i += 1;
         return scan_token(run, i, colon_is_operator);
@@ -614,32 +637,56 @@ fn scan_token(run: &str, i: &mut usize, colon_is_operator: bool) -> TokenKind {
     let range_len = unicode_range_len(bytes, *i);
     if range_len > 0 {
         *i += range_len;
-        return TokenKind::Closed;
+        let abutted = range_abutted_len(&run[*i..]);
+        if abutted == 0 {
+            return TokenKind::Closed;
+        }
+        // A number abuts it, so it is no range and the run is kept whole.
+        *i += abutted;
+        return scan_token_body(run, i, colon_is_operator, TokenKind::Word, 0..0);
     }
 
-    let number_len = number_part_len(&run[*i..]);
-    if number_len > 0 {
-        *i += number_len;
+    let number = scan_number(run, i);
+    if !number.is_empty() {
         // The unit. It ends at every operator byte, `/` and `-` included — which is what
         // makes `12px/1.5` a dimension and an operator rather than a dimension whose unit
         // is `px/1.5`.
-        return scan_token_body(run, i, colon_is_operator, TokenKind::Number);
+        return scan_token_body(run, i, colon_is_operator, TokenKind::Number, number);
     }
 
-    scan_token_body(run, i, colon_is_operator, TokenKind::Word)
+    scan_token_body(run, i, colon_is_operator, TokenKind::Word, 0..0)
+}
+
+/// Step the number at `*i` and any that abut it, returning where the last of them stands: the
+/// unit behind that one is the run's. Empty where no number opens there.
+fn scan_number(run: &str, i: &mut usize) -> Range<usize> {
+    let mut number = *i..*i + number_part_len(&run[*i..]);
+    *i = number.end;
+    if !number.is_empty() && joins_number(&run[*i..]) {
+        number = joined_run(&run[*i..]).last_number(number);
+        *i = number.end;
+    }
+    number
 }
 
 /// The shared tail of both token shapes: walk content until a boundary this `kind`
-/// releases, stepping every opaque construct whole. A `(` turns the token into a
+/// releases, stepping every opaque construct whole. A number's unit runs on through a sign that
+/// joins the number behind it ([`sign_joins_unit`]), so the pair is one member, whose bytes the
+/// printer keeps as it does any unit's. `number` is where the number ahead of the body stands, its
+/// unit opening at the number's end, and means nothing to a word. A `(` turns the token into a
 /// [`TokenKind::Closed`] one (a function name meeting its argument list, or a bare group).
 fn scan_token_body(
     run: &str,
     i: &mut usize,
     colon_is_operator: bool,
     kind: TokenKind,
+    mut number: Range<usize>,
 ) -> TokenKind {
     let bytes = run.as_bytes();
     let len = bytes.len();
+    // Where the body opens, and where the last escape in it ends.
+    let body = number.end;
+    let mut escape_end = 0;
 
     while *i < len {
         let b = bytes[*i];
@@ -648,6 +695,7 @@ fn scan_token_body(
             && let Some(step) = escape_len(run, *i)
         {
             *i += step;
+            escape_end = *i;
             continue;
         }
         if b == b'"' || b == b'\'' {
@@ -687,11 +735,34 @@ fn scan_token_body(
             TokenKind::Word => ends_word(b, colon_is_operator),
         };
         if boundary {
+            if kind == TokenKind::Number
+                && matches!(b, b'-' | b'+')
+                && sign_joins_unit(
+                    &run[number.clone()],
+                    &run[number.end..*i],
+                    escape_end == *i || ends_in_ident_content(&bytes[body..*i]),
+                    b,
+                    &run[*i + 1..],
+                )
+            {
+                // The unit runs on through the sign and the number behind it, whose own unit is
+                // what a sign further on stands behind.
+                *i += 1;
+                number = scan_number(run, i);
+                continue;
+            }
             return kind;
         }
         *i += 1;
     }
     kind
+}
+
+/// Does `text` end in an ident code point, as the lexer reads one? Not asked of an escape, whose
+/// last byte may be anything.
+fn ends_in_ident_content(text: &[u8]) -> bool {
+    text.last()
+        .is_some_and(|&b| !b.is_ascii() || IDENT_CONTINUE_LUT[b as usize])
 }
 
 /// Consume the `@`-word at `*i` (its `@` included), returning what it is to the
@@ -1247,10 +1318,61 @@ mod tests {
         );
     }
 
-    /// A unicode range ends its member, so a number glued past it is its own.
+    /// A unicode range ends its member, so a word glued past it is its own. A number that abuts
+    /// it makes it no range, and the run is one member.
     #[test]
     fn a_unicode_range_ends_the_member() {
-        assert_eq!(split("U+26-1.50", false).unwrap(), ["U+26-1", ".50"]);
+        assert_eq!(split("U+26xx", false).unwrap(), ["U+26", "xx"]);
+        assert_eq!(split("U+26/2.50", false).unwrap(), ["U+26", "op /", "2.50"]);
+        for run in ["U+26-1.50", "U+1.0.0", "U+1-.50", "U+1.0+.50px"] {
+            assert!(split(run, false).is_none(), "{run:?}");
+        }
+        assert_eq!(split("U+1.0*2", false).unwrap(), ["U+1.0", "op *", "2"]);
+    }
+
+    /// A `+` between a hex escape and a number is the number's sign, so it is no member.
+    #[test]
+    fn a_plus_behind_a_hex_escape_signs_its_number() {
+        assert_eq!(split("\\31 +.50px", false).unwrap(), ["\\31 ", "+.50px"]);
+        assert_eq!(split("\\31+.50px", false).unwrap(), ["\\31", "+.50px"]);
+        assert_eq!(
+            split("x\\41 +1*2", false).unwrap(),
+            ["x\\41 ", "+1", "op *", "2"]
+        );
+        for run in [
+            "\\31 +b",
+            "\\31 +f(1)",
+            "x+.50",
+            "\\41 b+.50",
+            "\\,+.50",
+            "\\\\31+.50",
+        ] {
+            assert_eq!(split(run, false).unwrap()[1], "op +", "{run:?}");
+        }
+    }
+
+    /// A sign that joins the number behind it to the unit ahead of it ends no member
+    /// ([`sign_joins_unit`]); any other does.
+    #[test]
+    fn a_sign_that_joins_a_unit_ends_no_member() {
+        for run in [
+            "1px-.50",
+            "1px-1.0",
+            "1\\31 -.50",
+            "1\\,-.50",
+            "1é-.5",
+            "1---.50",
+            "1e+.50",
+            "5e0e-1px",
+        ] {
+            assert!(split(run, false).is_none(), "{run:?}");
+        }
+        assert_eq!(split("1px-.50*2", false).unwrap(), ["1px-.50", "op *", "2"]);
+        assert_eq!(split("1px-1.50", false).unwrap(), ["1px", "op -", "1.50"]);
+        assert_eq!(split("1%-.50", false).unwrap(), ["1%", "op -", ".50"]);
+        assert_eq!(split("1-.50", false).unwrap(), ["1", "op -", ".50"]);
+        assert_eq!(split("1px+.50", false).unwrap(), ["1px", "op +", ".50"]);
+        assert_eq!(split("1px-f(.5)", false).unwrap(), ["1px", "op -", "f(.5)"]);
     }
 
     /// A closed run ends the member outright, so the next one starts against it.

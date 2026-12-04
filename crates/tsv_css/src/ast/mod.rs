@@ -21,7 +21,7 @@ pub use tsv_lang::Comment;
 use tsv_lang::Span;
 pub use tsv_lang::packed::PackedF64;
 use tsv_lang::store::{PoolText, Run};
-pub use view::{CssParsedRef, CssView};
+pub use view::{CssView, ParsedCssRef};
 
 /// CSS Stylesheet - top-level container for CSS nodes and comments
 ///
@@ -286,7 +286,7 @@ pub(crate) fn attribute_value_quote_and_text(
     source: &str,
     value_span: Span,
 ) -> (Option<char>, &str) {
-    let raw = value_span.extract(source);
+    let raw = value_span.text(source);
     match raw.as_bytes().first() {
         Some(&q @ (b'\'' | b'"')) => (Some(q as char), &raw[1..raw.len() - 1]),
         _ => (None, raw),
@@ -312,6 +312,17 @@ pub fn attribute_value_text(source: &str, value_span: Span) -> &str {
 ///
 /// Stores semantic data (what the args mean), not output structure.
 /// Conversion layer generates Svelte's wrapper format.
+/// One name of a `::part()` argument ([`PseudoClassArgs::Part`]), read verbatim from its
+/// span. A row of its own rather than a bare [`Span`]: a Svelte document holds the CSS
+/// stores beside Svelte's, whose directive modifiers are `Span` rows, and a store keeps one
+/// element type across every crate a document's stores hold — so a run of one cannot be
+/// read from the other's store.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PartName {
+    /// The name's bytes in the source, escapes included.
+    pub span: Span,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum PseudoClassArgs {
     /// Nth expression for :nth-child(), :nth-of-type(), :nth-last-child(), :nth-last-of-type()
@@ -346,15 +357,15 @@ pub enum PseudoClassArgs {
     ///
     /// Examples: `label`, `tab`, `tab active`, `button primary`
     ///
-    /// `span` covers the argument content (inside the parentheses). `ident_spans`
-    /// holds one span per part name, and the names are read from them: the printer
+    /// `span` covers the argument content (inside the parentheses). `names`
+    /// holds one [`PartName`] per part name, and the names are read from them: the printer
     /// emits each verbatim (an escaped name included), so no decoded copy is stored.
     /// The spans also let the printer find the comments in every gap — around the
     /// run (before the first name, after the last) and *between* names — and derive
     /// the whole-run span (first name's start .. last name's end). Always non-empty
     /// (the parser rejects an empty `::part()`).
     ///
-    /// ⚠️ The **wire** reads `ident_spans` too. `parseCss` has no `::part` grammar
+    /// ⚠️ The **wire** reads `names` too. `parseCss` has no `::part` grammar
     /// — it reads every pseudo-element argument as a selector list — so the writer
     /// projects this run onto that shape (`ast/convert/write.rs`'s
     /// `write_part_args`: one `ComplexSelector` of `TypeSelector`s joined by
@@ -363,7 +374,7 @@ pub enum PseudoClassArgs {
     /// but a plain ident run — must move the projection in the same breath, or the
     /// wire goes wrong rather than merely different.
     Part {
-        ident_spans: Run<Span>, // One span per space-separated part name
+        names: Run<PartName>, // One per space-separated part name
         span: Span,
     },
 
@@ -491,7 +502,7 @@ impl CssDeclaration {
         self.important_end.is_some()
     }
 
-    /// Byte offset of the `property : value` colon **within `span.extract(source)`**
+    /// Byte offset of the `property : value` colon **within `span.text(source)`**
     /// (equivalently `ctx.source[span.start..]`) — the absolute [`colon_offset`] rebased
     /// to the declaration slice. Every source-extracting path indexes its slice by this
     /// and finds the value at `colon_pos() + 1`; recorded at parse time, so no path
@@ -884,7 +895,7 @@ pub struct ConditionQuery {
     /// Held as one normalized text rather than a keyword list because the comments among
     /// the operators keep their authored positions (`/* c */ and` and `and /* c */` are
     /// distinct), and it is the query's **span** that makes it whole: the span reaches
-    /// past the run, so the wire prelude (`span.extract`) carries it too.
+    /// past the run, so the wire prelude (`span.text`) carries it too.
     pub trailing_operators: Option<PoolText<CssText>>,
 }
 
@@ -1086,6 +1097,7 @@ const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<CssValue>() == 6
 #[cfg(all(test, target_pointer_width = "64"))]
 const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<CssBlockChild>() == 112);
 // `Verbatim`'s length rides beside `Pooled`'s non-zero start, which tags the two.
+#[cfg(test)]
 const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<PropertyName>() == 8);
 
 // An optional list-bearing node folds its absence into its run's niche: an absent `of S`, an

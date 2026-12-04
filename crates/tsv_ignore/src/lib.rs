@@ -143,7 +143,8 @@ struct ReadmeDoctests;
 
 mod glob;
 
-use glob::{PathSeg, Seg, Tok, match_segments, parse_segment};
+use glob::{Seg, match_segments, parse_segment};
+use std::sync::Arc;
 
 /// A compiled set of ignore rules, applied in source order with last-match-wins
 /// semantics (a later `!` negation re-includes an earlier exclusion).
@@ -175,7 +176,7 @@ struct SpelledSeg {
 }
 
 impl Rule {
-    fn matches(&self, path: &[PathSeg<'_>], is_dir: bool) -> bool {
+    fn matches(&self, path: &[&str], is_dir: bool) -> bool {
         if self.dir_only && !is_dir {
             return false;
         }
@@ -190,7 +191,12 @@ impl Rule {
     /// directory. Powers [`IgnoreStack::negation_under`].
     fn negation_leading_path(&self) -> Option<(Vec<String>, NegationTail)> {
         self.negated.then(|| {
-            let leading: Vec<String> = self.segs.iter().map_while(Seg::literal).collect();
+            let leading: Vec<String> = self
+                .segs
+                .iter()
+                .map_while(Seg::literal)
+                .map(String::from)
+                .collect();
             let tail = match &self.segs[leading.len()..] {
                 [] => NegationTail::None,
                 [Seg::Glob(_)] => NegationTail::Children,
@@ -283,7 +289,7 @@ impl IgnoreRules {
     /// `Some(true)` excludes, `Some(false)` re-includes (a `!` negation). This
     /// is the per-level primitive [`IgnoreStack`] layers across files; on its
     /// own it does *not* apply the ancestor prune (the caller iterates prefixes).
-    fn last_match(&self, path: &[PathSeg<'_>], is_dir: bool) -> Option<bool> {
+    fn last_match(&self, path: &[&str], is_dir: bool) -> Option<bool> {
         // last-match-wins, read as first-match-wins backwards: identical answer, and
         // the scan stops at the first rule that speaks — on the hot path (per layer,
         // per prefix, per entry) that is the whole difference between walking every
@@ -346,15 +352,16 @@ impl IgnoreRules {
 ///
 /// A push takes any content and returns nothing to check — a line git could never match is
 /// dropped, as git drops it (only the debug-build order assertion can panic) — and a pop with
-/// no layer of its kind pushed does nothing.
+/// no layer of its kind pushed does nothing. A clone shares the pushed layers, so a walk can
+/// hand each directory a stack of its own.
 #[derive(Debug, Default, Clone)]
 pub struct IgnoreStack {
     /// `.gitignore` layers in shallow→deep push order.
-    gitignore: Vec<Layer>,
+    gitignore: Vec<Arc<Layer>>,
     /// override layers (`.formatignore`, plus a `.prettierignore` the caller may
     /// resolve — both hierarchical) in shallow→deep push order, evaluated after
     /// every `.gitignore`.
-    overrides: Vec<Layer>,
+    overrides: Vec<Arc<Layer>>,
 }
 
 // A stack is plain data a caller may share across threads and hold across a caught panic (a
@@ -391,14 +398,14 @@ impl Layer {
     /// anchor is not a *strict* ancestor of `prefix`. Equal length (the anchor
     /// directory itself) returns `None`: a directory's own `.gitignore` never
     /// classifies that directory — its parent's files do.
-    fn relativize<'a, 'p>(&self, prefix: &'p [PathSeg<'a>]) -> Option<&'p [PathSeg<'a>]> {
+    fn relativize<'a, 'p>(&self, prefix: &'p [&'a str]) -> Option<&'p [&'a str]> {
         if self.anchor.len() >= prefix.len() {
             return None;
         }
         self.anchor
             .iter()
             .zip(prefix)
-            .all(|(a, p)| a.as_str() == p.text)
+            .all(|(a, p)| a.as_str() == *p)
             .then(|| &prefix[self.anchor.len()..])
     }
 }
@@ -407,7 +414,7 @@ impl Layer {
 /// directory BELOW `layer`'s, since precedence is push order and that deeper layer would
 /// then lose to its ancestor's. A sibling's layer left on the stack is harmless (it never
 /// applies to the same path) and passes.
-fn debug_assert_pushed_in_order(stack: &[Layer], layer: &Layer) {
+fn debug_assert_pushed_in_order(stack: &[Arc<Layer>], layer: &Layer) {
     debug_assert!(
         !stack.iter().any(|pushed| {
             pushed.anchor.len() > layer.anchor.len()
@@ -439,7 +446,7 @@ impl IgnoreStack {
     pub fn push_gitignore(&mut self, anchor: &str, content: &str) {
         let layer = Layer::new(anchor, content, IgnoreSource::Gitignore);
         debug_assert_pushed_in_order(&self.gitignore, &layer);
-        self.gitignore.push(layer);
+        self.gitignore.push(Arc::new(layer));
     }
 
     /// Pop the most recently pushed `.gitignore` layer (a DFS unwinding out of a
@@ -480,7 +487,7 @@ impl IgnoreStack {
     fn push_override(&mut self, anchor: &str, content: &str, source: IgnoreSource) {
         let layer = Layer::new(anchor, content, source);
         debug_assert_pushed_in_order(&self.overrides, &layer);
-        self.overrides.push(layer);
+        self.overrides.push(Arc::new(layer));
     }
 
     /// Pop the most recently pushed override layer — a `.formatignore` or
@@ -565,7 +572,7 @@ impl IgnoreStack {
     /// forms spelled the empty case twice, in two styles, and neither spelling was the
     /// interesting half of either answer.
     fn leaf_polarity(&self, path: &str, is_dir: bool) -> Option<bool> {
-        let segments = path_segments(path);
+        let segments = split_segments(path);
         if segments.is_empty() {
             return None;
         }
@@ -653,7 +660,7 @@ impl IgnoreStack {
     /// the per-level primitive; it does *not* apply the ancestor prune
     /// ([`is_ignored`](Self::is_ignored) iterates prefixes,
     /// [`is_reincluded`](Self::is_reincluded) queries the leaf directly).
-    fn last_match_at(&self, prefix: &[PathSeg<'_>], is_dir: bool) -> Option<bool> {
+    fn last_match_at(&self, prefix: &[&str], is_dir: bool) -> Option<bool> {
         last_match_layer(self.gitignore.iter().chain(&self.overrides), prefix, is_dir)
             .map(|(ignored, _)| ignored)
     }
@@ -843,38 +850,25 @@ pub enum NegationTail {
 
 /// Whether one `/`-delimited component of a path is a meaningful segment. Empty
 /// and `.` components are dropped, so `""`, `"."`, `"a//b"`, and `"./a"` all
-/// normalize cleanly. The single definition of "segment" — every
-/// path-to-segments conversion here filters on this, each keeping its own split
-/// so the hot one ([`path_segments`]) is free to pre-size.
+/// normalize cleanly.
 fn is_segment(component: &str) -> bool {
     !component.is_empty() && component != "."
 }
 
 /// A `/`-separated path's meaningful segments — the unit every [`IgnoreStack`] query
 /// splits a path into, and the one [`Exclusion`]'s depths count in.
+// pre-sized, since discovery splits a path per entry it grades: the separator count is an
+// upper bound — empty and `.` components only make it slack
 #[must_use]
 pub fn split_segments(path: &str) -> Vec<&str> {
-    path.split('/').filter(|s| is_segment(s)).collect()
+    let mut segments = Vec::with_capacity(path.bytes().filter(|&b| b == b'/').count() + 1);
+    segments.extend(path.split('/').filter(|s| is_segment(s)));
+    segments
 }
 
 /// [`split_segments`] into owned segments, for a layer's stored anchor.
 fn split_path(path: &str) -> Vec<String> {
     split_segments(path).into_iter().map(String::from).collect()
-}
-
-/// [`split_segments`] into [`PathSeg`]s — the form every path query
-/// (`is_ignored`, `is_ignored_leaf`, `is_reincluded`) feeds into the matcher.
-///
-/// Built in **one** pre-sized pass, unlike [`split_path`]: this runs per file
-/// *and* per ancestor prefix during discovery, where neither collecting an
-/// intermediate `Vec<&str>` first (`PathSeg` is wider, so `collect` cannot reuse
-/// that allocation) nor the doubling growth chain is worth paying for. The
-/// separator count is an upper bound — empty and `.` components only make it
-/// slack.
-fn path_segments(path: &str) -> Vec<PathSeg<'_>> {
-    let mut segments = Vec::with_capacity(path.bytes().filter(|&b| b == b'/').count() + 1);
-    segments.extend(path.split('/').filter(|s| is_segment(s)).map(PathSeg::new));
-    segments
 }
 
 /// Walk `path`'s prefixes top-down to the first at which `polarity` reports a positive
@@ -889,9 +883,9 @@ fn path_segments(path: &str) -> Vec<PathSeg<'_>> {
 fn first_excluded_prefix<T>(
     path: &str,
     is_dir: bool,
-    polarity: impl Fn(&[PathSeg<'_>], bool) -> Option<(bool, T)>,
+    polarity: impl Fn(&[&str], bool) -> Option<(bool, T)>,
 ) -> Option<(usize, T)> {
-    let segments = path_segments(path);
+    let segments = split_segments(path);
     let last = segments.len().checked_sub(1)?;
     (0..segments.len()).find_map(|k| match polarity(&segments[..=k], k < last || is_dir) {
         Some((true, witness)) => Some((k + 1, witness)),
@@ -905,7 +899,7 @@ fn first_excluded_prefix<T>(
 fn first_exclusion<'a>(
     path: &str,
     is_dir: bool,
-    polarity: impl Fn(&[PathSeg<'_>], bool) -> Option<(bool, &'a Layer)>,
+    polarity: impl Fn(&[&str], bool) -> Option<(bool, &'a Layer)>,
 ) -> Option<Exclusion> {
     first_excluded_prefix(path, is_dir, polarity).map(|(depth, layer)| Exclusion {
         depth,
@@ -921,13 +915,13 @@ fn first_exclusion<'a>(
 /// [`IgnoreStack::last_match_at`], the per-level primitive discovery asks per entry,
 /// is this over the whole stack with the layer dropped.
 fn last_match_layer<'a>(
-    layers: impl DoubleEndedIterator<Item = &'a Layer>,
-    prefix: &[PathSeg<'_>],
+    layers: impl DoubleEndedIterator<Item = &'a Arc<Layer>>,
+    prefix: &[&str],
     is_dir: bool,
 ) -> Option<(bool, &'a Layer)> {
     layers.rev().find_map(|layer| {
         let ignored = layer.rules.last_match(layer.relativize(prefix)?, is_dir)?;
-        Some((ignored, layer))
+        Some((ignored, &**layer))
     })
 }
 
@@ -1042,7 +1036,7 @@ fn parse_line(raw: &str) -> Option<Rule> {
         let parsed = parse_segment(text)?;
         if *escaped_separator && matches!(parsed, Seg::DoubleStar) {
             // one directory, then `**`'s zero or more: at least one
-            segs.push(Seg::Glob(vec![Tok::Star]));
+            segs.push(parse_segment("*")?);
         }
         segs.push(parsed);
     }

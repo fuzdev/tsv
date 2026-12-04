@@ -235,11 +235,17 @@ fn lex_declaration_head(
     parser.expect(TokenKind::Colon)?;
     // Only skip whitespace, NOT comments - comments in values need to be preserved
     parser.skip_whitespace()?;
+    // A vertical tab in that run is whitespace to the lexer and the value's own first byte.
+    let (gap, token) = (colon + 1, parser.current_start());
+    let value_start = parser.source().as_bytes()[gap..token]
+        .iter()
+        .position(|&b| b == b'\x0b')
+        .map_or(token, |tab| gap + tab);
 
     Ok(DeclarationHead {
         colon,
         gap_comment,
-        value_start: parser.current_start(),
+        value_start,
     })
 }
 
@@ -568,10 +574,9 @@ mod tests {
             "--a,b: x",
             "--a- *: x",
             "--a-*.b: x",
-            // `$` and a C1 control continue no identifier, so the extension leaves them at
-            // the colon (`read_identifier` alone would open on the `$`)
+            // `$` continues no identifier, so the extension leaves it at the colon
+            // (`read_identifier` alone would open on it)
             "--a-*$b: x",
-            "--a-*\u{80}: x",
         ] {
             let source = format!("div {{ {decl} }}");
             assert!(

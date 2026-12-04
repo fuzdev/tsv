@@ -90,7 +90,7 @@ impl Separation {
     /// [`has_authored_blank_line`] reads when no content byte can sit between the two.
     fn of(segment: &str, edge: bool) -> Self {
         debug_assert!(
-            !edge || ast::is_collapsible_ws_str(segment),
+            !edge || crate::whitespace::is_collapsible_ws_str(segment),
             "an edge segment is collapsible whitespace"
         );
         if edge && has_authored_blank_line(segment) {
@@ -128,8 +128,9 @@ fn group_end<T>(items: &[T], i: usize, joined: impl Fn(&T, &T) -> bool) -> usize
 /// The collapsible whitespace on either side of `first..last`: the run before it (stopping at
 /// `floor`) and the run after it.
 fn ws_edges(source: &str, floor: u32, first: u32, last: u32) -> (Span, Span) {
-    let before_len = ast::collapsible_ws_suffix_len(&source[floor as usize..first as usize]);
-    let after_len = ast::collapsible_ws_prefix_len(&source[last as usize..]);
+    let before_len =
+        crate::whitespace::collapsible_ws_suffix_len(&source[floor as usize..first as usize]);
+    let after_len = crate::whitespace::collapsible_ws_prefix_len(&source[last as usize..]);
     (
         Span::new(first - before_len as u32, first),
         Span::new(last, last + after_len as u32),
@@ -138,7 +139,7 @@ fn ws_edges(source: &str, floor: u32, first: u32, last: u32) -> (Span, Span) {
 
 /// Whether nothing but collapsible whitespace sits between `a` and `b`.
 fn ws_only_between(source: &str, a: Span, b: Span) -> bool {
-    ast::is_collapsible_ws_str(&source[a.end as usize..b.start as usize])
+    crate::whitespace::is_collapsible_ws_str(&source[a.end as usize..b.start as usize])
 }
 
 /// Whether `b` can continue a character reference an `&` has opened: a name's letters and
@@ -248,7 +249,7 @@ impl RangeSeam {
     /// The seam's text.
     pub(super) fn text<'s>(&self, source: &'s str) -> &'s str {
         match self {
-            Self::Kept(span) => span.extract(source),
+            Self::Kept(span) => span.text(source),
             Self::Space => " ",
             Self::Glued => "",
         }
@@ -299,16 +300,16 @@ pub(super) fn range_cuts(source: &str, floor: u32, sections: &[Span]) -> SmallVe
                 RangeSeam::Kept(run)
             }
         };
-        let mut sep = Separation::of(after.extract(source), true);
+        let mut sep = Separation::of(after.text(source), true);
         let mut seam = edge_seam(after, sep);
-        let before_sep = Separation::of(before.extract(source), true);
+        let before_sep = Separation::of(before.text(source), true);
         if before_sep > sep {
             sep = before_sep;
             seam = edge_seam(before, sep);
         }
         for pair in sections[i..=j].windows(2) {
             let between = Span::new(pair[0].end, pair[1].start);
-            let text = between.extract(source);
+            let text = between.text(source);
             let between_sep = Separation::of(text, false);
             if between_sep > sep {
                 sep = between_sep;
@@ -399,7 +400,7 @@ impl Printer<'_> {
             .collect();
         heads.sort_by_key(|run| run.section.slot());
         for run in heads {
-            out.push_str(run.extent.extract(source));
+            out.push_str(run.extent.text(source));
             out.push_str("\n\n");
         }
 
@@ -444,16 +445,16 @@ impl Printer<'_> {
             let last = group[group.len() - 1].extent.end;
             if group[0].between {
                 let (before, after) = ws_edges(source, cursor as u32, first, last);
-                let mut sep = Separation::of(before.extract(source), true)
-                    .max(Separation::of(after.extract(source), true));
+                let mut sep = Separation::of(before.text(source), true)
+                    .max(Separation::of(after.text(source), true));
                 for (k, run) in group.iter().enumerate() {
                     for pair in run.pieces.windows(2) {
                         let inside = Span::new(pair[0].end, pair[1].start);
-                        sep = sep.max(Separation::of(inside.extract(source), false));
+                        sep = sep.max(Separation::of(inside.text(source), false));
                     }
                     if let Some(next) = group.get(k + 1) {
                         let between = Span::new(run.extent.end, next.extent.start);
-                        sep = sep.max(Separation::of(between.extract(source), false));
+                        sep = sep.max(Separation::of(between.text(source), false));
                     }
                 }
                 template.push_str(&source[cursor..before.start as usize]);
@@ -481,7 +482,7 @@ impl Printer<'_> {
             Some(style) => {
                 out.push_str(&template);
                 out.push_str("\n\n");
-                out.push_str(style.extent.extract(source));
+                out.push_str(style.extent.text(source));
                 out.push('\n');
             }
             None => {
@@ -489,7 +490,7 @@ impl Printer<'_> {
                 // it stood before a run the rewrite moved away — would be trimmed there by the
                 // next parse. Spelled as a reference it survives, as the template-tail respell
                 // spells it (`Printer::template_tail_respell`).
-                let content = ast::trim_end_collapsible_ws(&template);
+                let content = crate::whitespace::trim_end_collapsible_ws(&template);
                 match content.chars().next_back() {
                     Some(ch) if crate::whitespace::is_end_trimmed_content(ch) => {
                         let at = content.len() - ch.len_utf8();

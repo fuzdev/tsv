@@ -13,8 +13,8 @@ The single home of the decisions `tsv format`'s directory walk makes:
 - the unresolvable-root error
 - the quoting every printed path takes (`quote_path`)
 
-The three discovery surfaces — the native CLI (`tsv_cli`), the WASM CLI
-(`crates/tsv_wasm/npm/cli.js`), and the VS Code extension — call into it instead of
+The three discovery surfaces — the native CLI (`tsv_cli`), the JS CLI
+(`crates/tsv_wasm/npm/cli.js`, also `@fuzdev/tsv`'s fallback), and the VS Code extension — call into it instead of
 reimplementing the decision, so they agree **by construction** rather than by
 hand-mirrored constants and templates (the drift here caused real extension bugs).
 
@@ -46,7 +46,7 @@ is spelled, and which characters an offered ignore-file line can spell at all) a
 `warnings.rs` (the diagnostics discovery raises, with the re-include ladders both
 warnings offer — all but `path_shadow_warning`, the per-file replay of the shadow
 warning, which sits beside `is_path_pruned` in `policy.rs`); each module carries its own
-tests, over the shared stacks in `test_support`.
+tests (`policy.rs`' and `warnings.rs`' over the shared stacks in `test_support`).
 
 **Pure, not FS-bound.** Everything here is a decision over already-resolved
 inputs (the entry name, the format-root-relative path, whether the heuristic is
@@ -296,7 +296,10 @@ own surfaces (the CLI, the WASM and N-API bindings):
   its rules go unread there — the drop-in counterpart to Prettier, which applies
   *both* files. The message points at merging the patterns into `.formatignore`.
   Unlike `prettierignore_outside_repo_warning` (target-root only), this fires at
-  **every** directory the walk reaches — a shadow is per-directory. Presence-only,
+  **every** directory whose override layer is read — each one the walk lists, each
+  preloaded ancestor of a directory argument, each directory a file argument's scope
+  enters (`tsv_cli` raises it in `override_layer_content`, via `push_layers`) — a shadow
+  is per-directory. Presence-only,
   from the flags the caller already holds; same arguments and single-source
   text discipline.
 
@@ -307,11 +310,19 @@ own surfaces (the CLI, the WASM and N-API bindings):
   - the upfront argument validation both entry points share (`classify_args`): `unsupported_extension_error`
     rejects a named file tsv doesn't format (alongside the not-a-file-or-directory
     check, so the run fails before anything is written).
-  - `collect_recursive`: matches `classify_dir`'s `DirVerdict` and, on
+  - `Walk::walk_dir`: matches `classify_dir`'s `DirVerdict` and, on
     `PruneWithWarning`, pushes `shadow_warning`'s text into the
     `Diagnostics::warnings` channel; uses `should_format_file` for the file branch;
-    pushes any `prettierignore_shadowed_warning` per directory and, at the target
-    root only, any `prettierignore_outside_repo_warning` into the same channel.
+    at the target root only, pushes any `prettierignore_outside_repo_warning` into
+    the same channel.
+  - `push_layers` (the layer ladder the descent and a named path's ancestors share)
+    pushes any `prettierignore_shadowed_warning` and `gitignore_symlink_warning`.
+  - `collect_root` / `collect_file` gate a named path with `IgnoreStack::is_ignored`
+    (`excluded_argument_warning` for one a rule excludes), and refuse an unresolvable
+    one with `unresolvable_root_error`.
+  - Outside `cli/discover.rs`: `unstrippable_extension_error` (`commands/strip.rs`),
+    `formattable_extension_list` (`commands/format.rs`), `unsupported_extension_error`
+    (`cli/input.rs`).
   - Every path it names itself — the `--list`/changed-path lines
     (`cli::out::path_bytes`), its `error:` lines, traversal errors, ignore-file
     warnings and bad-argument errors (`path_text`) — is spelled by `quote_path`.
@@ -340,10 +351,11 @@ own surfaces (the CLI, the WASM and N-API bindings):
   before any matcher exists), and keeps no policy *decision* of its own (the literal extension list does appear in its help/error text, hand-mirrored from the native CLI — the decision stays here). `quote_path` is the one text rule it restates by hand (its own `quote_path`), for the paths it names itself — the `--list`/changed-path lines, `error:` lines, its traversal and argument errors — since the binding's warnings arrive quoted already.
 - **VS Code extension** (`vscode-extension-tsv-format`) — assembles an
   `IgnoreStack` per open document and calls `is_ignored(rel, false) ||
-  is_path_pruned(rel)`. With no directory walk, `is_path_pruned` is its entry
+  is_path_pruned(rel)`, plus `path_shadow_warning`, `gitignore_symlink_warning` and
+  both `.prettierignore` warnings for its hints. With no directory walk, `is_path_pruned` is its entry
   to the shared prune policy — it never reconstructs the heuristic walk in TS.
-- **`tsv_debug`** — reuses `FORMATTABLE_EXTENSIONS`, `is_safety_net`, and
-  `HEURISTIC_DIRS` in its audit seed resolution and corpus walkers
+- **`tsv_debug`** — reuses `is_formattable`, `is_safety_net` (`SAFETY_NET_DIRS` in its tests),
+  `HEURISTIC_DIRS` and `formattable_extension_list` in its audit seed resolution and corpus walkers
   (`profile.rs`; `conformance_audit`'s Markdown-link walk takes `is_safety_net` too), so the audits scan exactly the file set the formatter would.
 
 ## Behavior is pinned, not asserted

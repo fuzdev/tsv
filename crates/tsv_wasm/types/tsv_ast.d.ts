@@ -130,14 +130,7 @@ export interface PrivateIdentifier {
 	name: string;
 }
 
-/**
- * Acorn `Program` node — root of a TypeScript/JS source file.
- *
- * When the source is a Svelte `<script>` block (non-`lang="ts"`), some
- * import/export fields take vanilla acorn's shape, as Svelte's parser emits
- * it (notably `importKind`/`exportKind` may be omitted). The resulting shape is a
- * subset of this interface; no extra fields are added.
- */
+/** Acorn `Program` node — root of a TypeScript/JS source file. */
 export interface Program extends AcornCommentAttachment {
 	type: 'Program';
 	start: number;
@@ -396,7 +389,7 @@ export interface VariableDeclaration extends AcornCommentAttachment {
 	/** Omitted from JSON when false. */
 	declare?: boolean;
 	declarations: VariableDeclarator[];
-	kind: string;
+	kind: 'var' | 'let' | 'const' | 'using' | 'await using';
 }
 
 export interface VariableDeclarator extends AcornCommentAttachment {
@@ -481,7 +474,7 @@ export interface UnaryExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: '-' | '+' | '!' | '~' | 'typeof' | 'void' | 'delete';
 	prefix: boolean;
 	argument: Expression;
 }
@@ -492,7 +485,7 @@ export interface UpdateExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: '++' | '--';
 	prefix: boolean;
 	argument: Expression;
 }
@@ -503,7 +496,29 @@ export interface BinaryExpression {
 	end: number;
 	loc?: SourceLocation;
 	left: Expression;
-	operator: string;
+	operator:
+		| '=='
+		| '!='
+		| '==='
+		| '!=='
+		| '<'
+		| '<='
+		| '>'
+		| '>='
+		| '<<'
+		| '>>'
+		| '>>>'
+		| '+'
+		| '-'
+		| '*'
+		| '/'
+		| '%'
+		| '**'
+		| '|'
+		| '^'
+		| '&'
+		| 'in'
+		| 'instanceof';
 	right: Expression;
 }
 
@@ -519,7 +534,7 @@ export interface LogicalExpression {
 	end: number;
 	loc?: SourceLocation;
 	left: Expression;
-	operator: string;
+	operator: '||' | '&&' | '??';
 	right: Expression;
 }
 
@@ -553,21 +568,10 @@ export interface ImportExpression {
 	end: number;
 	loc?: SourceLocation;
 	source: Expression;
-	/** Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; omitted otherwise. */
-	phase?: 'source' | 'defer';
-	/**
-	 * The second argument, acorn-typescript's spelling: a single-element array.
-	 * Omitted from JSON when there is no second argument, and absent entirely
-	 * under vanilla acorn, which spells it `options`.
-	 */
-	arguments?: Expression[];
-	/**
-	 * The second argument, vanilla acorn's ESTree spelling (a Svelte
-	 * non-`lang="ts"` component): always present there, `null` when there is no
-	 * second argument. Absent under acorn-typescript, which spells it
-	 * `arguments`.
-	 */
-	options?: Expression | null;
+	/** Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; `null` otherwise. */
+	phase: 'source' | 'defer' | null;
+	/** The second argument (ESTree's `options`): `null` when there is none. */
+	options: Expression | null;
 }
 
 /** `import.meta` or `new.target`. */
@@ -717,8 +721,11 @@ export interface RegexLiteral {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Always serializes as an empty object (regex can't be represented in JSON). */
-	value: unknown;
+	/**
+	 * An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the
+	 * pattern and flags are `regex`'s.
+	 */
+	value: Record<string, never>;
 	raw: string;
 	regex: RegexValue;
 }
@@ -747,7 +754,23 @@ export interface AssignmentExpression {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator:
+		| '='
+		| '+='
+		| '-='
+		| '*='
+		| '/='
+		| '%='
+		| '**='
+		| '<<='
+		| '>>='
+		| '>>>='
+		| '|='
+		| '^='
+		| '&='
+		| '||='
+		| '&&='
+		| '??=';
 	/**
 	 * A TypeScript assertion wrapping the target survives here — `(x as T) = 1` is a
 	 * `TSAsExpression`, not the bare `Identifier`.
@@ -767,7 +790,7 @@ export interface Property extends AcornCommentAttachment {
 	computed: boolean;
 	key: Expression;
 	value: Expression;
-	kind: string;
+	kind: 'init' | 'get' | 'set';
 }
 
 /** `<Type>expr` angle-bracket type assertion. */
@@ -881,7 +904,7 @@ export interface MethodDefinition extends AcornCommentAttachment {
 	end: number;
 	loc?: SourceLocation;
 	abstract?: boolean;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	/** Omitted from JSON when false. */
 	override?: boolean;
 	static: boolean;
@@ -889,7 +912,7 @@ export interface MethodDefinition extends AcornCommentAttachment {
 	key: Expression;
 	/** Optional method (`m?()`); omitted from JSON when false. */
 	optional?: boolean;
-	kind: string;
+	kind: 'constructor' | 'method' | 'get' | 'set';
 	typeParameters?: TSTypeParameterDeclaration;
 	value: MethodValue;
 	decorators?: Decorator[];
@@ -919,7 +942,7 @@ export interface PropertyDefinition extends AcornCommentAttachment {
 	declare?: boolean;
 	abstract?: boolean;
 	accessor?: boolean;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	readonly?: boolean;
 	override?: boolean;
 	static: boolean;
@@ -967,7 +990,7 @@ export interface TSParameterProperty {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	accessibility?: string;
+	accessibility?: 'public' | 'private' | 'protected';
 	/** Omitted from JSON when false. */
 	readonly?: boolean;
 	/** Omitted from JSON when false. */
@@ -1126,13 +1149,12 @@ export interface ExportNamedDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind: 'type' | 'value';
 	declaration: Statement | null;
 	specifiers: ExportSpecifier[];
 	source: Literal | null;
-	/** Present in Svelte non-`lang="ts"` context; omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
 export interface ExportDefaultDeclaration {
@@ -1140,8 +1162,7 @@ export interface ExportDefaultDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context. */
-	exportKind?: string;
+	exportKind: 'value';
 	declaration: ExportDefaultValue;
 }
 
@@ -1161,12 +1182,11 @@ export interface ExportAllDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind: 'type' | 'value';
 	exported: ModuleExportName | null;
 	source: Literal;
-	/** Present in Svelte non-`lang="ts"` context; omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
 /** `export = value;`. */
@@ -1194,8 +1214,7 @@ export interface ExportSpecifier extends AcornCommentAttachment {
 	loc?: SourceLocation;
 	local: ModuleExportName;
 	exported: ModuleExportName;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	exportKind?: string;
+	exportKind: 'type' | 'value';
 }
 
 export interface ImportDeclaration {
@@ -1203,18 +1222,17 @@ export interface ImportDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: string;
-	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise. */
-	phase?: 'source' | 'defer';
-	specifiers: ImportSpecifier[];
+	importKind: 'type' | 'value';
+	/** Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; `null` otherwise. */
+	phase: 'source' | 'defer' | null;
+	specifiers: ImportDeclarationSpecifier[];
 	source: Literal;
-	/** Present in Svelte non-`lang="ts"` context (even when empty); omitted in TS context when empty. */
-	attributes?: ImportAttribute[];
+	/** The `with` clause's attributes: `[]` when there is none. */
+	attributes: ImportAttribute[];
 }
 
-export type ImportSpecifier =
-	ImportDefaultSpecifier | ImportNamedSpecifier | ImportNamespaceSpecifier;
+export type ImportDeclarationSpecifier =
+	ImportDefaultSpecifier | ImportSpecifier | ImportNamespaceSpecifier;
 
 export interface ImportDefaultSpecifier extends AcornCommentAttachment {
 	type: 'ImportDefaultSpecifier';
@@ -1224,16 +1242,14 @@ export interface ImportDefaultSpecifier extends AcornCommentAttachment {
 	local: Identifier;
 }
 
-export interface ImportNamedSpecifier extends AcornCommentAttachment {
-	/** Acorn names named imports `"ImportSpecifier"` (no `Named` prefix). */
+export interface ImportSpecifier extends AcornCommentAttachment {
 	type: 'ImportSpecifier';
 	start: number;
 	end: number;
 	loc?: SourceLocation;
 	imported: ModuleExportName;
 	local: Identifier;
-	/** Omitted in Svelte non-`lang="ts"` context when `"value"`. */
-	importKind?: string;
+	importKind: 'type' | 'value';
 }
 
 export interface ImportNamespaceSpecifier extends AcornCommentAttachment {
@@ -1260,7 +1276,7 @@ export interface TSImportEqualsDeclaration {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	importKind: string;
+	importKind: 'type' | 'value';
 	isExport: boolean;
 	id: Identifier;
 	moduleReference: TSModuleReference;
@@ -1590,7 +1606,7 @@ export interface TSMethodSignature {
 	/** Return type. Serialized as `typeAnnotation` to match acorn-typescript. */
 	typeAnnotation?: TSTypeAnnotation;
 	/** `"get"` or `"set"` for accessor signatures, `"method"` otherwise. */
-	kind: string;
+	kind: 'method' | 'get' | 'set';
 }
 
 /** `(): T`. */
@@ -1809,7 +1825,7 @@ export interface TSTypeOperator {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
-	operator: string;
+	operator: 'keyof' | 'unique' | 'readonly';
 	typeAnnotation: TSType;
 }
 
@@ -2176,8 +2192,7 @@ export interface Fragment {
 }
 
 export type FragmentNode =
-	| Element
-	| SpecialElement
+	| ElementLike
 	| ExpressionTag
 	| Text
 	| Comment
@@ -2213,9 +2228,29 @@ export interface Comment {
 	data: string;
 }
 
-/** HTML element or component tag (the `type` field distinguishes them at runtime). */
-export interface Element {
-	type: 'Component' | 'RegularElement';
+/** Every element-like template node, one interface per `type`. */
+export type ElementLike = Component | RegularElement | SpecialElement;
+
+/**
+ * The special elements: every `<svelte:*>` tag but `<svelte:options>` (which is `Root.options`),
+ * `<slot>`, and `<title>` inside `<svelte:head>`.
+ */
+export type SpecialElement =
+	| SvelteHead
+	| SvelteWindow
+	| SvelteBody
+	| SvelteDocument
+	| SvelteElement
+	| SvelteComponent
+	| SvelteSelf
+	| SlotElement
+	| SvelteFragment
+	| SvelteBoundary
+	| TitleElement;
+
+/** A component tag: a capitalized or dotted name (`<Widget>`, `<ui.Button>`). */
+export interface Component {
+	type: 'Component';
 	start: number;
 	end: number;
 	loc?: SourceLocation;
@@ -2225,30 +2260,9 @@ export interface Element {
 	fragment: Fragment;
 }
 
-/**
- * Special Svelte elements: `<svelte:head>`, `<svelte:window>`,
- * `<svelte:body>`, `<svelte:document>`, `<svelte:element>`,
- * `<svelte:component>`, `<svelte:self>`, `<slot>`, `<svelte:fragment>`,
- * `<svelte:boundary>`, and `<title>` inside `<svelte:head>`.
- */
-export interface SpecialElement {
-	/**
-	 * The closed set `ast::SpecialElementKind::node_type` emits — spelled as a literal
-	 * union rather than `string` so consumers narrow on it, and so the wire-type coverage
-	 * arm of `scripts/check_ast_types.ts` can see these names declared.
-	 */
-	type:
-		| 'SvelteHead'
-		| 'SvelteWindow'
-		| 'SvelteBody'
-		| 'SvelteDocument'
-		| 'SvelteElement'
-		| 'SvelteComponent'
-		| 'SvelteSelf'
-		| 'SlotElement'
-		| 'SvelteFragment'
-		| 'SvelteBoundary'
-		| 'TitleElement';
+/** An HTML, SVG or MathML element. */
+export interface RegularElement {
+	type: 'RegularElement';
 	start: number;
 	end: number;
 	loc?: SourceLocation;
@@ -2256,19 +2270,152 @@ export interface SpecialElement {
 	name_loc?: NameLocation;
 	attributes: AttributeNode[];
 	fragment: Fragment;
-	/** Component expression for `<svelte:component this={Component}>`. */
-	expression?: Expression;
+}
+
+/** `<svelte:head>`. */
+export interface SvelteHead {
+	type: 'SvelteHead';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:head';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:window>`. */
+export interface SvelteWindow {
+	type: 'SvelteWindow';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:window';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:body>`. */
+export interface SvelteBody {
+	type: 'SvelteBody';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:body';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:document>`. */
+export interface SvelteDocument {
+	type: 'SvelteDocument';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:document';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:element this={…}>`: an element whose tag is chosen at run time. */
+export interface SvelteElement {
+	type: 'SvelteElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:element';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
 	/**
 	 * The `this` binding of `<svelte:element>`: an `Expression` for `this={tag}`, or a
 	 * `SvelteFusedLiteral` for the plain-string `this="div"` — the two forms serialize
 	 * differently, which is why this is not simply `Expression`.
 	 */
-	tag?: Expression | SvelteFusedLiteral;
+	tag: Expression | SvelteFusedLiteral;
+}
+
+/** `<svelte:component this={…}>`: a component chosen at run time. */
+export interface SvelteComponent {
+	type: 'SvelteComponent';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:component';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+	/** Component expression for `<svelte:component this={Component}>`. */
+	expression: Expression;
+}
+
+/** `<svelte:self>`: the component rendering itself. */
+export interface SvelteSelf {
+	type: 'SvelteSelf';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:self';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<slot>` (outside a shadow-root `<template>`). */
+export interface SlotElement {
+	type: 'SlotElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'slot';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:fragment>`. */
+export interface SvelteFragment {
+	type: 'SvelteFragment';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:fragment';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<svelte:boundary>`. */
+export interface SvelteBoundary {
+	type: 'SvelteBoundary';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'svelte:boundary';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
+}
+
+/** `<title>` inside `<svelte:head>`. */
+export interface TitleElement {
+	type: 'TitleElement';
+	start: number;
+	end: number;
+	loc?: SourceLocation;
+	name: 'title';
+	name_loc?: NameLocation;
+	attributes: AttributeNode[];
+	fragment: Fragment;
 }
 
 /**
  * Svelte's own literal node, distinct from acorn's `Literal`: Svelte's wire gives it no
- * `loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form rather than the author's bytes (`this="div"` emits
+ * `loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form: the source text inside the
+ * quotes, its character references undecoded, between single quotes (`this="div"` emits
  * `raw: "'div'"`). Emitted where Svelte fuses a plain-string binding into a literal instead
  * of parsing it as an expression — today only `<svelte:element this="div">`.
  */
@@ -2289,10 +2436,10 @@ export interface SvelteOptions {
 	attributes: AttributeNode[];
 	runes?: boolean;
 	immutable?: boolean;
-	css?: string;
+	css?: 'injected';
 	accessors?: boolean;
 	preserveWhitespace?: boolean;
-	namespace?: string;
+	namespace?: 'html' | 'svg' | 'mathml';
 	customElement?: unknown;
 }
 
@@ -2306,7 +2453,7 @@ export interface Attribute {
 	name_loc?: NameLocation;
 	/**
 	 * `true` for a valueless attribute (`hidden`); a single `ExpressionTag` for a bare
-	 * `a={x}`; otherwise the attribute-value SEQUENCE — one `AttributeText` for a plain
+	 * `a={x}`; otherwise the attribute-value SEQUENCE — one `Text` for a plain
 	 * quoted value, text and tag parts interleaved for `a="x{y}z"`.
 	 */
 	value: true | ExpressionTag | AttributeValue[];
@@ -2502,7 +2649,7 @@ export interface Script {
 	end: number;
 	loc?: SourceLocation;
 	/** `"default"` or `"module"`. */
-	context: string;
+	context: 'default' | 'module';
 	content: Program;
 	attributes: AttributeNode[];
 }

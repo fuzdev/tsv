@@ -22,7 +22,7 @@ use crate::ast;
 use crate::ast::AstView;
 use crate::printer::expressions::functions::{
     arrow_signature_has_breaking_comments, arrow_signature_refuses_hug, arrow_token_end,
-    flat_sole_param_literal, function_return_hug_break, prepend_leading,
+    function_return_hug_break, nested_member_lines, prepend_leading, sole_param_literal,
 };
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
@@ -122,9 +122,8 @@ pub(super) fn build_arrow_sig_doc(
     );
     // ⚠️ The two arms are NOT interchangeable, and a green fixture suite does not say they
     // are: `remove_lines` and `group` differ inside an outer FLAT `fits` walk, which no
-    // fixture here reaches (the TODO records two such "equivalent" deletions that had to be
-    // reversed). This keeps each arm's historical layout exactly — the fix above is the gap
-    // claim, not the break policy.
+    // fixture here reaches. This keeps each arm's historical layout exactly — the fix above
+    // is the gap claim, not the break policy.
     //
     // An empty list holding a comment takes the grouped arm too: prettier's
     // `printFunctionParameters` returns an empty list ahead of its `removeLines`, so a
@@ -440,9 +439,16 @@ fn classify_expression_body(view: AstView<'_>, expr: &ast::Expression) -> ChainA
         }
         // Ternaries hug but need trailing comma wrapper
         ast::ExpressionKind::ConditionalExpression(_) => ChainArgKind::NeedsWrapper,
-        // Nested arrows inherit their body's classification
+        // A curried chain hugs only through its TERMINAL — a block, object or array, prettier's
+        // `couldExpandArg(body, arrowChainRecursion)`, which drops the ternary (and the call)
+        // one level down. A ternary terminal is no hug: the call breaks the argument out, as
+        // the plain call's ladder does (`calls/chained/curried_ternary_chain_arg_long`).
         &ast::ExpressionKind::ArrowFunctionExpression(inner) => {
-            classify_arrow_body(view, view.arrow_fn(inner))
+            if could_expand_arrow_chain(view, view.arrow_fn(inner)) {
+                ChainArgKind::HugsNaturally
+            } else {
+                ChainArgKind::NeedsSoftWrap
+            }
         }
         // Everything else needs soft wrap
         _ => ChainArgKind::NeedsSoftWrap,
@@ -793,38 +799,40 @@ pub(super) fn build_args_split_last(
     (head_parts, last_arg_doc, all_args_broken)
 }
 
-/// Prettier's React-hook deps-array layout when the arguments are that shape, else `None`
-/// — the SHAPE question ([`super::arg_predicates::is_react_hook_call_with_deps_array`]),
-/// its comment conjunct, and the doc, as one seam. Every call-like printer asks it as its
-/// first argument-layout question, since that is where `printCallArguments` asks it: above
-/// `anyArgEmptyLine` and above every specialized layout.
+/// Whether the arguments take prettier's React-hook deps-array layout
+/// ([`build_hook_deps_args_doc`]) — the SHAPE question
+/// ([`super::arg_predicates::is_react_hook_call_with_deps_array`]) and its comment conjunct.
+/// Every call-like printer asks it as its first argument-layout question, since that is
+/// where `printCallArguments` asks it: above `anyArgEmptyLine` and above every specialized
+/// layout. A question apart from the doc, so a call or `new` builds its opener only on a
+/// yes: almost every call declines, and a built opener would sit unrendered in the arena.
 ///
 /// `has_comments` is the caller's whole-argument-window gate, so a comment-free call never
-/// pays the per-gap scan. `opener` carries the callee-and-`(` for a call or `new` and the
-/// chain's own `(` / `?.(`.
+/// pays the per-gap scan.
 ///
 /// `import(…)` cannot use this — its AST carries `source` + `options` rather than a slice —
 /// and asks [`super::arg_predicates::is_hook_callback_with_deps`] with its own two
 /// expressions instead.
-pub(super) fn try_hook_deps_args_doc(
+pub(super) fn takes_hook_deps_layout(
     printer: &Printer<'_>,
     args: &[ast::ExprId],
     paren_open: u32,
     call_end: u32,
     has_comments: bool,
-    opener: DocId,
-) -> Option<DocId> {
+) -> bool {
     is_react_hook_call_with_deps_array(printer.view, args, || {
         has_comments && any_arg_gap_has_comment_on_page(args, printer, paren_open, call_end)
     })
-    .then(|| build_hook_deps_args_doc(printer, args, paren_open, opener))
 }
 
-/// The flat layout itself: every argument on the callee's line, joined by `", "`, inside no
-/// group of its own — prettier builds literally `["(", …, ", ", …, ")"]` there. Nothing here
-/// can break, so the callback's block body and the deps array break on their own groups and
-/// the call never wraps around them.
-fn build_hook_deps_args_doc(
+/// The layout [`takes_hook_deps_layout`] answers for: every argument on the callee's line,
+/// joined by `", "`, inside no group of its own — prettier builds literally
+/// `["(", …, ", ", …, ")"]` there. Nothing here can break, so the callback's block body and
+/// the deps array break on their own groups and the call never wraps around them. `prefix`
+/// carries the callee-and-`(` for a call or `new` and the chain's own `(` / `?.(`.
+///
+/// ⚠️ Call only on a yes: it emits no gap comment, so an unguarded caller would drop one.
+pub(super) fn build_hook_deps_args_doc(
     printer: &Printer<'_>,
     args: &[ast::ExprId],
     paren_open: u32,
@@ -1364,14 +1372,12 @@ impl HugArgDocs {
 ///   linear because the terminal body is [pre-built and
 ///   injected](prebuild_expand_last_obj_array_body) around both builds — which is why that
 ///   prebuild answers this exact shape unconditionally.
-/// - **Break-forcing chain** ([`arrow_chain_should_break`]: a return type with params, type
-///   params, or a non-identifier param anywhere) with a **block** terminal — one doc, the
-///   chain-free one, in every state: the chain layout is built OUTSIDE
-///   [`build_printed_argument_doc`] (no `ArrowChainContext` in scope, so it declines on the
-///   context) with `skip_arrow_chain` set for its *other* job, suppressing the nested-arrow
-///   break so the body still hugs `=>`. `calls/curried_arrow_chain` pins it. No body injection
-///   reaches a block terminal, so a second build here would be 2^depth
-///   (`fanout:audit`'s `ts_nested_curried_arrow_typed`).
+/// - **Break-forcing block-terminal chain** ([`is_break_forcing_block_chain`]) — both
+///   printings too, and here they differ in every state: the hug states print the heads on
+///   the callee's line, while the broken-out state's chain layout puts each head on a line of
+///   its own. The terminal block is [pre-built and injected](prebuild_block_chain_body) the
+///   same way, so the second printing costs the signatures (`fanout:audit`'s
+///   `ts_nested_curried_arrow_typed`).
 /// - **Everything else** — one doc, the progressive layout. Its FLAT rendering is
 ///   byte-identical to the hugged one, so the two remaining states select identically.
 ///
@@ -1382,12 +1388,22 @@ impl HugArgDocs {
 fn build_arrow_hug_arg_docs(
     printer: &Printer<'_>,
     arg: &ast::Expression,
-    arrow: &ast::ArrowFunctionExpression,
     build: impl Fn() -> DocId,
 ) -> HugArgDocs {
+    if let Some(inject) = prebuild_block_chain_body(printer, Some(arg)) {
+        return printer.with_arrow_body_inject(Some(inject), || {
+            let printed = build_block_chain_printed(
+                printer,
+                || build_printed_argument_doc(printer, arg, &build),
+                |&doc| doc,
+            );
+            let expanded = build_expand_last_arg_doc(printer, &build);
+            HugArgDocs { expanded, printed }
+        });
+    }
     let inject = prebuild_expand_last_obj_array_body(printer, Some(arg));
     if inject.is_none() {
-        let one = build_arrow_hug_printed_doc(printer, arg, arrow, build);
+        let one = build_printed_argument_doc(printer, arg, build);
         return HugArgDocs {
             expanded: one,
             printed: one,
@@ -1400,34 +1416,163 @@ fn build_arrow_hug_arg_docs(
     })
 }
 
-/// The `printedArguments` half of [`build_arrow_hug_arg_docs`] alone — what a state that
-/// renders the argument BROKEN OUT reads, and the only printing the comment-refusal states
-/// read at all.
+/// A curried arrow chain whose terminal is a block (`(a) => (b) => {…}`) — the callback
+/// prettier's `couldExpandArg` claims through its `arrowChainRecursion` arm, beside the
+/// directly block-bodied arrow [`is_block_function`] names, so it takes the same expand-last
+/// hug.
 ///
-/// Split out so a refusal pays ONE build: the `expandLastArg` printing beside it is a second
-/// build of the argument, which recurses into any call nested in its body. A caller whose
-/// early-return arms read only this must therefore ask its comment questions **before**
-/// reaching for the pair — the constant-factor shape `docs/audits.md` §Build-Fanout Audit
-/// says to find syntactically, since no depth curve can separate it from the baseline.
-pub(super) fn build_arrow_hug_printed_doc(
+/// Asked of the argument as written: no expand-last arm here reads through a cast to the
+/// callback inside it, and this predicate does not start.
+pub(super) fn is_block_terminal_arrow_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
+    matches!(
+        &arg.kind,
+        &ast::ExpressionKind::ArrowFunctionExpression(arrow)
+            if is_curried_arrow_chain(view, arg)
+                && arrow_terminal_expression_body(view, view.arrow_fn(arrow)).is_none()
+    )
+}
+
+/// A [block-terminal chain](is_block_terminal_arrow_chain) one of whose heads prettier's
+/// `shouldBreakChain` names ([`arrow_chain_should_break`]: a return type with parameters, type
+/// parameters, a parameter that is not a plain identifier).
+///
+/// The one hugged callback whose two printings differ in EVERY state: prettier's
+/// `expandLastArg` printing, which the hug states read, has no chain layout at all
+/// (`shouldPrintAsChain = !args.expandLastArg && …` in `printArrowFunction`), so it keeps the
+/// heads on the callee's line, while the `printedArguments` printing the broken-out state
+/// reads breaks after every head. Every hug site builds both for it, under one pre-built body
+/// ([`prebuild_block_chain_body`]).
+fn is_break_forcing_block_chain(view: AstView<'_>, arg: &ast::Expression) -> bool {
+    is_block_terminal_arrow_chain(view, arg)
+        && matches!(
+            &arg.kind,
+            &ast::ExpressionKind::ArrowFunctionExpression(arrow)
+                if arrow_chain_should_break(view, view.arrow_fn(arrow))
+        )
+}
+
+/// Pre-build the terminal block of a [break-forcing block-terminal
+/// chain](is_break_forcing_block_chain) once, returning `(block span start, block doc)` — the
+/// injection ([`Printer::inject_arrow_body`]) both of the argument's printings are built under,
+/// so the second costs the chain's signatures and not the subtree. `None` for any other
+/// argument.
+///
+/// ⚠️ **Built with no `expandLastArg` state and no chain context in force**, and that is a
+/// correctness rule rather than hygiene. Prettier's `expandLastArg` ends at the block: a block
+/// body prints its statements with no `args` to hand down, so a chain nested in it
+/// (`fn(({ a }) => (b) => { return (x = 1) => (y) => z; })`) takes its own layout in the hug
+/// states too. Built under the hug's `skip_arrow_chain` instead, that nested chain would lose
+/// its layout. Cleared here, the doc is the one the `printedArguments` printing's own terminal
+/// arm builds — its heads have consumed the chain context by then, and
+/// [`Printer::arrow_block_body_doc`] clears the stacked-chain flag itself — which is what
+/// lets one doc stand in for both printings
+/// ([`build_block_chain_printed`] checks it in a debug build).
+///
+/// Shared across a member chain's candidates like the other callback bodies
+/// ([`ShareTag::AssumedHugBody`], keyed on the argument): every candidate rebuilds the call's
+/// arguments, and a body built per candidate would compound with the nesting.
+#[inline]
+pub(super) fn prebuild_block_chain_body(
+    printer: &Printer<'_>,
+    arg: Option<&ast::Expression>,
+) -> Option<(u32, DocId)> {
+    let arg = arg?;
+    // Every chain candidate asks for every argument: only a curried arrow can be a
+    // block-terminal chain, so every other argument leaves here without the call.
+    if !is_curried_arrow_chain(printer.view, arg) {
+        return None;
+    }
+    prebuild_block_chain_body_of(printer, arg)
+}
+
+/// [`prebuild_block_chain_body`] past its inlined shape test.
+fn prebuild_block_chain_body_of(
     printer: &Printer<'_>,
     arg: &ast::Expression,
-    arrow: &ast::ArrowFunctionExpression,
-    build: impl FnOnce() -> DocId,
-) -> DocId {
-    // The break-forcing-chain arm is the pair's `None`-injection arm, keyed on the same
-    // question the prebuild answers ([`arrow_body_expands_internally`]) so the two agree on
-    // which shape has no second printing to tell apart.
-    if !arrow_body_expands_internally(printer.view, arrow)
-        && is_curried_arrow_chain(printer.view, arg)
-        && arrow_chain_should_break(printer.view, arrow)
-    {
-        let prev = printer.skip_arrow_chain.replace(true);
-        let doc = build();
-        printer.skip_arrow_chain.set(prev);
-        return doc;
+) -> Option<(u32, DocId)> {
+    if !is_break_forcing_block_chain(printer.view, arg) {
+        return None;
     }
-    build_printed_argument_doc(printer, arg, build)
+    let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &arg.kind else {
+        return None;
+    };
+    let ast::ArrowFunctionBody::BlockStatement(block) =
+        &terminal_arrow(printer.view, printer.view.arrow_fn(arrow))
+            .0
+            .body
+    else {
+        return None;
+    };
+    let prev_skip = printer.skip_arrow_chain.replace(false);
+    let prev_flat = printer.expand_last_arg_flat_params.replace(false);
+    let prev_context = printer.arrow_chain_context.replace(ArrowChainContext::None);
+    let doc = shared_callback_body_doc(printer, arg, block, true);
+    printer.arrow_chain_context.set(prev_context);
+    printer.expand_last_arg_flat_params.set(prev_flat);
+    printer.skip_arrow_chain.set(prev_skip);
+    Some((block.span.start, doc))
+}
+
+/// Build the `printedArguments` printing of a [break-forcing block-terminal
+/// chain](is_break_forcing_block_chain) — the argument alone, or the argument list holding it
+/// (`argument` picks the chain's doc out of what `build` returns) — under its armed [pre-built
+/// body](prebuild_block_chain_body).
+///
+/// In a debug build, the outermost such printing is built a second time with no injection and
+/// the two flat renderings must agree: the injected body has to be the body the chain layout
+/// would have built in its place, or every state reading this printing prints a body built
+/// under the wrong state. Outermost only, so the check costs one extra build of the
+/// outermost argument rather than one per nesting level.
+pub(super) fn build_block_chain_printed<R>(
+    printer: &Printer<'_>,
+    build: impl Fn() -> R,
+    argument: impl Fn(&R) -> DocId,
+) -> R {
+    #[cfg(debug_assertions)]
+    {
+        if printer.block_chain_shadow_armed.replace(true) {
+            return build();
+        }
+        let built = build();
+        let injected = printer.arrow_body_inject.replace(None);
+        let runs = printer.deferred_paren_runs.get();
+        let rebuilt = build();
+        printer.deferred_paren_runs.set(runs);
+        printer.arrow_body_inject.set(injected);
+        printer.block_chain_shadow_armed.set(false);
+        debug_assert_eq!(
+            printer.render_arena_doc_flat(argument(&built)),
+            printer.render_arena_doc_flat(argument(&rebuilt)),
+            "a pre-built curried-chain body differs from the body its chain layout builds"
+        );
+        built
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (printer, argument);
+        build()
+    }
+}
+
+/// The `expandLastArg` printing of a call's last argument — what [`build_joined_argument_doc`]
+/// prints as `printedArguments`, printed instead as prettier's `lastArg` — under `inject`.
+///
+/// The hug state of a [break-forcing block-terminal chain](is_break_forcing_block_chain) last
+/// argument reads it, with the chain's [pre-built body](prebuild_block_chain_body) as
+/// `inject`: the plain-call / `new` expand-last arm and the member chain's block-callback arm
+/// both build it here, so the two cannot drift on which printing their hug reads.
+pub(super) fn build_expanded_last_argument_doc(
+    printer: &Printer<'_>,
+    paren_open: u32,
+    args: &[ast::ExprId],
+    inject: Option<(u32, DocId)>,
+) -> DocId {
+    let last = args.len() - 1;
+    printer.with_arrow_body_inject(inject, || {
+        build_expand_last_arg_doc(printer, || {
+            printer.build_arg_item_doc(paren_open, args, last)
+        })
+    })
 }
 
 /// The whole hug layout for a **lone** huggable arrow argument (`callee((x) => …)`) — the
@@ -1440,8 +1585,8 @@ pub(super) fn build_arrow_hug_printed_doc(
 /// two printings, the ladder and its body-kind key are stated once.
 ///
 /// ⚠️ Every comment refusal a caller makes must be asked **before** this, and must read only
-/// [`build_arrow_hug_printed_doc`]: the pair below is a second build of the argument, which
-/// recurses into any call nested in its body.
+/// the `printedArguments` printing ([`build_printed_argument_doc`]): the pair below is a second
+/// build of the argument, which recurses into any call nested in its body.
 pub(super) fn build_single_arrow_hug_doc(
     printer: &Printer<'_>,
     opener: ArgOpener,
@@ -1458,22 +1603,26 @@ pub(super) fn build_single_arrow_hug_doc(
         AssumedParamHug::new(printer, arg)
     };
     let docs = AssumedParamHug::sharing(assumed.as_ref(), printer, || {
-        build_arrow_hug_arg_docs(printer, arg, arrow, &build)
+        build_arrow_hug_arg_docs(printer, arg, &build)
     })
     .with_leading(d, leading);
-    let assumed = assumed.and_then(|hug| {
+    let states = assumed.map_or_else(Default::default, |hug| {
         hug.build(printer, false, || {
-            build_arrow_hug_printed_doc(printer, arg, arrow, &build)
+            build_printed_argument_doc(printer, arg, &build)
         })
-        .literal
-        .map(|assumed| assumed.map(|doc| prepend_leading(d, leading, doc)))
     });
-    build_single_arrow_arg_states(d, opener, docs, expands_internally, assumed)
+    let assumed = states
+        .literal
+        .map(|assumed| assumed.map(|doc| prepend_leading(d, leading, doc)));
+    let nested = states
+        .nested
+        .map(|nested| nested.map_doc(|doc| prepend_leading(d, leading, doc)));
+    build_single_arrow_arg_states(d, opener, docs, expands_internally, assumed, nested)
 }
 
 /// The width-broken sole-parameter literal's hug — a convergence state for a block-bodied
 /// callback argument whose hugged sole parameter's object type the author wrote flat
-/// ([`flat_sole_param_literal`]).
+/// ([`flat_sole_param_literal`](crate::printer::expressions::functions::flat_sole_param_literal)).
 ///
 /// Prettier's hug prints that parameter list flat, so when the flat literal does not fit it
 /// breaks every argument out and the literal breaks for width on the argument's own line.
@@ -1492,7 +1641,7 @@ pub(super) fn build_single_arrow_hug_doc(
 /// so it breaks only on the broken-out line, and prettier's params group measures the flat
 /// parameters only up to that `{`: the probe is the argument printed once more with the `{`
 /// assumed broken
-/// ([`FlatSoleParamLiteral::return_break`](crate::printer::expressions::functions::FlatSoleParamLiteral::return_break)).
+/// ([`SoleParamLiteral::return_break`](crate::printer::expressions::functions::SoleParamLiteral::return_break)).
 /// Everywhere else the hug breaks the literal itself, and the body's break ends the line.
 ///
 /// The same family holds a second state, for a `function` callback with ONE parameter of any
@@ -1510,10 +1659,16 @@ pub(super) fn build_single_arrow_hug_doc(
 pub(in crate::printer) struct AssumedParamHug<'a> {
     arg: &'a ast::Expression,
     /// The flat sole-parameter literal's position, when the callback has one
-    /// ([`flat_sole_param_literal`]).
+    /// ([`flat_sole_param_literal`](crate::printer::expressions::functions::flat_sole_param_literal)).
     literal: Option<u32>,
-    /// The literal state's return-type probe break
-    /// ([`FlatSoleParamLiteral::return_break`](crate::printer::expressions::functions::FlatSoleParamLiteral::return_break)).
+    /// The expanded sole-parameter literal, when it holds a nested brace type — disjoint
+    /// from [`Self::literal`]
+    /// ([`SoleParamLiteral::nested`](crate::printer::expressions::functions::SoleParamLiteral::nested)).
+    nested: Option<&'a ast::TSTypeLiteral>,
+    /// Whether the callback is an arrow, whose hug flattens its parameters at every site.
+    is_arrow: bool,
+    /// Either literal state's return-type probe break
+    /// ([`SoleParamLiteral::return_break`](crate::printer::expressions::functions::SoleParamLiteral::return_break)).
     return_break: Option<AssumedBreak>,
     /// The return-type hug's break ([`function_return_hug_break`]).
     return_hug: Option<AssumedBreak>,
@@ -1530,15 +1685,106 @@ pub(in crate::printer) enum AssumedHugKind {
     ReturnType,
 }
 
-/// [`AssumedParamHug::build`]'s states for one site: the literal's gated state and the
-/// return-type hug, each `None` where the callback or the site has none.
-#[derive(Clone, Copy, Default)]
+/// [`AssumedParamHug::build`]'s states for one site: the literal's gated state, the
+/// return-type hug, and the nested literal's printings, each `None` where the callback or
+/// the site has none.
+#[derive(Default)]
 pub(super) struct AssumedHugStates {
     /// The literal's state ([`AssumedHugDoc`]).
     pub(super) literal: Option<AssumedHugDoc>,
     /// The callback printed with its return type's first `{` assumed broken — the
-    /// return-type hug's contents.
+    /// return-type hug's contents. Printed with a nested literal's expansion unread where
+    /// [`Self::nested`] is set.
     pub(super) return_hug: Option<DocId>,
+    /// The nested literal's printings ([`UnforcedHugDocs`]).
+    pub(super) nested: Option<UnforcedHugDocs>,
+}
+
+/// [`AssumedParamHug::build`]'s printings for a callback whose expanded sole-parameter
+/// literal holds a nested brace type
+/// ([`SoleParamLiteral::nested`](crate::printer::expressions::functions::SoleParamLiteral::nested)),
+/// at a site whose hug flattens its parameters (an arrow anywhere; a `function` where
+/// `flattens_params` says so).
+///
+/// Prettier prints that hug with the literal flat (`printObject` gives the hugged literal no
+/// group, and the hug flattens the parameters), so its hug states fit only where the whole
+/// flat hug does; otherwise every argument breaks out, the literal broken for width inside
+/// the broken-out argument and its nested type flat. Read back, that width break is an
+/// authored expansion, which the hug keeps for a block body — the second pass would hug. So
+/// the site's hug states take [`Self::doc`], the callback printed with the expansion unread
+/// (prettier's hug), and the authored hug follows them only through [`Self::state`], admitted
+/// while the broken-out line holds the literal flat: there prettier's broken-out form keeps
+/// the literal flat and reads back as itself (the cataloged hug divergence), and past it the
+/// broken-out form is a fixed point of both formatters.
+///
+/// That holds only while the broken-out argument holds each nested type flat. Where a
+/// member's line overflows there, the nested type breaks for width, and its break, read back,
+/// refuses the hug — a form whose layout around the call can move on the next pass (a member
+/// chain goes back flat, an enclosing hug takes the call). There the site takes the hug a
+/// literal without the shape takes, the authored one, while that hug holds the member's line
+/// a level shallower ([`Self::refused`]).
+pub(super) struct UnforcedHugDocs {
+    /// The callback printed with the literal's expansion unread — the hug states' printing.
+    pub(super) doc: DocId,
+    /// The same printing with the return type's `{` assumed broken, standing for the
+    /// broken-out line — `None` when the site's own line stands for it.
+    probe: Option<DocId>,
+    /// Each literal member holding a nested brace type, printed with its `;`
+    /// ([`nested_member_lines`]).
+    members: SmallVec<[DocId; 2]>,
+}
+
+impl UnforcedHugDocs {
+    /// The same printings with `doc` replaced — a site's own wrapping of the hug's printing.
+    #[inline]
+    fn map_doc(self, f: impl FnOnce(DocId) -> DocId) -> Self {
+        Self {
+            doc: f(self.doc),
+            ..self
+        }
+    }
+
+    /// The states the site takes where the shape is refused, placed right after the unforced
+    /// hug, which cannot fit there: `contents` (the states of the site's ladder without the
+    /// shape, the authored hug's), admitted while a nested member's line in the broken-out
+    /// argument — one level below the state's fresh line — overflows, one gated state per
+    /// member and state.
+    ///
+    /// The authored hug holds that line on the fresh line itself, so where it overflows there
+    /// too, the hug breaks the nested type for width and refuses itself on the next pass; the
+    /// broken-out form is a fixed point there, and `break_out` (the site's last state, every
+    /// argument broken out) is admitted ahead of them, gated on that shallower line.
+    pub(super) fn refused(
+        &self,
+        d: &DocArena,
+        contents: &[DocId],
+        break_out: DocId,
+    ) -> SmallVec<[DocId; 4]> {
+        let break_out = d.group_break(break_out);
+        let mut states: SmallVec<[DocId; 4]> = self
+            .members
+            .iter()
+            .map(|&line| d.gated_state(d.line_probe(0, line), break_out))
+            .collect();
+        for &state in contents {
+            states.extend(
+                self.members
+                    .iter()
+                    .map(|&line| d.gated_state(d.line_probe(1, line), state)),
+            );
+        }
+        states
+    }
+
+    /// The authored hug's state: `contents` (the hug rendering the callback as authored),
+    /// admitted only while `line` — the argument's own line in the broken-out state, the
+    /// argument printed as [`Self::doc`] plus any separator the line ends with — FITS there,
+    /// or the return-type probe in its place when there is one. Measured as
+    /// [`AssumedHugDoc::state`] measures its line.
+    #[inline]
+    pub(super) fn state(&self, d: &DocArena, line: DocId, contents: DocId) -> DocId {
+        d.gated_state_when_fits(d.line_probe(0, self.probe.unwrap_or(line)), contents)
+    }
 }
 
 /// [`AssumedParamHug::build`]'s printings: the state's contents, and the line its gate
@@ -1577,27 +1823,30 @@ impl AssumedHugDoc {
 
 impl<'a> AssumedParamHug<'a> {
     /// The state's ingredients for `arg`, with its body built — `None` unless `arg` is the
-    /// shape [`flat_sole_param_literal`] names.
+    /// shape [`sole_param_literal`] names.
     ///
     /// Under a member chain the body is shared across the chain's candidates like any
     /// argument ([`ShareTag::AssumedHugBody`]): each candidate rebuilds the call's arguments,
     /// and a body built per candidate would compound with the nesting.
-    pub(in crate::printer) fn new(printer: &Printer<'_>, arg: &'a ast::Expression) -> Option<Self> {
-        let flat = flat_sole_param_literal(printer, arg);
+    pub(in crate::printer) fn new(printer: &Printer<'a>, arg: &'a ast::Expression) -> Option<Self> {
+        let sole = sole_param_literal(printer, arg);
         let return_hug = function_return_hug_break(printer, arg);
-        let body = match (&flat, &arg.kind) {
-            (Some(flat), _) => flat.body,
+        let body = match (&sole, &arg.kind) {
+            (Some(sole), _) => sole.body,
             (None, &ast::ExpressionKind::FunctionExpression(func)) if return_hug.is_some() => {
                 &printer.view.fn_expr(func).body
             }
             _ => return None,
         };
-        let is_arrow = flat.as_ref().is_some_and(|flat| flat.is_arrow);
+        let is_arrow = sole.as_ref().is_some_and(|sole| sole.is_arrow);
         let body_doc = shared_callback_body_doc(printer, arg, body, is_arrow);
+        let shape = |nested: bool| sole.as_ref().filter(|sole| sole.nested == nested);
         Some(Self {
             arg,
-            literal: flat.as_ref().map(|flat| flat.literal),
-            return_break: flat.and_then(|flat| flat.return_break),
+            literal: shape(false).map(|sole| sole.literal),
+            nested: shape(true).map(|sole| sole.node),
+            is_arrow,
+            return_break: sole.as_ref().and_then(|sole| sole.return_break),
             return_hug,
             body: (body.span.start, body_doc),
         })
@@ -1648,6 +1897,30 @@ impl<'a> AssumedParamHug<'a> {
             probe_break.is_none() || hug_break.is_none() || probe_break == hug_break,
             "the literal's probe and the return-type hug read one return type's `{{`"
         );
+        // A nested literal's states at a site whose hug flattens the parameters
+        // ([`UnforcedHugDocs`]): every hug printing reads the literal's expansion unread.
+        if let Some(literal) = self.nested.filter(|_| self.is_arrow || flattens_params) {
+            let nested = literal.span.start;
+            let doc = self.print_unforced(printer, ShareTag::UnforcedHugArg, nested, None, &build);
+            let return_printed = probe_break.or(hug_break).map(|assumed| {
+                self.print_unforced(
+                    printer,
+                    ShareTag::UnforcedHugProbe,
+                    nested,
+                    Some(assumed),
+                    &build,
+                )
+            });
+            return AssumedHugStates {
+                literal: None,
+                return_hug: hug_break.and(return_printed),
+                nested: Some(UnforcedHugDocs {
+                    doc,
+                    probe: probe_break.and(return_printed),
+                    members: nested_member_lines(printer, literal),
+                }),
+            };
+        }
         let return_printed = probe_break
             .or(hug_break)
             .map(|assumed| self.print(printer, ShareTag::AssumedHugProbe, assumed, &build));
@@ -1662,6 +1935,7 @@ impl<'a> AssumedParamHug<'a> {
                 probe: probe_break.and(return_printed),
             }),
             return_hug: hug_break.and(return_printed),
+            nested: None,
         }
     }
 
@@ -1709,6 +1983,30 @@ impl<'a> AssumedParamHug<'a> {
         })
     }
 
+    /// One printing of the callback by `build` with the nested literal at `literal` read
+    /// unexpanded ([`Printer::with_unforced_param_type_literal`]), `assumed` (a return type's
+    /// `{`) read as authored when given, and the body shared — shared itself across a member
+    /// chain's candidates under `tag`, keyed as [`Self::print`] keys.
+    fn print_unforced(
+        &self,
+        printer: &Printer<'_>,
+        tag: ShareTag,
+        literal: u32,
+        assumed: Option<AssumedBreak>,
+        build: impl Fn() -> DocId,
+    ) -> DocId {
+        let key = printer.chain_share_key(self.arg, tag);
+        printer.chain_shared_doc(key, || {
+            printer.with_unforced_param_type_literal(literal, || {
+                let print = || printer.with_arrow_body_inject(Some(self.body), &build);
+                match assumed {
+                    Some(assumed) => printer.with_assumed_break(assumed, print),
+                    None => print(),
+                }
+            })
+        })
+    }
+
     /// The contents of the state of `kind` a member chain asked this callback for outright
     /// (`Printer::force_assumed_param_hug`), printed by `build` with no gate to measure —
     /// consuming the request, which is how the chain learns the state exists. The site then
@@ -1734,6 +2032,17 @@ impl<'a> AssumedParamHug<'a> {
             AssumedHugKind::ReturnType => (ShareTag::AssumedHugProbe, self.return_hug?),
         };
         printer.force_assumed_param_hug.set(None);
+        // A nested literal's return-type hug reads the literal's expansion unread, as the
+        // call's own state does ([`Self::build`]).
+        if let (AssumedHugKind::ReturnType, Some(nested)) = (kind, self.nested) {
+            return Some(self.print_unforced(
+                printer,
+                ShareTag::UnforcedHugProbe,
+                nested.span.start,
+                Some(assumed),
+                build,
+            ));
+        }
         Some(self.print(printer, tag, assumed, build))
     }
 }
@@ -1758,17 +2067,27 @@ impl<'a> AssumedParamHug<'a> {
 /// (`expressions/new/single_arg_arrow_body_long`), not an input-level case.
 ///
 /// `assumed` is the [`AssumedParamHug`] printing of the argument, which gates a hug state in
-/// between for a block body.
+/// between for a block body; `nested` its printings for a nested literal, whose hug is the
+/// inline state and whose authored hug is gated in between ([`UnforcedHugDocs`]).
 fn build_single_arrow_arg_states(
     d: &DocArena,
     opener: ArgOpener,
     docs: HugArgDocs,
     body_expands_internally: bool,
     assumed: Option<AssumedHugDoc>,
+    nested: Option<UnforcedHugDocs>,
 ) -> DocId {
     if !body_expands_internally {
-        let inline = opener.inline(d, &[], docs.expanded);
         let break_out = opener.break_out_state(d, docs.printed);
+        if let Some(nested) = nested {
+            let authored = opener.inline(d, &[], docs.expanded);
+            let mut states: SmallVec<[DocId; 4]> = smallvec![opener.inline(d, &[], nested.doc)];
+            states.extend(nested.refused(d, &[authored], break_out));
+            states.push(nested.state(d, nested.doc, authored));
+            states.push(break_out);
+            return opener.ladder(d, &states);
+        }
+        let inline = opener.inline(d, &[], docs.expanded);
         return match assumed {
             Some(assumed) => opener.ladder(
                 d,
@@ -1799,7 +2118,7 @@ fn build_single_arrow_arg_states(
 /// places the callee once, in front of the whole layout ([`Self::after_callee`]). A callee
 /// written into each state instead was measured as part of it: the fits walk then stopped
 /// at the callee's first break — a width-broken type-argument list
-/// (`calls/type_args_broken_last_arg_hug_long`), a multiline tagged template
+/// (`calls/type_args_broken_last_arg_hug_long_svelte_divergence`), a multiline tagged template
 /// (`calls/tagged_template_callee_multiline_last_arg_long`) — and judged the state on a line
 /// the arguments never print on.
 #[derive(Clone, Copy)]
@@ -1834,7 +2153,7 @@ impl ArgOpener {
     /// The same opener without its callee — for an argument layout one of the ladders below
     /// takes as a STATE, which must not carry the callee the ladder places outside it.
     #[inline]
-    pub(super) fn args_only(self) -> Self {
+    fn args_only(self) -> Self {
         Self {
             callee: None,
             open: self.open,
@@ -1846,7 +2165,7 @@ impl ArgOpener {
     /// the callee must not force the argument list open, and a state of the layout is
     /// measured from the `(` (see the type's doc).
     #[inline]
-    pub(super) fn after_callee(self, d: &DocArena, layout: DocId) -> DocId {
+    fn after_callee(self, d: &DocArena, layout: DocId) -> DocId {
         match self.callee {
             Some(callee) => d.concat(&[callee, layout]),
             None => layout,
@@ -2049,6 +2368,10 @@ impl ArgOpener {
     /// The return-type hug comes first: where the broken-out line cannot hold the literal
     /// flat either, both are admitted, and prettier keeps the literal flat and breaks the
     /// return type (`calls/function_arg_hugged_return_type_long`).
+    ///
+    /// For a nested literal ([`UnforcedHugDocs`]) the inline state and the return-type hug
+    /// print the callback with the literal's expansion unread, and the authored hug follows
+    /// them through its own gate.
     #[inline]
     pub(super) fn inline_assumed_or_expand_all(
         self,
@@ -2058,14 +2381,26 @@ impl ArgOpener {
         assumed: AssumedHugStates,
         all_args_broken: DocId,
     ) -> DocId {
-        let mut states: SmallVec<[DocId; 4]> = smallvec![self.inline(d, head_parts, last_arg_doc)];
+        let hug_doc = assumed
+            .nested
+            .as_ref()
+            .map_or(last_arg_doc, |nested| nested.doc);
+        let mut states: SmallVec<[DocId; 4]> = smallvec![self.inline(d, head_parts, hug_doc)];
+        let authored = self.inline(d, head_parts, last_arg_doc);
+        let expand_all = self.expand_all_state(d, all_args_broken);
+        if let Some(nested) = &assumed.nested {
+            states.extend(nested.refused(d, &[authored], expand_all));
+        }
         if let Some(return_hug) = assumed.return_hug {
             states.push(self.inline(d, head_parts, return_hug));
+        }
+        if let Some(nested) = &assumed.nested {
+            states.push(nested.state(d, nested.doc, authored));
         }
         if let Some(literal) = assumed.literal {
             states.push(literal.state(d, last_arg_doc, self.inline(d, head_parts, literal.doc)));
         }
-        states.push(self.expand_all_state(d, all_args_broken));
+        states.push(expand_all);
         self.ladder(d, &states)
     }
 
@@ -2154,16 +2489,37 @@ impl ArgOpener {
     ///
     /// `assumed` is the [`AssumedParamHug`] printing of the first argument, which gates one
     /// more hug state ahead of the last, on `first_arg_doc` and its comma standing for the
-    /// broken-out line.
+    /// broken-out line. `nested` is its printings for a nested literal instead: the two hug
+    /// states print it, and the authored hug follows them through its own gate
+    /// ([`UnforcedHugDocs`]).
     #[inline]
-    pub(super) fn inline_hug_first_or_expand_all(
+    fn inline_hug_first_or_expand_all(
         self,
         d: &DocArena,
         first_arg_doc: DocId,
         tail: DocId,
         assumed: Option<AssumedHugDoc>,
+        nested: Option<UnforcedHugDocs>,
         all_args_broken: DocId,
     ) -> DocId {
+        if let Some(nested) = nested {
+            let authored_hug = self.expand_first_state(d, d.group_break(first_arg_doc), tail);
+            let first_line = d.concat(&[nested.doc, d.text(",")]);
+            let mut states: SmallVec<[DocId; 8]> =
+                smallvec![self.expand_first_state(d, nested.doc, tail)];
+            states.extend(nested.refused(
+                d,
+                &[
+                    self.expand_first_state(d, first_arg_doc, tail),
+                    authored_hug,
+                ],
+                all_args_broken,
+            ));
+            states.push(self.expand_first_state(d, d.group_break(nested.doc), tail));
+            states.push(nested.state(d, first_line, authored_hug));
+            states.push(all_args_broken);
+            return self.ladder(d, &states);
+        }
         let flat = self.expand_first_state(d, first_arg_doc, tail);
         let hug = self.expand_first_state(d, d.group_break(first_arg_doc), tail);
         match assumed {
@@ -2403,12 +2759,15 @@ pub(super) fn build_expand_first_arg_doc(
             opener.expand_first_state(d, d.group_break(first), d.concat(&tail_parts)),
         );
     }
-    let assumed = assumed.and_then(|hug| hug.build(printer, false, build_first).literal);
+    let states = assumed.map_or_else(Default::default, |hug| {
+        hug.build(printer, false, build_first)
+    });
     opener.inline_hug_first_or_expand_all(
         d,
         first_arg_doc,
         d.concat(&tail_parts),
-        assumed,
+        states.literal,
+        states.nested,
         all_args_broken,
     )
 }

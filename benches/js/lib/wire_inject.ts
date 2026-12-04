@@ -124,7 +124,7 @@ function escape_insert(insert: string): string {
  * that both parsers read the same way, or one the oracle rejects. Precision here would
  * mean a second Svelte parser, which is the thing under test.
  */
-export function head_regions(source: string): Array<[number, number]> {
+function head_regions(source: string): Array<[number, number]> {
 	const regions: Array<[number, number]> = [];
 	for (let i = 0; i < source.length - 1; i++) {
 		// Char compares rather than `HEAD_OPENERS.includes(source.slice(i, i + 2))`: that
@@ -169,7 +169,7 @@ export function head_regions(source: string): Array<[number, number]> {
  * formats it; a `{ #x in y}` the printer glued into a form tsv then refused; a static
  * `<script { #a}>` head folding the gap into an attribute name) from invisible into counted.
  */
-export function injection_sites(source: string): number[] {
+function injection_sites(source: string): number[] {
 	const sites: number[] = [];
 	for (const [start, end] of head_regions(source)) {
 		// `head_regions` starts a region AT the marker, and a marker is never whitespace, so
@@ -203,7 +203,7 @@ export function injection_sites(source: string): number[] {
  * head or a `<script>` it is more token separation, and in a string or template literal both
  * parsers read the same character. So the oracle keeps accepting and the run keeps grading.
  */
-export function terminator_sites(source: string): number[] {
+function terminator_sites(source: string): number[] {
 	const sites: number[] = [];
 	for (let i = 0; i < source.length; i++) {
 		if (is_ws(source[i]) && !is_ws(source[i - 1] ?? '')) sites.push(i);
@@ -253,7 +253,7 @@ function stride_sample(sites: number[], count: number): number[] {
  * comparison reports and groups by, so a finding names the exact perturbation that produced
  * it and can be reproduced by hand from the report alone.
  */
-export function inject_variants(
+function inject_variants(
 	file: SourceFile,
 	limit: number,
 	kinds: readonly InjectKind[]

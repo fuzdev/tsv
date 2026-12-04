@@ -188,13 +188,17 @@ build is the rest of the format. The timers sit inside the `format` column, so d
 compare that column against a default build. They are a visible share of a CSS
 format, which renders per declaration, so read the CSS split as a rough one.
 
-### 2. `tsv_debug json_profile` — parse→JSON emission timing
+### 2. `tsv_debug json_profile` — parse→wire emission timing
 
-Times the two phases of the bindings' parse path (`parse` +
-`convert_ast_json_bytes`, the span-only wire every binding ships) per file across a
+Times the two phases of the span-only JSON parse path (`parse` +
+`convert_ast_json_bytes`, the wire `tsv parse` and the C FFI emit) per file across a
 corpus; `--locations` times the Rust `loc` emitter
-(`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes) instead. Either writer walks the internal AST once
-and emits the final char-space wire JSON directly, so there are no sub-steps to decompose
+(`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes) instead, and
+`--tape` the wire writer's tape copy (`__private::write_tape` and the sink's `finish_words`,
+over one sink kept across files) — what every binding's tape parse runs, and so the parse
+product the npm packages ship; the binding's hand-over to its host and the JS decode are not
+timed. Each writer walks the internal AST once and emits its wire directly, so there are no
+sub-steps to decompose
 (per-language pipeline shapes:
 [architecture.md §Closed Scope, Open Convention](./architecture.md#closed-scope-open-convention)).
 Pure Rust, no external dependencies.
@@ -205,7 +209,7 @@ cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/
 
 # JSON output with per-file data (e.g. to split costs by multibyte flag)
 cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/lib --json
-# Also: --iterations <n> (default: 5), --locations (the loc emitter),
+# Also: --iterations <n> (default: 5), --locations (the loc emitter), --tape (the tape copy),
 # --warm (stores kept warm across files and iterations, as every binding keeps them)
 ```
 
@@ -254,19 +258,22 @@ perf record --call-graph=dwarf -- target/profiling/tsv_debug profile ../corpora/
 # Function-level hotspots (text output)
 perf report --stdio
 
-# Line-level hotspots within a specific function (exact demangled name from perf report)
-perf annotate --stdio -s 'tsv_lang::doc::arena::DocArena::subtree_layout_fill'
+# Line-level hotspots within a specific function (its exact name as perf report prints it)
+perf annotate --stdio -s '_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill'
 
 # Collapsed stacks (greppable text, one line per unique stack; cargo install inferno)
 perf script | inferno-collapse-perf > stacks.txt
 grep fits_with_lookahead stacks.txt | head
 ```
 
-`perf annotate -s` matches the **exact demangled name** as shown in
-`perf report` — a substring silently annotates nothing. It also comes up
-empty for functions with multiple monomorphizations sharing one demangled
-name (e.g. `render_doc_core`, instantiated per `RenderPolicy`).
-For those, dump everything and search by source line instead:
+`perf annotate -s` matches the **exact name** as shown in `perf report` — a
+substring silently annotates nothing. The toolchain mangles symbols v0, which
+a `perf` without a v0 demangler prints raw, crate disambiguators and all (the
+example above): take the name from `perf report` (`grep` it for the
+function's own name), never type it. A v0 name carries a monomorphization's
+generic arguments, so each instance of `render_doc_core` (one per
+`RenderPolicy`) is its own symbol. When `-s` still comes up empty, dump
+everything and search by source line instead:
 
 ```bash
 perf annotate --stdio > annotate.txt   # then search for the fn's source lines
@@ -294,7 +301,7 @@ addresses, needs no multi-megabyte dump and no slicing, and does not crash:
 
 ```bash
 perf report --stdio -q -g none \
-  --symbols='tsv_lang::doc::arena::DocArena::subtree_layout_fill' --sort=srcline
+  --symbols='_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill' --sort=srcline
 #   7.67%  arena.rs:2502   <- the Concat/Fill child loop's recursive call
 #   3.42%  arena.rs:2427   <- the `match &nodes[id.index()]` dispatch
 #   1.70%  arena.rs:2559
@@ -871,11 +878,14 @@ getting them wrong.
 
 The shipped CLI and N-API addon, and every native row the bench times, are profile-guided
 ([benchmarks.md §Fairness caveats](benchmarks.md#fairness-caveats), the PGO entry). The
-recipe — training on the snapshot's own collections, LLVM's cost-benefit inliner off in the
-profile-use build — rests on one measurement, recorded here because the bench no longer
-shows a plain native row to compare against:
+profile-use build also turns on LLVM's ext-TSP block placement, which postdates the
+measurement below. The rest of the recipe — training on the snapshot's own collections,
+LLVM's cost-benefit inliner off in the profile-use build — rests on one measurement,
+recorded here because the bench no longer shows a plain native row to compare against:
 
-**Measured 2026-11-05**, rustc 1.94.1, one machine (AMD Ryzen 7
+**Measured 2026-11-05 on rustc 1.94.1** — an older toolchain than the pin in
+`rust-toolchain.toml`, so the figures are that toolchain's reading of the recipe, not the
+current one's — one machine (AMD Ryzen 7
 5800X, `performance` governor, boost on, frequency unpinned), the machine's quiescence
 checked before and after (the instruction and task-clock spread of repeated pinned runs). Both binaries trained on the own collections and
 measured on the held-out third-party set; each PGO output graded byte-identical to the plain
@@ -1295,9 +1305,11 @@ doc — a caller can ask whether `format_string_literal` would change the quote 
 when it would not, emit the verbatim source literal with no allocation.
 `tsv_ts` does that (through the document-and-span form,
 `optimal_string_quote_in`, which answers the width question from the same pass);
-`tsv_css` never did, and its sites allocate a `String` per string literal.
-That is this section's shape exactly, and it is not a lever: `format_string_literal`
-runs **4,299 times a pass** on a 638-file CSS corpus and only **294 (6.8%)** preserve
+`tsv_css` never did: a declaration's string value and an attribute selector's value
+append the re-quoted literal into the text they are building (`format_string_literal_into`),
+and its remaining sites allocate a `String` per string literal.
+That is this section's shape exactly, and it is not a lever: the CSS re-quote
+(`format_string_literal` and its `_into` form) runs **4,299 times a pass** on a 638-file CSS corpus and only **294 (6.8%)** preserve
 the quote, because CSS sources are overwhelmingly double-quoted and tsv normalizes to
 single. The two consumers' *populations* differ, not just their spellings — so this
 section tells you where to look, and a census tells you whether to move.
@@ -1320,9 +1332,13 @@ siblings are paired (`/sys/devices/system/cpu/cpuN/topology/thread_siblings_list
 smaller one — no root needed. `available_parallelism()` reads `sched_getaffinity`, so tsv's own
 default worker count follows the mask; confirm that before trusting a sweep (under `-c 0,2` the
 default run should match `--jobs 2`). Score a candidate default by its **worst case across
-corpora**, not its best: the optimum width differs by repo shape — a large tree where discovery
-dominates wants fewer workers than a flat repo of the same file count, because the walk thread is
-then competing with them for cores.
+corpora**, not its best — the optimum width differs by repo shape — and by its CPU time and memory
+beside the wall: a wider pool can buy a little wall with a lot of both.
+
+**One directory listing order is one draw.** The pool claims files in the order the filesystem lists
+them, which is arbitrary, and reshuffling it moves an unchanged binary by several percent on some
+trees. A same-binary null in that one order cannot see it. Grade a change to discovery or claiming
+over many shuffled listings, the same shuffle in both arms.
 
 ### Before optimizing a scan, print what it finds
 
@@ -1801,7 +1817,7 @@ alike — looked comfortably fast.
 Retired user instructions are the primary verdict because they are supposed
 to be a property of the *code*: same binary, same input, same count. That holds
 only while nothing the program does depends on **where** it was loaded. One thing
-does — [`DocArena`'s `static_cache`](../crates/tsv_lang/src/doc/arena.rs), a
+does — [`DocArena`'s `static_cache`](../crates/tsv_lang/src/doc/arena/mod.rs), a
 direct-mapped table whose index is a multiplicative hash of a `&'static str`'s
 **runtime address** — and while it was small enough to collide, it made the whole
 format board non-deterministic:
@@ -1822,7 +1838,7 @@ format board non-deterministic:
 The table is now sized so the draw stops mattering (per-exec spread ~0.01%), and
 the hottest statics no longer reach it at all — the punctuation that is three
 quarters of a run's `text()` calls is a prelude at fixed ids, folded to a
-constant at its literal call sites (`PRELUDE` in `arena.rs`) — but the shape
+constant at its literal call sites (`PRELUDE` in `arena/prelude.rs`) — but the shape
 generalizes to any address-keyed cache, so the reading rules stand:
 
 - **A real effect moves min, max and mean together; a layout draw moves the
@@ -2347,7 +2363,7 @@ none. Tail bytes fell to **16,805**, and only **72** spans in a pass sit within
 eight bytes of a document's end, where no word is readable at all.
 
 - ⭐⭐⭐ **A measure that wants bytes should not be handed a `&str`.**
-  `Span::extract` is a `str` index, so it pays `is_char_boundary` at both ends —
+  `Span::text` is a `str` index, so it pays `is_char_boundary` at both ends —
   two loads and four compares, 16 instructions — for a question that reads
   `as_bytes()` immediately afterwards. Take the `&str` on the cold arm only. The
   boundary check is not lost: a **non-empty** span that splits a multi-byte

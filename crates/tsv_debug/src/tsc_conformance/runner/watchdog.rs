@@ -8,13 +8,13 @@ const WATCHDOG_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// The sweep's hang watchdog — the wall-clock half of the "watchdog
 /// independent of ported budgets" requirement. `catch_unwind` converts panics
-/// into per-test buckets, but a **hang** (a mis-ported budget at P3, a parser
+/// into per-test buckets, but a **hang** (a mis-ported budget, a parser
 /// loop) would otherwise freeze the gate silently. The worker heartbeats each
 /// test's name + start; a monitor thread checks ~1 Hz and, past
 /// [`WATCHDOG_LIMIT`], prints the offending test and exits the process (a hung
 /// thread cannot be killed safely — a loud named exit is the correct failure).
-/// The instruction-count half (budget-arithmetic cross-check) rides P3 with
-/// the budgets themselves.
+/// The instruction-count half (budget-arithmetic cross-check) comes with
+/// the ported budgets themselves.
 pub(super) struct TestWatchdog {
     /// `(current test relative_path, its start)`; `None` after `finish`.
     current: std::sync::Arc<std::sync::Mutex<Option<(String, Instant)>>>,

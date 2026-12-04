@@ -40,7 +40,9 @@ use crate::ast::{ArrowFunctionBody, CallExpression, Expression, ExpressionKind};
 use crate::printer::calls::{
     AssumedHugKind, AssumedParamHug, arrow_body_hugs_call_parens, is_memberish,
 };
-use crate::printer::expressions::functions::{flat_sole_param_literal, function_return_hug_break};
+use crate::printer::expressions::functions::{
+    flat_sole_param_literal, function_return_hug_break, nested_member_lines, sole_param_literal,
+};
 use crate::printer::{AssumedBreak, Printer, ShareTag};
 
 use smallvec::SmallVec;
@@ -940,13 +942,17 @@ fn build_long_chain_doc<'a>(
     // never consults them. Wired into a builder instead, the refusal is inert — the
     // flat authoring settles on the expanded chain while the broken authoring settles
     // on the hug, two tsv fixed points for one document where prettier has one.
-    let last_group_breaking_call = groups
+    let last_group_is_call = groups
         .last()
         .and_then(|g| g.nodes.last())
-        .is_some_and(ChainNode::is_call)
-        && on_line.last().is_some_and(|&doc| d.will_break(doc));
-    let force_expand_from_refusal = last_group_breaking_call
-        && other_calls_have_function_arguments(printer.view, first_groups, rest_groups);
+        .is_some_and(ChainNode::is_call);
+    // Asked of `on_line` here and again of the nested hug's refused printing below.
+    let refuses_hug = |on_line: &[DocId]| {
+        last_group_is_call
+            && on_line.last().is_some_and(|&doc| d.will_break(doc))
+            && other_calls_have_function_arguments(printer.view, first_groups, rest_groups)
+    };
+    let force_expand_from_refusal = refuses_hug(&on_line);
 
     // Build expanded variant
     let expanded = build_expanded_doc(groups, should_merge, printer);
@@ -989,8 +995,9 @@ fn build_long_chain_doc<'a>(
     // which prettier's second pass reads as own-line ([`build_arrow_comment_line_state`]).
     //
     // The last builder keys on the last call's TYPE argument rather than its value arguments:
-    // a hugged object or mapped type written flat, whose hug is the settled form from
-    // prettier's second pass when the type breaks for width ([`build_type_arg_hug_state`]).
+    // an object or mapped type written flat, hugged or on its own line in a broken `<…>`, whose
+    // expansion is the settled form from prettier's second pass when the type breaks for width
+    // ([`build_type_arg_hug_state`]).
     //
     // Ahead of the middle state, and alongside it rather than one of its alternatives: a
     // `function` last argument whose hug is measured only to its return type's `{`
@@ -1008,7 +1015,87 @@ fn build_long_chain_doc<'a>(
     states.extend(return_hug_state);
     states.extend(middle_state);
     states.push(expanded);
+
+    // A last call whose callback's sole parameter takes the nested shape
+    // ([`nested_hug_refusal`]): where the expanded chain's broken-out argument would break a
+    // nested type, the chain keeps the authored hug on the flat chain — gated on that member's
+    // line, right after `on_line`, which cannot fit there. Where that authored hug breaks the
+    // last group and an earlier call takes a function argument, the fourth force-expand
+    // condition above holds of it, so the gated state is the expanded chain instead, broken as
+    // the fallback would render it.
+    if let Some(refusal) = nested_hug_refusal(rest_groups, printer) {
+        let refused = printer.with_nested_hug_refused(refusal.literal, || {
+            let on_line: DocBuf = groups.iter().map(|g| print_group(g, printer)).collect();
+            if refuses_hug(&on_line) {
+                d.group_break(build_expanded_doc(groups, should_merge, printer))
+            } else {
+                d.concat(&on_line)
+            }
+        });
+        states.insert_many(
+            1,
+            refusal
+                .lines
+                .iter()
+                .map(|&line| d.gated_state(d.line_probe(2, line), refused)),
+        );
+    }
     d.conditional_group(&states)
+}
+
+/// A last call's callback whose sole parameter's object type takes the nested shape
+/// ([`SoleParamLiteral::nested`]) — `None` for any other — with the line of each member of
+/// that type holding a nested brace type ([`nested_member_lines`]), which the chain probes in
+/// the expanded chain's broken-out argument, three levels below the chain.
+///
+/// The shape's hug states print the literal flat, and the chain's `on_line` measures the call
+/// through the first of them, so where that flat hug overflows the chain expands. Its
+/// broken-out form is a fixed point only while it holds each nested type flat: where a
+/// member's line overflows there, the nested type breaks for width, the next pass reads that
+/// break as authored, the hug is refused around it, and the chain goes back flat around the
+/// broken-out argument — a form prettier does not settle on in one pass either. There the
+/// chain keeps the flat chain with the authored hug, while that fits — or the expanded chain,
+/// where the authored hug breaks the last group and an earlier call takes a function argument
+/// (the fourth force-expand condition, asked again of that hug).
+///
+/// [`SoleParamLiteral::nested`]: crate::printer::expressions::functions::SoleParamLiteral::nested
+fn nested_hug_refusal(
+    rest_groups: &[ChainGroup<'_>],
+    printer: &Printer<'_>,
+) -> Option<NestedHugRefusal> {
+    let call = rest_groups
+        .last()?
+        .nodes
+        .iter()
+        .rev()
+        .find_map(ChainNode::as_call_expression)?;
+    let args = printer.view.expr_list(call.arguments);
+    // The sites whose hug flattens the parameters: an arrow anywhere, a `function` as the last
+    // of several arguments (`calls::AssumedParamHug::build`).
+    let nested = |arg: &crate::ast::ExprId, flattens_params: bool| {
+        sole_param_literal(printer, printer.view.expr(*arg))
+            .filter(|sole| sole.nested && (sole.is_arrow || flattens_params))
+    };
+    let sole = match args {
+        [] => return None,
+        [.., last] => nested(last, args.len() > 1),
+    }
+    .or_else(|| match args {
+        [first, _] => nested(first, false),
+        _ => None,
+    })?;
+    Some(NestedHugRefusal {
+        literal: sole.literal,
+        lines: nested_member_lines(printer, sole.node),
+    })
+}
+
+/// [`nested_hug_refusal`]'s answer.
+struct NestedHugRefusal {
+    /// The literal's span start ([`Printer::nested_hug_refused`]).
+    literal: u32,
+    /// One line per member holding a nested brace type.
+    lines: SmallVec<[DocId; 2]>,
 }
 
 /// Build the state for a last call whose last of several arguments is a `function` callback
@@ -1027,9 +1114,8 @@ fn build_long_chain_doc<'a>(
 /// soft line would end the measurement ahead of the `{`, and the state would be admitted
 /// past the band where prettier breaks the chain.
 ///
-/// The argument printer decides whether the state exists, as for the assumed-hug state:
-/// this builder rebuilds the last group with the request set and keeps the state only when
-/// the printer consumed it.
+/// The argument printer decides whether the state exists, as for the assumed-hug state
+/// ([`print_group_with_hug_request`]).
 fn build_return_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1047,19 +1133,28 @@ fn build_return_hug_state<'a>(
     };
     function_return_hug_break(printer, printer.view.expr(*last))?;
     let (last_group, prefix) = rest_groups.split_last()?;
-    let outer = printer.force_assumed_param_hug.replace(Some((
-        printer.view.expr(*last).span.start,
-        AssumedHugKind::ReturnType,
-    )));
-    let last_doc = print_group(last_group, printer);
-    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
-    if !taken {
-        return None;
-    }
+    let last_doc =
+        print_group_with_hug_request(last_group, *last, AssumedHugKind::ReturnType, printer)?;
     let mut parts = build_groups_flat_docs(first_groups, printer);
     parts.extend(prefix.iter().map(|g| print_group(g, printer)));
     parts.push(last_doc);
     Some(d.concat(&parts))
+}
+
+/// `group` printed with the hug `kind` requested of its call's argument `arg`
+/// (`Printer::force_assumed_param_hug`), or `None` when the argument printer did not consume
+/// the request — it owns every refusal, so an unconsumed request means there is no hug.
+fn print_group_with_hug_request(
+    group: &ChainGroup<'_>,
+    arg: crate::ast::ExprId,
+    kind: AssumedHugKind,
+    printer: &Printer<'_>,
+) -> Option<DocId> {
+    let request = (printer.view.expr(arg).span.start, kind);
+    let outer = printer.force_assumed_param_hug.replace(Some(request));
+    let doc = print_group(group, printer);
+    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
+    taken.then_some(doc)
 }
 
 /// Build doc for chains ending with member access (e.g., `.length`).
@@ -1266,9 +1361,8 @@ fn build_flat_object_hug_state<'a>(
 /// lone, expand-last or expand-first hug opens.
 ///
 /// The argument printer decides whether the hug state exists (every refusal it asks), so
-/// this builder only asks for it: it rebuilds the last group with the request set and keeps
-/// the state only when the printer consumed it. The rebuild is cheap — every argument doc
-/// in it is a chain-share hit.
+/// this builder only asks for it ([`print_group_with_hug_request`]). The rebuild is cheap —
+/// every argument doc in it is a chain-share hit.
 fn build_assumed_param_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1292,15 +1386,7 @@ fn build_assumed_param_hug_state<'a>(
         _ => return None,
     };
     let (last, prefix) = rest_groups.split_last()?;
-    let outer = printer.force_assumed_param_hug.replace(Some((
-        printer.view.expr(arg).span.start,
-        AssumedHugKind::ParamLiteral,
-    )));
-    let last_doc = print_group(last, printer);
-    let taken = printer.force_assumed_param_hug.replace(outer).is_none();
-    if !taken {
-        return None;
-    }
+    let last_doc = print_group_with_hug_request(last, arg, AssumedHugKind::ParamLiteral, printer)?;
     let mut parts = build_groups_flat_docs(first_groups, printer);
     parts.extend(prefix.iter().map(|g| print_group(g, printer)));
     parts.push(d.group_break(last_doc));
@@ -1415,7 +1501,8 @@ fn build_arrow_comment_line_state<'a>(
 /// Build the gated hug state for a last group whose call's sole type argument is an object
 /// type or a mapped type that hugs its `<…>`, written flat — the member-chain type-argument
 /// hug convergence window (`docs/conformance_prettier_ts.md` §Member-chain type-argument hug
-/// convergence).
+/// convergence) — or whose type-argument list does not hug but holds one such brace type on
+/// a line of its own once the list breaks ([`Printer::nonhug_type_arg_break`]).
 ///
 /// Prettier's pass 1 reads the flat type literal whole in the chain's one-line measurement,
 /// overflows, and expands the chain, the literal breaking for width on the expanded chain's
@@ -1445,6 +1532,17 @@ fn build_arrow_comment_line_state<'a>(
 /// comment-bearing object argument — reaches this state like any other argument. Only the
 /// first call of the last group carrying type arguments is read: a later one
 /// (`f<{…}>(x)!<B>(y)`) prints after the `(` the probe measures to.
+///
+/// A list that does not hug (`{…}[]`, `Key, {…}`, `Partial<{…}>`) converges the same way,
+/// one line lower: prettier's pass 1 expands the chain and breaks the `<…>`, the brace type
+/// breaking for width on its own line inside it, and pass 2 reads that break as authored, so
+/// the `<…>` is broken, the one-line measurement ends at the `<`, and the chain collapses back
+/// to flat. The state is the same flat chain over the assumed break; its gate is that line —
+/// the argument flat, two levels below the chain, up to its end, its comma, or the `&` a
+/// longer intersection breaks at ([`Printer::nonhug_type_arg_line_doc`]). The `<…>` the
+/// assumed break leaves broken is a broken group up front
+/// ([`Printer::build_type_arguments_group_doc`]), so the state's own fit ends at the `<` as
+/// prettier's does.
 fn build_type_arg_hug_state<'a>(
     first_groups: &[ChainGroup<'a>],
     rest_groups: &[ChainGroup<'a>],
@@ -1469,7 +1567,16 @@ fn build_type_arg_hug_state<'a>(
                 }
                 _ => None,
             })?;
-    let assumed = printer.sole_type_arg_hug_break(type_args)?;
+    // The hugged brace type's line is the call's; a brace type in a list that does not hug
+    // has its own line inside the broken `<…>`.
+    let hug = printer.sole_type_arg_hug_break(type_args);
+    let (assumed, nonhug_index) = match hug {
+        Some(assumed) => (assumed, None),
+        None => {
+            let (assumed, i) = printer.nonhug_type_arg_break(type_args)?;
+            (assumed, Some(i))
+        }
+    };
     if other_calls_have_function_arguments(printer.view, first_groups, rest_groups) {
         return None;
     }
@@ -1486,7 +1593,11 @@ fn build_type_arg_hug_state<'a>(
         && !printer
             .find_char_outside_comments(type_args.span.end, span.end, b'(')
             .is_some_and(|paren| printer.has_comments_on_page_between(paren, span.end));
-    let probe = if bare_empty_list {
+    let probe = if let Some(i) = nonhug_index {
+        // The argument's own line in the expanded chain's broken `<…>`: two levels below the
+        // chain (one past the probe's own).
+        d.line_probe(1, printer.nonhug_type_arg_line_doc(type_args, i))
+    } else if bare_empty_list {
         last_flat
     } else {
         // The expanded chain's line up to the `(`: the group's nodes ahead of the call, flat,

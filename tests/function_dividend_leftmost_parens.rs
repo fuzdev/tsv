@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The pair a function or class expression takes before a `/`, at the positions and
 //! spellings its fixture does not carry.
 //!

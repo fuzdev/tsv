@@ -21,9 +21,9 @@ makes the direction itself visible: with the *preceding* specifier perturbed ins
 prettier keeps it frozen (prettier-stable) while tsv normalizes it and freezes the
 following specifier, landing on a third stable form.
 
-The forward direction is the consistent reading of the list rule — tsv honors a
-directive only where it **precedes** the node it names, the same reason a trailing
-directive is permanently inert. The leading (`{`→first-specifier) gap is not affected:
+The forward direction is the consistent reading of the list rule — in a member list a
+directive freezes only the member it **precedes**, the same reason one trailing a member
+is inert. The leading (`{`→first-specifier) gap is not affected:
 prettier's handler needs a preceding specifier, so there both tools freeze forward and
 the ordinary fixtures `imports/specifiers_prettier_ignore_member` and
 `exports/specifiers_prettier_ignore_member` match.

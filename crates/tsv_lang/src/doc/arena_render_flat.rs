@@ -347,7 +347,8 @@ impl FlatWalk<'_> {
     }
 
     /// Append a text and give up its width; `false` if it holds a newline or no longer
-    /// fits. The copy is the render loop's (`render_text`): short lengths as constants.
+    /// fits. The copy is the length switch `render_text` keeps for statics: short lengths
+    /// as constants.
     #[expect(clippy::inline_always)]
     #[inline(always)]
     fn text(&self, text: &DocText, out: &mut String, left: &mut isize) -> bool {
@@ -417,6 +418,10 @@ impl FlatWalk<'_> {
                 }
                 DocNode::Line(kind) => {
                     return match kind {
+                        #[expect(
+                            clippy::needless_bool,
+                            reason = "every refusal goes through `refuse!`, which names its reason"
+                        )]
                         LineKind::Normal if flat => {
                             *left -= 1;
                             out.push(' ');

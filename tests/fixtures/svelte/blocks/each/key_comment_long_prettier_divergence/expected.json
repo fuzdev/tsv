@@ -1,0 +1,3096 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 3472,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 81,
+				"data": " a block comment leading the key: flat at 100, opened with the key at 101 "
+			},
+			{
+				"type": "Text",
+				"start": 81,
+				"end": 82,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 82,
+				"end": 198,
+				"expression": {
+					"type": "Identifier",
+					"start": 89,
+					"end": 94,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 182,
+							"end": 184,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 184,
+							"end": 190,
+							"expression": {
+								"type": "Identifier",
+								"start": 185,
+								"end": 189,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 190,
+							"end": 191,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 98,
+					"end": 102
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 112,
+					"end": 180,
+					"left": {
+						"type": "MemberExpression",
+						"start": 112,
+						"end": 170,
+						"object": {
+							"type": "Identifier",
+							"start": 112,
+							"end": 116,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 117,
+							"end": 170,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 174,
+						"end": 180,
+						"object": {
+							"type": "Identifier",
+							"start": 174,
+							"end": 178,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 179,
+							"end": 180,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 104,
+							"end": 111
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 198,
+				"end": 200,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 200,
+				"end": 320,
+				"expression": {
+					"type": "Identifier",
+					"start": 207,
+					"end": 212,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 304,
+							"end": 306,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 306,
+							"end": 312,
+							"expression": {
+								"type": "Identifier",
+								"start": 307,
+								"end": 311,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 312,
+							"end": 313,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 216,
+					"end": 220
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 232,
+					"end": 301,
+					"left": {
+						"type": "MemberExpression",
+						"start": 232,
+						"end": 291,
+						"object": {
+							"type": "Identifier",
+							"start": 232,
+							"end": 236,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 237,
+							"end": 291,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 295,
+						"end": 301,
+						"object": {
+							"type": "Identifier",
+							"start": 295,
+							"end": 299,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 300,
+							"end": 301,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 224,
+							"end": 231
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 320,
+				"end": 322,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 322,
+				"end": 358,
+				"data": " a block comment trailing it "
+			},
+			{
+				"type": "Text",
+				"start": 358,
+				"end": 359,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 359,
+				"end": 479,
+				"expression": {
+					"type": "Identifier",
+					"start": 366,
+					"end": 371,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 463,
+							"end": 465,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 465,
+							"end": 471,
+							"expression": {
+								"type": "Identifier",
+								"start": 466,
+								"end": 470,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 471,
+							"end": 472,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 375,
+					"end": 379
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 383,
+					"end": 452,
+					"left": {
+						"type": "MemberExpression",
+						"start": 383,
+						"end": 442,
+						"object": {
+							"type": "Identifier",
+							"start": 383,
+							"end": 387,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 388,
+							"end": 442,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 446,
+						"end": 452,
+						"object": {
+							"type": "Identifier",
+							"start": 446,
+							"end": 450,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 451,
+							"end": 452,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 453,
+							"end": 460
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 479,
+				"end": 481,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 481,
+				"end": 526,
+				"data": " a block comment between its operands "
+			},
+			{
+				"type": "Text",
+				"start": 526,
+				"end": 527,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 527,
+				"end": 647,
+				"expression": {
+					"type": "Identifier",
+					"start": 534,
+					"end": 539,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 631,
+							"end": 633,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 633,
+							"end": 639,
+							"expression": {
+								"type": "Identifier",
+								"start": 634,
+								"end": 638,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 639,
+							"end": 640,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 543,
+					"end": 547
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 551,
+					"end": 628,
+					"left": {
+						"type": "MemberExpression",
+						"start": 551,
+						"end": 610,
+						"object": {
+							"type": "Identifier",
+							"start": 551,
+							"end": 555,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 556,
+							"end": 610,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 622,
+						"end": 628,
+						"object": {
+							"type": "Identifier",
+							"start": 622,
+							"end": 626,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 627,
+							"end": 628,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false,
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 614,
+								"end": 621
+							}
+						]
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 647,
+				"end": 649,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 649,
+				"end": 727,
+				"data": " a `//` after the `(` keeps that line; the operands sit flush below it "
+			},
+			{
+				"type": "Text",
+				"start": 727,
+				"end": 728,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 728,
+				"end": 884,
+				"expression": {
+					"type": "Identifier",
+					"start": 735,
+					"end": 740,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 868,
+							"end": 870,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 870,
+							"end": 876,
+							"expression": {
+								"type": "Identifier",
+								"start": 871,
+								"end": 875,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 876,
+							"end": 877,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 744,
+					"end": 748
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 756,
+					"end": 865,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 756,
+						"end": 827,
+						"left": {
+							"type": "MemberExpression",
+							"start": 756,
+							"end": 789,
+							"object": {
+								"type": "Identifier",
+								"start": 756,
+								"end": 760,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 761,
+								"end": 789,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"operator": "??",
+						"right": {
+							"type": "MemberExpression",
+							"start": 794,
+							"end": 827,
+							"object": {
+								"type": "Identifier",
+								"start": 794,
+								"end": 798,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 799,
+								"end": 827,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							"computed": false,
+							"optional": false
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 832,
+						"end": 865,
+						"object": {
+							"type": "Identifier",
+							"start": 832,
+							"end": 836,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 837,
+							"end": 865,
+							"name": "cccccccccccccccccccccccccccc"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 750,
+							"end": 754
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 884,
+				"end": 886,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 886,
+				"end": 917,
+				"data": " a `//` on its own line "
+			},
+			{
+				"type": "Text",
+				"start": 917,
+				"end": 918,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 918,
+				"end": 1076,
+				"expression": {
+					"type": "Identifier",
+					"start": 925,
+					"end": 930,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1060,
+							"end": 1062,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1062,
+							"end": 1068,
+							"expression": {
+								"type": "Identifier",
+								"start": 1063,
+								"end": 1067,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1068,
+							"end": 1069,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 934,
+					"end": 938
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 948,
+					"end": 1057,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 948,
+						"end": 1019,
+						"left": {
+							"type": "MemberExpression",
+							"start": 948,
+							"end": 981,
+							"object": {
+								"type": "Identifier",
+								"start": 948,
+								"end": 952,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 953,
+								"end": 981,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"operator": "??",
+						"right": {
+							"type": "MemberExpression",
+							"start": 986,
+							"end": 1019,
+							"object": {
+								"type": "Identifier",
+								"start": 986,
+								"end": 990,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 991,
+								"end": 1019,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							"computed": false,
+							"optional": false
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 1024,
+						"end": 1057,
+						"object": {
+							"type": "Identifier",
+							"start": 1024,
+							"end": 1028,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 1029,
+							"end": 1057,
+							"name": "cccccccccccccccccccccccccccc"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 942,
+							"end": 946
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1076,
+				"end": 1078,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1078,
+				"end": 1158,
+				"data": " a `//` after the key opens the parens at any width, a call key included "
+			},
+			{
+				"type": "Text",
+				"start": 1158,
+				"end": 1159,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1159,
+				"end": 1213,
+				"expression": {
+					"type": "Identifier",
+					"start": 1166,
+					"end": 1171,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1197,
+							"end": 1199,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1199,
+							"end": 1205,
+							"expression": {
+								"type": "Identifier",
+								"start": 1200,
+								"end": 1204,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1205,
+							"end": 1206,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1175,
+					"end": 1179
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 1183,
+					"end": 1189,
+					"object": {
+						"type": "Identifier",
+						"start": 1183,
+						"end": 1187,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 1188,
+						"end": 1189,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1190,
+							"end": 1194
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1213,
+				"end": 1215,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1215,
+				"end": 1372,
+				"expression": {
+					"type": "Identifier",
+					"start": 1222,
+					"end": 1227,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1356,
+							"end": 1358,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1358,
+							"end": 1364,
+							"expression": {
+								"type": "Identifier",
+								"start": 1359,
+								"end": 1363,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1364,
+							"end": 1365,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1231,
+					"end": 1235
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 1239,
+					"end": 1348,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 1239,
+						"end": 1310,
+						"left": {
+							"type": "MemberExpression",
+							"start": 1239,
+							"end": 1272,
+							"object": {
+								"type": "Identifier",
+								"start": 1239,
+								"end": 1243,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1244,
+								"end": 1272,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"operator": "??",
+						"right": {
+							"type": "MemberExpression",
+							"start": 1277,
+							"end": 1310,
+							"object": {
+								"type": "Identifier",
+								"start": 1277,
+								"end": 1281,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1282,
+								"end": 1310,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							"computed": false,
+							"optional": false
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 1315,
+						"end": 1348,
+						"object": {
+							"type": "Identifier",
+							"start": 1315,
+							"end": 1319,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 1320,
+							"end": 1348,
+							"name": "cccccccccccccccccccccccccccc"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1349,
+							"end": 1353
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1372,
+				"end": 1374,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1374,
+				"end": 1430,
+				"expression": {
+					"type": "Identifier",
+					"start": 1381,
+					"end": 1386,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1414,
+							"end": 1416,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1416,
+							"end": 1422,
+							"expression": {
+								"type": "Identifier",
+								"start": 1417,
+								"end": 1421,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1422,
+							"end": 1423,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1390,
+					"end": 1394
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1398,
+					"end": 1406,
+					"callee": {
+						"type": "Identifier",
+						"start": 1398,
+						"end": 1400,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1401,
+							"end": 1405,
+							"name": "item",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 1407,
+									"end": 1411
+								}
+							]
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1430,
+				"end": 1432,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1432,
+				"end": 1506,
+				"data": " a literal the author opened, and a call too long for its own line "
+			},
+			{
+				"type": "Text",
+				"start": 1506,
+				"end": 1507,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1507,
+				"end": 1566,
+				"expression": {
+					"type": "Identifier",
+					"start": 1514,
+					"end": 1519,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1550,
+							"end": 1552,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1552,
+							"end": 1558,
+							"expression": {
+								"type": "Identifier",
+								"start": 1553,
+								"end": 1557,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1558,
+							"end": 1559,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1523,
+					"end": 1527
+				},
+				"key": {
+					"type": "ObjectExpression",
+					"start": 1531,
+					"end": 1542,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1535,
+							"end": 1539,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1535,
+								"end": 1536,
+								"name": "a"
+							},
+							"value": {
+								"type": "Literal",
+								"start": 1538,
+								"end": 1539,
+								"value": 1,
+								"raw": "1"
+							},
+							"kind": "init"
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1543,
+							"end": 1547
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1566,
+				"end": 1568,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1568,
+				"end": 1624,
+				"expression": {
+					"type": "Identifier",
+					"start": 1575,
+					"end": 1580,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1608,
+							"end": 1610,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1610,
+							"end": 1616,
+							"expression": {
+								"type": "Identifier",
+								"start": 1611,
+								"end": 1615,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1616,
+							"end": 1617,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1584,
+					"end": 1588
+				},
+				"key": {
+					"type": "ArrayExpression",
+					"start": 1592,
+					"end": 1600,
+					"elements": [
+						{
+							"type": "MemberExpression",
+							"start": 1593,
+							"end": 1599,
+							"object": {
+								"type": "Identifier",
+								"start": 1593,
+								"end": 1597,
+								"name": "item"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1598,
+								"end": 1599,
+								"name": "a"
+							},
+							"computed": false,
+							"optional": false
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1601,
+							"end": 1605
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1624,
+				"end": 1626,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1626,
+				"end": 1787,
+				"expression": {
+					"type": "Identifier",
+					"start": 1633,
+					"end": 1638,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1771,
+							"end": 1773,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1773,
+							"end": 1779,
+							"expression": {
+								"type": "Identifier",
+								"start": 1774,
+								"end": 1778,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1779,
+							"end": 1780,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1642,
+					"end": 1646
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1650,
+					"end": 1763,
+					"callee": {
+						"type": "Identifier",
+						"start": 1650,
+						"end": 1652,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1656,
+							"end": 1688,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						{
+							"type": "Identifier",
+							"start": 1692,
+							"end": 1724,
+							"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						},
+						{
+							"type": "Identifier",
+							"start": 1728,
+							"end": 1760,
+							"name": "cccccccccccccccccccccccccccccccc"
+						}
+					],
+					"optional": false,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1764,
+							"end": 1768
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1787,
+				"end": 1789,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1789,
+				"end": 1854,
+				"data": " a `//` ahead of a call key, and one on either side of it "
+			},
+			{
+				"type": "Text",
+				"start": 1854,
+				"end": 1855,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1855,
+				"end": 1910,
+				"expression": {
+					"type": "Identifier",
+					"start": 1862,
+					"end": 1867,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1894,
+							"end": 1896,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1896,
+							"end": 1902,
+							"expression": {
+								"type": "Identifier",
+								"start": 1897,
+								"end": 1901,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1902,
+							"end": 1903,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1871,
+					"end": 1875
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1883,
+					"end": 1891,
+					"callee": {
+						"type": "Identifier",
+						"start": 1883,
+						"end": 1885,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1886,
+							"end": 1890,
+							"name": "item"
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1877,
+							"end": 1881
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1910,
+				"end": 1912,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1912,
+				"end": 1974,
+				"expression": {
+					"type": "Identifier",
+					"start": 1919,
+					"end": 1924,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1958,
+							"end": 1960,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1960,
+							"end": 1966,
+							"expression": {
+								"type": "Identifier",
+								"start": 1961,
+								"end": 1965,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1966,
+							"end": 1967,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1928,
+					"end": 1932
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 1941,
+					"end": 1949,
+					"callee": {
+						"type": "Identifier",
+						"start": 1941,
+						"end": 1943,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 1944,
+							"end": 1948,
+							"name": "item",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 1950,
+									"end": 1955
+								}
+							]
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 1934,
+							"end": 1939
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1974,
+				"end": 1976,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1976,
+				"end": 2047,
+				"data": " a block with the key on the line below it, a call key included "
+			},
+			{
+				"type": "Text",
+				"start": 2047,
+				"end": 2048,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2048,
+				"end": 2106,
+				"expression": {
+					"type": "Identifier",
+					"start": 2055,
+					"end": 2060,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2090,
+							"end": 2092,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2092,
+							"end": 2098,
+							"expression": {
+								"type": "Identifier",
+								"start": 2093,
+								"end": 2097,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2098,
+							"end": 2099,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2064,
+					"end": 2068
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 2081,
+					"end": 2087,
+					"object": {
+						"type": "Identifier",
+						"start": 2081,
+						"end": 2085,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 2086,
+						"end": 2087,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 2072,
+							"end": 2079
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2106,
+				"end": 2108,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2108,
+				"end": 2168,
+				"expression": {
+					"type": "Identifier",
+					"start": 2115,
+					"end": 2120,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2152,
+							"end": 2154,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2154,
+							"end": 2160,
+							"expression": {
+								"type": "Identifier",
+								"start": 2155,
+								"end": 2159,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2160,
+							"end": 2161,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2124,
+					"end": 2128
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 2141,
+					"end": 2149,
+					"callee": {
+						"type": "Identifier",
+						"start": 2141,
+						"end": 2143,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 2144,
+							"end": 2148,
+							"name": "item"
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 2132,
+							"end": 2139
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2168,
+				"end": 2170,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2170,
+				"end": 2261,
+				"data": " a block glued behind the `(` with the key below keeps the `(` line, as a `//` does "
+			},
+			{
+				"type": "Text",
+				"start": 2261,
+				"end": 2262,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2262,
+				"end": 2318,
+				"expression": {
+					"type": "Identifier",
+					"start": 2269,
+					"end": 2274,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2302,
+							"end": 2304,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2304,
+							"end": 2310,
+							"expression": {
+								"type": "Identifier",
+								"start": 2305,
+								"end": 2309,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2310,
+							"end": 2311,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2278,
+					"end": 2282
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 2293,
+					"end": 2299,
+					"object": {
+						"type": "Identifier",
+						"start": 2293,
+						"end": 2297,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 2298,
+						"end": 2299,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 2284,
+							"end": 2291
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2318,
+				"end": 2320,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2320,
+				"end": 2378,
+				"expression": {
+					"type": "Identifier",
+					"start": 2327,
+					"end": 2332,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2362,
+							"end": 2364,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2364,
+							"end": 2370,
+							"expression": {
+								"type": "Identifier",
+								"start": 2365,
+								"end": 2369,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2370,
+							"end": 2371,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2336,
+					"end": 2340
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 2351,
+					"end": 2359,
+					"callee": {
+						"type": "Identifier",
+						"start": 2351,
+						"end": 2353,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 2354,
+							"end": 2358,
+							"name": "item"
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 2342,
+							"end": 2349
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2378,
+				"end": 2380,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2380,
+				"end": 2422,
+				"data": " a multi-line block on either side "
+			},
+			{
+				"type": "Text",
+				"start": 2422,
+				"end": 2423,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2423,
+				"end": 2486,
+				"expression": {
+					"type": "Identifier",
+					"start": 2430,
+					"end": 2435,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2470,
+							"end": 2472,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2472,
+							"end": 2478,
+							"expression": {
+								"type": "Identifier",
+								"start": 2473,
+								"end": 2477,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2478,
+							"end": 2479,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2439,
+					"end": 2443
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 2461,
+					"end": 2467,
+					"object": {
+						"type": "Identifier",
+						"start": 2461,
+						"end": 2465,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 2466,
+						"end": 2467,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": "\n * c\n ",
+							"start": 2447,
+							"end": 2460
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2486,
+				"end": 2488,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2488,
+				"end": 2553,
+				"expression": {
+					"type": "Identifier",
+					"start": 2495,
+					"end": 2500,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2537,
+							"end": 2539,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2539,
+							"end": 2545,
+							"expression": {
+								"type": "Identifier",
+								"start": 2540,
+								"end": 2544,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2545,
+							"end": 2546,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2504,
+					"end": 2508
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 2526,
+					"end": 2534,
+					"callee": {
+						"type": "Identifier",
+						"start": 2526,
+						"end": 2528,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 2529,
+							"end": 2533,
+							"name": "item"
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": "\n * c\n ",
+							"start": 2512,
+							"end": 2525
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2553,
+				"end": 2555,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2555,
+				"end": 2620,
+				"expression": {
+					"type": "Identifier",
+					"start": 2562,
+					"end": 2567,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2604,
+							"end": 2606,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2606,
+							"end": 2612,
+							"expression": {
+								"type": "Identifier",
+								"start": 2607,
+								"end": 2611,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2612,
+							"end": 2613,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2571,
+					"end": 2575
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 2579,
+					"end": 2587,
+					"callee": {
+						"type": "Identifier",
+						"start": 2579,
+						"end": 2581,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 2582,
+							"end": 2586,
+							"name": "item",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": "\n * c\n ",
+									"start": 2588,
+									"end": 2601
+								}
+							]
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2620,
+				"end": 2622,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2622,
+				"end": 2685,
+				"data": " control: a single-line block leaves a call key its hug "
+			},
+			{
+				"type": "Text",
+				"start": 2685,
+				"end": 2686,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2686,
+				"end": 2818,
+				"expression": {
+					"type": "Identifier",
+					"start": 2693,
+					"end": 2698,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2802,
+							"end": 2804,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2804,
+							"end": 2810,
+							"expression": {
+								"type": "Identifier",
+								"start": 2805,
+								"end": 2809,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2810,
+							"end": 2811,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2702,
+					"end": 2706
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 2717,
+					"end": 2791,
+					"callee": {
+						"type": "Identifier",
+						"start": 2717,
+						"end": 2719,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "Identifier",
+							"start": 2722,
+							"end": 2754,
+							"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						{
+							"type": "Identifier",
+							"start": 2757,
+							"end": 2789,
+							"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						}
+					],
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c1 ",
+							"start": 2708,
+							"end": 2716
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c2 ",
+							"start": 2792,
+							"end": 2800
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2818,
+				"end": 2820,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2820,
+				"end": 2856,
+				"data": " a `//` between the operands "
+			},
+			{
+				"type": "Text",
+				"start": 2856,
+				"end": 2857,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2857,
+				"end": 2922,
+				"expression": {
+					"type": "Identifier",
+					"start": 2864,
+					"end": 2869,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2906,
+							"end": 2908,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2908,
+							"end": 2914,
+							"expression": {
+								"type": "Identifier",
+								"start": 2909,
+								"end": 2913,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2914,
+							"end": 2915,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 2873,
+					"end": 2877
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 2881,
+					"end": 2903,
+					"left": {
+						"type": "MemberExpression",
+						"start": 2881,
+						"end": 2887,
+						"object": {
+							"type": "Identifier",
+							"start": 2881,
+							"end": 2885,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2886,
+							"end": 2887,
+							"name": "a"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 2897,
+						"end": 2903,
+						"object": {
+							"type": "Identifier",
+							"start": 2897,
+							"end": 2901,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 2902,
+							"end": 2903,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false,
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c",
+								"start": 2891,
+								"end": 2895
+							}
+						]
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2922,
+				"end": 2924,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2924,
+				"end": 2986,
+				"data": " a `//` inside a redundant pair flushes inside the key "
+			},
+			{
+				"type": "Text",
+				"start": 2986,
+				"end": 2987,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 2987,
+				"end": 3051,
+				"expression": {
+					"type": "Identifier",
+					"start": 2994,
+					"end": 2999,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3035,
+							"end": 3037,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3037,
+							"end": 3043,
+							"expression": {
+								"type": "Identifier",
+								"start": 3038,
+								"end": 3042,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3043,
+							"end": 3044,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 3003,
+					"end": 3007
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 3011,
+					"end": 3027,
+					"left": {
+						"type": "MemberExpression",
+						"start": 3011,
+						"end": 3017,
+						"object": {
+							"type": "Identifier",
+							"start": 3011,
+							"end": 3015,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3016,
+							"end": 3017,
+							"name": "a"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "||",
+					"right": {
+						"type": "MemberExpression",
+						"start": 3021,
+						"end": 3027,
+						"object": {
+							"type": "Identifier",
+							"start": 3021,
+							"end": 3025,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3026,
+							"end": 3027,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 3028,
+							"end": 3032
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3051,
+				"end": 3053,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3053,
+				"end": 3075,
+				"data": " a run of `//` "
+			},
+			{
+				"type": "Text",
+				"start": 3075,
+				"end": 3076,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3076,
+				"end": 3138,
+				"expression": {
+					"type": "Identifier",
+					"start": 3083,
+					"end": 3088,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3122,
+							"end": 3124,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3124,
+							"end": 3130,
+							"expression": {
+								"type": "Identifier",
+								"start": 3125,
+								"end": 3129,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3130,
+							"end": 3131,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 3092,
+					"end": 3096
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 3100,
+					"end": 3106,
+					"object": {
+						"type": "Identifier",
+						"start": 3100,
+						"end": 3104,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 3105,
+						"end": 3106,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 3107,
+							"end": 3112
+						},
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 3114,
+							"end": 3119
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3138,
+				"end": 3140,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3140,
+				"end": 3233,
+				"data": " behind a glued tag at the root the head may not wrap, and only the comment breaks it "
+			},
+			{
+				"type": "Text",
+				"start": 3233,
+				"end": 3234,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 3234,
+				"end": 3237,
+				"expression": {
+					"type": "Identifier",
+					"start": 3235,
+					"end": 3236,
+					"name": "a"
+				}
+			},
+			{
+				"type": "EachBlock",
+				"start": 3237,
+				"end": 3289,
+				"expression": {
+					"type": "Identifier",
+					"start": 3244,
+					"end": 3249,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3273,
+							"end": 3275,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3275,
+							"end": 3281,
+							"expression": {
+								"type": "Identifier",
+								"start": 3276,
+								"end": 3280,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3281,
+							"end": 3282,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 3253,
+					"end": 3257
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 3259,
+					"end": 3265,
+					"object": {
+						"type": "Identifier",
+						"start": 3259,
+						"end": 3263,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 3264,
+						"end": 3265,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 3266,
+							"end": 3270
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3289,
+				"end": 3291,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 3291,
+				"end": 3294,
+				"expression": {
+					"type": "Identifier",
+					"start": 3292,
+					"end": 3293,
+					"name": "a"
+				}
+			},
+			{
+				"type": "EachBlock",
+				"start": 3294,
+				"end": 3347,
+				"expression": {
+					"type": "Identifier",
+					"start": 3301,
+					"end": 3306,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3331,
+							"end": 3333,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3333,
+							"end": 3339,
+							"expression": {
+								"type": "Identifier",
+								"start": 3334,
+								"end": 3338,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3339,
+							"end": 3340,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 3310,
+					"end": 3314
+				},
+				"key": {
+					"type": "MemberExpression",
+					"start": 3322,
+					"end": 3328,
+					"object": {
+						"type": "Identifier",
+						"start": 3322,
+						"end": 3326,
+						"name": "item"
+					},
+					"property": {
+						"type": "Identifier",
+						"start": 3327,
+						"end": 3328,
+						"name": "a"
+					},
+					"computed": false,
+					"optional": false,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 3316,
+							"end": 3320
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3347,
+				"end": 3349,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3349,
+				"end": 3389,
+				"data": " a frozen key keeps its own line "
+			},
+			{
+				"type": "Text",
+				"start": 3389,
+				"end": 3390,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 3390,
+				"end": 3471,
+				"expression": {
+					"type": "Identifier",
+					"start": 3397,
+					"end": 3402,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3455,
+							"end": 3457,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 3457,
+							"end": 3463,
+							"expression": {
+								"type": "Identifier",
+								"start": 3458,
+								"end": 3462,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3463,
+							"end": 3464,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 3406,
+					"end": 3410
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 3434,
+					"end": 3452,
+					"left": {
+						"type": "MemberExpression",
+						"start": 3434,
+						"end": 3440,
+						"object": {
+							"type": "Identifier",
+							"start": 3434,
+							"end": 3438,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3439,
+							"end": 3440,
+							"name": "a"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"operator": "??",
+					"right": {
+						"type": "MemberExpression",
+						"start": 3446,
+						"end": 3452,
+						"object": {
+							"type": "Identifier",
+							"start": 3446,
+							"end": 3450,
+							"name": "item"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 3451,
+							"end": 3452,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 3414,
+							"end": 3432
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 104,
+			"end": 111
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 224,
+			"end": 231
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 453,
+			"end": 460
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 614,
+			"end": 621
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 750,
+			"end": 754
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 942,
+			"end": 946
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1190,
+			"end": 1194
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1349,
+			"end": 1353
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1407,
+			"end": 1411
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1543,
+			"end": 1547
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1601,
+			"end": 1605
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1764,
+			"end": 1768
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1877,
+			"end": 1881
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1934,
+			"end": 1939
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1950,
+			"end": 1955
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2072,
+			"end": 2079
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2132,
+			"end": 2139
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2284,
+			"end": 2291
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2342,
+			"end": 2349
+		},
+		{
+			"type": "Block",
+			"value": "\n * c\n ",
+			"start": 2447,
+			"end": 2460
+		},
+		{
+			"type": "Block",
+			"value": "\n * c\n ",
+			"start": 2512,
+			"end": 2525
+		},
+		{
+			"type": "Block",
+			"value": "\n * c\n ",
+			"start": 2588,
+			"end": 2601
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 2708,
+			"end": 2716
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 2792,
+			"end": 2800
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2891,
+			"end": 2895
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3028,
+			"end": 3032
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 3107,
+			"end": 3112
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 3114,
+			"end": 3119
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3266,
+			"end": 3270
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3316,
+			"end": 3320
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 3414,
+			"end": 3432
+		}
+	]
+}

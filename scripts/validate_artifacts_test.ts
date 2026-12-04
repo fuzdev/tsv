@@ -5,7 +5,8 @@
  * which dates each npm staging by the shared staged-package checks, refuses a stale or missing
  * artifact, and only warns under `stale_ok`; and a deno-target bundle, the bench's alone, never
  * read; and each bundle's SIMD census, a bundle without a `v128` local or one that doesn't parse
- * failed.
+ * failed; and the ASCII rule over each package's declared scripts, a non-ASCII character or a
+ * declared script the staging lacks failed.
  */
 
 import { deepStrictEqual, strictEqual } from 'node:assert';
@@ -175,7 +176,11 @@ const FULL_OUT = [
 	'  PASS: parse/npm — NOTICE is crates/tsv_html/NOTICE verbatim',
 	'  PASS: all/npm — package.json files declares NOTICE',
 	'  PASS: all/npm — NOTICE is crates/tsv_html/NOTICE verbatim',
-	'\n=== Artifact validation: 14 passed, 0 failed, 0 skipped ==='
+	'\n=== ASCII scripts ===',
+	'  PASS: format/npm: 1 script(s), all ASCII',
+	'  PASS: parse/npm: 1 script(s), all ASCII',
+	'  PASS: all/npm: 1 script(s), all ASCII',
+	'\n=== Artifact validation: 17 passed, 0 failed, 0 skipped ==='
 ];
 
 test('a fresh, fully built checkout passes every check and prints each one', async () => {
@@ -258,7 +263,7 @@ test('a bundle without a v128 local fails naming the override, one that is not w
 			'  FAIL: all/npm: SIMD census threw: Error: wasm: not a version-1 WebAssembly module'
 		]
 	);
-	strictEqual(out.at(-1), '\n=== Artifact validation: 12 passed, 2 failed, 0 skipped ===');
+	strictEqual(out.at(-1), '\n=== Artifact validation: 15 passed, 2 failed, 0 skipped ===');
 });
 
 test('a package whose NOTICE is missing, differs, or is undeclared fails that check', async () => {
@@ -278,7 +283,39 @@ test('a package whose NOTICE is missing, differs, or is undeclared fails that ch
 			'  FAIL: all/npm — package.json files declares NOTICE returned wrong output'
 		]
 	);
-	strictEqual(out.at(-1), '\n=== Artifact validation: 11 passed, 3 failed, 0 skipped ===');
+	strictEqual(out.at(-1), '\n=== Artifact validation: 14 passed, 3 failed, 0 skipped ===');
+});
+
+test('a shipped script outside ASCII fails naming each site, and an undeclared one is not read', async () => {
+	await using root = await make_checkout();
+	// the glue, declared, with a comment's em dash and a literal's ellipsis
+	await root.write(
+		`${npm_dir('parse')}/tsv_wasm.js`,
+		"// one \u2014 two\nconst a = 1;\nx('\u2026');\n"
+	);
+	await root.write(
+		`${npm_dir('parse')}/package.json`,
+		JSON.stringify({ files: ['tsv_wasm.js', 'index.d.ts', THIRD_PARTY_NOTICE.published] })
+	);
+	await touch(root, `${npm_dir('parse')}/package.json`, T_BUILT);
+	// a declared script the staging lacks
+	await root.write(
+		`${npm_dir('all')}/package.json`,
+		JSON.stringify({ files: ['index.js', 'gone.cjs', THIRD_PARTY_NOTICE.published] })
+	);
+	await touch(root, `${npm_dir('all')}/package.json`, T_BUILT);
+	// a stray script no manifest declares ships nowhere, so it is not graded
+	await root.write(`${npm_dir('format')}/stray.js`, '// \u2014\n');
+	const { code, out, err } = await run(sized(root.readonly()));
+	strictEqual(code, 1);
+	deepStrictEqual(err, []);
+	deepStrictEqual(
+		out.filter((line) => line.startsWith('  FAIL')),
+		[
+			`  FAIL: parse/npm: 2 non-ASCII character(s)\n    ${npm_dir('parse')}/tsv_wasm.js:1:8: U+2014 '\u2014' is not ASCII (respell a comment in ASCII; in a literal, escape it: \\u2014)\n    ${npm_dir('parse')}/tsv_wasm.js:3:4: U+2026 '\u2026' is not ASCII (respell a comment in ASCII; in a literal, escape it: \\u2026)`,
+			`  FAIL: all/npm: declared but not staged: ${npm_dir('all')}/gone.cjs`
+		]
+	);
 });
 
 test('an unbuilt variant is skipped, and its deltas with it', async () => {
@@ -293,17 +330,18 @@ test('an unbuilt variant is skipped, and its deltas with it', async () => {
 		[
 			'  SKIP: parse/npm — not built',
 			'  SKIP: parse/npm SIMD — not built',
-			'  SKIP: parse/npm NOTICE — not built'
+			'  SKIP: parse/npm NOTICE — not built',
+			'  SKIP: parse/npm ASCII — not built'
 		]
 	);
-	strictEqual(out.at(-1), '\n=== Artifact validation: 9 passed, 0 failed, 3 skipped ===');
+	strictEqual(out.at(-1), '\n=== Artifact validation: 11 passed, 0 failed, 4 skipped ===');
 });
 
 test('nothing built fails, saying so on stderr', async () => {
 	await using root = await make_checkout([]);
 	const { code, out, err } = await run(sized(root.readonly()));
 	strictEqual(code, 1);
-	strictEqual(out.at(-1), '\n=== Artifact validation: 0 passed, 0 failed, 9 skipped ===');
+	strictEqual(out.at(-1), '\n=== Artifact validation: 0 passed, 0 failed, 12 skipped ===');
 	deepStrictEqual(err, [
 		'FAIL: no artifacts found to validate — run `npm run build:npm:format` etc. first'
 	]);
@@ -418,7 +456,9 @@ test('an npm staging holding its bundle without its manifest fails, whatever els
 			'\n=== WASM SIMD ===',
 			'\n=== Third-party notice ===',
 			'  FAIL: all/npm — package.json files declares NOTICE returned wrong output',
-			'\n=== Artifact validation: 13 passed, 1 failed, 0 skipped ==='
+			'\n=== ASCII scripts ===',
+			'  FAIL: all/npm: ASCII scripts — no package.json declares them',
+			'\n=== Artifact validation: 15 passed, 2 failed, 0 skipped ==='
 		]
 	);
 });
@@ -431,14 +471,18 @@ test('a staged manifest that does not parse fails its check, and the run grades 
 	strictEqual(code, 1);
 	deepStrictEqual(err, []);
 	const failed = out.filter((line) => line.startsWith('  FAIL'));
-	strictEqual(failed.length, 1);
+	strictEqual(failed.length, 2);
 	strictEqual(
 		failed[0]!.startsWith(
 			'  FAIL: parse/npm — package.json files declares NOTICE threw: SyntaxError'
 		),
 		true
 	);
-	strictEqual(out.at(-1), '\n=== Artifact validation: 13 passed, 1 failed, 0 skipped ===');
+	strictEqual(
+		failed[1]!.startsWith('  FAIL: parse/npm: ASCII scripts — package.json threw: SyntaxError'),
+		true
+	);
+	strictEqual(out.at(-1), '\n=== Artifact validation: 15 passed, 2 failed, 0 skipped ===');
 });
 
 test('a staged file the checks name that is missing is fatal under `stale_ok` too', async () => {

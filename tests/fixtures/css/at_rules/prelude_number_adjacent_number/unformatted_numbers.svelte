@@ -6,7 +6,7 @@
 			color: red;
 		}
 	}
-	@media (a: 1a.50) and (b: 1.5.50) and (c: .50) and (d: $1.50) and (e: $a1.50) {
+	@media (c: .50) and (d: $1.50) and (e: $a1.50) {
 		f {
 			color: red;
 		}

@@ -16,7 +16,7 @@
  * Also re-arms the CLI binaries' executable bit: actions/upload-artifact does
  * not preserve file modes (every downloaded file arrives 644), npm packs the
  * on-disk mode into the tarball, and npm only chmods `bin` entries at install
- * (the loader's bin.js — the platform binary is not a bin entry). Without the
+ * (the loader's bin.cjs — the platform binary is not a bin entry). Without the
  * chmod every published posix platform would EACCES on `npx tsv`. That mode is
  * the only write, and it lands beneath `crates/tsv_napi/pkg/` or not at all.
  *

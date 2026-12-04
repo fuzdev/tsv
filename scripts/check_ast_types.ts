@@ -32,7 +32,10 @@
  * `parseCss`), so this arm grades the `.d.ts` against the ORACLE, not against tsv's opinion
  * of itself; and its inputs are the whole corpus rather than a sample list, so a shape no one
  * thought to curate is still graded. `expected_ours.json` takes precedence where a fixture
- * declares a parser divergence — there tsv's wire is the contract.
+ * declares a parser divergence — there tsv's wire is the contract. Every file is read in tsv's
+ * module dialect first (`normalize_oracle_dialect`): the oracles spell the import/export nodes
+ * two ways, the `.d.ts` types the one full ESTree shape tsv emits, and a raw oracle file would
+ * fail it on keys that are no difference.
  *
  * Arms A and C share one generated file and one `tsc` invocation (`tsconfig.ast_types.json`:
  * strict, no ambient types, the file and the `.d.ts` it imports alone).
@@ -54,6 +57,7 @@
 import type { FsDir, FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 
+import { normalize_oracle_dialect } from '../benches/js/lib/oracle_dialect.ts';
 import { AST_SCHEMA_PATH, type AstSchema, is_alias, parse_ast_schema } from './ast_schema.ts';
 
 /** What `run_check_ast_types` reaches. */
@@ -484,7 +488,12 @@ async function collect_fixture_wires(
 				const text = await checkout.read_text(path);
 				// A no-oracle marker payload (`{"error": …}`) types nothing.
 				if (!/^\s*\{\s*"error"/.test(text)) {
-					const { slots, types } = wire_field_slots(JSON.parse(text), data);
+					// An oracle file is read in tsv's module dialect (`oracle_dialect.ts`): the
+					// `.d.ts` types tsv's one import/export shape, not the oracles' two.
+					const { slots, types } = wire_field_slots(
+						normalize_oracle_dialect(JSON.parse(text)),
+						data
+					);
 					out.push({ path, root, bytes: text.length, types, positions: slots });
 				}
 			}
@@ -634,7 +643,9 @@ export async function run_check_ast_types(deps: CheckAstTypesDeps): Promise<numb
 	for (const [i, w] of selected.entries()) {
 		// Re-serialize compactly: the committed files are tab-indented, which is ~2x the bytes for
 		// `tsc` to tokenize and buys nothing here.
-		const compact = JSON.stringify(JSON.parse(await deps.checkout.read_text(w.path)));
+		const compact = JSON.stringify(
+			normalize_oracle_dialect(JSON.parse(await deps.checkout.read_text(w.path)))
+		);
 		body.push(`// ${w.path}\nconst _cover_${i}: ${w.root} = ${compact};\n`);
 	}
 

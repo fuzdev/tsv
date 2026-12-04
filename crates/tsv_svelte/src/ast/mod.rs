@@ -2,9 +2,11 @@
 //
 // - convert: emits the public JSON-compatible wire format (matches Svelte
 //   parser output) directly from this AST via the writer
+// - options: what a `<svelte:options>` attribute's value means (Svelte's `read_options`)
 
 #[cfg(feature = "json")]
 pub(crate) mod convert;
+pub(crate) mod options;
 mod stores;
 mod view;
 
@@ -17,7 +19,7 @@ mod view;
 // ## Storage
 //
 // A document's tree lives in its stores (`SvelteStores`, `stores.rs`), held beside it in a
-// `ParsedRoot`. The template's lists are runs (`Run<FragmentNode>`, `Run<AttributeNode>`,
+// `ParsedSvelte`. The template's lists are runs (`Run<FragmentNode>`, `Run<AttributeNode>`,
 // `Run<AttributeValue>`, a directive's `Run<Span>` modifiers, the wire's
 // `Run<SnippetWireParameters>`) over the stores of the own half, and the one string it keeps
 // as text of its own (`SnippetBlock::type_params_raw`) a `PoolText<SvelteText>` in that half's
@@ -33,23 +35,22 @@ use tsv_lang::store::PoolText;
 
 pub(crate) use stores::SvelteOwn;
 pub(crate) use stores::with_one_shot_stores;
-pub use stores::{
-    SvelteStores, SvelteText, WarmStores, park_stores, parked_own_capacity, take_stores,
-    with_stores,
-};
-use tsv_css::ast::{CssParsedRef, CssStyleSheet, CssView};
+pub use stores::{SvelteStores, SvelteText, WarmStores, park_stores, take_stores, with_stores};
+use tsv_css::ast::{CssStyleSheet, CssView, ParsedCssRef};
 pub use tsv_lang::{Comment, Span};
 use tsv_ts::ast::{
     AstView, ExprId, Expression, Program, Run, TSTypeParameterDeclaration, VariableDeclaration,
 };
 pub use view::SvelteView;
 
+use crate::whitespace::is_collapsible_ws;
+
 /// A parsed Svelte document and the stores its handles index.
 ///
 /// Derefs to the [`Root`] for the tree's own fields. A reading entry point takes `&parsed`,
 /// which is also where it gets the view the tree's edges resolve through.
 #[derive(Debug)]
-pub struct ParsedRoot {
+pub struct ParsedSvelte {
     /// The tree.
     pub root: Root,
     /// The stores the tree's handles index: the own half the template's lists and strings,
@@ -61,7 +62,7 @@ pub struct ParsedRoot {
 /// A document as a reading entry point takes it: the tree and the view its lists and edges
 /// resolve through.
 #[derive(Clone, Copy)]
-pub struct ParsedRootRef<'a> {
+pub struct ParsedSvelteRef<'a> {
     /// The tree.
     pub root: &'a Root,
     /// The view over the stores the tree's handles index, and through it the views of the
@@ -69,17 +70,17 @@ pub struct ParsedRootRef<'a> {
     pub view: SvelteView<'a>,
 }
 
-impl<'a> From<&'a ParsedRoot> for ParsedRootRef<'a> {
+impl<'a> From<&'a ParsedSvelte> for ParsedSvelteRef<'a> {
     #[inline]
-    fn from(parsed: &'a ParsedRoot) -> Self {
-        ParsedRootRef {
+    fn from(parsed: &'a ParsedSvelte) -> Self {
+        ParsedSvelteRef {
             root: &parsed.root,
             view: parsed.view(),
         }
     }
 }
 
-impl std::ops::Deref for ParsedRoot {
+impl std::ops::Deref for ParsedSvelte {
     type Target = Root;
 
     fn deref(&self) -> &Root {
@@ -207,7 +208,7 @@ impl HtmlComment {
     /// Content between `<!--` and `-->` — a sub-slice of `source`, no allocation.
     /// `source` must be the host document the spans were recorded against.
     pub fn content<'s>(&self, source: &'s str) -> &'s str {
-        self.content_span.extract(source)
+        self.content_span.text(source)
     }
 }
 
@@ -235,7 +236,7 @@ pub struct EachBlock {
     pub expression: ExprId,
     pub context: Option<ExprId>, // Pattern (identifier or destructuring), None if no `as`
     /// The `, index` binding's name — a bare identifier, so a **verbatim** source slice,
-    /// recovered via `span.extract(source)`.
+    /// recovered via `span.text(source)`.
     pub index: Option<Span>,
     pub key: Option<EachKey>,
     pub body: Fragment,
@@ -415,12 +416,12 @@ pub struct AttachTag {
 pub struct OnDirective {
     /// Span of the directive name only (e.g. "click"). A **verbatim** source slice —
     /// HTML/Svelte attribute names are never entity-decoded — recovered via
-    /// `name_span.extract(source)`. Distinct from `head_span` below, which is the whole
+    /// `name_span.text(source)`. Distinct from `head_span` below, which is the whole
     /// directive head token ("on:click|preventDefault", prefix + name + modifiers).
     pub name_span: Span,
     pub expression: Option<ExprId>, // Handler function
     /// One span per `|modifier` after the name (`preventDefault`, `stopPropagation`, …), each a
-    /// **verbatim** source slice like `name_span`, recovered via `span.extract(source)`. The
+    /// **verbatim** source slice like `name_span`, recovered via `span.text(source)`. The
     /// `|` separators are not part of any span; an empty modifier (`on:click|`) is an empty span.
     pub modifiers: Run<Span>,
     pub span: Span,
@@ -996,7 +997,8 @@ impl FragmentNode {
     /// A `{#snippet}` belongs here on both counts: it declares a binding (the snippet name) and
     /// renders nothing where it is written — `<C>docs{#snippet icon()}…{/snippet}</C>` compiles
     /// byte-identically with the snippet broken onto its own line
-    /// (`../test-svelte-prettier-whitespace/hoisted-tags.md` carries the full oracle matrix).
+    /// ([conformance_prettier_svelte.md §Scope: every fragment in the language](../../../../docs/conformance_prettier_svelte.md#scope-every-fragment-in-the-language)
+    /// carries the rule and its fixtures).
     ///
     /// ⚠️ `{@debug}` is hoisted alike but is **not** a declaration: it is a transient debugging
     /// aid, so it keeps the edge *trim* the hoist also licenses rather than a line of its own.
@@ -1312,10 +1314,11 @@ impl TagFacts {
     /// `crate::html::collapses_child_whitespace` — a whitespace-collapsing container (`<table>`,
     /// `<select>`, …) whose inter-sibling whitespace the compiler removes entirely.
     const WS_COLLAPSING: u16 = 1 << 10;
-    /// `crate::html::is_line_break_element` (`<br>` alone — the element that IS a rendered line
-    /// break). Deliberately narrower than [`VOID`](Self::VOID): the other void elements render
-    /// inline, so a `<img>`/`<input>`/`<wbr>` flows where a `<br>` owns its line.
-    const LINE_BREAK: u16 = 1 << 11;
+    /// `crate::html::is_line_holding_element` (`<br>`, which IS a rendered line break, and
+    /// `<source>` / `<track>`, which render nothing). Deliberately narrower than
+    /// [`VOID`](Self::VOID): the other void elements render inline, so a
+    /// `<img>`/`<input>`/`<wbr>` flows where a `<br>` owns its line.
+    const HOLDS_LINE: u16 = 1 << 11;
 
     /// [`TagFacts::compute`] for `tag_name`, a slice of `source`, answered from a per-thread memo
     /// when the name was seen before.
@@ -1391,8 +1394,8 @@ impl TagFacts {
         if tag_name.starts_with('!') {
             bits |= Self::DECLARATION;
         }
-        if crate::html::is_line_break_element(tag_name) {
-            bits |= Self::LINE_BREAK;
+        if crate::html::is_line_holding_element(tag_name) {
+            bits |= Self::HOLDS_LINE;
         }
         Self(bits)
     }
@@ -1442,8 +1445,8 @@ impl TagFacts {
     pub(crate) fn is_declaration(self) -> bool {
         self.0 & Self::DECLARATION != 0
     }
-    pub(crate) fn is_line_break(self) -> bool {
-        self.0 & Self::LINE_BREAK != 0
+    pub(crate) fn holds_line(self) -> bool {
+        self.0 & Self::HOLDS_LINE != 0
     }
 }
 
@@ -1509,13 +1512,12 @@ impl Element {
 /// The decode borrows the source slice whenever the value carries no `&` (the overwhelming
 /// case), so the `Cow` costs nothing there; only an entity-bearing value allocates.
 ///
-/// ⚠️ This is the **formatting** question, and it is the only one that decodes. The wire
-/// schema asks a different one — "is this component TypeScript?" — whose oracle is Svelte's
-/// own `this.ts`, a regex over the RAW template bytes (`1-parse/index.js`:
-/// `lang=(["'])?([^"' >]+)` compared against `ts`). So `<script lang="&#116;s">` is a
-/// TypeScript body to *this* reader and NOT TypeScript to the wire, and `convert`'s
-/// `script_lang` deliberately stays a separate raw-keyed reader rather than sharing this one.
-/// Pinned by `tests/fixtures/svelte/attributes/lang_entity`, which holds both answers.
+/// ⚠️ This is the **formatting** question, and it decodes. Svelte's own "is this component
+/// TypeScript?" (`this.ts`, which picks its parser) is a regex over the RAW template bytes
+/// (`1-parse/index.js`: `lang=(["'])?([^"' >]+)` compared against `ts`), so
+/// `<script lang="&#116;s">` is a TypeScript body to *this* reader and a JavaScript one to
+/// Svelte's parser. tsv's wire is one module shape either way; the fixture tooling's dialect
+/// reading follows the raw bytes. Pinned by `tests/fixtures/svelte/attributes/lang_entity`.
 fn lang_attribute<'s>(
     view: SvelteView<'_>,
     attributes: Run<AttributeNode>,
@@ -1651,8 +1653,7 @@ impl EmbeddedLang {
 /// (`lang="<NEL>css"`). The union closes both; `attributes/lang_unicode_space` carries them
 /// side by side.
 ///
-/// (The wire's `lang` question is a different reader on the RAW bytes — `script_lang` — and
-/// stays separate; `attributes/lang_entity` holds both answers.)
+/// (Svelte's own `lang` question reads the RAW bytes instead — see `lang_attribute`.)
 fn narrow_lang_value(value: Cow<'_, str>) -> Cow<'_, str> {
     /// The padding a `lang` name may carry: JS `\s` ∪ Rust's `White_Space`. See above — the
     /// two disagree at U+FEFF and U+0085, and only the union keeps both off the name.
@@ -1771,249 +1772,6 @@ impl AttributeNode {
 pub enum AttributeValue {
     Text(Text),
     ExpressionTag(ExpressionTag),
-}
-
-/// Whether `b` is **collapsible whitespace** — the characters CSS white-space processing
-/// actually acts on, and therefore the ones a formatter may add, drop or respell without
-/// changing what renders: `[ \t\n\r]`.
-///
-/// ⚠️ This is **narrower than Rust's `is_ascii_whitespace`**, which includes the form feed
-/// `\x0c`, and the difference is not cosmetic. CSS Text 3 §White Space Processing: "white
-/// space processing in CSS affects only the document white space characters: spaces
-/// (U+0020), tabs (U+0009), and segment breaks" — and in HTML the segment break is U+000A,
-/// since the DOM normalizes CR/CRLF away. U+000C is in none of those, so it is *rendered
-/// content*: Svelte's `clean_nodes` classifies with `regex_not_whitespace` = `/[^ \t\r\n]/`
-/// and keeps a form feed verbatim. Classifying one as whitespace lets the render-free
-/// boundary trim delete it and the inter-sibling collapse respell it as a space — both
-/// content changes, invisible to a corpus diff against prettier, whose own class
-/// (`[\t\n\f\r ]`) has the same defect. See
-/// [text_form_feed_prettier_divergence](../../../../tests/fixtures/svelte/elements/text_form_feed_prettier_divergence/).
-///
-/// ⚠️ It is equally **not** the *tokenizer's* whitespace, which does include the form feed (a
-/// form feed separates attributes) and every Unicode space besides. This is a question about
-/// what RENDERS, so it is the printer's and `Text`'s class alone — the parser and lexer ask
-/// the token-separator question instead, and answer it with
-/// [`is_svelte_ws`](crate::whitespace::is_svelte_ws).
-#[inline]
-pub(crate) const fn is_collapsible_ws(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | b'\r')
-}
-
-/// [`is_collapsible_ws`] over a `char`, for the `str` pattern positions
-/// (`starts_with`, `ends_with`, `split`, …).
-///
-/// ⚠️ Not for a trim: `trim_matches(f)` and its halves build a searcher that decodes a char
-/// from an end before it can reject, and a text node's edges are asked once per node — use
-/// [`trim_start_collapsible_ws`] / [`trim_end_collapsible_ws`], which are the same answer on
-/// bytes, since every member of this class is one ASCII byte.
-#[inline]
-pub fn is_collapsible_ws_char(c: char) -> bool {
-    matches!(c, ' ' | '\t' | '\n' | '\r')
-}
-
-/// Byte length of the [`is_collapsible_ws`] run at the head of `s` — exact, since every
-/// member is one ASCII byte, so the answer is a byte boundary and a char boundary at once.
-#[inline]
-pub(crate) fn collapsible_ws_prefix_len(s: &str) -> usize {
-    let bytes = s.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() && is_collapsible_ws(bytes[i]) {
-        i += 1;
-    }
-    i
-}
-
-/// Byte length of the [`is_collapsible_ws`] run at the tail of `s` — the mirror of
-/// [`collapsible_ws_prefix_len`].
-#[inline]
-pub(crate) fn collapsible_ws_suffix_len(s: &str) -> usize {
-    let bytes = s.as_bytes();
-    let mut i = bytes.len();
-    while i > 0 && is_collapsible_ws(bytes[i - 1]) {
-        i -= 1;
-    }
-    bytes.len() - i
-}
-
-/// Whether `s` is [`is_collapsible_ws`] throughout (an empty `s` is).
-#[inline]
-pub(crate) fn is_collapsible_ws_str(s: &str) -> bool {
-    collapsible_ws_prefix_len(s) == s.len()
-}
-
-/// `s.trim_start_matches(is_collapsible_ws_char)` on bytes — see [`is_collapsible_ws_char`].
-#[inline]
-pub(crate) fn trim_start_collapsible_ws(s: &str) -> &str {
-    &s[collapsible_ws_prefix_len(s)..]
-}
-
-/// `s.trim_end_matches(is_collapsible_ws_char)` on bytes — see [`is_collapsible_ws_char`].
-#[inline]
-pub(crate) fn trim_end_collapsible_ws(s: &str) -> &str {
-    &s[..s.len() - collapsible_ws_suffix_len(s)]
-}
-
-/// The runs of `s` between [`is_collapsible_ws_char`] characters, empties skipped, each as a
-/// slice of `s` — the split the printer counts a text node's prose words with. It steps the
-/// same walk as [`collapsible_word_ranges`], the fill's splitter, so a word counted here is a
-/// word packed there.
-#[inline]
-pub(crate) fn split_collapsible_ws(s: &str) -> impl Iterator<Item = &str> {
-    CollapsibleWords { s, pos: 0 }
-}
-
-/// The runs of `s` between [`is_collapsible_ws_char`] characters, empties skipped, each as
-/// its byte range in `s` — the word split of a text node's fill (prettier's
-/// `splitTextToDocs`, `/[\t\n\f\r ]+/`). A range rather than a slice because `s` is itself a
-/// span of a longer document, and the fill names each word by position (a doc text resolved
-/// against the source at render) rather than copying it.
-///
-/// A word split *is* a whitespace classification — every character it splits at is deleted along
-/// with the run it stood for — so it shares [`is_collapsible_ws_char`] rather than restating the
-/// class. `str::split_ascii_whitespace` is the same function over the **wider** set, and using it
-/// here dropped a form feed out of the middle of a word; `str::split_whitespace` is wider still
-/// and would drop a non-breaking space.
-///
-/// A byte walk, not `str::split(is_collapsible_ws_char)`: that searcher decodes a char per
-/// byte of every text node's prose to find a class that is four ASCII bytes, and the fill asks
-/// it of every content text it packs.
-#[inline]
-pub(crate) fn collapsible_word_ranges(s: &str) -> impl Iterator<Item = CollapsibleWord> {
-    CollapsibleWordRanges {
-        bytes: s.as_bytes(),
-        pos: 0,
-    }
-}
-
-/// One word of [`collapsible_word_ranges`]: a maximal run of non-[`is_collapsible_ws`] bytes,
-/// as offsets into the string that was split.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct CollapsibleWord {
-    pub(crate) start: u32,
-    pub(crate) end: u32,
-    /// Whether every byte of the word is ASCII, read off the walk that found its end. A
-    /// word holds no `\t` and no `\n` (both end one), so an ASCII word is one column a
-    /// byte: its display width is its byte length.
-    pub(crate) is_ascii: bool,
-}
-
-impl CollapsibleWord {
-    /// The word's text, sliced from the string it was split out of.
-    #[inline]
-    pub(crate) fn extract<'a>(&self, s: &'a str) -> &'a str {
-        &s[self.start as usize..self.end as usize]
-    }
-}
-
-/// The next word of `bytes` at or after `from`, as `(start, end, bits)` — the one walk both
-/// word iterators step. The class being ASCII is what makes each cut a char boundary.
-/// `bits` is the OR of the word's bytes, so its top bit says whether any is non-ASCII; a
-/// caller that does not read it pays nothing for it.
-#[inline]
-fn next_collapsible_word(bytes: &[u8], from: usize) -> Option<(usize, usize, u8)> {
-    let mut start = from;
-    while start < bytes.len() && is_collapsible_ws(bytes[start]) {
-        start += 1;
-    }
-    if start == bytes.len() {
-        return None;
-    }
-    // `bytes[start]` is a non-member by construction, so the word scan begins past it.
-    let mut bits = bytes[start];
-    let mut end = start + 1;
-    while end < bytes.len() && !is_collapsible_ws(bytes[end]) {
-        bits |= bytes[end];
-        end += 1;
-    }
-    Some((start, end, bits))
-}
-
-/// The iterator behind [`split_collapsible_ws`]: `pos` is where the unconsumed tail begins.
-struct CollapsibleWords<'a> {
-    s: &'a str,
-    pos: usize,
-}
-
-impl<'a> Iterator for CollapsibleWords<'a> {
-    type Item = &'a str;
-
-    #[inline]
-    fn next(&mut self) -> Option<&'a str> {
-        let Some((start, end, _)) = next_collapsible_word(self.s.as_bytes(), self.pos) else {
-            self.pos = self.s.len();
-            return None;
-        };
-        self.pos = end;
-        Some(&self.s[start..end])
-    }
-}
-
-/// The iterator behind [`collapsible_word_ranges`].
-struct CollapsibleWordRanges<'a> {
-    bytes: &'a [u8],
-    pos: usize,
-}
-
-impl Iterator for CollapsibleWordRanges<'_> {
-    type Item = CollapsibleWord;
-
-    #[inline]
-    fn next(&mut self) -> Option<CollapsibleWord> {
-        let Some((start, end, bits)) = next_collapsible_word(self.bytes, self.pos) else {
-            self.pos = self.bytes.len();
-            return None;
-        };
-        self.pos = end;
-        Some(CollapsibleWord {
-            start: start as u32,
-            end: end as u32,
-            is_ascii: bits < 0x80,
-        })
-    }
-}
-
-/// The `leading` (else trailing) edge whitespace run of a text node's `raw` — its
-/// [`is_collapsible_ws_char`] prefix (else suffix), empty when that edge is content. The one
-/// slice every edge question reads (a newline count, a blank-line presence, a boundary's
-/// authoring), so the edge is delimited by the same class the fill collapses.
-#[inline]
-pub fn text_edge_ws(raw: &str, leading: bool) -> &str {
-    if leading {
-        &raw[..collapsible_ws_prefix_len(raw)]
-    } else {
-        &raw[raw.len() - collapsible_ws_suffix_len(raw)..]
-    }
-}
-
-/// The number of newlines in a text node's `leading` (else trailing) edge whitespace run
-/// ([`text_edge_ws`]) — `0` for a glued edge, `1` for an authored line break, `2+` for an
-/// authored blank line. The one count every edge-newline question reads.
-///
-/// Counted in the walk that finds the edge — every member of the class is one ASCII byte, so
-/// the run is the [`collapsible_ws_prefix_len`] / [`collapsible_ws_suffix_len`] walk and the
-/// count is its `\n` bytes — rather than delimiting the edge first and then counting through
-/// `matches('\n')`, whose `char` searcher is an out-of-line call per newline on a run of a
-/// few bytes.
-#[inline]
-pub(crate) fn text_edge_newlines(raw: &str, leading: bool) -> usize {
-    let bytes = raw.as_bytes();
-    let mut newlines = 0;
-    if leading {
-        for &b in bytes {
-            if !is_collapsible_ws(b) {
-                break;
-            }
-            newlines += usize::from(b == b'\n');
-        }
-    } else {
-        for &b in bytes.iter().rev() {
-            if !is_collapsible_ws(b) {
-                break;
-            }
-            newlines += usize::from(b == b'\n');
-        }
-    }
-    newlines
 }
 
 /// Svelte Text node - raw text content
@@ -2174,7 +1932,7 @@ impl Text {
     /// Raw text (entities preserved) — a sub-slice of `source`, no allocation.
     /// `source` must be the host document the spans were recorded against.
     pub fn raw<'s>(&self, source: &'s str) -> &'s str {
-        self.raw_span.extract(source)
+        self.raw_span.text(source)
     }
 
     /// Decoded text (`&lt;` → `<`, `&#65;` → `A`), computed lazily from `raw`.
@@ -2278,8 +2036,8 @@ impl Style {
     /// The stylesheet as a CSS reading entry point takes it, paired with `css`, the view of
     /// the document's CSS half, which is where its handles resolve.
     #[inline]
-    pub(crate) fn css_parsed<'a>(&'a self, css: CssView<'a>) -> CssParsedRef<'a> {
-        CssParsedRef {
+    pub(crate) fn css_parsed<'a>(&'a self, css: CssView<'a>) -> ParsedCssRef<'a> {
+        ParsedCssRef {
             stylesheet: &self.css_stylesheet,
             view: css,
         }
@@ -2389,7 +2147,7 @@ mod tests {
     /// `(is_collapsible_ws_only, newline_count)`.
     fn text_scalars_model(raw: &str) -> (bool, u8) {
         (
-            raw.bytes().all(super::is_collapsible_ws),
+            raw.bytes().all(crate::whitespace::is_collapsible_ws),
             raw.bytes().filter(|&b| b == b'\n').take(2).count() as u8,
         )
     }
@@ -2684,9 +2442,12 @@ mod tests {
             "pre",
             "hr",
             "blockquote",
-            // void members (incl. the case-insensitive !doctype family; wbr is the line-break
+            // void members (incl. the case-insensitive !doctype family; wbr is the line-holding
             // bit's decided-against near-miss — a break OPPORTUNITY, so it flows)
             "br",
+            "source",
+            "track",
+            "Source",
             "img",
             "input",
             "wbr",
@@ -2795,9 +2556,9 @@ mod tests {
                 "declaration: {tag:?}"
             );
             assert_eq!(
-                facts.is_line_break(),
-                crate::html::is_line_break_element(tag),
-                "line break: {tag:?}"
+                facts.holds_line(),
+                crate::html::is_line_holding_element(tag),
+                "holds its line: {tag:?}"
             );
         }
     }
@@ -2970,109 +2731,5 @@ mod lang_attribute_tests {
         ] {
             assert!(langs(tag).1, "{tag}");
         }
-    }
-}
-
-#[cfg(test)]
-mod collapsible_ws_tests {
-    use super::*;
-
-    /// Every arrangement of the four members, a non-member ASCII space relative (`<FF>`), a
-    /// multi-byte space (`<NBSP>`), content, and the two ASCII controls at the ends of the
-    /// range (`<NUL>`, `<DEL>`), zero to four pieces long — the axis a corpus samples
-    /// arbitrarily and a byte walk must get right at every offset.
-    fn for_every_arrangement(check: impl FnMut(&str)) {
-        let nul = char::from(0_u8).to_string();
-        let del = char::from(0x7f_u8).to_string();
-        let pieces = [
-            " ", "\t", "\n", "\r", "\u{c}", "\u{a0}", "x", "é", &nul, &del,
-        ];
-        crate::test_support::for_every_arrangement(&pieces, 4, check);
-    }
-
-    /// The byte trims agree with the char-predicate searchers.
-    #[test]
-    fn byte_trims_match_the_searchers() {
-        for_every_arrangement(|s| {
-            assert_eq!(
-                trim_start_collapsible_ws(s),
-                s.trim_start_matches(is_collapsible_ws_char),
-                "{s:?}"
-            );
-            assert_eq!(
-                trim_end_collapsible_ws(s),
-                s.trim_end_matches(is_collapsible_ws_char),
-                "{s:?}"
-            );
-            assert_eq!(
-                text_edge_ws(s, true).len(),
-                collapsible_ws_prefix_len(s),
-                "{s:?}"
-            );
-            assert_eq!(
-                text_edge_ws(s, false).len(),
-                collapsible_ws_suffix_len(s),
-                "{s:?}"
-            );
-        });
-    }
-
-    /// The edge newline count is the `\n` count of the edge run [`text_edge_ws`] delimits, at
-    /// both ends — a `\r` (alone or before a `\n`) is edge whitespace but no newline, and a
-    /// form feed or a no-break space ends the edge like content.
-    #[test]
-    fn edge_newlines_match_the_edge_run() {
-        for_every_arrangement(|s| {
-            for leading in [true, false] {
-                assert_eq!(
-                    text_edge_newlines(s, leading),
-                    text_edge_ws(s, leading).matches('\n').count(),
-                    "{s:?} leading={leading}"
-                );
-            }
-        });
-        assert_eq!(text_edge_newlines("\r\n\r\n\tx", true), 2);
-        assert_eq!(text_edge_newlines("x\n\t\r\n  ", false), 2);
-        assert_eq!(text_edge_newlines("\n\u{c}\nx", true), 1);
-        assert_eq!(text_edge_newlines("x\n\u{a0}\n", false), 1);
-        assert_eq!(text_edge_newlines("\n\n", true), 2);
-        assert_eq!(text_edge_newlines("", false), 0);
-    }
-
-    /// The byte splitter yields exactly the words `split(is_collapsible_ws_char)` yields with
-    /// the empties dropped.
-    #[test]
-    fn byte_split_matches_the_searcher() {
-        for_every_arrangement(|s| {
-            let words: Vec<&str> = split_collapsible_ws(s).collect();
-            let reference: Vec<&str> = s
-                .split(is_collapsible_ws_char)
-                .filter(|w| !w.is_empty())
-                .collect();
-            assert_eq!(words, reference, "{s:?}");
-        });
-    }
-
-    /// The range splitter names exactly the words the slice splitter yields, each range
-    /// extracting to its word and flagged ASCII exactly when the word is — which, for a word,
-    /// is exactly when it holds no byte a width depends on.
-    #[test]
-    fn word_ranges_match_the_slice_split() {
-        for_every_arrangement(|s| {
-            let words: Vec<&str> = split_collapsible_ws(s).collect();
-            let ranged: Vec<&str> = collapsible_word_ranges(s)
-                .map(|word| {
-                    let text = word.extract(s);
-                    assert_eq!(word.is_ascii, text.is_ascii(), "{s:?} word {text:?}");
-                    assert_eq!(
-                        word.is_ascii,
-                        !text.bytes().any(tsv_lang::printing::is_width_relevant),
-                        "{s:?} word {text:?}"
-                    );
-                    text
-                })
-                .collect();
-            assert_eq!(ranged, words, "{s:?}");
-        });
     }
 }

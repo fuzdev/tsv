@@ -67,8 +67,8 @@ const ENTRIES: Array<[entry: string, reaches: string]> = [
 const COMPUTED_IMPORTS: Record<string, { count: number; why: string }> = {
 	'scripts/test_bun.ts': { count: 1, why: 'each staged package, by its file URL, under Bun' },
 	'scripts/test_napi_npm.ts': {
-		count: 11,
-		why: 'the staged `@fuzdev/tsv` loader (its root and `./parse` entries), its platform module, and the staged wasm package (its root and `./parse` entries), by their file URLs'
+		count: 12,
+		why: 'the staged `@fuzdev/tsv` loader (its root and `./parse` entries, and both in the mismatched-version staging), its platform module, and the staged wasm package (its root and `./parse` entries), by their file URLs'
 	},
 	'scripts/pgo/addon_ops.ts': {
 		count: 2,

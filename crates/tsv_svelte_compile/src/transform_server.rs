@@ -55,7 +55,7 @@ use tsv_svelte::ast::{Element, Root, SpecialElement, SvelteView};
 use tsv_ts::ast::{
     AstStores, BlockStatement, ExportDefaultDeclaration, ExportDefaultValue, ExprId, Expression,
     ExpressionKind, ExpressionStatement, FunctionDeclaration, ObjectExpression, ObjectProperty,
-    ParsedRef, Program, Statement, StatementKind, StmtId, VariableDeclaration,
+    ParsedTsRef, Program, Statement, StatementKind, StmtId, VariableDeclaration,
     VariableDeclarationKind,
 };
 
@@ -1289,7 +1289,7 @@ pub(crate) fn compile_server(
     let view = env.b.view();
     let print = |program: &Program| {
         tsv_ts::__private::format_canonical_in(
-            ParsedRef { program, view },
+            ParsedTsRef { program, view },
             &env.b.buffer,
             &doc_arena,
         )

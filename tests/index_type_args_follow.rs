@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A type argument list whose first argument is an indexed access continued by a union or
 //! intersection member (`f<A[K] | B>(x)`). tsc and acorn-typescript both read a call, and
 //! both read the comparison chain where the member is no type (`a < b[c] | d() > (e)`).
@@ -525,6 +522,7 @@ fn expression_index_bodies_stay_comparisons() {
         // continue a type
         ("a < b[import(c)[d]] > (e);\n", "a < b[import(c)[d]] > e;\n"),
         ("a < import(c) || d > e;\n", "a < import(c) || d > e;\n"),
+        ("a < import(c) || d >\ne;\n", "a < import(c) || d > e;\n"),
         (
             "a < b | import('m') + 1 > (e);\n",
             "(a < b) | (import('m') + 1 > e);\n",
@@ -697,6 +695,13 @@ fn chains_reach_their_fixed_point_in_one_pass() {
         ("a < (1.5.x) > c;\n", "a < (1.5).x > c;\n"),
         // an import head and a negative literal's list are regions a parser claims
         ("a < import(c) > d;\n", "(a < import(c)) > d;\n"),
+        (
+            "x = n < import.meta.url > k;\n",
+            "x = (n < import.meta.url) > k;\n",
+        ),
+        // (a non-null `!` behind a dynamic import ends the region as behind a name: tsc reads
+        // a generic call over its JSDoc non-nullable type, acorn-typescript the chain tsv prints)
+        ("f<import(c)!>(x);\n", "(f < import(c)!) > x;\n"),
         ("f<-1<C>(e)> x;\n", "(f < -1<C>(e)) > x;\n"),
         // a member on a negative literal prints on a parenthesized one, no literal type
         ("f<-1..x> e;\n", "f < -(1).x > e;\n"),
@@ -992,12 +997,12 @@ fn claimed_regions_stay_rejected() {
         // type takes any specifier for, acorn-typescript a comparison over a dynamic import.
         "f<import(c)>(e);\n",
         "f<import(c)[K]>(x);\n",
-        "f<import(c)!>(x);\n",
         "a < b | import(c) > (e);\n",
         "f<import.meta>(x);\n",
-        // (the claim is the closing scan, which reads nothing ahead of the close: a chain
-        // both parsers read as one is taken with the rest once a line break follows it)
-        "a < import(c) || d >\ne;\n",
+        // (the claim takes the member run behind a head with no group, which tsc's import
+        // type reads up to the region's close)
+        "f<import.meta.url>(x);\n",
+        "x = n < import.meta.env.MIN > (k);\n",
         // A second list behind a nested one: acorn-typescript reads a comparison over an
         // instantiation, tsc rejects or reads another chain.
         "f<A<B><C>>(x);\n",
@@ -1426,14 +1431,16 @@ fn expression_index_bodies_print_as_their_chain() {
             "f < A[<T>(a = 1) => B] > [0];\n",
         ),
         // (with a return no type spells the head decides nothing: the chain both parsers
-        // read, which takes its pair — in an index that opens as a type too)
+        // read, which takes its pair)
         (
             "f<A[<T>(a = 1) => b.c()]>(x, y);\n",
             "(f < A[<T>(a = 1) => b.c()]) > (x, y);\n",
         ),
+        // (an import type's member heads an index that opens as a type, as a qualified name
+        // does, and the chain behind it prints bare)
         (
             "f<import('m').B[<T>(a = 1) => b + 1]>`t`;\n",
-            "(f < import('m').B[<T>(a = 1) => b + 1]) > `t`;\n",
+            "f < import('m').B[<T>(a = 1) => b + 1] > `t`;\n",
         ),
     ] {
         assert_prints_fixed(source, printed);

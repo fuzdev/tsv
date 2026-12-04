@@ -18,7 +18,7 @@ Oracle: Svelte's own `compile()`. The compiler is measured against it not on raw
 output bytes but on the *canonical reprint* of both sides (see the canonicalizer
 contract below).
 
-See [../../CLAUDE.md §Project Structure](../../CLAUDE.md#project-structure) for
+See [../../CLAUDE.md §Development conventions](../../CLAUDE.md#development-conventions) for
 project-wide conventions.
 
 ## Module Map
@@ -103,8 +103,8 @@ project-wide conventions.
     The output is **self-validated by reparse** before it returns: generated JS that
     `tsv_ts` rejects surfaces as `CompileError::CorruptOutput` (a compiler bug — a
     divergent shape slipped every guard), never a silently invalid module. Always on
-    — the reparse costs ~13% of the compile itself (release, measured over the
-    fixture corpus; single-digit microseconds per component). It catches output the
+    — the reparse costs a modest fraction of the compile itself (release, measured over
+    the fixture corpus; microseconds per component). It catches output the
     parser *rejects* (nested `export`, mis-built syntax), but not output that parses
     as TypeScript (a passed-through annotation): that class is caught by the second,
     independent self-check — `erase` re-run over the finished program, whose
@@ -240,7 +240,9 @@ project-wide conventions.
   drop deliberately does **not** reach backward: a JSDoc above an erased `interface`
   survives onto the next statement, exactly where the oracle puts it.
   `erase_expression` is the per-expression entry point the **template's borrow
-  points** use (`transform_server`'s `EmitEnv::erase`, id in, id out): every
+  points** use (`transform_server`'s `EmitEnv::erase`, id in, id out; its twin
+  `erase_parameter` takes a `{#snippet}` parameter, `EmitEnv::erase_parameter`, row
+  in, row out): every
   TypeScript-bearing markup position is a `tsv_ts` expression id reached through a
   small set of such points, so erasure applies there and **the Svelte AST is never
   rebuilt**. The erased node is what every consumer of that borrow reads — the
@@ -496,7 +498,7 @@ project-wide conventions.
     `{#await}` pending/then/catch, `{#key}` fragment, `{#snippet}` body). The
     whole-document validator (`validate.rs`), the snippet-name collector
     (`snippet.rs`), the `$$index` name allocator (`blocks.rs`), and the sole-blocker
-    refusal census (`refusal_census.rs`) recurse through it, so the recursion shape has a
+    refusal census (`refusal_census.rs`) and `dropped.rs`'s `guard_dropped_presence` recurse through it, so the recursion shape has a
     single home. A new `FragmentNode` variant, or a new child
     fragment on an existing variant, fails compilation HERE rather than drifting
     across hand-written copies. Three walks deliberately do NOT ride it, each
@@ -516,9 +518,10 @@ project-wide conventions.
   `{:catch}` branch — so no emission refusal can fire inside them. But the oracle
   decides TypeScript at *parse* time and rune placement at *analysis* time, both
   before it chooses what to emit, and it counts references wherever they sit. So
-  a dropped region still gets all three walks (`transform_server`'s
-  `refuse_template_typescript` / `guard_dropped_fragment`, and the analyses'
-  dropped-fragment view) — but **not** the emission refusals, and not the
+  a dropped region still gets all three walks (`script_ts_gate.rs`'s
+  `refuse_template_typescript`, run from `transform_server`'s `analyze()`;
+  `dropped.rs`'s `guard_dropped_fragment`, called by `blocks.rs` on the `{:catch}`
+  branch; and the analyses' dropped-fragment view) — but **not** the emission refusals, and not the
   derived-read rule, which is an emission rewrite rather than a validity rule.
   Those walks all ask what a region *references*. A fourth question — what a
   dropped node *is* — needs its own walk over node KINDS, because the oracle also
@@ -658,7 +661,7 @@ project-wide conventions.
   below — the builder, the binding table, the derived-name set, the finished CSS
   scope (`CssScoping`, read-only — `element_scope` is a span lookup),
   block-scope overlays, snippet hoist state, and the erased-region windows
-  every `EmitEnv::erase` call collects. Module scaffold: `import * as $ from
+  every `EmitEnv::erase` / `EmitEnv::erase_parameter` call collects. Module scaffold: `import * as $ from
   'svelte/internal/server'`, then the `<script module>` body program, then any
   instance-script `import` declarations
   hoisted to module scope in source order (an import inside the component
@@ -1499,7 +1502,13 @@ own way). The relaxation aligns the bar with what matters — code + comment pre
 The comparison (only on the byte-inequality failure path — the common case stays a
 fast `==`):
 
-1. **Same code** — clear `program.comments` on both parses and byte-compare the
+1. **Annotation guard** — a bundler annotation (`/* @__PURE__ */`, `@__NO_SIDE_EFFECTS__`,
+   webpack/vite magic comments) is NOT position-neutral (moving it changes
+   tree-shaking), so its presence falls back to strict byte-equality. JSDoc casts
+   are safe — erasure unwraps every `CommentBoundPair` to a plain comment.
+2. **Same comments** — the comment *sequence* (output order, exact content) must
+   match, so a drop / double-print / reorder / content change is `Divergent`.
+3. **Same code** — clear `program.comments` on both parses and byte-compare the
    comment-free reprints (a comment-forced break vanishes with its comment, so
    same-code programs reprint identically). Soundness reduces to canonicalizer
    injectivity-on-code, which `canonicalize:audit` gates independently. Both sides
@@ -1507,12 +1516,6 @@ fast `==`):
    transparent: esrap guesses those parens from where its comment flush lands, which
    depends on source line layout (`f(a, /** @type {T} */ b)` gets none on one line,
    `(b)` with `b` on its own), so they are comment position, not code.
-2. **Same comments** — the comment *sequence* (output order, exact content) must
-   match, so a drop / double-print / reorder / content change is `Divergent`.
-3. **Annotation guard** — a bundler annotation (`/* @__PURE__ */`, `@__NO_SIDE_EFFECTS__`,
-   webpack/vite magic comments) is NOT position-neutral (moving it changes
-   tree-shaking), so its presence falls back to strict byte-equality. JSDoc casts
-   are safe — erasure unwraps every `CommentBoundPair` to a plain comment.
 
 The relaxation is confined to the JS leg: CSS parity stays byte-exact, and the
 fixture validator's oracle-freshness / expected-idempotence checks stay strict (a

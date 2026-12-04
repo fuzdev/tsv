@@ -49,7 +49,7 @@ Large trees format across worker threads — `--jobs N` sets the count, and the 
 
 In Node.js and Bun, WASM is initialized synchronously at import time — zero config. In browsers and bundlers, call `await init()` once first (Vite, Webpack, and Rollup resolve the WASM asset automatically; `init_sync({ module })` is also exported for Workers and custom loading).
 
-The package has two entries over one WASM instance: the root (`@fuzdev/tsv-wasm`) formats, strips types, lists imports and matches ignore files, and exports the WASM lifecycle; the parser is `@fuzdev/tsv-wasm/parse`, so code that never parses never loads it. One `init()` from the root serves both.
+The package has two entries over one WASM instance: the root (`@fuzdev/tsv-wasm`) formats, strips types, lists imports and matches ignore files, and exports the WASM lifecycle; the parser is `@fuzdev/tsv-wasm/parse`, so code that never parses never loads it. `./parse` re-exports the root's `init`, `init_sync` and `reinstantiate`, so code that only parses imports everything from that one path; one `init()` from either entry serves both.
 
 ```typescript
 import {format_svelte} from '@fuzdev/tsv-wasm';
@@ -204,7 +204,7 @@ The one option is `sourceType`, TypeScript's alone and read as `strip_typescript
 
 ### File scoping (`IgnoreStack`)
 
-For tooling that needs tsv's exact file scoping, the package also exports the `IgnoreStack` class — the hierarchical `.gitignore` matcher with tsv's `.formatignore`/`.prettierignore` layer, plus tsv's discovery policy (`classify_dir`, `should_format_file`, `is_path_pruned`, `path_shadow_warning`, `excluded_argument_warning`, `unsupported_extension_error`, `shadow_warning`, `prettierignore_outside_repo_warning`, `prettierignore_shadowed_warning`, `gitignore_symlink_warning`); [`@fuzdev/tsv-format-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-format-wasm) documents it with examples.
+For tooling that needs tsv's exact file scoping, the package also exports the `IgnoreStack` class — the hierarchical `.gitignore` matcher with tsv's `.formatignore`/`.prettierignore` layer, plus tsv's discovery policy (`classify_dir`, `should_format_file`, `is_path_pruned`, `path_shadow_warning`, `excluded_argument_warning`, `unsupported_extension_error`, `unresolvable_root_error`, `shadow_warning`, `prettierignore_outside_repo_warning`, `prettierignore_shadowed_warning`, `gitignore_symlink_warning`); [`@fuzdev/tsv-format-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-format-wasm) documents it with examples.
 
 ## Status
 

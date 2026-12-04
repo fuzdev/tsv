@@ -17,7 +17,7 @@ tsv_css = { workspace = true }
 # The goal-axis macros and the format path over the per-thread doc arena, shared with
 # tsv_ffi. The workspace entry is default-features = false; the `format` feature below
 # re-enables the format path.
-tsv_arena = { workspace = true }
+tsv_binding = { workspace = true }
 # Named only by the panic probe, which panics inside the per-thread doc arena
 # (`tsv_lang::doc::arena::with_doc_arena`). No features — every build already links it
 # through the language crates.
@@ -41,12 +41,12 @@ napi-build = { workspace = true }
 # neither). The default build, every shipped feature, is what the Node bench loads and
 # what ships.
 default = ["format", "parse", "strip", "imports"]
-# Pulls the format path over the per-thread doc arena (`tsv_arena/format`), plus the `IgnoreStack` discovery matcher and its verdict methods.
-format = ["_internal_exports", "tsv_arena/format", "dep:tsv_ignore", "dep:tsv_discover"]
+# Pulls the format path over the per-thread doc arena (`tsv_binding/format`), plus the `IgnoreStack` discovery matcher and its verdict methods.
+format = ["_internal_exports", "tsv_binding/format", "dep:tsv_ignore", "dep:tsv_discover"]
 # The `parse_tape_<lang>` exports write the binary parse wire with each language crate's wire
-# writer — its tape copy (`_tape`) — into `tsv_arena/tape`'s parked sink; no export emits the
+# writer — its tape copy (`_tape`) — into `tsv_binding/tape`'s parked sink; no export emits the
 # JSON wire.
-parse = ["_internal_exports", "tsv_ts/_tape", "tsv_css/_tape", "tsv_svelte/_tape", "tsv_arena/tape"]
+parse = ["_internal_exports", "tsv_ts/_tape", "tsv_css/_tape", "tsv_svelte/_tape", "tsv_binding/tape"]
 # The `strip_typescript` export — the type strip, `tsv_ts::strip` (the same export
 # `tsv_wasm`'s `strip` feature adds to `@fuzdev/tsv-wasm`).
 strip = ["_internal_exports"]
@@ -58,6 +58,11 @@ imports = ["_internal_exports", "tsv_ts/json"]
 # on — named once for the `cfg`s, rather than spelled at each as an `any` over the
 # families. On with any family; no build names it.
 _internal_exports = []
+# The benchmark-only `parse_internal_<lang>` exports (parse, hand JS nothing), `tsv_wasm`'s
+# twin. No shipped build turns it on, and so no bench build: the bench's addon is the shipped
+# one (`build:bench:pgo`), so no row times it under Node or Bun. `build:napi:corpus` does, for
+# the conformance tools' accept-or-reject verdict.
+bench = ["parse"]
 # Test-only: compiles the `__panic_probe` export that `npm run test:napi`
 # drives to prove the panic contract end to end (panic → thrown JS error →
 # addon still usable). Never enabled by a published build; `test_napi.ts` skips
@@ -135,6 +140,9 @@ return_self_not_must_use = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 needless_continue = "allow"
 unnecessary_debug_formatting = "allow"
+# `assert!(x.is_empty())` reads plainest; the suggested `assert_eq!(x, [] as [T; 0])` trips
+# `trivial_casts` and buries the check in a cast
+assert_is_empty = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 cast_possible_truncation = "allow"
@@ -149,6 +157,8 @@ cognitive_complexity = "allow"
 future_not_send = "allow"
 unnecessary_literal_bound = "allow"
 equatable_if_let = "allow"
+# Zero-variant enums are type-level tags (the stores' text-pool families), each a distinct type; `!` would make them one
+empty_enums = "allow"
 useless_let_if_seq = "allow"
 elidable_lifetime_names = "allow"
 # Restriction lints (a panic point takes `#[expect(<lint>, reason = "…")]`)

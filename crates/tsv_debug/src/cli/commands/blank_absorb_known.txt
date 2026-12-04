@@ -35,7 +35,7 @@
 # fix — or a vanished site; re-pin either way).
 #
 # Format: (NODE_TYPE, LEFT→RIGHT)
-# shapes: 543
+# shapes: 542
 (AnimateDirective, ^→expression)
 (AnimateDirective, expression→$)
 (ArrayExpression, ^→$)
@@ -269,10 +269,9 @@
 (ImportDeclaration, specifiers→source)
 (ImportDeclaration, specifiers→specifiers)
 (ImportExpression, ^→source)
-(ImportExpression, arguments→$)
 (ImportExpression, options→$)
 (ImportExpression, source→$)
-(ImportExpression, source→arguments)
+(ImportExpression, source→options)
 (ImportNamespaceSpecifier, ^→local)
 (ImportSpecifier, ^→imported)
 (ImportSpecifier, imported→local)

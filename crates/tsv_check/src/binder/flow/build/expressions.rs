@@ -666,7 +666,7 @@ impl<'a> FlowBuilder<'a> {
             // collision workaround). The PROPERTY node — tsv's analog of tsgo's
             // object-literal MethodDeclaration — gets the outer-flow write
             // (bindPropertyOrMethodOrAccessor, binder.go:981) and becomes the
-            // body Start's subject (binder.go:1534) — the P3 narrowing hint
+            // body Start's subject (binder.go:1534) — the checker's narrowing hint
             // (`IsObjectLiteralOrClassExpressionMethodOrAccessor`,
             // utilities.go:566; the class-expression half lives in `visit_method`).
             self.visit_expr(pr.key);

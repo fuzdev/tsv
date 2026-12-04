@@ -76,7 +76,9 @@ pub(in crate::fixtures::validation) fn validate_parser_ours_matches_expected(
 
 /// How the writer's wire stands against an `expected*.json` the canonical parser produced —
 /// the comparison P2b and P4 share. Key order is not graded: the canonical parser's order is
-/// its own and tsv's is tsv's, so the two are equal when their `Value`s are.
+/// its own and tsv's is tsv's, so the two are equal when their `Value`s are — the oracle's
+/// read through `normalize_oracle_dialect` first, which spells its module dialect as tsv's
+/// one full ESTree shape (`docs/conformance_svelte.md` §Key Order).
 enum WireMatch {
     /// Byte-identical, or equal as a key-order-insensitive `Value`.
     Same,
@@ -91,8 +93,14 @@ fn compare_wire(paths: &InputAstPaths, expected: &str) -> WireMatch {
         return WireMatch::Same;
     }
     match crate::json::from_str::<serde_json::Value>(expected) {
-        Ok(expected_json) if paths.wire_value() == expected_json => WireMatch::Same,
-        Ok(_) => WireMatch::Differs,
+        Ok(mut expected_json) => {
+            crate::oracle_dialect::normalize_oracle_dialect(&mut expected_json);
+            if paths.wire_value() == expected_json {
+                WireMatch::Same
+            } else {
+                WireMatch::Differs
+            }
+        }
         Err(e) => WireMatch::Unreadable(e.to_string()),
     }
 }

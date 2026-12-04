@@ -48,8 +48,7 @@ use identifiers::{
     is_identifier_start, read_identifier, run_stop_ends_identifier,
 };
 pub(crate) use identifiers::{
-    IDENT_CONTINUE_LUT, hyphen_starts_own_token, is_non_ascii_identifier_codepoint,
-    read_ident_continuation,
+    IDENT_CONTINUE_LUT, first_control, hyphen_starts_own_token, read_ident_continuation,
 };
 use numbers::read_number_into;
 use strings::read_string;
@@ -61,8 +60,8 @@ pub(crate) struct Lexer<'a> {
     source: &'a str,
     /// `source.as_bytes()`, cached so the hot `next_token_into_local` front reads a byte
     /// without re-slicing + UTF-8-decoding a char per call. Char decoding is done only at
-    /// the non-ASCII branches (the dispatch's non-ASCII arm, non-ASCII whitespace, the
-    /// `$`-ident peek, the url-token scan), which go through `source` at `pos`. Mirrors
+    /// the non-ASCII branches (the `$`-ident peek, the url-token scan), which go through
+    /// `source` at `pos`. Mirrors
     /// `tsv_ts`'s lexer.
     bytes: &'a [u8],
     pos: usize,
@@ -84,6 +83,10 @@ pub(crate) struct Lexer<'a> {
     /// never read while `has_decoded` is false, so its stale contents are inert.
     decode_scratch: String,
     has_decoded: bool,
+    /// Whether an identifier this lexer has read holds an unescaped C1 control
+    /// ([`first_control`]) — the one-word gate ahead of asking it of each name again. Set by
+    /// the cold [`Lexer::read_decoded_identifier_into`], the only reader such a name reaches.
+    names_hold_control: bool,
     /// Byte offset of `source` within the document this lexer's ERRORS are rendered
     /// against — zero when that document *is* `source`, the island start for a Svelte
     /// `<style>`, the slice start for the parser's declaration-value scanners. Token
@@ -114,6 +117,7 @@ impl<'a> Lexer<'a> {
             pos,
             decode_scratch: String::new(),
             has_decoded: false,
+            names_hold_control: false,
             base_offset,
         }
     }
@@ -144,6 +148,12 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// Whether any identifier read so far holds an unescaped C1 control.
+    #[inline]
+    pub(crate) fn names_hold_control(&self) -> bool {
+        self.names_hold_control
+    }
+
     /// Reposition the cursor to an absolute byte offset (a char boundary of
     /// `source`) and drop any parked decode. The parser's jumps go through it: the
     /// boundary re-read (`token_at`), a rewind or resume, seating a scanned
@@ -157,18 +167,10 @@ impl<'a> Lexer<'a> {
         self.has_decoded = false;
     }
 
-    /// The byte at the cursor, or `None` at EOF; non-ASCII bytes (`>= 0x80`) are decoded to
-    /// a `char` only where a branch needs one (`current_char`).
+    /// The byte at the cursor, or `None` at EOF.
     #[inline]
     fn cur_byte(&self) -> Option<u8> {
         self.bytes.get(self.pos).copied()
-    }
-
-    /// Decode the full character at the cursor (for the non-ASCII branches);
-    /// `None` at EOF. The hot ASCII paths read bytes and never call this.
-    #[inline]
-    fn current_char(&self) -> Option<char> {
-        self.source[self.pos..].chars().next()
     }
 
     #[inline]
@@ -180,8 +182,8 @@ impl<'a> Lexer<'a> {
     /// cursor back to — the boundary-whitespace skip `parseCss` performs with
     /// `allow_whitespace()` before a token starts (`CssParser::skip_boundary_whitespace`).
     ///
-    /// It exists because the two readings of a code point ≥ U+00A0 disagree and only position
-    /// resolves them: inside a value or glued to a name it is identifier content, which is
+    /// It exists because the two readings of a JS-`\s` code point ≥ U+00A0 disagree and only
+    /// position resolves them: inside a value or glued to a name it is identifier content, which is
     /// what the lexer assumes, and at a boundary it is a separator.
     ///
     /// ⚠️ Routed through the **whole token scan** (`next_token`), not through
@@ -248,6 +250,8 @@ impl<'a> Lexer<'a> {
     #[inline(never)]
     fn read_decoded_identifier_into(&mut self, dst: &mut Token) -> Result<(), Error> {
         let (token, decoded) = read_identifier(self.source, &mut self.pos)?;
+        let name = &self.source[token.start as usize..token.end as usize];
+        self.names_hold_control = self.names_hold_control || first_control(name).is_some();
         // The same `<url-token>` fork as `identifier_into`'s, matched on the decoded value so
         // an escaped spelling (`u\rl(`) still counts.
         let is_url = match decoded.as_deref() {
@@ -345,15 +349,13 @@ impl<'a> Lexer<'a> {
     /// which together are nearly every token — and hands the rest to a function that
     /// finishes the token, entered as the front's last act so the handoff compiles to a
     /// jump: [`Lexer::next_token_dispatch`] for the scanners (comments, strings, numbers),
-    /// a `$`, the non-ASCII-led, `u`-led and near-the-end names, a whitespace run that reaches
-    /// a non-ASCII byte and the errors, [`Lexer::finish_long_identifier_into`] for a common
-    /// identifier longer than the front's one chunk, and the cold
-    /// [`Lexer::read_decoded_identifier_into`] for a name an escape opens or continues, or a
-    /// non-ASCII code point continues. Every
-    /// handoff leaves the cursor on the token's first byte, and the finisher lexes the token
-    /// from there. The split is what keeps the front free of a frame: a function making the
-    /// scanners' calls saves registers on entry and restores them at every exit — on every
-    /// token, the ones that call nothing included.
+    /// a `$`, the non-ASCII-led, `u`-led and near-the-end names and the errors,
+    /// [`Lexer::finish_long_identifier_into`] for a common identifier longer than the front's one
+    /// chunk, and the cold [`Lexer::read_decoded_identifier_into`] for a name an escape opens or
+    /// continues, or a non-ASCII code point continues. Every handoff leaves the cursor on the
+    /// token's first byte, and the finisher lexes the token from there. The split is what keeps the
+    /// front free of a frame: a function making the scanners' calls saves registers on entry and
+    /// restores them at every exit — on every token, the ones that call nothing included.
     ///
     /// ⚠️ So nothing the front reaches may make a call it then continues past. A handoff must
     /// stay in tail position and return this function's own `Result` (a one-word niche,
@@ -406,15 +408,9 @@ impl<'a> Lexer<'a> {
         // non-ASCII arm. A guarded lookahead arm (`/*`, a `.` or a sign opening a number)
         // precedes the unguarded arm for the same byte, so it is asked first.
         let kind = match b {
-            // Whitespace (ASCII subset of `char::is_whitespace`). A run that reaches a
-            // non-ASCII byte goes to the dispatch, which finishes it against the non-ASCII
-            // class.
+            // Whitespace is ASCII: every non-ASCII code point is identifier content.
             b'\t' | b'\n' | 0x0B | 0x0C | b'\r' | b' ' => {
-                let end = ascii_whitespace_run_end(bytes, start + 1);
-                if bytes.get(end).is_some_and(|b| !b.is_ascii()) {
-                    return self.next_token_dispatch(dst);
-                }
-                self.pos = end;
+                self.pos = ascii_whitespace_run_end(bytes, start + 1);
                 TokenKind::Whitespace
             }
 
@@ -542,7 +538,7 @@ impl<'a> Lexer<'a> {
 
     /// Lex the token at the cursor into `*dst` — every token the front
     /// ([`Lexer::next_token_into_local`]) hands on: the ones whose scanners it would have to
-    /// call (comments, strings, numbers, a whitespace run reaching a non-ASCII byte), the
+    /// call (comments, strings, numbers), the
     /// names it does not settle (`$`-led, non-ASCII-led, `u`-led — which may open a
     /// `<url-token>` — and an ASCII-led one within a chunk of the end of input), a bare `$`,
     /// and the errors. Each arm is the front's for its byte
@@ -556,13 +552,6 @@ impl<'a> Lexer<'a> {
         let start = self.pos;
         let first = bytes[start];
         let kind = match first {
-            // A whitespace run the front's ASCII walk stopped on a non-ASCII byte.
-            _ if is_ascii_css_whitespace(first) => {
-                let end = ascii_whitespace_run_end(bytes, start + 1);
-                debug_assert!(bytes.get(end).is_some_and(|b| !b.is_ascii()));
-                self.pos = non_ascii_whitespace_run_end(self.source, end);
-                TokenKind::Whitespace
-            }
             b'/' => {
                 debug_assert_eq!(bytes.get(start + 1), Some(&b'*'));
                 *dst = read_comment(self.source, &mut self.pos)?;
@@ -612,27 +601,12 @@ impl<'a> Lexer<'a> {
                     start,
                 ));
             }
-            // Non-ASCII lead byte: decode the full char and dispatch. Every code point
-            // ≥ U+00A0 opens an identifier — `parseCss`'s `read_identifier` takes it, and a
-            // value is exactly where that reading is right. The boundary reading is the
-            // parser's (`CssParser::skip_boundary_whitespace`), because only it knows
-            // whether an `allow_whitespace()` would have run here first.
-            _ => match self.current_char() {
-                Some(ch) if is_identifier_start(ch) => return self.identifier_into(dst),
-                Some(ch) if ch.is_whitespace() => {
-                    self.pos = non_ascii_whitespace_run_end(self.source, start);
-                    TokenKind::Whitespace
-                }
-                Some(ch) => {
-                    return Err(Error::lex(
-                        format!("Unexpected character in CSS: '{ch}'"),
-                        start,
-                    ));
-                }
-                // Unreachable: the cursor is on a byte, so a char decodes here — and the
-                // cursor has not moved, so this is the empty token at `start`.
-                None => TokenKind::Eof,
-            },
+            // Non-ASCII: every code point opens an identifier, and a value is exactly where
+            // that reading is right. The boundary reading is the parser's
+            // (`CssParser::skip_boundary_whitespace`), because only it knows whether an
+            // `allow_whitespace()` would have run here first, and so is a name's narrower
+            // class (`first_control`).
+            _ => return self.identifier_into(dst),
         };
         *dst = Token {
             kind,
@@ -675,47 +649,6 @@ fn sign_opens_number(bytes: &[u8], sign: usize) -> bool {
         Some(b) if b.is_ascii_digit() => true,
         Some(b'.') => bytes.get(sign + 2).is_some_and(u8::is_ascii_digit),
         _ => false,
-    }
-}
-
-/// The end of a whitespace run from `pos` on, where the byte at `pos` is non-ASCII — the
-/// run's head, or where the ASCII walk ([`ascii_whitespace_run_end`]) stopped.
-///
-/// The run's whole class, both halves: ASCII whitespace, and the non-ASCII whitespace that is
-/// not an identifier code point. CSS whitespace is ASCII-only (CSS Syntax 3 §4.2), and tsv
-/// follows `parseCss` in treating every code point ≥ U+00A0 (NBSP, em space, ideographic
-/// space, …) as an *identifier* code point — value/ident content, never a separator, and
-/// deliberately broader than the CSS Syntax ident set (which excludes these look-alike
-/// whitespace chars). So a whitespace run stops at one; it lexes as identifier content
-/// instead. Only the sub-U+00A0 non-ASCII whitespace (the C1 controls, e.g. NEL U+0085 — not
-/// identifier code points here) stays whitespace.
-///
-/// ⚠️ That is the right class HERE and the wrong one at a **boundary**, where `parseCss` runs
-/// `allow_whitespace()` (JS `\s`) before the token starts and would step over the very same
-/// character. The lexer cannot tell the two apart — only the parser knows which juncture it
-/// is at — so the boundary half lives in `CssParser::skip_boundary_whitespace`, called from
-/// the parser's own whitespace skips. Keeping it out of the lexer is what leaves a
-/// declaration VALUE alone, where a non-ASCII space is content
-/// (`css/values/boundary_nonascii_space_prettier_divergence`).
-///
-/// A free function over the source rather than a `&mut self` method, so the call cannot write
-/// the lexer as far as the optimizer knows; the caller stores the end.
-#[cold]
-#[inline(never)]
-fn non_ascii_whitespace_run_end(source: &str, mut pos: usize) -> usize {
-    let bytes = source.as_bytes();
-    loop {
-        match bytes.get(pos) {
-            Some(&b) if is_ascii_css_whitespace(b) => pos += 1,
-            Some(&b) if b.is_ascii() => return pos,
-            Some(_) => match source[pos..].chars().next() {
-                Some(ch) if ch.is_whitespace() && !is_non_ascii_identifier_codepoint(ch) => {
-                    pos += ch.len_utf8();
-                }
-                _ => return pos,
-            },
-            None => return pos,
-        }
     }
 }
 
@@ -782,20 +715,12 @@ pub(crate) fn url_token_close(bytes: &[u8], after_paren: usize) -> Option<usize>
 mod tests {
     use super::*;
 
-    /// The whitespace run's end from `pos` as one character loop over both halves of the
-    /// class — the shape the lexer's split walk (the front's ASCII table walk, the
-    /// dispatch's cold non-ASCII tail) must reproduce.
+    /// The whitespace run's end from `pos` as a byte loop over the class — what the front's
+    /// table walk must reproduce.
     fn reference_run_end(source: &str, mut pos: usize) -> usize {
-        while let Some(ch) = source[pos..].chars().next() {
-            let is_run = if ch.is_ascii() {
-                is_ascii_css_whitespace(ch as u8)
-            } else {
-                ch.is_whitespace() && !is_non_ascii_identifier_codepoint(ch)
-            };
-            if !is_run {
-                break;
-            }
-            pos += ch.len_utf8();
+        let bytes = source.as_bytes();
+        while bytes.get(pos).is_some_and(|b| is_ascii_css_whitespace(*b)) {
+            pos += 1;
         }
         pos
     }
@@ -828,11 +753,11 @@ mod tests {
 
     /// Every whitespace token ends where the class says it does: runs of every length over
     /// every member (the six ASCII bytes the lexer takes — SP, TAB, LF, CR, VT, FF — CRLF
-    /// among them, and NEL, the non-ASCII member), opening at offset 0 and mid-document,
-    /// against every byte that can follow them.
+    /// among them), opening at offset 0 and mid-document, against every byte that can follow
+    /// them.
     #[test]
     fn whitespace_runs_end_where_the_class_ends() {
-        let members = [" ", "\t", "\n", "\r", "\u{b}", "\u{c}", "\r\n", "\u{85}"];
+        let members = [" ", "\t", "\n", "\r", "\u{b}", "\u{c}", "\r\n"];
         // and end of input, which ends a run as surely as a byte does
         let mut followers = followers();
         followers.push(String::new());
@@ -865,7 +790,7 @@ mod tests {
                 }
             }
         }
-        assert!(graded > 60_000, "{graded}");
+        assert!(graded > 50_000, "{graded}");
     }
 
     /// Every ASCII-led name ends where its run of continuation bytes does, whichever of the

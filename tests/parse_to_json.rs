@@ -1,6 +1,3 @@
-// the `utf8` helper isn't a `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach it
-#![expect(clippy::expect_used)]
-
 //! The public one-shot parse, `parse_to_json` / `parse_to_json_with(JsonOptions)` in each
 //! language crate: the same wire bytes the hidden AST-taking path writes
 //! (`__private::parse*` + `__private::convert_ast_json_*`, what the bindings and the CLI

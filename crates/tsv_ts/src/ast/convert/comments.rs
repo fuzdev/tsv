@@ -32,8 +32,8 @@
 //! `(start, end, type)` can hold an entry no node ever closes with (a silently dropped
 //! comment) and needs a consume-once rule to tell two same-span nodes apart; and a
 //! separate pass that builds such a map must be configured *identically* to the emit
-//! that reads it (the parser variant). Here the node that closes first **is** the
-//! node that attached first, and one emission carries the configuration.
+//! that reads it. Here the node that closes first **is** the node that attached first,
+//! and one emission carries the configuration.
 //!
 //! **A subtree that provably takes no comment is skipped.** Most of a comment-bearing
 //! island's nodes sit nowhere near a comment, so at every non-root open the attach asks
@@ -113,7 +113,7 @@ impl CommentMode<'_> {
 /// `write_expression_embedded`, `write_pattern_embedded`,
 /// `write_variable_declaration_embedded`,
 /// `write_identifier_expression_with_character`) — the source text, positions,
-/// comment role and parser variant each one funnels into a `Ctx`.
+/// comment role each one funnels into a `Ctx`.
 ///
 /// Bundled into one `Copy` value so the call sites stop re-threading the same
 /// arguments. It is an entry-boundary value: each writer destructures it into a
@@ -126,10 +126,6 @@ pub struct EmbedWriter<'a> {
     /// Resolves the tree's ids, runs and pool text.
     pub view: ast::AstView<'a>,
     pub comments: CommentMode<'a>,
-    /// The canonical parser for this document — see `Ctx::vanilla_acorn`. It is
-    /// component-global, so an island carries the same variant as the
-    /// component's `<script>` blocks.
-    pub vanilla_acorn: bool,
     /// The block pattern's trailing `: T` — its comment role, see
     /// `Ctx::annotation_comments`. `Off` for every other entry.
     pub annotation_comments: CommentMode<'a>,
@@ -289,11 +285,23 @@ impl<'a> CommentAttach<'a> {
     /// One island's attach, over the window its caller already settled.
     #[must_use]
     pub fn new(source: &'a str, island: IslandComments<'a>) -> Self {
+        // Only an attach that can run takes the warm pair: an inert one (`mode()` is
+        // `Off`) alive beside an active one — a `{@const}`'s pattern beside its init —
+        // would otherwise hold it while the active one grows from nothing.
+        let (frames, attached) = if island.queue.is_empty() && island.html_leading.is_none() {
+            (Vec::new(), Vec::new())
+        } else {
+            ATTACH_SCRATCH.try_with(Cell::take).unwrap_or_default()
+        };
         let attach = Self {
             source,
             island,
             skip_depth: Cell::new(0),
-            state: RefCell::new(State::default()),
+            state: RefCell::new(State {
+                frames,
+                attached,
+                ..State::default()
+            }),
         };
         if !attach.island.root_parens.is_empty() {
             let st = &mut *attach.state.borrow_mut();
@@ -963,32 +971,63 @@ fn is_trailing_gap_byte(b: u8) -> bool {
     matches!(b, b',' | b')' | b' ' | b'\t')
 }
 
-/// The island's close-out: every `attach_open` owes a `close_node`, and a writer that
+thread_local! {
+    /// The emit stack and the assigned-comment buffer, empty and parked between
+    /// islands, so an island's attach grows them from the capacity its predecessors
+    /// reached rather than from nothing — a Svelte document runs one attach per
+    /// comment-bearing island. Taken by [`CommentAttach::new`] (an active attach only),
+    /// parked back by its `Drop`, which keeps the larger of its pair and the slot's.
+    /// An attach alive beside another that holds the pair takes an empty one; every
+    /// access is `try_with`, so a thread-local destructor gets fresh buffers and parks
+    /// nothing, as the store slots do.
+    static ATTACH_SCRATCH: Cell<(Vec<Frame>, Vec<u32>)> =
+        const { Cell::new((Vec::new(), Vec::new())) };
+}
+
+/// The island's close-out: parks the two scratch buffers for the next island
+/// ([`ATTACH_SCRATCH`]) when they hold more capacity than the slot does — unless that is
+/// past the one-shot park cap, which a document with an outsized comment run can
+/// reach — and, in a debug build, checks the
+/// island's bookkeeping: every `attach_open` owes a `close_node`, and a writer that
 /// returns without one leaves a node's comments unemitted.
 ///
-/// Skipped while unwinding — the corpus tools format under `catch_unwind` and report a
-/// panic rather than aborting, which a panicking `Drop` would take away from them.
-///
-/// The whole impl is `#[cfg(debug_assertions)]`, not just the assert inside it: a
-/// release build then has no drop glue for `CommentAttach` at all, rather than a
-/// per-island TLS read and `RefCell` borrow whose only result is discarded. Same
-/// reason [`Frame::node_type`] is `#[cfg]`-gated — "this exists for the assert" is
-/// structural where it can be, not a comment someone has to believe.
-#[cfg(debug_assertions)]
+/// The check is skipped while unwinding — the corpus tools format under
+/// `catch_unwind` and report a panic rather than aborting, which a panicking `Drop`
+/// would take away from them. The park is not: the buffers are cleared first, so a
+/// panic leaves nothing behind for the next island to read.
 impl Drop for CommentAttach<'_> {
     fn drop(&mut self) {
-        if std::thread::panicking() {
+        let st = self.state.get_mut();
+        #[cfg(debug_assertions)]
+        if !std::thread::panicking() {
+            let skipped = self.skip_depth.get() as usize;
+            assert!(
+                st.frames.is_empty() && st.attached.is_empty() && skipped == 0,
+                "an island finished with {} unclosed node(s) ({skipped} of them skipped) and {} \
+                 unemitted comment(s)",
+                st.frames.len() + skipped,
+                st.attached.len(),
+            );
+            debug_assert_eq!(st.skipped.len(), skipped);
+        }
+        let mut frames = std::mem::take(&mut st.frames);
+        let mut attached = std::mem::take(&mut st.attached);
+        let bytes = |f: &Vec<Frame>, a: &Vec<u32>| {
+            f.capacity() * size_of::<Frame>() + a.capacity() * size_of::<u32>()
+        };
+        let ours = bytes(&frames, &attached);
+        if ours == 0 || ours > tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES {
             return;
         }
-        let st = self.state.borrow();
-        let skipped = self.skip_depth.get() as usize;
-        assert!(
-            st.frames.is_empty() && st.attached.is_empty() && skipped == 0,
-            "an island finished with {} unclosed node(s) ({skipped} of them skipped) and {} \
-             unemitted comment(s)",
-            st.frames.len() + skipped,
-            st.attached.len(),
-        );
-        debug_assert_eq!(st.skipped.len(), skipped);
+        frames.clear();
+        attached.clear();
+        let _ = ATTACH_SCRATCH.try_with(|slot| {
+            let parked = slot.take();
+            slot.set(if bytes(&parked.0, &parked.1) > ours {
+                parked
+            } else {
+                (frames, attached)
+            });
+        });
     }
 }

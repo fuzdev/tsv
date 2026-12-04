@@ -8,7 +8,7 @@ High-performance Rust parser, a drop-in replacement for Svelte's modern parser (
 
 ## Releases
 
-Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make the source/doc/fixture edits and never touch `CHANGELOG.md` (including `## Unreleased` and its `<!-- bump: … -->` marker); the user stamps it at release time.
+Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make the source/doc/fixture edits and touch `CHANGELOG.md` (including `## Unreleased` and its `<!-- bump: … -->` marker) only when explicitly asked by the user; the user stamps it at release time.
 
 ## Priorities
 
@@ -188,7 +188,7 @@ NOT in `check` (sidecar, built packages, or real-code corpora): `audit:corpus` (
 Three binding crates:
 
 - `tsv_ffi` (C ABI) — any FFI (Deno, Python, etc.); `libtsv_ffi.so` / `.dylib` / `.dll`
-- `tsv_wasm` (wasm-bindgen) — browser, Deno, Node; format / parse / all variants via cargo features (the three npm packages under [Publishing](#publishing))
+- `tsv_wasm` (wasm-bindgen) — browser, Node, Bun (a `deno` target for the bench's Deno row alone); format / parse / all variants via cargo features (the three npm packages under [Publishing](#publishing))
 - `tsv_napi` (napi-rs) — Node.js / Bun native addon (`libtsv_napi.*`, loaded via `process.dlopen`), built with the `napi` profile (`release` + `panic = "unwind"` → `target/napi/`; every export catches a panic, so it throws a JS `Error` whose message is `panic: <payload>`, the C FFI's text, instead of aborting the host). Its npm surface (`@fuzdev/tsv`, wasm-API-parity by contract) is in [Publishing](#publishing); tested per OS by `test:napi:npm`. See ./crates/tsv_napi/CLAUDE.md.
 
 `tsv_wasm` and `tsv_napi` carry the `strip` and `imports` features in their default sets; `tsv_ffi` has neither.
@@ -235,7 +235,7 @@ npm run publish:crates                   # dry run: registry read, semver-checks
 npm run test:npm[:parse|:all]            # build the npm package + Node tests against it (:all adds CLI tests; `:run` skips the rebuild — freshness-guarded)
 npm run test:napi:npm                    # stage the napi loader + host platform package + Node tests on the packaged shape (`:run` as above)
 npm run test:bun -- [--require-bun] [format|parse|all|napi] # the parse-failure table over the staged packages under Bun; warn-skips without bun
-npm run validate:artifacts               # wasm size bounds + SIMD + each package's third-party NOTICE (fails if nothing is built or the build is STALE)
+npm run validate:artifacts               # wasm size bounds + SIMD + each package's third-party NOTICE + ASCII scripts (fails if nothing is built or the build is STALE)
 ```
 
 #### crates.io
@@ -312,7 +312,7 @@ Methodology, results tracking and the `perf` recipe (the `profiling` cargo profi
 cargo run --release -p tsv_debug -- profile ../corpora/collections/zzz/src/lib        # parse vs format timing (--iterations, --json, --flow-stats, --warm)
 cargo run --release -p tsv_debug -- profile --bind ../corpora/collections/zzz/src     # parse vs lower+bind timing (TS-only) + peak RSS
 cargo run --release -p tsv_debug -- profile --strip ../corpora/collections            # parse vs the type strip's walk + blank (.ts/.mts/.cts, no .d.ts)
-cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/lib   # parse vs the span-only wire write (--locations: the loc emitter; --warm: warm stores)
+cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/lib   # parse vs the span-only wire write (--locations: the loc emitter; --tape: the tape copy; --warm: warm stores)
 cargo run --release -p tsv_debug -- compile_profile tests/fixtures_compile            # Svelte compile vs the format wall
 cargo run -p tsv_debug buffer_sizes ../corpora/collections/zzz/src                    # printer SmallVec sizing histograms
 cargo run -p tsv_debug arena_stats ../corpora/collections/zzz/src/lib                 # DocArena node-population + memory audit (--reuse, --list-errors)
@@ -362,11 +362,11 @@ TypeScript formatting is identical for standalone `.ts` and Svelte-embedded TS: 
 tsv/
 ├── crates/
 │   ├── tsv_lang/    # Foundation (span, location, error, doc builder, printing utils)
-│   ├── tsv_arena/   # Shared binding substrate (tsv_ffi, tsv_napi, tsv_wasm): the goal axis + the format path over tsv_lang's per-thread doc arena + the tape export over the writers' tape copies
+│   ├── tsv_binding/ # Shared binding substrate (tsv_ffi, tsv_napi, tsv_wasm): the goal axis + the format path over tsv_lang's per-thread doc arena + the tape export over the writers' tape copies
 │   ├── tsv_html/    # HTML spec data: named character references
 │   ├── tsv_ignore/  # gitignore-aware matcher: hierarchical .gitignore + .formatignore/.prettierignore
 │   ├── tsv_discover/# file-discovery policy (build-output heuristic + safety nets) over tsv_ignore
-│   ├── tsv_ts/      # TypeScript: parse_to_json(), format(), strip(), parse_imports(), strip_with_imports()
+│   ├── tsv_ts/      # TypeScript: parse_to_json(), format(), strip(), parse_imports(), strip_and_parse_imports()
 │   ├── tsv_css/     # CSS: parse_to_json(), format()
 │   ├── tsv_svelte/  # Svelte: parse_to_json(), format(), parse_imports()
 │   ├── tsv_svelte_compile/ # Svelte→JS compiler (Svelte's compile() oracle) + JS canonicalizer; consumed by tsv_debug — no shipped artifact links it
@@ -386,7 +386,7 @@ tsv/
 └── docs/            # Documentation (fixtures, cli, architecture, etc.)
 ```
 
-**Crate pattern** (tsv_ts, tsv_css, tsv_svelte): `lib.rs` (public API: `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()`, `Formatter` (`format()` over a warm doc arena and stores, for many sources on one thread; the free functions share the thread's parked ones, capped at 1 MiB a slot), and the re-exported `run_with_stack` / `STACK_SIZE`; the AST-taking `__private::parse()` / `__private::convert_ast_json_bytes()` beneath them), `ast/` (internal AST + the wire-JSON writer), `lexer/`, `parser/`, `printer/` (uses the tsv_lang doc builder), and escapes (tsv_ts's `lexer/escapes.rs`, tsv_css's `escapes.rs`; Svelte delegates to TS/CSS). `tsv_ts` and `tsv_css` also export embedding APIs for `tsv_svelte` (`parse_embedded` + embedded-formatting variants); `tsv_ts` additionally exports the `build_*_doc` functions. That plumbing, and each language crate's `parse_folded` / `format_folded_in` (the format path `tsv_arena`'s macros call), lives in a `#[doc(hidden)] pub mod __private` — reachable by the sibling crates, not public API.
+**Crate pattern** (tsv_ts, tsv_css, tsv_svelte): `lib.rs` (public API: `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()`, `Formatter` (`format()` over a warm doc arena and stores, for many sources on one thread; the free functions share the thread's parked ones, capped at 1 MiB a slot), and the re-exported `run_with_stack` / `STACK_SIZE`; the AST-taking `__private::parse()` / `__private::convert_ast_json_bytes()` beneath them), `ast/` (internal AST + the wire-JSON writer), `lexer/`, `parser/`, `printer/` (uses the tsv_lang doc builder), and escapes (tsv_ts's `lexer/escapes.rs`, tsv_css's `escapes.rs`; Svelte delegates to TS/CSS). `tsv_ts` and `tsv_css` also export embedding APIs for `tsv_svelte` (`parse_embedded` + embedded-formatting variants); `tsv_ts` additionally exports the `build_*_doc` functions. That plumbing, and each language crate's `parse_folded` / `format_folded_in` (the format path `tsv_binding`'s macros call), lives in a `#[doc(hidden)] pub mod __private` — reachable by the sibling crates, not public API.
 
 ### Conformance
 
@@ -557,14 +557,14 @@ Worked example + full design: ./docs/architecture.md §Two-AST Design.
 **Key Rules**:
 
 - Raw strings NEVER duplicated in the internal AST (extract via `source[span.range()]`)
-- The internal AST is NEVER the wire output — the writer hand-emits the wire JSON; `serde_json` is the writer substrate's test oracle (`tsv_lang`'s hand string escaper and its `zmij`-backed `f64` emitter are graded byte-for-byte against it) and reads bytes back into a `Value` in test and dev code only (`tsv_debug`'s fixture gate and audits, the root tests, `tsv_ffi`'s and `tsv_svelte`'s unit tests); no crate meant for publishing has it as a normal or build dependency
+- The internal AST is NEVER the wire output — the writer hand-emits the wire JSON; `serde_json` is the writer substrate's test oracle (`tsv_lang`'s hand string escaper and its `zmij`-backed `f64` emitter are graded byte-for-byte against it) and reads bytes back into a `Value` in test and dev code only (`tsv_debug`'s fixture gate and audits, the root tests, `tsv_ffi`'s and `tsv_svelte`'s unit tests; `tsv_html`'s entity-table test reads its `entities.json` with it too); no crate meant for publishing has it as a normal or build dependency
 
 ### Position Types: u32 vs usize
 
 - **Span**: `u32` start/end (8 bytes total, 50% savings vs usize)
 - **`Token`**: `u32` start/end, a small size-pinned POD written in place on the parser's hot path (`next_token_into`); layout and the out-of-band decoded value: ./docs/architecture.md §Allocation & Memory
 - **Lexer/Parser positions**: `usize` (natural for `source[pos]` indexing)
-- **Convert at boundaries only**: `as u32` when creating Spans/`Token` fields, `as usize` when extracting; prefer `span.extract(source)` / `span.range()` over manual casts
+- **Convert at boundaries only**: `as u32` when creating Spans/`Token` fields, `as usize` when extracting; prefer `span.text(source)` / `span.range()` over manual casts
 
 ### Comment Handling: Detached Model
 
@@ -578,7 +578,7 @@ Comments live **separately from AST nodes**, in a flat `Comment` list at the roo
 
 The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh`; dev tooling adds `tokio`, `futures-util`, `serde` with `derive`, `similar`, `tempfile` and `thiserror`; `tsv_wasm` adds `wasm-bindgen`/`js-sys`):
 
-- `zmij` — the wire writer's non-integral `f64` digits (`tsv_lang`'s `json` feature): the shortest round-trip formatter `serde_json` itself calls, called directly so the bytes stay `serde_json`'s (graded by `f64_matches_serde_json`) with no `serde_json` in the published graph
+- `zmij` — the wire writer's non-integral `f64` digits (`tsv_lang`'s `_json` feature, on through each language crate's `json`): the shortest round-trip formatter `serde_json` itself calls, called directly so the bytes stay `serde_json`'s (graded by `f64_matches_serde_json`) with no `serde_json` in the published graph
 - `serde_json` — test oracle and dev-tooling reader, **never a normal or build dependency of a crate meant for publishing** (`npm run deps:audit` gates it; why: ./docs/audits.md §Published-Graph Dependency Audit)
 - `smallvec` — stack-allocated vectors (printers + `tsv_check`)
 - `unicode-ident` / `unicode-segmentation` / `unicode-width` — XID identifiers, grapheme clustering, display width (CJK, zero-width)

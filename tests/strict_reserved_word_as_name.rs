@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The strict-mode-reserved words — `implements`, `interface`, `let`, `package`,
 //! `private`, `protected`, `public`, `static`, `yield` — are ordinary names as far
 //! as the *grammar* goes. §sec-identifiers-static-semantics-early-errors bars them
@@ -226,7 +223,7 @@ fn widened_binding_name_is_an_identifier_node() {
     }
 }
 
-/// The bug258 parser-widening hazard: a newly-admitted shape must survive
+/// The parser-widening hazard: a newly-admitted shape must survive
 /// format → reparse → format unchanged, so the printer can't corrupt what the
 /// parser just started accepting.
 #[test]

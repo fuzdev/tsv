@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! TypeScript's type space is a separate namespace where a `TypeName` is an
 //! `IdentifierName` — reserved *statement* keywords (`break`, `default`,
 //! `function`, `case`, `switch`, `while`, …) are valid type-reference names there.

@@ -1,0 +1,5 @@
+Prettier never reaches a fixed point on this input: it gives the number after the exponent a
+leading zero, which joins the exponent (`1e1.50` → `1e10.5` → `1e100.5` → …), so each pass
+writes a larger power of ten. No prettier-anchored claim file (output_prettier.*,
+audit_signature.txt, variants) is expressible. The validator live-verifies this claim (rule
+F5). tsv keeps the bytes. See README.md and docs/conformance_prettier_css.md §CSS: At-Rules.

@@ -89,7 +89,7 @@ pub(super) fn parse_value_from_source_into(
     stores: &mut CssStores,
     out: &mut CssValue,
 ) -> Result<(), u32> {
-    let value_str = source_relative_span.extract(source);
+    let value_str = source_relative_span.text(source);
     let absolute_start = base_offset + source_relative_span.start;
 
     // A custom property's leading-comma value is unusual syntax, kept raw.
@@ -281,11 +281,6 @@ fn locate_value(value_str: &str) -> Option<(&str, usize)> {
     Some((trimmed, value_str.len() - after_leading.len()))
 }
 
-// Old parsing functions removed - replaced by ValueParser with same-source recursion
-// - parse_value_string() → use parse_value_from_source_into() instead
-// - parse_value_or_list() → handled internally by ValueParser
-// See: parser::ValueParser for the new implementation
-
 /// Parse a single CSS value (no lists).
 ///
 /// `s` is expected already trimmed: the sole caller (`ValueParser::build_scanned_leaf`)
@@ -390,7 +385,20 @@ fn parse_operator_run(
             // verdict against a position the member no longer sits at (the `-` in
             // `1.5*-` is a whole run of its own here, and a whole-run `-` IS an
             // operator — see `operators::ValueToken::is_operator`).
-            parse_leaf_value(member, member_span, stores)
+            let operand = parse_leaf_value(member, member_span, stores);
+            // Not ahead of a `-`, which the escape's own name would take in: `5\31 -b` is one
+            // dimension, and its terminator is no gap.
+            match operand {
+                CssValue::Dimension { span }
+                    if member.as_bytes().last().is_some_and(|&b| b <= b' ')
+                        && s.as_bytes().get(token.end) != Some(&b'-') =>
+                {
+                    CssValue::Dimension {
+                        span: without_hex_terminator(span, member),
+                    }
+                }
+                operand => operand,
+            }
         };
         stores.runs.value_scratch.push(member);
     }
@@ -400,6 +408,19 @@ fn parse_operator_run(
         mark,
     );
     CssValue::List { values, span }
+}
+
+/// A dimension's span without the whitespace its unit's hex escape took for a terminator
+/// (`5\31 / b`): the operator behind it ends the escape by itself, so that whitespace is the
+/// gap's, which the printer spells.
+fn without_hex_terminator(span: Span, text: &str) -> Span {
+    match crate::escapes::strip_hex_terminator(text) {
+        Some(body) => Span {
+            end: span.start + body.len() as u32,
+            ..span
+        },
+        None => span,
+    }
 }
 
 /// Classify one already-delimited value token — a string, a function or colour function,
@@ -775,16 +796,15 @@ fn is_function_name(name: &str) -> bool {
 ///   both parsers at the declaration level (`a[(]c(2.50)`), so the reachable names are
 ///   bracket-closed and paren-free.
 ///
-/// ⚠️ The non-ASCII half is the **lexer's** (`is_non_ascii_identifier_codepoint`, every code
-/// point at or above U+00A0) rather than the exclusion above, which is wider than anything
-/// measured up there. This position re-reads a token the lexer already read, so a narrower
-/// class refuses a name the lexer accepted: `a°` is one identifier to the lexer, and reading
-/// it as a non-name dropped the whole value onto the verbatim `Identifier` path, silently
-/// switching off every value normalization for that declaration (`a°(1.50)` kept its `1.50`
-/// where `aé(1.50)` normalized).
+/// ⚠️ The non-ASCII half is the **lexer's** (every code point) rather than the exclusion
+/// above, which is wider than anything measured up there. This position re-reads a token the lexer
+/// already read, so a narrower class refuses a name the lexer accepted: `a°` is one identifier to
+/// the lexer, and reading it as a non-name dropped the whole value onto the verbatim `Identifier`
+/// path, silently switching off every value normalization for that declaration (`a°(1.50)` kept its
+/// `1.50` where `aé(1.50)` normalized).
 fn is_value_word_code_point(c: char) -> bool {
-    if c.is_ascii() {
-        return !matches!(
+    !c.is_ascii()
+        || !matches!(
             c,
             // the oracle reads across it
             ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}'
@@ -803,9 +823,7 @@ fn is_value_word_code_point(c: char) -> bool {
                 // soundness
                 | '\\'
                 | ')'
-        );
-    }
-    crate::lexer::is_non_ascii_identifier_codepoint(c)
+        )
 }
 
 /// The escaped tail of [`is_function_name`] — outlined and cold, so the escape walk stays off
@@ -868,7 +886,7 @@ mod function_name_tests {
     /// `\` is the one code point this sweep cannot grade, because mid-name it is not a bare
     /// character at all: `aa\bb` holds the valid escape `\b`, which IS word content. Its
     /// exclusion is about the **dangling** spelling and
-    /// [`a_dangling_backslash_is_not_word_content`] owns it.
+    /// [`the_first_paren_byte_locates_the_function_or_refuses_it`] grades it.
     #[test]
     fn the_word_class_is_exactly_this_exclusion_set() {
         /// Every printable-ASCII code point `is_value_word_code_point` refuses, with the
@@ -879,7 +897,8 @@ mod function_name_tests {
             ' ', ',', ':', '@', '*', '+', '\'', '"', '{', '}',
             // cannot occur in the region
             ';', '(',
-            // soundness (`\` is graded by the dangling-backslash test, not here)
+            // soundness (`\` is graded by
+            // `the_first_paren_byte_locates_the_function_or_refuses_it`, not here)
             ')',
         ];
         for c in (0x20u8..=0x7e).map(char::from) {
@@ -912,10 +931,11 @@ mod function_name_tests {
                 "{c:?} is whitespace"
             );
         }
-        // Non-ASCII keeps the lexer's threshold rather than the exclusion set, so that a name
-        // the lexer read as one identifier is not refused here (`a°(1.50)`).
-        assert!(is_function_name("a\u{b0}"), "U+00B0 is at or above U+00A0");
-        assert!(!is_function_name("a\u{85}"), "U+0085 is below it");
+        // Non-ASCII keeps the lexer's class rather than the exclusion set, so that a name the
+        // lexer read as one identifier is not refused here (`a°(1.50)`).
+        for c in ['\u{80}', '\u{85}', '\u{9f}', '\u{a0}', '\u{b0}'] {
+            assert!(is_function_name(&format!("a{c}")), "{c:?}");
+        }
     }
 
     /// The *reasons* behind the exclusion set above, one cell each — the table says which

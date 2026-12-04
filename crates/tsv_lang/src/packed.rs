@@ -12,6 +12,9 @@
 #[repr(C, packed(4))]
 pub struct PackedF64(f64);
 
+// A layout guarantee, not rustc's choice — `repr(C, packed(4))` over one `f64` is 8 bytes at
+// alignment 4 on every target and toolchain — so it holds in every build, unlike the exact
+// widths the language crates pin under `cfg(test)`.
 const _: () = assert!(size_of::<PackedF64>() == 8 && align_of::<PackedF64>() == 4);
 
 impl PackedF64 {

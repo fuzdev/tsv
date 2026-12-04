@@ -2,7 +2,7 @@
 
 > The standing correctness audits over the formatter, the parsers and their wire contract, the Svelte compiler, and the canonical oracles all of them are graded against — what each proves, what it is blind to, how to run it, and where it gates. The task entry points are indexed in [CLAUDE.md §Fixtures](../CLAUDE.md#fixtures-rust--node-based); this doc is the full reference.
 
-Most audits are pure Rust (no sidecar). Those gated in `npm run check` scan `tests/fixtures` — a curated, format-stable tree — so several are cheap tripwires there whose real yield is external corpora (`../prettier/tests/format`, the `../corpora` snapshot's collections, the `live` working trees): point them at real code after a printer change, or run `npm run audit:corpus`, the standing bundle for exactly that. Audits that need the feature-gated instrumentation (`_internal_swallow_check` / `_internal_comment_check`) build via the `_internal_audits` umbrella feature under `--profile corpus` — the single build world every `npm run check` audit shares (optimized + `panic = "unwind"`, so a formatter panic is caught and reported; plain `--release` is `panic = "abort"`, which kills the process). Every "build with `--profile corpus`" below means this.
+Most audits are pure Rust (no sidecar). Those gated in `npm run check` scan `tests/fixtures` — a curated, format-stable tree — so several are cheap tripwires there whose real yield is external corpora (`../prettier/tests/format`, the `../corpora` snapshot's collections, the `live` working trees): point them at real code after a printer change, or run `npm run audit:corpus`, the standing bundle for exactly that. Audits that need the feature-gated instrumentation (`_internal_swallow_check` / `_internal_comment_check`) build via the `_internal_audits` umbrella feature under `--profile corpus` — the single build world every `npm run check` audit shares (optimized + `panic = "unwind"`, so a formatter panic is caught and reported; plain `--release` is `panic = "abort"`, which kills the process). Every "build with `--profile corpus`" below means this. The umbrella also carries `_internal_store_check` ([architecture.md §Nested AST in Stores](./architecture.md#nested-ast-in-stores-inline-by-value-recursive-edges-by-id)), so every audit run also fails on a stale or foreign store handle and on a printer memo keyed by a copied node's address.
 
 ⚠️ A **stack overflow** is the one failure this containment cannot reach — not a panic, so no `catch_unwind` sees it and the sweep dies outright rather than reporting one file. So `tsv_debug`'s dispatch runs on the `tsv` binary's stated stack reservation (`tsv_cli::cli::stack`), which puts the depth an audit survives out of reach of ordinary input and, more to the point, makes it the same on every machine; see [cli.md §Recursion Depth](./cli.md#recursion-depth).
 
@@ -38,10 +38,11 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Crates publish rehearsal](#crates-publish-rehearsal-publishcrates) | `publish:crates` · `publish:crates:package` | a publishable crate that does not build ALONE from its tarball against its siblings' tarballs (what workspace feature unification hides); with the public-API gate, a crate whose public API breaks its published baseline at the level the version change states — a crate with no published baseline is SKIPPED loudly, never passed | CI's `artifacts` job (`publish:crates:package`, every commit); the release workflow's `crates` job (the full dry run: tag, dispatch, weekly) |
 | [Wire-type drift](#wire-type-drift-check-checkast-types) | `check:ast-types` | the shipped `tsv_ast.d.ts`, generated from the AST schema table, not typing what the wire-JSON writers emit or the canonical parser's committed wire — plus a wire type the table has no entry for | `npm run check` |
 | [Package declarations](#package-declaration-check-typecheckpackages) | `typecheck:packages` | a staged package's published `.d.ts` failing a consumer's strict compile — a lib the consumer did not ask for (TS2550), a name star-export ambiguation drops (TS2308), a type a package must not export, a README example that does not compile | `scripts/publish.ts` Step 6 (all four packages); on demand (needs `npm run bench:install`, so NOT in `npm run check`) |
+| [ASCII scripts](#ascii-scripts-testnode-validateartifacts) | `test:node` (`scripts/ascii_sources_test.ts`) · `validate:artifacts` | a character outside ASCII in a script an npm package ships — one above U+00FF makes V8 hold the whole module two bytes per character on every cold load | `npm run check` (the sources, with no build); `validate:artifacts`: CI's `artifacts` job and `scripts/publish.ts` (the staged wasm packages, the glue included) |
 | [Loc cross-grade](#loc-cross-grade-checkloc) | `check:loc` | tsv's loc wire and the shipped `locations.js` reconstruction of its span-only wire disagreeing on any fixture input — the two implementations of the one `loc` definition drifting apart | `npm run check` |
 | [Tape gate](#tape-gate-checktape) | `check:tape` | the offline JS tape encoder and the Rust transcoder (the oracle) writing different bytes for one fixture wire, a wire writer's own tape (what the bindings ship) not printing back to its wire, or the shipped tape decoder — its fast path, or its iterative interpreter alone — reading back a tree that is not `JSON.parse`'s of the wire, key order included — or, in loc mode (`{locations: true}`), not that of the same parse's `loc`-bearing wire | `npm run check` |
 | [Tape corpus](#tape-corpus-leg-tapecorpus) | `tape:corpus` | the same, over real code, and a stale decoder hot-shape list | `npm run conformance` (release) |
-| [Pin agreement](#canonical-pin-agreement-audit-pinsaudit) | `pins:audit` | the five canonical-oracle pin sites disagreeing — including the lockfile, which alone pins the oracle's own transitive deps | `npm run check` |
+| [Pin agreement](#canonical-pin-agreement-audit-pinsaudit) | `pins:audit` | the three pin sites (the sidecar's manifest and lock, the bench's manifest) disagreeing on a canonical package's version — including the lockfile, which alone pins the oracle's own transitive deps | `npm run check` |
 | [Checkout alignment](#checkout-alignment-audit-pinsauditcheckouts) | `pins:audit:checkouts` | a present `../svelte` / `../acorn-typescript` clone that is not the pinned version, or whose version file can't be read; checkout drift (warn — HEAD, or the `../corpora` snapshot's `collections/` tree id) | `npm run conformance` (preflight) |
 | [Authoring independence](#authoring-independence-audit-authoringaudit) | `authoring:audit` | two render-equivalent authorings settling on two fixed points; non-idempotency | `npm run check`; `audit:corpus` (real code) |
 | [Paren authoring](#paren-authoring-independence-audit-parenaudit) | `paren:audit` | a same-operator logical chain formatting differently from its redundantly-parenthesized twin — the class a rule left on the raw `binary.right` falls into, invisible on every paren-free authoring — and the relational `<`…`>` chain, whose pair is decided by a BYTE read a redundant shell can move | `npm run check` (with `--require-relational`); `audit:corpus` (real code, without it) |
@@ -134,9 +135,9 @@ one line (`x; // c2 // c1`) and the first `//` swallows the second.
 
 **What arms it.** ONLY a `//` (and the hashbang) can swallow — `/* */` and `<!-- -->` close at
 their own delimiter, so they carry no tag and appear here only as a swallow's VICTIM. The check
-is armed by a text node carrying the WHOLE comment (`line_comment_source_span` /
-`line_comment_text_pooled`); an emitter that spells one as `text("//") + <content>` is
-invisible to it, so every line-comment emitter in tsv_ts and tsv_svelte uses the one-node form.
+is armed by a text node carrying the WHOLE comment (`line_comment_source_span`); an emitter
+that spells one as `text("//") + <content>` is invisible to it, so every line-comment emitter
+in tsv_ts and tsv_svelte uses the one-node form.
 Out of scope, victim-direction only: content written straight to the output buffer (the Svelte
 hoisted-section `<!-- -->` path), and a `//` left pending across a top-level render boundary
 (each `<script>`/`<style>`/template root node is its own render, which clears the pending
@@ -498,7 +499,7 @@ Why it needs its own gate. A fabricated blank is indistinguishable from an autho
 ```bash
 cargo run --profile corpus -p tsv_debug --features _internal_audits fabrication_audit
 cargo run --profile corpus -p tsv_debug --features _internal_audits fabrication_audit ../corpora/collections/zzz/src
-# Also: --json, --jobs N, --update. ~0.2 s over tests/fixtures.
+# Also: --json, --jobs N, --update. Well under a second over tests/fixtures.
 ```
 
 Formats each pristine seed and reports every blank RUN the output holds that the input did
@@ -507,6 +508,9 @@ not, minus three structurally sanctioned layout rules. Pure Rust, no sidecar; de
 of the two lines bracketing the invented blank (`{:catch` ⇢ blank ⇢ `{/await`), not by path —
 so the snapshot is corpus-portable and states the bug rather than a location. Every line is a
 bug; the file shrinking is the goal. Currently EMPTY (born green).
+
+`npm run fabrication:audit:update` regenerates the snapshot after fixing a pinned shape (or
+pinning a newly found one); it refuses a narrowed run.
 
 **The metric.** Blank *runs*, not blank lines: collapsing `a⏎⏎⏎⏎b` to `a⏎⏎b` removes newlines but not the author's "there is a break here" signal. A finding is `unsanctioned_runs(output) > runs(input)`.
 
@@ -538,7 +542,7 @@ Why it needs its own gate: every other comment instrument reads a channel the pa
 ```bash
 cargo run --profile corpus -p tsv_debug --features _internal_audits census_audit                # tests/fixtures
 cargo run --profile corpus -p tsv_debug --features _internal_audits census_audit ../corpora/collections/zzz/src  # a real codebase
-# Also: --json, --jobs N, --update. ~0.35 s over tests/fixtures.
+# Also: --json, --jobs N, --update. Well under a second over tests/fixtures.
 ```
 
 The scanners are self-contained (`audit/census.rs`); the buckets are `ts` (TS-family files,
@@ -651,7 +655,7 @@ cargo run --profile corpus -p tsv_debug --features _internal_audits ignore_audit
 Per candidate node that leads its line (inside a `code_regions` JS span), the audit prepends
 `// prettier-ignore` on its own line and DOUBLES the node's interior structural spaces
 (reformat-removable; string/template/comment/regex interiors excluded), formats, and grades
-five checks:
+six checks:
 
 1. **honoring** — the perturbed slice survives verbatim (absent ⇒ UNHONORED at the node's AST
    position `{parent}.{field}`);
@@ -660,16 +664,18 @@ five checks:
 3. **scope** — the same injection with every structural space OUTSIDE the node also doubled
    formats byte-identically to the primary output (else OVERFROZEN — over-freezing otherwise
    reads as "honored");
-4. **trailing inert** — the directive appended to the END of the preceding line instead freezes
-   nothing (else TRAILING_FROZEN — the decided placement floor: a directive freezes only when
-   alone on its line, no exceptions; trailing an opening `{`/`[`/`(`/`<` is inert too);
+4. **trailing inert** — the directive appended to the END of the preceding line instead does not
+   freeze the node (else TRAILING_FROZEN — the decided placement floor: a directive freezes what
+   follows it only when alone on its line; trailing an opening `{`/`[`/`(`/`<` is inert too);
 5. **output reparse** — the accepted output still PARSES (else UNREPARSEABLE — a freeze that
    dropped a required paren pair or welded the frozen `;` onto a trailing `//` emitted a dead
-   document; per candidate, like honoring, and a dead output takes no second pass).
+   document; per candidate, like honoring, and a dead output takes no second pass);
+6. **trailing honoring** — on a statement of a statement list that ends its line, the directive
+   appended to that line freezes it, in an output that is a fixed point (else TRAILING_UNHONORED).
 
 Checks 2-4 run only on the span-maximal node beginning on each line — the directive binds to
 the OUTERMOST construct beginning there, so a narrower same-line candidate would grade that
-decided wider freeze as a finding. Honoring stays per-candidate. At most 4 formats + one bare
+decided wider freeze as a finding. Honoring stays per-candidate. At most 6 formats + one bare
 parse per injection, cheaper than `blanks:audit`'s F1 battery. Pure Rust, no sidecar.
 
 **Gated as a RATCHET** (like gaps/blanks): `ignore_audit_known.txt` pins the known findings
@@ -774,7 +780,8 @@ it; with it, a relaxed load until this audit arms the counters). The counters ar
 - **predicates** — one per step of a printer predicate where a blowup no other counter saw was
   found: the type printer's leading-edge shell descents (`head_stripped_paren_shell_step`, whose memo hits are not steps,
   `leading_edge_shell_step`, `stripped_paren_hang_has_leading_run`), the statement-list comment-run
-  lookahead (`comment_leads_next_item`), the Svelte root inline-run lookahead
+  lookahead (`comment_leads_next_item`), the trailing-run line walk (`TrailingLineRef::take`,
+  behind every trailing run and its in-source cursor), the Svelte root inline-run lookahead
   (`detect_root_inline_run`), and the TypeScript parser's chain-link spine walks
   (`spine_first_call` and its bounded twin, `Parser::call_link_units` and the memo walks past
   their bound), which price every member, `!` and call link of a chain;
@@ -798,7 +805,7 @@ The legs, and the inputs they run over:
   links and graded on the flat exponent: each link is a sibling of the one before it to the
   printer. A
   combination the parser rejects is skipped and counted;
-- a shape per **known blowup** (`k<N>_*`, in `build_fanout_audit/legs.rs`), which a fix must
+- a shape per **known blowup** (`bug_inputs` in `build_fanout_audit/legs.rs`), which a fix must
   turn green — a hand-written shape that stops parsing fails the run;
 - **linear nests** (`linear_*`): template literals nested in each other's interpolations — plain,
   tagged, behind a call, and in a Svelte template expression. Each level flattens its
@@ -806,6 +813,8 @@ The legs, and the inputs they run over:
   takes an atomized subtree as it stands), so its work is graded on the flat exponent over the
   chain sweep's depths, as a chain's links are;
 - **flat runs** no bug is known in (statements, array elements, object members, call arguments,
+  one source line of statements / object members / call arguments / class members each holding a
+  block comment,
   a binary chain, union members, template parts, class members, Svelte elements, blocks,
   attributes and text, CSS rules, declarations and selectors) — the work leg's linear baseline;
 - each doc-node-growth construct at its deepest depth (multiplicity and density only).
@@ -819,17 +828,19 @@ backstop, and the only one — no allocator cap sits under it. A panic is a find
 it first appears, the graded point or any deeper one. The whole run takes a few seconds.
 
 **A ratchet over the known failures.** The counted legs grade against
-`fanout_audit_known.txt`: one line per failing (leg, shape), with the bug it reproduces. A key
-pins only with a bug number beside it — `KNOWN_CAUSES` in `legs.rs` names them, by the shape's
-`k<N>_` prefix or its whole name — so a NEW blowup fails as unpinnable until someone names it;
-a panic never pins. A fix turns its lines stale, and re-pinning removes them.
+`fanout_audit_known.txt`: one line per failing (leg, shape), with the cause it reproduces, a
+short kebab-case key. A key pins only with a cause beside it — `KNOWN_CAUSES` in `legs.rs` names
+them, by the shape's prefix or its whole name — so a NEW blowup fails as unpinnable until
+someone names it;
+a panic never pins. A fix turns its lines stale; `npm run fanout:audit:update` re-pins,
+removing them, and refuses a narrowed run.
 
 A bug the generated sweep reproduces across many shapes is a **family** (`KNOWN_FAMILIES`),
 pinned as one line whose shape column is the family's label; the report still lists every
 member. A family explains one thing: the work exponent of one counter, on shapes of one growth
 whose names hold one of its needles, up to a ceiling. The one family today is the chain links
-holding a `<` or `<<` (K73: each sends the parser's type-argument lookahead over the rest of the
-chain), its `scans` up to n^2.25. Any other finding on a member — another counter, a steeper
+holding a `<` or `<<` (`type-arg-lookahead`: each sends the parser's type-argument lookahead
+over the rest of the chain), its `scans` up to n^2.25. Any other finding on a member — another counter, a steeper
 exponent, a stopped run, a multiplicity, density or panic finding — keys on the shape's own
 name, which no cause names, so it fails as NEW and `--update` refuses to pin it. What a family
 cannot tell apart is a new bug of the same signature: a quadratic in `scans` on a shape the
@@ -901,8 +912,8 @@ conformance gates read **other** repositories (the `../corpora` snapshot, pretti
 suites, the live working trees). None of them read tsv's own `benches/js`, `scripts`,
 or `crates/**/npm` sources, so nothing else covers this tree.
 
-**Scope.** The root `.formatignore` prunes `tests/fixtures/` and
-`tests/fixtures_compile/` — those files are DATA whose whole claim is the state
+**Scope.** The root `.formatignore` prunes all four fixture trees (`tests/fixtures/`,
+`tests/fixtures_compile/`, `tests/fixtures_strip/`, `tests/fixtures_imports/`) — those files are DATA whose whole claim is the state
 they are committed in, and many are deliberately not format fixed points. A
 directory argument can never step past that, and neither can a named file: one under an
 excluded path is skipped with a warning, so the rule guards the fixtures from an explicit
@@ -919,7 +930,7 @@ own TS never writes stays invisible here. The injection audits (`gaps:audit`,
 invocation, so it adds no separate compile. This leg wants the `tsv` BINARY, which the
 audits' own `-p tsv_debug --features _internal_audits` selection builds only as a library; a
 `-p tsv_cli` selection of its own resolves features without `_internal_audits` and so compiles the
-whole stack a second time in the same profile (20.5 s of a 30.4 s stack rebuild, on every
+whole stack a second time in the same profile (most of a stack rebuild, on every
 edit). Reintroducing `cargo run -p tsv_cli` here silently restores that second world — the
 claim holds only while this leg and `discovery:audit` go through `build:check`.
 
@@ -1025,13 +1036,13 @@ conformance gates' business, not this one.
 which both artifacts exist (`build:packages` made the wasm one, the N-API step's
 `cargo build -p tsv_cli --release` the native one). Deliberately **not** in `npm run check`,
 which builds no packages — nor on the publish path: `scripts/publish.ts` runs
-`validate:artifacts`, `test:npm`, `test:bun` (the wasm packages under Bun) and
-`typecheck:packages`, which grade each bundle alone, so the one engine-agreement verdict a
+`validate:artifacts`, the wasm package suites (`scripts/test_npm.ts` per package),
+`test:depth:wasm`, `test:bun` (the wasm packages under Bun) and `typecheck:packages`, which grade each bundle alone, so the one engine-agreement verdict a
 release gets is the CI run on the commit it ships. Locally:
 `npm run build:npm:all -- && npm run build:napi:packages` first. Both bins, the native loader and its addon are mtime-guarded like every other staged artifact,
 so a run against a binary from before a formatter change refuses rather than reporting a stale
 agreement. `../corpora` absent is a warn-skip (CI has no sibling checkouts); every root
-skipping is a failure, since then nothing was compared. ~7 s.
+skipping is a failure, since then nothing was compared. It takes a few seconds.
 
 ## Doc-Link Audit (`docs:audit`)
 
@@ -1353,8 +1364,9 @@ known properties"), and a field the `.d.ts` requires that the converter does not
   is the arm that fails the moment a `write_*` changes.
 - **B — wire-type coverage.** Every `type` discriminant present in the committed fixture wire
   must name a table entry the `.d.ts` declares, or a spelling a `data` field's
-  `discriminators` name: `Boolean`, a DATA key inside the evaluated
-  `<svelte:options customElement>` props config, no node at all. Read where the walk meets each
+  `discriminators` name: a prop's `type` (`String`, `Number`, `Boolean`, `Array`, `Object`),
+  a DATA key inside the evaluated `<svelte:options customElement>` props config, no node at
+  all. Read where the walk meets each
   object, CSS-keyed as the table keys its CSS entries — no type-checking, and the widest reach of
   the three. A stale `discriminators` name also fails, so the table cannot quietly outlive its
   reason.
@@ -1400,8 +1412,8 @@ C keeps reporting truthfully about the `.d.ts`. That freshness is `fixtures_test
 **Blind spots.**
 
 - **A position under an `unknown`-typed field is not graded** — arm B covers only the *names*
-  under it. Few such fields remain, and the shape of the list is the point: two single nodes (a
-  regex `value`, which acorn itself emits as `{}`, and `<svelte:options customElement>`).
+  under it. Only one such field remains, and its shape is the point: one single node
+  (`<svelte:options customElement>`).
   Everything else is typed. Widening one is how a region gets *behind* the gate rather than
   merely inside it — typing `Script.content` (`unknown` → `Program`) is what put the `<script>`
   side of every `.svelte` fixture under arm C at all, and typing the CSS tree below the
@@ -1634,6 +1646,45 @@ asks for the install. A stale staging is refused as the package suites refuse it
   in the AST declarations is `check:ast-types`'s to catch.
 - **A shipped declaration no entry reaches is not graded** — nor can a consumer's compiler reach
   it (the parse-only package ships the generated `tsv_wasm.d.ts`, which no entry imports).
+
+## ASCII Scripts (`test:node`, `validate:artifacts`)
+
+```bash
+npm run test:node            # the sources (scripts/ascii_sources_test.ts), in check
+npm run validate:artifacts   # the staged wasm packages
+```
+
+**What it proves.** Every script an npm package ships (`.js`, `.cjs`, `.mjs`) is ASCII,
+comments included. V8 keeps a script's source one byte per character only when every
+character fits in Latin-1; one above U+00FF (an em dash, an ellipsis, an arrow) makes the whole
+module two bytes per character, which doubles what it holds and slows the scanner on every cold
+load, the decoder's most of all. The rule is ASCII rather than Latin-1 because it is the
+simpler line to state and to check. A comment respells its prose in ASCII; a string, template
+or regular expression literal that needs a character spells it as its `\u` escape, so the
+runtime value is the same string.
+
+Three readers, one rule (`scripts/ascii_sources.ts`), each failure naming the file, the line,
+the column and the character:
+
+- **The sources** (`scripts/ascii_sources_test.ts`, in `test:node`): every script beneath
+  `crates/tsv_wasm/npm/` and `crates/tsv_napi/npm/` (the facade, the entries, `cli.js`, the napi
+  loader, and the generated tape decoder, whose generator, `scripts/tape_gen.ts`, writes ASCII),
+  and the `///` doc comments of `crates/tsv_wasm/src/lib.rs`, which wasm-bindgen copies into the
+  glue as JSDoc. A directory listing, so a new script is held the day it appears (the directories are flat; a subdirectory is not walked).
+- **The patcher's generated entries** (`scripts/patch_npm_package_test.ts`, in `test:node`):
+  every script the patcher stages for the format and parse variants over a synthetic glue, its
+  appended `reinstantiate` hook and the real checkout's sources included.
+- **The staged packages** (`validate:artifacts`): every script each wasm package's `files`
+  declares, the real wasm-bindgen glue included, and a declared script the staging lacks.
+
+**Blind spots.**
+
+- **The native loader's staged copy is not read.** Its scripts are the sources above plus
+  `version.js`, which `build_napi_packages.ts` writes from a fixed ASCII template and a version.
+- **Declarations are out of scope.** A `.d.ts` is never loaded by a runtime, so it may carry
+  any character.
+- **The glue's other inputs.** wasm-bindgen's own output, and any doc comment a `#[wasm_bindgen]`
+  item outside `crates/tsv_wasm/src/lib.rs` carries, are read only staged.
 
 ## Canonical-Pin Agreement Audit (`pins:audit`)
 
@@ -2653,13 +2704,15 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
 - **Every object conforms to one of them**: each key a field of the entry (`EXTRA`), in the field
   order (`ORDER`); each field the entry requires on this wire, in this document's dialect,
   present and each it rules out absent (`PRESENCE` — the dialect is vanilla acorn's in a Svelte
-  component whose first `lang`-bearing script is not `lang="ts"` by its raw text, the writer's
-  rule); each value one of the field's kinds, `null` only where nullable (`VALUE`), a `loc`
-  carrying `character` only where its field says so; a string true to its class (`STRING`) — an
-  `own` one the node's own span of the source, a `slice` one a range of the source within the
-  nearest positioned object around it, a `keyword` one among its field's `values`. Every
-  candidate that conforms counts as exercised; the findings reported are the base entry's where
-  it conforms, else the narrowest conforming variant's, else the candidate's with the fewest.
+  component whose first `lang`-bearing script is not `lang="ts"` by its raw text, Svelte's own
+  `this.ts` rule, and it decides only the TypeScript-only fields' `vanilla_acorn` claims: the
+  module nodes take one shape in both); each value one of the field's kinds, `null` only where
+  nullable (`VALUE`), a `loc` carrying `character` only where its field says so; a string true
+  to its class (`STRING`) — an `own` one the node's own span of the source, a `slice` one a
+  range of the source within the nearest positioned object around it, a `keyword` one among its
+  field's `values`. Every candidate that conforms counts as exercised; the findings reported are
+  the base entry's where it conforms, else the narrowest conforming variant's, else the
+  candidate's with the fewest.
 - **The table says nothing the fixtures do not show** (`UNEXERCISED`), as far as an observation
   can say it: every entry is resolved to at least once and every field present on some object;
   in each dialect an object of an acorn entry was met in, a field `optional` there is seen
@@ -2678,7 +2731,8 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
   `Program`'s preceding-HTML entry is a positionless `{type, value}`, so content alone would
   miss its list. The audit reads the oracle's own sequences from the committed oracle files
   (`expected.json`, `expected_svelte.json`, each `expected_<stem>.json` pin; the
-  `{"error": …}` marker skipped), cuts them and the table's order for the type to the
+  `{"error": …}` marker skipped), read in tsv's module dialect (`oracle_dialect` — the oracle's
+  `ImportExpression.arguments` is `options`, in its place), cuts them and the table's order for the type to the
   child-bearing keys, and requires the edges together to still sort — `CHILD-ORDER` when they
   don't. This is the order Svelte's `add_comments` and its compiler's visitors walk. An oracle
   type whose child-bearing keys take more than one order on their own fails the run (`ORACLE`)

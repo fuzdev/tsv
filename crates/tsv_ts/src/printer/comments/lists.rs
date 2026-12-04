@@ -6,7 +6,7 @@
 // comment splitting, inline-block comment runs, and comma emission in forced-
 // multiline lists.
 
-use super::{CommentVec, LeadingGlue, Printer, TrailingLineRef};
+use super::{CommentVec, LeadingGlue, LeadsMemo, Printer, TrailingLineRef};
 use crate::ast;
 use crate::printer::StatementGap;
 use crate::printer::statements::TerminatorGap;
@@ -330,19 +330,22 @@ impl<'a> Printer<'a> {
                     StandaloneGlue::Source => {
                         // `>=` for the same reason the bracket list takes it: an item
                         // glued to the comment starts exactly where it ends.
-                        let item_follows = item_spans.iter().any(|s| s.start >= c.span.end);
+                        // Items are in source order, so the last one answers for all.
+                        let item_follows = item_spans.last().is_some_and(|s| s.start >= c.span.end);
                         self.block_comment_owns_its_line(c, item_follows)
                     }
                     // The leading half is shared; only the glue half differs. An item
                     // *after* the comment shares its line when the comment's end and the
                     // item's start match (`/* c */ item`); such a comment leads that item
-                    // inline and forces nothing. `is_same_line` must take its earlier
-                    // position first — the helper returns false for out-of-order args.
+                    // inline and forces nothing.
                     StandaloneGlue::ItemStart => {
-                        !self.comment_follows_content_on_its_line(c)
-                            && !item_spans
-                                .iter()
-                                .any(|s| self.is_same_line(c.span.end, s.start))
+                        // Only the nearest item past the comment can share its line.
+                        !self.comment_follows_content_on_its_line(c) && {
+                            let next = item_spans.partition_point(|s| s.start < c.span.end);
+                            !item_spans
+                                .get(next)
+                                .is_some_and(|s| self.is_same_line(c.span.end, s.start))
+                        }
                     }
                 }
             })
@@ -426,7 +429,7 @@ impl<'a> Printer<'a> {
                 // way: whatever precedes c on its line is content, not a comment).
                 return true;
             }
-            if prev.span.extract(self.source).contains('\n') {
+            if prev.span.text(self.source).contains('\n') {
                 // Glued to a MULTILINE predecessor: c is on its end line, which is
                 // not the line the content ended on.
                 return false;
@@ -486,23 +489,44 @@ impl<'a> Printer<'a> {
     /// A line comment can never satisfy the test (its own line ends the chain before
     /// anything follows it), so the deferred-`;` machinery never interacts with it. A
     /// multi-line block reads its CLOSING line, so `a(); /* x⏎y */ b();` leads too.
+    ///
+    /// Memoized by chain ([`LeadsMemo`]): the walk from a comment visits every later comment
+    /// of its glued run, each of whose own walks is a suffix of it ending at the same place,
+    /// so one walk answers the whole run — the leading and end-of-body runs ask comment by
+    /// comment, which over `n` glued comments was `n` walks of up to `n` steps.
     pub(crate) fn comment_leads_next_item(
         &self,
         comment: &tsv_lang::Comment,
         next_start: u32,
     ) -> bool {
+        if let Some(memo) = self.leads_memo.get()
+            && memo.next_start == next_start
+            && comment.span.start >= memo.from
+            && comment.span.end <= memo.to
+        {
+            return memo.leads;
+        }
         let mut pos = comment.span.end;
+        let mut leads = None;
         for c in comments_in_source_after_comment(self.comments, comment)
             .iter()
             .take_while(|c| c.span.end <= next_start)
         {
             tsv_lang::fanout_probe::predicate();
             if !self.is_same_line(pos, c.span.start) {
-                return false;
+                leads = Some(false);
+                break;
             }
             pos = c.span.end;
         }
-        self.is_same_line(pos, next_start)
+        let leads = leads.unwrap_or_else(|| self.is_same_line(pos, next_start));
+        self.leads_memo.set(Some(LeadsMemo {
+            next_start,
+            from: comment.span.start,
+            to: pos,
+            leads,
+        }));
+        leads
     }
 
     /// Where the previous item's same-line trailing claim ENDS in the gap
@@ -555,7 +579,7 @@ impl<'a> Printer<'a> {
         // Only the orphan arm asks here, and an orphan `;` is never frozen.
         self.statement_claim_end_with(
             stmt,
-            StatementGap::of(self.view, stmt, slots, index),
+            self.statement_gap(stmt, slots, index),
             tail_target,
             || self.statement_emitted_end(stmt, false),
         )
@@ -653,6 +677,11 @@ impl<'a> Printer<'a> {
     /// `printed_tail` is the item's own [`Printer::printed_tail`] — the second source line
     /// its last PRINTED line holds — and both the emitted run and the cursor read it, or
     /// the cursor lands above a comment the run just emitted.
+    ///
+    /// `closed` — the item's doc ends with a run its terminator printed whose last `//` ENDS the
+    /// output line ([`Printer::handed_tail_closes_line`]): the run then opens a line of its own
+    /// behind it, rather than joining the line it would weld onto, its later comments glued
+    /// to the first as written.
     fn push_trailing_run(
         &self,
         parts: &mut DocBuf,
@@ -660,14 +689,25 @@ impl<'a> Printer<'a> {
         upper_bound: u32,
         claim_end: u32,
         printed_tail: u32,
+        closed: bool,
     ) -> u32 {
-        self.push_trailing_same_line_comment_docs(
-            parts,
-            item_end,
-            upper_bound.min(claim_end),
-            printed_tail,
-        );
-        self.find_end_with_trailing_comments(item_end, printed_tail)
+        if closed {
+            self.push_closed_trailing_run(
+                parts,
+                item_end,
+                upper_bound.min(claim_end),
+                printed_tail,
+                0,
+            );
+        } else {
+            self.push_trailing_same_line_comment_docs(
+                parts,
+                item_end,
+                upper_bound.min(claim_end),
+                printed_tail,
+            );
+        }
+        self.find_end_with_trailing_comments(item_end, printed_tail, claim_end)
             .min(claim_end)
     }
 
@@ -709,7 +749,14 @@ impl<'a> Printer<'a> {
         // and no member slot is ever erased: the caller already opened the gap past the
         // separator ([`MemberGap`]'s floor), so the run's line is the member's own
         // throughout and there is no printed tail to jump to.
-        self.push_trailing_run(parts, member_end, upper_bound, claim_end, u32::MAX)
+        self.push_trailing_run(
+            parts,
+            member_end,
+            upper_bound,
+            claim_end,
+            u32::MAX,
+            self.handed_tail_closes_line(member_end),
+        )
     }
 
     /// The whole trailing arm of the statement-gap seam for `stmt` (`slots[index]`), shared by
@@ -740,12 +787,31 @@ impl<'a> Printer<'a> {
         // before it — which that `;`'s orphan run then cannot find, a DROP. Raising is the
         // claim SCAN's rule, not the anchor's.
         let stmt_end = self.statement_emitted_end(stmt, frozen);
-        let gap = StatementGap::of(self.view, stmt, slots, index);
+        let gap = self.statement_gap(stmt, slots, index);
         self.push_trailing_run(
             parts,
             stmt_end,
             gap.next_start_or(list_end),
             self.statement_claim_end_with(stmt, gap, None, || stmt_end),
+            self.printed_tail(stmt_end, gap.floor),
+            !frozen && self.handed_tail_closes_line(stmt.span().end),
+        )
+    }
+
+    /// Where the trailing run [`Self::push_statement_trailing_run`] prints behind an unfrozen
+    /// `stmt` (`slots[index]`) stops, and that run's [`Self::printed_tail`].
+    pub(crate) fn statement_trailing_run_bounds(
+        &self,
+        stmt: &ast::Statement,
+        slots: &[ast::StmtId],
+        index: usize,
+        list_end: u32,
+    ) -> (u32, u32) {
+        let stmt_end = self.statement_emitted_end(stmt, false);
+        let gap = self.statement_gap(stmt, slots, index);
+        let claim_end = self.statement_claim_end_with(stmt, gap, None, || stmt_end);
+        (
+            gap.next_start_or(list_end).min(claim_end),
             self.printed_tail(stmt_end, gap.floor),
         )
     }
@@ -900,7 +966,7 @@ impl<'a> Printer<'a> {
     }
 
     /// [`Self::build_trailing_same_line_comment_docs`] into the caller's buffer.
-    pub(crate) fn push_trailing_same_line_comment_docs(
+    fn push_trailing_same_line_comment_docs(
         &self,
         parts: &mut DocBuf,
         after_pos: u32,
@@ -911,6 +977,33 @@ impl<'a> Printer<'a> {
             self.trailing_same_line_comments_through(after_pos, upper_bound, printed_tail)
         {
             parts.push(self.build_trailing_comment_doc(comment));
+        }
+    }
+
+    /// [`Self::push_trailing_same_line_comment_docs`] behind an item whose doc ends with a run
+    /// its terminator printed whose last `//` ENDS the output line
+    /// ([`Printer::handed_tail_closes_line`]): the run's first comment opens a line of its own,
+    /// dedented `dedent` levels from the item's, and the rest glue to it as written — the
+    /// author's order, and no comment welded onto a `//`. A switch consequent's last statement passes 1: the reparse reads a comment
+    /// behind it at the case label's level.
+    pub(crate) fn push_closed_trailing_run(
+        &self,
+        parts: &mut DocBuf,
+        after_pos: u32,
+        upper_bound: u32,
+        printed_tail: u32,
+        dedent: u8,
+    ) {
+        let mut first = true;
+        for comment in
+            self.trailing_same_line_comments_through(after_pos, upper_bound, printed_tail)
+        {
+            parts.push(if first {
+                self.build_clause_tail_comment_doc(comment, false, dedent)
+            } else {
+                self.build_trailing_line_comment_doc(comment)
+            });
+            first = false;
         }
     }
 
@@ -2201,7 +2294,7 @@ impl<'a> Printer<'a> {
         if side == InlineBlockSide::Trailing {
             w.push(' ');
         }
-        w.push_str(comment.span.extract(self.source));
+        w.push_str(comment.span.text(self.source));
         if side == InlineBlockSide::Leading {
             w.push(' ');
         }

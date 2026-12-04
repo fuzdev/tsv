@@ -1,10 +1,10 @@
 //! Plumbing for the sibling tsv crates — the Svelte embedding (`tsv_svelte`), the
-//! bindings' shared format path (`tsv_arena`), and the dev tooling. Not public API:
+//! bindings' shared format path (`tsv_binding`), and the dev tooling. Not public API:
 //! nothing here is covered by semver, and any item may change or go away in any release.
 
 use super::*;
-use crate::ast::{CssParsedRef, CssStores, CssStyleSheet, ParsedCss};
-/// The stores' per-thread parking and the slot a caller owns (`tsv_arena`'s macros, the
+use crate::ast::{CssStores, CssStyleSheet, ParsedCss, ParsedCssRef};
+/// The stores' per-thread parking and the slot a caller owns (`tsv_binding`'s macros, the
 /// Svelte host and the `Formatter`s reach them here).
 pub use crate::ast::{
     WarmStores, park_stores, park_stores_capped, parked_stores_capacity, take_stores, with_stores,
@@ -31,8 +31,8 @@ pub fn parse_folded_into(
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.
 #[inline]
-pub fn parsed_ref<'a>(stylesheet: &'a CssStyleSheet, stores: &'a CssStores) -> CssParsedRef<'a> {
-    CssParsedRef {
+pub fn parsed_ref<'a>(stylesheet: &'a CssStyleSheet, stores: &'a CssStores) -> ParsedCssRef<'a> {
+    ParsedCssRef {
         stylesheet,
         view: stores.view(),
     }
@@ -84,7 +84,7 @@ pub fn parse_embedded(
 /// (the CLI, the bindings, [`format()`]). Identical output; the document's line verdict
 /// comes from the fold's own pass instead of a second walk of the source.
 pub fn format_folded_in<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &tsv_lang::doc::arena::DocArena,
 ) -> String {
@@ -110,7 +110,7 @@ pub fn format_folded_in<'a>(
 /// There is no fresh-arena twin: an embedded stylesheet always has a host arena to lend,
 /// and the Svelte host is the only caller.
 pub fn format_embedded_in<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
     line_table: tsv_lang::printing::LineTable<'_>,
     indent_level: usize,
@@ -182,7 +182,7 @@ pub use crate::ast::convert::{write_css_children, write_css_comments};
 /// let formatted = format_ast(&stylesheet, css);
 /// assert_eq!(formatted, "div {\n\tcolor: red;\n}\n");
 /// ```
-pub fn format_ast<'a>(stylesheet: impl Into<CssParsedRef<'a>>, source: &str) -> String {
+pub fn format_ast<'a>(stylesheet: impl Into<ParsedCssRef<'a>>, source: &str) -> String {
     printer::format_css(stylesheet.into(), source)
 }
 
@@ -195,7 +195,7 @@ pub fn format_ast<'a>(stylesheet: impl Into<CssParsedRef<'a>>, source: &str) -> 
 /// arena across them (`arena.reset()` between files retains the buffers). Nothing
 /// borrowed from `arena` escapes — the result is an owned `String`.
 pub fn format_ast_in<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
     arena: &tsv_lang::doc::arena::DocArena,
 ) -> String {
@@ -244,7 +244,7 @@ pub fn parse_into(source: &str, stores: &mut CssStores) -> Result<CssStyleSheet>
 /// `String` requires.
 #[cfg(feature = "json")]
 pub fn convert_ast_json_bytes<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
 ) -> Vec<u8> {
     ast::convert::write_stylesheet_file_bytes(stylesheet.into(), source, tsv_lang::Wire::Span)
@@ -256,7 +256,7 @@ pub fn convert_ast_json_bytes<'a>(
 /// a tape the writer left inconsistent.
 #[cfg(feature = "_tape")]
 pub fn write_tape<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
     sink: &mut tsv_lang::tape::TapeSink,
 ) {
@@ -270,7 +270,7 @@ pub fn write_tape<'a>(
 /// code units) of those offsets. `tsv parse --locations` writes it.
 #[cfg(feature = "locations")]
 pub fn convert_ast_json_bytes_with_locations<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
 ) -> Vec<u8> {
     ast::convert::write_stylesheet_file_bytes(stylesheet.into(), source, tsv_lang::Wire::Loc)
@@ -285,7 +285,7 @@ pub fn convert_ast_json_bytes_with_locations<'a>(
 #[cfg(feature = "json")]
 #[expect(clippy::expect_used)]
 pub fn convert_ast_json_string<'a>(
-    stylesheet: impl Into<CssParsedRef<'a>>,
+    stylesheet: impl Into<ParsedCssRef<'a>>,
     source: &str,
 ) -> String {
     String::from_utf8(convert_ast_json_bytes(stylesheet, source))

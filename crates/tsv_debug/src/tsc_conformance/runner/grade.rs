@@ -322,7 +322,7 @@ fn grade_test(
         let filter_codes: Option<Vec<i32>> = options
             .filter
             .needs_baseline_codes()
-            .then(|| baseline.map(baseline_codes).unwrap_or_default());
+            .then(|| baseline.map_or_default(baseline_codes));
         let carries = |code: u32| {
             let want = i32::try_from(code).unwrap_or(-1);
             filter_codes

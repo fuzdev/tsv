@@ -6,6 +6,7 @@ use std::ops::Range;
 
 use crate::depth::DepthLimit;
 use crate::location::{WireCoordinates, WirePoint};
+use crate::span::Span;
 
 /// How many characters of the error's line the excerpt keeps before the caret, and after
 /// the caret's own character.
@@ -392,7 +393,7 @@ pub struct ErrorReport {
 /// pointer wide, so a `Result` carrying it costs a successful call almost nothing.
 ///
 /// ```
-/// # use tsv_lang::{Error, ErrorKind, LeadingBom, LineRule, WireCoordinates};
+/// # use tsv_lang::{Error, ErrorKind, LeadingBom, LineRule, Span, WireCoordinates};
 /// # let source = "let x = (";
 /// # let err = Error::unexpected_eof(source.len())
 /// #     .with_context(source, WireCoordinates::new(LineRule::Ecmascript, LeadingBom::Counted));
@@ -400,7 +401,7 @@ pub struct ErrorReport {
 /// // one-line source `let x = (`
 /// assert_eq!(err.kind(), ErrorKind::Syntax);
 /// assert_eq!(err.message(), "Unexpected end of input");
-/// assert_eq!(err.span(), Some(9..9)); // UTF-8 bytes of the caller's text
+/// assert_eq!(err.span(), Some(Span { start: 9, end: 9 })); // UTF-8 bytes of the caller's text
 /// assert_eq!(err.to_string(), "Unexpected end of input (1:10)");
 /// assert_eq!(format!("{err:#}"), "Unexpected end of input\n1:10 let x = (\n              ^ here");
 /// // what a binding returns: the message and the frame apart, the points in UTF-16 units
@@ -669,14 +670,19 @@ impl Error {
     /// absolute in the host document. A leading byte-order mark is counted, whatever a
     /// language's wire does with it — these are bytes.
     #[must_use]
-    pub fn span(&self) -> Option<Range<usize>> {
+    pub fn span(&self) -> Option<Span> {
+        // every parse entry point runs `Error::ensure_source_fits` before an error over its
+        // source can exist, so `u32` holds each offset
         if let Repr::Refused { span, .. } = &self.0.kind {
-            return Some(span.clone());
+            return Some(Span {
+                start: byte_offset(span.start),
+                end: byte_offset(span.end),
+            });
         }
-        self.0
-            .kind
-            .located()
-            .map(|(position, _)| *position..*position)
+        self.0.kind.located().map(|(position, _)| Span {
+            start: byte_offset(*position),
+            end: byte_offset(*position),
+        })
     }
 
     /// The [`Error::too_deep`] payload, built here where the kind is visible.
@@ -936,6 +942,12 @@ impl Repr {
     }
 }
 
+/// Every offset an `Error` holds is within a source `Error::ensure_source_fits` admitted.
+fn byte_offset(p: usize) -> u32 {
+    debug_assert!(u32::try_from(p).is_ok(), "offset {p} past the size cap");
+    u32::try_from(p).unwrap_or(u32::MAX)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1098,7 +1110,7 @@ mod tests {
     fn test_kind_and_span() {
         let syntax = Error::invalid_syntax("bad".to_string(), 4).with_context("let x =\ny", ECMA);
         assert_eq!(syntax.kind(), ErrorKind::Syntax);
-        assert_eq!(syntax.span(), Some(4..4));
+        assert_eq!(syntax.span().map(Span::range), Some(4..4));
         for e in [
             Error::unexpected_token("a".to_string(), "b".to_string(), 2),
             Error::unexpected_eof(2),
@@ -1107,22 +1119,27 @@ mod tests {
         ] {
             assert_eq!(e.kind(), ErrorKind::Syntax, "{e:?}");
             // unfilled, the position is already the caller's
-            assert_eq!(e.span(), Some(2..2), "{e:?}");
+            assert_eq!(e.span().map(Span::range), Some(2..2), "{e:?}");
         }
         let deep = Error::depth_limit(DepthLimit::Nesting, 7);
         assert_eq!(deep.kind(), ErrorKind::TooDeep);
-        assert_eq!(deep.span(), Some(7..7));
+        assert_eq!(deep.span().map(Span::range), Some(7..7));
         let refusal = Error::refusal("no", "ab\ncd", 3, 5, LF);
         assert_eq!(refusal.kind(), ErrorKind::Refusal);
-        assert_eq!(refusal.span(), Some(3..5));
+        assert_eq!(refusal.span().map(Span::range), Some(3..5));
         // an end short of the start is the start, as the report's points take it
-        assert_eq!(Error::refusal("no", "abcd", 3, 1, LF).span(), Some(3..3));
+        assert_eq!(
+            Error::refusal("no", "abcd", 3, 1, LF)
+                .span()
+                .map(Span::range),
+            Some(3..3)
+        );
         let too_large = Error::file_too_large(5, 4);
         assert_eq!(too_large.kind(), ErrorKind::TooLarge);
         assert_eq!(too_large.span(), None);
         // the goal-gate mark and a shift move nothing but what they say
         let shifted = Error::invalid_syntax("bad".to_string(), 2).shift_position(10);
-        assert_eq!(shifted.span(), Some(12..12));
+        assert_eq!(shifted.span().map(Span::range), Some(12..12));
     }
 
     /// The excerpt is bounded by the ECMAScript terminator class, not by `\n` alone, in
@@ -1336,7 +1353,7 @@ mod tests {
         assert_eq!(refusal.position(), None);
         assert_eq!(refusal.wire_point(), None);
         assert_eq!(refusal.kind(), ErrorKind::Refusal);
-        assert_eq!(refusal.span(), Some(4..5));
+        assert_eq!(refusal.span().map(Span::range), Some(4..5));
         assert_eq!(
             refusal.to_report(),
             Some(ErrorReport {

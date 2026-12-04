@@ -66,10 +66,9 @@ ones is a `-`.
 
 The merge question is "would the glued text lex as one token", and *whose* lexing answers it
 is a choice this fixture makes: **tsv's own lexer's ident-start set is normative here**, not
-css-syntax-3 §4.2's enumerated ranges. tsv reads any code point at U+00A0 or above as ident
-content (`lexer::identifiers::is_non_ascii_identifier_codepoint`), and so does the parser tsv
-is a drop-in for — Svelte's `parseCss` reads an identifier with `codePointAt(0) >= 160` in
-its own `read_identifier`. Both therefore read `-×a` as one `<ident>`, and `parseCss` proves
+css-syntax-3 §4.2's enumerated ranges. tsv reads any non-ASCII code point as ident content, and
+from U+00A0 up so does the parser tsv is a drop-in for — Svelte's `parseCss` reads an
+identifier with `codePointAt(0) >= 160` in its own `read_identifier`. Both therefore read `-×a` as one `<ident>`, and `parseCss` proves
 it at a position where it does tokenize an ident: the selector `-×a` comes back as a single
 `TypeSelector` named `-×a`.
 

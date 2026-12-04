@@ -1,9 +1,11 @@
 /**
  * The parse-comparison diff engine: a raw deep diff of tsv's wire against a canonical
  * parser's (`diff_asts`), with each difference classified against the documented
- * divergences (`parse_divergences.ts`) at the reporting layer only — no normalization is
- * applied before diffing, so a bug in the divergence reasoning surfaces as an undocumented
- * entry instead of being silently absorbed.
+ * divergences (`parse_divergences.ts`) at the reporting layer only — no divergence is
+ * normalized away before diffing, so a bug in the divergence reasoning surfaces as an
+ * undocumented entry instead of being silently absorbed. The one normalization is the
+ * oracle's module DIALECT (`oracle_dialect.ts`), which is no divergence: tsv emits one
+ * full ESTree shape where the canonical parsers spell it two ways.
  *
  * `loc` is graded by its own rules (see `diff_asts`): per half where the offsets agree,
  * the pinned superset and the tolerance rows for Svelte (`loc_tolerance.ts`), exactly for
@@ -26,6 +28,7 @@ import {
 	type SupersetAnchor,
 	wire_text
 } from './loc_tolerance.ts';
+import { normalize_oracle_dialect } from './oracle_dialect.ts';
 import { DOCUMENTED_MATCHERS } from './parse_divergences.ts';
 import { LOCATION_KEYS } from './span_only.ts';
 import type { Language } from './types.ts';
@@ -176,6 +179,9 @@ const has_span = (o: Record<string, unknown>): boolean =>
  * lengths report one length_mismatch and still recurse the shared prefix so positional
  * drift inside is visible.
  *
+ * The oracle side is first read in tsv's module dialect (`normalize_oracle_dialect`): the
+ * canonical parsers' two spellings of the import/export nodes are no difference to grade.
+ *
  * **`loc` is graded by its own rules**, keyed on `ctx.language`:
  * - per half, only where both sides' offset at that half agrees — a span difference is
  *   graded (and classified) at the span itself, and a `loc.start` / `loc.end` that follows
@@ -186,8 +192,15 @@ const has_span = (o: Record<string, unknown>): boolean =>
  *   and always for TypeScript, where acorn gives every node one;
  * - a differing `loc` line or column is a finding unless one of the tolerance rows
  *   claims it, which applies to Svelte only. A TypeScript `loc` is exact.
+ *
+ * @mutates canonical - read in tsv's module dialect (`normalize_oracle_dialect`), as is
+ * `ctx.canonical_root`
  */
 export function diff_asts(ours: unknown, canonical: unknown, ctx: MatchContext): DiffResult {
+	// The oracle's module dialect is read as tsv's one full ESTree shape before anything is
+	// compared — a normalization class, not a classified divergence (`oracle_dialect.ts`).
+	normalize_oracle_dialect(canonical);
+	if (ctx.canonical_root !== canonical) normalize_oracle_dialect(ctx.canonical_root);
 	const diffs: DiffEntry[] = [];
 	let truncated = false;
 	let kept_documented = 0;

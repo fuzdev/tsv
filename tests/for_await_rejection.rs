@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Every non-of `for await` head rejects **on the `await` keyword**.
 //!
 //! `for await` heads exactly one production — `ForInOfStatement`'s

@@ -29,7 +29,7 @@ print width and the close staying on the `)` line — with or without a binding.
   `{:catch}` deleted and the `{#if}` and `<span>` kept hugged as authored, a form both formatters
   hold (with no catch there is no forced break for tsv to propagate).
 - `output_prettier.svelte` — prettier deletes the empty `{:catch}` from every authoring, leaving
-  the section-less `{#await fn(…)}{/await}` on one line (it never wraps a block head either).
+  the section-less `{#await fn(…)}{/await}` on one line (it never width-wraps a block head either).
 
 A render-free body decides nothing about the layout: a space-only catch body prints the same
 empty section as a glued one, so both settle on the hugged form. A newline-authored body keeps the

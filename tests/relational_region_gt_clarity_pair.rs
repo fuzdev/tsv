@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The edges of the rule that the operand behind a `>` which may close a type-argument
 //! region prints BARE — no clarity pair of the printer's own directly behind that token
 //! (`BinaryExpression::may_close_type_arguments`, `needs_parens`'s

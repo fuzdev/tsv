@@ -235,7 +235,7 @@ pub fn register_parsed(source: &str, comments: &[Comment]) {
 /// span-based twin of [`register_parsed`], for the AST-node comment kinds whose carrier is
 /// not a [`Comment`]. A Svelte `<!-- … -->` (`HtmlComment`) holds only spans; a CSS in-block
 /// `CssBlockChild::Comment` holds a real [`Comment`] and may use either. The ledger reads
-/// only the span — it keys on it and stores `span.extract(source)` as the text — so a caller
+/// only the span — it keys on it and stores `span.text(source)` as the text — so a caller
 /// with just the spans loses nothing by not manufacturing a `Comment` with fields the ledger
 /// never reads.
 ///
@@ -257,7 +257,7 @@ pub fn register_parsed_spans(source: &str, spans: impl IntoIterator<Item = Span>
                     idx,
                     Entry {
                         span,
-                        text: span.extract(source).to_string(),
+                        text: span.text(source).to_string(),
                         emitted: 0,
                     },
                 );

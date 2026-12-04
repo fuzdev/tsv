@@ -75,8 +75,8 @@ use crate::ids::{FileId, NodeId};
 use crate::merge::FileMerge;
 use tsv_lang::{FxHashMap, Span};
 use tsv_ts::ast::{
-    AstView, ExprId, Expression, ExpressionKind, ParsedRef, Program, Run, Statement, StatementKind,
-    StmtId, TSModuleReference,
+    AstView, ExprId, Expression, ExpressionKind, ParsedTsRef, Program, Run, Statement,
+    StatementKind, StmtId, TSModuleReference,
 };
 
 /// The pre-order node kinds the SoA walk assigns — one variant per tsv_ts AST enum
@@ -364,7 +364,7 @@ fn node_id_miss(address: NodeAddr, kind: NodeKind) -> ! {
 /// The module indicators are all structural — no name resolution (and so no
 /// `source`) is needed here.
 #[must_use]
-pub fn module_ness(parsed: ParsedRef<'_>) -> ModuleNess {
+pub fn module_ness(parsed: ParsedTsRef<'_>) -> ModuleNess {
     let view = parsed.view;
     let body = view.stmt_list(parsed.program.body);
     for &stmt in body {
@@ -493,8 +493,8 @@ fn expr_contains_import_meta(view: AstView<'_>, expr: &Expression) -> bool {
 /// document the AST spans index into (the binder resolves declared names by slicing
 /// it, matching the parser's span-identity names).
 #[must_use]
-pub fn bind_file(parsed: ParsedRef<'_>, source: &str, file: FileId) -> BoundFile {
-    let ParsedRef { program, view } = parsed;
+pub fn bind_file(parsed: ParsedTsRef<'_>, source: &str, file: FileId) -> BoundFile {
+    let ParsedTsRef { program, view } = parsed;
     // Pass 1: the SoA node-identity walk (source pre-order).
     let mut walk = SoaWalk::new(view);
     let root = walk.add_root(program);
@@ -721,9 +721,9 @@ pub(crate) fn expression_addr_kind(view: AstView<'_>, e: &Expression) -> (NodeAd
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tsv_ts::ast::{ClassMember, Parsed};
+    use tsv_ts::ast::{ClassMember, ParsedTs};
 
-    fn parse(source: &str) -> Parsed {
+    fn parse(source: &str) -> ParsedTs {
         tsv_ts::__private::parse(source).expect("parse")
     }
 
@@ -732,7 +732,7 @@ mod tests {
     }
 
     /// The `index`th top-level statement of `parsed`, read in place.
-    fn top_statement(parsed: &Parsed, index: usize) -> &Statement {
+    fn top_statement(parsed: &ParsedTs, index: usize) -> &Statement {
         let view = parsed.view();
         view.stmt(view.stmt_list(parsed.program.body)[index])
     }

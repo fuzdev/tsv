@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! HTML5 implicit tag closing (auto-close) in the Svelte parser.
 //!
 //! Svelte's parser omits closing tags for a subset of HTML elements — a `<li>`

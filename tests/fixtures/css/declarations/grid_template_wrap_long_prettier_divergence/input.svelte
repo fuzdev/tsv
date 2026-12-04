@@ -22,5 +22,9 @@
 		grid:
 			'abcdef' 1fr 'b' 2fr 'c' 3fr 'd' 4fr 'e' 5fr 'f' 6fr 'g' 7fr 'h' 8fr 'i' 9fr 'j' 10fr 'k' 11fr
 			/ auto;
+		/* a function before the slash keeps the grid's own gap: the slash wraps with the next row */
+		grid-template:
+			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr minmax(100px, 1fr)
+			/ auto 1fr;
 	}
 </style>

@@ -24,8 +24,8 @@ impl<'a> Printer<'a> {
     /// is present — `Some` of an empty run emits an empty `with {}` (preserved
     /// to match acorn/prettier). `source_end` is the byte offset just past the source
     /// string literal — where the `with` keyword search begins; `stmt_end` is
-    /// the declaration's span end (the `;`). PR #17329 (prettier 3.7): break
-    /// attributes across lines when long.
+    /// the declaration's span end (the `;`). Prettier 3.7 breaks a long clause across
+    /// lines ([prettier#17329](https://github.com/prettier/prettier/pull/17329)).
     ///
     /// ⚠️ `stmt_end` bounds the token SEARCHES only (the `with` keyword, the braces) —
     /// never a comment claim. Every comment window this clause opens closes at the `}`,

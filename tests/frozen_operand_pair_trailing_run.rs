@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A pair the printer keeps or requires around a value, and a gap that follows a value, opens
 //! its trailing run at the value's printed end, so a comment written last in a stripped shell
 //! down the value's right spine prints ahead of the run written after that shell

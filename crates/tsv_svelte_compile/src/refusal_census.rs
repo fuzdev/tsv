@@ -126,7 +126,7 @@ pub fn refusal_census(
         found.push(Refusal::DevMode);
     }
 
-    let tsv_svelte::ast::ParsedRoot { root, mut stores } = tsv_svelte::__private::parse(source)?;
+    let tsv_svelte::ast::ParsedSvelte { root, mut stores } = tsv_svelte::__private::parse(source)?;
     // The TypeScript half is held apart from the template view, as `compile` holds it:
     // the reused erasure and script rewrite push rows into it while the template is read.
     tsv_svelte::__private::with_ts_stores(&mut stores, |sv, ts| {

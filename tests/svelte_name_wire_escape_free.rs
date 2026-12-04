@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! The Svelte wire writer writes a `RegularElement`'s name WITHOUT a JSON escape scan, and
 //! this file grades the claim that licenses it — and the escaping of every Svelte name
 //! that keeps the scan — on the inputs that could break them.
@@ -170,7 +167,7 @@ fn attribute_names_are_written_canonically() {
     let (mut parsed, mut escaping) = (0usize, 0usize);
     for c in alphabet() {
         let mut names = names_around(&c, "a");
-        names.push(c.clone());
+        names.push(c);
         for name in names {
             for source in [
                 format!("<div {name}></div>\n"),
@@ -210,7 +207,7 @@ fn element_names_are_written_canonically() {
         names.extend(names_around(&c, "svg:a"));
         names.extend(names_around(&c, "!doc"));
         names.push(format!(".{c}"));
-        names.push(c.clone());
+        names.push(c);
         for name in names {
             for source in [
                 format!("<{name} />\n"),

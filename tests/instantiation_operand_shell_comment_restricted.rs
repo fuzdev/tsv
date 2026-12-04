@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An own-line comment in the stripped grouping shell of an instantiation's operand, at a
 //! restricted production: the run leads the argument from inside the hanging pair, as it does
 //! without the type arguments (`return (/* c */⏎a)()`), so no line terminator follows the

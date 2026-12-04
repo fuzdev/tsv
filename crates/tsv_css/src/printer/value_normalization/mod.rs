@@ -2,7 +2,7 @@
 //
 // Internal AST stores semantic data + spans. When formatting we usually format
 // semantically (normalize spacing, apply prettier rules); raw-source extraction
-// uses `span.extract(source)` directly at the callsite when needed.
+// uses `span.text(source)` directly at the callsite when needed.
 
 mod colors;
 mod numbers;
@@ -28,7 +28,7 @@ use tsv_lang::printing::format_string_literal;
 /// [`ValueReader::AnyValue`], for a text no prettier reader has a grammar for.
 ///
 /// The axis is the READER, not the construct: `parser-postcss.js` hands a **declaration
-/// value** (line 195) and an `@supports` / `isModuleRuleName` **prelude** to the same
+/// value** and an `@supports` / `isModuleRuleName` **prelude** to the same
 /// `parseValue`, and only `@media` (with `@custom-media`) to `parseMediaQuery`. tsv's own
 /// at-rule routing (`parser/atrules/mod.rs`) tests the same pair, so a `@custom-media`
 /// prelude reaches this function on the media path like a `@media` one. The two readers
@@ -105,8 +105,15 @@ pub(crate) enum ValueReader {
 /// **A number abutting the run before it** is that run's own tail, not a token of its own:
 /// the canonical form of a `.`-leading number carries a leading `0`, and appending it to an
 /// ident code point hands the `0` to the run (`x1` + `.50` → `x10` + `.5`, two different
-/// tokens). Such a pair is copied verbatim, unit included. *Which* runs count is the second
-/// place the paths part. On the value path a word is one token through to its end, so an
+/// tokens). Such a pair is copied verbatim, unit included. A number **another number** abuts
+/// (`1.0.0`, `5e0.5`, `1..5`) is copied verbatim too, the whole run of them, since its canonical
+/// form can end where the next one would join it
+/// ([`joins_number`](crate::number::joins_number)). A number's unit absorbs on both paths, and so
+/// do an escape, its terminator included, and two hyphens, ident content anywhere but in a `<!--`
+/// (`--` + `.50` → `--0` + `.5`), save those the media path's `$` / `@` run takes; prettier's
+/// media regex re-splits at the second number (`1a` + `.50` → `1a0.5`), a token-stream change tsv
+/// does not follow.
+/// *Which* other runs count is the second place the paths part. On the value path a word is one token through to its end, so an
 /// ident, a `#`-token and a number's own unit all absorb. ⚠️ "Through to its end" is not a
 /// character class, and this module's is too narrow twice over: postcss-values-parser's
 /// `splitWord` **glues consecutive `word` tokens**, so punctuation that ends one word and
@@ -117,8 +124,7 @@ pub(crate) enum ValueReader {
 /// No character class can hold that second axis. On the media path only a
 /// `WORD_PART` does — `[$@]?[_a-z\u{80}-\u{FFFF}][\w\u{80}-\u{FFFF}-]*`, so a run whose tail
 /// after a `$`/`@` is digits is no word part and the regex reads those digits as the head of
-/// the number (`$1.50` → `$1.5`), while a number's unit and a `#` absorb nothing at all
-/// (`1a` + `.50` → `1a0.5`, `#1.50` → `#1.5`).
+/// the number (`$1.50` → `$1.5`), while a `#` absorbs nothing at all (`#1.50` → `#1.5`).
 ///
 /// **`#`-prefixed tokens.** A `#` followed by an ident code point or a valid escape is a
 /// `<hash-token>` whose value is the ident sequence after it (CSS Syntax 3 §4.3.1); anything
@@ -156,10 +162,8 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
     // immediately follows opens a preserve group (a CSS function token requires the
     // `(` to abut the name — any char between, incl. whitespace, breaks it).
     let mut prev_ident_preserve_fn = false;
-    // Whether the run just emitted ends in a character that would absorb a digit appended
-    // to it, so a number abutting it here is that run's own tail rather than a value of
-    // its own — see the number arm.
-    let mut prev_run_absorbs_digit = false;
+    // What the run just emitted does to a number abutting it here — see the number arm.
+    let mut prev_tail = RunTail::Apart;
     // The media reader's NODE SPLIT, for the number pass: the offset where the feature
     // expression currently open stops being `media-feature` NAME text — its splitting
     // colon, or its own `)` when it has none. Set at each **top-level** `(` on the media
@@ -172,8 +176,8 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
         let b = bytes[i];
         let after_preserve_ident = prev_ident_preserve_fn;
         prev_ident_preserve_fn = false;
-        let after_absorbing_run = prev_run_absorbs_digit;
-        prev_run_absorbs_digit = false;
+        let tail = prev_tail;
+        prev_tail = RunTail::Apart;
 
         // An escape is opaque — its payload is content, never structure (§4.3.7, and
         // `crate::escapes::escape_len` for the extent, terminator included). Copied whole
@@ -190,15 +194,16 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
         //   number.
         //
         // ⚠️ It does NOT widen the identifier run below, which deliberately stops at an
-        // escape. Prettier's prelude passes read an escape's payload as ordinary text too,
-        // so stopping here is what keeps the two agreeing: `\41 2.50px` is emitted as
-        // `\41 2.5px` by both, where reading the ident sequence's real extent (`A2`, then
-        // `.50px`) would hand the number arm a word part to glue against and produce
-        // `\41 20.5px` — the ident `A20`. The escape-spelled function name that costs is
-        // the `url` arm below, where prettier is blind in the same direction.
+        // escape, as prettier's prelude passes do. The escape-spelled function name that
+        // costs is the `url` arm below, where prettier is blind in the same direction.
+        //
+        // It is ident content all the same, its terminator included, so a number behind it
+        // is the ident's tail: `x\41 .50` is the ident `xA` and the number `.50`, and a
+        // leading zero would join the ident (`xA0`).
         if let Some(end) = escape_span_at(input, i) {
             out.push_str(&input[i..end]);
             i = end;
+            prev_tail = RunTail::Ident;
             continue;
         }
 
@@ -291,7 +296,9 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // an ID selector's `#` is case-sensitive (numbers inside stay on the normal
             // path — the documented `selector()` over-normalization).
             prev_ident_preserve_fn = ident.eq_ignore_ascii_case("selector");
-            prev_run_absorbs_digit = absorbs;
+            if absorbs {
+                prev_tail = RunTail::Ident;
+            }
             continue;
         }
 
@@ -349,7 +356,9 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // runs on through it (`#1` + `.50` stays `#1.50`). A `#` that heads no token
             // (`#.50`, a bare `<delim-token>`: the next code point is no ident code point)
             // absorbs nothing, so the number after it normalizes on this path too.
-            prev_run_absorbs_digit = !body.is_empty();
+            if !body.is_empty() {
+                prev_tail = RunTail::Ident;
+            }
             continue;
         }
 
@@ -359,6 +368,24 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             let num_start = i;
             let num = &input[i..i + num_len];
             i += num_len;
+            // A number the next one abuts keeps the whole run's bytes (`joins_number`). Run
+            // and all, because each later number in it is abutted too: normalized on its own
+            // it would gain a leading zero that the one before it absorbs.
+            if crate::number::joins_number(&input[i..]) {
+                let joined = crate::number::joined_run(&input[i..]);
+                let last = joined.last_number(num_start..i);
+                i += joined.len;
+                out.push_str(&input[num_start..i]);
+                prev_tail = if crate::number::unit_opens_exponent(
+                    &input[last.clone()],
+                    &input[last.end..i],
+                ) {
+                    RunTail::Exponent
+                } else {
+                    RunTail::Digit
+                };
+                continue;
+            }
             // Trailing unit. ⚠️ The two readers disagree and only one is implemented here:
             // `[a-z]+` is `adjustNumbers`' `STANDARD_UNIT_REGEX`, i.e. the **media** rule, where
             // `%` and operators do end the unit. The value reader's unit is
@@ -406,21 +433,36 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 // returned verbatim when the word part matched). A signed number is never at
                 // risk, since the sign it keeps merges with nothing — `x+1.50` still
                 // normalizes.
-                .filter(|n| !(after_absorbing_run && n.starts_with(is_css_ident_code_point)));
-            if let Some(normalized) = normalized {
-                out.push_str(&normalized);
+                .filter(|n| match tail {
+                    RunTail::Apart => true,
+                    RunTail::Digit | RunTail::Ident => !n.starts_with(is_css_ident_code_point),
+                    // a sign is as much at risk as a digit there: it stands in an exponent
+                    RunTail::Exponent => false,
+                });
+            let printed = normalized.as_deref().unwrap_or(num);
+            let opens_exponent = crate::number::unit_opens_exponent(printed, unit);
+            out.push_str(printed);
+            if normalized.is_some() {
                 out.push_str(&prelude_unit(unit, path));
             } else {
-                out.push_str(num);
                 out.push_str(unit);
             }
-            // On the value path the number and its unit are one word, so a number abutting
-            // *them* is that word's tail too (`1a` + `.50`, `1.5` + `.50`). Asked of what was
-            // just emitted, which answers for either branch and lets the unit speak when
-            // there is one. The media path's regex re-splits at the next number instead, so
-            // a unit absorbs nothing there (`1a` + `.50` → `1a0.5`).
-            prev_run_absorbs_digit =
-                path == ValueReader::Value && out.ends_with(is_css_ident_code_point);
+            // A unit absorbs a number abutting it (`1a` + `.50`, whose leading zero would join
+            // the unit, as would `1px` + `-.50`'s), and so does a digit run that is itself the
+            // tail of an ident (`\31 2` + `-.50`, the ident `12-`). A bare number absorbs only
+            // on the value path, where the two are one word; on the media path the regex
+            // re-splits at the second number's sign (`1.0-1.0` → `1-1`).
+            prev_tail = if opens_exponent {
+                RunTail::Exponent
+            } else if !unit.is_empty()
+                || (tail == RunTail::Ident && num.chars().all(is_css_ident_code_point))
+            {
+                RunTail::Ident
+            } else if path == ValueReader::Value && out.ends_with(is_css_ident_code_point) {
+                RunTail::Digit
+            } else {
+                RunTail::Apart
+            };
             continue;
         }
 
@@ -457,6 +499,13 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 }
                 paren_depth = paren_depth.saturating_sub(1);
             }
+            // A `.` that heads no number joins one that abuts it (`..5`): its leading zero
+            // would make the two a number of their own.
+            '.' => prev_tail = RunTail::Digit,
+            // A `-` that heads no number, so one abutting it opens with a `-` of its own (or a
+            // `+`, which joins nothing): two hyphens, ident content anywhere but in a `<!--`
+            // (§4.3.9), and the number is the tail of the ident or unit they are in (`1px--.50`).
+            '-' => prev_tail = RunTail::Ident,
             _ => {}
         }
         out.push(ch);
@@ -464,6 +513,20 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
     }
 
     out
+}
+
+/// What the end of a run does to a number abutting it ([`normalize_value_text`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RunTail {
+    /// Nothing: the number is a token of its own.
+    Apart,
+    /// Absorbs a digit, as a number or a lone `.` does, and holds no ident.
+    Digit,
+    /// Absorbs a digit into the ident content it ends in, which a digit run continues.
+    Ident,
+    /// [`RunTail::Ident`] that a signed digit turns into the exponent of the number ahead of it
+    /// (css-syntax-3 §4.3.12): a unit that is one `e`.
+    Exponent,
 }
 
 /// Which node of `parseMediaQuery`'s split byte `i` sits in — the one question both of
@@ -585,21 +648,14 @@ fn is_ident_continue(ch: char) -> bool {
 }
 
 /// Is `ch` an **ident code point** as CSS Syntax 3 defines one — a letter, a digit, `-`,
-/// `_`, or a non-ASCII code point at the **lexer's** threshold?
+/// `_` — or a non-ASCII code point, which the **lexer** takes one and all?
 ///
 /// The strict counterpart of [`is_ident_continue`], which additionally admits `$` and `@`
 /// so a preprocessor-flavoured prelude reads as one run rather than shattering. Those two
 /// are `<delim-token>`s to CSS proper, so they end a token where a real ident code point
 /// would extend one — the difference that decides whether appending a digit merges.
-///
-/// The non-ASCII half is `lexer::is_non_ascii_identifier_codepoint`, the crate's single
-/// source for that threshold, rather than a bare `!ch.is_ascii()`: this predicate answers
-/// what the *lexer* would join, and the lexer stops at the C1 controls (U+0080–U+009F).
 fn is_css_ident_code_point(ch: char) -> bool {
-    ch.is_ascii_alphanumeric()
-        || ch == '-'
-        || ch == '_'
-        || crate::lexer::is_non_ascii_identifier_codepoint(ch)
+    ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' || !ch.is_ascii()
 }
 
 /// Can `ch` continue the word a `<hash-token>` heads on the value path — the run whose whole
@@ -1295,41 +1351,6 @@ pub(crate) fn lowercase_at_rule_name(name: &str) -> Cow<'_, str> {
     Cow::Owned(name.to_ascii_lowercase())
 }
 
-/// Extract and format string value from declaration source
-///
-/// Preserves escape sequences by working with original source text.
-///
-/// # Arguments
-/// * `decl_source` - Full declaration source (e.g., `content: "test\n";`)
-/// * `colon_pos` - Byte offset of the declaration colon within `decl_source`
-///   (the parser's recorded `colon_offset`, so no re-scan)
-/// * `quote` - Quote character to use (' or ")
-///
-/// # Returns
-/// * `Some(formatted_string)` if extraction successful
-/// * `None` if the value isn't a well-formed quoted string (len < 2)
-///
-/// # Example
-/// ```ignore
-/// let source = "content: 'hello\\nworld';";
-/// assert_eq!(extract_string_value(source, 7, '\''), Some("'hello\\nworld'".to_string()));
-/// ```
-pub(crate) fn extract_string_value(
-    decl_source: &str,
-    colon_pos: usize,
-    quote: char,
-) -> Option<String> {
-    let value_part = decl_source[colon_pos + 1..].trim();
-    // String should be quoted
-    if value_part.len() >= 2 {
-        let raw_content = &value_part[1..value_part.len() - 1];
-        let formatted = format_string_literal(raw_content, quote);
-        return Some(formatted);
-    }
-
-    None
-}
-
 /// Extract and normalize a declaration's post-colon value text, comments included.
 ///
 /// The slicing half of [`normalize_value_with_comments`], which owns the rules: this only
@@ -1357,8 +1378,9 @@ pub(crate) fn extract_value_with_comments(decl_source: &str, colon_pos: usize) -
 /// CSS value comments live outside the AST, so a comment-bearing value cannot become a doc
 /// and the printer copies its text instead (`printer/declarations.rs`). Copying it is not
 /// the same as printing it: prettier reads that value with `parseValue` either way
-/// (`parser-postcss.js` line 195 — the reader an `@supports` prelude also takes), so its
-/// numbers, hex colors, units and quotes normalize exactly as they do without a comment.
+/// (`parser-postcss.js`'s declaration-value `parseValue` call — the reader an `@supports`
+/// prelude also takes), so its numbers, hex colors, units and quotes normalize exactly as
+/// they do without a comment.
 ///
 /// Two passes, because they answer different questions: [`normalize_css_whitespace`] for
 /// the gaps the comments sit in, then [`normalize_value_text`] for the tokens between
@@ -1875,16 +1897,38 @@ mod tests {
             normalize_value_text("(a: $x.50)", ValueReader::MediaQuery),
             "(a: $x.50)"
         );
-        // An escape does not make a word part (prettier's own scan reads no `\` either),
-        // so the number after one still normalizes — matching prettier.
-        assert_eq!(
-            normalize_value_text(r"(a: \41 2.50px)", ValueReader::Value),
-            r"(a: \41 2.5px)"
-        );
-        assert_eq!(
-            normalize_value_text(r"(a: x\41 .50)", ValueReader::Value),
-            r"(a: x\41 0.5)"
-        );
+        // An escape is ident content (`A2` + `.50px`, `xA` + `.50`, `x,` + `.50`), on both paths,
+        // and so is a digit run behind it (`A2-` + `.50`).
+        for path in [ValueReader::Value, ValueReader::MediaQuery] {
+            for text in [
+                r"(a: \41 2.50px)",
+                r"(a: x\41 .50)",
+                r"(a: x\,.50)",
+                r"(a: x\41.50)",
+                r"(a: \41 2-.50)",
+                r"(a: \41 2PX)",
+            ] {
+                assert_eq!(normalize_value_text(text, path), text);
+            }
+            // The whitespace behind an escape's own terminator ends the ident.
+            assert_eq!(
+                normalize_value_text(r"(a: x\41  .50)", path),
+                r"(a: x\41  0.5)"
+            );
+        }
+        // A digit run behind a lone `.`, or behind another number, is no ident's tail, so the
+        // media path re-splits at the sign behind it.
+        for (text, expected) in [
+            ("(a: .-1-.50)", "(a: .-1-0.5)"),
+            ("(a: ..-1-.50)", "(a: ..-1-0.5)"),
+            ("(a: 1.0.0-1-.50)", "(a: 1.0.0-1-0.5)"),
+            (r"(a: \41 2.50-.50)", r"(a: \41 2.50-0.5)"),
+        ] {
+            assert_eq!(
+                normalize_value_text(text, ValueReader::MediaQuery),
+                expected
+            );
+        }
         // The ident arm's own `url(` exit clears the word part: what follows the group is
         // not the ident's tail.
         assert_eq!(
@@ -1930,13 +1974,56 @@ mod tests {
         assert_eq!(media("a url(1.50)"), "a url(1.50)");
         assert_eq!(media("(a: b) url(1.50)"), "(a: b) url(1.50)");
 
-        // A number's own unit absorbs the number after it on the value path (one word), and
-        // absorbs nothing on the media path (the regex re-splits at the second number).
-        assert_eq!(value("(a: 1a.50)"), "(a: 1a.50)");
-        assert_eq!(media("(a: 1a.50)"), "(a: 1a0.5)");
-        // The same with no unit between them — a second `.` ends the first number.
-        assert_eq!(value("(a: 1.5.50)"), "(a: 1.5.50)");
-        assert_eq!(media("(a: 1.5.50)"), "(a: 1.50.5)");
+        // A number's own unit absorbs the number after it on both paths, and so does the sign
+        // of one (`1px-` is the dimension's unit).
+        for text in ["(a: 1a.50)", "(a: 1px-.50)", "(a: 1e1a.50)"] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        // A bare number absorbs a signed one on the value path alone.
+        assert_eq!(value("(a: 1.0-1.0)"), "(a: 1-1.0)");
+        assert_eq!(media("(a: 1.0-1.0)"), "(a: 1-1)");
+        // A number another abuts keeps the run's bytes on both, to the run's end.
+        for text in [
+            "(a: 1.5.50)",
+            "(a: 1.0.0px)",
+            "(a: 1.0e3.0)",
+            "(a: 5e0.5)",
+            "(a: 5e0e1)",
+            "(a: 1e1.50)",
+            "(a: 1..5)",
+            "(a: 5.0.)",
+            "(a: 1.0.0-1.0)",
+            "(a: 1.50.x.50)",
+            "(a: ..5)",
+        ] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        // Two hyphens absorb the number behind them on both.
+        for text in [
+            "(a: --.50)",
+            "(a: --1.0)",
+            "(a: 1--.50)",
+            "(a: 1px--.50)",
+            "(a: 1px---1.0)",
+            "(a: f()--.50)",
+        ] {
+            assert_eq!(value(text), text);
+            assert_eq!(media(text), text);
+        }
+        // The number ahead of them ends at its unit, and one hyphen is a sign.
+        for (text, expected) in [
+            ("(a: 1.0px--.50)", "(a: 1px--.50)"),
+            ("(a: 1.0px -.50)", "(a: 1px -0.5)"),
+            ("(a: 1.0 - -.50)", "(a: 1 - -0.5)"),
+            ("(a: -/* c */-.50)", "(a: -/* c */-0.5)"),
+        ] {
+            assert_eq!(value(text), expected);
+            assert_eq!(media(text), expected);
+        }
+        assert_eq!(value("(a: 1.0.0 1.0)"), "(a: 1.0.0 1)");
+        assert_eq!(media("(a: 1.0.0,1.0)"), "(a: 1.0.0,1)");
 
         // A `<hash-token>` absorbs on the value path (postcss-values-parser reads the word
         // whole); the media path has no hash arm at all, so the `#` is a bare delimiter and

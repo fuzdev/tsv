@@ -1,0 +1,668 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1703,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 1694,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 185,
+							"end": 197,
+							"property": "a",
+							"value": "\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 201,
+							"end": 211,
+							"property": "a",
+							"value": "\\31 .50"
+						},
+						{
+							"type": "Declaration",
+							"start": 215,
+							"end": 226,
+							"property": "a",
+							"value": "\\31 .50%"
+						},
+						{
+							"type": "Declaration",
+							"start": 230,
+							"end": 242,
+							"property": "a",
+							"value": "\\31 .50e3"
+						},
+						{
+							"type": "Declaration",
+							"start": 246,
+							"end": 257,
+							"property": "b",
+							"value": "x\\41 .50"
+						},
+						{
+							"type": "Declaration",
+							"start": 261,
+							"end": 274,
+							"property": "b",
+							"value": "-\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 278,
+							"end": 294,
+							"property": "c",
+							"value": "\\000031 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 320,
+							"end": 331,
+							"property": "d",
+							"value": "\\31.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 335,
+							"end": 350,
+							"property": "d",
+							"value": "\\000031.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 354,
+							"end": 364,
+							"property": "d",
+							"value": "x\\41.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 428,
+							"end": 441,
+							"property": "e",
+							"value": "\\31 2.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 445,
+							"end": 455,
+							"property": "e",
+							"value": "\\31 1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 459,
+							"end": 472,
+							"property": "e",
+							"value": "\\31 -.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 476,
+							"end": 487,
+							"property": "e",
+							"value": "\\31 -1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 541,
+							"end": 557,
+							"property": "f",
+							"value": "b \\31 .50px c"
+						},
+						{
+							"type": "Declaration",
+							"start": 561,
+							"end": 583,
+							"property": "g",
+							"value": "f(\\31 .50px, 2.5px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 587,
+							"end": 601,
+							"property": "g",
+							"value": "f(x\\41 .50)"
+						},
+						{
+							"type": "Declaration",
+							"start": 631,
+							"end": 645,
+							"property": "--a",
+							"value": "\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 674,
+							"end": 698,
+							"property": "h",
+							"value": "\\31 .50px  2px"
+						},
+						{
+							"type": "Declaration",
+							"start": 702,
+							"end": 722,
+							"property": "h",
+							"value": "\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 726,
+							"end": 744,
+							"property": "h",
+							"value": "\\31 .50"
+						},
+						{
+							"type": "Declaration",
+							"start": 748,
+							"end": 767,
+							"property": "h",
+							"value": "\\31 .50%"
+						},
+						{
+							"type": "Declaration",
+							"start": 771,
+							"end": 791,
+							"property": "h",
+							"value": "\\31 .50e3"
+						},
+						{
+							"type": "Declaration",
+							"start": 795,
+							"end": 814,
+							"property": "h",
+							"value": "x\\41 .50"
+						},
+						{
+							"type": "Declaration",
+							"start": 818,
+							"end": 839,
+							"property": "h",
+							"value": "-\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 843,
+							"end": 867,
+							"property": "h",
+							"value": "\\000031 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 871,
+							"end": 890,
+							"property": "i",
+							"value": "\\31.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 894,
+							"end": 917,
+							"property": "i",
+							"value": "\\000031.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 921,
+							"end": 939,
+							"property": "i",
+							"value": "x\\41.50"
+						},
+						{
+							"type": "Declaration",
+							"start": 943,
+							"end": 964,
+							"property": "j",
+							"value": "\\31 2.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 968,
+							"end": 986,
+							"property": "j",
+							"value": "\\31 1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 990,
+							"end": 1011,
+							"property": "j",
+							"value": "\\31 -.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1015,
+							"end": 1034,
+							"property": "j",
+							"value": "\\31 -1.0"
+						},
+						{
+							"type": "Declaration",
+							"start": 1038,
+							"end": 1060,
+							"property": "j",
+							"value": "\\31 2-.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1064,
+							"end": 1086,
+							"property": "j",
+							"value": "\\31 --.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1090,
+							"end": 1108,
+							"property": "j",
+							"value": "\\31 2PX"
+						},
+						{
+							"type": "Declaration",
+							"start": 1112,
+							"end": 1133,
+							"property": "j",
+							"value": "#\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1137,
+							"end": 1160,
+							"property": "k",
+							"value": "f( \\31 .50px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1164,
+							"end": 1186,
+							"property": "k",
+							"value": "f( \\31.50px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1190,
+							"end": 1212,
+							"property": "k",
+							"value": "f( x\\41 .50)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1216,
+							"end": 1238,
+							"property": "--b",
+							"value": "\\31 .50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1327,
+							"end": 1337,
+							"property": "l",
+							"value": "\\,.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1341,
+							"end": 1359,
+							"property": "l",
+							"value": "\\,.50px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1482,
+							"end": 1495,
+							"property": "m",
+							"value": "\\31  0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1499,
+							"end": 1520,
+							"property": "m",
+							"value": "\\31  0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1524,
+							"end": 1546,
+							"property": "n",
+							"value": "\\31 b 0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1550,
+							"end": 1571,
+							"property": "n",
+							"value": "\\\\31 0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1575,
+							"end": 1594,
+							"property": "n",
+							"value": "\\, 0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1669,
+							"end": 1690,
+							"property": "o",
+							"value": "\\31 +0.5px"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1694
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " an escape is ident content and its terminator belongs to it, so a number behind either\n\t\tabuts the ident and keeps its bytes: a leading zero would join the ident ",
+				"start": 15,
+				"end": 182
+			},
+			{
+				"type": "CSSComment",
+				"value": " no terminator ",
+				"start": 298,
+				"end": 317
+			},
+			{
+				"type": "CSSComment",
+				"value": " a digit or a sign is the ident's own next character ",
+				"start": 368,
+				"end": 425
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside other values and inside a function ",
+				"start": 491,
+				"end": 538
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property ",
+				"start": 605,
+				"end": 628
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside a comment ",
+				"start": 649,
+				"end": 671
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 687,
+				"end": 694,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 705,
+				"end": 712,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 729,
+				"end": 736,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 751,
+				"end": 758,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 774,
+				"end": 781,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 798,
+				"end": 805,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 821,
+				"end": 828,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 846,
+				"end": 853,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 874,
+				"end": 881,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 897,
+				"end": 904,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 924,
+				"end": 931,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 946,
+				"end": 953,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 971,
+				"end": 978,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 993,
+				"end": 1000,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1018,
+				"end": 1025,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1041,
+				"end": 1048,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1067,
+				"end": 1074,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1093,
+				"end": 1100,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1115,
+				"end": 1122,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1142,
+				"end": 1149,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1169,
+				"end": 1176,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1195,
+				"end": 1202,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1221,
+				"end": 1228,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " an escape that is no hex escape has no terminator, and a number abuts it too ",
+				"start": 1242,
+				"end": 1324
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1344,
+				"end": 1351,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " a space behind the terminator, or behind a name that needs none, separates: the number\n\t\tis a value of its own ",
+				"start": 1363,
+				"end": 1479
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1502,
+				"end": 1509,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1527,
+				"end": 1534,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1553,
+				"end": 1560,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1578,
+				"end": 1585,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
+				"value": " a `+` is no ident content, so its number is a value of its own ",
+				"start": 1598,
+				"end": 1666
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1672,
+				"end": 1679,
+				"position": 0
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1695,
+			"styles": "\n\ta {\n\t\t/* an escape is ident content and its terminator belongs to it, so a number behind either\n\t\tabuts the ident and keeps its bytes: a leading zero would join the ident */\n\t\ta: \\31 .50px;\n\t\ta: \\31 .50;\n\t\ta: \\31 .50%;\n\t\ta: \\31 .50e3;\n\t\tb: x\\41 .50;\n\t\tb: -\\31 .50px;\n\t\tc: \\000031 .50px;\n\t\t/* no terminator */\n\t\td: \\31.50px;\n\t\td: \\000031.50px;\n\t\td: x\\41.50;\n\t\t/* a digit or a sign is the ident's own next character */\n\t\te: \\31 2.50px;\n\t\te: \\31 1.0;\n\t\te: \\31 -.50px;\n\t\te: \\31 -1.0;\n\t\t/* beside other values and inside a function */\n\t\tf: b \\31 .50px c;\n\t\tg: f(\\31 .50px, 2.5px);\n\t\tg: f(x\\41 .50);\n\t\t/* a custom property */\n\t\t--a: \\31 .50px;\n\t\t/* beside a comment */\n\t\th: \\31 .50px /* c */ 2px;\n\t\th: /* c */ \\31 .50px;\n\t\th: /* c */ \\31 .50;\n\t\th: /* c */ \\31 .50%;\n\t\th: /* c */ \\31 .50e3;\n\t\th: /* c */ x\\41 .50;\n\t\th: /* c */ -\\31 .50px;\n\t\th: /* c */ \\000031 .50px;\n\t\ti: /* c */ \\31.50px;\n\t\ti: /* c */ \\000031.50px;\n\t\ti: /* c */ x\\41.50;\n\t\tj: /* c */ \\31 2.50px;\n\t\tj: /* c */ \\31 1.0;\n\t\tj: /* c */ \\31 -.50px;\n\t\tj: /* c */ \\31 -1.0;\n\t\tj: /* c */ \\31 2-.50px;\n\t\tj: /* c */ \\31 --.50px;\n\t\tj: /* c */ \\31 2PX;\n\t\tj: /* c */ #\\31 .50px;\n\t\tk: f(/* c */ \\31 .50px);\n\t\tk: f(/* c */ \\31.50px);\n\t\tk: f(/* c */ x\\41 .50);\n\t\t--b: /* c */ \\31 .50px;\n\t\t/* an escape that is no hex escape has no terminator, and a number abuts it too */\n\t\tl: \\,.50px;\n\t\tl: /* c */ \\,.50px;\n\t\t/* a space behind the terminator, or behind a name that needs none, separates: the number\n\t\tis a value of its own */\n\t\tm: \\31  0.5px;\n\t\tm: /* c */ \\31  0.5px;\n\t\tn: /* c */ \\31 b 0.5px;\n\t\tn: /* c */ \\\\31 0.5px;\n\t\tn: /* c */ \\, 0.5px;\n\t\t/* a `+` is no ident content, so its number is a value of its own */\n\t\to: /* c */ \\31 +0.5px;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1704,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

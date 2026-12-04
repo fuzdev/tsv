@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A type alias whose value opens on a type literal, mapped type or tuple keeps that
 //! delimiter on the `=` line when every comment in the value sits inside it — the
 //! `types/aliases/rhs_delimited_base_comment` fixtures. A comment anywhere else in the value

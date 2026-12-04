@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `new` whose callee carries type arguments and no argument list. What follows the close
 //! decides which node the list belongs to, and a reading that finishes the `new` early, or
 //! takes a list tsc refuses, builds a different program:
@@ -96,15 +93,14 @@ fn type_args(node: &Value) -> String {
 fn list(node: &Value, key: &str) -> String {
     node.get(key)
         .and_then(Value::as_array)
-        .map(|items| items.iter().map(shape).collect::<Vec<_>>().join(","))
-        .unwrap_or_default()
+        .map_or_default(|items| items.iter().map(shape).collect::<Vec<_>>().join(","))
 }
 
 /// A compact rendering of an expression tree: every node the assertions below care about
 /// spells its kind, so two trees that print alike but nest differently render differently.
 fn shape(node: &Value) -> String {
     let kind = node.get("type").and_then(Value::as_str).unwrap_or("?");
-    let child = |key: &str| node.get(key).map(shape).unwrap_or_default();
+    let child = |key: &str| node.get(key).map_or_default(shape);
     match kind {
         "Identifier" => node
             .get("name")

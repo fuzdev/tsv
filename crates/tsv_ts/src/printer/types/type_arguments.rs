@@ -1,7 +1,10 @@
 // Type-argument instantiation (`<T, U>`) rendering
 
 use super::Printer;
-use super::helpers::{is_huggable_type, is_simple_type_arg, union_has_brace_member};
+use super::helpers::{
+    is_huggable_type, is_simple_type_arg, type_arguments_hold_later_brace_intersection,
+    union_has_brace_member,
+};
 use crate::ast::{self, TSType};
 use smallvec::smallvec;
 use tsv_lang::doc::arena::DocId;
@@ -193,7 +196,7 @@ impl<'a> Printer<'a> {
     /// `Foo<A>` does — read as a union it failed the brace-member narrowing, took the
     /// group, and broke inside the `<>` where pass 2 (reading the bare member) breaks
     /// after the `=` instead (`union_single_member_collapse_long`).
-    pub(in crate::printer) fn type_arg_hugs(&self, gap_start: u32, ty: &TSType) -> bool {
+    fn type_arg_hugs(&self, gap_start: u32, ty: &TSType) -> bool {
         let ty = self.unwrap_redundant_parens(ty);
         is_simple_type_arg(self.view, ty)
             || is_huggable_type(self.view, ty)
@@ -444,14 +447,35 @@ impl<'a> Printer<'a> {
     /// The two families differ **only** in which single arguments they hug before
     /// reaching here (the instantiation's curly-hug arm is a documented divergence);
     /// everything past that decision is one body, so neither can drift from the other.
+    ///
+    /// A list holding a forced break (an authored-expanded type literal) is a broken group
+    /// up front: prettier's `propagateBreaks` marks the group broken, so an enclosing flat
+    /// measurement ends its line at the `<`. tsv has no propagation and the fits walk's
+    /// group arm reads only `should_break`, so a plain group here would be walked flat up
+    /// to the literal's `{` and an outer layout (a member chain's one-line state) would
+    /// measure a longer line than prettier does. Render is the same either way.
+    ///
+    /// Except for a list holding an intersection with an object type after its first
+    /// member, or a member after it that holds one (`{…} & Partial<{ x: 1 }>`,
+    /// [`type_arguments_hold_later_brace_intersection`]), which keeps the plain group.
+    /// Prettier glues an object type to either neighbour with `" & "`, so its first pass
+    /// breaks that object type for width, and the next pass reads the break as authored:
+    /// read here as forced, the enclosing layout changes on the second pass (an expanded
+    /// member chain collapses onto one line), so the first pass's output would not be a
+    /// fixed point.
     pub(in crate::printer) fn build_type_arguments_group_doc(
         &self,
         args: &ast::TSTypeParameterInstantiation,
         has_comments: bool,
         rescan: ShiftRescan,
     ) -> DocId {
-        self.d()
-            .group(self.build_type_arguments_list_doc(args, has_comments, rescan))
+        let d = self.d();
+        let list = self.build_type_arguments_list_doc(args, has_comments, rescan);
+        if d.will_break(list) && !type_arguments_hold_later_brace_intersection(self.view, args) {
+            d.group_break(list)
+        } else {
+            d.group(list)
+        }
     }
 
     /// [`Self::build_type_arguments_group_doc`]'s list without its group.

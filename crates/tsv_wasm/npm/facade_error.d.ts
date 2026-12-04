@@ -16,8 +16,8 @@
  * Every argument refusal — a source that is not a well-formed UTF-16 string, a bad options
  * bag — is a thrown `TypeError` instead, and so is no result at all; nor is an engine
  * failure with no point, which throws too: a plain `Error` (a source over the 4 GiB size
- * cap, an internal failure), a `WebAssembly.RuntimeError` (a WASM trap) or a `RangeError`
- * (stack exhaustion).
+ * cap, a tape from another release's engine, an internal failure), a
+ * `WebAssembly.RuntimeError` (a WASM trap) or a `RangeError` (stack exhaustion).
  */
 export interface TsvError {
 	/** Which failure: narrowed by each error type that extends this one. */

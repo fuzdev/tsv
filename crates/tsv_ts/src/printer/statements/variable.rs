@@ -1233,6 +1233,9 @@ impl<'a> Printer<'a> {
         // follow it (`crate::__private::build_variable_declaration_doc`).
         if let Some(gap) = terminator {
             let terminator_gap = crate::__private::declaration_terminator_gap(self.view, decl);
+            if let Some(handed) = tail_gap_start {
+                self.note_handed_tail(handed, terminator_gap.start, terminator_gap.end);
+            }
             self.push_statement_semicolon(
                 &mut parts,
                 tail_gap_start.unwrap_or(terminator_gap.start),

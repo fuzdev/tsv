@@ -11,7 +11,8 @@
 //!
 //! So a key is a [`NodeSliceAddr`] (or a [`NodeSliceKey`], the address with the run's
 //! length), whose field is private to this module: the only way to make one is from a
-//! `&[FragmentNode]` ([`NodeSliceAddr::of`], [`NodeSliceKey::of`]), and in debug builds the
+//! `&[FragmentNode]` ([`NodeSliceAddr::of`], [`NodeSliceKey::of`]), and in debug builds and
+//! under the `_internal_store_check` feature (so the `--profile corpus` audits run it too) the
 //! mint asserts the slice lies in the node store (`SvelteView::holds_node_address`) — the
 //! store-range guard the experimental typechecker's address map asserts on its keys.
 
@@ -25,19 +26,23 @@ pub(super) struct NodeSliceAddr(usize);
 
 impl NodeSliceAddr {
     /// The address of `nodes`, a slice of the node store — one an accessor returned, or a
-    /// sub-slice of it, never one over a copied node (asserted in debug builds; an empty slice
-    /// has no node to lie anywhere, so it passes). A plain `debug_assert!` here leaves release
-    /// `.text` byte-identical, unlike tsv_ts's `NodeAddr::of`, whose guard is `cfg`-gated.
+    /// sub-slice of it, never one over a copied node (asserted in debug builds and under
+    /// `_internal_store_check`; an empty slice has no node to lie anywhere, so it passes). The
+    /// guard is compiled out with `#[cfg]`, as tsv_ts's `NodeAddr::of`'s is, so a shipped
+    /// build carries none of it.
     #[inline]
     #[track_caller]
     pub(super) fn of(view: SvelteView<'_>, nodes: &[FragmentNode]) -> Self {
-        debug_assert!(
+        #[cfg(any(debug_assertions, feature = "_internal_store_check"))]
+        assert!(
             nodes.first().zip(nodes.last()).is_none_or(|(first, last)| {
                 view.holds_node_address(std::ptr::from_ref(first).addr())
                     && view.holds_node_address(std::ptr::from_ref(last).addr())
             }),
             "a fragment-node slice outside the node store was keyed by address"
         );
+        #[cfg(not(any(debug_assertions, feature = "_internal_store_check")))]
+        let _ = view;
         Self(nodes.as_ptr().addr())
     }
 

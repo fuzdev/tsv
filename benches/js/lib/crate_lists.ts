@@ -12,7 +12,7 @@
 
 /**
  * Crates whose source compiles into EVERY measured tsv artifact (the shared
- * core): the language crates plus `tsv_arena` (all three bindings' per-thread
+ * core): the language crates plus `tsv_binding` (all three bindings' per-thread
  * reuse). Applied as the freshness floor for every check.
  *
  * `tsv_ignore` + `tsv_discover` are deliberately NOT here — they feed only the
@@ -27,7 +27,14 @@
  * rebuilds on every fixture-workflow edit. (The staged guard's CLI-binary check
  * names `tsv_cli` itself where it needs it.)
  */
-export const CORE_CRATES = ['tsv_lang', 'tsv_arena', 'tsv_html', 'tsv_ts', 'tsv_css', 'tsv_svelte'];
+export const CORE_CRATES = [
+	'tsv_lang',
+	'tsv_binding',
+	'tsv_html',
+	'tsv_ts',
+	'tsv_css',
+	'tsv_svelte'
+];
 
 /**
  * Crates that feed the WASM bundle beyond `CORE_CRATES`: the binding crate

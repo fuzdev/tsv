@@ -223,7 +223,7 @@ pub fn compile(source: &str, options: &CompileOptions) -> Result<CompileOutput, 
     if options.dev {
         return Err(CompileError::Unsupported(Refusal::DevMode));
     }
-    let tsv_svelte::ast::ParsedRoot { root, mut stores } = tsv_svelte::__private::parse(source)?;
+    let tsv_svelte::ast::ParsedSvelte { root, mut stores } = tsv_svelte::__private::parse(source)?;
     // The TypeScript half is held apart from the template view for the whole compile:
     // the analysis (type erasure) and the emission both push rows into it while the
     // template is read.

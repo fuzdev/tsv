@@ -987,8 +987,11 @@ impl<'a> Parser<'a> {
         };
 
         // Check for index signature: [key: Type]: ValueType
-        // Index signatures look like `[ident: Type]` followed by `: ValueType`
-        if self.is_index_signature_start() {
+        // Index signatures look like `[ident: Type]` followed by `: ValueType`. After a
+        // `*` or a `get` / `set` the bracket is a computed method key, as tsc reads it, so
+        // `*[k: string]: T` fails inside the key (acorn and prettier reject it too) rather
+        // than parse as an index signature that drops the word.
+        if !is_generator && accessor_kind.is_none() && self.is_index_signature_start() {
             // `readonly` and `static` are the ONLY modifiers an index signature
             // accepts. An accessibility modifier (public/private/protected — tsc
             // TS1071) or a `declare`/`abstract`/`override` modifier (tsc TS1031 /
@@ -1013,6 +1016,18 @@ impl<'a> Parser<'a> {
             if is_override {
                 return Err(
                     self.error_msg("'override' modifier cannot appear on an index signature")
+                );
+            }
+            // `async` (acorn and prettier reject) and `accessor` (acorn keeps it as
+            // `accessor: true`, a key tsv's wire has no slot for; tsc's checker and prettier
+            // refuse it, so tsv rejects rather than widen the wire) — either would otherwise
+            // be dropped, the signature having no field for it.
+            if is_async {
+                return Err(self.error_msg("'async' modifier cannot appear on an index signature"));
+            }
+            if accessor {
+                return Err(
+                    self.error_msg("'accessor' modifier cannot appear on an index signature")
                 );
             }
             return self.parse_class_index_signature(start, decorators, is_static, readonly);
@@ -1161,6 +1176,7 @@ impl<'a> Parser<'a> {
             is_override,
             is_abstract,
             readonly,
+            accessor,
             is_generator,
             is_async,
             accessor_kind,
@@ -1187,6 +1203,16 @@ impl<'a> Parser<'a> {
         if is_declare {
             return Err(
                 self.error_msg("'declare' modifier cannot appear on class elements of this kind")
+            );
+        }
+        // `accessor` makes a FIELD an auto-accessor; on a method tsc's checker reports
+        // TS1275 and prettier rejects. acorn-typescript accepts, keeping `accessor: true` on
+        // the `MethodDefinition` — a key tsv's wire and AST have no slot for, and which only
+        // input tsc and prettier both refuse would reach, so tsv rejects rather than widen
+        // them (a cataloged over-rejection; accepting without the slot dropped the keyword).
+        if accessor {
+            return Err(
+                self.error_msg("'accessor' modifier can only appear on a property declaration")
             );
         }
 

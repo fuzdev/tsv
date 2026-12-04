@@ -115,7 +115,9 @@ export interface AstSchemaField {
 	key: string;
 	kind: FieldKind | FieldKind[];
 	/** The `.d.ts` member type; absent on a field the `.d.ts` declares elsewhere (the attached
-	 * comment keys, through `AcornCommentAttachment`). */
+	 * comment keys, through `AcornCommentAttachment`), and on a string-only `keyword` field,
+	 * whose type is the literal union of its `values` (plus `null` when `nullable`;
+	 * `ast_types_gen.ts`'s `member_ts`). */
 	ts?: string;
 	/** The `type`-less entry an `object` or `loc` field holds, by its `interface`. */
 	entry?: string;
@@ -365,6 +367,10 @@ export function parse_ast_schema(text: string): AstSchema | { errors: string[] }
 				lines(fw, field, 'values');
 				if ((field.string === 'keyword') !== 'values' in field) {
 					errors.push(`${fw}: a \`keyword\` class and its \`values\` come together`);
+				}
+				// one source: a keyword string's `.d.ts` type is its `values`, never a second spelling
+				if (field.string === 'keyword' && kinds.length === 1 && 'ts' in field) {
+					errors.push(`${fw}: a \`keyword\` string's \`ts\` is its \`values\` — leave it out`);
 				}
 				lines(fw, field, 'discriminators');
 				lines(fw, field, 'doc');

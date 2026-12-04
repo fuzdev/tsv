@@ -10,7 +10,8 @@ import { describe, test } from 'vitest';
 
 import {
 	type BuildNapiPackagesDeps,
-	native_library_filename,
+	LOADER_VERSION_FILE,
+	loader_version_module,
 	platform_fields,
 	run_build_napi_packages,
 	SUPPORTED_TRIPLES
@@ -120,8 +121,8 @@ describe('the loader package', () => {
 			['crates/tsv_napi/npm/parse.js', 'parse.js'],
 			['crates/tsv_napi/npm/parse.d.ts', 'parse.d.ts'],
 			['crates/tsv_napi/npm/addon.js', 'addon.js'],
-			['crates/tsv_napi/npm/platform.js', 'platform.js'],
-			['crates/tsv_napi/npm/bin.js', 'bin.js'],
+			['crates/tsv_napi/npm/platform.cjs', 'platform.cjs'],
+			['crates/tsv_napi/npm/bin.cjs', 'bin.cjs'],
 			['crates/tsv_napi/npm/README.md', 'README.md'],
 			...facade_files(ALL_FAMILIES).map(({ source, published }): [string, string] => [
 				source,
@@ -149,13 +150,22 @@ describe('the loader package', () => {
 		const pkg = json_at(world, `${LOADER}/package.json`);
 		strictEqual(pkg.name, '@fuzdev/tsv');
 		strictEqual(pkg.version, '1.2.3');
-		deepStrictEqual(pkg.bin, { tsv: 'bin.js' });
+		deepStrictEqual(pkg.bin, { tsv: 'bin.cjs' });
 		deepStrictEqual(
 			pkg.optionalDependencies,
 			Object.fromEntries(SUPPORTED_TRIPLES.map((t) => [`@fuzdev/tsv-${t}`, '1.2.3']))
 		);
 		ok(world.files.get(at(`${LOADER}/package.json`))!.endsWith('}\n'));
 		ok(world.files.get(at(`${LOADER}/package.json`))!.includes('\n\t"name"'), 'tab-indented');
+	});
+
+	test('its version.js carries the workspace version, and ships', async () => {
+		const world = fake_world();
+		await run_build_napi_packages(world.deps, ['--loader-only']);
+		const text = world.files.get(at(`${LOADER}/${LOADER_VERSION_FILE}`));
+		strictEqual(text, loader_version_module('1.2.3'));
+		ok(text!.includes(`export const VERSION = "1.2.3";\n`));
+		ok((json_at(world, `${LOADER}/package.json`).files as Array<string>).includes('version.js'));
 	});
 
 	test('a Cargo.toml with no workspace version throws before staging anything', async () => {
@@ -349,10 +359,4 @@ test('platform_fields maps a triple to npm selection fields', () => {
 		libc: ['musl']
 	});
 	deepStrictEqual(platform_fields('win32-x64'), { os: ['win32'], cpu: ['x64'] });
-});
-
-test("native_library_filename is cargo's cdylib name per platform", () => {
-	strictEqual(native_library_filename('linux'), 'libtsv_napi.so');
-	strictEqual(native_library_filename('darwin'), 'libtsv_napi.dylib');
-	strictEqual(native_library_filename('win32'), 'tsv_napi.dll');
 });

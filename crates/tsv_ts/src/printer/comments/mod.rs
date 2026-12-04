@@ -12,7 +12,7 @@
 //   generic comment-emission primitives every other module builds on.
 // - **render.rs**: Single-comment text-layout leaves (block-comment framing,
 //   indentable / preserved block comments, trailing line/block comment docs).
-// - **paren.rs**: Stripped-grouping-paren comment handling (promotion across `=`
+// - **paren/**: Stripped-grouping-paren comment handling (promotion across `=`
 //   / operators, trailing-paren comment preservation, removed-paren prepends).
 // - **owned.rs**: The comment/paren binding seam — a comment glued to the token
 //   after it is printed by the node that token begins, so a synthesized paren
@@ -460,6 +460,18 @@ pub(in crate::printer) enum OwnLineBlock {
     Defer,
 }
 
+/// One walked glue chain of [`Printer::comment_leads_next_item`]: every comment lying in
+/// `[from, to]` — the asked comment through the last one glued to it before the walk
+/// stopped — answers `leads` toward `next_start`, because each of their walks is a suffix of
+/// this one and stops at the same place.
+#[derive(Clone, Copy)]
+pub(in crate::printer) struct LeadsMemo {
+    pub(in crate::printer) next_start: u32,
+    pub(in crate::printer) from: u32,
+    pub(in crate::printer) to: u32,
+    pub(in crate::printer) leads: bool,
+}
+
 /// A trailing run's **line reference** — the last source position whose PRINTED image is
 /// still on the run's line — stepped one comment at a time.
 ///
@@ -508,6 +520,7 @@ impl TrailingLineRef {
     /// Whether `comment` is on the run's line — advancing the reference over it when it is.
     /// `false` ends the run.
     pub(in crate::printer) fn take(&mut self, printer: &Printer<'_>, comment: &Comment) -> bool {
+        tsv_lang::fanout_probe::predicate();
         if self.closed {
             return false;
         }
@@ -558,7 +571,7 @@ impl<'a> Printer<'a> {
     /// load-bearing at the expression gap, where a block the author glued to the branch is
     /// OWNED: the run skips it, and a raw scan to `value_start` would read its interior
     /// newlines as an author blank (`docs/comments.md` §The five hazards, hazard 5).
-    pub(in crate::printer) fn conditional_branch_placement(
+    fn conditional_branch_placement(
         &self,
         run: &[&Comment],
         value_start: u32,
@@ -2682,7 +2695,7 @@ impl<'a> Printer<'a> {
     /// differs:
     ///
     /// - the **import/export specifier list** (`specifier_list.rs`);
-    /// - the **union's inter-member run** (`types/union_intersection.rs`
+    /// - the **union's inter-member run** (`types/union_intersection/`
     ///   `push_union_member_leading_run` / `build_member_leading_block_comments`), which
     ///   brackets the `| ` separator and preserves blanks in different positions;
     /// - the **control-flow gap builder's** `GapCommentRun::Leading` arm

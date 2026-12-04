@@ -51,7 +51,7 @@ impl<'a, 'p, 'pr> ChainPartsBuilder<'a, 'p, 'pr> {
     }
 
     /// Add a group with its associated comments and line breaks
-    pub(crate) fn add_group(&mut self, group: &ChainGroup<'_>) {
+    fn add_group(&mut self, group: &ChainGroup<'_>) {
         self.add_comments_and_break(group);
         self.add_group_doc(group);
     }
@@ -131,7 +131,7 @@ impl<'a, 'p, 'pr> ChainPartsBuilder<'a, 'p, 'pr> {
 /// Build rest parts with comments and blank line preservation
 /// Handles both trailing line comments (same line) and leading line comments (own line)
 /// Emits: [trailing_comments?, line_break, leading_comments?, group] for each rest group
-pub(crate) fn build_rest_parts_with_comments<'a>(
+fn build_rest_parts_with_comments<'a>(
     parts: &mut DocBuf,
     rest_groups: &[ChainGroup<'a>],
     printer: &Printer<'_>,
@@ -169,7 +169,7 @@ pub(crate) fn build_rest_parts_with_comments<'a>(
 /// Build an expanded chain doc with first group(s) inline and rest indented
 ///
 /// Common pattern for expanded chains: first group(s) + hardline + indent(rest)
-pub(super) fn build_expanded_chain_doc<'a>(
+fn build_expanded_chain_doc<'a>(
     groups: &[ChainGroup<'a>],
     split_at: usize,
     printer: &Printer<'_>,

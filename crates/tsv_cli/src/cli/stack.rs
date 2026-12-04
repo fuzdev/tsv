@@ -19,8 +19,8 @@
 //! stay on the safe side of any accepted input. `docs/cli.md` §Recursion Depth states the
 //! contract and the margins `tests/depth_limit.rs` holds.
 //!
-//! **Names, the fallback and the exit code.** Each thread is named (`tsv`, `tsv-format`),
-//! since an overflow's one diagnostic is the runtime's line naming the thread. A spawn the
+//! **Names, the fallback and the exit code.** Each thread is named (`tsv`, `tsv-format`,
+//! `tsv-walk`), since an overflow's one diagnostic is the runtime's line naming the thread. A spawn the
 //! OS refuses is warned about and the work runs on the inherited stack rather than failing
 //! the run, and a panic that reaches the top exits 101, as an unhandled one would.
 //!
@@ -44,9 +44,8 @@ const PANIC_EXIT_CODE: i32 = 101;
 /// Workers per logical CPU an explicit `--jobs` is held to.
 ///
 /// Four is far past anything tsv's workloads can *use*: the format pool's own default
-/// (`pool::default_jobs`) deliberately lands **below** the logical count,
-/// because the per-file work is memory-bound and a discovery walk competes with the pool
-/// for the same cores. So this is not a tuning knob — it is loose enough that no
+/// (`pool::default_jobs`) deliberately lands at or **below** the logical count, because the
+/// per-file work is memory-bound. So this is not a tuning knob — it is loose enough that no
 /// deliberate over-subscription (a slow filesystem, a shared machine, a bench sweep
 /// comparing widths) reaches it, and tight enough that a mistyped number cannot ask the
 /// OS for every task slot it will give.
@@ -56,7 +55,7 @@ const PANIC_EXIT_CODE: i32 = 101;
 /// slots until the OS starts refusing — which on a systemd machine means the login
 /// session's whole `TasksMax`, wedging every *other* process on it. A formatter should
 /// not be able to do that to a user who mistyped a number.
-pub const MAX_WORKERS_PER_LOGICAL_CPU: usize = 4;
+const MAX_WORKERS_PER_LOGICAL_CPU: usize = 4;
 
 /// Hold an explicit `--jobs` to [`MAX_WORKERS_PER_LOGICAL_CPU`] per logical CPU.
 ///

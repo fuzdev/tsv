@@ -62,7 +62,7 @@ prettier/tests/format/css typescript compared=78 tsv_errors=0 canonical_errors=0
 prettier/tests/format/css css compared=117 tsv_errors=3 canonical_errors=7 both_errors=23
 prettier/tests/format/html svelte compared=84 tsv_errors=0 canonical_errors=3 both_errors=37
 prettier/tests/format/js typescript compared=853 tsv_errors=9 canonical_errors=70 both_errors=174
-prettier/tests/format/typescript typescript compared=716 tsv_errors=0 canonical_errors=65 both_errors=14
+prettier/tests/format/typescript typescript compared=716 tsv_errors=0 canonical_errors=67 both_errors=12
 runed typescript compared=105 tsv_errors=0 canonical_errors=0 both_errors=0
 ryanatkn.com svelte compared=31 tsv_errors=0 canonical_errors=0 both_errors=0
 ryanatkn.com typescript compared=19 tsv_errors=0 canonical_errors=0 both_errors=0

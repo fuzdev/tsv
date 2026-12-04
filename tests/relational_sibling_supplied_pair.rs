@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The pairs a comma-list region does not keep a second time: a node that prints a pair of its
 //! own (a sequence, a JSDoc cast) holds its one pair, never two, and an assignment whose pair the
 //! region leaves to the source keeps the pair the author wrote at every carrier, a `for`

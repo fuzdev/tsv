@@ -35,12 +35,13 @@ enum TypeLiteralMode {
 /// applies at all.
 #[derive(Clone, Copy, PartialEq)]
 enum DefaultParenIndent {
-    /// Wrap the inner type in `d.indent`: the union-member offset / conditional
-    /// check-`extends` depth. The trailing-object alignment (`| {` double indent) is
-    /// correct only here.
+    /// Wrap the inner type in `d.indent`: the union-member offset. The trailing-object
+    /// alignment (`| {` double indent) is correct only here.
     Nested,
-    /// Leave the inner type bare — an **intersection** member takes its level from the
-    /// intersection printer's own `& `-line indent, so a second one here is spurious.
+    /// Leave the inner type bare, prettier's `["(", doc, ")"]` — an **intersection** member
+    /// takes its level from the intersection printer's own `& `-line indent, and a
+    /// conditional's check type from the test's own geometry, so a second one there is
+    /// spurious.
     Bare,
 }
 
@@ -199,11 +200,7 @@ impl<'a> Printer<'a> {
     /// whose `}` nothing leads. The one spelling for every reader of a member gap (the
     /// shared force-multiline walk's trailing collect, the width-aware trailing collect,
     /// and the width-aware handed-over run), so the two sides cannot disagree.
-    pub(in crate::printer) fn type_member_claim_end(
-        &self,
-        member_content_end: u32,
-        next_start: Option<u32>,
-    ) -> u32 {
+    fn type_member_claim_end(&self, member_content_end: u32, next_start: Option<u32>) -> u32 {
         match next_start {
             Some(start) => self
                 .trailing_claim_end(self.type_member_gap_floor(member_content_end, start), start),
@@ -380,23 +377,23 @@ impl<'a> Printer<'a> {
         )
     }
 
-    /// Intersection-member variant of `build_type_doc_maybe_parens`: the default
+    /// Bare-paren variant of `build_type_doc_maybe_parens`: the default
     /// parenthesization emits a **bare** `("(" inner ")")` with no inner `d.indent`.
     ///
     /// Prettier never indents parenthesized-type content in the general
-    /// `needsParens` case (`["(", doc, ")"]`); an intersection member's level comes
-    /// entirely from `printIntersectionType`'s own `indent([" &", line, …])` wrapper
-    /// (or, for the first / object-adjacent member, none). So a parenthesized
-    /// function / constructor / conditional member sits at the member indent, not one
-    /// level deeper. tsv's shared default `d.indent` (kept for other callers) matches
-    /// the depth in a conditional check/extends paren — but for an **intersection**
-    /// member it is a spurious extra level. (Union members take their `align(2)` offset
-    /// from `build_union_member_offset_doc`, which uses *this* bare variant and applies
-    /// the offset itself — so they don't route through the shared `d.indent` either.)
-    /// Hence this dedicated entry point for the intersection member sites only. Guarded
-    /// by `intersection_paren_constructor` /
-    /// `intersection_paren_conditional`.
-    pub(super) fn build_intersection_member_type_doc(
+    /// `needsParens` case (`["(", doc, ")"]`); the level comes entirely from the
+    /// enclosing construct. An intersection member's comes from `printIntersectionType`'s
+    /// own `indent([" &", line, …])` wrapper (or, for the first / object-adjacent member,
+    /// none), and a conditional's check type's from the test's own geometry
+    /// (`printTernaryTest` / `printBranch`) — so a parenthesized function / constructor /
+    /// conditional there sits at that level, not one deeper. tsv's shared default
+    /// `d.indent` (kept for the other callers) would add a spurious extra level at both.
+    /// (Union members take their `align(2)` offset from `build_union_member_offset_doc`,
+    /// which uses *this* bare variant and applies the offset itself — so they don't route
+    /// through the shared `d.indent` either.) Guarded by `intersection_paren_constructor` /
+    /// `intersection_paren_conditional`, `conditional_operand_parens` and
+    /// `conditional/nested_test_long`.
+    pub(super) fn build_type_doc_maybe_bare_parens(
         &self,
         ts_type: &TSType,
         needs_parens: TypeParenRule,
@@ -412,8 +409,8 @@ impl<'a> Printer<'a> {
     /// Shared implementation of the three entry points above.
     /// [`DefaultParenIndent`] gates two paren cases at once — the default paren's own
     /// `d.indent`, and whether the trailing-object-intersection alignment applies —
-    /// which together keep an intersection member one level shallower than the
-    /// union-member / conditional layout. [`ShellLeadingRun`] names who emits a shell's
+    /// which together keep an intersection member or a conditional check type one level
+    /// shallower than the union-member layout. [`ShellLeadingRun`] names who emits a shell's
     /// leading line-comment run.
     fn build_type_doc_maybe_parens_impl(
         &self,
@@ -430,7 +427,7 @@ impl<'a> Printer<'a> {
             // indent). That alignment is correct only in a union-member context
             // (`DefaultParenIndent::Nested`, via `build_type_doc_maybe_parens` /
             // `build_union_member_offset_doc`); for an *intersection* member
-            // (`build_intersection_member_type_doc`, `DefaultParenIndent::Bare`)
+            // (`build_type_doc_maybe_bare_parens`, `DefaultParenIndent::Bare`)
             // the trailing object hangs one level too deep. There the default arm
             // below (bare `("(", inner, ")")`, no inner indent) reproduces the array
             // path's single-indent layout, matching prettier. See
@@ -485,10 +482,9 @@ impl<'a> Printer<'a> {
             }
 
             // Default case: parenthesize the inner type. The inner `d.indent`
-            // (union-member offset / conditional check-extends depth) is dropped
-            // for intersection members, which take their level from the
-            // intersection printer's own `& `-line indent — see
-            // `build_intersection_member_type_doc`.
+            // (union-member offset) is dropped for intersection members and conditional
+            // check types, which take their level from the enclosing construct — see
+            // `build_type_doc_maybe_bare_parens`.
             // Through the shared required-pair seam, so a shell that already prints its
             // own `(`…`)` doesn't get a second one — `[((⏎↹A extends B ? C : D // c⏎))?]`
             // where the comment-free authoring prints `[(A extends B ? C : D)?]`.
@@ -800,7 +796,7 @@ impl<'a> Printer<'a> {
             // which the gap above has already emitted.
             let member_claim = if i == 0 { claimed_shell } else { None };
             opening_parts.push(self.with_claimed_shell_leading_run(member_claim, || {
-                self.build_intersection_member_type_doc(self.view.ty(t), member_parens)
+                self.build_type_doc_maybe_bare_parens(self.view.ty(t), member_parens)
             }));
         }
 

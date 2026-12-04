@@ -569,13 +569,6 @@ impl<'a> Printer<'a> {
                 let run_start = line_comment_close.map_or(value_span.end, |_| {
                     self.pair_trailing_gap_start(self.view.expr(*expr))
                 });
-                // A multi-line comment the value owns prints outside the value's own group (the
-                // keyword gap's run never sees it), beneath the clarity parens added below.
-                let expr_doc = self.with_claimed_right_spine_run(run_start, value_span.end, || {
-                    self.build_value_head_doc(keyword_end, self.view.expr(*expr), || {
-                        self.build_expression_doc_claiming_outermost(self.view.expr(*expr))
-                    })
-                });
                 // Prettier wraps the exported expression when its leftmost
                 // (first-printed) token is a function/class keyword — else
                 // `export default function () {}.m()` reparses the function as a
@@ -593,7 +586,22 @@ impl<'a> Printer<'a> {
                     self.view.expr(*expr),
                     LeftmostText::of_value(frozen.is_some()),
                 );
-                let argument_end = value_span.end;
+                // A value the position prints bare — no shell kept for a `//`, no pair added,
+                // no freeze — hands a comment written last in a pair down its right edge to the
+                // terminator gap ([`Printer::with_statement_tail`]), which then opens there.
+                let plain = line_comment_close.is_none() && frozen.is_none() && !needs_pair;
+                // A multi-line comment the value owns prints outside the value's own group (the
+                // keyword gap's run never sees it), beneath the clarity parens added below.
+                let (expr_doc, handed) =
+                    self.with_statement_tail(plain.then(|| self.view.expr(*expr)), || {
+                        self.with_claimed_right_spine_run(run_start, value_span.end, || {
+                            self.build_value_head_doc(keyword_end, self.view.expr(*expr), || {
+                                self.build_expression_doc_claiming_outermost(self.view.expr(*expr))
+                            })
+                        })
+                    });
+                let argument_end = handed.unwrap_or(value_span.end);
+                self.note_handed_tail(argument_end, value_span.end, span.end);
                 if !self.has_comments_to_emit_between(argument_end, span.end) {
                     let doc = self.export_default_value_pair(
                         self.view.expr(*expr),
@@ -615,9 +623,11 @@ impl<'a> Printer<'a> {
                     Some(close) => self
                         .build_paren_operand_comment_doc(run_start, close, expr_doc, ")")
                         .map(|shell| (shell, Self::past_grouping_close(close, span.end))),
-                    None => {
-                        self.build_value_paren_line_comment_shell(expr_doc, argument_end, span.end)
-                    }
+                    None => self.build_value_paren_line_comment_shell(
+                        expr_doc,
+                        value_span.end,
+                        span.end,
+                    ),
                 };
                 if let Some((shell, after_close)) = shell {
                     let mut parts = smallvec![shell];

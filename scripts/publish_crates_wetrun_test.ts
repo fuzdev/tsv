@@ -298,7 +298,7 @@ test('a --wetrun with every crate live publishes nothing and clears nothing', as
 test('a failed publish that is no rate limit stops at once with its code', async () => {
 	for (const [result, code] of [
 		[exited(101), 101],
-		[{ kind: 'signaled', signal: 'SIGKILL' } as const, 137]
+		[{ kind: 'signaled', signal: 'SIGKILL', signal_number: 9 } as const, 137]
 	] as const) {
 		const w = make_wetrun({
 			reads: [{ tsv_a: OLD, tsv_b: null }],

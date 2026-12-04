@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An expression standing in a TYPE is read in a grouping of its own — a type literal's
 //! computed key in its brackets (`ComputedPropertyName : [ AssignmentExpression[+In] ]`,
 //! ecma262) — whatever the type itself stands in.

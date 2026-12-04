@@ -831,7 +831,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
                 // `SimpleSelector::Type`.
                 let namespace_span = Some(Span {
                     start: start as u32,
-                    end: parser.span_pos(parser.current_end()),
+                    end: parser.selector_name_end()?,
                 });
                 parser.advance()?; // consume the namespace identifier
                 parser.register_and_skip_comments()?;
@@ -848,7 +848,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
                 }
                 let span = Span {
                     start: start as u32,
-                    end: parser.span_pos(parser.current_end()),
+                    end: parser.selector_name_end()?,
                 };
                 parser.advance()?;
 
@@ -866,6 +866,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
             } else {
                 // No namespace, just a regular type selector; its text is recovered
                 // from `span` at print time, so nothing is copied into the text pool.
+                parser.selector_name_end()?;
                 parser.advance()?;
                 let end = parser.span_pos(parser.current_start());
                 Ok(SimpleSelector::Type {
@@ -890,7 +891,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
             }
             // The class name's text is recovered from `span` at print time, so
             // nothing is copied into the text pool.
-            let end = parser.span_pos(parser.current_end());
+            let end = parser.selector_name_end()?;
             parser.advance()?;
             Ok(SimpleSelector::Class {
                 span: Span {
@@ -907,7 +908,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
             }
             // The ID name's text is recovered from `span` at print time, so nothing
             // is copied into the text pool.
-            let end = parser.span_pos(parser.current_end());
+            let end = parser.selector_name_end()?;
             parser.advance()?;
             Ok(SimpleSelector::Id {
                 span: Span {
@@ -950,7 +951,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
                 // nothing is copied into the text pool.
                 let span = Span {
                     start: start as u32,
-                    end: parser.span_pos(parser.current_end()),
+                    end: parser.selector_name_end()?,
                 };
                 parser.advance()?;
 
@@ -1029,7 +1030,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
             if parser.check(TokenKind::Identifier) {
                 // The element name's text is recovered from `span` at print time, so
                 // nothing is copied into the text pool.
-                let end = parser.span_pos(parser.current_end());
+                let end = parser.selector_name_end()?;
                 parser.advance()?;
 
                 Ok(SimpleSelector::Type {
@@ -1062,47 +1063,36 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
     }
 }
 
-/// Whether `c` is whitespace to the An+B gap being scanned — one class per grammar the
-/// scanner serves, selected by `spec` like the grammar itself (see [`match_an_plus_b`]).
+/// Whether `c` is whitespace to the An+B gap being scanned: JS `\s`, the parser's boundary
+/// class ([`crate::whitespace::is_boundary_whitespace`]), in both grammars the scanner serves.
 ///
-/// Both are JS `\s` on ASCII: space, tab, LF, CR, FF and VT (`U+000B`, which CSS
-/// whitespace — `is_css_whitespace` — excludes; the An+B grammar is Svelte's `REGEX_NTH_OF`,
-/// a JS regex, not the CSS tokenizer, and tsv's selector lexer treats VT as `\s` for the
-/// same parity — see the `combinator_control_whitespace` divergence). They part above it:
+/// It is `REGEX_NTH_OF`'s `\s` — VT (`U+000B`) included, which CSS whitespace
+/// (`is_css_whitespace`) excludes; tsv's selector lexer treats VT as `\s` for the same parity
+/// (the `combinator_control_whitespace` divergence) — and it is what
+/// `CssParser::skip_boundary_whitespace` steps at the `allow_comment_or_whitespace` juncture an
+/// `:nth-*()` term meets its `)` or its `of` clause across, which this scanner decides whether
+/// the parser reaches.
 ///
-/// - `spec = false` — `REGEX_NTH_OF`'s `\s` exactly ([`tsv_lang::is_js_whitespace`]):
-///   `<NBSP>`, every `Zs`, `<LS>`, `<PS>` and `<ZWNBSP>` step, `<NEL>` does not.
-/// - `spec = true` — the parser's own boundary class
-///   ([`crate::whitespace::is_boundary_whitespace`], JS `\s` ∪ `White_Space`). The
-///   `:nth-*()` term meets its `)` or its `of` clause across an `allow_comment_or_whitespace`
-///   juncture, and this scanner decides whether that juncture is reached — so it steps what
-///   `CssParser::skip_boundary_whitespace` will step there, `<NEL>` included, the lexer's
-///   tracked over-acceptance at every other juncture (`tests/css_boundary_whitespace.rs`).
-///
-/// ⚠️ Neither is the css-syntax-3 `<an+b>` microsyntax's own class. That knows only the
+/// ⚠️ It is not the css-syntax-3 `<an+b>` microsyntax's own class. That knows only the
 /// `<whitespace-token>` (ASCII), under which `2n<NBSP>+<NBSP>1` is a `<dimension-token>` with
 /// the unit `n<NBSP>` and not An+B at all — but `parseCss` accepts it (a JS-`\s` gap to its
 /// regex) and prettier keeps the character, and a drop-in parser reads what its oracle
 /// reads. An ASCII-only class here demoted such an argument to the selector-list path,
 /// where the lexer's `1<NBSP>` dimension was then rejected — a tsv over-rejection of input
 /// both oracles accept.
-fn is_anb_ws(c: char, spec: bool) -> bool {
-    if spec {
-        crate::whitespace::is_boundary_whitespace(c)
-    } else {
-        tsv_lang::is_js_whitespace(c)
-    }
+fn is_anb_ws(c: char) -> bool {
+    crate::whitespace::is_boundary_whitespace(c)
 }
 
-/// Advance past An+B whitespace (`\s*`, in the grammar's class — [`is_anb_ws`]) from `i`,
+/// Advance past An+B whitespace (`\s*` — [`is_anb_ws`]) from `i`,
 /// returning the first offset that holds none. An ASCII byte settles without a decode; a
 /// non-ASCII lead byte decodes the one char under it. `i` is always on a char boundary:
 /// every step here is a whole char, and every caller's offset came from one.
-fn skip_anb_ws(source: &str, mut i: usize, spec: bool) -> usize {
+fn skip_anb_ws(source: &str, mut i: usize) -> usize {
     let bytes = source.as_bytes();
     while let Some(&b) = bytes.get(i) {
         let width = if b.is_ascii() {
-            if !is_anb_ws(b as char, spec) {
+            if !is_anb_ws(b as char) {
                 break;
             }
             1
@@ -1110,7 +1100,7 @@ fn skip_anb_ws(source: &str, mut i: usize, spec: bool) -> usize {
             let Some(c) = source[i..].chars().next() else {
                 break;
             };
-            if !is_anb_ws(c, spec) {
+            if !is_anb_ws(c) {
                 break;
             }
             c.len_utf8()
@@ -1132,18 +1122,18 @@ fn skip_digits(bytes: &[u8], mut i: usize) -> usize {
 /// does not continue a CSS name — so `2n of.x` and `2n of )` hold it where `2n offset`
 /// does not.
 ///
-/// ASCII: alphanumerics, `-` and `_` continue a name. Non-ASCII: `read_identifier` takes
-/// every code point at or above U+00A0 as name content, so the lexer reads `of<NBSP>` as one
+/// ASCII: alphanumerics, `-` and `_` continue a name. Non-ASCII: the lexer takes every code
+/// point as name content, so it reads `of<NBSP>` as one
 /// identifier — but at this juncture `parseCss`'s boundary skip runs FIRST and steps a
 /// JS-`\s` member, so `of<NBSP>.x` holds the keyword (the run is the `\s+` after it) where
-/// `of♥` is one name. The class is the spec grammar's ([`is_anb_ws`]), the same skip the
+/// `of♥` is one name. The class is [`is_anb_ws`], the same skip the
 /// parser then performs: `CssParser::resume_at` past the letters, then
 /// `skip_boundary_whitespace_registering_comments`.
 fn of_keyword_ends_at(source: &str, i: usize) -> bool {
     match source[i..].chars().next() {
         None => true,
         Some(c) if c.is_ascii() => !(c.is_ascii_alphanumeric() || c == '-' || c == '_'),
-        Some(c) => is_anb_ws(c, true) || !crate::lexer::is_non_ascii_identifier_codepoint(c),
+        Some(c) => is_anb_ws(c),
     }
 }
 
@@ -1162,14 +1152,14 @@ fn of_keyword_ends_at(source: &str, i: usize) -> bool {
 ///   form is spec-defined only for `nth-*`, so there tsv applies its principled
 ///   nesting, while here (where Svelte merely over-accepts An+B) tsv matches Svelte.
 ///
-/// Every `\s` above is the regex's own class (JS `\s`, [`is_anb_ws`] with `spec = false`),
+/// Every `\s` above is the regex's own class (JS `\s`, [`is_anb_ws`]),
 /// so the folded run may hold a `<NBSP>` on either side of `of` — `2n of<NBSP>.x` is one
 /// term whose value ends past the `<NBSP>`, exactly as `parseCss` reads it.
 fn match_nth_value(source: &str, pos: usize) -> Option<usize> {
     let bytes = source.as_bytes();
     let value_end = match_an_plus_b(source, pos, false)?;
     // `(?=\s*[,)])`: optional whitespace then `,`/`)`.
-    let after = skip_anb_ws(source, value_end, false);
+    let after = skip_anb_ws(source, value_end);
     if matches!(bytes.get(after), Some(b',' | b')')) {
         return Some(value_end);
     }
@@ -1178,7 +1168,7 @@ fn match_nth_value(source: &str, pos: usize) -> Option<usize> {
     // whitespace. The value folds through the trailing whitespace run.
     if after > value_end && bytes[after..].starts_with(b"of") {
         let of_end = after + 2;
-        let after_of = skip_anb_ws(source, of_end, false);
+        let after_of = skip_anb_ws(source, of_end);
         if after_of > of_end {
             return Some(after_of);
         }
@@ -1204,8 +1194,6 @@ fn match_nth_value(source: &str, pos: usize) -> Option<usize> {
 ///   accepts an uppercase `n` *unit* in an `<n-dimension>` (`2N` → normalized to `2n`),
 ///   but not a bare uppercase `N`/`EVEN`/`ODD` (those have a valid type-selector reading,
 ///   so they defer to parseCss) — the `nth_case` rule.
-///
-/// The flag also selects the whitespace class of the term's tail gaps ([`is_anb_ws`]).
 ///
 /// Returns the end offset of the value, or `None` if no An+B starts at `start`.
 /// Case-sensitive on the `even`/`odd`/`n` literals, matching both grammars.
@@ -1272,7 +1260,7 @@ fn match_an_plus_b(source: &str, start: usize, spec: bool) -> Option<usize> {
 fn skip_anb_ws_and_comments(source: &str, mut i: usize) -> usize {
     let bytes = source.as_bytes();
     loop {
-        i = skip_anb_ws(source, i, true);
+        i = skip_anb_ws(source, i);
         if !crate::comments::is_comment_start(bytes, i) {
             return i;
         }
@@ -1336,15 +1324,14 @@ pub(crate) fn nth_arg_terminator(source: &str, pos: usize) -> Option<NthTerminat
 /// decides the terminator: under the spec grammar a comment is trivia and the term matches
 /// through it (`2n /* c */ + 1`), while `REGEX_NTH_OF` stays comment-blind for parseCss
 /// parity. Asking the two gaps a different question than the terminator is what made a
-/// split term reject — or, where the term had a type-selector reading, mis-parse. The
-/// whitespace class follows the flag the same way ([`is_anb_ws`]): a `<NBSP>` on either
-/// side of the operator is a gap, not a unit.
+/// split term reject — or, where the term had a type-selector reading, mis-parse. A `<NBSP>`
+/// on either side of the operator is a gap, not a unit ([`is_anb_ws`]).
 fn match_anb_tail(source: &str, pos: usize, plus_only: bool, spec: bool) -> Option<usize> {
     let bytes = source.as_bytes();
     let skip_trivia: fn(&str, usize) -> usize = if spec {
         skip_anb_ws_and_comments
     } else {
-        |source, i| skip_anb_ws(source, i, false)
+        skip_anb_ws
     };
     let op_pos = skip_trivia(source, pos);
     let op = *bytes.get(op_pos)?;
@@ -1456,14 +1443,11 @@ mod tests {
             "2n- /* c */ 1)",          // <ndash-dimension> <signless-integer>
             "2n /* c */ + 1 of .x)",   // composes with of S
             "2n/* c */of .x)",         // and with a comment as the whole `of` separator
-            // The gaps' whitespace class is the parser's boundary one (JS `\s` ∪
-            // `White_Space`), not ASCII: a `<NBSP>` / `<ZWNBSP>` before the `)`, on either
-            // side of the tail's operator, or around `of` is the run `parseCss` skips there
-            // (`allow_whitespace()` is JS `\s`), and `<NEL>` is the lexer's tracked
-            // over-acceptance at every other juncture — so it steps here too.
+            // The gaps' whitespace class is the parser's boundary one (JS `\s`), not ASCII: a
+            // `<NBSP>` / `<ZWNBSP>` before the `)`, on either side of the tail's operator, or
+            // around `of` is the run `parseCss` skips there (`allow_whitespace()` is JS `\s`).
             "2n\u{a0})",
             "2n\u{feff})",
-            "2n\u{85})",
             "even\u{a0})",
             "2n\u{a0}+\u{a0}1)",
             "2n\u{feff}+ 1)",
@@ -1511,9 +1495,12 @@ mod tests {
             "2/* c */n)",
             // An unterminated comment reaches end-of-input (§4.3.2), so no terminator.
             "2n /* c + 1)",
-            // A code point at or above U+00A0 that is NOT whitespace continues a name, so
+            // A non-ASCII code point that is NOT whitespace continues a name, so
             // this `of` is a longer identifier, and the run is not the terminator's gap.
             "2n of\u{2665}x)",
+            // `<NEL>` is `White_Space` and not JS `\s`: name content, no gap.
+            "2n\u{85})",
+            "2n of\u{85}.x)",
         ] {
             assert!(
                 nth_arg_terminator(input, 0).is_none(),
@@ -1587,8 +1574,7 @@ mod tests {
             "2nx)",     // `2n` followed by an ident char
             "2n of.x)", // `\s+of\s+` needs whitespace after `of`
             "2nof .x)", // `\s+of\s+` needs whitespace before `of`
-            // `<NEL>` is `White_Space` but not JS `\s`, so the regex does not step it —
-            // where the spec reader does (`nth_arg_terminator_spec_grammar`).
+            // `<NEL>` is `White_Space` but not JS `\s`, so the regex does not step it.
             "2n\u{85})",
             "2n\u{85}+ 1)",
             "2n often )", // `of` prefix, but the trailing `\s+` lands on `ten`

@@ -6,8 +6,9 @@
 // `ElementLayout`, `ElementKind`, `ElementContext`) live in `element_doc.rs`
 // alongside the build half that also consumes them.
 
-use crate::ast::{FragmentNode, trim_end_collapsible_ws, trim_start_collapsible_ws};
+use crate::ast::FragmentNode;
 use crate::printer::Printer;
+use crate::whitespace::{trim_end_collapsible_ws, trim_start_collapsible_ws};
 use tsv_lang::doc::arena::DocId;
 use tsv_ts::ast::AstView;
 use tsv_ts::ast::{Expression, ExpressionKind};
@@ -337,8 +338,8 @@ impl<'a> Printer<'a> {
         // boundary is the author's air whatever the content is made of, so `{a} {b}` and
         // `<Comp /> text1 <Comp />` preserve it exactly as glued content does. The fill answer
         // still governs the two INTERIOR arms below — a newline the fill itself wrapped in must
-        // not be re-read as authoring — which is the distinction the old boundary conjunct
-        // conflated.
+        // not be re-read as authoring — the distinction a fill conjunct on the boundary would
+        // conflate.
         //
         // Both edges come from `nodes_boundary_newline` — the single boundary-authoring
         // question. It is a RUN predicate (does the edge whitespace run contain a newline?),
@@ -349,8 +350,8 @@ impl<'a> Printer<'a> {
         // `startsWithLinebreak`/`endsWithLinebreak` (`^([\t\f\r ]*\n)` / `(\n[\t\f\r ]*)$`)
         // rules out. Pinned by `elements/boundary_newline_padded`.
         //
-        // The run is known to hold a non-text child, so the old `has_nontext_content` conjunct
-        // here was dead: `compute_multiline_cause` reaches this function only past its `is_empty`
+        // The run is known to hold a non-text child, so a `has_nontext_content` conjunct here
+        // would be dead: `compute_multiline_cause` reaches this function only past its `is_empty`
         // return and only when `!only_text_content`, i.e. only when some node is not a `Text` —
         // and the trim above drops whitespace-only *text* alone, so that node is inside `run`.
         // Both boundaries authored — the air is the author's, whatever the content is made of.
@@ -428,14 +429,13 @@ impl<'a> Printer<'a> {
                 // (b) **An edge facing a SIBLING**, which is the fill's separator: the fill owns
                 // it either way, reflowing it to a space when the run fits and to a break when it
                 // does not, so its spelling is not the element-expansion signal. Trimming just
-                // the fragment-edge sides (the old `is_first_content`/`is_last_content` match)
-                // left a middle text's separator run counted, which made `<span><code>a</code>
-                // b,⏎<code>c</code></span>` report SourceBreaks: the element went block-style on
-                // pass 1, the fill then reflowed that very newline away, and pass 2 — seeing no
-                // newline left — collapsed it inline. Two mechanisms reading one newline and
-                // answering differently, the same class [`MultilineCause`] closed at the
-                // separator-flow site (conformance_prettier_svelte.md §Svelte: Inline content
-                // block-style).
+                // the fragment-edge sides would leave a middle text's separator run counted,
+                // making `<span><code>a</code> b,⏎<code>c</code></span>` report SourceBreaks:
+                // the element goes block-style on pass 1, the fill then reflows that very
+                // newline away, and pass 2 — seeing no newline left — collapses it inline. Two
+                // mechanisms reading one newline and answering differently, the same class
+                // [`MultilineCause`] closed at the separator-flow site
+                // (conformance_prettier_svelte.md §Svelte: Inline content block-style).
                 //
                 // But (b)'s argument is the FILL's, so it is gated on `is_fill` like every other
                 // reader of that answer. Hoisting it out of the guard was invisible while any

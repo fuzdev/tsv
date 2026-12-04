@@ -448,6 +448,24 @@ test('each_as_stale_loc: loc.end stays at the swallowed `as` type', () => {
 	);
 });
 
+test('each_as_stale_loc: a comment ahead of the `as` is trivia', () => {
+	const [source, root] = each_as(EACH_AS_TS.replace('[] as section', '[] /* c */ as section'));
+	const context_end = at(source, 'section') + 7;
+	strictEqual(
+		classify(source, root, EACH_EXPRESSION_END, lf_point(source, context_end)),
+		'each_as_stale_loc'
+	);
+	// a point inside the comment reads no `as` behind closed trivia
+	const [inside, inside_root] = each_as(
+		EACH_AS_TS.replace('[] as section', '[] /* as section */ as section')
+	);
+	const in_comment = at(inside, 'section') + 7;
+	strictEqual(
+		classify(inside, inside_root, EACH_EXPRESSION_END, lf_point(inside, in_comment)),
+		null
+	);
+});
+
 test('each_as_stale_loc: mutants do not classify', () => {
 	const [source, root] = each_as();
 	const s = at(source, 'section');

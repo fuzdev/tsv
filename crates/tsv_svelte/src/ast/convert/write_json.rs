@@ -6,11 +6,9 @@
 //! `write.rs` by name, as the tape mount (`write_tape.rs`) provides its own; the shared body
 //! calls each by that name, so neither copy carries the other's form.
 
-use std::borrow::Cow;
-
 use super::write::{Ctx, name_bytes};
 use crate::ast;
-use crate::ast::convert::special::find_option_values;
+use crate::ast::convert::special::{PropValue, custom_element_props, find_option};
 use tsv_lang::{Comment, JsonWriter, LocationMapper, Span};
 use tsv_ts::__private::{CommentMode, write_expression_embedded};
 
@@ -220,71 +218,27 @@ fn json_comma(w: &mut JsonWriter, first: &mut bool) {
     }
 }
 
-/// Emit `customElement.props` as Svelte's statically-*evaluated* plain object
-/// (`read_options`, `1-parse/read/options.js`): `{ [name]: { reflect?, type?, attribute? } }`,
-/// reading each nested string/boolean literal's value in source order. Not an AST node — no
-/// positions.
+/// `customElement.props` as Svelte builds it (`special.rs`'s `custom_element_props`):
+/// `{ [name]: { reflect?, type?, attribute? } }`. Not an AST node — no positions.
 fn write_custom_element_props(
     w: &mut JsonWriter,
     props_obj: &tsv_ts::ast::ObjectExpression,
     ctx: &Ctx<'_>,
 ) {
-    use tsv_ts::ast::{Expression, ExpressionKind, LiteralValue, ObjectProperty};
     w.raw("{");
     let mut first_prop = true;
-    for prop in ctx.view.obj_props(props_obj.properties) {
-        let ObjectProperty::Property(p) = prop else {
-            continue;
-        };
-        let (
-            Expression {
-                kind: ExpressionKind::Identifier(key),
-                ..
-            },
-            Expression {
-                kind: ExpressionKind::ObjectExpression(inner),
-                ..
-            },
-        ) = (ctx.view.expr(p.key), ctx.view.expr(p.value))
-        else {
-            continue;
-        };
+    for (name, entries) in custom_element_props(ctx.view, props_obj, ctx.source) {
         json_comma(w, &mut first_prop);
-        w.string(key.name(ctx.source, ctx.view));
+        w.string(name);
         w.raw(":{");
-        let mut first_attr = true;
-        for inner_prop in ctx.view.obj_props(inner.properties) {
-            let ObjectProperty::Property(ip) = inner_prop else {
-                continue;
-            };
-            let (
-                Expression {
-                    kind: ExpressionKind::Identifier(ikey),
-                    ..
-                },
-                Expression {
-                    kind: ExpressionKind::Literal(lit),
-                    ..
-                },
-            ) = (ctx.view.expr(ip.key), ctx.view.expr(ip.value))
-            else {
-                continue;
-            };
-            let key_name = ikey.name(ctx.source, ctx.view);
-            match &lit.value {
-                LiteralValue::String(cooked) => {
-                    json_comma(w, &mut first_attr);
-                    w.string(key_name);
-                    w.raw(":");
-                    w.string(cooked.resolve(lit.span, ctx.source, ctx.view));
-                }
-                LiteralValue::Boolean(b) => {
-                    json_comma(w, &mut first_attr);
-                    w.string(key_name);
-                    w.raw(":");
-                    w.bool(*b);
-                }
-                _ => {}
+        let mut first_entry = true;
+        for (key, value) in entries {
+            json_comma(w, &mut first_entry);
+            w.string(key);
+            w.raw(":");
+            match value {
+                PropValue::Str(s) => w.string(s),
+                PropValue::Bool(b) => w.bool(b),
             }
         }
         w.raw("}");
@@ -293,125 +247,118 @@ fn write_custom_element_props(
 }
 
 /// Emit the skip-if-none `customElement` option, mirroring Svelte's `read_options`
-/// (`1-parse/read/options.js`). The first attribute value that is an object expression
-/// (`{ tag, props, shadow, extend }`) or a plain string (`"tag-name"` → `{tag}`) produces the
-/// field. Only those four recognized keys are extracted (first-wins on a duplicate, like Svelte's
-/// `properties.find`), emitted in the fixed order `tag, props, shadow, extend` regardless of
-/// source order — Svelte assembles `ce` in that order. `tag` is a string, `props` a
-/// statically-evaluated plain object, `shadow` either the string `'open'`/`'none'` or the raw
-/// `ObjectExpression` AST, and `extend` the raw expression AST (both via the shared expression
-/// writer, so their offsets translate like any template `{expr}`).
+/// (`1-parse/read/options.js`) over a value the parser's checks admitted — so the arms that
+/// skip a shape are unreachable, kept so a writer never trusts its input to stay in bounds.
+/// The value's first part decides: a text part is the tag name, an object expression
+/// (`{ tag, props, shadow, extend }`) the record, `null` no field. Only those four
+/// recognized keys are extracted (first-wins on a duplicate, like Svelte's `properties.find`),
+/// emitted in the fixed order `tag, props, shadow, extend` regardless of source order —
+/// Svelte assembles `ce` in that order. `tag` is a string, `props` a statically-evaluated
+/// plain object, `shadow` either the string `'open'`/`'none'` or the raw `ObjectExpression`
+/// AST, and `extend` the raw expression AST (both via the shared expression writer, so their
+/// offsets translate like any template `{expr}`).
 pub(super) fn write_custom_element_field(
     w: &mut JsonWriter,
     attrs: &[ast::AttributeNode],
     ctx: &Ctx<'_>,
 ) {
     use tsv_ts::ast::{Expression, ExpressionKind, LiteralValue, ObjectProperty};
-    let Some(values) = find_option_values(ctx.svelte, attrs, "customElement", ctx.source) else {
+    let Some(values) = find_option(attrs, "customElement", ctx.source)
+        .and_then(|attr| ctx.svelte.opt_attribute_values(attr.value))
+    else {
         return;
     };
-    for v in values {
-        // `customElement={{ tag: '…', props: {…}, shadow: …, extend: … }}`
-        if let ast::AttributeValue::ExpressionTag(expr) = v
-            && let ExpressionKind::ObjectExpression(obj) = &ctx.view.expr(expr.expression).kind
-        {
-            let mut tag: Option<&Expression> = None;
-            let mut props: Option<&Expression> = None;
-            let mut shadow: Option<&Expression> = None;
-            let mut extend: Option<&Expression> = None;
-            for prop in ctx.view.obj_props(obj.properties) {
-                if let ObjectProperty::Property(p) = prop
-                    && let ExpressionKind::Identifier(key) = &ctx.view.expr(p.key).kind
-                {
-                    let slot = match key.name(ctx.source, ctx.view) {
-                        "tag" => &mut tag,
-                        "props" => &mut props,
-                        "shadow" => &mut shadow,
-                        "extend" => &mut extend,
-                        _ => continue,
-                    };
-                    if slot.is_none() {
-                        *slot = Some(ctx.view.expr(p.value));
-                    }
-                }
-            }
-
-            w.raw(",\"customElement\":{");
-            let mut first = true;
-            // `tag`: the string-literal value.
-            if let Some(Expression {
-                kind: ExpressionKind::Literal(lit),
-                ..
-            }) = tag
-                && let LiteralValue::String(cooked) = &lit.value
-            {
-                json_comma(w, &mut first);
-                w.raw("\"tag\":");
-                w.string(cooked.resolve(lit.span, ctx.source, ctx.view));
-            }
-            // `props`: statically-evaluated plain object.
-            if let Some(Expression {
-                kind: ExpressionKind::ObjectExpression(props_obj),
-                ..
-            }) = props
-            {
-                json_comma(w, &mut first);
-                w.raw("\"props\":");
-                write_custom_element_props(w, props_obj, ctx);
-            }
-            // `shadow`: the string `'open'`/`'none'`, or the raw `ObjectExpression` AST.
-            match shadow {
-                Some(Expression {
-                    kind: ExpressionKind::Literal(lit),
-                    ..
-                }) => {
-                    if let LiteralValue::String(cooked) = &lit.value {
-                        json_comma(w, &mut first);
-                        w.raw("\"shadow\":");
-                        w.string(cooked.resolve(lit.span, ctx.source, ctx.view));
-                    }
-                }
-                Some(
-                    shadow_expr @ Expression {
-                        kind: ExpressionKind::ObjectExpression(_),
-                        ..
-                    },
-                ) => {
-                    json_comma(w, &mut first);
-                    w.raw("\"shadow\":");
-                    write_expression_embedded(w, shadow_expr, ctx.embed(CommentMode::Off));
-                }
-                _ => {}
-            }
-            // `extend`: the raw expression AST.
-            if let Some(extend_expr) = extend {
-                json_comma(w, &mut first);
-                w.raw("\"extend\":");
-                write_expression_embedded(w, extend_expr, ctx.embed(CommentMode::Off));
-            }
+    // Only the value's first part is read, as Svelte's `read_options` reads it: a text part
+    // is the tag name (`customElement="tag-name"` → `{tag}`), and an `{expr}` part is the
+    // object literal or the `null` opt-out, the only two the parser admits there.
+    let Some(v) = values.first() else {
+        return;
+    };
+    let obj = match v {
+        ast::AttributeValue::Text(text) => {
+            w.raw(",\"customElement\":{\"tag\":");
+            w.string(&text.data(ctx.source));
             w.raw("}");
             return;
         }
-        // Plain text or string literal: `customElement="tag-name"` → `{tag}`.
-        let tag_str = match v {
-            ast::AttributeValue::Text(text) => Some(text.data(ctx.source)),
-            ast::AttributeValue::ExpressionTag(expr) => {
-                if let ExpressionKind::Literal(lit) = &ctx.view.expr(expr.expression).kind
-                    && let LiteralValue::String(cooked) = &lit.value
-                {
-                    Some(Cow::Borrowed(
-                        cooked.resolve(lit.span, ctx.source, ctx.view),
-                    ))
-                } else {
-                    None
-                }
+        ast::AttributeValue::ExpressionTag(expr) => match &ctx.view.expr(expr.expression).kind {
+            ExpressionKind::ObjectExpression(obj) => obj,
+            _ => return,
+        },
+    };
+    let mut tag: Option<&Expression> = None;
+    let mut props: Option<&Expression> = None;
+    let mut shadow: Option<&Expression> = None;
+    let mut extend: Option<&Expression> = None;
+    for prop in ctx.view.obj_props(obj.properties) {
+        if let ObjectProperty::Property(p) = prop
+            && let ExpressionKind::Identifier(key) = &ctx.view.expr(p.key).kind
+        {
+            let slot = match key.name(ctx.source, ctx.view) {
+                "tag" => &mut tag,
+                "props" => &mut props,
+                "shadow" => &mut shadow,
+                "extend" => &mut extend,
+                _ => continue,
+            };
+            if slot.is_none() {
+                *slot = Some(ctx.view.expr(p.value));
             }
-        };
-        if let Some(tag) = tag_str {
-            w.raw(",\"customElement\":{\"tag\":");
-            w.string(&tag);
-            w.raw("}");
-            return;
         }
     }
+
+    w.raw(",\"customElement\":{");
+    let mut first = true;
+    // `tag`: the string-literal value.
+    if let Some(Expression {
+        kind: ExpressionKind::Literal(lit),
+        ..
+    }) = tag
+        && let LiteralValue::String(cooked) = &lit.value
+    {
+        json_comma(w, &mut first);
+        w.raw("\"tag\":");
+        w.string(cooked.resolve(lit.span, ctx.source, ctx.view));
+    }
+    // `props`: statically-evaluated plain object.
+    if let Some(Expression {
+        kind: ExpressionKind::ObjectExpression(props_obj),
+        ..
+    }) = props
+    {
+        json_comma(w, &mut first);
+        w.raw("\"props\":");
+        write_custom_element_props(w, props_obj, ctx);
+    }
+    // `shadow`: the string `'open'`/`'none'`, or the raw `ObjectExpression` AST.
+    match shadow {
+        Some(Expression {
+            kind: ExpressionKind::Literal(lit),
+            ..
+        }) => {
+            if let LiteralValue::String(cooked) = &lit.value {
+                json_comma(w, &mut first);
+                w.raw("\"shadow\":");
+                w.string(cooked.resolve(lit.span, ctx.source, ctx.view));
+            }
+        }
+        Some(
+            shadow_expr @ Expression {
+                kind: ExpressionKind::ObjectExpression(_),
+                ..
+            },
+        ) => {
+            json_comma(w, &mut first);
+            w.raw("\"shadow\":");
+            write_expression_embedded(w, shadow_expr, ctx.embed(CommentMode::Off));
+        }
+        _ => {}
+    }
+    // `extend`: the raw expression AST.
+    if let Some(extend_expr) = extend {
+        json_comma(w, &mut first);
+        w.raw("\"extend\":");
+        write_expression_embedded(w, extend_expr, ctx.embed(CommentMode::Off));
+    }
+    w.raw("}");
 }

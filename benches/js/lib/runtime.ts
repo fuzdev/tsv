@@ -17,12 +17,30 @@ import {
 	versions as node_versions
 } from 'node:process';
 
+import { cdylib_filename } from '../../../scripts/napi_host.ts';
+
 /** The JS runtime executing the harness. Stamped on every report row. */
 export type Runtime = 'deno' | 'node' | 'bun';
 
 /** Rust-target-style OS name (`linux` | `darwin` | `windows`), matching the
  * old `Deno.build.os` values used for binary/library path construction. */
 export type Os = 'linux' | 'darwin' | 'windows';
+
+/**
+ * The rows the harness defines on some runtimes alone, each with the runtimes it runs on —
+ * every other row is defined on all of them. `tsv-internal` times the native binding's
+ * bench-only `parse_internal_*`, which Deno's C FFI compiles and the N-API addon Node and Bun
+ * load does not: the bench's addon is the shipped one, built without `tsv_napi`'s `bench`
+ * feature. Read by the row registry (`implementations.ts`) and by the composer, which then
+ * reads the row's absence elsewhere as by design rather than as a stale sibling.
+ */
+export const RUNTIME_SCOPED_ROWS: Readonly<Record<string, readonly Runtime[]>> = {
+	'tsv-internal': ['deno']
+};
+
+/** Whether the row `name` is defined on `runtime` (`RUNTIME_SCOPED_ROWS`). */
+export const row_runs_on = (name: string, runtime: Runtime): boolean =>
+	RUNTIME_SCOPED_ROWS[name]?.includes(runtime) ?? true;
 
 /** Detect the current runtime. `typeof` on the undeclared globals is safe in
  * every runtime (no ReferenceError). Order matters: Bun also defines a partial
@@ -62,16 +80,12 @@ export function current_arch(): string {
 	}
 }
 
-/** Platform-shaped filename of a Rust cdylib built from `crate_name` —
- * `libtsv_ffi.so` / `libtsv_ffi.dylib` / `tsv_ffi.dll`. The single home for
- * the prefix/extension mapping shared by the FFI and N-API loaders, the
- * binary-size table, the doctor's artifact checks, and the N-API boundary
- * test. */
-export function native_library_filename(crate_name: string): string {
-	const os = current_os();
-	const ext = os === 'darwin' ? 'dylib' : os === 'windows' ? 'dll' : 'so';
-	const prefix = os === 'windows' ? '' : 'lib';
-	return `${prefix}${crate_name}.${ext}`;
+/** The host's filename for a Rust cdylib built from `crate_name` (`cdylib_filename` on
+ * this process's platform) — `libtsv_ffi.so` / `libtsv_ffi.dylib` / `tsv_ffi.dll`, for the
+ * FFI and N-API loaders, the binary-size table, the doctor's artifact checks, and the N-API
+ * boundary test. */
+export function native_library_filename(crate_name: 'tsv_ffi' | 'tsv_napi'): string {
+	return cdylib_filename(crate_name, node_platform);
 }
 
 /**

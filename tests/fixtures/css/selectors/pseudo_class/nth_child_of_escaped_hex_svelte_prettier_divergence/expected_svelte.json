@@ -1,0 +1,134 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 153,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 98,
+					"end": 125,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 98,
+							"end": 125,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "PseudoClassSelector",
+											"name": "nth-child",
+											"args": {
+												"type": "SelectorList",
+												"start": 109,
+												"end": 124,
+												"children": [
+													{
+														"type": "ComplexSelector",
+														"start": 109,
+														"end": 124,
+														"children": [
+															{
+																"type": "RelativeSelector",
+																"combinator": null,
+																"selectors": [
+																	{
+																		"type": "Nth",
+																		"value": "2n of ",
+																		"start": 109,
+																		"end": 115
+																	},
+																	{
+																		"type": "ClassSelector",
+																		"name": "a1",
+																		"start": 115,
+																		"end": 121
+																	}
+																],
+																"start": 109,
+																"end": 121
+															},
+															{
+																"type": "RelativeSelector",
+																"combinator": {
+																	"type": "Combinator",
+																	"name": " ",
+																	"start": 121,
+																	"end": 122
+																},
+																"selectors": [
+																	{
+																		"type": "ClassSelector",
+																		"name": "b",
+																		"start": 122,
+																		"end": 124
+																	}
+																],
+																"start": 121,
+																"end": 124
+															}
+														]
+													}
+												]
+											},
+											"start": 98,
+											"end": 125
+										}
+									],
+									"start": 98,
+									"end": 125
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 126,
+					"end": 144,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 130,
+							"end": 140,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 98,
+				"end": 144
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a hex escape owns one whitespace, its terminator; the combinator in S is the next ",
+				"start": 9,
+				"end": 96
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 145,
+			"styles": "\n\t/* a hex escape owns one whitespace, its terminator; the combinator in S is the next */\n\t:nth-child(2n of .a\\31  .b) {\n\t\tcolor: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 154,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

@@ -1,0 +1,1144 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 2350,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 177,
+				"end": 212,
+				"name": "import",
+				"prelude": "'a' supports(b: \\31 .50px)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 214,
+				"end": 241,
+				"name": "import",
+				"prelude": "'a' (b: \\31 .50px)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 243,
+				"end": 276,
+				"name": "custom-media",
+				"prelude": "--a (b: \\31 .50px)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 278,
+				"end": 390,
+				"name": "media",
+				"prelude": "(a: \\31 .50px) and (b: x\\41 .50) and (c: -\\31 .50px) and (d: \\000031 .50px)",
+				"block": {
+					"type": "Block",
+					"start": 361,
+					"end": 390,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 365,
+								"end": 366,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 365,
+										"end": 366,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 365,
+														"end": 366
+													}
+												],
+												"start": 365,
+												"end": 366
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 367,
+								"end": 387,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 372,
+										"end": 382,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 365,
+							"end": 387
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 392,
+				"end": 507,
+				"name": "supports",
+				"prelude": "(a: \\31 .50px) and (b: x\\41 .50) and (c: -\\31 .50px) and (d: \\000031 .50px)",
+				"block": {
+					"type": "Block",
+					"start": 478,
+					"end": 507,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 482,
+								"end": 483,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 482,
+										"end": 483,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 482,
+														"end": 483
+													}
+												],
+												"start": 482,
+												"end": 483
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 484,
+								"end": 504,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 489,
+										"end": 499,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 482,
+							"end": 504
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 509,
+				"end": 611,
+				"name": "supports",
+				"prelude": "(a: f(\\31 .50px)) and (b: \\31 .50%) and (c:  \\31 .50px)",
+				"block": {
+					"type": "Block",
+					"start": 582,
+					"end": 611,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 586,
+								"end": 587,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 586,
+										"end": 587,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 586,
+														"end": 587
+													}
+												],
+												"start": 586,
+												"end": 587
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 588,
+								"end": 608,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 593,
+										"end": 603,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 586,
+							"end": 608
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 634,
+				"end": 723,
+				"name": "media",
+				"prelude": "(a: \\31.50px) and (b: \\000031.50px) and (c: x\\41.50)",
+				"block": {
+					"type": "Block",
+					"start": 694,
+					"end": 723,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 698,
+								"end": 699,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 698,
+										"end": 699,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 698,
+														"end": 699
+													}
+												],
+												"start": 698,
+												"end": 699
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 700,
+								"end": 720,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 705,
+										"end": 715,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 698,
+							"end": 720
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 725,
+				"end": 817,
+				"name": "supports",
+				"prelude": "(a: \\31.50px) and (b: \\000031.50px) and (c: x\\41.50)",
+				"block": {
+					"type": "Block",
+					"start": 788,
+					"end": 817,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 792,
+								"end": 793,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 792,
+										"end": 793,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 792,
+														"end": 793
+													}
+												],
+												"start": 792,
+												"end": 793
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 794,
+								"end": 814,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 799,
+										"end": 809,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 792,
+							"end": 814
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 878,
+				"end": 985,
+				"name": "media",
+				"prelude": "(a: \\31 2.50px) and (b: \\31 1.0) and (c: \\31 -.50px) and (d: \\31 -1.0)",
+				"block": {
+					"type": "Block",
+					"start": 956,
+					"end": 985,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 960,
+								"end": 961,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 960,
+										"end": 961,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 960,
+														"end": 961
+													}
+												],
+												"start": 960,
+												"end": 961
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 962,
+								"end": 982,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 967,
+										"end": 977,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 960,
+							"end": 982
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 987,
+				"end": 1061,
+				"name": "media",
+				"prelude": "(a: \\31 2-.50px) and (b: \\31 --.50px)",
+				"block": {
+					"type": "Block",
+					"start": 1032,
+					"end": 1061,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1036,
+								"end": 1037,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1036,
+										"end": 1037,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1036,
+														"end": 1037
+													}
+												],
+												"start": 1036,
+												"end": 1037
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1038,
+								"end": 1058,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1043,
+										"end": 1053,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1036,
+							"end": 1058
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1162,
+				"end": 1251,
+				"name": "media",
+				"prelude": "(a: --2-.50px) and (b: .-1-0.5) and (c: 1.0.0-1-0.5)",
+				"block": {
+					"type": "Block",
+					"start": 1222,
+					"end": 1251,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1226,
+								"end": 1227,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1226,
+										"end": 1227,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1226,
+														"end": 1227
+													}
+												],
+												"start": 1226,
+												"end": 1227
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1228,
+								"end": 1248,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1233,
+										"end": 1243,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1226,
+							"end": 1248
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1340,
+				"end": 1434,
+				"name": "media",
+				"prelude": "(a: 1\\31 .50px) and (b: \\31 2.50-0.5px) and (c: 1px2-.50)",
+				"block": {
+					"type": "Block",
+					"start": 1405,
+					"end": 1434,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1409,
+								"end": 1410,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1409,
+										"end": 1410,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1409,
+														"end": 1410
+													}
+												],
+												"start": 1409,
+												"end": 1410
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1411,
+								"end": 1431,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1416,
+										"end": 1426,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1409,
+							"end": 1431
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1436,
+				"end": 1546,
+				"name": "supports",
+				"prelude": "(a: \\31 2.50px) and (b: \\31 1.0) and (c: \\31 -.50px) and (d: \\31 -1.0)",
+				"block": {
+					"type": "Block",
+					"start": 1517,
+					"end": 1546,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1521,
+								"end": 1522,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1521,
+										"end": 1522,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1521,
+														"end": 1522
+													}
+												],
+												"start": 1521,
+												"end": 1522
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1523,
+								"end": 1543,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1528,
+										"end": 1538,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1521,
+							"end": 1543
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1548,
+				"end": 1625,
+				"name": "supports",
+				"prelude": "(a: \\31 2-.50px) and (b: \\31 --.50px)",
+				"block": {
+					"type": "Block",
+					"start": 1596,
+					"end": 1625,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1600,
+								"end": 1601,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1600,
+										"end": 1601,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1600,
+														"end": 1601
+													}
+												],
+												"start": 1600,
+												"end": 1601
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1602,
+								"end": 1622,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1607,
+										"end": 1617,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1600,
+							"end": 1622
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1711,
+				"end": 1760,
+				"name": "media",
+				"prelude": "(a: \\,.50px)",
+				"block": {
+					"type": "Block",
+					"start": 1731,
+					"end": 1760,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1735,
+								"end": 1736,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1735,
+										"end": 1736,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1735,
+														"end": 1736
+													}
+												],
+												"start": 1735,
+												"end": 1736
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1737,
+								"end": 1757,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1742,
+										"end": 1752,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1735,
+							"end": 1757
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1762,
+				"end": 1814,
+				"name": "supports",
+				"prelude": "(a: \\,.50px)",
+				"block": {
+					"type": "Block",
+					"start": 1785,
+					"end": 1814,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 1789,
+								"end": 1790,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 1789,
+										"end": 1790,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 1789,
+														"end": 1790
+													}
+												],
+												"start": 1789,
+												"end": 1790
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 1791,
+								"end": 1811,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1796,
+										"end": 1806,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 1789,
+							"end": 1811
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1933,
+				"end": 2044,
+				"name": "media",
+				"prelude": "(a: \\31  0.5px) and (b: \\31 c 0.5px) and (c: \\\\31 0.5px) and (d: \\, 0.5px)",
+				"block": {
+					"type": "Block",
+					"start": 2015,
+					"end": 2044,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 2019,
+								"end": 2020,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 2019,
+										"end": 2020,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 2019,
+														"end": 2020
+													}
+												],
+												"start": 2019,
+												"end": 2020
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 2021,
+								"end": 2041,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 2026,
+										"end": 2036,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 2019,
+							"end": 2041
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 2046,
+				"end": 2160,
+				"name": "supports",
+				"prelude": "(a: \\31  0.5px) and (b: \\31 c 0.5px) and (c: \\\\31 0.5px) and (d: \\, 0.5px)",
+				"block": {
+					"type": "Block",
+					"start": 2131,
+					"end": 2160,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 2135,
+								"end": 2136,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 2135,
+										"end": 2136,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 2135,
+														"end": 2136
+													}
+												],
+												"start": 2135,
+												"end": 2136
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 2137,
+								"end": 2157,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 2142,
+										"end": 2152,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 2135,
+							"end": 2157
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 2232,
+				"end": 2284,
+				"name": "media",
+				"prelude": "(a: \\31 +0.5px)",
+				"block": {
+					"type": "Block",
+					"start": 2255,
+					"end": 2284,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 2259,
+								"end": 2260,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 2259,
+										"end": 2260,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 2259,
+														"end": 2260
+													}
+												],
+												"start": 2259,
+												"end": 2260
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 2261,
+								"end": 2281,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 2266,
+										"end": 2276,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 2259,
+							"end": 2281
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 2286,
+				"end": 2341,
+				"name": "supports",
+				"prelude": "(a: \\31 +0.5px)",
+				"block": {
+					"type": "Block",
+					"start": 2312,
+					"end": 2341,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 2316,
+								"end": 2317,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 2316,
+										"end": 2317,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "e",
+														"start": 2316,
+														"end": 2317
+													}
+												],
+												"start": 2316,
+												"end": 2317
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 2318,
+								"end": 2338,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 2323,
+										"end": 2333,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 2316,
+							"end": 2338
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " an escape is ident content and its terminator belongs to it, so a number behind either\n\tabuts the ident and keeps its bytes: a leading zero would join the ident ",
+				"start": 9,
+				"end": 175
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 563,
+				"end": 570,
+				"position": 44
+			},
+			{
+				"type": "CSSComment",
+				"value": " no terminator ",
+				"start": 613,
+				"end": 632
+			},
+			{
+				"type": "CSSComment",
+				"value": " a digit or a sign is the ident's own next character ",
+				"start": 819,
+				"end": 876
+			},
+			{
+				"type": "CSSComment",
+				"value": " a digit run continues an ident behind two hyphens, and is a number behind a `.` or a number ",
+				"start": 1063,
+				"end": 1160
+			},
+			{
+				"type": "CSSComment",
+				"value": " an escape or a digit in a unit, and a number behind one that has left the ident ",
+				"start": 1253,
+				"end": 1338
+			},
+			{
+				"type": "CSSComment",
+				"value": " an escape that is no hex escape has no terminator, and a number abuts it too ",
+				"start": 1627,
+				"end": 1709
+			},
+			{
+				"type": "CSSComment",
+				"value": " a space behind the terminator, or behind a name that needs none, separates: the number\n\tis a value of its own ",
+				"start": 1816,
+				"end": 1931
+			},
+			{
+				"type": "CSSComment",
+				"value": " a `+` is no ident content, so its number is a value of its own ",
+				"start": 2162,
+				"end": 2230
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 2342,
+			"styles": "\n\t/* an escape is ident content and its terminator belongs to it, so a number behind either\n\tabuts the ident and keeps its bytes: a leading zero would join the ident */\n\t@import 'a' supports(b: \\31 .50px);\n\t@import 'a' (b: \\31 .50px);\n\t@custom-media --a (b: \\31 .50px);\n\t@media (a: \\31 .50px) and (b: x\\41 .50) and (c: -\\31 .50px) and (d: \\000031 .50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31 .50px) and (b: x\\41 .50) and (c: -\\31 .50px) and (d: \\000031 .50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: f(\\31 .50px)) and (b: \\31 .50%) and (c: /* c */ \\31 .50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* no terminator */\n\t@media (a: \\31.50px) and (b: \\000031.50px) and (c: x\\41.50) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31.50px) and (b: \\000031.50px) and (c: x\\41.50) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* a digit or a sign is the ident's own next character */\n\t@media (a: \\31 2.50px) and (b: \\31 1.0) and (c: \\31 -.50px) and (d: \\31 -1.0) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@media (a: \\31 2-.50px) and (b: \\31 --.50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* a digit run continues an ident behind two hyphens, and is a number behind a `.` or a number */\n\t@media (a: --2-.50px) and (b: .-1-0.5) and (c: 1.0.0-1-0.5) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* an escape or a digit in a unit, and a number behind one that has left the ident */\n\t@media (a: 1\\31 .50px) and (b: \\31 2.50-0.5px) and (c: 1px2-.50) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31 2.50px) and (b: \\31 1.0) and (c: \\31 -.50px) and (d: \\31 -1.0) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31 2-.50px) and (b: \\31 --.50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* an escape that is no hex escape has no terminator, and a number abuts it too */\n\t@media (a: \\,.50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\,.50px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* a space behind the terminator, or behind a name that needs none, separates: the number\n\tis a value of its own */\n\t@media (a: \\31  0.5px) and (b: \\31 c 0.5px) and (c: \\\\31 0.5px) and (d: \\, 0.5px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31  0.5px) and (b: \\31 c 0.5px) and (c: \\\\31 0.5px) and (d: \\, 0.5px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* a `+` is no ident content, so its number is a value of its own */\n\t@media (a: \\31 +0.5px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t@supports (a: \\31 +0.5px) {\n\t\te {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 2351,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

@@ -45,7 +45,6 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use tsv_cli::cli::input::ParserType;
@@ -340,8 +339,9 @@ fn point_of(source: &str, position: usize) -> (u32, u32) {
 pub fn refusal_line(
     source: &str,
     construct: tsv_ts::UnsupportedConstruct,
-    span: Range<usize>,
+    span: tsv_ts::Span,
 ) -> String {
+    let span = span.range();
     let (start, end) = (point_of(source, span.start), point_of(source, span.end));
     format!(
         "{construct:?}\t{}:{}\t{}:{}\n",
@@ -466,7 +466,7 @@ pub fn check_fixture(fixture: &StripFixture) -> Vec<Finding> {
                 construct, error, ..
             }),
         ) => {
-            let span = error.span().unwrap_or_default();
+            let span = error.span().unwrap_or_default().range();
             push(
                 StripCheck::Output,
                 format!(
@@ -505,7 +505,7 @@ pub fn check_fixture(fixture: &StripFixture) -> Vec<Finding> {
                 construct, error, ..
             }),
         ) => {
-            let span = error.span().unwrap_or_default();
+            let span = error.span().unwrap_or_default().range();
             let got = RefusalClaim {
                 kind: format!("{construct:?}"),
                 start: point_of(&input, span.start),

@@ -14,6 +14,12 @@
 			? K
 			: L
 		: M;
+	type F2 = G extends H
+		? M
+		: I /* m3
+m4 */ extends J
+			? K
+			: L;
 
 	// an optional tuple element's `?`
 	type N = [

@@ -29,7 +29,7 @@ impl TokenKind {
     /// about the enum rather than about any one reader — and the match is deliberately
     /// **exhaustive, with no wildcard**: a new brace-led variant must then be classified
     /// here or the crate stops compiling. Enumerating a subset by hand is how `{#`, `{:`
-    /// and `{/` came to miss the attribute dispatch (`SvelteParser::parse_attributes_inner`).
+    /// and `{/` came to miss the attribute dispatch (`SvelteParser::parse_attribute_frame`).
     pub(crate) const fn starts_with_brace(self) -> bool {
         match self {
             Self::LeftBrace

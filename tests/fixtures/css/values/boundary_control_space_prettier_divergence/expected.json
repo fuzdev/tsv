@@ -1,0 +1,116 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 243,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 234,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 100,
+							"end": 113,
+							"property": "content",
+							"value": "'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 117,
+							"end": 129,
+							"property": "quotes",
+							"value": "'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 133,
+							"end": 163,
+							"property": "grid-template-areas",
+							"value": "'b' 'c'"
+						},
+						{
+							"type": "Declaration",
+							"start": 167,
+							"end": 180,
+							"property": "content",
+							"value": "'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 184,
+							"end": 196,
+							"property": "quotes",
+							"value": "'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 200,
+							"end": 230,
+							"property": "grid-template-areas",
+							"value": "'b' 'c'"
+						}
+					]
+				},
+				"start": 9,
+				"end": 234
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a string glued to a vertical tab or a next line is one run, whose bytes stay ",
+				"start": 15,
+				"end": 97
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 235,
+			"styles": "\n\ta {\n\t\t/* a string glued to a vertical tab or a next line is one run, whose bytes stay */\n\t\tcontent: \u000b'b';\n\t\tquotes: 'b'\u000b;\n\t\tgrid-template-areas: \u000b'b' 'c'\u000b;\n\t\tcontent: 'b';\n\t\tquotes: 'b';\n\t\tgrid-template-areas: 'b' 'c';\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 244,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

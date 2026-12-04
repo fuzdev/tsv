@@ -8,32 +8,33 @@ Depends on `tsv_ts`, `tsv_css`, `tsv_svelte`. The **Node/Bun** sibling of the bi
 
 This is a **tsv-scoped carve-out** from the ecosystem N-API deferral — **not** an ecosystem-wide flip.
 
-Like `tsv_ffi`, the bindings parse into per-thread stores (each language crate's `__private::with_stores`) kept warm between calls rather than allocated fresh per call — the bindings are invoked once per file in tight loops, and per-call malloc/free churns the system allocator's heap high-water in a way that is measurable through a binding layer. The `format` path also reuses a **per-thread doc arena** (`tsv_lang::doc::arena::with_doc_arena`, the same shape over `DocArena`, calling each language's `format_folded_in` — the fold ahead of the parse hands its line verdict to the printer, so a document is walked once): `tsv_lang`'s one slot per thread, shared with the language crates' free `format` functions (they park it back capped; this path parks it uncapped), so there's one copy of the subtle reuse/soundness contract, not one per caller. The format body is the shared [`tsv_arena`](../tsv_arena/) crate's `parse_format!` (used by all three bindings — `tsv_ffi`, `tsv_napi`, and `tsv_wasm`). This crate's `format` feature maps to `tsv_arena/format`, which reaches the slot and the line-terminator fold `parse_format!` runs through `tsv_arena`'s re-export; the crate's own `tsv_lang` edge is the panic probe's alone (it panics inside the doc arena).
+Like `tsv_ffi`, the bindings parse into per-thread stores (each language crate's `__private::with_stores`) kept warm between calls rather than allocated fresh per call — the bindings are invoked once per file in tight loops, and per-call malloc/free churns the system allocator's heap high-water in a way that is measurable through a binding layer. The `format` path also reuses a **per-thread doc arena** (`tsv_lang::doc::arena::with_doc_arena`, the same shape over `DocArena`, calling each language's `format_folded_in` — the fold ahead of the parse hands its line verdict to the printer, so a document is walked once): `tsv_lang`'s one slot per thread, shared with the language crates' free `format` functions (they park it back capped; this path parks it uncapped), so there's one copy of the subtle reuse/soundness contract, not one per caller. The format body is the shared [`tsv_binding`](../tsv_binding/) crate's `parse_format!` (used by all three bindings — `tsv_ffi`, `tsv_napi`, and `tsv_wasm`). This crate's `format` feature maps to `tsv_binding/format`, which reaches the slot and the line-terminator fold `parse_format!` runs through `tsv_binding`'s re-export; the crate's own `tsv_lang` edge is the panic probe's alone (it panics inside the doc arena).
 
 Build/usage commands live in [../../CLAUDE.md §JS Bindings](../../CLAUDE.md#js-bindings).
 
 ## Local build & CI
 
-A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is what `npm run test:napi` loads; the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.js`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), decoupled from the WASM releases — never bolted onto the single-machine `npm run release`. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
+A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is the local addon; `npm run test:napi` builds and loads the same profile with the panic probe compiled in (`npm run build:napi:probe`, `--features panic_probe`); the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.cjs`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), decoupled from the WASM releases — never bolted onto the single-machine `npm run release`. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
 
 ## Features
 
 Mirrors `tsv_ffi` / `tsv_wasm`:
 
 - `format` (default) — `format_<lang>` exports
-- `parse` (default) — `parse_internal_<lang>` + `parse_tape_<lang>` exports, the writers' tape copies (each language crate's `_tape`), and `tsv_arena/tape` (the parked sink they write into). No export emits the JSON wire
+- `parse` (default) — `parse_tape_<lang>` exports, the writers' tape copies (each language crate's `_tape`), and `tsv_binding/tape` (the parked sink they write into). No export emits the JSON wire
 - `strip` (default) — the `strip_typescript` export (the type strip, `tsv_ts::strip`), as `tsv_wasm`'s `strip` feature adds it to `@fuzdev/tsv-wasm`
 - `imports` (default) — the `parse_imports_typescript` / `parse_imports_svelte` exports (the import records, `tsv_ts::parse_imports` / `tsv_svelte::parse_imports`), as `tsv_wasm`'s `imports` feature adds them; enables `tsv_ts/json` for the records' writer
+- `bench` (never default, implies `parse`) — the benchmark-only `parse_internal_<lang>` exports. No shipped build passes it, and so no bench build: the bench's N-API rows time the shipped addon (`npm run build:bench:pgo`), so no Node or Bun row times `parse_internal` — Deno's C FFI and the WASM bench bundles carry the `-internal` rows. `build:napi:corpus` passes it, for the conformance tools that read an accept-or-reject verdict without paying for a tree (`conformance:ts-repo`, `skip_triage`). `npm run test`'s second leg runs the `bench`-gated unit tests here and in `tsv_wasm` (`cargo test --workspace` builds default features)
 - `panic_probe` (test-only, never default) — the `__panic_probe` and `__panic_probe_any` exports driving the panic-contract test; see §Marshalling & errors
 
-Unlike `tsv_ffi`'s and `tsv_wasm`'s, **no build task produces a single-feature `tsv_napi`** — the addon always ships every feature, and the split exists so the crate mirrors its siblings. `npm run typecheck:features` (in `check`) `cargo check`s each feature on its own, so the declared sets can't rot unbuilt; neither `cargo check --workspace` (features unified, defaults ON) nor clippy's `--all-features` union sees a subset.
+Unlike `tsv_ffi`'s and `tsv_wasm`'s, **no build task produces a single-feature `tsv_napi`** — the addon always ships every default feature, and the split exists so the crate mirrors its siblings. `npm run typecheck:features` (in `check`) `cargo check`s each feature on its own, so the declared sets can't rot unbuilt; neither `cargo check --workspace` (features unified, defaults ON) nor clippy's `--all-features` union sees a subset.
 
 ## Public API
 
 The `lang_bindings!` macro generates three `#[napi]` functions per language (svelte, typescript, css); the `format`/`parse` features gate which are emitted:
 
-- `parse_internal_<lang>(source, sourceType?) -> undefined | {ok: false, error}` — parses without converting (benchmark-only; `black_box` prevents elision)
-- `parse_tape_<lang>(source, sourceType?) -> Uint32Array | {ok: false, error}` — the tape, the binary parse wire ([../../docs/tape_format.md](../../docs/tape_format.md)): the span-only wire (`start`/`end` offsets, no per-node `loc`; Svelte also no `name_loc` — the one parse wire every binding emits, see [../tsv_ts/CLAUDE.md](../tsv_ts/CLAUDE.md) §Public API) written by the language's wire writer straight into words (its tape copy, through `tsv_arena`'s `parse_tape!`), lent from the parked sink and copied once into a `Uint32Array` the JS engine owns (napi-rs's `Uint32ArraySlice::copy_from`), 4-aligned by type. A copy on purpose: an external arraybuffer over the addon's allocation (`Uint32Array::new`) is freed only by a napi finalizer that runs once the event loop turns, so a synchronous loop of parses would hold every tape it made until it yielded, out of the garbage collector's reach (`gc()` frees none of it, on Node or Bun). The array is padded to a whole word; the tape's exact bytes are its header's length. Engine plumbing, like `parse_internal_*`: the loader's facade decodes it, and no published name is it
+- `parse_internal_<lang>(source, sourceType?) -> undefined | {ok: false, error}` — parses without converting (benchmark-only; `black_box` prevents elision). Only under the `bench` feature, which no shipped addon has
+- `parse_tape_<lang>(source, sourceType?) -> Uint32Array | {ok: false, error}` — the tape, the binary parse wire ([../../docs/tape_format.md](../../docs/tape_format.md)): the span-only wire (`start`/`end` offsets, no per-node `loc`; Svelte also no `name_loc` — the one parse wire every binding emits, see [../tsv_ts/CLAUDE.md](../tsv_ts/CLAUDE.md) §Public API) written by the language's wire writer straight into words (its tape copy, through `tsv_binding`'s `parse_tape!`), lent from the parked sink and copied once into a `Uint32Array` the JS engine owns (napi-rs's `Uint32ArraySlice::copy_from`), 4-aligned by type. A copy on purpose: an external arraybuffer over the addon's allocation (`Uint32Array::new`) is freed only by a napi finalizer that runs once the event loop turns, so a synchronous loop of parses would hold every tape it made until it yielded, out of the garbage collector's reach (`gc()` frees none of it, on Node or Bun). The array is padded to a whole word; the tape's exact bytes are its header's length. Engine plumbing: the loader's facade decodes it, and no published name is it
 - `format_<lang>(source, sourceType?) -> string | {ok: false, error}` — formatted source
 
 A failure the source causes — a parse failure, a format's refusal — is the `{ok: false, error}` RETURNED in the product's place (§Marshalling & errors); only an argument refusal, the size cap and a caught panic throw.
@@ -44,7 +45,7 @@ twin to pick between. Omitted or `undefined` means **none named**, which the two
 families answer differently: a parse reads it as `module` (its wire's
 `Program.sourceType` is a claim one settled grammar has to produce), a format as the
 module grammar retried as a script (`tsv_ts::__private::parse_with_goal_or_fallback_into`, via
-`tsv_arena`'s `parse_ast_for_format!`) — so a legacy sloppy script formats through
+`tsv_binding`'s `parse_ast_for_format!`) — so a legacy sloppy script formats through
 `format_typescript(source)` with no argument at all, while anything the module
 grammar accepts is never reinterpreted. A set value is exact on both. See
 [../../docs/cli.md §Multi-File Formatting](../../docs/cli.md#multi-file-formatting). **Svelte and CSS
@@ -54,32 +55,37 @@ be honored and is told — the same stance `tsv_wasm`'s flat exports and the npm
 options reader take. The source type shapes only the parse the
 formatter runs; formatting itself is non-configurable.
 
-JS export names are kept **snake_case** via `#[napi(js_name = "…")]` (napi-rs would otherwise camelCase them) so the addon's names match `tsv_wasm`'s. The per-call shape matches too: `tsv_wasm`'s raw exports take the same trailing optional source type, and `tsv_ffi` spells it as a `u32` code. Coverage matches — each binding has its own `lang_bindings!`, but all three build their bodies from the **same** [`tsv_arena`](../tsv_arena/) macros (`parse_convert!` / `parse_internal!` / `parse_format!`, over one `goal_allowed!` tag), so which languages have a goal axis is one fact in one place. The published `@fuzdev/tsv` loader wraps the addon in the same `(source, options?)` facade the wasm packages publish — see §The npm packages.
+JS export names are kept **snake_case** via `#[napi(js_name = "…")]` (napi-rs would otherwise camelCase them) so the addon's names match `tsv_wasm`'s. The per-call shape matches too: `tsv_wasm`'s raw exports take the same trailing optional source type, and `tsv_ffi` spells it as a `u32` code. Coverage matches — each binding has its own `lang_bindings!`, but all three build their bodies from the **same** [`tsv_binding`](../tsv_binding/) macros (`parse_internal!` (here under `bench`) / `parse_format!` / `parse_tape!` in all three, `parse_convert!` — the JSON wire — in `tsv_ffi` alone (here only in a test), and `parse_imports_json!` here and in `tsv_wasm`, over one `goal_allowed!` tag), so which languages have a goal axis is one fact in one place. The published `@fuzdev/tsv` loader wraps the addon in the same `(source, options?)` facade the wasm packages publish — see §The npm packages.
 
 Outside the macro, the `strip` feature exports **`strip_typescript(source, sourceType?)`** — the trailing optional source type every export takes, read as the format exports read it (`Family::Strip`: unset is none named, the module grammar retried as a script) — returning the JS, a parse failure as the parse exports return one, and a refusal as `{ok: false, error}` with `kind: 'unsupported'`, its `construct` and its span (`Failure::Returned` over the refusal's `Error::to_report`, the object `tsv_wasm` builds), which the loader's facade (`api_strip.js`) checks and hands back ([../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §The npm Facade).
 
-Outside the macro, the `imports` feature exports **`parse_imports_typescript(source, sourceType?)`** and **`parse_imports_svelte(source, sourceType?)`** — the TypeScript source type read as the strip reads it (`Family::Imports`), Svelte refusing a set one — returning the records as the JSON string `tsv_ts::__private::write_imports_json_string` writes in the language's `WIRE_COORDINATES` (the loader's facade, `api_imports.js`, `JSON.parse`s it), or a parse failure as the parse exports return one. Their engine halves (`parse_imports_typescript_engine` / `parse_imports_svelte_engine`) are `tsv_arena`'s `parse_imports_json!`, the body `tsv_wasm`'s two exports share.
+Outside the macro, the `imports` feature exports **`parse_imports_typescript(source, sourceType?)`** and **`parse_imports_svelte(source, sourceType?)`** — the TypeScript source type read as the strip reads it (`Family::Imports`), Svelte refusing a set one — returning the records as the JSON string `tsv_ts::__private::write_imports_json_string` writes in the language's `WIRE_COORDINATES` (the loader's facade, `api_imports.js`, `JSON.parse`s it), or a parse failure as the parse exports return one. Their engine halves (`parse_imports_typescript_engine` / `parse_imports_svelte_engine`) are `tsv_binding`'s `parse_imports_json!`, the body `tsv_wasm`'s two exports share.
 
-Outside the macro, the `format` feature also exports **`IgnoreStack`** — a `#[napi]` class over `tsv_ignore::IgnoreStack` plus the `tsv_discover` verdicts, method for method with `tsv_wasm`'s `#[wasm_bindgen]` twin (see [../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Discovery Matcher + Policy). ⚠️ Its maybe-a-warning methods return **`Either<String, Undefined>`, not `Option<String>`**: napi-rs maps `None` to JS `null` where wasm-bindgen maps it to `undefined`, and a package that exists to be swapped for the other must not change which one a caller sees. `Undefined` is napi-rs's `()`, so the none arm allocates nothing. Two tests pin it — the in-crate one on the `Either::B` variant, `scripts/test_napi_npm.ts` on the JS value, since only the latter can observe it.
+Outside the macro and every feature, **`addon_version()`** returns the crate's `CARGO_PKG_VERSION` — the workspace version every published package carries. Engine plumbing like `parse_tape_*` (no package entry exports it, and `tsv_wasm` has no twin: a WASM package carries its engine and its decoder in one package, so there is no pair to mismatch): the loader's `addon.js` compares it with its own staged version at load (§The npm packages).
+
+Outside the macro, the `format` feature also exports **`IgnoreStack`** — a `#[napi]` class over `tsv_ignore::IgnoreStack` plus the `tsv_discover` verdicts, method for method with `tsv_wasm`'s `#[wasm_bindgen]` twin (see [../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Discovery Matcher + Policy). ⚠️ Its maybe-a-warning methods return **`Either<String, Undefined>`, not `Option<String>`**: napi-rs maps `None` to JS `null` where wasm-bindgen maps it to `undefined`, and a package that exists to be swapped for the other must not change which one a caller sees. `Undefined` is napi-rs's `()`, so the none arm allocates nothing. Two tests pin it — the in-crate one on the `Either::B` variant, `scripts/test_napi_npm.ts` on the JS value, since only the latter can observe it. The `loose_root` ARGUMENT stays `Option<String>`, whose conversion reads `null` and `undefined` alike as none — what wasm-bindgen's does — so both packages declare it `loose_root?: string | null` (`npm run typecheck:packages` pins the one type in each).
 
 ## The npm packages: `@fuzdev/tsv` + platform packages
 
 Staged by `npm run build:napi:packages` (`scripts/build_napi_packages.ts`)
-into `crates/tsv_napi/pkg/` (gitignored):
+into `crates/tsv_napi/pkg/` (gitignored). Every script the loader ships is ASCII, comments
+included (`npm/*.js` / `npm/*.cjs`, held by `scripts/ascii_sources_test.ts`;
+[docs/audits.md §ASCII Scripts](../../docs/audits.md#ascii-scripts-testnode-validateartifacts)):
 
 - **`pkg/napi/` — `@fuzdev/tsv`**, the loader: two entries — the root `npm/index.js` +
   `npm/index.d.ts` (format, strip, imports, `IgnoreStack`) and the `./parse` entry
   `npm/parse.js` + `npm/parse.d.ts` (the parse family, over the tape route) — over
   `npm/addon.js` (the triple resolve, the platform `require` and its load error, imported by
-  both entries so the addon loads once), `npm/platform.js` (triple detection, shared by
-  `addon.js` and `bin.js`) + `npm/bin.js` (the `tsv` bin — a dispatcher, see below) +
-  `npm/README.md` + the facade with its parse, strip and imports halves (`api.js` / `api_parse.js` /
-  `api_strip.js` / `api_imports.js`, `locations.js` + `locations_core.js`, the declarations — `facade_format.d.ts` /
+  both entries so the addon loads once), `npm/platform.cjs` (triple detection, shared by
+  `addon.js` and `bin.cjs`) + `npm/bin.cjs` (the `tsv` bin — a dispatcher, see below) +
+  `npm/README.md` + the generated `version.js` (the package version, written at staging, never
+  copied) + the facade with its parse, strip and imports halves (`api.js` / `api_parse.js` /
+  `api_strip.js` / `api_imports.js`, `locations.js` + `locations_core.js`, the tape route's `tape_engine.js` + `tape_decode.js`, the declarations — `facade_format.d.ts` /
   `facade_parse.d.ts` / `facade_strip.d.ts` / `facade_imports.d.ts`,
   named apart from the modules they sit beside, `facade_error.d.ts`, `locations.d.ts`
   — and `tsv_wasm`'s `tsv_ast.d.ts` — the file table
   `scripts/npm_facade.ts` shares with the wasm staging), and
-  `cli.js` (the JS CLI mirror, `bin.js`'s
+  `cli.js` (the JS CLI mirror, `bin.cjs`'s
   fallback) + a generated package.json pinning the platform packages as
   **exact-version `optionalDependencies`**. The staging directory is named
   for the binding (`napi`), not for the package — the published name is the
@@ -87,7 +93,7 @@ into `crates/tsv_napi/pkg/` (gitignored):
 - **`pkg/<triple>/` — `@fuzdev/tsv-<triple>`**, one platform package per
   invocation: the built cdylib copied to `tsv_napi.node` (byte-identical
   rename, named for the crate it came from), the real `tsv_cli` binary copied
-  to `tsv`/`tsv.exe` beside it (`release` profile — what `bin.js`
+  to `tsv`/`tsv.exe` beside it (`release` profile — what `bin.cjs`
   execs), + a generated package.json whose `os`/`cpu`/`libc` fields drive
   install-time selection. Naming is the ecosystem-universal
   `<loader>-<dash triple>` shape (swc's). The set: `linux-x64-gnu`,
@@ -103,10 +109,11 @@ into `crates/tsv_napi/pkg/` (gitignored):
 dialect across tsv's whole npm surface, which is what lets shared sources
 (`locations.js`, `cli.js`) load unchanged in either package. `.node` binaries
 have no ESM loader, so the platform addon rides a
-`createRequire(import.meta.url)` shim (oxc-parser's shape); that is the only
-CommonJS left. A CommonJS host reaches the package by dynamic `import()` — the
+`createRequire(import.meta.url)` shim (oxc-parser's shape); that shim and the
+`tsv` bin's `bin.cjs` + `platform.cjs` (an ES-module entry would cost every run's startup) are
+the only CommonJS. A CommonJS host reaches the package by dynamic `import()` — the
 path every supported Node allows, and the one `test_napi_npm.ts` gates. It
-detects the platform triple (`platform.js`: a `/lib/ld-musl-*` probe first,
+detects the platform triple (`platform.cjs`: a `/lib/ld-musl-*` probe first,
 which ends it on a stock glibc system; then, only if that hits, the libc
 actually mapped into this process from `/proc/self/maps`, which is what
 separates Alpine from a glibc host that merely has musl INSTALLED; and only if
@@ -116,7 +123,13 @@ musl. Cheapest question first, and each is able to end it; the three probes go
 in as a bag, so `scripts/test_napi_npm.ts` drives the verdict over hosts no
 runner has), requires `@fuzdev/tsv-<triple>`, and on failure throws an error
 naming the triple, the prebuilt set, and `@fuzdev/tsv-wasm` as the universal
-fallback.
+fallback. Once loaded, it compares the addon's `addon_version()` with its own version — `version.js`,
+the one loader module staging WRITES rather than copies (`loader_version_module`, from the same
+workspace version the package.json pins) — and throws on a mismatch, naming both versions and the
+reinstall: the exact pins keep an ordinary install matched, but an override, a lockfile or a hand
+install can still pair two releases, whose tape the decoder cannot read and whose format and strip
+the facade does not describe. A string compare at import, read through the import graph — no
+`require` beyond the addon's own, no file read.
 
 **`@fuzdev/tsv` is the full native distribution; `@fuzdev/tsv-wasm` is the
 fallback** — so parity runs the whole way, not just the engine calls. Same
@@ -133,7 +146,8 @@ native `--locations` wire's key order); a failure is
 `{ok: false, error}`. No export emits the JSON wire itself. The root `index.js`
 imports the format, strip and imports facade files and `parse.js` the parse half, each of
 which sits beside it only once staged; the root loads no parse code and no decoder. The deliberately
-absent exports are the four WASM lifecycle ones — `init()`/`init_sync()`
+absent exports are the four WASM lifecycle ones (the wasm `./parse` entries re-export three of
+them, all but `wasm_module`, so they are absent from this `./parse` too) — `init()`/`init_sync()`
 (nothing to initialize), `wasm_module` (no compiled module), and
 `reinstantiate()` (no instance to poison; a native overflow is a process-fatal
 SIGSEGV) — whose absence is itself the engine signal `cli.js` keys on, plus
@@ -146,10 +160,12 @@ name-only walk would miss `[Symbol.dispose]`, which is half of what the
 sentence above claims. It runs whenever the wasm package is staged AND fresh,
 and SKIPS otherwise: `npm run test:napi:npm` does not build that package, and
 an export set captured before the delta moved reads as clean. The diff is entry by entry
-— the roots, then the two `./parse` entries, which must match exactly. Neither package
-exports the engine-only `parse_internal_*` / `parse_tape_*` families
-(`scripts/patch_npm_package.ts` filters both out of the wasm wrappers too —
-`ENGINE_ONLY_PREFIXES`).
+— the roots, then the two `./parse` entries, which differ by that lifecycle's three alone. No
+package exports `parse_tape_*`, the engine plumbing the facade's `parse_<lang>` decodes
+(`scripts/patch_npm_package.ts` keeps it out of the wasm entries — `ENGINE_ONLY_PREFIXES`),
+and no package compiles `parse_internal_*` at all: it is the `bench` feature's, here and in
+`tsv_wasm`, which no published build passes (`test_napi_npm.ts` asserts the platform addon
+carries none; the wasm patch refuses a glue that does).
 
 The locations helpers (`reconstruct_locations` / `create_locator`)
 ship here too: `tsv_wasm/npm/locations.js` is pure JS over the span-only wire, over the
@@ -164,18 +180,22 @@ the loader itself throws. The `IgnoreStack` discovery class ships too — a `#[n
 straight off the addon since it takes no options bag.
 
 **The `tsv` bin here IS the native CLI** (the esbuild/biome npm shape): the
-loader's bin is `npm/bin.js`, a dispatcher that resolves the platform
+loader's bin is `npm/bin.cjs`, a dispatcher that resolves the platform
 package's `tsv`/`tsv.exe` — the real `tsv_cli` binary shipped beside the
-addon — and execs it, forwarding argv (as Node decodes it: a non-UTF-8
+addon, whose release it does not check against the loader's (no decoder rides with
+it) — and execs it, forwarding argv (as Node decodes it: a non-UTF-8
 argument arrives U+FFFD-spelled, so the binary's `Invalid utf8` refusal is
 unreachable here — [docs/cli.md §Multi-File Formatting](../../docs/cli.md#multi-file-formatting)),
 stdio, exit codes, and signals. So `npx tsv format src` on this package gets the native CLI's exact
 contract: real `--jobs` parallelism, parallel discovery, native error paths.
 The dispatch never loads the addon (it resolves the package and probes the
-file, ~1 ms) and never reads PATH — only this package's own
-optionalDependency. End to end the bin is the raw binary plus ~30 ms: Node's
-~20 ms startup, then ~10 ms of the dispatcher's own ES-module entry, `node:`
-imports, resolve, and spawn. When no binary is reachable, `bin.js`
+file, a negligible cost) and never reads PATH — only this package's own
+optionalDependency. End to end the bin is the raw binary plus a fixed overhead:
+Node's startup, then the dispatcher's own `node:` requires, resolve, and exec or spawn.
+Where a failed `process.execve` throws (Node ≥ 26.1, Bun; never Windows) the binary replaces
+the Node process, so a signal to its pid reaches the CLI; an earlier Node aborts on that
+failure, which would lose the `cli.js` fallback below, so there and on Windows the binary runs
+as a child — one a signal to the dispatcher alone leaves running. When no binary is reachable, `bin.cjs`
 defers to `cli.js` — `tsv_wasm/npm/cli.js`, the shared JS mirror of the same
 contract, copied in at stage time; it imports its engine from `./index.js`,
 so the copy binds to the native loader with no adapter. Its `--jobs` is real
@@ -203,7 +223,9 @@ the parse-failure table under Bun):
   inside the staging and the CommonJS `require.resolve` walk of the same map, plus the
   encapsulation (a file the map does not name stays unreachable).
 - **The surface** — the options surface with exact error strings; the root and `./parse`
-  each carrying exactly its family; the hand-written `index.d.ts` / `parse.d.ts`
+  each carrying exactly its family; a platform package from another release refused at load from
+  either entry, naming both versions (the loader's `version.js` restaged at another version — the
+  addon's is compiled in), and a matched pair's addon reporting the packages' version; the hand-written `index.d.ts` / `parse.d.ts`
   re-exporting exactly the option and error types the facade's declarations declare
   (`facade_type_names`), the parse types from `parse.d.ts` alone; the raw
   `parse_tape_<lang>` handing over aligned words the facade decodes to the JSON tree; the
@@ -211,7 +233,7 @@ the parse-failure table under Bun):
   and fresh; the unsupported-platform error.
 - **package.json coherence** — pins, selection fields, `files` on both packages, the
   executable bit on the CLI binary, `addon.js`'s `SUPPORTED` vs optionalDependencies.
-- **The `tsv` bin** — `bin.js` really dispatches to the binary (argh's help output, a
+- **The `tsv` bin** — `bin.cjs` really dispatches to the binary (argh's help output, a
   discriminator the JS mirror never prints); it forwards exit codes, stdout/stderr and
   stdin; `--version` through the bin matches the staged package version (a binary↔package
   lockstep gate — a stale binary staged into a fresh package fails it); and `npm pack`
@@ -220,7 +242,8 @@ the parse-failure table under Bun):
 - **Degraded paths** — binary removed → `cli.js`; present-but-unrunnable → warn + `cli.js`;
   child killed by a signal → re-raised (SIGTERM), or reported as 128 + its number where a
   re-raise would not end the dispatcher (SIGUSR1, which would start Node's inspector
-  instead). The last two are posix-only by nature: the fallback branch keys on any spawn
+  instead) — each with `process.execve` as the runtime has it and with it removed, so a Node
+  that execs still drives the spawn path. These are posix-only by nature: the fallback branch keys on any spawn
   error, so a Windows staging would re-enter an already-proven branch, and signal death has
   no Windows analogue.
 
@@ -237,7 +260,7 @@ TypeScript, so neither `test:napi:npm` nor the release workflow runs it
 Both CLIs exist here and only here, so this is also where their contract is
 held together, in claims the hand-written mirror can drift on and
 nothing else can see. Every one reads the native side from the platform
-package's **binary directly**, never through `bin.js`: the dispatcher falls
+package's **binary directly**, never through `bin.cjs`: the dispatcher falls
 back to `cli.js` when the binary is missing or unrunnable, and a parity suite
 reading "native" through it would compare the mirror to itself and pass every
 row while measuring nothing. A faithful mirror cannot notice that, so an
@@ -279,7 +302,7 @@ no runner has — Alpine, a glibc box with musl installed, a runtime whose
 `process.report` is missing or partial — and asserts which probes a verdict
 paid for, since the ordering is what keeps the common case one readdir. The shared
 `tests/discovery/scenarios.json` parity table runs through **both** bin
-entries: `bin.js` (native discovery via the shim — the real `npx tsv` path)
+entries: `bin.cjs` (native discovery via the shim — the real `npx tsv` path)
 and `cli.js` directly (the fallback JS loop over the native `IgnoreStack`,
 the table's standing third consumer beside `scripts/test_npm.ts`'s wasm CLI
 run and the native `tests/discovery_parity.rs`). Runs per OS in CI (the
@@ -327,8 +350,9 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   FFI library once (a CLI run that exits non-zero leaves through `std::process::exit`,
   which on Windows writes no profile, so there the strip's floor leaves out the refused
   strips). The use builds turn LLVM's cost-benefit inliner off
-  (`-inline-enable-cost-benefit-analysis=false`), the size lever. Then the PGO gates:
-  `-Cprofile-use` on every workspace crate's rustc command line (`tsv_arena`, the
+  (`-inline-enable-cost-benefit-analysis=false`), the size lever, and its ext-TSP block
+  placement on (`-enable-ext-tsp-block-placement`). Then the PGO gates:
+  `-Cprofile-use` on every workspace crate's rustc command line (`tsv_binding`, the
   bindings' shared substrate — its format path and parked tape sink — among the addon's),
   and no profile diagnostic in the use builds' logs but the build scripts' and those for
   dead code (a hash mismatch, or a missing function the instrumented binary's own
@@ -428,7 +452,7 @@ napi-rs marshals the JS string into a Rust `String` and the returned `String` ba
   message, the frame, and the span as two `WirePoint`s).
 - **The `#[napi]` wrapper**, which takes the `Env` napi-rs injects (`&Env`, not a JS argument,
   so the arity is unchanged) and returns `Either<String, Object>` (`Either<Undefined, Object>`
-  for `parse_internal_*`): the product as before, or the `{ok: false, error}` object
+  for `parse_internal_*` under `bench`, `Either<Unknown, Object>` for `parse_tape_*`): the product as before, or the `{ok: false, error}` object
   `failure_result` builds — `error` with `kind`, `construct` (a strip refusal's alone),
   `message`, `frame`, `start`, `end` and `loc: {start: {line, column}, end: {line, column}}`, set
   in the order `tsv_wasm`'s setters run, so the two engines' objects read alike. No `Error` is
@@ -438,9 +462,9 @@ napi-rs marshals the JS string into a Rust `String` and the returned `String` ba
   built on `env` (`plain_error`), its own enumerable `code: 'GenericFailure'` deleted — a plain error passes through the facade as the
   same object, and a package swap must not change what a caller's `Object.keys` reads.
 
-The npm facade's `read_failure` (`crates/tsv_wasm/npm/api.js`) checks that object and hands it back as it is — the contract `tsv_wasm`'s hand-declared `Object` binding meets too. The split exists because the in-crate tests cannot construct an `Env`: they drive the engine halves and assert the `Failure` directly; `scripts/test_napi.ts` asserts the returned object across the real boundary under Node; `npm run test:bun -- napi` runs the parse-failure table over the staged loader under Bun — a local gate only, chained by `test:napi:npm[:run]` on a machine with bun; no publish runs it. A format's parse reads the CR-folded text, so its engine half (`tsv_arena`'s `parse_format!`) parses through the language's `parse_folded` (`FoldedSource::parse_with`), which maps the error back onto the caller's source before its span is taken; `format_svelte`'s refusal of a lone CR inside an in-tag `//` comment (`tsv_svelte::__private::parse_folded`) is an `Error::refusal` — no syntax error, spanning the CR — so it travels as `kind: 'refused'`.
+The npm facade's `read_failure` (`crates/tsv_wasm/npm/api.js`) checks that object — the contract `tsv_wasm`'s hand-declared `Object` binding meets too — and hands back a copy built in its own realm: this object belongs to the host's main realm, which a `node:vm` caller or a vitest vm pool does not share (a thrown `plain_error` or panic stays the addon's). The split exists because the in-crate tests cannot construct an `Env`: they drive the engine halves and assert the `Failure` directly; `scripts/test_napi.ts` asserts the returned object across the real boundary under Node; `npm run test:bun -- napi` runs the parse-failure table over the staged loader under Bun — a local gate only, chained by `test:napi:npm[:run]` on a machine with bun; no publish runs it. A format's parse reads the CR-folded text, so its engine half (`tsv_binding`'s `parse_format!`) parses through the language's `parse_folded` (`FoldedSource::parse_with`), which maps the error back onto the caller's source before its span is taken; `format_svelte`'s refusal of a lone CR inside an in-tag `//` comment (`tsv_svelte::__private::parse_folded`) is an `Error::refusal` — no syntax error, spanning the CR — so it travels as `kind: 'refused'`.
 
-**Panic contract:** a Rust panic — always a tsv bug — surfaces as a **thrown JS error**, never a host abort: an `Error` whose message is `panic: <payload>` (`panic: <unknown>` for a payload that is neither a `&str` nor a `String`), the text the C FFI reports, from the one helper both bindings call (`tsv_arena::format_panic`), and whose one own key is napi-rs's `code`, `'GenericFailure'`. Two halves, both required (unwind alone enables the catch, it does not perform it): every export runs its whole body through `catch_panic` (the engine exports through `engine_export`, which also hands back a returned failure), and the addon builds with the workspace **`napi` profile** (`release` + `panic = "unwind"`; `panic` can't be set per-package, and flipping `[profile.release]` would perturb the size-bounded WASM bundles and the abort-profile FFI/CLI artifacts). Bench, `test:napi`, and publish all use the same profile, so what is measured and tested unwinds as the shipped addon does (`test:napi` loads the plain build in `target/napi/`; the bench and the published addon are also profile-guided — §Release). Every export also keeps `#[napi(catch_unwind)]`, the backstop for a panic in napi-rs's own argument and return conversions, outside `catch_panic`: it throws the bare payload (`panic from Rust code: …` for a non-string one), which the corpus tools' panic gate would not classify, so nothing of tsv's runs under it alone. After a caught panic the per-thread state stays usable — the take/park protocol of the language stores and of `tsv_arena`'s doc arena leaves each thread-local slot empty while a call runs, so unwind and abort converge on the same state. **Stack overflow is not catchable** and still aborts the host. The contract is proven end to end by `scripts/test_napi.ts` via the test-only `panic_probe` feature's `__panic_probe` export (panics inside the language stores' slot, nested in the doc arena's under `format`; the test asserts the thrown error's class, exact message, own keys and classification twice, then correct parse + format output — the take/park recovery at the real boundary) and `__panic_probe_any` (a payload that is no string). Published builds never enable the feature; the test skips when the export is absent.
+**Panic contract:** a Rust panic — always a tsv bug — surfaces as a **thrown JS error**, never a host abort: an `Error` whose message is `panic: <payload>` (`panic: <unknown>` for a payload that is neither a `&str` nor a `String`), the text the C FFI reports, from the one helper both bindings call (`tsv_binding::format_panic`), and whose one own key is napi-rs's `code`, `'GenericFailure'`. Two halves, both required (unwind alone enables the catch, it does not perform it): every export runs its whole body through `catch_panic` (the engine exports through `engine_export`, which also hands back a returned failure), and the addon builds with the workspace **`napi` profile** (`release` + `panic = "unwind"`; `panic` can't be set per-package, and flipping `[profile.release]` would perturb the size-bounded WASM bundles and the abort-profile FFI/CLI artifacts). Bench, `test:napi`, and publish all use the same profile, so what is measured and tested unwinds as the shipped addon does (`test:napi` loads the plain build in `target/napi/`; the bench and the published addon are also profile-guided — §Release). Every export also keeps `#[napi(catch_unwind)]`, the backstop for a panic in napi-rs's own argument and return conversions, outside `catch_panic`: it throws the bare payload (`panic from Rust code: …` for a non-string one), which the corpus tools' panic gate would not classify, so nothing of tsv's runs under it alone. After a caught panic the per-thread state stays usable — the take/park protocol of the language stores and of `tsv_binding`'s doc arena leaves each thread-local slot empty while a call runs, so unwind and abort converge on the same state. **Stack overflow is not catchable** and still aborts the host. The contract is proven end to end by `scripts/test_napi.ts` via the test-only `panic_probe` feature's `__panic_probe` export (panics inside the language stores' slot, nested in the doc arena's under `format`; the test asserts the thrown error's class, exact message, own keys and classification twice, then correct parse + format output — the take/park recovery at the real boundary) and `__panic_probe_any` (a payload that is no string). Published builds never enable the feature; the test skips when the export is absent.
 
 ## Threading & host residency
 
@@ -457,9 +481,9 @@ Three properties a Node/Bun host inherits from this crate, none of them visible 
 
 ## Files
 
-- `src/lib.rs` — All bindings: the `lang_bindings!` macro (its engine halves the shared `tsv_arena` macros — `parse_tape!` / `parse_internal!` for the parse exports, `parse_format!` carrying the format path's unset source type — with `napi_source_type` decoding the optional `sourceType` string per `tsv_arena::Family`), the three `lang_bindings!` invocations, the `strip`-gated `strip_typescript` export (its engine half `strip_typescript_engine`), the `imports`-gated `parse_imports_typescript` / `parse_imports_svelte` exports (their engine halves beside them, each `tsv_arena`'s `parse_imports_json!`), the `format`-gated `IgnoreStack` class, `catch_panic` and `engine_export` (every export's body runs through one of them), the `panic_probe` exports, and a `#[cfg(test)]` module. The panic probe panics inside `tsv_ts::__private::with_stores`; the strip runs over the per-thread stores (`tsv_ts::__private::with_stores`), and the format export reaches the doc arena through the macros. What every export family shares (the source-type decoder, `Failure`'s parse arm, the failure object) is gated on the private `_internal_exports` feature, which each family enables, rather than on an `any` over the families
-- `npm/` — the `@fuzdev/tsv` loader package source (`index.js` + `index.d.ts`, the root, and `parse.js` + `parse.d.ts`, the `./parse` entry, over `addon.js` — hand-written: the loader plus the wasm packages' own facade over the addon, so the surface is theirs minus the WASM lifecycle (§The npm packages states the exact delta, and the suite diffs it as a set), and bound by the same `.js`-extension rule on relative specifiers ([../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Line/Column Reconstruction Helper), asserted by `scripts/test_napi_npm.ts` — + `platform.js` (triple detection) + `bin.js` (the `tsv` bin dispatcher) + `README.md`); staged with generated package.jsons by `scripts/build_napi_packages.ts`, which also copies in the shared facade (`api.js` / `api_parse.js` / `api_strip.js` / `api_imports.js` and the `facade_*.d.ts` declarations), the tape route (`tape_engine.js` + the generated `tape_decode.js`), the `locations.js` helper and the `cli.js` fallback (see §The npm packages)
+- `src/lib.rs` — All bindings: the `lang_bindings!` macro (its engine halves the shared `tsv_binding` macros — `parse_tape!` / `parse_internal!` (under `bench`) for the parse exports, `parse_format!` carrying the format path's unset source type — with `napi_source_type` decoding the optional `sourceType` string per `tsv_binding::Family`), the three `lang_bindings!` invocations, the `strip`-gated `strip_typescript` export (its engine half `strip_typescript_engine`), the `imports`-gated `parse_imports_typescript` / `parse_imports_svelte` exports (their engine halves beside them, each `tsv_binding`'s `parse_imports_json!`), the ungated `addon_version` export, the `format`-gated `IgnoreStack` class, `catch_panic` and `engine_export` (every export's body runs through one of them), the `panic_probe` exports, and a `#[cfg(test)]` module. The panic probe panics inside `tsv_ts::__private::with_stores`, and inside the doc arena's slot under `format`; the strip runs over the per-thread stores (`tsv_ts::__private::with_stores`), and the format export reaches the doc arena through the macros. What every export family shares (the source-type decoder, `Failure`'s parse arm, the failure object) is gated on the private `_internal_exports` feature, which each family enables, rather than on an `any` over the families
+- `npm/` — the `@fuzdev/tsv` loader package source (`index.js` + `index.d.ts`, the root, and `parse.js` + `parse.d.ts`, the `./parse` entry, over `addon.js`, which imports the `version.js` staging writes — hand-written: the loader plus the wasm packages' own facade over the addon, so the surface is theirs minus the WASM lifecycle (§The npm packages states the exact delta, and the suite diffs it as a set), and bound by the same `.js`-extension rule on relative specifiers ([../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §Line/Column Reconstruction Helper), asserted by `scripts/test_napi_npm.ts` — + `platform.cjs` (triple detection) + `bin.cjs` (the `tsv` bin dispatcher) + `README.md`); staged with generated package.jsons by `scripts/build_napi_packages.ts`, which also copies in the shared facade (`api.js` / `api_parse.js` / `api_strip.js` / `api_imports.js` and the `facade_*.d.ts` declarations), the tape route (`tape_engine.js` + the generated `tape_decode.js`), the `locations.js` helper and the `cli.js` fallback (see §The npm packages)
 - `build.rs` — `napi_build::setup()` (linker config for the addon)
-- `Cargo.toml` — `crate-type = ["cdylib"]`; `unsafe_code = "deny"`, not `allow` — `#[napi]`'s generated items carry their own `#[allow(unsafe_code)]` (an inner `allow` overrides `deny`), so the macro output compiles while any hand-written `unsafe` stays a compile error; deps `napi` + `napi-derive` (3.x) + `tsv_arena`, plus the `format`-optional `tsv_ignore` + `tsv_discover` behind `IgnoreStack`, build-dep `napi-build` (2.x). `format` → `tsv_arena/format` + those two (no direct `tsv_lang` edge: `parse_format!`'s line-terminator fold reaches it through `tsv_arena`)
+- `Cargo.toml` — `crate-type = ["cdylib"]`; `unsafe_code = "deny"`, not `allow` — `#[napi]`'s generated items carry their own `#[allow(unsafe_code)]` (an inner `allow` overrides `deny`), so the macro output compiles while any hand-written `unsafe` stays a compile error; deps `napi` + `napi-derive` (3.x) + `tsv_binding`, plus the `format`-optional `tsv_ignore` + `tsv_discover` behind `IgnoreStack`, build-dep `napi-build` (2.x). `format` → `tsv_binding/format` + those two (the line-terminator fold `parse_format!` runs reaches `tsv_lang` through `tsv_binding`; the crate's direct `tsv_lang` edge is the panic probe's alone)
 
-The in-crate test module drives the binding in-process — all three languages' engine halves × `parse_internal` / `parse_tape` / `format`, plus the goal axis and its two refusals (an invalid `sourceType` string; a `sourceType` handed to a goalless language) — so `cargo test` exercises the native binding without a Node host (the WASM package suites don't cover napi). The per-language `parse_tape` assertions check each export's words are its own language's wire writer's tape, which also guards the `lang_bindings!` wiring against a transposed invocation, and its failures the parse's own, graded against a test-only JSON-wire parse (`json_wire!`); the error tests assert a parse failure is a returned `Failure` whose frame's header prints its point, the same one from parse, `parse_internal` and format — on a CRLF source too, whose format reports the caller's coordinates; one test exercises this crate's distinctive risk — that the per-thread stores and the doc arena (`tsv_lang::doc::arena::with_doc_arena`) `reset()` cleanly between back-to-back calls, interleaved with the language crates' free functions over the same slots; a multibyte round-trip guards the char-offset boundary; and `catch_panic` is driven directly — a `String` and a non-string payload's text, napi-rs's `GenericFailure` status, a body's own result passed through. What `cargo test` can **not** reach is the napi-rs **marshalling** layer (the `#[napi]` JS-string ↔ Rust `String` conversion, the `Env`-built error and the `napi::Error` → *thrown* JS error path) — that's covered by the bench's Node runner and by `scripts/test_napi.ts` (`npm run test:napi`), which `process.dlopen`s the built addon and asserts a format, a tape parse, a returned parse failure's object (its keys, span and `loc`), a thrown argument refusal, a multibyte round-trip, the panic contract (via the `panic_probe` feature; skipped against a probe-less artifact), and the worker-thread threading contract (§Threading & host residency) across the real JS boundary.
+The in-crate test module drives the binding in-process — all three languages' engine halves × `parse_tape` / `format` (and `parse_internal` under `bench` — compiled by `lint`'s and `typecheck:release`'s `--all-features` builds, run by `cargo test -p tsv_napi --features bench`, which no gate runs), plus the goal axis and its two refusals (an invalid `sourceType` string; a `sourceType` handed to a goalless language) — so `cargo test` exercises the native binding without a Node host (the WASM package suites don't cover napi). The per-language `parse_tape` assertions check each export's words are its own language's wire writer's tape, which also guards the `lang_bindings!` wiring against a transposed invocation, and its failures the parse's own, graded against a test-only JSON-wire parse (`json_wire!`); the error tests assert a parse failure is a returned `Failure` whose frame's header prints its point, the same one from parse, `parse_internal` (under `bench`) and format — on a CRLF source too, whose format reports the caller's coordinates; one test exercises this crate's distinctive risk — that the per-thread stores and the doc arena (`tsv_lang::doc::arena::with_doc_arena`) `reset()` cleanly between back-to-back calls, interleaved with the language crates' free functions over the same slots; a multibyte round-trip guards the char-offset boundary; and `catch_panic` is driven directly — a `String` and a non-string payload's text, napi-rs's `GenericFailure` status, a body's own result passed through. What `cargo test` can **not** reach is the napi-rs **marshalling** layer (the `#[napi]` JS-string ↔ Rust `String` conversion, the `Env`-built error and the `napi::Error` → *thrown* JS error path) — that's covered by the bench's Node runner and by `scripts/test_napi.ts` (`npm run test:napi`), which `process.dlopen`s the built addon and asserts a format, a tape parse, that no `parse_internal_*` is compiled, a returned parse failure's object (its keys, span and `loc`), a thrown argument refusal, a multibyte round-trip, the panic contract (via the `panic_probe` feature; skipped against a probe-less artifact), and the worker-thread threading contract (§Threading & host residency) across the real JS boundary.

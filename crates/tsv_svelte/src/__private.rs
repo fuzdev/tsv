@@ -1,16 +1,19 @@
-//! Plumbing for the sibling tsv crates — the bindings' shared format path (`tsv_arena`)
+//! Plumbing for the sibling tsv crates — the bindings' shared format path (`tsv_binding`)
 //! and the dev tooling. Not public API: nothing here is covered by semver, and any item
 //! may change or go away in any release.
 
 use super::*;
 
-use crate::ast::{ParsedRootRef, SvelteStores, SvelteView};
+use crate::ast::{ParsedSvelteRef, SvelteStores, SvelteView};
 /// A document's stores, their per-thread parking through the slots `tsv_ts` and `tsv_css`
 /// own, and the slot a caller owns.
-pub use crate::ast::{WarmStores, park_stores, parked_own_capacity, take_stores, with_stores};
+pub use crate::ast::{WarmStores, park_stores, take_stores, with_stores};
 /// The Svelte-shaped HTML answers `tsv_svelte_compile` and `tsv_debug` read — the crate's own
 /// `html` module, where each item's doc says where it departs from the spec.
 pub use crate::html::{is_mathml_element, is_svg_element, preserves_whitespace};
+/// The Svelte compiler's collapsible-whitespace class and a text's edge run, which
+/// `tsv_debug`'s audits read — the crate's own `whitespace` module.
+pub use crate::whitespace::{is_collapsible_ws_char, text_edge_ws};
 use tsv_ts::ast::AstStores;
 
 /// Parse a document the format path folded (`tsv_lang::printing::normalize_carriage_returns`)
@@ -31,7 +34,7 @@ use tsv_ts::ast::AstStores;
 /// holding a lone `<CR>` is refused ([`Error::refusal`], at the `<CR>` but no syntax
 /// error — the document is valid Svelte). A `<CR><LF>` is one line break in both readings,
 /// and a document the fold rewrote no lone `<CR>` in pays nothing.
-pub fn parse_folded(folded: &tsv_lang::printing::FoldedSource<'_>) -> Result<ParsedRoot> {
+pub fn parse_folded(folded: &tsv_lang::printing::FoldedSource<'_>) -> Result<ParsedSvelte> {
     parsed(|stores| parse_folded_into(folded, stores))
 }
 
@@ -48,8 +51,8 @@ pub fn parse_folded_into(
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.
 #[inline]
-pub fn parsed_ref<'a>(root: &'a Root, stores: &'a SvelteStores) -> ParsedRootRef<'a> {
-    ParsedRootRef {
+pub fn parsed_ref<'a>(root: &'a Root, stores: &'a SvelteStores) -> ParsedSvelteRef<'a> {
+    ParsedSvelteRef {
         root,
         view: stores.view(),
     }
@@ -90,10 +93,10 @@ pub fn with_ts_stores<R>(
 }
 
 /// A one-shot parse: `parse` over fresh stores, bundled with the tree it built.
-fn parsed(parse: impl FnOnce(&mut SvelteStores) -> Result<Root>) -> Result<ParsedRoot> {
+fn parsed(parse: impl FnOnce(&mut SvelteStores) -> Result<Root>) -> Result<ParsedSvelte> {
     let mut stores = SvelteStores::new();
     let root = parse(&mut stores)?;
-    Ok(ParsedRoot { root, stores })
+    Ok(ParsedSvelte { root, stores })
 }
 
 /// [`format_ast_in`] over a document the caller folded ahead of the parse
@@ -101,7 +104,7 @@ fn parsed(parse: impl FnOnce(&mut SvelteStores) -> Result<Root>) -> Result<Parse
 /// (the CLI, the bindings, [`format()`]). Identical output; the document's line verdict
 /// comes from the fold's own pass instead of a second walk of the source.
 pub fn format_folded_in<'a>(
-    parsed: impl Into<ParsedRootRef<'a>>,
+    parsed: impl Into<ParsedSvelteRef<'a>>,
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &tsv_lang::doc::arena::DocArena,
 ) -> String {
@@ -119,7 +122,7 @@ pub fn format_folded_in<'a>(
 ///
 /// # Arguments
 ///
-/// * `parsed` - The parsed document (a `&ParsedRoot`, or a `ParsedRootRef` from a warm parse)
+/// * `parsed` - The parsed document (a `&ParsedSvelte`, or a `ParsedSvelteRef` from a warm parse)
 /// * `source` - The original source code (for blank line preservation and escape sequences)
 ///
 /// # Returns
@@ -136,7 +139,7 @@ pub fn format_folded_in<'a>(
 /// # Ok(())
 /// # }
 /// ```
-pub fn format_ast<'a>(parsed: impl Into<ParsedRootRef<'a>>, source: &str) -> String {
+pub fn format_ast<'a>(parsed: impl Into<ParsedSvelteRef<'a>>, source: &str) -> String {
     printer::format_svelte(parsed.into(), source)
 }
 
@@ -151,7 +154,7 @@ pub fn format_ast<'a>(parsed: impl Into<ParsedRootRef<'a>>, source: &str) -> Str
 /// `<style>` blocks share this same arena (the CSS renders to its own string but
 /// builds its doc nodes into the host arena, not a second per-block one).
 pub fn format_ast_in<'a>(
-    parsed: impl Into<ParsedRootRef<'a>>,
+    parsed: impl Into<ParsedSvelteRef<'a>>,
     source: &str,
     arena: &tsv_lang::doc::arena::DocArena,
 ) -> String {
@@ -169,7 +172,7 @@ pub fn format_ast_in<'a>(
 ///
 /// # Returns
 ///
-/// * `Ok(ParsedRoot)` - The parsed AST and its stores
+/// * `Ok(ParsedSvelte)` - The parsed AST and its stores
 /// * `Err(Error)` - If parsing fails
 ///
 /// # Example
@@ -180,7 +183,7 @@ pub fn format_ast_in<'a>(
 /// # Ok(())
 /// # }
 /// ```
-pub fn parse(source: &str) -> Result<ParsedRoot> {
+pub fn parse(source: &str) -> Result<ParsedSvelte> {
     parsed(|stores| parse_into(source, stores))
 }
 
@@ -247,7 +250,7 @@ pub fn parse_imports_into(source: &str, stores: &mut SvelteStores) -> Result<Imp
 /// # }
 /// ```
 #[cfg(feature = "json")]
-pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRootRef<'a>>, source: &str) -> Vec<u8> {
+pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedSvelteRef<'a>>, source: &str) -> Vec<u8> {
     ast::convert::write_root_bytes(parsed.into(), source, tsv_lang::Wire::Span)
 }
 
@@ -259,7 +262,7 @@ pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRootRef<'a>>, source: 
 /// tape the writer left inconsistent.
 #[cfg(feature = "_tape")]
 pub fn write_tape<'a>(
-    parsed: impl Into<ParsedRootRef<'a>>,
+    parsed: impl Into<ParsedSvelteRef<'a>>,
     source: &str,
     sink: &mut tsv_lang::tape::TapeSink,
 ) {
@@ -273,7 +276,7 @@ pub fn write_tape<'a>(
 /// everything embedded in it. `tsv parse --locations` writes it.
 #[cfg(feature = "locations")]
 pub fn convert_ast_json_bytes_with_locations<'a>(
-    parsed: impl Into<ParsedRootRef<'a>>,
+    parsed: impl Into<ParsedSvelteRef<'a>>,
     source: &str,
 ) -> Vec<u8> {
     ast::convert::write_root_bytes(parsed.into(), source, tsv_lang::Wire::Loc)
@@ -287,7 +290,7 @@ pub fn convert_ast_json_bytes_with_locations<'a>(
 /// loc-bearing bytes itself.
 #[cfg(feature = "json")]
 #[expect(clippy::expect_used)]
-pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedRootRef<'a>>, source: &str) -> String {
+pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedSvelteRef<'a>>, source: &str) -> String {
     String::from_utf8(convert_ast_json_bytes(parsed, source))
         .expect("writer emits valid UTF-8 (source slices + ASCII fragments)")
 }
@@ -298,7 +301,7 @@ mod tests {
     use crate::ast::{ExpressionTag, FragmentNode};
 
     /// The document's top-level expression tag: `{x}` of `{x}`.
-    fn first_tag(parsed: &ParsedRoot) -> ExpressionTag {
+    fn first_tag(parsed: &ParsedSvelte) -> ExpressionTag {
         let nodes = parsed.view().nodes(parsed.root.fragment.nodes);
         match nodes.first() {
             Some(FragmentNode::ExpressionTag(tag)) => *tag,
@@ -327,7 +330,7 @@ mod tests {
         assert_eq!(half_address(&parsed.stores), before);
         let ts = parsed.stores.view().ts();
         assert_eq!(ts.expr(minted).span, ts.expr(tag.expression).span);
-        assert!(minted != tag.expression);
+        assert_ne!(minted, tag.expression);
     }
 
     /// An `Err` the closure returns puts the half back too, with the rows minted before it.

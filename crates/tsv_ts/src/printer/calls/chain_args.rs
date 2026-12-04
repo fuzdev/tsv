@@ -28,13 +28,16 @@ use super::arg_wrapping::{
     ArgOpener, AssumedHugKind, AssumedParamHug, ChainArgKind, arrow_body_expands_internally,
     arrow_body_tail_has_comments, arrow_hug_refused_by_comments, build_args_split_last,
     build_arrow_gap_break_multi_arg_doc, build_arrow_gap_break_single_arg_doc, build_arrow_sig_doc,
-    build_break_body_ladder, build_expand_first_arg_doc, build_expand_last_obj_array_doc,
-    build_flat_params_arg_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
-    build_printed_argument_doc, build_single_arrow_hug_doc, build_ternary_arrow_hug_ladder,
-    classify_chain_arg, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
-    last_two_args_same_type, prebuild_expand_last_break_body, prebuild_expand_last_obj_array_body,
-    prepend_arrow_body_comments, prepend_hugged_arrow_body_comments, should_expand_first_arg,
-    sole_template_on_its_own_line, try_hook_deps_args_doc,
+    build_block_chain_printed, build_break_body_ladder, build_expand_first_arg_doc,
+    build_expand_last_arg_doc, build_expand_last_obj_array_doc, build_expanded_last_argument_doc,
+    build_flat_params_arg_doc, build_hook_deps_args_doc, build_hugged_arrow_sig_doc,
+    build_joined_argument_doc, build_printed_argument_doc, build_single_arrow_hug_doc,
+    build_ternary_arrow_hug_ladder, classify_chain_arg, first_arg_signature_refuses_expand_first,
+    is_block_terminal_arrow_chain, last_arg_arrow_gap_break, last_two_args_same_type,
+    prebuild_block_chain_body, prebuild_expand_last_break_body,
+    prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
+    prepend_hugged_arrow_body_comments, should_expand_first_arg, sole_template_on_its_own_line,
+    takes_hook_deps_layout,
 };
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind};
@@ -477,14 +480,8 @@ fn build_call_args_doc_for_chain_impl(
     // above `anyArgEmptyLine` and every specialized layout, and above the chain's own
     // forced expansion (prettier's member-chain printer reprints the group's arguments
     // through the same function, so the shape wins there too).
-    if let Some(doc) = try_hook_deps_args_doc(
-        printer,
-        arguments,
-        paren_open,
-        span.end,
-        call_has_comments,
-        prefix,
-    ) {
+    if takes_hook_deps_layout(printer, arguments, paren_open, span.end, call_has_comments) {
+        let doc = build_hook_deps_args_doc(printer, arguments, paren_open, prefix);
         return with_chain_head(printer.d(), head, doc);
     }
 
@@ -1083,8 +1080,26 @@ fn build_chain_args_single(
         }
         _ => None,
     };
-    let arg_doc = AssumedParamHug::sharing(assumed.as_ref(), printer, || {
-        build_printed_argument_doc(printer, arg, || printer.build_arg_expression_doc(arg))
+    // A break-forcing block-terminal curried chain takes the hug below with a printing of its
+    // own, so its terminal block is built once for both ([`prebuild_block_chain_body`]);
+    // disjoint from the state above, whose callback's own body is the block.
+    let block_chain = if assumed.is_none() && !(has_leading_comment_on_page || last_arg_commented) {
+        prebuild_block_chain_body(printer, Some(arg))
+    } else {
+        None
+    };
+    let inject = assumed
+        .as_ref()
+        .map(AssumedParamHug::body_inject)
+        .or(block_chain);
+    let arg_doc = printer.with_arrow_body_inject(inject, || {
+        let build =
+            || build_printed_argument_doc(printer, arg, || printer.build_arg_expression_doc(arg));
+        if block_chain.is_some() {
+            build_block_chain_printed(printer, build, |&doc| doc)
+        } else {
+            build()
+        }
     });
     let arg_start = arg.span().start;
     let arg_end = arg.span().end;
@@ -1265,8 +1280,9 @@ fn build_chain_args_single(
                             d.concat(&[prefix, assumed_arg, d.text(")")]),
                         );
                     }
-                    match hug.build(printer, false, build_arg).literal {
-                        Some(assumed) => {
+                    let states = hug.build(printer, false, build_arg);
+                    match (states.literal, states.nested) {
+                        (Some(assumed), _) => {
                             let state_assumed =
                                 d.concat(&[prefix, with_trailing(assumed.doc), d.text(")")]);
                             d.conditional_group(&[
@@ -1275,7 +1291,22 @@ fn build_chain_args_single(
                                 state_expand,
                             ])
                         }
-                        None => d.conditional_group(&[state_hug, state_expand]),
+                        // A nested literal: the hug reads its expansion unread, and the
+                        // authored hug follows through its own gate ([`UnforcedHugDocs`]). No
+                        // refused state, unlike the call printers' ladders: a chain whose own
+                        // states lay this argument out refuses the shape there
+                        // (`chain::builder`'s nested-hug refusal), and a chain expanded on its
+                        // own cannot go back flat around the broken-out argument, so that form
+                        // is prettier's fixed point even where it breaks the nested type.
+                        (None, Some(nested)) => {
+                            let unforced_arg = with_trailing(nested.doc);
+                            d.conditional_group(&[
+                                d.concat(&[prefix, unforced_arg, d.text(")")]),
+                                nested.state(d, unforced_arg, state_hug),
+                                state_expand,
+                            ])
+                        }
+                        (None, None) => d.conditional_group(&[state_hug, state_expand]),
                     }
                 }
                 None => d.conditional_group(&[state_hug, state_expand]),
@@ -1341,7 +1372,18 @@ fn build_chain_args_single(
             // thing: `arg_with_comments` already carries the progressive layout, whose short
             // first line always fits, so the call hugs where prettier breaks out.
             if is_curried_arrow_chain(printer.view, arg) {
-                let state_hug = d.concat(&[prefix, arg_with_comments, d.text(")")]);
+                // A break-forcing block-terminal chain is the one whose `expandLastArg`
+                // printing differs from this doc even where it hugs: it keeps the heads on the
+                // callee's line, where the chain layout breaks after each. No comment reaches
+                // it here — a leading one is refused above, a trailing one an arm up — so the
+                // printing stands for `arg_with_comments` whole.
+                let hugged = match block_chain {
+                    Some(inject) => printer.with_arrow_body_inject(Some(inject), || {
+                        build_expand_last_arg_doc(printer, || printer.build_arg_expression_doc(arg))
+                    }),
+                    None => arg_with_comments,
+                };
+                let state_hug = d.concat(&[prefix, hugged, d.text(")")]);
                 d.conditional_group(&[state_hug, opener.wrap_soft(d, arg_with_comments)])
             } else {
                 // Objects, arrays, blocks and `function`s hug — but through prettier's own
@@ -1431,7 +1473,10 @@ fn build_chain_args_multi(
     // will_break() recurses into the block body's hardlines and forces break
     // without trying fits(). conditional_group uses fits() directly.
     if call.arguments.len() >= 2
-        && arguments.last().is_some_and(|arg| is_block_function(printer.view, printer.view.expr(*arg)))
+        && arguments.last().is_some_and(|arg| {
+            let arg = printer.view.expr(*arg);
+            is_block_function(printer.view, arg) || is_block_terminal_arrow_chain(printer.view, arg)
+        })
         && !comments_force_expansion
         // `has_any_comment_text`, not `has_any_comments`: refusing the expand-last hug is a
         // LAYOUT decision, so it must see a comment the last argument owns and prints
@@ -1441,9 +1486,27 @@ fn build_chain_args_multi(
         let assumed = arguments
             .last()
             .and_then(|last| AssumedParamHug::new(printer, printer.view.expr(*last)));
+        // The plain-call / `new` arm's pair for a break-forcing block-terminal chain, under
+        // its one pre-built terminal block ([`try_expand_last_arg`]); disjoint from the state
+        // above, whose callback's own body is the block.
+        let block_chain = if assumed.is_none() {
+            prebuild_block_chain_body(printer, printer.view.opt_expr(arguments.last().copied()))
+        } else {
+            None
+        };
+        let inject = assumed
+            .as_ref()
+            .map(AssumedParamHug::body_inject)
+            .or(block_chain);
         let (head_parts, last_arg_doc, all_args_broken) =
-            AssumedParamHug::sharing(assumed.as_ref(), printer, || {
-                build_args_split_last(arguments, printer, paren_open, has_any_comments)
+            printer.with_arrow_body_inject(inject, || {
+                let build =
+                    || build_args_split_last(arguments, printer, paren_open, has_any_comments);
+                if block_chain.is_some() {
+                    build_block_chain_printed(printer, build, |&(_, last, _)| last)
+                } else {
+                    build()
+                }
             });
 
         // Prettier: if (headArgs.some(willBreak)) return allArgsBrokenOut()
@@ -1474,16 +1537,16 @@ fn build_chain_args_multi(
         // A plain call's last of several arguments: its hug flattens a `function`'s parameters.
         let assumed =
             assumed.map_or_else(Default::default, |hug| hug.build(printer, true, build_last));
+        // The hug reads prettier's `lastArg`, as the plain-call / `new` arm's does.
+        let hugged = if block_chain.is_some() {
+            build_expanded_last_argument_doc(printer, paren_open, arguments, block_chain)
+        } else {
+            last_arg_doc
+        };
         return with_chain_head(
             d,
             head,
-            opener.inline_assumed_or_expand_all(
-                d,
-                &head_parts,
-                last_arg_doc,
-                assumed,
-                all_args_broken,
-            ),
+            opener.inline_assumed_or_expand_all(d, &head_parts, hugged, assumed, all_args_broken),
         );
     }
 

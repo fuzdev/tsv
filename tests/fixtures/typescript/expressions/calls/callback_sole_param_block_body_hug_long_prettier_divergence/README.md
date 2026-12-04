@@ -7,7 +7,24 @@ the form [callback_sole_param_block_body_hug](../callback_sole_param_block_body_
 pins for an authored expansion — as the last argument of a plain call, a `new` expression and a
 member chain of one or two calls, after a preceding argument, as the first argument
 (`reduce(…, '')`), with a return type, for a sole destructured parameter, holding an empty
-nested object type (it has nothing to break), and in a template expression.
+nested object type (it has nothing to break), and in a template expression. More cells pin the
+authored side of an object type holding a nested object type: written expanded, it keeps the hug
+from where the flat hug no longer fits on the call's line (101) to where the broken-out argument
+line still holds it flat (100; a `function` callback with an object return type ends that line
+at the return type's `{`, a first argument at its comma; a lone arrow's window is one column
+wide), while prettier breaks the arguments out with it flat; past that line both formatters
+break the arguments out with it expanded
+([callback_sole_param_nested_type_long](../callback_sole_param_nested_type_long/)). In a member
+chain the kept hug sits in the expanded chain, where a literal without a nested type keeps the
+chain flat. Where the broken-out argument would break the nested type itself for width (its
+member line at 101 there — inside the expanded chain, in a member chain), tsv keeps the authored
+hug as long as the hug holds that line a level shallower (the lone argument of a member chain
+that expands on its own aside); prettier breaks the arguments out with the nested type broken,
+its member chain flat only from its second pass (so prettier's output of that cell is not its own
+fixed point, and `audit_signature.txt` pins prettier's chain). As the first argument of a member
+chain an earlier call's function argument expands, tsv keeps the hug in the expanded chain, and
+prettier's broken-out form is its fixed point in one pass. A comment in the signature keeps the
+authored hug even where the flat hug would fit.
 
 The window is exact and the fixture pins its boundary on that line wherever it ends or sits — after
 a preceding argument, at an empty body's `}`, at the first argument's comma, at a `function`

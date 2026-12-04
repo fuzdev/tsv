@@ -538,6 +538,7 @@ impl<'a> Printer<'a> {
         };
 
         // Value if present - use assignment layout (matches prettier's printAssignment)
+        let mut handed = None;
         if let Some(value) = self.view.opt_expr(prop.value) {
             let before_eq = prop
                 .type_annotation
@@ -554,20 +555,28 @@ impl<'a> Printer<'a> {
             // it to end-of-line and merges the two — conformance_prettier_ts_comments.md
             // §Comment relocation). Bypasses the assignment layout; value built lazily so the
             // common no-comment path is unaffected.
-            let preserve = self.build_initializer_line_continuation(
-                before_eq,
-                eq_pos,
-                ContinuationValue::Expression(value),
-                || {
-                    let value_doc = self.build_property_value_doc(value, facts);
-                    self.prepend_rhs_comments(value_doc, eq_pos + 1, value_start)
-                },
-            );
-            if let Some(cont) = preserve {
-                parts.push(cont);
-            } else {
-                self.build_property_assignment_layout(&mut parts, before_eq, eq_pos, value, facts);
-            }
+            // A value the position prints bare — no clarity pair, no freeze — hands a comment
+            // written last in a pair down its right edge to the `;` gap
+            // ([`Printer::with_statement_tail`]), which then opens there.
+            let plain = !facts.position_parens && facts.frozen.is_none();
+            ((), handed) = self.with_statement_tail(plain.then_some(value), || {
+                let preserve = self.build_initializer_line_continuation(
+                    before_eq,
+                    eq_pos,
+                    ContinuationValue::Expression(value),
+                    || {
+                        let value_doc = self.build_property_value_doc(value, facts);
+                        self.prepend_rhs_comments(value_doc, eq_pos + 1, value_start)
+                    },
+                );
+                if let Some(cont) = preserve {
+                    parts.push(cont);
+                } else {
+                    self.build_property_assignment_layout(
+                        &mut parts, before_eq, eq_pos, value, facts,
+                    );
+                }
+            });
         }
 
         // Comments between last content and `;`, with the `;` bound to the member: a
@@ -575,10 +584,12 @@ impl<'a> Printer<'a> {
         // prettier 3.9), a same-line line trails after it via `line_suffix`, an own-line
         // comment drops to its own line after it (emitting a line comment before the `;`
         // would swallow it). See `push_semicolon_with_gap_comments`.
-        let content_end = prop
-            .value
-            .as_ref()
-            .map(|v| self.view.expr(*v).span().end)
+        let value_end = prop.value.as_ref().map(|v| self.view.expr(*v).span().end);
+        if let (Some(handed), Some(value_end)) = (handed, value_end) {
+            self.note_handed_tail(handed, value_end, prop.span.end);
+        }
+        let content_end = handed
+            .or(value_end)
             .or_else(|| prop.type_annotation.as_ref().map(|ta| ta.span.end))
             .unwrap_or(after_modifier);
         self.push_semicolon_with_gap_comments(&mut parts, content_end, prop.span.end, true, None);

@@ -17,7 +17,7 @@ use tsv_lang::store::{PoolText, Run};
 use tsv_ts::ast::AstView;
 
 use super::stores::SvelteRuns;
-use super::{AttributeValue, ParsedRoot, SvelteStores, SvelteText};
+use super::{AttributeValue, ParsedSvelte, SvelteStores, SvelteText};
 
 /// The read access every consumer of the document holds: resolves the template's lists and
 /// strings, and hands out the views of the embedded TypeScript and CSS.
@@ -54,8 +54,9 @@ impl<'a> SvelteView<'a> {
     /// Whether `address` lies inside the fragment-node store's rows: the store-range guard a
     /// reader keying a node slice by address asserts (the printer's fragment memos). A slice an
     /// accessor returned, or a sub-slice of it, always lies there; a slice over a copied node
-    /// never does. Read-only, and present in every build, so a `debug_assert!` over it
-    /// type-checks in release.
+    /// never does. Read-only; compiled only where the guard is (debug builds and
+    /// `_internal_store_check`).
+    #[cfg(any(debug_assertions, feature = "_internal_store_check"))]
     #[inline]
     pub(crate) fn holds_node_address(self, address: usize) -> bool {
         self.runs().nodes.holds_address(address)
@@ -86,7 +87,7 @@ impl SvelteStores {
     }
 }
 
-impl ParsedRoot {
+impl ParsedSvelte {
     /// The view reading this tree's stores.
     #[inline]
     pub fn view(&self) -> SvelteView<'_> {

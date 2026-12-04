@@ -132,7 +132,7 @@ struct PendingFreeze {
 /// A byte loop rather than a `str` pattern: the class is three ASCII bytes, and a
 /// pattern-taking trim builds a searcher per ask at a site asked once per block child.
 ///
-/// [`is_collapsible_ws`]: crate::ast::is_collapsible_ws
+/// [`is_collapsible_ws`]: crate::whitespace::is_collapsible_ws
 pub(super) fn text_starts_with_linebreak(raw: &str) -> bool {
     let bytes = raw.as_bytes();
     let mut i = 0;
@@ -647,8 +647,8 @@ impl<'a> Printer<'a> {
     /// compiles to `a b`, exactly like the own-line form). The break is therefore render-free and
     /// the layout question is free, so tsv answers it with the declaration's own line — where
     /// authors already write declarations, and what makes a run of them read as what they are.
-    /// The full oracle matrix — every glue position × node kind, graded by `render_compare` —
-    /// is `../test-svelte-prettier-whitespace/hoisted-tags.md`.
+    /// The rule and its fixtures — every glue position × node kind — are
+    /// [conformance_prettier_svelte.md §Scope: every fragment in the language](../../../../../docs/conformance_prettier_svelte.md#scope-every-fragment-in-the-language).
     ///
     /// ⚠️ **The exception is a declaration glued to content on BOTH sides**, the one shape where
     /// the break is not render-free: `{#if c}a{@const x = 1}b{/if}` compiles to `ab` while the
@@ -828,7 +828,7 @@ impl<'a> Printer<'a> {
 
     /// [`Self::is_block_fragment_node`] asked of the node at `i` in its sibling list — see
     /// [`Self::is_block_element_at`].
-    pub(super) fn is_block_fragment_at(&self, nodes: &[FragmentNode], i: usize) -> bool {
+    fn is_block_fragment_at(&self, nodes: &[FragmentNode], i: usize) -> bool {
         self.is_block_fragment_node(&nodes[i]) && !self.is_glued_block_exception(nodes, i)
     }
 
@@ -925,7 +925,7 @@ impl<'a> Printer<'a> {
         let span = node.span();
         let trailing = match node {
             FragmentNode::Text(text) if trailing_owned => {
-                ast::text_edge_ws(text.raw(self.source), false).len() as u32
+                crate::whitespace::text_edge_ws(text.raw(self.source), false).len() as u32
             }
             FragmentNode::Element(elem) if trailing_owned => self.implied_end_trailing_ws(elem),
             _ => 0,
@@ -952,7 +952,7 @@ impl<'a> Printer<'a> {
         }
         match self.svelte.nodes(innermost.fragment.nodes).last() {
             Some(FragmentNode::Text(text)) if text.span.end == innermost.span.end => {
-                ast::text_edge_ws(text.raw(self.source), false).len() as u32
+                crate::whitespace::text_edge_ws(text.raw(self.source), false).len() as u32
             }
             _ => 0,
         }
@@ -1136,8 +1136,8 @@ impl<'a> Printer<'a> {
     /// printer overwriting a slice it was told not to touch.
     fn format_ignore_slice_carries_gap(&self, frozen: Span) -> bool {
         frozen
-            .extract(self.source)
-            .starts_with(ast::is_collapsible_ws_char)
+            .text(self.source)
+            .starts_with(crate::whitespace::is_collapsible_ws_char)
     }
 
     /// Push an already-built inline child doc with its leading-boundary treatment
@@ -1202,7 +1202,7 @@ impl<'a> Printer<'a> {
     }
 
     /// The number of **words** `node` gives a `fill` to pack — its prose. A content text counts
-    /// its collapsible-whitespace-separated words ([`ast::split_collapsible_ws`]) over its
+    /// its collapsible-whitespace-separated words ([`crate::whitespace::split_collapsible_ws`]) over its
     /// SOURCE BYTES (`raw`) — the fill's own item split, so the count and the fill cannot
     /// disagree about where a seam is: an NBSP-joined pair is one word because it is one fill
     /// item, and so is an entity-encoded space (`text1&#32;text2` — the entity's bytes print
@@ -1243,7 +1243,7 @@ impl<'a> Printer<'a> {
                 if Self::text_is_separator_like(t, self.source) {
                     0
                 } else {
-                    ast::split_collapsible_ws(t.raw(self.source))
+                    crate::whitespace::split_collapsible_ws(t.raw(self.source))
                         .take(Self::PROSE_WORDS_CAP)
                         .count()
                 }
@@ -1349,7 +1349,7 @@ impl<'a> Printer<'a> {
     /// The node-unwrap alone: the blank question itself is the printer's one seam pair,
     /// [`text::has_leading_blank_line`] / [`text::has_trailing_blank_line`], asked of the whole
     /// `raw` so this caller never holds an edge slice of its own. Counting newlines inside a
-    /// slice of [`ast::text_edge_ws`] answers the same thing and is the near miss that
+    /// slice of [`crate::whitespace::text_edge_ws`] answers the same thing and is the near miss that
     /// module's doc names — it is a newline TOTAL, correct only because the slice happens to be
     /// pure whitespace.
     ///
@@ -1479,17 +1479,20 @@ impl<'a> Printer<'a> {
     /// - a **comment**, whose authored position is authorship — folding one into a text fill
     ///   would relocate it across a semantic boundary (§Comment Position Philosophy);
     /// - a **`<br>`**, which IS a rendered line break, so the source newline beside it mirrors
-    ///   the render rather than spelling a space — the one licence this rule runs on. It is
+    ///   the render rather than spelling a space — the licence this rule runs on. It is
     ///   line-owning exactly as a comment is: it BOUNDS the run without sterilizing it (the runs
     ///   on either side still flow), and its space spelling stays as authored (`text <br /> text`
     ///   is never forced open). Prettier holds it too, so this is parity
     ///   (`elements/void_br_newline`; the bounding control is in
-    ///   `inline_sibling_newline_flow_prettier_divergence`). The other void elements (`<img>`,
-    ///   `<input>`, …) render inline and flow like any inline element — `<wbr>` included: the
-    ///   spec calls it a line break *opportunity*, a hint inside prose rather than a break, and
-    ///   prettier formats it exactly as it formats a `<span>` in these shapes (so its flowing is
-    ///   an instance of the cataloged inline-flow divergence, not a class of its own). The class
-    ///   is [`crate::html::is_line_break_element`], packed as `TagFacts::is_line_break`;
+    ///   `inline_sibling_newline_flow_prettier_divergence`). A **`<source>`** or **`<track>`**
+    ///   holds its line the same way, and as parity (`elements/void_media_newline`): it renders
+    ///   nothing, so the newline beside it spells no rendered space either. The other void
+    ///   elements (`<img>`, `<input>`, …) render inline and flow like any inline element —
+    ///   `<wbr>` included: the spec calls it a line break *opportunity*, a hint inside prose
+    ///   rather than a break, and prettier formats it exactly as it formats a `<span>` in these
+    ///   shapes (so its flowing is an instance of the cataloged inline-flow divergence, not a
+    ///   class of its own). The class is [`crate::html::is_line_holding_element`], packed as
+    ///   `TagFacts::holds_line`;
     /// - a **block element**, which owns its own line via `handle_block_child`;
     /// - a **blank line** (2+ newlines), a Tier-2 authoring signal, screened by the callers;
     /// - a **control-flow block** (`{#if}` / `{#each}` / `{#key}` / `{#await}` / `{#snippet}`),
@@ -1528,11 +1531,11 @@ impl<'a> Printer<'a> {
             FragmentNode::ExpressionTag(_)
             | FragmentNode::RenderTag(_)
             | FragmentNode::HtmlTag(_) => true,
-            // A `<br>` is a rendered line break — line-owning, like a comment (the doc comment's
-            // second exclusion). The class argument lives on `crate::html::is_line_break_element`;
-            // it is deliberately narrower than `TagFacts::is_void` — the other void elements
-            // render inline.
-            FragmentNode::Element(el) if el.facts.is_line_break() => false,
+            // A `<br>` is a rendered line break, a `<source>` / `<track>` renders nothing —
+            // line-owning, like a comment (the doc comment's second exclusion). The class
+            // argument lives on `crate::html::is_line_holding_element`; it is deliberately
+            // narrower than `TagFacts::is_void` — the other void elements render inline.
+            FragmentNode::Element(el) if el.facts.holds_line() => false,
             // An inline element/component flows; a block one owns its line — asked by position,
             // so a global `svelte:*` element glued to content on both sides flows as the inline
             // element it lays out as (`is_glued_global_element`).
@@ -1631,7 +1634,7 @@ impl<'a> Printer<'a> {
     /// - *Does the fill have a word to pack here?* — **this** one, WIDE. An NBSP is not a word,
     ///   so a node made only of NBSPs is a separator and its run is not reflowable.
     /// - *Is this separator interchangeable with a plain space?* — the NARROW
-    ///   [`ast::is_collapsible_ws`] class, which every boundary and separator decision on
+    ///   [`crate::whitespace::is_collapsible_ws`] class, which every boundary and separator decision on
     ///   this path asks instead. An NBSP is **not**: it renders as itself and never collapses,
     ///   so it may not be respelled and may not pick a layout.
     ///
@@ -2037,9 +2040,9 @@ impl<'a> Printer<'a> {
     /// does, in BOTH multiline arms, so a component pair packs per width from either spelling
     /// (`inline_adjacent_component_flow`). Holding it instead — prettier's answer — gives one
     /// prose run two answers, the text-adjacent boundaries hugging while the pair splits; and
-    /// holding it in only ONE arm is the two-pass cycle `bug371` hit. A **block** component is
-    /// excluded for the same reason `next_is_inline_element` excludes block elements: it owns its
-    /// own line already.
+    /// holding it in only ONE arm is a two-pass cycle (pass 2 undoes pass 1). A **block**
+    /// component is excluded for the same reason `next_is_inline_element` excludes block
+    /// elements: it owns its own line already.
     pub(super) fn next_is_component(&self, trimmed_nodes: &[FragmentNode], i: usize) -> bool {
         matches!(trimmed_nodes.get(i + 1), Some(FragmentNode::Element(el))
             if el.kind == ast::ElementKind::Component && !self.is_block_element(el))

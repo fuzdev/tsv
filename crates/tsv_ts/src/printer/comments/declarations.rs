@@ -895,7 +895,7 @@ impl<'a> Printer<'a> {
     /// the continuation's own doc and so has to be answered before it is built. Without
     /// this the header's shape gets respelled at the call site just to hold `keyword_end`
     /// — which is how `export =` drifted from its twin `export default`.
-    pub(crate) fn build_keyword_header_doc_with(
+    fn build_keyword_header_doc_with(
         &self,
         words: &[&'static str],
         start: u32,

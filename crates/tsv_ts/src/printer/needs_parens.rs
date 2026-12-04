@@ -1761,7 +1761,7 @@ pub(crate) fn printer_parenthesizes_chain_base(view: AstView<'_>, object: &Expre
 /// so an operand that takes a pair for two reasons answers with the one that cannot be
 /// withheld: `(await f<T>) + 1` is owed by the `>` its `await` operand ends on, though
 /// the `await` alone would take a clarity pair there.
-pub(in crate::printer) fn binary_operand_pair(
+fn binary_operand_pair(
     view: AstView<'_>,
     expr: &Expression,
     parent_op: BinaryOperator,

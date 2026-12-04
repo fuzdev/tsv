@@ -252,7 +252,7 @@ pub(crate) fn validate_inert_bind_target(
     env: &mut EmitEnv<'_>,
     directive: &BindDirective,
 ) -> Result<(), CompileError> {
-    let bind_name = directive.name_span.extract(env.source).to_string();
+    let bind_name = directive.name_span.text(env.source).to_string();
     // Erase a TypeScript wrapper (`bind:this={x as T}`) first, exactly as the
     // regular fork does before gating the target's shape.
     let expr = env.erase(directive.expression)?;
@@ -285,7 +285,7 @@ pub(crate) fn validate_dynamic_bind(
     env: &mut EmitEnv<'_>,
     directive: &BindDirective,
 ) -> Result<(), CompileError> {
-    let bind_name = directive.name_span.extract(env.source).to_string();
+    let bind_name = directive.name_span.text(env.source).to_string();
     if bind_name == "this" {
         let expr = env.erase(directive.expression)?;
         if reassignable_bind_target_root(env, expr).is_some() || is_get_set_pair(env, expr) {
@@ -413,7 +413,7 @@ fn resolve_bind_directive(
     element: &Element,
     element_name: &str,
 ) -> Result<BindEmission, CompileError> {
-    let bind_name = directive.name_span.extract(env.source).to_string();
+    let bind_name = directive.name_span.text(env.source).to_string();
 
     // `bind:this` (itself an `omit_in_ssr` bind, but with the `{get, set}`/lvalue
     // validation and a skip — not a refusal — on the inline path too). Erase a
@@ -521,7 +521,7 @@ pub(crate) fn emit_bind_directive(
             boolean,
         } => push_bind_attr(env, name, value, boolean, out),
         BindEmission::Omit => Ok(()),
-        BindEmission::OmitInSsr => refuse_bind(directive.name_span.extract(env.source)),
+        BindEmission::OmitInSsr => refuse_bind(directive.name_span.text(env.source)),
     }
 }
 
@@ -562,6 +562,6 @@ pub(crate) fn build_bind_object_property(
         // An `omit_in_ssr` bind refuses here too — consistent with the inline
         // path's `refuse_bind`, and the SAFE side (the oracle rejects these
         // shapes; tsv declines rather than silently drop them).
-        BindEmission::OmitInSsr => refuse_bind(directive.name_span.extract(env.source)),
+        BindEmission::OmitInSsr => refuse_bind(directive.name_span.text(env.source)),
     }
 }

@@ -66,7 +66,7 @@ pub(crate) fn parse_attribute_selector(
         // *name*, or the `<ns-prefix>`'s leading token.
         let maybe_namespace_span = Span {
             start: parser.span_pos(parser.current_start()),
-            end: parser.span_pos(parser.current_end()),
+            end: parser.selector_name_end()?,
         };
         parser.advance()?;
         // Whitespace here is legal only under the `|=` reading — see the ⚠️ above. The
@@ -165,7 +165,7 @@ pub(crate) fn parse_attribute_selector(
     // copy is stored.
     let name_span = Span {
         start: parser.span_pos(parser.current_start()),
-        end: parser.span_pos(parser.current_end()),
+        end: parser.selector_name_end()?,
     };
     parser.advance()?;
     // `read_selector`'s `allow_whitespace()` after the name — see the no-namespace twin above.

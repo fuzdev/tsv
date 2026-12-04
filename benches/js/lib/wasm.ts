@@ -3,12 +3,13 @@
  *
  * Uses wasm-pack generated bindings for WebAssembly performance testing.
  * Runtime-aware: each runtime loads its own wasm-pack *target* bundle (same
- * `tsv_wasm_bg.wasm`, different JS glue), both carrying the full export set
- * including the benchmark-only `parse_internal_*`:
+ * `tsv_wasm_bg.wasm`, different JS glue), both built with `tsv_wasm`'s `bench`
+ * feature, so they carry the benchmark-only `parse_internal_*` beside the default
+ * export set:
  *  - Deno: the `deno` target (ESM; explicit `default()` init)
  *  - Node/Bun: the `nodejs` target (CommonJS; self-initializing on require)
- * The shipped `@fuzdev/tsv-wasm` (web) bundle is deliberately NOT used here — it
- * curates out `parse_internal_*`, which the `tsv-wasm-internal` row needs.
+ * The shipped `@fuzdev/tsv-wasm` (web) bundle is deliberately NOT used here — no
+ * published build compiles `parse_internal_*`, which the `tsv-wasm-internal` row needs.
  *
  * The `parse` and `format` rows call the published API over these exports — the
  * packages' facade, wired as the staged `parse.js` / `index.js` wire it over the web-target

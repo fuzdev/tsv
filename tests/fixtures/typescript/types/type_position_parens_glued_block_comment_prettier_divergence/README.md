@@ -28,9 +28,10 @@ The three positions are one rule, not three: a tuple element, a type argument in
 position, and a type argument in call position, the last two sharing a single expansion
 predicate (`type_arguments_force_expansion`). All three ask own-line-ness on the **source**
 rather than on the item boundary, because the item spans no longer cover the `(` that
-occupied the comment's line — see `OwnLineBasis` in `crates/tsv_ts/src/printer/mod.rs`. On the
-boundary reading the list would instead *expand*, a third fixed point neither the bare
-authoring nor prettier produces.
+occupied the comment's line — see `block_comment_owns_its_line` in
+`crates/tsv_ts/src/printer/comments/mod.rs`, which `has_own_line_block_comments_in_bracket_list`
+asks per comment. On the boundary reading the list would instead *expand*, a third fixed point
+neither the bare authoring nor prettier produces.
 
 The contrast case `C` shows the other side of the comma: a comment the author put before it
 (here inside a shell's trailing gap) trails the previous item under both formatters.

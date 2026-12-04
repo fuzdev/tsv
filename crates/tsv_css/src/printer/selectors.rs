@@ -40,7 +40,7 @@ use crate::whitespace::Edge;
 use crate::whitespace::is_ascii_boundary_whitespace;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
-use tsv_lang::printing::format_string_literal;
+use tsv_lang::printing::format_string_literal_into;
 use tsv_lang::source_scan;
 
 impl<'a> Printer<'a> {
@@ -375,7 +375,16 @@ impl<'a> Printer<'a> {
                             Edge::Flush,
                         );
                     }
-                    parts.push(self.combinator_separator_doc(combinator));
+                    let separator = self.combinator_separator_doc(combinator);
+                    parts.push(
+                        if combinator == ast::Combinator::Descendant
+                            && self.compound_ends_in_hex_escape(prev_end)
+                        {
+                            self.behind_hex_terminator(separator)
+                        } else {
+                            separator
+                        },
+                    );
                 }
             }
             let n = simples.len();
@@ -435,6 +444,22 @@ impl<'a> Printer<'a> {
         };
         if !kept.is_empty() {
             parts.push(self.d().text_pooled(&kept));
+        }
+    }
+
+    /// Does the compound ending at `end` close on a hex escape, so that the descendant
+    /// combinator behind it needs the escape's terminator ahead of its own space (`.a\31  b`)?
+    ///
+    /// An explicit combinator, a `,` or a `{` needs no space of its own, so the one the printer
+    /// writes there is the terminator. The compound's end may stand past the whitespace the
+    /// lexer took into its last name, so the question is asked behind that.
+    fn compound_ends_in_hex_escape(&self, end: u32) -> bool {
+        let bytes = &self.source.as_bytes()[..end as usize];
+        // A compound the lexer took no whitespace into ends in no terminated escape, and one
+        // with none to take ends in none a combinator can stand behind.
+        bytes.last().is_some_and(|&b| b <= b' ') && {
+            let end = bytes.trim_ascii_end().len();
+            crate::escapes::live_hex_escape_ends_at(bytes, end)
         }
     }
 
@@ -817,7 +842,11 @@ impl<'a> Printer<'a> {
             ast::Combinator::Descendant => {
                 let gap = comments(gap_start, gap_end);
                 if !gap.is_empty() {
+                    // The comment ends a hex escape by itself, so the space ahead of it can
+                    // be the terminator and the one behind it the combinator.
                     parts.push(d.text_pooled(&gap));
+                    parts.push(d.text(" "));
+                } else if self.compound_ends_in_hex_escape(gap_start) {
                     parts.push(d.text(" "));
                 }
             }
@@ -870,13 +899,13 @@ impl<'a> Printer<'a> {
     ///
     /// A CSS **hex** escape consumes one following whitespace as its *terminator*,
     /// which the lexer captures into the selector's span (`.\1F600 ` before `{`). When
-    /// this is the last simple selector in its compound, whatever follows is a
-    /// structural separator (a combinator's space, `,`, `)`, or the block `{`) that
-    /// terminates the escape on its own, so the captured terminator is dropped to
-    /// avoid a doubled space. An internal terminator (`.\1F600 .b` inside one
+    /// this is the last simple selector in its compound, what follows is the caller's to
+    /// separate: an explicit combinator, `,`, `)` or the block `{` ends the escape on its
+    /// own, and a **descendant** combinator is written with the terminator's space ahead of
+    /// its own ([`Self::compound_ends_in_hex_escape`]). So the captured terminator is dropped
+    /// here. An internal terminator (`.\1F600 .b` inside one
     /// compound, or the first of `:\41 :\42`) is kept — it separates the escape from
-    /// the next simple selector. This single leaf rule replaces the old
-    /// buffer-popping `pop_selector_terminator`.
+    /// the next simple selector.
     ///
     /// A **literal** escape's whitespace is the opposite case and must NOT be trimmed:
     /// in `.a\ ` the space is the escape's *payload* (the class is named `a `), not a
@@ -894,7 +923,7 @@ impl<'a> Printer<'a> {
     /// slice itself is materialized only when there is a trim to run.
     fn span_leaf_doc(&self, span: Span, is_last_in_compound: bool) -> DocId {
         let kept = if is_last_in_compound {
-            let text = crate::escapes::trim_end_preserving_escape(span.extract(self.source));
+            let text = crate::escapes::trim_end_preserving_escape(span.text(self.source));
             Span {
                 start: span.start,
                 end: span.start + text.len() as u32,
@@ -902,10 +931,13 @@ impl<'a> Printer<'a> {
         } else {
             span
         };
-        self.d().source_span(kept, self.source)
+        self.leaf_span_doc(kept)
     }
 
-    /// Reconstruct an attribute selector (`[ns|name op 'value' flags]`) from source.
+    /// Append an attribute selector (`[ns|name op 'value' flags]`), reconstructed from
+    /// source, to `result` — the selector arm hands it the doc arena's pooled-text scratch
+    /// (`PoolTextWriter::as_append_target`), so the text is assembled where it is pooled,
+    /// with no `String` of its own.
     /// The namespace prefix and the name are emitted raw (escapes preserved — `[f\oo]`
     /// stays `[f\oo]`, `[a\|b|attr]` keeps the escape that would otherwise read as the
     /// `<wq-name>` separator); the value is re-quoted from its raw token like a
@@ -919,35 +951,37 @@ impl<'a> Printer<'a> {
     /// there is no gap to interleave and no part to locate, so
     /// [`Self::build_commented_attribute_selector_text`] — and every scan it runs — is
     /// skipped outright.
-    fn build_attribute_selector_text(
+    fn push_attribute_selector_text(
         &self,
         namespace_span: Option<Span>,
         name_span: Span,
         matcher: Option<ast::AttributeMatcher>,
         value_span: Option<Span>,
         span: Span,
-    ) -> String {
+        result: &mut String,
+    ) {
         if self.has_comments_to_emit_between(span.start, span.end) {
-            return self.build_commented_attribute_selector_text(
+            result.push_str(&self.build_commented_attribute_selector_text(
                 namespace_span,
                 name_span,
                 matcher,
                 value_span,
                 span,
-            );
+            ));
+            return;
         }
         let close = closer_pos(span);
-        let mut result = String::from("[");
+        result.push('[');
         // `[` is one of the `allow_whitespace()` junctures, so the name can be preceded by a
         // skipped non-ASCII whitespace run the printer would otherwise drop — the same
         // preservation the compound path applies (`preserved_boundary_ws`).
         let leading = namespace_span.unwrap_or(name_span).start;
         result.push_str(&self.preserved_boundary_ws(span.start, leading));
         if let Some(ns) = namespace_span {
-            result.push_str(ns.extract(self.source));
+            result.push_str(ns.text(self.source));
             result.push('|');
         }
-        result.push_str(name_span.extract(self.source));
+        result.push_str(name_span.text(self.source));
         // A matcher always brings a value (the parser reads them as one), so the two gaps
         // around it are claimed together — and SEPARATELY, each flush against the token that
         // follows it: the name→matcher run stays on its side of the `=` (`[a <NBSP>=b]`), the
@@ -961,7 +995,7 @@ impl<'a> Printer<'a> {
                 // Each run keeps the author's separation from the token after it — a quoted
                 // value glued to a run is a different token sequence to css-syntax-3.
                 let kept = self.spell_gap(name_span.end, m_start, Edge::Flush, Edge::Presence);
-                self.push_boundary_ws_after_name(&mut result, &kept);
+                self.push_boundary_ws_after_name(result, &kept);
                 let text = m.as_str();
                 result.push_str(text);
                 let kept = self.spell_gap(
@@ -970,18 +1004,17 @@ impl<'a> Printer<'a> {
                     Edge::Flush,
                     Edge::Presence,
                 );
-                self.push_boundary_ws_after_name(&mut result, &kept);
-                self.push_attribute_value(&mut result, vs);
+                self.push_boundary_ws_after_name(result, &kept);
+                self.push_attribute_value(result, vs);
                 vs.end
             }
             _ => name_span.end,
         };
-        self.push_attribute_tail(&mut result, tail_from, close);
+        self.push_attribute_tail(result, tail_from, close);
         result.push(']');
-        result
     }
 
-    /// [`Self::build_attribute_selector_text`] for a selector that holds a comment: the
+    /// [`Self::push_attribute_selector_text`] for a selector that holds a comment: the
     /// same parts, with each interior gap's comments interleaved at their authored
     /// position (the selector is REBUILT here, so nothing else can carry them).
     ///
@@ -1012,7 +1045,7 @@ impl<'a> Printer<'a> {
                 // never a scan for `|`, which an escaped one inside the prefix
                 // (`[a\|b|attr]`) or one in a comment's content (`[svg/* | */|attr]`)
                 // would both answer wrong.
-                result.push_str(ns.extract(self.source));
+                result.push_str(ns.text(self.source));
                 let pipe = skip_gap_trivia(self.source, ns.end, name_span.start);
                 self.push_attribute_gap(&mut result, ns.end, pipe, AttributeGap::Glued);
                 result.push('|');
@@ -1032,7 +1065,7 @@ impl<'a> Printer<'a> {
                 );
             }
         }
-        result.push_str(name_span.extract(self.source));
+        result.push_str(name_span.text(self.source));
 
         let tail_from = match (matcher, value_span) {
             (Some(m), Some(vs)) => {
@@ -1093,7 +1126,7 @@ impl<'a> Printer<'a> {
                 // Quoted value: optimal-quote re-quoting over the raw interior,
                 // swapping only the quote escapes (`[a="it's"]` keeps its double
                 // quotes, `[a='it\'s']` becomes `[a="it's"]`).
-                result.push_str(&format_string_literal(interior, quote));
+                format_string_literal_into(interior, quote, result);
             }
             (None, raw)
                 if raw.bytes().any(|b| b == b'\'' || b == b'"')
@@ -1352,7 +1385,7 @@ impl<'a> Printer<'a> {
             start: span.start,
             end: name_end,
         }
-        .extract(self.source);
+        .text(self.source);
         // The sigil (`:` / `::`) and any comment glued to it are emitted verbatim; only
         // what follows is a name that can fold. Splitting here rather than trimming `:`
         // is what keeps a comment's CONTENT out of the fold (`:/* C */HOVER` must lower
@@ -1374,9 +1407,12 @@ impl<'a> Printer<'a> {
             // Fold only the head; the tail (from the first whitespace on) is verbatim.
             let mut out = String::with_capacity(text.len());
             out.push_str(prefix);
-            out.push_str(&name[..head_end].to_ascii_lowercase());
-            out.push_str(&name[head_end..]);
+            out.push_str(&crate::escapes::respace_hex_terminators(name));
+            out[prefix.len()..prefix.len() + head_end].make_ascii_lowercase();
             Cow::Owned(out)
+        } else if head_end < name.len() {
+            // Whitespace in the name is an escape's terminator, written as one space.
+            crate::escapes::respace_hex_terminators(text)
         } else {
             Cow::Borrowed(text)
         }
@@ -1403,7 +1439,7 @@ impl<'a> Printer<'a> {
                 // non-ASCII space (`FROM<NBSP>`) is not the keyword, and a Unicode trim
                 // would both lowercase it and drop the space.
                 if self.in_keyframes {
-                    let text = crate::escapes::trim_css(span.extract(self.source));
+                    let text = crate::escapes::trim_css(span.text(self.source));
                     if text.eq_ignore_ascii_case("from") || text.eq_ignore_ascii_case("to") {
                         return d.text_pooled(&text.to_ascii_lowercase());
                     }
@@ -1454,13 +1490,18 @@ impl<'a> Printer<'a> {
                 value_span,
                 flags: _,
                 span,
-            } => d.text_pooled(&self.build_attribute_selector_text(
-                *namespace_span,
-                *name_span,
-                *matcher,
-                *value_span,
-                *span,
-            )),
+            } => {
+                let mut w = d.pool_writer();
+                self.push_attribute_selector_text(
+                    *namespace_span,
+                    *name_span,
+                    *matcher,
+                    *value_span,
+                    *span,
+                    w.as_append_target(),
+                );
+                w.finish_text()
+            }
             ast::SimpleSelector::PseudoClass {
                 args,
                 name_end,
@@ -1489,7 +1530,7 @@ impl<'a> Printer<'a> {
                 // in the glued compound — or with the boundary run the fold carried in its
                 // place (`of_keyword_text`; `2n of<NBSP>.x` keeps its `<NBSP>`, which is
                 // the separator the author wrote and the one prettier keeps).
-                let raw = span.extract(self.source);
+                let raw = span.text(self.source);
                 match split_nth_of(raw) {
                     Some(split) => {
                         let mut w = d.pool_writer();
@@ -1521,7 +1562,7 @@ impl<'a> Printer<'a> {
                 // and they ride out inside this slice — see `tsv_lang::comment_ledger`.
                 #[cfg(feature = "_internal_comment_check")]
                 tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
-                let raw = span.extract(self.source);
+                let raw = span.text(self.source);
                 let item = crate::escapes::trim_css(raw);
                 d.text_pooled(&value_normalization::collapse_whitespace_runs(item))
             }
@@ -1530,8 +1571,7 @@ impl<'a> Printer<'a> {
 
     /// Build the doc for a pseudo-class or pseudo-element (`:name` / `::name`,
     /// optionally with arguments). Pseudo-classes and pseudo-elements share one
-    /// path: the name folds case the same way and the argument group is identical
-    /// (the historical extra-indent split between them is gone).
+    /// path: the name folds case the same way and the argument group is identical.
     fn build_pseudo_doc(
         &self,
         span: Span,
@@ -1611,9 +1651,8 @@ impl<'a> Printer<'a> {
                 // registered for the wire but printed here, inside the normalized text.
                 #[cfg(feature = "_internal_comment_check")]
                 tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
-                let text = value_normalization::normalize_any_value_with_comments(
-                    span.extract(self.source),
-                );
+                let text =
+                    value_normalization::normalize_any_value_with_comments(span.text(self.source));
                 self.paren_wrap(d.text_pooled(&text))
             }
             ast::PseudoClassArgs::Nth {
@@ -1711,16 +1750,14 @@ impl<'a> Printer<'a> {
                     }
                 }
             }
-            ast::PseudoClassArgs::Part {
-                ident_spans, span, ..
-            } => {
+            ast::PseudoClassArgs::Part { names, span, .. } => {
                 // The identifier run spans the first name's start to the last name's
-                // end (`ident_spans` is non-empty — the parser rejects empty
+                // end (`names` is non-empty — the parser rejects empty
                 // `::part()`); leading/trailing comments sit outside it.
-                let idents = self.view.part_spans(*ident_spans);
+                let idents = self.view.part_names(*names);
                 let run_span = Span {
-                    start: idents[0].start,
-                    end: idents[idents.len() - 1].end,
+                    start: idents[0].span.start,
+                    end: idents[idents.len() - 1].span.end,
                 };
                 // Interleave any interior comments between the names, then wrap the
                 // leading/trailing comments outside the run
@@ -1759,9 +1796,9 @@ impl<'a> Printer<'a> {
     /// `inner` wrapped with them. Assumes `args_span.end` is one byte past the `)` —
     /// the `Slotted`/`Part`/`Identifier`/`SelectorList` convention, where `span` is
     /// the full `(...)` printer bound — so the trailing gap ends at `args_span.end - 1`,
-    /// the `)` position. `Nth` can't share this helper: its `span` is instead the
-    /// Svelte-matching public-AST node span (it ends *before* the `)`, and convert
-    /// reads it verbatim — see `convert_pseudo_class_args`), so it interleaves inline.
+    /// the `)` position. `Nth` can't share this helper: its `span` is the
+    /// parens' interior, ending *at* the `)` (the wire takes neither bound — see
+    /// `write_pseudo_args`), so it interleaves inline.
     ///
     /// Each side's comments are left out where a boundary claim has already printed that gap
     /// whole, in place (`claimed` is `(lead, tail)`).
@@ -1803,34 +1840,34 @@ impl<'a> Printer<'a> {
     /// `\41 x` as `Ax`, and `\a` as a raw line break. `run_span` bounds the run between the first and
     /// last name; leading/trailing comments sit outside it and are handled by the
     /// caller's `wrap_args_gap_comments`.
-    fn build_part_idents_doc(&self, ident_spans: &[Span], run_span: Span) -> DocId {
+    fn build_part_idents_doc(&self, names: &[ast::PartName], run_span: Span) -> DocId {
         let d = self.d();
         // ⚠️ The fast path must ask about the boundary run too, not comments alone: every
         // inter-ident gap is an `allow_comment_or_whitespace` juncture the parser steps a run
         // at (`::part(a <NBSP>b)`), and `join(" ")` regenerates the gap from nothing. This
         // rebuild is the only thing that can carry those characters, so a comment-keyed gate
         // in front of it deletes them — which it did, on input canonical accepts.
-        if ident_spans.len() == 1 {
-            return d.source_span(ident_spans[0], self.source);
+        if let [name] = names {
+            return self.leaf_span_doc(name.span);
         }
         if !self.has_comments_to_emit_between(run_span.start, run_span.end)
             && !self.gap_may_hold_boundary_ws(run_span.start, run_span.end)
         {
-            return d.concat_iter(ident_spans.iter().enumerate().flat_map(|(i, &span)| {
+            return d.concat_iter(names.iter().enumerate().flat_map(|(i, name)| {
                 let sep = (i > 0).then(|| d.text(" "));
                 sep.into_iter()
-                    .chain(std::iter::once(d.source_span(span, self.source)))
+                    .chain(std::iter::once(self.leaf_span_doc(name.span)))
             }));
         }
         let mut parts = DocBuf::new();
-        for (i, &ident) in ident_spans.iter().enumerate() {
+        for (i, name) in names.iter().enumerate() {
             if i > 0 {
                 parts.push(d.text(" "));
                 // A gap holding a member is printed whole, its comments in place among the
                 // members, with the author's separation kept against the name that follows;
                 // a member-free gap keeps the comment spelling. Never parked against the
                 // PREVIOUS name, where it would glue and read as one longer identifier.
-                let (from, to) = (ident_spans[i - 1].end, ident_spans[i].start);
+                let (from, to) = (names[i - 1].span.end, name.span.start);
                 let kept = self.spell_gap_items(from, to, Edge::Flush, Edge::Presence);
                 if kept.is_empty() {
                     let gap = self.comment_blocks_in_range(from, to);
@@ -1842,7 +1879,7 @@ impl<'a> Printer<'a> {
                     parts.push(d.text_pooled(&kept));
                 }
             }
-            parts.push(d.source_span(ident, self.source));
+            parts.push(self.leaf_span_doc(name.span));
         }
         d.concat(&parts)
     }
@@ -2263,6 +2300,17 @@ mod tests {
             }
         }
         assert!(graded > 60_000, "{graded}");
+    }
+
+    /// `::part()`'s comment-bearing builder respaces a name's hex-escape terminator as its
+    /// comment-free one does. Here rather than in a fixture: `parseCss` rejects a comment in a
+    /// selector.
+    #[test]
+    fn a_commented_part_list_respaces_its_names_terminators() {
+        assert_eq!(
+            crate::format("::part(a\\31\nb /* c */ d\\32\te) {\n}\n").expect("parses"),
+            "::part(a\\31 b /* c */ d\\32 e) {\n}\n"
+        );
     }
 
     /// Preserved consecutive combinators produce empty-compound `RelativeSelector`s, which

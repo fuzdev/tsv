@@ -52,6 +52,13 @@
 /// swap_quote_escaping_into(input, '\'', '"', &mut result);
 /// assert_eq!(result, r#"has \"double\" quotes"#);  // " → \" (escaped for new quotes)
 /// ```
+#[expect(
+    clippy::inline_always,
+    reason = "inlined into `format_string_literal`, whose codegen on the TypeScript \
+              printer's path moves when LLVM outlines it for a second caller; the \
+              appending form takes `swap_quote_escaping_outlined`"
+)]
+#[inline(always)]
 pub(crate) fn swap_quote_escaping_into(
     content: &str,
     old_quote: char,
@@ -97,6 +104,18 @@ pub(crate) fn swap_quote_escaping_into(
         }
     }
     out.push_str(&content[run_start..]);
+}
+
+/// [`swap_quote_escaping_into`] as one out-of-line copy, for `format_string_literal_into`:
+/// the swap is its rare arm, which outlined keeps its common path's frame small.
+#[inline(never)]
+pub(crate) fn swap_quote_escaping_outlined(
+    content: &str,
+    old_quote: char,
+    new_quote: char,
+    out: &mut String,
+) {
+    swap_quote_escaping_into(content, old_quote, new_quote, out);
 }
 
 #[cfg(test)]

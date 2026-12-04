@@ -13,7 +13,8 @@
 //! a `&&Expression` (the address of the reference, not the row — what a `match` on a
 //! `&&Expression` binds) and an id slot (the address of the id inside its row, not of the
 //! row it names). What the bound cannot see — a stack copy of a keyed type — is the
-//! store-range guard's: in debug builds, [`NodeAddr::of`] asserts the address lies in a
+//! store-range guard's: in debug builds and under the `_internal_store_check` feature (so
+//! the `--profile corpus` audits run it too), [`NodeAddr::of`] asserts the address lies in a
 //! store row (`AstStores::holds_address`). The pattern is the experimental typechecker's
 //! address map's, sealed per crate, since a seal can only be implemented where it lives.
 
@@ -61,8 +62,9 @@ impl NodeAddr {
     /// `unsafe_code = "forbid"` holds).
     ///
     /// `T: Keyed` is the type-level half of the keying rule; the store-range guard is the
-    /// runtime half (debug builds): `node` must lie in a row of the stores `view` reads — a
-    /// reference an accessor returned, or a field of it — never a copy on the stack.
+    /// runtime half (debug builds and `_internal_store_check`): `node` must lie in a row of
+    /// the stores `view` reads — a reference an accessor returned, or a field of it — never a
+    /// copy on the stack.
     ///
     /// The guard is compiled out with `#[cfg]` rather than `debug_assert!`: the dead branch a
     /// release `debug_assert!` leaves in the MIR moved the shipped printer's inlining, and this
@@ -70,12 +72,12 @@ impl NodeAddr {
     #[inline]
     pub(super) fn of<T: Keyed>(view: AstView<'_>, node: &T) -> Self {
         let address = std::ptr::from_ref(node) as usize;
-        #[cfg(debug_assertions)]
+        #[cfg(any(debug_assertions, feature = "_internal_store_check"))]
         assert!(
             view.stores().holds_address(address),
             "{address:#x} lies in no store row: a copied AST node was keyed by address"
         );
-        #[cfg(not(debug_assertions))]
+        #[cfg(not(any(debug_assertions, feature = "_internal_store_check")))]
         let _ = view;
         Self(address)
     }

@@ -12,7 +12,7 @@ wide for one line, so the parent lays out block-style and the body drops.
 - `prettier_variant_hug.svelte` — prettier's form of the compact authoring: the parent's
   delimiters dangle (`<Comp⏎\t>…</Comp⏎>`) and the block stays inline past print width.
   Prettier-stable; tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never wraps a
+- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never width-wraps a
   block head, so it rejoins each wrapped head onto one line — past print width, except
   after the component, where it breaks the component's `/>` onto the head's line instead.
 

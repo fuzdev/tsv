@@ -24,9 +24,9 @@ use crate::printer::comments::{ValueGap, left_spine_shell_is_comment_free};
 use crate::printer::conditional_should_break_after_op;
 use crate::printer::expressions::functions::HeadForcedChainLead;
 use crate::printer::expressions::literals::format_string_literal_from_ast;
-use crate::printer::is_string_literal;
 use crate::printer::types::helpers::unwrap_parenthesized;
 use crate::printer::{AssumedBreak, Printer};
+use crate::printer::{is_multiline_string_literal, is_string_literal};
 use tsv_lang::PRINT_WIDTH;
 use tsv_lang::Span;
 use tsv_lang::doc::after_operator::{
@@ -472,7 +472,7 @@ fn is_call_with_complex_type_arguments(call: &ast::CallExpression, printer: &Pri
     // force-broke, so the `=` broke *and* the `<…>` opened — two breaks where prettier
     // takes one, and a second fixed point (prettier's form was not tsv-stable).
     if printer.has_comments_on_page_between(type_args.span.start, type_args.span.end)
-        && type_args.span.extract(printer.source).contains('\n')
+        && type_args.span.text(printer.source).contains('\n')
     {
         return true;
     }
@@ -493,7 +493,7 @@ fn is_call_with_complex_type_arguments(call: &ast::CallExpression, printer: &Pri
     // comment reaches this build: a `<…>` with a comment on page and a newline returned
     // through the comment leg above, and one with no newline stops at the cheap gate.
     listed
-        || (type_args.span.extract(printer.source).contains('\n')
+        || (type_args.span.text(printer.source).contains('\n')
             && printer
                 .d()
                 .will_break(printer.build_type_parameter_instantiation_doc(type_args)))
@@ -839,24 +839,24 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
 
     match &expr.kind {
         // Prettier: node.type === "Identifier" && node.name.length <= threshold
-        ExpressionKind::Identifier(id) => id.span.extract(source).len() <= threshold,
+        ExpressionKind::Identifier(id) => id.span.text(source).len() <= threshold,
 
         // Prettier: isSignedNumericLiteral(node) && !hasComment(node.argument)
-        // + general UnaryExpression recursion (line 471-472)
+        // + general UnaryExpression recursion
         // We combine both: recurse into all unary arguments.
         ExpressionKind::UnaryExpression(unary) => {
             is_short_arg(view, view.expr(unary.argument), source)
         }
 
-        // Prettier: regexpPattern.length <= threshold (line 456)
+        // Prettier: regexpPattern.length <= threshold
         ExpressionKind::RegexLiteral(regex) => regex.pattern(source).len() <= threshold,
 
-        // Prettier: printString(getRaw(node), options).length <= threshold (line 460)
+        // Prettier: printString(getRaw(node), options).length <= threshold
         ExpressionKind::Literal(lit) if matches!(lit.value, ast::LiteralValue::String { .. }) => {
             format_string_literal_from_ast(lit, source).len() <= threshold
         }
 
-        // Prettier: node.quasis[0].value.raw.length <= threshold && !includes("\n") (line 464-468)
+        // Prettier: node.quasis[0].value.raw.length <= threshold && !includes("\n")
         ExpressionKind::TemplateLiteral(template) => {
             template.expressions.is_empty()
                 && view
@@ -866,15 +866,15 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
                 && !crate::printer::template_literal_has_newlines(view, template)
         }
 
-        // Prettier: CallExpression with 0 args + Identifier callee (line 475-481)
+        // Prettier: CallExpression with 0 args + Identifier callee
         // callee.name.length <= threshold - 2 (accounts for "()")
         ExpressionKind::CallExpression(call) => {
             call.arguments.is_empty()
                 && matches!(&view.expr(call.callee).kind, ExpressionKind::Identifier(id)
-                    if id.span.extract(source).len() <= threshold.saturating_sub(2))
+                    if id.span.text(source).len() <= threshold.saturating_sub(2))
         }
 
-        // Prettier: isLiteral(node) — numbers, booleans, null, bigint (line 483)
+        // Prettier: isLiteral(node) — numbers, booleans, null, bigint
         ExpressionKind::Literal(_) => true,
 
         // this / super — trivially short
@@ -885,19 +885,14 @@ fn is_short_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
 }
 
 /// Whether a poorly-breakable chain carries a string argument whose **literal text spans
-/// lines** — a line continuation (`'a\`⏎`b'`) or a raw `LineTerminator` (invalid JS that
-/// tsv currently over-accepts; `docs/checklist_typescript.md` §Known over-acceptance).
+/// lines** — a line continuation (`'a\`⏎`b'`).
 ///
-/// Either way the string force-breaks the RHS doc (`will_break`) at a **leaf** — its own
+/// The string force-breaks the RHS doc (`will_break`) at a **leaf** — its own
 /// mandatory newline — not at a chain break point, so it does not invalidate the
-/// `is_poorly_breakable_chain` claim. For the continuation spelling prettier agrees
-/// (its `isLoneShortArgument` string arm does not exclude newlines, unlike the template
-/// arm), keeps the chain poorly-breakable, and breaks after the operator; on the raw
-/// spelling prettier has no verdict — its parser rejects the input — so the exemption
-/// merely keeps the assert sound over tsv's actual accept surface. This is an exemption
-/// for the `is_poorly_breakable_chain` debug_assert below, and deliberately NOT the shared
-/// `is_multiline_string_literal` (a *layout* predicate, continuation-only — widening that
-/// one would change fluid-layout behavior for the over-accepted raw form).
+/// `is_poorly_breakable_chain` claim. Prettier agrees (its `isLoneShortArgument` string
+/// arm does not exclude newlines, unlike the template arm), keeps the chain
+/// poorly-breakable, and breaks after the operator. This is an exemption for the
+/// `is_poorly_breakable_chain` debug_assert below.
 fn chain_has_multiline_string_arg(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
     let mut expr = expr;
     loop {
@@ -919,18 +914,14 @@ fn chain_has_multiline_string_arg(view: AstView<'_>, expr: &Expression, source: 
     }
 }
 
-/// Whether an argument is a string literal whose raw span contains a newline —
+/// Whether an argument is a string literal spanning lines ([`is_multiline_string_literal`]),
 /// unwrapping unary operators like `is_short_arg` does.
 fn arg_is_multiline_string(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
     match &expr.kind {
         ExpressionKind::UnaryExpression(unary) => {
             arg_is_multiline_string(view, view.expr(unary.argument), source)
         }
-        ExpressionKind::Literal(lit) if matches!(lit.value, ast::LiteralValue::String { .. }) => {
-            let raw = lit.span.extract(source);
-            raw.contains('\n') || raw.contains('\r')
-        }
-        _ => false,
+        _ => is_multiline_string_literal(expr, source),
     }
 }
 

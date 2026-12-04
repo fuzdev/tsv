@@ -122,17 +122,11 @@ pub(super) fn write_new_expression(
     close_node(w, "NewExpression", span, ctx);
 }
 
-/// The flags a `CallExpression`'s callee is written with: the chain verdict it inherits,
-/// and `force_optional` for acorn-typescript's `?.<T>(...)` path, which marks the callee
-/// node itself optional; the decorator spine strip walks call → callee.
-pub(super) fn call_callee_flags(
-    call: &ast::CallExpression,
-    callee_chain: ChainState,
-    strip_optional: bool,
-) -> ExprFlags {
+/// The flags a `CallExpression`'s callee is written with: the chain verdict it inherits;
+/// the decorator spine strip walks call → callee.
+pub(super) fn call_callee_flags(callee_chain: ChainState, strip_optional: bool) -> ExprFlags {
     ExprFlags {
         chain: callee_chain,
-        force_optional: call.optional && call.type_args.is_some(),
         strip_optional,
     }
 }
@@ -141,16 +135,14 @@ pub(super) fn call_callee_flags(
 /// written — the expression writer's chain walk writes those down the spine
 /// (`write_chain`). Field order: `callee`, `arguments`, `typeArguments?`, `optional?`.
 ///
-/// `force_optional` / `strip_optional` are this node's own `optional` overrides
-/// (see `ExprFlags`): strip omits `optional` entirely (decorator spine) and
-/// wins over force (`true`), which wins over the computed value.
+/// `strip_optional` is this node's own `optional` override (see `ExprFlags`): strip
+/// omits `optional` entirely (decorator spine) and wins over the computed value.
 pub(super) fn write_call_expression_tail(
     w: &mut Sink<'_>,
     call: &ast::CallExpression,
     span: Span,
     ctx: &Ctx<'_>,
     callee_chain: ChainState,
-    force_optional: bool,
     strip_optional: bool,
 ) {
     keyed!(w, "CallExpression", ",\"arguments\":");
@@ -165,8 +157,6 @@ pub(super) fn write_call_expression_tail(
     write_type_arguments_field::<{ at!("CallExpression") }>(w, call.type_arguments(ctx.view), ctx);
     if strip_optional {
         // Omitted along an unparenthesized decorator's call/member spine.
-    } else if force_optional {
-        raw!(w, "CallExpression", ",\"optional\":true");
     } else {
         // acorn-typescript omits `optional` on a typeArguments call unless the
         // call is part of an optional chain; the chain test is the call's own
@@ -197,14 +187,13 @@ pub(super) fn write_call_expression_tail(
 
 /// Emits the rest of a `MemberExpression` node (chain-aware) once its header and object
 /// are written, as [`write_call_expression_tail`] does a call's. Field order: `object`,
-/// `property`, `computed`, `optional?`. Same strip/force precedence as a call's; the strip
+/// `property`, `computed`, `optional?`. Same strip precedence as a call's; the strip
 /// walks member → object (its object's flags are the chain walk's).
 pub(super) fn write_member_expression_tail(
     w: &mut Sink<'_>,
     member: &ast::MemberExpression,
     span: Span,
     ctx: &Ctx<'_>,
-    force_optional: bool,
     strip_optional: bool,
 ) {
     keyed!(w, "MemberExpression", ",\"property\":");
@@ -221,7 +210,7 @@ pub(super) fn write_member_expression_tail(
             ",\"computed\":true",
             ",\"computed\":false"
         );
-    } else if force_optional || member.optional {
+    } else if member.optional {
         pick!(
             w,
             "MemberExpression",

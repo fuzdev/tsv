@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment inside a member or a `!` printed over a call whose sole argument is a multiline
 //! template on the `(` line — the shape prettier prints as the object whole, then the lookup —
 //! prints exactly once, in a single-pass fixed point. The layout of these lines is not prettier's

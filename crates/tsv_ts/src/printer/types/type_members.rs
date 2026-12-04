@@ -34,7 +34,7 @@ impl<'a> Printer<'a> {
     /// for the type-element joiner to emit **after** its `;`, matching prettier
     /// (the member doc doesn't own the `;`). `deferred` is empty on the common
     /// no-comment path.
-    pub(crate) fn build_property_signature_member_doc(
+    fn build_property_signature_member_doc(
         &self,
         prop: &ast::TSPropertySignature,
         deferred: &mut DocBuf,
@@ -293,7 +293,7 @@ impl<'a> Printer<'a> {
     /// Build a `TSCallSignature` member (`<T>`? `(params)` `: Ret`?) **without**
     /// the trailing `;` — shared by the type-literal and interface type-element
     /// printers (the interface caller appends `;`).
-    pub(crate) fn build_call_signature_member_doc(
+    fn build_call_signature_member_doc(
         &self,
         call: &ast::TSCallSignatureDeclaration,
         deferred: &mut DocBuf,
@@ -311,7 +311,7 @@ impl<'a> Printer<'a> {
     /// Build a `TSConstructSignature` member (`new` `<T>`? `(params)` `: Ret`?)
     /// **without** the trailing `;` — shared by the type-literal and interface
     /// type-element printers (the interface caller appends `;`).
-    pub(crate) fn build_construct_signature_member_doc(
+    fn build_construct_signature_member_doc(
         &self,
         ctor: &ast::TSConstructSignatureDeclaration,
         deferred: &mut DocBuf,

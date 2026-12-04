@@ -1,6 +1,6 @@
 // Shared class-printer helpers used by both the class-declaration printer
 // (`statements/class.rs`) and the class-expression printer
-// (`expressions/functions.rs`).
+// (`expressions/functions/`).
 //
 // Class declarations and expressions share their entire heritage layout:
 // position computation, `extends`/`implements` rendering, the group-mode
@@ -274,7 +274,7 @@ impl<'a> Printer<'a> {
     ///
     /// Comment-based group mode is OR'd in by each caller using the already
     /// computed position data (avoids duplicate binary searches).
-    pub(in crate::printer) fn should_class_group_mode(
+    fn should_class_group_mode(
         &self,
         super_class: Option<&ast::Expression>,
         super_type_parameters: Option<&ast::TSTypeParameterInstantiation>,

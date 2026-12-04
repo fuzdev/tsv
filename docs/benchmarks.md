@@ -144,8 +144,8 @@ Things the published numbers measure that aren't quite what they look like.
   cost-benefit inliner off, and gated byte-identical to a plain build
   (`scripts/pgo/pgo.ts`). Native-only — the WASM packages are not. **Every
   native tsv row in the report measures a profile-guided build** — the FFI row
-  under Deno and the N-API rows under Node and Bun, `+locations` and `-internal`
-  included — under the same row names; there is no plain twin row. The policy:
+  under Deno and the N-API rows under Node and Bun, `+locations` included (and
+  `-internal`, Deno's alone) — under the same row names; there is no plain twin row. The policy:
   **(1) measure what ships** — the N-API rows load the addon the shipped
   pipeline builds (`npm run build:bench:pgo` runs that pipeline, every gate but
   the depth one). The C FFI ships in no package, so its library is profile-guided
@@ -280,7 +280,10 @@ Things the published numbers measure that aren't quite what they look like.
   the call a consumer makes (`parse_<lang>(source)`, `parse_<lang>(source,
   {locations: true})`, `format_<lang>(source)`) and pays its own front door, as
   every third-party row pays its package's. The `-internal` rows stay on the raw
-  export: bench-only, published by no package, behind no facade. The bench builds those
+  export: bench-only, published by no package, behind no facade. The native one is
+  Deno's alone: the C FFI compiles `parse_internal_*`, while the N-API addon the
+  Node and Bun rows time is the shipped one, built without `tsv_napi`'s `bench`
+  feature, so those runtimes report `tsv-wasm-internal` and no `tsv-internal`. The bench builds those
   tables by hand, so each binding's init asks, untimed, that the row's parse runs through
   the tape export — and, over the C FFI, which also emits the JSON wire, that it returns the
   tree `JSON.parse` makes of that wire, key order included (`lib/tape_probe.ts`); a wiring
@@ -290,8 +293,8 @@ Things the published numbers measure that aren't quite what they look like.
   imported from the source tree — the files the packages stage verbatim, not a
   staged copy. The WASM rows run it over the runtime's own wasm-bindgen target
   (`deno` / `nodejs`) where `@fuzdev/tsv-wasm` ships the `web` target's glue: the
-  same engine and the same facade, and the package's bundle curates out the
-  `parse_internal_*` the `-internal` row needs. And under Deno the native row is
+  same engine and the same facade, and the bench's build adds the `bench` feature's
+  `parse_internal_*`, which the `-internal` row needs and no package compiles. And under Deno the native row is
   the C FFI, which no package ships, so the facade over it is the one tsv would
   publish — taken so `tsv` means the published API over the runtime's native
   binding under all three runtimes.
@@ -310,7 +313,8 @@ Things the published numbers measure that aren't quite what they look like.
   row under Bun, the one place the target's glue shows.
 - **`tsv-wasm` is measured on the full build.** The WASM bench loads
   `pkg/all/deno` (`pkg/all/nodejs` under Node/Bun; the default both-features build, ~2.7 MB — the
-  engine `@fuzdev/tsv-wasm` ships, behind that target's glue) for _both_ parse and format, while subset consumers
+  engine `@fuzdev/tsv-wasm` ships, behind that target's glue, plus the `bench` feature's
+  `parse_internal_*` exports, which the package does not compile) for _both_ parse and format, while subset consumers
   ship the smaller `@fuzdev/tsv-format-wasm` (~2.5 MB, no convert layer) or
   `@fuzdev/tsv-parse-wasm` (~1.0 MB, no printers). Same story natively: the perf
   row loads the full profile-guided `libtsv_ffi` (the profile-guided N-API addon under Node/Bun), while the Binary Sizes table also lists the
@@ -597,18 +601,17 @@ Things the published numbers measure that aren't quite what they look like.
 - **The `yuku-parser` rows need two corrections to be honest, and both are
   load-bearing.** yuku is payload-matched to oxc (span-only AST, same padding
   fields), so read it against `oxc-parser` / `tsv`. **Both halves of
-  that are measured, not inferred**: on a 15.7 KB TS
-  file the forced tree is 1,318 plain objects at depth 24 with **zero accessor
-  properties** anywhere — so nothing stays lazy behind `.program`, and a deep walk
-  afterwards adds no measurable time (a lazily-decoded tree would pay exactly
-  there) — and `JSON.stringify` of it is **128,567 chars against oxc's 128,570**,
-  a payload ratio of 1.000. Its JS API carries two traps `lib/yuku.ts`
+  that are measured, not inferred**: on a real TS file the forced tree is plain
+  objects with **zero accessor properties** anywhere — so nothing stays lazy behind
+  `.program`, and a deep walk afterwards adds no measurable time (a lazily-decoded
+  tree would pay exactly there) — and `JSON.stringify` of it matches oxc's length to
+  within a few characters. Its JS API carries two traps `lib/yuku.ts`
   `parse_yuku` defuses, reached by BOTH rows since one `YukuImplementation` drives
   both cores:
   - **`parse()` is LAZY.** It returns memoized getters over the binary buffer the
     Zig side produced; the JS AST decodes only when `.program` is read. Forcing it
-    costs **1.69x** (native) / **1.91x** (wasm) in the harness path — an unforced
-    row would publish that much more throughput for a tree nobody built, and
+    is a large share of the row's time in the harness path, on both cores — an
+    unforced row would publish that much more throughput for a tree nobody built, and
     wouldn't be measuring the deliverable `oxc-parser` and `tsv` produce. The
     wrapper returns `result.program`; never "simplify" that to `return result`.
   - **The parser is ERROR-TOLERANT — it never throws.** An invalid file yields an
@@ -628,7 +631,7 @@ Things the published numbers measure that aren't quite what they look like.
   — neither oxc's `.program` nor tsv's wire AST carries comments), and
   `preserveParens: true`. That last is yuku's *and* oxc's default while acorn — and
   so tsv — effectively parses with it off; measured on this corpus it is
-  immaterial (7–14 extra nodes out of ~5,600, inside the noise floor), so it is
+  immaterial (a handful of extra nodes per file, inside the noise floor), so it is
   pinned to oxc's value to keep the two span-only rows like-for-like rather than
   re-baselining oxc's committed numbers over a rounding error. Because the module
   is consumed through a cast, `init()` **asserts the pins actually land** — a
@@ -1061,7 +1064,9 @@ with nothing else wrong.
   larger); each size row says which it is (`binary_sizes[].build`). `tsv (napi)` is the
   Node/Bun native path, the profile-guided addon from `.pgo/bench/`, built with the `napi`
   profile (`release` + `panic = "unwind"`, the shipped panic contract), so its size carries
-  unwind tables the abort-profile FFI rows don't.
+  unwind tables the abort-profile FFI rows don't. The `tsv-wasm` row measures the bench's
+  `pkg/all/deno`: the engine `@fuzdev/tsv-wasm` ships plus the `bench` feature's
+  `parse_internal_*`, a KB or two over the package's own `.wasm`.
   Native-kind labels name the binding (`ffi`/`napi`), not just "native". `npm run
   bench` builds all of them; subset rows are omitted if those builds haven't run.
 - **prettier + the canonical parsers**: three `js bundle` rows, the one family that is
@@ -1093,11 +1098,14 @@ with nothing else wrong.
   size-compares against the format-only tsv builds.
 - **oxc-parser**: N-API binding + WASM (`binding-wasm32-wasi`).
 - **oxfmt**: N-API binding (no WASM variant).
-- **yuku-parser**: N-API binding + WASM, both parse-only artifacts — pair each
-  against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against a
-  bundle carrying the printers it would size a scope difference and read as an
+- **yuku-parser**: N-API binding + WASM, parse-only in scope (no formatter) — pair
+  each against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against
+  a bundle carrying the printers it would size a scope difference and read as an
   engine one. As for `oxc-parser` and `dprint`, that pairing is the reader's to
-  make: the emitted `vs tsv` ratio anchors every row on the full build.
+  make: the emitted `vs tsv` ratio anchors every row on the full build. ⚠ Neither
+  artifact is a parse-only *build*: both are yuku's shared core, which also carries
+  the analyzer its sibling packages run on, so even that pairing leaves a wider
+  scope on yuku's side.
 - **malva**: WASM (`dprint-plugin-malva`'s `plugin.wasm` — the package ships only
   `*.wasm`, with no JS entry and so no `getPath()` helper like `@dprint/typescript`
   has). CSS-only scope, and tsv has no CSS-only build, so pair it against

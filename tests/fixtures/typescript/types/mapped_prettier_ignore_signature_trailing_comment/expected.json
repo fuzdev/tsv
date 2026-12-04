@@ -1,0 +1,1076 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1227,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a comment on its own line after the frozen member keeps that line, as it does after a",
+			"start": 20,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " formatted one",
+			"start": 110,
+			"end": 126
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 141,
+			"end": 159
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 189,
+			"end": 194
+		},
+		{
+			"type": "Line",
+			"value": " and the author's blank line above it",
+			"start": 201,
+			"end": 240
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 255,
+			"end": 273
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 304,
+			"end": 309
+		},
+		{
+			"type": "Line",
+			"value": " a block answers the same way",
+			"start": 316,
+			"end": 347
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 362,
+			"end": 380
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 410,
+			"end": 418
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 437,
+			"end": 458
+		},
+		{
+			"type": "Block",
+			"value": " c4\nc5 ",
+			"start": 489,
+			"end": 500
+		},
+		{
+			"type": "Line",
+			"value": " a run keeps its lines and its blanks",
+			"start": 507,
+			"end": 546
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 561,
+			"end": 579
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 608,
+			"end": 613
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 617,
+			"end": 622
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 625,
+			"end": 630
+		},
+		{
+			"type": "Block",
+			"value": " c9 ",
+			"start": 634,
+			"end": 642
+		},
+		{
+			"type": "Block",
+			"value": " c10 ",
+			"start": 643,
+			"end": 652
+		},
+		{
+			"type": "Line",
+			"value": " a multi-line member",
+			"start": 659,
+			"end": 681
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 696,
+			"end": 714
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 754,
+			"end": 760
+		},
+		{
+			"type": "Line",
+			"value": " controls: a comment on the member's line trails it",
+			"start": 767,
+			"end": 820
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 835,
+			"end": 853
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 881,
+			"end": 887
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 906,
+			"end": 924
+		},
+		{
+			"type": "Block",
+			"value": " c13 ",
+			"start": 951,
+			"end": 960
+		},
+		{
+			"type": "Line",
+			"value": " controls: the frozen member of a type literal, an interface and a class",
+			"start": 968,
+			"end": 1042
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1057,
+			"end": 1075
+		},
+		{
+			"type": "Line",
+			"value": " c14",
+			"start": 1089,
+			"end": 1095
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1117,
+			"end": 1135
+		},
+		{
+			"type": "Block",
+			"value": " c15 ",
+			"start": 1149,
+			"end": 1158
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1175,
+			"end": 1193
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 1207,
+			"end": 1213
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1226,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1217,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 128,
+					"end": 198,
+					"id": {
+						"type": "Identifier",
+						"start": 133,
+						"end": 134,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 137,
+						"end": 197,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 163,
+							"end": 179,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 172,
+								"end": 179,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 178,
+									"end": 179,
+									"typeName": {
+										"type": "Identifier",
+										"start": 178,
+										"end": 179,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 141,
+									"end": 159
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 184,
+							"end": 185,
+							"typeName": {
+								"type": "Identifier",
+								"start": 184,
+								"end": 185,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment on its own line after the frozen member keeps that line, as it does after a",
+							"start": 20,
+							"end": 108
+						},
+						{
+							"type": "Line",
+							"value": " formatted one",
+							"start": 110,
+							"end": 126
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 242,
+					"end": 313,
+					"id": {
+						"type": "Identifier",
+						"start": 247,
+						"end": 248,
+						"name": "B"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 251,
+						"end": 312,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 277,
+							"end": 293,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 286,
+								"end": 293,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 292,
+									"end": 293,
+									"typeName": {
+										"type": "Identifier",
+										"start": 292,
+										"end": 293,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 255,
+									"end": 273
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 298,
+							"end": 299,
+							"typeName": {
+								"type": "Identifier",
+								"start": 298,
+								"end": 299,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 189,
+							"end": 194
+						},
+						{
+							"type": "Line",
+							"value": " and the author's blank line above it",
+							"start": 201,
+							"end": 240
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 349,
+					"end": 422,
+					"id": {
+						"type": "Identifier",
+						"start": 354,
+						"end": 355,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 358,
+						"end": 421,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 384,
+							"end": 400,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 393,
+								"end": 400,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 399,
+									"end": 400,
+									"typeName": {
+										"type": "Identifier",
+										"start": 399,
+										"end": 400,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 362,
+									"end": 380
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 405,
+							"end": 406,
+							"typeName": {
+								"type": "Identifier",
+								"start": 405,
+								"end": 406,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 304,
+							"end": 309
+						},
+						{
+							"type": "Line",
+							"value": " a block answers the same way",
+							"start": 316,
+							"end": 347
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 424,
+					"end": 504,
+					"id": {
+						"type": "Identifier",
+						"start": 429,
+						"end": 430,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 433,
+						"end": 503,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 462,
+							"end": 478,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 471,
+								"end": 478,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 477,
+									"end": 478,
+									"typeName": {
+										"type": "Identifier",
+										"start": 477,
+										"end": 478,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 437,
+									"end": 458
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 483,
+							"end": 484,
+							"typeName": {
+								"type": "Identifier",
+								"start": 483,
+								"end": 484,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c3 ",
+							"start": 410,
+							"end": 418
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 548,
+					"end": 656,
+					"id": {
+						"type": "Identifier",
+						"start": 553,
+						"end": 554,
+						"name": "E"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 557,
+						"end": 655,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 583,
+							"end": 599,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 592,
+								"end": 599,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 598,
+									"end": 599,
+									"typeName": {
+										"type": "Identifier",
+										"start": 598,
+										"end": 599,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 561,
+									"end": 579
+								}
+							]
+						},
+						"nameType": null,
+						"optional": true,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 605,
+							"end": 606,
+							"typeName": {
+								"type": "Identifier",
+								"start": 605,
+								"end": 606,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c4\nc5 ",
+							"start": 489,
+							"end": 500
+						},
+						{
+							"type": "Line",
+							"value": " a run keeps its lines and its blanks",
+							"start": 507,
+							"end": 546
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 683,
+					"end": 764,
+					"id": {
+						"type": "Identifier",
+						"start": 688,
+						"end": 689,
+						"name": "F"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 692,
+						"end": 763,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 718,
+							"end": 730,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 723,
+								"end": 730,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 729,
+									"end": 730,
+									"typeName": {
+										"type": "Identifier",
+										"start": 729,
+										"end": 730,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 696,
+									"end": 714
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeLiteral",
+							"start": 733,
+							"end": 749,
+							"members": [
+								{
+									"type": "TSPropertySignature",
+									"start": 738,
+									"end": 745,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 738,
+										"end": 739,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 739,
+										"end": 744,
+										"typeAnnotation": {
+											"type": "TSLiteralType",
+											"start": 743,
+											"end": 744,
+											"literal": {
+												"type": "Literal",
+												"start": 743,
+												"end": 744,
+												"value": 1,
+												"raw": "1"
+											}
+										}
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c6",
+							"start": 608,
+							"end": 613
+						},
+						{
+							"type": "Line",
+							"value": " c7",
+							"start": 617,
+							"end": 622
+						},
+						{
+							"type": "Line",
+							"value": " c8",
+							"start": 625,
+							"end": 630
+						},
+						{
+							"type": "Block",
+							"value": " c9 ",
+							"start": 634,
+							"end": 642
+						},
+						{
+							"type": "Block",
+							"value": " c10 ",
+							"start": 643,
+							"end": 652
+						},
+						{
+							"type": "Line",
+							"value": " a multi-line member",
+							"start": 659,
+							"end": 681
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 822,
+					"end": 891,
+					"id": {
+						"type": "Identifier",
+						"start": 827,
+						"end": 828,
+						"name": "G"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 831,
+						"end": 890,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 857,
+							"end": 873,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 866,
+								"end": 873,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 872,
+									"end": 873,
+									"typeName": {
+										"type": "Identifier",
+										"start": 872,
+										"end": 873,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 835,
+									"end": 853
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 878,
+							"end": 879,
+							"typeName": {
+								"type": "Identifier",
+								"start": 878,
+								"end": 879,
+								"name": "V"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c11",
+							"start": 754,
+							"end": 760
+						},
+						{
+							"type": "Line",
+							"value": " controls: a comment on the member's line trails it",
+							"start": 767,
+							"end": 820
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 893,
+					"end": 965,
+					"id": {
+						"type": "Identifier",
+						"start": 898,
+						"end": 899,
+						"name": "H"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 902,
+						"end": 964,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 928,
+							"end": 944,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeOperator",
+								"start": 937,
+								"end": 944,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 943,
+									"end": 944,
+									"typeName": {
+										"type": "Identifier",
+										"start": 943,
+										"end": 944,
+										"name": "T"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 906,
+									"end": 924
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 949,
+							"end": 950,
+							"typeName": {
+								"type": "Identifier",
+								"start": 949,
+								"end": 950,
+								"name": "V"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c13 ",
+									"start": 951,
+									"end": 960
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c12",
+							"start": 881,
+							"end": 887
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1044,
+					"end": 1099,
+					"id": {
+						"type": "Identifier",
+						"start": 1049,
+						"end": 1050,
+						"name": "I"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeLiteral",
+						"start": 1053,
+						"end": 1098,
+						"members": [
+							{
+								"type": "TSPropertySignature",
+								"start": 1078,
+								"end": 1085,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1078,
+									"end": 1079,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1079,
+									"end": 1084,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1083,
+										"end": 1084,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1083,
+											"end": 1084,
+											"name": "V"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 1057,
+										"end": 1075
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " controls: the frozen member of a type literal, an interface and a class",
+							"start": 968,
+							"end": 1042
+						}
+					]
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 1101,
+					"end": 1161,
+					"id": {
+						"type": "Identifier",
+						"start": 1111,
+						"end": 1112,
+						"name": "J"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 1113,
+						"end": 1161,
+						"body": [
+							{
+								"type": "TSPropertySignature",
+								"start": 1138,
+								"end": 1145,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1138,
+									"end": 1139,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1139,
+									"end": 1144,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1143,
+										"end": 1144,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1143,
+											"end": 1144,
+											"name": "V"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 1117,
+										"end": 1135
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c14",
+							"start": 1089,
+							"end": 1095
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 1163,
+					"end": 1216,
+					"id": {
+						"type": "Identifier",
+						"start": 1169,
+						"end": 1170,
+						"name": "K"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 1171,
+						"end": 1216,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 1196,
+								"end": 1203,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1196,
+									"end": 1197,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1197,
+									"end": 1202,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1201,
+										"end": 1202,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1201,
+											"end": 1202,
+											"name": "V"
+										}
+									}
+								},
+								"value": null,
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 1175,
+										"end": 1193
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c15 ",
+							"start": 1149,
+							"end": 1158
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c16",
+							"start": 1207,
+							"end": 1213
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

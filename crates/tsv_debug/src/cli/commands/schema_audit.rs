@@ -20,10 +20,10 @@
 //! every key is a field of it (`EXTRA`), in its field order (`ORDER`); every field the
 //! entry requires on this wire, in this document's dialect, is there and every one it rules out
 //! is not (`PRESENCE` — the dialect is vanilla acorn's in a Svelte component whose first
-//! `lang`-bearing script is not `lang="ts"`, as the writer decides it); every value is one of the
-//! field's kinds — a string, a number, a boolean, an object, a list of them, `null` only where
-//! the field is nullable (`VALUE`); a `loc` carries `character` only where its field says it
-//! may; a string keeps its class's promise where a position can tell (`STRING`,
+//! `lang`-bearing script is not `lang="ts"`, as Svelte's `this.ts` decides it); every value is
+//! one of the field's kinds — a string, a number, a boolean, an object, a list of them, `null`
+//! only where the field is nullable (`VALUE`); a `loc` carries `character` only where its field
+//! says it may; a string keeps its class's promise where a position can tell (`STRING`,
 //! `string_class_problem`). An object that resolves to no entry at all is `UNDECLARED`, and
 //! no object may repeat a key (`DUPLICATE`) — which a `JSON.parse` or a `Value` read collapses to its last
 //! occurrence, so this check lives here, streaming the bytes key by key.
@@ -45,7 +45,7 @@
 //! an array holding one, and the two attached-comment lists by name — must be the canonical
 //! parser's. The audit reads the oracle's own key sequences from the oracle files the fixture
 //! tree commits (`expected.json`, `expected_svelte.json`, each `expected_<stem>.json` pin; the
-//! `{"error": …}` marker skipped) and requires the table's order for the type to agree:
+//! `{"error": …}` marker skipped), read in tsv's module dialect (`oracle_dialect`), and requires the table's order for the type to agree:
 //! the "a before b" edges both contribute, over the keys either side holds child-bearing, must
 //! still sort (`CHILD-ORDER`). The fields the table marks `ts_only` — the keys Svelte's
 //! `remove_typescript_nodes` deletes before anything walks them — are exempt: their position is
@@ -302,11 +302,12 @@ struct Schema {
     interfaces: HashSet<String>,
 }
 
-/// The type names a TypeScript type expression mentions (quoted literals skipped), or `None`
-/// for an expression that admits anything (`unknown`).
+/// The type names a TypeScript type expression mentions (quoted literals and TypeScript's own
+/// names skipped), or `None` for an expression that admits anything (`unknown`).
 fn type_names(ts: &str) -> Option<Vec<&str>> {
+    // `Record` is TypeScript's: the regex literal's always-empty `value` is `Record<string, never>`
     const PRIMITIVES: &[&str] = &[
-        "null", "true", "false", "string", "number", "boolean", "never", "bigint",
+        "null", "true", "false", "string", "number", "boolean", "never", "bigint", "Record",
     ];
     let mut names = Vec::new();
     let mut quoted = false;
@@ -1034,8 +1035,9 @@ fn string_class_problem(
 
 /// Whether a Svelte document's wire is vanilla acorn's: its first top-level script (in source
 /// order) carrying a `lang` decides, and only `lang="ts"` is TypeScript, its RAW text (an entity
-/// spelling decodes to `ts` and still is not) — the writer's rule (`tsv_svelte`'s
-/// `component_is_typescript`), read back from the wire.
+/// spelling decodes to `ts` and still is not) — Svelte's own `this.ts` rule (its parser's choice
+/// of acorn vs acorn-typescript); the writer emits one module shape, so this decides only the
+/// TypeScript-only fields' `vanilla_acorn` claims.
 fn svelte_is_vanilla(root: &Node) -> bool {
     let mut scripts: Vec<&Node> = ["module", "instance"]
         .iter()
@@ -1270,8 +1272,11 @@ impl SchemaAuditCommand {
                     continue;
                 }
                 let relative = format!("{}/{name}", fixture.relative_path);
+                // Read in the module dialect tsv emits (`oracle_dialect`): the oracle's
+                // `arguments` is tsv's `options`, in its place.
                 let read = std::fs::read(&path)
                     .map_err(|e| e.to_string())
+                    .and_then(|bytes| crate::oracle_dialect::normalize_oracle_dialect_text(&bytes))
                     .and_then(|bytes| {
                         crate::json::from_slice::<Node>(&bytes).map_err(|e| e.to_string())
                     });
@@ -1532,15 +1537,12 @@ impl SchemaAuditCommand {
                     .cloned()
                     .collect()
             };
-            let theirs: Vec<(Vec<String>, &str)> = oracle
-                .sequences
-                .get(label)
-                .map(|s| {
+            let theirs: Vec<(Vec<String>, &str)> =
+                oracle.sequences.get(label).map_or_default(|s| {
                     s.iter()
                         .map(|(seq, file)| (cut(seq), file.as_str()))
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             if let Err(cycle) = total_order(theirs.iter().map(|(k, _)| k.as_slice())) {
                 oracle_multi += 1;
                 println!(

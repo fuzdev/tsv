@@ -31,8 +31,9 @@ mod selectors;
 pub(crate) mod value_normalization;
 mod values;
 
-use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssParsedRef, CssView};
+use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssView, ParsedCssRef};
 use crate::lexer::{Lexer, TokenKind};
+use std::borrow::Cow;
 use tsv_lang::{
     CommentFreeWindow, INDENT, OutputBuffer, Span, TAB_WIDTH, comments_to_emit_from,
     doc::{
@@ -111,7 +112,7 @@ impl<'a> Printer<'a> {
     /// 0 is a byte-order mark, and an island's content never sits there. `holds_boundary_ws` is
     /// [`source_holds_boundary_ws`] over that whole `source` — taken by the caller so a host
     /// with several islands scans once (`crate::__private::HostBoundaryScan`).
-    pub(crate) fn with_boundary_scan(
+    fn with_boundary_scan(
         arena: &'a DocArena,
         source: &'a str,
         comments: &'a [Comment],
@@ -236,16 +237,16 @@ impl<'a> Printer<'a> {
     /// [conformance_prettier_css.md](../../../../docs/conformance_prettier_css.md) §CSS:
     /// Comments and whitespace.
     ///
-    /// ⚠️ **The shared `line_breaks` table cannot answer this and is deliberately not asked.**
-    /// It counts terminators of the ECMAScript class anywhere in the gap, where this rule needs
-    /// the first two things the walk meets, so it accepts strictly more — and `{<LF>, <CR>,
+    /// ⚠️ **The shared line table (`line_table`) cannot answer this and is deliberately not
+    /// asked.** It counts terminators of the ECMAScript class anywhere in the gap, where this rule
+    /// needs the first two things the walk meets, so it accepts strictly more — and `{<LF>, <CR>,
     /// <CR><LF>}` is a subset of its class, so it can refuse nothing the walk accepts. Consulting
-    /// it as a pre-filter is therefore a `partition_point` — a branchless, and so serially
-    /// dependent, probe chain over a whole-file table — bought ahead of a walk that reads a
-    /// handful of bytes and rejects ~87% of the time on its own. The `debug_assert` is what keeps
-    /// the subset relation under test rather than merely asserted here. `is_same_line`
-    /// deliberately keeps the shared class: it decides whether a comment TRAILS a node, where the
-    /// wider reading is the conservative one (its own line) and nothing is regenerated beside it.
+    /// it as a pre-filter (`printing::has_blank_line_between_scan`, a bounded scan with the table
+    /// search as fallback) is therefore a second read of the gap bought ahead of a walk that reads
+    /// a handful of bytes and rejects most of the time on its own. The `debug_assert` is what keeps
+    /// the subset relation under test rather than merely asserted here. `is_same_line` deliberately
+    /// keeps the shared class: it decides whether a comment TRAILS a node, where the wider reading
+    /// is the conservative one (its own line) and nothing is regenerated beside it.
     pub(crate) fn has_blank_line_between(&self, prev_end: u32, curr_start: u32) -> bool {
         let blank = css_blank_line_between(self.source, prev_end, curr_start);
         debug_assert!(
@@ -292,7 +293,7 @@ impl<'a> Printer<'a> {
     /// value re-lex.
     #[inline(never)]
     fn has_value_comments_in_decl_scan(&self, decl: &CssDeclaration) -> bool {
-        let decl_source = decl.span.extract(self.source);
+        let decl_source = decl.span.text(self.source);
         let value_start = decl.colon_pos() + 1;
         let value_part = &decl_source[value_start..];
         // Fast path: no `/*` at all → no block comment possible.
@@ -349,7 +350,7 @@ impl<'a> Printer<'a> {
         if start >= span.end {
             return 0;
         }
-        let text = Span::new(start, span.end).extract(self.source);
+        let text = Span::new(start, span.end).text(self.source);
         let mut lexer = Lexer::at_offset(text, start as usize);
         let mut paren_depth: u32 = 0;
         let mut count = 0usize;
@@ -407,7 +408,7 @@ impl<'a> Printer<'a> {
     /// (`multi_comment_before_colon`). Spans rather than built text keeps this allocation-
     /// free, so the predicate path can ask the question as cheaply as the emit path.
     pub(crate) fn leading_value_comment_run(&self, value_span: Span) -> Option<(Span, u32)> {
-        let text = value_span.extract(self.source);
+        let text = value_span.text(self.source);
         let mut lexer = Lexer::at_offset(text, value_span.start as usize);
         let mut run_end = None;
         loop {
@@ -472,8 +473,42 @@ impl<'a> Printer<'a> {
         self.indent_level -= extra;
     }
 
+    /// A leaf printed from its own source bytes — a name, a selector — its hex-escape
+    /// terminators written as spaces ([`escapes::respace_hex_terminators`](crate::escapes::respace_hex_terminators)).
+    ///
+    /// The gate is the width measure the leaf takes anyway: a leaf it finds plain holds no
+    /// `\t` / `\n` for such a terminator to be.
+    #[inline(never)]
+    pub(crate) fn leaf_span_doc(&self, span: Span) -> DocId {
+        let (start, end) = (span.start_usize(), span.end_usize());
+        if printing::next_width_relevant_in(self.source.as_bytes(), start, end) == end {
+            self.d().source_span_plain(span)
+        } else {
+            self.respaced_leaf_doc(span)
+        }
+    }
+
+    /// [`Self::leaf_span_doc`] for a leaf whose width is not its byte length.
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn respaced_leaf_doc(&self, span: Span) -> DocId {
+        match crate::escapes::respace_hex_terminators(span.text(self.source)) {
+            Cow::Borrowed(_) => self.d().source_span(span, self.source),
+            Cow::Owned(text) => self.d().text_pooled(&text),
+        }
+    }
+
+    /// `separator` behind a token whose hex escape's terminator stands ahead of it: the
+    /// terminator's space, then the separator. A separator that breaks trims the space away,
+    /// and its newline is the terminator
+    /// ([`hex_terminator_then_gap`](crate::escapes::hex_terminator_then_gap)).
+    pub(crate) fn behind_hex_terminator(&self, separator: DocId) -> DocId {
+        let d = self.d();
+        d.concat(&[d.text(" "), separator])
+    }
+
     /// Remove trailing newline from buffer (for inline comment handling)
-    pub(crate) fn buffer_remove_trailing_newline(&mut self) {
+    fn buffer_remove_trailing_newline(&mut self) {
         self.buffer.pop_if_ends_with('\n');
     }
 
@@ -620,7 +655,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Print a list of CSS nodes (rules) with comments interspersed by position
-    pub(crate) fn print_css_nodes(&mut self, nodes: &[CssNode]) {
+    fn print_css_nodes(&mut self, nodes: &[CssNode]) {
         // Use comment index for efficient traversal (comments are sorted)
         let mut comment_idx = 0;
         let mut prev_end: u32 = 0;
@@ -882,7 +917,7 @@ impl<'a> Printer<'a> {
         #[cfg(feature = "_internal_comment_check")]
         tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
 
-        self.write(span.extract(self.source));
+        self.write(span.text(self.source));
     }
 
     pub(crate) fn print_css_comment(&mut self, comment: &Comment) {
@@ -955,7 +990,7 @@ impl<'a> Printer<'a> {
     /// If so, prints it inline and returns the number of comments consumed.
     ///
     /// This consolidates the repeated pattern across rules.rs and atrules.rs.
-    pub(crate) fn try_print_inline_comments(
+    fn try_print_inline_comments(
         &mut self,
         children: &[CssBlockChild],
         current_idx: usize,
@@ -983,7 +1018,7 @@ impl<'a> Printer<'a> {
     /// Like `try_print_inline_comments`, but a declaration ends with its own `\n`:
     /// pull that newline back before trailing the first same-line comment, then
     /// re-add it after. Delegates the per-comment loop so the two stay in lockstep.
-    pub(crate) fn try_print_inline_comments_after_decl(
+    fn try_print_inline_comments_after_decl(
         &mut self,
         children: &[CssBlockChild],
         current_idx: usize,
@@ -1017,7 +1052,7 @@ impl<'a> Printer<'a> {
     /// the reset into the helper means a caller cannot honor the flag without also
     /// clearing it — the failure mode that left the at-rule body loop ignoring the
     /// directive (it hardcoded `false`, skipping both honor and reset).
-    pub(crate) fn print_decl_with_inline_comments(
+    fn print_decl_with_inline_comments(
         &mut self,
         children: &[CssBlockChild],
         index: usize,
@@ -1129,11 +1164,7 @@ impl<'a> Printer<'a> {
 
     /// Check if there's a blank line before a block child, accounting for the
     /// previous sibling's trailing `;` (not included in declaration spans).
-    pub(crate) fn has_blank_line_before_child(
-        &self,
-        children: &[CssBlockChild],
-        index: usize,
-    ) -> bool {
+    fn has_blank_line_before_child(&self, children: &[CssBlockChild], index: usize) -> bool {
         let Some(prev) = children.get(index.wrapping_sub(1)) else {
             return false;
         };
@@ -1217,7 +1248,7 @@ fn css_terminator_len(gap: &[u8], i: usize) -> Option<usize> {
 /// instead of a silent, unregistered emit. A declaration's *value* comments are never lexed
 /// as `Comment`s, so they stay out of scope by construction.
 #[cfg(feature = "_internal_comment_check")]
-fn register_stylesheet_comments(parsed: CssParsedRef<'_>, source: &str) {
+fn register_stylesheet_comments(parsed: ParsedCssRef<'_>, source: &str) {
     let stylesheet = parsed.stylesheet;
     tsv_lang::comment_ledger::register_parsed(source, &stylesheet.comments);
     let mut block_comment_spans = Vec::new();
@@ -1288,13 +1319,13 @@ fn collect_block_child_comment_spans(
 
 /// Format CSS stylesheet to a string
 /// Requires source for blank line preservation and raw value extraction
-pub(crate) fn format_css(parsed: CssParsedRef<'_>, source: &str) -> String {
+pub(crate) fn format_css(parsed: ParsedCssRef<'_>, source: &str) -> String {
     let arena = DocArena::for_source(source);
     format_css_in(parsed, source, &arena)
 }
 
 /// Format a CSS stylesheet into a caller-provided doc arena (the reuse path).
-pub(crate) fn format_css_in(parsed: CssParsedRef<'_>, source: &str, arena: &DocArena) -> String {
+pub(crate) fn format_css_in(parsed: ParsedCssRef<'_>, source: &str, arena: &DocArena) -> String {
     // The document's line verdict, over the arena-parked table (one warm table across a
     // multi-file driver's files instead of a fresh Vec per file — filled only if a line
     // question falls back to it).
@@ -1305,7 +1336,7 @@ pub(crate) fn format_css_in(parsed: CssParsedRef<'_>, source: &str, arena: &DocA
 /// [`format_css_in`] over a document the caller folded ahead of the parse: the line
 /// verdict comes from the fold's own pass (`LineBreaks::of_folded`), not a second walk.
 pub(crate) fn format_css_folded_in(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     folded: &FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
@@ -1317,7 +1348,7 @@ pub(crate) fn format_css_folded_in(
 /// build the printer on its line table, print, park the table, and write a BOM ahead of a
 /// leading content U+FEFF (`tsv_lang::printing::encode_leading_zwnbsp`).
 fn format_stylesheet(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     source: &str,
     line_breaks: LineBreaks<'_>,
     arena: &DocArena,
@@ -1357,7 +1388,7 @@ fn format_stylesheet(
 /// nodes are reclaimed at the host driver's next `DocArena::reset()` (between
 /// files) like any other island's.
 pub(crate) fn format_css_embedded_in(
-    parsed: CssParsedRef<'_>,
+    parsed: ParsedCssRef<'_>,
     source: &str,
     line_table: LineTable<'_>,
     indent_level: usize,

@@ -2,19 +2,19 @@
 
 **Runtime:** node
 
-**Machine:** AMD Ryzen 5 PRO 7530U with Radeon Graphics · linux/x86_64 · node 24.14.1
+**Machine:** AMD Ryzen 5 PRO 7530U with Radeon Graphics · linux/x86_64 · node 26.13.0
 
 **Corpus kind:** perf — real-world code only (fixture suites excluded)
 
-**Date:** 2026-11-07T05:39:05.072Z — tsv 0.8.1 (872e4d3a)
+**Date:** 2026-11-29T04:59:17.377Z — tsv 0.8.1 (3d0f2beb)
 
 **Corpus:** 2331 Svelte (4.4 MB), 5700 TypeScript (27.0 MB), 192 CSS (0.8 MB) — 8223 files, 32.2 MB total
 
-**Corpus snapshot:** [fuzdev/corpora@dce40bd21](https://github.com/fuzdev/corpora/tree/dce40bd21d5e14fb13246db0ee730120f137cbb8) — the real-code sources are its collections, vendored at this commit
+**Corpus snapshot:** [fuzdev/corpora@ee37bdf96](https://github.com/fuzdev/corpora/tree/ee37bdf967161ad4a12527e3dc58ba95209ee13f) — the real-code sources are its collections, vendored at this commit
 
 **By origin:** Svelte 100% third-party by bytes (2331 files, 4.4 MB third-party · 0 files, 0.0 MB the author's own); TypeScript 100% third-party by bytes (5700 files, 27.0 MB third-party · 0 files, 0.0 MB the author's own); CSS 100% third-party by bytes (192 files, 0.8 MB third-party · 0 files, 0.0 MB the author's own)
 
-**Native build:** the native tsv rows (N-API, under Node/Bun) measure the N-API addon's profile-guided build, trained on the corpus snapshot's `origin: own` collections — none of which this run’s corpus holds (zzz, fuz_app, fuz_blog, fuz_code, fuz_css, docs.fuz.dev, fuz_repos, fuz_template, fuz_ui, fuz_util, mdz, gro, svelte-docinfo, tsv.fuz.dev, ryanatkn.com, earbetter, cosmicplayground). The N-API addon's is the shipped addon's: the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip and import records in process — the training the published addon gets. WASM rows are not profile-guided.
+**Native build:** the native tsv rows (N-API, under Node/Bun) measure the N-API addon's profile-guided build, trained on the corpus snapshot's `origin: own` collections — none of which this run’s corpus holds (zzz, fuz_app, fuz_blog, fuz_code, fuz_css, docs.fuz.dev, fuz_repos, fuz_template, fuz_ui, fuz_util, mdz, gro, svelte-docinfo, tsv.fuz.dev, ryanatkn.com, earbetter, cosmicplayground). The N-API addon's is the shipped addon's: the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets. WASM rows are not profile-guided.
 
 **Sources:** ../corpora/collections/kit/packages/kit/src (316), ../corpora/collections/svelte/packages/svelte/src (416), ../corpora/collections/svelte.dev/apps/svelte.dev/src (153), ../corpora/collections/svelte.dev/packages/repl/src (55), ../corpora/collections/svelte.dev/packages/site-kit/src (75), ../corpora/collections/flowbite-svelte/src/lib (359), ../corpora/collections/layerchart/packages/layerchart/src (656), ../corpora/collections/layercake/src (273), ../corpora/collections/svelte-ux/packages/svelte-ux/src (299), ../corpora/collections/svelte-maplibre/src (168), ../corpora/collections/language-tools/packages/language-server/src (88), ../corpora/collections/language-tools/packages/svelte2tsx/src (68), ../corpora/collections/language-tools/packages/typescript-plugin/src (26), ../corpora/collections/language-tools/packages/svelte-vscode/src (26), ../corpora/collections/language-tools/packages/svelte-check/src (6), ../corpora/collections/language-tools/packages/load-config/src (1), ../corpora/collections/bits-ui/packages/bits-ui/src/lib (507), ../corpora/collections/shadcn-svelte/docs/src/lib/registry/ui (461), ../corpora/collections/shadcn-svelte/docs/src/lib/registry/hooks (2), ../corpora/collections/shadcn-svelte/docs/src/lib/registry/lib (3), ../corpora/collections/shadcn-svelte/packages/cli/src (49), ../corpora/collections/shadcn-svelte/packages/primitives/src (49), ../corpora/collections/skeleton/packages/skeleton/src (27), ../corpora/collections/skeleton/packages/skeleton-common/src (27), ../corpora/collections/skeleton/packages/skeleton-svelte/src (449), ../corpora/collections/skeleton/packages/cli/src (37), ../corpora/collections/xyflow/packages/svelte/src/lib (129), ../corpora/collections/xyflow/packages/svelte/src/styles (2), ../corpora/collections/xyflow/packages/system/src (49), ../corpora/collections/threlte/packages/core/src/lib (62), ../corpora/collections/threlte/packages/extras/src/lib (278), ../corpora/collections/threlte/packages/flex/src/lib (20), ../corpora/collections/threlte/packages/rapier/src/lib (42), ../corpora/collections/threlte/packages/studio/src/lib (105), ../corpora/collections/threlte/packages/theatre/src/lib (40), ../corpora/collections/threlte/packages/xr/src/lib (55), ../corpora/collections/runed/packages/runed/src/lib (105), ../corpora/collections/daisyui/packages/daisyui/src (72), ../corpora/collections/open-props/src/extra (16), ../corpora/collections/open-props/src/props.highlights.css (1), ../corpora/collections/open-props/src/props.layouts.css (1), ../corpora/collections/open-props/src/props.shadows.dark.css (1), ../corpora/collections/open-props/src/props.shadows.light.css (1), ../corpora/collections/open-props/src/props.supports.css (1), ../corpora/collections/open-props/docsite/index.css (1), ../corpora/collections/open-props/docsite/color-copy.css (1), ../corpora/collections/open-props/docsite/palette-playground.css (1), ../corpora/collections/open-props/docsite/syntax-highlight.css (1), ../corpora/collections/open-props/docsite/js (11), ../corpora/collections/typescript-parser/src/compiler/parser.ts (1), ../corpora/collections/storybook/code/addons/docs/src/csf-plugin (6), ../corpora/collections/storybook/code/core/src (1361), ../corpora/collections/storybook/code/lib/cli-storybook/src (151), ../corpora/collections/storybook/code/lib/codemod/src (11), ../corpora/collections/storybook/code/lib/core-webpack/src (12), ../corpora/collections/storybook/code/lib/create-storybook/src (81), ../corpora/collections/storybook/code/lib/eslint-plugin/src (49), ../corpora/collections/continue/core (602), ../corpora/collections/continue/extensions/cli (349), benches/js/.cache/svelte_styles (9)
 
@@ -22,41 +22,41 @@
 
 **Methodology:** Single-threaded — every implementation formats/parses one file at a time, measured sequentially with no cross-file parallelism. One timed iteration is one full sweep over the group’s iterated file set, so the absolute columns (sweeps/sec, p50–p99, min/max) are per-sweep, not per-file — divide by the group’s file count (the Files lines / `(Mf)` annotations) for per-file figures; ratios and MB/s are denominated consistently either way. This is single-core throughput, not the multi-core batch throughput a CLI gets formatting many files at once.
 
-**Isolation:** every row is timed in a process of its own that loads that row’s engine and nothing else measured, 3 times over (passes), each pass taking a group’s rows in a different order; a row’s statistics pool its passes. Two fresh processes of the same row sat 0.6% apart at the median, 2.6% at the 95th percentile and 6.8% at most (141 pass pairs) — a ratio inside that is not a difference this run measured.
+**Isolation:** every row is timed in a process of its own that loads that row’s engine and nothing else measured, 3 times over (passes), each pass taking a group’s rows in a different order; a row’s statistics pool its passes. Two fresh processes of the same row sat 0.5% apart at the median, 2.5% at the 95th percentile and 12.0% at most (141 pass pairs) — a ratio inside that is not a difference this run measured.
 
 ## parse/svelte
 
 | Task Name                   | sweeps/sec | n   | p50 (ms) | p75 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | min (ms) | max (ms) | vs svelte/compiler (speedup) | by p50   |
 | --------------------------- | ---------- | --- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | ---------------------------- | -------- |
-| svelte/compiler             | 1.26       | 24  | 789.56   | 806.37   | 811.87   | 815.67   | 821.17   | 777.72   | 822.67   | baseline                     | baseline |
-| tsv                         | 3.65       | 57  | 273.00   | 276.84   | 278.01   | 278.19   | 279.12   | 269.29   | 279.83   | 2.90x                        | 2.89x    |
-| tsv-wasm                    | 3.15       | 48  | 317.80   | 318.62   | 318.94   | 319.28   | 320.60   | 315.58   | 321.27   | 2.50x                        | 2.48x    |
-| tsv+locations               | 2.76       | 37  | 362.59   | 364.19   | 364.95   | 373.66   | 376.73   | 359.67   | 376.84   | 2.19x                        | 2.18x    |
-| tsv-wasm+locations          | 2.44       | 36  | 409.52   | 412.08   | 415.07   | 424.95   | 428.35   | 406.27   | 429.22   | 1.94x                        | 1.93x    |
-| tsv-internal                | 36.83      | 499 | 27.16    | 27.24    | 27.44    | 27.63    | 28.06    | 26.93    | 30.43    | 29.2x                        | 29.1x    |
-| tsv-wasm-internal           | 19.81      | 269 | 50.60    | 50.72    | 50.97    | 51.27    | 51.62    | 49.94    | 51.87    | 15.7x                        | 15.6x    |
-| rsvelte-parse               | 0.90       | 22  | 1109.21  | 1111.64  | 1112.76  | 1113.27  | 1114.73  | 1105.30  | 1115.15  | 0.72x                        | 0.71x    |
-| rsvelte-parse-skip-expr-loc | 1.54       | 24  | 645.29   | 656.30   | 657.96   | 658.32   | 658.39   | 642.21   | 658.40   | 1.22x                        | 1.22x    |
+| svelte/compiler             | 1.28       | 23  | 779.99   | 782.18   | 784.93   | 786.56   | 787.73   | 766.60   | 788.00   | baseline                     | baseline |
+| tsv                         | 15.73      | 227 | 63.54    | 64.04    | 64.52    | 64.95    | 74.31    | 62.47    | 80.58    | 12.3x                        | 12.3x    |
+| tsv-wasm                    | 10.09      | 147 | 99.18    | 99.51    | 99.85    | 100.42   | 100.93   | 97.73    | 100.95   | 7.87x                        | 7.86x    |
+| tsv+locations               | 11.51      | 169 | 86.77    | 87.66    | 88.29    | 88.59    | 89.66    | 85.50    | 90.08    | 8.97x                        | 8.99x    |
+| tsv-wasm+locations          | 8.01       | 120 | 124.78   | 125.26   | 125.77   | 125.94   | 126.42   | 123.35   | 126.48   | 6.25x                        | 6.25x    |
+| tsv-internal                | 46.22      | 619 | 21.63    | 21.71    | 21.93    | 22.11    | 22.44    | 21.46    | 22.87    | 36.0x                        | 36.1x    |
+| tsv-wasm-internal           | 23.34      | 306 | 42.94    | 43.07    | 43.40    | 43.60    | 43.82    | 42.38    | 44.16    | 18.2x                        | 18.2x    |
+| rsvelte-parse               | 0.93       | 22  | 1074.58  | 1075.45  | 1077.54  | 1080.51  | 1083.74  | 1067.95  | 1084.57  | 0.73x                        | 0.73x    |
+| rsvelte-parse-skip-expr-loc | 1.59       | 24  | 627.62   | 628.01   | 628.40   | 628.47   | 628.96   | 625.38   | 629.10   | 1.24x                        | 1.24x    |
 
 **Files (intersection):** 2331
 
-**Throughput:** svelte/compiler 5.5 MB/s, tsv 16.0 MB/s, tsv-wasm 13.8 MB/s, tsv+locations 12.1 MB/s, tsv-wasm+locations 10.7 MB/s, tsv-internal 161.4 MB/s, tsv-wasm-internal 86.8 MB/s, rsvelte-parse 3.9 MB/s, rsvelte-parse-skip-expr-loc 6.8 MB/s
+**Throughput:** svelte/compiler 5.6 MB/s, tsv 68.9 MB/s, tsv-wasm 44.2 MB/s, tsv+locations 50.4 MB/s, tsv-wasm+locations 35.1 MB/s, tsv-internal 202.5 MB/s, tsv-wasm-internal 102.2 MB/s, rsvelte-parse 4.1 MB/s, rsvelte-parse-skip-expr-loc 7.0 MB/s
 
-**JSON overhead** (json_ns / internal_ns, higher = more cost): tsv 10.1x tsv-internal, tsv-wasm 6.3x tsv-wasm-internal
+**Transfer overhead** (parse_ns / internal_ns, higher = more cost): tsv 2.9x tsv-internal, tsv-wasm 2.3x tsv-wasm-internal
 
 ## format/svelte
 
 | Task Name  | sweeps/sec | n   | p50 (s) | p75 (s) | p90 (s) | p95 (s) | p99 (s) | min (s) | max (s) | vs prettier (speedup) | by p50   |
 | ---------- | ---------- | --- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | --------------------- | -------- |
-| prettier   | 0.09       | 22  | 11.44   | 11.51   | 11.55   | 11.57   | 11.59   | 11.34   | 11.59   | baseline              | baseline |
-| tsv        | 10.78      | 144 | 0.09    | 0.09    | 0.09    | 0.09    | 0.10    | 0.09    | 0.10    | 123.3x                | 123.4x   |
-| tsv-wasm   | 5.16       | 77  | 0.19    | 0.20    | 0.20    | 0.20    | 0.20    | 0.19    | 0.20    | 59.0x                 | 59.0x    |
-| oxfmt      | 0.09       | 24  | 11.22   | 11.25   | 11.28   | 11.29   | 11.33   | 11.14   | 11.34   | 1.02x                 | 1.02x    |
-| biome-wasm | 0.43       | 20  | 2.34    | 2.35    | 2.52    | 2.61    | 2.63    | 2.32    | 2.64    | 4.89x                 | 4.88x    |
+| prettier   | 0.09       | 24  | 11.11   | 11.17   | 11.22   | 11.24   | 11.24   | 11.03   | 11.24   | baseline              | baseline |
+| tsv        | 11.90      | 165 | 0.08    | 0.08    | 0.08    | 0.09    | 0.09    | 0.08    | 0.09    | 132.4x                | 132.2x   |
+| tsv-wasm   | 5.48       | 83  | 0.18    | 0.18    | 0.19    | 0.19    | 0.19    | 0.18    | 0.19    | 61.0x                 | 61.1x    |
+| oxfmt      | 0.09       | 24  | 11.00   | 11.04   | 11.06   | 11.09   | 11.12   | 10.87   | 11.13   | 1.01x                 | 1.01x    |
+| biome-wasm | 0.53       | 24  | 1.88    | 1.88    | 1.89    | 1.89    | 1.89    | 1.86    | 1.89    | 5.93x                 | 5.92x    |
 
 **Files (intersection):** 2329
 
-**Throughput:** prettier 0.4 MB/s, tsv 47.2 MB/s, tsv-wasm 22.6 MB/s, oxfmt 0.4 MB/s, biome-wasm 1.9 MB/s
+**Throughput:** prettier 0.4 MB/s, tsv 52.1 MB/s, tsv-wasm 24.0 MB/s, oxfmt 0.4 MB/s, biome-wasm 2.3 MB/s
 
 **Coverage:** prettier 2331/2331 (100%), tsv 2331/2331 (100%), tsv-wasm 2331/2331 (100%), oxfmt 2331/2331 (100%), biome-wasm 2329/2331 (99%)
 
@@ -66,46 +66,46 @@
 
 ## parse/typescript
 
-| Task Name          | sweeps/sec | n   | p50 (s) | p75 (s) | p90 (s) | p95 (s) | p99 (s) | min (s) | max (s) | vs acorn-typescript (speedup) | by p50   |
-| ------------------ | ---------- | --- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ----------------------------- | -------- |
-| acorn-typescript   | 0.45       | 21  | 2.23    | 2.24    | 2.24    | 2.24    | 2.25    | 2.22    | 2.25    | baseline                      | baseline |
-| tsv                | 0.72       | 24  | 1.38    | 1.39    | 1.39    | 1.39    | 1.40    | 1.38    | 1.40    | 1.61x                         | 1.61x    |
-| tsv-wasm           | 0.65       | 22  | 1.54    | 1.57    | 1.57    | 1.57    | 1.59    | 1.53    | 1.60    | 1.44x                         | 1.45x    |
-| tsv+locations      | 0.59       | 24  | 1.70    | 1.70    | 1.70    | 1.70    | 1.71    | 1.69    | 1.71    | 1.31x                         | 1.31x    |
-| tsv-wasm+locations | 0.53       | 24  | 1.88    | 1.89    | 1.91    | 1.91    | 1.92    | 1.85    | 1.92    | 1.19x                         | 1.19x    |
-| tsv-internal       | 7.14       | 104 | 0.14    | 0.14    | 0.14    | 0.14    | 0.14    | 0.14    | 0.14    | 15.9x                         | 15.9x    |
-| tsv-wasm-internal  | 4.39       | 64  | 0.23    | 0.23    | 0.23    | 0.23    | 0.23    | 0.23    | 0.24    | 9.80x                         | 9.79x    |
-| oxc-parser         | 0.48       | 23  | 2.10    | 2.13    | 2.14    | 2.14    | 2.15    | 2.06    | 2.16    | 1.06x                         | 1.06x    |
-| oxc-parser-wasm    | 0.45       | 24  | 2.22    | 2.22    | 2.23    | 2.24    | 2.24    | 2.21    | 2.24    | 1.01x                         | 1.01x    |
-| oxc-parser-raw     | 1.75       | 27  | 0.58    | 0.59    | 0.60    | 0.60    | 0.61    | 0.52    | 0.62    | 3.91x                         | 3.88x    |
-| yuku-parser        | 1.83       | 25  | 0.55    | 0.55    | 0.55    | 0.56    | 0.56    | 0.54    | 0.56    | 4.08x                         | 4.07x    |
-| yuku-parser-wasm   | 2.38       | 35  | 0.42    | 0.42    | 0.43    | 0.43    | 0.43    | 0.41    | 0.43    | 5.32x                         | 5.33x    |
-| swc                | 0.37       | 24  | 2.67    | 2.68    | 2.68    | 2.68    | 2.68    | 2.66    | 2.68    | 0.84x                         | 0.84x    |
+| Task Name          | sweeps/sec | n   | p50 (ms) | p75 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | min (ms) | max (ms) | vs acorn-typescript (speedup) | by p50   |
+| ------------------ | ---------- | --- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | ----------------------------- | -------- |
+| acorn-typescript   | 0.46       | 24  | 2149.56  | 2158.05  | 2163.63  | 2165.28  | 2168.55  | 2137.91  | 2169.50  | baseline                      | baseline |
+| tsv                | 3.39       | 52  | 294.84   | 295.66   | 296.74   | 297.04   | 297.60   | 291.00   | 297.74   | 7.30x                         | 7.29x    |
+| tsv-wasm           | 2.29       | 36  | 439.44   | 440.18   | 441.10   | 441.27   | 441.72   | 428.98   | 441.95   | 4.93x                         | 4.89x    |
+| tsv+locations      | 2.48       | 39  | 404.00   | 405.79   | 406.85   | 407.04   | 407.46   | 398.85   | 407.60   | 5.33x                         | 5.32x    |
+| tsv-wasm+locations | 1.84       | 30  | 544.78   | 548.20   | 549.76   | 550.42   | 551.61   | 537.67   | 551.94   | 3.95x                         | 3.95x    |
+| tsv-internal       | 8.42       | 129 | 118.71   | 119.03   | 119.40   | 119.51   | 119.68   | 117.68   | 120.12   | 18.1x                         | 18.1x    |
+| tsv-wasm-internal  | 4.56       | 69  | 217.58   | 223.97   | 224.72   | 224.98   | 225.74   | 215.42   | 225.92   | 9.80x                         | 9.88x    |
+| oxc-parser         | 0.52       | 24  | 1906.62  | 1911.66  | 1915.39  | 1915.98  | 1921.25  | 1893.73  | 1922.81  | 1.13x                         | 1.13x    |
+| oxc-parser-wasm    | 0.48       | 24  | 2065.35  | 2092.33  | 2096.25  | 2096.91  | 2097.12  | 2036.30  | 2097.15  | 1.04x                         | 1.04x    |
+| oxc-parser-raw     | 1.94       | 29  | 513.85   | 536.14   | 550.33   | 553.76   | 556.93   | 480.00   | 557.09   | 4.17x                         | 4.18x    |
+| yuku-parser        | 1.81       | 23  | 552.92   | 560.90   | 574.93   | 595.60   | 606.53   | 537.41   | 609.40   | 3.89x                         | 3.89x    |
+| yuku-parser-wasm   | 2.39       | 35  | 419.02   | 422.04   | 424.69   | 433.17   | 458.91   | 406.96   | 461.22   | 5.14x                         | 5.13x    |
+| swc                | 0.40       | 24  | 2497.25  | 2507.74  | 2514.15  | 2515.85  | 2520.03  | 2473.31  | 2521.23  | 0.86x                         | 0.86x    |
 
 **Files (intersection):** 5698
 
-**Throughput:** acorn-typescript 12.1 MB/s, tsv 19.5 MB/s, tsv-wasm 17.4 MB/s, tsv+locations 15.9 MB/s, tsv-wasm+locations 14.4 MB/s, tsv-internal 192.6 MB/s, tsv-wasm-internal 118.4 MB/s, oxc-parser 12.9 MB/s, oxc-parser-wasm 12.2 MB/s, oxc-parser-raw 47.2 MB/s, yuku-parser 49.3 MB/s, yuku-parser-wasm 64.3 MB/s, swc 10.1 MB/s
+**Throughput:** acorn-typescript 12.5 MB/s, tsv 91.6 MB/s, tsv-wasm 61.8 MB/s, tsv+locations 66.8 MB/s, tsv-wasm+locations 49.5 MB/s, tsv-internal 227.2 MB/s, tsv-wasm-internal 123.0 MB/s, oxc-parser 14.2 MB/s, oxc-parser-wasm 13.0 MB/s, oxc-parser-raw 52.3 MB/s, yuku-parser 48.8 MB/s, yuku-parser-wasm 64.4 MB/s, swc 10.8 MB/s
 
 **Coverage:** acorn-typescript 5698/5700 (99%), tsv 5700/5700 (100%), tsv-wasm 5700/5700 (100%), tsv+locations 5700/5700 (100%), tsv-wasm+locations 5700/5700 (100%), tsv-internal 5700/5700 (100%), tsv-wasm-internal 5700/5700 (100%), oxc-parser 5700/5700 (100%), oxc-parser-wasm 5700/5700 (100%), oxc-parser-raw 5700/5700 (100%), yuku-parser 5700/5700 (100%), yuku-parser-wasm 5700/5700 (100%), swc 5699/5700 (99%)
 
 **Omitted from every row's timed set:** 2 of 5700 files, 0.1% of the group's bytes (0.0% of its files) — by row: acorn-typescript 2 (2 tool_limit); swc 1 (1 tool_limit). Each is a reviewed entry in `lib/perf_omit.ts`.
 
-**JSON overhead** (json_ns / internal_ns, higher = more cost): tsv 9.9x tsv-internal, tsv-wasm 6.8x tsv-wasm-internal
+**Transfer overhead** (parse_ns / internal_ns, higher = more cost): tsv 2.5x tsv-internal, tsv-wasm 2.0x tsv-wasm-internal
 
 ## format/typescript
 
 | Task Name   | sweeps/sec | n  | p50 (s) | p75 (s) | p90 (s) | p95 (s) | p99 (s) | min (s) | max (s) | vs prettier (speedup) | by p50   |
 | ----------- | ---------- | -- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | --------------------- | -------- |
-| prettier    | 0.04       | 22 | 24.16   | 24.36   | 24.44   | 24.44   | 24.45   | 23.91   | 24.45   | baseline              | baseline |
-| tsv         | 1.99       | 28 | 0.50    | 0.50    | 0.50    | 0.51    | 0.51    | 0.50    | 0.51    | 48.2x                 | 48.2x    |
-| tsv-wasm    | 1.07       | 24 | 0.94    | 0.94    | 0.94    | 0.94    | 0.94    | 0.93    | 0.94    | 25.8x                 | 25.8x    |
-| oxfmt       | 0.86       | 24 | 1.17    | 1.17    | 1.19    | 1.19    | 1.19    | 1.15    | 1.19    | 20.7x                 | 20.7x    |
-| biome-wasm  | 0.13       | 21 | 7.73    | 7.75    | 7.98    | 8.08    | 8.12    | 7.65    | 8.13    | 3.13x                 | 3.13x    |
-| dprint-wasm | 0.20       | 24 | 5.03    | 5.05    | 5.05    | 5.06    | 5.06    | 4.99    | 5.06    | 4.81x                 | 4.80x    |
+| prettier    | 0.04       | 23 | 23.44   | 23.55   | 23.61   | 23.69   | 23.72   | 22.92   | 23.73   | baseline              | baseline |
+| tsv         | 2.12       | 33 | 0.47    | 0.47    | 0.47    | 0.47    | 0.47    | 0.47    | 0.48    | 49.5x                 | 49.6x    |
+| tsv-wasm    | 1.10       | 23 | 0.91    | 0.92    | 0.92    | 0.92    | 0.92    | 0.90    | 0.92    | 25.6x                 | 25.6x    |
+| oxfmt       | 0.85       | 22 | 1.17    | 1.18    | 1.18    | 1.19    | 1.19    | 1.14    | 1.20    | 20.0x                 | 20.1x    |
+| biome-wasm  | 0.15       | 23 | 6.77    | 6.80    | 6.81    | 6.84    | 6.89    | 6.72    | 6.90    | 3.45x                 | 3.46x    |
+| dprint-wasm | 0.20       | 24 | 4.93    | 4.94    | 4.94    | 4.95    | 4.96    | 4.92    | 4.96    | 4.74x                 | 4.75x    |
 
 **Files (intersection):** 5699
 
-**Throughput:** prettier 1.1 MB/s, tsv 53.8 MB/s, tsv-wasm 28.8 MB/s, oxfmt 23.1 MB/s, biome-wasm 3.5 MB/s, dprint-wasm 5.4 MB/s
+**Throughput:** prettier 1.2 MB/s, tsv 57.1 MB/s, tsv-wasm 29.6 MB/s, oxfmt 23.1 MB/s, biome-wasm 4.0 MB/s, dprint-wasm 5.5 MB/s
 
 **Coverage:** prettier 5700/5700 (100%), tsv 5700/5700 (100%), tsv-wasm 5700/5700 (100%), oxfmt 5700/5700 (100%), biome-wasm 5699/5700 (99%), dprint-wasm 5700/5700 (100%)
 
@@ -115,35 +115,35 @@
 
 | Task Name          | sweeps/sec | n    | p50 (ms) | p75 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | min (ms) | max (ms) | vs svelte/compiler (speedup) | by p50   |
 | ------------------ | ---------- | ---- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | ---------------------------- | -------- |
-| svelte/compiler    | 47.51      | 695  | 20.98    | 21.26    | 21.65    | 21.81    | 22.26    | 20.43    | 23.21    | baseline                     | baseline |
-| tsv                | 27.13      | 370  | 36.81    | 37.58    | 38.44    | 39.40    | 42.61    | 35.53    | 43.73    | 0.57x                        | 0.57x    |
-| tsv-wasm           | 24.36      | 337  | 41.00    | 41.69    | 43.62    | 44.92    | 46.49    | 39.78    | 47.25    | 0.51x                        | 0.51x    |
-| tsv+locations      | 22.57      | 335  | 44.09    | 44.92    | 45.36    | 45.72    | 46.86    | 43.04    | 50.08    | 0.47x                        | 0.48x    |
-| tsv-wasm+locations | 20.96      | 299  | 47.63    | 48.35    | 49.09    | 49.65    | 51.23    | 46.71    | 52.12    | 0.44x                        | 0.44x    |
-| tsv-internal       | 200.38     | 2726 | 4.99     | 5.02     | 5.03     | 5.06     | 5.18     | 4.93     | 5.63     | 4.22x                        | 4.20x    |
-| tsv-wasm-internal  | 121.57     | 1674 | 8.22     | 8.28     | 8.30     | 8.37     | 8.51     | 8.14     | 9.08     | 2.56x                        | 2.55x    |
-| postcss            | 44.42      | 641  | 22.50    | 22.78    | 23.05    | 23.37    | 23.94    | 21.91    | 24.39    | 0.93x                        | 0.93x    |
+| svelte/compiler    | 52.61      | 767  | 18.93    | 19.24    | 19.59    | 19.86    | 20.25    | 18.36    | 20.92    | baseline                     | baseline |
+| tsv                | 128.62     | 1450 | 7.80     | 7.99     | 8.28     | 8.41     | 8.58     | 7.64     | 8.95     | 2.44x                        | 2.43x    |
+| tsv-wasm           | 88.27      | 1185 | 11.31    | 11.45    | 11.57    | 11.73    | 11.97    | 11.15    | 12.20    | 1.68x                        | 1.67x    |
+| tsv+locations      | 98.33      | 1470 | 10.16    | 10.30    | 10.42    | 10.47    | 10.76    | 9.83     | 11.14    | 1.87x                        | 1.86x    |
+| tsv-wasm+locations | 72.54      | 1083 | 13.78    | 13.91    | 14.09    | 14.15    | 14.39    | 13.44    | 15.14    | 1.38x                        | 1.37x    |
+| tsv-internal       | 255.82     | 3484 | 3.91     | 3.92     | 3.94     | 3.96     | 4.03     | 3.88     | 4.22     | 4.86x                        | 4.84x    |
+| tsv-wasm-internal  | 147.54     | 1970 | 6.78     | 6.79     | 6.84     | 6.87     | 6.97     | 6.74     | 7.15     | 2.80x                        | 2.79x    |
+| postcss            | 44.81      | 593  | 22.35    | 22.57    | 23.14    | 23.31    | 23.59    | 21.81    | 23.98    | 0.85x                        | 0.85x    |
 
 **Files (intersection):** 192
 
-**Throughput:** svelte/compiler 37.0 MB/s, tsv 21.1 MB/s, tsv-wasm 19.0 MB/s, tsv+locations 17.6 MB/s, tsv-wasm+locations 16.3 MB/s, tsv-internal 155.9 MB/s, tsv-wasm-internal 94.6 MB/s, postcss 34.6 MB/s
+**Throughput:** svelte/compiler 40.9 MB/s, tsv 100.1 MB/s, tsv-wasm 68.7 MB/s, tsv+locations 76.5 MB/s, tsv-wasm+locations 56.4 MB/s, tsv-internal 199.0 MB/s, tsv-wasm-internal 114.8 MB/s, postcss 34.9 MB/s
 
-**JSON overhead** (json_ns / internal_ns, higher = more cost): tsv 7.4x tsv-internal, tsv-wasm 5.0x tsv-wasm-internal
+**Transfer overhead** (parse_ns / internal_ns, higher = more cost): tsv 2.0x tsv-internal, tsv-wasm 1.7x tsv-wasm-internal
 
 ## format/css
 
 | Task Name  | sweeps/sec | n    | p50 (ms) | p75 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | min (ms) | max (ms) | vs prettier (speedup) | by p50   |
 | ---------- | ---------- | ---- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | --------------------- | -------- |
-| prettier   | 0.97       | 24   | 1025.77  | 1037.74  | 1046.09  | 1047.91  | 1052.09  | 1009.88  | 1053.26  | baseline              | baseline |
-| tsv        | 113.95     | 1413 | 8.77     | 8.85     | 8.94     | 8.98     | 9.16     | 8.69     | 13.43    | 117.2x                | 116.9x   |
-| tsv-wasm   | 69.32      | 921  | 14.47    | 14.58    | 14.69    | 14.80    | 15.06    | 14.13    | 15.61    | 71.3x                 | 70.9x    |
-| oxfmt      | 28.74      | 430  | 34.70    | 35.27    | 35.94    | 36.33    | 37.53    | 32.95    | 37.79    | 29.6x                 | 29.6x    |
-| biome-wasm | 5.55       | 78   | 183.60   | 186.42   | 188.77   | 190.26   | 192.10   | 170.28   | 193.98   | 5.70x                 | 5.59x    |
-| malva-wasm | 13.69      | 190  | 73.06    | 73.34    | 73.74    | 73.94    | 74.45    | 72.54    | 74.74    | 14.1x                 | 14.0x    |
+| prettier   | 0.97       | 24   | 1028.07  | 1045.53  | 1053.21  | 1060.82  | 1066.08  | 1004.30  | 1067.26  | baseline              | baseline |
+| tsv        | 136.26     | 1811 | 7.34     | 7.37     | 7.44     | 7.49     | 7.62     | 7.26     | 7.88     | 140.6x                | 140.0x   |
+| tsv-wasm   | 79.96      | 986  | 12.52    | 12.57    | 12.69    | 12.75    | 12.96    | 12.41    | 13.20    | 82.5x                 | 82.1x    |
+| oxfmt      | 29.01      | 435  | 34.41    | 34.97    | 35.53    | 35.88    | 36.71    | 32.54    | 37.78    | 29.9x                 | 29.9x    |
+| biome-wasm | 6.53       | 93   | 153.50   | 154.81   | 155.58   | 156.31   | 157.84   | 149.85   | 158.60   | 6.74x                 | 6.70x    |
+| malva-wasm | 14.07      | 181  | 71.14    | 71.33    | 71.89    | 72.10    | 72.67    | 70.70    | 73.00    | 14.5x                 | 14.5x    |
 
 **Files (intersection):** 188
 
-**Throughput:** prettier 0.7 MB/s, tsv 83.3 MB/s, tsv-wasm 50.7 MB/s, oxfmt 21.0 MB/s, biome-wasm 4.1 MB/s, malva-wasm 10.0 MB/s
+**Throughput:** prettier 0.7 MB/s, tsv 99.6 MB/s, tsv-wasm 58.5 MB/s, oxfmt 21.2 MB/s, biome-wasm 4.8 MB/s, malva-wasm 10.3 MB/s
 
 **Coverage:** prettier 192/192 (100%), tsv 192/192 (100%), tsv-wasm 192/192 (100%), oxfmt 192/192 (100%), biome-wasm 189/192 (98%), malva-wasm 191/192 (99%)
 
@@ -155,26 +155,26 @@ _Note: every `Nx` is speedup form — values > 1 mean self is faster. File count
 
 | Binary | Size | Gzipped | vs tsv | vs tsv (gz) |
 | --- | ---: | ---: | ---: | ---: |
-| tsv-format-wasm | 2.8 MB | 1.1 MB | 0.9x | 0.9x |
-| tsv-parse-wasm | 1.1 MB | 427.1 KB | 0.3x | 0.4x |
-| tsv-wasm | 3.1 MB | 1.2 MB | — | — |
-| biome (wasm) | 64.1 MB | 16.7 MB | 20.5x | 14.0x |
-| dprint (wasm) | 4.2 MB | 1.2 MB | 1.3x | 1.0x |
+| tsv-format-wasm | 2.9 MB | 1.1 MB | 0.9x | 0.9x |
+| tsv-parse-wasm | 1.1 MB | 435.8 KB | 0.3x | 0.4x |
+| tsv-wasm | 3.2 MB | 1.2 MB | — | — |
+| biome (wasm) | 64.1 MB | 16.7 MB | 20.1x | 13.6x |
+| dprint (wasm) | 4.2 MB | 1.2 MB | 1.3x | 0.9x |
 | oxc-parser (wasm) | 1.5 MB | 481.4 KB | 0.5x | 0.4x |
 | yuku-parser (wasm) | 718.6 KB | 209.4 KB | 0.2x | 0.2x |
 | malva (wasm) | 1.5 MB | 414.0 KB | 0.5x | 0.3x |
 | markup_fmt (wasm) | 2.0 MB | 558.7 KB | 0.6x | 0.5x |
-| tsv (ffi) | 4.8 MB | 2.4 MB | 0.9x | 0.9x |
-| tsv format (ffi) | 3.6 MB | 1.7 MB | 0.7x | 0.7x |
-| tsv parse (ffi) | 1.6 MB | 741.2 KB | 0.3x | 0.3x |
-| tsv (napi) | 5.3 MB | 2.6 MB | — | — |
-| oxc-parser+oxfmt (napi) | 11.3 MB | 4.7 MB | 2.1x | 1.8x |
+| tsv (ffi) | 5.4 MB | 2.6 MB | 1.0x | 1.0x |
+| tsv format (ffi) | 3.8 MB | 1.8 MB | 0.7x | 0.7x |
+| tsv parse (ffi) | 2.0 MB | 920.2 KB | 0.4x | 0.3x |
+| tsv (napi) | 5.4 MB | 2.7 MB | — | — |
+| oxc-parser+oxfmt (napi) | 11.3 MB | 4.7 MB | 2.1x | 1.7x |
 | oxc-parser (napi) | 2.2 MB | 906.0 KB | 0.4x | 0.3x |
 | oxfmt (napi) | 9.1 MB | 3.8 MB | 1.7x | 1.4x |
 | yuku-parser (napi) | 692.2 KB | 287.7 KB | 0.1x | 0.1x |
-| rsvelte-fmt (binary) | 9.1 MB | 3.6 MB | 1.7x | 1.4x |
-| rsvelte compiler (napi) | 17.8 MB | 7.5 MB | 3.3x | 2.9x |
-| swc (napi) | 10.7 MB | 10.3 MB | 2.0x | 3.9x |
+| rsvelte-fmt (binary) | 9.1 MB | 3.6 MB | 1.7x | 1.3x |
+| rsvelte compiler (napi) | 17.8 MB | 7.5 MB | 3.3x | 2.8x |
+| swc (napi) | 10.7 MB | 10.3 MB | 2.0x | 3.8x |
 | svelte + acorn-typescript parsers (js bundle) | 500.5 KB | 124.9 KB | 0.2x | 0.1x |
 | prettier + svelte plugin (js bundle) | 2.2 MB | 567.4 KB | 0.7x | 0.5x |
 | prettier + parsers (js bundle) | 2.2 MB | 567.5 KB | 0.7x | 0.5x |
@@ -185,27 +185,27 @@ _`vs tsv` divides native rows by `tsv (napi)` — the binding this runtime bench
 
 | Benchmark | Comparisons |
 | --- | --- |
-| format svelte (2329f) | **123.3x** prettier, **121.0x** oxfmt |
-| format typescript (5699f) | **48.2x** prettier, **2.33x** oxfmt |
-| format css (188f) | **117.2x** prettier, **3.96x** oxfmt |
-| parse svelte (2331f) | **2.90x** svelte/compiler, **4.05x** rsvelte-parse |
-| parse typescript (5698f) | **1.61x** acorn-typescript, **1.52x** oxc-parser, **0.41x** oxc-parser-raw, **0.40x** yuku-parser, **1.93x** swc |
-| parse css (192f) | **0.57x** svelte/compiler, **0.61x** postcss |
+| format svelte (2329f) | **132.4x** prettier, **130.9x** oxfmt |
+| format typescript (5699f) | **49.5x** prettier, **2.47x** oxfmt |
+| format css (188f) | **140.6x** prettier, **4.70x** oxfmt |
+| parse svelte (2331f) | **12.3x** svelte/compiler, **16.9x** rsvelte-parse |
+| parse typescript (5698f) | **7.30x** acorn-typescript, **6.47x** oxc-parser, **1.75x** oxc-parser-raw, **1.88x** yuku-parser, **8.47x** swc |
+| parse css (192f) | **2.44x** svelte/compiler, **2.87x** postcss |
 
 ## Comparisons to tsv-wasm (speedup)
 
 | Benchmark | Comparisons |
 | --- | --- |
-| format svelte (2329f) | **59.0x** prettier, **12.1x** biome-wasm |
-| format typescript (5699f) | **25.8x** prettier, **8.24x** biome-wasm, **5.38x** dprint-wasm |
-| format css (188f) | **71.3x** prettier, **12.5x** biome-wasm, **5.06x** malva-wasm |
-| parse svelte (2331f) | **2.50x** svelte/compiler |
-| parse typescript (5698f) | **1.44x** acorn-typescript, **1.43x** oxc-parser-wasm, **0.27x** yuku-parser-wasm |
-| parse css (192f) | **0.51x** svelte/compiler, **0.55x** postcss |
+| format svelte (2329f) | **61.0x** prettier, **10.3x** biome-wasm |
+| format typescript (5699f) | **25.6x** prettier, **7.42x** biome-wasm, **5.41x** dprint-wasm |
+| format css (188f) | **82.5x** prettier, **12.2x** biome-wasm, **5.68x** malva-wasm |
+| parse svelte (2331f) | **7.87x** svelte/compiler |
+| parse typescript (5698f) | **4.93x** acorn-typescript, **4.74x** oxc-parser-wasm, **0.96x** yuku-parser-wasm |
+| parse css (192f) | **1.68x** svelte/compiler, **1.97x** postcss |
 
-_`Nx` is speedup — self is N× faster than the named opponent. `(Mf)` is the self impl's iterated count (per-group intersection in default mode; per-impl success set in `BENCH_MODE=union`). Parse canonical: svelte/compiler for svelte + css, acorn-typescript for typescript — each named by its own row. Format groups include parse time — each formatter parses internally. oxfmt formats JS/TS and CSS natively; only its svelte row routes through its bundled prettier (+ svelte plugin, with the embedded `<script>` formatted natively), so `tsv` vs `oxfmt` is native-vs-native on typescript and css, and the svelte ratio is a prettier-pipeline number in oxfmt packaging. The canonical parse baselines carry `loc` where tsv’s default rows carry none: acorn-typescript runs with `locations: true` (Svelte’s configuration of acorn), so every node has one; svelte/compiler emits Svelte’s own sparse `loc` (acorn-parsed nodes plus `name_loc`); `parseCss` emits none. So on typescript and svelte the parse cells compare a span-only tree against a loc-bearing one. The read with `loc` on both sides is the `+locations` rows’ cells against the canonical baseline in those two groups’ tables — the span-only parse plus `{locations: true}`’s cost, acorn-exact on typescript, and on svelte a superset of Svelte’s `loc` (every positioned object). oxc-parser (native and wasm) serializes the AST to JSON in Rust and deserializes it in JS — the same eager materialization as tsv/tsv-wasm, so these parse rows are mechanism-matched, and both ASTs are span-only (`start`/`end`, no per-node `loc`); oxc’s writes out default-valued fields tsv omits, so its tree is the larger of the two. oxc-parser-raw is the same native parse as oxc-parser and hands JS the identical tree (byte parity graded per file), but crosses the boundary as a shared buffer that a generated JS deserializer builds the objects from instead of a JSON string — oxc’s undocumented `experimentalRawTransfer`. Deserialization is eager and complete before `parseSync` returns, so the row materializes the full tree like tsv’s default rows, by a transfer mechanism tsv does not ship. Native only, and absent under Bun, where oxc does not support raw transfer. yuku-parser (native and wasm) decodes a binary AST buffer into JS objects — also full eager materialization (verified: no lazy accessors survive, and the tree serializes to within 3 bytes of oxc-parser, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built. swc parses to its own AST dialect (root `Module`, `span` rather than `loc`, `Ts`-prefixed kinds) — the mechanism matches tsv’s default rows (serialize, cross, materialize) while the tree it produces is neither tsv’s span-only wire nor the acorn shape `{locations: true}` returns, so the cell is mechanism-matched only. rsvelte-parse returns a compact JSON string the caller parses — the same serialize + boundary + `JSON.parse` mechanism tsv’s default rows measure — but not the same payload: it carries Svelte’s own wire, `loc` on the acorn-parsed nodes plus `name_loc`, where `tsv` carries no `loc` at all and its `+locations` sibling a `loc` on every node, so neither tsv row is payload-matched to it and this cell carries the `loc` on rsvelte’s side. Its `skipExpressionLoc` variant is deliberately not compared: that reduction is not tsv’s span-only wire either. postcss is the JS parser behind prettier’s CSS printer, i.e. behind the `format/css` baseline — a JS-vs-native read like prettier’s own, not a same-tier one; it is the only third-party engine available on `parse/css`, since none of the Rust CSS tools considered exposes a parse call to JS (Lightning CSS hands a tree to a visitor only mid-transform, Biome surfaces no parser, malva is a formatter, swc’s CSS package exposes only minify/transform). Not payload-matched either: it keeps selectors as strings where `parseCss` (and so tsv) parses them into selector nodes — 0.38× tsv’s node count and at most 0.56× tsv’s span-only JSON bytes on the perf corpus, though the `source` positions and `raws` on every node leave it about as many JS objects as `parseCss` builds. malva-wasm is dprint’s CSS plugin running over the same `@dprint/formatter` wasm host as dprint-wasm — a same-tier wasm-vs-wasm read, and with biome-wasm the only other engine on `format/css`. tsv-internal/tsv-wasm-internal are parse-only (no JS materialization) and have no counterpart row — oxc always serializes to cross into JS (experimentalLazy is setup-dominated), and yuku still serializes to a binary buffer before its decode, so neither is the same tier._
+_`Nx` is speedup — self is N× faster than the named opponent. `(Mf)` is the self impl's iterated count (per-group intersection in default mode; per-impl success set in `BENCH_MODE=union`). Parse canonical: svelte/compiler for svelte + css, acorn-typescript for typescript — each named by its own row. Format groups include parse time — each formatter parses internally. oxfmt formats JS/TS and CSS natively; only its svelte row routes through its bundled prettier (+ svelte plugin, with the embedded `<script>` formatted natively), so `tsv` vs `oxfmt` is native-vs-native on typescript and css, and the svelte ratio is a prettier-pipeline number in oxfmt packaging. The canonical parse baselines carry `loc` where tsv’s default rows carry none: acorn-typescript runs with `locations: true` (Svelte’s configuration of acorn), so every node has one; svelte/compiler emits Svelte’s own sparse `loc` (acorn-parsed nodes plus `name_loc`); `parseCss` emits none. So on typescript and svelte the parse cells compare a span-only tree against a loc-bearing one. The read with `loc` on both sides is the `+locations` rows’ cells against the canonical baseline in those two groups’ tables — the span-only parse plus `{locations: true}`’s cost, acorn-exact on typescript, and on svelte a superset of Svelte’s `loc` (every positioned object). oxc-parser (native and wasm) serializes the AST to JSON in Rust and deserializes it in JS — eager full-tree materialization like tsv/tsv-wasm, whose rows cross as a binary tape decoded in JS rather than a JSON string, so the cells match in product but not in transfer; both ASTs are span-only (`start`/`end`, no per-node `loc`), and oxc’s writes out default-valued fields tsv omits, so its tree is the larger of the two. oxc-parser-raw is the same native parse as oxc-parser and hands JS the identical tree (byte parity graded per file), but crosses the boundary as a shared buffer that a generated JS deserializer builds the objects from instead of a JSON string — oxc’s undocumented `experimentalRawTransfer`. Deserialization is eager and complete before `parseSync` returns, so the row materializes the full tree like tsv’s default rows, by the same kind of transfer: tsv’s rows also cross as a binary buffer (the tape) written straight from the AST and built into objects by a generated decoder, as oxc’s does. Native only, and absent under Bun, where oxc does not support raw transfer. yuku-parser (native and wasm) decodes a binary AST buffer into JS objects — the kind of transfer tsv’s default rows take too (a binary tape and a generated decoder), and full eager materialization like theirs (verified: no lazy accessors survive, and the tree serializes to within 3 bytes of oxc-parser, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built. swc parses to its own AST dialect (root `Module`, `span` rather than `loc`, `Ts`-prefixed kinds) — like tsv’s default rows it serializes, crosses and materializes the whole tree (as JSON, where tsv crosses a binary tape), while the tree it produces is neither tsv’s span-only wire nor the acorn shape `{locations: true}` returns, so the cell matches in tier only. rsvelte-parse returns a compact JSON string the caller parses — serialize + boundary + `JSON.parse`, a full-tree materialization like tsv’s default rows, which cross as a binary tape decoded in JS instead — but not the same payload: it carries Svelte’s own wire, `loc` on the acorn-parsed nodes plus `name_loc`, where `tsv` carries no `loc` at all and its `+locations` sibling a `loc` on every node, so neither tsv row is payload-matched to it and this cell carries the `loc` on rsvelte’s side. Its `skipExpressionLoc` variant is deliberately not compared: that reduction is not tsv’s span-only wire either. postcss is the JS parser behind prettier’s CSS printer, i.e. behind the `format/css` baseline — a JS-vs-native read like prettier’s own, not a same-tier one; it is the only third-party engine available on `parse/css`, since none of the Rust CSS tools considered exposes a parse call to JS (Lightning CSS hands a tree to a visitor only mid-transform, Biome surfaces no parser, malva is a formatter, swc’s CSS package exposes only minify/transform). Not payload-matched either: it keeps selectors as strings where `parseCss` (and so tsv) parses them into selector nodes — 0.38× tsv’s node count and at most 0.56× tsv’s span-only JSON bytes on the perf corpus, though the `source` positions and `raws` on every node leave it about as many JS objects as `parseCss` builds. malva-wasm is dprint’s CSS plugin running over the same `@dprint/formatter` wasm host as dprint-wasm — a same-tier wasm-vs-wasm read, and with biome-wasm the only other engine on `format/css`. tsv-internal/tsv-wasm-internal are parse-only (no JS materialization) and have no counterpart row — oxc always serializes to cross into JS (experimentalLazy is setup-dominated), and yuku’s lazy parse() has already serialized to a binary buffer, the step tsv’s default rows pay inside their transfer, so neither is the same tier._
 
-**What `{locations: true}` costs over the default** (each binding's `+locations` mean / its default row's mean, higher = more cost; `+locations` = the default span-only parse plus `loc` on every node rebuilt in JS by the shipped `reconstruct_locations`, line table included — exactly what the packages' `{locations: true}` runs): svelte: native 1.32x, wasm 1.29x | typescript: native 1.23x, wasm 1.22x | css: native 1.20x, wasm 1.16x
+**What `{locations: true}` costs over the default** (each binding's `+locations` mean / its default row's mean, higher = more cost; `+locations` = the default parse with `loc` on every node built in JS as its tape is decoded, line table included — the packages' `{locations: true}`): svelte: native 1.37x, wasm 1.26x | typescript: native 1.37x, wasm 1.25x | css: native 1.31x, wasm 1.22x
 
 ## Unstable Rows
 
@@ -213,7 +213,7 @@ _`Nx` is speedup — self is N× faster than the named opponent. `(Mf)` is the s
 
 | Row | cv | cv (raw) | drift | pass spread | samples (cleaned/raw) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| parse/typescript/oxc-parser-raw | 3.9% | 4.2% | +4.1% | 6.8% | 27/28 |
+| parse/typescript/oxc-parser-raw | 5.0% | 4.8% | +2.4% | 12.0% | 29/31 |
 
 ## Skipped Files
 

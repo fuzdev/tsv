@@ -22,7 +22,10 @@ mod literal;
 #[cfg(feature = "_json")]
 mod sink;
 #[cfg(feature = "_tape_literals")]
-pub use literal::{LitOp, literal_len, literal_ops, stated_key, stated_keyword, stated_vocab};
+pub use literal::{
+    FOLD_WORDS, Folded, LitOp, literal_len, literal_ops, literal_ops_folded, stated_key,
+    stated_keyword, stated_vocab,
+};
 #[cfg(feature = "_json")]
 pub use sink::{SinkError, TapeSink, TapeWriter};
 
@@ -97,7 +100,7 @@ pub const HEADER_WORDS: usize = 8;
 /// A string ref's first word for `null`.
 pub const NULL_REF: u32 = 0x8000_0000;
 /// The most entries an entry-generic header names (its low bits); the mask sits above them.
-pub const MAX_ENTRIES: u32 = 1024;
+pub(crate) const MAX_ENTRIES: u32 = 1024;
 /// A record header: `null`.
 pub const HEADER_NULL: u32 = 0;
 /// A record header: a self-describing record (`-1`).
@@ -161,7 +164,7 @@ pub fn generic_header(entry: u16, mask: u32) -> u32 {
 /// its entry's run.
 #[must_use]
 #[inline]
-pub fn header_of(entry: u16, mask: u32) -> u32 {
+pub(crate) fn header_of(entry: u16, mask: u32) -> u32 {
     if mask == 0 {
         return u32::from(SHAPE_STARTS[usize::from(entry)]) + 1;
     }

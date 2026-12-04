@@ -146,7 +146,7 @@
   lies in a store row (the `Program` root, held beside the stores, excepted),
   which catches a stack copy.
 - `check/` — the post-bind **syntactic** check pass (`check_file_members`), a
-  standalone `CheckWalk` over the parse (`ParsedRef`) that never consults the binder's
+  standalone `CheckWalk` over the parse (`ParsedTsRef`) that never consults the binder's
   symbol tables (walking the shared interface member table would break
   declaration-merging). It descends every syntactic position a type literal or
   type-parameter list can hide — class / interface / type-literal bodies, every

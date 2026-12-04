@@ -893,7 +893,7 @@ impl<'a> Printer<'a> {
     /// ```
     ///
     /// The first type stays on the same line as `:`, continuation types are indented.
-    /// This differs from `build_intersection_type_doc` (in union_intersection.rs) which
+    /// This differs from `build_intersection_type_doc` (in union_intersection/) which
     /// doesn't add internal indentation (expecting the parent context to provide it).
     /// Both functions share the same grouping rule: 2-type with a huggable/expanding
     /// boundary (TypeLiteral/MappedType at first or last position) skips the group;

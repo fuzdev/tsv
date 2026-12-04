@@ -85,33 +85,114 @@ pub(crate) struct StatementGap {
 }
 
 impl StatementGap {
-    /// The gap after `stmt`, which is `slots[index]`.
-    pub(crate) fn of(
+    /// The gap after `stmt`, which is `slots[index]`, and the index of the next printed
+    /// statement (`slots.len()` when none follows) — every slot strictly between the two is a
+    /// dropped `;` whose own gap is this one ([`StatementGapMemo`]).
+    fn walk(
         view: AstView<'_>,
         stmt: &ast::Statement,
         slots: &[ast::StmtId],
         index: usize,
-    ) -> Self {
+    ) -> (Self, usize) {
         let mut floor = stmt.span().end;
-        for slot in &slots[index + 1..] {
+        for (next_index, slot) in slots.iter().enumerate().skip(index + 1) {
+            tsv_lang::fanout_probe::predicate();
             let next = view.stmt(*slot);
             if !matches!(&next.kind, ast::StatementKind::EmptyStatement(_)) {
-                return Self {
+                let gap = Self {
                     next_start: Some(next.span().start),
                     floor,
                 };
+                return (gap, next_index);
             }
             floor = next.span().end;
         }
-        Self {
+        let gap = Self {
             next_start: None,
             floor,
-        }
+        };
+        (gap, slots.len())
     }
 
     /// [`Self::next_start`], falling back to `list_end` when nothing printed follows.
     pub(crate) fn next_start_or(self, list_end: u32) -> u32 {
         self.next_start.unwrap_or(list_end)
+    }
+}
+
+/// The last run of dropped `;`s [`Printer::statement_gap`] walked: every statement in
+/// `slots[from..next)` has the same gap, because each one's walk is a suffix of the first
+/// one's and stops at the same printed statement `slots[next]` — so a run of `n` dropped `;`s
+/// asked one by one (the switch consequent asks for every one, a block's orphan arm for each
+/// that carries a comment) walks it once rather than `n` times (quadratic in the run).
+///
+/// Keyed by the list's address and length: a printer's statement lists are disjoint runs of
+/// one store.
+#[derive(Clone, Copy)]
+pub(crate) struct StatementGapMemo {
+    slots: *const ast::StmtId,
+    len: usize,
+    from: usize,
+    next: usize,
+    gap: StatementGap,
+}
+
+impl Printer<'_> {
+    /// [`StatementGap`] of `stmt`, which is `slots[index]` — the one spelling for every
+    /// statement-list walk, memoized by run ([`StatementGapMemo`]).
+    pub(crate) fn statement_gap(
+        &self,
+        stmt: &ast::Statement,
+        slots: &[ast::StmtId],
+        index: usize,
+    ) -> StatementGap {
+        // Nearly every statement is followed by a printed one or by nothing: a one-step
+        // answer, which neither reads nor records the memo.
+        let floor = stmt.span().end;
+        match slots.get(index + 1) {
+            None => {
+                return StatementGap {
+                    next_start: None,
+                    floor,
+                };
+            }
+            Some(slot) => {
+                let next = self.view.stmt(*slot);
+                if !matches!(&next.kind, ast::StatementKind::EmptyStatement(_)) {
+                    return StatementGap {
+                        next_start: Some(next.span().start),
+                        floor,
+                    };
+                }
+            }
+        }
+        if let Some(memo) = self.statement_gap_memo.get()
+            && core::ptr::eq(memo.slots, slots.as_ptr())
+            && memo.len == slots.len()
+            && memo.from <= index
+            && index < memo.next
+        {
+            #[cfg(debug_assertions)]
+            {
+                let (walked, next) = StatementGap::walk(self.view, stmt, slots, index);
+                debug_assert!(
+                    next == memo.next
+                        && walked.next_start == memo.gap.next_start
+                        && walked.floor == memo.gap.floor,
+                    "statement gap memo disagrees with the walk at slot {index}"
+                );
+            }
+            return memo.gap;
+        }
+        let (gap, next) = StatementGap::walk(self.view, stmt, slots, index);
+        self.statement_gap_memo.set(Some(StatementGapMemo {
+            slots: slots.as_ptr(),
+            len: slots.len(),
+            from: index,
+            next,
+            gap,
+        }));
+        gap
     }
 }
 
@@ -205,7 +286,7 @@ pub(crate) fn is_multiline_string_literal(expr: &ast::Expression, source: &str) 
     if let ast::ExpressionKind::Literal(lit) = &expr.kind
         && let ast::LiteralValue::String { .. } = &lit.value
     {
-        let raw = lit.span.extract(source);
+        let raw = lit.span.text(source);
         // Check for line continuation: backslash followed by newline
         raw.contains("\\\n") || raw.contains("\\\r")
     } else {
@@ -218,7 +299,7 @@ pub(crate) fn is_multiline_string_literal(expr: &ast::Expression, source: &str) 
 /// Detects newline immediately after opening brace: `{\n  ...}` vs `{ ... }`
 /// Used for type literals, mapped types, and other brace-delimited constructs.
 pub(crate) fn is_brace_block_multiline(source: &str, span: Span) -> bool {
-    let source_text = span.extract(source);
+    let source_text = span.text(source);
     let after_brace = source_text.strip_prefix('{').unwrap_or("");
     after_brace.starts_with('\n')
         || after_brace.starts_with("\r\n")
@@ -274,24 +355,7 @@ fn pattern_nesting_depth(view: AstView<'_>, obj: &ast::ObjectPattern) -> usize {
     for prop in view.pat_props(obj.properties) {
         match prop {
             ast::ObjectPatternProperty::Property(p) => {
-                let nested_depth = match &view.expr(p.value).kind {
-                    ast::ExpressionKind::ObjectPattern(nested_obj) => {
-                        1 + pattern_nesting_depth(view, nested_obj)
-                    }
-                    ast::ExpressionKind::ArrayPattern(nested_arr) => {
-                        1 + array_pattern_nesting_depth(view, nested_arr)
-                    }
-                    // A property with a DEFAULT (`x: { y } = …`) does NOT count its
-                    // nested pattern toward the expansion depth — prettier's shouldBreak
-                    // fires only on a value that is *directly* an Object/Array pattern and
-                    // excludes an `AssignmentPattern` parent (object.js), so
-                    // `{ a: { b } = {} }` stays inline. Treat it as depth 1, same as a
-                    // plain binding (the `_ => 1` arm). (Surfaced by cargo-mutants: the
-                    // recurse-into-`ap.left` arms survived because no fixture covered a
-                    // defaulted nested pattern — the survivor was a real over-expansion bug.)
-                    _ => 1,
-                };
-                max_depth = max_depth.max(nested_depth);
+                max_depth = max_depth.max(pattern_member_depth(view, view.expr(p.value)));
             }
             ast::ObjectPatternProperty::RestElement(_) => {}
         }
@@ -305,22 +369,26 @@ fn array_pattern_nesting_depth(view: AstView<'_>, arr: &ast::ArrayPattern) -> us
     let mut max_depth = 1;
 
     for elem in view.expr_opt_list(arr.elements).iter().flatten() {
-        let nested_depth = match &view.expr(*elem).kind {
-            ast::ExpressionKind::ObjectPattern(nested_obj) => {
-                1 + pattern_nesting_depth(view, nested_obj)
-            }
-            ast::ExpressionKind::ArrayPattern(nested_arr) => {
-                1 + array_pattern_nesting_depth(view, nested_arr)
-            }
-            // A defaulted element (`[{ y } = …]`) doesn't count its nested pattern
-            // toward the expansion depth — see the object-pattern counterpart above
-            // (prettier's shouldBreak excludes `AssignmentPattern` parents).
-            _ => 1,
-        };
-        max_depth = max_depth.max(nested_depth);
+        max_depth = max_depth.max(pattern_member_depth(view, view.expr(*elem)));
     }
 
     max_depth
+}
+
+/// The nesting depth `member` (an object pattern's property value or an array pattern's
+/// element) gives the pattern holding it: 1 for a plain binding, one more than its own
+/// depth for a nested pattern.
+///
+/// A member with a DEFAULT (`x: { y } = …`, `[{ y } = …]`) does NOT count its nested
+/// pattern — prettier's `shouldBreak` fires only on a value that is *directly* an
+/// object or array pattern and excludes an `AssignmentPattern` parent (`object.js`), so
+/// `{ a: { b } = {} }` stays inline. It is depth 1, as a plain binding is.
+fn pattern_member_depth(view: AstView<'_>, member: &ast::Expression) -> usize {
+    match &member.kind {
+        ast::ExpressionKind::ObjectPattern(obj) => 1 + pattern_nesting_depth(view, obj),
+        ast::ExpressionKind::ArrayPattern(arr) => 1 + array_pattern_nesting_depth(view, arr),
+        _ => 1,
+    }
 }
 
 /// Check if a template literal contains newlines in its content

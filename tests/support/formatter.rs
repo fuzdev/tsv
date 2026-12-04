@@ -6,10 +6,6 @@ use tsv_cli::cli::input::ParserType;
 /// Format `source` through its language's `Formatter` twice — cold, then on the arenas the
 /// first call left behind — assert the two agree, and return the result. The second call is
 /// the shape every file but a worker's first takes in a directory format.
-#[expect(
-    clippy::panic,
-    reason = "a helper's assertion, not reached by clippy's in-test allowance"
-)]
 pub(crate) fn format_via_formatter(
     source: &str,
     parser: ParserType,

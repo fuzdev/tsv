@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Precedence of `??` (nullish coalescing) relative to `||` / `&&`.
 //!
 //! Mixing `??` with `||`/`&&` without parentheses is a syntax error in the

@@ -26,8 +26,8 @@ postfix `!` (`{f<T> / 2}`, `{x! / 2}`).
 
 This is **not** a sanctioned correction: Svelte's verdict is the drop-in target, and a
 document with no `ts` flag is JS. tsv's Svelte parser simply does not carry the
-document's TypeScript flag today (`component_is_typescript` lives in the wire-JSON convert
-layer, so it can shape the AST but not gate the parse), which makes this **one class across
+document's TypeScript flag today (no layer reads it: the wire writer emits one module shape
+either way), which makes this **one class across
 every TS-bearing island**, not a snippet bug — the parser-level twin of the over-acceptance
 `tsv_svelte_compile` refuses at the compile level. The fixture is the **ledger entry**: it
 pins the over-acceptance so it is visible and reviewable, and it fails the day the parser

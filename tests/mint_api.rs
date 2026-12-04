@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-panic-in-tests doesn't reach them
-#![expect(clippy::panic)]
-
 //! `tsv_ts::__private`'s write surface, driven from outside the crate the way a host that
 //! builds TypeScript around a parsed tree drives it (the Svelte compiler's output program):
 //! a host module is parsed, a program is minted around its ids — an arrow over a host

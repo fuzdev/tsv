@@ -62,6 +62,15 @@ export async function init_compare_implementations(
 		canonical.dispose();
 		return null;
 	}
+	// the corpus addon is built with `tsv_napi`'s `bench` feature (`build:napi:corpus`): the
+	// accept-or-reject tools read a verdict through `parse_internal`
+	if (!native.has_parse_internal) {
+		console.error(`${napi_library_path(options.profile)} compiles no parse_internal_*`);
+		console.error(`Run: ${native_check.rebuild}`);
+		canonical.dispose();
+		native.dispose();
+		return null;
+	}
 
 	return {
 		canonical,

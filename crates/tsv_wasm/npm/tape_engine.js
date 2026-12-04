@@ -1,26 +1,29 @@
 /**
  * The tape route of the parse family: an engine's raw `parse_tape_<lang>` exports, decoded
- * into the object `parse_<lang>` returns — the `engine.parse` table `create_parse_api`
+ * into the object `parse_<lang>` returns - the `engine.parse` table `create_parse_api`
  * (`api_parse.js`) takes. The binary parse wire is specified in `docs/tape_format.md`;
  * the decoder (`tape_decode.js`) is generated from the AST schema table.
  *
- * A raw tape export returns the tape as a `Uint32Array` — padded to a whole word, its exact
- * bytes the header's length (`tape_bytes`) — or the `{ok: false, error}` every parse export
+ * A raw tape export returns the tape as a `Uint32Array` - padded to a whole word, its exact
+ * bytes the header's length (`tape_bytes`) - or the `{ok: false, error}` every parse export
  * returns, which passes through untouched for the facade's `read_failure` to check. The
  * `Uint32Array` is 4-aligned by its type: over the native addon it is a copy the engine
  * owns, over the WASM engine a view of the instance's linear memory, valid only until the
- * next call into the instance — so the tape is decoded here, at once, calling nothing in
+ * next call into the instance - so the tape is decoded here, at once, calling nothing in
  * between.
  *
  * The tape's offsets index the text the wire's do: the caller's source for TypeScript, the
  * source less a leading U+FEFF for Svelte and CSS, whose wires elide it as Svelte's
  * `parse` and `parseCss` do (`locations_core.js`'s `indexed_text`, the rule `locations.js`
- * reads a source by too). A decode that fails is an engine bug, never the caller's source: it
- * throws a plain `Error` naming that, the decoder's own error as its `cause`.
+ * reads a source by too). A decode that fails is never the caller's source: a tape whose header
+ * names another format version or shape list than the decoder's (`TAPE_FORMAT_VERSION`,
+ * `SHAPES_HASH`) is a version skew - the engine and the decoder come from two releases - and
+ * throws a plain `Error` saying so with both sides' values; any other is an engine bug, thrown
+ * as an internal error. Either carries the decoder's own error as its `cause`.
  *
  * `locations: true` decodes the same tape in the decoder's loc mode, under the language's line
  * rule: the tree `JSON.parse` makes of `tsv parse --locations`'s JSON, `loc` right after `end`
- * and a Svelte `name_loc` right after `name` — no second walk over the tree.
+ * and a Svelte `name_loc` right after `name` - no second walk over the tree.
  *
  * Its own module, beside the decoder it imports, so only an entry that publishes the parse
  * family loads either (the packages' `./parse` entries).
@@ -29,9 +32,9 @@
  */
 
 import { indexed_text } from './locations_core.js';
-import { decode_tape } from './tape_decode.js';
+import { decode_tape, SHAPES_HASH, TAPE_FORMAT_VERSION, TAPE_MAGIC } from './tape_decode.js';
 
-/** The tape header's length in bytes (`docs/tape_format.md` §Layout). */
+/** The tape header's length in bytes (`docs/tape_format.md#layout`). */
 const HEADER_BYTES = 32;
 
 /**
@@ -49,7 +52,10 @@ export function create_tape_parse(parse_tape) {
 		const document = /** @type {'typescript' | 'svelte' | 'css'} */ (language);
 		engine[language] = (source, source_type, locations) => {
 			const returned = raw(source, source_type);
-			if (!(returned instanceof Uint32Array)) return returned;
+			// a tape is told from a failure without `instanceof`: the addon builds its
+			// `Uint32Array` in Node's main realm, and a caller in another (vitest's, jsdom's)
+			// holds a different `Uint32Array`
+			if (!ArrayBuffer.isView(returned)) return returned;
 			let ast;
 			try {
 				ast = decode_tape(
@@ -58,15 +64,39 @@ export function create_tape_parse(parse_tape) {
 					locations === true ? document : undefined
 				);
 			} catch (cause) {
-				throw new Error('internal error: the engine returned a tape that does not decode', {
-					cause
-				});
+				throw new Error(decode_failure_message(returned), { cause });
 			}
 			return { ok: true, ast };
 		};
 	}
 	return engine;
 }
+
+/**
+ * What a tape the decoder refused is: a version skew when its header is a tape's (the magic) but
+ * names another format version or shape list than this decoder's, an internal error otherwise.
+ *
+ * @param {Uint32Array} words
+ * @returns {string}
+ */
+function decode_failure_message(words) {
+	if (
+		words.length >= 3 &&
+		words[0] === TAPE_MAGIC &&
+		(words[1] !== TAPE_FORMAT_VERSION || words[2] !== SHAPES_HASH)
+	) {
+		return (
+			`tape version skew: the engine wrote tape format ${words[1]} with shapes ${hex(words[2])}, ` +
+			`but this package's decoder reads format ${TAPE_FORMAT_VERSION} with shapes ` +
+			`${hex(SHAPES_HASH)} \u2014 the engine and the decoder come from different releases; ` +
+			`reinstall so their versions match`
+		);
+	}
+	return 'internal error: the engine returned a tape that does not decode';
+}
+
+/** @param {number} word */
+const hex = (word) => `0x${(word >>> 0).toString(16).padStart(8, '0')}`;
 
 /**
  * The tape's exact bytes over the words an engine returned: the header, the body's words

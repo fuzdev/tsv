@@ -73,13 +73,14 @@ export interface EngineFailure {
  * tape probe compares a tree against it where a binding has it. `parse_internal`
  * is the bench-only parse that converts nothing: no package publishes it, so it is called
  * as is — its success value `undefined` (or the FFI's empty payload), its failure returned
- * as the others' is.
+ * as the others' is. Absent where the binding was built without it — the N-API addon the
+ * bench times is the shipped one, which compiles none (`tsv_napi`'s `bench` feature).
  */
 export interface TsvEngine {
 	parse_tape: Record<Language, EngineFn<Uint32Array | EngineFailure>>;
 	parse_json?: Record<Language, EngineFn<string | EngineFailure>>;
 	format: Record<Language, EngineFn<string | EngineFailure>>;
-	parse_internal: Record<Language, EngineFn<unknown>>;
+	parse_internal?: Record<Language, EngineFn<unknown>>;
 }
 
 /** A published function: the source, then the options bag. */
@@ -138,7 +139,7 @@ const per_language = <T>(of: (language: Language) => T): Record<Language, T> => 
  * The call a scoped init probes: the row's own when it names one, else its
  * operation's default — the default parse, or the format.
  */
-export const scope_call = (scope: InitScope): BindingCall =>
+const scope_call = (scope: InitScope): BindingCall =>
 	scope.call ?? (scope.operation === 'parse' ? 'parse' : 'format');
 
 /**
@@ -230,6 +231,11 @@ export abstract class TsvBinding extends BaseImplementation {
 		return this.#bound;
 	}
 
+	/** Whether the loaded build compiles the bench-only `parse_internal_*`. */
+	get has_parse_internal(): boolean {
+		return this.bound.engine.parse_internal !== undefined;
+	}
+
 	/** The flat exports beneath the published API, as `bind` was given them. */
 	get engine(): TsvEngine {
 		return this.bound.engine;
@@ -280,7 +286,13 @@ export abstract class TsvBinding extends BaseImplementation {
 	 * above: every binding refuses a set one there rather than ignoring it).
 	 */
 	parse_internal(source: string, language: Language, goal?: ParseGoal): void {
-		const outcome = this.bound.engine.parse_internal[language](source, goal_for(language, goal));
+		const internal = this.bound.engine.parse_internal;
+		if (internal === undefined) {
+			throw new Error(
+				`${this.constructor.name}: this build compiles no parse_internal_* (its \`bench\` feature)`
+			);
+		}
+		const outcome = internal[language](source, goal_for(language, goal));
 		// a returned failure is the row's rejection, thrown as `rejected` throws a result's
 		if (typeof outcome === 'object' && outcome !== null) {
 			throw rejected(read_failure(outcome, PARSE_KINDS).error as EngineFailure['error']);

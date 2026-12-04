@@ -1,0 +1,204 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 929,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 50,
+				"end": 153,
+				"name": "import",
+				"prelude": "'a' layer(x) supports(a: b) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bb\\32  and (c: d),\n\t\te",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 226,
+				"end": 333,
+				"name": "import",
+				"prelude": "'a' layer(x) supports(a: b) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bb\\32  and\n\t\t\t(c: d),\n\t\te",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 419,
+				"end": 537,
+				"name": "import",
+				"prelude": "'a' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tand (b: c),\n\t\td",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 577,
+				"end": 703,
+				"name": "media",
+				"prelude": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  and (b: cccccccccccccccccccccccccccccccccccccc)",
+				"block": {
+					"type": "Block",
+					"start": 674,
+					"end": 703,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 678,
+								"end": 679,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 678,
+										"end": 679,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "d",
+														"start": 678,
+														"end": 679
+													}
+												],
+												"start": 678,
+												"end": 679
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 680,
+								"end": 700,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 685,
+										"end": 695,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 678,
+							"end": 700
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 791,
+				"end": 920,
+				"name": "media",
+				"prelude": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  and\n\t\t(b: cccccccccccccccccccccccccccccccccccccc)",
+				"block": {
+					"type": "Block",
+					"start": 891,
+					"end": 920,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 895,
+								"end": 896,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 895,
+										"end": 896,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "d",
+														"start": 895,
+														"end": 896
+													}
+												],
+												"start": 895,
+												"end": 896
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 897,
+								"end": 917,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 902,
+										"end": 912,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 895,
+							"end": 917
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " 100 chars: the first query's line ",
+				"start": 9,
+				"end": 48
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the query breaks, both spaces of each escape counted ",
+				"start": 155,
+				"end": 224
+			},
+			{
+				"type": "CSSComment",
+				"value": " the escape ends in the last column: the space it would own is the line break ",
+				"start": 335,
+				"end": 417
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars: both spaces, inline ",
+				"start": 539,
+				"end": 575
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the query breaks behind the `and`, the terminator ahead of it stays ",
+				"start": 705,
+				"end": 789
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 921,
+			"styles": "\n\t/* 100 chars: the first query's line */\n\t@import 'a' layer(x) supports(a: b) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bb\\32  and (c: d),\n\t\te;\n\t/* 101 chars: the query breaks, both spaces of each escape counted */\n\t@import 'a' layer(x) supports(a: b) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  bb\\32  and\n\t\t\t(c: d),\n\t\te;\n\t/* the escape ends in the last column: the space it would own is the line break */\n\t@import 'a' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31\n\t\t\tand (b: c),\n\t\td;\n\t/* 100 chars: both spaces, inline */\n\t@media aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  and (b: cccccccccccccccccccccccccccccccccccccc) {\n\t\td {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\t/* 101 chars: the query breaks behind the `and`, the terminator ahead of it stays */\n\t@media aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\31  and\n\t\t(b: cccccccccccccccccccccccccccccccccccccc) {\n\t\td {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 930,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

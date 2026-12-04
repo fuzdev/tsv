@@ -56,7 +56,7 @@ export interface ParseFailureRow {
 	message?: string;
 }
 
-export const PARSE_FAILURE_ROWS: ReadonlyArray<ParseFailureRow> = [
+const PARSE_FAILURE_ROWS: ReadonlyArray<ParseFailureRow> = [
 	{
 		name: 'an astral character ahead of the error',
 		language: 'typescript',
@@ -246,7 +246,7 @@ export const ERROR_KEYS = ['kind', 'message', 'frame', 'start', 'end', 'loc'];
  * the `line:col` header naming `loc.start` before the excerpt (which echoes no leading BOM),
  * then the caret line.
  */
-export function assert_frame(
+function assert_frame(
 	error: { message: string; frame: string; loc: { start: Point } },
 	label: string
 ): void {
@@ -271,7 +271,7 @@ export function assert_frame(
  * Assert `result` is the published parse failure for `row` — and return its error, for a
  * caller comparing two engines' errors.
  */
-export function assert_parse_failure(
+function assert_parse_failure(
 	result: unknown,
 	row: ParseFailureRow,
 	at: string | undefined,

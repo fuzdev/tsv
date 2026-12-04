@@ -1,7 +1,7 @@
 //! Internal renderer width configuration.
 //!
 //! Production callers go through the public renderer entry points
-//! ([`super::arena_render::arena_print_doc`] etc.), which always use
+//! ([`super::arena_render::arena_print_doc_with_indent_resolved_into`] etc.), which always use
 //! [`RenderConfig::default()`] — i.e. [`crate::PRINT_WIDTH`] and
 //! [`crate::INDENT`]. These values are hardcoded for the formatter and
 //! never overridden by users.

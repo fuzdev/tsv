@@ -21,7 +21,7 @@ use super::*;
 use crate::binder::{BoundFile, NodeAddr, NodeKind, addr_of, debug_assert_stored_key};
 use predicates::{is_false_keyword, is_true_keyword};
 use smallvec::SmallVec;
-use tsv_ts::ast::{AstView, Expression, ParsedRef, Program, Run, StatementKind, StmtId};
+use tsv_ts::ast::{AstView, Expression, ParsedTsRef, Program, Run, StatementKind, StmtId};
 
 #[cfg(test)]
 pub(super) use predicates::is_narrowable_reference;
@@ -33,7 +33,11 @@ pub(super) use predicates::is_narrowable_reference;
 /// per-unit loop for parsed non-lib units (lib files skip flow construction —
 /// no consumer reads lib flow and ambient files have no executable code).
 #[must_use]
-pub fn build_flow<'a>(parsed: ParsedRef<'a>, source: &'a str, bound: &'a BoundFile) -> FlowProduct {
+pub fn build_flow<'a>(
+    parsed: ParsedTsRef<'a>,
+    source: &'a str,
+    bound: &'a BoundFile,
+) -> FlowProduct {
     let mut b = FlowBuilder::new(parsed.view, bound, source);
     b.run(parsed.program);
     b.finish()

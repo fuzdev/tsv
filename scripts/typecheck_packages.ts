@@ -12,11 +12,13 @@
  *   (parse-capable; the parse-only package's root graded as a parser too) —
  *   through lean consumer modules that call the surface with typed returns, forwarded
  *   option bags, the format / parse result narrowing (`TsvParseError`, the format's
- *   `FormatRefusedError`), the `IgnoreStack` verdict union and the type strip's and the
+ *   `FormatRefusedError`), the `IgnoreStack` verdict union and loose-root parameters (one
+ *   declared type in both engines' packages), the type strip's and the
  *   import records' result narrowing (in the two packages that carry them), plus
  *   `// @ts-expect-error` negatives for what must NOT compile — the parse family, the AST types
  *   and the helper absent from a root that formats, the formatter from `./parse` (an unused
- *   one is itself an error, so the negatives are pinned too);
+ *   one is itself an error, so the negatives are pinned too) — and the lifecycle `./parse`
+ *   re-exports from a wasm root and lacks in the native loader;
  * - every ```ts / ```typescript block of the README the package ships, each as its own
  *   module, and every ```js / ```javascript block under `checkJs`;
  * - under a strict matrix (`strict`, `exactOptionalPropertyTypes`,
@@ -248,7 +250,13 @@ ${pkg.engine === 'wasm' ? 'using stack = new IgnoreStack();' : 'const stack = ne
 stack.push_gitignore('', 'build/\\n');
 const verdict: 'descend' | 'prune' | 'prune_warn' = stack.classify_dir('build', true);
 const warning: string | undefined = stack.shadow_warning('src');
-void [returns, formatted, script, css, verdict, warning];
+// a loose root is declared alike in both packages: a display path, or \`null\` / omitted for none
+const loose_roots: [
+	Exact<Parameters<IgnoreStack['path_shadow_warning']>[1], string | null | undefined>,
+	Exact<Parameters<IgnoreStack['shadow_warning']>[1], string | null | undefined>,
+	Exact<Parameters<IgnoreStack['excluded_argument_warning']>[3], string | null | undefined>
+] = [true, true, true];
+void [returns, formatted, script, css, verdict, warning, loose_roots];
 `;
 
 /** The parse family and the locator, over the entry `specifier` names: every parse-capable
@@ -332,7 +340,7 @@ import type {
 	StripOptions,
 	StripResult,
 	StripUnsupportedError,
-	StripUnsupportedKind,
+	StripUnsupportedConstruct,
 	TsvError
 } from '${pkg.name}';
 
@@ -351,7 +359,7 @@ strip_typescript('let x', {sourceType: 'sloppy'});
 strip_typescript('let x', {locations: true});
 // @ts-expect-error the code is there only once \`ok\` says so
 void result.code;
-let construct: StripUnsupportedKind | undefined;
+let construct: StripUnsupportedConstruct | undefined;
 if (result.ok) {
 	const code: string = result.code;
 	void code;
@@ -372,7 +380,7 @@ if (result.ok) {
 	}
 }
 const kinds: Exact<
-	StripUnsupportedKind,
+	StripUnsupportedConstruct,
 	| 'enum'
 	| 'value_namespace'
 	| 'parameter_property'
@@ -497,6 +505,34 @@ import {wasm_module} from '${pkg.name}';
 await init();
 reinstantiate();
 void wasm_module;
+`;
+
+/** The lifecycle on `./parse`: a wasm package's re-exports its root's (less `wasm_module`, the
+ * Node root's alone, since one `parse.d.ts` types both conditions), so a parse-only consumer
+ * imports from one path; the native `./parse` has none of it, as its root has none. */
+const parse_lifecycle_module = (pkg: PackageSpec): string =>
+	pkg.engine === 'wasm'
+		? `
+import {init, init_sync, parse_css, reinstantiate} from '${pkg.name}/parse';
+import {init as root_init} from '${pkg.name}';
+// @ts-expect-error \`./parse\` types both conditions, and only the Node root compiles a module
+import {wasm_module} from '${pkg.name}/parse';
+
+${EXACT}
+
+const same: Exact<typeof init, typeof root_init> = true;
+await init();
+init_sync({module: new WebAssembly.Module(new Uint8Array(0))});
+reinstantiate();
+parse_css('a {}');
+void [same, wasm_module];
+`
+		: `
+// @ts-expect-error a native engine has no lifecycle, on \`./parse\` as at the root
+import {init} from '${pkg.name}/parse';
+// @ts-expect-error a native engine has no lifecycle, on \`./parse\` as at the root
+import {reinstantiate} from '${pkg.name}/parse';
+void [init, reinstantiate];
 `;
 
 /** What a family-less package must not export. */
@@ -655,6 +691,7 @@ function consumer_files(pkg: PackageSpec, readme: string): Array<ConsumerFile> {
 		// the parse-only package keeps the family at its root as well
 		if (!pkg.format) add('parse_root', parse_module(pkg.name));
 		add('locations', locations_module(pkg), { dom: false });
+		add('parse_lifecycle', parse_lifecycle_module(pkg));
 	}
 	if (pkg.strip) add('strip', strip_module(pkg));
 	if (pkg.imports) add('imports', imports_module(pkg));

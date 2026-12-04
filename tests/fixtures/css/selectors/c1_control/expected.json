@@ -1,0 +1,400 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 406,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 167,
+					"end": 174,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 167,
+							"end": 174,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "AttributeSelector",
+											"start": 167,
+											"end": 174,
+											"name": "a",
+											"matcher": "=",
+											"value": "",
+											"flags": null
+										}
+									],
+									"start": 167,
+									"end": 174
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 175,
+					"end": 193,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 179,
+							"end": 189,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 167,
+				"end": 193
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 195,
+					"end": 203,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 195,
+							"end": 203,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "AttributeSelector",
+											"start": 195,
+											"end": 203,
+											"name": "a",
+											"matcher": "=",
+											"value": "b",
+											"flags": null
+										}
+									],
+									"start": 195,
+									"end": 203
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 204,
+					"end": 222,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 208,
+							"end": 218,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 195,
+				"end": 222
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 224,
+					"end": 268,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 224,
+							"end": 228,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "a\\",
+											"start": 224,
+											"end": 228
+										}
+									],
+									"start": 224,
+									"end": 228
+								}
+							]
+						},
+						{
+							"type": "ComplexSelector",
+							"start": 231,
+							"end": 235,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "IdSelector",
+											"name": "\\b",
+											"start": 231,
+											"end": 235
+										}
+									],
+									"start": 231,
+									"end": 235
+								}
+							]
+						},
+						{
+							"type": "ComplexSelector",
+							"start": 238,
+							"end": 247,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "AttributeSelector",
+											"start": 238,
+											"end": 247,
+											"name": "a\\",
+											"matcher": "=",
+											"value": "b",
+											"flags": null
+										}
+									],
+									"start": 238,
+									"end": 247
+								}
+							]
+						},
+						{
+							"type": "ComplexSelector",
+							"start": 250,
+							"end": 254,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "PseudoClassSelector",
+											"name": "a\\",
+											"args": null,
+											"start": 250,
+											"end": 254
+										}
+									],
+									"start": 250,
+									"end": 254
+								}
+							]
+						},
+						{
+							"type": "ComplexSelector",
+							"start": 257,
+							"end": 268,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "PseudoElementSelector",
+											"name": "part",
+											"start": 257,
+											"end": 268,
+											"args": {
+												"type": "SelectorList",
+												"start": 264,
+												"end": 267,
+												"children": [
+													{
+														"type": "ComplexSelector",
+														"start": 264,
+														"end": 267,
+														"children": [
+															{
+																"type": "RelativeSelector",
+																"combinator": null,
+																"selectors": [
+																	{
+																		"type": "TypeSelector",
+																		"name": "a\\",
+																		"start": 264,
+																		"end": 267
+																	}
+																],
+																"start": 264,
+																"end": 267
+															}
+														]
+													}
+												]
+											}
+										}
+									],
+									"start": 257,
+									"end": 268
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 269,
+					"end": 287,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 273,
+							"end": 283,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 224,
+				"end": 287
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 346,
+					"end": 353,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 346,
+							"end": 353,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "AttributeSelector",
+											"start": 346,
+											"end": 353,
+											"name": "a",
+											"matcher": "=",
+											"value": "",
+											"flags": null
+										}
+									],
+									"start": 346,
+									"end": 353
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 354,
+					"end": 372,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 358,
+							"end": 368,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 346,
+				"end": 372
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 374,
+					"end": 378,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 374,
+							"end": 378,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "ClassSelector",
+											"name": "a\\",
+											"start": 374,
+											"end": 378
+										}
+									],
+									"start": 374,
+									"end": 378
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 379,
+					"end": 397,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 383,
+							"end": 393,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 374,
+				"end": 397
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a C1 control (U+0085 here) is no identifier character and no whitespace: an attribute's value may\n\thold one, and a selector's name only an escaped one ",
+				"start": 9,
+				"end": 165
+			},
+			{
+				"type": "CSSComment",
+				"value": " the first and the last of them, U+0080 and U+009F ",
+				"start": 289,
+				"end": 344
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 398,
+			"styles": "\n\t/* a C1 control (U+0085 here) is no identifier character and no whitespace: an attribute's value may\n\thold one, and a selector's name only an escaped one */\n\t[a=''] {\n\t\tcolor: red;\n\t}\n\t[a='b'] {\n\t\tcolor: red;\n\t}\n\t.a\\,\n\t#\\b,\n\t[a\\='b'],\n\t:a\\,\n\t::part(a\\) {\n\t\tcolor: red;\n\t}\n\t/* the first and the last of them, U+0080 and U+009F */\n\t[a=''] {\n\t\tcolor: red;\n\t}\n\t.a\\ {\n\t\tcolor: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 407,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

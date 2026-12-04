@@ -514,7 +514,7 @@ fn profile_once(
             time_phases(
                 source,
                 stores,
-                tsv_css::__private::parse_folded_into,
+                |folded, stores| tsv_css::__private::parse_folded_into(folded, stores),
                 |stylesheet, folded, stores| {
                     let parsed = tsv_css::__private::parsed_ref(stylesheet, stores);
                     tsv_css::__private::format_folded_in(parsed, folded, doc_arena)

@@ -25,7 +25,7 @@
 //! - **not honored** → the perturbation collapses → the slice is NOT a substring = an
 //!   [`IgnoreKind::Unhonored`] finding at that node's AST position.
 //!
-//! ## The five graded checks (per injected directive)
+//! ## The six graded checks (per injected directive)
 //!
 //! 1. **Honoring** ([`IgnoreKind::Unhonored`]) — the original check above: the perturbed slice
 //!    must survive the format verbatim.
@@ -39,29 +39,33 @@
 //!    the freeze over-extends — the check that keeps over-freezing from reading as
 //!    "honored".
 //! 4. **Trailing inertness** ([`IgnoreKind::TrailingFrozen`]) — the directive appended to the
-//!    END of the preceding line instead must freeze nothing: the decided placement floor
-//!    (a directive freezes only when it is alone on its line, with no exceptions — a
-//!    directive trailing an opening `{`/`[`/`(`/`<` is inert like every other trailing
-//!    placement).
+//!    END of the preceding line instead must not freeze the node: the decided placement
+//!    floor (a directive freezes what follows it only when it is alone on its line — one
+//!    trailing an opening `{`/`[`/`(`/`<` is inert, and one trailing the statement above
+//!    freezes that statement).
 //! 5. **Output reparse** ([`IgnoreKind::Unreparseable`]) — the accepted output must still
 //!    parse. A freeze that drops a paren pair the position requires, or welds the frozen
 //!    slice's `;` onto a trailing `//`, produces a dead document that no as-authored gate
 //!    can reach; a bare parse per accepted injection (no wire) is what grades it. Runs
 //!    per-candidate like honoring — the freeze's damage is the same at a narrower node.
+//! 6. **Trailing honoring** ([`IgnoreKind::TrailingUnhonored`]) — at a statement of a
+//!    statement list that ends its line, the directive appended to that line instead must
+//!    freeze it, and the output must be a format fixed point (else
+//!    [`IgnoreKind::Unstable`]).
 //!
-//! The companion checks (2–4) run only on the **span-maximal node beginning on each line**: the
+//! The companion checks (2–4, 6) run only on the **span-maximal node beginning on each line**: the
 //! directive is inserted above the whole line, so it binds to the OUTERMOST construct beginning
 //! there (a statement-head directive ignores the whole statement, in both tools), and a narrower
 //! same-line candidate would grade that decided wider freeze as a finding. The honoring check
 //! stays per-candidate.
 //!
 //! [`IgnoreKind::Panic`] (the injected directive crashed the formatter — production WASM is
-//! `panic = "abort"`, so a crash is a DoS) is NEVER pinnable and always fails the gate; the five
+//! `panic = "abort"`, so a crash is a DoS) is NEVER pinnable and always fails the gate; the
 //! graded kinds are the ratcheted position ledger. The honoring check is a deliberately
 //! **cheaper single-format check** than `blank_audit`'s F1 battery (a full F1 battery over an
 //! injection sweep was measured at >40x the baseline CPU — disqualifying against the whole
 //! `npm run check` budget): one format per injection, one substring test. The companion
-//! checks add at most three more formats per injection — still far under an F1 battery, and
+//! checks add at most five more formats per injection — still far under an F1 battery, and
 //! the whole audit stays in the `npm run check` budget.
 //!
 //! ## The finding key — AST position, not a token shape
@@ -71,8 +75,8 @@
 //! `TSUnionType.types`, `TSTupleType.elementTypes`, `Program.body`. Honoring is a per-*position*
 //! property (a position either has the printer opt-in or it doesn't), so the ledger is a ledger of
 //! **positions**. A position that honors (check 1) can still appear via a companion-check
-//! finding — `TRAILING_FROZEN` / `OVERFROZEN` / `UNSTABLE` / `UNREPARSEABLE` at the same shape —
-//! so "covered" means passing all five graded checks; the ledger names every `(kind, position)`
+//! finding — `TRAILING_FROZEN` / `TRAILING_UNHONORED` / `OVERFROZEN` / `UNSTABLE` / `UNREPARSEABLE` at the same shape —
+//! so "covered" means passing every graded check; the ledger names every `(kind, position)`
 //! pair that fails one.
 //!
 //! ## Design
@@ -206,7 +210,7 @@ const DIRECTIVE: &str = "// prettier-ignore\n";
 const LINE_LEAD_OPERATORS: [&str; 4] = ["|", "&", "?", ":"];
 
 /// Why an injected directive is a finding. `Panic` is the one absolute break (never pinnable);
-/// the other five are the ratcheted position ledger — one per graded check (see the module docs).
+/// the rest are the ratcheted position ledger — one per graded check (see the module docs).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum IgnoreKind {
     /// The formatter crashed on the injected directive — NEVER pinnable, always fails the gate.
@@ -217,6 +221,8 @@ enum IgnoreKind {
     /// A directive TRAILING the preceding line (content before it on its line) froze the node
     /// anyway — a violation of the decided inert-placement floor (the misbinding class).
     TrailingFrozen,
+    /// A directive TRAILING a statement of a statement list did not freeze it.
+    TrailingUnhonored,
     /// MORE than the ignored node was frozen — a doubled structural space OUTSIDE the node
     /// survived the format (the scope check's sibling control).
     Overfrozen,
@@ -237,6 +243,7 @@ impl IgnoreKind {
             Self::Panic => "PANIC",
             Self::Unhonored => "UNHONORED",
             Self::TrailingFrozen => "TRAILING_FROZEN",
+            Self::TrailingUnhonored => "TRAILING_UNHONORED",
             Self::Overfrozen => "OVERFROZEN",
             Self::Unstable => "UNSTABLE",
             Self::Unreparseable => "UNREPARSEABLE",
@@ -248,6 +255,7 @@ impl IgnoreKind {
             Self::Panic,
             Self::Unhonored,
             Self::TrailingFrozen,
+            Self::TrailingUnhonored,
             Self::Overfrozen,
             Self::Unstable,
             Self::Unreparseable,
@@ -289,6 +297,8 @@ const SNAPSHOT_HEADER: &str = "# Generated by `npm run ignore:audit:update` — 
      #   TRAILING_FROZEN — a directive TRAILING the preceding line (content before it on its\n\
      #                     line) freezes the node anyway, violating the decided inert-placement\n\
      #                     floor.\n\
+     #   TRAILING_UNHONORED — a directive TRAILING a statement of a statement list does not\n\
+     #                     freeze it.\n\
      #   OVERFROZEN      — MORE than the ignored node is frozen: a doubled structural space\n\
      #                     outside the node survives the format (over-freezing otherwise reads\n\
      #                     as \"honored\").\n\
@@ -416,6 +426,10 @@ struct Tally {
     /// injections).
     trailing_injections: usize,
     trailing_frozen: usize,
+    /// Trailing-honoring injections attempted (the statements of a statement list that end a
+    /// line).
+    trailing_honor_injections: usize,
+    trailing_unhonored: usize,
     files_done: usize,
     parse_skipped: usize,
     /// Files that could not be read — never injected into.
@@ -447,6 +461,7 @@ impl Tally {
         match kind {
             IgnoreKind::Unhonored => self.unhonored += 1,
             IgnoreKind::TrailingFrozen => self.trailing_frozen += 1,
+            IgnoreKind::TrailingUnhonored => self.trailing_unhonored += 1,
             IgnoreKind::Overfrozen => self.overfrozen += 1,
             IgnoreKind::Unstable => self.unstable += 1,
             IgnoreKind::Unreparseable => self.unreparseable += 1,
@@ -474,6 +489,8 @@ impl Tally {
         self.overfrozen += other.overfrozen;
         self.trailing_injections += other.trailing_injections;
         self.trailing_frozen += other.trailing_frozen;
+        self.trailing_honor_injections += other.trailing_honor_injections;
+        self.trailing_unhonored += other.trailing_unhonored;
         self.files_done += other.files_done;
         self.parse_skipped += other.parse_skipped;
         self.read_errors += other.read_errors;
@@ -636,10 +653,10 @@ fn sibling_mutant(
 }
 
 /// The trailing-inertness mutant: the directive appended to the END of the line preceding the
-/// candidate (` // prettier-ignore`), a placement the decided floor classifies as INERT — a
-/// directive freezes only when it is alone on its line, with no exceptions (a directive
-/// trailing an opening `{`/`[`/`(`/`<` is inert like every other trailing placement;
-/// docs/directives.md §Placement). The perturbed node must therefore NOT survive — if it does,
+/// candidate (` // prettier-ignore`), a placement the decided floor classifies as INERT for the
+/// node below it — a directive freezes what follows it only when it is alone on its line (one
+/// trailing an opening `{`/`[`/`(`/`<` is inert, one trailing a statement freezes that
+/// statement; docs/directives.md §Placement). The perturbed node must therefore NOT survive — if it does,
 /// the position misbinds a trailing directive ([`IgnoreKind::TrailingFrozen`]). `None` when
 /// the placement is ineligible:
 ///
@@ -688,6 +705,40 @@ fn trailing_mutant(ctx: &MutantCtx<'_>, cand: &Candidate, perturbed: &str) -> Op
     out.push_str(&source[eol..cand.start]);
     out.push_str(perturbed);
     out.push_str(&source[cand.end..]);
+    Some(out)
+}
+
+/// Whether an AST position holds the statements of a statement list — the positions a trailing
+/// directive freezes.
+fn is_statement_list_position(position: &str) -> bool {
+    matches!(
+        position,
+        "Program.body"
+            | "BlockStatement.body"
+            | "StaticBlock.body"
+            | "TSModuleBlock.body"
+            | "SwitchCase.consequent"
+    )
+}
+
+/// The trailing-honoring mutant: the directive appended to the candidate's own last line. `None`
+/// unless the candidate is a statement of a statement list whose end ends its line.
+fn trailing_honor_mutant(ctx: &MutantCtx<'_>, cand: &Candidate, perturbed: &str) -> Option<String> {
+    if !is_statement_list_position(&cand.shape)
+        || !ctx.source[cand.end..].starts_with('\n')
+        || !ctx
+            .regions
+            .iter()
+            .any(|&(a, b)| a <= cand.start && cand.end < b)
+    {
+        return None;
+    }
+    let mut out = String::with_capacity(ctx.source.len() * 2 + DIRECTIVE.len() + 16);
+    out.push_str(&ctx.source[..cand.start]);
+    out.push_str(perturbed);
+    out.push(' ');
+    out.push_str(DIRECTIVE.trim_end());
+    out.push_str(&ctx.source[cand.end..]);
     Some(out)
 }
 
@@ -1004,7 +1055,8 @@ fn audit_file(path: &Path, tally: &mut Tally) {
             }
         }
 
-        // Check 4 — trailing inertness: a trailing directive must freeze nothing.
+        // Check 4 — trailing inertness: a directive trailing the line above must not freeze
+        // the node.
         if let Some(trailing) = trailing_mutant(&ctx, cand, &perturbed) {
             tally.trailing_injections += 1;
             match format_checked(&trailing, parser) {
@@ -1015,6 +1067,26 @@ fn audit_file(path: &Path, tally: &mut Tally) {
                         tally.count_and_record(IgnoreKind::TrailingFrozen, cand, &display, &source);
                     }
                 }
+            }
+        }
+
+        // Check 6 — trailing honoring: a directive trailing a listed statement freezes it, in
+        // an output that is a fixed point.
+        if let Some(trailing) = trailing_honor_mutant(&ctx, cand, &perturbed) {
+            tally.trailing_honor_injections += 1;
+            match format_checked(&trailing, parser) {
+                FormatOutcome::Panicked => tally.record(IgnoreKind::Panic, cand, &display, &source),
+                FormatOutcome::Rejected => tally.rejected += 1,
+                FormatOutcome::Output(output) if !output.contains(&perturbed) => {
+                    tally.count_and_record(IgnoreKind::TrailingUnhonored, cand, &display, &source);
+                }
+                FormatOutcome::Output(output) => match format_checked(&output, parser) {
+                    FormatOutcome::Panicked => {
+                        tally.record(IgnoreKind::Panic, cand, &display, &source);
+                    }
+                    FormatOutcome::Output(ref second) if *second == output => {}
+                    _ => tally.count_and_record(IgnoreKind::Unstable, cand, &display, &source),
+                },
             }
         }
     }
@@ -1199,7 +1271,7 @@ impl IgnoreAuditCommand {
 /// Translate a run's [`Tally`] into the shared reporting envelope (the `audit::report` printers —
 /// worst-first ordering + a `--json` shape uniform with `gap_audit` / `blank_audit`). Every kind
 /// maps on: `PANIC` is `GateFailing` (absolute); every graded kind (`UNHONORED` /
-/// `TRAILING_FROZEN` / `OVERFROZEN` / `UNSTABLE` / `UNREPARSEABLE`) is `Informational` (the
+/// `TRAILING_FROZEN` / `TRAILING_UNHONORED` / `OVERFROZEN` / `UNSTABLE` / `UNREPARSEABLE`) is `Informational` (the
 /// ratchet decides fatality). There is no report-only class, so every finding is `gated`.
 fn build_report(total: &Tally) -> (RunSummary, Vec<Finding>) {
     let summary = RunSummary {
@@ -1268,6 +1340,11 @@ fn companion_extras(total: &Tally) -> serde_json::Map<String, Value> {
         total.trailing_injections.into(),
     );
     extras.insert("trailing_frozen".into(), total.trailing_frozen.into());
+    extras.insert(
+        "trailing_honor_injections".into(),
+        total.trailing_honor_injections.into(),
+    );
+    extras.insert("trailing_unhonored".into(), total.trailing_unhonored.into());
     extras.insert("rejected".into(), total.rejected.into());
     extras
 }
@@ -1277,13 +1354,15 @@ fn companion_extras(total: &Tally) -> serde_json::Map<String, Value> {
 fn print_companions(total: &Tally) {
     println!(
         "○ companion checks — second-pass {}/{} unstable · scope {}/{} overfrozen · trailing \
-         {}/{} frozen · reparse {} unreparseable",
+         {}/{} frozen · trailing statement {}/{} unhonored · reparse {} unreparseable",
         total.unstable,
         total.stability_checks,
         total.overfrozen,
         total.sibling_checks,
         total.trailing_frozen,
         total.trailing_injections,
+        total.trailing_unhonored,
+        total.trailing_honor_injections,
         total.unreparseable
     );
 }

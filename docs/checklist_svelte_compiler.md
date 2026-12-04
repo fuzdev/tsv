@@ -119,7 +119,7 @@ The oracle **accepts** a `$`-prefixed name at a function / arrow / snippet param
 - **Refused**: `$-prefixed binding {name}` — every rejected position above.
 - **Deliberate over-refusal**: a **function-expression id** and a **catch-clause parameter** are refused at *every* depth, though the oracle accepts them inside a function body (probe-verified both directions: `const g = function $$slots() {}` and `catch ($$slots)` reject at top level and accept inside `function f() { … }`; `catch ($x)` with `x` imported likewise). An over-refusal is never a refusal-contract bug, and narrowing is not portable: `WalkCtx::fn_depth` counts function *nodes*, while the oracle's non-porous increment happens at a function's **`BlockStatement`** (`create_scopes` in `scope.js` — a `FunctionExpression`/`ArrowFunctionExpression` scope is itself porous). So an expression-bodied arrow increments tsv's depth and not the oracle's, and a `fn_depth == 0` gate would compile the oracle-**rejected** `const h = () => function $$slots() {}` — an OVER-ACCEPTANCE, strictly worse. Buying those shapes back needs a second, oracle-shaped depth counter, for shapes no real component writes.
 - **Deliberate over-refusal**: a class-**expression** id, though the oracle accepts it: the oracle's reference analysis is name-based and counts the id as a read, so `class $$slots {}` injects `$.sanitize_slots` (a mismatch), and `class $Foo {}` drives its store rewrite to emit `class $.store_get(…) {}` — invalid JS. Declining a shape no real component writes beats reproducing either. The **escaped** spelling slips through and compiles — see [conformance_svelte_compiler.md](conformance_svelte_compiler.md#-prefixed-class-expression-id-compiles-to-invalid-js).
-- **Escaped binding names**: an **escaped** binding name (`let $x = 1`) decodes to a name the oracle rejects (it validates the DECODED `node.name`), and every guarded position DECODES it via `Identifier::name`, matching the oracle across **all six** positions — a declarator leaf, a function-declaration id, a class-declaration id, a function-expression id, an import specifier's local, and a catch-clause parameter. The same two mechanisms that carried the leak carry the fix: `refuse_dollar_binding_pattern` reads DECODED leaf names from a localized decode collector (`collect_decoded_binding_names`, a self-sufficient decode+shape-gate walk mirroring `pattern_binding_names`'s shapes — one walk, not a paired shape gate), and `refuse_dollar_binding_name` / `refuse_dollar_import_locals` decode directly instead of returning `None` on `escaped_name`. The `$props()` **declare-site key** (`props_illegal_name`, above — an escaped `$$x` key), the **reference-site** property (`rest.$$foo` written escaped), and `invalid_arguments_usage` (an escaped `arguments`) decode too. Two escaped shapes stay deliberately OUTSIDE this fix: a class-**expression** id — the oracle *accepts* it, so tsv keeps that one site span-identity and its escaped spelling compiling (the bullet above; [conformance_svelte_compiler.md](conformance_svelte_compiler.md#-prefixed-class-expression-id-compiles-to-invalid-js)) — and an escaped rest-prop ROOT binding (`collect_rest_prop_names` keeps object-root membership plain by design, a narrow `MemberCallEscapedRoot`-class residual).
+- **Escaped binding names**: an **escaped** binding name (`let \u0024x = 1`) decodes to a name the oracle rejects (it validates the DECODED `node.name`), and every guarded position DECODES it via `Identifier::name`, matching the oracle across **all six** positions — a declarator leaf, a function-declaration id, a class-declaration id, a function-expression id, an import specifier's local, and a catch-clause parameter. The same two mechanisms that carried the leak carry the fix: `refuse_dollar_binding_pattern` reads DECODED leaf names from a localized decode collector (`collect_decoded_binding_names`, a self-sufficient decode+shape-gate walk mirroring `pattern_binding_names`'s shapes — one walk, not a paired shape gate), and `refuse_dollar_binding_name` / `refuse_dollar_import_locals` decode directly instead of returning `None` on `escaped_name`. The `$props()` **declare-site key** (`props_illegal_name`, above — an escaped `$$x` key), the **reference-site** property (`rest.$$foo` written escaped), and `invalid_arguments_usage` (an escaped `arguments`) decode too. Two escaped shapes stay deliberately OUTSIDE this fix: a class-**expression** id — the oracle *accepts* it, so tsv keeps that one site span-identity and its escaped spelling compiling (the bullet above; [conformance_svelte_compiler.md](conformance_svelte_compiler.md#-prefixed-class-expression-id-compiles-to-invalid-js)) — and an escaped rest-prop ROOT binding (`collect_rest_prop_names` keeps object-root membership plain by design, a narrow `MemberCallEscapedRoot`-class residual).
 
 **`$bindable` — Supported.** A `$bindable(fallback?)` default at a **top-level `$props()` property with a plain-identifier key and destructure value** compiles: the default is rewritten to its fallback (`void 0` when argument-less — `let { value = $bindable(42) }` → `let { value = 42 } = $$props`), the prop forces the `$$renderer.component(…)` wrapper (the oracle's `2-analyze/visitors/CallExpression.js` `needs_context`), and the component body's last statement becomes `$.bind_props($$props, { key: local, … })` — the bindable props in source order, shorthand `{ value }` when key equals local and `key: local` when renamed (`3-transform/server/visitors/CallExpression.js`, `transform-server.js`). Composes with the rest injection and with an already-firing wrapper trigger.
 
@@ -165,7 +165,7 @@ A `$`-prefixed *member name* (`a.$foo`) is not a rune reference, and the rune gu
 
 A `$name` reference whose `$`-stripped base is a top-level component binding (an import OR a local `let`/`const`, and not a rune keyword — `store_read_base`) is a store auto-subscription. Reads and writes are lowered to the oracle's SSR runtime calls:
 
-The identifier name is DECODED at every store-detection site — a plain `$name` is its span slice, a unicode-escaped `$`-identifier (`$count` written `$count`) reads its decoded `&'arena str` — so the escaped spelling reaches parity exactly as the plain one (the oracle decodes `node.name` and treats them identically): the template read (`template_value::bare_store_read`), the script read/write/update rewrite (`store_rewrite::store_base` + its `pattern_targets_store` destructuring detector), the `uses_stores` emission gate (`needs_context`), and the class-field lone-argument refusal (`script_rewrite::is_lone_reactive_binding`). A `$name` whose base is NOT a binding is `global_reference_invalid`; the plain form refuses, and the escaped form (whose name the guard's span-identity `dollar_identifier_name` can't read) is a narrow residual it emits verbatim — a separate escaped-identifier gap in the rune guard, not this store lowering.
+The identifier name is DECODED at every store-detection site — a plain `$name` is its span slice, a unicode-escaped `$`-identifier (`$count` written `\u0024count`) reads its decoded text from the pool — so the escaped spelling reaches parity exactly as the plain one (the oracle decodes `node.name` and treats them identically): the template read (`template_value::bare_store_read`), the script read/write/update rewrite (`store_rewrite::store_base` + its `pattern_targets_store` destructuring detector), the `uses_stores` emission gate (`needs_context`), and the class-field lone-argument refusal (`script_rewrite::is_lone_reactive_binding`). A `$name` whose base is NOT a binding is `global_reference_invalid`; the plain form refuses, and the escaped form (whose name the guard's span-identity `dollar_identifier_name` can't read) is a narrow residual it emits verbatim — a separate escaped-identifier gap in the rune guard, not this store lowering.
 
 | Shape | Emitted |
 | --- | --- |
@@ -895,38 +895,12 @@ and a fuzz **zero** is the same kind of statement (this generator never crosses
 store-name × rune-init × dollar-declarator), so closure is confirmed by direct probe of
 each shape and its boundary variants, never by a fuzz count.
 
-### A CSS ident code point the two parsers disagree on
-
-`U+0085` (`<NEL>`) after a selector name — `.foo\u{0085} { … }` — is an
-over-acceptance, and it belongs to a different family from every row above: it is
-a **parser** disagreement in `tsv_css`, not a missing analysis-phase rule. Svelte's
-CSS parser raises `css_expected_identifier`; tsv's reads the `<NEL>` as
-**whitespace** (its CSS whitespace class is Rust's `White_Space`, wider than the
-spec's ASCII-only one — the tracked `<NEL>` gap `tsv_css`'s own docs name), so
-`.foo\u{0085} {` parses as `.foo {` and the component compiles.
-
-Probing the oracle across the separator family
-(`U+00A0`, `U+1680`, `U+2000`, `U+202F`, `U+205F`, `U+3000`, `U+180E`, `U+FEFF`)
-shows it accepts all of them and rejects only `U+0085`, so the disagreement is
-exactly one code point wide today. Note that css-syntax-3's current
-*non-ASCII ident code point* definition is narrower still than either — it
-enumerates ranges that deliberately exclude the whitespace-looking separators
-(`U+00A0`, `U+2000`–`U+200A`, `U+202F`, `U+205F`, and `U+3000` are all outside it)
-— so the oracle is not spec-current here either, and matching the oracle is the
-compiler's contract regardless.
-
-Found by `compile_fuzz`'s `exotic_whitespace` operator, which is why the operator
-exists: the mutant is `.z\u{0085} + .z` grown out of an ordinary scoping fixture,
-and no gate, no fixture, and no corpus file reached it. The fix is in `tsv_css`'s
-lexer, so it lands on the parser side rather than in this crate.
-
 ### Frontend-rooted over-acceptances
 
 Over-acceptances whose root cause is in a **frontend** crate (`tsv_ts`, `tsv_css`,
 `tsv_svelte`), not in `tsv_svelte_compile`. Nothing in this crate can close them —
 the dependency runs compiler → frontend, never back — so each is recorded here and
-fixed in the frontend crate, graded by a parser-conformance fixture. The `U+0085` CSS entry
-above belongs to this family too.
+fixed in the frontend crate, graded by a parser-conformance fixture.
 
 #### `using` / `await using` declarations
 

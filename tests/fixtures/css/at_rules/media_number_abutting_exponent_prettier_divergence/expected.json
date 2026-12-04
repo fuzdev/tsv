@@ -1,0 +1,95 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 125,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 68,
+				"end": 116,
+				"name": "media",
+				"prelude": "(a: 1e1.50)",
+				"block": {
+					"type": "Block",
+					"start": 87,
+					"end": 116,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 91,
+								"end": 92,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 91,
+										"end": 92,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 91,
+														"end": 92
+													}
+												],
+												"start": 91,
+												"end": 92
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 93,
+								"end": 113,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 98,
+										"end": 108,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 91,
+							"end": 113
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a number an exponent's number abuts keeps its bytes ",
+				"start": 9,
+				"end": 66
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 117,
+			"styles": "\n\t/* a number an exponent's number abuts keeps its bytes */\n\t@media (a: 1e1.50) {\n\t\tb {\n\t\t\tcolor: red;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 126,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

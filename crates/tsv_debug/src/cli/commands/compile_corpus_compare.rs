@@ -985,10 +985,7 @@ impl Report {
                         totals.fence_contained += 1;
                         gs.fence_contained += 1;
                     }
-                    refusal
-                        .entry(reason.clone())
-                        .or_default()
-                        .push(path.clone());
+                    refusal.entry(reason.clone()).or_default().push(path);
                 }
                 Bucket::OracleRejected { code, tsv_refusal } => {
                     totals.oracle_rejected += 1;
@@ -998,15 +995,12 @@ impl Report {
                         .or_default()
                         .push(path.clone());
                     match tsv_refusal {
-                        None => over_accept
-                            .entry(code.clone())
-                            .or_default()
-                            .push(path.clone()),
+                        None => over_accept.entry(code.clone()).or_default().push(path),
                         Some(reason) => {
                             oracle_rej_refusal
                                 .entry(reason.clone())
                                 .or_default()
-                                .push(path.clone());
+                                .push(path);
                         }
                     }
                 }

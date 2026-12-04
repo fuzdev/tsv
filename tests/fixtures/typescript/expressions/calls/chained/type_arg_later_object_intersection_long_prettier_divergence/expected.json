@@ -1,0 +1,917 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1094,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An intersection with an object type after its first member, as the sole type argument:",
+			"start": 20,
+			"end": 109
+		},
+		{
+			"type": "Line",
+			"value": " the chain breaks and the later object type breaks for width",
+			"start": 111,
+			"end": 173
+		},
+		{
+			"type": "Line",
+			"value": " The same intersection inside a reference",
+			"start": 346,
+			"end": 389
+		},
+		{
+			"type": "Line",
+			"value": " The same intersection as a function type's parameter",
+			"start": 580,
+			"end": 635
+		},
+		{
+			"type": "Line",
+			"value": " A later member that holds an object type: prettier glues it to the `&` the same way",
+			"start": 827,
+			"end": 913
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1093,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1084,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 175,
+					"end": 343,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 181,
+							"end": 342,
+							"id": {
+								"type": "Identifier",
+								"start": 181,
+								"end": 186,
+								"name": "rows1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 189,
+								"end": 342,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 189,
+									"end": 218,
+									"object": {
+										"type": "CallExpression",
+										"start": 189,
+										"end": 208,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 189,
+											"end": 200,
+											"object": {
+												"type": "Identifier",
+												"start": 189,
+												"end": 191,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 195,
+												"end": 200,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 201,
+												"end": 207,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 212,
+										"end": 218,
+										"name": "select"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 334,
+										"end": 341,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 218,
+									"end": 333,
+									"params": [
+										{
+											"type": "TSIntersectionType",
+											"start": 223,
+											"end": 329,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 223,
+													"end": 310,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 225,
+															"end": 236,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 225,
+																"end": 227,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 227,
+																"end": 235,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 229,
+																	"end": 235
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 237,
+															"end": 308,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 237,
+																"end": 302,
+																"name": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 302,
+																"end": 308,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 304,
+																	"end": 308,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 304,
+																		"end": 308,
+																		"name": "Date"
+																	}
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSTypeLiteral",
+													"start": 313,
+													"end": 329,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 319,
+															"end": 324,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 319,
+																"end": 320,
+																"name": "x"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 320,
+																"end": 323,
+																"typeAnnotation": {
+																	"type": "TSLiteralType",
+																	"start": 322,
+																	"end": 323,
+																	"literal": {
+																		"type": "Literal",
+																		"start": 322,
+																		"end": 323,
+																		"value": 1,
+																		"raw": "1"
+																	}
+																}
+															}
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An intersection with an object type after its first member, as the sole type argument:",
+							"start": 20,
+							"end": 109
+						},
+						{
+							"type": "Line",
+							"value": " the chain breaks and the later object type breaks for width",
+							"start": 111,
+							"end": 173
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 391,
+					"end": 577,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 397,
+							"end": 576,
+							"id": {
+								"type": "Identifier",
+								"start": 397,
+								"end": 402,
+								"name": "rows2"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 405,
+								"end": 576,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 405,
+									"end": 434,
+									"object": {
+										"type": "CallExpression",
+										"start": 405,
+										"end": 424,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 405,
+											"end": 416,
+											"object": {
+												"type": "Identifier",
+												"start": 405,
+												"end": 407,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 411,
+												"end": 416,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 417,
+												"end": 423,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 428,
+										"end": 434,
+										"name": "select"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 568,
+										"end": 575,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 434,
+									"end": 567,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 439,
+											"end": 563,
+											"typeName": {
+												"type": "Identifier",
+												"start": 439,
+												"end": 446,
+												"name": "Promise"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 446,
+												"end": 563,
+												"params": [
+													{
+														"type": "TSIntersectionType",
+														"start": 452,
+														"end": 558,
+														"types": [
+															{
+																"type": "TSTypeLiteral",
+																"start": 452,
+																"end": 537,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 454,
+																		"end": 465,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 454,
+																			"end": 456,
+																			"name": "id"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 456,
+																			"end": 464,
+																			"typeAnnotation": {
+																				"type": "TSStringKeyword",
+																				"start": 458,
+																				"end": 464
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 466,
+																		"end": 535,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 466,
+																			"end": 529,
+																			"name": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 529,
+																			"end": 535,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 531,
+																				"end": 535,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 531,
+																					"end": 535,
+																					"name": "Date"
+																				}
+																			}
+																		}
+																	}
+																]
+															},
+															{
+																"type": "TSTypeLiteral",
+																"start": 540,
+																"end": 558,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 547,
+																		"end": 552,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 547,
+																			"end": 548,
+																			"name": "x"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 548,
+																			"end": 551,
+																			"typeAnnotation": {
+																				"type": "TSLiteralType",
+																				"start": 550,
+																				"end": 551,
+																				"literal": {
+																					"type": "Literal",
+																					"start": 550,
+																					"end": 551,
+																					"value": 1,
+																					"raw": "1"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same intersection inside a reference",
+							"start": 346,
+							"end": 389
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 637,
+					"end": 824,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 643,
+							"end": 823,
+							"id": {
+								"type": "Identifier",
+								"start": 643,
+								"end": 648,
+								"name": "rows3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 651,
+								"end": 823,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 651,
+									"end": 680,
+									"object": {
+										"type": "CallExpression",
+										"start": 651,
+										"end": 670,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 651,
+											"end": 662,
+											"object": {
+												"type": "Identifier",
+												"start": 651,
+												"end": 653,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 657,
+												"end": 662,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 663,
+												"end": 669,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 674,
+										"end": 680,
+										"name": "select"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 815,
+										"end": 822,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 680,
+									"end": 814,
+									"params": [
+										{
+											"type": "TSFunctionType",
+											"start": 685,
+											"end": 810,
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 691,
+													"end": 797,
+													"name": "a",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 692,
+														"end": 797,
+														"typeAnnotation": {
+															"type": "TSIntersectionType",
+															"start": 694,
+															"end": 797,
+															"types": [
+																{
+																	"type": "TSTypeLiteral",
+																	"start": 694,
+																	"end": 776,
+																	"members": [
+																		{
+																			"type": "TSPropertySignature",
+																			"start": 696,
+																			"end": 707,
+																			"computed": false,
+																			"key": {
+																				"type": "Identifier",
+																				"start": 696,
+																				"end": 698,
+																				"name": "id"
+																			},
+																			"typeAnnotation": {
+																				"type": "TSTypeAnnotation",
+																				"start": 698,
+																				"end": 706,
+																				"typeAnnotation": {
+																					"type": "TSStringKeyword",
+																					"start": 700,
+																					"end": 706
+																				}
+																			}
+																		},
+																		{
+																			"type": "TSPropertySignature",
+																			"start": 708,
+																			"end": 774,
+																			"computed": false,
+																			"key": {
+																				"type": "Identifier",
+																				"start": 708,
+																				"end": 768,
+																				"name": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+																			},
+																			"typeAnnotation": {
+																				"type": "TSTypeAnnotation",
+																				"start": 768,
+																				"end": 774,
+																				"typeAnnotation": {
+																					"type": "TSTypeReference",
+																					"start": 770,
+																					"end": 774,
+																					"typeName": {
+																						"type": "Identifier",
+																						"start": 770,
+																						"end": 774,
+																						"name": "Date"
+																					}
+																				}
+																			}
+																		}
+																	]
+																},
+																{
+																	"type": "TSTypeLiteral",
+																	"start": 779,
+																	"end": 797,
+																	"members": [
+																		{
+																			"type": "TSPropertySignature",
+																			"start": 786,
+																			"end": 791,
+																			"computed": false,
+																			"key": {
+																				"type": "Identifier",
+																				"start": 786,
+																				"end": 787,
+																				"name": "x"
+																			},
+																			"typeAnnotation": {
+																				"type": "TSTypeAnnotation",
+																				"start": 787,
+																				"end": 790,
+																				"typeAnnotation": {
+																					"type": "TSLiteralType",
+																					"start": 789,
+																					"end": 790,
+																					"literal": {
+																						"type": "Literal",
+																						"start": 789,
+																						"end": 790,
+																						"value": 1,
+																						"raw": "1"
+																					}
+																				}
+																			}
+																		}
+																	]
+																}
+															]
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 803,
+												"end": 810,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 806,
+													"end": 810
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same intersection as a function type's parameter",
+							"start": 580,
+							"end": 635
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 915,
+					"end": 1083,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 921,
+							"end": 1082,
+							"id": {
+								"type": "Identifier",
+								"start": 921,
+								"end": 926,
+								"name": "rows4"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 929,
+								"end": 1082,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 929,
+									"end": 958,
+									"object": {
+										"type": "CallExpression",
+										"start": 929,
+										"end": 948,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 929,
+											"end": 940,
+											"object": {
+												"type": "Identifier",
+												"start": 929,
+												"end": 931,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 935,
+												"end": 940,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 941,
+												"end": 947,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 952,
+										"end": 958,
+										"name": "select"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1074,
+										"end": 1081,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 958,
+									"end": 1073,
+									"params": [
+										{
+											"type": "TSIntersectionType",
+											"start": 963,
+											"end": 1069,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 963,
+													"end": 1041,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 965,
+															"end": 976,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 965,
+																"end": 967,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 967,
+																"end": 975,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 969,
+																	"end": 975
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 977,
+															"end": 1039,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 977,
+																"end": 1033,
+																"name": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 1033,
+																"end": 1039,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 1035,
+																	"end": 1039,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 1035,
+																		"end": 1039,
+																		"name": "Date"
+																	}
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 1044,
+													"end": 1069,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1044,
+														"end": 1051,
+														"name": "Partial"
+													},
+													"typeArguments": {
+														"type": "TSTypeParameterInstantiation",
+														"start": 1051,
+														"end": 1069,
+														"params": [
+															{
+																"type": "TSTypeLiteral",
+																"start": 1052,
+																"end": 1068,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1058,
+																		"end": 1063,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1058,
+																			"end": 1059,
+																			"name": "x"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1059,
+																			"end": 1062,
+																			"typeAnnotation": {
+																				"type": "TSLiteralType",
+																				"start": 1061,
+																				"end": 1062,
+																				"literal": {
+																					"type": "Literal",
+																					"start": 1061,
+																					"end": 1062,
+																					"value": 1,
+																					"raw": "1"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														]
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A later member that holds an object type: prettier glues it to the `&` the same way",
+							"start": 827,
+							"end": 913
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -792,6 +792,6 @@ fn add_all<'a>(
 /// would silently break CSS-prune parity.
 fn has_slot_attribute(sv: SvelteView<'_>, element: &Element, source: &str) -> bool {
     sv.attributes(element.attributes).iter().any(|attr| {
-        matches!(attr, AttributeNode::Attribute(a) if a.name_span.extract(source).eq_ignore_ascii_case("slot"))
+        matches!(attr, AttributeNode::Attribute(a) if a.name_span.text(source).eq_ignore_ascii_case("slot"))
     })
 }

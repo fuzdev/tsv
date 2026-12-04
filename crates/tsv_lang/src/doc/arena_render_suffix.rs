@@ -400,7 +400,7 @@ impl<'a> DocStore<'a> {
     /// Exact rather than a scan of the emitted bytes: a `line_suffix` payload is comment
     /// text, and a block comment may legitimately *contain* `//` (a URL), so only the node
     /// identity answers. A line comment reaches the renderer as ONE text node carrying the
-    /// whole comment (`DocArena::line_comment_source_span` / `line_comment_text_pooled`),
+    /// whole comment (`DocArena::line_comment_source_span`),
     /// so the leading `//` of the last emitted text is that identity — the same one-node
     /// spelling `crate::doc::swallow` keys its diagnostic on. The hashbang joins it: both
     /// run to end-of-line.

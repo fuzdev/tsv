@@ -1,5 +1,5 @@
-//! Svelte formatting, and parsing to the wire JSON of Svelte's modern `parse()` — part of
-//! [tsv](https://github.com/fuzdev/tsv).
+//! Svelte formatting, import records, and parsing to the wire JSON of Svelte's modern
+//! `parse()` — part of [tsv](https://github.com/fuzdev/tsv).
 //!
 //! [`format()`] formats one component in one call; a [`Formatter`] formats many on one
 //! thread, keeping its allocations warm between calls. Each `<script>`, `<style>` and template
@@ -42,12 +42,12 @@
 //! A source the format cannot take is an [`Error`] — here a refusal of one that parses:
 //!
 //! ```
-//! use tsv_svelte::{ErrorKind, format};
+//! use tsv_svelte::{ErrorKind, Span, format};
 //!
 //! // formatting folds this `\r` to `\n`, which would end the in-tag comment early
 //! let err = format("<div // a\rb\n></div>").unwrap_err();
 //! assert_eq!(err.kind(), ErrorKind::Refusal);
-//! assert_eq!(err.span(), Some(9..10));
+//! assert_eq!(err.span(), Some(Span { start: 9, end: 10 }));
 //! ```
 //!
 //! Every tsv language crate returns the same [`Error`]: its [`Error::kind`], its
@@ -62,7 +62,7 @@
 //! parked stores (a component's TypeScript and CSS halves are `tsv_ts`'s and `tsv_css`'s
 //! slots, its template's half this crate's), and a format call on its parked doc arena too,
 //! each taken for the call and parked back after it. A slot is parked back only while its
-//! capacity is at most 1 MiB, and dropped otherwise, so a thread keeps at most about 4 MiB
+//! capacity is at most 1 MiB, and dropped otherwise, so a thread keeps at most 1 MiB a slot
 //! across every tsv language crate it calls until it exits; a larger component's allocations
 //! are freed when its call returns, and the next call starts cold. No output depends on it. A
 //! [`Formatter`] keeps its allocations in the value instead, uncapped, for as long as the
@@ -92,7 +92,7 @@
 //! - `locations` — `JsonOptions::locations`, adding a `loc` (line and column) to every
 //!   positioned object of the wire, and a `name_loc` to elements, attributes and directives.
 //!
-//! The `_internal_*` features are tsv's own diagnostics, not for consumers
+//! The underscored features (`_tape`, `_internal_*`) are tsv's own plumbing, not for consumers
 //! ([Stability](#stability)).
 //!
 //! ## Stability
@@ -103,8 +103,8 @@
 //! [`tsv_ast.d.ts`]: https://github.com/fuzdev/tsv/blob/main/crates/tsv_wasm/types/tsv_ast.d.ts
 //!
 //! Items hidden from these docs (`__private`, `ast` and every other `#[doc(hidden)]` item)
-//! and the `_internal_*` features are tsv's own plumbing for its sibling crates, which pin
-//! each other exactly; they change in any release, outside semver.
+//! and the underscored features (`_tape`, `_internal_*`) are tsv's own plumbing for its sibling
+//! crates, which pin each other exactly; they change in any release, outside semver.
 
 #![warn(missing_docs)]
 
@@ -131,11 +131,13 @@ mod test_support;
 mod whitespace;
 
 use __private::{format_folded_in, parse_folded_into};
-use ast::{ParsedRoot, Root, SvelteStores};
+use ast::{ParsedSvelte, Root, SvelteStores};
 pub use formatter::Formatter;
-pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
+pub use tsv_lang::{
+    Error, ErrorKind, ErrorReport, Result, STACK_SIZE, Span, WirePoint, run_with_stack,
+};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
-pub use tsv_ts::{ByteSpan, ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly};
+pub use tsv_ts::{ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly};
 
 // `tests/public_reexports.rs` (outside this crate) names every item above through this
 // crate's path: cargo-semver-checks cannot see a dropped or demoted re-export.
@@ -170,9 +172,8 @@ fn refuse_lone_cr_in_tag_line_comment(source: &str) -> Result<()> {
         // ends the comment where the fold does, so nothing turns into markup.
         let content = comment.content_span.range();
         let end = content.end;
-        let lone = content
-            .clone()
-            .find(|&i| bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
+        let lone =
+            (content.start..end).find(|&i| bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
         if let Some(position) = lone
             && bytes[position + 1..end]
                 .iter()

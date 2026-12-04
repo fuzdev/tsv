@@ -79,6 +79,7 @@
 						"value": "./a",
 						"raw": "'./a'"
 					},
+					"attributes": [],
 					"leadingComments": [
 						{
 							"type": "Line",
@@ -122,6 +123,7 @@
 						"value": "./b",
 						"raw": "'./b'"
 					},
+					"attributes": [],
 					"leadingComments": [
 						{
 							"type": "Line",

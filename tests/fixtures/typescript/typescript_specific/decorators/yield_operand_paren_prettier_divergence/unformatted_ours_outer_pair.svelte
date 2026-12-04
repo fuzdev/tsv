@@ -15,5 +15,8 @@
 
 		// `yield*` takes the class bare in both tools: acorn reads the `@` after the `*`
 		yield* (@dec class {});
+
+		// control: an undecorated class takes no pair
+		yield (class {});
 	}
 </script>

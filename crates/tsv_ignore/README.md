@@ -19,7 +19,7 @@ assert!(!stack.is_ignored("keep.log", PathKind::File));
 
 API docs: [docs.rs/tsv_ignore](https://docs.rs/tsv_ignore).
 
-Minimum supported Rust version: 1.94; raising it ships in a minor release. Release notes:
+Minimum supported Rust version: 1.100; raising it ships in a minor release. Release notes:
 [CHANGELOG.md](https://github.com/fuzdev/tsv/blob/main/CHANGELOG.md).
 
 License: [0BSD](https://github.com/fuzdev/tsv/blob/main/LICENSE)

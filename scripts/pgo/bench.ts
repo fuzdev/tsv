@@ -54,6 +54,7 @@ import {
 	pgo_bench_library_name
 } from '../../benches/js/lib/pgo_bench.ts';
 import { signal_exit_code } from '../exit_code.ts';
+import { sha256_hex } from '../git_snapshot.ts';
 import { cargo_artifacts, pgo_paths } from './layout.ts';
 
 /** The pipeline's working directory — `pgo.ts`'s default, so `build:pgo` shares it. */
@@ -105,13 +106,6 @@ const exit_code_of = (result: SpawnResult): number => {
 	if (result.kind === 'signaled') return signal_exit_code(result.signal);
 	return result.signal === null ? (result.code ?? 1) : signal_exit_code(result.signal);
 };
-
-/** The sha256 of bytes a handle read, which hold their own memory, never a shared buffer. */
-const sha256_hex = async (bytes: Uint8Array): Promise<string> =>
-	Array.from(
-		new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)),
-		(b) => b.toString(16).padStart(2, '0')
-	).join('');
 
 /**
  * Runs the pipeline, then stages its two libraries and the bench stamp (module doc).

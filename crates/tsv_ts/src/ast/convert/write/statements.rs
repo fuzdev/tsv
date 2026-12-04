@@ -48,9 +48,8 @@ fn export_start(source: &str, span_start: u32, class_is_decorated: bool) -> u32 
     }
 }
 
-/// Emit the `attributes` field with its skip rule: a `with` clause emits its
-/// attributes (possibly `[]`); no clause emits `[]` under the Svelte schema and
-/// omits the field under acorn.
+/// Emit the `attributes` field, always: a `with` clause's attributes (possibly `[]`), and `[]`
+/// with no clause.
 fn write_attributes_field<const E: u16>(
     w: &mut Sink<'_>,
     attributes: Option<&[ast::ImportAttribute]>,
@@ -61,11 +60,7 @@ fn write_attributes_field<const E: u16>(
             keyed!(w, @E, ",\"attributes\":");
             write_array(w, attrs, |w, a| write_import_attribute(w, a, ctx));
         }
-        None => {
-            if ctx.vanilla_acorn {
-                raw!(w, @E, ",\"attributes\":[]");
-            }
-        }
+        None => raw!(w, @E, ",\"attributes\":[]"),
     }
 }
 
@@ -80,11 +75,7 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
                 // acorn stores the raw string contents without quotes. A
                 // directive is a string-literal expression, so its slice
                 // includes both quotes (≥2 bytes).
-                let raw = ctx
-                    .view
-                    .expr(expr_stmt.expression)
-                    .span()
-                    .extract(ctx.source);
+                let raw = ctx.view.expr(expr_stmt.expression).span().text(ctx.source);
                 keyed!(w, "ExpressionStatement", ",\"directive\":");
                 w.string(&raw[1..raw.len() - 1]);
             }
@@ -132,7 +123,6 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
             write_export_kind_field::<{ at!("ExportNamedDeclaration") }>(
                 w,
                 export_decl.export_kind,
-                ctx,
             );
             keyed!(w, "ExportNamedDeclaration", ",\"declaration\":");
             write_or_null(w, ctx.view.opt_stmt(export_decl.declaration), |w, d| {
@@ -163,16 +153,10 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
             );
             let export_span = Span::new(start, stmt.span.end);
             node_header!(w, "ExportDefaultDeclaration", export_span, ctx);
-            json_only! { write_export_kind_field::<0>(w, ast::ExportKind::Value, ctx); }
             // A default export is always a value export: its entry's `exportKind` vocabulary
-            // holds that one word, so the tape copy writes `write_export_kind_field`'s `Value`
-            // arms alone (its `Type` arm's literal fails that entry's build), under the same
-            // omission rule.
-            tape! {
-                if !super::omits_value_kind(ctx) {
-                    raw!(w, "ExportDefaultDeclaration", ",\"exportKind\":\"value\"");
-                }
-            }
+            // holds that one word, so the site writes `write_export_kind_field`'s `Value` arm
+            // alone (its `Type` arm's literal fails that entry's tape build).
+            raw!(w, "ExportDefaultDeclaration", ",\"exportKind\":\"value\"");
             keyed!(w, "ExportDefaultDeclaration", ",\"declaration\":");
             write_export_default_value(w, &export_decl.declaration, ctx);
             close_node(w, "ExportDefaultDeclaration", export_span, ctx);
@@ -180,11 +164,7 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
         &ast::StatementKind::ExportAllDeclaration(export_decl) => {
             let export_decl = ctx.view.export_all(export_decl);
             node_header!(w, "ExportAllDeclaration", stmt.span, ctx);
-            write_export_kind_field::<{ at!("ExportAllDeclaration") }>(
-                w,
-                export_decl.export_kind,
-                ctx,
-            );
+            write_export_kind_field::<{ at!("ExportAllDeclaration") }>(w, export_decl.export_kind);
             keyed!(w, "ExportAllDeclaration", ",\"exported\":");
             write_or_null(w, export_decl.exported.as_ref(), |w, name| {
                 write_module_export_name(w, name, ctx);
@@ -214,11 +194,7 @@ pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx
         &ast::StatementKind::ImportDeclaration(import_decl) => {
             let import_decl = ctx.view.import_decl(import_decl);
             node_header!(w, "ImportDeclaration", stmt.span, ctx);
-            write_import_kind_field::<{ at!("ImportDeclaration") }>(
-                w,
-                import_decl.import_kind,
-                ctx,
-            );
+            write_import_kind_field::<{ at!("ImportDeclaration") }>(w, import_decl.import_kind);
             phase_keyword!(w, import_decl.phase, "ImportDeclaration", ",\"phase\":");
             keyed!(w, "ImportDeclaration", ",\"specifiers\":");
             write_array(w, ctx.view.import_specs(import_decl.specifiers), |w, s| {

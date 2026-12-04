@@ -3,11 +3,11 @@
 //! Depend on one of those, not on this one.
 //!
 //! **No stability promise outside the items they re-export:** [`Error`], [`ErrorKind`],
-//! [`ErrorReport`], [`Result`], [`WirePoint`], and the sized-stack pair [`STACK_SIZE`] and
-//! [`run_with_stack`].
-//! Everything else here — the source spans, the wire coordinates, the doc IR, the printing
+//! [`ErrorReport`], [`Result`], [`WirePoint`], [`Span`], and the sized-stack pair
+//! [`STACK_SIZE`] and [`run_with_stack`].
+//! Everything else here — the wire coordinates, the doc IR, the printing
 //! helpers, the wire-JSON writer, the comment scans, the depth limits, every item hidden from these docs — and the
-//! underscored features (`_json`, `_locations`, `_tape`, `_internal_*`) are tsv's own plumbing for its sibling crates, which pin each other
+//! underscored features (`_json`, `_locations`, `_tape`, `_tape_literals`, `_internal_*`) are tsv's own plumbing for its sibling crates, which pin each other
 //! exactly; they change in any release, outside semver.
 //!
 //! Part of [tsv](https://github.com/fuzdev/tsv).
@@ -15,7 +15,8 @@
 #![warn(missing_docs)]
 
 // A map of the source, most of it hidden:
-// - `Span` - source code location tracking
+// - `Span` - a byte range in a source: what the public API reports (an error's range, an
+//   import record's positions) and what every internal tree node carries
 // - `WireCoordinates` / `WirePoint` - a language's position coordinates (its line rule
 //   and how it counts a leading BOM), and one position in them
 // - `WireTables` / `WirePositions` - what a wire writer emits positions from (the
@@ -27,7 +28,7 @@
 // - `DepthBudget` / `NESTING_LIMIT` / `SPINE_LIMIT` - the parsers' depth limits
 // - `OutputBuffer` - shared printer output utilities
 // - `PRINT_WIDTH` / `TAB_WIDTH` / `INDENT` - hardcoded formatter settings, and
-//   `EmbedContext` / `LayoutMode` - the per-input embedding state
+//   `EmbedContext` / `LayoutMode` / `RootChain` - the per-input embedding state
 // - `Comment` - shared comment type
 // - `census` - opt-in perf census counters (`_internal_census` feature)
 // - `comment_ledger` - print-once comment ledger (`_internal_comment_check` feature)
@@ -123,7 +124,7 @@ pub use comment::{
     range_too_narrow_for_a_comment,
 };
 #[doc(hidden)]
-pub use config::{EmbedContext, INDENT, LayoutMode, PRINT_WIDTH, TAB_WIDTH};
+pub use config::{EmbedContext, INDENT, LayoutMode, PRINT_WIDTH, RootChain, TAB_WIDTH};
 #[doc(hidden)]
 pub use depth::{
     DepthBudget, DepthLimit, NESTING_FLOOR, NESTING_LIMIT, NESTING_SPINE_WEIGHT, SPINE_LIMIT,
@@ -146,7 +147,6 @@ pub use location::{LeadingBom, LineRule, WireCoordinates};
 pub use output::{OutputBuffer, write_indent};
 #[doc(hidden)]
 pub use sizing::estimated_json_capacity;
-#[doc(hidden)]
 pub use span::Span;
 pub use stack::{STACK_SIZE, run_with_stack};
 #[doc(hidden)]

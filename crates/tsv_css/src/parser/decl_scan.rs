@@ -132,7 +132,7 @@ const SKIP: [bool; 256] = {
     let mut i = 0;
     while i < 128 {
         let b = i as u8;
-        t[i] = !value_scan_inspects(b) && (is_ascii_css_whitespace(b) || is_inert_content(b));
+        t[i] = !value_scan_inspects(b) && is_inert_content(b);
         i += 1;
     }
     t
@@ -192,8 +192,8 @@ fn skip_run_end_in(bytes: &[u8], from: usize, table: &[bool; 256]) -> usize {
 /// comma and an ASCII whitespace move none of this scan's own state, and they are inspected
 /// only so the scan can report what a top-level one of each would make of the value (see
 /// `scan_value_core`'s separator arm, which is the "match arm" the lockstep rule means for
-/// them). The vertical tab stays skipped — it is CSS whitespace to the lexer and value
-/// content to the class, and `is_value_separator` is the side that decides here.
+/// them). The vertical tab is neither: whitespace to the lexer and value content to the class,
+/// it has no arm, and the scan declines on it.
 const fn value_scan_inspects(b: u8) -> bool {
     matches!(
         b,
@@ -279,44 +279,34 @@ enum Disambiguation {
 ///
 /// Its answer is the token head's on every input it accepts, which is what lets
 /// `parse_declaration` skip that head outright (and what its debug oracle re-proves): a
-/// terminated comment is one comment token, a `:` is always the one-byte colon, and a run of
-/// ASCII whitespace ends where the lexer's whitespace token does — that token runs past the
-/// run's last ASCII whitespace byte only onto a non-ASCII one (`<NEL>`, the one non-ASCII
-/// code point it takes), and this scan declines wherever it stops on one. A non-ASCII byte
-/// outside a comment declines wherever it stands; inside a gap comment it is stepped with the
-/// comment.
-/// In the gap it may be a boundary run (`color <NBSP>: red`), which `read_declaration` ends
-/// the property at — a juncture `skip_boundary_whitespace` steps, and this scan does not
-/// model. At the value's first byte it may be that `<NEL>`, which the lexer's whitespace
-/// token would run on through, putting the value's start past where this scan stopped. An
+/// terminated comment is one comment token, and a `:` is always the one-byte colon. A non-ASCII
+/// byte outside a comment in the gap declines: it may be a boundary run (`color <NBSP>: red`),
+/// which `read_declaration` ends the property at — a juncture `skip_boundary_whitespace` steps,
+/// and this scan does not model. Inside a gap comment it is stepped with the comment. An
 /// unterminated comment declines too, leaving the lexer its error.
 pub(super) fn scan_declaration_head_bytes(bytes: &[u8], from: usize) -> Option<DeclarationHead> {
     // To the `:`. Anything else declines to the token head rather than guess: for a custom
     // property it is the token head's own missing-colon error to raise.
     let (colon, gap_comment) = colon_after_trivia(bytes, from)?;
-    head_after_colon(bytes, colon, gap_comment)
+    Some(head_after_colon(bytes, colon, gap_comment))
 }
 
 /// The declaration head's second half: from the `:` at `colon` (the property→colon gap
-/// already walked, `gap_comment` its answer) across ASCII whitespace to the value's first
-/// byte. `None` where [`scan_declaration_head_bytes`] declines past the colon: a non-ASCII
-/// value start.
+/// already walked, `gap_comment` its answer) across CSS whitespace to the value's first byte —
+/// a vertical tab or a non-ASCII byte as much as any other.
 #[inline]
-fn head_after_colon(bytes: &[u8], colon: usize, gap_comment: bool) -> Option<DeclarationHead> {
+fn head_after_colon(bytes: &[u8], colon: usize, gap_comment: bool) -> DeclarationHead {
     let len = bytes.len();
     // Whitespace only after the `:` — a comment here opens the value.
     let mut i = colon + 1;
-    while i < len && is_ascii_css_whitespace(bytes[i]) {
+    while i < len && bytes[i].is_ascii_whitespace() {
         i += 1;
     }
-    if bytes.get(i).is_some_and(|b| !b.is_ascii()) {
-        return None;
-    }
-    Some(DeclarationHead {
+    DeclarationHead {
         colon,
         gap_comment,
         value_start: i,
-    })
+    }
 }
 
 /// Disambiguate `identifier :` between a nested rule and a declaration, and — for a
@@ -362,7 +352,7 @@ fn scan_rule_or_declaration(
 ) -> Result<bool, Error> {
     let source = parser.source();
     let head = head_after_colon(source.as_bytes(), colon, gap_comment);
-    match head.and_then(|head| scan_rule_or_declaration_and_value_bytes(source, head)) {
+    match scan_rule_or_declaration_and_value_bytes(source, head) {
         Some(outcome) => {
             let is_rule = matches!(outcome, Disambiguation::Rule);
             #[cfg(debug_assertions)]
@@ -606,12 +596,11 @@ fn scan_value_core<const WANT_VERDICT: bool>(
     // The commonest value is one inert run straight to its terminator (`red;`, `0}`,
     // `1.5rem;` — three in five on real stylesheets). Nothing in it is a byte the state
     // machine below inspects, so every fact is settled where the run stops: no comment, no
-    // `!important`, no separator, and — the run's last byte being no whitespace (the vertical
-    // tab is the one skipped byte that is) — a value that ends there and is not empty. The run
-    // is the loop's own first skip, so any other value carries on from where it stopped with
-    // no state to recover: a skipped byte moves none.
+    // `!important`, no separator, and — no skipped byte being whitespace — a value that ends
+    // there and is not empty. The run is the loop's own first skip, so any other value carries
+    // on from where it stopped with no state to recover: a skipped byte moves none.
     i = skip_run_end(bytes, i);
-    if i > value_start && !is_ascii_css_whitespace(bytes[i - 1]) {
+    if i > value_start {
         let terminator_kind = match bytes.get(i) {
             None => Some(TerminatorKind::Eof),
             Some(b';') => Some(TerminatorKind::Semicolon),
@@ -782,7 +771,8 @@ fn scan_value_core<const WANT_VERDICT: bool>(
                 i += 1;
             }
             // `\` (an escape — the identifier it opens decodes, which the byte scan does not
-            // model), a non-ASCII byte, and every ASCII byte the lexer rejects.
+            // model), a non-ASCII byte, a vertical tab (the lexer's whitespace and the value's
+            // text), and every ASCII byte the lexer rejects.
             _ => return None,
         }
     };
@@ -921,7 +911,7 @@ fn paren_open_kind(source: &str, bytes: &[u8], value_start: usize, open: usize) 
 /// `to`, walked back over trailing whitespace (never below `from`).
 fn trim_end(bytes: &[u8], from: usize, to: usize) -> usize {
     let mut e = to;
-    while e > from && is_ascii_css_whitespace(bytes[e - 1]) {
+    while e > from && bytes[e - 1].is_ascii_whitespace() {
         e -= 1;
     }
     e
@@ -1014,7 +1004,20 @@ fn scan_value_tokens(
             | TokenKind::Number
             | TokenKind::Percentage
             | TokenKind::Dimension { .. } => (false, false),
-            TokenKind::Whitespace => continue,
+            TokenKind::Whitespace => {
+                // A vertical tab is whitespace to the lexer (JS `\s`) and the value's own text:
+                // the value reaches it, and neither half of a trailing `!important` stands
+                // across it. It is no token, so a value that holds nothing else is empty.
+                if let Some(tab) = source.as_bytes()[start..end]
+                    .iter()
+                    .rposition(|&b| b == b'\x0b')
+                {
+                    value_end = start + tab + 1;
+                    last_is_bang = false;
+                    last_is_important = false;
+                }
+                continue;
+            }
             TokenKind::Comment => {
                 // Not a token of the value, but it does extend the declaration's span.
                 has_comment = true;
@@ -1133,7 +1136,7 @@ mod tests {
         let mut i = value_start;
 
         i = skip_run_end(bytes, i);
-        if i > value_start && !is_ascii_css_whitespace(bytes[i - 1]) {
+        if i > value_start {
             let terminator_kind = match bytes.get(i) {
                 None => Some(TerminatorKind::Eof),
                 Some(b';') => Some(TerminatorKind::Semicolon),
@@ -1488,7 +1491,7 @@ mod tests {
         let bytes = source.as_bytes();
         let colon = source.find(':').expect("test source needs a `:`");
         let mut value_start = colon + 1;
-        while is_ascii_css_whitespace(bytes[value_start]) {
+        while bytes[value_start].is_ascii_whitespace() {
             value_start += 1;
         }
         scan_value_bytes(source, value_start)
@@ -1577,8 +1580,8 @@ mod tests {
     }
 
     /// A value that is one inert run to its terminator is settled where the run stops, and
-    /// must read exactly as the token walk does — including the run that ends in a vertical
-    /// tab, the one byte the run skips that is whitespace, whose value ends before it.
+    /// must read exactly as the token walk does. A vertical tab ends the run and the scan, which
+    /// leaves the value to that walk.
     #[test]
     fn a_single_run_value_agrees_with_the_token_walk() {
         for source in [
@@ -1586,8 +1589,6 @@ mod tests {
             "a{color:red}",
             "a{color:red",
             "a{width:1.5rem;}",
-            "a{--x:a\u{b};}",
-            "a{--x:a\u{b}}",
         ] {
             let value_start = source.find(':').expect("test source needs a `:`") + 1;
             let scanned = scan_value_bytes(source, value_start).map(|(facts, _)| facts);
@@ -1595,7 +1596,42 @@ mod tests {
             assert_eq!(scanned, walked, "{source:?}");
         }
         assert_eq!(class_of("a{color:red;}"), Ok(Some(ValueSeparator::None)));
-        assert_eq!(class_of("a{--x:a\u{b};}"), Ok(Some(ValueSeparator::None)));
+        for source in ["a{--x:a\u{b};}", "a{--x:\u{b}a}", "a{--x:f(\u{b})}"] {
+            assert_eq!(class_of(source), Err(()), "{source:?}");
+        }
+    }
+
+    /// A vertical tab is the value's own text: the value runs through it at either end, it
+    /// stands between a `!` and its `important`, and alone it makes no token.
+    #[test]
+    fn a_vertical_tab_is_value_text() {
+        let walk = |value: &str| {
+            let source = format!("a{{--x:{value};}}");
+            let facts = scan_value_tokens(&source, 0, 6).expect("test source lexes");
+            let important = facts.important_end.is_some();
+            (
+                source[6..facts.value_end].to_owned(),
+                important,
+                facts.is_empty,
+            )
+        };
+        for (value, expected) in [
+            ("a\u{b}", ("a\u{b}", false, false)),
+            ("a \u{b} ", ("a \u{b}", false, false)),
+            ("\u{b}", ("\u{b}", false, true)),
+            ("a\u{b}!important", ("a\u{b}", true, false)),
+            ("\u{b}!important", ("\u{b}", true, true)),
+            ("a !important\u{b}", ("a !important\u{b}", false, false)),
+            ("a !\u{b}important", ("a !\u{b}important", false, false)),
+            ("a ! /* c */ important", ("a", true, false)),
+        ] {
+            let (text, important, empty) = expected;
+            assert_eq!(
+                walk(value),
+                (text.to_owned(), important, empty),
+                "{value:?}"
+            );
+        }
     }
 
     /// The byte head of the declaration whose property is `property`, as
@@ -1644,21 +1680,22 @@ mod tests {
     }
 
     /// Anything the token head reads differently, or might reject, declines: a boundary run
-    /// in the gap (a juncture `skip_boundary_whitespace` steps), a `<NEL>` where the value
-    /// starts (the lexer's whitespace token runs on through it), an unterminated comment (the
-    /// lexer's error), and a gap that holds anything but trivia. So, conservatively, does any
-    /// other non-ASCII byte where the value starts, although the token head would start the
-    /// value on it too: the scan does not tell the C1 whitespace from the rest.
+    /// in the gap (a juncture `skip_boundary_whitespace` steps), an unterminated comment (the
+    /// lexer's error), and a gap that holds anything but trivia. The value's own first byte
+    /// declines nothing: a non-ASCII one and a vertical tab start it like any other.
     #[test]
     fn declaration_head_declines_what_the_token_head_reads_differently() {
         assert_eq!(head_of("a{color \u{a0}: red}", "color"), None);
         assert_eq!(head_of("a{color /* c */\u{a0}: red}", "color"), None);
-        assert_eq!(head_of("a{color: \u{85}red}", "color"), None);
-        assert_eq!(head_of("a{--x:\u{85}1}", "--x"), None);
         assert_eq!(head_of("a{color /* c : red}", "color"), None);
         assert_eq!(head_of("a{color red}", "color"), None);
-        // conservative: the token head starts this value on the `é` too
-        assert_eq!(head_of("a{content: \u{e9}}", "content"), None);
+        assert_eq!(head_of("a{color: \u{85}red}", "color"), Some((7, false, 9)));
+        assert_eq!(head_of("a{--x:\u{85}1}", "--x"), Some((5, false, 6)));
+        assert_eq!(
+            head_of("a{content: \u{e9}}", "content"),
+            Some((9, false, 11))
+        );
+        assert_eq!(head_of("a{color: \u{b} red}", "color"), Some((7, false, 9)));
     }
 
     /// The block-child disambiguation over `source`, whose first token is the identifier:
@@ -1702,9 +1739,10 @@ mod tests {
             identifier_child("color /* c */\u{a0}: red;"),
             (false, false)
         );
-        // a non-ASCII value start declines the byte head past a `:` the gap walk found
+        // a non-ASCII value start, or a vertical tab, declines the value scan
         assert_eq!(identifier_child("color: \u{85}red;"), (false, false));
         assert_eq!(identifier_child("content: \u{e9};"), (false, false));
+        assert_eq!(identifier_child("color: \u{b}red;"), (false, false));
     }
 
     /// Both byte scans over the declaration `source` holds, graded exactly as the debug
@@ -1716,7 +1754,7 @@ mod tests {
         let bytes = source.as_bytes();
         let colon = source.find(':').expect("test source needs a `:`");
         let mut value_start = colon + 1;
-        while value_start < bytes.len() && is_ascii_css_whitespace(bytes[value_start]) {
+        while value_start < bytes.len() && bytes[value_start].is_ascii_whitespace() {
             value_start += 1;
         }
         let walked = scan_value_tokens(source, 0, value_start).ok();

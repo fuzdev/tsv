@@ -390,14 +390,16 @@ impl<'a> Printer<'a> {
         if self.semicolon_gap_is_bare(gap_start, span.end) {
             return d.concat(&[value_doc, d.text(";")]);
         }
+        self.note_handed_tail(gap_start, expr_end, span.end);
         let mut parts: DocBuf = smallvec![value_doc];
         if gap_start < expr_end
-            && ctx.clause_tail().is_some()
+            && let Some(dedent) = ctx.clause_tail()
             && self.push_handed_clause_semicolon(
                 &mut parts,
                 Span::new(gap_start, expr_end),
                 span.end,
                 ctx.terminator_gap(),
+                dedent,
             )
         {
             return d.concat(&parts);
@@ -408,7 +410,8 @@ impl<'a> Printer<'a> {
 
     /// The `;` of a CLAUSE body whose value handed its trailing region to the terminator
     /// ([`Printer::with_statement_tail`]): the run the node claims rides in `line_suffix`
-    /// docs behind the `;`, and `true` says so.
+    /// docs behind the `;`, an own-line comment with its line inside its suffix, dedented
+    /// `dedent` levels to the construct that flushes it, and `true` says so.
     ///
     /// The reparse reads that region as the terminator gap's, past the `;` — printed by the
     /// enclosing list after the whole clause-bearing statement, or by the construct's own
@@ -425,6 +428,7 @@ impl<'a> Printer<'a> {
         handed: Span,
         span_end: u32,
         gap: TerminatorGap,
+        dedent: u8,
     ) -> bool {
         // Past the value's own end the gap holds the author's own spelling of the comments
         // after the `)`; the node's split answers those, so any of them keeps it.
@@ -436,21 +440,38 @@ impl<'a> Printer<'a> {
         // share of the gap, or one the construct's own gap takes right after an ASI statement
         // (`if (c) y = (b /* c */) /* d */⏎else z();`). A `//` there defers too, behind this
         // run, so it keeps its order.
+        // Unless the run ends in a `//`, which ends its output line, and the block behind it is
+        // the LIST's: that trailing run then opens a line of its own behind this one
+        // ([`Printer::handed_tail_closes_line`]), so nothing lands ahead of it. A run ending in
+        // a block keeps the refusal.
         let bytes_len = self.source.len() as u32;
         let next = self
             .next_significant_byte(span_end, bytes_len)
             .map_or(bytes_len, |pos| pos as u32);
-        if self.comments_to_emit_between(claim_end, next).any(|c| {
-            c.is_block
-                && (c.span.start < span_end || !self.has_newline_between(span_end, c.span.start))
-        }) {
+        let closed = gap.list_claims() && self.handed_tail_closes_line(span_end);
+        if !closed
+            && self.comments_to_emit_between(claim_end, next).any(|c| {
+                c.is_block
+                    && (c.span.start < span_end
+                        || !self.has_newline_between(span_end, c.span.start))
+            })
+        {
             return false;
         }
-        // The run is the value's same-line blocks alone ([`Printer::with_statement_tail`]),
-        // each deferred behind the `;`.
+        // Each comment of the run deferred behind the `;` in source order: one on the value's
+        // line (or glued to the comment before it) trails that line, and one on a line of its
+        // own takes a line there, at the flushing construct's level
+        // ([`Printer::build_clause_tail_comment_doc`]) — the place the reparse reads it from.
         parts.push(self.d().text(";"));
+        let mut prev_end = handed.start;
         for comment in self.comments_to_emit_between(handed.start, handed.end) {
-            parts.push(self.build_trailing_line_comment_doc(comment));
+            parts.push(if self.has_newline_between(prev_end, comment.span.start) {
+                let blank = self.has_blank_line_between(prev_end, comment.span.start);
+                self.build_clause_tail_comment_doc(comment, blank, dedent)
+            } else {
+                self.build_trailing_line_comment_doc(comment)
+            });
+            prev_end = comment.span.end;
         }
         true
     }
@@ -473,7 +494,7 @@ impl<'a> Printer<'a> {
     fn build_directive_doc(&self, stmt: ast::ExpressionStatement) -> DocId {
         let d = self.d();
         let span = self.view.expr(stmt.expression).span();
-        let text = d.text_pooled(&format_directive(span.extract(self.source)));
+        let text = d.text_pooled(&format_directive(span.text(self.source)));
         self.prepend_owned_leading_comment_at(span.start, text)
     }
 

@@ -74,9 +74,8 @@ const BUDGET: Budget = Budget {
 /// The most doc nodes one format may allocate, in this leg and the doc-node growth leg alike:
 /// the bound on a doc's memory whatever printer builds it (a `DocNode` is 24 bytes, so this
 /// many is under a hundred megabytes of node store). The largest doc a shape no bug is known
-/// in builds is about 52,000 nodes (a flat Svelte block run at 4,000); the largest a known
-/// bug's sweep reaches without being stopped is about 8,000 (K285's tag run at 4,000). A real
-/// file at the corpus's densest (0.69 nodes per byte) reaches it only past 5 MB, ten times
+/// in builds is about 52,000 nodes (a flat Svelte block run at 4,000).
+/// A real file at the corpus's densest (0.69 nodes per byte) reaches it only past 5 MB, ten times
 /// the snapshot's largest file.
 pub(super) const NODE_BUDGET: u64 = 4_000_000;
 
@@ -140,7 +139,7 @@ impl Leg {
 pub(super) struct FanoutKey {
     pub(super) leg: Leg,
     pub(super) shape: String,
-    /// The bug number ([`known_cause`], or a [`KnownFamily`]'s); `-` when none is known,
+    /// The cause key ([`known_cause`], or a [`KnownFamily`]'s); `-` when none is known,
     /// which never pins.
     pub(super) cause: String,
 }
@@ -167,11 +166,11 @@ impl SnapshotKey for FanoutKey {
 
 const NO_CAUSE: &str = "-";
 
-/// The bugs the known failures reproduce, by shape name — a pattern ending in `*` matches a
-/// prefix, any other the whole name. A shape written for a bug carries its number in its
-/// name; any other shape that fails is listed by its full name. Each later fix removes its
-/// entries (and the ratchet's lines with them).
-const KNOWN_CAUSES: &[(&str, &str)] = &[("k285_*", "K285"), ("k289_*", "K289")];
+/// The causes the known failures reproduce, by shape name — a pattern ending in `*` matches a
+/// prefix, any other the whole name. A shape written for a bug is named for what it builds; a
+/// group of them shares a prefix, and any other shape that fails is listed by its full name.
+/// Each later fix removes its entries (and the ratchet's lines with them).
+const KNOWN_CAUSES: &[(&str, &str)] = &[];
 
 fn known_cause(shape: &str) -> &'static str {
     KNOWN_CAUSES
@@ -211,7 +210,7 @@ const KNOWN_FAMILIES: &[KnownFamily] = &[
         growth: Growth::Chain,
         counter: "scans",
         max_exponent: MAX_NESTING_EXPONENT + EXPONENT_TOLERANCE,
-        cause: "K73",
+        cause: "type-arg-lookahead",
     },
 ];
 
@@ -416,42 +415,42 @@ fn hand(name: &str, lang: Lang, growth: Growth, parts: [&str; 5]) -> Input {
     }
 }
 
-/// The shapes written for the known blowups, one or more per bug, named by it.
+/// The shapes written for the known blowups, one or more per bug, named for what they build.
 pub(super) fn bug_inputs() -> Vec<Input> {
     use Growth::{Flat, Nesting};
     use Lang::{Svelte, Ts};
     vec![
         // a conditional type nested in a parenthesized check type
         hand(
-            "k282_paren_conditional_type",
+            "paren_conditional_type",
             Ts,
             Nesting,
             ["type T = ", "(", "A", " extends B ? C : D)", ";\n"],
         ),
         // the same nest behind a doubled shell
         hand(
-            "k282_double_paren_conditional_type",
+            "double_paren_conditional_type",
             Ts,
             Nesting,
             ["type T = ", "((", "A", " extends B ? C : D))", ";\n"],
         ),
         // the same nest with a block comment trailing the innermost check type
         hand(
-            "k282_paren_conditional_type_block_comment",
+            "paren_conditional_type_block_comment",
             Ts,
             Nesting,
             ["type T = ", "(", "A /*c*/", " extends B ? C : D)", ";\n"],
         ),
         // the same nest with a line comment leading the innermost check type
         hand(
-            "k282_paren_conditional_type_line_comment",
+            "paren_conditional_type_line_comment",
             Ts,
             Nesting,
             ["type T = ", "(", "// c\nA", " extends B ? C : D)", ";\n"],
         ),
         // a parenthesized conditional as an array element, nested in its own check type
         hand(
-            "k282_array_conditional_type",
+            "array_conditional_type",
             Ts,
             Nesting,
             ["type T = ", "(", "A", " extends B ? C : D)[]", ";\n"],
@@ -459,7 +458,7 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // a parenthesized conditional as an indexed access object, nested in its own check
         // type
         hand(
-            "k282_indexed_conditional_type",
+            "indexed_conditional_type",
             Ts,
             Nesting,
             ["type T = ", "(", "A", " extends B ? C : D)[K]", ";\n"],
@@ -467,7 +466,7 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // a parenthesized conditional as an intersection's first member, nested in its own
         // check type
         hand(
-            "k282_intersection_conditional_type",
+            "intersection_conditional_type",
             Ts,
             Nesting,
             ["type T = ", "(", "A", " extends B ? C : D) & E", ";\n"],
@@ -475,63 +474,63 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // an intersection as a parenthesized conditional's check type, nested in its own
         // first member
         hand(
-            "k282_conditional_intersection_check",
+            "conditional_intersection_check",
             Ts,
             Nesting,
             ["type T = ", "(", "A", " & E extends B ? C : D)", ";\n"],
         ),
         // a conditional nested in a consequent
         hand(
-            "k283_consequent_ternary",
+            "consequent_ternary",
             Ts,
             Nesting,
             ["x = ", "a ? ", "1", " : b", ";\n"],
         ),
         // a callback nested in a member chain's call
         hand(
-            "k284_member_chain_callback",
+            "member_chain_callback",
             Ts,
             Nesting,
             ["x = ", "a.b().c(() => ", "a", ")", ";\n"],
         ),
         // a run of sibling Svelte tags
         hand(
-            "k285_svelte_tag_run",
+            "sibling_run_svelte_tag",
             Svelte,
             Flat,
             ["", "{a}", "", "", "\n"],
         ),
         // a run of statement-leading block comments
         hand(
-            "k285_leading_block_comment_run",
+            "sibling_run_leading_block_comment",
             Ts,
             Flat,
             ["", "/* c */ ", "a;", "", "\n"],
         ),
         // a tag, a line comment, then a member call whose argument is a multi-line template
         hand(
-            "k286_tag_comment_template_call",
+            "tag_comment_template_call",
             Ts,
             Nesting,
             ["x = a", "`t` // c\n.o(`\nx\n`)", "", "", ";\n"],
         ),
         // a non-null member after an authored pair, as a binary operand
         hand(
-            "k289_nonnull_member_operand",
+            "nonnull_member_operand",
             Ts,
             Nesting,
             ["x = ", "a == (", "a", ")!.b", ";\n"],
         ),
         // a commented pair followed by an instantiation
         hand(
-            "k289_commented_instantiation",
+            "commented_instantiation",
             Ts,
             Nesting,
             ["x = ", "(/*c*/(", "a", ")<T>)", ";\n"],
         ),
         // a run of angle-bracket casts over a commented template holding IIFE `if`s
         hand(
-            "k289_cast_run_template",
+            "cast_run_template",
             Ts,
             Nesting,
             [
@@ -545,7 +544,7 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // expand-last callbacks behind a commented pair in a template interpolation: the
         // interpolation asks whether the doc holds a deferred run, and it holds none
         hand(
-            "k289_commented_callback_template",
+            "commented_callback_template",
             Ts,
             Nesting,
             ["x = `${(/*c*/ ", "f(() => ", "a", ")", ")}`;\n"],
@@ -554,7 +553,7 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // interpolation each ending on a line comment: the interpolation reads the run still
         // pending at its end
         hand(
-            "k289_line_comment_callback_template",
+            "line_comment_callback_template",
             Ts,
             Nesting,
             ["x = `${", "f(() => ", "a // c\n", ")", " // d\n}`;\n"],
@@ -562,14 +561,14 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // expand-last callbacks as an `{#each}` expression with no `as`, ending on a block
         // comment: the head asks whether the expression can end on a comment
         hand(
-            "k289_each_callback_comment",
+            "each_callback_comment",
             Svelte,
             Nesting,
             ["{#each ", "f(() => ", "a /*c*/", ")", "}x{/each}\n"],
         ),
         // expand-last callbacks behind a commented pair in an attribute value
         hand(
-            "k289_attribute_commented_callback",
+            "attribute_commented_callback",
             Svelte,
             Nesting,
             ["<div a={(/*c*/ ", "f(() => ", "a", ")", ")}></div>\n"],
@@ -577,14 +576,14 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // the unminimized reproducer: assignments nested in authored pairs, each closing on a
         // `!` or an `|| c` (found in a Svelte template, where it took over a gigabyte)
         hand(
-            "k289_assign_or_nonnull_repro",
+            "assign_or_nonnull_repro",
             Ts,
             Growth::Fixed,
-            ["x = ", "", K289_ASSIGN_OR_NONNULL, "", ";\n"],
+            ["x = ", "", ASSIGN_OR_NONNULL, "", ";\n"],
         ),
         // a block-bodied callback first argument with another argument after it
         hand(
-            "k293_callback_first_arg",
+            "callback_first_arg",
             Ts,
             Nesting,
             ["", "f(() => { ", "a;", " }, a)", ";\n"],
@@ -592,56 +591,56 @@ pub(super) fn bug_inputs() -> Vec<Input> {
         // a member chain of two calls whose base is a parenthesized prefix operation holding
         // the next level
         hand(
-            "k307_paren_base_member_chain",
+            "paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(!", "a", ".b().c())", ";\n"],
         ),
         // the same nest behind a doubled pair, `typeof` over an authored one
         hand(
-            "k307_typeof_paren_base_member_chain",
+            "typeof_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(typeof (", "a", ".b().c()))", ";\n"],
         ),
         // the same nest with a binary base, which builds the chain-for-parens operand
         hand(
-            "k307_binary_paren_base_member_chain",
+            "binary_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(a + ", "a", ".b().c())", ";\n"],
         ),
         // the same nest with a ternary base, the next level in its alternate
         hand(
-            "k307_ternary_paren_base_member_chain",
+            "ternary_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(c ? d : ", "a", ".b().c())", ";\n"],
         ),
         // the same nest with a cast base
         hand(
-            "k307_as_paren_base_member_chain",
+            "as_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(", "a", ".b().c() as T)", ";\n"],
         ),
         // the same nest with a block comment leading each base inside its pair
         hand(
-            "k307_commented_paren_base_member_chain",
+            "commented_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(/*c*/ !", "a", ".b().c())", ";\n"],
         ),
         // the same nest with a multi-line block comment each base owns
         hand(
-            "k307_owned_comment_paren_base_member_chain",
+            "owned_comment_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(/* c\n */ !", "a", ".b().c())", ";\n"],
         ),
         // the same nest with a line comment in each pair's trailing gap
         hand(
-            "k307_trailing_comment_paren_base_member_chain",
+            "trailing_comment_paren_base_member_chain",
             Ts,
             Nesting,
             ["x = ", "(!", "a", ".b().c() // c\n)", ";\n"],
@@ -649,8 +648,9 @@ pub(super) fn bug_inputs() -> Vec<Input> {
     ]
 }
 
-/// The K289 reproducer's expression, as found (no smaller form of it reproduces yet).
-const K289_ASSIGN_OR_NONNULL: &str = concat!(
+/// The `assign_or_nonnull_repro` shape's expression, as found (no smaller form of it
+/// reproduced).
+const ASSIGN_OR_NONNULL: &str = concat!(
     "(a = (((a = (a = ((a = (a = (a = (a = ((a = ((a = ((a = (a = ((a = ((a = ((a = (a = ",
     "((((a = (a = (a = ((a = ((((((a = ((a = (a = (a = (a = (a = (a = (a = ((((a = (a = ((a = ",
     "(a = (a = ((a = ((a = (a = (a = ((a = (a = (((a = ((a = ((a = (a = (((a = ((a = (((a = ",
@@ -712,6 +712,100 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Ts,
             Flat,
             ["", "// c\na;\n", "", "", ""],
+        ),
+        // one source line of siblings, each with a block comment: every trailing walk must
+        // stop at its own sibling's bound, not run on through the rest of the line
+        hand(
+            "flat_ts_block_comment_statements",
+            Ts,
+            Flat,
+            ["", "a = /* c */ f(); ", "", "", "\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_object",
+            Ts,
+            Flat,
+            ["x = {", "a: /* c */ 1, ", "b: 1", "", "};\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_call_args",
+            Ts,
+            Flat,
+            ["f(", "/* c */ a, ", "a", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_block_comment_class_members",
+            Ts,
+            Flat,
+            ["class A { ", "a = /* c */ 1; ", "", "", "}\n"],
+        ),
+        // one glued run of block comments in a statement / member gap, asked comment by
+        // comment whether it leads the next item — the trailing side (the run ends its line)
+        // and a class-member gap (`sibling_run_leading_block_comment` is the leading side)
+        hand(
+            "flat_ts_trailing_block_comment_run",
+            Ts,
+            Flat,
+            ["x;", "/* c */ ", "\na;", "", "\n"],
+        ),
+        hand(
+            "flat_ts_member_block_comment_run",
+            Ts,
+            Flat,
+            ["class A { a = 1; ", "/* c */ ", "b = 2; }", "", "\n"],
+        ),
+        // a run of dropped `;`s, each asking where the next PRINTED statement starts: the
+        // answer is the run's, so no `;` may re-walk the rest of the run — a switch
+        // consequent asks for every `;`, a block only for one carrying a comment
+        hand(
+            "flat_ts_switch_empty_statement_run",
+            Ts,
+            Flat,
+            ["switch (x) {\ncase 1:\na();", ";", "\nb();", "", "\n}\n"],
+        ),
+        hand(
+            "flat_ts_block_commented_empty_statement_run",
+            Ts,
+            Flat,
+            ["{\na(); ", "/* c */ ; ", "\nb();", "", "\n}\n"],
+        ),
+        // sibling `<` / `<<` operands, each asking whether a type-argument list opens there:
+        // its close scan must not re-walk the rest of the enclosing list from every sibling
+        hand(
+            "flat_ts_shift_flag_enum",
+            Ts,
+            Flat,
+            ["enum F {\n", "A = 1 << 2,\n", "", "", "}\n"],
+        ),
+        hand(
+            "flat_ts_ident_shift_enum",
+            Ts,
+            Flat,
+            ["enum F {\n", "A = x << y,\n", "", "", "}\n"],
+        ),
+        hand(
+            "flat_ts_comparison_array",
+            Ts,
+            Flat,
+            ["x = [", "a < b, ", "a < b", "", "];\n"],
+        ),
+        hand(
+            "flat_ts_comparison_object",
+            Ts,
+            Flat,
+            ["x = {\n", "k: a < b,\n", "", "", "};\n"],
+        ),
+        hand(
+            "flat_ts_comparison_args",
+            Ts,
+            Flat,
+            ["f(", "a < b, ", "a < b", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_shift_or_chain",
+            Ts,
+            Flat,
+            ["x = a << b", " || a << b", "", "", ";\n"],
         ),
         hand("flat_ts_array", Ts, Flat, ["x = [", "a, ", "a", "", "];\n"]),
         hand(
@@ -946,7 +1040,7 @@ mod tests {
         let member = input("ts_gen `a` + ` < a`", Growth::Chain);
         assert_eq!(
             known_family(&member, "scans", 2.0).map(|f| f.cause),
-            Some("K73")
+            Some("type-arg-lookahead")
         );
         assert!(known_family(&member, "predicates", 2.0).is_none());
         assert!(known_family(&member, "scans", 2.5).is_none());
@@ -958,6 +1052,6 @@ mod tests {
         assert!(known_family(&other, "scans", 2.0).is_none());
         // the member's own name pins nothing: every other finding on it fails as NEW
         assert_eq!(known_cause(&member.shape.name), NO_CAUSE);
-        assert_eq!(known_cause("k289_nonnull_member_operand"), "K289");
+        assert_eq!(known_cause("nonnull_member_operand"), NO_CAUSE);
     }
 }

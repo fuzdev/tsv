@@ -825,7 +825,7 @@ fn build_selector(
         relatives,
         match_len,
         fully_global,
-        display: complex.span.extract(source).to_string(),
+        display: complex.span.text(source).to_string(),
     })
 }
 
@@ -939,20 +939,20 @@ fn parse_plain_compound(
                 namespace_span: None,
                 span,
             } => {
-                let name = span.extract(source);
+                let name = span.text(source);
                 refuse_if_escaped(name)?;
                 refuse_if_non_ascii(name)?;
                 predicates.push(Predicate::Type(name.to_string()));
             }
             SimpleSelector::Class { span } => {
-                let raw = span.extract(source);
+                let raw = span.text(source);
                 refuse_if_comment(raw)?;
                 let name = &raw[1..];
                 refuse_if_escaped(name)?;
                 predicates.push(Predicate::Class(name.to_string()));
             }
             SimpleSelector::Id { span } => {
-                let name = &span.extract(source)[1..];
+                let name = &span.text(source)[1..];
                 refuse_if_escaped(name)?;
                 predicates.push(Predicate::Id(name.to_string()));
             }
@@ -964,7 +964,7 @@ fn parse_plain_compound(
                 flags,
                 ..
             } => {
-                let name = name_span.extract(source);
+                let name = name_span.text(source);
                 refuse_if_escaped(name)?;
                 refuse_if_non_ascii(name)?;
                 let name_lower = name.to_ascii_lowercase();
@@ -993,7 +993,7 @@ fn parse_plain_compound(
                 });
             }
             SimpleSelector::PseudoClass { span, .. } => {
-                let raw = span.extract(source);
+                let raw = span.text(source);
                 refuse_if_comment(raw)?;
                 refuse_if_escaped(raw)?;
                 let name = pseudo_name(raw);
@@ -1002,8 +1002,8 @@ fn parse_plain_compound(
                 }
             }
             SimpleSelector::PseudoElement { span, .. } => {
-                refuse_if_comment(span.extract(source))?;
-                refuse_if_escaped(span.extract(source))?;
+                refuse_if_comment(span.text(source))?;
+                refuse_if_escaped(span.text(source))?;
             }
             _ => return Err(Refusal::CssUnsupportedSelector),
         }
@@ -1112,27 +1112,27 @@ fn validate_bare_global_tail(simple: &SimpleSelector, source: &str) -> Result<()
             namespace_span: None,
             span,
         } => {
-            refuse_if_escaped(span.extract(source))?;
-            refuse_if_non_ascii(span.extract(source))
+            refuse_if_escaped(span.text(source))?;
+            refuse_if_non_ascii(span.text(source))
         }
         SimpleSelector::Class { span } | SimpleSelector::Id { span } => {
-            refuse_if_comment(span.extract(source))?;
-            refuse_if_escaped(span.extract(source))
+            refuse_if_comment(span.text(source))?;
+            refuse_if_escaped(span.text(source))
         }
         SimpleSelector::Attribute {
             namespace_span: None,
             name_span,
             ..
         } => {
-            refuse_if_escaped(name_span.extract(source))?;
-            refuse_if_non_ascii(name_span.extract(source))
+            refuse_if_escaped(name_span.text(source))?;
+            refuse_if_non_ascii(name_span.text(source))
         }
         SimpleSelector::PseudoElement { span, .. } => {
-            refuse_if_comment(span.extract(source))?;
-            refuse_if_escaped(span.extract(source))
+            refuse_if_comment(span.text(source))?;
+            refuse_if_escaped(span.text(source))
         }
         SimpleSelector::PseudoClass { span, .. } => {
-            let raw = span.extract(source);
+            let raw = span.text(source);
             refuse_if_comment(raw)?;
             refuse_if_escaped(raw)?;
             let name = pseudo_name(raw);
@@ -1201,7 +1201,7 @@ fn is_global_name(source: &str, span: Span, name_end: u32) -> bool {
         start: span.start,
         end: name_end,
     }
-    .extract(source)
+    .text(source)
     .trim_start_matches(':')
     .trim_matches(is_css_whitespace)
     .eq_ignore_ascii_case("global")
@@ -1401,7 +1401,7 @@ fn relative_might_apply<'a>(
         RelKind::BareGlobal => Ok(true),
         // A plain compound, or a `:global(<compound>)`'s inner compound.
         RelKind::Normal | RelKind::PureGlobal => {
-            let element_name = element.name_span().extract(source);
+            let element_name = element.name_span().text(source);
             for predicate in &relative.predicates {
                 if !predicate_matches(sv, view, predicate, element, element_name, source)? {
                     return Ok(false);
@@ -1517,13 +1517,13 @@ fn attribute_matches<'a>(
     for node in element.attributes(sv) {
         match node {
             AttributeNode::SpreadAttribute(_) => return Ok(true),
-            AttributeNode::BindDirective(bind) if bind.name_span.extract(source) == name => {
+            AttributeNode::BindDirective(bind) if bind.name_span.text(source) == name => {
                 return Ok(true);
             }
             AttributeNode::StyleDirective(_) if name_lower == "style" => return Ok(true),
             AttributeNode::ClassDirective(directive) if name_lower == "class" => {
                 if matches!(operator, Some(AttributeMatcher::Contains)) {
-                    if Some(directive.name_span.extract(source)) == expected_value {
+                    if Some(directive.name_span.text(source)) == expected_value {
                         return Ok(true);
                     }
                 } else {
@@ -1531,7 +1531,7 @@ fn attribute_matches<'a>(
                 }
             }
             AttributeNode::Attribute(attr) => {
-                let attr_name = attr.name_span.extract(source);
+                let attr_name = attr.name_span.text(source);
                 if attribute_selector && !attr_name.is_ascii() {
                     return Err(unsupported(Refusal::CssCaseInsensitiveNonAscii));
                 }
@@ -2037,7 +2037,7 @@ pub(crate) fn splice_scoped_css(style: &Style, source: &str, scope: &CssScoping)
     edits.extend_from_slice(&scope.info.keyframes_edits);
 
     let content_start = style.content_span.start;
-    let content = style.content_span.extract(source);
+    let content = style.content_span.text(source);
     edits.sort_by_key(|e| e.at);
     let mut out = String::with_capacity(content.len() + 24 * edits.len());
     let mut prev = 0usize;

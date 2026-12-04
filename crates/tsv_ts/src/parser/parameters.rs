@@ -235,7 +235,7 @@ impl<'a> Parser<'a> {
     /// (see `RestElement`), and a rest param's annotation lives on the rest
     /// element. Returns `(optional, type_annotation, end)`, `end` being the rest
     /// element's end offset. Shared by the value-signature rest paths
-    /// (`parse_parameters`) and the function-type rest path (`types.rs`), so a new
+    /// (`parse_parameter`) and the function-type rest path (`types.rs`), so a new
     /// rest-param position picks up the `?` handling by construction.
     pub(in crate::parser) fn parse_rest_param_tail(
         &mut self,

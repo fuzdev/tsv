@@ -851,11 +851,7 @@ impl<'a> Printer<'a> {
     /// ([`Self::call_takes_template_bypass_beyond_shape`]).
     #[expect(clippy::inline_always)]
     #[inline(always)]
-    pub(in crate::printer) fn call_takes_template_bypass(
-        &self,
-        call: &ast::CallExpression,
-        span: Span,
-    ) -> bool {
+    fn call_takes_template_bypass(&self, call: &ast::CallExpression, span: Span) -> bool {
         // The shape test comes first: it reads the argument list alone, where the rest
         // needs the callee gap resolved to know where the `(` follows.
         is_sole_multiline_template_arg(self.view, self.view.expr_list(call.arguments))

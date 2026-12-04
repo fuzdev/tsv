@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { fs, type FsDir } from '@fuzdev/gro/fs.ts';
 import { test } from 'vitest';
 
+import { format_non_ascii_site, is_shipped_script, non_ascii_sites } from './ascii_sources.ts';
 import type { GzipProgram } from './gzip_size.ts';
 import { type PatchNpmPackageDeps, run_patch_npm_package } from './patch_npm_package.ts';
 
@@ -44,7 +45,6 @@ const GLUE = `export class IgnoreStack {
 export function format_css(source, source_type) {}
 export function format_svelte(source, source_type) {}
 export function format_typescript(source, source_type) {}
-export function parse_internal_bench(source) {}
 const IgnoreStackFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_ignorestack_free(ptr, 1));
@@ -255,7 +255,7 @@ const GENERATED_FORMAT: Record<string, string> = {
     free() {
         const ptr = this.__destroy_into_raw();
         // patched by patch_npm_package.ts: a handle from a discarded instance is
-        // already gone — freeing its pointer into the live one would corrupt the
+        // already gone - freeing its pointer into the live one would corrupt the
         // allocator, so this is a no-op for it
         if (this.__tsv_gen === __tsv_instance_generation) wasm.__wbg_ignorestack_free(ptr, 0);
     }
@@ -273,12 +273,11 @@ const GENERATED_FORMAT: Record<string, string> = {
 export function format_css(source, source_type) {}
 export function format_svelte(source, source_type) {}
 export function format_typescript(source, source_type) {}
-export function parse_internal_bench(source) {}
 const IgnoreStackFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(({ ptr, gen }) => {
     // patched by patch_npm_package.ts: a pointer stamped with an older
-    // instance generation belongs to a discarded instance — freeing it into
+    // instance generation belongs to a discarded instance - freeing it into
     // the current one would corrupt its allocator, so leak it instead
     if (gen === __tsv_instance_generation) wasm.__wbg_ignorestack_free(ptr, 1);
 });
@@ -287,7 +286,7 @@ function initSync(module) {}
 async function __wbg_init(module_or_path) {
     const { instance, module } = await __wbg_load(await module_or_path, imports);
     // patched by patch_npm_package.ts: an overlapping init (a second init, or
-    // an initSync during the await) may have initialized the module meanwhile —
+    // an initSync during the await) may have initialized the module meanwhile;
     // keep that instance, since replacing it would orphan every handle minted
     // against it
     if (wasm !== undefined) return wasm;
@@ -304,12 +303,12 @@ let __tsv_instance_generation = 0;
  * minted under: a handle that outlived a \`reinstantiate()\` points into a
  * discarded linear memory, and calling into the live one with it would read
  * unrelated bytes as the object. Throws instead. (\`free()\` on such a handle is
- * a no-op rather than a throw — a finalizer or a cleanup path must not fail.)
+ * a no-op rather than a throw - a finalizer or a cleanup path must not fail.)
  */
 function __tsv_live(handle) {
     if (handle.__tsv_gen !== __tsv_instance_generation) {
         throw new Error(
-            'this handle belongs to a WASM instance that reinstantiate() discarded — rebuild it'
+            'this handle belongs to a WASM instance that reinstantiate() discarded \\u2014 rebuild it'
         );
     }
     return handle;
@@ -317,12 +316,12 @@ function __tsv_live(handle) {
 
 /**
  * Discard the current WASM instance and synchronously initialize a fresh one
- * from the already-compiled module — the recovery for a poisoning trap (a stack
+ * from the already-compiled module - the recovery for a poisoning trap (a stack
  * overflow leaves \`__stack_pointer\` where the deep call left it, so every later
  * call throws \`memory access out of bounds\`). Reuses the compiled
  * \`WebAssembly.Module\`, so this never recompiles. Throws if the module was
  * never initialized. Objects backed by the old instance (e.g. \`IgnoreStack\`)
- * are invalidated — rebuild them after: every method on a stale one throws, and
+ * are invalidated - rebuild them after: every method on a stale one throws, and
  * \`free()\` on it is a safe no-op.
  */
 export function reinstantiate() {
@@ -357,20 +356,20 @@ import { create_format_api } from './api.js';
 
 /** The compiled WASM module backing this package's exports. Pass it to a worker
  * (\`workerData\`/\`postMessage\`) and initialize there via \`@fuzdev/tsv-format-wasm/worker\`'s
- * \`init_sync({module})\` — no worker recompiles, and compiled code is shared. */
+ * \`init_sync({module})\` - no worker recompiles, and compiled code is shared. */
 const wasm_module = new WebAssembly.Module(
 	readFileSync(new URL('./tsv_wasm_bg.wasm', import.meta.url))
 );
 initSync({ module: wasm_module });
 
-// The lifecycle pair the lazy entries export too — already initialized above, so both
+// The lifecycle pair the lazy entries export too - already initialized above, so both
 // are no-ops here. Declared rather than re-exported under an alias, so each carries its
 // export name (the glue's own are \`__wbg_init\` and \`initSync\`).
-/** Initialize the WASM module — done at import on this entry, so a no-op. */
+/** Initialize the WASM module - done at import on this entry, so a no-op. */
 export async function init(...args) {
 	await _init(...args);
 }
-/** Synchronously initialize the WASM module — done at import on this entry, so a no-op. */
+/** Synchronously initialize the WASM module - done at import on this entry, so a no-op. */
 export function init_sync(...args) {
 	initSync(...args);
 }
@@ -393,7 +392,7 @@ export { reinstantiate, wasm_module, IgnoreStack };
 	IgnoreStack as _IgnoreStack,
 } from './tsv_wasm.js';
 import { create_format_api } from './api.js';
-// the trap-recovery hook re-exports as-is — it guards itself (throws until initialized)
+// the trap-recovery hook re-exports as-is - it guards itself (throws until initialized)
 export { reinstantiate } from './tsv_wasm.js';
 
 let _ready = false;
@@ -459,7 +458,7 @@ export const { format_css, format_svelte, format_typescript } = create_format_ap
 	'worker.js': `// The \`@fuzdev/tsv-format-wasm/worker\` entry: the same lazy-init exports as the browser
 // entry, under the name a worker reaches for. Initialize once per worker with
 // \`init_sync({module})\`, passing the \`wasm_module\` the main thread exports from
-// \`@fuzdev/tsv-format-wasm\` — that shares compiled code across isolates instead of
+// \`@fuzdev/tsv-format-wasm\` - that shares compiled code across isolates instead of
 // recompiling per worker. In a browser Web Worker, \`await init()\` works too.
 export * from './browser.js';
 `,
@@ -640,13 +639,13 @@ test('format: the generated files and the summary, whole', async () => {
 		'Patched crates/tsv_wasm/pkg/format/npm/package.json: name → @fuzdev/tsv-format-wasm, version 0.8.1',
 		'\nPackage contents (crates/tsv_wasm/pkg/format/npm):',
 		'  tsv_wasm_bg.wasm    4.1 KB  →  1.5 KB gzipped',
-		'  tsv_wasm.js         3.8 KB',
+		'  tsv_wasm.js         3.7 KB',
 		'  browser.js          2.1 KB',
 		'  index.d.ts          2.0 KB',
 		'  browser.d.ts        1.6 KB',
 		'  index.js            1.5 KB',
 		'  package.json        1.4 KB',
-		'  worker.js            443 B',
+		'  worker.js            441 B',
 		'  facade_format.d.ts   277 B',
 		'  tsv_wasm.d.ts        232 B',
 		'  facade_error.d.ts     80 B',
@@ -716,6 +715,13 @@ const REFUSALS: Array<[name: string, variant: string, glue: string, error: strin
 		'all',
 		GLUE + 'export function parse_tape_css(source) {}\nexport function parse_css_json(source) {}\n',
 		'FAIL: generated tsv_wasm.js exports raw parse function(s) the facade does not publish (parse_css_json) — stale build dir?'
+	],
+	[
+		'the bench-only parse_internal export',
+		'all',
+		GLUE +
+			'export function parse_tape_css(source) {}\nexport function parse_internal_css(source) {}\n',
+		'FAIL: generated tsv_wasm.js exports the bench-only parse_internal_css — built with `--features bench`?'
 	],
 	[
 		'strip exports in the format variant',
@@ -865,5 +871,44 @@ test('parse: the ./parse entry decodes the tape, and the root re-exports it whol
 	}
 	for (const name of ['parse_tape_', 'parse_internal_']) {
 		ok(!(await pkg.read_text('parse.d.ts')).includes(name), name);
+	}
+	// the lifecycle rides `./parse` too, each condition re-exporting the bindings its root
+	// exports — never a second copy — and declared for both; `wasm_module` stays the Node root's
+	for (const [file, init_module] of [
+		['parse.js', 'node_init.js'],
+		['parse_browser.js', 'lazy.js']
+	] as const) {
+		const text = await pkg.read_text(file);
+		ok(text.includes(`export { init, init_sync } from './${init_module}';\n`), text);
+		ok(text.includes("export { reinstantiate } from './tsv_wasm.js';\n"), text);
+		ok(!text.includes('wasm_module'), text);
+	}
+	const parse_dts = await pkg.read_text('parse.d.ts');
+	for (const name of ['init', 'init_sync', 'reinstantiate']) {
+		ok(parse_dts.includes(`export declare function ${name}(`), name);
+	}
+	ok(!parse_dts.includes('wasm_module'), parse_dts);
+});
+
+test('every script a variant ships is ASCII, the generated entries and the patched glue included', async () => {
+	for (const [variant, glue] of [
+		['format', GLUE],
+		['parse', GLUE_PARSE]
+	] as const) {
+		await using root = (await make_staging(variant, glue)).root;
+		const pkg = root.dir(`${variant}/npm`);
+		const { deps, err } = await make_deps(root);
+		strictEqual(await run_patch_npm_package(deps, [variant]), 0);
+		deepStrictEqual(err, []);
+		const { files } = JSON.parse(await pkg.read_text('package.json')) as { files: string[] };
+		const scripts = files.filter(is_shipped_script);
+		ok(scripts.includes('tsv_wasm.js') && scripts.includes('index.js'), scripts.join(', '));
+		const failures: Array<string> = [];
+		for (const file of scripts) {
+			for (const site of non_ascii_sites(await pkg.read_text(file))) {
+				failures.push(format_non_ascii_site(`${variant}/${file}`, site));
+			}
+		}
+		deepStrictEqual(failures, [], variant);
 	}
 });

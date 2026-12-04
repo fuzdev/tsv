@@ -256,7 +256,7 @@ impl TSKeywordKind {
     /// Convert from lexer KeywordKind to AST TSKeywordKind
     /// Returns None for non-type keywords (const, let, var, etc.)
     #[inline]
-    pub fn from_lexer_keyword(kw: KeywordKind) -> Option<Self> {
+    pub(crate) fn from_lexer_keyword(kw: KeywordKind) -> Option<Self> {
         match kw {
             KeywordKind::Number => Some(TSKeywordKind::Number),
             KeywordKind::String => Some(TSKeywordKind::String),
@@ -869,8 +869,8 @@ mod payload_span_tests {
                 inline,
                 payload,
                 "{ty:?}: inline span {:?} vs payload span {:?} in {source:?}",
-                inline.extract(source),
-                payload.extract(source)
+                inline.text(source),
+                payload.text(source)
             );
         };
         match *ty {

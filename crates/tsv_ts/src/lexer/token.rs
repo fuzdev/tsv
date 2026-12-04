@@ -4,7 +4,7 @@ use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
-pub enum KeywordKind {
+pub(crate) enum KeywordKind {
     // Declaration keywords
     Const = 0,
     Let = 1,
@@ -78,7 +78,7 @@ pub enum KeywordKind {
 impl KeywordKind {
     /// Returns the string representation of the keyword
     #[inline]
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             KeywordKind::Const => "const",
             KeywordKind::Let => "let",
@@ -136,26 +136,6 @@ impl KeywordKind {
         }
     }
 
-    /// Returns true if this is a type keyword (number, string, boolean, etc.)
-    #[inline]
-    pub const fn is_type_keyword(self) -> bool {
-        matches!(
-            self,
-            KeywordKind::Number
-                | KeywordKind::String
-                | KeywordKind::Boolean
-                | KeywordKind::Any
-                | KeywordKind::Void
-                | KeywordKind::Never
-                | KeywordKind::Unknown
-                | KeywordKind::Object
-                | KeywordKind::Symbol
-                | KeywordKind::Bigint
-                | KeywordKind::Null
-                | KeywordKind::Undefined
-        )
-    }
-
     /// Whether this keyword can begin an expression — as a primary (`this`, `class`,
     /// `function`, a literal), a prefix operator (`typeof`, `void`, `delete`, `await`), or a
     /// contextual word that is an ordinary `IdentifierReference` (`let`, `async`, `of`, the
@@ -174,7 +154,7 @@ impl KeywordKind {
     /// what `YieldExpression : yield [no LT] AssignmentExpression` takes, so
     /// `function* g() { yield let; }` is `yield (let)`, as tsc and prettier read it.
     #[inline]
-    pub const fn starts_expression(self) -> bool {
+    pub(crate) const fn starts_expression(self) -> bool {
         !matches!(
             self,
             KeywordKind::Const
@@ -215,7 +195,7 @@ impl KeywordKind {
     /// - `let from = 'x';` - `from` is an identifier
     /// - `import x from 'y';` - `from` is a keyword
     #[inline]
-    pub const fn can_be_identifier(self) -> bool {
+    pub(crate) const fn can_be_identifier(self) -> bool {
         matches!(
             self,
             // Contextual keywords that can be identifiers
@@ -285,7 +265,7 @@ impl KeywordKind {
     /// - `function fn(yield: string) {}` - valid, the strict early error is deferred
     /// - `const await = 1;` - INVALID at Module goal, handled by the callers
     #[inline]
-    pub const fn can_be_binding_name(self) -> bool {
+    pub(crate) const fn can_be_binding_name(self) -> bool {
         matches!(
             self,
             // Fully contextual keywords that can be binding names
@@ -778,7 +758,7 @@ const fn keyword_encode_wide(s: &str) -> u128 {
 #[inline(always)]
 // `allow`, not `expect`: the lint fires without it, but the expectation never registers as
 // fulfilled — neither on the fn nor on the `use` item itself — so `expect` reads as dead.
-#[allow(clippy::enum_glob_use)] // 50 arms — the glob keeps the per-length tables readable
+#[allow(clippy::enum_glob_use)] // per-keyword arms — the glob keeps the per-length tables readable
 fn keyword_swar(word: u64, len: usize) -> Option<KeywordKind> {
     use KeywordKind::*;
     match len {

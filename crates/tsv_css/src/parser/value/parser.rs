@@ -598,7 +598,7 @@ impl<'a> ValueParser<'a> {
         }
 
         if let Some(mark) = frame {
-            // Final segment runs to EOF (`ve_raw == text.len()`). Every comma-terminated
+            // Final segment runs to EOF (`seg_end == text.len()`). Every comma-terminated
             // segment pushed an element (an empty one the sentinel), so the frame is
             // non-empty here and the leaf guard cannot arm.
             self.push_comma_segment(
@@ -628,7 +628,7 @@ impl<'a> ValueParser<'a> {
     /// reproducing `split_top_level`'s per-element handling: skip leading and trim
     /// trailing whitespace, emit an empty element as the empty-identifier sentinel,
     /// and parse the first element that runs to EOF as a single leaf (the progress
-    /// guard). `seg_end` is the `ve_raw` position — a comma index, or `text.len()` for
+    /// guard). `seg_end` is the segment's end — a comma index, or `text.len()` for
     /// the final segment. `seg_ws` is the segment's first top-level whitespace byte past
     /// its leading run (`usize::MAX` for none), which classifies the element: the segment
     /// holds no comment (`fast_scan` returns at the first comment, before the segment
@@ -1182,7 +1182,7 @@ mod tests {
                 panic!("expected a space-separated list for {source:?}, got {value:?}");
             };
             let values = stores.view().values(values);
-            let got: Vec<&str> = values.iter().map(|v| v.span().extract(source)).collect();
+            let got: Vec<&str> = values.iter().map(|v| v.span().text(source)).collect();
             assert_eq!(got, want, "member split for {source:?}");
         }
 
@@ -1201,7 +1201,7 @@ mod tests {
             };
             let values = stores.view().values(values);
             assert_eq!(values.len(), 1);
-            assert_eq!(values[0].span().extract(source), source);
+            assert_eq!(values[0].span().text(source), source);
         }
     }
 
@@ -1224,7 +1224,7 @@ mod tests {
             panic!("expected a space-separated list, got {value:?}");
         };
         let values = stores.view().values(values);
-        let got: Vec<&str> = values.iter().map(|v| v.span().extract(source)).collect();
+        let got: Vec<&str> = values.iter().map(|v| v.span().text(source)).collect();
         assert_eq!(got, ["x", "f(a, b /*c*/, d)"]);
         assert!(matches!(values[1], CssValue::Function { .. }));
 
@@ -1391,7 +1391,7 @@ mod tests {
         let value = parser.parse(&mut CssStores::new());
         assert!(matches!(value, CssValue::Identifier { .. }));
         if let CssValue::Identifier { span } = value {
-            assert_eq!(span.extract(source), "auto");
+            assert_eq!(span.text(source), "auto");
         }
     }
 
@@ -1478,7 +1478,7 @@ mod tests {
         } = value
         {
             let args = stores.view().values(args);
-            assert_eq!(name_span.extract(source), "linear-gradient");
+            assert_eq!(name_span.text(source), "linear-gradient");
             // Arguments should have accurate spans pointing to original source
             assert_eq!(args.len(), 3); // "90deg", "red 01%", "blue 02%"
         }
@@ -1540,7 +1540,7 @@ mod tests {
         let value = parser.parse(&mut CssStores::new());
         assert!(matches!(value, CssValue::Identifier { .. }));
         if let CssValue::Identifier { span } = value {
-            assert_eq!(span.extract(source).trim(), "auto");
+            assert_eq!(span.text(source).trim(), "auto");
         }
     }
 
@@ -1635,7 +1635,7 @@ mod tests {
         };
         let members = stores.view().values(members);
         assert_eq!(members.len(), 2);
-        assert_eq!(members[0].span().extract(source), "/* ( */");
+        assert_eq!(members[0].span().text(source), "/* ( */");
         assert!(matches!(values[1], CssValue::Identifier { .. }));
     }
 
@@ -1658,9 +1658,9 @@ mod tests {
         };
         let values = stores.view().values(values);
         assert_eq!(values.len(), 2);
-        assert_eq!(values[0].span().extract(source), "f(a /* c */ b)");
+        assert_eq!(values[0].span().text(source), "f(a /* c */ b)");
         assert!(parser.unclassified_path_builds_leaf("f(a /* c */ b)"));
-        assert_eq!(values[1].span().extract(source), "x");
+        assert_eq!(values[1].span().text(source), "x");
     }
 
     #[test]
@@ -1683,10 +1683,10 @@ mod tests {
         let values = stores.view().values(values);
         assert_eq!(values.len(), 2);
         assert_eq!(
-            values[0].span().extract(source),
+            values[0].span().text(source),
             "color 0.3s /* keep   this,  #FFF  .5px */"
         );
-        assert_eq!(values[1].span().extract(source), "background 0.3s");
+        assert_eq!(values[1].span().text(source), "background 0.3s");
     }
 
     #[test]

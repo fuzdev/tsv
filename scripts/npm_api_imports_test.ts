@@ -67,11 +67,11 @@ test('imports: the records, as an ok result', () => {
 	]);
 });
 
-test('imports: a returned parse failure is the result, as it is', () => {
+test('imports: a returned parse failure is the result, copied', () => {
 	const failure = { ok: false, error: PARSE_ERROR };
 	const { api } = fake_imports(() => failure);
-	strictEqual(api.parse_imports_typescript('let = ;'), failure);
-	strictEqual(api.parse_imports_svelte('<div'), failure);
+	deepStrictEqual(api.parse_imports_typescript('let = ;'), failure);
+	deepStrictEqual(api.parse_imports_svelte('<div'), failure);
 });
 
 test('imports: invalid JSON from the engine is thrown as an engine bug', () => {

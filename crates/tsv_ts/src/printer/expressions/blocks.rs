@@ -12,6 +12,7 @@
 
 use crate::ast;
 use crate::printer::comments::ends_no_trivia;
+use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
 use crate::printer::{CommentVec, Printer, is_effectively_empty_body};
 use tsv_lang::Span;
@@ -205,7 +206,7 @@ impl StatementBlankScan {
     /// drop the blank BELOW that line, which is the previous statement's own. And it must lie
     /// **ahead** of the anchor — a `;` the previous statement's trailing run already consumed
     /// sits behind it, where bounding inverts the range and every later blank reads as absent.
-    pub(in crate::printer) fn skipped_semi(&mut self, printer: &Printer<'_>, semi_start: u32) {
+    fn skipped_semi(&mut self, printer: &Printer<'_>, semi_start: u32) {
         if semi_start >= self.anchor && !printer.is_same_line(self.anchor, semi_start) {
             self.bound = self.bound.min(semi_start);
         }
@@ -244,7 +245,7 @@ pub(in crate::printer) struct OrphanSemiCursor {
 /// `d.indent`) and stays at each callsite.
 ///
 /// A type for the same reason [`StatementBlankScan`] is one: the two arms were hand-rolled
-/// copies, and the copy is what let them drift THREE ways in a single session — the monotone
+/// copies, and the copy is what let them drift THREE ways — the monotone
 /// cursor clamp only the block walk carried (a real DOUBLE-PRINT, pinned by
 /// `switch/consequent_empty_statement_run_multiline_trailer`), the blank question's axis
 /// (in-source vs to-emit), and the claim-anchor update. Each is stated once here.
@@ -457,11 +458,7 @@ impl<'a> Printer<'a> {
     /// it. Both statement walks ask it here; the consequent's copy had measured to the first
     /// comment it EMITS instead — the same in-source-vs-to-emit drift the leading run's own
     /// question carried ([`StatementBlankScan::blank_before_leading_run`]).
-    pub(in crate::printer) fn blank_before_orphan_run(
-        &self,
-        prev_end: u32,
-        search_end: u32,
-    ) -> bool {
+    fn blank_before_orphan_run(&self, prev_end: u32, search_end: u32) -> bool {
         self.has_blank_line_between(prev_end, self.blank_scan_end(prev_end, search_end))
     }
 
@@ -540,7 +537,7 @@ impl<'a> Printer<'a> {
         let claim_end = self.statement_claim_end(stmt, slots, index, tail_target);
         // A dropped `;` owns no terminator gap, so its own run reads one line.
         let search_end = self
-            .find_end_with_trailing_comments(stmt_end, u32::MAX)
+            .find_end_with_trailing_comments(stmt_end, u32::MAX, next_start.min(claim_end))
             .min(next_start)
             .min(claim_end)
             // ⚠️ **The cursor is MONOTONE.** Both `min`s above are bounds on this `;`'s own
@@ -793,6 +790,58 @@ impl<'a> Printer<'a> {
         delimiter_pull_pos: Option<u32>,
         in_program_or_block: bool,
     ) -> StatementListTail {
+        // Zero-comment fast gate: one binary search over the whole statement-list
+        // window short-circuits every per-statement comment sub-query (leading
+        // collect, format-ignore lookup, trailing same-line scan, and the
+        // trailing-comment end walk). Sound because comments are disjoint +
+        // start-sorted and every sub-range lies within `body_span`,
+        // so when none sit inside the block all sub-queries are provably
+        // empty/false. Blank-line preservation and the `prev_end` cursor are
+        // comment-independent and stay outside the gate. Canonical reference:
+        // `build_params_doc_with_comments`.
+        let body_has_comments = self.has_comments_on_page_between(body_span.start, body_span.end);
+        if self.statement_list_may_freeze(body_has_comments) {
+            self.build_statement_list_docs_walk::<true>(
+                body_parts,
+                body,
+                body_span,
+                has_leading,
+                delimiter_pull_pos,
+                in_program_or_block,
+                body_has_comments,
+            )
+        } else {
+            self.build_statement_list_docs_walk::<false>(
+                body_parts,
+                body,
+                body_span,
+                has_leading,
+                delimiter_pull_pos,
+                in_program_or_block,
+                body_has_comments,
+            )
+        }
+    }
+
+    /// [`Self::build_statement_list_docs_into`]'s walk, monomorphized on whether the list can
+    /// hold a frozen slice (`MAY_FREEZE`, [`Self::statement_list_may_freeze`]). The freeze
+    /// bookkeeping (the freeze lookup, the open-frozen `;` handoff) is live across the whole
+    /// loop, and its register pressure lands on every statement, frozen or not; the `false`
+    /// copy, which nearly every list takes, carries none of it.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the entry's arguments plus `body_has_comments`, computed once by the entry"
+    )]
+    fn build_statement_list_docs_walk<const MAY_FREEZE: bool>(
+        &self,
+        body_parts: &mut DocBuf,
+        body: &[ast::StmtId],
+        body_span: Span,
+        has_leading: bool,
+        delimiter_pull_pos: Option<u32>,
+        in_program_or_block: bool,
+        body_has_comments: bool,
+    ) -> StatementListTail {
         let Span {
             start: body_start,
             end: body_end,
@@ -812,17 +861,9 @@ impl<'a> Printer<'a> {
         // Set when the statement just emitted deferred a line comment past its own `;`, so
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
-
-        // Zero-comment fast gate: one binary search over the whole statement-list
-        // window short-circuits every per-statement comment sub-query (leading
-        // collect, format-ignore lookup, trailing same-line scan, and the
-        // trailing-comment end walk). Sound because comments are disjoint +
-        // start-sorted and every sub-range lies within `[body_start, body_end]`,
-        // so when none sit inside the block all sub-queries are provably
-        // empty/false. Blank-line preservation and the `prev_end` cursor are
-        // comment-independent and stay outside the gate. Canonical reference:
-        // `build_params_doc_with_comments`.
-        let body_has_comments = self.has_comments_on_page_between(body_start, body_end);
+        // Where in `body_parts` the previous statement's doc sits, when it ends in a frozen
+        // slice without a `;` ([`Printer::ends_in_open_frozen_slice`]).
+        let mut open_frozen: Option<usize> = None;
 
         for (i, stmt) in body.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -948,19 +989,38 @@ impl<'a> Printer<'a> {
             // claims the block comment **glued** before the statement — owned by whatever
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
-            let stmt_frozen = body_has_comments && self.member_gap_frozen(prev_end, stmt_start);
-            if stmt_frozen {
-                body_parts.push(self.build_frozen_statement_doc(stmt));
+            let freeze = if MAY_FREEZE {
+                self.statement_freeze(prev_end, stmt, || {
+                    self.statement_trailing_run_bounds(stmt, body, i, body_end)
+                })
             } else {
-                body_parts.push(self.build_statement_doc(
+                None
+            };
+            let stmt_frozen = freeze.is_some_and(StatementFreeze::holds_terminator_gap);
+            let stmt_doc = match freeze {
+                Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
+                None => self.build_statement_doc(
                     stmt,
                     if in_program_or_block {
                         StatementContext::PROGRAM_OR_BLOCK
                     } else {
                         StatementContext::OTHER_LIST
                     },
-                ));
+                ),
+            };
+            if MAY_FREEZE {
+                // A frozen statement above that ASI ended takes its `;` if this one opens on a
+                // `(`.
+                if let Some(open) = open_frozen.take()
+                    && d.opens_on_paren(stmt_doc, self.source)
+                {
+                    body_parts[open] = d.concat(&[body_parts[open], d.text(";")]);
+                }
+                if self.ends_in_open_frozen_slice(stmt) {
+                    open_frozen = Some(body_parts.len());
+                }
             }
+            body_parts.push(stmt_doc);
 
             // Handle trailing same-line comments after this statement, and advance
             // `prev_end` past them. Bound the scan by the next statement's start so
@@ -975,6 +1035,7 @@ impl<'a> Printer<'a> {
             // Asking it anyway leaves `prev_end` at the `;`, ABOVE the handed comment, which
             // drops it outright.
             prev_deferred_line_comment = body_has_comments
+                && freeze != Some(StatementFreeze::Trailing)
                 && (stmt_frozen || !self.statement_hands_off_terminator_gap(stmt))
                 && self.terminator_defers_line_comment(stmt_start, stmt_end);
             if prev_deferred_line_comment {

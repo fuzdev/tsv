@@ -258,14 +258,7 @@
 					"type": "Program",
 					"interface": "Program",
 					"extends": ["AcornCommentAttachment"],
-					"doc": [
-						"Acorn `Program` node — root of a TypeScript/JS source file.",
-						"",
-						"When the source is a Svelte `<script>` block (non-`lang=\"ts\"`), some",
-						"import/export fields take vanilla acorn's shape, as Svelte's parser emits",
-						"it (notably `importKind`/`exportKind` may be omitted). The resulting shape is a",
-						"subset of this interface; no extra fields are added."
-					],
+					"doc": ["Acorn `Program` node — root of a TypeScript/JS source file."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -275,7 +268,6 @@
 						{
 							"key": "sourceType",
 							"kind": "string",
-							"ts": "'script' | 'module'",
 							"string": "keyword",
 							"values": ["script", "module"],
 							"doc": ["The parse goal the program was read at — the writer emits no other value."]
@@ -683,7 +675,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["var", "let", "const", "using", "await using"]
 						},
@@ -811,7 +802,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["-", "+", "!", "~", "typeof", "void", "delete"]
 						},
@@ -830,13 +820,7 @@
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{
-							"key": "operator",
-							"kind": "string",
-							"ts": "string",
-							"string": "keyword",
-							"values": ["++", "--"]
-						},
+						{"key": "operator", "kind": "string", "string": "keyword", "values": ["++", "--"]},
 						{"key": "prefix", "kind": "boolean", "ts": "boolean"},
 						{"key": "argument", "kind": "child", "ts": "Expression"},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
@@ -855,7 +839,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": [
 								"==",
@@ -905,7 +888,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["||", "&&", "??"]
 						},
@@ -982,40 +964,19 @@
 						{
 							"key": "phase",
 							"kind": "string",
-							"ts": "'source' | 'defer'",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
+							"nullable": true,
 							"string": "keyword",
 							"values": ["source", "defer"],
 							"doc": [
-								"Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; omitted otherwise."
-							]
-						},
-						{
-							"key": "arguments",
-							"kind": "list",
-							"ts": "Expression[]",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
-							"doc": [
-								"The second argument, acorn-typescript's spelling: a single-element array.",
-								"Omitted from JSON when there is no second argument, and absent entirely",
-								"under vanilla acorn, which spells it `options`."
+								"Import phase (`'source'`/`'defer'`) for `import.source(…)` / `import.defer(…)`; `null` otherwise."
 							]
 						},
 						{
 							"key": "options",
 							"kind": "child",
 							"ts": "Expression | null",
-							"presence": "absent",
-							"vanilla_acorn": "always",
 							"nullable": true,
-							"doc": [
-								"The second argument, vanilla acorn's ESTree spelling (a Svelte",
-								"non-`lang=\"ts\"` component): always present there, `null` when there is no",
-								"second argument. Absent under acorn-typescript, which spells it",
-								"`arguments`."
-							]
+							"doc": ["The second argument (ESTree's `options`): `null` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -1286,8 +1247,11 @@
 						{
 							"key": "value",
 							"kind": "data",
-							"ts": "unknown",
-							"doc": ["Always serializes as an empty object (regex can't be represented in JSON)."]
+							"ts": "Record<string, never>",
+							"doc": [
+								"An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the",
+								"pattern and flags are `regex`'s."
+							]
 						},
 						{"key": "raw", "kind": "string", "ts": "string", "string": "own"},
 						{"key": "regex", "kind": "object", "entry": "RegexValue"},
@@ -1337,7 +1301,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": [
 								"=",
@@ -1390,7 +1353,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["init", "get", "set"]
 						},
@@ -1655,7 +1617,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -1683,7 +1644,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["constructor", "method", "get", "set"]
 						},
@@ -1776,7 +1736,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"vanilla_acorn": "absent",
 							"string": "keyword",
@@ -1910,7 +1869,6 @@
 						{
 							"key": "accessibility",
 							"kind": "string",
-							"ts": "string",
 							"presence": "optional",
 							"string": "keyword",
 							"values": ["public", "private", "protected"]
@@ -2278,11 +2236,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "declaration", "kind": "child", "ts": "Statement | null", "nullable": true},
 						{"key": "specifiers", "kind": "list", "ts": "ExportSpecifier[]"},
@@ -2291,11 +2246,7 @@
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context; omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2309,15 +2260,7 @@
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{
-							"key": "exportKind",
-							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
-							"string": "keyword",
-							"values": ["value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context."]
-						},
+						{"key": "exportKind", "kind": "string", "string": "keyword", "values": ["value"]},
 						{"key": "declaration", "kind": "child", "ts": "ExportDefaultValue"},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2354,11 +2297,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "exported", "kind": "child", "ts": "ModuleExportName | null", "nullable": true},
 						{"key": "source", "kind": "child", "ts": "Literal"},
@@ -2366,11 +2306,7 @@
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context; omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2418,11 +2354,8 @@
 						{
 							"key": "exportKind",
 							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2439,43 +2372,34 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{
 							"key": "phase",
 							"kind": "string",
-							"ts": "'source' | 'defer'",
-							"presence": "optional",
-							"vanilla_acorn": "absent",
+							"nullable": true,
 							"string": "keyword",
 							"values": ["source", "defer"],
 							"doc": [
-								"Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; omitted otherwise."
+								"Import phase (`'source'`/`'defer'`) for `import source …` / `import defer …`; `null` otherwise."
 							]
 						},
-						{"key": "specifiers", "kind": "list", "ts": "ImportSpecifier[]"},
+						{"key": "specifiers", "kind": "list", "ts": "ImportDeclarationSpecifier[]"},
 						{"key": "source", "kind": "child", "ts": "Literal"},
 						{
 							"key": "attributes",
 							"kind": "list",
 							"ts": "ImportAttribute[]",
-							"presence": "optional",
-							"vanilla_acorn": "always",
-							"doc": [
-								"Present in Svelte non-`lang=\"ts\"` context (even when empty); omitted in TS context when empty."
-							]
+							"doc": ["The `with` clause's attributes: `[]` when there is none."]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
 					]
 				},
 				{
-					"alias": "ImportSpecifier",
-					"union": ["ImportDefaultSpecifier", "ImportNamedSpecifier", "ImportNamespaceSpecifier"]
+					"alias": "ImportDeclarationSpecifier",
+					"union": ["ImportDefaultSpecifier", "ImportSpecifier", "ImportNamespaceSpecifier"]
 				},
 				{
 					"type": "ImportDefaultSpecifier",
@@ -2493,14 +2417,10 @@
 				},
 				{
 					"type": "ImportSpecifier",
-					"interface": "ImportNamedSpecifier",
+					"interface": "ImportSpecifier",
 					"extends": ["AcornCommentAttachment"],
 					"fields": [
-						{
-							"key": "type",
-							"kind": "type",
-							"doc": ["Acorn names named imports `\"ImportSpecifier\"` (no `Named` prefix)."]
-						},
+						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
@@ -2509,11 +2429,8 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
-							"vanilla_acorn": "absent",
 							"string": "keyword",
-							"values": ["type", "value"],
-							"doc": ["Omitted in Svelte non-`lang=\"ts\"` context when `\"value\"`."]
+							"values": ["type", "value"]
 						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
@@ -2565,7 +2482,6 @@
 						{
 							"key": "importKind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["type", "value"]
 						},
@@ -3138,7 +3054,6 @@
 						{
 							"key": "kind",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["method", "get", "set"],
 							"doc": ["`\"get\"` or `\"set\"` for accessor signatures, `\"method\"` otherwise."]
@@ -3570,7 +3485,6 @@
 						{
 							"key": "operator",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["keyof", "unique", "readonly"]
 						},
@@ -3818,7 +3732,6 @@
 						{
 							"key": "name",
 							"kind": "string",
-							"ts": "' ' | '>' | '+' | '~' | '||'",
 							"string": "keyword",
 							"values": [" ", ">", "+", "~", "||"],
 							"doc": ["One space for any whitespace run between compound selectors."],
@@ -4187,8 +4100,7 @@
 				{
 					"alias": "FragmentNode",
 					"union": [
-						"Element",
-						"SpecialElement",
+						"ElementLike",
 						"ExpressionTag",
 						"Text",
 						"Comment",
@@ -4272,11 +4184,34 @@
 					]
 				},
 				{
-					"type": "Component",
-					"interface": "Element",
+					"alias": "ElementLike",
+					"doc": ["Every element-like template node, one interface per `type`."],
+					"union": ["Component", "RegularElement", "SpecialElement"]
+				},
+				{
+					"alias": "SpecialElement",
 					"doc": [
-						"HTML element or component tag (the `type` field distinguishes them at runtime)."
+						"The special elements: every `<svelte:*>` tag but `<svelte:options>` (which is `Root.options`),",
+						"`<slot>`, and `<title>` inside `<svelte:head>`."
 					],
+					"union": [
+						"SvelteHead",
+						"SvelteWindow",
+						"SvelteBody",
+						"SvelteDocument",
+						"SvelteElement",
+						"SvelteComponent",
+						"SvelteSelf",
+						"SlotElement",
+						"SvelteFragment",
+						"SvelteBoundary",
+						"TitleElement"
+					]
+				},
+				{
+					"type": "Component",
+					"interface": "Component",
+					"doc": ["A component tag: a capitalized or dotted name (`<Widget>`, `<ui.Button>`)."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -4290,7 +4225,8 @@
 				},
 				{
 					"type": "RegularElement",
-					"interface": "Element",
+					"interface": "RegularElement",
+					"doc": ["An HTML, SVG or MathML element."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
@@ -4304,27 +4240,14 @@
 				},
 				{
 					"type": "SvelteHead",
-					"interface": "SpecialElement",
-					"doc": [
-						"Special Svelte elements: `<svelte:head>`, `<svelte:window>`,",
-						"`<svelte:body>`, `<svelte:document>`, `<svelte:element>`,",
-						"`<svelte:component>`, `<svelte:self>`, `<slot>`, `<svelte:fragment>`,",
-						"`<svelte:boundary>`, and `<title>` inside `<svelte:head>`."
-					],
+					"interface": "SvelteHead",
+					"doc": ["`<svelte:head>`."],
 					"fields": [
-						{
-							"key": "type",
-							"kind": "type",
-							"doc": [
-								"The closed set `ast::SpecialElementKind::node_type` emits — spelled as a literal",
-								"union rather than `string` so consumers narrow on it, and so the wire-type coverage",
-								"arm of `scripts/check_ast_types.ts` can see these names declared."
-							]
-						},
+						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:head'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4332,13 +4255,14 @@
 				},
 				{
 					"type": "SvelteWindow",
-					"interface": "SpecialElement",
+					"interface": "SvelteWindow",
+					"doc": ["`<svelte:window>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:window'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4346,13 +4270,14 @@
 				},
 				{
 					"type": "SvelteBody",
-					"interface": "SpecialElement",
+					"interface": "SvelteBody",
+					"doc": ["`<svelte:body>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:body'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4360,13 +4285,14 @@
 				},
 				{
 					"type": "SvelteDocument",
-					"interface": "SpecialElement",
+					"interface": "SvelteDocument",
+					"doc": ["`<svelte:document>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:document'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4374,13 +4300,14 @@
 				},
 				{
 					"type": "SvelteElement",
-					"interface": "SpecialElement",
+					"interface": "SvelteElement",
+					"doc": ["`<svelte:element this={…}>`: an element whose tag is chosen at run time."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:element'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"},
@@ -4398,13 +4325,14 @@
 				},
 				{
 					"type": "SvelteComponent",
-					"interface": "SpecialElement",
+					"interface": "SvelteComponent",
+					"doc": ["`<svelte:component this={…}>`: a component chosen at run time."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:component'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"},
@@ -4418,13 +4346,14 @@
 				},
 				{
 					"type": "SvelteSelf",
-					"interface": "SpecialElement",
+					"interface": "SvelteSelf",
+					"doc": ["`<svelte:self>`: the component rendering itself."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:self'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4432,13 +4361,14 @@
 				},
 				{
 					"type": "SlotElement",
-					"interface": "SpecialElement",
+					"interface": "SlotElement",
+					"doc": ["`<slot>` (outside a shadow-root `<template>`)."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'slot'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4446,13 +4376,14 @@
 				},
 				{
 					"type": "SvelteFragment",
-					"interface": "SpecialElement",
+					"interface": "SvelteFragment",
+					"doc": ["`<svelte:fragment>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:fragment'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4460,13 +4391,14 @@
 				},
 				{
 					"type": "SvelteBoundary",
-					"interface": "SpecialElement",
+					"interface": "SvelteBoundary",
+					"doc": ["`<svelte:boundary>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'svelte:boundary'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4474,13 +4406,14 @@
 				},
 				{
 					"type": "TitleElement",
-					"interface": "SpecialElement",
+					"interface": "TitleElement",
+					"doc": ["`<title>` inside `<svelte:head>`."],
 					"fields": [
 						{"key": "type", "kind": "type"},
 						{"key": "start", "kind": "offset", "ts": "number"},
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
-						{"key": "name", "kind": "string", "ts": "string", "string": "slice"},
+						{"key": "name", "kind": "string", "ts": "'title'", "string": "slice"},
 						{"key": "name_loc", "kind": "loc", "entry": "NameLocation", "presence": "locations"},
 						{"key": "attributes", "kind": "list", "ts": "AttributeNode[]"},
 						{"key": "fragment", "kind": "child", "ts": "Fragment"}
@@ -4492,7 +4425,8 @@
 					"interface": "SvelteFusedLiteral",
 					"doc": [
 						"Svelte's own literal node, distinct from acorn's `Literal`: Svelte's wire gives it no",
-						"`loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form rather than the author's bytes (`this=\"div\"` emits",
+						"`loc` (tsv's does, like every positioned object), and `raw` is Svelte's re-quoted form: the source text inside the",
+						"quotes, its character references undecoded, between single quotes (`this=\"div\"` emits",
 						"`raw: \"'div'\"`). Emitted where Svelte fuses a plain-string binding into a literal instead",
 						"of parsing it as an expression — today only `<svelte:element this=\"div\">`."
 					],
@@ -4518,7 +4452,7 @@
 						{
 							"key": "css",
 							"kind": "string",
-							"ts": "string",
+							"ts": "'injected'",
 							"presence": "optional",
 							"string": "cooked"
 						},
@@ -4532,7 +4466,7 @@
 						{
 							"key": "namespace",
 							"kind": "string",
-							"ts": "string",
+							"ts": "'html' | 'svg' | 'mathml'",
 							"presence": "optional",
 							"string": "cooked"
 						},
@@ -4541,7 +4475,7 @@
 							"kind": "data",
 							"ts": "unknown",
 							"presence": "optional",
-							"discriminators": ["Boolean"]
+							"discriminators": ["String", "Number", "Boolean", "Array", "Object"]
 						}
 					]
 				},
@@ -4562,7 +4496,7 @@
 							"ts": "true | ExpressionTag | AttributeValue[]",
 							"doc": [
 								"`true` for a valueless attribute (`hidden`); a single `ExpressionTag` for a bare",
-								"`a={x}`; otherwise the attribute-value SEQUENCE — one `AttributeText` for a plain",
+								"`a={x}`; otherwise the attribute-value SEQUENCE — one `Text` for a plain",
 								"quoted value, text and tag parts interleaved for `a=\"x{y}z\"`."
 							]
 						}
@@ -4820,7 +4754,6 @@
 						{
 							"key": "context",
 							"kind": "string",
-							"ts": "string",
 							"string": "keyword",
 							"values": ["default", "module"],
 							"doc": ["`\"default\"` or `\"module\"`."]
@@ -4985,13 +4918,7 @@
 						{"key": "end", "kind": "offset", "ts": "number"},
 						{"key": "loc", "kind": "loc", "entry": "SourceLocation", "presence": "locations"},
 						{"key": "declarations", "kind": "list", "ts": "[SvelteConstDeclarator]"},
-						{
-							"key": "kind",
-							"kind": "string",
-							"ts": "'const'",
-							"string": "keyword",
-							"values": ["const"]
-						}
+						{"key": "kind", "kind": "string", "string": "keyword", "values": ["const"]}
 					]
 				},
 				{

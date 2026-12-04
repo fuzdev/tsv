@@ -1,0 +1,468 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 652,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment inside the redundant paren shell around a NESTED conditional type's check",
+			"start": 20,
+			"end": 112
+		},
+		{
+			"type": "Line",
+			"value": " type sits in the enclosing branch gap once the shell is stripped, and takes that gap's rules",
+			"start": 114,
+			"end": 209
+		},
+		{
+			"type": "Line",
+			"value": " in ONE pass: a glued multi-line block leads the branch at its indent...",
+			"start": 211,
+			"end": 285
+		},
+		{
+			"type": "Block",
+			"value": " c1\n\t ",
+			"start": 326,
+			"end": 338
+		},
+		{
+			"type": "Line",
+			"value": " ...and an own-line single-line block collapses with the branch",
+			"start": 372,
+			"end": 437
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 474,
+			"end": 482
+		},
+		{
+			"type": "Line",
+			"value": " The consequent's check-type shell, same rule",
+			"start": 510,
+			"end": 557
+		},
+		{
+			"type": "Block",
+			"value": " c3\n\t ",
+			"start": 592,
+			"end": 604
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 651,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 642,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 287,
+					"end": 369,
+					"id": {
+						"type": "Identifier",
+						"start": 292,
+						"end": 293,
+						"name": "A"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 293,
+						"end": 296,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 294,
+								"end": 295,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 299,
+						"end": 368,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 299,
+							"end": 300,
+							"typeName": {
+								"type": "Identifier",
+								"start": 299,
+								"end": 300,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 309,
+							"end": 315
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 320,
+							"end": 321,
+							"typeName": {
+								"type": "Identifier",
+								"start": 320,
+								"end": 321,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 339,
+							"end": 368,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 339,
+								"end": 342,
+								"typeName": {
+									"type": "Identifier",
+									"start": 339,
+									"end": 342,
+									"name": "Aaa"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 351,
+								"end": 354,
+								"typeName": {
+									"type": "Identifier",
+									"start": 351,
+									"end": 354,
+									"name": "Bbb"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 360,
+								"end": 361,
+								"typeName": {
+									"type": "Identifier",
+									"start": 360,
+									"end": 361,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 367,
+								"end": 368,
+								"typeName": {
+									"type": "Identifier",
+									"start": 367,
+									"end": 368,
+									"name": "D"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1\n\t ",
+									"start": 326,
+									"end": 338
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment inside the redundant paren shell around a NESTED conditional type's check",
+							"start": 20,
+							"end": 112
+						},
+						{
+							"type": "Line",
+							"value": " type sits in the enclosing branch gap once the shell is stripped, and takes that gap's rules",
+							"start": 114,
+							"end": 209
+						},
+						{
+							"type": "Line",
+							"value": " in ONE pass: a glued multi-line block leads the branch at its indent...",
+							"start": 211,
+							"end": 285
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 439,
+					"end": 507,
+					"id": {
+						"type": "Identifier",
+						"start": 444,
+						"end": 445,
+						"name": "B"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 445,
+						"end": 448,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 446,
+								"end": 447,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 451,
+						"end": 506,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 451,
+							"end": 452,
+							"typeName": {
+								"type": "Identifier",
+								"start": 451,
+								"end": 452,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 461,
+							"end": 467
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 470,
+							"end": 471,
+							"typeName": {
+								"type": "Identifier",
+								"start": 470,
+								"end": 471,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 483,
+							"end": 506,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 483,
+								"end": 486,
+								"typeName": {
+									"type": "Identifier",
+									"start": 483,
+									"end": 486,
+									"name": "Aaa"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 495,
+								"end": 498,
+								"typeName": {
+									"type": "Identifier",
+									"start": 495,
+									"end": 498,
+									"name": "Bbb"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 501,
+								"end": 502,
+								"typeName": {
+									"type": "Identifier",
+									"start": 501,
+									"end": 502,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 505,
+								"end": 506,
+								"typeName": {
+									"type": "Identifier",
+									"start": 505,
+									"end": 506,
+									"name": "D"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 474,
+									"end": 482
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " ...and an own-line single-line block collapses with the branch",
+							"start": 372,
+							"end": 437
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 559,
+					"end": 641,
+					"id": {
+						"type": "Identifier",
+						"start": 564,
+						"end": 565,
+						"name": "C"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 565,
+						"end": 568,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 566,
+								"end": 567,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 571,
+						"end": 640,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 571,
+							"end": 572,
+							"typeName": {
+								"type": "Identifier",
+								"start": 571,
+								"end": 572,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 581,
+							"end": 587
+						},
+						"trueType": {
+							"type": "TSConditionalType",
+							"start": 605,
+							"end": 634,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 605,
+								"end": 608,
+								"typeName": {
+									"type": "Identifier",
+									"start": 605,
+									"end": 608,
+									"name": "Aaa"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 617,
+								"end": 620,
+								"typeName": {
+									"type": "Identifier",
+									"start": 617,
+									"end": 620,
+									"name": "Bbb"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 626,
+								"end": 627,
+								"typeName": {
+									"type": "Identifier",
+									"start": 626,
+									"end": 627,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 633,
+								"end": 634,
+								"typeName": {
+									"type": "Identifier",
+									"start": 633,
+									"end": 634,
+									"name": "D"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c3\n\t ",
+									"start": 592,
+									"end": 604
+								}
+							]
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 639,
+							"end": 640,
+							"typeName": {
+								"type": "Identifier",
+								"start": 639,
+								"end": 640,
+								"name": "B"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The consequent's check-type shell, same rule",
+							"start": 510,
+							"end": 557
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

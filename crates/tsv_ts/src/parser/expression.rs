@@ -520,7 +520,15 @@ impl<'a> Parser<'a> {
         // delimiter counted is one the `#each` expression itself opened. The `[~In]`
         // region opens MID-parse instead, at whatever depth the enclosing expression
         // had reached, so it must carry its own baseline. Same field, two questions.
-        if is_as && !self.top_level_as_is_assertion && self.grouping_depth == 0 {
+        //
+        // An `as` ahead of `host_as_from` is TypeScript's even here: the `{#each}` head's
+        // extent probe reads the assertions its separator walk has already passed as the
+        // expression's own ([`Parser::expression_extent`]).
+        if is_as
+            && !self.top_level_as_is_assertion
+            && self.grouping_depth == 0
+            && self.current.start >= self.host_as_from
+        {
             return Ok(false);
         }
         // Relational binding power: looser than the caller's minimum (e.g. as the right
@@ -1367,12 +1375,24 @@ impl<'a> Parser<'a> {
         // `parse_arrow_or_rewind` keeps such an annotation only when a second
         // `:` follows the arrow (tsc's `allowReturnTypeInArrowFunction`). The
         // alternate inherits the enclosing rule, as it does in tsc.
+        //
+        // And it owns its `as`: a host separator cannot stand between the `?` and the
+        // `:`, so `{#each c ? xs as A[] : ys as item}` asserts in its consequent. The
+        // alternate inherits the enclosing rule — its `as` may end the expression.
         // each branch one wire level (the depth limit's count)
         let consequent_start = self.current_pos().0;
         let consequent = self
             .nested(1, |p| {
                 p.with_allow_in(|p| {
-                    p.with_arrow_return_type_barred(|p| p.parse_expression_bp(BP_ASSIGNMENT))
+                    p.with_context_flag(
+                        |p| &mut p.top_level_as_is_assertion,
+                        true,
+                        |p| {
+                            p.with_arrow_return_type_barred(|p| {
+                                p.parse_expression_bp(BP_ASSIGNMENT)
+                            })
+                        },
+                    )
                 })
             })?
             .id();

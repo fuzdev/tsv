@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An inline element glued to text on both sides whose own attribute holds a `//` comment lays
 //! out its content **block-style**, like every other attribute that forces the opening tag to
 //! break (`elements/inline_glued_both_multiline_attr_prettier_divergence`).

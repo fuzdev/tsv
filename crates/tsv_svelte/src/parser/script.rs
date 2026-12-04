@@ -35,11 +35,9 @@ impl<'a> SvelteParser<'a> {
         // Don't advance() here because the Svelte lexer can't tokenize script content
         let content_start = self.current_end();
 
-        // TODO(future): `find_raw_text_close` is a raw scan that doesn't handle:
-        // - Nested <script> in string literals or comments: `const a = "</script>";`
-        // - Template strings with </script>: `const a = \`</script>\`;`
-        // For proper implementation, could use TypeScript lexer to tokenize and track
-        // string/comment contexts. (Svelte's own `read_until` scan has the same gap.)
+        // Ends at the first `</script\s*>`, as Svelte's
+        // `read_until_regex(regex_closing_script_tag)` does, blind to JS context: a `</script>`
+        // inside a JS string, template or comment ends the element.
         let content_end = find_raw_text_close(self.source, content_start, b"script")
             .ok_or_else(|| self.error_msg_at("Unterminated script tag", start))?;
 

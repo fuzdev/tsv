@@ -8,7 +8,7 @@ bindings, which share its discovery decisions — and every item in it is hidden
 outside semver, free to change in any release. A tool that wants gitignore matching alone should
 depend on `tsv_ignore`.
 
-Minimum supported Rust version: 1.94; raising it ships in a minor release. Release notes:
+Minimum supported Rust version: 1.100; raising it ships in a minor release. Release notes:
 [CHANGELOG.md](https://github.com/fuzdev/tsv/blob/main/CHANGELOG.md).
 
 License: [0BSD](https://github.com/fuzdev/tsv/blob/main/LICENSE)

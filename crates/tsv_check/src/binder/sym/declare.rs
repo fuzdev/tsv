@@ -144,7 +144,7 @@ impl<'a> SymbolBinder<'a> {
 
     pub(super) fn make_diag(&self, span: Span, code: u32, name: Option<&str>) -> Diagnostic {
         let message = message_for(code, name);
-        let args = name.map(|n| vec![n.to_string()]).unwrap_or_default();
+        let args = name.map_or_default(|n| vec![n.to_string()]);
         Diagnostic {
             file: Some(self.file),
             span,

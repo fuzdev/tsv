@@ -192,18 +192,16 @@ impl<'a> Printer<'a> {
     /// ([`Printer::jsdoc_cast_cannot_hang_target`]).
     ///
     /// The mark lands on the value's [`Self::leading_comment_bound_pair`] — the left-spine walk the
-    /// TS
-    /// hang predicates use — because a braced head's bug is exactly the hang's absence:
+    /// TS hang predicates use — because a braced head's bug is exactly the hang's absence:
     /// wherever a TS value gap would answer the cast's hardline by ending the operator's
     /// line, a braced head has no operator line, so the reflow must reach every cast the
     /// hang would have.
     ///
-    /// Called once per expression-root entry (`build_root_expression_doc`, which both the
-    /// doc and string entries pass through), before any doc is built; nothing overwrites
-    /// it during the walk. An **interior** cannot-hang gap (a computed key) must not use
-    /// this — it would clobber the entry mark for every sibling built after it, including
-    /// a left-spine cast rebuilt in a later `conditional_group` candidate; those wrap
-    /// their build in [`Printer::with_jsdoc_cast_cannot_hang_gap`] instead.
+    /// Called once per expression-root entry (`build_root_expression_doc`), before any doc
+    /// is built; nothing overwrites it during the walk. An **interior** cannot-hang gap (a
+    /// computed key) must not use this — it would clobber the entry mark for every sibling
+    /// built after it, including a left-spine cast rebuilt in a later `conditional_group`
+    /// candidate; those wrap their build in [`Printer::with_jsdoc_cast_cannot_hang_gap`] instead.
     pub(in crate::printer) fn mark_jsdoc_cast_cannot_hang_gap(&self, value: &Expression) {
         self.jsdoc_cast_cannot_hang_target
             .set(self.leading_comment_bound_pair(value).map(|(_, span)| span));
@@ -766,7 +764,7 @@ impl<'a> Printer<'a> {
     /// property of this function**, so a new caller owes that argument:
     ///
     /// - `build_arrow_sig_doc` (`calls/arg_wrapping.rs`) and `build_arrow_chain_doc`
-    ///   (`expressions/functions.rs`) reassemble an arrow from signature + body; an arrow is
+    ///   (`expressions/functions/arrow_chain.rs`) reassemble an arrow from signature + body; an arrow is
     ///   always its own left edge.
     /// - `build_export_default_declaration_doc` (`statements/modules/mod.rs`) reassembles
     ///   `export default @dec class {}`; the class expression is the left edge of what

@@ -13,9 +13,10 @@ use super::arg_predicates::{
 };
 use super::arg_wrapping::{
     ArgOpener, AssumedParamHug, arrow_body_expands_internally, arrow_hug_refused_by_comments,
-    build_args_split_last, build_arrow_gap_break_multi_arg_doc, build_break_body_ladder,
-    build_expand_last_obj_array_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
-    could_expand_arrow_chain, last_arg_arrow_gap_break, last_two_args_same_type,
+    build_args_split_last, build_arrow_gap_break_multi_arg_doc, build_block_chain_printed,
+    build_break_body_ladder, build_expand_last_obj_array_doc, build_expanded_last_argument_doc,
+    build_hugged_arrow_sig_doc, build_joined_argument_doc, could_expand_arrow_chain,
+    last_arg_arrow_gap_break, last_two_args_same_type, prebuild_block_chain_body,
     prebuild_expand_last_break_body, prebuild_expand_last_obj_array_body,
     prepend_arrow_body_comments,
 };
@@ -234,16 +235,37 @@ pub(super) fn try_expand_last_arg(
     } else {
         None
     };
+    // A break-forcing block-terminal curried chain prints differently in the hug state and
+    // the broken-out one, so it is printed twice under its one pre-built terminal block
+    // ([`prebuild_block_chain_body`]). Disjoint by shape from the three bodies above: a
+    // curried argument's own body is an arrow, never the call, object or array they pre-build
+    // nor the block `AssumedParamHug` takes, and the gap-break state, which builds its own,
+    // has already been asked.
+    let block_chain = if arrow_gap_break.is_none()
+        && body_reuse.is_none()
+        && obj_reuse.is_none()
+        && assumed.is_none()
+    {
+        prebuild_block_chain_body(printer, last_arg)
+    } else {
+        None
+    };
     let inject = match &arrow_gap_break {
         Some(gap_break) => gap_break.inject,
         None => body_reuse
             .or(obj_reuse)
-            .or_else(|| assumed.as_ref().map(AssumedParamHug::body_inject)),
+            .or_else(|| assumed.as_ref().map(AssumedParamHug::body_inject))
+            .or(block_chain),
     };
 
-    let (head_parts, last_arg_doc, all_args_broken) = printer
-        .with_arrow_body_inject(inject, || {
-            build_args_split_last(arguments, printer, paren_open, has_comments)
+    let (head_parts, last_arg_doc, all_args_broken) =
+        printer.with_arrow_body_inject(inject, || {
+            let build = || build_args_split_last(arguments, printer, paren_open, has_comments);
+            if block_chain.is_some() {
+                build_block_chain_printed(printer, build, |&(_, last, _)| last)
+            } else {
+                build()
+            }
         });
 
     // Prettier: if (headArgs.some(willBreak)) return allArgsBrokenOut()
@@ -347,10 +369,18 @@ pub(super) fn try_expand_last_arg(
                 build_joined_argument_doc(printer, paren_open, arguments, arguments.len() - 1)
             })
         });
+        // The hug reads prettier's `lastArg` — for a break-forcing block-terminal chain the
+        // heads kept on the callee's line, where `last_arg_doc` (`printedArguments`) breaks
+        // after each one.
+        let hugged = if block_chain.is_some() {
+            build_expanded_last_argument_doc(printer, paren_open, arguments, block_chain)
+        } else {
+            last_arg_doc
+        };
         return Some(opener.inline_assumed_or_expand_all(
             d,
             &head_parts,
-            last_arg_doc,
+            hugged,
             assumed,
             all_args_broken,
         ));

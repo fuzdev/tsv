@@ -210,11 +210,11 @@ impl<'a> Printer<'a> {
         // space node.
         let mut w = d.pool_writer();
         if leading {
-            w.push_str(comment.span.extract(self.source));
+            w.push_str(comment.span.text(self.source));
             w.push(' ');
         } else {
             w.push(' ');
-            w.push_str(comment.span.extract(self.source));
+            w.push_str(comment.span.text(self.source));
         }
         let doc = w.finish_text();
         // A comment emission that can't route through `build_comment_doc` (the space must

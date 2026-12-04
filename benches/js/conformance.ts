@@ -91,7 +91,7 @@ export type ConformanceLeg = [name: string, run: () => Promise<number>];
  *
  * @returns cargo's exit code, `1` for a cargo a signal ended
  */
-export async function run_render_audit(cargo: ConformanceDeps['cargo']): Promise<number> {
+async function run_render_audit(cargo: ConformanceDeps['cargo']): Promise<number> {
 	const snapshot = corpus_snapshot_dir(console.error);
 	const suites = await corpus_present_dirs_for_tiers(['suite'], console.error);
 	const dirs = [...(snapshot === null ? [] : [snapshot]), ...suites];

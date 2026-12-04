@@ -38,10 +38,7 @@ impl<'a> Printer<'a> {
     /// non-optional call on such a chain — anything else (`@(fn().fn1())`,
     /// `@(a?.b)`, `@(a[b])`) keeps parens. Prettier ref:
     /// `canDecoratorExpressionUnparenthesized` in parentheses/parent-needs-parentheses.js.
-    pub(in crate::printer) fn build_decorator_expression_doc(
-        &self,
-        decorator: &ast::Decorator,
-    ) -> DocId {
+    fn build_decorator_expression_doc(&self, decorator: &ast::Decorator) -> DocId {
         let d = self.d();
         let expr_doc = self.build_expression_doc(self.view.expr(decorator.expression));
         if can_decorator_expression_unparenthesized(self.view, self.view.expr(decorator.expression))
@@ -646,9 +643,7 @@ fn param_decorators<'a>(view: AstView<'a>, expr: &ast::Expression) -> Option<&'a
 /// A caller that wants the LAST decorator asks `.and_then(<[_]>::last)` of the raw field
 /// instead — that is a different question which happens to answer this one, and routing it
 /// through here only to index back in reads worse.
-pub(in crate::printer) fn non_empty_decorators(
-    decorators: Option<&[ast::Decorator]>,
-) -> Option<&[ast::Decorator]> {
+fn non_empty_decorators(decorators: Option<&[ast::Decorator]>) -> Option<&[ast::Decorator]> {
     decorators.filter(|decs| !decs.is_empty())
 }
 

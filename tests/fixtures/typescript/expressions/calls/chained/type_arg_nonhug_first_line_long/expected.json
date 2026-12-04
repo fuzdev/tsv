@@ -1,0 +1,2031 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2797,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An array of a type literal the author expanded: at 100 the chain's first line up to the `<`",
+			"start": 20,
+			"end": 114
+		},
+		{
+			"type": "Line",
+			"value": " fits, so the chain stays flat",
+			"start": 116,
+			"end": 148
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 306,
+			"end": 347
+		},
+		{
+			"type": "Line",
+			"value": " A second type argument: at 100 the chain stays flat",
+			"start": 517,
+			"end": 571
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 734,
+			"end": 775
+		},
+		{
+			"type": "Line",
+			"value": " A reference holding the literal: at 100 the chain stays flat",
+			"start": 951,
+			"end": 1014
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 1179,
+			"end": 1220
+		},
+		{
+			"type": "Line",
+			"value": " A record of a type literal: at 100 the chain stays flat",
+			"start": 1397,
+			"end": 1455
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 1640,
+			"end": 1681
+		},
+		{
+			"type": "Line",
+			"value": " A type literal in a union: at 100 the chain stays flat",
+			"start": 1881,
+			"end": 1938
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 2114,
+			"end": 2155
+		},
+		{
+			"type": "Line",
+			"value": " An intersection the literal leads: at 100 the chain stays flat",
+			"start": 2345,
+			"end": 2410
+		},
+		{
+			"type": "Line",
+			"value": " One char wider (101): the chain breaks",
+			"start": 2573,
+			"end": 2614
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2796,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2787,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 150,
+					"end": 303,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 156,
+							"end": 302,
+							"id": {
+								"type": "Identifier",
+								"start": 156,
+								"end": 161,
+								"name": "rows1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 164,
+								"end": 302,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 164,
+									"end": 247,
+									"object": {
+										"type": "CallExpression",
+										"start": 164,
+										"end": 180,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 164,
+											"end": 172,
+											"object": {
+												"type": "Identifier",
+												"start": 164,
+												"end": 166,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 167,
+												"end": 172,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 173,
+												"end": 179,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 181,
+										"end": 247,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 294,
+										"end": 301,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 247,
+									"end": 293,
+									"params": [
+										{
+											"type": "TSArrayType",
+											"start": 251,
+											"end": 290,
+											"elementType": {
+												"type": "TSTypeLiteral",
+												"start": 251,
+												"end": 288,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 256,
+														"end": 267,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 256,
+															"end": 258,
+															"name": "id"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 258,
+															"end": 266,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 260,
+																"end": 266
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 271,
+														"end": 284,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 271,
+															"end": 275,
+															"name": "name"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 275,
+															"end": 283,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 277,
+																"end": 283
+															}
+														}
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An array of a type literal the author expanded: at 100 the chain's first line up to the `<`",
+							"start": 20,
+							"end": 114
+						},
+						{
+							"type": "Line",
+							"value": " fits, so the chain stays flat",
+							"start": 116,
+							"end": 148
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 349,
+					"end": 514,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 355,
+							"end": 513,
+							"id": {
+								"type": "Identifier",
+								"start": 355,
+								"end": 360,
+								"name": "rows2"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 363,
+								"end": 513,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 363,
+									"end": 453,
+									"object": {
+										"type": "CallExpression",
+										"start": 363,
+										"end": 382,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 363,
+											"end": 374,
+											"object": {
+												"type": "Identifier",
+												"start": 363,
+												"end": 365,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 369,
+												"end": 374,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 375,
+												"end": 381,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 386,
+										"end": 453,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 505,
+										"end": 512,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 453,
+									"end": 504,
+									"params": [
+										{
+											"type": "TSArrayType",
+											"start": 458,
+											"end": 500,
+											"elementType": {
+												"type": "TSTypeLiteral",
+												"start": 458,
+												"end": 498,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 464,
+														"end": 475,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 464,
+															"end": 466,
+															"name": "id"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 466,
+															"end": 474,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 468,
+																"end": 474
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 480,
+														"end": 493,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 480,
+															"end": 484,
+															"name": "name"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 484,
+															"end": 492,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 486,
+																"end": 492
+															}
+														}
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 306,
+							"end": 347
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 573,
+					"end": 731,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 579,
+							"end": 730,
+							"id": {
+								"type": "Identifier",
+								"start": 579,
+								"end": 584,
+								"name": "rows3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 587,
+								"end": 730,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 587,
+									"end": 670,
+									"object": {
+										"type": "CallExpression",
+										"start": 587,
+										"end": 603,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 587,
+											"end": 595,
+											"object": {
+												"type": "Identifier",
+												"start": 587,
+												"end": 589,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 590,
+												"end": 595,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 596,
+												"end": 602,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 604,
+										"end": 670,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 722,
+										"end": 729,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 670,
+									"end": 721,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 674,
+											"end": 677,
+											"typeName": {
+												"type": "Identifier",
+												"start": 674,
+												"end": 677,
+												"name": "Key"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 681,
+											"end": 718,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 686,
+													"end": 697,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 686,
+														"end": 688,
+														"name": "id"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 688,
+														"end": 696,
+														"typeAnnotation": {
+															"type": "TSStringKeyword",
+															"start": 690,
+															"end": 696
+														}
+													}
+												},
+												{
+													"type": "TSPropertySignature",
+													"start": 701,
+													"end": 714,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 701,
+														"end": 705,
+														"name": "name"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 705,
+														"end": 713,
+														"typeAnnotation": {
+															"type": "TSStringKeyword",
+															"start": 707,
+															"end": 713
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A second type argument: at 100 the chain stays flat",
+							"start": 517,
+							"end": 571
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 777,
+					"end": 948,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 783,
+							"end": 947,
+							"id": {
+								"type": "Identifier",
+								"start": 783,
+								"end": 788,
+								"name": "rows4"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 791,
+								"end": 947,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 791,
+									"end": 881,
+									"object": {
+										"type": "CallExpression",
+										"start": 791,
+										"end": 810,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 791,
+											"end": 802,
+											"object": {
+												"type": "Identifier",
+												"start": 791,
+												"end": 793,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 797,
+												"end": 802,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 803,
+												"end": 809,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 814,
+										"end": 881,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 939,
+										"end": 946,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 881,
+									"end": 938,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 886,
+											"end": 889,
+											"typeName": {
+												"type": "Identifier",
+												"start": 886,
+												"end": 889,
+												"name": "Key"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 894,
+											"end": 934,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 900,
+													"end": 911,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 900,
+														"end": 902,
+														"name": "id"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 902,
+														"end": 910,
+														"typeAnnotation": {
+															"type": "TSStringKeyword",
+															"start": 904,
+															"end": 910
+														}
+													}
+												},
+												{
+													"type": "TSPropertySignature",
+													"start": 916,
+													"end": 929,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 916,
+														"end": 920,
+														"name": "name"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 920,
+														"end": 928,
+														"typeAnnotation": {
+															"type": "TSStringKeyword",
+															"start": 922,
+															"end": 928
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 734,
+							"end": 775
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1016,
+					"end": 1176,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1022,
+							"end": 1175,
+							"id": {
+								"type": "Identifier",
+								"start": 1022,
+								"end": 1027,
+								"name": "rows5"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1030,
+								"end": 1175,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1030,
+									"end": 1113,
+									"object": {
+										"type": "CallExpression",
+										"start": 1030,
+										"end": 1046,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1030,
+											"end": 1038,
+											"object": {
+												"type": "Identifier",
+												"start": 1030,
+												"end": 1032,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1033,
+												"end": 1038,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1039,
+												"end": 1045,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1047,
+										"end": 1113,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1167,
+										"end": 1174,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1113,
+									"end": 1166,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1117,
+											"end": 1163,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1117,
+												"end": 1124,
+												"name": "Partial"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 1124,
+												"end": 1163,
+												"params": [
+													{
+														"type": "TSTypeLiteral",
+														"start": 1125,
+														"end": 1162,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1130,
+																"end": 1141,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1130,
+																	"end": 1132,
+																	"name": "id"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1132,
+																	"end": 1140,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1134,
+																		"end": 1140
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 1145,
+																"end": 1158,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1145,
+																	"end": 1149,
+																	"name": "name"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1149,
+																	"end": 1157,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1151,
+																		"end": 1157
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A reference holding the literal: at 100 the chain stays flat",
+							"start": 951,
+							"end": 1014
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1222,
+					"end": 1394,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1228,
+							"end": 1393,
+							"id": {
+								"type": "Identifier",
+								"start": 1228,
+								"end": 1233,
+								"name": "rows6"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1236,
+								"end": 1393,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1236,
+									"end": 1326,
+									"object": {
+										"type": "CallExpression",
+										"start": 1236,
+										"end": 1255,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1236,
+											"end": 1247,
+											"object": {
+												"type": "Identifier",
+												"start": 1236,
+												"end": 1238,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1242,
+												"end": 1247,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1248,
+												"end": 1254,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1259,
+										"end": 1326,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1385,
+										"end": 1392,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1326,
+									"end": 1384,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1331,
+											"end": 1380,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1331,
+												"end": 1338,
+												"name": "Partial"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 1338,
+												"end": 1380,
+												"params": [
+													{
+														"type": "TSTypeLiteral",
+														"start": 1339,
+														"end": 1379,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1345,
+																"end": 1356,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1345,
+																	"end": 1347,
+																	"name": "id"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1347,
+																	"end": 1355,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1349,
+																		"end": 1355
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 1361,
+																"end": 1374,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1361,
+																	"end": 1365,
+																	"name": "name"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1365,
+																	"end": 1373,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1367,
+																		"end": 1373
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 1179,
+							"end": 1220
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1457,
+					"end": 1637,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1463,
+							"end": 1636,
+							"id": {
+								"type": "Identifier",
+								"start": 1463,
+								"end": 1468,
+								"name": "rows7"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1471,
+								"end": 1636,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1471,
+									"end": 1554,
+									"object": {
+										"type": "CallExpression",
+										"start": 1471,
+										"end": 1487,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1471,
+											"end": 1479,
+											"object": {
+												"type": "Identifier",
+												"start": 1471,
+												"end": 1473,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1474,
+												"end": 1479,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1480,
+												"end": 1486,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1488,
+										"end": 1554,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1628,
+										"end": 1635,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1554,
+									"end": 1627,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1558,
+											"end": 1624,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1558,
+												"end": 1564,
+												"name": "Record"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 1564,
+												"end": 1624,
+												"params": [
+													{
+														"type": "TSStringKeyword",
+														"start": 1569,
+														"end": 1575
+													},
+													{
+														"type": "TSTypeLiteral",
+														"start": 1580,
+														"end": 1620,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1586,
+																"end": 1597,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1586,
+																	"end": 1588,
+																	"name": "id"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1588,
+																	"end": 1596,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1590,
+																		"end": 1596
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 1602,
+																"end": 1615,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1602,
+																	"end": 1606,
+																	"name": "name"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1606,
+																	"end": 1614,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1608,
+																		"end": 1614
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A record of a type literal: at 100 the chain stays flat",
+							"start": 1397,
+							"end": 1455
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1683,
+					"end": 1878,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1689,
+							"end": 1877,
+							"id": {
+								"type": "Identifier",
+								"start": 1689,
+								"end": 1694,
+								"name": "rows8"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1697,
+								"end": 1877,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1697,
+									"end": 1787,
+									"object": {
+										"type": "CallExpression",
+										"start": 1697,
+										"end": 1716,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1697,
+											"end": 1708,
+											"object": {
+												"type": "Identifier",
+												"start": 1697,
+												"end": 1699,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1703,
+												"end": 1708,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1709,
+												"end": 1715,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1720,
+										"end": 1787,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1869,
+										"end": 1876,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1787,
+									"end": 1868,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1792,
+											"end": 1864,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1792,
+												"end": 1798,
+												"name": "Record"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 1798,
+												"end": 1864,
+												"params": [
+													{
+														"type": "TSStringKeyword",
+														"start": 1804,
+														"end": 1810
+													},
+													{
+														"type": "TSTypeLiteral",
+														"start": 1816,
+														"end": 1859,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1823,
+																"end": 1834,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1823,
+																	"end": 1825,
+																	"name": "id"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1825,
+																	"end": 1833,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1827,
+																		"end": 1833
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 1840,
+																"end": 1853,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1840,
+																	"end": 1844,
+																	"name": "name"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1844,
+																	"end": 1852,
+																	"typeAnnotation": {
+																		"type": "TSStringKeyword",
+																		"start": 1846,
+																		"end": 1852
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 1640,
+							"end": 1681
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1940,
+					"end": 2111,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1946,
+							"end": 2110,
+							"id": {
+								"type": "Identifier",
+								"start": 1946,
+								"end": 1951,
+								"name": "rows9"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1954,
+								"end": 2110,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1954,
+									"end": 2037,
+									"object": {
+										"type": "CallExpression",
+										"start": 1954,
+										"end": 1970,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1954,
+											"end": 1962,
+											"object": {
+												"type": "Identifier",
+												"start": 1954,
+												"end": 1956,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1957,
+												"end": 1962,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1963,
+												"end": 1969,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1971,
+										"end": 2037,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2102,
+										"end": 2109,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2037,
+									"end": 2101,
+									"params": [
+										{
+											"type": "TSUnionType",
+											"start": 2041,
+											"end": 2098,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 2043,
+													"end": 2084,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 2049,
+															"end": 2060,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2049,
+																"end": 2051,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2051,
+																"end": 2059,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2053,
+																	"end": 2059
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 2065,
+															"end": 2078,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2065,
+																"end": 2069,
+																"name": "name"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2069,
+																"end": 2077,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2071,
+																	"end": 2077
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSUndefinedKeyword",
+													"start": 2089,
+													"end": 2098
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A type literal in a union: at 100 the chain stays flat",
+							"start": 1881,
+							"end": 1938
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2157,
+					"end": 2342,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2163,
+							"end": 2341,
+							"id": {
+								"type": "Identifier",
+								"start": 2163,
+								"end": 2169,
+								"name": "rows10"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2172,
+								"end": 2341,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2172,
+									"end": 2262,
+									"object": {
+										"type": "CallExpression",
+										"start": 2172,
+										"end": 2191,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 2172,
+											"end": 2183,
+											"object": {
+												"type": "Identifier",
+												"start": 2172,
+												"end": 2174,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 2178,
+												"end": 2183,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 2184,
+												"end": 2190,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2195,
+										"end": 2262,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2333,
+										"end": 2340,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2262,
+									"end": 2332,
+									"params": [
+										{
+											"type": "TSUnionType",
+											"start": 2267,
+											"end": 2328,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 2269,
+													"end": 2313,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 2276,
+															"end": 2287,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2276,
+																"end": 2278,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2278,
+																"end": 2286,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2280,
+																	"end": 2286
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 2293,
+															"end": 2306,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2293,
+																"end": 2297,
+																"name": "name"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2297,
+																"end": 2305,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2299,
+																	"end": 2305
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSUndefinedKeyword",
+													"start": 2319,
+													"end": 2328
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 2114,
+							"end": 2155
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2412,
+					"end": 2570,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2418,
+							"end": 2569,
+							"id": {
+								"type": "Identifier",
+								"start": 2418,
+								"end": 2424,
+								"name": "rows11"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2427,
+								"end": 2569,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2427,
+									"end": 2509,
+									"object": {
+										"type": "CallExpression",
+										"start": 2427,
+										"end": 2443,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 2427,
+											"end": 2435,
+											"object": {
+												"type": "Identifier",
+												"start": 2427,
+												"end": 2429,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 2430,
+												"end": 2435,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 2436,
+												"end": 2442,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2444,
+										"end": 2509,
+										"name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2561,
+										"end": 2568,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2509,
+									"end": 2560,
+									"params": [
+										{
+											"type": "TSIntersectionType",
+											"start": 2513,
+											"end": 2557,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 2513,
+													"end": 2550,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 2518,
+															"end": 2529,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2518,
+																"end": 2520,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2520,
+																"end": 2528,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2522,
+																	"end": 2528
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 2533,
+															"end": 2546,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2533,
+																"end": 2537,
+																"name": "name"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2537,
+																"end": 2545,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2539,
+																	"end": 2545
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 2553,
+													"end": 2557,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2553,
+														"end": 2557,
+														"name": "Base"
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An intersection the literal leads: at 100 the chain stays flat",
+							"start": 2345,
+							"end": 2410
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2616,
+					"end": 2786,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2622,
+							"end": 2785,
+							"id": {
+								"type": "Identifier",
+								"start": 2622,
+								"end": 2628,
+								"name": "rows12"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2631,
+								"end": 2785,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2631,
+									"end": 2720,
+									"object": {
+										"type": "CallExpression",
+										"start": 2631,
+										"end": 2650,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 2631,
+											"end": 2642,
+											"object": {
+												"type": "Identifier",
+												"start": 2631,
+												"end": 2633,
+												"name": "db"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 2637,
+												"end": 2642,
+												"name": "where"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 2643,
+												"end": 2649,
+												"name": "filter"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2654,
+										"end": 2720,
+										"name": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2777,
+										"end": 2784,
+										"name": "columns"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 2720,
+									"end": 2776,
+									"params": [
+										{
+											"type": "TSIntersectionType",
+											"start": 2725,
+											"end": 2772,
+											"types": [
+												{
+													"type": "TSTypeLiteral",
+													"start": 2725,
+													"end": 2765,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 2731,
+															"end": 2742,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2731,
+																"end": 2733,
+																"name": "id"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2733,
+																"end": 2741,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2735,
+																	"end": 2741
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 2747,
+															"end": 2760,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 2747,
+																"end": 2751,
+																"name": "name"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 2751,
+																"end": 2759,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 2753,
+																	"end": 2759
+																}
+															}
+														}
+													]
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 2768,
+													"end": 2772,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2768,
+														"end": 2772,
+														"name": "Base"
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " One char wider (101): the chain breaks",
+							"start": 2573,
+							"end": 2614
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

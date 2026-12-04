@@ -1,14 +1,12 @@
 use crate::cli::discover::{
-    Diagnostics, Discovered, discover_files, discover_into, path_from_sort_key,
+    Diagnostics, Discovered, Walk, discover_files, discover_files_on, discover_into,
+    path_from_sort_key,
 };
 use crate::cli::input::{InputArgs, ParserType, ResolvedInput};
 use crate::cli::out::{
     exit_with_error, exit_with_parse_error, path_bytes, path_text, write_stdout,
 };
-use crate::cli::pool::{
-    FileQueue, QueueSink, ReleasePoolOnUnwind, default_jobs, drain, join_pool, slot_outcomes,
-    spawn_pool,
-};
+use crate::cli::pool::{default_jobs, drain, join_pool, slot_outcomes, spawn_pool};
 use crate::cli::stack::clamp_worker_count;
 use crate::err_line;
 use argh::FromArgs;
@@ -66,8 +64,8 @@ pub struct FormatCommand {
     /// files and/or directories (directories recurse over .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css)
     // TODO: the list above is a hand copy of `tsv_discover::FORMATTABLE_EXTENSIONS` — argh
     // takes help text from the doc comment alone, so it cannot be rendered from the
-    // const the way `exit_if_nothing_in_scope`'s message is; a ninth language must
-    // update it by hand (as it must `cli.js`'s help)
+    // const the way `exit_if_nothing_in_scope`'s message is; a new formattable extension
+    // must update it by hand (as it must `cli.js`'s help)
     #[argh(positional)]
     paths: Vec<String>,
 }
@@ -360,7 +358,7 @@ fn exit_if_nothing_in_scope(file_count: usize, diagnostics: &Diagnostics) {
 /// and for multiple roots, whose canonical-path dedup needs every path in hand.
 fn format_collected(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted {
     let Discovered { files, diagnostics } =
-        discover_files(paths).unwrap_or_else(|bad_args| exit_bad_args(&bad_args));
+        discover_files_on(paths, jobs.max(1)).unwrap_or_else(|bad_args| exit_bad_args(&bad_args));
     report_discovery(&diagnostics);
     exit_if_nothing_in_scope(files.len(), &diagnostics);
     let outcomes = format_files(&files, mode, jobs);
@@ -372,12 +370,12 @@ fn format_collected(paths: &[String], mode: FormatMode, jobs: usize) -> Formatte
 }
 
 /// Stream one directory root into the pool: this thread walks while the workers
-/// format, so the walk's wall time hides behind the first files instead of adding
-/// to the run. Returns the same `Formatted` as `format_collected` — in sorted-path
-/// order — so the caller can't tell which path produced it.
+/// format, and a worker with no file ready walks too, so the walk's wall time hides
+/// behind the first files — and where it outlasts them, is shared. Returns the same
+/// `Formatted` as `format_collected` — in sorted-path order — so the caller can't tell
+/// which path produced it.
 fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted {
-    let queue = FileQueue::new();
-    let mut sink = QueueSink::new(&queue);
+    let walk = Walk::new();
 
     // `--jobs 0` is a width, not an opt-out: a pool of zero leaves every
     // discovered file unclaimed, and each one then reads out through the
@@ -389,26 +387,26 @@ fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted
     // which is the whole point of streaming.
     let jobs = jobs.max(1);
 
-    // The scope's two products: the walk's diagnostics and every claimed outcome.
-    let (discovery, claimed): (Result<Diagnostics, Vec<String>>, Vec<_>) = thread::scope(|scope| {
-        let _release = ReleasePoolOnUnwind(&queue);
+    // The scope's three products: the walk's diagnostics, the reporting order, and every
+    // claimed outcome.
+    let (discovery, order, claimed) = thread::scope(|scope| {
+        // taken before the pool starts, so an unwind below ends the walk the pool waits on
+        let begun = walk.begin();
         let worker = || {
             let mut formatters = WorkerFormatters::default();
-            drain(|| queue.claim(), |path| formatters.format_file(path, mode))
+            drain(|| walk.claim(), |path| formatters.format_file(path, mode))
         };
         let handles = spawn_pool(scope, jobs, worker);
 
-        // this thread is the producer
-        let discovery = discover_into(paths, &mut sink);
-        queue.finish();
+        let discovery = discover_into(paths, &walk, begun);
         // ordering the results is this thread's work too, and the pool is still
         // draining, so it costs nothing on the wall
-        sink.close();
+        let order = walk.report_order();
 
         // A pool the OS refused outright leaves this thread as the only worker. It has
-        // already walked, so nothing streams — the queue is finished, so the fallback
-        // drains what the walk left and stops.
-        (discovery, join_pool(handles, worker))
+        // already walked, so nothing streams — the walk is over, so the fallback
+        // drains what it left and stops.
+        (discovery, order, join_pool(handles, worker))
     });
 
     // the caller only streams a directory root it has just seen resolve, so the
@@ -416,10 +414,9 @@ fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted
     // walk's own — handled rather than asserted, and the pool has nothing queued by then
     let diagnostics = discovery.unwrap_or_else(|bad_args| exit_bad_args(&bad_args));
     report_discovery(&diagnostics);
-    let order = sink.report_order();
     exit_if_nothing_in_scope(order.len(), &diagnostics);
 
-    // slot by walk index, then read out in key order
+    // slot by queue index, then read out in key order
     let mut slots = slot_outcomes(
         order.len(),
         claimed
@@ -428,13 +425,16 @@ fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted
     );
     let mut files = Vec::with_capacity(order.len());
     let mut outcomes = Vec::with_capacity(order.len());
-    for (key, walk_index) in &order {
+    for key in &order {
         // an empty slot is a worker that died outside catch_unwind (cannot happen in
         // release, which is `panic = "abort"`); the path went with the worker, and its
         // sort key still names it for the report
-        let (path, outcome) = slots[*walk_index as usize]
-            .take()
-            .unwrap_or_else(|| (path_from_sort_key(key), FileOutcome::worker_panicked()));
+        let (path, outcome) = slots[key.index as usize].take().unwrap_or_else(|| {
+            (
+                path_from_sort_key(&key.path),
+                FileOutcome::worker_panicked(),
+            )
+        });
         files.push(path);
         outcomes.push(outcome);
     }

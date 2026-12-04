@@ -43,16 +43,22 @@ import type { InitScope } from './types.ts';
  * OPTIONAL argument (`'script'`/`'module'`; omitted = module) — there is no
  * goalless twin to pick between. Svelte and CSS REJECT a set goal rather than
  * ignoring it (`tsv_napi`'s `napi_source_type`), so `TsvBinding` withholds it for them.
+ *
+ * `parse_internal_<lang>`, the parse that hands JS nothing, is present only in an addon built
+ * with `tsv_napi`'s `bench` feature. No shipped build passes it, and so no bench build either:
+ * the bench's addon is the shipped one, so no row times it under Node or Bun. The corpus
+ * profile's build (`build:napi:corpus`) passes it, for the conformance tools' accept/reject
+ * verdict (`diagnostics/ts_repo_compare.ts`, `diagnostics/skip_triage.ts`).
  */
 export interface NapiAddon {
 	parse_tape_svelte: EngineFn<Uint32Array | EngineFailure>;
-	parse_internal_svelte: EngineFn<EngineFailure | undefined>;
+	parse_internal_svelte?: EngineFn<EngineFailure | undefined>;
 	format_svelte: EngineFn<string | EngineFailure>;
 	parse_tape_typescript: EngineFn<Uint32Array | EngineFailure>;
-	parse_internal_typescript: EngineFn<EngineFailure | undefined>;
+	parse_internal_typescript?: EngineFn<EngineFailure | undefined>;
 	format_typescript: EngineFn<string | EngineFailure>;
 	parse_tape_css: EngineFn<Uint32Array | EngineFailure>;
-	parse_internal_css: EngineFn<EngineFailure | undefined>;
+	parse_internal_css?: EngineFn<EngineFailure | undefined>;
 	format_css: EngineFn<string | EngineFailure>;
 	// test-only panic-contract probes — present only when built with the
 	// `panic_probe` cargo feature (`npm run test:napi`); absent in published
@@ -103,11 +109,15 @@ export class NapiImplementation extends TsvBinding {
 				typescript: addon.format_typescript,
 				css: addon.format_css
 			},
-			parse_internal: {
-				svelte: addon.parse_internal_svelte,
-				typescript: addon.parse_internal_typescript,
-				css: addon.parse_internal_css
-			}
+			// only an addon built with the `bench` feature has it (see `NapiAddon`)
+			parse_internal:
+				addon.parse_internal_svelte && addon.parse_internal_typescript && addon.parse_internal_css
+					? {
+							svelte: addon.parse_internal_svelte,
+							typescript: addon.parse_internal_typescript,
+							css: addon.parse_internal_css
+						}
+					: undefined
 		});
 
 		// The addon returns a parse failure as `{ok: false, error}`, which the wrapper rethrows

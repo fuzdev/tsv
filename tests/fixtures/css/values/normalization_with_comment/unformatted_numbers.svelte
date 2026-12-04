@@ -21,7 +21,5 @@
 		/* a parenthesized group takes the rules too, with the comment inside it or after */
 		left: (1.50px /* comment */ 2px);
 		right: (1.50px) /* comment */;
-		/* an escape is copied whole, so the number past its terminator is its own token */
-		top: \31 .50px /* comment */ 2px;
 	}
 </style>

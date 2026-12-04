@@ -84,7 +84,8 @@ use std::path::{Path, PathBuf};
 
 use crate::format_source::format_source;
 use tsv_cli::cli::input::ParserType;
-use tsv_svelte::ast::{FragmentNode, SvelteView, is_collapsible_ws_char, text_edge_ws};
+use tsv_svelte::__private::{is_collapsible_ws_char, text_edge_ws};
+use tsv_svelte::ast::{FragmentNode, SvelteView};
 
 use crate::audit::excerpt::line_context;
 use crate::audit::panic_hook::SuppressedPanicHook;
@@ -417,7 +418,7 @@ fn recurse_children(
 ) {
     match node {
         FragmentNode::Element(el) => {
-            let tag = el.name_span.extract(src).to_ascii_lowercase();
+            let tag = el.name_span.text(src).to_ascii_lowercase();
             let child_ws_sig = ws_sig || tsv_svelte::__private::preserves_whitespace(&tag);
             // The content boundary is render-free only outside `<pre>`/`<textarea>`, where
             // it is literal content and the dangle is mandatory.

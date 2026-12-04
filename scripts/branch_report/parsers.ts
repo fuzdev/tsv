@@ -6,6 +6,8 @@
  * @module
  */
 
+import { demangle_v0_path } from '../pgo/profile.ts';
+
 // -- symbol names -----------------------------------------------------------------------------
 
 const LEGACY_ESCAPES: ReadonlyArray<[RegExp, string]> = [
@@ -28,10 +30,14 @@ const LEGACY_ESCAPES: ReadonlyArray<[RegExp, string]> = [
 /**
  * The stable key of a mangled Rust symbol: the legacy path with its per-build hash segment and
  * any `.llvm.<n>` suffix removed, so one function's key is the same across two builds whose
- * hashes differ; non-legacy names pass through with the suffix removed.
+ * hashes differ. A v0 name is keyed by its path (`demangle_v0_path`, the crate
+ * disambiguators dropped) where that reader takes it — a generic instance or a trait impl it
+ * refuses keeps its mangled name, crate disambiguators included — and any other name passes
+ * through with the suffix removed.
  */
 export function symbol_key(mangled: string): string {
 	const stem = mangled.replace(/\.llvm\.\d+$/, '');
+	if (stem.startsWith('_R')) return demangle_v0_path(stem) ?? stem;
 	if (!stem.startsWith('_ZN') || !stem.endsWith('E')) return stem;
 	const segments: Array<string> = [];
 	let i = 3;

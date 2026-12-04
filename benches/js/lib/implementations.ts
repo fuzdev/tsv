@@ -25,7 +25,7 @@ import { first_line } from './error_text.ts';
 import { NativeImplementation } from './ffi.ts';
 import { NapiImplementation } from './napi.ts';
 import { WasmImplementation } from './wasm.ts';
-import { current_runtime } from './runtime.ts';
+import { current_runtime, row_runs_on } from './runtime.ts';
 import { napi_library_path } from './tsv_artifacts.ts';
 import { OxcImplementation } from './oxc.ts';
 import { OxcRawImplementation } from './oxc_raw.ts';
@@ -793,11 +793,13 @@ export function get_benchmark_tasks(
 		);
 
 		// Internal parsing variants (nothing written or handed over, and no facade: the
-		// export is bench-only, published by no package) - shows the transfer overhead
+		// export is bench-only, published by no package) - shows the transfer overhead.
+		// The native one is Deno's alone (`RUNTIME_SCOPED_ROWS`): the C FFI compiles it, while
+		// the N-API addon the bench times under Node and Bun is the shipped one, which does not.
 		const internal_call = { binding_call: 'parse_internal' } as const;
 		add(
 			'native',
-			true,
+			row_runs_on('tsv-internal', current_runtime()),
 			'tsv-internal',
 			'native-internal',
 			(source, _language, goal) => impls.native.parse_internal(source, language, goal),

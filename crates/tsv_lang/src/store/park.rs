@@ -43,6 +43,21 @@ pub trait Parkable: Default {
     fn capacity_bytes(&self) -> usize;
 }
 
+/// Boxed stores park as the stores they hold: what a [`Warm`] over a box rewinds and weighs.
+impl<T: Parkable> Parkable for Box<T> {
+    #[expect(clippy::inline_always, reason = "forwards to the boxed stores")]
+    #[inline(always)]
+    fn reset(&mut self) {
+        T::reset(self);
+    }
+
+    #[expect(clippy::inline_always, reason = "forwards to the boxed stores")]
+    #[inline(always)]
+    fn capacity_bytes(&self) -> usize {
+        T::capacity_bytes(self)
+    }
+}
+
 /// The parked stores, leaving `slot` empty; `None` when it is empty or, for a call from a
 /// thread-local destructor, already gone.
 #[inline]
@@ -126,34 +141,36 @@ pub fn parked_capacity<T: Parkable>(slot: &'static Slot<T>) -> Option<usize> {
 }
 
 /// Stores a caller keeps warm across calls in a slot it owns, rewound between them: the
-/// take-and-park protocol over the caller's slot instead of the thread's, as `tsv_ts`'s and
-/// `tsv_css`'s `Formatter` keep their stores. The slot holds a box, so a take and a park each move a
-/// pointer.
+/// take-and-park protocol over the caller's slot instead of the thread's, as each language
+/// crate's `Formatter` keeps its stores. `H` is what the slot holds: a box (`Warm<Box<T>>`, as
+/// `tsv_ts`'s and `tsv_css`'s stores are kept, so a take and a park each move a pointer), or a
+/// holder of several boxes that rewinds them together (`tsv_svelte`'s `SvelteStores`, whose
+/// three halves move as three pointers).
 ///
 /// A holder that names it through its crate's `WarmStores` alias names no store type, so its
 /// code reads the same whatever the stores hold.
 #[derive(Debug)]
-pub struct Warm<T> {
-    parked: Option<Box<T>>,
+pub struct Warm<H> {
+    parked: Option<H>,
 }
 
-impl<T> Default for Warm<T> {
+impl<H> Default for Warm<H> {
     fn default() -> Self {
         Self { parked: None }
     }
 }
 
-impl<T: Parkable> Warm<T> {
+impl<H: Parkable> Warm<H> {
     /// Takes the parked stores out of the slot, or fresh ones when there are none. The slot is
     /// empty until [`Warm::park`] hands them back.
     #[must_use]
-    pub fn take(&mut self) -> Box<T> {
+    pub fn take(&mut self) -> H {
         self.parked.take().unwrap_or_default()
     }
 
     /// Parks `stores` in the slot after a [`Parkable::reset`], keeping capacity, so every
     /// handle minted from them is invalid from here on.
-    pub fn park(&mut self, mut stores: Box<T>) {
+    pub fn park(&mut self, mut stores: H) {
         stores.reset();
         self.parked = Some(stores);
     }
@@ -162,7 +179,7 @@ impl<T: Parkable> Warm<T> {
     /// after a [`Parkable::reset`], keeping capacity, so every handle `f` minted is invalid
     /// once it returns. A panic out of `f` leaves the slot empty, and the next call starts
     /// from fresh stores.
-    pub fn with<R>(&mut self, f: impl FnOnce(&mut T) -> R) -> R {
+    pub fn with<R>(&mut self, f: impl FnOnce(&mut H) -> R) -> R {
         let mut stores = self.take();
         let result = f(&mut stores);
         self.park(stores);

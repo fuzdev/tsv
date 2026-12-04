@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The postfix optional `?` of a tuple element is a `[no LineTerminator here]`
 //! position: tsc runs its whole postfix suffix loop — `?`, `!` and `[` alike — under
 //! `while (!scanner.hasPrecedingLineBreak())` (`parsePostfixTypeOrHigher`), so `[T⏎?]`

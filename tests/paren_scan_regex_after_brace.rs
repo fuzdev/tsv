@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `/` after a `}`, read by `tsv_ts`'s own paren scans.
 //!
 //! Two scans in `tsv_ts` find a `)` ahead of the parse by walking bytes — the arrow-head

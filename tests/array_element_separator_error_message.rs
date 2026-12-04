@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An array element followed by neither `,` nor `]` is reported as the missing separator,
 //! the way every other list says it (`Expected ',' or '}' after list element`): the parser
 //! has just read an element, so an expression is not what it wants there.

@@ -35,16 +35,20 @@
 // directive.
 //
 // **Rule A — list-item freeze** (the single symmetric rule, every member list
-// alike), with a **total, placement-only classification** per directive,
-// exception-free: a directive ALONE ON ITS LINE (nothing but whitespace before or
-// after it on its physical line) in a member list's leading OR inter-item gap
-// freezes the *following* member — the first member and every later member
-// identically. ANYTHING ELSE — a directive sharing its line with anything (trailing
-// a member, a separator, an opening delimiter, or a declaration head, or glued
-// before a value) — is permanently inert: an ordinary comment. This is the same
-// semantics every honored site carries (a directive alone on its line between `{`
-// and the first class member freezes that member, not the body). See
+// alike), with a **total, placement-only classification** per directive: a directive
+// ALONE ON ITS LINE (nothing but whitespace before or after it on its physical line)
+// in a member list's leading OR inter-item gap freezes the *following* member — the
+// first member and every later member identically. ANYTHING ELSE — a directive sharing
+// its line with anything (trailing a member, a separator, an opening delimiter, or a
+// declaration head, or glued before a value) — is inert: an ordinary comment. This is
+// the same semantics every honored site carries (a directive alone on its line between
+// `{` and the first class member freezes that member, not the body). See
 // docs/conformance_prettier_ignore.md §Format-ignore directive for the behavior contract.
+//
+// **A statement freezes from behind as well** (`Printer::statement_freeze`, the statement
+// lists' alone): a directive in the same-line run the list prints behind a statement freezes
+// that statement. The run is the list's own claim, so no second placement test exists, and
+// the verdict chooses only the statement's doc — the run prints the directive either way.
 //
 // **Gating.** Every entry is gated on the document-level `has_format_ignore` flag, so
 // a document with no directive (≈ all of them) pays nothing. The leading-run walk is a
@@ -181,6 +185,31 @@ impl FrozenOperandPair {
     }
 }
 
+/// How a statement of a statement list is frozen ([`Printer::statement_freeze`]).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(in crate::printer) enum StatementFreeze {
+    /// By a directive alone on its line above it. A comment in its terminator gap is inside
+    /// the slice ([`Printer::build_frozen_statement_doc`]).
+    Above,
+    /// By a directive trailing it, past its end. The slice is [`Self::Above`]'s, and ends on
+    /// the directive's line: a `//` of the terminator gap that a formatted statement prints
+    /// past its `;` stays in the slice ahead of it, so the statement defers nothing.
+    Trailing,
+    /// By a directive trailing its content, ahead of the `;` the author wrote on a later line
+    /// (`a  = x // prettier-ignore⏎;`). The slice stops where the content does and the printer
+    /// emits the `;`; the directive and everything else in the terminator gap stay the list's
+    /// to print, as they are for a formatted statement.
+    TrailingInGap,
+}
+
+impl StatementFreeze {
+    /// Whether the frozen slice holds the statement's terminator gap, so that the list has no
+    /// comment or blank line of that gap left to print.
+    pub(in crate::printer) const fn holds_terminator_gap(self) -> bool {
+        matches!(self, Self::Above | Self::Trailing)
+    }
+}
+
 pub(in crate::printer) fn is_freeze_target(view: AstView<'_>, child: &TSType) -> bool {
     !matches!(
         unwrap_parenthesized(view, child),
@@ -250,7 +279,7 @@ impl<'a> Printer<'a> {
         // a directive the enclosing list deliberately rejected — one TRAILING a
         // previous member or a declaration head (`type T = // prettier-ignore⏎ …`),
         // or glued before the value — and resurrect it as a first-member freeze.
-        // Non-own-line placements are permanently inert (the module header).
+        // Non-own-line placements are inert (the module header).
         if !self.directive_alone_on_line(directive) {
             return None;
         }
@@ -288,7 +317,8 @@ impl<'a> Printer<'a> {
     }
 
     /// True when the gap `[prev_end, member_start)` before a list item carries a
-    /// format-ignore directive **alone on its line** — the one placement that freezes.
+    /// format-ignore directive **alone on its line** — the one placement that freezes what
+    /// follows it.
     /// Any other placement — TRAILING the previous member, the separator
     /// (`{ a: 1 } & // prettier-ignore`), an opening delimiter, a declaration head, or
     /// glued before the member (`a | /* prettier-ignore */ b`) — is inert (the
@@ -316,10 +346,12 @@ impl<'a> Printer<'a> {
     /// **In-source axis** (`comments_in_source_range`) — the one deliberate axis every
     /// directive-recognition seam in this module uses (`leading_run_directive` walks
     /// physical comment spans; `frozen_paren_shell_has_comment` counts physical presence).
-    /// Directive recognition is a physical-presence question; a directive is never owned
-    /// (`owned` ⇒ a bundler annotation or JSDoc cast, never a `format-ignore` directive),
-    /// so the to-emit and in-source axes coincide, but naming the in-source one keeps the
-    /// module's axis choice single and deliberate (one question, one predicate).
+    /// Directive recognition is a physical-presence question. A glued block directive
+    /// (`/* prettier-ignore */ fn2()`) can be owned by the node it is glued to, but an
+    /// HONORED one never is: ownership takes a comment glued on the token's line, or a JSDoc
+    /// cast, and an honored directive has its line to itself. So the to-emit and in-source
+    /// axes coincide on what this returns, and naming the in-source one keeps the module's
+    /// axis choice single and deliberate (one question, one predicate).
     /// The same fact also answers the emission-routing question at the annotation `:`
     /// (`build_type_annotation_doc`), which hands an honored directive to its own builder
     /// so it keeps its line and freezes the value: a head-trailing placement is inert, and
@@ -333,8 +365,8 @@ impl<'a> Printer<'a> {
                 .any(|c| self.is_honored_directive(c))
     }
 
-    /// Whether comment `c` is a format-ignore directive that HONORS — the recognizer plus
-    /// the placement floor below, in one predicate. The freeze tests ask it through
+    /// Whether comment `c` is a format-ignore directive that HONORS for what follows it — the
+    /// recognizer plus the placement floor below, in one predicate. The freeze tests ask it through
     /// [`Self::member_gap_frozen`]; an emitter asks it directly when a comment's own
     /// layout depends on the answer, because an honored directive must keep the line the
     /// author gave it — collapsing it onto the frozen value's line would make it glued,
@@ -1206,7 +1238,132 @@ impl<'a> Printer<'a> {
             let d = self.d();
             return d.concat(&[doc, d.text(";")]);
         }
+        if self.frozen_slice_is_open(stmt) {
+            self.open_frozen_end.set(Some(frozen.end));
+        }
         doc
+    }
+
+    /// Whether `stmt`, frozen without a `;`, is one a `(` on the next line continues: its last
+    /// token ends an expression and ASI alone terminated it.
+    ///
+    /// A `do`-`while` takes its `;` by the grammar whatever follows, a module specifier and a
+    /// type end no expression a call can continue, and a kind that always prints a `;` never
+    /// gets here. Read off the kind alone, so it names some a `(` could not continue either (a
+    /// bare `return`, `i  ++`, an arrow with a block body): their `;` is needless, not wrong.
+    fn frozen_slice_is_open(&self, stmt: &ast::Statement) -> bool {
+        use ast::StatementKind as K;
+        if stmt.span().text(self.source).ends_with(';') {
+            return false;
+        }
+        let mut stmt = stmt;
+        loop {
+            stmt = match &stmt.kind {
+                K::ExpressionStatement(_)
+                | K::VariableDeclaration(_)
+                | K::ReturnStatement(_)
+                | K::ThrowStatement(_)
+                | K::TSExportAssignment(_) => return true,
+                &K::ExportDefaultDeclaration(decl) => {
+                    return matches!(
+                        self.view.export_default(decl).declaration,
+                        ast::ExportDefaultValue::Expression(_)
+                    );
+                }
+                _ => match self.statement_tail(stmt) {
+                    Some(tail) => tail,
+                    None => return false,
+                },
+            };
+        }
+    }
+
+    /// Whether `stmt`, just printed, ends in a frozen slice that printed no `;` and that a `(`
+    /// after it would continue ([`Self::frozen_slice_is_open`]) — its own slice, or the one its
+    /// header's or label's body froze into.
+    ///
+    /// The list then gives it the `;` if the next statement prints a `(` first
+    /// ([`tsv_lang::doc::arena::DocArena::opens_on_paren`]). Such a paren is always the
+    /// printer's: one the author wrote would have made the two statements one.
+    ///
+    /// Only a list that can hold a frozen slice asks ([`Self::statement_list_may_freeze`]).
+    pub(in crate::printer) fn ends_in_open_frozen_slice(&self, stmt: &ast::Statement) -> bool {
+        self.open_frozen_end.get() == Some(stmt.span().end)
+    }
+
+    /// Whether a statement list can hold a frozen slice, `list_has_comments` being whether its
+    /// window holds a comment **on page**. Asked once per list, for the per-statement freeze
+    /// questions ([`Self::statement_freeze`], [`Self::ends_in_open_frozen_slice`]).
+    ///
+    /// A directive freezes from inside that window whichever statement it freezes: one of the
+    /// list's own is frozen from its leading gap or its trailing run, and a body in its tail
+    /// from a gap within the statement. *On page* counts every comment *in source* does, so
+    /// none of them is missed.
+    #[inline]
+    pub(in crate::printer) fn statement_list_may_freeze(&self, list_has_comments: bool) -> bool {
+        list_has_comments && self.has_format_ignore
+    }
+
+    /// Whether and how a directive freezes the statement `stmt` of a statement list, whose
+    /// leading gap opens at `prev_end`.
+    ///
+    /// A directive alone on its line in that gap freezes it, and so does one **trailing** it:
+    /// any directive in the same-line run the list prints behind the statement. The run is the
+    /// list's own claim, so this is the outermost statement of the list that ends on the
+    /// directive's line, and a comment that leads the next statement from that line
+    /// (`a(); /* prettier-ignore */ b();`) is not in it. Nor is one behind a `//`, which ends
+    /// the run: such a directive prints on a line of its own.
+    ///
+    /// `run` is that run's `(upper_bound, printed_tail)`, taken lazily. Only a list that can
+    /// hold a frozen slice asks ([`Self::statement_list_may_freeze`]).
+    pub(in crate::printer) fn statement_freeze(
+        &self,
+        prev_end: u32,
+        stmt: &ast::Statement,
+        run: impl FnOnce() -> (u32, u32),
+    ) -> Option<StatementFreeze> {
+        if self.member_gap_frozen(prev_end, stmt.span().start) {
+            return Some(StatementFreeze::Above);
+        }
+        let (upper_bound, printed_tail) = run();
+        let directive = self.trailing_directive(
+            self.statement_emitted_end(stmt, false),
+            upper_bound,
+            printed_tail,
+        )?;
+        Some(if directive.span.start < stmt.span().end {
+            StatementFreeze::TrailingInGap
+        } else {
+            StatementFreeze::Trailing
+        })
+    }
+
+    /// The first directive in the same-line run the list prints behind a construct ending at
+    /// `end` ([`Printer::trailing_same_line_comments_through`]).
+    pub(in crate::printer) fn trailing_directive(
+        &self,
+        end: u32,
+        upper_bound: u32,
+        printed_tail: u32,
+    ) -> Option<&'a Comment> {
+        self.trailing_same_line_comments_through(end, upper_bound, printed_tail)
+            .find(|c| is_format_ignore_directive(c.content(self.source)))
+    }
+
+    /// The doc of a statement list's frozen statement.
+    pub(in crate::printer) fn build_frozen_list_statement_doc(
+        &self,
+        stmt: &ast::Statement,
+        freeze: StatementFreeze,
+    ) -> DocId {
+        if freeze.holds_terminator_gap() {
+            return self.build_frozen_statement_doc(stmt);
+        }
+        // A gap that holds a directive opens ahead of an authored `;`, and only a kind that
+        // prints its own hands the gap over.
+        let d = self.d();
+        let content = Span::new(stmt.span().start, self.statement_comment_claim_end(stmt));
+        d.concat(&[self.build_frozen_node_doc(content), d.text(";")])
     }
 
     /// The verbatim extent of a frozen statement, and whether a `;` follows it — the

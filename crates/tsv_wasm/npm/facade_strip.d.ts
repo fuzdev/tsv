@@ -64,7 +64,7 @@ export type StripError = TsvParseError | StripUnsupportedError;
  * assertion whose blanking would regroup its expression — which the strip refuses rather
  * than transform. The first six are what `erasableSyntaxOnly` rejects.
  */
-export type StripUnsupportedKind =
+export type StripUnsupportedConstruct =
 	/** A non-`declare` `enum`, `const enum` included. */
 	| 'enum'
 	/** A non-`declare` `namespace` holding a value member. */
@@ -83,7 +83,7 @@ export type StripUnsupportedKind =
 /** The source holds a construct the strip refuses; `start` / `end` / `loc` are its span. */
 export interface StripUnsupportedError extends TsvError {
 	kind: 'unsupported';
-	construct: StripUnsupportedKind;
+	construct: StripUnsupportedConstruct;
 	/** The end of the refused construct: the span covers it whole. */
 	end: number;
 }

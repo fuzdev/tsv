@@ -739,13 +739,13 @@ impl<'a> FlowBuilder<'a> {
     fn find_active_label(&self, name: &str) -> Option<usize> {
         self.active_label_list
             .iter()
-            .rposition(|e| self.bound.spans[e.label_node_id.index()].extract(self.source) == name)
+            .rposition(|e| self.bound.spans[e.label_node_id.index()].text(self.source) == name)
     }
 
     /// The source text of a label identifier (the break/continue label name).
     fn label_text(&self, ident: &'a Identifier) -> &'a str {
         let id = self.require(addr_of(ident), NodeKind::Identifier);
-        self.bound.spans[id.index()].extract(self.source)
+        self.bound.spans[id.index()].text(self.source)
     }
 
     // --- containers -------------------------------------------------------
@@ -907,7 +907,7 @@ impl<'a> FlowBuilder<'a> {
         // A **class-expression** method/accessor (never a constructor, never a
         // class-declaration member) gets the outer-flow write on the METHOD node
         // (bindPropertyOrMethodOrAccessor, binder.go:981) and becomes the body
-        // Start's subject (binder.go:1534) — the P3 narrowing hint
+        // Start's subject (binder.go:1534) — the checker's narrowing hint
         // (`IsObjectLiteralOrClassExpressionMethodOrAccessor`, utilities.go:566;
         // the object-literal half lives in `visit_object_expr_property`).
         let start_subject = if is_class_expression && !is_ctor {

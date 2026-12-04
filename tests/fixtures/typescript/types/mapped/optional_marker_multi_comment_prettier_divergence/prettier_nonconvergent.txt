@@ -1,0 +1,5 @@
+Prettier never reaches a fixed point on this input. With two line comments around a mapped
+type's optional marker, it oscillates the second between trailing the value `:` and standing
+inside the brackets below the first. No prettier-anchored claim file (output_prettier.*,
+audit_signature.txt, variants) is expressible. See README.md and
+docs/conformance_prettier_ts_comments.md §Comment relocation.

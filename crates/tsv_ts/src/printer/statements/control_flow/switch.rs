@@ -6,10 +6,9 @@ use super::{HeadChainGrouping, OpenParenLineBlockComment};
 use crate::ast::AstView;
 use crate::ast::{self, StatementKind};
 use crate::printer::expressions::blocks::{OrphanSemiCursor, StatementBlankScan};
+use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
-use crate::printer::{
-    CommentFilter, CommentSpacing, CommentVec, LeadingGlue, Printer, StatementGap,
-};
+use crate::printer::{CommentFilter, CommentSpacing, CommentVec, LeadingGlue, Printer};
 use smallvec::smallvec;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
@@ -155,19 +154,34 @@ impl<'a> Printer<'a> {
             // sits past the comment written there — which no run then reaches, a DROP the
             // gap-injection audit found at `case 1: break /* c */;`. The consequent walk
             // already tracks the value; re-deriving it here is what let the two disagree.
-            prev_end = match self.gap_frozen_span(prev_end, case.span) {
+            //
+            // A directive trailing the case freezes it as well: the case is the outermost
+            // construct of its list that ends there, as a statement is of a statement list
+            // ([`Printer::statement_freeze`], which answers for every statement but the last).
+            let case_claim_end = || match next_case_start {
+                Some(ncs) if body_has_comments => self.trailing_claim_end(case.span.end, ncs),
+                _ => u32::MAX,
+            };
+            let case_frozen = self.gap_frozen_span(prev_end, case.span).or_else(|| {
+                let directive = if self.has_format_ignore {
+                    self.trailing_directive(
+                        case.span.end,
+                        inline_comment_boundary.min(case_claim_end()),
+                        u32::MAX,
+                    )
+                } else {
+                    None
+                };
+                directive.map(|_| case.span)
+            });
+            prev_end = match case_frozen {
                 Some(frozen) => {
                     // The frozen slice is the case's own span, so a comment TRAILING its
                     // last statement sits outside it — and this arm claims the same run the
                     // case builder would, or the comment has no emitter at all
                     // (`gaps:audit` `DROPPED );⟨⟩␣`). A freeze copies the terminator gap
                     // verbatim, so the case span IS the emission end here.
-                    let case_claim_end = match next_case_start {
-                        Some(ncs) if body_has_comments => {
-                            self.trailing_claim_end(case.span.end, ncs)
-                        }
-                        _ => u32::MAX,
-                    };
+                    let case_claim_end = case_claim_end();
                     case_parts.push(self.build_frozen_span_doc(frozen));
                     // A freeze copies the terminator gap verbatim, so the case span IS the
                     // emission end and its last printed line is the author's own.
@@ -176,7 +190,7 @@ impl<'a> Printer<'a> {
                         inline_comment_boundary.min(case_claim_end),
                         u32::MAX,
                     ));
-                    self.find_end_with_trailing_comments(case.span.end, u32::MAX)
+                    self.find_end_with_trailing_comments(case.span.end, u32::MAX, case_claim_end)
                         .min(case_claim_end)
                 }
                 None => {
@@ -496,7 +510,7 @@ impl<'a> Printer<'a> {
             // from, so a claimed comment is neither re-emitted by the leading run
             // (docs/comments.md hazard 3) nor read as an author blank line. The same
             // emitter/cursor pairing the block and class statement lists use.
-            self.find_end_with_trailing_comments(case_label_end, u32::MAX)
+            self.find_end_with_trailing_comments(case_label_end, u32::MAX, inline_comment_end)
                 .min(inline_comment_end)
         } else {
             case_label_end
@@ -524,7 +538,12 @@ impl<'a> Printer<'a> {
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
 
+        let may_freeze = self.statement_list_may_freeze(body_has_comments);
         let label_parts_len = parts.len();
+        // The previous statement's line when it ends in a frozen slice without a `;`
+        // ([`Printer::ends_in_open_frozen_slice`]): where it sits in `parts`, the docs it was
+        // built from, and the statement's place among them.
+        let mut open_frozen: Option<(usize, DocBuf, usize)> = None;
 
         for (i, stmt) in consequent.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -543,9 +562,8 @@ impl<'a> Printer<'a> {
                 // bound is the printing arm's own `has_next_stmt`, asked of the next PRINTED
                 // statement, so a `;` in the middle of a run of them answers for the whole
                 // run rather than for its immediate neighbour.
-                let trailing_semi_run = StatementGap::of(self.view, stmt, consequent, i)
-                    .next_start
-                    .is_none();
+                let trailing_semi_run =
+                    self.statement_gap(stmt, consequent, i).next_start.is_none();
                 let slot = self.orphan_semi_slot(
                     stmt,
                     consequent,
@@ -621,15 +639,29 @@ impl<'a> Printer<'a> {
             // ([`Printer::statement_comment_claim_end`]), and the comment written there is
             // this list's to place — behind `stmt_end` it would be dropped outright. The
             // block walk states the same pair ([`Printer::push_statement_trailing_run`]).
-            // The freeze verdict, hoisted above the gap start it gates: a frozen slice already
-            // holds its terminator-gap comment, so handing it over prints it TWICE
-            // ([`Printer::statement_emitted_end`]).
-            let frozen = self.gap_frozen_span(prev_end, stmt.span());
-            let stmt_gap_start = self.statement_emitted_end(stmt, frozen.is_some());
             // The gap after this statement, walked once for every question below that reads
             // it: the next printed statement's start and the slot floor.
-            let gap = StatementGap::of(self.view, stmt, consequent, i);
+            let gap = self.statement_gap(stmt, consequent, i);
             let next_bound = gap.next_start_or(inline_comment_boundary);
+            // Rule A over the consequent list, plus the trailing directive
+            // ([`Printer::statement_freeze`]). Resolved BEFORE the gap start it gates: a frozen
+            // slice already holds its terminator-gap comment, so handing it over prints it
+            // TWICE ([`Printer::statement_emitted_end`]).
+            let freeze = if may_freeze {
+                self.statement_freeze(prev_end, stmt, || {
+                    let emitted_end = self.statement_emitted_end(stmt, false);
+                    let claim_end =
+                        self.statement_claim_end_with(stmt, gap, next_case_start, || emitted_end);
+                    (
+                        next_bound.min(claim_end),
+                        self.printed_tail(emitted_end, gap.floor),
+                    )
+                })
+            } else {
+                None
+            };
+            let holds_gap = freeze.is_some_and(StatementFreeze::holds_terminator_gap);
+            let stmt_gap_start = self.statement_emitted_end(stmt, holds_gap);
             // Deferring hands the `;` line's comments to the NEXT statement's leading run,
             // so it needs one to exist. For the last statement of a consequent there is no
             // such run; its `;`-line comments land own-line at CASE-LABEL indent instead —
@@ -644,9 +676,10 @@ impl<'a> Printer<'a> {
             // whoever emits it, so the landing below is unchanged by the hand-off — only the
             // emitter moved (the gap's run is this list's now, and it trails on the content's
             // line exactly as the statement's own doc used to put it).
-            let hands_off = frozen.is_none() && self.statement_hands_off_terminator_gap(stmt);
-            let terminator_defers =
-                body_has_comments && self.terminator_defers_line_comment(stmt_start, stmt_end);
+            let hands_off = !holds_gap && self.statement_hands_off_terminator_gap(stmt);
+            let terminator_defers = body_has_comments
+                && freeze != Some(StatementFreeze::Trailing)
+                && self.terminator_defers_line_comment(stmt_start, stmt_end);
             // THIS statement's verdict — distinct from `prev_deferred_line_comment`, which
             // is the PREVIOUS statement's and is still being read below (the leading run
             // and the blank scan). The trailing gate needs its own answer here, before the
@@ -687,49 +720,63 @@ impl<'a> Printer<'a> {
             // reads it back from. Reaching past it to the `;` line steps the cursor over a
             // comment nothing emitted: `case 1: fn1()⏎// c⏎;` DROPPED it outright.
             let (gap_run_end, gap_tail_clear) = if deferred_tail_landing {
-                let end = self.find_end_with_trailing_comments(stmt_gap_start, u32::MAX);
+                let end = self.find_end_with_trailing_comments(stmt_gap_start, u32::MAX, u32::MAX);
                 (end, !self.has_comments_to_emit_between(end, stmt_end))
             } else {
                 (stmt_gap_start, true)
             };
-            let trailing = if this_defers_line_comment {
-                DocBuf::new()
-            } else if deferred_tail_landing {
-                // Last statement behind a deferred pre-`;` `//`: nothing may share the
-                // flush line (the `//` runs to its end), so each `;`-line comment takes
-                // its own line at case-label level — the after-last-case run's settled
-                // position (see the `has_next_stmt` note above). Dedent 1 mirrors the
-                // consequent's `d.indent(...)` wrap below.
-                let bound = next_bound.min(claim_end);
-                // Two runs, split at the `;`: the terminator gap's own comments trail on the
-                // content's line (empty unless this statement handed its gap over — otherwise
-                // `stmt_gap_start` IS `stmt_end`), and the `;`-line run behind them takes the
-                // own-line landing.
-                let mut docs = self.build_trailing_same_line_comment_docs(
-                    stmt_gap_start,
-                    bound.min(stmt_end),
-                    u32::MAX,
-                );
-                if gap_tail_clear {
-                    docs.extend(self.build_deferred_tail_same_line_comment_docs(
-                        stmt_end.max(stmt_gap_start),
-                        bound,
-                        1,
-                    ));
+            // Built once the statement's doc is: whether that doc closed its last line with a
+            // run its value handed over is known only then ([`Printer::handed_tail_closes_line`]).
+            let build_trailing = || {
+                if this_defers_line_comment {
+                    DocBuf::new()
+                } else if deferred_tail_landing {
+                    // Last statement behind a deferred pre-`;` `//`: nothing may share the
+                    // flush line (the `//` runs to its end), so each `;`-line comment takes
+                    // its own line at case-label level — the after-last-case run's settled
+                    // position (see the `has_next_stmt` note above). Dedent 1 mirrors the
+                    // consequent's `d.indent(...)` wrap below.
+                    let bound = next_bound.min(claim_end);
+                    // Two runs, split at the `;`: the terminator gap's own comments trail on the
+                    // content's line (empty unless this statement handed its gap over — otherwise
+                    // `stmt_gap_start` IS `stmt_end`), and the `;`-line run behind them takes the
+                    // own-line landing.
+                    let mut docs = self.build_trailing_same_line_comment_docs(
+                        stmt_gap_start,
+                        bound.min(stmt_end),
+                        u32::MAX,
+                    );
+                    if gap_tail_clear {
+                        docs.extend(self.build_deferred_tail_same_line_comment_docs(
+                            stmt_end.max(stmt_gap_start),
+                            bound,
+                            1,
+                        ));
+                    }
+                    docs
+                } else if !holds_gap && self.handed_tail_closes_line(stmt_end) {
+                    // The statement's doc ends with a run its value handed the terminator that
+                    // ends the output line ([`Printer::handed_tail_closes_line`]): the trailing
+                    // run opens a line of its own behind it — at the case label's level behind
+                    // the consequent's last statement, where the reparse reads it from.
+                    let mut docs = DocBuf::new();
+                    self.push_closed_trailing_run(
+                        &mut docs,
+                        stmt_gap_start,
+                        next_bound.min(claim_end),
+                        printed_tail,
+                        u8::from(!has_next_stmt),
+                    );
+                    docs
+                } else {
+                    self.build_trailing_same_line_comment_docs(
+                        stmt_gap_start,
+                        next_bound.min(claim_end),
+                        printed_tail,
+                    )
                 }
-                docs
-            } else {
-                self.build_trailing_same_line_comment_docs(
-                    stmt_gap_start,
-                    next_bound.min(claim_end),
-                    printed_tail,
-                )
             };
 
-            // Rule A over the consequent list: an own-line directive in the label→first
-            // gap or between statements freezes the statement that follows it. Resolved
-            // BEFORE the layout choice because the hug below would pull the directive onto
-            // the label's line — an inert placement, so the freeze would die on pass 2.
             // A block that is the consequent's only printed statement, with nothing of the
             // consequent emitted ahead of it, hugs the case label: `case 'a': { ... }` — the
             // two layouts that keep something on the label's own line. Both need that line
@@ -740,12 +787,11 @@ impl<'a> Printer<'a> {
             // such a run up to keep the hug would relocate it — merging own-line comments
             // onto one line — for exactly the authorings a `//` in the same gap already
             // keeps in place (`case 'b':⏎// c⏎{`, docs/conformance_prettier_ts_comments.md
-            // §Comment relocation), so comment kind stops deciding the layout. A frozen statement
-            // keeps its own line too: the hug would take away the directive's.
+            // §Comment relocation), so comment kind stops deciding the layout. A directive
+            // above the block is one of those comments; one trailing it leaves the hug alone.
             if parts.len() == label_parts_len
                 && printed_statements == 1
                 && matches!(&stmt.kind, StatementKind::BlockStatement(_))
-                && frozen.is_none()
                 && leading_comments.is_empty()
             {
                 // A line comment on the label already ends that line, so the block drops
@@ -758,8 +804,11 @@ impl<'a> Printer<'a> {
                 // A SwitchCase consequent isn't a Program/BlockStatement, so a
                 // bare string statement here is never directive-prologue
                 // eligible — see `Printer::needs_avoid_directive_parens`.
-                parts.push(self.build_statement_doc(stmt, StatementContext::OTHER_LIST));
-                parts.extend(trailing);
+                parts.push(match freeze {
+                    Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
+                    None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
+                });
+                parts.extend(build_trailing());
             } else {
                 // Build the indented content for this statement
                 let mut stmt_parts: DocBuf = smallvec![d.hardline()];
@@ -800,16 +849,29 @@ impl<'a> Printer<'a> {
                 // §"Leading comments" names; the case-LABEL run above already routes here.
                 self.push_leading_comments_before(&mut stmt_parts, &leading_comments, stmt_start);
 
-                stmt_parts.push(match frozen {
+                let stmt_doc = match freeze {
                     // The freeze emitter claims the glued block comment the statement
                     // owns — the leading run above skips it (docs/comments.md hazard 1) —
                     // and restores the `;` an ASI-reliant statement kind owes
-                    // ([`Printer::build_frozen_statement_doc`]; the span it freezes is
-                    // `stmt.span()`, which is what `gap_frozen_span` returned).
-                    Some(_) => self.build_frozen_statement_doc(stmt),
+                    // ([`Printer::build_frozen_statement_doc`]).
+                    Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
                     None => self.build_statement_doc(stmt, StatementContext::OTHER_LIST),
-                });
-                stmt_parts.extend(trailing);
+                };
+                // A frozen statement above that ASI ended takes its `;` if this one opens on
+                // a `(`, as in the block walk.
+                if may_freeze
+                    && let Some((line, mut docs, at)) = open_frozen.take()
+                    && d.opens_on_paren(stmt_doc, self.source)
+                {
+                    docs[at] = d.concat(&[docs[at], d.text(";")]);
+                    parts[line] = d.indent(d.concat(&docs));
+                }
+                let stmt_at = stmt_parts.len();
+                stmt_parts.push(stmt_doc);
+                stmt_parts.extend(build_trailing());
+                if may_freeze && self.ends_in_open_frozen_slice(stmt) {
+                    open_frozen = Some((parts.len(), stmt_parts.clone(), stmt_at));
+                }
 
                 parts.push(d.indent(d.concat(&stmt_parts)));
             }
@@ -827,7 +889,7 @@ impl<'a> Printer<'a> {
                 // only the first leaves the second ahead of the cursor, where the next leading
                 // run — or the after-last-case run — prints it a SECOND time.
                 let after_gap = gap_run_end.max(stmt_end);
-                self.find_end_with_trailing_comments(after_gap, u32::MAX)
+                self.find_end_with_trailing_comments(after_gap, u32::MAX, claim_end)
                     .min(claim_end)
             } else if deferred_tail_landing {
                 // The `;`-line run was suppressed, so the cursor stops where the
@@ -835,10 +897,10 @@ impl<'a> Printer<'a> {
                 // the case seam's to place.
                 gap_run_end.min(claim_end)
             } else {
-                self.find_end_with_trailing_comments(stmt_gap_start, printed_tail)
+                self.find_end_with_trailing_comments(stmt_gap_start, printed_tail, claim_end)
                     .min(claim_end)
             };
-            blanks.printed_statement(self, prev_end, stmt, frozen.is_some());
+            blanks.printed_statement(self, prev_end, stmt, holds_gap);
             prev_stmt_end = Some(stmt_end);
             prev_claim_anchor = Some(prev_end);
             prev_deferred_line_comment = this_defers_line_comment;

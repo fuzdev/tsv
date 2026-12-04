@@ -27,17 +27,17 @@
 //! as `convert::write_tape::write`, the tape copy (`docs/tape_format.md` §A direct writer). A
 //! site states its JSON literal once, through a site macro (`write_macros.rs`): the JSON copy
 //! writes it, the tape copy replays the ops a compile-time reader made of it
-//! (`tsv_lang::tape::literal_ops`) — records, presence bits, list brackets, and each value as
-//! the field its key declared lays it down. Each mount defines `tape!` / `json_only!` before
+//! (`tsv_lang::tape::literal_ops`, its constant key–value pairs folded by `literal_ops_folded`)
+//! — records, presence bits, list brackets, and each value as the field its key declared lays
+//! it down. Each mount defines `tape!` / `json_only!` before
 //! mounting, and provides by name the functions it writes its own way (`write_json.rs`,
 //! `write_tape.rs`): the staged runs, the name window, a literal's fused fields, a number's
 //! spelling. crates/tsv_ts/CLAUDE.md §Distinctives says how to edit a site.
 //!
-//! Three conversion-time mutations of already-converted children become
+//! Two conversion-time mutations of already-converted children become
 //! pre-computed decisions threaded down as flags (see `ExprFlags` in
-//! `expressions`): the `?.<T>()` callee-optional force, the unparenthesized
-//! decorator spine optional-strip, and the `TSParameterProperty`
-//! assignment-pattern span override. The super-class
+//! `expressions`): the unparenthesized decorator spine optional-strip, and the
+//! `TSParameterProperty` assignment-pattern span override. The super-class
 //! `TSInstantiationExpression` wrap is decided before its fields are emitted.
 
 use super::bigint_to_decimal;
@@ -91,7 +91,7 @@ json_only! {
     /// boundaries (`convert_ast_json_string` → `parse_to_json`) pay the one validation at
     /// the edge.
     pub(crate) fn write_program_bytes(
-        parsed: ast::ParsedRef<'_>,
+        parsed: ast::ParsedTsRef<'_>,
         source: &str,
         wire: Wire,
     ) -> Vec<u8> {
@@ -110,7 +110,7 @@ tape! {
     /// byte-order mark counted, as acorn counts it). Finish it with `sink.finish_words()` /
     /// `sink.finish_bytes()`.
     pub(crate) fn write_program_tape(
-        parsed: ast::ParsedRef<'_>,
+        parsed: ast::ParsedTsRef<'_>,
         source: &str,
         sink: &mut tsv_lang::tape::TapeSink,
     ) {
@@ -152,7 +152,7 @@ pub fn write_variable_declaration_embedded(
 }
 
 /// Emit an embedded expression whose top-level `Identifier` carries an injected
-/// `character` in its `loc` (the fused `inject_loc_character`), for the Svelte
+/// `character` in its `loc`, for the Svelte
 /// shorthand attribute (`{name}`) and snippet name. The `character` is injected
 /// only on a top-level `Identifier`, so any other expression emits exactly as
 /// `write_expression_embedded` (character a no-op). `comments` is `Attach` for a
@@ -193,7 +193,7 @@ fn write_identifier_expression_with_character_in(
 /// `{:then value}`/`{:catch error}`, `{@const id = …}`) into a caller-owned
 /// writer.
 ///
-/// A **simple identifier** gets `character` in its `loc` (`inject_loc_character`)
+/// A **simple identifier** gets `character` in its `loc`
 /// — Svelte reports it on the identifiers `read_identifier` creates directly.
 ///
 /// A trailing `: T` is Svelte's second parse, so it is a second comment island:
@@ -221,8 +221,8 @@ pub fn write_pattern_embedded(w: &mut Sink<'_>, expr: &ast::Expression, env: Emb
                 &ctx,
             );
         }
-        // A destructure, or any other non-identifier pattern: `inject_loc_character`
-        // is a no-op (it only touches a top-level `Identifier`).
+        // A destructure, or any other non-identifier pattern: `character` goes
+        // on a top-level `Identifier` alone.
         _ => expressions::write_expression(w, expr, &ctx),
     }
 }
@@ -247,13 +247,10 @@ fn write_program(w: &mut Sink<'_>, program: &ast::Program, ctx: &Ctx<'_>) {
 
 /// Emit an embedded `<script>` `Program`'s wire JSON into a caller-owned writer —
 /// for `tsv_svelte` composing a `<script>` block's `content` into its own buffer.
-/// Shares the host document's `WirePositions` (spans are host-file coordinates)
-/// and takes the island's parser variant from `env.vanilla_acorn` (a plain
-/// `<script>` in a non-TS component is vanilla acorn's: `importKind`/`exportKind`
-/// omitted when `"value"`, `attributes` always emitted on import/export
-/// declarations, plus every expression quirk the islands carry); the node is
-/// emitted exactly as a standalone `Program` is, its `loc` included (the content
-/// span's, under the host document's line table). `env.annotation_comments` is
+/// Shares the host document's `WirePositions` (spans are host-file coordinates);
+/// the node is emitted exactly as a standalone `Program` is — one module shape in
+/// every document, `lang="ts"` or not — its `loc` included (the content span's,
+/// under the host document's line table). `env.annotation_comments` is
 /// inert here — only a block pattern carries a second parse.
 pub fn write_program_embedded(w: &mut Sink<'_>, program: &ast::Program, env: EmbedWriter<'_>) {
     let ctx = Ctx::from_embed(env);
@@ -282,20 +279,6 @@ pub(super) struct Ctx<'a> {
     /// ordinary emission, so the hot path pays only a never-taken compare per
     /// node open and close.
     pub(super) comments: CommentMode<'a>,
-    /// The canonical parser for this document is **vanilla acorn** (a Svelte
-    /// non-`lang="ts"` component), not acorn-typescript. Drives the
-    /// vanilla-only wire quirks: `options` rather than `arguments` for an
-    /// `ImportExpression`'s second argument (vanilla acorn always emits the
-    /// field, `null` when absent; acorn-typescript emits a skip-if-empty
-    /// `arguments` array instead), `importKind`/`exportKind` omitted where
-    /// `"value"`, and `attributes` always emitted on import/export declarations.
-    /// `false` for standalone TS and every `lang="ts"` component.
-    ///
-    /// The fact is **component-global** (Svelte's single `this.ts`), so it is
-    /// not `<script>`-scoped: every expression island — `{expr}`, an attribute
-    /// or directive value, `{@const}`, a `{#snippet}` body — carries the same
-    /// variant, and reaches this field through `EmbedWriter`.
-    pub(super) vanilla_acorn: bool,
     /// The block pattern's trailing `: T` is a second acorn parse, so it is a second
     /// comment island too: the top-level annotation (`pattern_ann_span`) is emitted under
     /// this mode instead of `comments`. Svelte's `add_comments` runs once per parse over
@@ -307,13 +290,11 @@ pub(super) struct Ctx<'a> {
 }
 
 impl<'a> Ctx<'a> {
-    /// The per-document context for a standalone TypeScript document — acorn-typescript's
-    /// wire, so never vanilla acorn's.
+    /// The per-document context for a standalone TypeScript document.
     ///
     /// Every per-document field is set in the initializer, like `from_embed`:
     /// a field that a caller must remember to overwrite afterwards is a default
-    /// waiting to be inherited by the next caller, which is exactly how the
-    /// embedded path shipped `vanilla_acorn: false` to every expression island.
+    /// waiting to be inherited by the next caller.
     #[inline]
     pub(super) fn new(
         source: &'a str,
@@ -327,7 +308,6 @@ impl<'a> Ctx<'a> {
             view,
             pattern_ann_span: Span::new(u32::MAX, u32::MAX),
             comments,
-            vanilla_acorn: false,
             annotation_comments: CommentMode::Off,
         }
     }
@@ -345,7 +325,6 @@ impl<'a> Ctx<'a> {
             view: env.view,
             pattern_ann_span: Span::new(u32::MAX, u32::MAX),
             comments: env.comments,
-            vanilla_acorn: env.vanilla_acorn,
             annotation_comments: env.annotation_comments,
         }
     }
@@ -556,8 +535,8 @@ fn debug_assert_overhanging_node_is_island_root(
 }
 
 /// Shared body of `node_header` and the `character`-bearing identifier emission;
-/// `CHARACTER` (the fused `inject_loc_character`, injected into
-/// `loc.start`/`loc.end` for the top-level `Identifier` of a simple block
+/// `CHARACTER` (whether `character` goes into
+/// `loc.start`/`loc.end`, for the top-level `Identifier` of a simple block
 /// pattern / shorthand) is a compile-time constant, so each wrapper
 /// monomorphizes to its own straight-line emission (no runtime branch on the
 /// per-node hot path).
@@ -645,40 +624,27 @@ pub(super) fn write_function_flags_fields<const E: u16>(
     w.bool(r#async);
 }
 
-/// Whether a `"value"` `importKind` / `exportKind` is omitted: under vanilla acorn (Svelte
-/// non-`lang="ts"` context, see `Ctx::vanilla_acorn`); acorn-typescript writes it. A `"type"`
-/// kind is always written.
-#[inline]
-pub(super) fn omits_value_kind(ctx: &Ctx<'_>) -> bool {
-    ctx.vanilla_acorn
-}
-
-/// Emit `,"importKind":"type"|"value"`, `"value"` as [`omits_value_kind`] says. Each emitting
-/// arm appends the whole field as one literal rather than the key followed by a runtime-chosen
-/// token.
+/// Emit `,"importKind":"type"|"value"`. Each arm appends the whole field as one literal rather
+/// than the key followed by a runtime-chosen token.
 #[inline]
 pub(super) fn write_import_kind_field<const E: u16>(
     w: &mut Sink<'_>,
     import_kind: ast::ImportKind,
-    ctx: &Ctx<'_>,
 ) {
     match import_kind {
         ast::ImportKind::Type => raw!(w, @E, ",\"importKind\":\"type\""),
-        ast::ImportKind::Value if omits_value_kind(ctx) => {}
         ast::ImportKind::Value => raw!(w, @E, ",\"importKind\":\"value\""),
     }
 }
 
-/// Emit `,"exportKind":"type"|"value"`, `"value"` as [`omits_value_kind`] says.
+/// Emit `,"exportKind":"type"|"value"`.
 #[inline]
 pub(super) fn write_export_kind_field<const E: u16>(
     w: &mut Sink<'_>,
     export_kind: ast::ExportKind,
-    ctx: &Ctx<'_>,
 ) {
     match export_kind {
         ast::ExportKind::Type => raw!(w, @E, ",\"exportKind\":\"type\""),
-        ast::ExportKind::Value if omits_value_kind(ctx) => {}
         ast::ExportKind::Value => raw!(w, @E, ",\"exportKind\":\"value\""),
     }
 }
@@ -714,7 +680,7 @@ pub(super) fn write_literal_fields(w: &mut Sink<'_>, lit: &ast::Literal, ctx: &C
         ast::LiteralValue::Boolean(b) => w.bool(*b),
         ast::LiteralValue::Null => w.null(),
     }
-    let raw = lit.span.extract(ctx.source);
+    let raw = lit.span.text(ctx.source);
     if let ast::LiteralValue::String(_) = lit.value {
         raw!(w, "Literal", ",\"raw\":");
         w.string(raw);
@@ -751,7 +717,7 @@ pub(super) fn write_identifier_parts(
 }
 
 /// `write_identifier_parts` with `character` injected into the node's `loc`
-/// (the fused `inject_loc_character`) — the top-level `Identifier` of a simple
+/// — the top-level `Identifier` of a simple
 /// Svelte block pattern / shorthand. Svelte's parser constructs these identifiers
 /// itself, with `name` ahead of the positions; tsv's wire gives them the one
 /// `Identifier` order, acorn's.

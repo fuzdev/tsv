@@ -300,7 +300,6 @@ fn comment_islands_write_their_tape_directly() {
                     positions: tables.positions(),
                     view,
                     comments: attach.mode(),
-                    vanilla_acorn: false,
                     annotation_comments: CommentMode::Off,
                 },
             );
@@ -319,7 +318,6 @@ fn comment_islands_write_their_tape_directly() {
                     positions: tables.positions(),
                     view,
                     comments: attach.mode(),
-                    vanilla_acorn: false,
                     annotation_comments: CommentMode::Off,
                 },
                 &mut sink,

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A hashbang behind a leading BOM: a whole file's BOM is its encoding mark, so the `#!`
 //! after it still opens the source text (`Lexer::hashbang_at`; the fixture claim is
 //! `typescript/syntax/comments/hashbang_bom_prettier_divergence`). Inside a Svelte

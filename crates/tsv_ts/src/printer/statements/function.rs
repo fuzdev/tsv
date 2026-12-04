@@ -105,7 +105,7 @@ impl<'a> Printer<'a> {
     /// a will-break comment there), the hug itself (`group_params_if_should`), and the
     /// signature end (the return type's end, else just past `)`). Returns
     /// `(params_doc, return_type_doc, sig_end)`.
-    pub(in crate::printer) fn build_signature_params_return(
+    fn build_signature_params_return(
         &self,
         params: &[ast::Expression],
         type_parameters: Option<&ast::TSTypeParameterDeclaration>,

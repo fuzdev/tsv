@@ -1,0 +1,2864 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 3470,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An alternate-nested conditional's check type continues one level past the `:` plus two columns",
+			"start": 20,
+			"end": 117
+		},
+		{
+			"type": "Line",
+			"value": " An object check type in the alternate: members two levels past the `:`, `}` at the offset",
+			"start": 305,
+			"end": 397
+		},
+		{
+			"type": "Line",
+			"value": " An extends type that breaks in the alternate",
+			"start": 576,
+			"end": 623
+		},
+		{
+			"type": "Line",
+			"value": " A union check type in the alternate hangs its members two levels past the `:`",
+			"start": 798,
+			"end": 878
+		},
+		{
+			"type": "Line",
+			"value": " An intersection check type in the alternate hangs its members two levels past the `:`",
+			"start": 1065,
+			"end": 1153
+		},
+		{
+			"type": "Line",
+			"value": " A consequent-nested conditional's check type continues one level past the `?`",
+			"start": 1341,
+			"end": 1421
+		},
+		{
+			"type": "Line",
+			"value": " A consequent-nested extends type",
+			"start": 1606,
+			"end": 1641
+		},
+		{
+			"type": "Line",
+			"value": " Each level of a chain takes the same geometry from its own `:`",
+			"start": 1811,
+			"end": 1876
+		},
+		{
+			"type": "Line",
+			"value": " A parenthesized constructor check type in the consequent opens its parens at the test's level",
+			"start": 2097,
+			"end": 2193
+		},
+		{
+			"type": "Line",
+			"value": " A parenthesized function check type in the alternate opens its parens at the test's offset",
+			"start": 2387,
+			"end": 2480
+		},
+		{
+			"type": "Line",
+			"value": " The same test in a parameter's annotation",
+			"start": 2668,
+			"end": 2712
+		},
+		{
+			"type": "Line",
+			"value": " 100 chars - the alternate's broken check type keeps its argument line inline",
+			"start": 2920,
+			"end": 2999
+		},
+		{
+			"type": "Line",
+			"value": " 101 chars - the argument line breaks too",
+			"start": 3199,
+			"end": 3242
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 3469,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 3460,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 119,
+					"end": 302,
+					"id": {
+						"type": "Identifier",
+						"start": 124,
+						"end": 125,
+						"name": "A"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 125,
+						"end": 128,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 126,
+								"end": 127,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 131,
+						"end": 301,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 131,
+							"end": 132,
+							"typeName": {
+								"type": "Identifier",
+								"start": 131,
+								"end": 132,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 141,
+							"end": 147
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 152,
+							"end": 153,
+							"typeName": {
+								"type": "Identifier",
+								"start": 152,
+								"end": 153,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 158,
+							"end": 301,
+							"checkType": {
+								"type": "TSIndexedAccessType",
+								"start": 158,
+								"end": 255,
+								"objectType": {
+									"type": "TSTypeReference",
+									"start": 158,
+									"end": 252,
+									"typeName": {
+										"type": "Identifier",
+										"start": 158,
+										"end": 160,
+										"name": "Fn"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 160,
+										"end": 252,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 167,
+												"end": 245,
+												"typeName": {
+													"type": "Identifier",
+													"start": 167,
+													"end": 170,
+													"name": "Gen"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 170,
+													"end": 245,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 171,
+															"end": 193,
+															"typeName": {
+																"type": "Identifier",
+																"start": 171,
+																"end": 193,
+																"name": "Aaaaaaaaaaaaaaaaaaaaaa"
+															}
+														},
+														{
+															"type": "TSFunctionType",
+															"start": 195,
+															"end": 244,
+															"parameters": [
+																{
+																	"type": "Identifier",
+																	"start": 196,
+																	"end": 222,
+																	"name": "a",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 197,
+																		"end": 222,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 199,
+																			"end": 222,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 199,
+																				"end": 222,
+																				"name": "Bbbbbbbbbbbbbbbbbbbbbbb"
+																			}
+																		}
+																	}
+																},
+																{
+																	"type": "Identifier",
+																	"start": 224,
+																	"end": 238,
+																	"name": "b",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 225,
+																		"end": 238,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 227,
+																			"end": 238,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 227,
+																				"end": 238,
+																				"name": "Ccccccccccc"
+																			}
+																		}
+																	}
+																}
+															],
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 240,
+																"end": 244,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 243,
+																	"end": 244,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 243,
+																		"end": 244,
+																		"name": "D"
+																	}
+																}
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								},
+								"indexType": {
+									"type": "TSLiteralType",
+									"start": 253,
+									"end": 254,
+									"literal": {
+										"type": "Literal",
+										"start": 253,
+										"end": 254,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSFunctionType",
+								"start": 264,
+								"end": 283,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 265,
+										"end": 275,
+										"name": "e",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 266,
+											"end": 275,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 268,
+												"end": 275,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 274,
+													"end": 275,
+													"name": "E"
+												}
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 277,
+									"end": 283,
+									"typeAnnotation": {
+										"type": "TSAnyKeyword",
+										"start": 280,
+										"end": 283
+									}
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 289,
+								"end": 290,
+								"typeName": {
+									"type": "Identifier",
+									"start": 289,
+									"end": 290,
+									"name": "E"
+								}
+							},
+							"falseType": {
+								"type": "TSNeverKeyword",
+								"start": 296,
+								"end": 301
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An alternate-nested conditional's check type continues one level past the `:` plus two columns",
+							"start": 20,
+							"end": 117
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 399,
+					"end": 573,
+					"id": {
+						"type": "Identifier",
+						"start": 404,
+						"end": 405,
+						"name": "B"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 405,
+						"end": 408,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 406,
+								"end": 407,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 411,
+						"end": 572,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 411,
+							"end": 412,
+							"typeName": {
+								"type": "Identifier",
+								"start": 411,
+								"end": 412,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 421,
+							"end": 427
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 432,
+							"end": 433,
+							"typeName": {
+								"type": "Identifier",
+								"start": 432,
+								"end": 433,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 438,
+							"end": 572,
+							"checkType": {
+								"type": "TSTypeLiteral",
+								"start": 438,
+								"end": 548,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 445,
+										"end": 472,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 445,
+											"end": 463,
+											"name": "aaaaaaaaaaaaaaaaaa"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 463,
+											"end": 471,
+											"typeAnnotation": {
+												"type": "TSStringKeyword",
+												"start": 465,
+												"end": 471
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 478,
+										"end": 508,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 478,
+											"end": 499,
+											"name": "bbbbbbbbbbbbbbbbbbbbb"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 499,
+											"end": 507,
+											"typeAnnotation": {
+												"type": "TSNumberKeyword",
+												"start": 501,
+												"end": 507
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 514,
+										"end": 541,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 514,
+											"end": 531,
+											"name": "ccccccccccccccccc"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 531,
+											"end": 540,
+											"typeAnnotation": {
+												"type": "TSBooleanKeyword",
+												"start": 533,
+												"end": 540
+											}
+										}
+									}
+								]
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 557,
+								"end": 558,
+								"typeName": {
+									"type": "Identifier",
+									"start": 557,
+									"end": 558,
+									"name": "T"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 564,
+								"end": 565,
+								"typeName": {
+									"type": "Identifier",
+									"start": 564,
+									"end": 565,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 571,
+								"end": 572,
+								"typeName": {
+									"type": "Identifier",
+									"start": 571,
+									"end": 572,
+									"name": "D"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An object check type in the alternate: members two levels past the `:`, `}` at the offset",
+							"start": 305,
+							"end": 397
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 625,
+					"end": 795,
+					"id": {
+						"type": "Identifier",
+						"start": 630,
+						"end": 631,
+						"name": "C"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 631,
+						"end": 634,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 632,
+								"end": 633,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 637,
+						"end": 794,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 637,
+							"end": 638,
+							"typeName": {
+								"type": "Identifier",
+								"start": 637,
+								"end": 638,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 647,
+							"end": 653
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 658,
+							"end": 659,
+							"typeName": {
+								"type": "Identifier",
+								"start": 658,
+								"end": 659,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 664,
+							"end": 794,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 664,
+								"end": 665,
+								"typeName": {
+									"type": "Identifier",
+									"start": 664,
+									"end": 665,
+									"name": "T"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeLiteral",
+								"start": 674,
+								"end": 780,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 681,
+										"end": 708,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 681,
+											"end": 699,
+											"name": "aaaaaaaaaaaaaaaaaa"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 699,
+											"end": 707,
+											"typeAnnotation": {
+												"type": "TSStringKeyword",
+												"start": 701,
+												"end": 707
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 714,
+										"end": 744,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 714,
+											"end": 735,
+											"name": "bbbbbbbbbbbbbbbbbbbbb"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 735,
+											"end": 743,
+											"typeAnnotation": {
+												"type": "TSNumberKeyword",
+												"start": 737,
+												"end": 743
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 750,
+										"end": 773,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 750,
+											"end": 763,
+											"name": "ccccccccccccc"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 763,
+											"end": 772,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 765,
+												"end": 772,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 771,
+													"end": 772,
+													"name": "U"
+												}
+											}
+										}
+									}
+								]
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 786,
+								"end": 787,
+								"typeName": {
+									"type": "Identifier",
+									"start": 786,
+									"end": 787,
+									"name": "U"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 793,
+								"end": 794,
+								"typeName": {
+									"type": "Identifier",
+									"start": 793,
+									"end": 794,
+									"name": "D"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An extends type that breaks in the alternate",
+							"start": 576,
+							"end": 623
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 880,
+					"end": 1062,
+					"id": {
+						"type": "Identifier",
+						"start": 885,
+						"end": 886,
+						"name": "D"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 886,
+						"end": 889,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 887,
+								"end": 888,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 892,
+						"end": 1061,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 892,
+							"end": 893,
+							"typeName": {
+								"type": "Identifier",
+								"start": 892,
+								"end": 893,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 902,
+							"end": 908
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 913,
+							"end": 914,
+							"typeName": {
+								"type": "Identifier",
+								"start": 913,
+								"end": 914,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 924,
+							"end": 1061,
+							"checkType": {
+								"type": "TSUnionType",
+								"start": 924,
+								"end": 1037,
+								"types": [
+									{
+										"type": "TSLiteralType",
+										"start": 926,
+										"end": 949,
+										"literal": {
+											"type": "Literal",
+											"start": 926,
+											"end": 949,
+											"value": "aaaaaaaaaaaaaaaaaaaaa",
+											"raw": "'aaaaaaaaaaaaaaaaaaaaa'"
+										}
+									},
+									{
+										"type": "TSLiteralType",
+										"start": 957,
+										"end": 986,
+										"literal": {
+											"type": "Literal",
+											"start": 957,
+											"end": 986,
+											"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbb'"
+										}
+									},
+									{
+										"type": "TSLiteralType",
+										"start": 994,
+										"end": 1020,
+										"literal": {
+											"type": "Literal",
+											"start": 994,
+											"end": 1020,
+											"value": "cccccccccccccccccccccccc",
+											"raw": "'cccccccccccccccccccccccc'"
+										}
+									},
+									{
+										"type": "TSLiteralType",
+										"start": 1028,
+										"end": 1037,
+										"literal": {
+											"type": "Literal",
+											"start": 1028,
+											"end": 1037,
+											"value": "ddddddd",
+											"raw": "'ddddddd'"
+										}
+									}
+								]
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 1046,
+								"end": 1047,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1046,
+									"end": 1047,
+									"name": "T"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 1053,
+								"end": 1054,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1053,
+									"end": 1054,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 1060,
+								"end": 1061,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1060,
+									"end": 1061,
+									"name": "D"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A union check type in the alternate hangs its members two levels past the `:`",
+							"start": 798,
+							"end": 878
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1155,
+					"end": 1338,
+					"id": {
+						"type": "Identifier",
+						"start": 1160,
+						"end": 1161,
+						"name": "J"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1161,
+						"end": 1164,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1162,
+								"end": 1163,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 1167,
+						"end": 1337,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 1167,
+							"end": 1168,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1167,
+								"end": 1168,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 1177,
+							"end": 1183
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 1188,
+							"end": 1189,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1188,
+								"end": 1189,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 1194,
+							"end": 1337,
+							"checkType": {
+								"type": "TSIntersectionType",
+								"start": 1194,
+								"end": 1313,
+								"types": [
+									{
+										"type": "TSTypeReference",
+										"start": 1194,
+										"end": 1218,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1194,
+											"end": 1218,
+											"name": "Aaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									},
+									{
+										"type": "TSTypeReference",
+										"start": 1226,
+										"end": 1260,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1226,
+											"end": 1260,
+											"name": "Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									},
+									{
+										"type": "TSTypeReference",
+										"start": 1268,
+										"end": 1294,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1268,
+											"end": 1294,
+											"name": "Cccccccccccccccccccccccccc"
+										}
+									},
+									{
+										"type": "TSTypeReference",
+										"start": 1302,
+										"end": 1313,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1302,
+											"end": 1313,
+											"name": "Ddddddddddd"
+										}
+									}
+								]
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 1322,
+								"end": 1323,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1322,
+									"end": 1323,
+									"name": "T"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 1329,
+								"end": 1330,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1329,
+									"end": 1330,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 1336,
+								"end": 1337,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1336,
+									"end": 1337,
+									"name": "D"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An intersection check type in the alternate hangs its members two levels past the `:`",
+							"start": 1065,
+							"end": 1153
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1423,
+					"end": 1603,
+					"id": {
+						"type": "Identifier",
+						"start": 1428,
+						"end": 1429,
+						"name": "E"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1429,
+						"end": 1432,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1430,
+								"end": 1431,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 1435,
+						"end": 1602,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 1435,
+							"end": 1436,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1435,
+								"end": 1436,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 1445,
+							"end": 1451
+						},
+						"trueType": {
+							"type": "TSConditionalType",
+							"start": 1456,
+							"end": 1596,
+							"checkType": {
+								"type": "TSIndexedAccessType",
+								"start": 1456,
+								"end": 1550,
+								"objectType": {
+									"type": "TSTypeReference",
+									"start": 1456,
+									"end": 1547,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1456,
+										"end": 1458,
+										"name": "Fn"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 1458,
+										"end": 1547,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 1464,
+												"end": 1542,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1464,
+													"end": 1467,
+													"name": "Gen"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 1467,
+													"end": 1542,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 1468,
+															"end": 1490,
+															"typeName": {
+																"type": "Identifier",
+																"start": 1468,
+																"end": 1490,
+																"name": "Aaaaaaaaaaaaaaaaaaaaaa"
+															}
+														},
+														{
+															"type": "TSFunctionType",
+															"start": 1492,
+															"end": 1541,
+															"parameters": [
+																{
+																	"type": "Identifier",
+																	"start": 1493,
+																	"end": 1519,
+																	"name": "a",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 1494,
+																		"end": 1519,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 1496,
+																			"end": 1519,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 1496,
+																				"end": 1519,
+																				"name": "Bbbbbbbbbbbbbbbbbbbbbbb"
+																			}
+																		}
+																	}
+																},
+																{
+																	"type": "Identifier",
+																	"start": 1521,
+																	"end": 1535,
+																	"name": "b",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 1522,
+																		"end": 1535,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 1524,
+																			"end": 1535,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 1524,
+																				"end": 1535,
+																				"name": "Ccccccccccc"
+																			}
+																		}
+																	}
+																}
+															],
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 1537,
+																"end": 1541,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 1540,
+																	"end": 1541,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 1540,
+																		"end": 1541,
+																		"name": "D"
+																	}
+																}
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								},
+								"indexType": {
+									"type": "TSLiteralType",
+									"start": 1548,
+									"end": 1549,
+									"literal": {
+										"type": "Literal",
+										"start": 1548,
+										"end": 1549,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSFunctionType",
+								"start": 1559,
+								"end": 1578,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 1560,
+										"end": 1570,
+										"name": "e",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1561,
+											"end": 1570,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 1563,
+												"end": 1570,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 1569,
+													"end": 1570,
+													"name": "E"
+												}
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1572,
+									"end": 1578,
+									"typeAnnotation": {
+										"type": "TSAnyKeyword",
+										"start": 1575,
+										"end": 1578
+									}
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 1584,
+								"end": 1585,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1584,
+									"end": 1585,
+									"name": "E"
+								}
+							},
+							"falseType": {
+								"type": "TSNeverKeyword",
+								"start": 1591,
+								"end": 1596
+							}
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 1601,
+							"end": 1602,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1601,
+								"end": 1602,
+								"name": "B"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A consequent-nested conditional's check type continues one level past the `?`",
+							"start": 1341,
+							"end": 1421
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1643,
+					"end": 1808,
+					"id": {
+						"type": "Identifier",
+						"start": 1648,
+						"end": 1649,
+						"name": "F"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1649,
+						"end": 1652,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1650,
+								"end": 1651,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 1655,
+						"end": 1807,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 1655,
+							"end": 1656,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1655,
+								"end": 1656,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 1665,
+							"end": 1671
+						},
+						"trueType": {
+							"type": "TSConditionalType",
+							"start": 1676,
+							"end": 1801,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 1676,
+								"end": 1677,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1676,
+									"end": 1677,
+									"name": "T"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeLiteral",
+								"start": 1686,
+								"end": 1787,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1692,
+										"end": 1719,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1692,
+											"end": 1710,
+											"name": "aaaaaaaaaaaaaaaaaa"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1710,
+											"end": 1718,
+											"typeAnnotation": {
+												"type": "TSStringKeyword",
+												"start": 1712,
+												"end": 1718
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1724,
+										"end": 1754,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1724,
+											"end": 1745,
+											"name": "bbbbbbbbbbbbbbbbbbbbb"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1745,
+											"end": 1753,
+											"typeAnnotation": {
+												"type": "TSNumberKeyword",
+												"start": 1747,
+												"end": 1753
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1759,
+										"end": 1782,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1759,
+											"end": 1772,
+											"name": "ccccccccccccc"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1772,
+											"end": 1781,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 1774,
+												"end": 1781,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 1780,
+													"end": 1781,
+													"name": "U"
+												}
+											}
+										}
+									}
+								]
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 1793,
+								"end": 1794,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1793,
+									"end": 1794,
+									"name": "U"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 1800,
+								"end": 1801,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1800,
+									"end": 1801,
+									"name": "D"
+								}
+							}
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 1806,
+							"end": 1807,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1806,
+								"end": 1807,
+								"name": "B"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A consequent-nested extends type",
+							"start": 1606,
+							"end": 1641
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1878,
+					"end": 2094,
+					"id": {
+						"type": "Identifier",
+						"start": 1883,
+						"end": 1884,
+						"name": "G"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1884,
+						"end": 1887,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1885,
+								"end": 1886,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 1890,
+						"end": 2093,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 1890,
+							"end": 1891,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1890,
+								"end": 1891,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 1900,
+							"end": 1906
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 1911,
+							"end": 1912,
+							"typeName": {
+								"type": "Identifier",
+								"start": 1911,
+								"end": 1912,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 1917,
+							"end": 2093,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 1917,
+								"end": 1918,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1917,
+									"end": 1918,
+									"name": "T"
+								}
+							},
+							"extendsType": {
+								"type": "TSNumberKeyword",
+								"start": 1927,
+								"end": 1933
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 1939,
+								"end": 1940,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1939,
+									"end": 1940,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSConditionalType",
+								"start": 1946,
+								"end": 2093,
+								"checkType": {
+									"type": "TSIndexedAccessType",
+									"start": 1946,
+									"end": 2045,
+									"objectType": {
+										"type": "TSTypeReference",
+										"start": 1946,
+										"end": 2042,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1946,
+											"end": 1948,
+											"name": "Fn"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 1948,
+											"end": 2042,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 1956,
+													"end": 2034,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1956,
+														"end": 1959,
+														"name": "Gen"
+													},
+													"typeArguments": {
+														"type": "TSTypeParameterInstantiation",
+														"start": 1959,
+														"end": 2034,
+														"params": [
+															{
+																"type": "TSTypeReference",
+																"start": 1960,
+																"end": 1982,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1960,
+																	"end": 1982,
+																	"name": "Aaaaaaaaaaaaaaaaaaaaaa"
+																}
+															},
+															{
+																"type": "TSFunctionType",
+																"start": 1984,
+																"end": 2033,
+																"parameters": [
+																	{
+																		"type": "Identifier",
+																		"start": 1985,
+																		"end": 2011,
+																		"name": "a",
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1986,
+																			"end": 2011,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1988,
+																				"end": 2011,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1988,
+																					"end": 2011,
+																					"name": "Bbbbbbbbbbbbbbbbbbbbbbb"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "Identifier",
+																		"start": 2013,
+																		"end": 2027,
+																		"name": "b",
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 2014,
+																			"end": 2027,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 2016,
+																				"end": 2027,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 2016,
+																					"end": 2027,
+																					"name": "Ccccccccccc"
+																				}
+																			}
+																		}
+																	}
+																],
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 2029,
+																	"end": 2033,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 2032,
+																		"end": 2033,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 2032,
+																			"end": 2033,
+																			"name": "D"
+																		}
+																	}
+																}
+															}
+														]
+													}
+												}
+											]
+										}
+									},
+									"indexType": {
+										"type": "TSLiteralType",
+										"start": 2043,
+										"end": 2044,
+										"literal": {
+											"type": "Literal",
+											"start": 2043,
+											"end": 2044,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								},
+								"extendsType": {
+									"type": "TSFunctionType",
+									"start": 2054,
+									"end": 2073,
+									"parameters": [
+										{
+											"type": "Identifier",
+											"start": 2055,
+											"end": 2065,
+											"name": "e",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 2056,
+												"end": 2065,
+												"typeAnnotation": {
+													"type": "TSInferType",
+													"start": 2058,
+													"end": 2065,
+													"typeParameter": {
+														"type": "TSTypeParameter",
+														"start": 2064,
+														"end": 2065,
+														"name": "E"
+													}
+												}
+											}
+										}
+									],
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 2067,
+										"end": 2073,
+										"typeAnnotation": {
+											"type": "TSAnyKeyword",
+											"start": 2070,
+											"end": 2073
+										}
+									}
+								},
+								"trueType": {
+									"type": "TSTypeReference",
+									"start": 2080,
+									"end": 2081,
+									"typeName": {
+										"type": "Identifier",
+										"start": 2080,
+										"end": 2081,
+										"name": "E"
+									}
+								},
+								"falseType": {
+									"type": "TSNeverKeyword",
+									"start": 2088,
+									"end": 2093
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Each level of a chain takes the same geometry from its own `:`",
+							"start": 1811,
+							"end": 1876
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2195,
+					"end": 2384,
+					"id": {
+						"type": "Identifier",
+						"start": 2200,
+						"end": 2201,
+						"name": "K"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 2201,
+						"end": 2204,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 2202,
+								"end": 2203,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 2207,
+						"end": 2383,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 2207,
+							"end": 2208,
+							"typeName": {
+								"type": "Identifier",
+								"start": 2207,
+								"end": 2208,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 2217,
+							"end": 2223
+						},
+						"trueType": {
+							"type": "TSConditionalType",
+							"start": 2228,
+							"end": 2377,
+							"checkType": {
+								"type": "TSParenthesizedType",
+								"start": 2228,
+								"end": 2320,
+								"typeAnnotation": {
+									"type": "TSConstructorType",
+									"start": 2229,
+									"end": 2319,
+									"abstract": false,
+									"parameters": [
+										{
+											"type": "Identifier",
+											"start": 2239,
+											"end": 2276,
+											"name": "a",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 2240,
+												"end": 2276,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 2242,
+													"end": 2276,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2242,
+														"end": 2276,
+														"name": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												}
+											}
+										}
+									],
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 2282,
+										"end": 2319,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 2285,
+											"end": 2319,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2285,
+												"end": 2319,
+												"name": "Rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+											}
+										}
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 2329,
+								"end": 2363,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2329,
+									"end": 2363,
+									"name": "Eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 2369,
+								"end": 2370,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2369,
+									"end": 2370,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 2376,
+								"end": 2377,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2376,
+									"end": 2377,
+									"name": "D"
+								}
+							}
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 2382,
+							"end": 2383,
+							"typeName": {
+								"type": "Identifier",
+								"start": 2382,
+								"end": 2383,
+								"name": "B"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A parenthesized constructor check type in the consequent opens its parens at the test's level",
+							"start": 2097,
+							"end": 2193
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2482,
+					"end": 2665,
+					"id": {
+						"type": "Identifier",
+						"start": 2487,
+						"end": 2488,
+						"name": "L"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 2488,
+						"end": 2491,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 2489,
+								"end": 2490,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 2494,
+						"end": 2664,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 2494,
+							"end": 2495,
+							"typeName": {
+								"type": "Identifier",
+								"start": 2494,
+								"end": 2495,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 2504,
+							"end": 2510
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 2515,
+							"end": 2516,
+							"typeName": {
+								"type": "Identifier",
+								"start": 2515,
+								"end": 2516,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 2521,
+							"end": 2664,
+							"checkType": {
+								"type": "TSParenthesizedType",
+								"start": 2521,
+								"end": 2619,
+								"typeAnnotation": {
+									"type": "TSFunctionType",
+									"start": 2522,
+									"end": 2618,
+									"parameters": [
+										{
+											"type": "Identifier",
+											"start": 2529,
+											"end": 2575,
+											"name": "a",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 2530,
+												"end": 2575,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 2532,
+													"end": 2575,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2532,
+														"end": 2575,
+														"name": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												}
+											}
+										}
+									],
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 2583,
+										"end": 2618,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 2586,
+											"end": 2618,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2586,
+												"end": 2618,
+												"name": "Rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+											}
+										}
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSInferType",
+								"start": 2628,
+								"end": 2650,
+								"typeParameter": {
+									"type": "TSTypeParameter",
+									"start": 2634,
+									"end": 2650,
+									"name": "U",
+									"constraint": {
+										"type": "TSStringKeyword",
+										"start": 2644,
+										"end": 2650
+									}
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 2656,
+								"end": 2657,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2656,
+									"end": 2657,
+									"name": "C"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 2663,
+								"end": 2664,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2663,
+									"end": 2664,
+									"name": "D"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A parenthesized function check type in the alternate opens its parens at the test's offset",
+							"start": 2387,
+							"end": 2480
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 2714,
+					"end": 2917,
+					"id": {
+						"type": "Identifier",
+						"start": 2723,
+						"end": 2725,
+						"name": "fn"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 2725,
+						"end": 2728,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 2726,
+								"end": 2727,
+								"name": "T"
+							}
+						]
+					},
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 2732,
+							"end": 2911,
+							"name": "a",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 2733,
+								"end": 2911,
+								"typeAnnotation": {
+									"type": "TSConditionalType",
+									"start": 2735,
+									"end": 2911,
+									"checkType": {
+										"type": "TSTypeReference",
+										"start": 2735,
+										"end": 2736,
+										"typeName": {
+											"type": "Identifier",
+											"start": 2735,
+											"end": 2736,
+											"name": "T"
+										}
+									},
+									"extendsType": {
+										"type": "TSStringKeyword",
+										"start": 2745,
+										"end": 2751
+									},
+									"trueType": {
+										"type": "TSTypeReference",
+										"start": 2757,
+										"end": 2758,
+										"typeName": {
+											"type": "Identifier",
+											"start": 2757,
+											"end": 2758,
+											"name": "B"
+										}
+									},
+									"falseType": {
+										"type": "TSConditionalType",
+										"start": 2764,
+										"end": 2911,
+										"checkType": {
+											"type": "TSIndexedAccessType",
+											"start": 2764,
+											"end": 2863,
+											"objectType": {
+												"type": "TSTypeReference",
+												"start": 2764,
+												"end": 2860,
+												"typeName": {
+													"type": "Identifier",
+													"start": 2764,
+													"end": 2766,
+													"name": "Fn"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 2766,
+													"end": 2860,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 2774,
+															"end": 2852,
+															"typeName": {
+																"type": "Identifier",
+																"start": 2774,
+																"end": 2777,
+																"name": "Gen"
+															},
+															"typeArguments": {
+																"type": "TSTypeParameterInstantiation",
+																"start": 2777,
+																"end": 2852,
+																"params": [
+																	{
+																		"type": "TSTypeReference",
+																		"start": 2778,
+																		"end": 2800,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 2778,
+																			"end": 2800,
+																			"name": "Aaaaaaaaaaaaaaaaaaaaaa"
+																		}
+																	},
+																	{
+																		"type": "TSFunctionType",
+																		"start": 2802,
+																		"end": 2851,
+																		"parameters": [
+																			{
+																				"type": "Identifier",
+																				"start": 2803,
+																				"end": 2829,
+																				"name": "a",
+																				"typeAnnotation": {
+																					"type": "TSTypeAnnotation",
+																					"start": 2804,
+																					"end": 2829,
+																					"typeAnnotation": {
+																						"type": "TSTypeReference",
+																						"start": 2806,
+																						"end": 2829,
+																						"typeName": {
+																							"type": "Identifier",
+																							"start": 2806,
+																							"end": 2829,
+																							"name": "Bbbbbbbbbbbbbbbbbbbbbbb"
+																						}
+																					}
+																				}
+																			},
+																			{
+																				"type": "Identifier",
+																				"start": 2831,
+																				"end": 2845,
+																				"name": "b",
+																				"typeAnnotation": {
+																					"type": "TSTypeAnnotation",
+																					"start": 2832,
+																					"end": 2845,
+																					"typeAnnotation": {
+																						"type": "TSTypeReference",
+																						"start": 2834,
+																						"end": 2845,
+																						"typeName": {
+																							"type": "Identifier",
+																							"start": 2834,
+																							"end": 2845,
+																							"name": "Ccccccccccc"
+																						}
+																					}
+																				}
+																			}
+																		],
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 2847,
+																			"end": 2851,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 2850,
+																				"end": 2851,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 2850,
+																					"end": 2851,
+																					"name": "D"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													]
+												}
+											},
+											"indexType": {
+												"type": "TSLiteralType",
+												"start": 2861,
+												"end": 2862,
+												"literal": {
+													"type": "Literal",
+													"start": 2861,
+													"end": 2862,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"extendsType": {
+											"type": "TSFunctionType",
+											"start": 2872,
+											"end": 2891,
+											"parameters": [
+												{
+													"type": "Identifier",
+													"start": 2873,
+													"end": 2883,
+													"name": "e",
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 2874,
+														"end": 2883,
+														"typeAnnotation": {
+															"type": "TSInferType",
+															"start": 2876,
+															"end": 2883,
+															"typeParameter": {
+																"type": "TSTypeParameter",
+																"start": 2882,
+																"end": 2883,
+																"name": "E"
+															}
+														}
+													}
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 2885,
+												"end": 2891,
+												"typeAnnotation": {
+													"type": "TSAnyKeyword",
+													"start": 2888,
+													"end": 2891
+												}
+											}
+										},
+										"trueType": {
+											"type": "TSTypeReference",
+											"start": 2898,
+											"end": 2899,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2898,
+												"end": 2899,
+												"name": "E"
+											}
+										},
+										"falseType": {
+											"type": "TSNeverKeyword",
+											"start": 2906,
+											"end": 2911
+										}
+									}
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 2915,
+						"end": 2917,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same test in a parameter's annotation",
+							"start": 2668,
+							"end": 2712
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 3001,
+					"end": 3196,
+					"id": {
+						"type": "Identifier",
+						"start": 3006,
+						"end": 3007,
+						"name": "H"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 3007,
+						"end": 3010,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 3008,
+								"end": 3009,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 3013,
+						"end": 3195,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 3013,
+							"end": 3014,
+							"typeName": {
+								"type": "Identifier",
+								"start": 3013,
+								"end": 3014,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 3023,
+							"end": 3029
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 3034,
+							"end": 3035,
+							"typeName": {
+								"type": "Identifier",
+								"start": 3034,
+								"end": 3035,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 3040,
+							"end": 3195,
+							"checkType": {
+								"type": "TSIndexedAccessType",
+								"start": 3040,
+								"end": 3149,
+								"objectType": {
+									"type": "TSTypeReference",
+									"start": 3040,
+									"end": 3146,
+									"typeName": {
+										"type": "Identifier",
+										"start": 3040,
+										"end": 3042,
+										"name": "Fn"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 3042,
+										"end": 3146,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 3049,
+												"end": 3139,
+												"typeName": {
+													"type": "Identifier",
+													"start": 3049,
+													"end": 3052,
+													"name": "Gen"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 3052,
+													"end": 3139,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 3053,
+															"end": 3081,
+															"typeName": {
+																"type": "Identifier",
+																"start": 3053,
+																"end": 3081,
+																"name": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+															}
+														},
+														{
+															"type": "TSFunctionType",
+															"start": 3083,
+															"end": 3138,
+															"parameters": [
+																{
+																	"type": "Identifier",
+																	"start": 3084,
+																	"end": 3112,
+																	"name": "a",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 3085,
+																		"end": 3112,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 3087,
+																			"end": 3112,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 3087,
+																				"end": 3112,
+																				"name": "Bbbbbbbbbbbbbbbbbbbbbbbbb"
+																			}
+																		}
+																	}
+																},
+																{
+																	"type": "Identifier",
+																	"start": 3114,
+																	"end": 3132,
+																	"name": "b",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 3115,
+																		"end": 3132,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 3117,
+																			"end": 3132,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 3117,
+																				"end": 3132,
+																				"name": "Ccccccccccccccc"
+																			}
+																		}
+																	}
+																}
+															],
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 3134,
+																"end": 3138,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 3137,
+																	"end": 3138,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 3137,
+																		"end": 3138,
+																		"name": "D"
+																	}
+																}
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								},
+								"indexType": {
+									"type": "TSLiteralType",
+									"start": 3147,
+									"end": 3148,
+									"literal": {
+										"type": "Literal",
+										"start": 3147,
+										"end": 3148,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSFunctionType",
+								"start": 3158,
+								"end": 3177,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 3159,
+										"end": 3169,
+										"name": "e",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 3160,
+											"end": 3169,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 3162,
+												"end": 3169,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 3168,
+													"end": 3169,
+													"name": "E"
+												}
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 3171,
+									"end": 3177,
+									"typeAnnotation": {
+										"type": "TSAnyKeyword",
+										"start": 3174,
+										"end": 3177
+									}
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 3183,
+								"end": 3184,
+								"typeName": {
+									"type": "Identifier",
+									"start": 3183,
+									"end": 3184,
+									"name": "E"
+								}
+							},
+							"falseType": {
+								"type": "TSNeverKeyword",
+								"start": 3190,
+								"end": 3195
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 100 chars - the alternate's broken check type keeps its argument line inline",
+							"start": 2920,
+							"end": 2999
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 3244,
+					"end": 3459,
+					"id": {
+						"type": "Identifier",
+						"start": 3249,
+						"end": 3250,
+						"name": "I"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 3250,
+						"end": 3253,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 3251,
+								"end": 3252,
+								"name": "T"
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 3256,
+						"end": 3458,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 3256,
+							"end": 3257,
+							"typeName": {
+								"type": "Identifier",
+								"start": 3256,
+								"end": 3257,
+								"name": "T"
+							}
+						},
+						"extendsType": {
+							"type": "TSStringKeyword",
+							"start": 3266,
+							"end": 3272
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 3277,
+							"end": 3278,
+							"typeName": {
+								"type": "Identifier",
+								"start": 3277,
+								"end": 3278,
+								"name": "B"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 3283,
+							"end": 3458,
+							"checkType": {
+								"type": "TSIndexedAccessType",
+								"start": 3283,
+								"end": 3412,
+								"objectType": {
+									"type": "TSTypeReference",
+									"start": 3283,
+									"end": 3409,
+									"typeName": {
+										"type": "Identifier",
+										"start": 3283,
+										"end": 3285,
+										"name": "Fn"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 3285,
+										"end": 3409,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 3292,
+												"end": 3402,
+												"typeName": {
+													"type": "Identifier",
+													"start": 3292,
+													"end": 3295,
+													"name": "Gen"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 3295,
+													"end": 3402,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 3303,
+															"end": 3331,
+															"typeName": {
+																"type": "Identifier",
+																"start": 3303,
+																"end": 3331,
+																"name": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+															}
+														},
+														{
+															"type": "TSFunctionType",
+															"start": 3339,
+															"end": 3395,
+															"parameters": [
+																{
+																	"type": "Identifier",
+																	"start": 3340,
+																	"end": 3368,
+																	"name": "a",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 3341,
+																		"end": 3368,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 3343,
+																			"end": 3368,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 3343,
+																				"end": 3368,
+																				"name": "Bbbbbbbbbbbbbbbbbbbbbbbbb"
+																			}
+																		}
+																	}
+																},
+																{
+																	"type": "Identifier",
+																	"start": 3370,
+																	"end": 3389,
+																	"name": "b",
+																	"typeAnnotation": {
+																		"type": "TSTypeAnnotation",
+																		"start": 3371,
+																		"end": 3389,
+																		"typeAnnotation": {
+																			"type": "TSTypeReference",
+																			"start": 3373,
+																			"end": 3389,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 3373,
+																				"end": 3389,
+																				"name": "Cccccccccccccccc"
+																			}
+																		}
+																	}
+																}
+															],
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 3391,
+																"end": 3395,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 3394,
+																	"end": 3395,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 3394,
+																		"end": 3395,
+																		"name": "D"
+																	}
+																}
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								},
+								"indexType": {
+									"type": "TSLiteralType",
+									"start": 3410,
+									"end": 3411,
+									"literal": {
+										"type": "Literal",
+										"start": 3410,
+										"end": 3411,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							},
+							"extendsType": {
+								"type": "TSFunctionType",
+								"start": 3421,
+								"end": 3440,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 3422,
+										"end": 3432,
+										"name": "e",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 3423,
+											"end": 3432,
+											"typeAnnotation": {
+												"type": "TSInferType",
+												"start": 3425,
+												"end": 3432,
+												"typeParameter": {
+													"type": "TSTypeParameter",
+													"start": 3431,
+													"end": 3432,
+													"name": "E"
+												}
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 3434,
+									"end": 3440,
+									"typeAnnotation": {
+										"type": "TSAnyKeyword",
+										"start": 3437,
+										"end": 3440
+									}
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 3446,
+								"end": 3447,
+								"typeName": {
+									"type": "Identifier",
+									"start": 3446,
+									"end": 3447,
+									"name": "E"
+								}
+							},
+							"falseType": {
+								"type": "TSNeverKeyword",
+								"start": 3453,
+								"end": 3458
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 101 chars - the argument line breaks too",
+							"start": 3199,
+							"end": 3242
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A comment run written last inside a redundant pair that ends an operand, where the
 //! printer adds a pair of its own around that operand (a binary operand's clarity pair, the
 //! pair a cast prints around a binary operand): the region past the operand's printed end

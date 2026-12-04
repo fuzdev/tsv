@@ -1,5 +1,5 @@
-//! TypeScript and JavaScript formatting, type stripping, and parsing to acorn-typescript's
-//! wire JSON — part of [tsv](https://github.com/fuzdev/tsv).
+//! TypeScript and JavaScript formatting, type stripping, import records, and parsing to
+//! acorn-typescript's wire JSON — part of [tsv](https://github.com/fuzdev/tsv).
 //!
 //! [`format()`] formats one source in one call; a [`Formatter`] formats many on one thread,
 //! keeping its allocations warm between calls. The formatter is non-configurable: Prettier's style
@@ -38,7 +38,7 @@
 //!
 //! [`parse_imports`] collects a source's import records — every module it requests, with
 //! its specifier, span, kind and whether it is for types alone — and
-//! [`strip_with_imports`] returns the stripped JS and those records from one parse and one
+//! [`strip_and_parse_imports`] returns the stripped JS and those records from one parse and one
 //! walk. Plain [`strip()`] collects no records.
 //!
 //! The wire JSON is the AST as JSON in the canonical parser's shape — acorn-typescript's
@@ -54,11 +54,11 @@
 //! 1-based lines). `{}` prints one line; `{:#}` adds the frame the `tsv` CLI prints.
 //!
 //! ```
-//! use tsv_ts::{ErrorKind, format};
+//! use tsv_ts::{ErrorKind, Span, format};
 //!
 //! let err = format("const x=").unwrap_err();
 //! assert_eq!(err.kind(), ErrorKind::Syntax);
-//! assert_eq!(err.span(), Some(8..8));
+//! assert_eq!(err.span(), Some(Span { start: 8, end: 8 }));
 //! assert_eq!(err.message(), "Expected expression, found end of input");
 //! assert_eq!(err.to_string(), "Expected expression, found end of input (1:9)");
 //! assert_eq!(
@@ -82,7 +82,7 @@
 //! A TypeScript source parses against a [`Goal`] — ECMAScript's `Module` or `Script` grammar —
 //! and each entry point reads it in one of two tiers:
 //!
-//! - **The bare name** names no goal. [`format()`], [`strip()`], [`strip_with_imports`] and
+//! - **The bare name** names no goal. [`format()`], [`strip()`], [`strip_and_parse_imports`] and
 //!   [`parse_imports`] parse at `Module` and retry at `Script` only if that fails, so a
 //!   legacy sloppy script (a `with` statement, a leading-zero literal, `await` as a name)
 //!   formats and strips while a module-valid source is never reinterpreted — no output
@@ -91,7 +91,7 @@
 //!   `Program.sourceType` is a claim about which grammar produced it, which a retry would
 //!   make depend on the input.
 //! - **A named goal** — [`format_with_goal`], [`strip_with_goal`],
-//!   [`strip_with_imports_with_goal`], [`parse_imports_with_goal`], and
+//!   [`strip_and_parse_imports_with_goal`], [`parse_imports_with_goal`], and
 //!   `JsonOptions::goal` for `parse_to_json_with` — parses at exactly that goal, with
 //!   no retry: a source the goal's grammar rejects is an error even when the other goal
 //!   would accept it.
@@ -112,12 +112,12 @@
 //! ## Memory
 //!
 //! The free functions — [`format()`], [`format_with_goal`], [`strip()`], [`strip_with_goal`],
-//! [`strip_with_imports`], [`strip_with_imports_with_goal`], [`parse_imports`],
+//! [`strip_and_parse_imports`], [`strip_and_parse_imports_with_goal`], [`parse_imports`],
 //! [`parse_imports_with_goal`], `parse_to_json` and `parse_to_json_with` — reuse their
 //! thread's allocations: each call runs on the thread's parked AST stores, and a format call
 //! on its parked doc arena too, each taken for the call and parked back after it. A slot is
 //! parked back only while its capacity is at most 1 MiB, and dropped otherwise, so a thread
-//! keeps at most about 4 MiB across every tsv language crate it calls (`tsv_css` and
+//! keeps at most 1 MiB a slot across every tsv language crate it calls (`tsv_css` and
 //! `tsv_svelte` share these slots) until it exits; a larger document's allocations are freed
 //! when its call returns, and the next call starts cold. No output depends on it. A
 //! [`Formatter`] keeps its allocations in the value instead, uncapped, for as long as the
@@ -145,7 +145,7 @@
 //! - `locations` — `JsonOptions::locations`, adding a `loc` (line and column) to every node
 //!   of the wire.
 //!
-//! The `_internal_*` features are tsv's own diagnostics, not for consumers
+//! The underscored features (`_tape`, `_internal_*`) are tsv's own plumbing, not for consumers
 //! ([Stability](#stability)).
 //!
 //! ## Stability
@@ -156,8 +156,8 @@
 //! [`tsv_ast.d.ts`]: https://github.com/fuzdev/tsv/blob/main/crates/tsv_wasm/types/tsv_ast.d.ts
 //!
 //! Items hidden from these docs (`__private`, `ast` and every other `#[doc(hidden)]` item)
-//! and the `_internal_*` features are tsv's own plumbing for its sibling crates, which pin
-//! each other exactly; they change in any release, outside semver.
+//! and the underscored features (`_tape`, `_internal_*`) are tsv's own plumbing for its sibling
+//! crates, which pin each other exactly; they change in any release, outside semver.
 
 #![warn(missing_docs)]
 
@@ -181,12 +181,14 @@ mod printer;
 mod strip;
 
 use __private::{PrinterInputs, format_folded_in, parse_folded_into};
-use ast::{AstStores, AstView, ParsedRef, Program};
+use ast::{AstStores, AstView, ParsedTsRef, Program};
 use tsv_lang::doc::arena::{DocArena, DocId, OneShotDocArena, with_one_shot_doc_arena};
 use tsv_lang::is_format_ignore_directive;
 use tsv_lang::printing::{FoldedSource, LineBreaks, LineTable};
 use tsv_lang::{CommentFreeWindow, EmbedContext};
-pub use tsv_lang::{Error, ErrorKind, ErrorReport, Result, STACK_SIZE, WirePoint, run_with_stack};
+pub use tsv_lang::{
+    Error, ErrorKind, ErrorReport, Result, STACK_SIZE, Span, WirePoint, run_with_stack,
+};
 use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
 
 // `tests/public_reexports.rs` (outside this crate) names every item above through this
@@ -200,12 +202,12 @@ struct ReadmeDoctests;
 pub use formatter::Formatter;
 pub use goal::{Goal, ParseGoalError};
 pub use imports::{
-    ByteSpan, ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly, parse_imports,
+    ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly, parse_imports,
     parse_imports_with_goal,
 };
 pub use strip::{
-    StripError, Stripped, UnsupportedConstruct, strip, strip_with_goal, strip_with_imports,
-    strip_with_imports_with_goal,
+    StripError, Stripped, UnsupportedConstruct, strip, strip_and_parse_imports,
+    strip_and_parse_imports_with_goal, strip_with_goal,
 };
 
 /// The coordinates a TypeScript document's positions are reported in — acorn's: a
@@ -354,7 +356,7 @@ pub(crate) fn format_in<D: std::borrow::Borrow<DocArena>>(
 /// intent-preserving format merges its comments, registers them and hands the printer its
 /// table.
 fn format_document_in(
-    parsed: ParsedRef<'_>,
+    parsed: ParsedTsRef<'_>,
     source: &str,
     line_breaks: LineBreaks<'_>,
     arena: &DocArena,
@@ -382,7 +384,7 @@ fn format_document_in(
 /// `set_canonical` then erases only the *layout* table, so blank-line / expansion reads
 /// collapse while classification keeps the real lines.
 fn format_program_in(
-    parsed: ParsedRef<'_>,
+    parsed: ParsedTsRef<'_>,
     source: &str,
     comments: &[ast::Comment],
     line_breaks: LineBreaks<'_>,

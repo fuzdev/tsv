@@ -1,10 +1,4 @@
 // Top-level separator classification for CSS values.
-//
-// Old list parsing functions removed - replaced by ValueParser with same-source recursion
-// - parse_comma_separated_values() → handled by ValueParser::parse_comma_separated()
-// - parse_space_separated_values() → handled by ValueParser::parse_space_separated()
-// - split_values_at_delimiter() → replaced by ValueCursor usage in ValueParser
-// See: crates/tsv_css/src/parser/value/parser.rs for the new implementation
 
 use crate::parser::value::scan::{comment_end, is_comment_start};
 

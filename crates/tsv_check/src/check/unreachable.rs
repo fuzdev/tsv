@@ -51,8 +51,8 @@ use tsv_lang::{Comment, Span};
 use tsv_ts::ast::{
     ArrowFunctionBody, AstView, ClassBody, ClassMember, Decorator, ExportDefaultValue, ExprId,
     Expression, ExpressionKind, ForInOfLeft, ForInit, ObjectPatternProperty, ObjectProperty,
-    ParsedRef, Run, Statement, StatementKind, StmtId, TSModuleDeclaration, TSModuleDeclarationBody,
-    VariableDeclaration,
+    ParsedTsRef, Run, Statement, StatementKind, StmtId, TSModuleDeclaration,
+    TSModuleDeclarationBody, VariableDeclaration,
 };
 
 /// A namespace body's instantiation classification — tsgo's
@@ -140,7 +140,7 @@ impl UnreachableCandidates {
         // `@ts-ignore`'d dup-family diagnostic still emits as a family extra. Widening
         // is deferred — the clean form is a final per-file pass over the concatenated
         // bind+check(+merge) diagnostics, which entangles with multi-file merge
-        // cross-file attribution (a P3/multi-file concern).
+        // cross-file attribution (a CFA/multi-file concern).
         // TS7027 — unreachable code. Skip the probe entirely at `True`.
         if options.allow_unreachable_code != Tristate::True {
             let is_error = options.allow_unreachable_code == Tristate::False;
@@ -251,12 +251,12 @@ fn is_instantiated_module(state: ModuleInstanceState, preserve: bool) -> bool {
 /// resolve its `Statement` rows' addresses.
 #[must_use]
 pub(crate) fn build_candidates(
-    parsed: ParsedRef<'_>,
+    parsed: ParsedTsRef<'_>,
     source: &str,
     bound: &BoundFile,
     flow: &FlowProduct,
 ) -> UnreachableCandidates {
-    let ParsedRef { program, view } = parsed;
+    let ParsedTsRef { program, view } = parsed;
     let mut walk = CandidateWalk {
         view,
         bound,
@@ -911,9 +911,9 @@ mod tests {
     use super::*;
     use crate::binder::{bind_file, flow::build_flow};
     use crate::ids::FileId;
-    use tsv_ts::ast::Parsed;
+    use tsv_ts::ast::ParsedTs;
 
-    fn parse(source: &str) -> Parsed {
+    fn parse(source: &str) -> ParsedTs {
         tsv_ts::__private::parse(source).expect("parse")
     }
 

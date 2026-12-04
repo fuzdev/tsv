@@ -1,0 +1,36 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 48,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 47,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 44,
+				"name": "customElement",
+				"value": [
+					{
+						"start": 31,
+						"end": 43,
+						"type": "Text",
+						"raw": "a-0_.·éØ€𐀀-",
+						"data": "a-0_.·éØ€𐀀-"
+					}
+				]
+			}
+		],
+		"customElement": {
+			"tag": "a-0_.·éØ€𐀀-"
+		}
+	},
+	"comments": []
+}

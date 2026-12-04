@@ -26,7 +26,7 @@ import {
 	native_build_pair_summary,
 	native_build_summary
 } from './lib/pgo_bench.ts';
-import type { Machine, Runtime } from './lib/runtime.ts';
+import { type Machine, type Runtime, row_runs_on } from './lib/runtime.ts';
 
 /**
  * Every runtime a sibling report can come from, and the order they fold in.
@@ -506,6 +506,8 @@ export async function run_compose_reports(deps: ComposeReportsDeps): Promise<num
 	 * `mixed_vintage` flags the general condition; this names the rows it actually cost,
 	 * which is the part a reader of one group's table can act on.
 	 *
+	 * A runtime the row is not defined on (`RUNTIME_SCOPED_ROWS`) is no gap at all.
+	 *
 	 * A runtime whose sibling predates `unavailable` is skipped rather than counted:
 	 * with nothing recorded there, an absent row can't be told from an unloadable impl,
 	 * and claiming drift would be the unsafe half of that pair. (A sibling from the
@@ -518,6 +520,8 @@ export async function run_compose_reports(deps: ComposeReportsDeps): Promise<num
 			const row = rows.get(key)!;
 			const missing = present.filter((r) => {
 				if (row.ops[r] !== undefined) return false;
+				// a row the harness defines on some runtimes alone is absent elsewhere by design
+				if (!row_runs_on(row.name, r)) return false;
 				const recorded = unavailable_rows_by_runtime.get(r) ?? null;
 				return recorded !== null && !recorded.has(row.name);
 			});

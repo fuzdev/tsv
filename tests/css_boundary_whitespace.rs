@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used, clippy::panic)]
-
 //! CSS boundary whitespace is **JS `\s`**, not the CSS Syntax class and not Rust's.
 //!
 //! Svelte's `parseCss` reads a stylesheet with two rules that disagree about the same code
@@ -20,11 +17,11 @@
 //! a `;`, and at each child of an at-rule block, and skips **nothing** between a sigil
 //! (`.` `#` `:` `::`) and the name it introduces, where selectors-4 forbids whitespace anyway.
 //!
-//! tsv resolves it the same way and in the same order: the lexer reads a code point at or
-//! above U+00A0 as identifier content, and `CssParser::skip_boundary_whitespace` steps the run
-//! back off at each of the junctures above. One direction is still open — the lexer's own
-//! class is `char::is_whitespace()`, which over-matches `<NEL>` (U+0085) and so accepts input
-//! Svelte rejects. This test pins the closed half and ratchets the open one.
+//! tsv resolves it the same way and in the same order: the lexer reads every non-ASCII code
+//! point as identifier content, and `CssParser::skip_boundary_whitespace` steps the run back
+//! off at each of the junctures above. `<NEL>` and the other C1 controls are in neither of
+//! Svelte's sets, so each is content wherever the text is read raw and ends a name nowhere one
+//! can go on: `c1_controls_are_raw_text_and_no_names`.
 //!
 //! ⚠️ **A boundary run is ONE run however its members are spelled.** `<NBSP><SP>` is a single
 //! `allow_whitespace()` to `parseCss`, and only the non-ASCII half is hiding inside an
@@ -143,9 +140,6 @@
 //! (`trim_property_part`) — see the fourth corollary above, which is what
 //! happens when only one of them moves.
 //!
-//! The `<NEL>` (U+0085) gap is tracked separately below, with the raw-scan family it belongs
-//! to rather than with this class.
-//!
 //! **The printer's known residue**: the stylesheet's own trailing whitespace, ratcheted by
 //! `the_stylesheets_trailing_run_is_a_tracked_drop` (the outermost gap has no following
 //! construct at all, and a Svelte `<style>` host trims the island's tail before writing it).
@@ -222,9 +216,9 @@ const JS_WHITESPACE_AT_OR_ABOVE_A0: [(&str, &str); 5] = [
     ("ZWNBSP", "\u{feff}"),
 ];
 
-/// `<NEL>`, the one `White_Space` code point JS `\s` excludes — and so the one tsv currently
-/// treats as whitespace where Svelte does not.
-const NEL: &str = "\u{85}";
+/// The C1 controls' two ends, one inside, and `<NEL>` — the one `White_Space` code point JS
+/// `\s` excludes, and so the one a `char::is_whitespace` reader gets wrong.
+const C1_CONTROLS: [&str; 4] = ["\u{80}", "\u{81}", "\u{85}", "\u{9f}"];
 
 /// The junctures where Svelte runs `allow_whitespace()` before the next token starts.
 /// `{T}` marks the injection point; the pair is the node the character must NOT reach.
@@ -492,97 +486,129 @@ fn a_js_whitespace_code_point_is_identifier_content_where_no_skip_precedes_it() 
     }
 }
 
-/// ⚠️ **RATCHET, not a claim of correctness.** `<NEL>` (U+0085) is the one code point Rust's
-/// `char::is_whitespace()` calls whitespace and JS `\s` does not, so `parseCss` neither skips
-/// it nor lets `read_identifier` take it (it is below U+00A0) — it **rejects** wherever a name
-/// is read, and keeps it as **content** in the two positions it scans raw, a declaration's
-/// property and value. tsv's CSS lexer still reads it as whitespace in every position, so it
-/// over-accepts the first and silently drops it in the second.
-///
-/// It is deliberately left alone by the boundary class above, because it is not a member of
-/// that family: the raw-scan positions are a **separate, pre-existing** gap, where every
-/// character the raw scan accepts and an identifier token does not already diverges — `%top`,
-/// `!top` and `(top` reach the wire silently truncated to `top`, and `1top` / `+top` are
-/// rejected outright. Dropping `<NEL>` from the lexer's class in isolation would fix the
-/// selector half and turn the property half from a silent drop into a **new over-rejection**,
-/// which is the wrong trade to make ahead of the raw readers. Both halves are pinned here so
-/// closing that family has to come back and re-pin them together. The format-ignore freeze
-/// shares the gap: a `<NEL>` ahead of a frozen node is kept only when the document holds a
-/// JS-`\s` member (the `holds_boundary_ws` precondition), and dropped otherwise. See
-/// [conformance_svelte.md §CSS Parser Scope & Error Model](../docs/conformance_svelte.md).
+/// A C1 control (U+0080–U+009F) is no member of either class: JS `\s` excludes all of them,
+/// and `read_identifier` takes code points from U+00A0 up. So `parseCss` **rejects** one
+/// wherever a selector's name is read or a juncture stepped, and keeps it as **content** in the
+/// text it scans raw — a declaration's property and value, an at-rule's prelude. An escaped
+/// one is content everywhere, names included. Both halves, at every juncture the tables name.
 #[test]
-fn next_line_is_a_tracked_gap_in_both_directions() {
-    // Over-acceptance: canonical rejects every one of these (`read_identifier` refuses a
-    // code point below U+00A0), and tsv's lexer reads the character as whitespace and carries
-    // on. The `.` / `#` / `:` sigils are NOT in this set — there tsv rejects too, because a
-    // whitespace token after a sigil is already an error, so the two agree by accident.
-    for (juncture, template) in BOUNDARY_JUNCTURES
-        .iter()
-        .filter(|(_, _, (ty, _))| *ty != "Declaration")
-        .map(|(juncture, template, _)| (*juncture, *template))
-        .chain([
+fn c1_controls_are_raw_text_and_no_names() {
+    for control in C1_CONTROLS {
+        for (juncture, template, (ty, name)) in BOUNDARY_JUNCTURES {
+            let src = component(&template.replace("{T}", control));
+            if ty == "Declaration" && template.contains("{T}:") {
+                // the property is read to the control and the colon is then due
+                assert!(!parses(&src), "{control:?} {juncture}");
+            } else if ty == "Declaration" {
+                let expected = (ty.to_owned(), format!("{control}{name}"));
+                let named = named_nodes(&src);
+                assert!(
+                    named.contains(&expected),
+                    "{control:?} {juncture}: {named:?}"
+                );
+            } else {
+                // a forgiving list drops an item it cannot read, whatever the item holds, and a
+                // bare attribute value is raw text
+                let accepts = [":is({T}", ":where({T}", "[a={T}"]
+                    .iter()
+                    .any(|raw| template.contains(raw));
+                assert_eq!(parses(&src), accepts, "{control:?} {juncture}");
+            }
+        }
+        for (juncture, template) in [
+            ("a `.` name", ".{T}b"),
+            ("a `#` name", "#b{T}"),
+            ("inside a name", ".a{T}b"),
             (
-                "inside an identifier",
-                "<style>.a{T}b { color: red; }</style>",
+                "a name glued to an identifier lexed ahead of its guard",
+                "a{T}$é",
             ),
-            // The An+B junctures, one per grammar: the `:nth-*()` scanner steps the parser's
-            // boundary class (`<NEL>` in it, deliberately — the same over-acceptance as
-            // every juncture above), and inside `:is()` the lexer's own whitespace read
-            // carries the character past the term.
-            (
-                "an An+B term's terminator",
-                "<style>:nth-child(2n{T}) { color: red; }</style>",
-            ),
-            (
-                "a Svelte-grammar An+B term's terminator",
-                "<style>:is(2n{T}) { color: red; }</style>",
-            ),
-        ])
-    {
-        assert!(
-            parses(&component(&template.replace("{T}", NEL))),
-            "NEL {juncture}: canonical REJECTS this and tsv accepts it — if that changed, \
-             re-pin this ratchet and the catalog entry it names"
-        );
-    }
-
-    // …and where the sigil path already refuses a whitespace token, the two agree.
-    for (juncture, template, _) in IDENT_CONTENT_JUNCTURES {
-        if template.contains("{T}b {") && template.contains(".{T}") {
-            assert!(
-                !parses(&component(&template.replace("{T}", NEL))),
-                "NEL {juncture}: both sides reject this today"
+            ("a name in no namespace", "|b{T}"),
+            ("a namespaced attribute", "[a|b{T}]"),
+            ("an any-namespace attribute", "[*|b{T}]"),
+            ("behind a hex escape", ".a\\41{T}b"),
+            ("a namespace prefix", "a{T}|b"),
+            ("a namespaced name", "a|b{T}"),
+            ("an any-namespace name", "*|b{T}"),
+            ("a pseudo-class name", ":a{T}"),
+            ("a pseudo-element name", "::a{T}"),
+            ("a functional pseudo's name", ":is{T}(b)"),
+            ("a selector-list argument", ":not(.a{T})"),
+            ("a `::slotted()` argument", "::slotted(a{T})"),
+            ("a `::part()` name", "::part(a{T})"),
+            ("an attribute name", "[a{T}]"),
+            ("an attribute flag", "[a='b' i{T}]"),
+            ("a parent selector", "a { &{T}"),
+            ("an An+B term's terminator", ":nth-child(2n{T})"),
+            ("an `of` selector", ":nth-child(2n of .a{T})"),
+            ("a Svelte-grammar An+B term's terminator", ":not(2n{T})"),
+        ] {
+            let src = format!(
+                "<style>{} {{ color: red; }}</style>",
+                template.replace("{T}", control)
             );
+            assert!(!parses(&component(&src)), "{control:?} {juncture}");
+        }
+        // escaped, it is the name's own code point
+        for selector in [
+            ".a\\{T}",
+            "a\\{T}b",
+            "#\\{T}",
+            "[\\{T}='b']",
+            ":a\\{T}",
+            "::part(a\\{T})",
+        ] {
+            let selector = selector.replace("{T}", control);
+            let src = component(&format!("<style>{selector} {{ color: red; }}</style>"));
+            assert!(parses(&src), "{control:?} {selector:?}");
+            // one escaped name does not excuse a bare one later in the document
+            let both = format!(
+                "<style>{selector} {{ color: red; }} .b{control} {{ color: red; }}</style>"
+            );
+            assert!(!parses(&component(&both)), "{control:?} {selector:?}");
+            let bare =
+                format!("<style>a {{ --b{control}: c; }} {selector} {{ color: red; }}</style>");
+            assert!(parses(&component(&bare)), "{control:?} {selector:?}");
         }
     }
+}
 
-    // Silent drop: canonical scans a declaration's property raw, so it keeps the character.
-    let named = named_nodes(&component("<style>a { color: red;\u{85}top: 0; }</style>"));
-    assert!(
-        named
-            .iter()
-            .any(|(ty, name)| ty == "Declaration" && name == "top"),
-        "NEL before a property: canonical keeps it as part of the name and tsv drops it — if that \
-         changed, re-pin this ratchet; wire held {named:?}"
-    );
-
-    // A hex escape's OPTIONAL TERMINATOR is `read_identifier`'s `(\r\n|\s)?` — a JS regex, so
-    // `<NEL>` does not fill it and the identifier ends at the escape. Canonical REJECTS the
-    // whole thing (the `<NEL>` that follows is not an identifier code point either), so this
-    // is the same over-acceptance as above and pinned the same way; what it adds is that the
-    // SHAPE is now the one the right class produces. Asked here because it is the one place
-    // the terminator's class is observable on its own: the wire's half-decode
-    // (`raw_selector_name`) is the second reader of that same rule, and the `<ZWNBSP>` witness
-    // that grades BOTH readers together is a fixture
-    // (`svelte/style/escape_terminator_unicode_space`), which this shape cannot be.
-    let named = named_nodes(&component("<style>.a\\41\u{85}b { color: red; }</style>"));
-    assert!(
-        named.iter().any(|(_, name)| name == "aA"),
-        "NEL after a hex escape must not fill the terminator slot: the name ends at the escape \
-         (`aA`), and the character reaches the lexer's own whitespace class as the separate \
-         gap this test pins. Absorbed instead, it reads `aA<NEL>b` — one name, one class \
-         wrong; wire held {named:?}"
-    );
+/// An at-rule's name ends ahead of a C1 control, which opens the prelude: `parseCss` reads the
+/// name with `read_identifier` and the prelude raw. An escaped one is the name's own.
+#[test]
+fn a_c1_control_ends_an_at_rules_name() {
+    for control in C1_CONTROLS {
+        for (rule, name, prelude) in [
+            ("@media{T}(a) {}", "media", "{T}(a)"),
+            ("@foo{T};", "foo", "{T}"),
+            ("@foo{T}a b;", "foo", "{T}a b"),
+            ("@foo {T}a;", "foo", "{T}a"),
+            ("@a\\62{T}c d;", "ab", "{T}c d"),
+            ("@a\\62 {T}c d;", "ab", "{T}c d"),
+            ("@a\\{T}b c;", "a\\{T}b", "c"),
+            ("@a\\{T}b{T} c;", "a\\{T}b", "{T} c"),
+        ] {
+            let src = component(&format!("<style>{}</style>", rule.replace("{T}", control)));
+            let wire = |field| wire_field_values(&src, "Atrule", field);
+            assert_eq!(
+                wire("name"),
+                vec![name.replace("{T}", control)],
+                "{control:?} {rule}"
+            );
+            assert_eq!(
+                wire("prelude"),
+                vec![prelude.replace("{T}", control)],
+                "{control:?} {rule}"
+            );
+        }
+        assert!(!parses(&component(&format!(
+            "<style>@{control}a b;</style>"
+        ))));
+        // the name that is left names the rule, escapes decoded
+        let source = format!("@m\\65 dia{control} (a:1px) {{}}");
+        let formatted = tsv_css::format(&source).expect("parses");
+        assert!(formatted.contains("(a: 1px)"), "{control:?}: {formatted:?}");
+    }
 }
 
 /// A comment-then-run juncture must not lose a SELECTOR either.
@@ -1220,9 +1246,8 @@ fn an_an_plus_b_juncture_steps_the_boundary_class() {
 /// declaration, one whose comment sits in the property gap, and one whose comment sits in
 /// the value.
 ///
-/// Wire claims, deliberately, not format ones. The `<NEL>` half never reaches the printer —
-/// the value's own token ends at it in the lexer, which is the separate raw-scan gap
-/// `next_line_is_a_tracked_gap_in_both_directions` pins.
+/// Wire claims, deliberately, not format ones: the printer's halves are the fixtures'
+/// (`css/values/control_not_separator`, `css/declarations/property_c1_control`).
 #[test]
 fn a_declarations_boundary_trims_are_the_js_class() {
     // The shared wire walk, not a private one: the residue ratchet above reads a
@@ -1482,16 +1507,14 @@ fn the_printer_keeps_every_member_of_a_mixed_run() {
     for (label, ch) in JS_WHITESPACE_AT_OR_ABOVE_A0 {
         // Not at offset 0 of the document, so a `<ZWNBSP>` here is an ordinary character
         // rather than a byte-order mark (which tsv strips by policy).
-        // The last two are the two terms `is_boundary_whitespace` is a union of: a `<VT>` is
-        // whitespace to the lexer but not to `char::is_ascii_whitespace`, and a `<NEL>` is
-        // whitespace to the lexer but not to JS `\s`. Either term missing from the backward
-        // scan stops it on that character and deletes the member behind it.
+        // The last holds a `<VT>`, whitespace to the lexer but not to
+        // `char::is_ascii_whitespace`: a backward scan over the narrower class stops on it and
+        // deletes the member behind it.
         for run in [
             format!("{ch} "),
             format!(" {ch}"),
             format!("{ch}\t{ch}"),
             format!("{ch}\u{b}"),
-            format!("{ch}\u{85}"),
         ] {
             let src = component(&format!("<style>{run}zz {{ color: red; }}</style>"));
             let out = tsv_svelte::format(&src).expect("component should format");

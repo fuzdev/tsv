@@ -124,6 +124,31 @@ impl AtruleKind {
     }
 }
 
+/// An at-rule's kind, its name in the pool and where the name ends, in a document whose names
+/// hold a C1 control: `parseCss`'s `read_identifier` ends the name ahead of one, and the
+/// control opens the prelude (`@media<NEL>(a)`).
+#[cold]
+#[inline(never)]
+fn atrule_name_before_control(
+    parser: &mut CssParser<'_>,
+) -> Result<(AtruleKind, PoolText<CssText>, usize), Error> {
+    let start = parser.current_start();
+    let Some(len) = crate::lexer::first_control(parser.current_value()) else {
+        let kind = AtruleKind::of(parser.current_identifier());
+        let name = parser.current_identifier_in_pool();
+        return Ok((kind, name, parser.current_end()));
+    };
+    if len == 0 {
+        return Err(parser.error_expected_after("at-rule name", "@"));
+    }
+    let end = start + len;
+    let head = &parser.source()[..end];
+    let decoded = crate::lexer::read_ident_continuation(head, start)?.and_then(|(_, text)| text);
+    let name = decoded.as_deref().unwrap_or_else(|| &head[start..]);
+    let kind = AtruleKind::of(name);
+    Ok((kind, parser.stores.text.push(name), end))
+}
+
 /// The error for a token no block child starts with, inside the at-rule `name` names: the
 /// name read back from the pool, lowercased as the dispatch reads it.
 #[cold]
@@ -171,16 +196,24 @@ fn parse_atrule_body(parser: &mut CssParser<'_>, nested_in_rule: bool) -> Result
     // anything is pushed, so no borrow of it outlives this statement. The stored `name`
     // keeps its source case (the public AST matches Svelte, which preserves it —
     // `@SUPPORTS` → `"name": "SUPPORTS"`); the printer lowercases it for output.
-    let kind = AtruleKind::of(parser.current_identifier());
     // Internal AST: use decoded value (spec-compliant). The name token's source
     // span is captured too — the printer emits the name from source (escape-
     // preserving), not from the decoded string (which may hold a raw control char).
-    let name = parser.current_identifier_in_pool();
+    let (kind, name, name_end) = if parser.names_hold_control() {
+        atrule_name_before_control(parser)?
+    } else {
+        let kind = AtruleKind::of(parser.current_identifier());
+        (
+            kind,
+            parser.current_identifier_in_pool(),
+            parser.current_end(),
+        )
+    };
     let name_span = Span {
         start: parser.span_pos(parser.current_start()),
-        end: parser.span_pos(parser.current_end()),
+        end: parser.span_pos(name_end),
     };
-    parser.advance()?;
+    parser.advance_from(name_end)?;
 
     parser.skip_whitespace()?;
 
@@ -232,7 +265,7 @@ fn parse_atrule_body(parser: &mut CssParser<'_>, nested_in_rule: bool) -> Result
         // rules rather than falling to the verbatim raw branch below. The `--name` it
         // leads with is an `<extension-name>` (css-extensions-1), preserved as any
         // case-sensitive feature name is. Routing is printer-only: the wire prelude is
-        // `strip_css_comments(span.extract(source))` for both this arm and `Raw`, and
+        // `strip_css_comments(span.text(source))` for both this arm and `Raw`, and
         // `parse_raw_prelude_content`'s span is flag-independent.
         let (content, span) = parse_raw_prelude_content(parser, true, false)?;
         PreludeValue::Media { content, span }

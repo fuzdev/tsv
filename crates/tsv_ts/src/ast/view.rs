@@ -13,7 +13,7 @@ use tsv_lang::store::{PoolText, Run};
 use super::stores::{PayloadStores, RunStores};
 use super::{
     AstStores, BindingExtra, BindingExtraId, CatchClause, CatchId, Comment, Decorator,
-    EscapedNameId, ExprId, Expression, ForHeadId, ForInit, Parsed, Program, Statement, StmtId,
+    EscapedNameId, ExprId, Expression, ForHeadId, ForInit, ParsedTs, Program, Statement, StmtId,
     TSType, Text, TyId,
 };
 
@@ -179,7 +179,7 @@ impl AstStores {
     }
 }
 
-impl Parsed {
+impl ParsedTs {
     /// The view reading this tree's stores.
     #[inline]
     pub fn view(&self) -> AstView<'_> {
@@ -190,17 +190,17 @@ impl Parsed {
 /// A program as a reading entry point takes it: the tree and the view its edges resolve
 /// through.
 #[derive(Clone, Copy)]
-pub struct ParsedRef<'a> {
+pub struct ParsedTsRef<'a> {
     /// The tree.
     pub program: &'a Program,
     /// The view over the stores the tree's edges index.
     pub view: AstView<'a>,
 }
 
-impl<'a> From<&'a Parsed> for ParsedRef<'a> {
+impl<'a> From<&'a ParsedTs> for ParsedTsRef<'a> {
     #[inline]
-    fn from(parsed: &'a Parsed) -> Self {
-        ParsedRef {
+    fn from(parsed: &'a ParsedTs) -> Self {
+        ParsedTsRef {
             program: &parsed.program,
             view: parsed.view(),
         }

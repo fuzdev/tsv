@@ -341,9 +341,15 @@ test('each way the format leg can disagree is a finding of its own', async () =>
 });
 
 /** A run a signal ended, with what it wrote before. */
-const signaled = (signal: string, stdout = '', stderr = ''): SpawnOutput => ({
+const signaled = (
+	signal: string,
+	signal_number: number,
+	stdout = '',
+	stderr = ''
+): SpawnOutput => ({
 	kind: 'signaled',
 	signal,
+	signal_number,
 	stdout,
 	stderr,
 	truncated: false
@@ -356,7 +362,7 @@ test('an engine a signal ended is a finding, even when the other ended alike', a
 	const killed = async (args: ReadonlyArray<string>, cwd: FsReadDir) => {
 		if (args[0] !== 'format') return undefined;
 		// the empty-scope refusal the extension set is read off answers as ever
-		for await (const _ of cwd.list()) return signaled('SIGKILL');
+		for await (const _ of cwd.list()) return signaled('SIGKILL', 9);
 		return undefined;
 	};
 	const { deps, out } = make_deps(checkout, { native: killed, wasm: killed });
@@ -374,9 +380,9 @@ test('a strip one engine was killed on is a finding naming it, whatever the othe
 	await using checkout = await make_checkout();
 	const { deps, out } = make_deps(checkout, {
 		native: async (args) =>
-			args[0] === 'strip' && args[1] === 'corpus/a.ts' ? signaled('SIGABRT') : undefined,
+			args[0] === 'strip' && args[1] === 'corpus/a.ts' ? signaled('SIGABRT', 6) : undefined,
 		wasm: async (args) =>
-			args[0] === 'strip' && args[1] === 'corpus/a.ts' ? signaled('SIGABRT') : undefined
+			args[0] === 'strip' && args[1] === 'corpus/a.ts' ? signaled('SIGABRT', 6) : undefined
 	});
 	strictEqual(await run_engine_parity(deps, ['corpus']), 1);
 	deepStrictEqual(out.slice(2, 4), [

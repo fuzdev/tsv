@@ -54,7 +54,9 @@ macro_rules! ent {
 }
 
 /// A literal's tape ops, in a `const`: its keys entry `$e`'s (`@gen E`: a const generic's; `@none`:
-/// a literal holding no key — one that holds a key fails the build).
+/// a literal holding no key — one that holds a key fails the build). A literal holding a key is
+/// folded (`tsv_lang::tape::literal_ops_folded`: each key and the constant value after it become
+/// the words they lay down), trimmed to its folded op count where the entry is a literal.
 #[cfg_attr(
     not(feature = "_tape"),
     expect(unused_macros, reason = "expanded inside `tape!` alone")
@@ -63,14 +65,15 @@ macro_rules! lit_ops {
     ($e:literal, $s:expr) => {{
         const S: &str = $s;
         const E: Option<u16> = Some(::tsv_lang::tape::entry_id($e));
-        const OPS: [::tsv_lang::tape::LitOp; ::tsv_lang::tape::literal_len(S)] =
-            ::tsv_lang::tape::literal_ops(E, S);
+        const FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(S) }> =
+            ::tsv_lang::tape::literal_ops_folded(E, S);
+        const OPS: [::tsv_lang::tape::LitOp; FOLDED.count()] = FOLDED.trimmed();
         &OPS
     }};
     (@gen $e:ident, $s:expr) => {{
         const S: &str = $s;
         const N: usize = ::tsv_lang::tape::literal_len(S);
-        const { &::tsv_lang::tape::literal_ops::<N>(Some($e), S) }
+        const { &::tsv_lang::tape::literal_ops_folded::<N>(Some($e), S) }.ops()
     }};
     (@none $s:expr) => {{
         const S: &str = $s;
@@ -88,21 +91,21 @@ macro_rules! lit_ops {
 )]
 macro_rules! t_lit {
     ($w:ident, [$e:literal], $s:literal) => {
-        $w.t_lit(lit_ops!($e, $s))
+        $w.t_lit_site(lit_ops!($e, $s))
     };
     ($w:ident, [@ $g:ident], $s:literal) => {
-        $w.t_lit(lit_ops!(@gen $g, $s))
+        $w.t_lit_site(lit_ops!(@gen $g, $s))
     };
     ($w:ident, [@in $t:expr => $($c:literal)|+], $s:literal) => {{
         let t: u16 = $t;
         $(if t == entry!($c) {
-            $w.t_lit(lit_ops!($c, $s));
+            $w.t_lit_site(lit_ops!($c, $s));
         } else)+ {
             $w.t_wrong_entry();
         }
     }};
     ($w:ident, [], $s:literal) => {
-        $w.t_lit(lit_ops!(@none $s))
+        $w.t_lit_site(lit_ops!(@none $s))
     };
 }
 
@@ -190,7 +193,7 @@ macro_rules! keyed {
 
 /// A keyword field's key, stated (`t_stated!`'s `keyword` form): the key of a site whose value
 /// is a keyword index in the vocabulary `tsv_lang::tape::stated_vocab` reads from the same key
-/// literal `$s` — `keyword!`'s and `phase_keyword!`'s key, and a hand-written keyword site's.
+/// literal `$s` — `keyword!`'s key, and a hand-written keyword site's.
 macro_rules! keyword_key {
     ($w:ident, $e:literal, $s:literal) => {{
         tape! { t_stated!($w, keyword [$e], $s); }
@@ -318,30 +321,15 @@ macro_rules! lit_bytes {
     }};
 }
 
-/// An import's `phase` field (`$p`, a `crate::imports::ImportPhase`), when it has a word: its
-/// key (`keyword_key!`), then the word — `keyword!` for a word `as_str` returns as an
-/// `Option`, its index in the vocabulary of the field the key literal `$s` names.
+/// An import's `phase` field (`$p`, a `crate::imports::ImportPhase`), always written: its key,
+/// then the word (`'source'` / `'defer'`) or `null` — a nullable keyword field, so a tagged value
+/// on the tape (the key is `raw!`'s, its value the data call's).
 macro_rules! phase_keyword {
     ($w:ident, $p:expr, $e:literal, $s:literal) => {{
-        if let Some(word) = $p.as_str() {
-            keyword_key!($w, $e, $s);
-            json_only! { $w.token(word); }
-            tape! {
-                let _ = word;
-                type P = crate::imports::ImportPhase;
-                const VOCAB: u16 = ::tsv_lang::tape::stated_vocab(entry!($e), $s);
-                const fn index(p: P) -> u32 {
-                    match p.as_str() {
-                        Some(word) => ::tsv_lang::tape::keyword_id(VOCAB, word),
-                        None => u32::MAX,
-                    }
-                }
-                match $p {
-                    P::Source => $w.t_keyword_id(VOCAB, const { index(P::Source) }),
-                    P::Defer => $w.t_keyword_id(VOCAB, const { index(P::Defer) }),
-                    P::None => $w.t_wrong_entry(),
-                }
-            }
+        raw!($w, $e, $s);
+        match $p.as_str() {
+            Some(word) => $w.token(word),
+            None => $w.null(),
         }
     }};
 }

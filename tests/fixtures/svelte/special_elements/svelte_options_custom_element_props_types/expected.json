@@ -1,0 +1,297 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 185,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 184,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 17,
+				"end": 181,
+				"name": "customElement",
+				"value": {
+					"type": "ExpressionTag",
+					"start": 31,
+					"end": 181,
+					"expression": {
+						"type": "ObjectExpression",
+						"start": 32,
+						"end": 180,
+						"properties": [
+							{
+								"type": "Property",
+								"start": 36,
+								"end": 177,
+								"method": false,
+								"shorthand": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 36,
+									"end": 41,
+									"name": "props"
+								},
+								"value": {
+									"type": "ObjectExpression",
+									"start": 43,
+									"end": 177,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 48,
+											"end": 69,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 48,
+												"end": 49,
+												"name": "a"
+											},
+											"value": {
+												"type": "ObjectExpression",
+												"start": 51,
+												"end": 69,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 53,
+														"end": 67,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 53,
+															"end": 57,
+															"name": "type"
+														},
+														"value": {
+															"type": "Literal",
+															"start": 59,
+															"end": 67,
+															"value": "String",
+															"raw": "'String'"
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"kind": "init"
+										},
+										{
+											"type": "Property",
+											"start": 74,
+											"end": 95,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 74,
+												"end": 75,
+												"name": "b"
+											},
+											"value": {
+												"type": "ObjectExpression",
+												"start": 77,
+												"end": 95,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 79,
+														"end": 93,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 79,
+															"end": 83,
+															"name": "type"
+														},
+														"value": {
+															"type": "Literal",
+															"start": 85,
+															"end": 93,
+															"value": "Number",
+															"raw": "'Number'"
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"kind": "init"
+										},
+										{
+											"type": "Property",
+											"start": 100,
+											"end": 122,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 100,
+												"end": 101,
+												"name": "c"
+											},
+											"value": {
+												"type": "ObjectExpression",
+												"start": 103,
+												"end": 122,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 105,
+														"end": 120,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 105,
+															"end": 109,
+															"name": "type"
+														},
+														"value": {
+															"type": "Literal",
+															"start": 111,
+															"end": 120,
+															"value": "Boolean",
+															"raw": "'Boolean'"
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"kind": "init"
+										},
+										{
+											"type": "Property",
+											"start": 127,
+											"end": 147,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 127,
+												"end": 128,
+												"name": "d"
+											},
+											"value": {
+												"type": "ObjectExpression",
+												"start": 130,
+												"end": 147,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 132,
+														"end": 145,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 132,
+															"end": 136,
+															"name": "type"
+														},
+														"value": {
+															"type": "Literal",
+															"start": 138,
+															"end": 145,
+															"value": "Array",
+															"raw": "'Array'"
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"kind": "init"
+										},
+										{
+											"type": "Property",
+											"start": 152,
+											"end": 173,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 152,
+												"end": 153,
+												"name": "e"
+											},
+											"value": {
+												"type": "ObjectExpression",
+												"start": 155,
+												"end": 173,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 157,
+														"end": 171,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 157,
+															"end": 161,
+															"name": "type"
+														},
+														"value": {
+															"type": "Literal",
+															"start": 163,
+															"end": 171,
+															"value": "Object",
+															"raw": "'Object'"
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"kind": "init"
+										}
+									]
+								},
+								"kind": "init"
+							}
+						]
+					}
+				}
+			}
+		],
+		"customElement": {
+			"props": {
+				"a": {
+					"type": "String"
+				},
+				"b": {
+					"type": "Number"
+				},
+				"c": {
+					"type": "Boolean"
+				},
+				"d": {
+					"type": "Array"
+				},
+				"e": {
+					"type": "Object"
+				}
+			}
+		}
+	},
+	"comments": []
+}

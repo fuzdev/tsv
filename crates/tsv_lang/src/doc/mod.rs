@@ -12,7 +12,8 @@
 //! - **DocId**: Lightweight handle (u32 index) into the arena
 //! - **Mode**: Flat (try to fit on one line) vs Break (use line breaks)
 //! - **arena_fits_with_lookahead()**: the fits walk — does a doc fit in the remaining width
-//! - **arena_print_doc()**: Convert doc tree to a final formatted string
+//! - **arena_print_doc_with_indent_resolved_into()** (and its siblings): Convert doc tree to a
+//!   final formatted string
 //!
 //! ## Architecture Note: Command Stack with Look-Ahead
 //!
@@ -123,8 +124,10 @@ pub(crate) use specialize_short_len;
 pub type DocBuf = smallvec::SmallVec<[arena::DocId; 8]>;
 
 // Arena render
+#[cfg(test)]
+pub use arena_render::arena_print_doc;
 pub use arena_render::{
-    arena_measure_doc_flat_resolved, arena_print_css_doc_into, arena_print_doc,
+    arena_measure_doc_flat_resolved, arena_print_css_doc_into,
     arena_print_doc_with_indent_resolved_into,
     arena_print_doc_with_indent_resolved_preserve_whitespace_into,
 };
@@ -239,7 +242,7 @@ mod arena_tests {
 
     // `MultilineText::first_width` precomputes the first line's visual width with
     // the same clamp below `TEXT_WIDTH_NEWLINE_FLAG` as `pooled_text_width`
-    // (arena.rs `multiline_text`). No corpus reaches the clamp — it needs a
+    // (`arena/primitives.rs`'s `multiline_text`). No corpus reaches the clamp — it needs a
     // ~32k-column first line — so this is the only gate over that arm (mutation
     // survivor: the `- 1` in the clamp).
     #[test]

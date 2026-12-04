@@ -220,9 +220,13 @@ export const SVELTE_FIXTURES_PINS: GatePins = {
 	// count, which the arrow's `>` closes), so it is a parity reject. When the oracle moves to
 	// the release carrying the fix, tsv's matcher must follow it (a `>` after `=` does not
 	// close), or this input becomes an over-rejection. Over-acceptance unchanged.
+	//
+	// 13 → 8 over-acceptance: `<svelte:options>`' value checks (Svelte's `read_options`) are
+	// parse errors in tsv as they are in the oracle, so `validator/samples/{namespace-invalid,
+	// namespace-non-literal,tag-invalid,tag-non-string,tag-reserved}` are parity rejects.
 	scanned: 3514,
 	both_accept: 3416,
-	over_acceptance: 13
+	over_acceptance: 8
 };
 
 /** conformance:ts-fixtures — provenance in `GATE_CHECKOUT_IDS` (../acorn-typescript, oracle @sveltejs/acorn-typescript). */

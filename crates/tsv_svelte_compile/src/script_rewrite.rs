@@ -535,7 +535,7 @@ pub(crate) fn rewrite_script_statement(
 /// safe.
 fn trailing_comma_region(source: &str, arg_span: Span, init_span: Span) -> Option<Span> {
     let gap = Span::new(arg_span.end, init_span.end);
-    gap.extract(source).contains(',').then_some(gap)
+    gap.text(source).contains(',').then_some(gap)
 }
 
 /// Rewrite a top-level class declaration for the server module: unwrap each

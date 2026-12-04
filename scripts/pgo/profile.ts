@@ -66,7 +66,7 @@ const EVERY = ['cli', 'napi', 'ffi'] as const;
  * bindings' tape route: the root of each language's wire-writer tape copy (the document entry
  * its `__private::write_tape` forwards to — that generic wrapper is monomorphized in the
  * binding and inlined ahead of instrumentation, so it keeps no record — called once per tape
- * through `tsv_arena`'s `parse_tape!`) and the sink's `finish_words`, which lays out every
+ * through `tsv_binding`'s `parse_tape!`) and the sink's `finish_words`, which lays out every
  * tape whatever its language (the per-language roots' floors sum to its own, but it is the
  * sink's record, compiled in another crate). A profile that misses any of them trained
  * nothing that matters, however many records it holds: "zero hash mismatches" passes
@@ -162,6 +162,104 @@ export function demangle_legacy_path(name: string): string | null {
 	return parts.join('::');
 }
 
+/**
+ * The `::`-joined path of a v0-mangled Rust symbol (`_RNvNtCs…_6tsv_ts9___private5parse`
+ * → `tsv_ts::__private::parse`), or `null` when the name holds no v0 symbol this reads. The
+ * subset is the one `HOT_FUNCTIONS` names: crate roots (`C`, the crate disambiguator
+ * dropped), nested paths (`N`) whose namespace is a lowercase letter (an uppercase one is a
+ * closure or shim, refused), inherent impls (`M`, read as their self type's path, as the
+ * legacy mangling spells a method) and backrefs (`B`) to either. The instantiating crate a
+ * shared generic or `#[inline]` instance carries after its path is dropped, as the legacy
+ * mangling folds it into the hash. A trait impl (`X`, `Y`), generic arguments (`I`), a
+ * punycode identifier and anything else past the path but an LLVM `.`-suffix read as `null`. A local symbol's `file;` prefix and Mach-O's extra leading
+ * underscore are skipped, as `demangle_legacy_path` skips them.
+ */
+export function demangle_v0_path(name: string): string | null {
+	let s = name.slice(name.lastIndexOf(';') + 1);
+	if (s.startsWith('__R')) s = s.slice(1);
+	if (!s.startsWith('_R')) return null;
+	s = s.slice(2);
+	// `B<base-62>` counts from the first byte after `_R`
+	const base62 = (at: number): [number, number] | null => {
+		let i = at;
+		let value = 0;
+		while (i < s.length && s[i] !== '_') {
+			const d = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(s[i]!);
+			if (d === -1) return null;
+			value = value * 62 + d;
+			i++;
+		}
+		if (s[i] !== '_') return null;
+		return [i === at ? 0 : value + 1, i + 1];
+	};
+	const ident = (at: number): [string, number] | null => {
+		let i = at;
+		if (s[i] === 's') {
+			const d = base62(i + 1);
+			if (!d) return null;
+			i = d[1];
+		}
+		if (s[i] === 'u') return null;
+		const digits = /^\d+/.exec(s.slice(i));
+		if (!digits) return null;
+		i += digits[0].length;
+		if (s[i] === '_') i++;
+		const len = Number(digits[0]);
+		if (i + len > s.length) return null;
+		return [s.slice(i, i + len), i + len];
+	};
+	const path = (at: number, depth: number): [string[], number] | null => {
+		if (depth > 64) return null;
+		const tag = s[at];
+		if (tag === 'C') {
+			const id = ident(at + 1);
+			return id ? [[id[0]], id[1]] : null;
+		}
+		if (tag === 'N') {
+			const ns = s[at + 1];
+			if (ns === undefined || !/[a-z]/.test(ns)) return null;
+			const parent = path(at + 2, depth + 1);
+			if (!parent) return null;
+			const id = ident(parent[1]);
+			if (!id || id[0] === '') return null;
+			return [[...parent[0], id[0]], id[1]];
+		}
+		if (tag === 'M') {
+			let i = at + 1;
+			if (s[i] === 's') {
+				const d = base62(i + 1);
+				if (!d) return null;
+				i = d[1];
+			}
+			const impl_parent = path(i, depth + 1);
+			if (!impl_parent) return null;
+			return path(impl_parent[1], depth + 1);
+		}
+		if (tag === 'B') {
+			const target = base62(at + 1);
+			if (!target || target[0] >= at) return null;
+			const resolved = path(target[0], depth + 1);
+			return resolved ? [resolved[0], target[1]] : null;
+		}
+		return null;
+	};
+	const parsed = path(0, 0);
+	if (!parsed) return null;
+	let end = parsed[1];
+	if (s[end] === 'C' || s[end] === 'B') {
+		const instantiating = path(end, 1);
+		if (!instantiating || instantiating[0].length !== 1) return null;
+		end = instantiating[1];
+	}
+	const rest = s.slice(end);
+	return rest === '' || rest.startsWith('.') ? parsed[0].join('::') : null;
+}
+
+/** A Rust symbol's `::`-joined path under either mangling (`demangle_legacy_path`,
+ * `demangle_v0_path`), or `null` when neither reads it. */
+export const demangle_path = (name: string): string | null =>
+	demangle_legacy_path(name) ?? demangle_v0_path(name);
+
 /** One function record of `llvm-profdata show --all-functions --counts`. */
 export interface ProfileRecord {
 	/** The record's name as the profile stores it (mangled, maybe `file;`-prefixed). */
@@ -253,7 +351,7 @@ export function grade_profile(
 	const records = parse_profile_show(text);
 	const by_path = new Map<string, { entry: number; max: number }>();
 	for (const r of records) {
-		const path = demangle_legacy_path(r.name);
+		const path = demangle_path(r.name);
 		if (path === null) continue;
 		const prev = by_path.get(path) ?? { entry: 0, max: 0 };
 		by_path.set(path, {

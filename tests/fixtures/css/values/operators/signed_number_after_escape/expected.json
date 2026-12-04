@@ -1,0 +1,164 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 428,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 419,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 112,
+							"end": 129,
+							"property": "color",
+							"value": "\\31 +0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 133,
+							"end": 154,
+							"property": "width",
+							"value": "\\000031 +0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 158,
+							"end": 175,
+							"property": "height",
+							"value": "x\\41 +0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 179,
+							"end": 193,
+							"property": "margin",
+							"value": "\\31 +1"
+						},
+						{
+							"type": "Declaration",
+							"start": 197,
+							"end": 216,
+							"property": "top",
+							"value": "b \\31 +0.5px c"
+						},
+						{
+							"type": "Declaration",
+							"start": 220,
+							"end": 247,
+							"property": "left",
+							"value": "f(\\31 +0.5px, \\32 +1)"
+						},
+						{
+							"type": "Declaration",
+							"start": 251,
+							"end": 266,
+							"property": "--a",
+							"value": "\\31 +0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 331,
+							"end": 349,
+							"property": "right",
+							"value": "\\31 + 0.5px"
+						},
+						{
+							"type": "Declaration",
+							"start": 353,
+							"end": 368,
+							"property": "bottom",
+							"value": "\\31 + b"
+						},
+						{
+							"type": "Declaration",
+							"start": 372,
+							"end": 388,
+							"property": "padding",
+							"value": "x + 0.5"
+						},
+						{
+							"type": "Declaration",
+							"start": 392,
+							"end": 415,
+							"property": "gap",
+							"value": "\\31 +0.5px"
+						}
+					]
+				},
+				"start": 9,
+				"end": 419
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a `+` glued to the number behind it and to a hex escape ahead of it is the number's sign ",
+				"start": 15,
+				"end": 109
+			},
+			{
+				"type": "CSSComment",
+				"value": " controls: spaced, before a word, behind a plain word ",
+				"start": 270,
+				"end": 328
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 397,
+				"end": 404,
+				"position": 0
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 420,
+			"styles": "\n\ta {\n\t\t/* a `+` glued to the number behind it and to a hex escape ahead of it is the number's sign */\n\t\tcolor: \\31 +0.5px;\n\t\twidth: \\000031 +0.5px;\n\t\theight: x\\41 +0.5;\n\t\tmargin: \\31 +1;\n\t\ttop: b \\31 +0.5px c;\n\t\tleft: f(\\31 +0.5px, \\32 +1);\n\t\t--a: \\31 +0.5px;\n\t\t/* controls: spaced, before a word, behind a plain word */\n\t\tright: \\31 + 0.5px;\n\t\tbottom: \\31 + b;\n\t\tpadding: x + 0.5;\n\t\tgap: /* c */ \\31 +0.5px;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 429,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

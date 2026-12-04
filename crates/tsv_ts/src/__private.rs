@@ -1,11 +1,11 @@
 //! Plumbing for the sibling tsv crates — the Svelte embedding (`tsv_svelte`), the
-//! bindings' shared format path (`tsv_arena`), and the dev tooling. Not public API:
+//! bindings' shared format path (`tsv_binding`), and the dev tooling. Not public API:
 //! nothing here is covered by semver, and any item may change or go away in any release.
 
 use super::*;
 use crate::ast::{
     AstStores, AstView, EscapedNameId, ExprId, Expression, ExpressionKind, FunctionDeclaration,
-    Parsed, ParsedRef, Program, Run, Statement, StatementKind, TSTypeAnnotation,
+    ParsedTs, ParsedTsRef, Program, Run, Statement, StatementKind, TSTypeAnnotation,
     TSTypeParameterDeclaration, VariableDeclaration, extra_with_type_annotation,
 };
 use tsv_lang::Span;
@@ -117,7 +117,7 @@ impl<'a> PrinterInputs<'a> {
 /// reported in the caller's own coordinates (`FoldedSource::parse_with`). The fold keeps
 /// meaning everywhere in TypeScript, whose line rule ends a line at a `<CR>` already, so
 /// this is the folded parse alone; `tsv_svelte::__private::parse_folded` is the sibling that is not.
-pub fn parse_folded(folded: &FoldedSource<'_>, goal: Option<Goal>) -> Result<Parsed> {
+pub fn parse_folded(folded: &FoldedSource<'_>, goal: Option<Goal>) -> Result<ParsedTs> {
     parsed(folded.text().len(), |stores| {
         parse_folded_into(folded, goal, stores)
     })
@@ -134,8 +134,8 @@ pub fn parse_folded_into(
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.
 #[inline]
-pub fn parsed_ref<'a>(program: &'a Program, stores: &'a AstStores) -> ParsedRef<'a> {
-    ParsedRef {
+pub fn parsed_ref<'a>(program: &'a Program, stores: &'a AstStores) -> ParsedTsRef<'a> {
+    ParsedTsRef {
         program,
         view: stores.view(),
     }
@@ -146,10 +146,10 @@ pub fn parsed_ref<'a>(program: &'a Program, stores: &'a AstStores) -> ParsedRef<
 fn parsed(
     source_len: usize,
     parse: impl FnOnce(&mut AstStores) -> Result<Program>,
-) -> Result<Parsed> {
+) -> Result<ParsedTs> {
     let mut stores = AstStores::for_source(source_len);
     let program = parse(&mut stores)?;
-    Ok(Parsed { program, stores })
+    Ok(ParsedTs { program, stores })
 }
 
 /// [`format_ast_in`] over a document the caller folded ahead of the parse
@@ -157,7 +157,7 @@ fn parsed(
 /// (the CLI, the bindings, [`format()`]). Identical output; the document's line verdict
 /// comes from the fold's own pass instead of a second walk of the source.
 pub fn format_folded_in<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     folded: &FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
@@ -200,7 +200,7 @@ pub fn format_folded_in<'a>(
 /// This is a cold path used by tooling that needs a canonical form for comparison
 /// (e.g. diffing two compilers' output); the [`fn@format_ast`] path is untouched and
 /// byte-identical.
-pub fn format_canonical<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String {
+pub fn format_canonical<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String {
     let arena = DocArena::for_source(source);
     format_canonical_in(parsed, source, &arena)
 }
@@ -208,7 +208,7 @@ pub fn format_canonical<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> S
 /// [`format_canonical`] into a caller-provided doc arena (see [`format_ast_in`] for
 /// the arena-reuse contract).
 pub fn format_canonical_in<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
     arena: &DocArena,
 ) -> String {
@@ -477,7 +477,6 @@ fn assert_slice_parse_builds_island(
             positions: tables.positions(),
             view,
             comments: CommentMode::Off,
-            vanilla_acorn: false,
             annotation_comments: CommentMode::Off,
         };
         write_expression_embedded(&mut w, view.expr(expr), env);
@@ -1161,6 +1160,45 @@ pub fn parse_expression_partial(
     )
 }
 
+/// How far the assignment expression at the start of `source` reaches when every
+/// top-level `as` starting before the absolute offset `host_as_from` is TypeScript's and
+/// every later one the host's: its semantic end and the position the parse stopped at,
+/// both absolute — or an error if no expression parses there.
+///
+/// The probe behind Svelte's `{#each}` head split, beside [`parse_type_extent`]: the
+/// separator walk reads the head's assertion run a type at a time, and where the run ends
+/// on a complete type this asks whether the expression goes on past it
+/// (`{#each xs as A[] ?? [] as item}`, whose binding is the `as` that ends the
+/// expression).
+///
+/// Read-only for the same reason as [`parse_type_extent`]: the node and the comments the
+/// probe collected are dropped, since the caller re-reads the head with the real iterable
+/// and binding parses.
+///
+/// # Errors
+///
+/// As [`parse_embedded`]'s: positioned in the host document, with no point until the
+/// host fills its context.
+pub fn parse_expression_extent(
+    source: &str,
+    base_offset: usize,
+    host_nesting: u32,
+    stores: &mut AstStores,
+    host_as_from: usize,
+) -> Result<(usize, usize)> {
+    // the parse exists for its extent: every row it builds is discarded
+    #[cfg(feature = "_internal_ast_census")]
+    let _ast_census_rewind = tsv_lang::ast_census_probe::RewindOnDrop::new();
+    with_embedding_parser(
+        source,
+        base_offset,
+        host_nesting,
+        stores,
+        |parser| parser.expression_extent(host_as_from),
+        |_, _| Ok(()),
+    )
+}
+
 /// How far a **bare** type (no leading `:`) reaches from the start of `source`, as an
 /// absolute offset — or an error if no type parses there.
 ///
@@ -1346,9 +1384,8 @@ pub fn build_bare_sequence_operand_docs(
 /// The comment-broken layout of a Svelte **block binding pattern** (`{#each … as P}`,
 /// `{#await … then P}`, `{:then P}`, `{:catch P}`), in the caller's arena — `Some` exactly when
 /// a comment in `pattern` breaks its TypeScript twin (`const P = x`) open: then the twin's
-/// expanded object or array pattern, `: T` tail included. `None` for every other pattern, which
-/// the host keeps on one line — at any width, and whatever it nests, as prettier-plugin-svelte
-/// keeps these heads.
+/// expanded object or array pattern, `: T` tail included. `None` for every other pattern, whose
+/// layout is the host's own.
 pub fn build_block_pattern_broken_doc(
     arena: &DocArena,
     pattern: &Expression,
@@ -1648,12 +1685,12 @@ pub fn build_program_doc(
 /// [`build_program_doc`]'s: `source` is the whole host document, the program was parsed at
 /// host-absolute offsets ([`parse_embedded`]), and `line_table` is the host's.
 ///
-/// The program comes WITH its stores, as a [`Parsed`]: a nested body is parsed into stores
+/// The program comes WITH its stores, as a [`ParsedTs`]: a nested body is parsed into stores
 /// of its own, never the host document's, and taking the pair whole makes reading it through
 /// the host's view a type error rather than a wrong read.
 pub fn build_program_body_doc(
     arena: &DocArena,
-    parsed: &Parsed,
+    parsed: &ParsedTs,
     source: &str,
     line_table: LineTable<'_>,
     embed: EmbedContext,
@@ -1797,7 +1834,7 @@ pub use crate::ast::convert::{
 /// # Ok(())
 /// # }
 /// ```
-pub fn format_ast<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String {
+pub fn format_ast<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String {
     let arena = DocArena::for_source(source);
     format_ast_in(parsed, source, &arena)
 }
@@ -1812,7 +1849,7 @@ pub fn format_ast<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String 
 /// borrowed from `arena` escapes — the result is an owned `String` — so the
 /// caller may reset and reuse it the moment this returns.
 pub fn format_ast_in<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
     arena: &DocArena,
 ) -> String {
@@ -1828,7 +1865,7 @@ pub fn format_ast_in<'a>(
 ///
 /// # Returns
 ///
-/// * `Ok(Parsed)` - The parsed AST and its stores
+/// * `Ok(ParsedTs)` - The parsed AST and its stores
 /// * `Err(Error)` - If parsing fails
 ///
 /// # Example
@@ -1839,7 +1876,7 @@ pub fn format_ast_in<'a>(
 /// # Ok(())
 /// # }
 /// ```
-pub fn parse(source: &str) -> Result<Parsed> {
+pub fn parse(source: &str) -> Result<ParsedTs> {
     parsed(source.len(), |stores| parse_into(source, stores))
 }
 
@@ -1862,7 +1899,7 @@ pub fn parse_into(source: &str, stores: &mut AstStores) -> Result<Program> {
 /// rules the parser enforces parse only under a directive-free `Script`. Which
 /// constructs those are is enumerated once, on the flag that gates them
 /// (`Parser::strict`).
-pub fn parse_with_goal(source: &str, goal: Goal) -> Result<Parsed> {
+pub fn parse_with_goal(source: &str, goal: Goal) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
         parse_with_goal_into(source, goal, stores)
     })
@@ -1900,7 +1937,7 @@ pub fn parse_with_goal_into(source: &str, goal: Goal, stores: &mut AstStores) ->
 /// back JS text, and no verdict of its walk reads the goal. The retry parses into the same
 /// stores with no reset between the two attempts, so a script's high-water is the failed
 /// module attempt plus the script parse — an error-path cost only.
-pub fn parse_with_goal_or_fallback(source: &str, goal: Option<Goal>) -> Result<Parsed> {
+pub fn parse_with_goal_or_fallback(source: &str, goal: Option<Goal>) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
         parse_with_goal_or_fallback_into(source, goal, stores)
     })
@@ -1952,7 +1989,7 @@ pub fn parse_with_goal_or_fallback_into(
 /// O(output) UTF-8 validation `convert_ast_json_string` pays (the output is several times
 /// the source).
 #[cfg(feature = "json")]
-pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> Vec<u8> {
+pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> Vec<u8> {
     ast::convert::write_program_bytes(parsed.into(), source, tsv_lang::Wire::Span)
 }
 
@@ -1962,7 +1999,7 @@ pub fn convert_ast_json_bytes<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str
 /// a tape the writer left inconsistent.
 #[cfg(feature = "_tape")]
 pub fn write_tape<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
     sink: &mut tsv_lang::tape::TapeSink,
 ) {
@@ -1988,7 +2025,7 @@ pub fn write_expression_island_tape(
 /// terminators (CR, LF, CRLF, LS, PS), which is acorn's. `tsv parse --locations` writes it.
 #[cfg(feature = "locations")]
 pub fn convert_ast_json_bytes_with_locations<'a>(
-    parsed: impl Into<ParsedRef<'a>>,
+    parsed: impl Into<ParsedTsRef<'a>>,
     source: &str,
 ) -> Vec<u8> {
     ast::convert::write_program_bytes(parsed.into(), source, tsv_lang::Wire::Loc)
@@ -2002,7 +2039,7 @@ pub fn convert_ast_json_bytes_with_locations<'a>(
 /// loc-bearing bytes itself.
 #[cfg(feature = "json")]
 #[expect(clippy::expect_used)]
-pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedRef<'a>>, source: &str) -> String {
+pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &str) -> String {
     String::from_utf8(convert_ast_json_bytes(parsed, source))
         .expect("writer emits valid UTF-8 (source slices + ASCII fragments)")
 }
@@ -2020,7 +2057,7 @@ pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedRef<'a>>, source: &st
 /// answers no paren question about its position, so the printer refuses one in a debug
 /// build and prints its contents bare in a release one — dropping every pair the
 /// position needs (`(x + y) * 2` → `x + y * 2`). Format the [`parse`] tree instead.
-pub fn parse_preserve_parens(source: &str) -> Result<Parsed> {
+pub fn parse_preserve_parens(source: &str) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
         Error::ensure_source_fits(source)?;
         parser::parse_typescript_preserve_parens(source, stores)

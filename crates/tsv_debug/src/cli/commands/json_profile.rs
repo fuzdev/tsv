@@ -1,13 +1,16 @@
-//! Profile the parse→JSON emission path.
+//! Profile the parse→wire emission path.
 //!
-//! Every binding's `parse_<lang>` (`tsv_ffi`'s `tsv_parse_<lang>` among them) runs
-//! `parse` + `convert_ast_json_bytes` — the span-only wire — over stores it keeps warm
-//! per thread; this command times those two phases per file across a corpus, each parse
-//! over fresh stores, or with `--warm` over stores kept warm across files and iterations. `--locations` times the Rust `loc` emitter instead
-//! (`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes). Either
-//! writer walks the internal AST once and emits the final char-space wire JSON directly, so
-//! there are no sub-steps to decompose: just `parse` and `write`.
-//! `--json` names the writer it timed in its `wire` field (`span` / `loc`).
+//! `tsv parse` and the C FFI's `tsv_parse_<lang>` run `parse` + `convert_ast_json_bytes` — the
+//! span-only JSON wire; this command times those two phases per file across a corpus, each
+//! parse over fresh stores, or with `--warm` over stores kept warm across files and
+//! iterations, as every binding keeps them. `--locations` times the Rust `loc` emitter instead
+//! (`convert_ast_json_bytes_with_locations`, what `tsv parse --locations` writes), and `--tape`
+//! the wire writer's tape copy (`__private::write_tape` and the sink's `finish_words`, over one
+//! sink kept across files) — what every binding's `parse_tape_<lang>` runs, and so the parse
+//! product the npm packages ship; the binding's hand-over to its host and the JS decode are
+//! not timed. Each writer walks the internal AST once and emits its wire directly, so there
+//! are no sub-steps to decompose: just `parse` and `write`. `--json` names the writer it timed
+//! in its `wire` field (`span` / `loc` / `tape`).
 //!
 //! Run with `--release`; debug-build numbers aren't meaningful.
 
@@ -17,6 +20,7 @@ use std::time::{Duration, Instant};
 
 use tsv_cli::cli::input::ParserType;
 use tsv_lang::Wire;
+use tsv_lang::tape::TapeSink;
 
 use super::profile::{
     WarmStores, format_duration, format_size, lang_token, median_us, resolve_profile_files,
@@ -31,9 +35,14 @@ fn is_bench_corpus_excluded(path: &Path) -> bool {
     s.ends_with(".d.ts") || s.contains("/build/") || s.contains("/dist/")
 }
 
-/// Profile the parse→JSON emission path (`parse` + the span-only wire writer).
+/// Profile the parse→wire emission path (`parse` + the span-only JSON writer, or `--tape`'s
+/// tape copy).
 #[derive(FromArgs, Debug)]
 #[argh(subcommand, name = "json_profile")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent CLI switches; `--locations` and `--tape` are refused together at run"
+)]
 pub struct JsonProfileCommand {
     /// number of iterations (default: 5)
     #[argh(option, default = "5")]
@@ -44,9 +53,14 @@ pub struct JsonProfileCommand {
     json: bool,
 
     /// time the `loc` emitter (`convert_ast_json_bytes_with_locations`, what
-    /// `tsv parse --locations` writes) instead of the bindings' span-only wire
+    /// `tsv parse --locations` writes) instead of the span-only JSON wire
     #[argh(switch)]
     locations: bool,
+
+    /// time the wire writer's tape copy (`write_tape` + `finish_words`, what every binding's
+    /// tape parse runs) instead of the JSON wire
+    #[argh(switch)]
+    tape: bool,
 
     /// parse into stores kept warm across files and iterations, as every binding does;
     /// by default each parse takes fresh stores
@@ -62,18 +76,23 @@ impl JsonProfileCommand {
     pub(crate) fn run(self) -> Result<(), CliError> {
         let (files, skipped) =
             resolve_profile_files(&self.paths, |p| !is_bench_corpus_excluded(p))?;
-        let wire = if self.locations {
-            Wire::Loc
-        } else {
-            Wire::Span
+        let wire = match (self.locations, self.tape) {
+            (true, true) => {
+                eprintln!("--locations and --tape name two writers; pick one");
+                return Err(CliError::Failed);
+            }
+            (true, false) => Writer::Json(Wire::Loc),
+            (false, true) => Writer::Tape,
+            (false, false) => Writer::Json(Wire::Span),
         };
+        let mut sink = TapeSink::new();
 
         let mut results = Vec::new();
         let mut parse_errors = 0usize;
         let mut warm = self.warm.then(WarmStores::default);
 
         for path in &files {
-            match profile_file(path, self.iterations, wire, warm.as_mut()) {
+            match profile_file(path, self.iterations, wire, warm.as_mut(), &mut sink) {
                 Ok(result) => results.push(result),
                 Err(_) => parse_errors += 1,
             }
@@ -106,6 +125,32 @@ impl JsonProfileCommand {
     }
 }
 
+/// The writer a run times.
+#[derive(Clone, Copy)]
+enum Writer {
+    /// A JSON wire: span-only or `loc`-bearing.
+    Json(Wire),
+    /// The span-only wire's tape, written by the wire writer's tape copy.
+    Tape,
+}
+
+/// What one write produced. A JSON wire's bytes are handed back rather than dropped inside
+/// the write's timed region, so their free is charged to neither phase; the tape stays in
+/// the sink, which keeps it until the next document.
+enum Written {
+    Json(Vec<u8>),
+    Tape(usize),
+}
+
+impl Written {
+    fn len(&self) -> usize {
+        match self {
+            Self::Json(bytes) => bytes.len(),
+            Self::Tape(len) => *len,
+        }
+    }
+}
+
 /// Per-file medians for each phase (µs).
 struct FileResult {
     path: PathBuf,
@@ -133,8 +178,9 @@ struct IterMeta {
 fn profile_file(
     path: &Path,
     iterations: usize,
-    wire: Wire,
+    wire: Writer,
     mut warm: Option<&mut WarmStores>,
+    sink: &mut TapeSink,
 ) -> Result<FileResult, String> {
     let source = std::fs::read_to_string(path).map_err(|e| format!("read error: {e}"))?;
     let parser_type = ParserType::from_extension(&path.to_string_lossy());
@@ -148,6 +194,7 @@ fn profile_file(
             parser_type,
             wire,
             warm.as_deref_mut(),
+            sink,
             &mut steps,
             &mut meta,
         )?;
@@ -169,80 +216,73 @@ fn profile_file(
     })
 }
 
-/// One iteration of the parse path: `parse`, then the span-only writer
-/// (`convert_ast_json_bytes`) for [`Wire::Span`], the `loc` emitter
-/// (`convert_ast_json_bytes_with_locations`) for [`Wire::Loc`]. With `warm` the parse goes
-/// into its language's warm stores (`parse_into`), whose take and park sit outside both timed
-/// regions; without it, into fresh stores.
+/// One iteration of the parse path: `parse`, then the writer `wire` names — the span-only
+/// JSON writer (`convert_ast_json_bytes`), the `loc` emitter
+/// (`convert_ast_json_bytes_with_locations`), or the tape copy (`write_tape` into `sink`, then
+/// `finish_words`). With `warm` the parse goes into its language's warm stores (`parse_into`),
+/// whose take and park sit outside both timed regions; without it, into fresh stores.
 fn profile_once(
     source: &str,
     parser_type: ParserType,
-    wire: Wire,
+    wire: Writer,
     warm: Option<&mut WarmStores>,
+    sink: &mut TapeSink,
     steps: &mut StepDurations,
     meta: &mut Option<IterMeta>,
 ) -> Result<(), String> {
-    let bytes = match (parser_type, warm) {
+    // One writer call for any language: `$lang` names the crate, `$parsed` what its writers take.
+    macro_rules! write {
+        ($lang:ident, $parsed:expr) => {
+            match wire {
+                Writer::Json(Wire::Span) => Ok(Written::Json(
+                    $lang::__private::convert_ast_json_bytes($parsed, source),
+                )),
+                Writer::Json(Wire::Loc) => Ok(Written::Json(
+                    $lang::__private::convert_ast_json_bytes_with_locations($parsed, source),
+                )),
+                Writer::Tape => {
+                    $lang::__private::write_tape($parsed, source, sink);
+                    sink.finish_words()
+                        .map(|(_, len)| Written::Tape(len))
+                        .map_err(|e| format!("tape refused: {e}"))
+                }
+            }
+        };
+    }
+    let written = match (parser_type, warm) {
         (ParserType::TypeScript, None) => time_phases(
             steps,
             &mut (),
             |()| tsv_ts::__private::parse(source),
-            |ast, ()| match wire {
-                Wire::Span => tsv_ts::__private::convert_ast_json_bytes(ast, source),
-                Wire::Loc => tsv_ts::__private::convert_ast_json_bytes_with_locations(ast, source),
-            },
+            |ast, ()| write!(tsv_ts, ast),
         )?,
         (ParserType::TypeScript, Some(warm)) => warm.ts.with(|stores| {
             time_phases(
                 steps,
                 stores,
                 |stores| tsv_ts::__private::parse_into(source, stores),
-                |program, stores| {
-                    let parsed = tsv_ts::__private::parsed_ref(program, stores);
-                    match wire {
-                        Wire::Span => tsv_ts::__private::convert_ast_json_bytes(parsed, source),
-                        Wire::Loc => {
-                            tsv_ts::__private::convert_ast_json_bytes_with_locations(parsed, source)
-                        }
-                    }
-                },
+                |program, stores| write!(tsv_ts, tsv_ts::__private::parsed_ref(program, stores)),
             )
         })?,
         (ParserType::Svelte, None) => time_phases(
             steps,
             &mut (),
             |()| tsv_svelte::__private::parse(source),
-            |ast, ()| match wire {
-                Wire::Span => tsv_svelte::__private::convert_ast_json_bytes(ast, source),
-                Wire::Loc => {
-                    tsv_svelte::__private::convert_ast_json_bytes_with_locations(ast, source)
-                }
-            },
+            |ast, ()| write!(tsv_svelte, ast),
         )?,
         (ParserType::Svelte, Some(warm)) => warm.svelte.with(|stores| {
             time_phases(
                 steps,
                 stores,
                 |stores| tsv_svelte::__private::parse_into(source, stores),
-                |root, stores| {
-                    let parsed = tsv_svelte::__private::parsed_ref(root, stores);
-                    match wire {
-                        Wire::Span => tsv_svelte::__private::convert_ast_json_bytes(parsed, source),
-                        Wire::Loc => tsv_svelte::__private::convert_ast_json_bytes_with_locations(
-                            parsed, source,
-                        ),
-                    }
-                },
+                |root, stores| write!(tsv_svelte, tsv_svelte::__private::parsed_ref(root, stores)),
             )
         })?,
         (ParserType::Css, None) => time_phases(
             steps,
             &mut (),
             |()| tsv_css::__private::parse(source),
-            |ast, ()| match wire {
-                Wire::Span => tsv_css::__private::convert_ast_json_bytes(ast, source),
-                Wire::Loc => tsv_css::__private::convert_ast_json_bytes_with_locations(ast, source),
-            },
+            |ast, ()| write!(tsv_css, ast),
         )?,
         (ParserType::Css, Some(warm)) => warm.css.with(|stores| {
             time_phases(
@@ -250,13 +290,7 @@ fn profile_once(
                 stores,
                 |stores| tsv_css::__private::parse_into(source, stores),
                 |stylesheet, stores| {
-                    let parsed = tsv_css::__private::parsed_ref(stylesheet, stores);
-                    match wire {
-                        Wire::Span => tsv_css::__private::convert_ast_json_bytes(parsed, source),
-                        Wire::Loc => tsv_css::__private::convert_ast_json_bytes_with_locations(
-                            parsed, source,
-                        ),
-                    }
+                    write!(tsv_css, tsv_css::__private::parsed_ref(stylesheet, stores))
                 },
             )
         })?,
@@ -267,7 +301,7 @@ fn profile_once(
             // `ByteToCharMap::has_multibyte` is exactly this — a table is built only for a
             // non-ASCII source — so ask the byte scan rather than building one to read a flag.
             multibyte: !source.is_ascii(),
-            wire_bytes: bytes.len(),
+            wire_bytes: written.len(),
         });
     }
     Ok(())
@@ -280,15 +314,15 @@ fn time_phases<S, P>(
     steps: &mut StepDurations,
     state: &mut S,
     parse: impl FnOnce(&mut S) -> tsv_lang::Result<P>,
-    write: impl FnOnce(&P, &S) -> Vec<u8>,
-) -> Result<Vec<u8>, String> {
+    write: impl FnOnce(&P, &S) -> Result<Written, String>,
+) -> Result<Written, String> {
     let t = Instant::now();
     let ast = parse(state).map_err(|e| format!("parse error: {e:#}"))?;
     steps.parse.push(t.elapsed());
     let t = Instant::now();
-    let bytes = write(&ast, state);
+    let written = write(&ast, state)?;
     steps.write.push(t.elapsed());
-    Ok(bytes)
+    Ok(written)
 }
 
 /// Sums of per-file medians for one language.
@@ -330,15 +364,19 @@ fn print_report(
     iterations: usize,
     parse_errors: usize,
     skipped: usize,
-    wire: Wire,
+    wire: Writer,
 ) {
-    let writer = match wire {
-        Wire::Span => "convert_ast_json_bytes, the span-only writer",
-        Wire::Loc => "convert_ast_json_bytes_with_locations, the loc writer",
+    let (writer, product) = match wire {
+        Writer::Json(Wire::Span) => ("convert_ast_json_bytes, the span-only writer", "wire JSON"),
+        Writer::Json(Wire::Loc) => (
+            "convert_ast_json_bytes_with_locations, the loc writer",
+            "wire JSON",
+        ),
+        Writer::Tape => ("write_tape + finish_words, the tape writer", "tape"),
     };
     for (parser_type, a) in aggregates {
         eprintln!(
-            "{} — {} files, {} source, {} wire JSON, {} multibyte",
+            "{} — {} files, {} source, {} {product}, {} multibyte",
             lang_token(*parser_type),
             a.files,
             format_size(a.size),
@@ -371,7 +409,7 @@ fn print_json(
     iterations: usize,
     parse_errors: usize,
     skipped: usize,
-    wire: Wire,
+    wire: Writer,
 ) {
     let languages: serde_json::Map<String, serde_json::Value> = aggregates
         .iter()
@@ -404,10 +442,11 @@ fn print_json(
         .collect();
 
     let output = serde_json::json!({
-        // the writer timed: the span-only wire every binding ships, or the `loc` one
+        // the writer timed: the span-only JSON wire, the `loc` one, or the tape
         "wire": match wire {
-            Wire::Span => "span",
-            Wire::Loc => "loc",
+            Writer::Json(Wire::Span) => "span",
+            Writer::Json(Wire::Loc) => "loc",
+            Writer::Tape => "tape",
         },
         "iterations": iterations,
         "parse_errors": parse_errors,

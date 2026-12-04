@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An **own-line** block comment in a gap whose comment run is pinned to the anchor's
 //! line — the empty-statement body gap (`if (a)⏎/* c */⏎;`) and a labeled statement's
 //! `:`→body gap (`l:⏎/* c */⏎fn();`) — converges in **one** pass.

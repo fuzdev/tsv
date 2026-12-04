@@ -71,7 +71,7 @@ pub(in crate::printer) fn type_params_allow_grouping(
 ///
 /// Returns true when the return type is an object type (TypeLiteral/Mapped)
 /// or the return type doc will break across lines.
-pub(in crate::printer) fn return_type_triggers_grouping(
+fn return_type_triggers_grouping(
     view: AstView<'_>,
     return_type: &ast::TSTypeAnnotation,
     return_type_doc: DocId,
@@ -835,7 +835,7 @@ impl<'a> Printer<'a> {
     /// `(` — it locates the close paren once ([`Self::return_type_close_paren`]) and
     /// hands it on. Used by MethodSignature, CallSignature, ConstructSignature
     /// (type-literal and interface members) and the declare-function signature.
-    pub(in crate::printer) fn build_signature_return_type_doc(
+    fn build_signature_return_type_doc(
         &self,
         paren_pos: Option<u32>,
         return_type: &ast::TSTypeAnnotation,

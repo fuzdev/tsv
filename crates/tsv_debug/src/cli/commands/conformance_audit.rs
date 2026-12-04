@@ -816,11 +816,7 @@ fn parse_markdown(content: &str) -> MarkdownDoc {
             let base = slugify(text);
             // GitHub disambiguates repeated headings with `-1`, `-2`, …
             let n = slug_counts.entry(base.clone()).or_insert(0);
-            let slug = if *n == 0 {
-                base.clone()
-            } else {
-                format!("{base}-{n}")
-            };
+            let slug = if *n == 0 { base } else { format!("{base}-{n}") };
             *n += 1;
             positions.push(MdHeading {
                 line: i + 1,

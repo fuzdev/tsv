@@ -1,0 +1,1028 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1002,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 69,
+				"data": " the line up to the key's `(` at 100: the pattern stays whole "
+			},
+			{
+				"type": "Text",
+				"start": 69,
+				"end": 70,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 70,
+				"end": 198,
+				"expression": {
+					"type": "Identifier",
+					"start": 77,
+					"end": 82,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 185,
+							"end": 187,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 187,
+							"end": 190,
+							"expression": {
+								"type": "Identifier",
+								"start": 188,
+								"end": 189,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 190,
+							"end": 191,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 86,
+					"end": 161,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 88,
+							"end": 89,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 88,
+								"end": 89,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 88,
+								"end": 89,
+								"name": "a"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 91,
+									"end": 99
+								}
+							]
+						},
+						{
+							"type": "Property",
+							"start": 100,
+							"end": 101,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 100,
+								"end": 101,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 100,
+								"end": 101,
+								"name": "b"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 102,
+									"end": 110
+								}
+							]
+						},
+						{
+							"type": "Property",
+							"start": 112,
+							"end": 150,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 112,
+								"end": 150,
+								"name": "dddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 112,
+								"end": 150,
+								"name": "dddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 151,
+									"end": 159
+								}
+							]
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 172,
+					"end": 182,
+					"left": {
+						"type": "Identifier",
+						"start": 172,
+						"end": 173,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 177,
+						"end": 182,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 198,
+				"end": 200,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 200,
+				"end": 275,
+				"data": " at 101: the pattern breaks, and each block comment keeps its entry "
+			},
+			{
+				"type": "Text",
+				"start": 275,
+				"end": 276,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 276,
+				"end": 405,
+				"expression": {
+					"type": "Identifier",
+					"start": 283,
+					"end": 288,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 392,
+							"end": 394,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 394,
+							"end": 397,
+							"expression": {
+								"type": "Identifier",
+								"start": 395,
+								"end": 396,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 397,
+							"end": 398,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 292,
+					"end": 371,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 295,
+							"end": 296,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 295,
+								"end": 296,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 295,
+								"end": 296,
+								"name": "a"
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 308,
+							"end": 309,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 308,
+								"end": 309,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 308,
+								"end": 309,
+								"name": "b"
+							},
+							"kind": "init",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 299,
+									"end": 307
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 310,
+									"end": 318
+								}
+							]
+						},
+						{
+							"type": "Property",
+							"start": 321,
+							"end": 360,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 321,
+								"end": 360,
+								"name": "ddddddddddddddddddddddddddddddddddddddd"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 321,
+								"end": 360,
+								"name": "ddddddddddddddddddddddddddddddddddddddd"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 361,
+									"end": 369
+								}
+							]
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 380,
+					"end": 390,
+					"left": {
+						"type": "Identifier",
+						"start": 380,
+						"end": 381,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 385,
+						"end": 390,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 405,
+				"end": 407,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 407,
+				"end": 526,
+				"expression": {
+					"type": "Identifier",
+					"start": 414,
+					"end": 419,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 513,
+							"end": 515,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 515,
+							"end": 518,
+							"expression": {
+								"type": "Identifier",
+								"start": 516,
+								"end": 517,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 518,
+							"end": 519,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 423,
+					"end": 505,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 426,
+							"end": 427,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 428,
+									"end": 436
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 448,
+							"end": 449,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 439,
+									"end": 447
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 452,
+							"end": 503,
+							"name": "ddddddddddddddddddddddddddddddddddddddddddddddddddd"
+						}
+					]
+				},
+				"index": "index"
+			},
+			{
+				"type": "Text",
+				"start": 526,
+				"end": 528,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 528,
+				"end": 590,
+				"data": " a comment in a default, a rename and a nested pattern "
+			},
+			{
+				"type": "Text",
+				"start": 590,
+				"end": 591,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 591,
+				"end": 709,
+				"expression": {
+					"type": "Identifier",
+					"start": 598,
+					"end": 603,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 696,
+							"end": 698,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 698,
+							"end": 701,
+							"expression": {
+								"type": "Identifier",
+								"start": 699,
+								"end": 700,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 701,
+							"end": 702,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 607,
+					"end": 695,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 610,
+							"end": 624,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 610,
+								"end": 611,
+								"name": "a"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 610,
+								"end": 624,
+								"left": {
+									"type": "Identifier",
+									"start": 610,
+									"end": 611,
+									"name": "a"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 623,
+									"end": 624,
+									"value": 1,
+									"raw": "1",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 614,
+											"end": 622
+										}
+									]
+								}
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 627,
+							"end": 640,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 627,
+								"end": 628,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 639,
+								"end": 640,
+								"name": "c",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 630,
+										"end": 638
+									}
+								]
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 643,
+							"end": 663,
+							"method": false,
+							"shorthand": false,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 643,
+								"end": 644,
+								"name": "d"
+							},
+							"value": {
+								"type": "ObjectPattern",
+								"start": 646,
+								"end": 663,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 648,
+										"end": 649,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 648,
+											"end": 649,
+											"name": "e"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 648,
+											"end": 649,
+											"name": "e"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c3 ",
+												"start": 650,
+												"end": 658
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 660,
+										"end": 661,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 660,
+											"end": 661,
+											"name": "f"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 660,
+											"end": 661,
+											"name": "f"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"kind": "init"
+						},
+						{
+							"type": "Property",
+							"start": 666,
+							"end": 693,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 666,
+								"end": 693,
+								"name": "ggggggggggggggggggggggggggg"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 666,
+								"end": 693,
+								"name": "ggggggggggggggggggggggggggg"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 709,
+				"end": 711,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 711,
+				"end": 785,
+				"data": " a pattern a `//` breaks: the key opens only where it does not fit "
+			},
+			{
+				"type": "Text",
+				"start": 785,
+				"end": 786,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 786,
+				"end": 851,
+				"expression": {
+					"type": "Identifier",
+					"start": 793,
+					"end": 798,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 838,
+							"end": 840,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 840,
+							"end": 843,
+							"expression": {
+								"type": "Identifier",
+								"start": 841,
+								"end": 842,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 843,
+							"end": 844,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 802,
+					"end": 817,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 805,
+							"end": 806,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 805,
+								"end": 806,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 805,
+								"end": 806,
+								"name": "a"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 808,
+									"end": 812
+								}
+							]
+						},
+						{
+							"type": "Property",
+							"start": 814,
+							"end": 815,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 814,
+								"end": 815,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 814,
+								"end": 815,
+								"name": "b"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 826,
+					"end": 836,
+					"left": {
+						"type": "Identifier",
+						"start": 826,
+						"end": 827,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 831,
+						"end": 836,
+						"name": "index"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 851,
+				"end": 853,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 853,
+				"end": 1001,
+				"expression": {
+					"type": "Identifier",
+					"start": 860,
+					"end": 865,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 988,
+							"end": 990,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 990,
+							"end": 993,
+							"expression": {
+								"type": "Identifier",
+								"start": 991,
+								"end": 992,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 993,
+							"end": 994,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 869,
+					"end": 884,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 872,
+							"end": 873,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 872,
+								"end": 873,
+								"name": "a"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 872,
+								"end": 873,
+								"name": "a"
+							},
+							"kind": "init",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 875,
+									"end": 879
+								}
+							]
+						},
+						{
+							"type": "Property",
+							"start": 881,
+							"end": 882,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 881,
+								"end": 882,
+								"name": "b"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 881,
+								"end": 882,
+								"name": "b"
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"index": "index",
+				"key": {
+					"type": "LogicalExpression",
+					"start": 895,
+					"end": 985,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 895,
+						"end": 976,
+						"left": {
+							"type": "Identifier",
+							"start": 895,
+							"end": 896,
+							"name": "a"
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 900,
+							"end": 976,
+							"name": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 980,
+						"end": 985,
+						"name": "index"
+					}
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 91,
+			"end": 99
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 102,
+			"end": 110
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 151,
+			"end": 159
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 299,
+			"end": 307
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 310,
+			"end": 318
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 361,
+			"end": 369
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 428,
+			"end": 436
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 439,
+			"end": 447
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 614,
+			"end": 622
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 630,
+			"end": 638
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 650,
+			"end": 658
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 808,
+			"end": 812
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 875,
+			"end": 879
+		}
+	]
+}

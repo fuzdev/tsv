@@ -132,7 +132,7 @@ const pkg = (
 // the workspace's shape: members order, then the edges the publishable crates hold
 const workspace = [
 	pkg('tsv_lang'),
-	pkg('tsv_arena', [['tsv_lang', null]], []),
+	pkg('tsv_binding', [['tsv_lang', null]], []),
 	pkg('tsv_html'),
 	pkg('tsv_ignore'),
 	pkg('tsv_discover', [['tsv_ignore', null]]),

@@ -45,8 +45,8 @@
  *    written: the CLI exits non-zero through `std::process::exit`, which on Windows
  *    writes no profile, so where a refused strip's rerun writes none
  *    (`run_writes_profile`) the strip's floor leaves the refusals out.
- * 7. `build.sh use` — both binaries with `-Cprofile-use` and the cost-benefit
- *    inliner off.
+ * 7. `build.sh use` — both binaries with `-Cprofile-use`, the cost-benefit
+ *    inliner off and ext-TSP block placement on.
  * 8. `gate-builds` — the profile reached every workspace crate's compile (the
  *    `-Cprofile-use` flag on its rustc command line), and no profile diagnostic in
  *    the use builds' logs but the build scripts' (which never run in training) and
@@ -170,7 +170,7 @@ import {
 import {
 	classify_diagnostics,
 	crate_cgu_hashes,
-	demangle_legacy_path,
+	demangle_path,
 	grade_profile,
 	has_instrumentation_sections,
 	HOT_FUNCTIONS,
@@ -192,12 +192,12 @@ const PARSE_SAMPLE_STRIDE = 8;
 const PROFILED_CRATES = ['tsv_lang', 'tsv_ts', 'tsv_css', 'tsv_svelte'] as const;
 
 /** The workspace crates a world compiles beyond `PROFILED_CRATES` and its own crate, held to the
- * same flag: the bindings' shared substrate, `tsv_arena` — its format path and the tape route's
+ * same flag: the bindings' shared substrate, `tsv_binding` — its format path and the tape route's
  * parked sink (the CLI links no binding substrate). */
 const WORLD_EXTRA_CRATES: Record<World, readonly string[]> = {
 	cli: [],
-	napi: ['tsv_arena'],
-	ffi: ['tsv_arena']
+	napi: ['tsv_binding'],
+	ffi: ['tsv_binding']
 };
 
 /** The band the PGO FFI library's size must sit in, as a multiple of the plain library the same
@@ -750,7 +750,7 @@ const instrumented_records = (world: World): { format: ObjectFormat; records: Se
 		if (show.status !== 0) fail(`llvm-profdata show ${join(raw, f)} failed: ${show.stderr}`);
 		for (const r of parse_profile_show(show.stdout)) {
 			records.add(r.name);
-			const path = demangle_legacy_path(r.name);
+			const path = demangle_path(r.name);
 			if (path !== null) paths_found.add(path);
 		}
 	}

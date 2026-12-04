@@ -11,7 +11,6 @@ use crate::common::{built_tsv, temp_dir, tsv, tsv_in_dir, tsv_stdin};
 
 /// The run's exit code, stdout and stderr, each read as UTF-8.
 /// Test helper; panicking on a signal death or non-UTF-8 output is the desired behavior.
-#[expect(clippy::expect_used)]
 fn outcome(output: &Output) -> (i32, String, String) {
     (
         output.status.code().expect("exited, not signaled"),

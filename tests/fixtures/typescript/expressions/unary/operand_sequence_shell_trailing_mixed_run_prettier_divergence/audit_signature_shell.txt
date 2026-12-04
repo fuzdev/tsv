@@ -1,0 +1,66 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script lang="ts">
+	// A `//` behind the block stays behind it, inside the operator's pair.
+	void (a,
+	b /* c1 */); // d1
+
+	!(a,
+	b /* c2 */);
+	// d2
+
+	async () => {
+		await (a,
+		b /* c3 */); // d3
+	};
+
+	// A comment behind the shell stays behind the run in it.
+	void (
+		(a,
+		b /* c4 */) /* e4 */ // d4
+	);
+</script>
+
+%%PASS=2%%
+<script lang="ts">
+	// A `//` behind the block stays behind it, inside the operator's pair.
+	void ((a, b) /* c1 */); // d1
+
+	!((a, b) /* c2 */);
+	// d2
+
+	async () => {
+		await (a, b) /* c3 */; // d3
+	};
+
+	// A comment behind the shell stays behind the run in it.
+	void (
+		(a, b) /* c4 */ /* e4 */ // d4
+	);
+</script>
+
+%%PASS=3 (fixed point)%%
+<script lang="ts">
+	// A `//` behind the block stays behind it, inside the operator's pair.
+	void ((a, b) /* c1 */); // d1
+
+	!((a, b) /* c2 */);
+	// d2
+
+	async () => {
+		await (a, b); /* c3 */ // d3
+	};
+
+	// A comment behind the shell stays behind the run in it.
+	void (
+		(a, b) /* c4 */ /* e4 */ // d4
+	);
+</script>

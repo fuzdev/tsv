@@ -2,15 +2,15 @@
 
 **Runtime:** node
 
-**Machine:** AMD Ryzen 5 PRO 7530U with Radeon Graphics · linux/x86_64 · node 24.14.1
+**Machine:** AMD Ryzen 5 PRO 7530U with Radeon Graphics · linux/x86_64 · node 26.13.0
 
 **Corpus kind:** conformance — fixtures-only corpus (disjoint from perf; a suite with a validity oracle or harness filtered to what it calls valid), parse groups only; per-tool Coverage lines only (coverage-only run — timed throughput skipped)
 
-**Date:** 2026-11-07T07:38:20.031Z — tsv 0.8.1 (872e4d3a)
+**Date:** 2026-11-29T06:54:34.518Z — tsv 0.8.1 (3d0f2beb)
 
 **Corpus:** 4689 Svelte (1.1 MB), 53323 TypeScript (70.8 MB), 22450 CSS (7.7 MB) — 80462 files, 79.6 MB total
 
-**Native build:** the native tsv rows (N-API, under Node/Bun) measure the N-API addon's profile-guided build, trained on the corpus snapshot's `origin: own` collections — whose overlap with this run’s corpus is not computable here (no snapshot collection in it) (zzz, fuz_app, fuz_blog, fuz_code, fuz_css, docs.fuz.dev, fuz_repos, fuz_template, fuz_ui, fuz_util, mdz, gro, svelte-docinfo, tsv.fuz.dev, ryanatkn.com, earbetter, cosmicplayground). The N-API addon's is the shipped addon's: the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip and import records in process — the training the published addon gets. WASM rows are not profile-guided.
+**Native build:** the native tsv rows (N-API, under Node/Bun) measure the N-API addon's profile-guided build, trained on the corpus snapshot's `origin: own` collections — whose overlap with this run’s corpus is not computable here (no snapshot collection in it) (zzz, fuz_app, fuz_blog, fuz_code, fuz_css, docs.fuz.dev, fuz_repos, fuz_template, fuz_ui, fuz_util, mdz, gro, svelte-docinfo, tsv.fuz.dev, ryanatkn.com, earbetter, cosmicplayground). The N-API addon's is the shipped addon's: the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets. WASM rows are not profile-guided.
 
 **Sources:** ../prettier-plugin-svelte/test (318), ../prettier/tests/format/typescript (591), ../prettier/tests/format/js (756), ../prettier/tests/format/css (139), ../prettier/tests/format/html (82), ../svelte/packages/svelte/tests (4613), benches/js/.cache/wpt_css (22127), benches/js/.cache/test262_files.json (43739), benches/js/.cache/ts_repo_files.json (8097)
 
@@ -20,7 +20,7 @@
 
 **Excluded here:** yuku-parser (N-API) — its native binding faults the host process on this corpus (test262 escaped-identifier fixtures), so it cannot be measured against it. The WASM binding runs the same engine and carries the row; both are measured on the perf corpus.
 
-**Excluded here:** tsv+locations — the default span-only parse plus `loc` reconstructed in JS (`{locations: true}`), a consumer-cost row measured on the perf corpus. The parse it runs is tsv’s, so its coverage is that row’s.
+**Excluded here:** tsv+locations — the default parse with `loc` built in JS as its tape is decoded (the packages’ `{locations: true}`), a consumer-cost row measured on the perf corpus. The parse it runs is tsv’s, so its coverage is that row’s.
 
 **Excluded here:** tsv-wasm+locations — the same consumer-cost row over the WASM binding; its coverage is tsv-wasm’s.
 
@@ -34,11 +34,11 @@
 
 ## parse/typescript
 
-**Coverage:** acorn-typescript 52614/53323 (98%), tsv 53217/53323 (99%), tsv-wasm 53217/53323 (99%), tsv-internal 53217/53323 (99%), tsv-wasm-internal 53217/53323 (99%), oxc-parser 53167/53323 (99%), oxc-parser-wasm 53169/53323 (99%), oxc-parser-raw 53166/53323 (99%), tsc 53247/53323 (99%), yuku-parser-wasm 53169/53323 (99%), swc 52797/53323 (99%)
+**Coverage:** acorn-typescript 52614/53323 (98%), tsv 53219/53323 (99%), tsv-wasm 53219/53323 (99%), tsv-internal 53219/53323 (99%), tsv-wasm-internal 53219/53323 (99%), oxc-parser 53167/53323 (99%), oxc-parser-wasm 53169/53323 (99%), oxc-parser-raw 53166/53323 (99%), tsc 53247/53323 (99%), yuku-parser-wasm 53169/53323 (99%), swc 52797/53323 (99%)
 
 ## parse/css
 
-**Coverage:** svelte/compiler 22243/22450 (99%), tsv 22296/22450 (99%), tsv-wasm 22296/22450 (99%), tsv-internal 22296/22450 (99%), tsv-wasm-internal 22296/22450 (99%), postcss 22362/22450 (99%)
+**Coverage:** svelte/compiler 22243/22450 (99%), tsv 22295/22450 (99%), tsv-wasm 22295/22450 (99%), tsv-internal 22295/22450 (99%), tsv-wasm-internal 22295/22450 (99%), postcss 22362/22450 (99%)
 
 ### parse/svelte by corpus source
 
@@ -52,7 +52,7 @@
 
 | Source | Files | acorn-typescript | tsv | tsv-wasm | tsv-internal | tsv-wasm-internal | oxc-parser | oxc-parser-wasm | oxc-parser-raw | tsc | yuku-parser-wasm | swc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `../prettier/tests/format/typescript` | 591 | 515 (87%) | 581 (98%), 1 at script | 581 (98%), 1 at script | 581 (98%), 1 at script | 581 (98%), 1 at script | 569 (96%) | 570 (96%) | 569 (96%) | 590 (99%) | 581 (98%), 1 at script | 562 (95%), 1 at script |
+| `../prettier/tests/format/typescript` | 591 | 515 (87%) | 583 (98%), 1 at script | 583 (98%), 1 at script | 583 (98%), 1 at script | 583 (98%), 1 at script | 569 (96%) | 570 (96%) | 569 (96%) | 590 (99%) | 581 (98%), 1 at script | 562 (95%), 1 at script |
 | `../prettier/tests/format/js` | 756 | 709 (93%), 34 at script | 740 (97%), 11 at script | 740 (97%), 11 at script | 740 (97%), 11 at script | 740 (97%), 11 at script | 750 (99%), 1 at script | 750 (99%), 1 at script | 750 (99%), 1 at script | 743 (98%) | 751 (99%), 1 at script | 736 (97%), 14 at script |
 | `../svelte/packages/svelte/tests` | 140 | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) |
 | `benches/js/.cache/test262_files.json` | 43739 | 43478 (99%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43725 (99%) | 43725 (99%) | 43725 (99%) | 43677 (99%) | 43705 (99%) | 43425 (99%) |
@@ -64,7 +64,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `../prettier/tests/format/css` | 139 | 118 (84%) | 122 (87%) | 122 (87%) | 122 (87%) | 122 (87%) | 139 (100%) |
 | `../svelte/packages/svelte/tests` | 184 | 184 (100%) | 184 (100%) | 184 (100%) | 184 (100%) | 184 (100%) | 184 (100%) |
-| `benches/js/.cache/wpt_css` | 22127 | 21941 (99%) | 21990 (99%) | 21990 (99%) | 21990 (99%) | 21990 (99%) | 22039 (99%) |
+| `benches/js/.cache/wpt_css` | 22127 | 21941 (99%) | 21989 (99%) | 21989 (99%) | 21989 (99%) | 21989 (99%) | 22039 (99%) |
 
 **The test262 source is tsv-scope-filtered, and it favors tsv.** The cache the `test262` source reads is the expected-positive subset of the tests tsv’s own runner GRADES — `test262 --emit-manifest` (`crates/tsv_debug/src/test262/`) drops the tests outside tsv’s scope before the split, every Annex B `noStrict` positive among them, a grammar tsv declines as a non-browser host and that acorn, oxc, swc, tsc and yuku all parse. So tsv reads 100% on that source by construction, the way tsc does on the tsc corpus and svelte/compiler on the Svelte set, and a rival’s number there is its rate on tsv’s slice, not on test262. The positive/negative split itself is tool-neutral; the graded subset it starts from is not.
 
@@ -72,26 +72,26 @@
 
 | Binary | Size | Gzipped | vs tsv | vs tsv (gz) |
 | --- | ---: | ---: | ---: | ---: |
-| tsv-format-wasm | 2.8 MB | 1.1 MB | 0.9x | 0.9x |
-| tsv-parse-wasm | 1.1 MB | 427.1 KB | 0.3x | 0.4x |
-| tsv-wasm | 3.1 MB | 1.2 MB | — | — |
-| biome (wasm) | 64.1 MB | 16.7 MB | 20.5x | 14.0x |
-| dprint (wasm) | 4.2 MB | 1.2 MB | 1.3x | 1.0x |
+| tsv-format-wasm | 2.9 MB | 1.1 MB | 0.9x | 0.9x |
+| tsv-parse-wasm | 1.1 MB | 435.8 KB | 0.3x | 0.4x |
+| tsv-wasm | 3.2 MB | 1.2 MB | — | — |
+| biome (wasm) | 64.1 MB | 16.7 MB | 20.1x | 13.6x |
+| dprint (wasm) | 4.2 MB | 1.2 MB | 1.3x | 0.9x |
 | oxc-parser (wasm) | 1.5 MB | 481.4 KB | 0.5x | 0.4x |
 | yuku-parser (wasm) | 718.6 KB | 209.4 KB | 0.2x | 0.2x |
 | malva (wasm) | 1.5 MB | 414.0 KB | 0.5x | 0.3x |
 | markup_fmt (wasm) | 2.0 MB | 558.7 KB | 0.6x | 0.5x |
-| tsv (ffi) | 4.8 MB | 2.4 MB | 0.9x | 0.9x |
-| tsv format (ffi) | 3.6 MB | 1.7 MB | 0.7x | 0.7x |
-| tsv parse (ffi) | 1.6 MB | 741.2 KB | 0.3x | 0.3x |
-| tsv (napi) | 5.3 MB | 2.6 MB | — | — |
-| oxc-parser+oxfmt (napi) | 11.3 MB | 4.7 MB | 2.1x | 1.8x |
+| tsv (ffi) | 5.4 MB | 2.6 MB | 1.0x | 1.0x |
+| tsv format (ffi) | 3.8 MB | 1.8 MB | 0.7x | 0.7x |
+| tsv parse (ffi) | 2.0 MB | 920.2 KB | 0.4x | 0.3x |
+| tsv (napi) | 5.4 MB | 2.7 MB | — | — |
+| oxc-parser+oxfmt (napi) | 11.3 MB | 4.7 MB | 2.1x | 1.7x |
 | oxc-parser (napi) | 2.2 MB | 906.0 KB | 0.4x | 0.3x |
 | oxfmt (napi) | 9.1 MB | 3.8 MB | 1.7x | 1.4x |
 | yuku-parser (napi) | 692.2 KB | 287.7 KB | 0.1x | 0.1x |
-| rsvelte-fmt (binary) | 9.1 MB | 3.6 MB | 1.7x | 1.4x |
-| rsvelte compiler (napi) | 17.8 MB | 7.5 MB | 3.3x | 2.9x |
-| swc (napi) | 10.7 MB | 10.3 MB | 2.0x | 3.9x |
+| rsvelte-fmt (binary) | 9.1 MB | 3.6 MB | 1.7x | 1.3x |
+| rsvelte compiler (napi) | 17.8 MB | 7.5 MB | 3.3x | 2.8x |
+| swc (napi) | 10.7 MB | 10.3 MB | 2.0x | 3.8x |
 | svelte + acorn-typescript parsers (js bundle) | 500.5 KB | 124.9 KB | 0.2x | 0.1x |
 | prettier + svelte plugin (js bundle) | 2.2 MB | 567.4 KB | 0.7x | 0.5x |
 | prettier + parsers (js bundle) | 2.2 MB | 567.5 KB | 0.7x | 0.5x |
@@ -100,7 +100,7 @@ _`vs tsv` divides native rows by `tsv (napi)` — the binding this runtime bench
 
 ## Skipped Files
 
-1422 files skipped, 2177 unique file+error combinations — Svelte 0, TypeScript 1199, CSS 223 files.
+1422 files skipped, 2176 unique file+error combinations — Svelte 0, TypeScript 1199, CSS 223 files.
 
 **Per-benchmark skip counts:**
 - parse/typescript: acorn-typescript: 709
@@ -108,16 +108,16 @@ _`vs tsv` divides native rows by `tsv (napi)` — the binding this runtime bench
 - parse/css: svelte/compiler: 207
 - parse/typescript: oxc-parser-raw: 157
 - parse/typescript: oxc-parser: 156
+- parse/css: tsv: 155
+- parse/css: tsv-wasm: 155
+- parse/css: tsv-internal: 155
+- parse/css: tsv-wasm-internal: 155
 - parse/typescript: oxc-parser-wasm: 154
 - parse/typescript: yuku-parser-wasm: 154
-- parse/css: tsv: 154
-- parse/css: tsv-wasm: 154
-- parse/css: tsv-internal: 154
-- parse/css: tsv-wasm-internal: 154
-- parse/typescript: tsv: 106
-- parse/typescript: tsv-wasm: 106
-- parse/typescript: tsv-internal: 106
-- parse/typescript: tsv-wasm-internal: 106
+- parse/typescript: tsv: 104
+- parse/typescript: tsv-wasm: 104
+- parse/typescript: tsv-internal: 104
+- parse/typescript: tsv-wasm-internal: 104
 - parse/css: postcss: 88
 - parse/typescript: tsc: 76
 

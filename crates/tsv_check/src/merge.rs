@@ -476,8 +476,8 @@ fn report_merge_symbol_error_with_base(
     add_dup_errors(&base_decls, code, &symbol_name, &source.decls, out);
 }
 
-/// tsgo `mergeSymbol` (the merge/conflict decision). No member/export recursion at
-/// P1 (globals hold no members — see the module header).
+/// tsgo `mergeSymbol` (the merge/conflict decision). No member/export recursion
+/// (globals hold no members yet — see the module header).
 fn merge_symbol(target: &mut GlobalEntry, source: &MergeSymbol, out: &mut MergeOut) {
     if !target.flags.intersects(excluded_symbol_flags(source.flags)) {
         // No conflict: accumulate flags + declarations.
@@ -648,7 +648,7 @@ fn related_info(decl: &MergeDecl, code: u32, name: Option<&str>) -> Diagnostic {
         // faithful to tsgo's diagnosticMessages).
         category: Category::Message,
         message: message_for(code, name),
-        args: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
+        args: name.map_or_default(|n| vec![n.to_string()]),
         chain: Vec::new(),
         related: Vec::new(),
     }

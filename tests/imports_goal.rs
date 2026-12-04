@@ -1,14 +1,9 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::panic)]
-
 //! `tsv_ts::parse_imports`'s parse goal: the unset goal is the strip's
 //! (`tsv_ts::__private::parse_with_goal_or_fallback` — a module, retried as a script only
 //! if that fails), and `parse_imports_with_goal` names one exactly. The import fixtures
 //! read every input at the unset goal, so they cannot pin a named one.
 
-use std::ops::Range;
-
-use tsv_lang::{Error, ErrorKind};
+use tsv_lang::{Error, ErrorKind, Span};
 use tsv_ts::__private::{WarmStores, parse_imports_into};
 use tsv_ts::{Goal, ImportRecordKind, Imports, parse_imports, parse_imports_with_goal};
 
@@ -68,7 +63,7 @@ fn a_script_await_is_a_name() {
 
 /// What an error says: its kind, its span, whether a goal gate marked it, and its full
 /// text.
-type ErrorFacts = (ErrorKind, Option<Range<usize>>, bool, String);
+type ErrorFacts = (ErrorKind, Option<Span>, bool, String);
 
 /// What a parse-imports call returns, its error projected onto [`ErrorFacts`].
 type Outcome = Result<Imports, ErrorFacts>;

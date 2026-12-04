@@ -23,9 +23,9 @@
 //! `binary.right` is invisible on every paren-free authoring** — which is every authoring
 //! a formatted corpus contains, since tsv's own output normalizes the parens away.
 //!
-//! bug539 was exactly that: one half of `should_inline_logical_expression` reading
-//! `binary.right`. It passed all ~4,300 fixtures and the whole 9,305-file corpus; only a
-//! hand-written paren-nested twin exposed it. This audit is the standing instrument for
+//! The class is real: one half of `should_inline_logical_expression` once read
+//! `binary.right`, passed every fixture and the whole corpus, and only a hand-written
+//! paren-nested twin exposed it. This audit is the standing instrument for
 //! that class — nothing else enumerates the twin.
 //!
 //! ## The mutation (a pure two-character insertion)

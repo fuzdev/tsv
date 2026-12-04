@@ -203,18 +203,18 @@ export function field_encoding(field: AstSchemaField): EncCode | null {
 }
 
 /** Whether a record of the entry may leave the field out, in either dialect. */
-export const field_maskable = (field: AstSchemaField): boolean =>
+const field_maskable = (field: AstSchemaField): boolean =>
 	(field.presence ?? 'always') !== 'always' ||
 	(field.vanilla_acorn !== undefined && field.vanilla_acorn !== 'always');
 
 /** The table identity `ast_schema.ts` keys an entry by. */
-export const entry_identity = (entry: AstSchemaEntry): string =>
+const entry_identity = (entry: AstSchemaEntry): string =>
 	entry.type !== undefined
 		? `${entry.css ? 'css:' : ''}${entry.type}${entry.variant ? `/${entry.variant}` : ''}`
 		: `~${entry.interface}`;
 
 /** FNV-1a, 32 bits, over a string's UTF-8 bytes. */
-export function fnv1a32(text: string): number {
+function fnv1a32(text: string): number {
 	let h = 0x811c9dc5;
 	for (const byte of new TextEncoder().encode(text)) {
 		h ^= byte;
@@ -530,7 +530,7 @@ export function parse_tape_shapes(text: string): TapeShapesFile | { errors: stri
 }
 
 /** The languages a hot-shape list ranks, each over its own documents. */
-export const TAPE_HOT_LANGUAGES = ['typescript', 'svelte', 'css'] as const;
+const TAPE_HOT_LANGUAGES = ['typescript', 'svelte', 'css'] as const;
 
 /** A language a hot-shape list ranks. */
 export type TapeHotLanguage = (typeof TAPE_HOT_LANGUAGES)[number];

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! `export async` must be followed by `function` on the same line, and when it is not, the
 //! error names what IS there — the token after `async`, at that token — the way its
 //! `export declare async` sibling does.

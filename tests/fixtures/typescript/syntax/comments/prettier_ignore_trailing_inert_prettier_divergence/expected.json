@@ -1,0 +1,451 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 512,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a member is not a statement - a directive trailing one is inert",
+			"start": 20,
+			"end": 86
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 107,
+			"end": 125
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 136,
+			"end": 154
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 177,
+			"end": 195
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 204,
+			"end": 222
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 240,
+			"end": 258
+		},
+		{
+			"type": "Line",
+			"value": " between two statements on one line it leads the second, glued, and is inert",
+			"start": 270,
+			"end": 348
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 359,
+			"end": 380
+		},
+		{
+			"type": "Line",
+			"value": " alone on its line with no statement after it, it is inert",
+			"start": 391,
+			"end": 451
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 480,
+			"end": 498
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 511,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 502,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 88,
+					"end": 157,
+					"id": {
+						"type": "Identifier",
+						"start": 94,
+						"end": 95,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 96,
+						"end": 157,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 100,
+								"end": 106,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 100,
+									"end": 101,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 104,
+									"end": 105,
+									"value": 1,
+									"raw": "1"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 107,
+										"end": 125
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 128,
+								"end": 135,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 128,
+									"end": 129,
+									"name": "m"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 129,
+									"end": 135,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 130,
+											"end": 131,
+											"name": "b"
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 133,
+										"end": 135,
+										"body": []
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 136,
+										"end": 154
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a member is not a statement - a directive trailing one is inert",
+							"start": 20,
+							"end": 86
+						}
+					]
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 159,
+					"end": 225,
+					"id": {
+						"type": "Identifier",
+						"start": 164,
+						"end": 165,
+						"name": "B"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 170,
+							"end": 175,
+							"id": {
+								"type": "Identifier",
+								"start": 170,
+								"end": 171,
+								"name": "C"
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 174,
+								"end": 175,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 177,
+									"end": 195
+								}
+							]
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 198,
+							"end": 203,
+							"id": {
+								"type": "Identifier",
+								"start": 198,
+								"end": 199,
+								"name": "D"
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 202,
+								"end": 203,
+								"value": 2,
+								"raw": "2"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 204,
+									"end": 222
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 227,
+					"end": 267,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 233,
+							"end": 238,
+							"id": {
+								"type": "Identifier",
+								"start": 233,
+								"end": 234,
+								"name": "a"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 237,
+								"end": 238,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 240,
+									"end": 258
+								}
+							]
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 261,
+							"end": 266,
+							"id": {
+								"type": "Identifier",
+								"start": 261,
+								"end": 262,
+								"name": "b"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 265,
+								"end": 266,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 350,
+					"end": 357,
+					"expression": {
+						"type": "CallExpression",
+						"start": 350,
+						"end": 356,
+						"callee": {
+							"type": "Identifier",
+							"start": 350,
+							"end": 353,
+							"name": "fn1"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 354,
+								"end": 355,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " between two statements on one line it leads the second, glued, and is inert",
+							"start": 270,
+							"end": 348
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 381,
+					"end": 388,
+					"expression": {
+						"type": "CallExpression",
+						"start": 381,
+						"end": 387,
+						"callee": {
+							"type": "Identifier",
+							"start": 381,
+							"end": 384,
+							"name": "fn2"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 385,
+								"end": 386,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 359,
+							"end": 380
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 453,
+					"end": 501,
+					"id": {
+						"type": "Identifier",
+						"start": 462,
+						"end": 463,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 466,
+						"end": 501,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 470,
+								"end": 477,
+								"expression": {
+									"type": "CallExpression",
+									"start": 470,
+									"end": 476,
+									"callee": {
+										"type": "Identifier",
+										"start": 470,
+										"end": 473,
+										"name": "fn1"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 474,
+											"end": 475,
+											"name": "a"
+										}
+									],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 480,
+										"end": 498
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " alone on its line with no statement after it, it is inert",
+							"start": 391,
+							"end": 451
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

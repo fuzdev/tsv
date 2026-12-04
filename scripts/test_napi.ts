@@ -78,8 +78,10 @@ describe('tsv_napi addon (real N-API JS boundary)', () => {
 		assert.equal(parse_typescript('const x = 1;').type, 'Program');
 	});
 
-	it('parse_internal_typescript returns undefined on success', () => {
-		assert.equal(addon.parse_internal_typescript('const x = 1;'), undefined);
+	it('compiles no bench-only parse_internal_* (the `bench` feature, which no build here passes)', () => {
+		for (const language of ['typescript', 'svelte', 'css'] as const) {
+			assert.equal(addon[`parse_internal_${language}`], undefined, language);
+		}
 	});
 
 	it("a parse failure is RETURNED as {ok: false, error}, its span a wire node's", () => {
@@ -88,7 +90,6 @@ describe('tsv_napi addon (real N-API JS boundary)', () => {
 		// is still the caller's source's
 		const cases: [() => unknown, string, number][] = [
 			[() => addon.parse_tape_typescript('let a;\nconst = ;'), 'let a;\nconst = ;', 13],
-			[() => addon.parse_internal_typescript('let a;\nconst = ;'), 'let a;\nconst = ;', 13],
 			[() => addon.format_typescript('let a;\r\nconst = ;'), 'let a;\r\nconst = ;', 14]
 		];
 		for (const [call, source, start] of cases) {

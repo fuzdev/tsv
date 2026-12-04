@@ -42,13 +42,33 @@ pub enum LayoutMode {
     Embedded,
 }
 
+/// How the operands of an embedded expression's ROOT chain sit once it wraps: one value for
+/// the binary chain and the comma sequence, since what decides both is what the host put
+/// around the expression.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum RootChain {
+    /// A braced value prettier width-wraps — the `{expr}` tag, a braced attribute value,
+    /// `{@html}`. A binary chain takes the continuation indent and a sequence breaks flush
+    /// (`group(join([",", line]))`), both prettier's.
+    #[default]
+    Value,
+    /// A **block head** (`{#if …}`, `{#each …}`), which prettier never width-wraps, so tsv's
+    /// own wrap owes its own geometry: a sequence's operands line up under the head exactly
+    /// as a binary chain's do. See `docs/conformance_prettier_svelte.md` §Svelte: Blocks.
+    BlockHead,
+    /// The inside of parens the host opens onto lines of their own (an `{#each}` key). The
+    /// host's indent is the operands' indent, so either chain breaks flush, as the test of an
+    /// `if (⏎…⏎)` does.
+    OpenedParens,
+}
+
 /// Embedding state for a doc build. This is per-input *state*, not configuration: the host
 /// language (e.g. tsv_svelte) constructs it when invoking an embedded language's printer.
 /// Defaults to a standalone layout.
 ///
 /// ⚠️ **Every field is a build-time field, and the renderer never sees the context.** A
 /// `build_*_doc` call reads [`LayoutMode`], [`Self::jsdoc_cast_cannot_hang`],
-/// [`Self::root_sequence_indents`], [`Self::printer_owns_line`] and
+/// [`Self::root_chain`], [`Self::printer_owns_line`] and
 /// [`Self::value_end_takes_no_comment`]; the doc it returns renders later, measured against
 /// the print width from the column the render is handed. (Same reason a build-time
 /// `current_column()` is always 0: build-time width state is disconnected from the render
@@ -61,7 +81,6 @@ pub enum LayoutMode {
 /// on the embedding entry points — folding one in here would force a lifetime
 /// onto every `EmbedContext` holder.
 #[derive(Debug, Clone, Copy)]
-#[expect(clippy::struct_excessive_bools)] // independent build-time axes, each read at its own seam
 pub struct EmbedContext {
     /// How the doc builder should treat the outer doc — see [`LayoutMode`].
     pub mode: LayoutMode,
@@ -80,20 +99,12 @@ pub struct EmbedContext {
     /// block form — leave this `false` and keep the authoring. See
     /// `docs/conformance_prettier_svelte.md` §Svelte: Own-line JSDoc cast at a braced head.
     pub jsdoc_cast_cannot_hang: bool,
-    /// Whether a comma **sequence** at this expression's ROOT indents its wrapped operands
-    /// instead of breaking them flush — the sequence's counterpart to the ContinuationIndent
-    /// a root binary chain takes from [`LayoutMode::Embedded`]. The third build-time field
-    /// (with `mode` and `jsdoc_cast_cannot_hang`), read once at the TS expression root
-    /// (`build_root_expression_doc`); a nested sequence keeps its parent-keyed layout.
-    ///
-    /// Set by `tsv_svelte` for the **block head** alone (`{#if …}` / `{#each …}` and the
-    /// `{#each}` key), the one braced head prettier never width-wraps — so tsv's own
-    /// wrap owes its own geometry, and the operands line up under the head exactly as a
-    /// binary chain's do. Every braced head prettier DOES wrap — the `{expr}` tag, a
-    /// braced attribute value, `{@html}` — leaves this `false` and keeps prettier's flush
-    /// `group(join([",", line]))`. See `docs/conformance_prettier_svelte.md` §Svelte:
-    /// Blocks.
-    pub root_sequence_indents: bool,
+    /// Where the wrapped operands of a binary chain or a comma sequence at this expression's
+    /// ROOT sit — see [`RootChain`]. The third build-time field (with `mode` and
+    /// `jsdoc_cast_cannot_hang`), read once at the TS expression root
+    /// (`build_root_expression_doc`), and only under [`LayoutMode::Embedded`]; a nested chain
+    /// keeps its parent-keyed layout.
+    pub root_chain: RootChain,
     /// Whether **this printer owns the whole output line** — whether a break after this doc
     /// is still its own. True for a standalone document and for a Svelte `<script>` body;
     /// false for every Svelte TEMPLATE island, where the text past the closing `}` is the
@@ -118,21 +129,23 @@ pub struct EmbedContext {
     /// escaped comment is a fixed point, reparses, and is printed exactly once, so no gate in
     /// `check` sees it.
     pub printer_owns_line: bool,
-    /// Whether the host's grammar **rejects a comment at this value's END** — `false`
-    /// everywhere but Svelte's `{#each}` head with no `as` binding, whose parser reads its
+    /// Whether the host **takes no comment at this value's END** — `false` everywhere but two
+    /// Svelte positions. An `{#each}` head with no `as` binding, whose parser reads its
     /// `}` / `,` right behind the value and fails on a comment in between
     /// (`{#each a /* c */}` and `{#each a /* c */, i}` are syntax errors;
-    /// `{#each a || (b /* c */)}` is not). The fifth build-time field.
+    /// `{#each a || (b /* c */)}` is not). And an `{#each}` key that hugs its parens, where a
+    /// `//` behind the value reads back as the comment that opens them. The fifth build-time
+    /// field.
     ///
     /// Its reader is the binary chain's last operand (`tsv_ts`'s `build_chain_end_operand`):
     /// the outermost grouping pair the author wrote around it is KEPT when a comment sits
     /// before its `)`, even where the pair is redundant. Stripped, the comment could end the
-    /// value — inline, or flushed there as a deferred run — and the output would not parse;
-    /// kept, the pair is the one place the comment can stand. The host builds a value under
-    /// it only when the ordinary build ends on a comment, so a run the value flushes inside
-    /// itself (a list's comma, a broken call's closer) strips as ever. Everywhere else a
-    /// host takes the comment the value ends on (a `//` ends the island's line before its
-    /// closer, `DocNode::EmbedEnd`), so the pair strips as in a `<script>`.
+    /// value — inline, or flushed there as a deferred run — and the output would not parse, or
+    /// not read back as itself; kept, the pair is the one place the comment can stand. The host
+    /// builds a value under it only when the ordinary build ends on a comment, so a run the
+    /// value flushes inside itself (a list's comma, a broken call's closer) strips as ever.
+    /// Everywhere else a host takes the comment the value ends on (a `//` ends the island's line
+    /// before its closer, `DocNode::EmbedEnd`), so the pair strips as in a `<script>`.
     pub value_end_takes_no_comment: bool,
 }
 
@@ -141,7 +154,7 @@ impl Default for EmbedContext {
         Self {
             mode: LayoutMode::Standalone,
             jsdoc_cast_cannot_hang: false,
-            root_sequence_indents: false,
+            root_chain: RootChain::Value,
             printer_owns_line: false,
             value_end_takes_no_comment: false,
         }

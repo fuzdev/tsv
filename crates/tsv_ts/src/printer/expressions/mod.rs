@@ -2,19 +2,19 @@
 //
 // This module coordinates expression printing and delegates to specialized submodules:
 // - literals.rs: Literals, identifiers, regex, spread, normalize helper
-// - functions.rs: Arrow functions and function expressions
+// - functions/: Arrow functions and function expressions
 // - blocks.rs: Block statements (reusable utility)
 // - patterns.rs: All destructuring patterns (object, array, assignment, rest)
 // - objects.rs: Object expressions and property handling
 // - arrays.rs: Array expressions
-// - operators.rs: Unary, binary, and update expressions
+// - operators/: Unary, binary, and update expressions
 // - assignment.rs: Assignment layout engine (declarators, properties, returns)
 // - conditional.rs: Ternary/conditional expressions
 // - template_literal.rs: Template literals (both regular and tagged)
 // - ../calls/: Call, new, and member-chain expressions
 //
 // This module handles:
-// - Expression dispatch (print_expression, build_expression_doc)
+// - Expression dispatch (build_root_expression_doc, build_expression_doc)
 
 mod arrays;
 pub(in crate::printer) mod assignment;
@@ -45,9 +45,9 @@ use crate::printer::{
     ParenContext, PatternContext, Printer, SecondTypeArgs, chain, class_expr_has_decorators,
 };
 use smallvec::{SmallVec, smallvec};
-use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
+use tsv_lang::{RootChain, Span};
 
 /// One level of a commented non-null run ([`Printer::build_commented_non_null_operand_doc`]):
 /// the level's expression, its non-null, and its stripped-paren leading run.
@@ -171,7 +171,7 @@ impl<'a> Printer<'a> {
             // every other span-identity name reaches that function and its own two-sided assert.
             debug_assert!(
                 !id.name_span()
-                    .extract(self.source)
+                    .text(self.source)
                     .bytes()
                     .any(tsv_lang::printing::is_width_relevant),
                 "`IdentName::plain_ascii` disagrees with the name's own bytes"
@@ -200,11 +200,12 @@ impl<'a> Printer<'a> {
     /// The single position where the host's `LayoutMode` decides binary chain style: an
     /// Embedded root binary takes ContinuationIndent — the template `{…}` value indents
     /// continuation lines one level past the first operand (prettier reaches the same
-    /// shape through its svelte expression-root wrapper). Every NESTED binary inside the
-    /// expression formats exactly as it would in a `<script>` — the parent position keys
-    /// the style (assignment layouts flush, call args and array elements indent),
-    /// mirroring prettier's parent-keyed `shouldNotIndent` chain (`print/binaryish.js`) — which
-    /// is what keeps TS formatting context-free below the root. A Standalone-mode root
+    /// shape through its svelte expression-root wrapper) — unless the host opens parens
+    /// around it (`RootChain::OpenedParens`), whose indent the chain sits flush in. Every
+    /// NESTED binary inside the expression formats exactly as it would in a `<script>` — the
+    /// parent position keys the style (assignment layouts flush, call args and array elements
+    /// indent), mirroring prettier's parent-keyed `shouldNotIndent` chain (`print/binaryish.js`)
+    /// — which is what keeps TS formatting context-free below the root. A Standalone-mode root
     /// (`{@const}`'s init, inheriting the host document's mode) takes the ordinary
     /// dispatch, where the host's assignment-value mark answers FLAT: that layout owns the
     /// indent, and a continuation indent would stack on top.
@@ -212,10 +213,7 @@ impl<'a> Printer<'a> {
     /// Also where the embed's other build-time field lands: a host that cannot hang a
     /// leading cast (`EmbedContext::jsdoc_cast_cannot_hang` — a Svelte braced head) has
     /// the root's left-spine cast marked here, before any doc is built, so its
-    /// comment→`(` break reflows in every authoring (`build_comment_bound_pair_lead_doc`). Both
-    /// root
-    /// entries — this doc builder and `print_expression`'s string path — pass through
-    /// here, so the flag cannot behave differently per entry.
+    /// comment→`(` break reflows in every authoring (`build_comment_bound_pair_lead_doc`).
     ///
     /// The root NAMES the style rather than leaning on that default, for one reason: it
     /// must override the assignment-value mark a host may have set on the same expression
@@ -227,6 +225,11 @@ impl<'a> Printer<'a> {
         if !self.embed.is_embedded() {
             return self.build_expression_doc(expr);
         }
+        // Parens the host opens own the indent, so the root chain sits flush in them as the
+        // test of an `if (⏎…⏎)` does.
+        if self.embed.root_chain == RootChain::OpenedParens {
+            return self.build_flat_chain_expression_doc(expr);
+        }
         if let ExpressionKind::BinaryExpression(binary) = &expr.kind {
             // The owned-comment obligation `build_flat_chain_expression_doc` states, on the
             // other style: reaching past `build_expression_doc` means discharging it here.
@@ -237,12 +240,12 @@ impl<'a> Printer<'a> {
         // same shape of chain: prettier's svelte expression-root wrapper reaches the
         // continuation indent through the binaryish parent rule, which a sequence's
         // `group(join([",", line]))` never consults — so prettier breaks `{(a,⏎b)}` flush
-        // and tsv matches it at every head prettier width-wraps. The one head it does not
-        // wrap at all — a block head — asks for the indent explicitly
-        // (`EmbedContext::root_sequence_indents`), since there tsv's wrap is its own and
+        // and tsv matches it at every head prettier width-wraps. The one head it never
+        // width-wraps — a block head — asks for the indent explicitly
+        // (`RootChain::BlockHead`), since there tsv's wrap is its own and
         // owes its own geometry rather than a shape inherited from a position prettier
         // answered.
-        if self.embed.root_sequence_indents
+        if self.embed.root_chain == RootChain::BlockHead
             && let ExpressionKind::SequenceExpression(seq) = &expr.kind
         {
             // `build_sequence_doc` is not `build_expression_doc`, so the owned leading
@@ -900,10 +903,13 @@ impl<'a> Printer<'a> {
                 // STRUCTURE: it puts each continuation directly in the outer group, so a
                 // break forced there breaks every operand, where the default's sub-group
                 // lets the continuation re-evaluate and stay flat.
-                // TODO: fold into `Printer::build_binary_chain_doc` — the group-structure
-                // difference this builder keeps no longer shows in any output the suites
-                // reach; the `(expr)!` caller (`build_expression_doc_with_indent_on_break`)
-                // has not been measured.
+                // TODO: fold into `Printer::build_binary_chain_doc`. A comment-free chain
+                // prints the same through either, here and in the `(expr)!` caller
+                // (`build_expression_doc_with_indent_on_break`); what is left is the
+                // commented chain, whose group this builder closes before the chain hoists
+                // a stripped shell's leading run, so an own-line block there
+                // (`f((/* c */⏎a || b) && c)`) joins the chain's line where the shared
+                // builder keeps the break.
                 self.build_binary_chain_doc_indented(binary, expr.span)
             }
             ExpressionKind::ConditionalExpression(cond) => {
@@ -1653,7 +1659,7 @@ impl<'a> Printer<'a> {
     /// list asks for, and an optional chain the author sealed keeps its pair
     /// ([`instantiation_operand_is_sealed_chain`]): bare, the list and whatever follows it
     /// join the chain.
-    pub(crate) fn instantiation_operand_context(
+    fn instantiation_operand_context(
         &self,
         inst_expr: &crate::ast::TSInstantiationExpression,
         span: Span,
@@ -2221,27 +2227,9 @@ impl<'a> Printer<'a> {
         operands: &mut DocBuf,
         operators: &mut OperatorBuf,
     ) {
-        // Down the left side while it flattens (`flattenable_left`, shared with
-        // `collect_binary_chain_with_spans`), without recursing — the walk order
-        // `collect_binary_chain_with_spans` states; otherwise the left operand is built with
+        // Down the left side while it flattens; otherwise the left operand is built with
         // parens if needed.
-        let mut spine: SmallVec<[&BinaryExpression; 8]> = smallvec![expr];
-        let mut node = expr;
-        // Whether a link above has walked the chain's region, which covers every link
-        // below it ([`Self::mark_relational_chain_region`]).
-        let mut chain_region_walked = false;
-        loop {
-            self.mark_dividend_tail(node);
-            self.withhold_clarity_pairs_behind_region_close(node);
-            if !chain_region_walked {
-                chain_region_walked = self.mark_relational_chain_region(node);
-            }
-            let Some(left_binary) = self.flattenable_left(node) else {
-                break;
-            };
-            spine.push(left_binary);
-            node = left_binary;
-        }
+        let (spine, node) = self.binary_left_spine(expr);
         operands.push(self.build_binary_operand_doc(
             self.view.expr(node.left),
             node.operator,

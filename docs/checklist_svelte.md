@@ -150,6 +150,7 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
 - Typed destructured context binding (`{#each items as { a }: { a: number }}`, `{#each pairs as [n]: [number]}`) — the annotation attaches to the pattern; the wire `end` widens past it, matching Svelte's `read_pattern` (`loc.end` follows the widened `end`, where Svelte's stays at the bracket). See [conformance_svelte.md](./conformance_svelte.md)
 - Each without `as` (`{#each items}`, `{#each items, i}`, `{#each items, i (key)}`) — index/key are valid without a context binding; all route through the same index/key parser as the `as` form
 - Each whose head holds an `as` but no binding (`{#each items as A satisfies B}`, lang="ts") — Svelte unwinds a head assertion only when the expression's **outermost** node is a `TSAsExpression`, so a run ending on `satisfies` keeps the whole run as the iterable and the block is binding-less. A later `satisfies` cancels an earlier `as` the same way (`{#each items as A[] as item satisfies B}` — `item` is a type). Routes through the no-`as` index/key tail, so the two spellings of "no binding" produce one shape. See `blocks/each/type_assertion_satisfies_no_binding/`
+- A head expression that goes on past an assertion (`{#each xs as A[] ?? [] as item}`, `{#each n as number / 2 as item}`, `{#each c ? xs as A[] : [] as item}`, lang="ts") — Svelte reads the head as one expression and the binding is the `as` that ENDS it, so the `??` continues the iterable (`(xs as A[]) ?? []`) and an `as` between a conditional's `?` and `:` is always TypeScript's; with no `as` ending it the block is binding-less (`{#each xs as A[] ?? []}`). See `blocks/each/type_assertion_operator_tail/`
 - An `as` nested inside the head expression is TypeScript's, not the separator (lang="ts") — the separator is read only at the head's own level, so a parameter list (`{#each (x = y as A) => {} as item}`) and a function or class body (`{#each function () { return y as A; } as item}`, a class field's computed key and initializer, a static block) keep their assertion. See `blocks/each/type_assertion_arrow_param_default/`, `blocks/each/type_assertion_body/`
 - A head ending on a parenthesized operand (`{#each a || (b as A) as item}`, lang="ts") ends at its `)`, where Svelte's unwind stops one character early and prettier-plugin-svelte then drops the paren — a cataloged divergence. See `blocks/each/ts_head_paren_tail_svelte_prettier_divergence/`
 - Nested each blocks
@@ -508,7 +509,11 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
 ### svelte:options
 
 - `runes={true}` / `runes={false}`
-- `namespace="svg"` / `namespace="mathml"`
+- `namespace="svg"` / `namespace="mathml"`; the SVG and MathML namespace URIs, which Svelte maps
+  to `svg` / `mathml` (`svelte_options_namespace_uri_svg`, `_uri_mathml`, `_uri_expression`)
+- An option value written as one literal — `namespace={'svg'}`, `css="{'injected'}"` — reads as
+  the literal's value, as Svelte's `get_static_value` does (`svelte_options_namespace_expression`,
+  `svelte_options_css_expression`)
 - `customElement` option (string)
 - `customElement` option (object)
 - `css="injected"`
@@ -522,6 +527,26 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
   slot rather than becoming a fragment node, so it has no nested form at all. See
   `svelte/special_elements/svelte_options_root_only/` and the `input_invalid_*` cases
   beside each sibling's fixture
+- Value checks, each a parse error as in Svelte's `read_options` (the `input_invalid_*`
+  cases beside `svelte_options`, `svelte_options_flags`, `svelte_options_namespace` and
+  `svelte_options_custom_element`):
+  - only `Attribute`s (a directive, spread or `{@attach}` is
+    `svelte_options_invalid_attribute`), each a known option (`svelte_options_unknown_attribute`;
+    `tag` is `svelte_options_deprecated_tag`)
+  - `runes` / `immutable` / `accessors` / `preserveWhitespace` a static boolean; `namespace`
+    `html` / `mathml` / `svg` or a namespace URI; `css` only `injected`
+    (`svelte_options_invalid_attribute_value`)
+  - `customElement`: its first value part a text tag name, an object literal of plain
+    identifier-keyed members, or `null` (`svelte_options_invalid_customelement`); a tag name
+    lowercase-first and hyphenated over the HTML spec's `PCENChar`s, an empty one passing
+    (`_invalid_tagname`, `_reserved_tagname`); `props` and `shadow` statically shaped
+    (`_invalid_customelement_props`, `_invalid_customelement_shadow`). Only the first value
+    part is read: `customElement="{null}x"` sets nothing
+    (`svelte_options_custom_element_first_part`)
+  - A repeated `props` name keeps its first position and takes its last entry; `__proto__`
+    sets no key (`svelte_options_custom_element_props_repeated`)
+  - A duplicate attribute is not checked here — Svelte's `attribute_duplicate`, deferred on
+    every element alike
 
 ### slot
 

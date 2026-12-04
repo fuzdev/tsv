@@ -30,11 +30,10 @@
 //! their own delimiter, so they need no tag and reach the tracker as ordinary text,
 //! i.e. only ever as a swallow's *victim*. What arms the check is a text node
 //! carrying the WHOLE comment, built by
-//! [`crate::doc::arena::DocArena::line_comment_source_span`] or
-//! `line_comment_text_pooled`. A printer that spells a comment as
-//! `text("//") + <content>` presents no such node and is invisible here — which is
-//! why every line-comment emitter in `tsv_ts` and `tsv_svelte` uses the one-node
-//! form. Spelling, not intent, is what decides whether an emitter is guarded.
+//! [`crate::doc::arena::DocArena::line_comment_source_span`]. A printer that spells a
+//! comment as `text("//") + <content>` presents no such node and is invisible here —
+//! which is why every line-comment emitter in `tsv_ts` and `tsv_svelte` uses the
+//! one-node form. Spelling, not intent, is what decides whether an emitter is guarded.
 //!
 //! Two seams stay out of scope, both in the victim direction only. Content written
 //! straight to the output buffer (the Svelte hoisted-section `<!-- -->` path) never

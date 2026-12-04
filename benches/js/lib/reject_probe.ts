@@ -263,6 +263,9 @@ export interface RejectProbeTarget {
 	parse_with_locations(source: string, language: Language, goal?: ParseGoal): unknown;
 	parse_internal(source: string, language: Language, goal?: ParseGoal): void;
 	format(source: string, language: Language): string;
+	/** `false` for a build that compiles no `parse_internal_*` (the shipped N-API addon),
+	 * whose `parse_internal` is then no row's and is not probed. */
+	readonly has_parse_internal?: boolean;
 }
 
 /**
@@ -317,7 +320,7 @@ export function assert_binding_reports_rejection(
 					() => impl.parse_with_locations(source, language, goal)
 				]);
 			}
-			if (probed('parse_internal', 'parse')) {
+			if (impl.has_parse_internal !== false && probed('parse_internal', 'parse')) {
 				operations.push([
 					`parse_internal[${at}]`,
 					() => impl.parse_internal(source, language, goal)

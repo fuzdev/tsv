@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Where a value wraps around a run whose operators the author left **glued**
 //! (`1px+2px`, `fn(a)-webkit-x`, `100%-var(…)`, `1px+-(2px)`), and that every form it
 //! wraps to is a fixed point.
@@ -116,14 +113,14 @@ fn a_function_in_a_glued_run_breaks_inside_its_own_parens() {
         "a space after the operator",
         &format!("a {{ width: calc(100%- var(--{name}) * 2); }}\n"),
         &format!(
-            "a {{\n\twidth: calc(\n\t\t100%-\n\t\t\tvar(\n\t\t\t\t--{name}\n\t\t\t)\n\t\t\t* 2\n\t);\n}}\n"
+            "a {{\n\twidth: calc(\n\t\t100%-\n\t\t\tvar(\n\t\t\t\t--{name}\n\t\t\t) *\n\t\t\t2\n\t);\n}}\n"
         ),
     );
     assert_converges(
         "every operator glued",
         &format!("a {{ width: calc(100%-var(--{name})*2+1px); }}\n"),
         &format!(
-            "a {{\n\twidth: calc(\n\t\t100%-var(\n\t\t\t\t--{name}\n\t\t\t)\n\t\t\t* 2+1px\n\t);\n}}\n"
+            "a {{\n\twidth: calc(\n\t\t100%-var(\n\t\t\t\t--{name}\n\t\t\t) *\n\t\t\t2+1px\n\t);\n}}\n"
         ),
     );
     // Two groups in one run: the one that has to break is the one that does.

@@ -701,6 +701,8 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 		// the inert re-include is warned of, where a plain excluded directory is pruned quietly
 		assert.equal(stack.classify_dir('build', false), 'prune_warn');
 		assert.match(stack.shadow_warning('build', undefined), /re-include under it/);
+		// `loose_root` is `string | null` optional: `null` names no root, as `undefined` does
+		assert.equal(stack.shadow_warning('build', null), stack.shadow_warning('build', undefined));
 		assert.equal(stack.classify_dir('src', false), 'descend');
 		assert.equal(stack.should_format_file('src/app.ts'), true);
 		assert.equal(stack.should_format_file('ignored.ts'), false);
@@ -841,7 +843,6 @@ describe(`raw engine parse failure (tsv_wasm.js): ${pkg_dir}`, () => {
 		const calls: Array<() => any> = [];
 		if (has_parse) {
 			calls.push(() => raw.parse_tape_typescript(source));
-			calls.push(() => raw.parse_internal_typescript(source));
 		}
 		if (has_format) calls.push(() => raw.format_typescript(source));
 		for (const call of calls) {
@@ -863,8 +864,12 @@ describe(`raw engine parse failure (tsv_wasm.js): ${pkg_dir}`, () => {
 		// export emits the JSON wire
 		if (has_parse) {
 			assert.ok(raw.parse_tape_typescript('x;') instanceof Uint32Array);
-			assert.equal(raw.parse_internal_typescript('x;'), undefined);
-			for (const gone of ['parse_typescript', 'parse_typescript_json']) {
+			// nor does a published build compile the bench-only `parse_internal_*`
+			for (const gone of [
+				'parse_typescript',
+				'parse_typescript_json',
+				'parse_internal_typescript'
+			]) {
 				assert.equal(raw[gone], undefined, gone);
 			}
 		}
@@ -1154,6 +1159,16 @@ describe(`browser entry (browser.js): ${pkg_dir}`, () => {
 		browser = await import(`../${pkg_dir}/browser.js`);
 		browser_parse = has_parse ? await import(`../${pkg_dir}/parse_browser.js`) : browser;
 		browser_all = { ...browser, ...browser_parse };
+	});
+
+	// a parse-only consumer initializes through the path it parses from: the lazy `./parse`
+	// entry re-exports the root's lifecycle — the same bindings, so one ready flag
+	it('the lazy ./parse entry carries the root lifecycle', { skip: !has_parse }, () => {
+		for (const name of ['init', 'init_sync', 'reinstantiate']) {
+			assert.equal(typeof browser_parse[name], 'function', name);
+			assert.strictEqual(browser_parse[name], browser[name], name);
+		}
+		assert.equal(browser_parse.wasm_module, undefined);
 	});
 
 	// the lazy entry builds its own facade over the guarded engine functions, and writes
@@ -1581,7 +1596,9 @@ report.parse = await import(${JSON.stringify(`${pkg_name}/parse`)}).then(
 	(mod) => ({
 		names: Object.keys(mod).sort(),
 		// the subpath shares the root's instance: no init of its own, and a parse works
-		works: mod.parse_typescript('const x = 1;').ast.type
+		works: mod.parse_typescript('const x = 1;').ast.type,
+		// its lifecycle is the root's own bindings, re-exported, not a second copy
+		same_lifecycle: ['init', 'init_sync', 'reinstantiate'].every((name) => mod[name] === main[name])
 	}),
 	(error) => error.code
 );
@@ -1650,21 +1667,27 @@ console.log(JSON.stringify(report));
 		);
 	});
 
-	// The parse family by its subpath: exactly the family and the helper, initialized by the
-	// import (the Node condition), and the same names in every package that parses.
-	it('the ./parse subpath exposes exactly the parse family, initialized', () => {
+	// The parse family by its subpath: exactly the family, the helper and the root's lifecycle
+	// (so a parse-only consumer initializes from the path it parses from — the root's own
+	// bindings), initialized by the import (the Node condition), and the same names in every
+	// package that parses.
+	it('the ./parse subpath exposes exactly the parse family and the lifecycle, initialized', () => {
 		assert.deepEqual(
 			report?.parse,
 			has_parse
 				? {
 						names: [
 							'create_locator',
+							'init',
+							'init_sync',
 							'parse_css',
 							'parse_svelte',
 							'parse_typescript',
-							'reconstruct_locations'
+							'reconstruct_locations',
+							'reinstantiate'
 						],
-						works: 'Program'
+						works: 'Program',
+						same_lifecycle: true
 					}
 				: 'ERR_PACKAGE_PATH_NOT_EXPORTED'
 		);
@@ -3054,6 +3077,38 @@ try {
 		}
 	});
 
+	// An engine that fails to load on the main thread is an error, exit 2 — never the
+	// uncaught throw's 1, which `--check` reads as would-change. Staged as a copy of the
+	// package whose `.wasm` is not a module, so `./index.js`'s compile throws.
+	it('an engine that fails to load is an error, exit 2', () => {
+		const pkg_copy = mkdtempSync(join(tmpdir(), 'tsv-torn-wasm-'));
+		try {
+			cpSync(fileURLToPath(new URL(`../${pkg_dir}`, import.meta.url)), pkg_copy, {
+				recursive: true
+			});
+			writeFileSync(join(pkg_copy, 'tsv_wasm_bg.wasm'), 'not a wasm module');
+			const result = spawnSync(
+				process.execPath,
+				[
+					join(pkg_copy, 'cli.js'),
+					'format',
+					'--check',
+					'--content',
+					'const  x=1',
+					'--parser',
+					'ts'
+				],
+				{ encoding: 'utf-8' }
+			);
+			assert.equal(result.status, 2, result.stderr);
+			assert.equal(result.stdout, '');
+			assert.match(result.stderr, /^Error: \S/);
+			assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
+		} finally {
+			rmSync(pkg_copy, { recursive: true, force: true });
+		}
+	});
+
 	/** The logical CPU count both bins size `--jobs` by — Rust's `available_parallelism`, the
 	 * affinity mask capped by the cgroup CPU quota in whole cores, floored at one. Node's
 	 * `availableParallelism()` is libuv's count, which applies the same quota (measured on
@@ -3097,7 +3152,7 @@ try {
 				new URL('../crates/tsv_cli/src/cli/stack.rs', import.meta.url),
 				'utf-8'
 			);
-			const rust_match = /pub const MAX_WORKERS_PER_LOGICAL_CPU: usize = (\d+);/.exec(rust);
+			const rust_match = /^const MAX_WORKERS_PER_LOGICAL_CPU: usize = (\d+);/m.exec(rust);
 			assert.ok(
 				rust_match,
 				'could not read MAX_WORKERS_PER_LOGICAL_CPU out of cli/stack.rs — did it get renamed?'

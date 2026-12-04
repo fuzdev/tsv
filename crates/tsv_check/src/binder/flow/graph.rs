@@ -39,7 +39,7 @@ pub struct FlowReduceLabel {
 /// single antecedent's raw id (0 = none); a label's slot is a **1-based
 /// pool-run index** (0 = the label collapsed / was never finalized). The pool
 /// stores length-prefixed runs (`[len, edge0, edge1, …]`); the entry edge is
-/// appended first and order is preserved (load-bearing for P3), never sorted.
+/// appended first and order is preserved (load-bearing for the checker's CFA), never sorted.
 pub struct FlowGraph {
     pub(super) flags: Vec<FlowFlags>,
     /// Kind-discriminated by `flags`: a `NodeId` (raw, 1-based) | payload index

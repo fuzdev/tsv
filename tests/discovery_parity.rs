@@ -24,7 +24,6 @@
 //! discovered.
 
 // Test harness: unwrap/panic on setup failure is the desired behavior.
-#![expect(clippy::unwrap_used, clippy::panic)]
 
 use serde_json::Value;
 use std::fs;

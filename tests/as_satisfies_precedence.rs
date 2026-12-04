@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Precedence of TypeScript `as` / `satisfies` relative to the binary operators.
 //!
 //! `as` and `satisfies` bind at **relational** precedence — tsc's
@@ -85,8 +82,7 @@ fn sig(n: &Value) -> String {
         "TSUnionType" => n
             .get("types")
             .and_then(Value::as_array)
-            .map(|a| a.iter().map(sig).collect::<Vec<_>>().join("|"))
-            .unwrap_or_default(),
+            .map_or_default(|a| a.iter().map(sig).collect::<Vec<_>>().join("|")),
         other => other.to_string(),
     }
 }

@@ -81,6 +81,9 @@
 	fn(lead, (a: { b: C; d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE }): { x: X } => {
 		g(a);
 	});
+
+	// control: a chain whose callback hug is refused breaks at its members
+	this.c.d(x).then(function ({ aaaaaaa, bbb }: {}): Promise<{ ccccccccccccccccccccccccccccc: string; ddd: number }> {});
 </script>
 
 <!-- a template expression -->

@@ -43,7 +43,7 @@ export interface CanonicalBundle {
  * row identities the site's capability table keys on (tsv.fuz.dev
  * `benchmark_sizes.ts` `SIZE_CAPABILITY_BY_LABEL`) — rename there in the same change.
  */
-export const CANONICAL_BUNDLES = {
+const CANONICAL_BUNDLES = {
 	parse: { label: 'svelte + acorn-typescript parsers (js bundle)', entry: 'canonical_parse' },
 	format: { label: 'prettier + svelte plugin (js bundle)', entry: 'canonical_format' },
 	all: { label: 'prettier + parsers (js bundle)', entry: 'canonical_all' }

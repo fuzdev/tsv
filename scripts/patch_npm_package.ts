@@ -42,9 +42,9 @@
  * `tsv_wasm.js` (every `export function format_*` / `strip_*` / `parse_imports_*`, and a
  * `parse_<lang>` per raw `parse_tape_<lang>`, which the facade decodes), so adding a language to
  * `lang_bindings!` flows through the entries with no changes here. The engine-only exports
- * (`ENGINE_ONLY_PREFIXES`: the bench's `parse_internal_*`, the tape's `parse_tape_*`) are not
- * published. Its TYPES do not flow through — the published declarations are the facade's
- * hand-written `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a
+ * (`ENGINE_ONLY_PREFIXES`: the tape's `parse_tape_*`) are not published, and the bench-only
+ * `parse_internal_*` (`tsv_wasm`'s `bench` feature) must not be compiled in at all. Its TYPES
+ * do not flow through — the published declarations are the facade's hand-written `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a
  * declaration added there. This script fails the build when one is missing (the declaration check
  * alongside the export validations), because the omission is otherwise silent all the way to a
  * consumer. The facade's option and error types are re-exported by the names those files declare
@@ -149,11 +149,12 @@ const strip_dts = 'facade_strip.d.ts';
 const api_imports_file = 'api_imports.js';
 const imports_dts = 'facade_imports.d.ts';
 /**
- * The raw exports no published entry names: `parse_internal_*` (bench-only — it parses and
- * hands JS nothing) and `parse_tape_*` (the binary parse wire, engine plumbing the facade's
- * `parse_<lang>` decodes). Both still ship in the raw glue; neither is a facade name.
+ * The raw exports no published entry names: `parse_tape_*` (the binary parse wire, engine
+ * plumbing the facade's `parse_<lang>` decodes). They ship in the raw glue; none is a facade
+ * name. The bench-only `parse_internal_*` is not among them: a published build never compiles
+ * it (`tsv_wasm`'s `bench` feature), and the patch refuses a glue that exports it.
  */
-export const ENGINE_ONLY_PREFIXES: ReadonlyArray<string> = ['parse_internal_', 'parse_tape_'];
+export const ENGINE_ONLY_PREFIXES: ReadonlyArray<string> = ['parse_tape_'];
 
 /** A facade declaration file as an import specifier (`.js`, as `dts_module` explains). */
 const dts_specifier = (file: string): string => file.replace(/\.d\.ts$/, '.js');
@@ -264,6 +265,16 @@ export async function run_patch_npm_package(
 	}
 	if (!has_parse_exports && has_parse) {
 		print_error(`FAIL: ${variant} variant contains parse_tape_* exports — stale build dir?`);
+		return 1;
+	}
+	// the bench's `parse_internal_*` is no package's: a build that has it passed the bench
+	// feature, which only the bench's own `deno` / `nodejs` builds do
+	const bench_only = fns.filter((name) => name.startsWith('parse_internal_'));
+	if (bench_only.length) {
+		print_error(
+			`FAIL: generated ${main_js} exports the bench-only ${bench_only.join(', ')} — ` +
+				`built with \`--features bench\`?`
+		);
 		return 1;
 	}
 	// no raw export of the parse family is published: the facade's `parse_<lang>` decodes the
@@ -393,7 +404,7 @@ export async function run_patch_npm_package(
 				return (
 					`new FinalizationRegistry(({ ptr, gen }) => {\n` +
 					`    // patched by patch_npm_package.ts: a pointer stamped with an older\n` +
-					`    // instance generation belongs to a discarded instance — freeing it into\n` +
+					`    // instance generation belongs to a discarded instance - freeing it into\n` +
 					`    // the current one would corrupt its allocator, so leak it instead\n` +
 					`    if (gen === __tsv_instance_generation) wasm.${free_fn}(ptr, 1);\n` +
 					`})`
@@ -412,7 +423,7 @@ export async function run_patch_npm_package(
 					`free() {\n` +
 					`${indent}const ptr = this.__destroy_into_raw();\n` +
 					`${indent}// patched by patch_npm_package.ts: a handle from a discarded instance is\n` +
-					`${indent}// already gone — freeing its pointer into the live one would corrupt the\n` +
+					`${indent}// already gone - freeing its pointer into the live one would corrupt the\n` +
 					`${indent}// allocator, so this is a no-op for it\n` +
 					`${indent}if (this.__tsv_gen === __tsv_instance_generation) wasm.${free_fn}(ptr, 0);\n`
 				);
@@ -426,7 +437,7 @@ export async function run_patch_npm_package(
 				return (
 					`${indent}${load}\n` +
 					`${indent}// patched by patch_npm_package.ts: an overlapping init (a second init, or\n` +
-					`${indent}// an initSync during the await) may have initialized the module meanwhile —\n` +
+					`${indent}// an initSync during the await) may have initialized the module meanwhile;\n` +
 					`${indent}// keep that instance, since replacing it would orphan every handle minted\n` +
 					`${indent}// against it\n` +
 					`${indent}if (wasm !== undefined) return wasm;`
@@ -442,12 +453,12 @@ let __tsv_instance_generation = 0;
  * minted under: a handle that outlived a \`reinstantiate()\` points into a
  * discarded linear memory, and calling into the live one with it would read
  * unrelated bytes as the object. Throws instead. (\`free()\` on such a handle is
- * a no-op rather than a throw — a finalizer or a cleanup path must not fail.)
+ * a no-op rather than a throw - a finalizer or a cleanup path must not fail.)
  */
 function __tsv_live(handle) {
     if (handle.__tsv_gen !== __tsv_instance_generation) {
         throw new Error(
-            'this handle belongs to a WASM instance that reinstantiate() discarded — rebuild it'
+            'this handle belongs to a WASM instance that reinstantiate() discarded \\u2014 rebuild it'
         );
     }
     return handle;
@@ -455,12 +466,12 @@ function __tsv_live(handle) {
 
 /**
  * Discard the current WASM instance and synchronously initialize a fresh one
- * from the already-compiled module — the recovery for a poisoning trap (a stack
+ * from the already-compiled module - the recovery for a poisoning trap (a stack
  * overflow leaves \`__stack_pointer\` where the deep call left it, so every later
  * call throws \`memory access out of bounds\`). Reuses the compiled
  * \`WebAssembly.Module\`, so this never recompiles. Throws if the module was
  * never initialized. Objects backed by the old instance (e.g. \`IgnoreStack\`)
- * are invalidated — rebuild them after: every method on a stale one throws, and
+ * are invalidated - rebuild them after: every method on a stale one throws, and
  * \`free()\` on it is a safe no-op.
  */
 export function reinstantiate() {
@@ -700,7 +711,7 @@ export function reinstantiate() {
 	reinstantiate${[...root_fns.map((f) => `,\n\t${f} as _${f}`), ...classes.map((c) => `,\n\t${c}`)].join('')}
 } from './${main_js}';
 ${facade_imports}
-// the compiled module and the lifecycle pair, initialized at import by \`${node_init_file}\` — the
+// the compiled module and the lifecycle pair, initialized at import by \`${node_init_file}\` - the
 // module the \`./parse\` entry imports too, so the two share one instance
 export { init, init_sync, wasm_module } from './${node_init_file}';
 ${
@@ -715,35 +726,44 @@ import { default as _init, initSync } from './${main_js}';
 
 /** The compiled WASM module backing this package's exports. Pass it to a worker
  * (\`workerData\`/\`postMessage\`) and initialize there via \`${pkg_name}/worker\`'s
- * \`init_sync({module})\` — no worker recompiles, and compiled code is shared. */
+ * \`init_sync({module})\` - no worker recompiles, and compiled code is shared. */
 export const wasm_module = new WebAssembly.Module(
 	readFileSync(new URL('./${wasm_file}', import.meta.url))
 );
 initSync({ module: wasm_module });
 
-// The lifecycle pair the lazy entries export too — already initialized above, so both
+// The lifecycle pair the lazy entries export too - already initialized above, so both
 // are no-ops here. Declared rather than re-exported under an alias, so each carries its
 // export name (the glue's own are \`__wbg_init\` and \`initSync\`).
-/** Initialize the WASM module — done at import on this entry, so a no-op. */
+/** Initialize the WASM module - done at import on this entry, so a no-op. */
 export async function init(...args) {
 	await _init(...args);
 }
-/** Synchronously initialize the WASM module — done at import on this entry, so a no-op. */
+/** Synchronously initialize the WASM module - done at import on this entry, so a no-op. */
 export function init_sync(...args) {
 	initSync(...args);
 }
 `;
+	// The lifecycle the root exports, on the `./parse` entry too — the same bindings, re-exported
+	// from the module that owns them — so a parse-only consumer initializes (and recovers) through
+	// the path it parses from. `wasm_module` stays the Node root's: `parse.d.ts` serves both
+	// conditions, and the browser one compiles nothing to export.
+	const parse_lifecycle = (init_module: string): string =>
+		`// the lifecycle the root exports too, the same bindings, so a parse-only consumer imports\n` +
+		`// \`init\` / \`init_sync\` / \`reinstantiate\` from the path it parses from\n` +
+		`export { init, init_sync } from './${init_module}';\n` +
+		`export { reinstantiate } from './${main_js}';\n`;
 	const parse_js = `// The \`${pkg_name}/parse\` entry under Node and Bun: the parse family, \`parse_<lang>\` decoding
 // the engine's tape. Importing it compiles and initializes the module (\`${node_init_file}\`,
 // the instance the root entry shares).
 import './${node_init_file}';
 ${parse_imports}
-${parse_facade((raw) => raw)}${locations_reexport}`;
+${parse_facade((raw) => raw)}${locations_reexport}${parse_lifecycle(node_init_file)}`;
 	const parse_browser_js = `// The \`${pkg_name}/parse\` entry everywhere but Node and Bun: the parse family behind the
 // not-initialized guard the root's \`init()\` lifts (\`${lazy_file}\`, the flag both share).
 ${parse_imports}import { _guarded } from './${lazy_file}';
 
-${parse_facade((raw) => `_guarded(${raw})`)}${locations_reexport}`;
+${parse_facade((raw) => `_guarded(${raw})`)}${locations_reexport}${parse_lifecycle(lazy_file)}`;
 	/** The modules the split adds beside the two root entries. */
 	const split_modules: Array<[string, string]> = [];
 
@@ -766,20 +786,20 @@ ${[...fns.map((f) => `\t${f} as _${f},`), ...classes.map((c) => `\t${c},`)].join
 ${facade_imports}
 /** The compiled WASM module backing this package's exports. Pass it to a worker
  * (\`workerData\`/\`postMessage\`) and initialize there via \`${pkg_name}/worker\`'s
- * \`init_sync({module})\` — no worker recompiles, and compiled code is shared. */
+ * \`init_sync({module})\` - no worker recompiles, and compiled code is shared. */
 const wasm_module = new WebAssembly.Module(
 	readFileSync(new URL('./${wasm_file}', import.meta.url))
 );
 initSync({ module: wasm_module });
 
-// The lifecycle pair the lazy entries export too — already initialized above, so both
+// The lifecycle pair the lazy entries export too - already initialized above, so both
 // are no-ops here. Declared rather than re-exported under an alias, so each carries its
 // export name (the glue's own are \`__wbg_init\` and \`initSync\`).
-/** Initialize the WASM module — done at import on this entry, so a no-op. */
+/** Initialize the WASM module - done at import on this entry, so a no-op. */
 export async function init(...args) {
 	await _init(...args);
 }
-/** Synchronously initialize the WASM module — done at import on this entry, so a no-op. */
+/** Synchronously initialize the WASM module - done at import on this entry, so a no-op. */
 export function init_sync(...args) {
 	initSync(...args);
 }
@@ -819,7 +839,7 @@ ${locations_reexport}`;
 	initSync,
 ${[...fns, ...classes].map((f) => `\t${f} as _${f},`).join('\n')}
 } from './${main_js}';
-${facade_imports}// the trap-recovery hook re-exports as-is — it guards itself (throws until initialized)
+${facade_imports}// the trap-recovery hook re-exports as-is - it guards itself (throws until initialized)
 export { reinstantiate } from './${main_js}';
 ${
 	// the reconstruction helper is pure JS — re-export directly, no init guard
@@ -946,7 +966,7 @@ export function init_sync(...args) {
 			? `import { ${[...(classes.length ? ['_check'] : []), ...(root_fns.length ? ['_guarded'] : [])].join(', ')} } from './${lazy_file}';\n`
 			: ''
 	}
-// the trap-recovery hook re-exports as-is — it guards itself (throws until initialized)
+// the trap-recovery hook re-exports as-is - it guards itself (throws until initialized)
 export { reinstantiate } from './${main_js}';
 // the lifecycle pair, whose ready flag the \`./parse\` entry's guard reads too
 export { init, init_sync } from './${lazy_file}';
@@ -993,7 +1013,7 @@ ${classes
 	const worker_js = `// The \`${pkg_name}/worker\` entry: the same lazy-init exports as the browser
 // entry, under the name a worker reaches for. Initialize once per worker with
 // \`init_sync({module})\`, passing the \`wasm_module\` the main thread exports from
-// \`${pkg_name}\` — that shares compiled code across isolates instead of
+// \`${pkg_name}\` - that shares compiled code across isolates instead of
 // recompiling per worker. In a browser Web Worker, \`await init()\` works too.
 export * from './browser.js';
 `;
@@ -1026,21 +1046,10 @@ export * from './browser.js';
 		names.length
 			? `export ${type_only ? 'type ' : ''}{ ${names.join(', ')} } from './${from}';\n`
 			: '';
-	// the `./parse` entry's declarations: the parse family, its AST, option and result types,
-	// the reconstruction helper, and the error types a failed result carries — on that entry
-	// alone (the `@fuzdev/tsv-parse-wasm` root re-exports it whole)
-	const parse_entry_dts = `export type * from './tsv_ast.js';\n${locations_reexport}${named_reexport(api_parse_types, dts_specifier(parse_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(parse_fns, dts_specifier(parse_dts), false)}`;
-	// `@fuzdev/tsv-parse-wasm`'s root carries the `./parse` entry whole, types included
-	const parse_entry_reexport = variant === 'parse' ? `export * from './${parse_file}';\n` : '';
-	// Everything all three entries share. `wasm_module` is deliberately NOT here:
-	// only `index.js` compiles at import and exports it, so declaring it for the
-	// browser and `./worker` entries would name an export that does not exist —
-	// under a bundler that is a build error TypeScript said was fine, which is a
-	// worse failure than a nullable type. Hence one `.d.ts` per entry, and the
-	// per-condition `types` in `exports` that lets each be reached.
-	const shared_dts = `${parse_entry_reexport}${named_reexport(api_types, dts_specifier(format_dts), true)}${named_reexport(api_strip_types, dts_specifier(strip_dts), true)}${named_reexport(api_imports_types, dts_specifier(imports_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(format_fns, dts_specifier(format_dts), false)}${named_reexport(strip_fns, dts_specifier(strip_dts), false)}${named_reexport(imports_fns, dts_specifier(imports_dts), false)}${
-		classes.length ? `export { ${classes.join(', ')} } from '${dts_module}';\n` : ''
-	}${init_doc}
+	// The lifecycle every entry declares — the root's, the browser and `./worker` entries', and the
+	// `./parse` entry's, whose two conditions re-export the root's bindings. `wasm_module` is not
+	// part of it (only the Node root compiles one; see `index_dts`).
+	const lifecycle_dts = `${init_doc}
 export declare function init(module_or_path?: {
 	module_or_path: RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 }): Promise<void>;
@@ -1066,6 +1075,21 @@ export declare function init_sync(module: {
  */
 export declare function reinstantiate(): void;
 `;
+	// the `./parse` entry's declarations: the parse family, its AST, option and result types,
+	// the reconstruction helper, and the error types a failed result carries — on that entry
+	// alone (the `@fuzdev/tsv-parse-wasm` root re-exports it whole) — and the lifecycle
+	const parse_entry_dts = `export type * from './tsv_ast.js';\n${locations_reexport}${named_reexport(api_parse_types, dts_specifier(parse_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(parse_fns, dts_specifier(parse_dts), false)}${lifecycle_dts}`;
+	// `@fuzdev/tsv-parse-wasm`'s root carries the `./parse` entry whole, types included
+	const parse_entry_reexport = variant === 'parse' ? `export * from './${parse_file}';\n` : '';
+	// Everything all three entries share. `wasm_module` is deliberately NOT here:
+	// only `index.js` compiles at import and exports it, so declaring it for the
+	// browser and `./worker` entries would name an export that does not exist —
+	// under a bundler that is a build error TypeScript said was fine, which is a
+	// worse failure than a nullable type. Hence one `.d.ts` per entry, and the
+	// per-condition `types` in `exports` that lets each be reached.
+	const shared_dts = `${parse_entry_reexport}${named_reexport(api_types, dts_specifier(format_dts), true)}${named_reexport(api_strip_types, dts_specifier(strip_dts), true)}${named_reexport(api_imports_types, dts_specifier(imports_dts), true)}${named_reexport(error_types, dts_specifier('facade_error.d.ts'), true)}${named_reexport(format_fns, dts_specifier(format_dts), false)}${named_reexport(strip_fns, dts_specifier(strip_dts), false)}${named_reexport(imports_fns, dts_specifier(imports_dts), false)}${
+		classes.length ? `export { ${classes.join(', ')} } from '${dts_module}';\n` : ''
+	}${lifecycle_dts}`;
 
 	const index_dts = `${shared_dts}/**
  * The compiled WASM module backing this package's exports, for handing to a

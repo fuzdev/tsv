@@ -5,7 +5,7 @@
  * The corpus tools build tsv's native engines with `--profile corpus` (release + `panic =
  * "unwind"`) precisely so a panic in our code is CAUGHT and reported instead of
  * killing the run: the N-API addon throws it as an `Error` whose message is `panic: …`
- * (`tsv_arena::format_panic`), and the `tsv_debug` loc wire's client the same. That
+ * (`tsv_binding::format_panic`), and the `tsv_debug` loc wire's client the same. That
  * convenience has a trap attached — the SHIPPED artifacts are built the other way
  * (`release`, `panic = "abort"`), so the same input aborts the host process. The WASM
  * bundles are built that way too, so their panic reaches the host as a trap, a

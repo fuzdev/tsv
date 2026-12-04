@@ -2,6 +2,7 @@ use std::borrow::Cow;
 
 use super::{CssParser, is_boolean_operator};
 use crate::ast::CssText;
+use crate::escapes::ends_in_hex_terminator;
 use crate::lexer::TokenKind;
 use crate::url::trim_url_raw;
 use crate::whitespace::{Comments, Edge, holds_boundary_member, spell_run};
@@ -273,7 +274,9 @@ pub(super) fn parse_raw_prelude_content(
             // Both halves of "the buffer already ends in whitespace" — see
             // `ends_in_verbatim_run`, which a value run leaves set and `trailing_spaces`
             // cannot show.
-            let has_trailing_space = trailing_spaces > 0 || ends_in_verbatim_run;
+            let has_trailing_space = trailing_spaces > 0
+                || ends_in_verbatim_run
+                || (is_comment && ends_in_hex_terminator(&prelude));
 
             if (pads_comment || pads_boolean_operator) && !has_trailing_space {
                 prelude.push(' ');

@@ -16,6 +16,7 @@
 # tests/fixtures, sorted; a `#` starts a comment.
 
 css/declarations/escaped_whitespace_property_name_prettier_divergence/output_prettier.svelte  # canonical-accepts
+css/selectors/escaped_hex_descendant_prettier_divergence/output_prettier.svelte
 css/selectors/pseudo_args_escaped_whitespace_long_prettier_divergence/output_prettier.svelte
 css/values/escaped_whitespace_break_long_prettier_divergence/output_prettier.svelte  # canonical-accepts
 css/values/escaped_whitespace_prettier_divergence/output_prettier.svelte  # canonical-accepts
@@ -35,6 +36,7 @@ svelte/expressions/division_after_function_parens_prettier_divergence/output_pre
 svelte/expressions/regex_led_tag_prettier_divergence/output_prettier.svelte
 svelte/script/static_attribute_value_both_quotes_prettier_divergence/output_prettier.svelte
 svelte/special_elements/svelte_element_this_double_quote_prettier_divergence/output_prettier.svelte
+svelte/special_elements/svelte_element_this_entity_quote_prettier_divergence/output_prettier.svelte
 svelte/syntax/comments/expr_trailing_indented_content_prettier_divergence/output_prettier.svelte
 svelte/syntax/comments/expr_trailing_line_prettier_divergence/output_prettier.svelte
 svelte/syntax/comments/expr_trailing_multiline_prettier_divergence/output_prettier.svelte

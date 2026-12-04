@@ -20,6 +20,11 @@ authoring is `prettier_variant_inline`: prettier keeps it as it is, over the wid
 See [conformance_prettier_css.md §CSS: Values](../../../../../docs/conformance_prettier_css.md#css-values)
 ("Grid value wrap").
 
+A math operator after a function keeps the grid's own gap too (`unformatted_ours_function_slash`):
+prettier's grid arm answers every top-level gap before its operator arm, so the `/` after
+`minmax(…)` wraps with the next row like any other member rather than staying on the function's
+line.
+
 ## Related
 
 - [grid_template_tracks_multirow](../grid_template_tracks_multirow/) — the row read on an authored

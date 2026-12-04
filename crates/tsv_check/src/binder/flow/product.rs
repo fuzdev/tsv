@@ -138,7 +138,7 @@ fn flow_node_label(g: &FlowGraph, id: FlowNodeId, node_spans: &[Span], source: &
         // read the switch text + clause range through the payload, never subject().
         let data = g.switch_clause_data(id);
         let span = node_spans[data.switch.index()];
-        let text = span.extract(source);
+        let text = span.text(source);
         let text = text.split('\n').next().unwrap_or(text);
         let text = match text.char_indices().nth(24) {
             Some((idx, _)) => &text[..idx],
@@ -155,7 +155,7 @@ fn flow_node_label(g: &FlowGraph, id: FlowNodeId, node_spans: &[Span], source: &
     }
     if let Some(node) = g.subject(id) {
         let span = node_spans[node.index()];
-        let text = span.extract(source);
+        let text = span.text(source);
         let text = text.split('\n').next().unwrap_or(text);
         // Truncate on a char boundary (byte-slicing `&text[..32]` panics when a
         // multibyte char straddles byte 32).

@@ -41,7 +41,7 @@ Three parsers, each returning the AST its canonical parser returns: `parse_svelt
 
 AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included.
 
-The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types, under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name:
+The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name (the WASM entries also re-export `init` / `init_sync` / `reinstantiate` there, which the native `@fuzdev/tsv` has no use for):
 
 ```typescript
 import {parse_svelte} from '@fuzdev/tsv-parse-wasm/parse';

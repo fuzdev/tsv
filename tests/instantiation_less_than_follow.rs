@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A `<` after a would-be type-argument close refuses the list on every line.
 //!
 //! tsc's `canFollowTypeArgumentsInExpression` turns `<`, `>`, `+` and `-` away before it
@@ -590,7 +587,7 @@ fn a_three_close_reads_as_a_shift() {
 /// asserts the source and the printed text both read as.
 fn tree(node: &Value) -> String {
     let kind = node.get("type").and_then(Value::as_str).unwrap_or("?");
-    let child = |key: &str| node.get(key).map(tree).unwrap_or_default();
+    let child = |key: &str| node.get(key).map_or_default(tree);
     let operator = || node.get("operator").and_then(Value::as_str).unwrap_or("?");
     match kind {
         "Identifier" => node
@@ -618,8 +615,7 @@ fn tree(node: &Value) -> String {
             let params = node
                 .pointer("/typeArguments/params")
                 .and_then(Value::as_array)
-                .map(|params| params.iter().map(tree).collect::<Vec<_>>().join(", "))
-                .unwrap_or_default();
+                .map_or_default(|params| params.iter().map(tree).collect::<Vec<_>>().join(", "));
             format!("{}<{params}>", child("expression"))
         }
         other => other.to_owned(),

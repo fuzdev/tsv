@@ -1,0 +1,122 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 230,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 221,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 106,
+							"end": 111,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 115,
+							"end": 120,
+							"property": "d",
+							"value": "e"
+						},
+						{
+							"type": "Declaration",
+							"start": 124,
+							"end": 130,
+							"property": "fg",
+							"value": "h"
+						},
+						{
+							"type": "Declaration",
+							"start": 134,
+							"end": 141,
+							"property": "--i",
+							"value": "j"
+						},
+						{
+							"type": "Declaration",
+							"start": 203,
+							"end": 208,
+							"property": "k",
+							"value": "l"
+						},
+						{
+							"type": "Declaration",
+							"start": 212,
+							"end": 217,
+							"property": "m",
+							"value": "n"
+						}
+					]
+				},
+				"start": 9,
+				"end": 221
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a C1 control (U+0085 here) is not whitespace, so it is a character of the property ",
+				"start": 15,
+				"end": 103
+			},
+			{
+				"type": "CSSComment",
+				"value": " the first and the last of them, U+0080 and U+009F ",
+				"start": 145,
+				"end": 200
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 222,
+			"styles": "\n\ta {\n\t\t/* a C1 control (U+0085 here) is not whitespace, so it is a character of the property */\n\t\tb: c;\n\t\td: e;\n\t\tfg: h;\n\t\t--i: j;\n\t\t/* the first and the last of them, U+0080 and U+009F */\n\t\tk: l;\n\t\tm: n;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 231,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

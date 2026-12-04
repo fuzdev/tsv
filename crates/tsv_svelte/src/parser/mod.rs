@@ -14,6 +14,7 @@ mod block;
 mod element;
 mod expression_tag;
 mod fragment;
+mod options;
 mod parser_impl;
 mod script;
 mod style;
@@ -109,13 +110,16 @@ impl<'a> SvelteParser<'a> {
                 match script.context {
                     ScriptContext::Module => {
                         if module.is_some() {
-                            return Err(self.error_duplicate("module script"));
+                            return Err(
+                                self.error_duplicate_at("module script", script.span.start_usize())
+                            );
                         }
                         module = Some(script);
                     }
                     ScriptContext::Default => {
                         if instance.is_some() {
-                            return Err(self.error_duplicate("instance script"));
+                            return Err(self
+                                .error_duplicate_at("instance script", script.span.start_usize()));
                         }
                         instance = Some(script);
                     }
@@ -129,7 +133,7 @@ impl<'a> SvelteParser<'a> {
                 last_end = style.span.end_usize();
 
                 if css.is_some() {
-                    return Err(self.error_duplicate("style tag"));
+                    return Err(self.error_duplicate_at("style tag", style.span.start_usize()));
                 }
                 css = Some(style);
             } else {
@@ -265,6 +269,10 @@ impl<'a> SvelteParser<'a> {
             self.parse_closing_tag("svelte:options")?
         };
 
+        // The values Svelte's `read_options` rejects at parse — the wire writer reads only
+        // values this admits.
+        self.check_svelte_options(attributes)?;
+
         Ok(SvelteOptions {
             attributes,
             span: Span {
@@ -297,7 +305,7 @@ pub(crate) fn subslice_offset(outer: &str, inner: &str) -> usize {
 /// lowercase name (e.g. `b"script"`), matched as a full token: the byte after it must
 /// be whitespace or `>`, so `</scripts>` never matches.
 ///
-/// A raw byte scan — like Svelte's `read_until(regex_closing_script_tag)` it matches the
+/// A raw byte scan — like Svelte's `read_until_regex(regex_closing_script_tag)` it matches the
 /// first *textual* `</tag…>` regardless of string/comment context, so a literal
 /// `"</script>"` in the body closes the block for both parsers (the shared, documented
 /// raw-text limitation).

@@ -1,0 +1,37 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 60,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": {
+		"start": 0,
+		"end": 59,
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 16,
+				"end": 56,
+				"name": "namespace",
+				"value": {
+					"type": "ExpressionTag",
+					"start": 26,
+					"end": 56,
+					"expression": {
+						"type": "Literal",
+						"start": 27,
+						"end": 55,
+						"value": "http://www.w3.org/2000/svg",
+						"raw": "'http://www.w3.org/2000/svg'"
+					}
+				}
+			}
+		],
+		"namespace": "svg"
+	},
+	"comments": []
+}

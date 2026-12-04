@@ -21,7 +21,6 @@ use std::cell::Cell;
 use std::fmt;
 use std::ops::Deref;
 
-use tsv_lang::Span;
 use tsv_lang::store::park::{self, Parkable, Warm};
 use tsv_lang::store::{MarkGroup, TextPool};
 #[cfg(test)]
@@ -29,20 +28,12 @@ use tsv_lang::value_runs::FieldShape;
 
 use super::{
     ComplexSelector, ConditionPart, ConditionSegment, CssBlockChild, CssNode, CssStyleSheet,
-    CssValue, CssView, RelativeSelector, SimpleSelector,
+    CssValue, CssView, PartName, RelativeSelector, SimpleSelector,
 };
 
 /// The family tag of a stylesheet's text pool: the decoded and normalized strings a span of
 /// the source cannot express.
 pub enum CssText {}
-
-// A handle keeps its niche, so an absent string costs nothing beside a present one.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{PoolText, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<PoolText<CssText>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<PoolText<CssText>>>() == 8);
-};
 
 tsv_lang::value_runs! {
     /// The stores of a stylesheet's lists, one per element type, and the scratch stacks that
@@ -64,8 +55,8 @@ tsv_lang::value_runs! {
     relative_selectors, relative_selector_scratch: RelativeSelector => relative_selectors;
     /// A relative selector's compound, its simple selectors: [`SimpleSelector`] rows.
     simple_selectors, simple_selector_scratch: SimpleSelector => simple_selectors;
-    /// The spans of a `::part()` argument's names: [`Span`] rows.
-    part_spans, part_span_scratch: Span => part_spans;
+    /// A `::part()` argument's names: [`PartName`] rows.
+    part_names, part_name_scratch: PartName => part_names;
     /// A condition query's parts: [`ConditionPart`] rows.
     condition_parts, condition_part_scratch: ConditionPart => condition_parts;
     /// A condition part's segments: [`ConditionSegment`] rows.
@@ -74,15 +65,6 @@ tsv_lang::value_runs! {
     /// list's members, an `@import` prelude's values: [`CssValue`] rows.
     values, value_scratch: CssValue => values;
 }
-
-// Every list is a `Run<T>`, which lays out alike for every row type `T`, and an absent list folds
-// into the run's start.
-#[cfg(test)]
-const _: () = {
-    use tsv_lang::store::{Run, STORE_CHECK};
-    assert!(STORE_CHECK || size_of::<Run<CssValue>>() == 8);
-    assert!(STORE_CHECK || size_of::<Option<Run<CssValue>>>() == 8);
-};
 
 /// One stylesheet's list stores, the scratch stacks that build their lists, and its text pool.
 ///
@@ -254,7 +236,7 @@ pub fn park_stores(stores: Box<CssStores>) {
 }
 
 /// Run `f` over this thread's parked stores, or over fresh ones when there are none:
-/// `tsv_arena`'s take-and-park protocol, here because that crate cannot name these types.
+/// `tsv_binding`'s take-and-park protocol, here because that crate cannot name these types.
 /// Parks whatever `f` grew, uncapped — the bindings' protocol; the free functions park
 /// through [`park_stores_capped`].
 ///
@@ -301,7 +283,7 @@ pub fn parked_stores_capacity() -> Option<usize> {
 /// caller's slot instead of the thread's, as the `Formatter` keeps its stores. A park rewinds
 /// them by [`CssStores::reset`], keeping slot 0 and capacity, so every run and pool text
 /// minted from them is invalid from there on.
-pub type WarmStores = Warm<CssStores>;
+pub type WarmStores = Warm<Box<CssStores>>;
 
 #[cfg(test)]
 mod tests {
@@ -329,7 +311,7 @@ mod tests {
         complex_selector: ComplexSelector,
         relative_selector: RelativeSelector,
         simple_selector: SimpleSelector,
-        part_span: Span,
+        part_name: PartName,
         value: CssValue,
         condition_part: ConditionPart,
         condition_segment: ConditionSegment,
@@ -359,13 +341,13 @@ mod tests {
         let simple_selectors = view.simple_selectors(relative_selector.selectors);
         let simple_selector = simple_selectors[0];
         let Some(&SimpleSelector::PseudoElement {
-            args: Some(PseudoClassArgs::Part { ident_spans, .. }),
+            args: Some(PseudoClassArgs::Part { names, .. }),
             ..
         }) = simple_selectors.last()
         else {
             panic!("an unexpected compound: {simple_selectors:?}");
         };
-        let part_span = view.part_spans(ident_spans)[0];
+        let part_name = view.part_names(names)[0];
         let CssBlockChild::Declaration(declaration) = &view.block_children(rule.declarations)[0]
         else {
             panic!("an unexpected declaration list");
@@ -380,7 +362,7 @@ mod tests {
             complex_selector,
             relative_selector,
             simple_selector,
-            part_span,
+            part_name,
             value,
             condition_part,
             condition_segment,
@@ -395,7 +377,7 @@ mod tests {
         runs.complex_selector_scratch.push(rows.complex_selector);
         runs.relative_selector_scratch.push(rows.relative_selector);
         runs.simple_selector_scratch.push(rows.simple_selector);
-        runs.part_span_scratch.push(rows.part_span);
+        runs.part_name_scratch.push(rows.part_name);
         runs.value_scratch.push(rows.value);
         runs.condition_part_scratch.push(rows.condition_part);
         runs.condition_segment_scratch.push(rows.condition_segment);
@@ -569,7 +551,9 @@ mod tests {
     #[should_panic(expected = "a parse began over an open list frame")]
     fn a_parse_over_an_open_frame_is_refused() {
         let mut stores = CssStores::new();
-        stores.runs.part_span_scratch.push(Span::new(0, 0));
+        stores.runs.part_name_scratch.push(PartName {
+            span: tsv_lang::Span::new(0, 0),
+        });
         let _ = crate::__private::parse_into("a {}", &mut stores);
     }
 

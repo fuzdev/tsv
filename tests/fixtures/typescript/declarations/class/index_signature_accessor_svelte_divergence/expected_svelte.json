@@ -1,0 +1,97 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 75,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 74,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 65,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 20,
+					"end": 64,
+					"id": {
+						"type": "Identifier",
+						"start": 26,
+						"end": 27,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 28,
+						"end": 64,
+						"body": [
+							{
+								"type": "TSIndexSignature",
+								"start": 32,
+								"end": 61,
+								"accessor": true,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 42,
+										"end": 51,
+										"name": "x",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 43,
+											"end": 51,
+											"typeAnnotation": {
+												"type": "TSStringKeyword",
+												"start": 45,
+												"end": 51
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 52,
+									"end": 60,
+									"typeAnnotation": {
+										"type": "TSStringKeyword",
+										"start": 54,
+										"end": 60
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

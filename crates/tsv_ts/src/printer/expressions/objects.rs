@@ -69,11 +69,7 @@ impl LiteralRole {
 
     /// [`Self::printed_end`] for an object property: [`ast::ObjectProperty::value_end`],
     /// with the value read in this role.
-    pub(in crate::printer) fn property_printed_end(
-        self,
-        view: AstView<'_>,
-        prop: &ast::ObjectProperty,
-    ) -> u32 {
+    fn property_printed_end(self, view: AstView<'_>, prop: &ast::ObjectProperty) -> u32 {
         match prop {
             ast::ObjectProperty::Property(p) => self.printed_end(view, view.expr(p.value)),
             ast::ObjectProperty::SpreadElement(_) => prop.value_end(view),
@@ -173,7 +169,7 @@ impl<'a> Printer<'a> {
                             && !self.comment_in_property_key_colon_gap(obj, c.span)
                             && self.block_comment_owns_its_line(
                                 c,
-                                property_spans.iter().any(|s| s.start >= c.span.end),
+                                property_spans.last().is_some_and(|s| s.start >= c.span.end),
                             )
                     }),
             }
@@ -1174,7 +1170,7 @@ impl<'a> Printer<'a> {
         if !is_valid_js_identifier(content) {
             return false;
         }
-        let raw = lit.span.extract(self.source);
+        let raw = lit.span.text(self.source);
         // Strip the surrounding quotes; compare the raw inner text to the
         // decoded value. Equal ⇒ no escapes ⇒ safe to unquote.
         raw.len() >= 2 && raw[1..raw.len() - 1] == *content
@@ -1197,7 +1193,7 @@ impl<'a> Printer<'a> {
             // source slice (`string_key_unquotes` requires a valid identifier, so
             // there are no escapes) — emit that inner span verbatim, no allocation.
             let inner = Span::new(lit.span.start + 1, lit.span.end - 1);
-            debug_assert_eq!(inner.extract(self.source), content);
+            debug_assert_eq!(inner.text(self.source), content);
             d.source_span(inner, self.source)
         } else {
             self.build_string_literal_doc(lit)
@@ -1256,7 +1252,7 @@ impl<'a> Printer<'a> {
 
     /// Find the position of `:` after a position (for finding colon in property)
     /// Skips over comments to avoid matching colons inside them.
-    pub(in crate::printer) fn find_colon_after(&self, start: u32) -> u32 {
+    fn find_colon_after(&self, start: u32) -> u32 {
         find_char_skipping_comments(
             self.source.as_bytes(),
             start as usize,

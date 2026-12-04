@@ -1,0 +1,740 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 826,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 53,
+				"data": " a call key: the pair is kept around the `//` "
+			},
+			{
+				"type": "Text",
+				"start": 53,
+				"end": 54,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 54,
+				"end": 132,
+				"expression": {
+					"type": "Identifier",
+					"start": 61,
+					"end": 66,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 116,
+							"end": 118,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 118,
+							"end": 124,
+							"expression": {
+								"type": "Identifier",
+								"start": 119,
+								"end": 123,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 124,
+							"end": 125,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 70,
+					"end": 74
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 76,
+					"end": 114,
+					"callee": {
+						"type": "Identifier",
+						"start": 76,
+						"end": 78,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 81,
+							"end": 112,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 82,
+									"end": 83,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "LogicalExpression",
+								"start": 90,
+								"end": 112,
+								"left": {
+									"type": "Identifier",
+									"start": 90,
+									"end": 91,
+									"name": "a"
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 102,
+									"end": 103,
+									"name": "b",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 104,
+											"end": 108
+										}
+									]
+								}
+							}
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 132,
+				"end": 134,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 134,
+				"end": 166,
+				"data": " under a prefix operator "
+			},
+			{
+				"type": "Text",
+				"start": 166,
+				"end": 167,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 167,
+				"end": 246,
+				"expression": {
+					"type": "Identifier",
+					"start": 174,
+					"end": 179,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 230,
+							"end": 232,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 232,
+							"end": 238,
+							"expression": {
+								"type": "Identifier",
+								"start": 233,
+								"end": 237,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 238,
+							"end": 239,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 183,
+					"end": 187
+				},
+				"key": {
+					"type": "UnaryExpression",
+					"start": 189,
+					"end": 228,
+					"operator": "!",
+					"prefix": true,
+					"argument": {
+						"type": "CallExpression",
+						"start": 190,
+						"end": 228,
+						"callee": {
+							"type": "Identifier",
+							"start": 190,
+							"end": 192,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 195,
+								"end": 226,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 196,
+										"end": 197,
+										"name": "a"
+									}
+								],
+								"body": {
+									"type": "LogicalExpression",
+									"start": 204,
+									"end": 226,
+									"left": {
+										"type": "Identifier",
+										"start": 204,
+										"end": 205,
+										"name": "a"
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 216,
+										"end": 217,
+										"name": "b",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 218,
+												"end": 222
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 246,
+				"end": 248,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 248,
+				"end": 328,
+				"data": " control: a same-line block leaves the call its hug, and the pair strips "
+			},
+			{
+				"type": "Text",
+				"start": 328,
+				"end": 329,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 329,
+				"end": 394,
+				"expression": {
+					"type": "Identifier",
+					"start": 336,
+					"end": 341,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 378,
+							"end": 380,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 380,
+							"end": 386,
+							"expression": {
+								"type": "Identifier",
+								"start": 381,
+								"end": 385,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 386,
+							"end": 387,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 345,
+					"end": 349
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 351,
+					"end": 376,
+					"callee": {
+						"type": "Identifier",
+						"start": 351,
+						"end": 353,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 354,
+							"end": 367,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 355,
+									"end": 356,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "LogicalExpression",
+								"start": 361,
+								"end": 367,
+								"left": {
+									"type": "Identifier",
+									"start": 361,
+									"end": 362,
+									"name": "a"
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 366,
+									"end": 367,
+									"name": "b"
+								}
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 368,
+									"end": 375
+								}
+							]
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 394,
+				"end": 396,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 396,
+				"end": 479,
+				"data": " control: an own-line block strips with the pair, and lands behind the call "
+			},
+			{
+				"type": "Text",
+				"start": 479,
+				"end": 480,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 480,
+				"end": 545,
+				"expression": {
+					"type": "Identifier",
+					"start": 487,
+					"end": 492,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 529,
+							"end": 531,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 531,
+							"end": 537,
+							"expression": {
+								"type": "Identifier",
+								"start": 532,
+								"end": 536,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 537,
+							"end": 538,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 496,
+					"end": 500
+				},
+				"key": {
+					"type": "CallExpression",
+					"start": 502,
+					"end": 519,
+					"callee": {
+						"type": "Identifier",
+						"start": 502,
+						"end": 504,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 505,
+							"end": 518,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 506,
+									"end": 507,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "LogicalExpression",
+								"start": 512,
+								"end": 518,
+								"left": {
+									"type": "Identifier",
+									"start": 512,
+									"end": 513,
+									"name": "a"
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 517,
+									"end": 518,
+									"name": "b"
+								}
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 520,
+									"end": 527
+								}
+							]
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 545,
+				"end": 547,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 547,
+				"end": 620,
+				"data": " control: a list whose own break flushes the `//` strips the pair "
+			},
+			{
+				"type": "Text",
+				"start": 620,
+				"end": 621,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 621,
+				"end": 677,
+				"expression": {
+					"type": "Identifier",
+					"start": 628,
+					"end": 633,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 661,
+							"end": 663,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 663,
+							"end": 669,
+							"expression": {
+								"type": "Identifier",
+								"start": 664,
+								"end": 668,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 669,
+							"end": 670,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 637,
+					"end": 641
+				},
+				"key": {
+					"type": "ArrayExpression",
+					"start": 643,
+					"end": 659,
+					"elements": [
+						{
+							"type": "LogicalExpression",
+							"start": 646,
+							"end": 652,
+							"left": {
+								"type": "Identifier",
+								"start": 646,
+								"end": 647,
+								"name": "a"
+							},
+							"operator": "||",
+							"right": {
+								"type": "Identifier",
+								"start": 651,
+								"end": 652,
+								"name": "b"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 653,
+									"end": 657
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 677,
+				"end": 679,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 679,
+				"end": 770,
+				"data": " control: a key that opens its parens takes the `//` behind it, and the pair strips "
+			},
+			{
+				"type": "Text",
+				"start": 770,
+				"end": 771,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 771,
+				"end": 825,
+				"expression": {
+					"type": "Identifier",
+					"start": 778,
+					"end": 783,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 809,
+							"end": 811,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 811,
+							"end": 817,
+							"expression": {
+								"type": "Identifier",
+								"start": 812,
+								"end": 816,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 817,
+							"end": 818,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 787,
+					"end": 791
+				},
+				"key": {
+					"type": "LogicalExpression",
+					"start": 795,
+					"end": 801,
+					"left": {
+						"type": "Identifier",
+						"start": 795,
+						"end": 796,
+						"name": "a"
+					},
+					"operator": "||",
+					"right": {
+						"type": "Identifier",
+						"start": 800,
+						"end": 801,
+						"name": "b"
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 802,
+							"end": 806
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 104,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 218,
+			"end": 222
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 368,
+			"end": 375
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 520,
+			"end": 527
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 653,
+			"end": 657
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 802,
+			"end": 806
+		}
+	]
+}

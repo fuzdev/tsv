@@ -86,7 +86,7 @@ fn refuse_each_key_without_as(
     }
     let keyed = match &view.expr(key.expression).kind {
         ExpressionKind::Identifier(id) => match (each.index, plain_identifier_name(id, source)) {
-            (Some(index), Some(name)) => index.extract(source) != name,
+            (Some(index), Some(name)) => index.text(source) != name,
             // No index, or an escaped key name this port can't compare — keyed.
             _ => true,
         },
@@ -197,7 +197,7 @@ impl<'s> Validator<'s> {
         match node {
             FragmentNode::Element(element) => {
                 let attributes = sv.attributes(element.attributes);
-                let name = element.name_span.extract(self.source);
+                let name = element.name_span.text(self.source);
                 // No `svelte_meta_invalid_tag` check here: the oracle raises it at PARSE
                 // (`phases/1-parse/state/element.js`) and so does tsv's parser, which
                 // rejects a `svelte:`-prefixed name that is not a known meta tag. A regular
@@ -257,9 +257,7 @@ impl<'s> Validator<'s> {
 
         let entry = match node {
             FragmentNode::Element(element) => match element.kind {
-                ElementKind::Html => {
-                    Some(PathEntry::Element(element.name_span.extract(self.source)))
-                }
+                ElementKind::Html => Some(PathEntry::Element(element.name_span.text(self.source))),
                 ElementKind::Component => Some(PathEntry::Barrier),
             },
             FragmentNode::SpecialElement(special) => match special.kind {
@@ -351,7 +349,7 @@ impl<'s> Validator<'s> {
             // `element_census.rs::has_slot_attribute`, whose oracle (`css-prune.js`)
             // lowercases while this one does not. The oracle is split, so do NOT
             // fold this into a shared slot predicate with the census.
-            if a.name_span.extract(self.source) == "slot" {
+            if a.name_span.text(self.source) == "slot" {
                 self.refuse_invalid_slot_placement()?;
             }
         }
@@ -620,8 +618,8 @@ fn refuse_component_snippet_rules(
         // deliberately absent from the oracle's `some(…)` predicate.
         if is_component
             && attributes.iter().any(|attribute| match attribute {
-                AttributeNode::Attribute(a) => a.name_span.extract(source) == name,
-                AttributeNode::BindDirective(d) => d.name_span.extract(source) == name,
+                AttributeNode::Attribute(a) => a.name_span.text(source) == name,
+                AttributeNode::BindDirective(d) => d.name_span.text(source) == name,
                 _ => false,
             })
         {
@@ -811,8 +809,8 @@ fn collect_module_declared(
 ) -> Option<NameSet> {
     let mut declared = NameSet::default();
     let mut opaque = false;
-    let result: Result<(), CompileError> =
-        each_script_declaration(view, module_body, VarScope::WithHoistedVars, &mut |decl| {
+    let Ok(()) =
+        each_script_declaration::<!>(view, module_body, VarScope::WithHoistedVars, &mut |decl| {
             match decl {
                 ScriptDeclaration::Declarator { declarator, .. } => {
                     let mut names = Vec::new();
@@ -837,7 +835,7 @@ fn collect_module_declared(
             }
             Ok(())
         });
-    if result.is_err() || opaque {
+    if opaque {
         return None;
     }
     Some(declared)
@@ -887,7 +885,7 @@ fn slot_ancestor(sv: SvelteView<'_>, node: &FragmentNode, source: &str) -> SlotA
         FragmentNode::Element(element) => match element.kind {
             ElementKind::Component => SlotAncestor::ComponentLike,
             ElementKind::Html => {
-                let name = element.name_span.extract(source);
+                let name = element.name_span.text(source);
                 if is_custom_element(name, sv.attributes(element.attributes), source) {
                     SlotAncestor::NonComponentOwner
                 } else {
@@ -920,7 +918,7 @@ fn is_custom_element(name: &str, attributes: &[AttributeNode], source: &str) -> 
 /// `{@attach}` all correctly miss.
 fn has_plain_attribute(attributes: &[AttributeNode], source: &str, name: &str) -> bool {
     attributes.iter().any(
-        |attribute| matches!(attribute, AttributeNode::Attribute(a) if a.name_span.extract(source) == name),
+        |attribute| matches!(attribute, AttributeNode::Attribute(a) if a.name_span.text(source) == name),
     )
 }
 
@@ -944,7 +942,7 @@ fn has_plain_attribute(attributes: &[AttributeNode], source: &str, name: &str) -
 /// which contains a `:` that this class does not even list) and the oracle's loop
 /// guards on `attribute.type === 'Attribute'` before testing.
 fn refuse_invalid_attribute_name(attribute: &Attribute, source: &str) -> Result<(), CompileError> {
-    let name = attribute.name_span.extract(source);
+    let name = attribute.name_span.text(source);
     if has_illegal_attribute_character(name) {
         return Err(unsupported(Refusal::AttributeInvalidName {
             name: name.to_string(),
@@ -992,7 +990,7 @@ fn refuse_unquoted_attribute_sequence(
     };
     if last_end == attribute.span.end {
         return Err(unsupported(Refusal::AttributeUnquotedSequence {
-            name: attribute.name_span.extract(source).to_string(),
+            name: attribute.name_span.text(source).to_string(),
         }));
     }
     Ok(())
@@ -1025,7 +1023,7 @@ fn refuse_invalid_event_handler(
     attribute: &Attribute,
     source: &str,
 ) -> Result<(), CompileError> {
-    let name = attribute.name_span.extract(source);
+    let name = attribute.name_span.text(source);
     if name.starts_with("on")
         && name.len() > 2
         && expression_attribute_value(sv, attribute).is_none()
@@ -1117,10 +1115,10 @@ fn refuse_duplicate_attributes(
         // The discriminant the oracle concatenates, with `BindDirective`
         // normalized onto `Attribute`.
         let (kind, name) = match attribute {
-            AttributeNode::Attribute(a) => (0u8, a.name_span.extract(source)),
-            AttributeNode::BindDirective(d) => (0u8, d.name_span.extract(source)),
-            AttributeNode::StyleDirective(d) => (1u8, d.name_span.extract(source)),
-            AttributeNode::ClassDirective(d) => (2u8, d.name_span.extract(source)),
+            AttributeNode::Attribute(a) => (0u8, a.name_span.text(source)),
+            AttributeNode::BindDirective(d) => (0u8, d.name_span.text(source)),
+            AttributeNode::StyleDirective(d) => (1u8, d.name_span.text(source)),
+            AttributeNode::ClassDirective(d) => (2u8, d.name_span.text(source)),
             _ => continue,
         };
         if unique_names.contains(&(kind, name)) {

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect/panic-in-tests don't reach them
-#![expect(clippy::expect_used)]
-
 //! `Error::kind` and `Error::span` through the real entry points, and the two `Display`
 //! forms.
 //!
@@ -11,7 +8,7 @@
 //! elide the mark. `Display` is one line (`message (line:col)`); `{:#}` is the full text
 //! the CLI prints.
 
-use tsv_lang::{Error, ErrorKind};
+use tsv_lang::{Error, ErrorKind, Span};
 
 fn ts_parse_error(source: &str) -> Error {
     tsv_ts::__private::parse(source).expect_err("the source must not parse")
@@ -31,8 +28,11 @@ fn a_syntax_error_spans_its_point() {
     let error = ts_parse_error(source);
     assert_eq!(error.kind(), ErrorKind::Syntax);
     let semicolon = source.rfind(';').expect("a `;`");
-    assert_eq!(error.span(), Some(semicolon..semicolon));
-    assert_eq!(error.span().map(|span| span.start), error.position());
+    assert_eq!(error.span().map(Span::range), Some(semicolon..semicolon));
+    assert_eq!(
+        error.span().map(|span| span.start as usize),
+        error.position()
+    );
 }
 
 #[test]
@@ -42,7 +42,7 @@ fn a_format_error_spans_the_callers_bytes_across_the_cr_fold() {
     let error = tsv_ts::format(source).expect_err("the source must not format");
     assert_eq!(error.kind(), ErrorKind::Syntax);
     let semicolon = source.rfind(';').expect("a `;`");
-    assert_eq!(error.span(), Some(semicolon..semicolon));
+    assert_eq!(error.span().map(Span::range), Some(semicolon..semicolon));
     // the parse of the same bytes agrees: no fold, no map
     assert_eq!(ts_parse_error(source).span(), error.span());
 
@@ -51,7 +51,7 @@ fn a_format_error_spans_the_callers_bytes_across_the_cr_fold() {
     assert_eq!(error.kind(), ErrorKind::Syntax);
     assert_eq!(error.span(), svelte_parse_error(svelte).span());
     let b = svelte.find(" b}").expect("the `b`") + 1;
-    assert_eq!(error.span(), Some(b..b));
+    assert_eq!(error.span().map(Span::range), Some(b..b));
 }
 
 #[test]
@@ -61,7 +61,7 @@ fn a_leading_bom_is_a_counted_byte_in_every_language() {
     let ts = "\u{FEFF}let x = ;";
     let error = ts_parse_error(ts);
     let semicolon = ts.find(';').expect("a `;`");
-    assert_eq!(error.span(), Some(semicolon..semicolon));
+    assert_eq!(error.span().map(Span::range), Some(semicolon..semicolon));
     let report = error.to_report().expect("a located error reports");
     assert_eq!(report.start.offset as usize, semicolon - 2);
 
@@ -70,7 +70,7 @@ fn a_leading_bom_is_a_counted_byte_in_every_language() {
     let svelte = "\u{FEFF}<p>{a b}</p>";
     let error = svelte_parse_error(svelte);
     let b = svelte.find(" b}").expect("the `b`") + 1;
-    assert_eq!(error.span(), Some(b..b));
+    assert_eq!(error.span().map(Span::range), Some(b..b));
     let report = error.to_report().expect("a located error reports");
     assert_eq!(report.start.offset as usize, b - 3);
 
@@ -78,7 +78,7 @@ fn a_leading_bom_is_a_counted_byte_in_every_language() {
     let css = "\u{FEFF}a { color: red; } }";
     let error = css_parse_error(css);
     let brace = css.rfind('}').expect("a `}`");
-    assert_eq!(error.span(), Some(brace..brace));
+    assert_eq!(error.span().map(Span::range), Some(brace..brace));
     let report = error.to_report().expect("a located error reports");
     assert_eq!(report.start.offset as usize, brace - 3);
 }
@@ -89,12 +89,12 @@ fn an_embedded_script_error_spans_host_absolute_bytes() {
     let error = svelte_parse_error(source);
     assert_eq!(error.kind(), ErrorKind::Syntax);
     let semicolon = source.find(';').expect("a `;`");
-    assert_eq!(error.span(), Some(semicolon..semicolon));
+    assert_eq!(error.span().map(Span::range), Some(semicolon..semicolon));
 
     let style = "<p>x</p>\n<style>\n\ta { color: red; } }\n</style>\n";
     let error = svelte_parse_error(style);
     let brace = style.rfind("} }").expect("the stray `}`") + 2;
-    assert_eq!(error.span(), Some(brace..brace));
+    assert_eq!(error.span().map(Span::range), Some(brace..brace));
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn a_lone_cr_refusal_spans_the_cr() {
         .map(|(at, _)| at)
         .find(|&at| source.as_bytes().get(at + 1) != Some(&b'\n'))
         .expect("a lone `<CR>`");
-    assert_eq!(error.span(), Some(cr..cr + 1));
+    assert_eq!(error.span().map(Span::range), Some(cr..cr + 1));
     // the refusal's one line is its message and the `<CR>`'s point
     assert!(error.to_string().ends_with(" (2:10)"), "{error}");
 }
@@ -124,7 +124,7 @@ fn a_depth_refusal_spans_where_the_limit_tripped() {
         .unwrap_or_else(|_| panic!("the parse panicked"));
     assert_eq!(error.kind(), ErrorKind::TooDeep);
     let at = error.position().expect("located");
-    assert_eq!(error.span(), Some(at..at));
+    assert_eq!(error.span().map(Span::range), Some(at..at));
     assert!(error.wire_point().is_some());
 }
 
@@ -191,7 +191,7 @@ fn a_parse_imports_error_is_the_parse_error() {
         let error = tsv_svelte::parse_imports(source).expect_err("the source must not parse");
         assert_eq!(error.kind(), ErrorKind::Syntax);
         let semicolon = source.find(';').expect("a `;`");
-        assert_eq!(error.span(), Some(semicolon..semicolon));
+        assert_eq!(error.span().map(Span::range), Some(semicolon..semicolon));
         assert_eq!(error.span(), svelte_parse_error(source).span());
     }
 }

@@ -1,0 +1,257 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 491,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 65,
+				"data": " a plain `this` keeps its character references as written "
+			},
+			{
+				"type": "Text",
+				"start": 65,
+				"end": 66,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 66,
+				"end": 100,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#105;v'",
+					"start": 88,
+					"end": 96
+				}
+			},
+			{
+				"type": "Text",
+				"start": 100,
+				"end": 101,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 101,
+				"end": 135,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#x69;v'",
+					"start": 123,
+					"end": 131
+				}
+			},
+			{
+				"type": "Text",
+				"start": 135,
+				"end": 136,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 136,
+				"end": 169,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "div",
+					"raw": "'d&#105v'",
+					"start": 158,
+					"end": 165
+				}
+			},
+			{
+				"type": "Text",
+				"start": 169,
+				"end": 170,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 170,
+				"end": 203,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "a&b",
+					"raw": "'a&amp;b'",
+					"start": 192,
+					"end": 199
+				}
+			},
+			{
+				"type": "Text",
+				"start": 203,
+				"end": 204,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 204,
+				"end": 237,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "é",
+					"raw": "'&eacute'",
+					"start": 226,
+					"end": 233
+				}
+			},
+			{
+				"type": "Text",
+				"start": 237,
+				"end": 238,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Comment",
+				"start": 238,
+				"end": 309,
+				"data": " decoded, the text would be another reference, or an expression "
+			},
+			{
+				"type": "Text",
+				"start": 309,
+				"end": 310,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 310,
+				"end": 344,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "&lt;",
+					"raw": "'&amp;lt;'",
+					"start": 332,
+					"end": 340
+				}
+			},
+			{
+				"type": "Text",
+				"start": 344,
+				"end": 345,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 345,
+				"end": 379,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "{x}",
+					"raw": "'&#123;x}'",
+					"start": 367,
+					"end": 375
+				}
+			},
+			{
+				"type": "Text",
+				"start": 379,
+				"end": 380,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Comment",
+				"start": 380,
+				"end": 453,
+				"data": " the braced form is an expression, where the text is no reference "
+			},
+			{
+				"type": "Text",
+				"start": 453,
+				"end": 454,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 454,
+				"end": 490,
+				"name": "svelte:element",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "TemplateLiteral",
+					"start": 476,
+					"end": 486,
+					"expressions": [],
+					"quasis": [
+						{
+							"type": "TemplateElement",
+							"start": 477,
+							"end": 485,
+							"value": {
+								"raw": "d&#105;v",
+								"cooked": "d&#105;v"
+							},
+							"tail": true
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

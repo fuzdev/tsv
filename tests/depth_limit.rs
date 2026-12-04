@@ -39,8 +39,6 @@
 //! the same depths (`write_shape_limits`, read by `npm run test:depth:wasm` and by
 //! `scripts/pgo/addon_depth.ts`).
 
-#![expect(clippy::expect_used, clippy::panic)]
-
 use std::fmt::Write as _;
 use std::thread;
 
@@ -596,7 +594,7 @@ fn run_walks_on(name: String, stack: usize, lang: Lang, source: String) {
                 );
                 // the combined walk is the strip's, collecting: the strip's verdict, and
                 // where the strip accepts, the imports walk's records
-                let combined = tsv_ts::strip_with_imports(&source);
+                let combined = tsv_ts::strip_and_parse_imports(&source);
                 if let (Ok((_, combined_imports)), Ok(imports)) = (&combined, &imports) {
                     assert_eq!(
                         combined_imports, imports,

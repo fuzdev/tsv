@@ -1,7 +1,8 @@
 //! C FFI bindings for tsv
 //!
-//! Provides parse and format functions with C ABI for use from any language
-//! with C FFI support (Deno, Node.js via koffi/ffi-napi, Python ctypes, etc.).
+//! Provides parse (the JSON wire, and the binary tape through `tsv_parse_tape_<lang>`) and
+//! format functions with C ABI for use from any language with C FFI support (Deno, Node.js
+//! via koffi/ffi-napi, Python ctypes, etc.).
 //!
 //! # The uniform signature
 //!
@@ -46,26 +47,27 @@
 //! - `out_len` points to a `usize` and `out_status` to a `u32`, each properly
 //!   aligned and valid for writes
 //! - neither out-param overlaps the source buffer
-//! - The returned pointer is freed exactly once via `tsv_free`
+//! - The returned pointer is freed exactly once via `tsv_free` (`tsv_free_tape` for
+//!   anything a `tsv_parse_tape_<lang>` export returns, its error text included)
 
 use std::panic;
 use std::slice;
 
-// The per-thread reusable doc arena lives in the shared `tsv_arena` crate (used by
-// both native bindings — see its module docs for the reuse rationale + soundness;
-// the FFI path additionally relies on its take/park leaving the slot usable after a
-// `catch_unwind`-caught panic). The goal-axis macros and every export body
-// (`parse_convert!`, `parse_internal!`, `parse_format!`) come from the same crate, so
+// The per-thread reusable doc arena lives in `tsv_lang` (`tsv_lang::doc::arena::with_doc_arena`,
+// reached through `tsv_binding`'s `parse_format!` — see the arena module's docs for the reuse
+// rationale + soundness; the FFI path additionally relies on its take/park leaving the slot
+// usable after a `catch_unwind`-caught panic). The goal-axis macros and every export body
+// (`parse_convert!`, `parse_internal!`, `parse_format!`) come from `tsv_binding`, so
 // the three bindings share ONE definition of which languages have a goal and of what
 // each export does, rather than three hand-synced copies; a caught panic's text is the
 // crate's `format_panic`, the one `tsv_napi` throws.
-use tsv_arena::format_panic;
+use tsv_binding::format_panic;
 #[cfg(feature = "format")]
-use tsv_arena::parse_format;
+use tsv_binding::parse_format;
 #[cfg(any(feature = "parse", feature = "format"))]
-use tsv_arena::{Family, goal_allowed};
+use tsv_binding::{Family, goal_allowed};
 #[cfg(feature = "parse")]
-use tsv_arena::{parse_convert, parse_internal, parse_tape};
+use tsv_binding::{parse_convert, parse_internal, parse_tape};
 
 /// `*out_status` for a call that produced its payload: the returned bytes are the
 /// wire JSON, the formatted source, or (for `tsv_parse_internal_*`) empty.
@@ -97,7 +99,7 @@ type ErrorRenderer = unsafe fn(&str, *mut usize, *mut u32) -> *mut u8;
 /// in the return type — caller-chosen, `'static` included, with nothing tying it
 /// to the host's buffer (the `CStr::from_ptr` shape). Passing it down makes that
 /// unrepresentable, and matches the `with_*` idiom the rest of the crate and
-/// `tsv_arena` already use.
+/// `tsv_binding` already use.
 ///
 /// Exactly one payload is rendered per call — `f` runs only on the paths that
 /// don't render an error — so `out_len` and `out_status` are each written exactly
@@ -294,6 +296,13 @@ unsafe fn bytes_to_ptr(
     Box::into_raw(bytes).cast::<u8>()
 }
 
+/// The `{"error": "…"}` payload every error status carries, `message` JSON-escaped.
+fn error_json(message: &str) -> String {
+    let error = serde_json::json!({ "error": message });
+    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
+    serde_json::to_string(&error).unwrap()
+}
+
 /// Report an error: [`TSV_STATUS_ERROR`] plus a `{"error": "…"}` JSON payload the
 /// caller still owns and must free.
 ///
@@ -301,9 +310,7 @@ unsafe fn bytes_to_ptr(
 /// Same contract as [`bytes_to_ptr`], which renders the payload.
 #[expect(unsafe_code, reason = "forwards the caller's raw out-params")]
 unsafe fn error_result(message: &str, out_len: *mut usize, out_status: *mut u32) -> *mut u8 {
-    let error = serde_json::json!({ "error": message });
-    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
-    let json = serde_json::to_string(&error).unwrap();
+    let json = error_json(message);
     // SAFETY: this function's contract is `bytes_to_ptr`'s, forwarded verbatim.
     unsafe { bytes_to_ptr(json, TSV_STATUS_ERROR, out_len, out_status) }
 }
@@ -343,13 +350,8 @@ unsafe fn words_to_ptr(
 #[cfg(feature = "parse")]
 fn pack_words(bytes: &[u8]) -> Vec<u32> {
     let mut words = Vec::with_capacity(bytes.len().div_ceil(4));
-    let mut chunks = bytes.chunks_exact(4);
-    words.extend(
-        chunks
-            .by_ref()
-            .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]])),
-    );
-    let rest = chunks.remainder();
+    let (chunks, rest) = bytes.as_chunks::<4>();
+    words.extend(chunks.iter().map(|&word| u32::from_ne_bytes(word)));
     if !rest.is_empty() {
         let mut last = [0u8; 4];
         last[..rest.len()].copy_from_slice(rest);
@@ -366,9 +368,7 @@ fn pack_words(bytes: &[u8]) -> Vec<u32> {
 #[cfg(feature = "parse")]
 #[expect(unsafe_code, reason = "forwards the caller's raw out-params")]
 unsafe fn tape_error_result(message: &str, out_len: *mut usize, out_status: *mut u32) -> *mut u8 {
-    let error = serde_json::json!({ "error": message });
-    #[expect(clippy::unwrap_used)] // JSON serialization of simple object won't fail
-    let json = serde_json::to_string(&error).unwrap();
+    let json = error_json(message);
     let words = pack_words(json.as_bytes());
     // SAFETY: this function's contract is `words_to_ptr`'s for the out-params, and the
     // packed words hold exactly `json.len()` bytes, padded to a whole word.
@@ -459,7 +459,7 @@ fn ffi_source_type(
 //
 // `tsv_wasm` and `tsv_napi` spell the same axis as a trailing optional string (the
 // npm facade over both turns it into a `{sourceType}` bag); each binding's own
-// `lang_bindings!` builds its bodies from the SAME `tsv_arena` macros, over one
+// `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
 // rather than three that agree today. See
 // `crates/tsv_wasm/CLAUDE.md` §Format Options.
@@ -474,7 +474,8 @@ macro_rules! lang_bindings {
     ) => {
         /// Parse source code and return the span-only JSON AST — `start`/`end` offsets,
         /// no per-node `loc` (Svelte also no `name_loc`): the language crate's
-        /// `__private::convert_ast_json_bytes`, the one wire every binding emits.
+        /// `__private::convert_ast_json_bytes`, the JSON wire this binding and the CLI emit
+        /// (the tape exports ship the same wire as the binary tape).
         ///
         /// # Safety
         /// See the module-level safety contract.
@@ -583,7 +584,7 @@ macro_rules! lang_bindings {
                         goal,
                         |words: &[u32], len: usize| (words.to_vec(), len),
                         |e| format!("{e:#}"),
-                        |e| format!("the parse does not fit a tape: {e}")
+                        tsv_binding::tape::tape_failure_message
                     )
                 })
             }
@@ -905,7 +906,7 @@ mod tests {
     /// the tape export must hand back byte for byte.
     #[cfg(feature = "parse")]
     fn writer_tape(label: &str, source: &str) -> Vec<u8> {
-        let mut sink = tsv_arena::tape::TapeSink::new();
+        let mut sink = tsv_binding::tape::TapeSink::new();
         match label {
             "typescript" => {
                 let ast = tsv_ts::__private::parse(source).unwrap();

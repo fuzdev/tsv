@@ -3,7 +3,7 @@
 A directive that shares its line with anything else — **glued** to the value, or **trailing
 an opening delimiter** — in a value head's gap — a `for` header clause, a `return`
 operand, a condition head, an assignment operator, an object property value, a unary
-operator, a template `${`, a computed key's `[` — is **inert**: tsv honors a directive only
+operator, a template `${`, a computed key's `[` — is **inert**: a directive freezes what follows only
 when it is alone on its line, so the value formats normally.
 
 Prettier honors the glued placement and freezes the value.
@@ -31,6 +31,6 @@ The spread's `...`→argument gap pins its own glued case, beside its head claim
 
 ## Reason
 
-The placement rule is total and exception-free: a directive freezes the following
-construct only when it is alone on its line. See
+A directive freezes the construct that follows it only when it is alone
+on its line. See
 [conformance_prettier_ignore.md §Format-ignore directive](../../../../../../docs/conformance_prettier_ignore.md#format-ignore-directive).

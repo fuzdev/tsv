@@ -6,12 +6,12 @@
 //! - Width-based wrapping for long lists
 //! - Doc building for width calculations
 
-use super::values::ValueCtx;
+use super::values::{MemberList, ValueCtx};
 use super::{Printer, value_normalization};
 use crate::ast::{self, CssValue};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, DocContext, arena::DocId};
-use tsv_lang::printing::{format_string_literal, visual_width};
+use tsv_lang::printing::{format_string_literal_into, visual_width};
 use tsv_lang::{PRINT_WIDTH, TAB_WIDTH};
 
 /// How a declaration's broken comma list lays out, decided once.
@@ -52,7 +52,7 @@ struct GridMultirowPlan<'v> {
 /// CSS Syntax 3's comma-list algorithm produces a group for it — so it is never dropped;
 /// what it *does* need is a layout rule of its own, since every other break trigger is
 /// phrased in terms of an element holding more than one node and this one holds none.
-pub(super) fn is_empty_element(value: &CssValue) -> bool {
+fn is_empty_element(value: &CssValue) -> bool {
     matches!(value, CssValue::Identifier { span } if span.start >= span.end)
 }
 
@@ -122,9 +122,10 @@ pub(super) fn list_has_closing_comma(source: &str, values: &[CssValue], list_end
 ///
 /// `getPropOfDeclNode` reaches for the enclosing declaration's property from inside the
 /// value walk; tsv sets it on the printer for the declaration's duration instead
-/// (`Printer::value_scope`).
+/// (`Printer::value_scope`). A standard property's name is ASCII case-insensitive, and
+/// prettier lowercases it before it asks; a custom property answers to its `--` alone.
 fn property_is_font_shorthand(property: &str) -> bool {
-    property == "font" || property.starts_with("--")
+    property.eq_ignore_ascii_case("font") || property.starts_with("--")
 }
 
 /// Walk an important declaration's tail — from the value's end to its `;`/`}` — and
@@ -418,8 +419,8 @@ impl<'a> Printer<'a> {
     /// list, as one self-deciding doc: the renderer's own fit check chooses inline
     /// vs. wrapped, so the wrap decision and the emission are a single representation
     /// and cannot drift (the doc-first shape the at-rule prelude and the function /
-    /// multiline-continuation paths already use). Replaces the former measure-then-emit
-    /// pair (a discarded flat-join measured to decide, then a *different* fill emitted).
+    /// multiline-continuation paths already use). One doc both decides and emits — never a
+    /// flat join measured to decide and then a *different* fill emitted.
     /// The flat form is tried first on the fill alone (`try_write_value_list_flat`), the
     /// same fit question the declaration doc's own flat try asks, so that doc is built
     /// only for a list that breaks.
@@ -428,12 +429,12 @@ impl<'a> Printer<'a> {
     /// - **comma** breaks *after* the colon — flat `prop: a, b`, broken
     ///   `prop:\n\ta,\n\tb` — via `group(indent([line, comma_fill]))`. The group's
     ///   flat-fit reserves the `;` through `comma_fill`'s own `trailing_reserve`, while
-    ///   the `line` covers the colon-space, so the boundary matches the old width check
-    ///   (`indent + property + ": " + ";" + join <= PRINT_WIDTH`) exactly.
+    ///   the `line` covers the colon-space, so the boundary is exactly the width check
+    ///   `indent + property + ": " + ";" + join <= PRINT_WIDTH`.
     /// - **space** keeps `: ` literal and wraps only the tail — flat `prop: a b c`,
     ///   broken `prop: a b\n\tc` — via `indent(space_fill)`. A `space_fill` that fits
-    ///   renders byte-identical to the old flat join; its last-item `trailing_reserve`
-    ///   reproduces the old measure pass's wrap decision (and never leaks into the
+    ///   renders byte-identical to a flat join; its last-item `trailing_reserve`
+    ///   makes the wrap decision a measure of the whole flat line would (and never leaks into the
     ///   nested `var`/`calc`/`color-mix` groups, which render in the fill's forced flat
     ///   mode — the boundary the suffix mechanism would have broken wrongly).
     ///
@@ -459,13 +460,24 @@ impl<'a> Printer<'a> {
                 self.build_broken_head_value_decl_doc(fill, &[])
             }
             CssValue::List { values, .. } => {
-                let parts = self.build_space_fill_parts(self.view.values(*values), ctx);
+                let grid = Self::is_grid_row_property(decl.property_text(self.view, self.source));
+                // A grid property's top-level members take prettier's grid arm, which
+                // answers every gap ahead of its operator arm (`MemberList::GridRows`).
+                let members_ctx = if grid {
+                    ValueCtx {
+                        members: MemberList::GridRows,
+                        ..ctx
+                    }
+                } else {
+                    ctx
+                };
+                let parts = self.build_space_fill_parts(self.view.values(*values), members_ctx);
                 let fill = self.d().fill(&parts);
                 if self.try_write_value_list_flat(fill) {
                     self.write_declaration_end(decl);
                     return;
                 }
-                if Self::is_grid_row_property(decl.property_text(self.view, self.source)) {
+                if grid {
                     self.build_broken_head_value_decl_doc(fill, &[])
                 } else {
                     self.build_space_value_decl_doc(fill)
@@ -516,8 +528,7 @@ impl<'a> Printer<'a> {
         // braces are ordinary members once parsed.
         let value_span = decl.value.span();
         self.value_scope.whole_value_block =
-            crate::parser::is_whole_value_block(value_span.extract(self.source))
-                .then_some(value_span);
+            crate::parser::is_whole_value_block(value_span.text(self.source)).then_some(value_span);
         self.print_css_declaration_in(decl);
         self.value_scope = was_scope;
     }
@@ -537,7 +548,7 @@ impl<'a> Printer<'a> {
         // lowercase it (property names are ASCII case-insensitive; prettier
         // lowercases — custom properties and escaped/comment-bearing names are
         // preserved by `lowercase_property_name`).
-        let decl_source = decl.span.extract(self.source);
+        let decl_source = decl.span.text(self.source);
         let property_normalized = value_normalization::lowercase_property_name(
             value_normalization::extract_property_name(
                 decl_source,
@@ -699,7 +710,7 @@ impl<'a> Printer<'a> {
     /// One spelling for the span-based emitters (`write_broken_value_head`,
     /// `print_decl_progid_opaque`); the text-path twins join their already-split words.
     fn write_hoisted_run(&mut self, run: Span) {
-        let text = value_normalization::normalize_css_whitespace(run.extract(self.source));
+        let text = value_normalization::normalize_css_whitespace(run.text(self.source));
         self.write(&text);
     }
 
@@ -770,7 +781,7 @@ impl<'a> Printer<'a> {
         // NORMALIZED text and not the author's, because normalizing shortens
         // (`1.50px` → `1.5px`): measuring the raw form wraps a value that fits, which is
         // what prettier's own group does not do — it measures the doc it printed.
-        let func_source = span.extract(self.source);
+        let func_source = span.text(self.source);
         // Named for its slice: this is the FUNCTION's own text, while the inline arm below
         // emits the whole post-colon value. The two coincide here — `extract_function_parts`
         // accepts a value as a function only when the matching `)` is its last byte, so a
@@ -791,7 +802,7 @@ impl<'a> Printer<'a> {
         self.write(": ");
         if needs_wrap {
             // Wrapped: func(\n\targ1,\n\targ2\n)
-            self.write(name_span.extract(self.source));
+            self.write(name_span.text(self.source));
             self.write("(\n");
             self.indent_level += 1;
             self.print_function_args_from_source(span, args);
@@ -864,9 +875,10 @@ impl<'a> Printer<'a> {
     /// `,` on the continuation, the same decline `hoistable_leading_run` makes.
     ///
     /// Each element splits at its top-level spaces into its own `group(indent(fill))`, the
-    /// per-element continuation the comment-free twin gives a space-separated item, and the
-    /// closing comma is spelled back onto the last element (`has_closing_comma`) — the same
-    /// reasons as there.
+    /// per-element continuation the comment-free twin gives a space-separated item, its
+    /// comma rides the element's content with a bare `line` after it, and the closing comma
+    /// is spelled back onto the last element (`has_closing_comma`) — the same reasons as
+    /// there.
     fn build_comma_fill_doc_from_text(&self, value: &str) -> DocId {
         let d = self.d();
         let content = crate::escapes::trim_end_preserving_escape(value);
@@ -890,9 +902,11 @@ impl<'a> Printer<'a> {
                     d.group(d.indent(fill))
                 }
             };
-            parts.push(element_doc);
             if i < elements.len() - 1 {
-                parts.push(d.concat(&[d.text(","), d.line()]));
+                parts.push(d.concat(&[element_doc, d.text(",")]));
+                parts.push(d.line());
+            } else {
+                parts.push(element_doc);
             }
         }
         if closing_comma && let Some(last) = parts.pop() {
@@ -908,14 +922,16 @@ impl<'a> Printer<'a> {
         // from source, not stored).
         let quote = self.source.as_bytes()[decl.value.span().start_usize()] as char;
         self.write(": ");
-        if let Some(formatted) =
-            value_normalization::extract_string_value(decl_source, decl.colon_pos(), quote)
-        {
-            self.write(&formatted);
+        // Re-quote the source's raw interior, so escapes stay verbatim, written straight
+        // into the output buffer (no `String` per declaration). A value too short to hold
+        // its two quotes prints the empty literal `''`.
+        let value_part = decl_source[decl.colon_pos() + 1..].trim();
+        let raw_content = if value_part.len() >= 2 {
+            &value_part[1..value_part.len() - 1]
         } else {
-            let formatted = format_string_literal("", quote);
-            self.write(&formatted);
-        }
+            ""
+        };
+        format_string_literal_into(raw_content, quote, self.buffer.as_append_target());
         self.write_declaration_end(decl);
     }
 
@@ -949,7 +965,7 @@ impl<'a> Printer<'a> {
         // The rest of the tail is the shared walk's, so a comment around the bang
         // (`--a: !important /* c */;`) prints where the author wrote it.
         if decl.is_important()
-            && matches!(&decl.value, CssValue::Identifier { span } if crate::escapes::trim_start_css(span.extract(self.source)).is_empty())
+            && matches!(&decl.value, CssValue::Identifier { span } if crate::escapes::trim_start_css(span.text(self.source)).is_empty())
         {
             self.write_important_tail_after_separator(decl);
             self.write(";\n");
@@ -1060,7 +1076,7 @@ impl<'a> Printer<'a> {
         // A comment run is an `Identifier` member, so its text is the one thing that
         // tells it from a word.
         (from <= to && self.source.as_bytes()[from..to].contains(&b'\n'))
-            || prev.span().extract(self.source).starts_with("/*")
+            || prev.span().text(self.source).starts_with("/*")
             || !self.value_gap_is_glued(members, i - 1, ctx)
     }
 
@@ -1095,6 +1111,9 @@ impl<'a> Printer<'a> {
                 self.write("\n");
                 self.write_indent();
             } else {
+                if self.value_gap_holds_hex_terminator(&members[i - 1], &members[i], ctx) {
+                    self.write(" ");
+                }
                 self.write(" ");
             }
             // The glued run opening at `i`: one doc, as it is one fill item.
@@ -1176,7 +1195,11 @@ impl<'a> Printer<'a> {
                     Some(members) if i == 0 => members,
                     _ => self.view.values(*list_values),
                 };
-                self.build_space_fill_value_doc(members, ctx)
+                let item = ValueCtx {
+                    members: MemberList::CommaItem,
+                    ..ctx
+                };
+                self.build_space_fill_value_doc(members, item)
             } else {
                 self.build_css_value_doc(val)
             };
@@ -1201,6 +1224,14 @@ impl<'a> Printer<'a> {
     /// items with continuation indent. This matches prettier's
     /// `printCommaSeparatedValueGroup` which returns `group(indent(fill(parts)))`.
     ///
+    /// Each element's `,` is part of the element's CONTENT, and the separator is a bare
+    /// `line` — prettier's `chunk(join(",", groups), 2)` in `printParenthesizedValueGroup`.
+    /// The fill measures a content by itself and a separator by the content after it, so
+    /// the comma has to ride the content for either measurement to see it: an element that
+    /// fits only without its comma breaks (a function opens its parens), and a word whose
+    /// comma would reach column 101 wraps (`comma_item_comma_long`). Carried by the
+    /// separator instead, the comma was charged to neither, and both landed it at 101.
+    ///
     /// `list_end` bounds the list in the source so an authored **closing** comma is spelled
     /// back (`list_has_closing_comma`). It rides on the last element's part rather than
     /// becoming a part of its own: `fill` reads the parts as alternating content and
@@ -1213,7 +1244,7 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let mut parts = DocBuf::new();
         for (i, val) in values.iter().enumerate() {
-            if let CssValue::List {
+            let element = if let CssValue::List {
                 values: list_values,
                 ..
             } = val
@@ -1223,15 +1254,15 @@ impl<'a> Printer<'a> {
                 let sub_parts = self.build_space_fill_parts(self.view.values(*list_values), ctx);
                 let sub_fill = d.fill(&sub_parts);
                 let sub_indented = d.indent(sub_fill);
-                parts.push(d.group(sub_indented));
+                d.group(sub_indented)
             } else {
-                parts.push(self.build_css_value_doc_in(val, ctx));
-            }
+                self.build_css_value_doc_in(val, ctx)
+            };
             if i < values.len() - 1 {
-                // Separator: ", " in flat mode, ",\n" when broken
-                let comma = d.text(",");
-                let line = d.line();
-                parts.push(d.concat(&[comma, line]));
+                parts.push(d.concat(&[element, d.text(",")]));
+                parts.push(d.line());
+            } else {
+                parts.push(element);
             }
         }
         if list_has_closing_comma(self.source, values, list_end)
@@ -1261,9 +1292,17 @@ impl<'a> Printer<'a> {
     }
 
     /// Is this the `grid` shorthand or a `grid-template*` property — the properties whose
-    /// value prettier lays out by the author's source lines (`grid_multirow_plan`)?
+    /// value prettier lays out by the author's source lines (`grid_multirow_plan`)? A
+    /// property's name is ASCII case-insensitive, so any casing is that property. So is an
+    /// escape-spelled one (`\67 rid-template-areas`): the caller hands the decoded name, and
+    /// an escape spells the same identifier (css-syntax-3 §4.3.7).
     fn is_grid_row_property(property: &str) -> bool {
-        property == "grid" || property.starts_with("grid-template")
+        let name = property.as_bytes();
+        matches!(name.first(), Some(b'g' | b'G'))
+            && (name.eq_ignore_ascii_case(b"grid")
+                || name
+                    .get(.."grid-template".len())
+                    .is_some_and(|head| head.eq_ignore_ascii_case(b"grid-template")))
     }
 
     /// The declaration doc of a value that breaks **after the colon** given its fill: `:` +
@@ -1371,7 +1410,7 @@ impl<'a> Printer<'a> {
         if span.end_usize() > self.source.len() {
             return None;
         }
-        let raw = span.extract(self.source);
+        let raw = span.text(self.source);
         let open = raw.as_bytes().iter().position(|&b| b == b'(')?;
         raw.get(open + 1..raw.len().checked_sub(1)?)
     }
@@ -1443,9 +1482,16 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let mut doc_parts = DocBuf::with_capacity(parts.len() * 2);
         for (i, part) in parts.iter().enumerate() {
-            doc_parts.push(d.text_pooled(part));
+            // A part keeps the terminator a separator follows (`split_by_space_preserving_parens`);
+            // it belongs to the separator, which trims it where it breaks.
+            let body = crate::escapes::strip_hex_terminator(part);
+            doc_parts.push(d.text_pooled(body.unwrap_or(part)));
             if i < parts.len() - 1 {
-                doc_parts.push(d.line());
+                let line = d.line();
+                doc_parts.push(match body {
+                    Some(_) => self.behind_hex_terminator(line),
+                    None => line,
+                });
             }
         }
         d.fill(&doc_parts)

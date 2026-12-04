@@ -1,5 +1,5 @@
 /**
- * The options reader and the format API every tsv npm package exports — the shared half
+ * The options reader and the format API every tsv npm package exports - the shared half
  * of one hand-written facade over whichever engine the package carries; the parse
  * family is `api_parse.js`, the type strip `api_strip.js` and the import records
  * `api_imports.js`, which build on this file.
@@ -8,48 +8,48 @@
  * `-format-wasm`) and the native N-API addon (`@fuzdev/tsv`) each export
  * `format_<lang>(source, source_type?)` and `parse_tape_<lang>(source, source_type?)`, the
  * tape `api_parse.js` decodes (`tape_engine.js`). The facade turns that into
- * the published surface — `(source, options?)` with an acorn-style bag — and is the ONE
+ * the published surface - `(source, options?)` with an acorn-style bag - and is the ONE
  * options reader: staged verbatim into every package (`scripts/patch_npm_package.ts`,
  * `scripts/build_napi_packages.ts`), so the error a caller matches on is the same text
  * whichever package they installed. The texts are the facade's own: the raw engines refuse
- * a bad source type in their own words (`tsv_arena`'s, shared by the WASM and N-API
+ * a bad source type in their own words (`tsv_binding`'s, shared by the WASM and N-API
  * decoders), and the facade never lets one reach them.
  *
  * The bag: `parse_<lang>(source, {locations?, sourceType?})`,
  * `format_<lang>(source, {sourceType?})`, `strip_<lang>(source, {sourceType?})`, and
  * `parse_imports_<lang>(source, {sourceType?})`.
- * `sourceType` (`'script'` / `'module'`) is TypeScript's alone — Svelte hard-wires
- * `module` and CSS has no goal — so the other languages refuse a set one. Unknown keys
+ * `sourceType` (`'script'` / `'module'`) is TypeScript's alone - Svelte hard-wires
+ * `module` and CSS has no goal - so the other languages refuse a set one. Unknown keys
  * error whatever their value (a typo like `{locatons: true}` must not silently hand back
  * the default); a supported key explicitly set to `undefined` means its default,
- * including `sourceType` on a language that refuses a set one — which is what lets one
- * bag forward to whichever export (`npm/cli.js` does). `format_*` takes no `locations` — a
- * format emits no tree — and refuses the key as an unknown one.
+ * including `sourceType` on a language that refuses a set one - which is what lets one
+ * bag forward to whichever export (`npm/cli.js` does). `format_*` takes no `locations` - a
+ * format emits no tree - and refuses the key as an unknown one.
  *
- * Every argument refusal — the bag's and the source's — is a `TypeError`, thrown.
+ * Every argument refusal - the bag's and the source's - is a `TypeError`, thrown.
  *
  * Every parse and format export RETURNS what it concludes about the source, as the strip
- * does (`api_strip.js`): `{ok: true, …}` with the product (`ast` or `code`),
- * or `{ok: false, error}` for a source it cannot handle. `error` is a plain object — no stack
- * captured per failure, and structured-clone-able, so a worker can post it — whose span is
+ * does (`api_strip.js`): `{ok: true, ...}` with the product (`ast` or `code`),
+ * or `{ok: false, error}` for a source it cannot handle. `error` is a plain object - no stack
+ * captured per failure, and structured-clone-able, so a worker can post it - whose span is
  * shaped like a wire node's: `start` and `end` the UTF-16 offsets a wire node there would
  * carry, `loc` their `{start: {line, column}, end: {line, column}}` under the document's line
  * rule, so `create_locator(source, {language}).loc_of(error)` (`locations.js`) deep-equals
- * `error.loc`. `message` says what went wrong, on one line; `frame` is the excerpt under it —
+ * `error.loc`. `message` says what went wrong, on one line; `frame` is the excerpt under it:
  * the `line:col` header (`loc.start.line:loc.start.column + 1`) with the source line, then
- * the caret line — so `${message}\n${frame}` is the text the native CLI prints:
+ * the caret line, so `${message}\n${frame}` is the text the native CLI prints:
  *
- * - `{kind: 'parse', message, frame, start, end, loc}` — the source does not parse. A parse
+ * - `{kind: 'parse', message, frame, start, end, loc}` - the source does not parse. A parse
  *   error knows a point, not a span, so `end === start`.
- * - `{kind: 'refused', message, frame, start, end, loc}` — a format's refusal of a source that
+ * - `{kind: 'refused', message, frame, start, end, loc}` - a format's refusal of a source that
  *   parses: a lone CR inside a Svelte in-tag `//` comment, which the format's CR fold would
  *   end early; the span is the CR.
  *
- * The engines build that result themselves and RETURN it in the product's place — a string
- * for a format, a `Uint32Array` for a tape — so the facade tells the two apart by type and
- * copies nothing;
- * `read_failure` only checks the shape, and throws a malformed one as the engine bug it is
- * (as it does a `kind` the export never returns: a refusal from a parse export). What still
+ * The engines build that result themselves and RETURN it in the product's place - a string
+ * for a format, a `Uint32Array` for a tape - so the facade tells the two apart by type;
+ * `read_failure` checks the shape, throws a malformed one as the engine bug it is (as it does
+ * a `kind` the export never returns: a refusal from a parse export), and hands back a copy
+ * built in this module's realm. What still
  * THROWS is an engine failure with no point, passed through as itself: a source over the
  * size cap (a plain `Error`), a caught panic, a WASM trap (`RuntimeError`) or stack
  * exhaustion (`RangeError`). The facade's own checks leave an engine no argument to refuse.
@@ -59,14 +59,14 @@
  *
  * An unset source type stays unset all the way to the engine, which answers it per
  * family: a parse reads it as `module` (its wire's `Program.sourceType` is a claim one
- * settled grammar has to produce), a format, a strip or an imports parse as none named — the
- * module grammar, retried as a script — so a legacy sloppy script formats through
+ * settled grammar has to produce), a format, a strip or an imports parse as none named - the
+ * module grammar, retried as a script - so a legacy sloppy script formats through
  * `format_typescript(source)`, and strips through `strip_typescript(source)`, with no bag at
  * all.
  *
  * Why two files: the parse half decodes the tape (`tape_engine.js`, `tape_decode.js`,
  * `locations_core.js`) and ships `locations.js`, and the format-only package
- * (`@fuzdev/tsv-format-wasm`) ships neither — so this file imports nothing, and that package
+ * (`@fuzdev/tsv-format-wasm`) ships neither - so this file imports nothing, and that package
  * loads nothing it has no use for. Each entry (`index.js`,
  * `browser.js`, the napi loader) is a thin adapter: it hands `create_format_api` /
  * `create_parse_api` its engine's functions and re-exports the result by name.
@@ -83,7 +83,7 @@
 /**
  * Read an options bag against one export's key set, returning
  * `{locations, source_type}` (`locations` default `false`, `source_type` default
- * `undefined` — unset, not `'module'`; see the module doc).
+ * `undefined` - unset, not `'module'`; see the module doc).
  *
  * The key set follows from the export: `locations` is a key of a `parse` export alone (every
  * other export refuses it as an unknown key), and `sourceType`
@@ -93,7 +93,7 @@
  * `undefined` / `null` mean all defaults; a string, a number or an array (which is
  * `typeof 'object'` and has no keys, so it would otherwise read as all defaults) is
  * refused. Any other object is read by its own enumerable keys and nothing else, so a
- * non-plain one — a `Date`, a `Map` — is not refused: it reads as a keyless bag, i.e.
+ * non-plain one - a `Date`, a `Map` - is not refused: it reads as a keyless bag, i.e.
  * all defaults. A key's getter runs once, and one that throws surfaces as
  * `failed to read <kind> option '<name>'` with the getter's error as its `cause`.
  *
@@ -152,12 +152,12 @@ export function read_options(options, kind, language) {
 }
 
 /**
- * A refused value as an error message's `(got …)` names it: a string quoted, a number or
+ * A refused value as an error message's `(got ...)` names it: a string quoted, a number or
  * boolean as written, `null`, `none` for `undefined`, and anything else by its `typeof`.
  * A string is echoed as a single-quoted literal with JSON's escapes plus the terminal-unsafe
  * characters JSON leaves raw (so a line break, a control, a bidi control or a lone surrogate
  * never reaches the message raw) and clipped past
- * `DESCRIBED_STRING_MAX` UTF-16 units with a `…` inside the quotes. `locations.js` restates
+ * `DESCRIBED_STRING_MAX` UTF-16 units with a `...` inside the quotes. `locations.js` restates
  * it, since that module imports nothing.
  *
  * @param {unknown} value - the refused value
@@ -177,7 +177,7 @@ const DESCRIBED_STRING_MAX = 40;
  * `value` as a single-quoted literal, escaped as `JSON.stringify` escapes (with `'` escaped
  * and `"` not, for the other quote) plus `\uXXXX` for what JSON leaves raw but a terminal
  * reads as a line break, a control or a reordering (`TERMINAL_UNSAFE`), clipped to
- * `DESCRIBED_STRING_MAX` units plus `…` — one unit sooner where the cut would split a
+ * `DESCRIBED_STRING_MAX` units plus `...` - one unit sooner where the cut would split a
  * surrogate pair.
  *
  * @param {string} value
@@ -195,7 +195,7 @@ function quote_string(value) {
 		.replace(/\\"/g, '"')
 		.replace(/'/g, "\\'")
 		.replace(TERMINAL_UNSAFE, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-	return `'${body}${cut < value.length ? '…' : ''}'`;
+	return `'${body}${cut < value.length ? '\u2026' : ''}'`;
 }
 
 /** The characters JSON leaves raw that a terminal reads as a line break (NEL, LS, PS), a
@@ -203,7 +203,7 @@ function quote_string(value) {
 const TERMINAL_UNSAFE = /[\u007f-\u009f\u061c\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 /**
- * Read one supported key off a bag, naming the option when its getter throws — the
+ * Read one supported key off a bag, naming the option when its getter throws - the
  * caller's own error rides along as the `cause`. An unknown key is refused before it
  * is read, so its getter never runs.
  *
@@ -229,7 +229,7 @@ function read_option(options, name, noun) {
  * parses as the empty document) and throws a Node-specific `TypeError` on Node, while
  * the N-API addon throws its own conversion error.
  *
- * A string that is not well-formed UTF-16 — one holding a lone surrogate — is refused too:
+ * A string that is not well-formed UTF-16 - one holding a lone surrogate - is refused too:
  * both engines read the source as UTF-8, and the conversion replaces a lone surrogate with
  * U+FFFD, so a format would silently hand back a different string and a parse would report
  * a value and offsets for text the caller never wrote.
@@ -290,10 +290,17 @@ const FORMAT_KINDS = new Set(['parse', 'refused']);
 
 /**
  * An engine's returned failure, checked: the `{ok: false, error}` the engine built, handed
- * back as it is when its `error` is the shape every failure takes — a `kind` this export
- * returns (`kinds`), a string `message` and `frame`, integer `start` and `end`, and a `loc`
- * whose `start` and `end` each hold an integer `line` and `column` — and thrown otherwise, since
- * only an engine bug returns anything else in its product's place.
+ * back when its `error` is the shape every failure takes - a `kind` this export returns
+ * (`kinds`), a string `message` and `frame`, integer `start` and `end`, and a `loc` whose
+ * `start` and `end` each hold an integer `line` and `column` - and thrown otherwise, since only
+ * an engine bug returns anything else in its product's place.
+ *
+ * What it hands back is a copy, same keys in the same order, built from literals in this
+ * module's realm. The N-API addon builds its object in the host's main realm, so a caller in
+ * another one (vitest's `vmThreads` / `vmForks` pools, a `node:vm` context) would otherwise
+ * read a failure whose prototypes are not its `Object.prototype` - `instanceof Object` false,
+ * `toStrictEqual` against a literal failing. The copy costs a few objects on the failure path
+ * alone, and makes both engines' results the caller's own.
  *
  * @param {unknown} value - what the engine returned in place of its product
  * @param {ReadonlySet<string>} kinds - the error kinds this export returns
@@ -315,7 +322,13 @@ export function read_failure(value, kinds) {
 			is_position(error.loc?.start) &&
 			is_position(error.loc?.end)
 		) {
-			return /** @type {{ok: false, error: Record<string, any>}} */ (value);
+			return {
+				ok: false,
+				error: {
+					...error,
+					loc: { start: { ...error.loc.start }, end: { ...error.loc.end } }
+				}
+			};
 		}
 	}
 	throw new Error('internal error: the engine returned neither its product nor a failure', {

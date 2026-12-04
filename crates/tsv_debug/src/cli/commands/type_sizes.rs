@@ -4,11 +4,10 @@
 //! decision here, not an implementation detail: the AST enums are the ELEMENT
 //! WIDTH of the containers that hold them, so a variant that widens one
 //! multiplies through every slice in the tree, and a container's width is what
-//! its list moves on every `push` and every regrow. Every density lever the
-//! perf arc has landed was priced off a `size_of` table — and every session
-//! that needed one hand-rolled a throwaway `#[ignore]` test and deleted it, so
-//! the same table has been re-derived from scratch again and again while
-//! nothing watched the numbers between sessions.
+//! its list moves on every `push` and every regrow. Every density lever is
+//! priced off a `size_of` table; as a command the table is one invocation away,
+//! not a throwaway `#[ignore]` test re-derived each time it is needed, with
+//! nothing watching the numbers in between.
 //!
 //! The in-crate `const _: () = assert!(size_of::<T>() == N)` guards are the
 //! complement, not a substitute: they pin the handful of types whose width a

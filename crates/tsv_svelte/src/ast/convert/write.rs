@@ -122,7 +122,8 @@
 //! leading byte-order mark, as the wire's offsets are. `tsv_ts`'s convention, unchanged: a site
 //! states its JSON literal once, through a site macro (`write_macros.rs`), naming the entry its
 //! keys belong to; the JSON copy writes the literal, the tape copy replays the ops a
-//! compile-time reader made of it (`tsv_lang::tape::literal_ops`), and nothing is looked up by
+//! compile-time reader made of it (`tsv_lang::tape::literal_ops`, folded by
+//! `literal_ops_folded`), and nothing is looked up by
 //! name at run time. What a Svelte head adds is the macros' module doc's: a record whose keys
 //! lead its `type` (`Root`, the directives, `<svelte:options>`) opens at its `{`, and a head's
 //! `start` / `end` are written as they lie. Each mount provides by name what it writes its own
@@ -138,7 +139,7 @@ use super::comment_attachment::{
     attach_expression_list, attach_script, attach_statement, grouping_parens_around,
     is_template_comment, pattern_comment_window,
 };
-use super::special::{bool_option, component_is_typescript, find_option_values, text_value};
+use super::special::find_option;
 use super::{
     write_array, write_attribute_header, write_css_children, write_css_comments,
     write_custom_element_field, write_element_header, write_element_name_field,
@@ -148,6 +149,7 @@ use super::{
     write_variable_declaration_embedded,
 };
 use crate::ast;
+use crate::ast::options::{boolean_option, css_option, namespace_option, static_value};
 use crate::whitespace::is_svelte_ws;
 use tsv_lang::store::Run;
 use tsv_lang::{Comment, Span, Wire, WirePositions, WireTables};
@@ -188,9 +190,6 @@ macro_rules! document_ctx {
             css: $parsed.view.css(),
             snippet_wire_parameters: $parsed.view.wire_params($root.snippet_wire_parameters),
             comments: &$comments,
-            // Component-global: `lang="ts"` on any script makes *every* script emit the
-            // acorn-typescript wire shape (Svelte's single `this.ts` flag).
-            component_is_ts: component_is_typescript($parsed.view, $root, $source),
         };
     };
 }
@@ -203,7 +202,7 @@ json_only! {
     /// `loc` and no `name_loc`; on `Wire::Loc` it adds every line/column object, the
     /// loc-bearing wire `tsv parse --locations` prints.
     pub(crate) fn write_root_bytes(
-        parsed: ast::ParsedRootRef<'_>,
+        parsed: ast::ParsedSvelteRef<'_>,
         source: &str,
         wire: Wire,
     ) -> Vec<u8> {
@@ -226,7 +225,7 @@ tape! {
     /// byte-order mark elided, as Svelte's `parse` strips it). Finish it with
     /// `sink.finish_words()` / `sink.finish_bytes()`.
     pub(crate) fn write_root_tape(
-        parsed: ast::ParsedRootRef<'_>,
+        parsed: ast::ParsedSvelteRef<'_>,
         source: &str,
         sink: &mut tsv_lang::tape::TapeSink,
     ) {
@@ -258,12 +257,6 @@ pub(super) struct Ctx<'a> {
     /// Template comments, sorted by position (empty on the common no-comment
     /// template — the whole spine then fuses).
     pub(super) comments: &'a [&'a Comment],
-    /// Whether the component parses as TypeScript (component-global, from the first
-    /// lang-bearing `<script>` — see `component_is_typescript`). Selects the parser variant
-    /// every embedded writer reads (`EmbedWriter::vanilla_acorn`, via `Ctx::embed`), so a
-    /// plain `<script>` beside a `lang="ts"` sibling still emits the acorn-typescript
-    /// import/export shape.
-    pub(super) component_is_ts: bool,
 }
 
 impl<'a> Ctx<'a> {
@@ -286,14 +279,9 @@ impl<'a> Ctx<'a> {
             .map(|i| self.view.exprs(wire[i].parameters))
     }
 
-    /// The shared inputs for an embedded `tsv_ts` writer — this document's `source`,
-    /// positions and parser variant, plus the per-call comment `mode`.
-    ///
-    /// Every embedded emission funnels through here — each `<script>`'s `Program`
-    /// and every expression island — which is what makes the parser variant reach
-    /// them: it is component-global, so a `<script>`, a `{expr}` tag, an attribute
-    /// or directive value, a `{@const}` and a `{#snippet}` body all carry vanilla
-    /// acorn's wire quirks in a non-TS component.
+    /// The shared inputs for an embedded `tsv_ts` writer — this document's `source` and
+    /// positions, plus the per-call comment `mode`. Every embedded emission funnels through
+    /// here — each `<script>`'s `Program` and every expression island.
     #[inline]
     pub(super) fn embed(&self, mode: CommentMode<'a>) -> EmbedWriter<'a> {
         EmbedWriter {
@@ -301,7 +289,6 @@ impl<'a> Ctx<'a> {
             positions: self.positions,
             view: self.view,
             comments: mode,
-            vanilla_acorn: !self.component_is_ts,
             // Only `embed_pattern` fills this: a block pattern is the one island that
             // can be two parses.
             annotation_comments: CommentMode::Off,
@@ -749,8 +736,9 @@ fn write_special_tag(w: &mut Sink<'_>, this: &ast::SpecialThis, ctx: &Ctx<'_>) {
             keyed!(w, "Literal/SvelteFusedLiteral", ",\"value\":");
             w.string(&content);
             keyed!(w, "Literal/SvelteFusedLiteral", ",\"raw\":");
-            // Svelte reports the raw as a single-quoted string regardless of source.
-            w.string(&format!("'{content}'"));
+            // Svelte reports the raw single-quoted regardless of source, around the chunk's
+            // own source text: a character reference stays as written, where `value` decodes.
+            w.string(&format!("'{}'", text.raw(ctx.source)));
             close!(w);
         }
         ast::SpecialThis::Braced(tag) => {
@@ -886,7 +874,7 @@ fn write_each_block(w: &mut Sink<'_>, block: &ast::EachBlock, ctx: &Ctx<'_>) {
     });
     if let Some(index) = block.index {
         keyed!(w, "EachBlock", ",\"index\":");
-        w.string(index.extract(ctx.source));
+        w.string(index.text(ctx.source));
     }
     if let Some(key) = &block.key {
         keyed!(w, "EachBlock", ",\"key\":");
@@ -1540,7 +1528,7 @@ fn write_directive_head<const E: u16>(
         let _ = node_type;
     }
     keyed!(w, @E, "\",\"name\":");
-    w.string(name_span.extract(ctx.source));
+    w.string(name_span.text(ctx.source));
     if let Some(lines) = ctx.positions.lines() {
         write_name_loc_field(w, head_span, lines);
     }
@@ -1549,8 +1537,8 @@ fn write_directive_head<const E: u16>(
 /// The `modifiers` array (each modifier's source span → a JSON string of its bytes).
 fn write_modifiers(w: &mut Sink<'_>, modifiers: &[Span], source: &str) {
     write_array(w, modifiers, |w, m| {
-        tape! { w.t_list_ref(m.extract(source).as_bytes()); }
-        json_only! { w.string(m.extract(source)); }
+        tape! { w.t_list_ref(m.text(source).as_bytes()); }
+        json_only! { w.string(m.text(source)); }
     });
 }
 
@@ -1775,22 +1763,17 @@ fn write_style_sheet(
         ctx
     );
     raw!(w, "~StyleContent", ",\"styles\":");
-    w.string(style.content_span.extract(ctx.source));
+    w.string(style.content_span.text(ctx.source));
     keyed!(w, "~StyleContent", ",\"comment\":");
     // Same `{type:"Comment", start, end, data}` shape as a fragment HTML comment.
     write_or_null(w, preceding_comment, |w, c| write_html_comment(w, c, ctx));
     raw!(w, "}}");
 }
 
-/// A `<script>` block. `content` always fuses via `write_program_embedded`; the
-/// parser variant and (when needed) the island's online comment attach handle the
-/// acorn quirks:
+/// A `<script>` block. `content` always fuses via `write_program_embedded`, in the one
+/// module shape every document takes, `lang="ts"` or not; when needed the island's online
+/// comment attach handles the acorn quirks:
 ///
-/// - **Parser variant**: component-global (Svelte's single `this.ts`), read through
-///   `Ctx::embed` like every expression island's — a TS component emits acorn-typescript's
-///   wire for *every* script, a non-TS one vanilla acorn's (omit
-///   `importKind`/`exportKind="value"`, always emit `attributes`, and the expression
-///   quirks — see `Ctx::vanilla_acorn` in `tsv_ts`).
 /// - **Comments**: a script whose `Program` carries comments (its own or a
 ///   preceding HTML comment) runs acorn's leading/trailing attach online off this
 ///   emit (`attach_script`); the common comment-free case fuses without one.
@@ -1859,35 +1842,41 @@ fn write_svelte_options(w: &mut Sink<'_>, options: &ast::SvelteOptions, ctx: &Ct
     );
     keyed!(w, "~SvelteOptions", ",\"attributes\":");
     write_value_attributes(w, attrs, ctx);
-    if let Some(runes) = bool_option(ctx.svelte, attrs, "runes", ctx.source) {
+    let option = |name: &str| {
+        find_option(attrs, name, ctx.source).map(|attr| {
+            static_value(
+                ctx.svelte.opt_attribute_values(attr.value),
+                ctx.view,
+                ctx.source,
+            )
+        })
+    };
+    if let Some(runes) = option("runes").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"runes\":");
         w.bool(runes);
     }
-    if let Some(immutable) = bool_option(ctx.svelte, attrs, "immutable", ctx.source) {
+    if let Some(immutable) = option("immutable").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"immutable\":");
         w.bool(immutable);
     }
-    if let Some(css) = find_option_values(ctx.svelte, attrs, "css", ctx.source)
-        .and_then(|v| text_value(v, ctx.source))
-    {
+    if let Some(css) = option("css").as_ref().and_then(css_option) {
         keyed!(w, "~SvelteOptions", ",\"css\":");
-        w.string(&css);
+        w.string(css);
     }
-    if let Some(accessors) = bool_option(ctx.svelte, attrs, "accessors", ctx.source) {
+    if let Some(accessors) = option("accessors").as_ref().and_then(boolean_option) {
         raw!(w, "~SvelteOptions", ",\"accessors\":");
         w.bool(accessors);
     }
-    if let Some(preserve_whitespace) =
-        bool_option(ctx.svelte, attrs, "preserveWhitespace", ctx.source)
+    if let Some(preserve_whitespace) = option("preserveWhitespace")
+        .as_ref()
+        .and_then(boolean_option)
     {
         raw!(w, "~SvelteOptions", ",\"preserveWhitespace\":");
         w.bool(preserve_whitespace);
     }
-    if let Some(namespace) = find_option_values(ctx.svelte, attrs, "namespace", ctx.source)
-        .and_then(|v| text_value(v, ctx.source))
-    {
+    if let Some(namespace) = option("namespace").as_ref().and_then(namespace_option) {
         keyed!(w, "~SvelteOptions", ",\"namespace\":");
-        w.string(&namespace);
+        w.string(namespace);
     }
     write_custom_element_field(w, attrs, ctx);
     close!(w);

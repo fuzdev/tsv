@@ -13,10 +13,9 @@
 
 use super::fragment_doc::{DeferredBoundary, LeadingEdge, text_starts_with_linebreak};
 use super::helpers::{is_control_flow_block, is_inline_content};
-use crate::ast::{
-    CollapsibleWord, FragmentNode, Text, collapsible_word_ranges, text_edge_newlines,
-};
+use crate::ast::{FragmentNode, Text};
 use crate::printer::Printer;
+use crate::whitespace::{CollapsibleWord, collapsible_word_ranges, text_edge_newlines};
 use smallvec::SmallVec;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
@@ -124,8 +123,7 @@ pub(super) struct TextChildContext {
 
 impl<'a> Printer<'a> {
     /// Whether a node is a **tag** — `{expr}`, `{@html …}`, or `{@render …}`. All three,
-    /// not just `ExpressionTag` (the old name said `is_expression_tag` and read as if it
-    /// meant only the first).
+    /// not just `ExpressionTag`.
     ///
     /// These tags use the leading/trailing line fill approach instead of group wrapping,
     /// because group wrapping forces line breaks after multiline expressions.
@@ -235,7 +233,7 @@ impl<'a> Printer<'a> {
         // authored newline after the closing tag"); `elements/sibling_newline_after_multiline`.
         //
         // Both arms below ask it, so one run's interior does not depend on WHY its container
-        // went multiline — a hold in one arm alone is the two-pass cycle `bug371` hit.
+        // went multiline — a hold in one arm alone is a two-pass cycle (pass 2 undoes pass 1).
         let arm_hold = |child_docs: &mut DocBuf, deferred: &mut DeferredBoundary| {
             if !self.leading_boundary_glued(
                 trimmed_nodes,
@@ -455,8 +453,8 @@ impl<'a> Printer<'a> {
             child_docs.push(d.hardline());
             return;
         }
-        // Multiline middle whitespace-only text — mirror prettier-plugin-svelte's
-        // `handleTextChild` (`index.ts:1308`) + `splitTextToDocs` (`:1353`). The boundary is
+        // Multiline middle whitespace-only text — mirror `handleTextChild` + `splitTextToDocs`
+        // (prettier-plugin-svelte's `print/index.ts`). The boundary is
         // *trimmed* to a collapsible break — emitted by the next sibling (an inline element's
         // `group([line, …])`, a block element's `handle_block_child` softline) — only when
         // prettier would trim it:
@@ -1363,7 +1361,7 @@ impl<'a> Printer<'a> {
             return self.d().text_pooled(word.extract(raw));
         };
         let span = Span::new(raw_start + word.start, raw_start + word.end);
-        debug_assert_eq!(span.extract(self.source), word.extract(raw));
+        debug_assert_eq!(span.text(self.source), word.extract(raw));
         if word.is_ascii {
             debug_assert!(
                 !word

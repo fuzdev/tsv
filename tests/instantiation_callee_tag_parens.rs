@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! An instantiation expression called or tagged keeps its pair (`(f<T>)()`, `` (f<T>)`x` ``):
 //! bare, the list becomes the call's or the tag's own type arguments, a different tree to tsc
 //! and acorn-typescript alike.

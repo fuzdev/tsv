@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1026,
+	"end": 1114,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -43,97 +43,103 @@
 		{
 			"type": "Block",
 			"value": " m3\n\tm4 ",
-			"start": 354,
-			"end": 366
+			"start": 355,
+			"end": 367
+		},
+		{
+			"type": "Block",
+			"value": " m3\nm4 ",
+			"start": 446,
+			"end": 457
 		},
 		{
 			"type": "Line",
 			"value": " an optional tuple element's `?`",
-			"start": 404,
-			"end": 438
+			"start": 492,
+			"end": 526
 		},
 		{
 			"type": "Block",
 			"value": " m5\n\tm6 ",
-			"start": 460,
-			"end": 472
+			"start": 548,
+			"end": 560
 		},
 		{
 			"type": "Block",
 			"value": " m7\n\tm8 ",
-			"start": 510,
-			"end": 522
+			"start": 598,
+			"end": 610
 		},
 		{
 			"type": "Line",
 			"value": " an array type's `[]` and an indexed access's `[`",
-			"start": 534,
-			"end": 585
+			"start": 622,
+			"end": 673
 		},
 		{
 			"type": "Block",
 			"value": " m9\n\tm10 ",
-			"start": 602,
-			"end": 615
+			"start": 690,
+			"end": 703
 		},
 		{
 			"type": "Block",
 			"value": " m11\n\tm12 ",
-			"start": 638,
-			"end": 652
+			"start": 726,
+			"end": 740
 		},
 		{
 			"type": "Block",
 			"value": " m13\n\tm14 ",
-			"start": 698,
-			"end": 712
+			"start": 786,
+			"end": 800
 		},
 		{
 			"type": "Line",
 			"value": " Where nothing restricted follows, the shell strips and the comment trails inline.",
-			"start": 726,
-			"end": 810
+			"start": 814,
+			"end": 898
 		},
 		{
 			"type": "Block",
 			"value": " m15\nm16 ",
-			"start": 823,
-			"end": 837
+			"start": 911,
+			"end": 925
 		},
 		{
 			"type": "Block",
 			"value": " m17\n\tm18 ",
-			"start": 857,
-			"end": 871
+			"start": 945,
+			"end": 959
 		},
 		{
 			"type": "Line",
 			"value": " A single-line block strips the shell everywhere, as before.",
-			"start": 882,
-			"end": 944
+			"start": 970,
+			"end": 1032
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 959,
-			"end": 967
+			"start": 1047,
+			"end": 1055
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 1004,
-			"end": 1012
+			"start": 1092,
+			"end": 1100
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1025,
+		"end": 1113,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1016,
+			"end": 1104,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -231,7 +237,7 @@
 				{
 					"type": "TSTypeAliasDeclaration",
 					"start": 322,
-					"end": 401,
+					"end": 403,
 					"id": {
 						"type": "Identifier",
 						"start": 327,
@@ -241,7 +247,7 @@
 					"typeAnnotation": {
 						"type": "TSConditionalType",
 						"start": 331,
-						"end": 400,
+						"end": 402,
 						"checkType": {
 							"type": "TSTypeReference",
 							"start": 331,
@@ -267,73 +273,73 @@
 						"trueType": {
 							"type": "TSConditionalType",
 							"start": 347,
-							"end": 394,
+							"end": 396,
 							"checkType": {
 								"type": "TSParenthesizedType",
 								"start": 347,
-								"end": 370,
+								"end": 372,
 								"typeAnnotation": {
 									"type": "TSTypeReference",
-									"start": 352,
-									"end": 353,
+									"start": 353,
+									"end": 354,
 									"typeName": {
 										"type": "Identifier",
-										"start": 352,
-										"end": 353,
+										"start": 353,
+										"end": 354,
 										"name": "I"
 									},
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " m3\n\tm4 ",
-											"start": 354,
-											"end": 366
+											"start": 355,
+											"end": 367
 										}
 									]
 								}
 							},
 							"extendsType": {
 								"type": "TSTypeReference",
-								"start": 379,
-								"end": 380,
+								"start": 381,
+								"end": 382,
 								"typeName": {
 									"type": "Identifier",
-									"start": 379,
-									"end": 380,
+									"start": 381,
+									"end": 382,
 									"name": "J"
 								}
 							},
 							"trueType": {
 								"type": "TSTypeReference",
-								"start": 386,
-								"end": 387,
+								"start": 388,
+								"end": 389,
 								"typeName": {
 									"type": "Identifier",
-									"start": 386,
-									"end": 387,
+									"start": 388,
+									"end": 389,
 									"name": "K"
 								}
 							},
 							"falseType": {
 								"type": "TSTypeReference",
-								"start": 393,
-								"end": 394,
+								"start": 395,
+								"end": 396,
 								"typeName": {
 									"type": "Identifier",
-									"start": 393,
-									"end": 394,
+									"start": 395,
+									"end": 396,
 									"name": "L"
 								}
 							}
 						},
 						"falseType": {
 							"type": "TSTypeReference",
-							"start": 399,
-							"end": 400,
+							"start": 401,
+							"end": 402,
 							"typeName": {
 								"type": "Identifier",
-								"start": 399,
-								"end": 400,
+								"start": 401,
+								"end": 402,
 								"name": "M"
 							}
 						}
@@ -349,43 +355,154 @@
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 440,
-					"end": 481,
+					"start": 405,
+					"end": 489,
 					"id": {
 						"type": "Identifier",
-						"start": 445,
-						"end": 446,
+						"start": 410,
+						"end": 412,
+						"name": "F2"
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 415,
+						"end": 488,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 415,
+							"end": 416,
+							"typeName": {
+								"type": "Identifier",
+								"start": 415,
+								"end": 416,
+								"name": "G"
+							}
+						},
+						"extendsType": {
+							"type": "TSTypeReference",
+							"start": 425,
+							"end": 426,
+							"typeName": {
+								"type": "Identifier",
+								"start": 425,
+								"end": 426,
+								"name": "H"
+							}
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 431,
+							"end": 432,
+							"typeName": {
+								"type": "Identifier",
+								"start": 431,
+								"end": 432,
+								"name": "M"
+							}
+						},
+						"falseType": {
+							"type": "TSConditionalType",
+							"start": 437,
+							"end": 488,
+							"checkType": {
+								"type": "TSParenthesizedType",
+								"start": 437,
+								"end": 464,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 444,
+									"end": 445,
+									"typeName": {
+										"type": "Identifier",
+										"start": 444,
+										"end": 445,
+										"name": "I"
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " m3\nm4 ",
+											"start": 446,
+											"end": 457
+										}
+									]
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 473,
+								"end": 474,
+								"typeName": {
+									"type": "Identifier",
+									"start": 473,
+									"end": 474,
+									"name": "J"
+								}
+							},
+							"trueType": {
+								"type": "TSTypeReference",
+								"start": 480,
+								"end": 481,
+								"typeName": {
+									"type": "Identifier",
+									"start": 480,
+									"end": 481,
+									"name": "K"
+								}
+							},
+							"falseType": {
+								"type": "TSTypeReference",
+								"start": 487,
+								"end": 488,
+								"typeName": {
+									"type": "Identifier",
+									"start": 487,
+									"end": 488,
+									"name": "L"
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 528,
+					"end": 569,
+					"id": {
+						"type": "Identifier",
+						"start": 533,
+						"end": 534,
 						"name": "N"
 					},
 					"typeAnnotation": {
 						"type": "TSTupleType",
-						"start": 449,
-						"end": 480,
+						"start": 537,
+						"end": 568,
 						"elementTypes": [
 							{
 								"type": "TSOptionalType",
-								"start": 453,
-								"end": 477,
+								"start": 541,
+								"end": 565,
 								"typeAnnotation": {
 									"type": "TSParenthesizedType",
-									"start": 453,
-									"end": 476,
+									"start": 541,
+									"end": 564,
 									"typeAnnotation": {
 										"type": "TSTypeReference",
-										"start": 458,
-										"end": 459,
+										"start": 546,
+										"end": 547,
 										"typeName": {
 											"type": "Identifier",
-											"start": 458,
-											"end": 459,
+											"start": 546,
+											"end": 547,
 											"name": "O"
 										},
 										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " m5\n\tm6 ",
-												"start": 460,
-												"end": 472
+												"start": 548,
+												"end": 560
 											}
 										]
 									}
@@ -397,62 +514,62 @@
 						{
 							"type": "Line",
 							"value": " an optional tuple element's `?`",
-							"start": 404,
-							"end": 438
+							"start": 492,
+							"end": 526
 						}
 					]
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 483,
-					"end": 531,
+					"start": 571,
+					"end": 619,
 					"id": {
 						"type": "Identifier",
-						"start": 488,
-						"end": 489,
+						"start": 576,
+						"end": 577,
 						"name": "P"
 					},
 					"typeAnnotation": {
 						"type": "TSTupleType",
-						"start": 492,
-						"end": 530,
+						"start": 580,
+						"end": 618,
 						"elementTypes": [
 							{
 								"type": "TSOptionalType",
-								"start": 496,
-								"end": 527,
+								"start": 584,
+								"end": 615,
 								"typeAnnotation": {
 									"type": "TSParenthesizedType",
-									"start": 496,
-									"end": 526,
+									"start": 584,
+									"end": 614,
 									"typeAnnotation": {
 										"type": "TSTypeLiteral",
-										"start": 501,
-										"end": 509,
+										"start": 589,
+										"end": 597,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 503,
-												"end": 507,
+												"start": 591,
+												"end": 595,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 503,
-													"end": 504,
+													"start": 591,
+													"end": 592,
 													"name": "x"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 504,
-													"end": 507,
+													"start": 592,
+													"end": 595,
 													"typeAnnotation": {
 														"type": "TSTypeReference",
-														"start": 506,
-														"end": 507,
+														"start": 594,
+														"end": 595,
 														"typeName": {
 															"type": "Identifier",
-															"start": 506,
-															"end": 507,
+															"start": 594,
+															"end": 595,
 															"name": "X"
 														}
 													}
@@ -463,8 +580,8 @@
 											{
 												"type": "Block",
 												"value": " m7\n\tm8 ",
-												"start": 510,
-												"end": 522
+												"start": 598,
+												"end": 610
 											}
 										]
 									}
@@ -475,38 +592,38 @@
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 587,
-					"end": 621,
+					"start": 675,
+					"end": 709,
 					"id": {
 						"type": "Identifier",
-						"start": 592,
-						"end": 593,
+						"start": 680,
+						"end": 681,
 						"name": "Q"
 					},
 					"typeAnnotation": {
 						"type": "TSArrayType",
-						"start": 596,
-						"end": 620,
+						"start": 684,
+						"end": 708,
 						"elementType": {
 							"type": "TSParenthesizedType",
-							"start": 596,
-							"end": 618,
+							"start": 684,
+							"end": 706,
 							"typeAnnotation": {
 								"type": "TSTypeReference",
-								"start": 600,
-								"end": 601,
+								"start": 688,
+								"end": 689,
 								"typeName": {
 									"type": "Identifier",
-									"start": 600,
-									"end": 601,
+									"start": 688,
+									"end": 689,
 									"name": "R"
 								},
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " m9\n\tm10 ",
-										"start": 602,
-										"end": 615
+										"start": 690,
+										"end": 703
 									}
 								]
 							}
@@ -516,57 +633,57 @@
 						{
 							"type": "Line",
 							"value": " an array type's `[]` and an indexed access's `[`",
-							"start": 534,
-							"end": 585
+							"start": 622,
+							"end": 673
 						}
 					]
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 623,
-					"end": 661,
+					"start": 711,
+					"end": 749,
 					"id": {
 						"type": "Identifier",
-						"start": 628,
-						"end": 629,
+						"start": 716,
+						"end": 717,
 						"name": "S"
 					},
 					"typeAnnotation": {
 						"type": "TSIndexedAccessType",
-						"start": 632,
-						"end": 660,
+						"start": 720,
+						"end": 748,
 						"objectType": {
 							"type": "TSParenthesizedType",
-							"start": 632,
-							"end": 655,
+							"start": 720,
+							"end": 743,
 							"typeAnnotation": {
 								"type": "TSTypeReference",
-								"start": 636,
-								"end": 637,
+								"start": 724,
+								"end": 725,
 								"typeName": {
 									"type": "Identifier",
-									"start": 636,
-									"end": 637,
+									"start": 724,
+									"end": 725,
 									"name": "T"
 								},
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " m11\n\tm12 ",
-										"start": 638,
-										"end": 652
+										"start": 726,
+										"end": 740
 									}
 								]
 							}
 						},
 						"indexType": {
 							"type": "TSLiteralType",
-							"start": 656,
-							"end": 659,
+							"start": 744,
+							"end": 747,
 							"literal": {
 								"type": "Literal",
-								"start": 656,
-								"end": 659,
+								"start": 744,
+								"end": 747,
 								"value": "k",
 								"raw": "'k'"
 							}
@@ -575,54 +692,54 @@
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 663,
-					"end": 723,
+					"start": 751,
+					"end": 811,
 					"id": {
 						"type": "Identifier",
-						"start": 668,
-						"end": 669,
+						"start": 756,
+						"end": 757,
 						"name": "U"
 					},
 					"typeAnnotation": {
 						"type": "TSMappedType",
-						"start": 672,
-						"end": 722,
+						"start": 760,
+						"end": 810,
 						"typeParameter": {
 							"type": "TSTypeParameter",
-							"start": 677,
-							"end": 688,
+							"start": 765,
+							"end": 776,
 							"name": "V",
 							"constraint": {
 								"type": "TSStringKeyword",
-								"start": 682,
-								"end": 688
+								"start": 770,
+								"end": 776
 							}
 						},
 						"nameType": null,
 						"typeAnnotation": {
 							"type": "TSArrayType",
-							"start": 691,
-							"end": 718,
+							"start": 779,
+							"end": 806,
 							"elementType": {
 								"type": "TSParenthesizedType",
-								"start": 691,
-								"end": 716,
+								"start": 779,
+								"end": 804,
 								"typeAnnotation": {
 									"type": "TSTypeReference",
-									"start": 696,
-									"end": 697,
+									"start": 784,
+									"end": 785,
 									"typeName": {
 										"type": "Identifier",
-										"start": 696,
-										"end": 697,
+										"start": 784,
+										"end": 785,
 										"name": "W"
 									},
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " m13\n\tm14 ",
-											"start": 698,
-											"end": 712
+											"start": 786,
+											"end": 800
 										}
 									]
 								}
@@ -632,30 +749,30 @@
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 812,
-					"end": 838,
+					"start": 900,
+					"end": 926,
 					"id": {
 						"type": "Identifier",
-						"start": 817,
-						"end": 818,
+						"start": 905,
+						"end": 906,
 						"name": "Y"
 					},
 					"typeAnnotation": {
 						"type": "TSTypeReference",
-						"start": 821,
-						"end": 822,
+						"start": 909,
+						"end": 910,
 						"typeName": {
 							"type": "Identifier",
-							"start": 821,
-							"end": 822,
+							"start": 909,
+							"end": 910,
 							"name": "Z"
 						},
 						"trailingComments": [
 							{
 								"type": "Block",
 								"value": " m15\nm16 ",
-								"start": 823,
-								"end": 837
+								"start": 911,
+								"end": 925
 							}
 						]
 					},
@@ -663,53 +780,53 @@
 						{
 							"type": "Line",
 							"value": " Where nothing restricted follows, the shell strips and the comment trails inline.",
-							"start": 726,
-							"end": 810
+							"start": 814,
+							"end": 898
 						}
 					]
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 840,
-					"end": 879,
+					"start": 928,
+					"end": 967,
 					"id": {
 						"type": "Identifier",
-						"start": 845,
-						"end": 847,
+						"start": 933,
+						"end": 935,
 						"name": "A1"
 					},
 					"typeAnnotation": {
 						"type": "TSUnionType",
-						"start": 852,
-						"end": 878,
+						"start": 940,
+						"end": 966,
 						"types": [
 							{
 								"type": "TSTypeReference",
-								"start": 854,
-								"end": 856,
+								"start": 942,
+								"end": 944,
 								"typeName": {
 									"type": "Identifier",
-									"start": 854,
-									"end": 856,
+									"start": 942,
+									"end": 944,
 									"name": "B1"
 								},
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " m17\n\tm18 ",
-										"start": 857,
-										"end": 871
+										"start": 945,
+										"end": 959
 									}
 								]
 							},
 							{
 								"type": "TSTypeReference",
-								"start": 876,
-								"end": 878,
+								"start": 964,
+								"end": 966,
 								"typeName": {
 									"type": "Identifier",
-									"start": 876,
-									"end": 878,
+									"start": 964,
+									"end": 966,
 									"name": "C1"
 								}
 							}
@@ -718,67 +835,67 @@
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 946,
-					"end": 989,
+					"start": 1034,
+					"end": 1077,
 					"id": {
 						"type": "Identifier",
-						"start": 951,
-						"end": 953,
+						"start": 1039,
+						"end": 1041,
 						"name": "D1"
 					},
 					"typeAnnotation": {
 						"type": "TSConditionalType",
-						"start": 956,
-						"end": 988,
+						"start": 1044,
+						"end": 1076,
 						"checkType": {
 							"type": "TSTypeReference",
-							"start": 956,
-							"end": 958,
+							"start": 1044,
+							"end": 1046,
 							"typeName": {
 								"type": "Identifier",
-								"start": 956,
-								"end": 958,
+								"start": 1044,
+								"end": 1046,
 								"name": "E1"
 							},
 							"trailingComments": [
 								{
 									"type": "Block",
 									"value": " c1 ",
-									"start": 959,
-									"end": 967
+									"start": 1047,
+									"end": 1055
 								}
 							]
 						},
 						"extendsType": {
 							"type": "TSTypeReference",
-							"start": 976,
-							"end": 978,
+							"start": 1064,
+							"end": 1066,
 							"typeName": {
 								"type": "Identifier",
-								"start": 976,
-								"end": 978,
+								"start": 1064,
+								"end": 1066,
 								"name": "F1"
 							}
 						},
 						"trueType": {
 							"type": "TSTypeReference",
-							"start": 981,
-							"end": 983,
+							"start": 1069,
+							"end": 1071,
 							"typeName": {
 								"type": "Identifier",
-								"start": 981,
-								"end": 983,
+								"start": 1069,
+								"end": 1071,
 								"name": "G1"
 							}
 						},
 						"falseType": {
 							"type": "TSTypeReference",
-							"start": 986,
-							"end": 988,
+							"start": 1074,
+							"end": 1076,
 							"typeName": {
 								"type": "Identifier",
-								"start": 986,
-								"end": 988,
+								"start": 1074,
+								"end": 1076,
 								"name": "H1"
 							}
 						}
@@ -787,41 +904,41 @@
 						{
 							"type": "Line",
 							"value": " A single-line block strips the shell everywhere, as before.",
-							"start": 882,
-							"end": 944
+							"start": 970,
+							"end": 1032
 						}
 					]
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 991,
-					"end": 1015,
+					"start": 1079,
+					"end": 1103,
 					"id": {
 						"type": "Identifier",
-						"start": 996,
-						"end": 998,
+						"start": 1084,
+						"end": 1086,
 						"name": "I1"
 					},
 					"typeAnnotation": {
 						"type": "TSArrayType",
-						"start": 1001,
-						"end": 1014,
+						"start": 1089,
+						"end": 1102,
 						"elementType": {
 							"type": "TSTypeReference",
-							"start": 1001,
-							"end": 1003,
+							"start": 1089,
+							"end": 1091,
 							"typeName": {
 								"type": "Identifier",
-								"start": 1001,
-								"end": 1003,
+								"start": 1089,
+								"end": 1091,
 								"name": "J1"
 							},
 							"trailingComments": [
 								{
 									"type": "Block",
 									"value": " c2 ",
-									"start": 1004,
-									"end": 1012
+									"start": 1092,
+									"end": 1100
 								}
 							]
 						}

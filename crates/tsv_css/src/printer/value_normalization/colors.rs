@@ -11,7 +11,7 @@ use tsv_lang::Span;
 ///
 /// `Named`/`Hex` are not handled here — they carry no text and are rendered from
 /// source by `format_color_from_source`.
-pub(crate) fn format_color_value(color: &Color) -> String {
+fn format_color_value(color: &Color) -> String {
     let mut out = String::new();
     match color {
         // `Named`/`Hex` carry no text — callers with a span use
@@ -164,12 +164,12 @@ pub(crate) fn format_color_from_source<'s>(
     // common case), owning a lowercased copy only when the source has uppercase A–F; the
     // function syntaxes below own their reconstructed text (genuine transforms).
     match color {
-        Color::Named => return Cow::Borrowed(span.extract(source)),
+        Color::Named => return Cow::Borrowed(span.text(source)),
         Color::Hex => {
             // A hex color is ASCII `#` + hex digits, so `to_lowercase` only rewrites A–F.
             // An uppercase-free slice is already canonical — borrow it verbatim (no alloc),
             // like the `canonical_unit` / `lowercase_property_name` siblings.
-            let raw = span.extract(source);
+            let raw = span.text(source);
             return if raw.bytes().any(|b| b.is_ascii_uppercase()) {
                 Cow::Owned(raw.to_lowercase())
             } else {
@@ -180,7 +180,7 @@ pub(crate) fn format_color_from_source<'s>(
     }
 
     // Extract raw text to detect syntax
-    let raw = span.extract(source);
+    let raw = span.text(source);
 
     // Detect function name and syntax
     if let Some(open_paren) = raw.find('(') {

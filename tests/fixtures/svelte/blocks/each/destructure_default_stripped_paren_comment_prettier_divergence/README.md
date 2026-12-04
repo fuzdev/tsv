@@ -2,7 +2,7 @@
 
 A comment inside a grouping pair the printer strips from a destructuring **default value**
 (`{ v = a || (b⏎/* c */⏎) }`) is deferred by the value's printer to wherever the line
-ends. A block binding pattern stays on one line unless a comment breaks it, so that line
+ends. A block binding pattern that fits stays on one line unless a comment breaks it, so that line
 end is past the head's closing `}`: the comment would land in the block's body, rendered
 there and read back on the next pass as body text.
 

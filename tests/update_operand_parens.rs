@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! The paren pair around an UPDATE operator's operand, on the inputs no fixture can
 //! carry: `(a * b)++` keeps it, `(f())++` strips it, the instantiation rule is
 //! postfix-only (`(f<T>)++` keeps, `++(f<T>)` strips), and `++(-b)` keeps a pair it

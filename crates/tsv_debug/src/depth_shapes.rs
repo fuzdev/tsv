@@ -352,18 +352,22 @@ const PREFIX_PAIR_LINKS: &[&str] = &["", "!.b", "<T>", ".b().c()"];
 /// each of [`PREFIX_PAIR_LINKS`] — and, in an operator's place, the pair as a binary
 /// operator's right operand: `x = <op>(<inner>×n a)<link>×n` — the full sweep's alone.
 ///
-/// TODO: one form is left out, a printer bug of its own that no depth reaches: it
-/// formats at a single level to a form whose own format differs (F1). A block comment
-/// opening a prefix operator's bare pair before a link (`-(/*c*/a)!.b` → `-/*c*/ a!.b` →
-/// `-(/*c*/ a!.b)`, the same with `<T>` and a member chain).
+/// TODO: one form is left out, a limit bug of its own. A block comment opening a unary
+/// operator's bare pair before a call, an index or a tagged template (`-(/*c*/a)()`,
+/// `-(/*c*/a)[0]`, `-(/*c*/a).b().c()` → `-(/*c*/ a.b().c())`) takes a nest at its limit
+/// that formats to one it refuses; before names alone (`.b`, `!.b`) it does not.
 fn prefix_pair_sweep(shapes: &mut Vec<Shape>) {
     for &op in PREFIXES.iter().chain(&["a == "]) {
         for &(before, after) in PREFIX_PAIR_FORMS {
             for &inner in PREFIX_PAIR_INNER {
                 for &link in PREFIX_PAIR_LINKS {
-                    let unary_comment_link =
-                        op != "a == " && before == "(/*c*/" && inner.is_empty() && !link.is_empty();
-                    if unary_comment_link {
+                    let unary_comment_chain = matches!(
+                        op,
+                        "- " | "+ " | "!" | "~" | "typeof " | "void " | "delete "
+                    ) && before == "(/*c*/"
+                        && inner.is_empty()
+                        && link == ".b().c()";
+                    if unary_comment_chain {
                         continue;
                     }
                     shapes.push(Shape {

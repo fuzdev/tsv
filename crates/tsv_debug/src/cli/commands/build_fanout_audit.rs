@@ -55,10 +55,10 @@ const SNAPSHOT_HEADER: &str = "\
 # more than 32 times, or more than 4 builds per built node; `density` — more than
 # 8 doc nodes per byte + 2,000; `work` — a work counter growing faster than n^2 over
 # nesting depths 8/16/32, or n^1.3 over flat runs of 1k/2k/4k or a chain's links at
-# 8/16/32/64/128), the shape's name, and the bug it reproduces. A shape only pins with a bug
-# number beside it (`KNOWN_CAUSES` in build_fanout_audit/legs.rs), so a NEW blowup fails
-# until it is named; a fix removes its lines. A family of generated shapes one bug explains
-# (`KNOWN_FAMILIES`) pins as ONE line, its label in the shape column, and covers one
+# 8/16/32/64/128), the shape's name, and the cause it reproduces. A shape only pins with
+# a cause key beside it (`KNOWN_CAUSES` in build_fanout_audit/legs.rs), so a NEW blowup
+# fails until it is named; a fix removes its lines. A family of generated shapes one cause
+# explains (`KNOWN_FAMILIES`) pins as ONE line, its label in the shape column, and covers one
 # counter's work exponent alone: any other finding on a member fails as NEW.
 #
 # Regenerate with `npm run fanout:audit:update`.
@@ -257,7 +257,7 @@ fn gen_ts_nested_arrow_inner_comment(depth: usize) -> String {
 }
 
 /// MULTI-arg last-arg arrow whose body is another such call — a leading arg at every
-/// level routes through `try_expand_last_function_arg` (the `build_args_split_last` /
+/// level routes through `try_expand_last_arg` (the `build_args_split_last` /
 /// `build_break_body_ladder` expand-last path). The multi-arg twin of `gen_ts_nested_arrow`:
 /// with a leading argument the whole-arrow arg doc and the break-body state each recurse
 /// into the body unless the body build is shared.
@@ -334,10 +334,10 @@ fn gen_ts_nested_arrow_obj_single(depth: usize) -> String {
 }
 
 /// SINGLE-arg last-arg arrow with an OWN-LINE comment after `=>` and an OBJECT body — the
-/// state that legitimately builds the argument TWICE (`build_own_line_post_arrow_arg_docs`:
-/// the `expandLastArg` printing for the hug state, the `printedArguments` one for the
-/// `allArgsBrokenOut()` fallback behind it). The object terminal keeps the body injection
-/// armed, which is what holds the pair linear.
+/// state that legitimately builds the argument TWICE (the `expandLastArg` printing for
+/// the hug state, the `printedArguments` one for the `allArgsBrokenOut()` fallback behind
+/// it). The object terminal keeps the body injection armed, which is what holds the pair
+/// linear.
 fn gen_ts_nested_arrow_own_line_comment_obj(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {
@@ -346,10 +346,9 @@ fn gen_ts_nested_arrow_own_line_comment_obj(depth: usize) -> String {
     format!("const v = {expr};\n")
 }
 
-/// The same shape with a **BLOCK** body — the axis that matters, because no body injection
-/// reaches a block terminal, so both printings rebuild the argument's whole subtree. This is
-/// the one construct where the second build is paid unguarded, and the exponent is what says
-/// whether it compounds.
+/// The same shape with a **BLOCK** body — the gap-break state pre-builds the block and injects
+/// it around both of its printings (`calls::prebuild_arrow_gap_break_body`); without that, both
+/// rebuild the argument's whole subtree, and the exponent is what says whether it compounds.
 fn gen_ts_nested_arrow_own_line_comment_block(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {
@@ -435,13 +434,61 @@ fn gen_ts_nested_curried_arrow_obj_chain(depth: usize) -> String {
 }
 
 /// The BREAK-FORCING twin of `gen_ts_nested_curried_arrow` — a destructured head makes
-/// `arrow_chain_should_break` true, which sends the expand-last hug down its other arm
-/// (`skip_arrow_chain`, prettier's `expandLastArg` print) instead of reusing the chain doc.
-/// Both arms must stay single-build; only one of them is exercised by the other axis.
+/// `arrow_chain_should_break` true, so the hug and broken-out states read two different
+/// printings of the argument (prettier's `expandLastArg` one has no chain layout, its
+/// `printedArguments` one breaks after every head). Both are built, and what holds the curve is
+/// the terminal block being pre-built once and injected around both
+/// (`calls::prebuild_block_chain_body`): the second printing then costs the signatures. Drop
+/// the injection and this axis goes 2^depth.
 fn gen_ts_nested_curried_arrow_typed(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {
         expr = format!("call{i}(({{ a{i} }}) => ({{ b{i} }}) => {{ return {expr}; }})");
+    }
+    format!("const v = {expr};\n")
+}
+
+/// The multi-argument twin of `gen_ts_nested_curried_arrow_typed` — `expand_last.rs`'s
+/// block-callback arm, which builds the same pair under the same pre-built terminal block.
+fn gen_ts_nested_curried_arrow_typed_multiarg(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!("call{i}('lead{i}', ({{ a{i} }}) => (b{i}) => {{ return {expr}; }})");
+    }
+    format!("const v = {expr};\n")
+}
+
+/// The same multi-argument chain with an own-line comment between the last head's `=>` and its
+/// block. That gap selects the gap-break state, which builds the terminal block for its own
+/// printings, so the pair's pre-built block must stand aside: both arming on one argument would
+/// build the block twice per level.
+fn gen_ts_nested_curried_arrow_typed_own_line_comment(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr =
+            format!("call{i}('lead{i}', ({{ a{i} }}) => (b{i}) =>\n// c{i}\n{{ return {expr}; }})");
+    }
+    format!("const v = {expr};\n")
+}
+
+/// The member-chain twins of `gen_ts_nested_curried_arrow_typed` — `chain_args.rs`'s
+/// single-argument `HugsNaturally` arm and its multi-argument block-callback arm, each building
+/// the pair under its own copy of the pre-built block. On a NON-LAST chain call for the reason
+/// `gen_ts_nested_curried_arrow_chain` gives.
+fn gen_ts_nested_curried_arrow_typed_chain(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!("obj{i}.method(({{ a{i} }}) => (b{i}) => {{ return {expr}; }}).next()");
+    }
+    format!("const v = {expr};\n")
+}
+
+fn gen_ts_nested_curried_arrow_typed_chain_multiarg(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!(
+            "obj{i}.method('lead{i}', ({{ a{i} }}) => (b{i}) => {{ return {expr}; }}).next()"
+        );
     }
     format!("const v = {expr};\n")
 }
@@ -943,6 +990,30 @@ const CONSTRUCTS: &[Construct] = &[
         name: "ts_nested_curried_arrow_typed",
         parser: ParserType::TypeScript,
         generate: gen_ts_nested_curried_arrow_typed,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_curried_arrow_typed_multiarg",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_curried_arrow_typed_multiarg,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_curried_arrow_typed_own_line_comment",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_curried_arrow_typed_own_line_comment,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_curried_arrow_typed_chain",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_curried_arrow_typed_chain,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_curried_arrow_typed_chain_multiarg",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_curried_arrow_typed_chain_multiarg,
         depths: &[4, 8, 12],
     },
     Construct {

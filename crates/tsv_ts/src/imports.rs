@@ -4,7 +4,7 @@
 //! [`parse_imports`] runs the parser and collects one [`ImportRecord`] per module request:
 //! a static `import`, a re-export (`export … from`, `export * from`), a dynamic
 //! `import(…)`, and a TypeScript `import x = require('y')`. Records come out in source
-//! order, every position a UTF-8 byte offset into the source ([`ByteSpan`]), the
+//! order, every position a UTF-8 byte offset into the source ([`Span`]), the
 //! specifier's value decoded on demand ([`ImportRecord::specifier_value`]).
 //!
 //! The records are collected by the type strip's walk (`strip/walk.rs`), run in a mode of
@@ -36,49 +36,11 @@
 
 use std::borrow::Cow;
 
-use tsv_lang::Error;
+use tsv_lang::{Error, Span};
 
 use crate::Goal;
 use crate::ast::{AstView, Program};
 use crate::strip::walk::{Mode, Walk};
-
-/// A byte range in the source a record was collected from: `start..end`, UTF-8 byte
-/// offsets (not the UTF-16 offsets tsv's bindings report). A source is capped at
-/// 4 GiB − 1 bytes, so the offsets are `u32`.
-///
-/// ```
-/// use tsv_ts::ByteSpan;
-///
-/// let span = ByteSpan { start: 8, end: 11 };
-/// assert_eq!(span.range(), 8..11);
-/// assert_eq!(span.text("import 'abc';"), "abc");
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct ByteSpan {
-    /// The first byte's offset.
-    pub start: u32,
-    /// The offset one past the last byte (`start` for an empty span).
-    pub end: u32,
-}
-
-impl ByteSpan {
-    /// The span as the `Range<usize>` that indexes the source.
-    #[must_use]
-    pub const fn range(self) -> std::ops::Range<usize> {
-        self.start as usize..self.end as usize
-    }
-
-    /// The span's text in `source`.
-    ///
-    /// # Panics
-    ///
-    /// When the span is out of bounds of `source` or not on a character boundary — a span
-    /// read against a source other than the one it was collected from.
-    #[must_use]
-    pub fn text(self, source: &str) -> &str {
-        &source[self.range()]
-    }
-}
 
 /// The import records of one source, and whether it uses module syntax.
 ///
@@ -127,11 +89,11 @@ pub struct ImportRecord {
     pub kind: ImportRecordKind,
     /// The whole request: the statement for a static import, a re-export or an
     /// import-equals, the `import(…)` expression for a dynamic import.
-    pub span: ByteSpan,
+    pub span: Span,
     /// The specifier literal's contents, its quotes (or backticks) excluded. `None` for a
     /// dynamic import whose specifier is computed — anything but a string literal or a
     /// template literal with no substitutions.
-    pub specifier: Option<ByteSpan>,
+    pub specifier: Option<Span>,
     /// Whether the request is for types alone.
     pub type_only: TypeOnly,
     /// The import's phase: `import source` / `import defer`, `import.source(…)` /
@@ -140,7 +102,7 @@ pub struct ImportRecord {
     /// For a static import or a re-export, the attributes clause from its `with` keyword
     /// through its closing `}`; for a dynamic import, its options argument. `None` when
     /// there is none.
-    pub attributes: Option<ByteSpan>,
+    pub attributes: Option<Span>,
 }
 
 impl ImportRecord {
@@ -168,14 +130,14 @@ impl ImportRecord {
     /// # Panics
     ///
     /// When `source` is not the text the record was collected from: the specifier's span
-    /// is out of bounds of it or not on a character boundary, as [`ByteSpan::text`]
+    /// is out of bounds of it or not on a character boundary, as [`Span::text`]
     /// panics, or its text holds an escape that does not decode — a source whose escapes
     /// do not decode does not parse, so no record of its own holds one.
     #[must_use]
     #[expect(
         clippy::panic,
         reason = "a record read against a source other than its own is a caller bug, \
-                  as `ByteSpan::text` treats it"
+                  as `Span::text` treats it"
     )]
     pub fn specifier_value<'s>(&self, source: &'s str) -> Option<Cow<'s, str>> {
         let span = self.specifier?;
@@ -204,7 +166,7 @@ impl ImportRecord {
 
     /// A dynamic import over `span` with `specifier`, every other field its default.
     #[cfg(test)]
-    const fn dynamic(span: ByteSpan, specifier: Option<ByteSpan>) -> Self {
+    const fn dynamic(span: Span, specifier: Option<Span>) -> Self {
         Self {
             kind: ImportRecordKind::Dynamic,
             span,
@@ -436,7 +398,7 @@ pub fn write_imports_json(
 
     let tables = WireTables::new(source, coordinates, Wire::Span);
     let positions = tables.positions();
-    let start_end = |w: &mut JsonWriter, span: ByteSpan| {
+    let start_end = |w: &mut JsonWriter, span: Span| {
         w.raw("\"start\":");
         w.u32(positions.pos(span.start));
         w.raw(",\"end\":");
@@ -526,12 +488,12 @@ mod tests {
         let start = source
             .find(specifier)
             .expect("the specifier is in the source");
-        let span = ByteSpan {
+        let span = Span {
             start: start as u32,
             end: (start + specifier.len()) as u32,
         };
         ImportRecord::dynamic(
-            ByteSpan {
+            Span {
                 start: 0,
                 end: source.len() as u32,
             },
@@ -569,7 +531,7 @@ mod tests {
 
     #[test]
     fn a_computed_dynamic_import_has_no_value() {
-        let record = ImportRecord::dynamic(ByteSpan { start: 0, end: 9 }, None);
+        let record = ImportRecord::dynamic(Span { start: 0, end: 9 }, None);
         assert_eq!(record.specifier_value("import(a)"), None);
     }
 
@@ -743,11 +705,11 @@ mod tests {
         let specifier = source.find('ü').expect("the specifier") as u32;
         let imports = Imports {
             records: vec![ImportRecord::dynamic(
-                ByteSpan {
+                Span {
                     start,
                     end: source.len() as u32 - 1,
                 },
-                Some(ByteSpan {
+                Some(Span {
                     start: specifier,
                     end: specifier + 2,
                 }),

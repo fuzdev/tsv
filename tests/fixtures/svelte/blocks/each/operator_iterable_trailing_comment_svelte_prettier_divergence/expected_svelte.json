@@ -1,0 +1,486 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 495,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 92,
+				"end": 94,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 94,
+				"end": 159,
+				"data": " trailing a logical iterable, ahead of the binding's `as` "
+			},
+			{
+				"type": "Text",
+				"start": 159,
+				"end": 160,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 160,
+				"end": 217,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 167,
+					"end": 173,
+					"left": {
+						"type": "Identifier",
+						"start": 167,
+						"end": 168,
+						"name": "a"
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 172,
+						"end": 173,
+						"name": "b",
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 174,
+								"end": 181
+							}
+						]
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 190,
+							"end": 192,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 192,
+							"end": 209,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 197,
+										"end": 203,
+										"expression": {
+											"type": "Identifier",
+											"start": 198,
+											"end": 202,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 209,
+							"end": 210,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 185,
+					"end": 189
+				}
+			},
+			{
+				"type": "Text",
+				"start": 217,
+				"end": 219,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 219,
+				"end": 285,
+				"data": " the same, behind an assertion the expression goes on past "
+			},
+			{
+				"type": "Text",
+				"start": 285,
+				"end": 286,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 286,
+				"end": 359,
+				"expression": {
+					"type": "LogicalExpression",
+					"start": 293,
+					"end": 315,
+					"left": {
+						"type": "TSAsExpression",
+						"start": 294,
+						"end": 308,
+						"expression": {
+							"type": "Identifier",
+							"start": 294,
+							"end": 296,
+							"name": "xs"
+						},
+						"typeAnnotation": {
+							"type": "TSArrayType",
+							"start": 300,
+							"end": 308,
+							"elementType": {
+								"type": "TSNumberKeyword",
+								"start": 300,
+								"end": 306
+							}
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 313,
+						"end": 315,
+						"elements": [],
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 316,
+								"end": 323
+							}
+						]
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 332,
+							"end": 334,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 334,
+							"end": 351,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 339,
+										"end": 345,
+										"expression": {
+											"type": "Identifier",
+											"start": 340,
+											"end": 344,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 351,
+							"end": 352,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 327,
+					"end": 331
+				}
+			},
+			{
+				"type": "Text",
+				"start": 359,
+				"end": 361,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 361,
+				"end": 437,
+				"data": " an operator that binds tighter than `as`: both parsers attach alike "
+			},
+			{
+				"type": "Text",
+				"start": 437,
+				"end": 438,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 438,
+				"end": 494,
+				"expression": {
+					"type": "BinaryExpression",
+					"start": 445,
+					"end": 450,
+					"left": {
+						"type": "Identifier",
+						"start": 445,
+						"end": 446,
+						"name": "a"
+					},
+					"operator": "+",
+					"right": {
+						"type": "Identifier",
+						"start": 449,
+						"end": 450,
+						"name": "b"
+					},
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 451,
+							"end": 458
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 467,
+							"end": 469,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 469,
+							"end": 486,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 474,
+										"end": 480,
+										"expression": {
+											"type": "Identifier",
+											"start": 475,
+											"end": 479,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 486,
+							"end": 487,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 462,
+					"end": 466
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 174,
+			"end": 181
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 316,
+			"end": 323
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 451,
+			"end": 458
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 92,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 83,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 20,
+					"end": 41,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 24,
+							"end": 40,
+							"id": {
+								"type": "Identifier",
+								"start": 24,
+								"end": 35,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 25,
+									"end": 35,
+									"typeAnnotation": {
+										"type": "TSArrayType",
+										"start": 27,
+										"end": 35,
+										"elementType": {
+											"type": "TSNumberKeyword",
+											"start": 27,
+											"end": 33
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 38,
+								"end": 40,
+								"elements": []
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 43,
+					"end": 64,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 47,
+							"end": 63,
+							"id": {
+								"type": "Identifier",
+								"start": 47,
+								"end": 58,
+								"name": "b",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 48,
+									"end": 58,
+									"typeAnnotation": {
+										"type": "TSArrayType",
+										"start": 50,
+										"end": 58,
+										"elementType": {
+											"type": "TSNumberKeyword",
+											"start": 50,
+											"end": 56
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 61,
+								"end": 63,
+								"elements": []
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 66,
+					"end": 82,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 70,
+							"end": 81,
+							"id": {
+								"type": "Identifier",
+								"start": 70,
+								"end": 81,
+								"name": "xs",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 72,
+									"end": 81,
+									"typeAnnotation": {
+										"type": "TSUnknownKeyword",
+										"start": 74,
+										"end": 81
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

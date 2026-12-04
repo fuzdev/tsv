@@ -17,7 +17,7 @@ tsv_css = { workspace = true }
 # The goal-axis macros and the format path over the per-thread doc arena, shared with
 # tsv_napi. The workspace entry is default-features = false; the `format` feature below
 # re-enables the format path.
-tsv_arena = { workspace = true }
+tsv_binding = { workspace = true }
 serde_json.workspace = true
 
 [features]
@@ -26,12 +26,12 @@ serde_json.workspace = true
 # `--no-default-features --features format` (npm run build:ffi:format), the
 # native mirror of @fuzdev/tsv-format-wasm — it drops the wire-JSON layer.
 default = ["format", "parse"]
-# tsv_format_<lang> exports. Pulls the format path over the per-thread `DocArena` (tsv_arena/format).
-format = ["tsv_arena/format"]
+# tsv_format_<lang> exports. Pulls the format path over the per-thread `DocArena` (tsv_binding/format).
+format = ["tsv_binding/format"]
 # tsv_parse_<lang> + tsv_parse_internal_<lang> + tsv_parse_tape_<lang> exports plus the
 # wire-JSON layer `tsv_parse_<lang>` emits through (each language crate's `json` feature), the
 # writers' tape copies `tsv_parse_tape_<lang>` writes through (each language crate's `_tape`),
-# and the tape's sink (`tsv_arena/tape`).
+# and the tape's sink (`tsv_binding/tape`).
 parse = [
     "tsv_ts/json",
     "tsv_css/json",
@@ -39,7 +39,7 @@ parse = [
     "tsv_ts/_tape",
     "tsv_css/_tape",
     "tsv_svelte/_tape",
-    "tsv_arena/tape",
+    "tsv_binding/tape",
 ]
 
 # The C ABI boundary needs `unsafe`. Cargo replaces the whole [lints] table on
@@ -110,6 +110,9 @@ return_self_not_must_use = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 needless_continue = "allow"
 unnecessary_debug_formatting = "allow"
+# `assert!(x.is_empty())` reads plainest; the suggested `assert_eq!(x, [] as [T; 0])` trips
+# `trivial_casts` and buries the check in a cast
+assert_is_empty = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 cast_possible_truncation = "allow"
@@ -124,6 +127,8 @@ cognitive_complexity = "allow"
 future_not_send = "allow"
 unnecessary_literal_bound = "allow"
 equatable_if_let = "allow"
+# Zero-variant enums are type-level tags (the stores' text-pool families), each a distinct type; `!` would make them one
+empty_enums = "allow"
 useless_let_if_seq = "allow"
 elidable_lifetime_names = "allow"
 # Restriction lints (a panic point takes `#[expect(<lint>, reason = "…")]`)

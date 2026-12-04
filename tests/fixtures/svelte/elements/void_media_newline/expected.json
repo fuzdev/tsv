@@ -1,0 +1,1718 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2223,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 356,
+				"data": "\n\t`<source />` and `<track />` render nothing, so an authored newline beside one is not a spelling\n\tof a rendered space and holds, as beside a `<br />`: each owns its line, and BOUNDS a run without\n\tsterilizing it. Both formatters hold every authoring below, and neither element ever FORCES a\n\tbreak: the space and glued spellings stay as authored.\n"
+			},
+			{
+				"type": "Text",
+				"start": 356,
+				"end": 358,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 358,
+				"end": 399,
+				"data": " newline before the fallback text "
+			},
+			{
+				"type": "Text",
+				"start": 399,
+				"end": 400,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 400,
+				"end": 474,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 407,
+							"end": 409,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 409,
+							"end": 427,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 417,
+									"end": 424,
+									"name": "src",
+									"value": [
+										{
+											"start": 422,
+											"end": 423,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 427,
+							"end": 429,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 429,
+							"end": 446,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 436,
+									"end": 443,
+									"name": "src",
+									"value": [
+										{
+											"start": 441,
+											"end": 442,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 446,
+							"end": 466,
+							"raw": "\n\ttext1 text2 text3\n",
+							"data": "\n\ttext1 text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 474,
+				"end": 475,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 475,
+				"end": 550,
+				"name": "audio",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 482,
+							"end": 484,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 484,
+							"end": 502,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 492,
+									"end": 499,
+									"name": "src",
+									"value": [
+										{
+											"start": 497,
+											"end": 498,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 502,
+							"end": 504,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 504,
+							"end": 522,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 512,
+									"end": 519,
+									"name": "src",
+									"value": [
+										{
+											"start": 517,
+											"end": 518,
+											"type": "Text",
+											"raw": "b",
+											"data": "b"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 522,
+							"end": 542,
+							"raw": "\n\ttext1 text2 text3\n",
+							"data": "\n\ttext1 text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 550,
+				"end": 552,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 552,
+				"end": 602,
+				"data": " newline after the text, and on both sides "
+			},
+			{
+				"type": "Text",
+				"start": 602,
+				"end": 603,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 603,
+				"end": 657,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 610,
+							"end": 631,
+							"raw": "\n\ttext1 text2 text3\n\t",
+							"data": "\n\ttext1 text2 text3\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 631,
+							"end": 648,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 638,
+									"end": 645,
+									"name": "src",
+									"value": [
+										{
+											"start": 643,
+											"end": 644,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 648,
+							"end": 649,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 657,
+				"end": 658,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 658,
+				"end": 720,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 665,
+							"end": 680,
+							"raw": "\n\ttext1 text2\n\t",
+							"data": "\n\ttext1 text2\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 680,
+							"end": 698,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 688,
+									"end": 695,
+									"name": "src",
+									"value": [
+										{
+											"start": 693,
+											"end": 694,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 698,
+							"end": 712,
+							"raw": "\n\ttext3 text4\n",
+							"data": "\n\ttext3 text4\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 720,
+				"end": 722,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 722,
+				"end": 792,
+				"data": " each bounds a run: the runs on either side are ordinary fills "
+			},
+			{
+				"type": "Text",
+				"start": 792,
+				"end": 793,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 793,
+				"end": 969,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 800,
+							"end": 802,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 802,
+							"end": 820,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 810,
+									"end": 817,
+									"name": "src",
+									"value": [
+										{
+											"start": 815,
+											"end": 816,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 820,
+							"end": 834,
+							"raw": "\n\ttext1 text2 ",
+							"data": "\n\ttext1 text2 "
+						},
+						{
+							"type": "RegularElement",
+							"start": 834,
+							"end": 861,
+							"name": "a",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 837,
+									"end": 849,
+									"name": "href",
+									"value": [
+										{
+											"start": 843,
+											"end": 848,
+											"type": "Text",
+											"raw": "/path",
+											"data": "/path"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 850,
+										"end": 857,
+										"raw": "inline1",
+										"data": "inline1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 861,
+							"end": 869,
+							"raw": " text3\n\t",
+							"data": " text3\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 869,
+							"end": 886,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 876,
+									"end": 883,
+									"name": "src",
+									"value": [
+										{
+											"start": 881,
+											"end": 882,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 886,
+							"end": 888,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 888,
+							"end": 915,
+							"name": "a",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 891,
+									"end": 903,
+									"name": "href",
+									"value": [
+										{
+											"start": 897,
+											"end": 902,
+											"type": "Text",
+											"raw": "/path",
+											"data": "/path"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 904,
+										"end": 911,
+										"raw": "inline2",
+										"data": "inline2"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 915,
+							"end": 929,
+							"raw": " text4 text5\n\t",
+							"data": " text4 text5\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 929,
+							"end": 946,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 936,
+									"end": 943,
+									"name": "src",
+									"value": [
+										{
+											"start": 941,
+											"end": 942,
+											"type": "Text",
+											"raw": "b",
+											"data": "b"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 946,
+							"end": 948,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 948,
+							"end": 954,
+							"expression": {
+								"type": "Identifier",
+								"start": 949,
+								"end": 953,
+								"name": "expr"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 954,
+							"end": 961,
+							"raw": " text6\n",
+							"data": " text6\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 969,
+				"end": 971,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 971,
+				"end": 1063,
+				"data": " between an expression tag, a component or an inline element and the text of its run "
+			},
+			{
+				"type": "Text",
+				"start": 1063,
+				"end": 1064,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1064,
+				"end": 1121,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1071,
+							"end": 1073,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 1073,
+							"end": 1079,
+							"expression": {
+								"type": "Identifier",
+								"start": 1074,
+								"end": 1078,
+								"name": "expr"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1079,
+							"end": 1081,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1081,
+							"end": 1099,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1089,
+									"end": 1096,
+									"name": "src",
+									"value": [
+										{
+											"start": 1094,
+											"end": 1095,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1099,
+							"end": 1113,
+							"raw": "\n\ttext1 text2\n",
+							"data": "\n\ttext1 text2\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1121,
+				"end": 1122,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Component",
+				"start": 1122,
+				"end": 1196,
+				"name": "Comp",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1128,
+							"end": 1142,
+							"raw": "\n\ttext1 text2 ",
+							"data": "\n\ttext1 text2 "
+						},
+						{
+							"type": "RegularElement",
+							"start": 1142,
+							"end": 1162,
+							"name": "span",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1148,
+										"end": 1155,
+										"raw": "inline1",
+										"data": "inline1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1162,
+							"end": 1164,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1164,
+							"end": 1181,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1171,
+									"end": 1178,
+									"name": "src",
+									"value": [
+										{
+											"start": 1176,
+											"end": 1177,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1181,
+							"end": 1189,
+							"raw": "\n\ttext3\n",
+							"data": "\n\ttext3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1196,
+				"end": 1198,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1198,
+				"end": 1234,
+				"data": " beside a control-flow block "
+			},
+			{
+				"type": "Text",
+				"start": 1234,
+				"end": 1235,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1235,
+				"end": 1337,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1242,
+							"end": 1244,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1244,
+							"end": 1262,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1252,
+									"end": 1259,
+									"name": "src",
+									"value": [
+										{
+											"start": 1257,
+											"end": 1258,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1262,
+							"end": 1264,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 1264,
+							"end": 1290,
+							"test": {
+								"type": "Identifier",
+								"start": 1269,
+								"end": 1273,
+								"name": "cond"
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1274,
+										"end": 1277,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 1277,
+										"end": 1283,
+										"expression": {
+											"type": "Identifier",
+											"start": 1278,
+											"end": 1282,
+											"name": "expr"
+										}
+									},
+									{
+										"type": "Text",
+										"start": 1283,
+										"end": 1285,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							},
+							"alternate": null
+						},
+						{
+							"type": "Text",
+							"start": 1290,
+							"end": 1292,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1292,
+							"end": 1309,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1299,
+									"end": 1306,
+									"name": "src",
+									"value": [
+										{
+											"start": 1304,
+											"end": 1305,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1309,
+							"end": 1329,
+							"raw": "\n\ttext1 text2 text3\n",
+							"data": "\n\ttext1 text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1337,
+				"end": 1339,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1339,
+				"end": 1364,
+				"data": " an inline parent "
+			},
+			{
+				"type": "Text",
+				"start": 1364,
+				"end": 1365,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1365,
+				"end": 1425,
+				"name": "span",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1371,
+							"end": 1386,
+							"raw": "\n\ttext1 text2\n\t",
+							"data": "\n\ttext1 text2\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1386,
+							"end": 1404,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1394,
+									"end": 1401,
+									"name": "src",
+									"value": [
+										{
+											"start": 1399,
+											"end": 1400,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1404,
+							"end": 1418,
+							"raw": "\n\ttext3 text4\n",
+							"data": "\n\ttext3 text4\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1425,
+				"end": 1427,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1427,
+				"end": 1457,
+				"data": " no text: one per line "
+			},
+			{
+				"type": "Text",
+				"start": 1457,
+				"end": 1458,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1458,
+				"end": 1549,
+				"name": "picture",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1467,
+							"end": 1469,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1469,
+							"end": 1490,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1477,
+									"end": 1487,
+									"name": "srcset",
+									"value": [
+										{
+											"start": 1485,
+											"end": 1486,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1490,
+							"end": 1492,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1492,
+							"end": 1513,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1500,
+									"end": 1510,
+									"name": "srcset",
+									"value": [
+										{
+											"start": 1508,
+											"end": 1509,
+											"type": "Text",
+											"raw": "b",
+											"data": "b"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1513,
+							"end": 1515,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1515,
+							"end": 1538,
+							"name": "img",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1520,
+									"end": 1527,
+									"name": "src",
+									"value": [
+										{
+											"start": 1525,
+											"end": 1526,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								},
+								{
+									"type": "Attribute",
+									"start": 1528,
+									"end": 1535,
+									"name": "alt",
+									"value": [
+										{
+											"start": 1533,
+											"end": 1534,
+											"type": "Text",
+											"raw": "b",
+											"data": "b"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1538,
+							"end": 1539,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1549,
+				"end": 1551,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1551,
+				"end": 1610,
+				"data": " an `{#each}` of them in front of the fallback text "
+			},
+			{
+				"type": "Text",
+				"start": 1610,
+				"end": 1611,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1611,
+				"end": 1702,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1618,
+							"end": 1620,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "EachBlock",
+							"start": 1620,
+							"end": 1674,
+							"expression": {
+								"type": "Identifier",
+								"start": 1627,
+								"end": 1632,
+								"name": "items"
+							},
+							"body": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1641,
+										"end": 1644,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "RegularElement",
+										"start": 1644,
+										"end": 1665,
+										"name": "source",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 1652,
+												"end": 1662,
+												"name": "src",
+												"value": {
+													"type": "ExpressionTag",
+													"start": 1656,
+													"end": 1662,
+													"expression": {
+														"type": "Identifier",
+														"start": 1657,
+														"end": 1661,
+														"name": "item"
+													}
+												}
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": []
+										}
+									},
+									{
+										"type": "Text",
+										"start": 1665,
+										"end": 1667,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							},
+							"context": {
+								"type": "Identifier",
+								"name": "item",
+								"start": 1636,
+								"end": 1640
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1674,
+							"end": 1694,
+							"raw": "\n\ttext1 text2 text3\n",
+							"data": "\n\ttext1 text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1702,
+				"end": 1704,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1704,
+				"end": 1758,
+				"data": " control: the space spelling stays as authored "
+			},
+			{
+				"type": "Text",
+				"start": 1758,
+				"end": 1759,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1759,
+				"end": 1831,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1766,
+							"end": 1768,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1768,
+							"end": 1786,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1776,
+									"end": 1783,
+									"name": "src",
+									"value": [
+										{
+											"start": 1781,
+											"end": 1782,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1786,
+							"end": 1799,
+							"raw": " text1 text2 ",
+							"data": " text1 text2 "
+						},
+						{
+							"type": "RegularElement",
+							"start": 1799,
+							"end": 1816,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1806,
+									"end": 1813,
+									"name": "src",
+									"value": [
+										{
+											"start": 1811,
+											"end": 1812,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1816,
+							"end": 1823,
+							"raw": " text3\n",
+							"data": " text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1831,
+				"end": 1832,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1832,
+				"end": 1877,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1839,
+							"end": 1857,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1847,
+									"end": 1854,
+									"name": "src",
+									"value": [
+										{
+											"start": 1852,
+											"end": 1853,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1857,
+							"end": 1869,
+							"raw": " text1 text2",
+							"data": " text1 text2"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1877,
+				"end": 1879,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1879,
+				"end": 1954,
+				"data": " control: the glued spelling stays glued, so no whitespace is added "
+			},
+			{
+				"type": "Text",
+				"start": 1954,
+				"end": 1955,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1955,
+				"end": 2032,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1962,
+							"end": 1964,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1964,
+							"end": 1982,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1972,
+									"end": 1979,
+									"name": "src",
+									"value": [
+										{
+											"start": 1977,
+											"end": 1978,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1982,
+							"end": 1993,
+							"raw": "text1 text2",
+							"data": "text1 text2"
+						},
+						{
+							"type": "RegularElement",
+							"start": 1993,
+							"end": 2010,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 2000,
+									"end": 2007,
+									"name": "src",
+									"value": [
+										{
+											"start": 2005,
+											"end": 2006,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2010,
+							"end": 2024,
+							"raw": "\n\ttext3 text4\n",
+							"data": "\n\ttext3 text4\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2032,
+				"end": 2033,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2033,
+				"end": 2094,
+				"name": "video",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 2040,
+							"end": 2058,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 2048,
+									"end": 2055,
+									"name": "src",
+									"value": [
+										{
+											"start": 2053,
+											"end": 2054,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2058,
+							"end": 2069,
+							"raw": "text1 text2",
+							"data": "text1 text2"
+						},
+						{
+							"type": "RegularElement",
+							"start": 2069,
+							"end": 2086,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 2076,
+									"end": 2083,
+									"name": "src",
+									"value": [
+										{
+											"start": 2081,
+											"end": 2082,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2094,
+				"end": 2096,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2096,
+				"end": 2156,
+				"data": " control: nothing moves where whitespace is rendered "
+			},
+			{
+				"type": "Text",
+				"start": 2156,
+				"end": 2157,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2157,
+				"end": 2222,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 2162,
+							"end": 2180,
+							"name": "source",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 2170,
+									"end": 2177,
+									"name": "src",
+									"value": [
+										{
+											"start": 2175,
+											"end": 2176,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2180,
+							"end": 2193,
+							"raw": "\ntext1 text2\n",
+							"data": "\ntext1 text2\n"
+						},
+						{
+							"type": "RegularElement",
+							"start": 2193,
+							"end": 2210,
+							"name": "track",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 2200,
+									"end": 2207,
+									"name": "src",
+									"value": [
+										{
+											"start": 2205,
+											"end": 2206,
+											"type": "Text",
+											"raw": "a",
+											"data": "a"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2210,
+							"end": 2216,
+							"raw": " text3",
+							"data": " text3"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

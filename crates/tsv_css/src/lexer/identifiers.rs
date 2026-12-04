@@ -1,18 +1,26 @@
 use super::token::{Token, TokenKind};
-use crate::escapes::escape_len;
+use crate::escapes::{escape_len, escape_span_at};
 use crate::number::sign_starts_number;
 use tsv_lang::Error;
 
-/// Whether `ch` is a non-ASCII CSS identifier code point.
+/// The offset of `name`'s first **unescaped** C1 control (U+0080–U+009F), if it holds one.
 ///
-/// Mirrors Svelte's `parseCss` (`read_identifier`: `codePointAt(0) >= 160`): any
-/// code point at or above U+00A0 is a valid identifier code point, so symbols and
-/// emoji (`♥`, `💩`) are accepted while the C1 control range U+0080–U+009F stays
-/// excluded. Single source for the threshold shared by `is_identifier_start` and
-/// the continuation guard in `read_identifier`.
-#[inline]
-pub(crate) fn is_non_ascii_identifier_codepoint(ch: char) -> bool {
-    ch as u32 >= 0xA0
+/// Every non-ASCII code point is identifier content to this lexer, which is what `parseCss`
+/// reads wherever it scans raw text — a declaration's property and value, a bare attribute
+/// value, an at-rule's prelude. Its `read_identifier` is narrower (`codePointAt(0) >= 160`), so
+/// a NAME it reads ends ahead of a C1 control: a selector's is rejected
+/// (`CssParser::selector_name_end`) and an at-rule's opens its prelude there. An escape takes
+/// the code point after its `\`, whichever it is (`.a\<NEL>`), on both sides.
+pub(crate) fn first_control(name: &str) -> Option<usize> {
+    let mut i = 0;
+    while let Some(ch) = name[i..].chars().next() {
+        i = match escape_span_at(name, i) {
+            Some(end) => end,
+            None if matches!(ch, '\u{80}'..='\u{9f}') => return Some(i),
+            None => i + ch.len_utf8(),
+        };
+    }
+    None
 }
 
 /// 256-entry lookup table for the ASCII identifier-continuation fast path
@@ -81,17 +89,12 @@ pub(crate) fn run_stop_ends_identifier(stop: Option<u8>) -> bool {
 
 /// Whether `ch` can begin a CSS identifier token in the lexer dispatch.
 ///
-/// Covers ASCII letters, non-ASCII identifier code points (see
-/// `is_non_ascii_identifier_codepoint`), `-`, `_`, and the `\` escape introducer.
+/// Covers ASCII letters, every non-ASCII code point, `-`, `_`, and the `\` escape introducer.
 /// Digits and a leading `$` have their own dispatch arms (numbers, and `$`-prefixed
 /// identifiers), so they're intentionally excluded here — but a `$` arm uses this to
 /// confirm the *next* char begins an identifier.
 pub(crate) fn is_identifier_start(ch: char) -> bool {
-    ch.is_ascii_alphabetic()
-        || is_non_ascii_identifier_codepoint(ch)
-        || ch == '-'
-        || ch == '_'
-        || ch == '\\'
+    ch.is_ascii_alphabetic() || !ch.is_ascii() || ch == '-' || ch == '_' || ch == '\\'
 }
 
 /// Does a `-` followed by `after` open an IDENT or a NUMBER of its own — so that the two
@@ -102,14 +105,11 @@ pub(crate) fn is_identifier_start(ch: char) -> bool {
 /// asked over the sign by [`sign_starts_number`] (`-1.5`, `-.5`; a lone `-.` is left
 /// alone).
 ///
-/// ⚠️ The ident-start set is **this lexer's** — an ASCII letter, `_`, or any code point at
-/// U+00A0 and above ([`is_non_ascii_identifier_codepoint`]) — not §4.2's enumerated
-/// ranges, which leave holes at U+00D7 and U+00F7. The question is "would the glued text
-/// lex as one token", and the lexings that answer it are tsv's own and that of the parser
-/// tsv replaces (`parseCss` reads an identifier at `codePointAt(0) >= 160` too), so `-×a`
-/// is one ident here. The `\` bullet is the spec's rather than [`is_identifier_start`]'s:
-/// a `\` before a newline or at end of input is no escape at all (§4.3.8), which
-/// [`escape_len`] answers.
+/// ⚠️ The ident-start set is **this lexer's** — an ASCII letter, `_`, or any non-ASCII code
+/// point — not §4.2's enumerated ranges, which leave holes at U+00D7 and U+00F7. The question
+/// is "would the glued text lex as one token", so `-×a` is one ident here. The `\` bullet is the
+/// spec's rather than [`is_identifier_start`]'s: a `\` before a newline or at end of input is no
+/// escape at all (§4.3.8), which [`escape_len`] answers.
 ///
 /// One reading for its two askers, which must agree or one pass splits what the next
 /// glues: the value-run splitter (`parser::value::operators`, deciding whether a `-` at
@@ -123,15 +123,15 @@ pub(crate) fn hyphen_starts_own_token(after: &str) -> bool {
         None => false,
         Some('-') => true,
         Some('\\') => escape_len(after, 0).is_some(),
-        Some(ch) => ch.is_ascii_alphabetic() || ch == '_' || is_non_ascii_identifier_codepoint(ch),
+        Some(ch) => ch.is_ascii_alphabetic() || ch == '_' || !ch.is_ascii(),
     }
 }
 
 /// The ASCII byte form of `is_identifier_start`, for the lexer's byte-first dispatch.
 ///
 /// Equal to `is_identifier_start(b as char)` for every ASCII byte (`b < 0x80`), and
-/// `false` for every non-ASCII byte — the non-ASCII identifier code points (`>= 0xA0`)
-/// are `>= 0x80`, so they're handled by the dispatch's non-ASCII arm, not here. Covers the
+/// `false` for every non-ASCII byte — the non-ASCII identifier code points are handled by
+/// the dispatch's non-ASCII arm, not here. Covers the
 /// ASCII letters, `-`, `_`, and the `\` escape introducer (digits and a leading `$`
 /// have their own dispatch arms).
 #[inline]
@@ -143,8 +143,7 @@ pub(crate) fn is_ascii_identifier_start(b: u8) -> bool {
 /// identifier whose ASCII run stops on a non-ASCII byte or a `\`, or that opens with a `\`
 /// (the common identifier is read by the lexer's front, `Lexer::next_token_into_local`).
 /// CSS identifiers can contain unicode escapes; the characters a-z, A-Z, 0-9, -, _;
-/// any non-ASCII code point at or above U+00A0 (symbols and emoji, matching Svelte's
-/// `>= 160` rule); plus an optional leading `$` (SCSS-style; the lexer dispatch only
+/// any non-ASCII code point; plus an optional leading `$` (SCSS-style; the lexer dispatch only
 /// routes `$` here when it begins an identifier).
 /// Per CSS Syntax Level 3 spec, escape sequences are decoded to their actual characters.
 ///
@@ -201,17 +200,11 @@ pub(crate) fn read_identifier(
 
         let current_char = source[*pos..].chars().next();
         match current_char {
-            // Continuation char: ASCII alphanumeric, a non-ASCII identifier code point,
-            // `-`, or `_` — the same predicate Svelte's `read_identifier` applies per
-            // char (`codePointAt(0) >= 160 || [a-zA-Z0-9_-]`). The ASCII cases are
-            // handled by the fast path above; this arm now fires for non-ASCII code
-            // points (and for the first char after an escape materialized the buffer).
-            Some(ch)
-                if ch.is_ascii_alphanumeric()
-                    || is_non_ascii_identifier_codepoint(ch)
-                    || ch == '-'
-                    || ch == '_' =>
-            {
+            // Continuation char: ASCII alphanumeric, any non-ASCII code point, `-`, or `_`.
+            // The ASCII cases are handled by the fast path above; this arm fires for
+            // non-ASCII code points (and for the first char after an escape materialized
+            // the buffer).
+            Some(ch) if ch.is_ascii_alphanumeric() || !ch.is_ascii() || ch == '-' || ch == '_' => {
                 if let Some(buf) = decoded.as_mut() {
                     buf.push(ch);
                 }
@@ -274,8 +267,7 @@ pub(crate) fn read_identifier(
 }
 
 /// Read the run of ident-sequence continuation glued at `pos` — this lexer's ident code
-/// points (`[a-zA-Z0-9_-]`, and any code point at U+00A0 or above, as
-/// [`is_non_ascii_identifier_codepoint`] — `parseCss`'s set, not css-syntax-3 §4.2's
+/// points (`[a-zA-Z0-9_-]` and every non-ASCII code point, not css-syntax-3 §4.2's
 /// enumerated ranges) and valid escapes, the continuation half of
 /// [`read_identifier`] — returning where it ends and its decoded text when an escape was
 /// present. `None` when nothing at `pos` continues an identifier.
@@ -297,8 +289,7 @@ pub(crate) fn read_ident_continuation(
     }
     let mut end = pos;
     let (_, decoded) = read_identifier(source, &mut end)?;
-    // a non-ASCII code point below U+00A0 continues no identifier
-    Ok((end > pos).then_some((end, decoded)))
+    Ok(Some((end, decoded)))
 }
 
 /// Decode a CSS unicode escape sequence: \XXXXXX (1-6 hex digits)
@@ -356,13 +347,10 @@ pub(crate) fn decode_unicode_escape(source: &str, pos: &mut usize) -> Result<cha
     // writer's `raw_selector_name` is the SECOND reader of this same rule and asks this same
     // class, which is what keeps the wire agreeing with the span it was cut from.
     //
-    // The lexer's two other non-ASCII whitespace reads are NOT this rule and are still on
-    // `char::is_whitespace`: the whitespace token's non-ASCII half
-    // (`non_ascii_whitespace_run_end`), which only `<NEL>` can reach (every code point at or
-    // above U+00A0 is an identifier code point here) and which is the tracked gap pinned in
-    // tests/css_boundary_whitespace.rs; and `url_arg_is_quoted`, which
-    // forks a url-token per css-syntax-3 §4.3.6 — a grammar `parseCss` has no counterpart for,
-    // so its class answers to nothing named here.
+    // The lexer's one other non-ASCII whitespace read is NOT this rule and is on
+    // `char::is_whitespace`: `url_arg_is_quoted`, which forks a url-token per css-syntax-3
+    // §4.3.6 — a grammar `parseCss` has no counterpart for, so its class answers to nothing
+    // named here.
     if let Some(ch) = source[*pos..].chars().next()
         && tsv_lang::is_js_whitespace(ch)
     {

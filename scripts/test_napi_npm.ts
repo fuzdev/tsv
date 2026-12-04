@@ -8,8 +8,9 @@
  * wasm packages; the platform `.node` rides a `createRequire` shim), the
  * wasm-parity `(source, options?)` bags with their
  * exact error strings, the package.json
- * selection fields, the unsupported-platform error, and the `tsv` bin —
- * `bin.js`, the dispatcher that execs the platform package's native
+ * selection fields, the unsupported-platform error, the refusal of a platform
+ * package from another release, and the `tsv` bin —
+ * `bin.cjs`, the dispatcher that execs the platform package's native
  * `tsv_cli` binary: that it really dispatches (argh's help output), that it
  * forwards exit codes, stdio, and stdin, that `--version` matches the staged
  * package version (binary↔package lockstep), that `npm pack` would ship the
@@ -69,6 +70,7 @@ import {
 	wasm_package_checks,
 	wasm_package_dir
 } from './check_staged_freshness.ts';
+import { LOADER_VERSION_FILE, loader_version_module } from './build_napi_packages.ts';
 import { cli_binary_name } from './napi_host.ts';
 import {
 	ALL_FAMILIES,
@@ -170,9 +172,19 @@ const wasm_parity_skip: string | false = wasm_parity_staleness
 const staged = stage(true);
 const staged_bare = stage(false);
 // The dispatcher-fallback staging: platform package present, CLI binary
-// removed — bin.js must degrade to the cli.js JS mirror over the native engine.
+// removed — bin.cjs must degrade to the cli.js JS mirror over the native engine.
 const staged_no_binary = stage(true);
 rmSync(join(staged_no_binary, 'node_modules', '@fuzdev', `tsv-${triple}`, cli_binary));
+// The mismatched-pair staging: the loader stamped with a version the platform addon was not
+// built at, which `addon.js` must refuse at load. The addon's version is compiled in, so the
+// loader's side is the one a test can move without a second build — the comparison is the
+// same either way round.
+const MISMATCHED_VERSION = '0.0.0-mismatch';
+const staged_mismatch = stage(true);
+writeFileSync(
+	join(staged_mismatch, 'node_modules', '@fuzdev', 'tsv', LOADER_VERSION_FILE),
+	loader_version_module(MISMATCHED_VERSION)
+);
 
 // Degraded-binary stagings, posix-only: Windows has no execute bit, and the
 // signal fake is a shell script.
@@ -180,6 +192,7 @@ const posix = process.platform !== 'win32';
 let staged_bad_mode = '';
 let staged_signal = '';
 let staged_signal_usr1 = '';
+let staged_pid = '';
 if (posix) {
 	// binary present but not executable — the spawn-EACCES fallback path
 	staged_bad_mode = stage(true);
@@ -197,6 +210,13 @@ if (posix) {
 	writeFileSync(
 		join(staged_signal_usr1, 'node_modules', '@fuzdev', `tsv-${triple}`, cli_binary),
 		'#!/bin/sh\nkill -USR1 $$\n',
+		{ mode: 0o755 }
+	);
+	// "binary" that names the process it runs in — the dispatcher's own where it execs
+	staged_pid = stage(true);
+	writeFileSync(
+		join(staged_pid, 'node_modules', '@fuzdev', `tsv-${triple}`, cli_binary),
+		'#!/bin/sh\necho $$\n',
 		{ mode: 0o755 }
 	);
 }
@@ -231,9 +251,11 @@ after(() => {
 		staged,
 		staged_bare,
 		staged_no_binary,
+		staged_mismatch,
 		staged_bad_mode,
 		staged_signal,
 		staged_signal_usr1,
+		staged_pid,
 		empty_dir,
 		jobs_dir,
 		utf8_dir
@@ -272,7 +294,7 @@ const api: Record<string, any> = { ...root_api, ...parse_api };
  *   top-level await in this file therefore sits above the first `describe`.
  */
 const { is_musl, platform_triple } = (await import(
-	pathToFileURL(join(staged, 'node_modules', '@fuzdev', 'tsv', 'platform.js')).href
+	pathToFileURL(join(staged, 'node_modules', '@fuzdev', 'tsv', 'platform.cjs')).href
 )) as {
 	is_musl: (probes?: unknown) => boolean;
 	platform_triple: () => string;
@@ -374,7 +396,9 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 			const wasm_parse = await import(pathToFileURL(wasm_package_parse).href);
 			for (const [label, wasm_entry, native_entry, lifecycle] of [
 				['the root', wasm, root_api, ['init', 'init_sync', 'reinstantiate', 'wasm_module']],
-				['./parse', wasm_parse, parse_api, []]
+				// the wasm `./parse` re-exports its root's lifecycle, less `wasm_module` (the Node
+				// root's alone), so the native `./parse` is short those three
+				['./parse', wasm_parse, parse_api, ['init', 'init_sync', 'reinstantiate']]
 			] as const) {
 				assert.deepEqual(
 					Object.keys(wasm_entry)
@@ -467,6 +491,16 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		}
 		// a failure is the returned failure object, not a tape — the one the facade hands back
 		assert.deepEqual(addon.parse_tape_typescript('const = ;'), api.parse_typescript('const = ;'));
+	});
+
+	// The bench-only `parse_internal_<lang>` is `tsv_napi`'s `bench` feature, which no shipped
+	// build passes: the platform package's addon does not carry it.
+	it('the addon compiles no bench-only parse_internal_*', () => {
+		const addon = createRequire(loader_path)(`@fuzdev/tsv-${platform_triple()}`);
+		assert.deepEqual(
+			Object.keys(addon).filter((name) => name.startsWith('parse_internal_')),
+			[]
+		);
 	});
 
 	// The tape is a buffer V8 owns, which its GC reclaims like any other, not an external one
@@ -656,6 +690,17 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		const loose = new api.IgnoreStack();
 		loose.push_formatignore('', '!dist/a.ts\n');
 		assert.match(loose.path_shadow_warning('dist/a.ts')!, /build-output heuristic/);
+		// `loose_root` is `string | null` optional, as wasm-bindgen declares it: napi-rs's
+		// `Option<String>` reads `null` as it reads `undefined` (no root named), so the
+		// declared type is true of both packages
+		for (const unnamed of [undefined, null]) {
+			assert.equal(
+				loose.path_shadow_warning('dist/a.ts', unnamed),
+				loose.path_shadow_warning('dist/a.ts')
+			);
+			assert.equal(loose.shadow_warning('dist', unnamed), loose.shadow_warning('dist'));
+		}
+		assert.match(loose.path_shadow_warning('dist/a.ts', 'root')!, /^root\/dist is skipped/);
 		// the re-include popped, `dist` is pruned with nothing written under it
 		loose.pop_override();
 		assert.strictEqual(loose.path_shadow_warning('dist/a.ts'), undefined);
@@ -710,7 +755,7 @@ const unexported = await import('@fuzdev/tsv/cli.js').then(() => 'resolved', (er
 const locations = Object.keys(await import('@fuzdev/tsv/locations')).sort();
 const parse = await import('@fuzdev/tsv/parse');
 const internals = {};
-for (const file of ['addon.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
+for (const file of ['addon.js', 'version.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
 	internals[file] = await import('@fuzdev/tsv/' + file).then(() => 'resolved', (error) => error.code);
 }
 process.stdout.write(JSON.stringify({
@@ -731,6 +776,7 @@ process.stdout.write(JSON.stringify({
 			unexported,
 			internals: {
 				'addon.js': unexported,
+				'version.js': unexported,
 				'tape_engine.js': unexported,
 				'tape_decode.js': unexported,
 				'api_parse.js': unexported
@@ -786,7 +832,7 @@ process.stdout.write(JSON.stringify({
 		if (libc) assert.deepEqual(platform_pkg.libc, [libc === 'gnu' ? 'glibc' : libc]);
 		assert.equal(platform_pkg.main, 'tsv_napi.node');
 		// The native CLI binary ships beside the addon, executable — what the
-		// loader's bin.js execs. Every declared platform file actually shipped.
+		// loader's bin.cjs execs. Every declared platform file actually shipped.
 		assert.ok(platform_pkg.files.includes(cli_binary), `files declares ${cli_binary}`);
 		for (const file of platform_pkg.files) {
 			const path = join(staged, 'node_modules', '@fuzdev', `tsv-${triple}`, file);
@@ -860,6 +906,192 @@ process.stdout.write(JSON.stringify({
 			);
 			return true;
 		});
+	});
+
+	// The loader and the platform package are one release's two halves; a pair from two (an
+	// override, a lockfile, a hand install) is refused at load, from either entry, naming both
+	// versions and the reinstall — not left to surface as an undecodable tape.
+	it('a platform package from another release is refused at load, naming both versions', async () => {
+		const { version } = JSON.parse(
+			readFileSync(join(staged, 'node_modules', '@fuzdev', 'tsv', 'package.json'), 'utf8')
+		);
+		for (const entry of ['index.js', 'parse.js']) {
+			const path = join(staged_mismatch, 'node_modules', '@fuzdev', 'tsv', entry);
+			await assert.rejects(import(pathToFileURL(path).href), (e: unknown) => {
+				assert.ok(e instanceof Error);
+				assert.ok(
+					e.message.startsWith('@fuzdev/tsv: version mismatch'),
+					`${entry}: names the mismatch: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`@fuzdev/tsv is ${MISMATCHED_VERSION}`),
+					`${entry}: names the loader's version: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`@fuzdev/tsv-${triple} is ${version}`),
+					`${entry}: names the addon's version: ${e.message}`
+				);
+				assert.ok(
+					e.message.includes(`remove any override or resolution that pins @fuzdev/tsv-${triple}`),
+					`${entry}: names the reinstall: ${e.message}`
+				);
+				return true;
+			});
+		}
+	});
+
+	// The matched pair: the addon reports the version both packages carry, which is why every
+	// other row here loads.
+	it("a matched pair loads: the addon reports the packages' version", () => {
+		const loader_dir = join(staged, 'node_modules', '@fuzdev', 'tsv');
+		const { version } = JSON.parse(readFileSync(join(loader_dir, 'package.json'), 'utf8'));
+		const platform_pkg = JSON.parse(
+			readFileSync(join(staged, 'node_modules', '@fuzdev', `tsv-${triple}`, 'package.json'), 'utf8')
+		);
+		assert.equal(platform_pkg.version, version);
+		const addon = createRequire(join(loader_dir, 'index.js'))(`@fuzdev/tsv-${triple}`);
+		assert.equal(addon.addon_version(), version);
+		assert.equal(
+			readFileSync(join(loader_dir, LOADER_VERSION_FILE), 'utf8'),
+			loader_version_module(version)
+		);
+		assert.equal(typeof api.format_typescript, 'function');
+	});
+});
+
+// A caller in another realm — vitest's `vmThreads` / `vmForks` pools, any `node:vm` context —
+// loads the package graph into its own context, so every object the facade hands back must be
+// built there: the N-API addon builds its objects in the host's main realm, and only the
+// facade's copy (`read_failure`) and its own decoder stand between them and the caller. The
+// unit test in `scripts/npm_api_test.ts` drives `read_failure` with a synthetic foreign
+// object; this loads the real staged graph into a fresh context and asks the context's own
+// constructors. ESM in a context needs `vm.SourceTextModule`, behind
+// `--experimental-vm-modules`, so it runs in a child: node builtins and the `.cjs` platform
+// detection come from the child's main realm, as a vm pool links them, and every `.js` module
+// is evaluated in the context.
+const VM_REALM_PROBE = `import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const loader_dir = process.env.TSV_LOADER_DIR;
+const require = createRequire(import.meta.url);
+const context = vm.createContext({ TextDecoder, TextEncoder });
+const modules = new Map();
+const synthetic = (namespace, identifier) => {
+	const keys = Object.keys(namespace);
+	return new vm.SyntheticModule(
+		keys,
+		function () {
+			for (const key of keys) this.setExport(key, namespace[key]);
+		},
+		{ context, identifier }
+	);
+};
+const load = (file) => {
+	let module = modules.get(file);
+	if (module) return module;
+	const url = pathToFileURL(file).href;
+	module = file.endsWith('.cjs')
+		? synthetic(require(file), url)
+		: new vm.SourceTextModule(readFileSync(file, 'utf8'), {
+				context,
+				identifier: url,
+				initializeImportMeta: (meta) => {
+					meta.url = url;
+				}
+			});
+	modules.set(file, module);
+	return module;
+};
+const link = async (specifier, referrer) => {
+	if (specifier.startsWith('node:')) return synthetic({ ...(await import(specifier)) }, specifier);
+	if (!specifier.startsWith('.')) throw new Error('unexpected bare specifier ' + specifier);
+	return load(resolve(dirname(fileURLToPath(referrer.identifier)), specifier));
+};
+const entry = async (name) => {
+	const module = load(resolve(loader_dir, name));
+	await module.link(link);
+	await module.evaluate();
+	return module.namespace;
+};
+const root = await entry('index.js');
+const parse = await entry('parse.js');
+
+context.root = root;
+context.parse = parse;
+context.lone_cr = process.env.TSV_LONE_CR_SOURCE;
+const verdicts = vm.runInContext(
+	\`(() => {
+	const own = (value, seen = new Set()) => {
+		if (value === null || typeof value !== 'object' || seen.has(value)) return true;
+		seen.add(value);
+		return value instanceof Object && Object.values(value).every((v) => own(v, seen));
+	};
+	const thrown = (f) => {
+		try {
+			f();
+		} catch (error) {
+			return error;
+		}
+		return undefined;
+	};
+	const ok = (result) => result.ok === true && own(result);
+	const failed = (result) => result.ok === false && own(result);
+	return {
+		format_ok: ok(root.format_typescript('let a=1')),
+		format_parse_failure: failed(root.format_typescript('let = ;')),
+		format_refusal: failed(root.format_svelte(lone_cr)),
+		parse_ok: ok(parse.parse_typescript('let a = 1')),
+		parse_ok_svelte: ok(parse.parse_svelte('<p>{a}</p>')),
+		parse_ok_css: ok(parse.parse_css('a { color: red }')),
+		parse_failure: failed(parse.parse_typescript('let = ;')),
+		parse_locations_ok: ok(parse.parse_typescript('let a = 1', { locations: true })),
+		parse_locations_failure: failed(parse.parse_typescript('let = ;', { locations: true })),
+		strip_ok: ok(root.strip_typescript('let a: number = 1')),
+		strip_refusal: failed(root.strip_typescript('enum E {}')),
+		strip_parse_failure: failed(root.strip_typescript('let = ;')),
+		imports_ok: ok(root.parse_imports_typescript("import a from 'b'")),
+		imports_ok_svelte: ok(root.parse_imports_svelte("<script>import a from 'b'</script>")),
+		imports_failure: failed(root.parse_imports_typescript('import')),
+		source_type_error: thrown(() => root.format_typescript(42)) instanceof TypeError,
+		options_type_error: thrown(() => parse.parse_typescript('a', { locatons: true })) instanceof TypeError
+	};
+})()\`,
+	context
+);
+process.stdout.write(JSON.stringify(verdicts));
+`;
+
+describe('@fuzdev/tsv in a foreign realm (node:vm)', () => {
+	it("every facade family's results and argument errors are the caller realm's own", () => {
+		const probe = spawnSync(
+			process.execPath,
+			[
+				'--experimental-vm-modules',
+				'--no-warnings',
+				'--input-type=module',
+				'--eval',
+				VM_REALM_PROBE
+			],
+			{
+				cwd: staged,
+				encoding: 'utf-8',
+				env: {
+					...process.env,
+					TSV_LOADER_DIR: dirname(loader_path),
+					TSV_LONE_CR_SOURCE: LONE_CR_TAG_COMMENT
+				}
+			}
+		);
+		assert.equal(probe.status, 0, probe.stderr);
+		const verdicts: Record<string, boolean> = JSON.parse(probe.stdout);
+		assert.deepEqual(
+			Object.keys(verdicts).filter((name) => verdicts[name] !== true),
+			[],
+			'results built outside the caller realm'
+		);
 	});
 });
 
@@ -937,7 +1169,7 @@ describe('imports engine parity: @fuzdev/tsv vs @fuzdev/tsv-wasm', () => {
 	);
 });
 
-describe('libc detection (platform.js)', () => {
+describe('libc detection (platform.cjs)', () => {
 	/** A stub probe bag that records which probes a verdict actually asked. */
 	const probe_bag = (facts: {
 		musl_loader: boolean;
@@ -1015,16 +1247,16 @@ describe('libc detection (platform.js)', () => {
 	});
 });
 
-// The `tsv` bin — `bin.js`, the dispatcher that execs the platform package's
+// The `tsv` bin — `bin.cjs`, the dispatcher that execs the platform package's
 // native `tsv_cli` binary, with the shared `cli.js` (the wasm package's bin,
 // staged here bound to the native loader) as its fallback. The full
 // flag/exit-code matrix lives in `scripts/test_npm.ts` over the wasm copy and
 // in `tests/cli_tests/` over the binary itself; what THIS suite pins is the
 // dispatch — that the bin really reaches the native binary — and the
 // forwarding: exit codes, stdout/stderr split, stdin piping, in-place writes.
-const bin_path = join(staged, 'node_modules', '@fuzdev', 'tsv', 'bin.js');
+const bin_path = join(staged, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs');
 const cli_path = join(staged, 'node_modules', '@fuzdev', 'tsv', 'cli.js');
-/** The real `tsv_cli` binary the platform package ships — what `bin.js` execs. */
+/** The real `tsv_cli` binary the platform package ships — what `bin.cjs` execs. */
 const native_path = join(staged, 'node_modules', '@fuzdev', `tsv-${triple}`, cli_binary);
 /** Through the `tsv` bin — the `npx tsv` path, and this suite's subject. */
 const run_cli = (args: Array<string>, stdin?: string) =>
@@ -1032,7 +1264,7 @@ const run_cli = (args: Array<string>, stdin?: string) =>
 /**
  * The native binary DIRECTLY, for the parity suites below.
  *
- * Not through `bin.js`, which would be one hop with a fallback in it: the
+ * Not through `bin.cjs`, which would be one hop with a fallback in it: the
  * dispatcher degrades to `cli.js` when the binary is missing or unrunnable, so
  * a parity suite reading the "native" side through it would compare `cli.js`
  * to `cli.js` and pass every row while measuring nothing. (Verified: pointing
@@ -1043,10 +1275,10 @@ const run_cli = (args: Array<string>, stdin?: string) =>
 const run_native = (args: Array<string>, input: string | Uint8Array = '', cwd?: string) =>
 	spawnSync(native_path, args, { encoding: 'utf-8', input, cwd });
 
-describe('cli (bin.js): the tsv bin dispatching to the native CLI binary', () => {
+describe('cli (bin.cjs): the tsv bin dispatching to the native CLI binary', () => {
 	it('is wired as the package bin', () => {
 		const pkg = JSON.parse(readFileSync(join(dirname(bin_path), 'package.json'), 'utf8'));
-		assert.deepEqual(pkg.bin, { tsv: 'bin.js' });
+		assert.deepEqual(pkg.bin, { tsv: 'bin.cjs' });
 	});
 
 	// The dispatch discriminator: argh's generated help carries a section
@@ -1188,15 +1420,15 @@ describe('cli (bin.js): the tsv bin dispatching to the native CLI binary', () =>
 	});
 });
 
-// With the CLI binary removed from the platform package, bin.js must degrade
+// With the CLI binary removed from the platform package, bin.cjs must degrade
 // to the shared cli.js — the JS mirror of the same contract over the native
 // engine — rather than fail. The help probe inverts: the JS mirror's
 // hand-written help has no argh section header.
-const fallback_bin = join(staged_no_binary, 'node_modules', '@fuzdev', 'tsv', 'bin.js');
+const fallback_bin = join(staged_no_binary, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs');
 const run_fallback = (args: Array<string>, stdin?: string) =>
 	spawnSync(process.execPath, [fallback_bin, ...args], { encoding: 'utf-8', input: stdin });
 
-describe('cli (bin.js): fallback to the JS mirror without the binary', () => {
+describe('cli (bin.cjs): fallback to the JS mirror without the binary', () => {
 	it('serves the format contract through cli.js', () => {
 		const result = run_fallback(['format', '--content', 'const   x=1', '--parser', 'ts']);
 		assert.equal(result.status, 0, result.stderr);
@@ -1216,6 +1448,26 @@ describe('cli (bin.js): fallback to the JS mirror without the binary', () => {
 			1
 		);
 		assert.equal(run_fallback(['format', '--content', 'const =', '--parser', 'ts']).status, 2);
+	});
+
+	// With no platform package at all the mirror's engine fails to load. That is an error,
+	// exit 2 — never the uncaught throw's 1, which `--check` reads as would-change.
+	it('reports an engine that fails to load as an error, exit 2', () => {
+		const bare_bin = join(staged_bare, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs');
+		const result = spawnSync(
+			process.execPath,
+			[bare_bin, 'format', '--check', '--content', 'const   x=1', '--parser', 'ts'],
+			{ encoding: 'utf-8' }
+		);
+		assert.equal(result.status, 2, result.stderr);
+		assert.equal(result.stdout, '');
+		assert.ok(
+			result.stderr.startsWith(
+				`Error: @fuzdev/tsv: failed to load the native binding for ${triple}`
+			),
+			result.stderr
+		);
+		assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
 	});
 
 	// The mirror's worker pool over the NATIVE engine. Its wasm sibling gets the
@@ -1684,7 +1936,9 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 	// it and the compact and `--locations` legs take the fallback; on a Node with that fast path
 	// only `--pretty`, which always takes the recursive path, does. So `--pretty` is graded on a
 	// shallower chain under a still smaller stack, which reaches the fallback on every Node (at
-	// the deepest tree its output is hundreds of megabytes of indent). The `--locations` leg
+	// the deepest tree its output is hundreds of megabytes of indent). That stack still leaves
+	// Node's own module bootstrap room: macOS runners need more of it than Linux, and one sized
+	// to the Linux minimum overflowed in the bootstrap, before `cli.js` ran. The `--locations` leg
 	// is byte-equal too: the decoder builds `loc` in the native wire's key order.
 	it('a tree too deep for JSON.stringify prints on the mirror as the native bin prints it', () => {
 		const chain = (terms: number) => `x = ${Array.from({ length: terms }, () => '1').join('+')};\n`;
@@ -1722,13 +1976,13 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 		});
 		assert.equal(native_located.status, 0, native_located.stderr);
 		assert.ok(located.stdout === native_located.stdout, "the --locations wire is the native bin's");
-		const shallow = ['parse', '--pretty', '--content', chain(1_500), '--parser', 'typescript'];
+		const shallow = ['parse', '--pretty', '--content', chain(3_000), '--parser', 'typescript'];
 		const pretty_native = spawnSync(native_path, shallow, {
 			encoding: 'utf-8',
 			maxBuffer: 1024 * 1024 * 1024
 		});
 		assert.equal(pretty_native.status, 0, pretty_native.stderr);
-		const pretty = mirror_at(60, shallow);
+		const pretty = mirror_at(200, shallow);
 		assert.equal(pretty.status, 0, pretty.stderr);
 		assert.ok(pretty.stdout === pretty_native.stdout, "the --pretty wire is the native bin's");
 	});
@@ -2023,68 +2277,104 @@ describe('--jobs parity: both CLIs accept exactly what a Rust usize accepts', ()
 	}
 });
 
+/** Whether `bin.cjs` replaces this runtime's process with the binary (its `execve_throws`). */
+const runtime_execs = (() => {
+	if (!posix || typeof process.execve !== 'function') return false;
+	const [major, minor] = process.versions.node.split('.').map(Number);
+	return major! > 26 || (major === 26 && minor! >= 1);
+})();
+
 // The degraded-binary paths, posix-only (see the staging comment): a binary
-// that exists but can't run, and a child that dies by signal.
-describe('cli (bin.js): degraded-binary paths', { skip: !posix }, () => {
-	// The exact failure the publish-side chmod guards (a mode lost in
-	// transit): the run still succeeds, loudly, through the JS mirror.
-	it('a present-but-unrunnable binary warns and falls back to the JS mirror', () => {
-		const bad_bin = join(staged_bad_mode, 'node_modules', '@fuzdev', 'tsv', 'bin.js');
-		const result = spawnSync(
+// that exists but can't run, and one that dies by signal — through the exec a runtime
+// that has it takes, and through the spawn every other one does.
+for (const { route, execs, node_args } of [
+	{ route: 'as the runtime dispatches', execs: runtime_execs, node_args: [] },
+	{
+		route: 'spawned',
+		execs: false,
+		node_args: ['--import', 'data:text/javascript,delete process.execve']
+	}
+]) {
+	const run_staged = (root: string, args: Array<string>) =>
+		spawnSync(
 			process.execPath,
-			[bad_bin, 'format', '--content', 'const   x=1', '--parser', 'ts'],
+			[...node_args, join(root, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs'), ...args],
 			{ encoding: 'utf-8' }
 		);
-		assert.equal(result.status, 0, result.stderr);
-		assert.equal(result.stdout, 'const x = 1;\n');
-		assert.match(result.stderr, /could not run its native CLI/);
-		assert.match(result.stderr, /falling back to the JS CLI/);
-	});
 
-	// The README-promised signal contract: a child killed by a signal is
-	// re-raised, so the dispatcher's own exit status reports the same signal
-	// death instead of a plain exit code.
-	it('re-raises the signal a child died by', () => {
-		const sig_bin = join(staged_signal, 'node_modules', '@fuzdev', 'tsv', 'bin.js');
-		const result = spawnSync(process.execPath, [sig_bin, 'help'], { encoding: 'utf-8' });
-		assert.equal(
-			result.signal,
-			'SIGTERM',
-			`expected signal death, got status=${result.status} stderr=${result.stderr}`
-		);
-	});
+	describe(`cli (bin.cjs): degraded-binary paths, ${route}`, { skip: !posix }, () => {
+		// The exact failure the publish-side chmod guards (a mode lost in
+		// transit): the run still succeeds, loudly, through the JS mirror.
+		it('a present-but-unrunnable binary warns and falls back to the JS mirror', () => {
+			const result = run_staged(staged_bad_mode, [
+				'format',
+				'--content',
+				'const   x=1',
+				'--parser',
+				'ts'
+			]);
+			assert.equal(result.status, 0, result.stderr);
+			assert.equal(result.stdout, 'const x = 1;\n');
+			assert.match(result.stderr, /could not run its native CLI/);
+			assert.match(result.stderr, /falling back to the JS CLI/);
+		});
 
-	// A re-raise that would not end the dispatcher: SIGUSR1 starts Node's inspector
-	// (a debugger port) instead of killing the process, which then fell off the end
-	// and exited 0 as if the child had succeeded. It is reported as the shell spells
-	// a signal death, 128 + its number, and never re-raised.
-	it('reports a signal whose re-raise would not end it as 128 + its number', () => {
-		const sig_bin = join(staged_signal_usr1, 'node_modules', '@fuzdev', 'tsv', 'bin.js');
-		const result = spawnSync(process.execPath, [sig_bin, 'help'], { encoding: 'utf-8' });
-		assert.equal(
-			result.status,
-			128 + os_constants.signals.SIGUSR1,
-			`signal=${result.signal} stderr=${result.stderr}`
-		);
-		assert.doesNotMatch(result.stderr, /Debugger listening/);
+		it('runs the binary in this process exactly where it execs', () => {
+			const result = run_staged(staged_pid, []);
+			assert.equal(result.status, 0, result.stderr);
+			assert.equal(result.stdout.trim() === String(result.pid), execs);
+		});
+
+		// The README-promised signal contract: the dispatcher's own exit status reports
+		// the binary's signal death instead of a plain exit code.
+		it('dies by the signal the binary died by', () => {
+			const result = run_staged(staged_signal, ['help']);
+			assert.equal(
+				result.signal,
+				'SIGTERM',
+				`expected signal death, got status=${result.status} stderr=${result.stderr}`
+			);
+		});
+
+		// A re-raise that would not end the dispatcher: SIGUSR1 starts Node's inspector
+		// (a debugger port) instead of killing the process, which then fell off the end
+		// and exited 0 as if the child had succeeded. It is reported as the shell spells
+		// a signal death, 128 + its number, and never re-raised. An exec'd binary has no
+		// dispatcher left to ask, and simply dies by it.
+		it('never reports a SIGUSR1 death as success', () => {
+			const result = run_staged(staged_signal_usr1, ['help']);
+			if (execs) {
+				assert.equal(result.signal, 'SIGUSR1', `status=${result.status} stderr=${result.stderr}`);
+			} else {
+				assert.equal(
+					result.status,
+					128 + os_constants.signals.SIGUSR1,
+					`signal=${result.signal} stderr=${result.stderr}`
+				);
+			}
+			assert.doesNotMatch(result.stderr, /Debugger listening/);
+		});
 	});
-});
+}
 
 // Discovery parity — the shared scenario table runs through BOTH bin entries
-// (see `scripts/discovery_parity_suite.ts`). Through bin.js it exercises the
+// (see `scripts/discovery_parity_suite.ts`). Through bin.cjs it exercises the
 // native CLI's own discovery via the shim — the real `npx tsv` path, proving
 // the dispatcher preserves cwd/argv/stdio over the whole table. Through
 // cli.js directly it stays the table's third consumer: the JS loop over the
 // NATIVE `IgnoreStack` (the `#[napi]` twin — the fallback path), so the
 // addon's discovery verdicts can't drift from the wasm binding's or the
 // native CLI's.
-register_discovery_parity_suite('discovery parity (bin.js): the native CLI via the shim', bin_path);
+register_discovery_parity_suite(
+	'discovery parity (bin.cjs): the native CLI via the shim',
+	bin_path
+);
 register_discovery_parity_suite('discovery parity (cli.js): the native IgnoreStack', cli_path);
 
 // `tsv strip` through the bin (the native binary) and through the cli.js mirror over the
 // native engine, each held to the shared rows; then the two held to each other byte for
 // byte, stdout and stderr both — a refusal's and a parse error's text included.
-register_strip_cli_suite('bin.js (the native CLI)', (args, stdin, cwd) =>
+register_strip_cli_suite('bin.cjs (the native CLI)', (args, stdin, cwd) =>
 	spawnSync(process.execPath, [bin_path, ...args], { encoding: 'utf-8', input: stdin, cwd })
 );
 register_strip_cli_suite('cli.js (the mirror, native engine)', (args, stdin, cwd) =>

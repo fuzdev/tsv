@@ -1,7 +1,7 @@
 # tuple_prettier_ignore_trailing_inert_prettier_divergence
 
 A **trailing** `// prettier-ignore` on a tuple member (`{ x: 1 }, // prettier-ignore`).
-tsv honors an ignore directive only where it **precedes** the node it targets, so a
+a member is frozen only by a directive that **precedes** it on a line of its own, so a
 trailing directive is inert: both members reformat normally.
 
 `input.svelte` is the canonical form both formatters keep (dual-stable):
@@ -30,8 +30,7 @@ visible unformatted bytes.
 ## Reason
 
 Honoring a directive only in the position that unambiguously precedes its target
-keeps the binding local and predictable; trailing usage does not appear in real
-corpora, only in prettier's own test suite. The rule is placement-only and uniform
+keeps the binding local and predictable. The rule is placement-only and uniform
 across every member list (Rule A), so the tuple family behaves exactly like the
 union/intersection families.
 

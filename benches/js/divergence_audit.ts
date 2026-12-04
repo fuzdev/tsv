@@ -1,9 +1,12 @@
 /**
  * Divergence Detection Audit Script
  *
- * Cross-references detection patterns against the `conformance_prettier*.md` family to verify:
- * 1. Every documented divergence has a pattern that claims to detect it
- * 2. Every pattern fixture reference points to a documented divergence
+ * Runs every detection pattern against each divergence documented in the
+ * `conformance_prettier*.md` family and reports:
+ * 1. Which documented divergences a pattern actually DETECTS on the fixture's committed
+ *    prettier forms (coverage is computed, and partial by design; exit 1 on a genuine
+ *    detection gap)
+ * 2. Separately, the patterns' `fixtures[]` listing drift (bookkeeping)
  *
  * Usage:
  *   npm run divergence:audit

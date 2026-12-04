@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! Parser coverage for the bare parenthesized this-type: `(this)` at a
 //! full-type position parses as `TSParenthesizedType` wrapping `TSThisType`
 //! (acorn's shape), not a `TSTypeReference` named `this`. The `(` first parses

@@ -1,6 +1,3 @@
-// helper fns here aren't `#[test]`, so clippy.toml's allow-expect-in-tests doesn't reach them
-#![expect(clippy::expect_used)]
-
 //! A *non-simple* assignment target — a call (`foo() = bar`), a literal
 //! (`1 >>= 2`), `this` (`this = x`), or any other non-`Reference` left — is not a
 //! valid `LeftHandSideExpression` for assignment. But "the left-hand side is not a

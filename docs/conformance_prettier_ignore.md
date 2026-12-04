@@ -6,7 +6,7 @@ decision framework live in [conformance_prettier.md](./conformance_prettier.md).
 
 ## Format-ignore directive
 
-A comment can suppress formatting of the construct that follows it. tsv honors its own tool-neutral `format-ignore` family — `<!-- format-ignore -->`, `// format-ignore`, `/* format-ignore */`, and — at the top level of a Svelte template only — the range markers `format-ignore-start` / `format-ignore-end` — **in addition to** prettier's `prettier-ignore` family, which tsv keeps for compatibility with prettier-authored code (corpus files use it). Recognition is centralized in `tsv_lang::is_format_ignore_directive` and the two range predicates, shared across the TypeScript, CSS, and Svelte printers.
+A comment can suppress formatting of the construct that follows it, or of the TypeScript statement it trails. tsv honors its own tool-neutral `format-ignore` family — `<!-- format-ignore -->`, `// format-ignore`, `/* format-ignore */`, and — at the top level of a Svelte template only — the range markers `format-ignore-start` / `format-ignore-end` — **in addition to** prettier's `prettier-ignore` family, which tsv keeps for compatibility with prettier-authored code (corpus files use it). Recognition is centralized in `tsv_lang::is_format_ignore_directive` and the two range predicates, shared across the TypeScript, CSS, and Svelte printers.
 
 For a whole-construct freeze the `prettier-ignore` family matches prettier (both emit the construct raw), so those need no divergence fixture of their own; the type-member *list* positions are where tsv follows its own rule (cataloged in **On type-member lists** below, where tsv freezes the first member of an intersection rather than the whole node, preserves the directive's authored position, holds the list's per-line layout, or stays inert to a trailing directive). The `format-ignore` family is tsv-native: prettier doesn't recognize it, so prettier reformats the construct while tsv preserves it — that difference is the divergence. Most fixtures pair the spellings in one input: a `prettier-ignore`d construct (preserved by both tools, so unchanged in `output_prettier`) sits beside a `format-ignore`d one (reformatted only by prettier), making the `format-ignore` construct the sole divergence and doubling as a prettier-compatibility check. The `basic` (template node), `js_css` (embedded `<script>` + `<style>`) and `pre_content` (inside `<pre>`) Svelte fixtures carry this control, as do both standalone fixtures.
 
@@ -213,7 +213,7 @@ too.
 **On type-member lists (union / intersection / tuple / type parameters / type
 arguments).** The ignore directives also target individual **members** of a type-member
 list under one symmetric rule (**Rule A — list-item freeze**) with a **total,
-placement-only classification** per directive, exception-free — **placement keys the
+placement-only classification** per directive — **placement keys the
 freeze, not the comment's spelling** (an own-line block comment behaves like an
 own-line line comment):
 
@@ -260,7 +260,7 @@ more defensible:
 - **Glued directive is inert** — ◆design_choice — a directive on the same line as what
   follows it (`type T = /* prettier-ignore */ A | B`,
   `a | /* prettier-ignore */ {x:1} | b`, `let v: /* prettier-ignore */ {…}`) is an
-  ordinary comment in tsv: the placement rule is exception-free, and only an own-line
+  ordinary comment in tsv: only an own-line
   directive freezes. Prettier honors the glued placement — freezing the whole union at
   the leading position, the adjacent member at a member gap (from anywhere in a glued
   comment run), the child at a single-child head, the whole mapped type from the
@@ -293,9 +293,10 @@ more defensible:
   of it —
   [union-valued member](../tests/fixtures/typescript/types/union_valued_member_prettier_ignore_prettier_divergence/)
 - Trailing directive (`| ({ x: 1 } & a2) // prettier-ignore`) — ◆design_choice — prettier
-  freezes the **preceding** member backward; tsv is permanently **inert** to a trailing
-  directive (both members reformat normally), honoring a directive only where it
-  **precedes** the node. The `prettier_variant_frozen` control pins that tsv never starts
+  freezes the **preceding** member backward; tsv is **inert** to a directive trailing a
+  member (both members reformat normally), honoring one only where it **precedes** the
+  member. (Trailing a *statement* is another matter —
+  **On trailing a statement** below.) The `prettier_variant_frozen` control pins that tsv never starts
   honoring this position, and that a trailing directive must not freeze the **following**
   member (both members carry perturbable object interiors so a misbound freeze in either
   direction is visible) —
@@ -560,7 +561,7 @@ position, and under the standing glued classification:
   loses the freeze (non-idempotent, pinned via `audit_signature.txt`) —
   [parameter binding](../tests/fixtures/typescript/typescript_specific/decorators/parameter_prettier_ignore_binding_prettier_divergence/)
 - **Glued directive is inert** in a parameter list too — ◆design_choice — the same
-  exception-free placement rule; prettier honors the glued placement and, for a
+  placement rule; prettier honors the glued placement and, for a
   multi-line frozen parameter, keeps the list flat around the frozen slice
   (`prettier_variant_frozen` pins its stable form) —
   [params glued](../tests/fixtures/typescript/declarations/function/params_prettier_ignore_glued_inert_prettier_divergence/)
@@ -643,7 +644,7 @@ by placement:
   one reformats. `divergent_variant_backward` pins the direction — with the preceding
   specifier perturbed instead, prettier keeps it frozen while tsv normalizes it and freezes
   forward. The forward direction is the consistent reading of the list rule, and the same
-  reason a trailing directive is permanently inert —
+  reason a directive trailing a member is inert —
   [specifiers between](../tests/fixtures/typescript/modules/imports/specifiers_prettier_ignore_between_prettier_divergence/)
 - Directive in a **declaration-header gap** (`const`/`let`/`var`→first declarator,
   `import`→binding) — ◆design_choice ◆comment_preservation — tsv freezes the item and keeps
@@ -1049,7 +1050,7 @@ prettier relocates the directive above `extends` and normalizes the value too, s
 placement is the whole difference.
 
 **The placement floor cuts BOTH ways, and the inert direction is the one tsv must protect.**
-A directive that shares its line with anything else is an ordinary comment here — glued to the
+A directive that shares its line with anything else is an ordinary comment at a value — glued to the
 value (`k: /* prettier-ignore */ v`) or **trailing an opening delimiter** (`[ // prettier-ignore`,
 `typeof ( // prettier-ignore`, `...// prettier-ignore`). At those delimiters tsv's
 opening-delimiter rule *keeps* the comment on the delimiter's line, and that is not an accident
@@ -1345,6 +1346,57 @@ body), and one belonging to a kind prettier's table does not list (`type A  =  B
   A line comment's span runs to the end of its line, so whitespace the author left after its text
   is part of the comment and the slice ends after it; the terminator still stays below
   ([detached terminator, line comment ending in whitespace](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_line_comment_trailing_whitespace_prettier_divergence/)).
+
+An `ExpressionStatement`, `return`, `throw`, `export =` or `export default` value, or an exported
+variable declaration frozen whole, written without its `;` keeps none, on both formatters, with one
+exception:
+
+- **A paren the printer invents on the next statement** — ◆prettier_bug — where that statement
+  prints a leading `(` its source did not have (`await fn() || b` → `(await fn()) || b`, a mixed
+  logical or `%`, an `as` operand, a sequence, a string kept from reading as a directive, an arrow's
+  bare parameter), the pair of lines would read as one call, so the frozen statement takes the `;`
+  ASI supplied. Prettier prints none, and its output is the call, or does not parse. It is asked of
+  the statement as printed, so it holds for every rule that prints such a pair —
+  [invented paren](../tests/fixtures/typescript/syntax/asi/prettier_ignore_asi_invented_paren_prettier_divergence/)
+
+**On trailing a statement.** A directive at the end of a statement's line, in either comment
+spelling, freezes the **outermost statement of its statement list that ends there**: the run the
+list's own seam claims for the statement is where the directive is looked for, so the two cannot
+disagree about which statement a comment trails. A `switch` body is a list of cases, so a directive
+trailing a case's last statement ends the case and freezes it whole, label included
+([case](../tests/fixtures/typescript/statements/switch/case_prettier_ignore_trailing/)), where one
+trailing an earlier statement of the consequent freezes that statement. Prettier freezes the same
+statement or case, whatever its kind and whichever list holds it —
+[statement](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement/),
+[every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list/),
+[every kind](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_kinds/),
+[semicolons](../tests/fixtures/typescript/syntax/asi/prettier_ignore_trailing_semicolon/),
+[Svelte hosts](../tests/fixtures/svelte/syntax/prettier_ignore/trailing_statement/). A directive in
+the terminator gap (`a  = b // prettier-ignore⏎;`) trails the statement too; the `;` is printed ahead
+of it, and any other comment in the gap moves past the `;` with it, as it does without a directive.
+Where the directive is past the `;` the gap's own comments stay in the slice, the rule above. A
+directive that only reaches the end of a statement's line by being printed there (from a grouping
+pair the printer strips, say) freezes the formatted statement from the next pass on, which changes
+nothing.
+
+`format-ignore` trailing a statement is the tsv-native spelling here as everywhere
+([standalone](../tests/fixtures/typescript/syntax/comments/format_ignore_prettier_divergence/)).
+tsv diverges where the directive does not end a statement:
+
+- **A clause another clause follows** — ◆design_choice — a directive before `else`, a `do` body's
+  `while`, `catch` or `finally` is inert: the statement has not ended, and the clause has the own-line
+  directive above it. Prettier decides by attachment and answers four ways: a braceless consequent
+  freezes (and drops below the head), a block consequent freezes the whole `if` with the `else` after
+  it, a `do` body freezes with the comment moved past a block one's `while (…);`, and a `try` clause's
+  comment moves into the next clause and freezes that one's first statement. The cost is a ladder
+  marked on its first line alone (`if (a) f( 1 ); // prettier-ignore⏎else …`), which prettier partly
+  freezes; marked on its last line, or every line, it is frozen whole on both —
+  [clauses](../tests/fixtures/typescript/statements/clause_prettier_ignore_trailing_inert_prettier_divergence/)
+- **A member, a glued directive, a directive with nothing after it** — ◆design_choice — a class or
+  enum member and a declarator are list members (above), `a(); /* prettier-ignore */ b();` is the
+  glued placement, and a directive alone on the last line of a list has no construct below it. Prettier
+  freezes the member, `b()`, and the statement before it —
+  [inert](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_inert_prettier_divergence/)
 
 **On declaration heads and parenthesized statements.** The last two statement-level heads are
 the ones where prettier **relocates the directive out of the gap** and freezes anyway — the

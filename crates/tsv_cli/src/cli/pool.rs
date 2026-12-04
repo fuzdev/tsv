@@ -1,13 +1,12 @@
 //! The worker pool behind `format`'s two path-mode routes: how wide it is by default
 //! ([`default_jobs`]), how it comes up and goes down ([`spawn_pool`] / [`join_pool`]),
-//! the hand-off a streaming walk feeds it through ([`FileQueue`] / [`QueueSink`]), the
+//! the queue of files and directories a walk and the pool share ([`WorkQueue`]), the
 //! claim loop every worker runs ([`drain`]) and the read-out that puts each claimed
 //! outcome back at its index ([`slot_outcomes`]). Nothing here knows what a file's
 //! outcome *is* — that stays with the command (`commands/format.rs`, whose
 //! `WorkerFormatters` is the work a claim hands to `drain`) — so the pool reads as one
 //! mechanism beside the stack sizing it shares with `main` (`cli/stack.rs`).
 
-use crate::cli::discover::{FileSink, path_sort_key};
 use crate::cli::stack::sized_thread;
 use crate::err_line;
 use std::fs;
@@ -19,20 +18,14 @@ use std::thread;
 /// Worker count when `--jobs` is not given.
 ///
 /// **Not `available_parallelism()`** — that counts *logical* CPUs, and this
-/// workload does not scale onto SMT siblings. Two costs compound: the per-file
-/// work is memory-bound, so a sibling thread adds far less than a core; and on a
-/// large tree the discovery walk is the bottleneck, so every extra worker is
-/// competing with the producer for the core it needs. Measured on `tsv format
-/// --check` across five synthetic topologies (SMT siblings masked off with
-/// `taskset`), one worker per logical CPU costs up to **28%** on walk-bound trees
-/// while buying nothing on flat repos.
+/// workload does not scale onto SMT siblings: the per-file work is memory-bound, so a
+/// sibling thread adds far less than a core.
 ///
-/// `min(logical, ceil(1.5 × physical))` is the width with the lowest worst-case
-/// regret over those topologies (mean 3.6% vs 17.8% for the logical count). Note
-/// what it does *not* do: on a machine without SMT it returns
-/// `available_parallelism()` unchanged, and so does any platform where the sibling
-/// count is unreadable — the cap can only lower the worker count, never raise it,
-/// so the fallback everywhere else is exactly today's behavior.
+/// `min(logical, ceil(1.5 × physical))` gives up a little wall time against one worker per
+/// logical CPU for a larger saving in CPU time and memory: the siblings past it cost
+/// several times what they buy. Note what it does *not* do: on a machine without SMT it
+/// returns `available_parallelism()` unchanged, and so does any platform where the sibling
+/// count is unreadable — the cap can only lower the worker count, never raise it.
 pub(crate) fn default_jobs() -> usize {
     let logical = thread::available_parallelism().map_or(1, NonZeroUsize::get);
     // One read, not one per CPU: SMT width is uniform on every machine that has it
@@ -61,12 +54,6 @@ fn cpu_list_len(list: &str) -> usize {
         .sum()
 }
 
-/// How many discovered paths accumulate before the sink hands them to the pool.
-/// Deliberately small — the point of the batch is only to keep a lock acquire
-/// and a condvar signal off *every* file, not to build up a backlog; workers
-/// should start on the first directory the walk finishes.
-const DISCOVERY_BATCH: usize = 8;
-
 /// Bring up at most `jobs` format workers in `scope`, returning however many the
 /// OS actually gave.
 ///
@@ -79,11 +66,8 @@ const DISCOVERY_BATCH: usize = 8;
 /// of an ordinary argument — and `Builder::spawn_scoped`'s `Err` must not reach an
 /// `expect` here, which would make this the one `format` argument that answers with a
 /// panic where every other bad one exits 2 with a message. On the streamed path it
-/// is worse than a crash: the panic unwinds past [`FileQueue::finish`], so every
-/// worker already parked on the condvar stays parked, and `thread::scope` joins the
-/// pool *before* it resumes a panic — the process hangs holding N thread stacks
-/// instead of dying (see [`ReleasePoolOnUnwind`], which covers that gap for any
-/// other unwind through the producer).
+/// is worse than a crash: the panic would unwind past the walk the workers are waiting on,
+/// and `thread::scope` joins the pool *before* it resumes a panic.
 ///
 /// Narrowing is safe because the work is *claimed*, not partitioned: however few
 /// workers exist drain the whole list between them. It is the answer the JS CLI
@@ -152,187 +136,235 @@ pub(crate) fn join_pool<T>(
     outcomes
 }
 
-/// Releases the pool if the producer unwinds.
-///
-/// Every parked worker is waiting for [`FileQueue::finish`], and `thread::scope`
-/// joins the pool before it resumes a panic — so a producer that dies before calling
-/// it hangs the process on its own workers rather than crashing, holding every
-/// worker's stack reservation until something kills it. Release builds are
-/// `panic = "abort"` and never unwind here; the dev and `corpus` profiles do, and
-/// `corpus` is what whole-tree audit sweeps run.
-///
-/// [`FileQueue::finish`] is idempotent (a second `done = true` plus a `notify_all`
-/// nobody is parked for), so the happy path's explicit call stands and this only ever
-/// fires on the way out.
-pub(crate) struct ReleasePoolOnUnwind<'a>(pub(crate) &'a FileQueue);
+/// What a thread takes from a [`WorkQueue`].
+pub(crate) enum Claim<D> {
+    /// A file and its index in the queue.
+    File(usize, PathBuf),
+    /// A directory to walk, which the walk is not over until [`WorkQueue::finish`] answers.
+    Dir(D),
+}
 
-impl Drop for ReleasePoolOnUnwind<'_> {
-    fn drop(&mut self) {
-        self.0.finish();
+/// A found file's place in the report, in the order the fields read.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct ReportKey {
+    /// The path's sort key, which two spellings of one path share.
+    pub(crate) path: Vec<u8>,
+    /// Which argument led to it — what orders those two, so the answer is the same however
+    /// the walk's threads ran.
+    pub(crate) arg: u32,
+    /// Its index in the queue, which [`WorkQueue::push_files`] sets.
+    pub(crate) index: u32,
+}
+
+/// The files a walk has found and the directories (`D`) it has yet to look in, shared by
+/// the threads walking and the pool formatting.
+///
+/// Paths arrive in whatever order the directories are walked and are claimed by index, so
+/// the reporting order is recovered by sorting afterwards rather than by the order work is
+/// handed out — `format` promises sorted-path *output*, not sorted-path execution.
+pub(crate) struct WorkQueue<D> {
+    state: Mutex<QueueState<D>>,
+    /// Signaled for a thread that takes either kind of work ([`WorkQueue::claim`]).
+    work: Condvar,
+    /// Signaled for a thread that takes directories alone ([`WorkQueue::claim_dir`]) — its
+    /// own, so that a file's wakeup never goes to a thread that cannot take it.
+    dir: Condvar,
+}
+
+struct QueueState<D> {
+    /// Discovered paths in the order they were found. A worker claiming index `i` takes the
+    /// `PathBuf` out of its slot and hands it back with the outcome, so the path
+    /// is never copied and the lock is held for a pointer swap.
+    files: Vec<PathBuf>,
+    /// Index of the next unclaimed path.
+    next_file: usize,
+    /// The place of every path found in the report, until [`WorkQueue::take_keys`].
+    keys: Vec<ReportKey>,
+    /// Directories nobody is walking yet; the last is the next claimed, so the walk stays
+    /// depth-first and the list holds siblings of what is being walked, not a whole level.
+    dirs: Vec<D>,
+    /// Units of the walk begun and not finished. The walk is over once there are none and
+    /// no directory is left.
+    open: usize,
+    /// Threads parked on `work` and on `dir`. Lets a signal be skipped entirely while
+    /// nobody is parked, which is the steady state on any real tree.
+    waiting: usize,
+    waiting_for_dir: usize,
+}
+
+impl<D> QueueState<D> {
+    fn walk_over(&self) -> bool {
+        self.open == 0 && self.dirs.is_empty()
+    }
+
+    fn claim_dir(&mut self) -> Option<D> {
+        let dir = self.dirs.pop()?;
+        self.open += 1;
+        Some(dir)
     }
 }
 
-/// The hand-off between the discovery walk and the format workers.
-///
-/// Paths arrive in walk order and are claimed by index, so the reporting order is
-/// recovered by sorting afterwards rather than by the order work is handed out —
-/// `format` promises sorted-path *output*, not sorted-path execution.
-pub(crate) struct FileQueue {
-    state: Mutex<QueueState>,
-    ready: Condvar,
-}
-
-struct QueueState {
-    /// Discovered paths in walk order. A worker claiming index `i` takes the
-    /// `PathBuf` out of its slot and hands it back with the outcome, so the path
-    /// is never copied and the lock is held for a pointer swap.
-    queued: Vec<PathBuf>,
-    /// Index of the next unclaimed path.
-    next: usize,
-    /// Workers parked on `ready`. Lets the walk skip the signal entirely while
-    /// the pool is saturated, which is the steady state on any real tree.
-    waiting: usize,
-    /// The walk is finished — a worker that finds nothing left can exit.
-    done: bool,
-}
-
-impl FileQueue {
+impl<D> WorkQueue<D> {
+    /// An empty queue with one unit of work open — the arguments' — so the walk is not over
+    /// before they are in it.
     pub(crate) fn new() -> Self {
         Self {
             state: Mutex::new(QueueState {
-                queued: Vec::new(),
-                next: 0,
+                files: Vec::new(),
+                next_file: 0,
+                keys: Vec::new(),
+                dirs: Vec::new(),
+                open: 1,
                 waiting: 0,
-                done: false,
+                waiting_for_dir: 0,
             }),
-            ready: Condvar::new(),
+            work: Condvar::new(),
+            dir: Condvar::new(),
         }
     }
 
     /// Poisoning can only come from a panic while the lock is held, and nothing
-    /// under it can panic (the format work happens outside it) — so recovering
+    /// under it can panic (the format and walk work happens outside it) — so recovering
     /// the guard is strictly better than turning a worker's death into every
     /// other worker's death.
-    fn lock(&self) -> MutexGuard<'_, QueueState> {
+    fn lock(&self) -> MutexGuard<'_, QueueState<D>> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn push_batch(&self, batch: &mut Vec<PathBuf>) {
-        if batch.is_empty() {
-            return;
-        }
-        let added = batch.len();
+    /// Queue `files` with their report `keys` in the same order, emptying both.
+    pub(crate) fn push_files(&self, files: &mut Vec<PathBuf>, keys: &mut Vec<ReportKey>) {
+        let added = files.len();
         let waiting = {
             let mut state = self.lock();
-            state.queued.append(batch);
+            let start = state.files.len();
+            // the index is a `u32` to keep the key small; past 2³² files it would alias
+            debug_assert!(
+                u32::try_from(start + added).is_ok(),
+                "more discovered files than a u32 index can address"
+            );
+            for (key, index) in keys.iter_mut().zip(start as u32..) {
+                key.index = index;
+            }
+            state.keys.append(keys);
+            state.files.append(files);
             state.waiting
         };
         // Wake exactly as many workers as there is new work for. A `notify_all`
         // here is correct, and is fine while the pool is saturated (it then finds
-        // nobody parked), but it is badly wrong in the opposite regime: when the
-        // *walk* is the bottleneck — a big tree with a small in-scope set, e.g.
-        // the Svelte and prettier repos, where discovery is 63%/67% of the run —
-        // every batch finds all N workers parked, so `notify_all` pays N wakeups
-        // to hand out `added` files and N−added of them park again having done
-        // nothing. Measured on those two repos, that alone was worth +14% and
-        // +12% against the collecting path this replaces. Under-waking is safe: a
-        // worker that misses a batch is by definition busy and comes back to the
-        // queue when it finishes, and `finish` wakes everyone unconditionally.
+        // nobody parked), but every batch that does find the pool parked would pay N
+        // wakeups to hand out `added` files and N−added of them park again having done
+        // nothing. Under-waking is safe: a worker that misses a batch is by definition
+        // busy and comes back to the queue when it finishes, and the end of the walk
+        // wakes everyone unconditionally.
         for _ in 0..waiting.min(added) {
-            self.ready.notify_one();
+            self.work.notify_one();
         }
     }
 
-    /// No more paths are coming; wake every parked worker so it can exit.
-    pub(crate) fn finish(&self) {
-        self.lock().done = true;
-        self.ready.notify_all();
+    /// End one unit of the walk, queueing the directories it leads to — the first of `dirs`
+    /// the next claimed, so one thread alone walks in listing order.
+    pub(crate) fn finish(&self, dirs: &mut Vec<D>) {
+        let (over, spare, waiting, waiting_for_dir) = {
+            let mut state = self.lock();
+            // The thread finishing this unit comes back for one of them itself — unless it
+            // is unwinding, or a file is ready, which a format worker takes instead (and may
+            // die on). Counting on a thread that does not come would leave a directory
+            // nobody is awake to walk.
+            let returns = !thread::panicking() && state.next_file == state.files.len();
+            let spare = dirs.len().saturating_sub(usize::from(returns));
+            state.dirs.extend(dirs.drain(..).rev());
+            state.open -= 1;
+            (
+                state.walk_over(),
+                spare,
+                state.waiting,
+                state.waiting_for_dir,
+            )
+        };
+        if over {
+            self.work.notify_all();
+            self.dir.notify_all();
+            return;
+        }
+        let walkers = waiting_for_dir.min(spare);
+        for _ in 0..walkers {
+            self.dir.notify_one();
+        }
+        for _ in 0..waiting.min(spare - walkers) {
+            self.work.notify_one();
+        }
     }
 
-    /// Claim the next path, blocking while the walk is still running and the
-    /// queue is empty. `None` once the walk is done and the queue is drained.
-    pub(crate) fn claim(&self) -> Option<(usize, PathBuf)> {
+    /// The next file, else the next directory, blocking while the walk may still find
+    /// either. `None` once it is over and every file is claimed.
+    pub(crate) fn claim(&self) -> Option<Claim<D>> {
         let mut state = self.lock();
         loop {
-            if state.next < state.queued.len() {
-                let i = state.next;
-                state.next += 1;
-                return Some((i, std::mem::take(&mut state.queued[i])));
+            if state.next_file < state.files.len() {
+                let i = state.next_file;
+                state.next_file += 1;
+                return Some(Claim::File(i, std::mem::take(&mut state.files[i])));
             }
-            if state.done {
+            if let Some(dir) = state.claim_dir() {
+                return Some(Claim::Dir(dir));
+            }
+            if state.walk_over() {
                 return None;
             }
             state.waiting += 1;
             state = self
-                .ready
+                .work
                 .wait(state)
                 .unwrap_or_else(PoisonError::into_inner);
             state.waiting -= 1;
         }
     }
-}
 
-/// Feeds the pool as the walk finds files, and takes each path's sort key on the
-/// way past. Building the keys here costs what `sort_by_cached_key` would have
-/// cost anyway, but it lets the *whole* ordering step happen on the walk's thread
-/// while the pool is still formatting, instead of in front of it.
-pub(crate) struct QueueSink<'a> {
-    queue: &'a FileQueue,
-    /// `(sort key, walk index)`, ordered by [`Self::close`] once the walk is done to give
-    /// the reporting order.
-    keys: Vec<(Vec<u8>, u32)>,
-    batch: Vec<PathBuf>,
-}
-
-impl<'a> QueueSink<'a> {
-    pub(crate) fn new(queue: &'a FileQueue) -> Self {
-        Self {
-            queue,
-            keys: Vec::new(),
-            batch: Vec::new(),
+    /// The next directory, blocking while one being walked may lead to more. `None` once
+    /// the walk is over.
+    pub(crate) fn claim_dir(&self) -> Option<D> {
+        let mut state = self.lock();
+        loop {
+            if let Some(dir) = state.claim_dir() {
+                return Some(dir);
+            }
+            if state.walk_over() {
+                return None;
+            }
+            state.waiting_for_dir += 1;
+            state = self.dir.wait(state).unwrap_or_else(PoisonError::into_inner);
+            state.waiting_for_dir -= 1;
         }
     }
 
-    /// The walk is over: put the keys in reporting order. Called on the walk's thread
-    /// while the pool is still draining, so the sort costs nothing on the wall — which is
-    /// why it is a step of its own rather than part of [`Self::report_order`], read once
-    /// the pool has been joined.
-    pub(crate) fn close(&mut self) {
-        self.keys.sort_unstable();
+    /// Whether exactly these many threads are parked for work and for a directory.
+    #[cfg(test)]
+    pub(crate) fn all_parked(&self, for_work: usize, for_dir: usize) -> bool {
+        let state = self.lock();
+        (state.waiting, state.waiting_for_dir) == (for_work, for_dir)
     }
 
-    /// Every discovered file as `(sort key, walk index)`, in reporting order.
-    pub(crate) fn report_order(self) -> Vec<(Vec<u8>, u32)> {
-        debug_assert!(
-            self.keys.is_sorted(),
-            "`close` orders the keys before the report reads them"
-        );
-        self.keys
-    }
-}
-
-impl FileSink for QueueSink<'_> {
-    fn push(&mut self, path: PathBuf) {
-        // the walk index is a `u32` to keep the key small; past 2³² files it would alias
-        debug_assert!(
-            self.keys.len() < u32::MAX as usize,
-            "more discovered files than a u32 walk index can address"
-        );
-        self.keys
-            .push((path_sort_key(&path), self.keys.len() as u32));
-        self.batch.push(path);
-        if self.batch.len() >= DISCOVERY_BATCH {
-            self.flush();
-        }
+    /// Whether a directory is waiting to be walked.
+    pub(crate) fn has_dirs(&self) -> bool {
+        !self.lock().dirs.is_empty()
     }
 
-    fn flush(&mut self) {
-        self.queue.push_batch(&mut self.batch);
+    /// The report key of every file queued so far, unordered.
+    pub(crate) fn take_keys(&self) -> Vec<ReportKey> {
+        std::mem::take(&mut self.lock().keys)
+    }
+
+    /// Every file, by index, of a queue nobody claimed one from.
+    pub(crate) fn into_files(self) -> Vec<PathBuf> {
+        self.state
+            .into_inner()
+            .unwrap_or_else(PoisonError::into_inner)
+            .files
     }
 }
 
 /// One worker's whole life, on either discovery path: `claim` the next item — a streamed
-/// path taken out of the [`FileQueue`], or the next index of a collected list — hand it
+/// path taken out of the [`WorkQueue`], or the next index of a collected list — hand it
 /// to `work`, keep the outcome against the index it was claimed at; stop when `claim` has
 /// nothing left. The one loop behind both pools, so the two ways files reach them cannot
 /// drift on what happens to a file once claimed — and the loop the calling thread runs
@@ -352,7 +384,7 @@ pub(crate) fn drain<P, T>(
 /// Every claimed outcome placed at the index it was claimed for, in a `len`-long list —
 /// `None` where no worker ever filled a slot, which the caller names
 /// (`WORKER_PANICKED` in `commands/format.rs`). The one read-out for both routes: the
-/// streamed one slots by walk index and then reads the slots out in sort-key order, the
+/// streamed one slots by queue index and then reads the slots out in sort-key order, the
 /// collected one slots by list index, and neither spells the fill on its own.
 pub(crate) fn slot_outcomes<T>(
     len: usize,

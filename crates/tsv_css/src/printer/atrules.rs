@@ -189,7 +189,7 @@ impl<'a> Printer<'a> {
         // and emitting that verbatim would inject it into the output (content loss on
         // reparse). `lowercase_at_rule_name` leaves an escaped (`\`) name verbatim,
         // so the escape is preserved — matching how property names / preludes emit.
-        let name_src = atrule.name_span.extract(self.source);
+        let name_src = atrule.name_span.text(self.source);
         self.write(&value_normalization::lowercase_at_rule_name(name_src));
 
         // Print prelude based on type
@@ -232,7 +232,7 @@ impl<'a> Printer<'a> {
                             // Normalize from source (comment-aware) so embedded comments and
                             // their spacing survive (`screen /* c */ and (...)`).
                             let normalized = value_normalization::normalize_css_whitespace(
-                                value_span.extract(self.source),
+                                value_span.text(self.source),
                             );
                             // The whole media condition routes here, not only a wrappable one:
                             // this is the single place the prelude's value normalization runs,
@@ -594,10 +594,16 @@ impl<'a> Printer<'a> {
                 self.write(&kept);
             }
             self.write(n);
-            // Separate the name from its condition.
-            self.write(" ");
             // The name opens the span, so it ends `n.len()` past the span's start.
-            prelude_span.start + n.len() as u32
+            let name_end = prelude_span.start + n.len() as u32;
+            // Separate the name from its condition — but for a comment behind a hex escape's
+            // terminator, which is the one space the pair takes.
+            if !(crate::escapes::ends_in_hex_terminator(n)
+                && crate::comments::is_comment_start(self.source.as_bytes(), name_end as usize))
+            {
+                self.write(" ");
+            }
+            name_end
         } else {
             atrule.name_span.end
         };
@@ -1161,7 +1167,7 @@ impl<'a> Printer<'a> {
 
                 // Empty limit parens (`to ()`) have no break of their own, so the root's
                 // line runs on through the tail.
-                let limit_paren = limit.clause.paren.extract(self.source);
+                let limit_paren = limit.clause.paren.text(self.source);
                 let limit_is_empty = limit_paren[1..limit_paren.len() - 1]
                     .bytes()
                     .all(|b| b.is_ascii_whitespace());
@@ -1223,7 +1229,7 @@ impl<'a> Printer<'a> {
 
         let d = self.d();
         let mut parts = DocBuf::new();
-        parts.push(d.text_pooled(name.extract(self.source)));
+        parts.push(d.text_pooled(name.text(self.source)));
         // The name→list gap is this prelude's to claim, as a pseudo-argument's `(` claims its
         // list's lead: the list's first selector is not told the name bounds it, so its own
         // backward scan would reach into the NAME, which a run glued to it is part of, and
@@ -1413,8 +1419,15 @@ impl<'a> Printer<'a> {
         let atoms = value_normalization::split_by_space_preserving_parens(query);
         let last = atoms.len().saturating_sub(1);
         let mut col = start_col;
+        // The columns the atom just written owes the gap behind it for its terminator.
+        let mut terminator = 0;
         for (ai, &atom) in atoms.iter().enumerate() {
-            // Connector case is preserved (matching prettier); emit `atom` verbatim.
+            // Connector case is preserved (matching prettier); emit `atom` verbatim, less the
+            // hex-escape terminator a separator follows (`split_by_space_preserving_parens`),
+            // which is written with the separator and dropped where that breaks.
+            let body = crate::escapes::strip_hex_terminator(atom);
+            let owed = std::mem::replace(&mut terminator, usize::from(body.is_some()));
+            let atom = body.unwrap_or(atom);
             if ai == 0 {
                 self.write(atom);
                 col += atom.len();
@@ -1422,10 +1435,11 @@ impl<'a> Printer<'a> {
             }
             // The final token carries the trailing `,`/`;` (1 wide); reserve for it.
             let reserve = usize::from(ai == last);
-            if col + 1 + atom.len() + reserve <= width {
-                self.write(" ");
+            let gap = 1 + owed;
+            if col + gap + atom.len() + reserve <= width {
+                self.write(if owed == 1 { "  " } else { " " });
                 self.write(atom);
-                col += 1 + atom.len();
+                col += gap + atom.len();
             } else {
                 self.write("\n");
                 self.write_indent_extra(2);

@@ -355,7 +355,7 @@ impl<'a> Printer<'a> {
         // Split on '\n' into literalline-separated parts. Each part is a subslice
         // of the verbatim source slice, so track a running byte offset from
         // `raw_span.start` and emit each as its own (allocation-free) span.
-        let text = raw_span.extract(self.source);
+        let text = raw_span.text(self.source);
         let mut doc_parts = d.pooled_docbuf();
         let mut offset = raw_span.start;
         for (i, part) in text.split('\n').enumerate() {

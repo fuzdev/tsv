@@ -31,16 +31,16 @@ wasm-opt = [
 default = ["format", "parse", "strip", "imports"]
 # `format_*` exports + the `IgnoreStack` discovery matcher and its
 # `tsv_discover` verdict methods (@fuzdev/tsv-format-wasm when alone).
-# `tsv_arena/format` adds the format path over the per-thread doc arena.
+# `tsv_binding/format` adds the format path over the per-thread doc arena.
 format = [
     "_internal_exports",
     "dep:tsv_ignore",
     "dep:tsv_discover",
-    "tsv_arena/format",
+    "tsv_binding/format",
 ]
-# The `parse_tape_*` and `parse_internal_*` exports (@fuzdev/tsv-parse-wasm when alone): the
+# The `parse_tape_*` exports (@fuzdev/tsv-parse-wasm when alone): the
 # binary parse wire, written by each language crate's wire writer — its tape copy (`_tape`) —
-# into `tsv_arena/tape`'s parked sink. No export emits the JSON wire, so its copy of the writer
+# into `tsv_binding/tape`'s parked sink. No export emits the JSON wire, so its copy of the writer
 # drops out at link time, as the printers do in the parse-only build — no printer feature gates
 # in the language crates.
 parse = [
@@ -49,7 +49,7 @@ parse = [
     "tsv_css/_tape",
     "tsv_svelte/_tape",
     "dep:js-sys",
-    "tsv_arena/tape",
+    "tsv_binding/tape",
 ]
 # The `strip_typescript` export — the type strip, `tsv_ts::strip` (@fuzdev/tsv-wasm
 # only: neither subset package carries it). Needs nothing beyond the parser.
@@ -58,6 +58,9 @@ strip = ["_internal_exports"]
 # `tsv_ts::parse_imports` / `tsv_svelte::parse_imports` (@fuzdev/tsv-wasm only, like
 # `strip`). The records cross as JSON, written by the TypeScript crate's `json` layer.
 imports = ["_internal_exports", "tsv_ts/json"]
+# The benchmark-only `parse_internal_*` exports (parse, hand JS nothing): on in the bench's
+# own builds (`build:wasm:all:deno`, `build:wasm:all:nodejs`), never in a published package.
+bench = ["parse"]
 # What every export family shares — the source-type decoder, the failure an export ends on
 # and the `{ok: false, error}` object it returns — named once for the `cfg`s, rather than
 # spelled at each as an `any` over the families. On with any family; no build names it.
@@ -72,10 +75,10 @@ tsv_css.workspace = true
 tsv_lang.workspace = true
 # The goal-axis macros and the format path over the per-thread doc arena (shared with the
 # native bindings). The workspace entry is default-features = false; the
-# `format` feature adds `tsv_arena/format` for the format path. WASM is
+# `format` feature adds `tsv_binding/format` for the format path. WASM is
 # single-threaded, so the thread-local reuse is sound and removes the per-call
 # arena allocation.
-tsv_arena = { workspace = true }
+tsv_binding = { workspace = true }
 # gitignore-style discovery matcher, exposed as `IgnoreStack` for the JS CLI
 # and VS Code extension. Format-only — pulled in by the `format` feature.
 tsv_ignore = { workspace = true, optional = true }
@@ -83,9 +86,8 @@ tsv_ignore = { workspace = true, optional = true }
 # IgnoreStack wrapper's verdict methods. Format-only, like tsv_ignore.
 tsv_discover = { workspace = true, optional = true }
 wasm-bindgen = "0.2"
-# Parse-only: engine-native JSON.parse for the raw `parse_*` object exports (the
-# AST crosses the boundary as one JSON string instead of a
-# serde_wasm_bindgen-built object graph — measurably faster materialization).
+# Parse-only: the `Uint32Array` view of linear memory a `parse_tape_*` export returns
+# (the tape crosses the boundary as words in place, decoded by the JS facade).
 js-sys = { version = "0.3", optional = true }
 
 # WASM-only global allocator (see the `#[global_allocator]` in lib.rs): a

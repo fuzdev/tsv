@@ -1,7 +1,7 @@
 # tsv_svelte
 
-Svelte formatting and parsing to the wire JSON of Svelte's modern parser (TypeScript in `<script>`,
-CSS in `<style>`) — part of [tsv](https://github.com/fuzdev/tsv)
+Svelte formatting, import records, and parsing to the wire JSON of Svelte's modern parser
+(TypeScript in `<script>`, CSS in `<style>`) — part of [tsv](https://github.com/fuzdev/tsv)
 ([tsv.fuz.dev](https://tsv.fuz.dev/)).
 
 - `format` formats one source; a `Formatter` formats many on one thread, keeping its
@@ -33,7 +33,7 @@ formatting bugs are fixed.
 
 API docs: [docs.rs/tsv_svelte](https://docs.rs/tsv_svelte).
 
-Minimum supported Rust version: 1.94; raising it ships in a minor release. Release notes:
+Minimum supported Rust version: 1.100; raising it ships in a minor release. Release notes:
 [CHANGELOG.md](https://github.com/fuzdev/tsv/blob/main/CHANGELOG.md).
 
 License: [0BSD](https://github.com/fuzdev/tsv/blob/main/LICENSE)

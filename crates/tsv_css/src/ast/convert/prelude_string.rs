@@ -23,23 +23,23 @@ pub(in crate::ast) fn convert_prelude_to_string<'src>(
             // byte-for-byte with Svelte even when comments sit between the url/string and
             // the media query — the structured values exist for the printer's quote
             // normalization and media-query wrapping.
-            strip_css_comments(span.extract(source))
+            strip_css_comments(span.text(source))
         }
         // Extract verbatim from source (comments stripped, outer-trimmed) so the public
         // AST matches Svelte, which stores the raw prelude — e.g. `@layer a , b` → `a , b`
         // and `@namespace url(  x  )` → `url(  x  )`. The internal `content` string is a
         // normalized (printer-facing) form; the AST must stay source-faithful, like the
         // `Media`/`Supports`/`Container`/`Values` branches.
-        ast::PreludeValue::Raw { span, .. } => strip_css_comments(span.extract(source)),
+        ast::PreludeValue::Raw { span, .. } => strip_css_comments(span.text(source)),
         // @scope selector lists: `[(root)]? [to (limit)]?`. Extracted verbatim from
         // `span` for fidelity (a bare `@scope` has a zero-width span → `""`), like the
         // sibling raw/condition branches.
-        ast::PreludeValue::Selectors { span, .. } => strip_css_comments(span.extract(source)),
+        ast::PreludeValue::Selectors { span, .. } => strip_css_comments(span.text(source)),
         // `@custom-selector`: the span is the raw reader's, so the routed and the
         // verbatim-fallback preludes emit the same bytes.
-        ast::PreludeValue::CustomSelector { span, .. } => strip_css_comments(span.extract(source)),
-        ast::PreludeValue::Supports { span, .. } => strip_css_comments(span.extract(source)),
-        ast::PreludeValue::Container { span, .. } => strip_css_comments(span.extract(source)),
-        ast::PreludeValue::Media { span, .. } => strip_css_comments(span.extract(source)),
+        ast::PreludeValue::CustomSelector { span, .. } => strip_css_comments(span.text(source)),
+        ast::PreludeValue::Supports { span, .. } => strip_css_comments(span.text(source)),
+        ast::PreludeValue::Container { span, .. } => strip_css_comments(span.text(source)),
+        ast::PreludeValue::Media { span, .. } => strip_css_comments(span.text(source)),
     }
 }

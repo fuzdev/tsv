@@ -4,11 +4,12 @@
 //!
 //! The tape schema every tape producer writes against and `tsv_debug`'s printer reads: the
 //! tape entries with their fields in wire order, the keyword vocabularies, the fast shapes,
-//! the byte-keyed lookup of the keys an entry carries ahead of its `type` (the transcoder
-//! builds its `type` lookup from `ENTRIES` itself, at compile time), and the name lookups a
-//! direct writer's sites ask — an entry by name, a field by key, a keyword by its text —
-//! as `const fn` matches, answered at compile time in a `const` and as a jump and a compare
-//! at run time.
+//! the name lookups a direct writer's sites ask — an entry by name, a field by key, a keyword
+//! by its text — as `const fn` matches, answered at compile time in a `const` and as a jump
+//! and a compare at run time — and, behind `_internal_tape_transcoder` (`tsv_debug`'s transcoder is
+//! their only reader), the byte-keyed lookup of the keys an entry carries ahead of its
+//! `type` and their most per entry (the transcoder builds its `type` lookup from `ENTRIES`
+//! itself, at compile time).
 
 use super::{Enc, Entry, Field, NO_AUX, NO_BIT};
 
@@ -17,20 +18,20 @@ pub const TAPE_FORMAT_VERSION: u32 = 2;
 
 /// The most keys a typed entry carries ahead of its `type`: what the transcoder holds
 /// while it reads them, before the `type` names a candidate.
+#[cfg(feature = "_internal_tape_transcoder")]
 pub const PRE_TYPE_MAX: usize = 4;
 
 /// The hash of the schema and shape list these tables were generated from.
-pub const SHAPES_HASH: u32 = 0xde85cc32;
+pub const SHAPES_HASH: u32 = 0x0153e4c1;
 
 /// The keyword vocabularies a `keyword` field names by its `aux`.
-pub static KEYWORDS: [&[&str]; 18] = [
+pub static KEYWORDS: [&[&str]; 17] = [
     &["script", "module"],
     &["var", "let", "const", "using", "await using"],
     &["-", "+", "!", "~", "typeof", "void", "delete"],
     &["++", "--"],
     &["==", "!=", "===", "!==", "<", "<=", ">", ">=", "<<", ">>", ">>>", "+", "-", "*", "/", "%", "**", "|", "^", "&", "in", "instanceof"],
     &["||", "&&", "??"],
-    &["source", "defer"],
     &["=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", ">>>=", "|=", "^=", "&=", "||=", "&&=", "??="],
     &["init", "get", "set"],
     &["public", "private", "protected"],
@@ -579,11 +580,10 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "source", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "phase", enc: Enc::Keyword, bit: 0, aux: 6 },
-            Field { key: "arguments", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "options", enc: Enc::Record, bit: 2, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 4, aux: NO_AUX },
+            Field { key: "phase", enc: Enc::Value, bit: NO_BIT, aux: NO_AUX },
+            Field { key: "options", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -819,7 +819,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "operator", enc: Enc::Keyword, bit: NO_BIT, aux: 7 },
+            Field { key: "operator", enc: Enc::Keyword, bit: NO_BIT, aux: 6 },
             Field { key: "left", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "right", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
@@ -838,7 +838,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "computed", enc: Enc::Boolean, bit: NO_BIT, aux: NO_AUX },
             Field { key: "key", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "value", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 8 },
+            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 7 },
             Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
             Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
@@ -979,13 +979,13 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "abstract", enc: Enc::Boolean, bit: 0, aux: NO_AUX },
-            Field { key: "accessibility", enc: Enc::Keyword, bit: 1, aux: 9 },
+            Field { key: "accessibility", enc: Enc::Keyword, bit: 1, aux: 8 },
             Field { key: "override", enc: Enc::Boolean, bit: 2, aux: NO_AUX },
             Field { key: "static", enc: Enc::Boolean, bit: NO_BIT, aux: NO_AUX },
             Field { key: "computed", enc: Enc::Boolean, bit: NO_BIT, aux: NO_AUX },
             Field { key: "key", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "optional", enc: Enc::Boolean, bit: 3, aux: NO_AUX },
-            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
+            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 9 },
             Field { key: "typeParameters", enc: Enc::Record, bit: 4, aux: NO_AUX },
             Field { key: "value", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "decorators", enc: Enc::List, bit: 5, aux: NO_AUX },
@@ -1020,7 +1020,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "declare", enc: Enc::Boolean, bit: 0, aux: NO_AUX },
             Field { key: "abstract", enc: Enc::Boolean, bit: 1, aux: NO_AUX },
             Field { key: "accessor", enc: Enc::Boolean, bit: 2, aux: NO_AUX },
-            Field { key: "accessibility", enc: Enc::Keyword, bit: 3, aux: 9 },
+            Field { key: "accessibility", enc: Enc::Keyword, bit: 3, aux: 8 },
             Field { key: "readonly", enc: Enc::Boolean, bit: 4, aux: NO_AUX },
             Field { key: "override", enc: Enc::Boolean, bit: 5, aux: NO_AUX },
             Field { key: "static", enc: Enc::Boolean, bit: NO_BIT, aux: NO_AUX },
@@ -1074,7 +1074,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "accessibility", enc: Enc::Keyword, bit: 0, aux: 9 },
+            Field { key: "accessibility", enc: Enc::Keyword, bit: 0, aux: 8 },
             Field { key: "readonly", enc: Enc::Boolean, bit: 1, aux: NO_AUX },
             Field { key: "override", enc: Enc::Boolean, bit: 2, aux: NO_AUX },
             Field { key: "parameter", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
@@ -1237,13 +1237,13 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "exportKind", enc: Enc::Keyword, bit: 0, aux: 11 },
+            Field { key: "exportKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
             Field { key: "declaration", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "specifiers", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
             Field { key: "source", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "attributes", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
+            Field { key: "attributes", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1253,10 +1253,10 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "exportKind", enc: Enc::Keyword, bit: 0, aux: 12 },
+            Field { key: "exportKind", enc: Enc::Keyword, bit: NO_BIT, aux: 11 },
             Field { key: "declaration", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1266,12 +1266,12 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "exportKind", enc: Enc::Keyword, bit: 0, aux: 11 },
+            Field { key: "exportKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
             Field { key: "exported", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "source", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "attributes", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
+            Field { key: "attributes", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1307,9 +1307,9 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "local", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "exported", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "exportKind", enc: Enc::Keyword, bit: 0, aux: 11 },
-            Field { key: "leadingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
+            Field { key: "exportKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1319,13 +1319,13 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "importKind", enc: Enc::Keyword, bit: 0, aux: 11 },
-            Field { key: "phase", enc: Enc::Keyword, bit: 1, aux: 6 },
+            Field { key: "importKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
+            Field { key: "phase", enc: Enc::Value, bit: NO_BIT, aux: NO_AUX },
             Field { key: "specifiers", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
             Field { key: "source", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "attributes", enc: Enc::List, bit: 2, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 4, aux: NO_AUX },
+            Field { key: "attributes", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1349,9 +1349,9 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "imported", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "local", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "importKind", enc: Enc::Keyword, bit: 0, aux: 11 },
-            Field { key: "leadingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
+            Field { key: "importKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
+            Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
         ],
     },
     Entry {
@@ -1386,7 +1386,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "importKind", enc: Enc::Keyword, bit: NO_BIT, aux: 11 },
+            Field { key: "importKind", enc: Enc::Keyword, bit: NO_BIT, aux: 10 },
             Field { key: "isExport", enc: Enc::Boolean, bit: NO_BIT, aux: NO_AUX },
             Field { key: "id", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "moduleReference", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
@@ -1716,7 +1716,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "typeParameters", enc: Enc::Record, bit: 2, aux: NO_AUX },
             Field { key: "parameters", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
             Field { key: "typeAnnotation", enc: Enc::Record, bit: 3, aux: NO_AUX },
-            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 13 },
+            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 12 },
             Field { key: "leadingComments", enc: Enc::List, bit: 4, aux: NO_AUX },
             Field { key: "trailingComments", enc: Enc::List, bit: 5, aux: NO_AUX },
         ],
@@ -1980,7 +1980,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "operator", enc: Enc::Keyword, bit: NO_BIT, aux: 14 },
+            Field { key: "operator", enc: Enc::Keyword, bit: NO_BIT, aux: 13 },
             Field { key: "typeAnnotation", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "leadingComments", enc: Enc::List, bit: 0, aux: NO_AUX },
             Field { key: "trailingComments", enc: Enc::List, bit: 1, aux: NO_AUX },
@@ -2110,7 +2110,7 @@ pub static ENTRIES: [Entry; 219] = [
         ty: Some("Combinator"),
         fields: &[
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "name", enc: Enc::Keyword, bit: NO_BIT, aux: 15 },
+            Field { key: "name", enc: Enc::Keyword, bit: NO_BIT, aux: 14 },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
         ],
@@ -2676,7 +2676,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "type", enc: Enc::Type, bit: NO_BIT, aux: NO_AUX },
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "context", enc: Enc::Keyword, bit: NO_BIT, aux: 16 },
+            Field { key: "context", enc: Enc::Keyword, bit: NO_BIT, aux: 15 },
             Field { key: "content", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "attributes", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
         ],
@@ -2776,7 +2776,7 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "start", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "end", enc: Enc::Offset, bit: NO_BIT, aux: NO_AUX },
             Field { key: "declarations", enc: Enc::List, bit: NO_BIT, aux: NO_AUX },
-            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 17 },
+            Field { key: "kind", enc: Enc::Keyword, bit: NO_BIT, aux: 16 },
         ],
     },
     Entry {
@@ -2823,7 +2823,7 @@ pub static ENTRIES: [Entry; 219] = [
 ];
 
 /// The fast shapes as `(entry, mask)`, sorted; a shape's id is its index plus one.
-pub static SHAPES: [(u16, u32); 877] = [
+pub static SHAPES: [(u16, u32); 864] = [
     (0, 0),
     (1, 0),
     (2, 0),
@@ -2850,7 +2850,6 @@ pub static SHAPES: [(u16, u32); 877] = [
     (7, 12),
     (7, 14),
     (7, 16),
-    (7, 17),
     (7, 18),
     (7, 24),
     (8, 0),
@@ -2864,6 +2863,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (10, 2),
     (10, 3),
     (10, 4),
+    (10, 5),
     (10, 6),
     (10, 7),
     (11, 0),
@@ -2892,8 +2892,10 @@ pub static SHAPES: [(u16, u32); 877] = [
     (14, 3),
     (15, 0),
     (15, 1),
+    (15, 2),
     (16, 0),
     (16, 1),
+    (16, 2),
     (17, 0),
     (17, 1),
     (17, 2),
@@ -2916,9 +2918,11 @@ pub static SHAPES: [(u16, u32); 877] = [
     (22, 3),
     (23, 0),
     (23, 1),
+    (23, 2),
     (23, 3),
     (24, 0),
     (24, 1),
+    (24, 2),
     (25, 0),
     (25, 1),
     (25, 2),
@@ -2946,6 +2950,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (31, 2),
     (31, 3),
     (31, 4),
+    (31, 5),
     (31, 6),
     (32, 0),
     (32, 1),
@@ -2988,9 +2993,6 @@ pub static SHAPES: [(u16, u32); 877] = [
     (40, 2),
     (40, 3),
     (41, 0),
-    (41, 1),
-    (41, 2),
-    (41, 4),
     (42, 0),
     (42, 2),
     (43, 0),
@@ -3110,6 +3112,9 @@ pub static SHAPES: [(u16, u32); 877] = [
     (67, 120),
     (67, 121),
     (67, 122),
+    (67, 128),
+    (67, 130),
+    (67, 132),
     (67, 192),
     (67, 193),
     (67, 200),
@@ -3158,6 +3163,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (73, 4),
     (73, 8),
     (73, 16),
+    (73, 24),
     (73, 32),
     (73, 40),
     (73, 48),
@@ -3171,6 +3177,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (73, 262),
     (73, 264),
     (73, 265),
+    (73, 266),
     (73, 272),
     (73, 273),
     (73, 274),
@@ -3178,6 +3185,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (73, 288),
     (73, 290),
     (73, 298),
+    (73, 314),
     (73, 320),
     (73, 322),
     (73, 328),
@@ -3189,6 +3197,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (73, 408),
     (73, 416),
     (73, 512),
+    (73, 520),
     (73, 768),
     (73, 772),
     (73, 1024),
@@ -3205,10 +3214,12 @@ pub static SHAPES: [(u16, u32); 877] = [
     (73, 1552),
     (73, 1792),
     (73, 2048),
+    (73, 2056),
     (73, 2304),
     (73, 2306),
     (73, 2368),
     (73, 3072),
+    (73, 3328),
     (74, 0),
     (74, 1),
     (74, 2),
@@ -3284,6 +3295,8 @@ pub static SHAPES: [(u16, u32); 877] = [
     (82, 13),
     (82, 14),
     (82, 15),
+    (82, 20),
+    (82, 21),
     (82, 24),
     (82, 25),
     (83, 0),
@@ -3292,6 +3305,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (83, 3),
     (83, 4),
     (83, 5),
+    (83, 8),
     (83, 12),
     (84, 0),
     (84, 1),
@@ -3321,28 +3335,15 @@ pub static SHAPES: [(u16, u32); 877] = [
     (87, 0),
     (87, 1),
     (87, 2),
-    (87, 5),
-    (87, 6),
-    (87, 7),
-    (87, 9),
-    (87, 13),
-    (87, 14),
+    (87, 3),
     (88, 0),
     (88, 1),
     (88, 2),
     (88, 3),
-    (88, 4),
-    (88, 5),
-    (88, 6),
-    (88, 7),
     (89, 0),
     (89, 1),
     (89, 2),
-    (89, 5),
-    (89, 6),
-    (89, 7),
-    (89, 9),
-    (89, 14),
+    (89, 3),
     (90, 0),
     (90, 1),
     (90, 2),
@@ -3352,23 +3353,10 @@ pub static SHAPES: [(u16, u32); 877] = [
     (92, 0),
     (92, 1),
     (92, 2),
-    (92, 3),
-    (92, 4),
-    (92, 5),
     (93, 0),
     (93, 1),
+    (93, 2),
     (93, 3),
-    (93, 4),
-    (93, 5),
-    (93, 9),
-    (93, 11),
-    (93, 12),
-    (93, 13),
-    (93, 17),
-    (93, 21),
-    (93, 25),
-    (93, 28),
-    (93, 29),
     (94, 0),
     (94, 1),
     (94, 2),
@@ -3376,10 +3364,6 @@ pub static SHAPES: [(u16, u32); 877] = [
     (95, 1),
     (95, 2),
     (95, 3),
-    (95, 4),
-    (95, 5),
-    (95, 6),
-    (95, 7),
     (96, 0),
     (96, 1),
     (96, 2),
@@ -3388,6 +3372,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (97, 2),
     (98, 0),
     (98, 1),
+    (98, 2),
     (98, 3),
     (99, 0),
     (99, 1),
@@ -3665,6 +3650,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (190, 0),
     (191, 0),
     (191, 1),
+    (191, 4),
     (191, 30),
     (191, 32),
     (191, 33),
@@ -3690,6 +3676,7 @@ pub static SHAPES: [(u16, u32); 877] = [
     (208, 2),
     (208, 3),
     (208, 4),
+    (208, 5),
     (209, 0),
     (210, 0),
     (211, 0),
@@ -3704,6 +3691,7 @@ pub static SHAPES: [(u16, u32); 877] = [
 ];
 
 /// The encoding of a key some typed entry carries ahead of its `type`.
+#[cfg(feature = "_internal_tape_transcoder")]
 #[must_use]
 pub fn pre_type_encoding(key: &[u8]) -> Option<Enc> {
     match key {
@@ -3718,7 +3706,7 @@ pub fn pre_type_encoding(key: &[u8]) -> Option<Enc> {
 /// The id of the tape entry named `name` (`ENTRIES[id].name`: `Identifier`, `css:Rule`,
 /// `~CSSRuleMetadata`).
 #[must_use]
-pub const fn entry_named(name: &[u8]) -> Option<u16> {
+pub(crate) const fn entry_named(name: &[u8]) -> Option<u16> {
     match name {
         b"~Position" => Some(0),
         b"~SourceLocation" => Some(1),
@@ -3945,7 +3933,7 @@ pub const fn entry_named(name: &[u8]) -> Option<u16> {
 
 /// The index of the field `key` in entry `entry`'s `fields`.
 #[must_use]
-pub const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {
+pub(crate) const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {
     match entry {
         0 => match key {
             b"line" => Some(0),
@@ -4355,10 +4343,9 @@ pub const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {
             b"end" => Some(2),
             b"source" => Some(3),
             b"phase" => Some(4),
-            b"arguments" => Some(5),
-            b"options" => Some(6),
-            b"leadingComments" => Some(7),
-            b"trailingComments" => Some(8),
+            b"options" => Some(5),
+            b"leadingComments" => Some(6),
+            b"trailingComments" => Some(7),
             _ => None,
         },
         42 => match key {
@@ -6070,7 +6057,7 @@ pub const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {
 
 /// The index of the keyword `word` in vocabulary `vocab` (`KEYWORDS[vocab]`).
 #[must_use]
-pub const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {
+pub(crate) const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {
     match vocab {
         0 => match word {
             b"script" => Some(0),
@@ -6132,11 +6119,6 @@ pub const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {
             _ => None,
         },
         6 => match word {
-            b"source" => Some(0),
-            b"defer" => Some(1),
-            _ => None,
-        },
-        7 => match word {
             b"=" => Some(0),
             b"+=" => Some(1),
             b"-=" => Some(2),
@@ -6155,47 +6137,47 @@ pub const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {
             b"??=" => Some(15),
             _ => None,
         },
-        8 => match word {
+        7 => match word {
             b"init" => Some(0),
             b"get" => Some(1),
             b"set" => Some(2),
             _ => None,
         },
-        9 => match word {
+        8 => match word {
             b"public" => Some(0),
             b"private" => Some(1),
             b"protected" => Some(2),
             _ => None,
         },
-        10 => match word {
+        9 => match word {
             b"constructor" => Some(0),
             b"method" => Some(1),
             b"get" => Some(2),
             b"set" => Some(3),
             _ => None,
         },
-        11 => match word {
+        10 => match word {
             b"type" => Some(0),
             b"value" => Some(1),
             _ => None,
         },
-        12 => match word {
+        11 => match word {
             b"value" => Some(0),
             _ => None,
         },
-        13 => match word {
+        12 => match word {
             b"method" => Some(0),
             b"get" => Some(1),
             b"set" => Some(2),
             _ => None,
         },
-        14 => match word {
+        13 => match word {
             b"keyof" => Some(0),
             b"unique" => Some(1),
             b"readonly" => Some(2),
             _ => None,
         },
-        15 => match word {
+        14 => match word {
             b" " => Some(0),
             b">" => Some(1),
             b"+" => Some(2),
@@ -6203,12 +6185,12 @@ pub const fn keyword_named(vocab: u16, word: &[u8]) -> Option<u32> {
             b"||" => Some(4),
             _ => None,
         },
-        16 => match word {
+        15 => match word {
             b"default" => Some(0),
             b"module" => Some(1),
             _ => None,
         },
-        17 => match word {
+        16 => match word {
             b"const" => Some(0),
             _ => None,
         },

@@ -3,7 +3,7 @@
 // This module provides common printing logic used across language printers
 // (TypeScript, CSS, Svelte) to eliminate code duplication.
 
-use crate::escapes::swap_quote_escaping_into;
+use crate::escapes::{swap_quote_escaping_into, swap_quote_escaping_outlined};
 use crate::swar::{high_bit_lanes, lanes_less_than, splat, zero_lanes, zero_or_high_lanes};
 use crate::whitespace::trim_start_js_whitespace;
 use std::borrow::Cow;
@@ -186,6 +186,38 @@ pub fn format_string_literal(raw_content: &str, original_quote: char) -> String 
     }
     result.push(optimal_quote);
     result
+}
+
+/// [`format_string_literal`] appended to `out` instead of returned — for a caller that
+/// is already building a larger string (a printer's output buffer, an arena text
+/// scratch) and would otherwise mint a `String` per literal only to copy it in.
+///
+/// Appends only: whatever `out` held before is kept, and the quoted literal follows it.
+///
+/// Its body deliberately duplicates [`format_string_literal`]'s rather than the
+/// allocating form wrapping this one: routed through here, `format_string_literal`
+/// loses its inlined quote swap on the TypeScript formatter's path, which never needs
+/// the appending form, so the two stay separate bodies over the
+/// same helpers ([`optimal_string_quote`], the quote-escape swap — inlined there,
+/// called out of line here). Keep them in step.
+///
+/// ```
+/// use tsv_lang::printing::format_string_literal_into;
+///
+/// let mut out = String::from("content: ");
+/// format_string_literal_into("it's", '\'', &mut out);
+/// assert_eq!(out, r#"content: "it's""#);
+/// ```
+#[inline]
+pub fn format_string_literal_into(raw_content: &str, original_quote: char, out: &mut String) {
+    let optimal_quote = optimal_string_quote(raw_content);
+    out.push(optimal_quote);
+    if optimal_quote == original_quote {
+        out.push_str(raw_content);
+    } else {
+        swap_quote_escaping_outlined(raw_content, original_quote, optimal_quote, out);
+    }
+    out.push(optimal_quote);
 }
 
 /// Whether the `\` immediately before `bytes`' end starts a valid escape — the run of
@@ -579,7 +611,7 @@ pub fn encode_leading_zwnbsp(mut formatted: String) -> String {
 ///
 /// The answer for a lone byte offset with no line table to hand: the diagnostic snippet in
 /// [`crate::error`]. The printer's hot path asks the same question against a prebuilt table
-/// instead ([`is_same_line_fast`] and its siblings, over [`build_line_breaks_into`]), which
+/// instead ([`is_same_line_fast`] and its siblings, over [`LineBreaks::breaks`]), which
 /// is why this one walks rather than bisects — it runs once, on a source that failed to
 /// parse.
 ///
@@ -797,7 +829,7 @@ pub fn has_newline_between(source: &str, start: u32, end: u32) -> bool {
 // Line Breaks Table Functions (O(log n) binary search)
 //
 // The three line questions asked of a BUILT table — a sorted `Vec<u32>` of the byte
-// offsets of each terminator's last byte (`build_line_breaks_into`). No printer calls
+// offsets of each terminator's last byte (`LineBreaks::breaks`). No printer calls
 // these directly any more: they are the search behind the `#[cold]` fallbacks of the scan
 // forms below (`is_same_line_scan` and siblings, which read the source bytes and reach
 // the table only past the scan cap or on a non-LF-only document) and the oracle the
@@ -1017,8 +1049,8 @@ impl<'s> LineBreaks<'s> {
         }
     }
 
-    /// The table itself — one entry per line terminator's LAST byte
-    /// ([`build_line_breaks_into`]) — filled on the first call.
+    /// The table itself — one entry per line terminator's LAST byte, every ECMAScript
+    /// terminator, a `\r\n` recorded at its `\n` — filled on the first call.
     ///
     /// Reached only from the cold fallbacks of the scan forms (and from the two-sided
     /// `debug_assert` in each of them, so a debug build fills every document's table and
@@ -1027,6 +1059,10 @@ impl<'s> LineBreaks<'s> {
         self.table.get_or_init(|| {
             let mut breaks = self.scratch.take();
             breaks.clear();
+            // Pre-size to ~one newline per 32 bytes (average code lines run ~25–40
+            // bytes), so typical files fill in one allocation instead of the doubling
+            // chain (a no-op once the parked table is warm). Capacity-only — never
+            // affects the recorded values.
             breaks.reserve(self.source.len() / 32);
             let lf_only = build_line_breaks_bytes(self.source, &mut breaks);
             // The builder's own verdict re-derives the up-front one; the exhaustive test
@@ -1242,7 +1278,12 @@ fn classify_line_terminators(bytes: &[u8]) -> Terminators {
     {
         let mut any = false;
         for &b in chunk {
-            any |= b == b'\r' || b >= 0x80;
+            #[expect(
+                clippy::needless_bitwise_bool,
+                reason = "clippy's `||` is the spelling that stops vectorizing; `classify_chunk` says why"
+            )]
+            let hit = (b == b'\r') | (b >= 0x80);
+            any |= hit;
         }
         if any && classify_chunk(bytes, i, chunk, &mut found) {
             return found;
@@ -1290,14 +1331,17 @@ const CLASSIFY_CHUNK: usize = 64;
 /// chunk's eight words asked the word loop's own loose test, each that fires handed to
 /// [`classify_word`]. Returns whether both facts are now known, so the pass can stop.
 ///
-/// The first stage's fold is `b == b'\r' || b >= 0x80` per byte — byte-exact, with no cross-lane
-/// borrow, so a chunk fires exactly when one of its words would; plain code that LLVM lowers to
-/// vector compares and a single reduction (SSE2 on x86-64, simd128 on wasm32; aarch64 is expected
-/// to lower it to NEON alike, unverified). The `>= 0x80` half is not slack: it is how the needle
-/// reaches U+2028 / U+2029, whose UTF-8 encodings lead with `0xE2`, and it takes every other
-/// non-ASCII byte with it, which the exact re-ask dismisses. Out of line (natively; wasm-opt may
-/// inline it) so the first stage's loop holds nothing else; not `#[cold]`, as [`classify_word`] is,
-/// because a chunk is eight words, so any non-ASCII text fires one.
+/// The first stage's fold is `(b == b'\r') | (b >= 0x80)` per byte — byte-exact, with no
+/// cross-lane borrow, so a chunk fires exactly when one of its words would; plain code that LLVM
+/// lowers to vector compares and a single reduction (SSE2 on x86-64, simd128 on wasm32; aarch64 is
+/// expected to lower it to NEON alike, unverified). The `|` is not a style choice: the eager form
+/// evaluates both compares with no branch between them, which LLVM keeps as vector compares, where
+/// the short-circuit `||` spelling of the same predicate (clippy's `needless_bitwise_bool`
+/// suggestion) has lowered to a scalar per-byte loop under a newer toolchain. The `>= 0x80` half
+/// is not slack: it is how the needle reaches U+2028 / U+2029, whose UTF-8 encodings lead with
+/// `0xE2`, and it takes every other non-ASCII byte with it, which the exact re-ask dismisses. Out of line (natively; wasm-opt may inline it) so the first stage's
+/// loop holds nothing else; not `#[cold]`, as [`classify_word`] is, because a chunk is eight
+/// words, so any non-ASCII text fires one.
 #[inline(never)]
 fn classify_chunk(
     bytes: &[u8],
@@ -1631,27 +1675,15 @@ fn has_newline_between_scan_capped(
 
 /// Build a line-break table into a caller-provided (empty) one: the byte offset of each
 /// line terminator's LAST byte — every ECMAScript terminator (`\n`, a bare `\r`, U+2028,
-/// U+2029), a `\r\n` recorded at its `\n`. The fill behind [`LineBreaks::breaks`], into
-/// the arena-parked scratch (`DocArena::take_line_breaks_scratch`), which runs only when a
-/// line question falls back to the table.
+/// U+2029), a `\r\n` recorded at its `\n`. The fill behind [`LineBreaks::breaks`], which
+/// reserves the table's capacity first; over bytes, the shape the exhaustive equivalence
+/// test grades against its byte-at-a-time reference.
 ///
 /// Returns whether the table is **LF-only** — every recorded byte is a `\n`, so the
 /// table is exactly the set of `\n` positions. The document's verdict is taken ahead of
 /// any table by [`line_terminators_are_lf_only`]; this is the builder's own re-derivation
 /// of it, on the branch it already takes per line, graded against it wherever the table
-/// is built (the tests' `line_breaks_are_lf_only` reads the same fact off the finished
-/// table).
-pub fn build_line_breaks_into(source: &str, breaks: &mut Vec<u32>) -> bool {
-    // Pre-size to ~one newline per 32 bytes (average code lines run ~25–40
-    // bytes), so typical files fill in one allocation instead of the doubling
-    // chain (a no-op once the parked table is warm). Capacity-only — never
-    // affects the recorded values.
-    breaks.reserve(source.len() / 32);
-    build_line_breaks_bytes(source.as_bytes(), breaks)
-}
-
-/// [`build_line_breaks_into`]'s walk, over bytes and without the capacity reserve — the
-/// shape the exhaustive equivalence test grades against its byte-at-a-time reference.
+/// is built.
 ///
 /// ⛔ **It re-enters [`next_line_terminator_candidate`] per line ON PURPOSE, and the obvious
 /// repair was measured and refused.** That entry point answers "where is the NEXT candidate",
@@ -2565,6 +2597,14 @@ fn is_emoji_modifier(c: char) -> bool {
 mod tests {
     use super::*;
 
+    /// [`build_line_breaks_bytes`] over a whole document, into a caller-provided (empty)
+    /// table, with the capacity reserve [`LineBreaks::breaks`] makes first — the fill's
+    /// string form. Returns the builder's LF-only verdict.
+    fn build_line_breaks_into(source: &str, breaks: &mut Vec<u32>) -> bool {
+        breaks.reserve(source.len() / 32);
+        build_line_breaks_bytes(source.as_bytes(), breaks)
+    }
+
     /// [`build_line_breaks_into`] into a fresh table — the tests' one-document form.
     fn build_line_breaks(source: &str) -> Vec<u32> {
         let mut breaks = Vec::new();
@@ -2747,6 +2787,42 @@ mod tests {
         let result = format_string_literal(content, '"');
         // Expected: single quote wrapper, double quotes unescaped, single quote escaped
         assert_eq!(result, "'a \"b\" \"c\" \"d\" e\\'s'");
+    }
+
+    #[test]
+    fn format_string_literal_into_matches_format_string_literal_exhaustively() {
+        // The two forms keep separate bodies (see `format_string_literal_into`), so grade
+        // the appending one against the allocating one over every short string of an
+        // alphabet that reaches each branch: both quotes, escapes of either, a doubled
+        // backslash, multi-byte content, and the empty string — each appended after
+        // existing content, which must survive untouched.
+        const ALPHABET: [&str; 6] = ["'", "\"", "\\", "a", "é", "\\'"];
+        const PREFIX: &str = "x: ";
+        let mut content = String::new();
+        let mut out = String::new();
+        let mut checked = 0;
+        for len in 0..=4u32 {
+            for mut index in 0..ALPHABET.len().pow(len) {
+                content.clear();
+                for _ in 0..len {
+                    content.push_str(ALPHABET[index % ALPHABET.len()]);
+                    index /= ALPHABET.len();
+                }
+                for quote in ['\'', '"'] {
+                    let expected = format_string_literal(&content, quote);
+                    out.clear();
+                    out.push_str(PREFIX);
+                    format_string_literal_into(&content, quote, &mut out);
+                    assert_eq!(
+                        out.strip_prefix(PREFIX),
+                        Some(expected.as_str()),
+                        "{content:?} quoted {quote:?}"
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 0);
     }
 
     #[test]

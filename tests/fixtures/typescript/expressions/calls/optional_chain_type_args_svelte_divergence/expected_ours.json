@@ -1,0 +1,733 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 670,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " typed call after an optional link in the same chain",
+			"start": 20,
+			"end": 74
+		},
+		{
+			"type": "Line",
+			"value": " optional typed call (the `?.` directly before the type args) — only the call is",
+			"start": 120,
+			"end": 202
+		},
+		{
+			"type": "Line",
+			"value": " optional: its callee keeps its own `optional` (acorn-typescript marks it too)",
+			"start": 204,
+			"end": 284
+		},
+		{
+			"type": "Line",
+			"value": " guards: a typed call with no optional link to its left keeps the plain shape,",
+			"start": 331,
+			"end": 411
+		},
+		{
+			"type": "Line",
+			"value": " whether standalone or continued by an optional chain afterward",
+			"start": 413,
+			"end": 478
+		},
+		{
+			"type": "Line",
+			"value": " optional typed call whose callee is itself a call — the callee call is not",
+			"start": 509,
+			"end": 586
+		},
+		{
+			"type": "Line",
+			"value": " optional (acorn-typescript marks it so)",
+			"start": 588,
+			"end": 630
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 669,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 660,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 76,
+					"end": 87,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 76,
+						"end": 86,
+						"expression": {
+							"type": "CallExpression",
+							"start": 76,
+							"end": 86,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 76,
+								"end": 81,
+								"object": {
+									"type": "Identifier",
+									"start": 76,
+									"end": 77,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 79,
+									"end": 81,
+									"name": "fn"
+								},
+								"computed": false,
+								"optional": true
+							},
+							"arguments": [],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 81,
+								"end": 84,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 82,
+										"end": 83,
+										"typeName": {
+											"type": "Identifier",
+											"start": 82,
+											"end": 83,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " typed call after an optional link in the same chain",
+							"start": 20,
+							"end": 74
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 89,
+					"end": 101,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 89,
+						"end": 100,
+						"expression": {
+							"type": "CallExpression",
+							"start": 89,
+							"end": 100,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 89,
+								"end": 94,
+								"object": {
+									"type": "Identifier",
+									"start": 89,
+									"end": 90,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 92,
+									"end": 94,
+									"name": "fn"
+								},
+								"computed": false,
+								"optional": true
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 98,
+									"end": 99,
+									"name": "b"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 94,
+								"end": 97,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 95,
+										"end": 96,
+										"typeName": {
+											"type": "Identifier",
+											"start": 95,
+											"end": 96,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 103,
+					"end": 117,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 103,
+						"end": 116,
+						"expression": {
+							"type": "CallExpression",
+							"start": 103,
+							"end": 116,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 103,
+								"end": 110,
+								"object": {
+									"type": "MemberExpression",
+									"start": 103,
+									"end": 107,
+									"object": {
+										"type": "Identifier",
+										"start": 103,
+										"end": 104,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 106,
+										"end": 107,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": true
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 108,
+									"end": 110,
+									"name": "fn"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 114,
+									"end": 115,
+									"name": "c"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 110,
+								"end": 113,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 111,
+										"end": 112,
+										"typeName": {
+											"type": "Identifier",
+											"start": 111,
+											"end": 112,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 286,
+					"end": 297,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 286,
+						"end": 296,
+						"expression": {
+							"type": "CallExpression",
+							"start": 286,
+							"end": 296,
+							"callee": {
+								"type": "Identifier",
+								"start": 286,
+								"end": 288,
+								"name": "fn"
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 294,
+									"end": 295,
+									"name": "a"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 290,
+								"end": 293,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 291,
+										"end": 292,
+										"typeName": {
+											"type": "Identifier",
+											"start": 291,
+											"end": 292,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": true
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " optional typed call (the `?.` directly before the type args) — only the call is",
+							"start": 120,
+							"end": 202
+						},
+						{
+							"type": "Line",
+							"value": " optional: its callee keeps its own `optional` (acorn-typescript marks it too)",
+							"start": 204,
+							"end": 284
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 299,
+					"end": 312,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 299,
+						"end": 311,
+						"expression": {
+							"type": "CallExpression",
+							"start": 299,
+							"end": 311,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 299,
+								"end": 303,
+								"object": {
+									"type": "Identifier",
+									"start": 299,
+									"end": 300,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 301,
+									"end": 303,
+									"name": "fn"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 309,
+									"end": 310,
+									"name": "b"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 305,
+								"end": 308,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 306,
+										"end": 307,
+										"typeName": {
+											"type": "Identifier",
+											"start": 306,
+											"end": 307,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": true
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 314,
+					"end": 328,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 314,
+						"end": 327,
+						"expression": {
+							"type": "CallExpression",
+							"start": 314,
+							"end": 327,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 314,
+								"end": 319,
+								"object": {
+									"type": "Identifier",
+									"start": 314,
+									"end": 315,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 317,
+									"end": 319,
+									"name": "fn"
+								},
+								"computed": false,
+								"optional": true
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 325,
+									"end": 326,
+									"name": "b"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 321,
+								"end": 324,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 322,
+										"end": 323,
+										"typeName": {
+											"type": "Identifier",
+											"start": 322,
+											"end": 323,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": true
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 480,
+					"end": 491,
+					"expression": {
+						"type": "CallExpression",
+						"start": 480,
+						"end": 490,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 480,
+							"end": 484,
+							"object": {
+								"type": "Identifier",
+								"start": 480,
+								"end": 481,
+								"name": "a"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 482,
+								"end": 484,
+								"name": "fn"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 488,
+								"end": 489,
+								"name": "b"
+							}
+						],
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 484,
+							"end": 487,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 485,
+									"end": 486,
+									"typeName": {
+										"type": "Identifier",
+										"start": 485,
+										"end": 486,
+										"name": "T"
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " guards: a typed call with no optional link to its left keeps the plain shape,",
+							"start": 331,
+							"end": 411
+						},
+						{
+							"type": "Line",
+							"value": " whether standalone or continued by an optional chain afterward",
+							"start": 413,
+							"end": 478
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 493,
+					"end": 506,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 493,
+						"end": 505,
+						"expression": {
+							"type": "MemberExpression",
+							"start": 493,
+							"end": 505,
+							"object": {
+								"type": "CallExpression",
+								"start": 493,
+								"end": 502,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 493,
+									"end": 497,
+									"object": {
+										"type": "Identifier",
+										"start": 493,
+										"end": 494,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 495,
+										"end": 497,
+										"name": "fn"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 497,
+									"end": 500,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 498,
+											"end": 499,
+											"typeName": {
+												"type": "Identifier",
+												"start": 498,
+												"end": 499,
+												"name": "T"
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 504,
+								"end": 505,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": true
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 632,
+					"end": 643,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 632,
+						"end": 642,
+						"expression": {
+							"type": "CallExpression",
+							"start": 632,
+							"end": 642,
+							"callee": {
+								"type": "CallExpression",
+								"start": 632,
+								"end": 635,
+								"callee": {
+									"type": "Identifier",
+									"start": 632,
+									"end": 633,
+									"name": "g"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"arguments": [],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 637,
+								"end": 640,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 638,
+										"end": 639,
+										"typeName": {
+											"type": "Identifier",
+											"start": 638,
+											"end": 639,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": true
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " optional typed call whose callee is itself a call — the callee call is not",
+							"start": 509,
+							"end": 586
+						},
+						{
+							"type": "Line",
+							"value": " optional (acorn-typescript marks it so)",
+							"start": 588,
+							"end": 630
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 645,
+					"end": 659,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 645,
+						"end": 658,
+						"expression": {
+							"type": "CallExpression",
+							"start": 645,
+							"end": 658,
+							"callee": {
+								"type": "CallExpression",
+								"start": 645,
+								"end": 650,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 645,
+									"end": 648,
+									"object": {
+										"type": "Identifier",
+										"start": 645,
+										"end": 646,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 647,
+										"end": 648,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 656,
+									"end": 657,
+									"name": "c"
+								}
+							],
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 652,
+								"end": 655,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 653,
+										"end": 654,
+										"typeName": {
+											"type": "Identifier",
+											"start": 653,
+											"end": 654,
+											"name": "T"
+										}
+									}
+								]
+							},
+							"optional": true
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
