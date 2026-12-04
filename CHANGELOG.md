@@ -69,7 +69,7 @@ Each `## Unreleased` section must be non-empty and carry a
   versions
 - feat: an internal panic in `@fuzdev/tsv`'s addon throws an `Error` whose message is
   `panic: ` and the panic's message
-- perf: parsing and formatting are faster
+- perf: parsing and formatting are faster, and native builds use less memory
 - perf: `tsv format` walks directories on the threads not busy formatting, so `--check` and
   `--list` over a large tree finish sooner
 - perf: `@fuzdev/tsv`'s `tsv` bin starts sooner, and on Node 26.1+ and Bun (not Windows) it
@@ -83,9 +83,11 @@ Each `## Unreleased` section must be non-empty and carry a
   released when the thread exits
 - perf: every script in the npm packages is ASCII, so `./parse` imports faster
 - fix: the parser accepts more valid TypeScript, CSS and Svelte and matches the canonical
-  trees in more places; the formatter keeps more comments and blank lines where the author
-  wrote them, leaves a CSS number or escape as written where rewriting it would change how
-  it reads, and fixes many rare layouts
+  trees and error positions in more places; the formatter keeps more comments and blank
+  lines where the author wrote them, leaves a CSS number or escape as written where
+  rewriting it would change how it reads, and fixes many rare layouts
+- fix: `@fuzdev/tsv` returns a failed result as an object of the caller's realm, so a
+  `node:vm` caller (vitest's `vmThreads` / `vmForks` pools) can compare it like any other
 - fix: the JS `tsv` CLI exits 2 with an error line when its engine fails to load, instead of
   1 (which `format --check` means as "would change")
 - chore: the npm packages no longer list Deno as a supported runtime
