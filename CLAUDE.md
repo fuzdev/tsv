@@ -311,6 +311,7 @@ cargo run -p tsv_debug buffer_sizes ../corpora/collections/zzz/src              
 cargo run -p tsv_debug arena_stats ../corpora/collections/zzz/src/lib                 # DocArena node-population + memory audit (--reuse, --list-errors)
 npm run ast-census -- ../corpora/collections/zzz/src   # per-node-kind population (--bytes joins the size board, --slots, --arity)
 npm run type-sizes                 # the `size_of` board: every public AST type's width
+npm run type-niches                # enums whose tag rustc niche-encodes, host + wasm32: diff before/after a layout edit
 npm run build-visit-census -- ../corpora/collections   # doc-build dispatches per language and dispatch family (a dispatch is not an edge read)
 npm run ast-demand-census -- ../corpora/collections    # the parser's allocation demand per store-backed type, per source byte
 npm run metrics                    # line counts by crate and phase

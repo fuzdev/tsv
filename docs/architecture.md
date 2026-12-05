@@ -1314,9 +1314,9 @@ For any change to a row, a store or an accessor:
    empty frame, a run of one.
 6. **Width on both targets.** Re-pin the size asserts (`ast/mod.rs` for 64-bit, `tsv_wasm`'s
    `layout.rs` for wasm32); check every `Option<Id>` / `Option<Run>` / `Option<PoolText>`
-   keeps its niche; and run `-Zprint-type-sizes` on every enum that **holds** a narrowed type,
-   printer and writer carriers included — a narrowing that hands an enum its tag niche costs a
-   decode on every `match`, at an unchanged size no pin sees. The explicit tags pinned today:
+   keeps its niche; and run `npm run type-niches` before and after and diff the boards — a
+   narrowing that hands an enum that **holds** the narrowed type its tag niche costs a decode on
+   every `match`, at an unchanged size no pin sees. The explicit tags pinned today:
    `ExpressionKind`, `TSType`, `StatementKind`, `CssBlockChild`, `CssValue` and
    `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment says why.
 7. **Gates beyond `check`** for a parse- or wire-path change: `fuzz:audit:debug`,

@@ -164,6 +164,7 @@
 		"fuzz:audit:debug": "cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 && cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded css && cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded ts tests/fixtures tests/fixtures_strip tests/fixtures_imports",
 		"metrics": "cargo run -p tsv_debug --quiet metrics",
 		"type-sizes": "cargo run -p tsv_debug --quiet type_sizes",
+		"type-niches": "node scripts/roots/type_niches.ts",
 		"ast-census": "cargo run --release -p tsv_debug --quiet -- ast_census",
 		"build-visit-census": "cargo run --profile corpus -p tsv_debug --features _internal_audits --quiet -- build_visit_census",
 		"ast-demand-census": "cargo run --profile corpus -p tsv_debug --features _internal_ast_census --quiet -- ast_demand_census",
