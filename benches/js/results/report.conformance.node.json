@@ -1,9 +1,9 @@
 {
-	"version": 25,
+	"version": 26,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-11-29T06:54:34.518Z",
-	"git_commit": "3d0f2beb",
+	"timestamp": "2026-12-05T03:25:31.940Z",
+	"git_commit": "44fc1b57",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
@@ -171,10 +171,6 @@
 					"processed": 318,
 					"total": 318
 				},
-				"tsv-internal": {
-					"processed": 318,
-					"total": 318
-				},
 				"tsv-wasm-internal": {
 					"processed": 318,
 					"total": 318
@@ -198,10 +194,6 @@
 					"total": 82
 				},
 				"tsv-wasm": {
-					"processed": 82,
-					"total": 82
-				},
-				"tsv-internal": {
 					"processed": 82,
 					"total": 82
 				},
@@ -231,10 +223,6 @@
 					"processed": 4289,
 					"total": 4289
 				},
-				"tsv-internal": {
-					"processed": 4289,
-					"total": 4289
-				},
 				"tsv-wasm-internal": {
 					"processed": 4289,
 					"total": 4289
@@ -261,11 +249,6 @@
 					"script_only": 1
 				},
 				"tsv-wasm": {
-					"processed": 583,
-					"total": 591,
-					"script_only": 1
-				},
-				"tsv-internal": {
 					"processed": 583,
 					"total": 591,
 					"script_only": 1
@@ -318,11 +301,6 @@
 					"total": 756,
 					"script_only": 11
 				},
-				"tsv-internal": {
-					"processed": 740,
-					"total": 756,
-					"script_only": 11
-				},
 				"tsv-wasm-internal": {
 					"processed": 740,
 					"total": 756,
@@ -371,10 +349,6 @@
 					"processed": 140,
 					"total": 140
 				},
-				"tsv-internal": {
-					"processed": 140,
-					"total": 140
-				},
 				"tsv-wasm-internal": {
 					"processed": 140,
 					"total": 140
@@ -417,10 +391,6 @@
 					"processed": 43739,
 					"total": 43739
 				},
-				"tsv-internal": {
-					"processed": 43739,
-					"total": 43739
-				},
 				"tsv-wasm-internal": {
 					"processed": 43739,
 					"total": 43739
@@ -460,10 +430,6 @@
 					"total": 8097
 				},
 				"tsv-wasm": {
-					"processed": 8017,
-					"total": 8097
-				},
-				"tsv-internal": {
 					"processed": 8017,
 					"total": 8097
 				},
@@ -511,10 +477,6 @@
 					"processed": 122,
 					"total": 139
 				},
-				"tsv-internal": {
-					"processed": 122,
-					"total": 139
-				},
 				"tsv-wasm-internal": {
 					"processed": 122,
 					"total": 139
@@ -534,10 +496,6 @@
 					"total": 184
 				},
 				"tsv-wasm": {
-					"processed": 184,
-					"total": 184
-				},
-				"tsv-internal": {
 					"processed": 184,
 					"total": 184
 				},
@@ -563,10 +521,6 @@
 					"processed": 21989,
 					"total": 22127
 				},
-				"tsv-internal": {
-					"processed": 21989,
-					"total": 22127
-				},
 				"tsv-wasm-internal": {
 					"processed": 21989,
 					"total": 22127
@@ -578,27 +532,115 @@
 			}
 		}
 	},
+	"rejection_by_source": {
+		"parse/typescript": {
+			"benches/js/.cache/test262_negatives.json": {
+				"acorn-typescript": {
+					"rejected": 4503,
+					"total": 4535
+				},
+				"tsv": {
+					"rejected": 2099,
+					"total": 4535
+				},
+				"tsv-wasm": {
+					"rejected": 2099,
+					"total": 4535
+				},
+				"tsv-wasm-internal": {
+					"rejected": 2099,
+					"total": 4535
+				},
+				"oxc-parser": {
+					"rejected": 2698,
+					"total": 4535
+				},
+				"oxc-parser-wasm": {
+					"rejected": 2691,
+					"total": 4535
+				},
+				"oxc-parser-raw": {
+					"rejected": 2698,
+					"total": 4535
+				},
+				"tsc": {
+					"rejected": 1183,
+					"total": 4535
+				},
+				"yuku-parser-wasm": {
+					"rejected": 2800,
+					"total": 4535
+				},
+				"swc": {
+					"rejected": 3063,
+					"total": 4535
+				}
+			},
+			"benches/js/.cache/ts_repo_rejects.json": {
+				"acorn-typescript": {
+					"rejected": 510,
+					"total": 519
+				},
+				"tsv": {
+					"rejected": 498,
+					"total": 519
+				},
+				"tsv-wasm": {
+					"rejected": 498,
+					"total": 519
+				},
+				"tsv-wasm-internal": {
+					"rejected": 498,
+					"total": 519
+				},
+				"oxc-parser": {
+					"rejected": 506,
+					"total": 519
+				},
+				"oxc-parser-wasm": {
+					"rejected": 504,
+					"total": 519
+				},
+				"oxc-parser-raw": {
+					"rejected": 506,
+					"total": 519
+				},
+				"tsc": {
+					"rejected": 519,
+					"total": 519
+				},
+				"yuku-parser-wasm": {
+					"rejected": 501,
+					"total": 519
+				},
+				"swc": {
+					"rejected": 499,
+					"total": 519
+				}
+			}
+		}
+	},
 	"versions": {
-		"tsv": "0.8.1",
+		"tsv": "0.9.0",
 		"svelte": "5.57.3",
 		"acorn": "8.19.0",
 		"acorn_ts": "1.0.13",
 		"prettier": "3.9.10",
 		"prettier_svelte": "4.1.1",
-		"oxc_parser": "0.156.0",
+		"oxc_parser": "0.161.0",
 		"oxc_parser_wasm": "0.142.0",
-		"oxfmt": "0.75.0",
+		"oxfmt": "0.81.0",
 		"yuku_parser": "0.19.0",
 		"yuku_parser_wasm": "0.19.0",
-		"biome": "2.6.4",
-		"dprint": "0.96.1",
-		"malva": "0.16.0",
-		"markup": "0.27.6",
-		"postcss": "8.5.32",
-		"rsvelte_fmt": "0.7.25",
-		"rsvelte_parse": "0.3.17",
-		"rsvelte_parse_svelte_target": "5.57.1",
-		"swc": "1.16.21",
+		"biome": "2.6.10",
+		"dprint": "0.103.4",
+		"malva": "0.16.1",
+		"markup": "0.28.0",
+		"postcss": "8.5.34",
+		"rsvelte_fmt": "0.7.27",
+		"rsvelte_parse": "0.3.19",
+		"rsvelte_parse_svelte_target": "5.57.3",
+		"swc": "1.16.22",
 		"tsc": "6.0.3"
 	},
 	"native_build": {
@@ -606,17 +648,17 @@
 		"loaded": {
 			"binding": "napi",
 			"path": ".pgo/bench/libtsv_napi.so",
-			"sha256": "f158aef36335f14b2502fae7fa62e326a730f577c654f11d69bece1171ff0d73"
+			"sha256": "8fea4aac3eda5c5201238727f92683fc36cff0ce656ae97df53dc67f9ef145c0"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "6d8e7700976611a9adc8c77abace8030bebfa1686f7ad9deda6d9ca9d4956505",
-				"profile_sha256": "5bee1875fe4ca366acb84275a0d1ea0dce2d5aaba925e996e085c8aa8a184a6e",
+				"sha256": "d16f2945e26f3d827cab50c8950b4978edb5bd1a340e20655178067d5e745826",
+				"profile_sha256": "2a699aaec6dbda36568669994a0e3b504f008986270921b217f9879e0ec3fae8",
 				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "f158aef36335f14b2502fae7fa62e326a730f577c654f11d69bece1171ff0d73",
-				"profile_sha256": "717c0a65140e04c47ad8c9f6298f7567dacb2d07737e9d62a96e3ede235597a9",
+				"sha256": "8fea4aac3eda5c5201238727f92683fc36cff0ce656ae97df53dc67f9ef145c0",
+				"profile_sha256": "07648656f4e7607f3bed8536f3f62722b7bcc5d19e500832727e894ca33fc4c1",
 				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
@@ -644,54 +686,62 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": null,
-		"staged": "2026-11-29T06:54:32.798Z"
+		"staged": "2026-12-05T03:24:03.970Z"
 	},
 	"binary_sizes": [
 		{
 			"label": "tsv (ffi)",
-			"bytes": 5372680,
+			"bytes": 5415648,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2624811
+			"gzip_bytes": 2662820
 		},
 		{
 			"label": "tsv format (ffi)",
-			"bytes": 3842960,
+			"bytes": 3980408,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 1829290
+			"gzip_bytes": 1907090
 		},
 		{
 			"label": "tsv parse (ffi)",
-			"bytes": 2039976,
+			"bytes": 2059304,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 920246
+			"gzip_bytes": 932464
 		},
 		{
 			"label": "tsv (napi)",
-			"bytes": 5445592,
+			"bytes": 5496360,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2680535
+			"gzip_bytes": 2724626,
+			"js_bytes": 191944,
+			"js_gzip_bytes": 26876
 		},
 		{
 			"label": "tsv-format-wasm",
-			"bytes": 2872861,
+			"bytes": 2983509,
 			"kind": "wasm",
-			"gzip_bytes": 1121394
+			"gzip_bytes": 1166142,
+			"js_bytes": 14615,
+			"js_gzip_bytes": 4561
 		},
 		{
 			"label": "tsv-parse-wasm",
-			"bytes": 1114236,
+			"bytes": 1131704,
 			"kind": "wasm",
-			"gzip_bytes": 435761
+			"gzip_bytes": 446255,
+			"js_bytes": 193846,
+			"js_gzip_bytes": 27481
 		},
 		{
 			"label": "tsv-wasm",
-			"bytes": 3184058,
+			"bytes": 3293412,
 			"kind": "wasm",
-			"gzip_bytes": 1226292
+			"gzip_bytes": 1268284,
+			"js_bytes": 202992,
+			"js_gzip_bytes": 28994
 		},
 		{
 			"label": "svelte + acorn-typescript parsers (js bundle)",
@@ -713,75 +763,93 @@
 		},
 		{
 			"label": "biome (wasm)",
-			"bytes": 64052560,
+			"bytes": 65820253,
 			"kind": "wasm",
-			"gzip_bytes": 16655943
+			"gzip_bytes": 18106408,
+			"js_bytes": 12849,
+			"js_gzip_bytes": 3760
 		},
 		{
 			"label": "dprint (wasm)",
-			"bytes": 4174185,
+			"bytes": 3651157,
 			"kind": "wasm",
-			"gzip_bytes": 1155127
+			"gzip_bytes": 1094879,
+			"js_bytes": 13655,
+			"js_gzip_bytes": 5257
 		},
 		{
 			"label": "oxc-parser (napi)",
-			"bytes": 2162336,
+			"bytes": 2793224,
 			"kind": "native",
-			"gzip_bytes": 905954
+			"gzip_bytes": 1214326,
+			"js_bytes": 25661,
+			"js_gzip_bytes": 5057
 		},
 		{
 			"label": "oxfmt (napi)",
-			"bytes": 9141768,
+			"bytes": 9821696,
 			"kind": "native",
-			"gzip_bytes": 3769229
+			"gzip_bytes": 4079054,
+			"js_bytes": 7526849,
+			"js_gzip_bytes": 2210402
 		},
 		{
 			"label": "oxc-parser (wasm)",
 			"bytes": 1486624,
 			"kind": "wasm",
-			"gzip_bytes": 481382
+			"gzip_bytes": 481382,
+			"js_bytes": 239475,
+			"js_gzip_bytes": 57011
 		},
 		{
 			"label": "yuku-parser (napi)",
 			"bytes": 692232,
 			"kind": "native",
-			"gzip_bytes": 287683
+			"gzip_bytes": 287683,
+			"js_bytes": 34539,
+			"js_gzip_bytes": 8969
 		},
 		{
 			"label": "yuku-parser (wasm)",
 			"bytes": 718650,
 			"kind": "wasm",
-			"gzip_bytes": 209398
+			"gzip_bytes": 209398,
+			"js_bytes": 34718,
+			"js_gzip_bytes": 9097
 		},
 		{
 			"label": "rsvelte-fmt (binary)",
-			"bytes": 9061840,
+			"bytes": 9500048,
 			"kind": "native",
-			"gzip_bytes": 3583792
+			"gzip_bytes": 3781658
 		},
 		{
 			"label": "malva (wasm)",
-			"bytes": 1465125,
+			"bytes": 1463603,
 			"kind": "wasm",
-			"gzip_bytes": 414019
+			"gzip_bytes": 383931
 		},
 		{
 			"label": "markup_fmt (wasm)",
-			"bytes": 2009404,
+			"bytes": 2044899,
 			"kind": "wasm",
-			"gzip_bytes": 558659
+			"gzip_bytes": 568093
 		},
 		{
 			"label": "rsvelte compiler (napi)",
-			"bytes": 17826496,
+			"bytes": 18218496,
 			"kind": "native",
-			"gzip_bytes": 7480243
+			"gzip_bytes": 7630345,
+			"js_bytes": 36101,
+			"js_gzip_bytes": 9732
 		},
 		{
 			"label": "swc (napi)",
-			"bytes": 10663360,
+			"bytes": 10761664,
 			"kind": "native",
-			"gzip_bytes": 10265702
+			"gzip_bytes": 10362237,
+			"js_bytes": 18529,
+			"js_gzip_bytes": 4861
 		}
 	],
 	"binary_sizes_absent": [],
@@ -880,38 +948,6 @@
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
-			"runtime": "node"
-		},
-		{
-			"name": "tsv-internal",
-			"group": "parse/svelte",
-			"mean_ns": null,
-			"p50_ns": null,
-			"p75_ns": null,
-			"p90_ns": null,
-			"p95_ns": null,
-			"p99_ns": null,
-			"min_ns": null,
-			"max_ns": null,
-			"std_dev_ns": null,
-			"cv": null,
-			"ops_per_second": null,
-			"sample_size": null,
-			"cv_raw": null,
-			"drift": null,
-			"raw_sample_size": null,
-			"outlier_ratio": null,
-			"warmup_iterations": null,
-			"min_iterations": null,
-			"passes": null,
-			"pass_mean_ns": null,
-			"pass_spread": null,
-			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
-			"files_iterated": null,
-			"files_iterated_digest": null,
-			"payload": "none",
 			"runtime": "node"
 		},
 		{
@@ -1104,38 +1140,6 @@
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
-			"runtime": "node"
-		},
-		{
-			"name": "tsv-internal",
-			"group": "parse/typescript",
-			"mean_ns": null,
-			"p50_ns": null,
-			"p75_ns": null,
-			"p90_ns": null,
-			"p95_ns": null,
-			"p99_ns": null,
-			"min_ns": null,
-			"max_ns": null,
-			"std_dev_ns": null,
-			"cv": null,
-			"ops_per_second": null,
-			"sample_size": null,
-			"cv_raw": null,
-			"drift": null,
-			"raw_sample_size": null,
-			"outlier_ratio": null,
-			"warmup_iterations": null,
-			"min_iterations": null,
-			"passes": null,
-			"pass_mean_ns": null,
-			"pass_spread": null,
-			"settled_heap_bytes": null,
-			"files_processed": 53219,
-			"files_total": 53323,
-			"files_iterated": null,
-			"files_iterated_digest": null,
-			"payload": "none",
 			"runtime": "node"
 		},
 		{
@@ -1456,38 +1460,6 @@
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
-			"runtime": "node"
-		},
-		{
-			"name": "tsv-internal",
-			"group": "parse/css",
-			"mean_ns": null,
-			"p50_ns": null,
-			"p75_ns": null,
-			"p90_ns": null,
-			"p95_ns": null,
-			"p99_ns": null,
-			"min_ns": null,
-			"max_ns": null,
-			"std_dev_ns": null,
-			"cv": null,
-			"ops_per_second": null,
-			"sample_size": null,
-			"cv_raw": null,
-			"drift": null,
-			"raw_sample_size": null,
-			"outlier_ratio": null,
-			"warmup_iterations": null,
-			"min_iterations": null,
-			"passes": null,
-			"pass_mean_ns": null,
-			"pass_spread": null,
-			"settled_heap_bytes": null,
-			"files_processed": 22295,
-			"files_total": 22450,
-			"files_iterated": null,
-			"files_iterated_digest": null,
-			"payload": "none",
 			"runtime": "node"
 		},
 		{
