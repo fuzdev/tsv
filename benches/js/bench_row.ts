@@ -25,7 +25,8 @@
  *
  * 1. the file set is read and checked against the digest pre-flight recorded, and
  *    the executed artifacts against the bytes pre-flight graded;
- * 2. the row's engine is loaded and probed on the row's own call (`init_row_task`);
+ * 2. the row's engine is loaded and probed on the row's own call (`init_row_task`; a
+ *    compile row's compiler, `init_compile_row_task`);
  * 3. a full collection, so the warmup starts from the heap those two left and not
  *    from their garbage (`settled_heap_bytes` records where);
  * 4. the warmup sweeps — a count AND a wall-time floor (`warm_up`).
@@ -106,7 +107,15 @@ const files = load_file_set();
 refuse_ffi_profile_override('bench row');
 assert_artifacts_unchanged(spec.artifacts);
 
-const { task, impl } = await init_row_task(row, spec.task_options);
+// A compile row (`bench_compile.ts`) loads one side's Svelte compiler instead of a registry
+// slot, through a module only its rows import; it has no heap a collection cannot settle.
+const { task, impl } =
+	'package_dir' in row
+		? {
+				task: await (await import('./lib/svelte_compile.ts')).init_compile_row_task(row),
+				impl: { reset_heap: undefined }
+			}
+		: await init_row_task(row, spec.task_options);
 
 // One timed iteration: the row's call on every file of the set, in order. The set
 // holds only files this row accepted in pre-flight (or the group's intersection),

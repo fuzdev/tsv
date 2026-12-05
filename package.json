@@ -179,6 +179,7 @@
 		"bench:node:run": "node --expose-gc --disable-warning=ExperimentalWarning benches/js/bench.ts",
 		"bench:bun:run": "bun --expose-gc benches/js/bench.ts",
 		"bench:compose": "node benches/js/roots/compose_reports.ts",
+		"bench:compile": "node --expose-gc --disable-warning=ExperimentalWarning benches/js/bench_compile.ts",
 		"bench:conformance:run": "BENCH_CORPUS=conformance BENCH_COVERAGE_ONLY=1 node --disable-warning=ExperimentalWarning benches/js/bench.ts",
 		"bench:harvest": "npm run bench:pins:suites && npm run bench:harvest:svelte-styles",
 		"bench:pins:suites": "npm run bench:harvest:wpt && npm run bench:harvest:test262 && npm run bench:harvest:ts-repo && npm run bench:harvest:svelte-rejects && npm run bench:harvest:prettier-jsx && npm run css:over-acceptance:pin",

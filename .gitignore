@@ -53,6 +53,8 @@ node_modules
 !/benches/js/results/report.md
 !/benches/js/results/report.tsc-conformance.json
 !/benches/js/results/report.tsc-conformance.md
+!/benches/js/results/report.compile.node.json
+!/benches/js/results/report.compile.node.md
 
 # A bench run's scratch directory — what its processes hand each other (specs,
 # results, the timed file sets). A clean run removes its own; one whose child failed

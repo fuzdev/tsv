@@ -19,8 +19,11 @@ import type { ChildSpec } from './bench_protocol.ts';
 import { rsvelte_binary_path } from './rsvelte.ts';
 import { current_runtime } from './runtime.ts';
 
-/** The run's two child scripts, beside `bench.ts`. */
-export type ChildScript = 'bench_preflight.ts' | 'bench_row.ts';
+/**
+ * The child scripts, beside `bench.ts`: each orchestrator's pre-flight (`bench.ts`'s and
+ * `bench_compile.ts`'s) and the timed row both share.
+ */
+export type ChildScript = 'bench_preflight.ts' | 'bench_compile_preflight.ts' | 'bench_row.ts';
 
 /**
  * How long the pre-flight child may run before the run gives up on it, in ms. Far
@@ -118,7 +121,7 @@ const child_runtime_args = (script: ChildScript, write_dir: string): string[] =>
 		'--allow-env',
 		'--allow-sys'
 	];
-	if (script === 'bench_preflight.ts') {
+	if (script !== 'bench_row.ts') {
 		const run = ['git', 'gzip', 'deno'];
 		const rsvelte = rsvelte_binary_path();
 		if (rsvelte !== null) run.push(rsvelte);

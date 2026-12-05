@@ -30,6 +30,7 @@ import type {
 	UnavailableImpl
 } from './implementations.ts';
 import type { GroupOmissions } from './perf_omit.ts';
+import type { CompileRowIdentity } from './svelte_compile.ts';
 import type { RejectionBySource, ReportVersions, SourceCoverageCell } from './report.ts';
 import type { Language, SourceFile } from './types.ts';
 
@@ -185,7 +186,11 @@ export interface PreflightSnapshot {
 
 /** One pass of one timed row: what its process is asked to measure. */
 export interface RowSpec extends ChildSpec {
-	row: RowIdentity;
+	/**
+	 * The row: a registry row of `bench.ts`'s run, or a compile row of `bench_compile.ts`'s
+	 * (`lib/svelte_compile.ts`), told apart by the compile row's `package_dir`.
+	 */
+	row: RowIdentity | CompileRowIdentity;
 	/** The run's registry options — the ones pre-flight asked the registry with. */
 	task_options: BenchmarkTaskOptions;
 	/** `PreflightTimedRow.file_set`. */

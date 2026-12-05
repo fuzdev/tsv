@@ -286,6 +286,7 @@ npm run bench           # full refresh = bench:perf + bench:conformance + a clos
 npm run bench:perf      # perf surface: build the whole artifact set ONCE, then the three :run legs + compose
 npm run bench:deno      # Deno only (also bench:node / bench:bun); each standalone leg builds the WHOLE artifact set
 npm run bench:compose   # fold per-runtime reports → combined report.{json,md}
+npm run bench:compile   # ON DEMAND, Node only: stock Svelte's compiler vs the ../svelte-tsv fork's (compile + parse phase); its own report, never in bench/check
 deno task bench:deno:run   # run without rebuilding (also :node:run / :bun:run; aborts on stale artifacts)
 npm run bench:conformance  # bench:pins:suites + build:bench + the coverage run (`:run` skips harvest + rebuild)
 npm run bench:harvest      # regenerate every cache = bench:pins:suites + bench:harvest:svelte-styles
