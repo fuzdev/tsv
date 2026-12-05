@@ -8,15 +8,15 @@ Profiling methodology and tracking for the TypeScript/Svelte/CSS formatter.
 
 ```
 source → Parse → AST → Format → formatted string
-         lexer    │      per-statement:
-         parser   │        build_statement_doc() → DocId (arena-allocated)
+         lexer    │      whole program:
+         parser   │        build_program_doc() → DocId (arena-allocated)
                   │        write_arena_doc() → arena_print_doc_with_indent_resolved_into()
                   │          └── arena_fits() (line-breaking decisions)
                   │
               tsv_ts::__private::parse()           tsv_ts::__private::format_ast()
 ```
 
-Doc building and rendering are **interleaved** per-statement inside `format()` — each statement's Doc is built as arena-allocated `DocId` nodes and immediately rendered. This means the cleanest measurable phase split is **parse vs format**. Within format, `perf` can break down time further by function.
+TypeScript builds the whole program's doc as arena-allocated `DocId` nodes and renders it once (CSS renders per declaration, Svelte per root node). This means the cleanest measurable phase split is **parse vs format**. Within format, `perf` can break down time further by function.
 
 **Key files:**
 
@@ -1094,7 +1094,8 @@ each side, which the verdict never reads.
 
 ### Gating a wire-writer change
 
-`perf:ab` times no wire write, so a change to a parse writer (`ast/convert/write*`, either copy)
+`perf:ab`'s graded rows time no wire write (its informational one-shot rows time `parse_to_json`'s
+JSON copy, never the tape), so a change to a parse writer (`ast/convert/write*`, either copy)
 needs its own A/B: `tsv_debug json_profile --warm` (and `--tape` for the tape copy), base and
 candidate interleaved, the base built from a `git archive` of its ref into its own target dir. The
 neutrality bar: the tape copy sits behind `_tape`, which among shipped builds only the bindings' `parse`

@@ -1956,16 +1956,9 @@ state) shows in the coverage report and skip counts without `--verbose`.
 - **Parse benchmark overhead**: the transfer — the tape written, handed over and decoded —
   not parsing, dominates tsv's default parse rows (the report's
   **Transfer overhead** line, `parse_ns / internal_ns`). Use `tsv-internal` (Deno) or
-  `tsv-wasm-internal` for raw parse speed. Every binding's default row takes the packages' tape route
-  ([../../docs/tape_format.md](../../docs/tape_format.md)): the span-only wire's writer
-  writing the tape directly from the internal AST in one walk (its tape copy, no JSON text and
-  no typed public tree — [../../docs/architecture.md
-  §Closed Scope, Open Convention](../../docs/architecture.md#closed-scope-open-convention)),
-  handed over as words, then the generated
-  decoder (`crates/tsv_wasm/npm/tape_decode.js`) in the packages' facade (`lib/tsv_api.ts`).
-  They differ only at the hand-over: N-API copies the words into a buffer the JS engine owns,
-  the FFI wrapper copies them out of the library's allocation, WASM returns a view of its
-  linear memory. Rust-side parse-vs-write timing: `cargo run --release -p tsv_debug --
+  `tsv-wasm-internal` for raw parse speed. Every binding's default row takes the packages' tape
+  route through the facade (`lib/tsv_api.ts`); the bindings differ only at the hand-over
+  ([../../docs/tape_format.md](../../docs/tape_format.md) §Where it ships). Rust-side parse-vs-write timing: `cargo run --release -p tsv_debug --
   json_profile <paths>`; the decoder against `JSON.parse`, `npm run tape:bench`; the
   end-to-end split, `diagnostics/facade_probe.ts --transfer` (per binding: the parse alone,
   the C FFI's JSON export where it has one, the raw tape export, the row) and

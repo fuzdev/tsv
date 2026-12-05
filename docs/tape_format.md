@@ -169,7 +169,7 @@ offline encoder and the transcoder write one canonical choice
 
 Lone surrogates never reach a tape: the wire carries U+FFFD where a source spells one
 (docs/conformance_svelte.md), and the npm facade refuses an ill-formed source. A wire string that
-holds one anyway is refused by both producers — the pool is UTF-8.
+holds one anyway is refused by both canonical encoders — the pool is UTF-8.
 
 ## Producing a tape
 
@@ -208,7 +208,7 @@ when the record closes, in the order the record wrote them, after every nested r
 is the concatenation of the pooled texts in that order. (A record can name a string before the
 span it is searched in: a comment's `value` precedes its `start`.)
 
-**What byte equality between the producers assumes.** The writers' JSON: compact, integers as
+**What byte equality between the canonical encoders assumes.** The writers' JSON: compact, integers as
 plain digits, no duplicate key, no integer-like key. The offline encoder reads `JSON.parse`'s
 tree, which has lost a number's spelling, a duplicate key and the text order of integer-like
 keys; the transcoder reads the text. Both decode to the same tree either way.
@@ -354,11 +354,11 @@ producer was released with ([§Stability](#stability)).
 
 ## The transcoder: the oracle
 
-The transcoder is the format's second producer, from the other side of the wire: it reads the JSON
+The transcoder is the canonical form's second implementation, from the other side of the wire: it reads the JSON
 text a writer emitted and writes the canonical tape (§Producing a tape), byte for byte the offline
 JS encoder's (`npm run check:tape`). No binding ships it — the writers' tape copies do — so it is
 `tsv_debug`'s, the oracle every direct tape is graded through ([§Grading a direct
-tape](#grading-a-direct-tape)) and what the tape gates and `npm run tape:bench` time against.
+tape](#grading-a-direct-tape)), and the tapes `npm run tape:bench` decodes.
 
 `tsv_debug::transcoder::Transcoder::transcode(json, source)` reads the compact JSON once with an
 explicit frame stack — an open object or array is a frame, so a nested value costs heap, not stack

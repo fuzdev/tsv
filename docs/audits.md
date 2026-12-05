@@ -1504,7 +1504,7 @@ npm run tape-shapes:update  # rewrite the fast-shape list from the fixture wire,
 ```
 
 **What it proves.** That the tape ([tape_format.md](./tape_format.md)) carries every fixture
-document's span-only wire exactly, and that its two producers agree. Per document — each
+document's span-only wire exactly, and that its two canonical encoders agree. Per document — each
 parseable input and format variant, the documents `check:loc` grades — the offline encoder
 (`scripts/tape_encode.ts`) writes the wire's tree to a tape byte-equal to the Rust
 transcoder's (`tsv_debug::transcoder::Transcoder`, the oracle); the shipped decoder
@@ -1547,7 +1547,7 @@ islands written under a comment attach outside any Svelte host.
 **Blind spots.**
 
 - **The fixtures, not real code**: `tape:corpus` grades the same over the snapshot.
-- **The producers agree on the writers' JSON only.** The offline encoder reads `JSON.parse`'s
+- **The canonical encoders agree on the writers' JSON only.** The offline encoder reads `JSON.parse`'s
   tree, which has lost a number's spelling, a duplicate key and the text order of an
   integer-like key; a wire with any of them still decodes right, but the two tapes may differ.
 - **The boundary a tape crosses** (a WASM view, an N-API buffer) is the package suites' and

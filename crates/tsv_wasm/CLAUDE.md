@@ -845,7 +845,7 @@ Changing the wire — the checklist when a writer's emitted shape changes:
    hot-shape list.
 8. A writer change that could move performance takes the wire-writer A/B
    ([../../docs/performance.md](../../docs/performance.md) §Gating a wire-writer change) —
-   `perf:ab` times no wire write.
+   `perf:ab`'s graded rows time no wire write.
 
 `npm run check:ast-types` (in `npm run check`) runs three arms against the generated `tsv_ast.d.ts`
 ([docs/audits.md §Wire-Type Drift Check](../../docs/audits.md#wire-type-drift-check-checkast-types)):

@@ -110,28 +110,21 @@ npm run doctor           # one-pass setup check (runtimes, pins + checkout align
 #                          oracle checkouts, corpus, build artifacts). Exit 1 only on MISLEADING state (pin drift, skew,
 #                          stale deps) or a broken core; absences warn (--strict promotes them)
 npm run typecheck        # cargo check
-npm run typecheck:features # each binding crate under each single feature + the language crates without `locations`,
-#                          without `json` and under `locations` alone, test targets included — the per-package builds
-#                          `cargo check --workspace` and clippy's `--all-features` both miss; in `check`
-npm run typecheck:wasm32 # `tsv_wasm` for wasm32 under each published package's features — the one leg off the host target;
-#                          in `check`
-npm run typecheck:release # every workspace target, tests included, under the default and all features, with debug assertions OFF
-#                          + warnings denied; in `check`
+npm run typecheck:features # per-feature package builds the workspace check and clippy's `--all-features` miss; in `check`
+npm run typecheck:wasm32 # `tsv_wasm` for wasm32 under each published package's features; in `check`
+npm run typecheck:release # every target, default + all features, debug assertions OFF, warnings denied; in `check`
 npm run typecheck:scripts # tsc over scripts/'s Node roots, the PGO pipeline, the package suites, the sidecar; in `check`
 npm run typecheck:bench-core # tsc over the package-free bench modules nothing else in `check` typechecks; in `check`
 npm run typecheck:js     # tsc + deno check over the bench harness + scripts/; NOT in `check` (bench node_modules)
 npm run typecheck:packages # the STAGED npm packages' .d.ts + README blocks as a consumer compiles them; NOT in `check`
 #                          (publish Step 6; docs/audits.md)
 npm run test             # cargo test
-npm run test:node        # vitest under Node over the `_test.ts` suites beside their modules in scripts/ and the bench core
-#                          (the list is tsconfig.vitest.json; a new suite is added by name); in `check`
+npm run test:node        # vitest over scripts/ and the bench core's `_test.ts` suites (listed in tsconfig.vitest.json); in `check`
 npm run test:node:canonical # the same over the suites that load the bench install; NOT in `check`
-npm run test:depth       # tests/depth_limit.rs optimized: every shape the depth limits count, at its limit, survives parse +
-#                          both wires + format + imports + strip on the stack contract's thread, and one deeper is refused; in `check`
+npm run test:depth       # every depth-limited shape survives at its limit and is refused one deeper (optimized); in `check`
 npm run test:depth:napi  # the same in the shipped binaries' optimization over the FULL sweep; NOT in `check` (publish Step 3, CI `artifacts`)
 npm run test:depth:wasm  # the same shapes through the staged `all` WASM package; NOT in `check` (publish Step 6, CI `artifacts`)
-npm run test:audits      # the language crates' tests with tsv_lang's `_internal_audits` on — the audit seams' own tests
-#                          and the store check's arms of the stores tests; in `check`
+npm run test:audits      # the language crates' tests under `_internal_audits` (audit seams + the store check); in `check`
 npm run lint             # cargo clippy
 npm run entities:update  # regenerate tsv_html's committed entity table from its entities.json (a unit test fails on a stale table)
 cargo fmt                # Rust
@@ -179,7 +172,7 @@ In `npm run check`, each its own `npm run <name>` (pure Rust over tests/fixtures
 - **blank lines**: `blanks:audit` ® (injection; ./docs/blank_audit.md), `fabrication:audit` ® (a blank the formatter invents)
 - **layout**: `width:audit` ® (a new KIND of over-width line, the only gate measuring a column — ⚠️ NOT a debt list, sanctioned overruns are real), `razor:audit` (the only instrument varying WIDTH), `fanout:audit` ® (doc-build fanout, counted, no wall-clock), `authoring:audit` + `paren:audit` (authoring independence: boundary whitespace, redundant parens)
 - **reparse / robustness**: `roundtrip:audit` (output reparses with its node population conserved), `roundtrip:audit:prettier` (the same over the prettier suites — `check`'s ONLY non-format-stable corpus; warn-skips without ../prettier), `fuzz:audit` + `fuzz:audit:debug` (seeded mutational fuzzer; also the loc wire, strip, import records, and every wire writer's direct tape), `canonicalize:audit` (`canonicalize_js` idempotence, output validity, comment preservation; over tests/fixtures + tests/fixtures_compile)
-- **docs / repo integrity**: `conformance:audit` (divergences cataloged, every Markdown link resolves, READMEs back-link), `variants:audit` (`_compact`/`_spaces` direction), `schema:audit` (every wire object against the AST schema table — keys, order, presence, value classes — and the table's child-bearing order against the oracle's), `format:audit` (`tsv format --check .`), `pins:audit` (canonical-oracle pin agreement), `docs:audit` + `docs:audit:docsrs` (rustdoc links), `deps:audit` (no `serde_json` in a published graph), `package:audit` (crate tarballs), `scan:audit` (no new raw substring scans), `discovery:audit` (`--list` vs the ../corpora snapshot; warn-skips without it), `check:tape` (the tape's two producers + both decoder paths over every fixture wire; ./docs/audits.md §Tape Gate), `conformance:audit:compiler` (compile-fixture divergence catalog + checklist ↔ `Refusal` drift), `check:loc` (the loc wire vs `locations.js`), `check:ast-schema` + `check:ast-types` ([Publishing](#publishing))
+- **docs / repo integrity**: `conformance:audit` (divergences cataloged, every Markdown link resolves, READMEs back-link), `variants:audit` (`_compact`/`_spaces` direction), `schema:audit` (every wire object against the AST schema table — keys, order, presence, value classes — and the table's child-bearing order against the oracle's), `format:audit` (`tsv format --check .`), `pins:audit` (canonical-oracle pin agreement), `docs:audit` + `docs:audit:docsrs` (rustdoc links), `deps:audit` (no `serde_json` in a published graph), `package:audit` (crate tarballs), `scan:audit` (no new raw substring scans), `discovery:audit` (`--list` vs the ../corpora snapshot; warn-skips without it), `check:tape` (the canonical encoders — JS encoder and Rust transcoder — byte-equal, every writer's direct tape, both decoder paths, over every fixture wire; ./docs/audits.md §Tape Gate), `conformance:audit:compiler` (compile-fixture divergence catalog + checklist ↔ `Refusal` drift), `check:loc` (the loc wire vs `locations.js`), `check:ast-schema` + `check:ast-types` ([Publishing](#publishing))
 
 NOT in `check` (sidecar, built packages, or real-code corpora): `audit:corpus` (the content-loss/robustness bundle over REAL code; publish Step 3c), `idempotency:sweep` (F1 over the real-code corpus), `render:audit -- <paths>` (render-equivalence over real Svelte), `strip:corpus` + `imports:corpus` (vs ts-blank-space / oxc-parser's module record) + `tape:corpus` (`check:tape` over real code; the last four are `conformance` legs), `tape:bench` (the tape decoder vs `JSON.parse`), `engines:audit` (wasm32 vs native bytes; CI's `artifacts` job), `pins:audit:checkouts` (a present oracle checkout matches its pin; a `conformance` preflight), `pins:lock` (regenerate the sidecar lock after a pin bump; network, not a gate), `wire:audit` (wire injection vs the canonical parser; `wire:audit:terminators` is ⚠️ RED BY DESIGN), and the compiler harnesses `compile:corpus:compare`, `compile:validation` ®, `compile:fuzz` (RED by design) — ./docs/compile_tooling.md, ./docs/compile_validation_ratchet.md.
 
@@ -189,7 +182,7 @@ Three binding crates:
 
 - `tsv_ffi` (C ABI) — any FFI (Deno, Python, etc.); `libtsv_ffi.so` / `.dylib` / `.dll`
 - `tsv_wasm` (wasm-bindgen) — browser, Node, Bun (a `deno` target for the bench's Deno row alone); format / parse / all variants via cargo features (the three npm packages under [Publishing](#publishing))
-- `tsv_napi` (napi-rs) — Node.js / Bun native addon (`libtsv_napi.*`, loaded via `process.dlopen`), built with the `napi` profile (`release` + `panic = "unwind"` → `target/napi/`; every export catches a panic, so it throws a JS `Error` whose message is `panic: <payload>`, the C FFI's text, instead of aborting the host). Its npm surface (`@fuzdev/tsv`, wasm-API-parity by contract) is in [Publishing](#publishing); tested per OS by `test:napi:npm`. See ./crates/tsv_napi/CLAUDE.md.
+- `tsv_napi` (napi-rs) — Node.js / Bun native addon (`libtsv_napi.*`, loaded via `process.dlopen`), `napi` profile (unwinds; a panic throws a JS `Error` reading `panic: <payload>`). Its npm surface (`@fuzdev/tsv`, wasm-API-parity by contract) is in [Publishing](#publishing); tested per OS by `test:napi:npm`. See ./crates/tsv_napi/CLAUDE.md.
 
 `tsv_wasm` and `tsv_napi` carry the `strip` and `imports` features in their default sets; `tsv_ffi` has neither.
 
@@ -578,13 +571,12 @@ Comments live **separately from AST nodes**, in a flat `Comment` list at the roo
 
 ### Rust Crates (minimal deps)
 
-The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh`; dev tooling adds `tokio`, `futures-util`, `serde` with `derive`, `similar`, `tempfile` and `thiserror`; `tsv_wasm` adds `wasm-bindgen`/`js-sys`):
+The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh`; dev tooling adds `tokio`, `futures-util`, `serde` with `derive`, `similar`, `tempfile`, `thiserror` and `bumpalo` (the roundtrip node census's word interner); `tsv_wasm` adds `wasm-bindgen`/`js-sys`):
 
 - `zmij` — the wire writer's non-integral `f64` digits (`tsv_lang`'s `_json` feature, on through each language crate's `json`): the shortest round-trip formatter `serde_json` itself calls, called directly so the bytes stay `serde_json`'s (graded by `f64_matches_serde_json`) with no `serde_json` in the published graph
 - `serde_json` — test oracle and dev-tooling reader, **never a normal or build dependency of a crate meant for publishing** (`npm run deps:audit` gates it; why: ./docs/audits.md §Published-Graph Dependency Audit)
 - `smallvec` — stack-allocated vectors (printers + `tsv_check`)
 - `unicode-ident` / `unicode-segmentation` / `unicode-width` — XID identifiers, grapheme clustering, display width (CJK, zero-width)
-- `bumpalo` — no parse takes it (every tree — TypeScript, CSS, Svelte — lives in its own stores); what remains is the dev tooling (`tsv_debug`'s census interner)
 - `talc` — WASM global allocator (`tsv_wasm`, wasm32-only target dep), replacing dlmalloc (./docs/architecture.md §Allocation & Memory)
 - `napi` / `napi-derive` / `napi-build` — N-API bindings for `tsv_napi` (tsv-scoped carve-out)
 

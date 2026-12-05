@@ -17,8 +17,7 @@
  *           arena is un-warmed: reserve0 = byteLength before, peak = byteLength
  *           after formatting that one file. `growth = peak - reserve0` is what a
  *           single cold `format()` demands — the regime the arena `2/byte` +
- *           output `nodes*2` pre-sizes target (dlmalloc reserves linear memory
- *           eagerly, so a smaller reservation lowers cold peak). Reports the
+ *           output `nodes*2` pre-sizes target. Reports the
  *           per-file peak/growth distribution.
  *
  *   default (steady-state) — ONE warm instance formats the whole corpus; the

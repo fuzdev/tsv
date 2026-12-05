@@ -529,8 +529,7 @@ Things the published numbers measure that aren't quite what they look like.
   And both deliverables are span-only — tsv's wire, the one every binding ships, carries
   `start`/`end` and no per-node `loc`, as oxc's default AST does (oxc pads
   `decorators`/`optional`/`typeAnnotation` where tsv omits them, so its tree is the
-  larger). Measured with `loc` stripped, tsv's JSON wire is _smaller_ than oxc's and
-  `JSON.parse`s _faster_, and the two Rust parse+serialize sides are at parity. The
+  larger). The
   per-node `loc` the acorn / Svelte drop-in shape carries is a view tsv computes on
   request (`{locations: true}`, built in JS as the tape is decoded) rather than a wire
   it ships — measured on the loc-bearing Rust emitter: 46–48% of TS wire bytes and ~61%

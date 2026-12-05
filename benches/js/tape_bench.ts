@@ -2,8 +2,10 @@
  * The tape decoder's bench — `npm run tape:bench`: the generated decoder
  * (`crates/tsv_wasm/npm/tape_decode.js`, at its full shape-list size) against `JSON.parse` of the
  * same wire, per language, over the `gates` view's snapshot collections. The tapes are the
- * transcoder's, the oracle the shipped writers are graded against byte for byte, so the decoder
- * reads what ships; what the shipped writer costs is `tsv_debug json_profile --tape`'s.
+ * transcoder's canonical ones: a shipped writer's tape has the same records and shapes and
+ * differs only in where its refs point and its pool's layout (docs/tape_format.md §A direct
+ * writer), so the decoder does the work it does on what ships. What the shipped writer costs is
+ * `tsv_debug json_profile --tape`'s.
  *
  * At the full shape-list size because a decoder generated for a few shapes misreports both its
  * cold load and its warm decode (docs/tape_format.md §Design decisions).

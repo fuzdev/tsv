@@ -70,7 +70,8 @@ napi = "3.16.1"
 napi-derive = "3.5.7"
 napi-build = "2.6.0"
 # Bump arena. No parse takes one (every language's tree lives in its own
-# stores): `tsv_debug` is what remains, and it uses only `Bump` itself. Safe API
+# stores): `tsv_debug` is what remains, and it uses only `Bump` itself (`audit::properties`'
+# node census). Safe API
 # only — `unsafe_code = "forbid"`.
 bumpalo = "3.20.3"
 # Async runtime + combinators — dev/debug tooling only (tsv_debug, integration tests)

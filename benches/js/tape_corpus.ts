@@ -236,6 +236,8 @@ export async function run_tape_corpus(
 			console.error(`  … and ${failures.length - MAX_REPORTED} more`);
 		return 1;
 	}
-	console.log('✓ every corpus wire round-trips through the tape, and both producers agree');
+	console.log(
+		'✓ every corpus wire round-trips through the tape, and both canonical encoders agree'
+	);
 	return 0;
 }

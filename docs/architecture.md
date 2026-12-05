@@ -1377,7 +1377,10 @@ For any change to a row, a store or an accessor:
    `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment says why.
 7. **Gates beyond `check`** for a parse- or wire-path change: `fuzz:audit:debug`,
    `build:packages` + `validate:artifacts` (the wasm size bands), `test:depth` (a frame that grew
-   shrinks the depth margin), `scan:audit`, and `perf:ab` with its one-shot rows.
+   shrinks the depth margin), `scan:audit`, and `perf:ab` with its one-shot rows — plus, for a
+   wire-path change, the wire-writer A/B ([performance.md §Gating a wire-writer
+   change](./performance.md#gating-a-wire-writer-change)), since `perf:ab`'s graded rows time no
+   wire write.
 
 A sealed trait seals its **methods** only if they take an argument type the owning crate alone
 can build: another crate can still call a sealed trait's methods through a generic bound
