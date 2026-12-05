@@ -325,11 +325,11 @@ Things the published numbers measure that aren't quite what they look like.
   the row's own noise floor under Node and Deno and about a percent slower than the
   row under Bun, the one place the target's glue shows.
 - **`tsv-wasm` is measured on the full build.** The WASM bench loads
-  `pkg/all/deno` (`pkg/all/nodejs` under Node/Bun; the default both-features build, ~2.7 MB — the
+  `pkg/all/deno` (`pkg/all/nodejs` under Node/Bun; the default both-features build — the
   engine `@fuzdev/tsv-wasm` ships, behind that target's glue, plus the `bench` feature's
   `parse_internal_*` exports, which the package does not compile) for _both_ parse and format, while subset consumers
-  ship the smaller `@fuzdev/tsv-format-wasm` (~2.5 MB, no convert layer) or
-  `@fuzdev/tsv-parse-wasm` (~1.0 MB, no printers). Same story natively: the perf
+  ship the smaller `@fuzdev/tsv-format-wasm` (no convert layer) or
+  `@fuzdev/tsv-parse-wasm` (no printers). Same story natively: the perf
   row loads the full profile-guided `libtsv_ffi` (the profile-guided N-API addon under Node/Bun), while the Binary Sizes table also lists the
   `tsv format (ffi)` / `tsv parse (ffi)` subset builds (plain, no perf rows of their own
   — they exist only to size scope-matched against `oxfmt` and `oxc-parser`).
