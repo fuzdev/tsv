@@ -1,9 +1,9 @@
 {
-	"version": 26,
+	"version": 27,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-12-05T03:25:31.940Z",
-	"git_commit": "44fc1b57",
+	"timestamp": "2026-12-05T19:26:04.005Z",
+	"git_commit": "f08be8a8",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
@@ -274,7 +274,12 @@
 					"processed": 590,
 					"total": 591
 				},
-				"yuku-parser-wasm": {
+				"yuku": {
+					"processed": 581,
+					"total": 591,
+					"script_only": 1
+				},
+				"yuku-wasm": {
 					"processed": 581,
 					"total": 591,
 					"script_only": 1
@@ -325,8 +330,13 @@
 					"processed": 743,
 					"total": 756
 				},
-				"yuku-parser-wasm": {
-					"processed": 751,
+				"yuku": {
+					"processed": 752,
+					"total": 756,
+					"script_only": 1
+				},
+				"yuku-wasm": {
+					"processed": 752,
 					"total": 756,
 					"script_only": 1
 				},
@@ -369,7 +379,11 @@
 					"processed": 140,
 					"total": 140
 				},
-				"yuku-parser-wasm": {
+				"yuku": {
+					"processed": 140,
+					"total": 140
+				},
+				"yuku-wasm": {
 					"processed": 140,
 					"total": 140
 				},
@@ -411,8 +425,12 @@
 					"processed": 43677,
 					"total": 43739
 				},
-				"yuku-parser-wasm": {
-					"processed": 43705,
+				"yuku": {
+					"processed": 43714,
+					"total": 43739
+				},
+				"yuku-wasm": {
+					"processed": 43714,
 					"total": 43739
 				},
 				"swc": {
@@ -453,7 +471,11 @@
 					"processed": 8097,
 					"total": 8097
 				},
-				"yuku-parser-wasm": {
+				"yuku": {
+					"processed": 7992,
+					"total": 8097
+				},
+				"yuku-wasm": {
 					"processed": 7992,
 					"total": 8097
 				},
@@ -567,7 +589,11 @@
 					"rejected": 1183,
 					"total": 4535
 				},
-				"yuku-parser-wasm": {
+				"yuku": {
+					"rejected": 2800,
+					"total": 4535
+				},
+				"yuku-wasm": {
 					"rejected": 2800,
 					"total": 4535
 				},
@@ -609,8 +635,12 @@
 					"rejected": 519,
 					"total": 519
 				},
-				"yuku-parser-wasm": {
-					"rejected": 501,
+				"yuku": {
+					"rejected": 502,
+					"total": 519
+				},
+				"yuku-wasm": {
+					"rejected": 502,
 					"total": 519
 				},
 				"swc": {
@@ -630,8 +660,8 @@
 		"oxc_parser": "0.161.0",
 		"oxc_parser_wasm": "0.142.0",
 		"oxfmt": "0.81.0",
-		"yuku_parser": "0.19.0",
-		"yuku_parser_wasm": "0.19.0",
+		"yuku": "0.30.0",
+		"yuku_wasm": "0.30.0",
 		"biome": "2.6.10",
 		"dprint": "0.103.4",
 		"malva": "0.16.1",
@@ -648,17 +678,17 @@
 		"loaded": {
 			"binding": "napi",
 			"path": ".pgo/bench/libtsv_napi.so",
-			"sha256": "8fea4aac3eda5c5201238727f92683fc36cff0ce656ae97df53dc67f9ef145c0"
+			"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "d16f2945e26f3d827cab50c8950b4978edb5bd1a340e20655178067d5e745826",
-				"profile_sha256": "2a699aaec6dbda36568669994a0e3b504f008986270921b217f9879e0ec3fae8",
+				"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
+				"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
 				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "8fea4aac3eda5c5201238727f92683fc36cff0ce656ae97df53dc67f9ef145c0",
-				"profile_sha256": "07648656f4e7607f3bed8536f3f62722b7bcc5d19e500832727e894ca33fc4c1",
+				"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
+				"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
 				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
@@ -686,15 +716,15 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": null,
-		"staged": "2026-12-05T03:24:03.970Z"
+		"staged": "2026-12-05T19:24:36.363Z"
 	},
 	"binary_sizes": [
 		{
 			"label": "tsv (ffi)",
-			"bytes": 5415648,
+			"bytes": 5415632,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2662820
+			"gzip_bytes": 2662874
 		},
 		{
 			"label": "tsv format (ffi)",
@@ -712,18 +742,18 @@
 		},
 		{
 			"label": "tsv (napi)",
-			"bytes": 5496360,
+			"bytes": 5496344,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2724626,
-			"js_bytes": 191944,
-			"js_gzip_bytes": 26876
+			"gzip_bytes": 2724500,
+			"js_bytes": 192755,
+			"js_gzip_bytes": 27083
 		},
 		{
 			"label": "tsv-format-wasm",
 			"bytes": 2983509,
 			"kind": "wasm",
-			"gzip_bytes": 1166142,
+			"gzip_bytes": 1166141,
 			"js_bytes": 14615,
 			"js_gzip_bytes": 4561
 		},
@@ -732,16 +762,16 @@
 			"bytes": 1131704,
 			"kind": "wasm",
 			"gzip_bytes": 446255,
-			"js_bytes": 193846,
-			"js_gzip_bytes": 27481
+			"js_bytes": 194657,
+			"js_gzip_bytes": 27679
 		},
 		{
 			"label": "tsv-wasm",
 			"bytes": 3293412,
 			"kind": "wasm",
-			"gzip_bytes": 1268284,
-			"js_bytes": 202992,
-			"js_gzip_bytes": 28994
+			"gzip_bytes": 1268285,
+			"js_bytes": 203803,
+			"js_gzip_bytes": 29194
 		},
 		{
 			"label": "svelte + acorn-typescript parsers (js bundle)",
@@ -802,20 +832,20 @@
 			"js_gzip_bytes": 57011
 		},
 		{
-			"label": "yuku-parser (napi)",
-			"bytes": 692232,
+			"label": "yuku (napi)",
+			"bytes": 1765256,
 			"kind": "native",
-			"gzip_bytes": 287683,
-			"js_bytes": 34539,
-			"js_gzip_bytes": 8969
+			"gzip_bytes": 646217,
+			"js_bytes": 208598,
+			"js_gzip_bytes": 43510
 		},
 		{
-			"label": "yuku-parser (wasm)",
-			"bytes": 718650,
+			"label": "yuku (wasm)",
+			"bytes": 1616926,
 			"kind": "wasm",
-			"gzip_bytes": 209398,
-			"js_bytes": 34718,
-			"js_gzip_bytes": 9097
+			"gzip_bytes": 409567,
+			"js_bytes": 208213,
+			"js_gzip_bytes": 43327
 		},
 		{
 			"label": "rsvelte-fmt (binary)",
@@ -1303,7 +1333,7 @@
 			"runtime": "node"
 		},
 		{
-			"name": "yuku-parser-wasm",
+			"name": "yuku",
 			"group": "parse/typescript",
 			"mean_ns": null,
 			"p50_ns": null,
@@ -1327,7 +1357,39 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53169,
+			"files_processed": 53179,
+			"files_total": 53323,
+			"files_iterated": null,
+			"files_iterated_digest": null,
+			"payload": "span_only",
+			"runtime": "node"
+		},
+		{
+			"name": "yuku-wasm",
+			"group": "parse/typescript",
+			"mean_ns": null,
+			"p50_ns": null,
+			"p75_ns": null,
+			"p90_ns": null,
+			"p95_ns": null,
+			"p99_ns": null,
+			"min_ns": null,
+			"max_ns": null,
+			"std_dev_ns": null,
+			"cv": null,
+			"ops_per_second": null,
+			"sample_size": null,
+			"cv_raw": null,
+			"drift": null,
+			"raw_sample_size": null,
+			"outlier_ratio": null,
+			"warmup_iterations": null,
+			"min_iterations": null,
+			"passes": null,
+			"pass_mean_ns": null,
+			"pass_spread": null,
+			"settled_heap_bytes": null,
+			"files_processed": 53179,
 			"files_total": 53323,
 			"files_iterated": null,
 			"files_iterated_digest": null,

@@ -41,7 +41,7 @@ Feedback is welcome to help navigate these tradeoffs.
 See the [benchmarks](https://tsv.fuz.dev/docs/benchmarks) for measurements.
 Compared to Oxfmt and Biome, tsv formats faster with smaller artifacts and less memory,
 but lacks their features, extensibility, and broad language support.
-Parsing into JS, tsv's native addon is ahead of Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's.
+Parsing into JS, tsv's native addon is ahead of Oxc's raw transfer but behind Yuku, whose WASM build is also ahead of tsv's.
 One reason for tsv to exist is to help find the performance left on the table
 in the Web's implementations.
 
