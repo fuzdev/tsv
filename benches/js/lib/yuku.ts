@@ -1,13 +1,19 @@
 /**
- * yuku-parser implementation wrapper — both cores.
+ * yuku implementation wrapper — both cores.
  *
- * yuku is a JS/TS parser written in Zig. ONE npm package, `yuku-parser`, holds the
- * whole JS surface — `parse` and the decoder that turns the engine's binary result
- * into a tree — and runs on a CORE it is handed: the native one it loads by default
- * (an N-API addon, from its `yuku-core` dependency) or the WebAssembly one from
- * `@yuku-core/wasm`, passed as the `core` option. Parse only — it has no formatter,
- * no Svelte, and no CSS, so it contributes rows to `parse/typescript` alone, exactly
- * where oxc-parser sits.
+ * yuku is a JS/TS parser written in Zig. ONE npm package, `yuku`, holds the whole
+ * JS surface — `parse` and the decoder that turns the engine's binary result into a
+ * tree — and runs on a `Core`: by default the one it ships, which loads the native
+ * N-API addon from its per-platform `@yuku-toolchain/<os>-<arch>` optional dependency
+ * and falls back to the WebAssembly copy it inlines when no addon loads; or a `Core`
+ * the caller builds and passes as the `core` option. The wasm row builds one from
+ * `@yuku-toolchain/wasm`'s `yuku.wasm` (the core as a file, the package's peer for
+ * hosts that load WebAssembly only from a file) with no addons, so it can only run
+ * the wasm engine. Parse only — no formatter, no Svelte, no CSS, so it contributes
+ * rows to `parse/typescript` alone, exactly where oxc-parser sits.
+ *
+ * The row names keep the package name the rows were first published under
+ * (`yuku-parser`, `yuku-parser-wasm`); the rows are the same two engines.
  *
  * **One class drives both cores.** The module, the options and the decoder are the
  * same object either way, so the two rows differ in the engine call alone and carry
@@ -17,37 +23,34 @@
  * differ (`oxc.ts` / `oxc_wasm.ts` — different entry points, a consume-once getter
  * on one side), yuku needs one.
  *
+ * ⚠ **Both rows assert at init which engine they run** (`assert_engine`), because
+ * the default core's fallback is SILENT: an addon that fails to load leaves `parse`
+ * running the inlined wasm, so without the check the native row would publish the
+ * wasm engine's throughput under the native label, with a clean accept set.
+ *
  * The wasm core is raw `WebAssembly` + manual linear-memory copies — no
  * wasm-bindgen, no WASI — so unlike the oxc WASM binding one entry point works
- * under all three runtimes. `load()` compiles and instantiates it (async, in
- * `init()` where every other impl's setup lives). Its parse path copies the
- * encoded source into linear memory, calls in, then copies the result buffer back out — a boundary
- * tax `tsv-wasm` pays half of (it copies the source in the same way but hands its result back as a
- * view of linear memory, the tape decoded in place, where yuku copies its buffer out), and the
- * reason that row belongs beside `tsv-wasm`'s parse row and `oxc-parser-wasm` rather than beside
- * the native ones. ⚠ Both cores are yuku's SHARED engine: each also carries the analyzer its
- * sibling packages run on, so their size rows are not parse-only builds (`lib/binary_sizes.ts`).
+ * under all three runtimes. `init()` compiles the module; the `Core` instantiates it
+ * on its first parse. Its parse path copies the encoded source into linear memory,
+ * calls in, then copies the result buffer back out — a boundary tax `tsv-wasm` pays
+ * half of (it copies the source in the same way but hands its result back as a view
+ * of linear memory, the tape decoded in place, where yuku copies its buffer out), and
+ * the reason that row belongs beside `tsv-wasm`'s parse row and `oxc-parser-wasm`
+ * rather than beside the native ones. ⚠ Both cores are yuku's WHOLE engine: each
+ * also carries its analyzer and printer, so their size rows are not parse-only
+ * builds (`lib/binary_sizes.ts`).
  *
- * ⚠ **The native core is not memory-safe on adversarial input, so the N-API row
- * is excluded from the CONFORMANCE surface** (`get_benchmark_tasks`). An identifier
- * built from a long run of BRACED unicode escapes — `var _` + `'\u{11A01}'` ×75,
- * i.e. once the decoded identifier passes ~300 bytes — SEGFAULTS the host process
- * inside the Zig parse call on every run; one escape fewer sits on the boundary and
- * throws an ordinary `ParseFailed` on most runs, faults on the rest.
- * Non-braced escapes (`\uXXXX`) and literal non-ASCII identifiers are unaffected at
- * any length, as is the wasm core at these lengths (the overrun stays inside linear
- * memory, and it parses the same inputs cleanly; several times longer it throws a
- * catchable `RuntimeError`, and further out still the trap poisons the instance, so every
- * later call traps too — no corpus file is that long). test262's
- * `language/identifiers/part-unicode-*-{,class-}escaped.js` fixtures are exactly
- * this shape, and they live only in the conformance corpus — real code has no such
- * identifiers, so both rows stay on the perf corpus.
- *
- * A skip list is NOT a workaround here: which files of that family fault is
- * heap-layout dependent (a sweep that skipped the 17 observed crashers faulted on
- * an 18th that had survived the same sweep), so screening can neither be cached nor
- * graded reproducibly. The exclusion is the whole row, and the report says so.
+ * ⚠ **The N-API row is excluded from the CONFORMANCE surface** (`get_benchmark_tasks`)
+ * because yuku 0.19's native core SEGFAULTED the host on an identifier built from a
+ * long run of BRACED unicode escapes (`var _` + `'\u{11A01}'` ×75) — test262's
+ * `language/identifiers/part-unicode-*-{,class-}escaped.js` shape, which lives only in
+ * the conformance corpus. The pinned release no longer faults there (CLAUDE.md
+ * §Known Issues has the re-probe); re-admitting the row is a separate, deliberate
+ * change, since it moves the published surface.
  */
+
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 
 import { BaseImplementation, type Language, type ParseGoal } from './types.ts';
 import { assert_parser_rejects_invalid } from './reject_probe.ts';
@@ -60,19 +63,18 @@ interface YukuDiagnostic {
 }
 
 /**
- * yuku's `ParseResult`. Every property is a LAZY memoized getter over the binary
- * buffer the Zig side returned — the types are written as plain fields upstream,
- * but reading one is what performs the decode. See `parse_yuku`.
+ * yuku's `SourceFile`, what `parse` returns. `program` and `diagnostics` are LAZY
+ * memoized getters over the binary buffer the Zig side returned — reading one is what
+ * performs the decode. See `parse_yuku`.
  */
 interface YukuParseResult {
-	program: unknown;
-	comments: unknown[];
-	diagnostics: YukuDiagnostic[];
+	readonly program: unknown;
+	readonly diagnostics: ReadonlyArray<YukuDiagnostic>;
 }
 
 /**
- * A loaded yuku core — opaque here: the wrapper only hands it back to `parse`.
- * Branded so nothing but a loader's result is assignable to the `core` option.
+ * A yuku `Core` — opaque here: the wrapper only hands it back to `parse`. Branded so
+ * nothing but a constructed core is assignable to the `core` option.
  */
 interface YukuCore {
 	readonly __yuku_core: unique symbol;
@@ -80,7 +82,7 @@ interface YukuCore {
 
 /** yuku's parse options (the subset the bench pins). */
 interface YukuParseOptions {
-	/** The engine to parse on; absent = the native core `yuku-parser` loads itself. */
+	/** The engine to parse on; absent = the core `yuku` ships (native, else its inlined wasm). */
 	core?: YukuCore;
 	sourceType?: 'script' | 'module' | 'commonjs';
 	lang?: 'js' | 'ts' | 'jsx' | 'tsx' | 'dts';
@@ -90,34 +92,26 @@ interface YukuParseOptions {
 	tokens?: boolean;
 }
 
-/** The `yuku-parser` module surface (the one module both rows call). */
-interface YukuParserModule {
+/** The `yuku` module surface (the one module both rows call). */
+interface YukuModule {
 	parse: (source: string, options?: YukuParseOptions) => YukuParseResult;
+	/**
+	 * Builds a core. With no `addons`, the native path is never tried, so `wasm` — here a
+	 * loader function — is what every parse runs, called once on the first one.
+	 */
+	Core: new (options: { wasm: () => WebAssembly.Module }) => YukuCore;
 }
 
-/** The `@yuku-core/wasm` module surface. */
-interface YukuWasmCoreModule {
-	load: () => Promise<YukuCore>;
-}
+/** The wasm core as a file, from yuku's `@yuku-toolchain/wasm` peer package. */
+const YUKU_WASM_SPECIFIER = '@yuku-toolchain/wasm/yuku.wasm';
 
 /**
- * The two cores under the one `yuku-parser` module: bench row name → how the row's
- * core is obtained. `null` is the native core, which `parse` loads (once, memoized
- * upstream) when no `core` is passed — the row deliberately takes that default path
- * rather than importing `yuku-core` itself, since it is what an install of
- * `yuku-parser` runs and `yuku-core` is not a dependency this harness declares.
+ * Which yuku core a `YukuImplementation` drives — also its bench row name:
+ * `yuku-parser` is the core `yuku` ships, taken through `parse`'s default path (what an
+ * install of `yuku` runs, so the row never names the addon itself), `yuku-parser-wasm`
+ * the wasm core built from `YUKU_WASM_SPECIFIER`.
  */
-const YUKU_CORES = {
-	'yuku-parser': null,
-	'yuku-parser-wasm': '@yuku-core/wasm'
-} as const;
-
-/**
- * Which yuku core a `YukuImplementation` drives — also its bench row name,
- * which keeps the shipped package name (`yuku-parser`) rather than shortening to
- * a bare tool name.
- */
-export type YukuBinding = keyof typeof YUKU_CORES;
+export type YukuBinding = 'yuku-parser' | 'yuku-parser-wasm';
 
 /**
  * The pinned option set, shared by both cores (a wasm row adds its `core` to a copy).
@@ -155,12 +149,13 @@ const PARSE_OPTIONS: YukuParseOptions = {
 };
 
 /**
- * Drive `yuku-parser` on one core for one file, applying the two corrections that
+ * Drive `yuku` on one core for one file, applying the two corrections that
  * make the row honest. `options` is the row's pinned bag — `PARSE_OPTIONS`, plus the
  * wasm row's `core`.
  *
- * ⚠ **`parse()` is LAZY.** It returns memoized getters over the binary buffer the
- * Zig side produced; the JS AST is built only when `.program` is read. Forcing it
+ * ⚠ **`parse()` is LAZY.** It runs the Zig parse and copies its binary result out,
+ * then returns a `SourceFile` whose memoized getters decode that buffer; the JS AST is
+ * built only when `.program` is read. Forcing it
  * is a large measured cost (the per-binding figures live in docs/benchmarks.md
  * §Fairness caveats) — so a row that called `parse()` and discarded the result would report
  * a throughput for a tree nobody built, and would not be measuring the same
@@ -180,7 +175,7 @@ const PARSE_OPTIONS: YukuParseOptions = {
  * `errors.length`); the message array is built only once a file has already failed.
  */
 function parse_yuku(
-	parser: YukuParserModule,
+	parser: YukuModule,
 	options: YukuParseOptions,
 	source: string,
 	goal: ParseGoal | undefined
@@ -231,17 +226,17 @@ function parse_yuku(
  * while the `script` probe is the only one that can catch a RENAME — it is the one
  * that proves an explicitly-passed `sourceType` reaches the parser at all.
  *
- * Neither probes module syntax, because yuku's script goal is **permissive** about
- * it — `import`, `export`, and `import.meta` all parse cleanly at
- * `sourceType: 'script'`, where tsv and acorn make them syntax errors. That is a
- * real parser difference, not a dropped option (`Program.sourceType` reflects the
- * goal either way), and it can only widen what yuku accepts on a script-goal file.
- * It costs the coverage surface nothing — a script-goal test262 positive contains
- * no module syntax by definition — but it means a yuku script-goal accept is a
- * weaker claim than a tsv one.
+ * Neither probes module syntax, because yuku's script goal is still **permissive**
+ * about part of it — `import` and `export` declarations are rejected at
+ * `sourceType: 'script'`, but `import.meta` parses cleanly there, where tsv and acorn
+ * make it a syntax error. That is a real parser difference, not a dropped option, and
+ * it can only widen what yuku accepts on a script-goal file. It costs the coverage
+ * surface nothing — a script-goal test262 positive contains no module syntax by
+ * definition — but it means a yuku script-goal accept is a weaker claim than a tsv
+ * one.
  */
 function assert_options_land(
-	parser: YukuParserModule,
+	parser: YukuModule,
 	pinned: YukuParseOptions,
 	binding: YukuBinding
 ): void {
@@ -268,48 +263,56 @@ function assert_options_land(
 }
 
 /**
- * Assert at init that the wasm row's `core` REACHES the parser.
+ * Assert at init that the row's parse runs the ENGINE its label names.
  *
- * The same silent-option hazard as `assert_options_land`, with a worse failure: a
- * renamed `core` key would be ignored, `parse` would load its default NATIVE core,
- * and the row would publish the native engine's throughput under the wasm label —
- * with a clean accept set, so `check_variant_parity` could not see it. No output
- * distinguishes the two cores (upstream's claim is byte-identical results), so the
- * check counts calls instead: the row's core is wrapped for one parse, and that
- * parse must go through it. The native row passes no `core` — the default is the
- * thing it measures — so there is nothing to assert there.
+ * - **The native row** takes `parse`'s default core, which tries the addon and falls
+ *   back to the wasm copy `yuku` inlines when none loads — silently, so a missing or
+ *   unloadable addon would leave the row timing the wasm engine under the native label,
+ *   with a clean accept set `check_variant_parity` cannot tell apart (upstream's claim is
+ *   identical results from both cores). `yuku` exposes no public way to ask which
+ *   backend its default core chose, so this reads the `SourceFile`'s core and that core's
+ *   memoized backend (`_core.native`: the addon's bindings, or `null` after a fallback).
+ *   Those are internals: a rename fails the check loudly rather than passing it, which is
+ *   the direction wanted.
+ * - **The wasm row** passes a core built with no addons, so it cannot run native code;
+ *   the hazard is the `core` option itself — an unknown key is ignored silently, and a
+ *   renamed one would leave `parse` on its default core, the native one. The core's
+ *   `wasm` is a loader function the core calls on its first parse and only when it
+ *   takes the wasm path, so a parse through the row's options must have called it.
+ *   Public API only.
  */
-function assert_core_lands(
-	parser: YukuParserModule,
+function assert_engine(
+	parser: YukuModule,
 	pinned: YukuParseOptions,
-	binding: YukuBinding
+	binding: YukuBinding,
+	wasm_loads: () => number
 ): void {
-	if (!pinned.core) return;
-	const real = pinned.core as unknown as { parse: (...args: unknown[]) => unknown };
-	let calls = 0;
-	const counting = {
-		...real,
-		parse: (...args: unknown[]): unknown => {
-			calls++;
-			return real.parse(...args);
+	const file = parser.parse('let x;', pinned) as YukuParseResult & {
+		_core?: { native?: unknown };
+	};
+	if (binding === 'yuku-parser') {
+		if (file._core?.native == null) {
+			throw new Error(
+				`${binding}: the native core did not load — \`parse\` fell back to its inlined ` +
+					`WebAssembly core (or yuku renamed the internals this check reads), so the row ` +
+					`would time the wasm engine under the native label`
+			);
 		}
-	} as unknown as YukuCore;
-	parser.parse('let x;', { ...pinned, core: counting });
-	if (calls === 0) {
+	} else if (wasm_loads() === 0) {
 		throw new Error(
 			`${binding}: option 'core' did not land — a parse handed the WebAssembly core never ` +
-				`called it, so the row would time the native engine under a wasm label (upstream rename?)`
+				`loaded it, so the row would time the native engine under a wasm label (upstream rename?)`
 		);
 	}
 }
 
 /**
- * yuku-parser on either of its two cores — the N-API row (the same binding
- * mechanism `oxc-parser` uses, under all three runtimes) or the WASM row.
+ * yuku on either of its two cores — the N-API row (the same binding mechanism
+ * `oxc-parser` uses, under all three runtimes) or the WASM row.
  *
  * Supports:
  * - Parse: TypeScript, JS (NOT Svelte, NOT CSS)
- * - Format: None (yuku ships no formatter)
+ * - Format: None (this wrapper times no formatter; yuku's printer is not a formatter row)
  */
 export class YukuImplementation extends BaseImplementation {
 	/**
@@ -320,12 +323,12 @@ export class YukuImplementation extends BaseImplementation {
 	 */
 	readonly name: YukuBinding;
 	readonly versions: YukuVersions;
-	private _parser: YukuParserModule | null = null;
-	/** The row's pinned options — `PARSE_OPTIONS`, plus the wasm row's loaded `core`. */
+	private _parser: YukuModule | null = null;
+	/** The row's pinned options — `PARSE_OPTIONS`, plus the wasm row's `core`. */
 	private _options: YukuParseOptions = PARSE_OPTIONS;
 
 	readonly parse_languages: ReadonlyArray<Language> = ['typescript'];
-	/** yuku ships no formatter. */
+	/** No formatter row. */
 	readonly format_languages: ReadonlyArray<Language> = [];
 
 	constructor(name: YukuBinding, versions: YukuVersions) {
@@ -335,25 +338,32 @@ export class YukuImplementation extends BaseImplementation {
 	}
 
 	/**
-	 * The version of the package that carries THIS row's engine: `yuku-parser` (which
-	 * pins its native core exactly) or `@yuku-core/wasm`. Upstream releases them
+	 * The version of the package that carries THIS row's engine: `yuku` (which pins its
+	 * platform addons exactly) or `@yuku-toolchain/wasm`. Upstream releases them
 	 * together, but each is reported from its own package so a skewed local install
 	 * is visible in the report rather than implied.
 	 */
 	get version(): string {
-		return this.name === 'yuku-parser' ? this.versions.parser : this.versions.wasm;
+		return this.name === 'yuku-parser' ? this.versions.yuku : this.versions.wasm;
 	}
 
 	async init(): Promise<void> {
-		const parser = (await import('yuku-parser')) as YukuParserModule;
-		const core_specifier = YUKU_CORES[this.name];
+		const parser = (await import('yuku')) as unknown as YukuModule;
 		let options = PARSE_OPTIONS;
-		if (core_specifier !== null) {
-			const { load } = (await import(core_specifier)) as YukuWasmCoreModule;
-			options = { ...PARSE_OPTIONS, core: await load() };
+		let loads = 0;
+		if (this.name === 'yuku-parser-wasm') {
+			const wasm_path = createRequire(import.meta.url).resolve(YUKU_WASM_SPECIFIER);
+			const module = await WebAssembly.compile(await readFile(wasm_path));
+			const core = new parser.Core({
+				wasm: () => {
+					loads++;
+					return module;
+				}
+			});
+			options = { ...PARSE_OPTIONS, core };
 		}
+		assert_engine(parser, options, this.name, () => loads);
 		assert_options_land(parser, options, this.name);
-		assert_core_lands(parser, options, this.name);
 		this._parser = parser;
 		this._options = options;
 		// The option probes above read the raw module's diagnostics; this asks the ROW's
@@ -374,7 +384,7 @@ export class YukuImplementation extends BaseImplementation {
 	}
 
 	format(_source: string, _language: Language): string {
-		throw new Error('yuku ships no formatter');
+		throw new Error('yuku has no formatter row');
 	}
 
 	dispose(): void {

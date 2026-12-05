@@ -212,8 +212,8 @@ export function assert_parser_rejects_invalid(
  * guesses from the file name and reads an import-free `file.ts` as a SCRIPT, so with
  * the goal left unset `var await = 1;` parsed, crediting the row with script-only
  * syntax on every untagged file of the conformance surface. `var await` is legal at
- * Script alone, so it pins the axis. (`import` is no probe: oxc and yuku accept an
- * import declaration at Script, a parser difference rather than a dropped option.)
+ * Script alone, so it pins the axis. (`import` is no probe: oxc accepts an import
+ * declaration at Script, a parser difference rather than a dropped option.)
  *
  * @param tool - the row-facing name
  * @param parse - the row's own call, throwing on a rejection

@@ -318,10 +318,10 @@ const SURFACE_DISCLOSURES: ReadonlyArray<SurfaceDisclosure> = [
 		row: 'yuku-parser',
 		direction: 'excluded',
 		prose:
-			'**Excluded here:** yuku-parser (N-API) — its native binding faults the host process on ' +
-			'this corpus (test262 escaped-identifier fixtures), so it cannot be measured against it. ' +
-			'The WASM binding runs the same engine and carries the row; both are measured on the perf ' +
-			'corpus.\n'
+			'**Excluded here:** yuku-parser (N-API) — its native binding faulted the host process on ' +
+			'this corpus (test262 escaped-identifier fixtures) at yuku 0.19 and has not been ' +
+			're-admitted since. The WASM binding runs the same engine and carries the row; both are ' +
+			'measured on the perf corpus.\n'
 	},
 	// The two `+locations` rows, one entry each because the claim is checked per row:
 	// consumer-cost rows whose parse IS the default row's, so on a coverage surface

@@ -722,9 +722,9 @@ export function alternative_version_parts(versions: AlternativeVersionInfo): str
 	if (versions.oxfmt) parts.push(`oxfmt@${versions.oxfmt}`);
 	parts.push(
 		...binding_pair_version_parts(
-			'yuku-parser',
+			'yuku',
 			versions.yuku_parser,
-			'@yuku-core/wasm',
+			'@yuku-toolchain/wasm',
 			versions.yuku_parser_wasm
 		)
 	);
@@ -839,7 +839,7 @@ const YUKU_NOTE: FairnessNote = {
 		'   so it is span-only like oxc and like tsv’s own rows)'
 	],
 	markdown:
-		'yuku-parser (native and wasm) decodes a binary AST buffer into JS objects — the kind of transfer tsv’s default rows take too (a binary tape and a generated decoder), and full eager materialization like theirs (verified: no lazy accessors survive, and the tree serializes to within 3 bytes of oxc-parser, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built'
+		'yuku-parser (native and wasm) decodes a binary AST buffer into JS objects — the kind of transfer tsv’s default rows take too (a binary tape and a generated decoder), and full eager materialization like theirs (verified: no lazy accessors survive, and the tree serializes to exactly oxc-parser’s length, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built'
 };
 
 const SWC_NOTE: FairnessNote = {

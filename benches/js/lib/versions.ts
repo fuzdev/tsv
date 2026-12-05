@@ -32,14 +32,15 @@ export interface TscVersions {
 }
 
 /**
- * yuku-parser implementation versions. One Zig engine as two cores — the native one
- * `yuku-parser` pins exactly, and `@yuku-core/wasm` — released together upstream, but
- * both are read so a skewed local install shows up in the report instead of hiding.
+ * yuku implementation versions. One Zig engine as two cores — the native addons
+ * `yuku` pins exactly, and the wasm file `@yuku-toolchain/wasm` ships — released
+ * together upstream, but both are read so a skewed local install shows up in the
+ * report instead of hiding.
  */
 export interface YukuVersions {
-	/** The N-API package (`yuku-parser`) */
-	parser: string;
-	/** The WASM core package (`@yuku-core/wasm`) */
+	/** The package the N-API row runs (`yuku`, which pins its platform addons exactly) */
+	yuku: string;
+	/** The WASM core package (`@yuku-toolchain/wasm`) */
 	wasm: string;
 }
 
@@ -288,8 +289,8 @@ export async function load_all_versions(): Promise<AllVersions> {
 			typescript: dep_version(deps, 'typescript')
 		},
 		yuku: {
-			parser: dep_version(deps, 'yuku-parser'),
-			wasm: dep_version(deps, '@yuku-core/wasm')
+			yuku: dep_version(deps, 'yuku'),
+			wasm: dep_version(deps, '@yuku-toolchain/wasm')
 		},
 		biome: {
 			js_api: dep_version(deps, '@biomejs/js-api'),

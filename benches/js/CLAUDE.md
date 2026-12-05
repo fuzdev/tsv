@@ -1278,8 +1278,8 @@ The conformance report's **Excluded here:** / **Added here:** disclosures are au
 CLAIM is checked: `surface_disclosure_lines` (bench_preflight.ts) throws if the table says a row is excluded
 and this surface registers it, or vice versa. The policy itself lives at the `corpus_kind`
 conditions in `lib/implementations.ts`, so the check keeps the published sentence from outliving
-the code — re-enabling yuku's N-API row after an upstream fix fails the run until the disclosure is
-updated.
+the code — re-enabling yuku's N-API row (its fault is fixed upstream; §Known Issues) fails the run
+until the disclosure is updated.
 
 - It asks the task REGISTRY (`get_defined_rows`), not the rows a run measured, and asks it at init:
   a corpus filter can empty a whole group, and grading that as policy drift would fail partial runs
@@ -1874,7 +1874,7 @@ benches/js/
     ├── wire_inject.ts     # The wire:audit's MANUFACTURED inputs: whitespace injected into every
     │                      # Svelte tag/block head (or a lone CR / LS / PS anywhere), each variant
     │                      # graded against the canonical wire relative to its own base
-    ├── yuku.ts            # yuku-parser wrapper, BOTH bindings from one class (parse-only)
+    ├── yuku.ts            # yuku wrapper, BOTH cores from one class (parse-only)
     └── divergence/        # Divergence detection module
         ├── mod.ts         # Main exports
         ├── safety.ts      # Safety check (differential char-frequency vs prettier)
@@ -1963,33 +1963,20 @@ state) shows in the coverage report and skip counts without `--verbose`.
   end-to-end split, `diagnostics/facade_probe.ts --transfer` (per binding: the parse alone,
   the C FFI's JSON export where it has one, the raw tape export, the row) and
   `wasm_json_probe.ts`.
-- **yuku's native core (the `yuku-parser` N-API row) SEGFAULTS on long braced-escape identifiers, so
-  its row is conformance-excluded.** An identifier built from a run of braced unicode
-  escapes faults the host process inside the Zig parse call once the decoded
-  identifier passes ~300 bytes — `parse('var _' + '\u{11A01}'.repeat(75) + ';')`
-  crashes on every run. One escape fewer sits ON the boundary and is no control: the
-  same call in a fresh process throws an ordinary `ParseFailed` on most runs and faults
-  on the rest. Non-braced escapes
-  (`\uXXXX`) and literal non-ASCII identifiers are unaffected at any length, and so
-  is the wasm core at these lengths (the overrun stays inside linear memory; it parses
-  the same inputs cleanly — itself a variant-parity divergence, except the process dies
-  before `check_variant_parity` can report it). Several times longer and the wasm
-  overrun leaves linear memory too: the call throws a `RuntimeError` — catchable, and
-  just past that edge the core parses correctly afterwards, but further out the trap
-  poisons the instance and every later call traps too — which no file in either corpus
-  reaches. test262's
-  `language/identifiers/part-unicode-*-{,class-}escaped.js` are exactly this shape,
-  so the conformance corpus kills the whole run mid-preflight; the perf corpus has no
-  such identifiers. A skip list is not a workaround: **which** files of that family
-  fault is heap-layout dependent (a sweep skipping every observed crasher faulted on another
-  that had survived it), so the screen is neither cacheable nor reproducible. Hence the row — not the files — is dropped on that surface
-  (`get_benchmark_tasks`, keyed on `BenchmarkTaskOptions.corpus_kind`), disclosed in
-  the conformance report's `**Excluded here:**` line — a disclosure whose claim is
-  CHECKED against the registry (§Report files), so re-adding the row without
-  updating the table fails the run. The fault survives at the pinned version
-  (`repeat(75)` faults on every run); on a yuku bump, re-probe rather than assume — run the
-  `repeat(75)` call in a child process a handful of times, and only if it never faults
-  re-add the row and run `npm run bench:conformance`.
+- **yuku's native core (the `yuku-parser` N-API row) SEGFAULTED on long braced-escape identifiers
+  at yuku 0.19, so its row is conformance-excluded.** An identifier built from a run of braced
+  unicode escapes faulted the host process inside the Zig parse call once the decoded identifier
+  passed ~300 bytes — `parse('var _' + '\u{11A01}'.repeat(75) + ';')` crashed on every run, and
+  which files of test262's `language/identifiers/part-unicode-*-{,class-}escaped.js` family
+  faulted was heap-layout dependent, so no skip list could screen them. The row — not the files —
+  is dropped on that surface (`get_benchmark_tasks`, keyed on `BenchmarkTaskOptions.corpus_kind`),
+  disclosed in the conformance report's `**Excluded here:**` line — a disclosure whose claim is
+  CHECKED against the registry (§Report files), so re-adding the row without updating the table
+  fails the run. The pinned release (0.30) no longer reproduces it: the `repeat(75)` call and
+  longer runs parse cleanly in child processes run repeatedly, as do that test262 family and the
+  whole harvested test262 and tsc corpus lists on the native core. Re-admitting the row is the
+  open step: drop the `corpus_kind` condition and the disclosure together, then run
+  `npm run bench:conformance`. On a later yuku bump, re-probe in a child process rather than assume.
 - **The oxc WASI binding's `errors` getter is CONSUME-ONCE.** On
   `@oxc-parser/binding-wasm32-wasi`, the first access to `result.errors` returns the
   real error array; every later access returns `[]` (the native `oxc-parser` package

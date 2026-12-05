@@ -615,12 +615,13 @@ Things the published numbers measure that aren't quite what they look like.
   that are measured, not inferred**: on a real TS file the forced tree is plain
   objects with **zero accessor properties** anywhere — so nothing stays lazy behind
   `.program`, and a deep walk afterwards adds no measurable time (a lazily-decoded
-  tree would pay exactly there) — and `JSON.stringify` of it matches oxc's length to
-  within a few characters. Its JS API carries two traps `lib/yuku.ts`
+  tree would pay exactly there) — and `JSON.stringify` of it matches oxc's length
+  exactly. Its JS API carries two traps `lib/yuku.ts`
   `parse_yuku` defuses, reached by BOTH rows since one `YukuImplementation` drives
   both cores:
-  - **`parse()` is LAZY.** It returns memoized getters over the binary buffer the
-    Zig side produced; the JS AST decodes only when `.program` is read. Forcing it
+  - **`parse()` is LAZY.** It runs the Zig parse and returns a `SourceFile` whose
+    memoized getters decode the binary buffer it produced; the JS AST decodes only
+    when `.program` is read. Forcing it
     is a large share of the row's time in the harness path, on both cores — an
     unforced row would publish that much more throughput for a tree nobody built, and
     wouldn't be measuring the deliverable `oxc-parser` and `tsv` produce. The
@@ -656,9 +657,9 @@ Things the published numbers measure that aren't quite what they look like.
   'script'` — only the second can catch an upstream rename.
 
   **One disclosed parser difference the goal probe turned up:** yuku's `script`
-  goal is *permissive* about module syntax — `import`, `export`, and `import.meta`
-  all parse cleanly at `sourceType: 'script'`, where tsv and acorn make them syntax
-  errors. The goal lands correctly on the axis the harness threads it for (`await`
+  goal is *permissive* about part of module syntax — `import` and `export`
+  declarations are rejected at `sourceType: 'script'`, but `import.meta` parses
+  cleanly there, where tsv and acorn make it a syntax error. The goal lands correctly on the axis the harness threads it for (`await`
   is an ordinary identifier at `script`, reserved at `module`), and a script-goal
   positive carries no module syntax by definition — so this moves no published
   number. It does mean a yuku script-goal *accept* is a weaker claim than a tsv
@@ -788,12 +789,14 @@ prettier. Load-bearing on two axes:
   `getConfigDiagnostics()` is non-empty — else a renamed key would silently leave an
   option at its default and skew the row — and, since a recognized key is not a
   landed value, it also runs the shared behavioral probe.
-- **yuku-parser (NAPI) / yuku-parser on @yuku-core/wasm (WASM)** — a JS/TS parser
-  written in Zig; **TypeScript, JS only** — no Svelte, no CSS, no formatter, so it
-  contributes two rows to `parse/typescript` and nothing else. One JS package over
-  two cores: `yuku-parser` holds `parse` and the tree decoder and loads its native
-  core by default; the wasm row hands the same `parse` the core from
-  `@yuku-core/wasm`. Its default AST is span-only and padded exactly like oxc's (`decorators: []` /
+- **yuku (NAPI) / yuku on @yuku-toolchain/wasm (WASM)** — the `yuku-parser` and
+  `yuku-parser-wasm` rows, named for the package they were first published under: a
+  JS/TS parser written in Zig; **TypeScript, JS only** — no Svelte, no CSS, no
+  formatter row, so it contributes two rows to `parse/typescript` and nothing else.
+  One JS package over two cores: `yuku` holds `parse` and the tree decoder, and its
+  default core loads the native addon (`@yuku-toolchain/<os>-<arch>`), falling back
+  to a wasm copy it inlines when none loads; the wasm row hands the same `parse` a
+  `Core` built from `@yuku-toolchain/wasm`'s `yuku.wasm`, with no addons. Its default AST is span-only and padded exactly like oxc's (`decorators: []` /
   `typeAnnotation: null` / `optional: false`, no per-node `loc`). That payload match,
   and the two JS-API traps `lib/yuku.ts` must defuse — `parse()` is **lazy**, the
   parser is **error-tolerant** — are in [Fairness caveats](#fairness-caveats). **One
@@ -801,16 +804,18 @@ prettier. Load-bearing on two axes:
   selecting the core): the module, options and decoder are one object either way,
   so a wrapper per core would be a copy free to drift, which is exactly how the oxc
   WASI row broke. That's the difference from `oxc.ts`/`oxc_wasm.ts`, whose two
-  packages genuinely differ. A third trap is the `core` option itself — an unknown
-  key is ignored silently, so the wrapper asserts at init that a parse handed the
-  wasm core calls it; otherwise the wasm row could time the native engine. Both
-  cores are yuku's shared engine and carry its analyzer too, so their binary-size
-  rows are not parse-only builds. Unlike oxc's wasi binding the wasm package
+  packages genuinely differ. A third trap is which engine a row runs: the default
+  core's wasm fallback is silent, and so is an unknown `core` key, so the wrapper
+  asserts at init that the native row's core loaded the addon and that a parse
+  handed the wasm row's core loaded the wasm module; otherwise either row could time
+  the other engine under its label. Both cores are yuku's whole engine and carry its
+  analyzer and printer too, so their binary-size rows are not parse-only builds. Unlike oxc's wasi binding the wasm package
   declares no `cpu`/`os`, so it installs as an ordinary dep everywhere and needs no
-  force-fetch. The **N-API row is excluded from the conformance surface** — its
-  native core faults the host process on that corpus's escaped-identifier
-  fixtures (../benches/js/CLAUDE.md §Known Issues); the wasm row carries the engine
-  there, and both rows run on perf.
+  force-fetch. The **N-API row is excluded from the conformance surface** — at yuku
+  0.19 its native core faulted the host process on that corpus's escaped-identifier
+  fixtures; the pinned release no longer does, and re-admitting the row is pending
+  (../benches/js/CLAUDE.md §Known Issues). The wasm row carries the engine there,
+  and both rows run on perf.
 - **rsvelte-fmt (native binary)** — the other Rust-native Svelte formatter;
   **Svelte only**, and **coverage-only**. See below.
 - **rsvelte parse (N-API)** — rsvelte's Svelte **parser**, and the **only
@@ -831,7 +836,7 @@ prettier. Load-bearing on two axes:
   `TSUnknownKeyword` appearing where the oracle has a concrete type), where tsv is
   byte-exact by `corpus:compare:parse`'s deep diff. It parses the whole
   conformance Svelte corpus without a host fault — worth stating because a native
-  addon on that corpus is exactly where yuku's N-API binding segfaults.
+  addon on that corpus is exactly where yuku's N-API binding segfaulted at 0.19.
   ⚠ `rsvelte-parse-skip-expr-loc` is named for the **option it passes**, not for
   tsv's span-only wire, because the reductions differ: tsv's wire carries no per-node
   `loc` at all, `skipExpressionLoc` drops `loc` from every JS node but keeps
@@ -1121,14 +1126,16 @@ row's size is its binary alone.
   size-compares against the format-only tsv builds.
 - **oxc-parser**: N-API binding + WASM (`binding-wasm32-wasi`).
 - **oxfmt**: N-API binding (no WASM variant).
-- **yuku-parser**: N-API binding + WASM, parse-only in scope (no formatter) — pair
+- **yuku** (`yuku-parser` rows): N-API addon + WASM, parse-only in scope (no formatter row) — pair
   each against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against
   a bundle carrying the printers it would size a scope difference and read as an
   engine one. As for `oxc-parser` and `dprint`, that pairing is the reader's to
   make: the emitted `vs tsv` ratio anchors every row on the full build. ⚠ Neither
-  artifact is a parse-only *build*: both are yuku's shared core, which also carries
-  the analyzer its sibling packages run on, so even that pairing leaves a wider
-  scope on yuku's side.
+  artifact is a parse-only *build*: both are yuku's whole core, which also carries
+  its analyzer and printer, so even that pairing leaves a wider scope on yuku's side.
+  Each row's JS (`js_bytes`) is `yuku`'s bundle without its inlined base64 copy of the
+  wasm core — the fallback a host with the addon never instantiates, and on the wasm
+  row the same core its binary row counts as a file.
 - **malva**: WASM (`dprint-plugin-malva`'s `plugin.wasm` — the package ships only
   `*.wasm`, with no JS entry and so no `getPath()` helper like `@dprint/typescript`
   has). CSS-only scope, and tsv has no CSS-only build, so pair it against

@@ -121,9 +121,9 @@ export interface ImplementationSet {
 	oxc_raw: OxcRawImplementation | undefined;
 	/** tsc (the TypeScript compiler's own parser) - parse only; undefined if not available */
 	tsc: TscImplementation | undefined;
-	/** yuku-parser (N-API) - parse only; undefined if not available */
+	/** yuku (N-API) - parse only; undefined if not available */
 	yuku: YukuImplementation | undefined;
-	/** yuku-parser (WASM) - parse only; undefined if not available */
+	/** yuku (WASM) - parse only; undefined if not available */
 	yuku_wasm: YukuImplementation | undefined;
 	/** Biome implementation (via WASM) - undefined if not available */
 	biome: BiomeImplementation | undefined;
@@ -643,8 +643,8 @@ export interface BenchmarkTaskOptions {
 	/**
 	 * Which corpus/surface this run measures (default `perf`). Two tasks read it,
 	 * in opposite directions: the `yuku-parser` N-API row is DROPPED on the
-	 * `conformance` surface (that corpus carries inputs its native binding cannot
-	 * survive — CLAUDE.md §Known Issues), and the `tsc` row is added ONLY there (a
+	 * `conformance` surface (that corpus carried inputs its native binding did not
+	 * survive at yuku 0.19 — CLAUDE.md §Known Issues), and the `tsc` row is added ONLY there (a
 	 * verdict row, not a speed row). Both registration sites carry the reasoning.
 	 */
 	corpus_kind?: 'perf' | 'conformance';
@@ -869,18 +869,20 @@ export function get_benchmark_tasks(
 			(source, _language, goal) => impls.tsc!.parse(source, language, goal)
 		);
 
-		// yuku-parser, N-API and WASM (TypeScript/JS only) — a Zig parser whose
+		// yuku, N-API and WASM (TypeScript/JS only) — a Zig parser whose
 		// default AST is span-only and padded exactly like oxc's, so both rows are
 		// payload-matched to the oxc pair and to tsv's default parse rows. The wrapper
 		// forces yuku's LAZY materialization and reads its diagnostics — without
 		// either, the row would report an unearned throughput at a fabricated 100%
 		// coverage. See lib/yuku.ts + docs/benchmarks.md §Fairness caveats.
 		//
-		// ⚠ The N-API row is CONFORMANCE-EXCLUDED: yuku's native binding SEGFAULTS
-		// the host process on that corpus's escaped-identifier test262 fixtures, so
-		// keeping it there would kill every run rather than score a rejection. The
-		// WASM binding is memory-safe and carries the engine on that surface. Both
-		// rows stay on the perf corpus, which contains no such input. See lib/yuku.ts.
+		// ⚠ The N-API row is CONFORMANCE-EXCLUDED: yuku 0.19's native binding
+		// SEGFAULTED the host process on that corpus's escaped-identifier test262
+		// fixtures, which killed every run rather than scoring a rejection. The pinned
+		// release no longer faults there (CLAUDE.md §Known Issues), but re-admitting
+		// the row moves the published surface, so it waits on a deliberate change and a
+		// `bench:conformance` rerun. The WASM binding carries the engine on that surface;
+		// both rows run on the perf corpus. See lib/yuku.ts.
 		add(
 			'yuku',
 			impls.yuku?.supports_parse_language(language) && options.corpus_kind !== 'conformance',
@@ -1165,7 +1167,7 @@ export function get_alternative_versions(
 		// reports the binding it actually loads.
 		oxc_parser_wasm: impls.oxc_wasm?.versions.binding,
 		oxfmt: impls.oxc?.versions.oxfmt,
-		// One engine as two cores (`yuku-parser`'s native one, `@yuku-core/wasm`),
+		// One engine as two cores (`yuku`'s native addon, `@yuku-toolchain/wasm`),
 		// released together upstream — reported separately so a skewed local install
 		// is visible rather than implied.
 		yuku_parser: impls.yuku?.version,

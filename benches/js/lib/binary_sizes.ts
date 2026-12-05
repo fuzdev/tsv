@@ -195,12 +195,18 @@ const JS_BUNDLES: Record<string, JsBundle> = {
 		]
 	},
 	[LABELS.oxc_parser_wasm]: { entry: 'js_oxc_parser_wasm', external: BINARY_EXTERNALS },
+	// `#wasm` is yuku's wasm core inlined as base64 — the fallback a host with the addon
+	// never instantiates, and on the wasm row the same core its binary row counts as a file
+	// (the row loads `@yuku-toolchain/wasm`'s `yuku.wasm`, never the inlined copy).
 	[LABELS.yuku_parser_napi]: {
 		entry: 'js_yuku_parser',
 		platform: 'deno',
-		external: BINARY_EXTERNALS
+		external: [...BINARY_EXTERNALS, '#wasm']
 	},
-	[LABELS.yuku_parser_wasm]: { entry: 'js_yuku_parser_wasm', external: BINARY_EXTERNALS },
+	[LABELS.yuku_parser_wasm]: {
+		entry: 'js_yuku_parser_wasm',
+		external: [...BINARY_EXTERNALS, '#wasm']
+	},
 	[LABELS.rsvelte_parse_napi]: {
 		entry: 'js_rsvelte_parse',
 		platform: 'deno',
@@ -480,19 +486,19 @@ export async function collect_binary_sizes(
 		);
 	}
 
-	// yuku-parser — parse-only in both bindings, and yuku ships no formatter, so the
+	// yuku — parse-only in both rows (yuku's printer is no formatter row), so the
 	// row a reader should pair each against is the parse-only tsv build (`tsv parse
 	// (ffi)` / `tsv-parse-wasm`); against a bundle carrying the printers it would
 	// size a scope difference and read as an engine one. The emitted `vs tsv` ratio
 	// does NOT make that pairing — every row anchors on the full build (see
 	// `build_display_entries`), so the parse-only rows are listed for the reader to
 	// pair up, same as for `oxc-parser` and `dprint`. ⚠ Neither artifact is a
-	// parse-only build either: both are yuku's shared CORE (the addon under
-	// `@yuku-core/binding-<triple>`, the module in `@yuku-core/wasm`), which also
-	// carries the analyzer its sibling packages run on, so a reader pairing them with
-	// the parse-only tsv rows is still comparing a wider scope on yuku's side. The
-	// wasm package is a plain dep on every host (no `cpu: wasm32` metadata), so unlike
-	// oxc's wasi binding it needs no force-fetch to be present.
+	// parse-only build either: both are yuku's whole CORE (the addon in
+	// `@yuku-toolchain/<os>-<arch>`, the module in `@yuku-toolchain/wasm`), which also
+	// carries its analyzer and printer, so a reader pairing them with the parse-only
+	// tsv rows is still comparing a wider scope on yuku's side. The wasm package is a
+	// plain dep on every host (no `cpu: wasm32` metadata), so unlike oxc's wasi binding
+	// it needs no force-fetch to be present.
 	// Either core present means the engine ran — one pair of size rows covers both.
 	if (impls.yuku || impls.yuku_wasm) {
 		const { os: npm_os, arch: npm_arch } = get_npm_platform();
@@ -501,7 +507,7 @@ export async function collect_binary_sizes(
 			staged,
 			LABELS.yuku_parser_napi,
 			'native',
-			napi_binding_dirs(node_modules, '@yuku-core/binding', npm_os, npm_arch),
+			[`${node_modules}/@yuku-toolchain/${npm_os}-${npm_arch}`],
 			'.node'
 		);
 
@@ -509,7 +515,7 @@ export async function collect_binary_sizes(
 			staged,
 			LABELS.yuku_parser_wasm,
 			'wasm',
-			[`${node_modules}/@yuku-core/wasm`],
+			[`${node_modules}/@yuku-toolchain/wasm`],
 			'.wasm'
 		);
 	}

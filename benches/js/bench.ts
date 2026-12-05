@@ -8,7 +8,7 @@
  * - Canonical: prettier + svelte/compiler (JS baseline)
  * - Native: tsv via FFI (Rust, maximum performance)
  * - WASM: tsv compiled to WASM (portable, near-native)
- * - Alternatives: oxc-parser, oxfmt, biome-wasm, dprint-wasm, yuku-parser (for comparison)
+ * - Alternatives: oxc-parser, oxfmt, biome-wasm, dprint-wasm, yuku (for comparison)
  *
  * Run with: deno task bench:deno:run (Deno), npm run bench:node:run (Node) or
  * npm run bench:bun:run (Bun). The same scripts run under all three — each detects
