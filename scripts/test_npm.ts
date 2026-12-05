@@ -49,6 +49,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { Worker } from 'node:worker_threads';
 
 import { crash_text, is_tsv_crash } from '../benches/js/lib/divergence/panic_errors.ts';
+import { literal_values_replacer } from '../benches/js/lib/js_values.ts';
 import { facade_files } from './npm_facade.ts';
 import { THIRD_PARTY_NOTICE } from './npm_metadata.ts';
 import { assert_staged_fresh, wasm_package_checks } from './check_staged_freshness.ts';
@@ -759,6 +760,28 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 		);
 	});
 
+	it("parse: regex and BigInt literals carry acorn's values", { skip: !has_parse }, () => {
+		// acorn's in-memory values, which the JSON wire spells `{}` and digits: a `RegExp` of the
+		// pattern and flags and a `bigint`, in the default parse, `{locations: true}` and a
+		// Svelte `<script>` alike
+		const values = (program: any): unknown[] =>
+			program.body.map((statement: any) => statement.expression.right.value);
+		const source = 'r = /a(b)/gu; b = 0x1_0n;';
+		for (const options of [{}, { locations: true }]) {
+			const [regex, big] = values(ok_ast(parse_entry.parse_typescript(source, options)));
+			assert.equal(Object.prototype.toString.call(regex), '[object RegExp]');
+			assert.equal((regex as RegExp).source, 'a(b)');
+			assert.equal((regex as RegExp).flags, 'gu');
+			assert.ok((regex as RegExp).test('xaby'));
+			assert.equal(big, 16n);
+			const [svelte_regex, svelte_big] = values(
+				ok_ast(parse_entry.parse_svelte(`<script>${source}</script>`, options)).instance.content
+			);
+			assert.equal(String(svelte_regex), '/a(b)/gu');
+			assert.equal(svelte_big, 16n);
+		}
+	});
+
 	it('parse options: sourceType switches the TypeScript parse goal', { skip: !has_parse }, () => {
 		const program = ok_ast(
 			parse_entry.parse_typescript('var await = 1;', { sourceType: 'script' })
@@ -1080,8 +1103,10 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 			}
 			return out;
 		};
+		// a regex or BigInt literal's value (acorn's `RegExp` / `bigint`) spelled as its literal,
+		// so the two trees' values compare rather than throw in `JSON.stringify`
 		const without_locations = (key: string, value: unknown): unknown =>
-			key === 'loc' || key === 'name_loc' ? undefined : value;
+			key === 'loc' || key === 'name_loc' ? undefined : literal_values_replacer(key, value);
 
 		const findings: Array<string> = [];
 		const graded = { svelte: 0, typescript: 0, css: 0 };
@@ -1109,7 +1134,10 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 			const located = parse(language, source, { ...options, locations: true });
 			graded[language]++;
 			const rel = file.slice(repo_root.length + 1);
-			if (JSON.stringify(located, without_locations) !== JSON.stringify(span_only)) {
+			if (
+				JSON.stringify(located, without_locations) !==
+				JSON.stringify(span_only, literal_values_replacer)
+			) {
 				findings.push(`${rel}: the default parse is not the located one minus loc/name_loc`);
 			}
 			// the per-node entry point, asked before `reconstruct` mutates the same tree
@@ -2310,6 +2338,26 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 			);
 			assert.equal(loc_key_order(JSON.parse(located.stdout)), null);
 		}
+		// a regex and a BigInt literal print as the native wire spells them (`{}` and digits),
+		// not as the tree's `RegExp` and `bigint`, which `JSON.stringify` cannot write
+		const literals = run_cli(['parse', '--content', 'r = /a/g; b = 1_0n;', '--parser', 'ts']);
+		assert.equal(literals.status, 0, literals.stderr);
+		assert.match(
+			literals.stdout,
+			/"value":\{\},"raw":"\/a\/g","regex":\{"pattern":"a","flags":"g"\}/
+		);
+		assert.match(literals.stdout, /"value":"10","raw":"1_0n","bigint":"10"/);
+		const pretty_literals = run_cli([
+			'parse',
+			'--pretty',
+			'--locations',
+			'--content',
+			'b = 1_0n;',
+			'--parser',
+			'ts'
+		]);
+		assert.equal(pretty_literals.status, 0, pretty_literals.stderr);
+		assert.match(pretty_literals.stdout, /"value": "10",/);
 		// --pretty --locations: the same tree, tab-indented
 		const pretty = run_cli([
 			'parse',

@@ -6,7 +6,8 @@
  * operation, every export by name (`FFI_OPS`) — `parse` (`tsv_parse_<lang>`'s span-only wire,
  * the JSON string the C FFI alone emits), `tape` (the package's default parse, the bench
  * row's: `tsv_parse_tape_<lang>`'s tape decoded through the facade, hashed as
- * `JSON.stringify` writes the tree), `parse_internal` (the parse that hands JS nothing) and
+ * `JSON.stringify` writes the tree, its regex and BigInt literal values spelled as the JSON wire
+ * spells them — `json_wire_replacer`), `parse_internal` (the parse that hands JS nothing) and
  * `format` — recorded as a sha256 of its output, or its failure. `pgo.ts train` runs it over the
  * instrumented library (`--require-ok`: every call must succeed, or the input did not
  * train), and `pgo.ts byteid-ffi` over the plain and the profile-guided library, whose
@@ -27,6 +28,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { NativeImplementation } from '../../benches/js/lib/ffi.ts';
+import { json_wire_replacer } from '../../benches/js/lib/js_values.ts';
 import { FFI_OPS, type FfiOp, parse_language } from './layout.ts';
 
 /** One answer: a file's operation, its output's hash or its failure. */
@@ -76,7 +78,7 @@ const call = (op: FfiOp, path: string, source: string): Omit<FfiRecord, 'path' |
 			op === 'parse'
 				? (binding.engine.parse_json![language](source) as string)
 				: op === 'tape'
-					? JSON.stringify(binding.parse(source, language))
+					? JSON.stringify(binding.parse(source, language), json_wire_replacer)
 					: op === 'format'
 						? binding.format(source, language)
 						: (binding.parse_internal(source, language), '');

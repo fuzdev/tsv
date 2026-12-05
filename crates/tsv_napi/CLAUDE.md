@@ -140,8 +140,8 @@ in from `crates/tsv_wasm/npm/`), so there is one options reader for both, and
 `scripts/test_napi_npm.ts` asserts the strings. `parse_<lang>` (from `@fuzdev/tsv/parse`) returns `{ok: true, ast}`, the span-only object
 decoded from the addon's `parse_tape_<lang>` (`tape_engine.js`, the tape route
 [../tsv_wasm/CLAUDE.md](../tsv_wasm/CLAUDE.md) §The npm Facade describes — the words copied
-into a buffer the JS engine owns) — the tree `JSON.parse` makes of the wire, whose
-`JSON.stringify` is the wire — (`{locations: true}` decodes the same tape with `loc` in the
+into a buffer the JS engine owns) — the tree `JSON.parse` makes of the wire, but for a regex or
+BigInt literal's `value`, acorn's `RegExp` / `bigint` where JSON holds `{}` / digits — (`{locations: true}` decodes the same tape with `loc` in the
 native `--locations` wire's key order); a failure is
 `{ok: false, error}`. No export emits the JSON wire itself. The root `index.js`
 imports the format, strip and imports facade files and `parse.js` the parse half, each of

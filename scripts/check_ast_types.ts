@@ -38,7 +38,10 @@
  * fail it on keys that are no difference.
  *
  * Arms A and C share one generated file and one `tsc` invocation (`tsconfig.ast_types.json`:
- * strict, no ambient types, the file and the `.d.ts` it imports alone).
+ * strict, no ambient types, the file and the `.d.ts` it imports alone). Both embed a JSON wire
+ * as the npm tree it decodes to (`npm_tree_literal`), since that tree is what the `.d.ts`
+ * types: identical but for a regex or BigInt literal's `value`, acorn's `RegExp` / `bigint`
+ * where the wire spells `{}` / digits.
  *
  * ⚠️ **Arm B is a NAME check, not a reachability check.** It reads a discriminant where the
  * walk meets it, keyed apart in the CSS tree (`css:Block` is not the JS comment `Block`), but
@@ -57,6 +60,7 @@
 import type { FsDir, FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 
+import { acorn_literal_value } from '../benches/js/lib/js_values.ts';
 import { normalize_oracle_dialect } from '../benches/js/lib/oracle_dialect.ts';
 import { AST_SCHEMA_PATH, type AstSchema, is_alias, parse_ast_schema } from './ast_schema.ts';
 
@@ -129,6 +133,15 @@ const samples: Sample[] = [
 		source: 'with (a) b;',
 		parser: 'typescript',
 		source_type: 'script',
+		type: 'Program'
+	},
+	{
+		// The two literal values the npm tree holds where the wire cannot: a regex literal's
+		// `RegExp | null` (acorn's, `null` where the host refuses it) and a BigInt literal's
+		// `bigint`, embedded as `npm_tree_literal` writes them.
+		name: 'ts_regex_and_bigint_literals',
+		source: 'const r = /a(b)/gu, b = 0x1_0n, n = -1n;',
+		parser: 'typescript',
 		type: 'Program'
 	},
 	{
@@ -290,6 +303,32 @@ export const AST_TYPES_TSV_BIN = 'target/corpus/tsv';
 /** The `tsc` project over the generated file. */
 export const AST_TYPES_TSCONFIG = 'tsconfig.ast_types.json';
 
+/**
+ * A JSON wire's tree as TS source for the npm tree it decodes to, which the `.d.ts` types: the
+ * same text but the two literal values JSON cannot hold, written as acorn's
+ * (`benches/js/lib/js_values.ts`) — a regex literal's `value` as `new RegExp(…)` (or `null`,
+ * where this host refuses the pattern), a BigInt literal's as `BigInt(…)` — so the arms type
+ * what a consumer of `parse_<lang>` holds, not the wire's `{}` and digits.
+ */
+export function npm_tree_literal(wire: unknown): string {
+	const values: string[] = [];
+	const text = JSON.stringify(wire, function (this: unknown, key: string, value: unknown) {
+		if (key !== 'value' || typeof this !== 'object' || this === null) return value;
+		const acorn = acorn_literal_value(this);
+		if (acorn === undefined) return value;
+		const node = this as { regex?: { pattern: string; flags: string } };
+		values.push(
+			acorn.value === null
+				? 'null'
+				: typeof acorn.value === 'bigint'
+					? `BigInt(${JSON.stringify(String(acorn.value))})`
+					: `new RegExp(${JSON.stringify(node.regex!.pattern)}, ${JSON.stringify(node.regex!.flags)})`
+		);
+		return `\u0000js_value:${values.length - 1}`;
+	});
+	return text.replace(/"\\u0000js_value:(\d+)"/g, (_, n: string) => values[Number(n)]!);
+}
+
 async function parse(deps: CheckAstTypesDeps, sample: Sample): Promise<string> {
 	const result = await deps.tsv.out(
 		[
@@ -308,7 +347,7 @@ async function parse(deps: CheckAstTypesDeps, sample: Sample): Promise<string> {
 	if (result.kind !== 'exited' || result.code !== 0 || result.truncated) {
 		throw new Error(`tsv parse failed for ${sample.name}:\n${result.stderr}`);
 	}
-	return result.stdout.trim();
+	return npm_tree_literal(JSON.parse(result.stdout));
 }
 
 //
@@ -643,7 +682,7 @@ export async function run_check_ast_types(deps: CheckAstTypesDeps): Promise<numb
 	for (const [i, w] of selected.entries()) {
 		// Re-serialize compactly: the committed files are tab-indented, which is ~2x the bytes for
 		// `tsc` to tokenize and buys nothing here.
-		const compact = JSON.stringify(
+		const compact = npm_tree_literal(
 			normalize_oracle_dialect(JSON.parse(await deps.checkout.read_text(w.path)))
 		);
 		body.push(`// ${w.path}\nconst _cover_${i}: ${w.root} = ${compact};\n`);

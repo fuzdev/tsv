@@ -181,7 +181,8 @@ let js = tsv_ts::strip("let x: number = 1;")?.code; // "let x         = 1;"
 // the modules a source requests: one record each, in source order
 let imports = tsv_ts::parse_imports("import type {T} from './t';")?; // 1 record, type-only
 
-// parse to the wire JSON AST: `JSON.stringify` of the tree the npm packages' `parse_*` return
+// parse to the wire JSON AST: the tree the npm packages' `parse_*` return, stringified
+// (a regex literal's value spelled `{}`, a BigInt literal's its digits)
 let json = tsv_ts::parse_to_json("const x = 1;")?;
 ```
 
@@ -210,7 +211,7 @@ without `parse_to_json*`.
 | `parse_imports_typescript(src, {sourceType})`          | `tsv_ts::parse_imports` / `parse_imports_with_goal`                        |
 | `parse_imports_svelte(src)`                            | `tsv_svelte::parse_imports`                                                |
 | -                                                      | `tsv_ts::strip_and_parse_imports`: the strip and the records from one parse |
-| `JSON.stringify(parse_typescript(src, {sourceType}).ast)` | `tsv_ts::parse_to_json` / `parse_to_json_with` with `JsonOptions::goal`    |
+| `parse_typescript(src, {sourceType}).ast`, stringified    | `tsv_ts::parse_to_json` / `parse_to_json_with` with `JsonOptions::goal`    |
 | `parse_typescript(src, {sourceType})` (an object)      | - (`parse_to_json` and a JSON reader)                                      |
 | `parse_*(src, {locations: true})`, `reconstruct_locations` | `JsonOptions::new().locations(true)` (`locations` feature)                 |
 | `{ok: false, error}`                                   | `Err(Error)` (strip: `Err(StripError)`)                                    |
@@ -247,7 +248,8 @@ tsv's goal is to be an optimal, focused toolchain for TypeScript/JS, CSS, and Sv
     the key order is tsv's own, one per node type
     ([§Key Order](docs/conformance_svelte.md#key-order)), and tsv has its own internal optimal AST
   - the npm parsers read a compact binary form of that AST (the tape, generated from one
-    schema table) and decode it straight to plain objects, the same tree `JSON.parse` makes;
+    schema table) and decode it straight to plain objects, the same tree `JSON.parse` makes
+    but for acorn's in-memory regex and BigInt literal values, which JSON cannot hold;
     the CLI and the Rust crates emit the JSON, and the C FFI offers both
   - the AST is span-only by default (`start`/`end` offsets, like acorn's `locations: false`);
     `{locations: true}` adds `loc` — acorn's exactly for TypeScript, and for Svelte

@@ -15,7 +15,8 @@
  * layer only — so a bug in our own divergence reasoning surfaces as an undocumented group
  * instead of being silently absorbed. The canonical AST is serialized exactly like the fixture
  * sidecar serializes it (JSON round-trip with BigInt → string), so fixture and
- * corpus semantics match. tsv has two wires and each arm grades one. The span-only
+ * corpus semantics match; the span-only arm's tree, the npm parse's, holds acorn's `RegExp` /
+ * `bigint` in those two places, graded against acorn's own (`ours_form: 'npm'`). tsv has two wires and each arm grades one. The span-only
  * arm diffs the shipped wire — the N-API addon's, which every binding shares (each language
  * crate's `convert_ast_json_*`) — against that same oracle output with every `loc` /
  * `name_loc` removed: the wire's own contract (it omits exactly those keys), not a
@@ -76,7 +77,11 @@ import { first_line } from './lib/error_text.ts';
 import { fixture_document } from './lib/fixture_documents.ts';
 import { corpus_missing_entries } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
-import { first_difference, loc_definition_violation } from './lib/loc_cross_grade.ts';
+import {
+	first_difference,
+	loc_definition_violation,
+	tree_wire_difference
+} from './lib/loc_cross_grade.ts';
 import { LocWireClient } from './lib/loc_wire_client.ts';
 import { LOC_ROWS, type LocRow } from './lib/loc_tolerance.ts';
 import {
@@ -898,7 +903,8 @@ export async function run_corpus_compare_parse(
 		try {
 			canonical_raw = canonical.parse(file.content, lang, goal);
 			// Serialize exactly like the fixture sidecar does (BigInt → string;
-			// RegExp values collapse to {}), so corpus and fixture semantics match.
+			// RegExp values collapse to {}), so corpus and fixture semantics match — the span
+			// arm grades ours' acorn values against these (`ours_form: 'npm'`).
 			canonical_ast = JSON.parse(JSON.stringify(canonical_raw, bigint_replacer));
 		} catch (e) {
 			canonical_error = first_line(e);
@@ -928,14 +934,15 @@ export async function run_corpus_compare_parse(
 			// still ARE its committed pins — the moment either moves, every difference grades.
 			declared_divergence =
 				fixture?.declared != null &&
-				first_difference(ours_span, fixture.declared.ours) === null &&
+				tree_wire_difference(ours_span, fixture.declared.ours) === null &&
 				first_difference(canonical_span, fixture.declared.svelte) === null;
 			if (declared_divergence) declared_divergences++;
 			const span = diff_asts(ours_span, canonical_span, {
 				source: file.content,
 				canonical_root: canonical_span,
 				language: lang,
-				declared_divergence
+				declared_divergence,
+				ours_form: 'npm'
 			});
 			span_arm.record(lang, arm_file, span);
 		}
@@ -946,7 +953,7 @@ export async function run_corpus_compare_parse(
 		// tolerated. The reconstruction runs on a clone, so the span arm's stored samples
 		// above keep the span-only wire they graded.
 		if (tsv_error === null && span_error === null) {
-			const violation = loc_definition_violation(ours, ours_span, file.content, lang);
+			const violation = loc_definition_violation(ours, ours_span, file.content, lang, 'npm');
 			loc_books.checked[lang]++;
 			if (violation !== null) {
 				loc_books.violations.push({ path: file.path, language: lang, difference: violation });

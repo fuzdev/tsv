@@ -180,7 +180,12 @@
 							"kind": ["string", "number", "boolean"],
 							"ts": "string | number | boolean | bigint | null",
 							"nullable": true,
-							"string": "cooked"
+							"string": "cooked",
+							"js_value": "bigint",
+							"doc": [
+								"On a BigInt literal, a `bigint`, as acorn builds it; the JSON wire, which cannot",
+								"carry one, spells its decimal digits (`bigint`'s)."
+							]
 						},
 						{"key": "raw", "kind": "string", "ts": "string", "string": "own"},
 						{
@@ -1247,10 +1252,11 @@
 						{
 							"key": "value",
 							"kind": "data",
-							"ts": "Record<string, never>",
+							"ts": "RegExp | null",
+							"js_value": "regexp",
 							"doc": [
-								"An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the",
-								"pattern and flags are `regex`'s."
+								"A `RegExp` of `regex`'s pattern and flags, or `null` where the host cannot construct",
+								"one, as acorn builds it; the JSON wire, which cannot carry one, spells `{}`."
 							]
 						},
 						{"key": "raw", "kind": "string", "ts": "string", "string": "own"},

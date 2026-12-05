@@ -7,7 +7,7 @@ import { assert, onTestFinished, test } from 'vitest';
 
 import { decode_tape, decode_tape_iterative } from '../crates/tsv_wasm/npm/tape_decode.js';
 import { parse_ast_schema } from './ast_schema.ts';
-import { wire_difference } from './check_tape.ts';
+import { decoded_difference, wire_difference } from './check_tape.ts';
 import { encode_tape } from './tape_encode.ts';
 import {
 	build_tape_schema,
@@ -44,10 +44,10 @@ const body = (bytes: Uint8Array): number[] => {
 /** Encodes, then holds every decoder to the tree; returns the encode. */
 function round_trip(tree: unknown, source: string): ReturnType<typeof encode_tape> {
 	const encoded = encode_tape(tree, source, schema);
-	assert.strictEqual(wire_difference(decode_tape(encoded.bytes, source), tree), null);
-	assert.strictEqual(wire_difference(decode_tape_iterative(encoded.bytes, source), tree), null);
+	assert.strictEqual(decoded_difference(decode_tape(encoded.bytes, source), tree), null);
+	assert.strictEqual(decoded_difference(decode_tape_iterative(encoded.bytes, source), tree), null);
 	const generic = encode_tape(tree, source, schema, { no_fast_shapes: true });
-	assert.strictEqual(wire_difference(decode_tape(generic.bytes, source), tree), null);
+	assert.strictEqual(decoded_difference(decode_tape(generic.bytes, source), tree), null);
 	return encoded;
 }
 
@@ -201,6 +201,102 @@ test('a mask outside the shape list writes the entry-generic record', () => {
 		trailingComments: []
 	});
 	assert.strictEqual(round_trip(tree, source).stats.generic, 1);
+});
+
+test("regex and BigInt literals decode to acorn's values on every path, the wire's on none", () => {
+	// a regex this host constructs, one it refuses (acorn's `null`), and a BigInt: the wire holds
+	// `{}` and the digits, the decoded tree acorn's `RegExp`, `null` and `bigint`
+	const source = '/a(b)/gu;/(/;0x1_0n;0x1_0n';
+	const literals = [
+		{
+			type: 'Literal',
+			start: 0,
+			end: 8,
+			value: {},
+			raw: '/a(b)/gu',
+			regex: { pattern: 'a(b)', flags: 'gu' }
+		},
+		{
+			type: 'Literal',
+			start: 9,
+			end: 12,
+			value: {},
+			raw: '/(/',
+			regex: { pattern: '(', flags: '' }
+		},
+		{ type: 'Literal', start: 13, end: 19, value: '16', raw: '0x1_0n', bigint: '16' },
+		// a mask outside the shape list: the entry-generic record, through the interpreter
+		{
+			type: 'Literal',
+			start: 20,
+			end: 26,
+			value: '16',
+			raw: '0x1_0n',
+			bigint: '16',
+			trailingComments: []
+		}
+	];
+	const tree = {
+		type: 'Program',
+		start: 0,
+		end: source.length,
+		body: literals.map((expression) => ({
+			type: 'ExpressionStatement',
+			start: expression.start,
+			end: expression.end,
+			expression
+		})),
+		sourceType: 'module'
+	};
+	const encoded = round_trip(tree, source);
+	assert.ok(encoded.stats.generic >= 1);
+	const generic = encode_tape(tree, source, schema, { no_fast_shapes: true }).bytes;
+	const decodes: Array<[string, unknown]> = [
+		['decode_tape', decode_tape(encoded.bytes, source)],
+		['decode_tape_iterative', decode_tape_iterative(encoded.bytes, source)],
+		['entry-generic', decode_tape(generic, source)],
+		['loc mode', decode_tape(encoded.bytes, source, 'typescript')],
+		['loc mode, iterative', decode_tape_iterative(encoded.bytes, source, 'typescript')],
+		['loc mode, entry-generic', decode_tape(generic, source, 'typescript')]
+	];
+	for (const [name, decoded] of decodes) {
+		const values = (decoded as { body: Array<{ expression: { value: unknown } }> }).body.map(
+			(statement) => statement.expression.value
+		);
+		const [regex, refused, big, big_generic] = values;
+		assert.strictEqual(Object.prototype.toString.call(regex), '[object RegExp]', name);
+		assert.strictEqual((regex as RegExp).source, 'a(b)', name);
+		assert.strictEqual((regex as RegExp).flags, 'gu', name);
+		assert.strictEqual(refused, null, name);
+		assert.strictEqual(big, 16n, name);
+		assert.strictEqual(big_generic, 16n, name);
+		// the wire's own spellings are what the decoded tree no longer holds
+		assert.notStrictEqual(wire_difference(decoded, tree), null, name);
+	}
+});
+
+test('decoded_difference grades the two literal values against acorn, and nothing else', () => {
+	const regex = {
+		type: 'Literal',
+		start: 0,
+		end: 3,
+		value: {},
+		raw: '/a/',
+		regex: { pattern: 'a', flags: '' }
+	};
+	const big = { type: 'Literal', start: 0, end: 3, value: '10', raw: '1_0n', bigint: '10' };
+	assert.strictEqual(decoded_difference({ ...regex, value: /a/ }, regex), null);
+	assert.strictEqual(decoded_difference({ ...big, value: 10n }, big), null);
+	// the JSON spelling, a wrong value, a wrong type
+	assert.match(decoded_difference(regex, regex)!, /^\$\.value: object vs acorn's RegExp \/a\//);
+	assert.match(decoded_difference({ ...regex, value: /a/g }, regex)!, /^\$\.value:/);
+	assert.match(decoded_difference(big, big)!, /^\$\.value: "10" vs acorn's 10n/);
+	assert.match(decoded_difference({ ...big, value: 11n }, big)!, /11n vs acorn's 10n/);
+	// any other literal compares exactly: a bigint where the wire holds a number is a difference
+	const number = { type: 'Literal', start: 0, end: 2, value: 10, raw: '10' };
+	assert.match(decoded_difference({ ...number, value: 10n }, number)!, /^\$\.value: 10n vs 10/);
+	// and so does the rest of the literal
+	assert.match(decoded_difference({ ...big, value: 10n, raw: '10n' }, big)!, /^\$\.raw:/);
 });
 
 test('the encoder and the tree comparison need no stack for a deep tree', () => {

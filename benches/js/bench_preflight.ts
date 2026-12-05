@@ -74,6 +74,7 @@ import {
 } from './lib/corpus.ts';
 import { detect_corpus_snapshot, enrich_source_repos } from './lib/corpus_repos.ts';
 import { panic_report_lines, type PanicEntry } from './lib/divergence/panic_errors.ts';
+import { literal_values_replacer } from './lib/js_values.ts';
 import { CSS_REJECTS_PIN } from './lib/gate_counts.ts';
 import { load_reject_set, REJECT_SETS } from './lib/reject_sets.ts';
 import {
@@ -893,9 +894,8 @@ const sibling_outputs_must_match = (name: string): boolean =>
  *
  * A format row returns its output string; a parse row returns the materialized
  * AST, whose serialization is stable to compare because both sides of a graded
- * pair emit it from the same Rust writer (the object is `JSON.parse`d from that
- * writer's bytes on the native side and materialized from the same bytes on the
- * wasm side, so key order is the writer's either way). The `-internal` rows parse
+ * pair build it from the same Rust writer (tsv's from the writer's tape, decoded by
+ * one decoder over either binding, so key order is the writer's either way). The `-internal` rows parse
  * without serializing and return `undefined` — nothing to grade, hence `null`
  * rather than a digest of `"undefined"`, which would grade two blanks as equal
  * and read as coverage.
@@ -920,19 +920,17 @@ const sibling_outputs_must_match = (name: string): boolean =>
 function output_digest(result: unknown): string | null {
 	if (result === undefined || result === null) return null;
 	try {
-		// `BigInt` has no JSON form (a bare stringify throws), and oxc's trees carry one
-		// per bigint literal — spelled out rather than leaving those files ungraded.
+		// `BigInt` has no JSON form (a bare stringify throws) and a `RegExp` writes `{}`, and oxc's
+		// and tsv's trees carry one per bigint and regex literal — spelled as their literals, so
+		// those files are graded and their values with them.
 		const text =
-			typeof result === 'string' ? result : JSON.stringify(result, bigint_to_digest_text);
+			typeof result === 'string' ? result : JSON.stringify(result, literal_values_replacer);
 		if (text === undefined) return null;
 		return createHash('sha1').update(text).digest('hex');
 	} catch {
 		return null;
 	}
 }
-
-const bigint_to_digest_text = (_key: string, value: unknown): unknown =>
-	typeof value === 'bigint' ? `${value}n` : value;
 
 /** Populated by `check_variant_parity()` after pre-flight; lands in the report as `variant_parity`. */
 const variant_parity_findings: VariantParityFinding[] = [];

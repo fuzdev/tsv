@@ -21,7 +21,12 @@ import {
 	NAPI_STAGING_SOURCES,
 	wasm_package_checks
 } from './check_staged_freshness.ts';
-import { find_native_cli, run_engine_parity, type EngineParityDeps } from './engine_parity.ts';
+import {
+	find_native_cli,
+	JS_VALUES_URL,
+	run_engine_parity,
+	type EngineParityDeps
+} from './engine_parity.ts';
 
 /** Minutes apart, so no comparison ties. */
 const T_SOURCE = Date.UTC(2026, 0, 1);
@@ -232,15 +237,33 @@ test('agreeing engines: every leg graded, each program handed its arguments wher
 		{ args: [wasm_cli, 'strip', 'corpus/a.ts'], cwd: '<checkout>' },
 		{ args: [wasm_cli, 'strip', 'corpus/sub/c.TS'], cwd: '<checkout>' },
 		{
-			args: [temp(2, 'engine_parity.mjs'), index_url, parse_url, temp(2, 'files.json')],
+			args: [
+				temp(2, 'engine_parity.mjs'),
+				index_url,
+				parse_url,
+				temp(2, 'files.json'),
+				JS_VALUES_URL
+			],
 			cwd: '<temp 2>'
 		},
 		{
-			args: [temp(3, 'engine_parity.mjs'), index_url, parse_url, temp(3, 'files.json')],
+			args: [
+				temp(3, 'engine_parity.mjs'),
+				index_url,
+				parse_url,
+				temp(3, 'files.json'),
+				JS_VALUES_URL
+			],
 			cwd: '<temp 3>'
 		},
 		{
-			args: [temp(4, 'engine_parity.mjs'), index_url, parse_url, temp(4, 'files.json')],
+			args: [
+				temp(4, 'engine_parity.mjs'),
+				index_url,
+				parse_url,
+				temp(4, 'files.json'),
+				JS_VALUES_URL
+			],
 			cwd: '<temp 4>'
 		}
 	]);

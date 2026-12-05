@@ -28,6 +28,7 @@ import {
 	type SupersetAnchor,
 	wire_text
 } from './loc_tolerance.ts';
+import { acorn_literal_value, js_value_difference } from './js_values.ts';
 import { normalize_oracle_dialect } from './oracle_dialect.ts';
 import { DOCUMENTED_MATCHERS } from './parse_divergences.ts';
 import { LOCATION_KEYS } from './span_only.ts';
@@ -103,6 +104,14 @@ export interface MatchContext {
 	 * is what grades it.
 	 */
 	declared_divergence?: boolean;
+	/**
+	 * What `ours` is: `'json'` (the default) a JSON wire's tree, `'npm'` the npm parse's, whose
+	 * regex and BigInt literals hold acorn's in-memory values where the canonical side, serialized
+	 * like the fixture sidecar, holds `{}` and digits. Under `'npm'` those two values are graded
+	 * against acorn's own for the literal (`js_values.ts`) — the one exception; everything else
+	 * diffs raw.
+	 */
+	ours_form?: 'json' | 'npm';
 }
 
 /**
@@ -208,6 +217,7 @@ export function diff_asts(ours: unknown, canonical: unknown, ctx: MatchContext):
 	const loc_rows: LocRowCounts = {};
 	const loc_superset: Record<string, number> = {};
 	let loc_span_skipped = 0;
+	const ours_npm = ctx.ours_form === 'npm';
 	const superset_kinds = superset_kinds_of(ctx.language);
 	const superset_text = superset_kinds === null ? '' : wire_text(ctx.source);
 
@@ -274,8 +284,15 @@ export function diff_asts(ours: unknown, canonical: unknown, ctx: MatchContext):
 					superset_kinds.has(o_obj.type)
 						? { type: o_obj.type, path }
 						: anchor;
+				const literal = ours_npm && acorn_literal_value(c_obj) !== undefined;
 				for (const key of keys) {
 					const child_path = path === '' ? key : `${path}.${key}`;
+					if (literal && key === 'value' && key in o_obj) {
+						if (js_value_difference(o_obj.value, c_obj) !== null) {
+							push('value_mismatch', child_path, o_obj.value, c_obj.value, c);
+						}
+						continue;
+					}
 					const in_ours = key in o_obj;
 					const in_canonical = key in c_obj;
 					if (key === 'loc') {

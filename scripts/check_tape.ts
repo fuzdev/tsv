@@ -23,6 +23,11 @@
  *   positions — through the hot shapes' twins, the entry-generic loc reader `X`, and the
  *   interpreter alike.
  *
+ * "Deep-equal" is exact but for one narrow exception, `decoded_difference`'s: a regex or BigInt
+ * literal's `value`, which JSON cannot hold and the decoder builds as acorn does (a `RegExp`, a
+ * `bigint` — `benches/js/lib/js_values.ts`), is graded against acorn's own value for that
+ * literal rather than the wire's `{}` or digits.
+ *
  * Every document also carries its **direct** tape — the one its wire writer writes itself,
  * its strings true-offset refs, which the Rust half has already graded against the wire (it
  * prints back to it, and the transcoder canonicalizes it to the transcoded tape). This half
@@ -54,6 +59,7 @@ import {
 	decode_tape_iterative,
 	SHAPES_HASH
 } from '../crates/tsv_wasm/npm/tape_decode.js';
+import { acorn_literal_value, js_value_difference } from '../benches/js/lib/js_values.ts';
 import { lines_of } from '../benches/js/lib/text_lines.ts';
 import { AST_SCHEMA_PATH, parse_ast_schema } from './ast_schema.ts';
 import { to_ended_code } from './check_loc.ts';
@@ -105,7 +111,7 @@ export const wire_source = (language: string, source: string): string =>
 	language !== 'typescript' && source.startsWith('﻿') ? source.slice(1) : source;
 
 const describe = (v: unknown): string => {
-	const text = JSON.stringify(v) ?? String(v);
+	const text = typeof v === 'bigint' ? `${v}n` : (JSON.stringify(v) ?? String(v));
 	return text.length > 60 ? `${text.slice(0, 57)}...` : text;
 };
 
@@ -116,6 +122,20 @@ const describe = (v: unknown): string => {
  * the parsers accept compares on any stack; the first difference in key order is the one named.
  */
 export function wire_difference(a: unknown, b: unknown, path = '$'): string | null {
+	return tree_difference(a, b, path, false);
+}
+
+/**
+ * `wire_difference` of a DECODED tree against the JSON wire it decodes, but for the one
+ * exception (`benches/js/lib/js_values.ts`): a regex or BigInt literal's `value`, which JSON
+ * cannot hold, is graded against acorn's own value for that literal instead of the wire's `{}` or
+ * digits.
+ */
+export function decoded_difference(decoded: unknown, wire: unknown, path = '$'): string | null {
+	return tree_difference(decoded, wire, path, true);
+}
+
+function tree_difference(a: unknown, b: unknown, path: string, js_values: boolean): string | null {
 	const stack: Array<[unknown, unknown, string]> = [[a, b, path]];
 	while (stack.length > 0) {
 		const [x, y, at] = stack.pop()!;
@@ -129,13 +149,16 @@ export function wire_difference(a: unknown, b: unknown, path = '$'): string | nu
 		if (kx.length !== ky.length || kx.some((k, i) => k !== ky[i])) {
 			return `${at}: keys [${kx.join(', ')}] vs [${ky.join(', ')}]`;
 		}
+		const literal = js_values && acorn_literal_value(y) !== undefined;
 		for (let i = kx.length - 1; i >= 0; i--) {
 			const key = kx[i]!;
-			stack.push([
-				(x as Record<string, unknown>)[key],
-				(y as Record<string, unknown>)[key],
-				Array.isArray(x) ? `${at}[${key}]` : `${at}.${key}`
-			]);
+			const child = Array.isArray(x) ? `${at}[${key}]` : `${at}.${key}`;
+			if (literal && key === 'value') {
+				const d = js_value_difference((x as Record<string, unknown>).value, y);
+				if (d !== null) return `${child}: ${d}`;
+				continue;
+			}
+			stack.push([(x as Record<string, unknown>)[key], (y as Record<string, unknown>)[key], child]);
 		}
 	}
 	return null;
@@ -221,7 +244,7 @@ function grade_decoders(
 			failures.push(`${prefix}${name} threw: ${(error as Error).message}`);
 			continue;
 		}
-		const d = wire_difference(decoded, want);
+		const d = decoded_difference(decoded, want);
 		if (d !== null) failures.push(`${prefix}${name} vs ${against} at ${d}`);
 	}
 	return failures;

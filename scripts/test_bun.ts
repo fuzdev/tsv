@@ -59,6 +59,7 @@ import {
 	wasm_package_dir
 } from './check_staged_freshness.ts';
 import { register_imports_api_suite } from './imports_suite.ts';
+import { literal_values_replacer } from '../benches/js/lib/js_values.ts';
 import { register_strip_api_suite } from './strip_suite.ts';
 import { register_parse_failure_suite } from './parse_failure_suite.ts';
 
@@ -77,7 +78,7 @@ const PARSE_SUBPATH_PACKAGES: ReadonlySet<Package> = new Set(['all', 'napi']);
 /** The tape route's probe sources: a BOM (counted for TypeScript, elided for Svelte and CSS),
  * astral and non-ASCII text, a template, a comment and numbers, per language. */
 const TAPE_ROUTE_SOURCES = [
-	['typescript', '\ufeffconst é = `x${1}😀`; /* c */ let a = [1, 2.5, -0];'],
+	['typescript', '\ufeffconst é = `x${1}😀`; /* c */ let a = [1, 2.5, -0, 1_0n, /é(x)/gu];'],
 	['svelte', '\ufeff<div title="é" {...a}>{b}😀</div><style>a { color: red }</style>'],
 	['css', '\ufeff@media (min-width: 1px) { a::before { content: "é" } }']
 ] as const;
@@ -86,16 +87,22 @@ const TAPE_ROUTE_SOURCES = [
  * The tape route under Bun: `parse_<lang>` decodes the engine's tape — over the native addon a
  * typed array napi-rs copies into a buffer the engine owns, over WASM a view of the instance's
  * memory — into the tree the same package's `parse_<lang>` returns under Node, key order
- * included: `entry` is imported by a `node` child, which prints each tree's `JSON.stringify`.
+ * included: `entry` is imported by a `node` child, which prints each tree's `JSON.stringify` —
+ * a regex or BigInt literal's value (acorn's `RegExp` / `bigint`) spelled as its literal by
+ * `literal_values_replacer`, so both runtimes' values are compared.
  */
+/** The module both sides take `literal_values_replacer` from, the `node` child by URL. */
+const JS_VALUES_URL = new URL('../benches/js/lib/js_values.ts', import.meta.url).href;
+
 function register_tape_route_suite(label: string, api: Record<string, any>, entry: string): void {
 	describe(`tape route: ${label}`, () => {
 		it('parse_<lang> is the tree Node decodes', () => {
 			const script =
 				`const api = await import(${JSON.stringify(pathToFileURL(entry).href)});\n` +
 				`const sources = ${JSON.stringify(TAPE_ROUTE_SOURCES)};\n` +
+				`const { literal_values_replacer } = await import(${JSON.stringify(JS_VALUES_URL)});\n` +
 				'process.stdout.write(JSON.stringify(sources.map(([l, s]) => ' +
-				'JSON.stringify(api[`parse_${l}`](s).ast))));\n';
+				'JSON.stringify(api[`parse_${l}`](s).ast, literal_values_replacer))));\n';
 			const node = spawnSync('node', ['--input-type=module', '-e', script], {
 				encoding: 'utf8',
 				env
@@ -106,7 +113,7 @@ function register_tape_route_suite(label: string, api: Record<string, any>, entr
 				for (let n = 0; n < 3; n++) {
 					const tape = api[`parse_${language}`](source);
 					assert.equal(tape.ok, true, language);
-					assert.equal(JSON.stringify(tape.ast), under_node[i], language);
+					assert.equal(JSON.stringify(tape.ast, literal_values_replacer), under_node[i], language);
 				}
 			});
 		});

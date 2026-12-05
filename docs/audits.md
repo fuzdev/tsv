@@ -1512,8 +1512,12 @@ transcoder's (`tsv_debug::transcoder::Transcoder`, the oracle); the shipped deco
 key order and `-0` included; so does its iterative interpreter alone, the path a stack
 overflow falls back to; and so does the decoder over the same wire written with every typed
 record entry-generic, so every entry's descriptors are read by the interpreter that serves the
-masks no fast shape covers. It also refuses a committed decoder generated from another table or
-shape list. For every document it grades the **direct** tape as well — the one its
+masks no fast shape covers. "Deep-equal" makes one narrow exception, the decoder's two JS values
+(tape_format.md §The JS values JSON cannot hold): a regex or BigInt literal's `value`, a `RegExp`
+or `bigint` where the wire holds `{}` or digits, is graded against acorn's own value for that
+literal, re-derived from the wire node's `regex` / `raw` (`decoded_difference`,
+`benches/js/lib/js_values.ts`), and everything else exactly. It also refuses a committed decoder
+generated from another table or shape list. For every document it grades the **direct** tape as well — the one its
 wire writer writes itself, its refs true offsets (tape_format.md §A direct writer), the producer
 every binding ships: the Rust half holds its words to its bytes and it to the wire (it prints
 back byte for byte, and the transcoder canonicalizes that printback to the transcoded tape — a

@@ -193,8 +193,10 @@ and column (0-based, UTF-16 code units) of each object's own `start`/`end`, on e
 that carries them — CSS's included, which `parseCss` itself leaves bare — under the
 document's line rule (ECMAScript's terminators for TypeScript, LF alone for Svelte and
 everything in it, and for CSS). The JS mirror's `parse` (`npm/cli.js`) prints
-`JSON.stringify` of the tree the packages' `parse_<lang>` decodes from the engine's tape —
-byte for byte the native wire, `--pretty`'s tab indent included (the package suite holds the
+`JSON.stringify` of the tree the packages' `parse_<lang>` decodes from the engine's tape, its
+two values JSON cannot hold (a regex literal's `RegExp`, a BigInt literal's `bigint` — acorn's,
+docs/tape_format.md §The JS values JSON cannot hold) spelled as the wire spells them, `{}` and
+the digits — byte for byte the native wire, `--pretty`'s tab indent included (the package suite holds the
 two bins to it, the deepest tree the parser accepts included); a tree too deep for
 `JSON.stringify`'s recursion on the JS stack is serialized from an explicit stack instead, to
 the same bytes. Its `parse --locations` gets the same `loc` from the packages'

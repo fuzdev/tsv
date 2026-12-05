@@ -6,7 +6,9 @@
  * The engine emits one wire, span-only: `start`/`end` offsets, no per-node `loc`.
  * `{locations: true}` hands the engine the flag, and the tape route decodes that one wire into
  * the `loc`-bearing tree (`tape_engine.js`, the decoder's loc mode) - the tree `JSON.parse`
- * makes of the Rust `loc` emitter's JSON (`tsv parse --locations`), key order included, under
+ * makes of the Rust `loc` emitter's JSON (`tsv parse --locations`), key order included (but
+ * for a regex or BigInt literal's `value`, acorn's `RegExp` / `bigint`, which JSON spells `{}`
+ * and digits), under
  * the definition `locations.js` reconstructs by, acorn-exact for TypeScript. So `loc` is a view,
  * computed in JS where a caller asks for it, at no second walk over the tree.
  *

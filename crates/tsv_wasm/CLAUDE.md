@@ -204,8 +204,12 @@ the import graph alone, which is why the parse family is a subpath. `parse_<lang
 built by `npm/tape_engine.js` (`create_tape_parse`) over the raw `parse_tape_<lang>`: on a
 `Uint32Array` it decodes the tape — its exact bytes the header's length, against the text the
 wire indexes (a Svelte or CSS source less its leading BOM) — into `{ok: true, ast}`, the tree
-`JSON.parse` makes of the span-only wire (whose `JSON.stringify` is that wire, byte for byte —
-what `npm/cli.js`'s `parse` prints), and passes any other value through for `read_failure`;
+`JSON.parse` makes of the span-only wire but for acorn's two in-memory literal values, a regex
+literal's `RegExp` (`null` where the host refuses it) and a BigInt literal's `bigint`, where
+JSON holds `{}` and the digits ([../../docs/tape_format.md §The JS values JSON cannot
+hold](../../docs/tape_format.md#the-js-values-json-cannot-hold); stringified with those two
+spelled back — `npm/cli.js`'s `wire_value` — it is that wire, byte for byte, what
+`npm/cli.js`'s `parse` prints), and passes any other value through for `read_failure`;
 a tape whose header names another format version or `SHAPES_HASH` than the decoder's throws an
 `Error` starting `tape version skew: ` that names both sides (the engine and the decoder come from
 two releases), and any other tape that does not decode throws `Error('internal error: the engine
@@ -477,14 +481,15 @@ offset plus the source, so `loc` is a **view**: `{locations: true}` on a `parse_
 call decodes the span-only tape in the decoder's **loc mode** (`tape_engine.js` hands the
 decoder the language; [../../docs/tape_format.md §Decoding](../../docs/tape_format.md#decoding)),
 which builds each record's `loc` as it builds the record — acorn-exact for TypeScript — into
-the tree `JSON.parse` makes of the Rust `loc` wire, key order included: `loc` right after
+the tree `JSON.parse` makes of the Rust `loc` wire (the two JS values aside), key order included: `loc` right after
 `end`, a Svelte `name_loc` right after `name`, and Svelte's `character`-bearing positions
 re-stamped once the tree is whole. The rules are the reconstruction's (below), stated once in
 the internal `npm/locations_core.js` both modules import, so no second walk runs. The
 `loc`-bearing JSON form is Rust-only (`JsonOptions::locations` in each language crate, behind
 the opt-in `locations` cargo feature no binding enables), reached by the native CLI's
 `tsv parse --locations`, `tsv_debug`, and the corpus tools. `npm/cli.js`'s `parse --locations`
-stringifies the located tree, so it is the native CLI's `--locations` output byte for byte.
+stringifies the located tree as its `parse` does, so it is the native CLI's `--locations` output
+byte for byte.
 
 ### Line/Column Reconstruction Helper (`npm/locations.js`)
 
@@ -813,7 +818,12 @@ item:
   gives no position for — so it must be carried: graded only as having been seen once that
   way); `values`, a `keyword` field's vocabulary; `ts_only` (a key Svelte's
   `remove_typescript_nodes` deletes, its position tsv's to choose); `character` (a `loc` whose positions may carry `character`); `discriminators` (the
-  `type` spellings a `data` field holds as data, not nodes); `doc` and `note`.
+  `type` spellings a `data` field holds as data, not nodes); `js_value`, a `value` whose npm-tree
+  form JSON cannot hold, built by the tape decoder as acorn builds it (`regexp`: a `RegExp` of
+  the record's `regex`, `null` where the host refuses it, the JSON wire's `{}`; `bigint`: on a
+  record carrying `bigint`, `BigInt` of its digits, the JSON wire's digits) — the `ts` types the
+  npm form, and no tape byte carries it ([../../docs/tape_format.md §The JS values JSON cannot
+  hold](../../docs/tape_format.md#the-js-values-json-cannot-hold)); `doc` and `note`.
 - **An alias** — a `.d.ts` union (`Expression`, `FragmentNode`, `CSSSimpleSelector`, `CSSNode`),
   `intersect`-ed with the mixin where every member may carry attached comments.
 

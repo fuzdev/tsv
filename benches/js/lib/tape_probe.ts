@@ -38,6 +38,7 @@
  * @module
  */
 
+import { json_wire_replacer } from './js_values.ts';
 import { type LocationsProbeArtifact, LOCATIONS_PROBE_SOURCES } from './locations_probe.ts';
 import { probe_goals } from './reject_probe.ts';
 import type { Language, ParseGoal } from './types.ts';
@@ -128,7 +129,8 @@ export function assert_binding_parses_through_tape(
 						`See lib/tape_probe.ts.`
 				);
 			}
-			if (JSON.stringify(tree) !== JSON.stringify(JSON.parse(wire))) {
+			// the tree's regex and BigInt literal values, acorn's, spelled as the wire spells them
+			if (JSON.stringify(tree, json_wire_replacer) !== JSON.stringify(JSON.parse(wire))) {
 				throw new Error(
 					`${binding}: ${call}() returned a tree that differs from JSON.parse of ` +
 						`the ${language} JSON wire (keys, values or key order) — the tape route ` +

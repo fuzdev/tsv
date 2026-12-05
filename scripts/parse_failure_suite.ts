@@ -447,7 +447,9 @@ export function register_parse_failure_suite(
 /** The product under `key` of an `{ok: true}` result, failing the test on anything else. */
 function ok_value(result: unknown, key: 'code' | 'ast'): any {
 	const ok = result as { ok?: unknown; error?: unknown } | null | undefined;
-	assert.ok(ok?.ok === true, `expected {ok: true}, got ${JSON.stringify(result)}`);
+	// the message is built only on a failure: a parsed tree can hold a BigInt literal's
+	// `bigint`, which `JSON.stringify` throws on
+	if (ok?.ok !== true) assert.fail(`expected {ok: true}, got ${JSON.stringify(result)}`);
 	return (result as Record<string, unknown>)[key];
 }
 

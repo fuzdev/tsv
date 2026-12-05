@@ -7,7 +7,8 @@
  *
  * `parse_<lang>` takes the tape route: the addon's raw `parse_tape_<lang>` lays the wire down
  * as words, copied into a buffer the JS engine owns, and `tape_engine.js` decodes it with the
- * generated decoder (`tape_decode.js`) into the tree `JSON.parse` would make of the wire - so
+ * generated decoder (`tape_decode.js`) into the tree `JSON.parse` would make of the wire (with
+ * acorn's `RegExp` / `bigint` for a regex or BigInt literal's `value`) - so
  * this entry's static graph holds the decoder, and the root (`index.js`) does not.
  *
  * The addon comes from `addon.js`, the module the root imports too, so it loads once.

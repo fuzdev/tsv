@@ -9,7 +9,8 @@
  *
  * The hashes are spelled as the native CLI prints the same answer, so they compare to its stdout
  * without holding either: the strip's code as `tsv strip` prints it, and the tape route's tree as
- * `JSON.stringify` writes it, plus the newline `tsv parse` prints after its wire — the CLI's wire
+ * `JSON.stringify` writes it with the two literal values JSON cannot hold spelled as the wire
+ * spells them (`json_wire_replacer`), plus the newline `tsv parse` prints after its wire — the CLI's wire
  * read back through `JSON.parse` and written the same way (`pgo.ts byteid`'s `canon`), since JS
  * spells a number as the Rust writer need not; key order counts on both sides. A `.mts` path strips
  * at the module goal, as the CLI reads that extension; every other path reads the goal as a format
@@ -27,6 +28,8 @@ import { dirname, join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+
+import { json_wire_replacer } from '../../benches/js/lib/js_values.ts';
 
 import { parse_language } from './layout.ts';
 
@@ -117,7 +120,7 @@ const main = async (): Promise<void> => {
 		try {
 			text =
 				op === 'tape'
-					? `${JSON.stringify(result.ast)}\n`
+					? `${JSON.stringify(result.ast, json_wire_replacer)}\n`
 					: op === 'strip'
 						? result.code
 						: JSON.stringify({

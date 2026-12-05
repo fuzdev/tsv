@@ -13,6 +13,7 @@
  */
 
 import { crash_text, is_tsv_crash, type PanicEntry } from '../lib/divergence/panic_errors.ts';
+import { json_wire_replacer } from '../lib/js_values.ts';
 import type { SourceFile } from '../lib/types.ts';
 
 /** One timed call: a source in, the row's product out. */
@@ -38,13 +39,15 @@ export interface IdentityGrade {
 }
 
 /**
- * What two arms must agree on: a format's string, or a parse's serialized tree; `null` for a
- * tree too deep for the recursive serializer, which is then ungraded.
+ * What two arms must agree on: a format's string, or a parse's serialized tree — spelled as the
+ * JSON wire, its regex and BigInt literal values included (`json_wire_replacer`), so an arm that
+ * decodes a tape and one that parses the JSON wire compare; `null` for a tree too deep for the
+ * recursive serializer, which is then ungraded.
  */
 export const product_text = (product: unknown): string | null => {
 	if (typeof product === 'string') return product;
 	try {
-		return JSON.stringify(product);
+		return JSON.stringify(product, json_wire_replacer);
 	} catch {
 		return null;
 	}

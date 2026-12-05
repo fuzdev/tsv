@@ -2,7 +2,9 @@
 
 The **tape** is the span-only JSON wire (the tree every `parse_<lang>` export returns) laid down
 as little-endian `u32` words, so a JS host can build the tree `JSON.parse` would build from the
-JSON text — the same keys, in the same order, with the same values — without parsing any text.
+JSON text — the same keys, in the same order, with the same values — without parsing any text,
+but for the two literal values JSON cannot hold, which the decoder builds as acorn does
+([§The JS values](#the-js-values-json-cannot-hold)).
 It is derived entirely from the AST schema table (`crates/tsv_wasm/types/tsv_ast_schema.json`,
 crates/tsv_wasm/CLAUDE.md §TS Type Maintenance) and a committed list of fast shapes
 (`crates/tsv_wasm/types/tsv_tape_shapes.json`).
@@ -26,7 +28,8 @@ The gates: for the oracle and the format, `npm run check:tape` (docs/audits.md �
 cadence `npm run tape:corpus`; for the direct producer — what ships — the same, over its tapes
 ([§Grading a direct tape](#grading-a-direct-tape)), and the bindings' in-crate tests (each
 export's words are its language's writer's); over the shipped packages, the package suites (the
-decoded tree, stringified, is the native CLI's span-only wire byte for byte) and
+decoded tree, stringified with those two values spelled as the wire spells them, is the native
+CLI's span-only wire byte for byte) and
 `npm run engines:audit`'s parse leg (the two engines' `parse_<lang>` equal, over the fixtures and
 the corpus snapshot).
 `npm run check:ast-schema` holds the two generated files (`tape_decode.js`, `shapes.rs`) to the table, the shape list and
@@ -102,8 +105,9 @@ A typed record's body depends only on its entry and mask, so a fast shape and an
 record of the same pair carry the same body: the header is all that differs. The
 self-describing record carries what no entry can: an object with no `type`, or a `type` no entry
 holds, or keys or values its entries refuse — the `customElement` data of `<svelte:options>`
-(user-chosen keys, a data `"type"`), a regex literal's empty `value` object — which is why it
-carries key TEXT, not key indices.
+(user-chosen keys, a data `"type"`), and the empty object a regex literal's `value` is on the JSON
+wire, which the decoder reads and replaces ([§The JS values](#the-js-values-json-cannot-hold)) —
+which is why it carries key TEXT, not key indices.
 
 Records are pre-order: a record's header, then its fields, a nested record's whole body inside
 its parent's at the field's position. A producer writes the header when the object closes.
@@ -283,7 +287,8 @@ canonicalizer: for the same parse's JSON wire `json`,
 - `transcode(tape_to_json(direct)) == transcode(json)` — which the first makes follow, checked
   anyway, since it is the canonical form's own statement;
 - both decoder paths read the direct tape back to the tree `JSON.parse` makes of `json`, key
-  order included.
+  order included, but for the two JS values ([§The JS values](#the-js-values-json-cannot-hold)),
+  each graded against acorn's own.
 
 `tests/tape_roundtrip.rs` runs the first three over every Svelte document of the fixture tree (its
 template, `<script>`s, expression islands with their comment attach and `<style>`, in one tape),
@@ -352,6 +357,35 @@ and a big-endian host, whose typed-array views would read the little-endian word
 Beyond those checks a corrupted tape is out of scope: a tape is read only by the decoder its
 producer was released with ([§Stability](#stability)).
 
+### The JS values JSON cannot hold
+
+The decoder's tree is `JSON.parse`'s but for two values, which it builds as acorn does, since the
+npm tree is acorn's drop-in, not the JSON wire's: a regex literal's `value`, a `RegExp` of its
+`regex.pattern` and `regex.flags` (`null` where the host cannot construct one, acorn's rule), and a
+BigInt literal's `value`, a `bigint` of its `bigint` digits. The JSON wire spells them `{}` and the
+digits — what `JSON.stringify` makes of acorn's own tree — and stays so on every surface that emits
+JSON (the native CLI, the C FFI, the Rust crates, the fixtures): a representability rule, not a
+divergence. The table says which fields (`js_value`, crates/tsv_wasm/CLAUDE.md §TS Type
+Maintenance) and the `.d.ts` types them (`RegExp | null`, `bigint`).
+
+- **The tape carries the wire's words**, the `{}` and the digits included: the format, the
+  producers and `SHAPES_HASH` are untouched, and `js_value` rides no tape byte. A regex
+  literal's `{}` costs three words and a detour through the interpreter, and dropping it would
+  need an encoding whose JSON spelling is a constant, in every producer and reader, for a value
+  that rare — not worth it (measured: the decoder's warm decode is unmoved within noise).
+- **Built only where it applies.** A fast shape whose record takes one (every regex literal
+  shape, and the `Literal` shapes whose mask carries `bigint`) assigns it after its object
+  literal, the key already in place, so no key moves; every other shape's function is
+  unchanged. Those shapes always get a loc-mode twin, so the entry-generic loc reader `X` never
+  checks for one; the interpreter asks a generated per-entry hook (`J`) as it completes a record.
+- **`JSON.stringify` of the tree throws** on a BigInt, as on acorn's: a caller spelling the tree
+  as the wire needs a replacer (`npm/cli.js`'s `wire_value`, the repo's `json_wire_replacer` in
+  `benches/js/lib/js_values.ts`).
+- **The gates grade the two values against acorn**, one narrow exception: a comparison of a
+  decoded tree with a JSON wire (`check:tape`'s `decoded_difference`, the `loc` cross-grade, the
+  parse comparisons' span arm) holds them to acorn's rule re-derived from the wire node's other
+  fields (the regex from `regex`, the BigInt from `raw`) and everything else exactly.
+
 ## The transcoder: the oracle
 
 The transcoder is the canonical form's second implementation, from the other side of the wire: it reads the JSON
@@ -391,7 +425,8 @@ across calls.
 The choices a change to the tape or the decoder is held to, and why:
 
 - **The JS tree stays eager plain objects.** `parse_<lang>` returns the tree `JSON.parse` makes of
-  the span-only wire — the drop-in contract. A lazy or visitor-over-tape API could come later as an
+  the span-only wire, with acorn's two in-memory literal values
+  ([§The JS values](#the-js-values-json-cannot-hold)) — the drop-in contract. A lazy or visitor-over-tape API could come later as an
   additional surface, never a replacement.
 - **The tape is decoupled from the Rust AST's memory layout.** It is its own format, defined by the
   schema table, so the AST's layout can keep changing for performance without moving the wire. This

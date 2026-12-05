@@ -97,7 +97,7 @@ const errors_of = (mutate: (raw: any) => void): string[] => {
 	return 'errors' in read ? read.errors : [];
 };
 
-test('the reader refuses a key, a kind, a presence or a string class outside the vocabulary', () => {
+test('the reader refuses a key, a kind, a presence, a string class or a JS value outside the vocabulary', () => {
 	ok(
 		errors_of((t) => (t.sections[0].entries[1].colour = 'red')).some((e) =>
 			e.includes('unknown key "colour"')
@@ -116,6 +116,11 @@ test('the reader refuses a key, a kind, a presence or a string class outside the
 	ok(
 		errors_of((t) => (t.sections[0].entries[1].fields[2].string = 'borrowed')).some((e) =>
 			e.includes('outside the vocabulary')
+		)
+	);
+	ok(
+		errors_of((t) => (t.sections[0].entries[1].fields[2].js_value = 'date')).some((e) =>
+			e.includes('`js_value` "date" is outside the vocabulary')
 		)
 	);
 });

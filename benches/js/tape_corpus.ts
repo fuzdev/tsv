@@ -14,7 +14,8 @@
  * fails on a panic, on the transcoder refusing the wire, on the offline encoder's tape
  * (`scripts/tape_encode.ts`) differing from the transcoder's by a byte, or on the shipped decoder
  * — its fast path, or its iterative interpreter alone — reading back a tree that differs from
- * `JSON.parse`'s of the wire, key order included (`scripts/check_tape.ts`'s `grade_document`), and
+ * `JSON.parse`'s of the wire, key order included — a regex or BigInt literal's `value` graded
+ * against acorn's own, which JSON cannot hold (`scripts/check_tape.ts`'s `grade_document`), and
  * each decode in loc mode reading back the same parse's `loc`-bearing wire.
  * Every file's direct tape — its wire writer's own — is graded too: the Rust side holds it
  * to the wire (printback, and the transcoder as canonicalizer — a failure is the reply's

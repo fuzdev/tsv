@@ -29,6 +29,7 @@ import {
 	TAPE_HOT_PATH,
 	TAPE_SHAPES_PATH,
 	type TapeEntry,
+	type TapeField,
 	type TapeSchema
 } from './tape_schema.ts';
 import { NAME_LOC_KINDS, STAMP_HOSTS } from '../crates/tsv_wasm/npm/locations_core.js';
@@ -189,18 +190,72 @@ function shape_function(
 			props.push(`name_loc: name_loc_of(${js_string(name_loc_kind(entry))}, s, e, n, src, ls, lh)`);
 		}
 	}
+	const js = js_value_statement(entry, present);
 	const out = [
 		`/** ${entry.name}, mask ${shape.mask}${loc ? ', with its loc-wire fields' : ''} */`,
 		`function ${loc ? 'q' : 's'}${shape.id}() {`
 	];
 	if (named) out.push('\tlet s, e, n;');
 	else if (bind) out.push('\tlet s, e;');
-	out.push(host ? '\tconst o = {' : '\treturn {');
+	out.push(host || js !== null ? '\tconst o = {' : '\treturn {');
 	props.forEach((prop, n) => out.push(`\t\t${prop}${n < props.length - 1 ? ',' : ''}`));
 	out.push('\t};');
-	if (host) out.push('\tif (hosts !== null) hosts.push(o);', '\treturn o;');
+	if (js !== null) out.push(`\t${js}`);
+	if (host) out.push('\tif (hosts !== null) hosts.push(o);');
+	if (host || js !== null) out.push('\treturn o;');
 	out.push('}');
 	return out;
+}
+
+/**
+ * The statement that puts a JS value JSON cannot hold (`TapeField.js_value`) in place of the
+ * wire's `value` on a record `o` whose `present` fields are all read — `null` when the record
+ * takes none. The key is already in place, so assigning it moves no key.
+ */
+function js_value_statement(entry: TapeEntry, present: ReadonlyArray<TapeField>): string | null {
+	const field = entry.fields.find((f) => f.js_value !== undefined);
+	if (field === undefined) return null;
+	if (field.js_value === 'regexp') return 'o.value = regexp(o.regex);';
+	return present.some((f) => f.key === 'bigint') ? 'o.value = BigInt(o.bigint);' : null;
+}
+
+/** Whether a fast shape's record takes a JS value (`js_value_statement`). */
+function takes_js_value(schema: TapeSchema, shape: TapeSchema['shapes'][number]): boolean {
+	const entry = schema.entries[shape.entry]!;
+	const present = entry.fields.filter((f) => f.bit === -1 || (shape.mask & (1 << f.bit)) !== 0);
+	return js_value_statement(entry, present) !== null;
+}
+
+/**
+ * The interpreter's hook for the JS values JSON cannot hold, generated per entry that has one:
+ * `J(o, e)` builds them on a record `fill` completed. The fast shapes build theirs in their own
+ * functions, so no fast path pays a check.
+ */
+function js_value_hook(schema: TapeSchema): string[] {
+	const arms: string[] = [];
+	for (const entry of schema.entries) {
+		const field = entry.fields.find((f) => f.js_value !== undefined);
+		if (field === undefined) continue;
+		const body =
+			field.js_value === 'regexp'
+				? ['\t\to.value = regexp(o.regex);']
+				: ['\t\tif (o.bigint !== undefined) o.value = BigInt(o.bigint);'];
+		arms.push(`${arms.length === 0 ? '\tif' : '\t} else if'} (e === ${entry.id}) {`, ...body);
+	}
+	if (arms.length > 0) arms.push('\t}');
+	return [
+		'',
+		'/**',
+		" * Puts the JS values JSON cannot hold in place of the wire's `value` on a record the",
+		" * interpreter completed (`o`, of entry `e`): a regex literal's `RegExp`, a BigInt literal's",
+		' * `bigint`, as acorn builds them. The fast shapes build their own.',
+		' * @param {any} o',
+		' * @param {number} e',
+		' */',
+		'function J(o, e) {',
+		...arms,
+		'}'
+	];
 }
 
 /** A `name_loc` entry's kind (`locations_core.js`'s `NAME_LOC_KINDS`, keyed by `type`). */
@@ -296,7 +351,8 @@ export function generate_tape_decoder(schema: TapeSchema, hot: ReadonlySet<numbe
 			0,
 			...schema.shapes.map((s) => s.mask)
 		]),
-		...STATIC.split('\n')
+		...STATIC.split('\n'),
+		...js_value_hook(schema)
 	);
 	for (const shape of schema.shapes) {
 		out.push('', ...shape_function(schema, shape, false, keyword_of));
@@ -308,13 +364,14 @@ export function generate_tape_decoder(schema: TapeSchema, hot: ReadonlySet<numbe
 		...STATIC_LOC.split('\n')
 	);
 	// a hot shape gets its twin `q<id>`; a shape whose twin would be its plain body (no span, no
-	// nested read) reuses `s<id>`; every other shape's loc-mode record is read by `X`
+	// nested read) reuses `s<id>`; every other shape's loc-mode record is read by `X` — but for one
+	// that takes a JS value, which gets its twin too, so `X` never checks for one
 	const names: string[] = ['null'];
 	for (const shape of schema.shapes) {
 		const plain = shape_function(schema, shape, false, keyword_of);
 		const twin = shape_function(schema, shape, true, keyword_of);
 		if (twin.slice(2).join('\n') === plain.slice(2).join('\n')) names.push(`s${shape.id}`);
-		else if (hot.has(shape.id)) {
+		else if (hot.has(shape.id) || takes_js_value(schema, shape)) {
 			out.push('', ...twin);
 			names.push(`q${shape.id}`);
 		} else names.push('X');
@@ -331,7 +388,10 @@ export function generate_tape_decoder(schema: TapeSchema, hot: ReadonlySet<numbe
 const HEAD = `
 /**
  * The tape decoder: the binary parse wire (\`docs/tape_format.md\`) to the same tree
- * \`JSON.parse\` makes of the wire's JSON, key order included.
+ * \`JSON.parse\` makes of the wire's JSON, key order included - but for a regex literal's \`value\`,
+ * acorn's \`RegExp\` (\`null\` where the host refuses it), and a BigInt literal's, a \`bigint\`,
+ * which JSON cannot hold and the wire spells \`{}\` and digits (\`docs/tape_format.md\`, "The JS
+ * values JSON cannot hold"): the fast shapes that take one build it, and the interpreter's \`J\`.
  *
  * One small function per fast shape builds its record as one object literal; every other
  * record - an entry-generic one, a self-describing one - goes through \`slow\`, an iterative
@@ -413,7 +473,8 @@ const STATIC = `
  * @param {string} source
  * @param {'typescript' | 'svelte' | 'css'} [language] - the document's language, to decode the
  * \`loc\`-bearing wire under its line rule (loc mode, the module doc); unset, the span-only wire
- * @returns {unknown} the tree \`JSON.parse\` makes of the same wire's JSON
+ * @returns {unknown} the tree \`JSON.parse\` makes of the same wire's JSON, with acorn's regex and
+ * BigInt literal values
  * @throws {Error} when the header names another format, schema or shape list, or the tape is
  * malformed, or \`language\` names no language
  */
@@ -791,8 +852,23 @@ function fill(frame, stack) {
 		}
 		if (lm && (key === 'end' || key === 'name')) loc_field(o, key, e);
 	}
+	J(o, e);
 	if (hosts !== null && STAMP_HOSTS.has(ENTRY_TYPE[e])) hosts.push(o);
 	return 3;
+}
+
+/**
+ * A regex literal's \`value\` as acorn builds it: a \`RegExp\` of its pattern and flags, or
+ * \`null\` where this host cannot construct one.
+ * @param {{pattern: string, flags: string}} regex
+ * @returns {RegExp | null}
+ */
+function regexp(regex) {
+	try {
+		return new RegExp(regex.pattern, regex.flags);
+	} catch {
+		return null;
+	}
 }`;
 
 /** The decoder's loc-mode readers (the module doc), after the fast shapes. */

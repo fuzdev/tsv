@@ -305,9 +305,9 @@ struct Schema {
 /// The type names a TypeScript type expression mentions (quoted literals and TypeScript's own
 /// names skipped), or `None` for an expression that admits anything (`unknown`).
 fn type_names(ts: &str) -> Option<Vec<&str>> {
-    // `Record` is TypeScript's: the regex literal's always-empty `value` is `Record<string, never>`
+    // `RegExp` is TypeScript's: a regex literal's `value` in the npm tree (the table's `js_value`)
     const PRIMITIVES: &[&str] = &[
-        "null", "true", "false", "string", "number", "boolean", "never", "bigint", "Record",
+        "null", "true", "false", "string", "number", "boolean", "never", "bigint", "RegExp",
     ];
     let mut names = Vec::new();
     let mut quoted = false;

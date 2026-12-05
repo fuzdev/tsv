@@ -21,7 +21,7 @@
  * @module
  */
 
-import type { AstSchema, AstSchemaEntry, AstSchemaField } from './ast_schema.ts';
+import type { AstSchema, AstSchemaEntry, AstSchemaField, JsValue } from './ast_schema.ts';
 
 /** The fast-shape list's path, from the checkout root. */
 export const TAPE_SHAPES_PATH = 'crates/tsv_wasm/types/tsv_tape_shapes.json';
@@ -107,6 +107,12 @@ export interface TapeField {
 	values?: ReadonlyArray<string>;
 	/** A `record` field holding one `type`-less entry: that entry's id. */
 	entry?: number;
+	/**
+	 * The value the decoder builds in the field's place where JSON cannot hold it
+	 * (`AstSchemaField.js_value`). Not part of the tape (nor of `SHAPES_HASH`): the record's
+	 * words are the JSON wire's, and only the decoder reads it.
+	 */
+	js_value?: JsValue;
 }
 
 /** One tape entry: a table entry minus its `loc` fields, identical twins folded. */
@@ -282,6 +288,7 @@ export function derive_tape_entries(schema: AstSchema): TapeEntries | { errors: 
 				};
 				if (enc === Enc.keyword) out.values = field.values ?? [];
 				if (enc === Enc.record && field.entry !== undefined) out.entry_interface = field.entry;
+				if (field.js_value !== undefined) out.js_value = field.js_value;
 				fields.push(out);
 			}
 			if (bit > TAPE_MASK_BITS) {
@@ -303,6 +310,7 @@ export function derive_tape_entries(schema: AstSchema): TapeEntries | { errors: 
 					`${name}: ${loc ? 'a `loc` without' : 'no `loc` despite'} required offset \`start\` and \`end\``
 				);
 			}
+			errors.push(...js_value_errors(name, fields));
 			const named = fields.find((f) => f.key === 'name');
 			if (name_loc && (named === undefined || named.bit !== -1 || s === -1 || e === -1)) {
 				errors.push(`${name}: a \`name_loc\` without a required \`name\`, \`start\` and \`end\``);
@@ -333,6 +341,9 @@ export function derive_tape_entries(schema: AstSchema): TapeEntries | { errors: 
 			const kept = unique[hit]!;
 			if (kept.loc !== d.loc || kept.name_loc !== d.name_loc) {
 				errors.push(`${d.name}: folds into ${kept.name} but differs in its loc-wire fields`);
+			}
+			if (kept.fields.some((f, at) => f.js_value !== d.fields[at]!.js_value)) {
+				errors.push(`${d.name}: folds into ${kept.name} but differs in its JS values`);
 			}
 			draft_id.push(hit);
 			continue;
@@ -389,6 +400,31 @@ export function derive_tape_entries(schema: AstSchema): TapeEntries | { errors: 
 		}
 	}
 	return errors.length > 0 ? { errors } : { entries, by_type, pre_type };
+}
+
+/**
+ * What is wrong with an entry's `js_value` fields: each the entry's `value`, which the decoder
+ * builds from fields it reads after it — a `regexp` from a required `regex` record, a `bigint`
+ * from a maskable `bigint` string (`tape_gen.ts`'s `js_value_statement`).
+ */
+function js_value_errors(name: string, fields: Draft['fields']): string[] {
+	const errors: string[] = [];
+	for (const f of fields) {
+		if (f.js_value === undefined) continue;
+		if (f.key !== 'value')
+			errors.push(`${name}.${f.key}: a \`js_value\` on a field not named value`);
+		const source = fields.find((g) => g.key === (f.js_value === 'regexp' ? 'regex' : 'bigint'));
+		const fits =
+			f.js_value === 'regexp'
+				? source?.enc === Enc.record && source.bit === -1 && source.entry_interface !== undefined
+				: source?.enc === Enc.ref && source.bit !== -1;
+		if (!fits) {
+			errors.push(
+				`${name}.${f.key}: \`js_value: ${f.js_value}\` without ${f.js_value === 'regexp' ? 'a required `regex` object' : 'an optional `bigint` string'}`
+			);
+		}
+	}
+	return errors;
 }
 
 /** The most keys any typed entry carries ahead of its `type`: the transcoder's buffer for them. */

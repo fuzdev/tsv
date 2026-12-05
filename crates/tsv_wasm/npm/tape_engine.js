@@ -23,7 +23,9 @@
  *
  * `locations: true` decodes the same tape in the decoder's loc mode, under the language's line
  * rule: the tree `JSON.parse` makes of `tsv parse --locations`'s JSON, `loc` right after `end`
- * and a Svelte `name_loc` right after `name` - no second walk over the tree.
+ * and a Svelte `name_loc` right after `name` - no second walk over the tree. In either mode a
+ * regex literal's `value` is acorn's `RegExp` (`null` where the host refuses it) and a BigInt
+ * literal's a `bigint`, which the JSON wire spells `{}` and digits.
  *
  * Its own module, beside the decoder it imports, so only an entry that publishes the parse
  * family loads either (the packages' `./parse` entries).

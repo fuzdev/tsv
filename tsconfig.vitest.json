@@ -53,6 +53,7 @@
 		"benches/js/lib/format_config_probe_test.ts",
 		"benches/js/lib/gate_counts_test.ts",
 		"benches/js/lib/harvest_stamp_test.ts",
+		"benches/js/lib/js_values_test.ts",
 		"benches/js/lib/listing_order_test.ts",
 		"benches/js/lib/locations_probe_test.ts",
 		"benches/js/lib/loc_tolerance_test.ts",

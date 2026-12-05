@@ -34,7 +34,7 @@
 import { relative, resolve } from 'node:path';
 
 import { decode_tape, decode_tape_iterative } from '../../crates/tsv_wasm/npm/tape_decode.js';
-import { wire_source } from '../../scripts/check_tape.ts';
+import { decoded_difference, wire_source } from '../../scripts/check_tape.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
 import { CorpusLoader } from './lib/corpus.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
@@ -106,18 +106,13 @@ export async function run_tape_bench(deps: TapeBenchDeps): Promise<number> {
 		console.error('✗ the corpus is empty — nothing was measured');
 		return 1;
 	}
-	// every decode agrees with JSON.parse before anything is timed
+	// every decode agrees with JSON.parse before anything is timed (but for the regex and BigInt
+	// literal values JSON cannot hold, graded against acorn's — `decoded_difference`)
 	for (const list of Object.values(docs)) {
 		for (const doc of list) {
-			const want = doc.json;
-			let got: string;
-			try {
-				got = JSON.stringify(decode_tape(doc.tape, doc.source));
-			} catch {
-				continue;
-			}
-			if (got !== want) {
-				console.error(`✗ ${doc.path}: the decoder disagrees with JSON.parse`);
+			const d = decoded_difference(decode_tape(doc.tape, doc.source), JSON.parse(doc.json));
+			if (d !== null) {
+				console.error(`✗ ${doc.path}: the decoder disagrees with JSON.parse at ${d}`);
 				return 1;
 			}
 		}

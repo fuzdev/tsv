@@ -29,6 +29,7 @@
  */
 
 import { group_by_language } from '../lib/corpus.ts';
+import { json_wire_replacer } from '../lib/js_values.ts';
 import type { Logger, SourceFile } from '../lib/types.ts';
 
 const ITERS = 5;
@@ -75,7 +76,7 @@ export async function run_wasm_json_probe(deps: WasmJsonProbeDeps): Promise<void
 			const parsed = native.parse(f.content, 'typescript');
 			wasm.parse(f.content, 'typescript');
 			ok.push(f);
-			wire.push(JSON.stringify(parsed));
+			wire.push(JSON.stringify(parsed, json_wire_replacer));
 		} catch {
 			// skip files either impl rejects
 		}

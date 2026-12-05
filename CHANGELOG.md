@@ -11,7 +11,12 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: patch -->
+<!-- bump: minor -->
+
+- **breaking** feat: the npm parse's regex and BigInt `Literal.value` are acorn's: a `RegExp`
+  (`null` where the runtime cannot build it) and a `bigint`, no longer `{}` and the digit
+  string; `JSON.stringify` of a tree holding a BigInt now throws, as acorn's does — the CLI, the
+  C FFI and the Rust crates keep the JSON wire
 
 ## 0.9.0
 

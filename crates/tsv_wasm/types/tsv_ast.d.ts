@@ -100,6 +100,10 @@ export interface Literal extends AcornCommentAttachment {
 	start: number;
 	end: number;
 	loc?: SourceLocation;
+	/**
+	 * On a BigInt literal, a `bigint`, as acorn builds it; the JSON wire, which cannot
+	 * carry one, spells its decimal digits (`bigint`'s).
+	 */
 	value: string | number | boolean | bigint | null;
 	raw: string;
 	/** Present only for BigInt literals (e.g., `1n`). Omitted otherwise. */
@@ -722,10 +726,10 @@ export interface RegexLiteral {
 	end: number;
 	loc?: SourceLocation;
 	/**
-	 * An empty object, never a `RegExp` (acorn's `value`, which JSON cannot carry): the
-	 * pattern and flags are `regex`'s.
+	 * A `RegExp` of `regex`'s pattern and flags, or `null` where the host cannot construct
+	 * one, as acorn builds it; the JSON wire, which cannot carry one, spells `{}`.
 	 */
-	value: Record<string, never>;
+	value: RegExp | null;
 	raw: string;
 	regex: RegexValue;
 }

@@ -267,9 +267,15 @@ async function collect(
 	return out;
 }
 
+/** The module the comparison child takes its `literal_values_replacer` from, by URL. */
+export const JS_VALUES_URL = new URL('../benches/js/lib/js_values.ts', import.meta.url).href;
+
 /** The in-process half: one Node child holding both engines, one export compared per file
  * (results as JSON, deep-equal by their serialization — every field is a string, a number,
- * a boolean, `null` or a plain object or array of them, in one key order on both engines).
+ * a boolean, `null` or a plain object or array of them, in one key order on both engines, but
+ * a parse tree's regex and BigInt literal values, acorn's `RegExp` and `bigint`, which
+ * `benches/js/lib/js_values.ts`'s `literal_values_replacer` spells as their literals so both
+ * engines' are compared rather than thrown on).
  * The list pairs each file with the export that reads it. */
 const ENGINE_PARITY_SCRIPT = `
 import { readFileSync } from 'node:fs';
@@ -278,11 +284,12 @@ import * as native_parse from '@fuzdev/tsv/parse';
 const native = { ...native_root, ...native_parse };
 const wasm = { ...(await import(process.argv[2])), ...(await import(process.argv[3])) };
 const files = JSON.parse(readFileSync(process.argv[4], 'utf8'));
+const { literal_values_replacer: literal_values } = await import(process.argv[5]);
 const differing = [];
 for (const [file, name] of files) {
 	const source = readFileSync(file, 'utf8');
-	const a = JSON.stringify(native[name](source));
-	const b = JSON.stringify(wasm[name](source));
+	const a = JSON.stringify(native[name](source), literal_values);
+	const b = JSON.stringify(wasm[name](source), literal_values);
 	if (a !== b) differing.push(file);
 }
 process.stdout.write(JSON.stringify({ files: files.length, differing }));
@@ -556,7 +563,8 @@ export async function run_engine_parity(
 			join(consumer.path, 'engine_parity.mjs'),
 			wasm_entry('index.js'),
 			wasm_entry('parse.js'),
-			join(consumer.path, 'files.json')
+			join(consumer.path, 'files.json'),
+			JS_VALUES_URL
 		]);
 		if (result.status !== 0) {
 			return {

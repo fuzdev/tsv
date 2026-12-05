@@ -3,7 +3,10 @@
 
 /**
  * The tape decoder: the binary parse wire (`docs/tape_format.md`) to the same tree
- * `JSON.parse` makes of the wire's JSON, key order included.
+ * `JSON.parse` makes of the wire's JSON, key order included - but for a regex literal's `value`,
+ * acorn's `RegExp` (`null` where the host refuses it), and a BigInt literal's, a `bigint`,
+ * which JSON cannot hold and the wire spells `{}` and digits (`docs/tape_format.md`, "The JS
+ * values JSON cannot hold"): the fast shapes that take one build it, and the interpreter's `J`.
  *
  * One small function per fast shape builds its record as one object literal; every other
  * record - an entry-generic one, a self-describing one - goes through `slow`, an iterative
@@ -142,7 +145,8 @@ const SHAPE_MASK = JSON.parse(
  * @param {string} source
  * @param {'typescript' | 'svelte' | 'css'} [language] - the document's language, to decode the
  * `loc`-bearing wire under its line rule (loc mode, the module doc); unset, the span-only wire
- * @returns {unknown} the tree `JSON.parse` makes of the same wire's JSON
+ * @returns {unknown} the tree `JSON.parse` makes of the same wire's JSON, with acorn's regex and
+ * BigInt literal values
  * @throws {Error} when the header names another format, schema or shape list, or the tape is
  * malformed, or `language` names no language
  */
@@ -520,8 +524,38 @@ function fill(frame, stack) {
 		}
 		if (lm && (key === 'end' || key === 'name')) loc_field(o, key, e);
 	}
+	J(o, e);
 	if (hosts !== null && STAMP_HOSTS.has(ENTRY_TYPE[e])) hosts.push(o);
 	return 3;
+}
+
+/**
+ * A regex literal's `value` as acorn builds it: a `RegExp` of its pattern and flags, or
+ * `null` where this host cannot construct one.
+ * @param {{pattern: string, flags: string}} regex
+ * @returns {RegExp | null}
+ */
+function regexp(regex) {
+	try {
+		return new RegExp(regex.pattern, regex.flags);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Puts the JS values JSON cannot hold in place of the wire's `value` on a record the
+ * interpreter completed (`o`, of entry `e`): a regex literal's `RegExp`, a BigInt literal's
+ * `bigint`, as acorn builds them. The fast shapes build their own.
+ * @param {any} o
+ * @param {number} e
+ */
+function J(o, e) {
+	if (e === 6) {
+		if (o.bigint !== undefined) o.value = BigInt(o.bigint);
+	} else if (e === 56) {
+		o.value = regexp(o.regex);
+	}
 }
 
 /** ~Position, mask 0 */
@@ -615,7 +649,7 @@ function s9() {
 /** Literal, mask 1 */
 function s10() {
 	let s, e;
-	return {
+	const o = {
 		type: 'Literal',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
@@ -623,6 +657,8 @@ function s10() {
 		raw: src.slice(s, e),
 		bigint: S()
 	};
+	o.value = BigInt(o.bigint);
+	return o;
 }
 
 /** Literal, mask 2 */
@@ -641,7 +677,7 @@ function s11() {
 /** Literal, mask 3 */
 function s12() {
 	let s, e;
-	return {
+	const o = {
 		type: 'Literal',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
@@ -650,6 +686,8 @@ function s12() {
 		bigint: S(),
 		leadingComments: A()
 	};
+	o.value = BigInt(o.bigint);
+	return o;
 }
 
 /** Literal, mask 4 */
@@ -3222,7 +3260,7 @@ function s220() {
 /** Literal/RegexLiteral, mask 0 */
 function s221() {
 	let s, e;
-	return {
+	const o = {
 		type: 'Literal',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
@@ -3230,12 +3268,14 @@ function s221() {
 		raw: src.slice(s, e),
 		regex: R()
 	};
+	o.value = regexp(o.regex);
+	return o;
 }
 
 /** Literal/RegexLiteral, mask 2 */
 function s222() {
 	let s, e;
-	return {
+	const o = {
 		type: 'Literal',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
@@ -3244,6 +3284,8 @@ function s222() {
 		regex: R(),
 		trailingComments: A()
 	};
+	o.value = regexp(o.regex);
+	return o;
 }
 
 /** ~RegexValue, mask 0 */
@@ -12426,6 +12468,39 @@ function q9() {
 	};
 }
 
+/** Literal, mask 1, with its loc-wire fields */
+function q10() {
+	let s, e;
+	const o = {
+		type: 'Literal',
+		start: (s = u[p++]),
+		end: (e = u[p++]),
+		loc: LOC(s, e),
+		value: VL(),
+		raw: src.slice(s, e),
+		bigint: S()
+	};
+	o.value = BigInt(o.bigint);
+	return o;
+}
+
+/** Literal, mask 3, with its loc-wire fields */
+function q12() {
+	let s, e;
+	const o = {
+		type: 'Literal',
+		start: (s = u[p++]),
+		end: (e = u[p++]),
+		loc: LOC(s, e),
+		value: VL(),
+		raw: src.slice(s, e),
+		bigint: S(),
+		leadingComments: AL()
+	};
+	o.value = BigInt(o.bigint);
+	return o;
+}
+
 /** Identifier, mask 0, with its loc-wire fields */
 function q15() {
 	let s, e;
@@ -13051,7 +13126,7 @@ function q210() {
 /** Literal/RegexLiteral, mask 0, with its loc-wire fields */
 function q221() {
 	let s, e;
-	return {
+	const o = {
 		type: 'Literal',
 		start: (s = u[p++]),
 		end: (e = u[p++]),
@@ -13060,6 +13135,25 @@ function q221() {
 		raw: src.slice(s, e),
 		regex: RL()
 	};
+	o.value = regexp(o.regex);
+	return o;
+}
+
+/** Literal/RegexLiteral, mask 2, with its loc-wire fields */
+function q222() {
+	let s, e;
+	const o = {
+		type: 'Literal',
+		start: (s = u[p++]),
+		end: (e = u[p++]),
+		loc: LOC(s, e),
+		value: VL(),
+		raw: src.slice(s, e),
+		regex: RL(),
+		trailingComments: AL()
+	};
+	o.value = regexp(o.regex);
+	return o;
 }
 
 /** ThisExpression, mask 0, with its loc-wire fields */
@@ -14434,9 +14528,9 @@ const SHAPES_LOC = [
 	X,
 	X,
 	q9,
+	q10,
 	X,
-	X,
-	X,
+	q12,
 	X,
 	X,
 	q15,
@@ -14646,7 +14740,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	q221,
-	X,
+	q222,
 	s223,
 	q224,
 	X,

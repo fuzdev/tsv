@@ -298,7 +298,8 @@ Things the published numbers measure that aren't quite what they look like.
   feature, so those runtimes report `tsv-wasm-internal` and no `tsv-internal`. The bench builds those
   tables by hand, so each binding's init asks, untimed, that the row's parse runs through
   the tape export — and, over the C FFI, which also emits the JSON wire, that it returns the
-  tree `JSON.parse` makes of that wire, key order included (`lib/tape_probe.ts`); a wiring
+  tree `JSON.parse` makes of that wire, key order included, its regex and BigInt literal
+  values spelled as the wire spells them (`lib/tape_probe.ts`); a wiring
   that took another route would otherwise be timed under the tape route's name.
 
   Three distances from an installed package remain, each deliberate. The facade is
@@ -525,7 +526,7 @@ Things the published numbers measure that aren't quite what they look like.
   words (copied into a JS-owned buffer by N-API and the FFI wrapper, a view of linear
   memory for `tsv-wasm`), which the generated decoder builds the tree from
   ([tape_format.md](tape_format.md)) — the tree `JSON.parse` would make of the wire, key
-  order included.
+  order included, but for acorn's in-memory regex and BigInt literal values.
   And both deliverables are span-only — tsv's wire, the one every binding ships, carries
   `start`/`end` and no per-node `loc`, as oxc's default AST does (oxc pads
   `decorators`/`optional`/`typeAnnotation` where tsv omits them, so its tree is the
@@ -540,15 +541,11 @@ Things the published numbers measure that aren't quite what they look like.
     package's own deserializer (`src-js/wrap.js` `jsonParseAst`) so the row
     materializes the same AST; without that the row would skip the parse and
     look artificially fast, even beating native oxc.
-  - **Regex literals cost the opponents a `RegExp` compile the tsv rows skip.**
-    `oxc-parser` and `yuku` both set a regex `Literal`'s `value` to a real
-    `RegExp`; tsv's tree is the JSON wire's, so it carries acorn's `"value": {}` beside the
-    `regex: {pattern, flags}` object and a consumer constructs its own.
-    `JSON.stringify` normalizes the two to the same bytes, so the payload
-    comparison is unaffected — but the opponents do a little work per regex
-    literal that tsv doesn't. Regex literals are sparse in the corpus (single
-    digits per file at most), so the effect is well under the noise floor; it is
-    recorded because it runs in tsv's favor, not because it moves a number.
+  - **Regex literals cost every row a `RegExp` compile.** `oxc-parser` and `yuku` both
+    set a regex `Literal`'s `value` to a real `RegExp`, and so does tsv's decoder, as acorn
+    does (and a BigInt literal's to a `bigint` — [tape_format.md §The JS values JSON cannot
+    hold](tape_format.md#the-js-values-json-cannot-hold)), so the rows do the same work per
+    literal.
   - **There is intentionally no `oxc-parser-lazy` row.** oxc's genuine lazy mode
     (`experimentalLazy` raw transfer, native-only — `rawTransferSupported()` is
     `false` on WASI) is _not_ a fast parse-only path: it eagerly copies the whole

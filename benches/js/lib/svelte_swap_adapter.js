@@ -4,8 +4,8 @@
  *
  * One `parse_svelte(source, {locations: true})` call per component (the npm facade's, its
  * `{ok, ast, error}` result), then a single walk that adds Svelte's parse-time `metadata`,
- * keeps `loc` on JS nodes only, rebuilds the BigInt and regex literal values the wire cannot
- * carry, re-reads `<svelte:options>` through Svelte's own `read_options`, and re-raises the
+ * keeps `loc` on JS nodes only, re-reads `<svelte:options>` through Svelte's own
+ * `read_options`, and re-raises the
  * validations and warnings Svelte's parser raises and tsv's does not.
  *
  * ⚠️ This file is never imported by path. `svelte_swap.ts` serves it as a module INSIDE the
@@ -423,8 +423,8 @@ function is_declaration_tag(node) {
 }
 
 /**
- * JS subtrees keep their `loc`; BigInt and regex literals need their values rebuilt, since
- * tsv's wire can't carry them.
+ * JS subtrees keep their `loc` (a BigInt or regex literal already holds acorn's value: the npm
+ * parse decodes it so).
  * @param {any} node
  */
 function hydrate_js(node) {
@@ -433,14 +433,6 @@ function hydrate_js(node) {
 	if (Array.isArray(node)) {
 		for (const child of node) hydrate_js(child);
 		return;
-	}
-
-	if (node.type === 'Literal') {
-		if (node.bigint !== undefined) {
-			node.value = BigInt(node.bigint);
-		} else if (node.regex !== undefined) {
-			node.value = create_regex(node.regex);
-		}
 	}
 
 	for (const key in node) {
@@ -452,18 +444,6 @@ function hydrate_js(node) {
 		} else if (value !== null && typeof value === 'object') {
 			hydrate_js(value);
 		}
-	}
-}
-
-/**
- * Like acorn, `null` when the runtime can't build the regex
- * @param {{ pattern: string, flags: string }} regex
- */
-function create_regex(regex) {
-	try {
-		return new RegExp(regex.pattern, regex.flags);
-	} catch {
-		return null;
 	}
 }
 

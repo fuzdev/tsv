@@ -272,7 +272,8 @@ export async function run_fixtures_gate(
 			const ctx: MatchContext = {
 				source: file.content,
 				canonical_root,
-				language: config.language
+				language: config.language,
+				ours_form: 'npm'
 			};
 			const { diffs } = diff_asts(tsv_ast, canonical_root, ctx);
 			record_ast(file.path, diffs);

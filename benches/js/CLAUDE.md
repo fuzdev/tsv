@@ -172,7 +172,9 @@ delta on the same row is the detector.
   (`TsvEngine.parse_tape`), and each binding's init asks the tape probe
   (`lib/tape_probe.ts`) that the row's parse runs through the tape — and, over the C FFI, the
   one binding that also emits the JSON wire (`tsv_parse_<lang>`), that it decodes to the tree
-  `JSON.parse` makes of that wire, key order included.
+  `JSON.parse` makes of that wire, key order included, its regex and BigInt literal values
+  (acorn's `RegExp` / `bigint`) spelled as the wire spells them (`lib/js_values.ts`'s
+  `json_wire_replacer`).
   The C FFI ships in no package, so its facade is the one tsv would publish;
   `diagnostics/facade_probe.ts` prices the facade against the flat exports
   (../../docs/benchmarks.md §Fairness caveats).
@@ -401,8 +403,10 @@ layer only, so a bug in our own divergence reasoning surfaces as an undocumented
 group instead of being silently absorbed. The one pre-diff step is no divergence: the
 oracle's module dialect is read as tsv's one import/export shape (`lib/oracle_dialect.ts`,
 `docs/conformance_svelte.md` §Module dialect). The canonical AST is serialized exactly
-like the fixture sidecar (JSON round-trip, BigInt → string) so corpus and fixture
-semantics match. Every difference is classified; the per-file cap
+like the fixture sidecar (JSON round-trip, BigInt → string, RegExp → `{}`) so corpus and fixture
+semantics match; the span-only arm's tree is the npm parse's, whose regex and BigInt literals hold
+acorn's `RegExp` / `bigint`, so there those two values are graded against acorn's own for the
+literal (`diff_asts`' `ours_form: 'npm'`, `lib/js_values.ts`) — the one exception. Every difference is classified; the per-file cap
 (`MAX_DIFFS_PER_FILE`) bounds only what a file KEEPS, per class, so documented entries
 never crowd an undocumented one out of the list. A difference at or inside a `loc` /
 `name_loc` is never a matcher's question — the `loc` rules below grade it, and anything

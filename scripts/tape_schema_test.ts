@@ -142,6 +142,51 @@ test('the loc-wire fields sit where the decoder builds them, or the table is ref
 	}
 });
 
+test('a js_value sits on a value the decoder can build from fields it reads after it', () => {
+	const table = (fields: AstSchemaEntry['fields']): AstSchema =>
+		({
+			doc: [],
+			sections: [
+				{
+					title: 'test',
+					entries: [
+						{ type: 'Lit', fields: [{ key: 'type', kind: 'type' }, ...fields] },
+						{
+							interface: 'Re',
+							fields: [{ key: 'pattern', kind: 'string', string: 'slice' }]
+						}
+					]
+				}
+			]
+		}) as AstSchema;
+	const regexp = { key: 'value', kind: 'data', js_value: 'regexp' } as const;
+	const bigint = { key: 'value', kind: 'string', string: 'cooked', js_value: 'bigint' } as const;
+	const regex = { key: 'regex', kind: 'object', entry: 'Re' } as const;
+	const digits = { key: 'bigint', kind: 'string', string: 'cooked', presence: 'optional' } as const;
+	for (const fields of [
+		[regexp, regex],
+		[bigint, digits]
+	] as const) {
+		const ok = derive_tape_entries(table([...fields]));
+		if ('errors' in ok) throw new Error(ok.errors.join('\n'));
+		assert.strictEqual(ok.entries[0]!.fields[1]!.js_value, fields[0].js_value);
+	}
+	const refusals: Array<[AstSchema, RegExp]> = [
+		[table([regexp]), /Lit\.value: `js_value: regexp` without a required `regex` object/],
+		[table([regexp, { ...regex, presence: 'optional' }]), /Lit\.value: `js_value: regexp` without/],
+		[table([bigint]), /Lit\.value: `js_value: bigint` without an optional `bigint` string/],
+		[table([bigint, { ...digits, presence: undefined }]), /Lit\.value: `js_value: bigint` without/],
+		[
+			table([{ ...bigint, key: 'other' }, digits]),
+			/Lit\.other: a `js_value` on a field not named value/
+		]
+	];
+	for (const [t, pattern] of refusals) {
+		const derived = derive_tape_entries(t);
+		assert.ok('errors' in derived && derived.errors.some((e) => pattern.test(e)), String(pattern));
+	}
+});
+
 test('twins that fold must agree on their loc-wire fields', () => {
 	const derived = derive_tape_entries({
 		doc: [],

@@ -99,6 +99,14 @@ const PRESENCES: ReadonlySet<string> = new Set<Presence>([
 	'absent'
 ]);
 
+/**
+ * A value the npm tree holds where the JSON wire cannot (`AstSchemaField.js_value`): the tape
+ * decoder builds it, and the `.d.ts` (`ts`) types it.
+ */
+export type JsValue = 'regexp' | 'bigint';
+
+const JS_VALUES: ReadonlySet<string> = new Set<JsValue>(['regexp', 'bigint']);
+
 /** Where a string field's text comes from. */
 export type StringClass = 'own' | 'slice' | 'cooked' | 'keyword' | 'pooled';
 
@@ -138,6 +146,13 @@ export interface AstSchemaField {
 	character?: boolean;
 	/** For a `data` field: the `type` spellings its value holds as data, not as nodes. */
 	discriminators?: string[];
+	/**
+	 * A `value` whose npm-tree form JSON cannot hold, as acorn builds it: `regexp`, a `RegExp`
+	 * from the record's `regex` (`null` where the host refuses the pattern or flags), which the
+	 * JSON wire spells `{}`; `bigint`, on a record carrying `bigint`, `BigInt` of its digits,
+	 * which the JSON wire spells as those digits.
+	 */
+	js_value?: JsValue;
 	doc?: string[];
 	note?: string[];
 }
@@ -218,6 +233,7 @@ const FIELD_KEYS = [
 	'ts_only',
 	'character',
 	'discriminators',
+	'js_value',
 	'doc',
 	'note'
 ];
@@ -373,6 +389,11 @@ export function parse_ast_schema(text: string): AstSchema | { errors: string[] }
 					errors.push(`${fw}: a \`keyword\` string's \`ts\` is its \`values\` — leave it out`);
 				}
 				lines(fw, field, 'discriminators');
+				if ('js_value' in field && !JS_VALUES.has(field.js_value as string)) {
+					errors.push(
+						`${fw}: \`js_value\` ${JSON.stringify(field.js_value)} is outside the vocabulary`
+					);
+				}
 				lines(fw, field, 'doc');
 				lines(fw, field, 'note');
 			}

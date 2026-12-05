@@ -19,6 +19,7 @@
 // typed by the module's own JSDoc, not its `.d.ts`: that file imports `./tsv_ast.js`, which
 // resolves only where a package stages the two side by side
 import { reconstruct_locations } from '../../../crates/tsv_wasm/npm/locations.js';
+import { acorn_literal_value, js_value_difference } from './js_values.ts';
 import type { Language } from './types.ts';
 
 /**
@@ -26,15 +27,28 @@ import type { Language } from './types.ts';
  * deep-equal. Object key order is ignored; array order is not.
  */
 export function first_difference(a: unknown, b: unknown, path = '$'): string | null {
+	return difference(a, b, path, false);
+}
+
+/**
+ * `first_difference` of an npm-parsed `tree` against a JSON `wire` of the same parse, but for
+ * the one exception (`js_values.ts`): a regex or BigInt literal's `value`, which JSON cannot hold,
+ * is graded against acorn's own value for that literal instead of the wire's `{}` or digits.
+ */
+export function tree_wire_difference(tree: unknown, wire: unknown, path = '$'): string | null {
+	return difference(tree, wire, path, true);
+}
+
+function difference(a: unknown, b: unknown, path: string, js_values: boolean): string | null {
 	if (a === b) return null;
 	if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
-		return `${path}: ${JSON.stringify(a)} vs ${JSON.stringify(b)}`;
+		return `${path}: ${show(a)} vs ${show(b)}`;
 	}
 	if (Array.isArray(a) !== Array.isArray(b)) return `${path}: array vs non-array`;
 	if (Array.isArray(a) && Array.isArray(b)) {
 		if (a.length !== b.length) return `${path}: length ${a.length} vs ${b.length}`;
 		for (let i = 0; i < a.length; i++) {
-			const d = first_difference(a[i], b[i], `${path}[${i}]`);
+			const d = difference(a[i], b[i], `${path}[${i}]`, js_values);
 			if (d !== null) return d;
 		}
 		return null;
@@ -47,12 +61,21 @@ export function first_difference(a: unknown, b: unknown, path = '$'): string | n
 	for (const key of Object.keys(bo)) {
 		if (!(key in ao)) return `${path}.${key}: absent vs present`;
 	}
+	const literal = js_values && acorn_literal_value(bo) !== undefined;
 	for (const key of Object.keys(ao)) {
-		const d = first_difference(ao[key], bo[key], `${path}.${key}`);
+		if (literal && key === 'value') {
+			const d = js_value_difference(ao.value, bo);
+			if (d !== null) return `${path}.value: ${d}`;
+			continue;
+		}
+		const d = difference(ao[key], bo[key], `${path}.${key}`, js_values);
 		if (d !== null) return d;
 	}
 	return null;
 }
+
+/** A value for a difference message: JSON, but a `bigint` as its literal. */
+const show = (v: unknown): string => (typeof v === 'bigint' ? `${v}n` : JSON.stringify(v));
 
 /**
  * Where `loc_wire` departs from the reconstruction of `span_wire`, as `path: wire vs
@@ -63,13 +86,20 @@ export function first_difference(a: unknown, b: unknown, path = '$'): string | n
  *   reconstruction runs on a clone, since it adds `loc` (and the Svelte `name_loc`) in place.
  * @param source - the exact source parsed, a leading BOM included.
  * @param language - the document's language.
+ * @param span_form - what `span_wire` is: `'json'` the JSON wire's tree, `'npm'` the npm
+ *   parse's, whose regex and BigInt literals hold acorn's values (`tree_wire_difference`).
  */
 export function loc_definition_violation(
 	loc_wire: unknown,
 	span_wire: unknown,
 	source: string,
-	language: Language
+	language: Language,
+	span_form: 'json' | 'npm' = 'json'
 ): string | null {
 	const reconstructed = reconstruct_locations(structuredClone(span_wire), source, { language });
-	return first_difference(loc_wire, reconstructed);
+	if (span_form === 'json') return first_difference(loc_wire, reconstructed);
+	// the exception reads the JSON side's literal, so the JSON side is the second argument; the
+	// message keeps the `wire vs reconstruct` order by swapping it back
+	const d = tree_wire_difference(reconstructed, loc_wire);
+	return d === null ? null : `${d} (reconstruct vs wire)`;
 }

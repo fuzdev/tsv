@@ -1572,7 +1572,8 @@ function run_parse({ values, positionals }, PARSERS) {
 		}
 	}
 
-	// The output is the span-only tree the engine's tape decodes to, stringified: byte for
+	// The output is the span-only tree the engine's tape decodes to, stringified with the two
+	// values JSON cannot hold spelled as the wire spells them (`wire_value`): byte for
 	// byte the native CLI's wire, since the decoder builds each object in the wire's key
 	// order and the wire writer spells every number in ECMAScript's own `Number::toString`
 	// form, emits no integer-like keys (so V8's key reordering never fires), and escapes
@@ -1607,7 +1608,36 @@ function run_parse({ values, positionals }, PARSERS) {
 }
 
 /**
- * `JSON.stringify(tree, null, pretty ? '\t' : undefined)`, byte for byte, on a tree of any depth.
+ * A decoded tree's value as the JSON wire spells it: the two values the npm tree holds where
+ * JSON cannot - a BigInt literal's `bigint` and a regex literal's `RegExp` (or `null`, where this
+ * host could not construct one), acorn's own in-memory values - back to the wire's decimal digits
+ * and `{}`. Every other value is itself.
+ *
+ * @param {any} holder - the object `key` is read from
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {unknown}
+ */
+function wire_value(holder, key, value) {
+	if (key !== 'value' || holder === null || typeof holder !== 'object') return value;
+	if (holder.type !== 'Literal') return value;
+	if (typeof value === 'bigint') return String(value);
+	return holder.regex !== undefined ? {} : value;
+}
+
+/**
+ * `wire_value` as `JSON.stringify`'s replacer, its holder the call's `this`.
+ * @this {any}
+ * @param {string} key
+ * @param {unknown} value
+ */
+function wire_replacer(key, value) {
+	return wire_value(this, key, value);
+}
+
+/**
+ * `JSON.stringify(tree, wire_replacer, pretty ? '\t' : undefined)`, byte for byte, on a tree of
+ * any depth.
  * `JSON.stringify` can recurse once per nesting level on the JS stack, which a tree the
  * engine's own stack handled can outgrow (the N-API engine parses on the native stack, past
  * where the JS one ends), so a call-stack `RangeError` falls back to `stringify_iteratively`,
@@ -1619,7 +1649,7 @@ function run_parse({ values, positionals }, PARSERS) {
  */
 function stringify_tree(tree, pretty) {
 	try {
-		return JSON.stringify(tree, null, pretty ? '\t' : undefined);
+		return JSON.stringify(tree, wire_replacer, pretty ? '\t' : undefined);
 	} catch (error) {
 		if (!(error instanceof RangeError && /call stack/i.test(error_message(error)))) throw error;
 	}
@@ -1627,7 +1657,8 @@ function stringify_tree(tree, pretty) {
 }
 
 /**
- * `JSON.stringify`'s output for a parse tree, written from an explicit stack: each primitive and
+ * `stringify_tree`'s output for a parse tree, written from an explicit stack, every value read
+ * through `wire_value` as the replacer reads it: each primitive and
  * each key through `JSON.stringify` itself (its escapes, its number spellings, `null` for a
  * non-finite number), the brackets, separators and - for `pretty` - the newlines and tab indents
  * here, as `JSON.stringify(tree, null, '\t')` lays them out. An object's keys are its
@@ -1684,7 +1715,7 @@ function stringify_iteratively(tree, pretty) {
 		} else {
 			const key = frame.keys[frame.i];
 			out.push(JSON.stringify(key), pretty ? ': ' : ':');
-			item = frame.value[key];
+			item = wire_value(frame.value, key, frame.value[key]);
 		}
 		frame.i++;
 		write(item, frame.depth + 1);

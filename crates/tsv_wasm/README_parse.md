@@ -39,7 +39,7 @@ if (program.ok && stylesheet.ok) {
 
 Three parsers, each returning the AST its canonical parser returns: `parse_svelte` Svelte's modern `parse` AST, `parse_typescript` ESTree as acorn + acorn-typescript emit it, and `parse_css` Svelte's `parseCss` AST. Each takes a source `string` and an optional options object, and returns a result: `{ok: true, ast}`, or `{ok: false, error}` for a source that doesn't parse ([below](#errors-and-depth-limits)). The AST is **span-only** by default: `start`/`end` offsets on every node, no per-node `loc` (line/column) and no Svelte `name_loc` — pass `{locations: true}` for those.
 
-AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included. Its keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`); the order of the keys is tsv's own, one per node type.
+AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included, but that a regex literal's `value` is a `RegExp` (`null` where the runtime refuses it) and a BigInt literal's a `bigint`, as acorn's are, where the JSON wire can hold only `{}` and the digits. Its keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`); the order of the keys is tsv's own, one per node type.
 
 The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name (the WASM entries also re-export `init` / `init_sync` / `reinstantiate` there, which the native `@fuzdev/tsv` has no use for):
 
@@ -55,13 +55,13 @@ if (parsed.ok) {
 
 To parse across threads, compile once and share: the main entry exports `wasm_module`, the compiled `WebAssembly.Module`, and the `@fuzdev/tsv-parse-wasm/worker` subpath is the same API without import-time initialization, so a worker calls `init_sync({module: wasm_module})` on the module handed to it (`workerData` or `postMessage`) instead of compiling again. `wasm_module` is exported by the Node/Bun entry alone; in a browser Worker call `await init()`, or `postMessage` a `WebAssembly.Module` you compiled yourself.
 
-For the span-only AST as a JSON string — to write it to disk or the wire — `JSON.stringify(result.ast)` is that wire, byte for byte what the native `tsv parse` prints.
+For the span-only AST as a JSON string — to write it to disk or the wire — stringify it with a replacer for those two values, as acorn's tree needs one (`JSON.stringify` throws on a `bigint`): spelling a BigInt literal's value as its digits and a regex literal's as `{}` gives that wire, byte for byte what the native `tsv parse` prints.
 
 ### Options
 
 Every parser takes an optional acorn-style options object:
 
-- `locations` (default `false`) — add per-node `loc` (line/column), as acorn's `locations: true` does, and Svelte's `name_loc`. Built in JS as the tree is decoded, in the key order `tsv parse --locations` writes — `loc` right after `end`, `name_loc` right after `name` — so `JSON.stringify` of the tree is that command's output ([below](#reconstructing-linecolumn)).
+- `locations` (default `false`) — add per-node `loc` (line/column), as acorn's `locations: true` does, and Svelte's `name_loc`. Built in JS as the tree is decoded, in the key order `tsv parse --locations` writes — `loc` right after `end`, `name_loc` right after `name` — so the tree, stringified as above, is that command's output ([below](#reconstructing-linecolumn)).
 - `sourceType` (TypeScript only; omitted means `'module'`) — the parse goal. At `'script'`, `await` is an ordinary identifier, `import`/`export`/`import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless a `"use strict"` prologue makes it strict; a module is always strict. `parse_svelte` and `parse_css` throw on a set `sourceType`.
 
 A supported key set to `undefined` reads as its default — `sourceType: undefined` included on Svelte and CSS — so one options bag forwards to every object parser. Argument errors are thrown `TypeError`s:

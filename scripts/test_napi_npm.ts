@@ -56,6 +56,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { CORE_CRATES } from '../benches/js/lib/crate_lists.ts';
+import { json_wire_replacer } from '../benches/js/lib/js_values.ts';
 import {
 	assert_staged_fresh,
 	NAPI_LOADER_DIR,
@@ -468,11 +469,12 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 
 	// The tape route under `parse_<lang>`: the raw export hands the words over as a typed array
 	// copied into a buffer V8 owns (4-aligned by type), its exact bytes the header's length, and
-	// the facade's decode, stringified, is the native CLI's span-only wire byte for byte.
+	// the facade's decode, stringified with its regex and BigInt literal values spelled as the
+	// wire spells them (`json_wire_replacer`), is the native CLI's span-only wire byte for byte.
 	it('the raw tape export returns aligned words the facade decodes to the native wire', () => {
 		const addon = createRequire(loader_path)(`@fuzdev/tsv-${platform_triple()}`);
 		for (const [language, source] of [
-			['typescript', '\ufeffconst é = `x${1}😀`;'],
+			['typescript', '\ufeffconst é = `x${1}😀`, r = /é/u, b = 1_0n;'],
 			['svelte', '\ufeff<div title="é">{a}😀</div><style>a { color: red }</style>'],
 			['css', '\ufeffa::before { content: "é" }']
 		] as const) {
@@ -484,7 +486,7 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 			const native = run_native(['parse', '--content', source, '--parser', language]);
 			assert.equal(native.status, 0, native.stderr);
 			assert.equal(
-				`${JSON.stringify(ok_ast(api[`parse_${language}`](source)))}\n`,
+				`${JSON.stringify(ok_ast(api[`parse_${language}`](source)), json_wire_replacer)}\n`,
 				native.stdout,
 				language
 			);
@@ -1912,7 +1914,7 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 	// a tiny float, a lone surrogate, U+2028, an astral char, and nesting.
 	it('parse --pretty is byte-identical on both bins', () => {
 		const sample =
-			'const a = [9007199254740993, 1e21, 1e-7, 0.000001, "\\ud800", "\u2028", "😀", [[[{}]]]];\n';
+			'const a = [9007199254740993, 1e21, 1e-7, 0.000001, "\\ud800", "\u2028", "😀", [[[{}]]], 1_0n, /x/g];\n';
 		const args = ['parse', '--pretty', '--content', sample, '--parser', 'typescript'];
 		const native = run_native(args);
 		const mirror = run_mirror(args);
@@ -1997,10 +1999,12 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 		const cases: Array<[string, string]> = [
 			['typescript', 'let a = 1;\rlet b = { c: [2, "\u2028"] };\r\nfunction f(x) { return x; }\n'],
 			// every number spelling and string escape class the stringified tree must reproduce:
-			// exponent forms, the fixed decade, Infinity, a BigInt, controls, lone surrogates
+			// exponent forms, the fixed decade, Infinity, BigInts and a regex (acorn's `bigint` and
+			// `RegExp` in the tree, the wire's digits and `{}` in the output), controls, lone
+			// surrogates
 			[
 				'typescript',
-				'x = [1e21, 1e-7, 0.000001, 0.0000015, 123456789012345680000, 5e-324, 1e400, 0x1F, 10n];\n' +
+				'x = [1e21, 1e-7, 0.000001, 0.0000015, 123456789012345680000, 5e-324, 1e400, 0x1F, 10n, 0x1_0n, /a(b)/gu];\n' +
 					'y = ["\\u0001\\b\\t\\u2028\\ud800\\"\\\\", `a${1}\\u{1F600}`, \'\\uDC00\'];\n'
 			],
 			[
