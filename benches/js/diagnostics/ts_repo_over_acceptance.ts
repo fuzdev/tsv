@@ -176,7 +176,7 @@ export async function run_ts_repo_over_acceptance(
 		{ name: 'tsv-wasm', impl: impls.wasm, tsv: true },
 		{ name: 'oxc-parser', impl: impls.oxc, tsv: false },
 		{ name: 'oxc-parser-wasm', impl: impls.oxc_wasm, tsv: false },
-		{ name: 'yuku-parser-wasm', impl: impls.yuku_wasm, tsv: false }
+		{ name: 'yuku-wasm', impl: impls.yuku_wasm, tsv: false }
 	];
 
 	const results: Row[] = [];

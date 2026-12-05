@@ -41,10 +41,9 @@
  * the option lands (`type === 'Root'`), so a rename fails the run rather than
  * silently re-pointing both rows at the legacy shape.
  *
- * **It parses the whole conformance Svelte corpus without a host fault** — stated
- * because that is precisely where yuku's N-API binding segfaulted at 0.19
- * (`lib/yuku.ts`), which cost that engine its row on this surface. Re-check on an rsvelte bump: a
- * native addon that aborts mid-preflight kills every run, for every tool.
+ * **It parses the whole conformance Svelte corpus without a host fault.** Re-check on
+ * an rsvelte bump: a native addon that aborts mid-preflight kills every run, for every
+ * tool.
  *
  * ⚠ **The reduced row is NOT payload-matched to tsv's span-only wire**, which
  * is why it is named for the option it passes rather than for tsv's. tsv drops

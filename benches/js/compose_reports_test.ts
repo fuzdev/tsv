@@ -95,7 +95,7 @@ describe('run_compose_reports', () => {
 		strictEqual(await run_compose_reports({ results }), 0);
 		deepStrictEqual([...results.writes.keys()], ['report.json', 'report.md']);
 		const combined = JSON.parse(results.writes.get('report.json')!);
-		strictEqual(combined.version, 21);
+		strictEqual(combined.version, 22);
 		deepStrictEqual(combined.runtimes, ['deno', 'node']);
 		deepStrictEqual(combined.rows, [
 			{

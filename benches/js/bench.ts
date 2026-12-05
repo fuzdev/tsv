@@ -1100,8 +1100,14 @@ interface BaselineVersions extends ReportVersions {
  * inputs each `parse/typescript` row refused (`{rejected, total}`). And `binary_sizes[]` rows
  * gain `js_bytes` / `js_gzip_bytes`, the JS a consumer loads beside the binary
  * (`lib/binary_sizes.ts` `JS_BUNDLES`), so a row's whole set is `bytes + js_bytes`.
+ *
+ * 27: no field's shape moved, but yuku's names did, to its package's: the rows
+ * `yuku-parser` / `yuku-parser-wasm` are `yuku` / `yuku-wasm`, `versions.yuku_parser` /
+ * `versions.yuku_parser_wasm` are `versions.yuku` / `versions.yuku_wasm`, and the size
+ * labels `yuku-parser (napi)` / `yuku-parser (wasm)` are `yuku (napi)` / `yuku (wasm)`.
+ * And conformance reports carry the native `yuku` row, which 26 and below excluded.
  */
-const REPORT_SCHEMA_VERSION = 26;
+const REPORT_SCHEMA_VERSION = 27;
 
 interface Baseline {
 	/** See `REPORT_SCHEMA_VERSION`. */

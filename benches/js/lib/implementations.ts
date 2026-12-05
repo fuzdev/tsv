@@ -400,13 +400,8 @@ export async function init_implementations(
 		'OXC raw transfer'
 	);
 	const tsc_impl = await optional(tsc, 'tsc', `tsc ${versions.tsc.typescript} (parse-only)`, 'tsc');
-	const yuku_impl = await optional(yuku, 'yuku', 'yuku-parser (N-API)', 'yuku-parser');
-	const yuku_wasm_impl = await optional(
-		yuku_wasm,
-		'yuku_wasm',
-		'yuku-parser (WASM)',
-		'yuku-parser WASM'
-	);
+	const yuku_impl = await optional(yuku, 'yuku', 'yuku (N-API)', 'yuku');
+	const yuku_wasm_impl = await optional(yuku_wasm, 'yuku_wasm', 'yuku (WASM)', 'yuku WASM');
 	const biome_impl = await optional(biome, 'biome', 'Biome (WASM)', 'Biome');
 	const dprint_impl = await optional(dprint, 'dprint', 'dprint (WASM)', 'dprint');
 	const malva_impl = await optional(malva, 'malva', 'malva (WASM, CSS)', 'malva');
@@ -505,8 +500,8 @@ function construct_implementations(
 		oxc_raw: new OxcRawImplementation(versions.oxc),
 		tsc: new TscImplementation(),
 		// One class, two cores — see lib/yuku.ts.
-		yuku: new YukuImplementation('yuku-parser', versions.yuku),
-		yuku_wasm: new YukuImplementation('yuku-parser-wasm', versions.yuku),
+		yuku: new YukuImplementation('yuku', versions.yuku),
+		yuku_wasm: new YukuImplementation('yuku-wasm', versions.yuku),
 		biome: new BiomeImplementation(versions.biome),
 		dprint: new DprintImplementation(versions.dprint),
 		malva: new MalvaImplementation(versions.malva),
@@ -641,11 +636,11 @@ export interface BenchmarkTaskOptions {
 	 */
 	forced_async?: boolean;
 	/**
-	 * Which corpus/surface this run measures (default `perf`). Two tasks read it,
-	 * in opposite directions: the `yuku-parser` N-API row is DROPPED on the
-	 * `conformance` surface (that corpus carried inputs its native binding did not
-	 * survive at yuku 0.19 — CLAUDE.md §Known Issues), and the `tsc` row is added ONLY there (a
-	 * verdict row, not a speed row). Both registration sites carry the reasoning.
+	 * Which corpus/surface this run measures (default `perf`). The surface-specific rows
+	 * read it, in opposite directions: the `+locations` rows are DROPPED on the
+	 * `conformance` surface (consumer-cost rows whose parse is the default row's), and
+	 * the `tsc` row is added ONLY there (a verdict row, not a speed row). Each
+	 * registration site carries the reasoning.
 	 */
 	corpus_kind?: 'perf' | 'conformance';
 }
@@ -732,7 +727,7 @@ export function get_benchmark_tasks(
 
 		// Native + WASM parsers: the span-only wire (`start`/`end` offsets, no per-node
 		// `loc`) — the one parse wire every tsv binding emits, materialized into objects.
-		// The payload-matched opponent to oxc-parser and yuku-parser, whose default ASTs
+		// The payload-matched opponent to oxc-parser and yuku, whose default ASTs
 		// are also span-only. Each row is the package's published `parse_<lang>(source)`
 		// over its binding — the facade's argument checks included, as every third-party
 		// row pays its own front door (`lib/tsv_api.ts`) — on the tape route: the tape written
@@ -875,25 +870,17 @@ export function get_benchmark_tasks(
 		// forces yuku's LAZY materialization and reads its diagnostics — without
 		// either, the row would report an unearned throughput at a fabricated 100%
 		// coverage. See lib/yuku.ts + docs/benchmarks.md §Fairness caveats.
-		//
-		// ⚠ The N-API row is CONFORMANCE-EXCLUDED: yuku 0.19's native binding
-		// SEGFAULTED the host process on that corpus's escaped-identifier test262
-		// fixtures, which killed every run rather than scoring a rejection. The pinned
-		// release no longer faults there (CLAUDE.md §Known Issues), but re-admitting
-		// the row moves the published surface, so it waits on a deliberate change and a
-		// `bench:conformance` rerun. The WASM binding carries the engine on that surface;
-		// both rows run on the perf corpus. See lib/yuku.ts.
 		add(
 			'yuku',
-			impls.yuku?.supports_parse_language(language) && options.corpus_kind !== 'conformance',
-			'yuku-parser',
+			impls.yuku?.supports_parse_language(language),
+			'yuku',
 			'yuku',
 			(source, _language, goal) => impls.yuku!.parse(source, language, goal)
 		);
 		add(
 			'yuku_wasm',
 			impls.yuku_wasm?.supports_parse_language(language),
-			'yuku-parser-wasm',
+			'yuku-wasm',
 			'yuku-wasm',
 			(source, _language, goal) => impls.yuku_wasm!.parse(source, language, goal)
 		);
@@ -1170,8 +1157,8 @@ export function get_alternative_versions(
 		// One engine as two cores (`yuku`'s native addon, `@yuku-toolchain/wasm`),
 		// released together upstream — reported separately so a skewed local install
 		// is visible rather than implied.
-		yuku_parser: impls.yuku?.version,
-		yuku_parser_wasm: impls.yuku_wasm?.version,
+		yuku: impls.yuku?.version,
+		yuku_wasm: impls.yuku_wasm?.version,
 		biome: impls.biome?.versions.wasm,
 		// The plugin version is the one worth citing — `@dprint/formatter` is just
 		// the Wasm host, the TS/JS formatting behavior lives in the plugin.

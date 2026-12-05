@@ -9,7 +9,7 @@
  * - biome: WASM (.wasm) from node_modules
  * - oxc-parser: N-API (.node) and WASM (.wasm via binding-wasm32-wasi) from node_modules
  * - oxfmt: N-API (.node) from node_modules (no WASM variant)
- * - yuku-parser: N-API (.node) and WASM (.wasm) from node_modules
+ * - yuku: N-API (.node) and WASM (.wasm) from node_modules
  * - prettier + the canonical parsers: minified JS bundles built at collection time
  *   (`canonical_bundles.ts` — the one row family that is synthesized, not shipped)
  *
@@ -95,8 +95,8 @@ const LABELS = {
 	oxfmt_napi: 'oxfmt (napi)',
 	oxc_parser_wasm: 'oxc-parser (wasm)',
 	oxc_combined_napi: 'oxc-parser+oxfmt (napi)',
-	yuku_parser_napi: 'yuku-parser (napi)',
-	yuku_parser_wasm: 'yuku-parser (wasm)',
+	yuku_napi: 'yuku (napi)',
+	yuku_wasm: 'yuku (wasm)',
 	malva_wasm: 'malva (wasm)',
 	markup_wasm: 'markup_fmt (wasm)',
 	rsvelte_fmt_native: 'rsvelte-fmt (binary)',
@@ -198,13 +198,13 @@ const JS_BUNDLES: Record<string, JsBundle> = {
 	// `#wasm` is yuku's wasm core inlined as base64 — the fallback a host with the addon
 	// never instantiates, and on the wasm row the same core its binary row counts as a file
 	// (the row loads `@yuku-toolchain/wasm`'s `yuku.wasm`, never the inlined copy).
-	[LABELS.yuku_parser_napi]: {
-		entry: 'js_yuku_parser',
+	[LABELS.yuku_napi]: {
+		entry: 'js_yuku',
 		platform: 'deno',
 		external: [...BINARY_EXTERNALS, '#wasm']
 	},
-	[LABELS.yuku_parser_wasm]: {
-		entry: 'js_yuku_parser_wasm',
+	[LABELS.yuku_wasm]: {
+		entry: 'js_yuku_wasm',
 		external: [...BINARY_EXTERNALS, '#wasm']
 	},
 	[LABELS.rsvelte_parse_napi]: {
@@ -505,7 +505,7 @@ export async function collect_binary_sizes(
 
 		await push_resolved(
 			staged,
-			LABELS.yuku_parser_napi,
+			LABELS.yuku_napi,
 			'native',
 			[`${node_modules}/@yuku-toolchain/${npm_os}-${npm_arch}`],
 			'.node'
@@ -513,7 +513,7 @@ export async function collect_binary_sizes(
 
 		await push_resolved(
 			staged,
-			LABELS.yuku_parser_wasm,
+			LABELS.yuku_wasm,
 			'wasm',
 			[`${node_modules}/@yuku-toolchain/wasm`],
 			'.wasm'

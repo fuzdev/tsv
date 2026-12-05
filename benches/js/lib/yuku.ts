@@ -12,9 +12,6 @@
  * the wasm engine. Parse only — no formatter, no Svelte, no CSS, so it contributes
  * rows to `parse/typescript` alone, exactly where oxc-parser sits.
  *
- * The row names keep the package name the rows were first published under
- * (`yuku-parser`, `yuku-parser-wasm`); the rows are the same two engines.
- *
  * **One class drives both cores.** The module, the options and the decoder are the
  * same object either way, so the two rows differ in the engine call alone and carry
  * the identical hazards — a per-core wrapper would be a copy free to drift, which is
@@ -39,14 +36,6 @@
  * rather than beside the native ones. ⚠ Both cores are yuku's WHOLE engine: each
  * also carries its analyzer and printer, so their size rows are not parse-only
  * builds (`lib/binary_sizes.ts`).
- *
- * ⚠ **The N-API row is excluded from the CONFORMANCE surface** (`get_benchmark_tasks`)
- * because yuku 0.19's native core SEGFAULTED the host on an identifier built from a
- * long run of BRACED unicode escapes (`var _` + `'\u{11A01}'` ×75) — test262's
- * `language/identifiers/part-unicode-*-{,class-}escaped.js` shape, which lives only in
- * the conformance corpus. The pinned release no longer faults there (CLAUDE.md
- * §Known Issues has the re-probe); re-admitting the row is a separate, deliberate
- * change, since it moves the published surface.
  */
 
 import { readFile } from 'node:fs/promises';
@@ -107,11 +96,11 @@ const YUKU_WASM_SPECIFIER = '@yuku-toolchain/wasm/yuku.wasm';
 
 /**
  * Which yuku core a `YukuImplementation` drives — also its bench row name:
- * `yuku-parser` is the core `yuku` ships, taken through `parse`'s default path (what an
- * install of `yuku` runs, so the row never names the addon itself), `yuku-parser-wasm`
+ * the `yuku` row is the core the `yuku` package ships, taken through `parse`'s default
+ * path (what an install of `yuku` runs, so the row never names the addon itself), `yuku-wasm`
  * the wasm core built from `YUKU_WASM_SPECIFIER`.
  */
-export type YukuBinding = 'yuku-parser' | 'yuku-parser-wasm';
+export type YukuBinding = 'yuku' | 'yuku-wasm';
 
 /**
  * The pinned option set, shared by both cores (a wasm row adds its `core` to a copy).
@@ -290,7 +279,7 @@ function assert_engine(
 	const file = parser.parse('let x;', pinned) as YukuParseResult & {
 		_core?: { native?: unknown };
 	};
-	if (binding === 'yuku-parser') {
+	if (binding === 'yuku') {
 		if (file._core?.native == null) {
 			throw new Error(
 				`${binding}: the native core did not load — \`parse\` fell back to its inlined ` +
@@ -344,14 +333,14 @@ export class YukuImplementation extends BaseImplementation {
 	 * is visible in the report rather than implied.
 	 */
 	get version(): string {
-		return this.name === 'yuku-parser' ? this.versions.yuku : this.versions.wasm;
+		return this.name === 'yuku' ? this.versions.yuku : this.versions.wasm;
 	}
 
 	async init(): Promise<void> {
 		const parser = (await import('yuku')) as unknown as YukuModule;
 		let options = PARSE_OPTIONS;
 		let loads = 0;
-		if (this.name === 'yuku-parser-wasm') {
+		if (this.name === 'yuku-wasm') {
 			const wasm_path = createRequire(import.meta.url).resolve(YUKU_WASM_SPECIFIER);
 			const module = await WebAssembly.compile(await readFile(wasm_path));
 			const core = new parser.Core({

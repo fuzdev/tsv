@@ -622,8 +622,12 @@ export async function run_compose_reports(deps: ComposeReportsDeps): Promise<num
 	 * tape is written straight from the AST by each language's wire writer, where earlier
 	 * siblings timed the JSON wire transcoded to the tape. As for 20, a row compared
 	 * against an older committed report under the same name compares two mechanisms.
+	 *
+	 * 22: no field moved, but `rows[].name` did: from per-runtime report `version` 27
+	 * yuku's rows are named for its package — `yuku` / `yuku-wasm`, where earlier
+	 * siblings carried `yuku-parser` / `yuku-parser-wasm`.
 	 */
-	const COMBINED_SCHEMA_VERSION = 21;
+	const COMBINED_SCHEMA_VERSION = 22;
 
 	// JSON: metadata + provenance per source + the comparison rows.
 	/**

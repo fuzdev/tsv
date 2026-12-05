@@ -298,8 +298,7 @@ type SurfaceDisclosure =
  * (conditions on `corpus_kind`), so without that check this table is a second,
  * unlinked source of truth — and the one that gets stale, since re-enabling a row is
  * a change made there while a published report goes on claiming the row was
- * excluded. That is not hypothetical for the entry below: `benches/js/CLAUDE.md`
- * §Known Issues says to revisit yuku's exclusion on an upstream bump.
+ * excluded.
  *
  * The claim is checked against the REGISTRY rather than against the rows a run
  * measured, because those answer different questions: a corpus filter (`BENCH_LIMIT`
@@ -314,15 +313,6 @@ type SurfaceDisclosure =
  * produced rather than from a second hand-kept list.
  */
 const SURFACE_DISCLOSURES: ReadonlyArray<SurfaceDisclosure> = [
-	{
-		row: 'yuku-parser',
-		direction: 'excluded',
-		prose:
-			'**Excluded here:** yuku-parser (N-API) — its native binding faulted the host process on ' +
-			'this corpus (test262 escaped-identifier fixtures) at yuku 0.19 and has not been ' +
-			're-admitted since. The WASM binding runs the same engine and carries the row; both are ' +
-			'measured on the perf corpus.\n'
-	},
 	// The two `+locations` rows, one entry each because the claim is checked per row:
 	// consumer-cost rows whose parse IS the default row's, so on a coverage surface
 	// they would add nothing but a duplicate of that row's coverage.
@@ -827,7 +817,7 @@ const same_engine_sibling_name = (name: string): string | null => {
 	if (name === 'oxc-parser') return 'oxc-parser-wasm';
 	// One addon, two transfer modes: the raw row's base is the default row.
 	if (name === 'oxc-parser-raw') return 'oxc-parser';
-	if (name === 'yuku-parser') return 'yuku-parser-wasm';
+	if (name === 'yuku') return 'yuku-wasm';
 	if (name === 'rsvelte-parse') return 'rsvelte-parse-skip-expr-loc';
 	if (is_native_tsv_row(name)) return name.replace(/^tsv/, 'tsv-wasm');
 	return null;
@@ -848,7 +838,7 @@ const same_engine_pair_versions = (
 ): [string | undefined, string | undefined] | null => {
 	const alt = get_alternative_versions(impls, TASK_OPTIONS);
 	if (name === 'oxc-parser') return [alt.oxc_parser, alt.oxc_parser_wasm];
-	if (name === 'yuku-parser') return [alt.yuku_parser, alt.yuku_parser_wasm];
+	if (name === 'yuku') return [alt.yuku, alt.yuku_wasm];
 	return null;
 };
 

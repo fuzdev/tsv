@@ -84,9 +84,9 @@ if (impls.unavailable.length > 0) {
 /**
  * Every task for one operation+language, across BOTH corpus surfaces.
  *
- * `get_benchmark_tasks` takes a `corpus_kind` because two rows are
- * surface-specific in opposite directions (yuku's N-API row is perf-only, `tsc` is
- * conformance-only — see its `BenchmarkTaskOptions`), and a single-surface call
+ * `get_benchmark_tasks` takes a `corpus_kind` because some rows are
+ * surface-specific in opposite directions (the `+locations` rows are perf-only, `tsc`
+ * is conformance-only — see its `BenchmarkTaskOptions`), and a single-surface call
  * here would leave whichever row the other surface owns un-smoked. That is the gap
  * this file's one-registry rule exists to prevent, so take the union and dedupe by
  * tracking key. Smoke's input is trivial and valid, so a row excluded from a corpus

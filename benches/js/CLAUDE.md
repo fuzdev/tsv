@@ -1259,9 +1259,8 @@ keeps each failed impl's constructed-but-uninitialized instance in `complete`, a
 `get_defined_rows` asks the one task registry against that set (sound because the gates it
 evaluates — `parse_languages`/`format_languages`, `format`/`parse_internal` — are construction-time
 facts, not init state). It is SURFACE-scoped for the same reason the disclosures are: a `tsc`
-failure costs the perf surface no row, a `yuku` failure costs the conformance surface none, and an
-empty `rows` says exactly that — the machine is short while the tables are whole. The composer
-folds these into `unavailable_by_runtime[].rows`.
+failure costs the perf surface no row, and an empty `rows` says exactly that — the machine is
+short while the tables are whole. The composer folds these into `unavailable_by_runtime[].rows`.
 
 Top-level `binary_sizes_absent` names the artifacts the size table reached for and did not find —
 the one section whose COMPOSITION varies by machine (a row exists only for a built artifact). A tsv
@@ -1278,8 +1277,7 @@ The conformance report's **Excluded here:** / **Added here:** disclosures are au
 CLAIM is checked: `surface_disclosure_lines` (bench_preflight.ts) throws if the table says a row is excluded
 and this surface registers it, or vice versa. The policy itself lives at the `corpus_kind`
 conditions in `lib/implementations.ts`, so the check keeps the published sentence from outliving
-the code — re-enabling yuku's N-API row (its fault is fixed upstream; §Known Issues) fails the run
-until the disclosure is updated.
+the code — re-enabling an excluded row without dropping its disclosure fails the run.
 
 - It asks the task REGISTRY (`get_defined_rows`), not the rows a run measured, and asks it at init:
   a corpus filter can empty a whole group, and grading that as policy drift would fail partial runs
@@ -1963,20 +1961,13 @@ state) shows in the coverage report and skip counts without `--verbose`.
   end-to-end split, `diagnostics/facade_probe.ts --transfer` (per binding: the parse alone,
   the C FFI's JSON export where it has one, the raw tape export, the row) and
   `wasm_json_probe.ts`.
-- **yuku's native core (the `yuku-parser` N-API row) SEGFAULTED on long braced-escape identifiers
-  at yuku 0.19, so its row is conformance-excluded.** An identifier built from a run of braced
-  unicode escapes faulted the host process inside the Zig parse call once the decoded identifier
-  passed ~300 bytes — `parse('var _' + '\u{11A01}'.repeat(75) + ';')` crashed on every run, and
-  which files of test262's `language/identifiers/part-unicode-*-{,class-}escaped.js` family
-  faulted was heap-layout dependent, so no skip list could screen them. The row — not the files —
-  is dropped on that surface (`get_benchmark_tasks`, keyed on `BenchmarkTaskOptions.corpus_kind`),
-  disclosed in the conformance report's `**Excluded here:**` line — a disclosure whose claim is
-  CHECKED against the registry (§Report files), so re-adding the row without updating the table
-  fails the run. The pinned release (0.30) no longer reproduces it: the `repeat(75)` call and
-  longer runs parse cleanly in child processes run repeatedly, as do that test262 family and the
-  whole harvested test262 and tsc corpus lists on the native core. Re-admitting the row is the
-  open step: drop the `corpus_kind` condition and the disclosure together, then run
-  `npm run bench:conformance`. On a later yuku bump, re-probe in a child process rather than assume.
+- **A native addon that faults the host process kills the whole run**, not one file's score: no
+  skip list can screen a fault whose trigger is heap-layout dependent, and a row cannot be scored
+  past it. Every native parse row runs on the conformance corpus — yuku's included — so on a bump
+  of a native third-party parser, re-probe that corpus in a child process before
+  `npm run bench:conformance`; for yuku, test262's
+  `language/identifiers/part-unicode-*-{,class-}escaped.js` family (long braced-escape
+  identifiers) is the shape to probe first.
 - **The oxc WASI binding's `errors` getter is CONSUME-ONCE.** On
   `@oxc-parser/binding-wasm32-wasi`, the first access to `result.errors` returns the
   real error array; every later access returns `[]` (the native `oxc-parser` package
@@ -1989,7 +1980,7 @@ state) shows in the coverage report and skip counts without `--verbose`.
   (`lib/oxc_wasm.ts` does; `lib/oxc.ts` mirrors the form defensively). Two guards
   exist: the single-read pattern at the wrappers, and `bench_preflight.ts`'s
   `check_variant_parity` — after pre-flight, same-engine pairs
-  (tsv↔tsv-wasm variants, oxc-parser↔oxc-parser-wasm, oxc-parser-raw↔oxc-parser, yuku-parser↔yuku-parser-wasm,
+  (tsv↔tsv-wasm variants, oxc-parser↔oxc-parser-wasm, oxc-parser-raw↔oxc-parser, yuku↔yuku-wasm,
   rsvelte-parse↔rsvelte-parse-skip-expr-loc) are compared file-for-file and
   any accept-set divergence prints a `⚠ variant parity` warning (same engine ⇒ a
   divergence is a binding-boundary bug, not an engine difference).

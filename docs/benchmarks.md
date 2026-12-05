@@ -541,7 +541,7 @@ Things the published numbers measure that aren't quite what they look like.
     materializes the same AST; without that the row would skip the parse and
     look artificially fast, even beating native oxc.
   - **Regex literals cost the opponents a `RegExp` compile the tsv rows skip.**
-    `oxc-parser` and `yuku-parser` both set a regex `Literal`'s `value` to a real
+    `oxc-parser` and `yuku` both set a regex `Literal`'s `value` to a real
     `RegExp`; tsv's tree is the JSON wire's, so it carries acorn's `"value": {}` beside the
     `regex: {pattern, flags}` object and a consumer constructs its own.
     `JSON.stringify` normalizes the two to the same bytes, so the payload
@@ -609,7 +609,7 @@ Things the published numbers measure that aren't quite what they look like.
   the parse groups' bars compare a span-only tree against a loc-bearing one on
   TypeScript and Svelte. The report says so beside every canonical parse cell, and the
   `+locations` vs canonical line is the read with `loc` on both sides.
-- **The `yuku-parser` rows need two corrections to be honest, and both are
+- **The `yuku` rows need two corrections to be honest, and both are
   load-bearing.** yuku is payload-matched to oxc (span-only AST, same padding
   fields), so read it against `oxc-parser` / `tsv`. **Both halves of
   that are measured, not inferred**: on a real TS file the forced tree is plain
@@ -631,7 +631,7 @@ Things the published numbers measure that aren't quite what they look like.
     accepted and the coverage row reads 100% regardless of what it parsed — the
     same fabricated-coverage failure the oxc WASI binding's consume-once `errors`
     getter produced. Caught here by construction and by `check_variant_parity`,
-    which pairs `yuku-parser` with `yuku-parser-wasm`. Only `severity: 'error'`
+    which pairs `yuku` with `yuku-wasm`. Only `severity: 'error'`
     rejects — treating a warning/hint as a failure would under-report coverage.
 
   Its options are pinned rather than defaulted, on the same rule the formatter
@@ -789,9 +789,9 @@ prettier. Load-bearing on two axes:
   `getConfigDiagnostics()` is non-empty — else a renamed key would silently leave an
   option at its default and skew the row — and, since a recognized key is not a
   landed value, it also runs the shared behavioral probe.
-- **yuku (NAPI) / yuku on @yuku-toolchain/wasm (WASM)** — the `yuku-parser` and
-  `yuku-parser-wasm` rows, named for the package they were first published under: a
-  JS/TS parser written in Zig; **TypeScript, JS only** — no Svelte, no CSS, no
+- **yuku (NAPI) / yuku on @yuku-toolchain/wasm (WASM)** — the `yuku` and
+  `yuku-wasm` rows: a JS/TS parser written in Zig; **TypeScript, JS only** — no
+  Svelte, no CSS, no
   formatter row, so it contributes two rows to `parse/typescript` and nothing else.
   One JS package over two cores: `yuku` holds `parse` and the tree decoder, and its
   default core loads the native addon (`@yuku-toolchain/<os>-<arch>`), falling back
@@ -811,11 +811,7 @@ prettier. Load-bearing on two axes:
   the other engine under its label. Both cores are yuku's whole engine and carry its
   analyzer and printer too, so their binary-size rows are not parse-only builds. Unlike oxc's wasi binding the wasm package
   declares no `cpu`/`os`, so it installs as an ordinary dep everywhere and needs no
-  force-fetch. The **N-API row is excluded from the conformance surface** — at yuku
-  0.19 its native core faulted the host process on that corpus's escaped-identifier
-  fixtures; the pinned release no longer does, and re-admitting the row is pending
-  (../benches/js/CLAUDE.md §Known Issues). The wasm row carries the engine there,
-  and both rows run on perf.
+  force-fetch. Both rows run on both surfaces.
 - **rsvelte-fmt (native binary)** — the other Rust-native Svelte formatter;
   **Svelte only**, and **coverage-only**. See below.
 - **rsvelte parse (N-API)** — rsvelte's Svelte **parser**, and the **only
@@ -836,7 +832,8 @@ prettier. Load-bearing on two axes:
   `TSUnknownKeyword` appearing where the oracle has a concrete type), where tsv is
   byte-exact by `corpus:compare:parse`'s deep diff. It parses the whole
   conformance Svelte corpus without a host fault — worth stating because a native
-  addon on that corpus is exactly where yuku's N-API binding segfaulted at 0.19.
+  addon that faults the host kills the whole run (../benches/js/CLAUDE.md §Known
+  Issues).
   ⚠ `rsvelte-parse-skip-expr-loc` is named for the **option it passes**, not for
   tsv's span-only wire, because the reductions differ: tsv's wire carries no per-node
   `loc` at all, `skipExpressionLoc` drops `loc` from every JS node but keeps
@@ -862,8 +859,8 @@ prettier. Load-bearing on two axes:
   `parseDiagnostics`. Its goal axis is spelled `isModule`, **not** `script` (that
   key is inert — verified in both directions), which is what lets it score
   script-goal test262 files rather than counting them as module-goal failures. It
-  survives the whole conformance corpus with no host fault, unlike yuku's native
-  binding — which matters because swc has no WASM row to fall back on. Its one
+  survives the whole conformance corpus with no host fault — which matters because
+  swc has no WASM row to fall back on. Its one
   real-corpus rejection, catalogued in `lib/perf_omit.ts`, is the parser's own
   limit: it enforces the strict-mode `eval`/`arguments` binding early error tsv
   defers, with `dts: true` passed explicitly as well.
@@ -1126,7 +1123,7 @@ row's size is its binary alone.
   size-compares against the format-only tsv builds.
 - **oxc-parser**: N-API binding + WASM (`binding-wasm32-wasi`).
 - **oxfmt**: N-API binding (no WASM variant).
-- **yuku** (`yuku-parser` rows): N-API addon + WASM, parse-only in scope (no formatter row) — pair
+- **yuku** (`yuku` / `yuku-wasm` rows): N-API addon + WASM, parse-only in scope (no formatter row) — pair
   each against the parse-only tsv build (`tsv parse (ffi)` / `tsv-parse-wasm`); against
   a bundle carrying the printers it would size a scope difference and read as an
   engine one. As for `oxc-parser` and `dprint`, that pairing is the reader's to

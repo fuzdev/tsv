@@ -139,8 +139,8 @@ const DISPLAY_ORDER = [
 	// above are: an unlisted name sorts silently to the end, so the list is kept
 	// COMPLETE rather than kept to what today's surfaces happen to render.
 	'tsc',
-	'yuku-parser',
-	'yuku-parser-wasm'
+	'yuku',
+	'yuku-wasm'
 ];
 
 /**
@@ -234,8 +234,8 @@ const PARSE_PAYLOAD_TIERS: Readonly<Record<string, RowPayloadTier>> = {
 	// The same tree as `oxc-parser` — byte parity graded per file in pre-flight.
 	'oxc-parser-raw': 'span_only',
 	'oxc-parser-wasm': 'span_only',
-	'yuku-parser': 'span_only',
-	'yuku-parser-wasm': 'span_only',
+	yuku: 'span_only',
+	'yuku-wasm': 'span_only',
 	'rsvelte-parse-skip-expr-loc': 'own_shape',
 	swc: 'own_shape',
 	postcss: 'own_shape',
@@ -424,9 +424,9 @@ export function generate_summary_report(
 		for (const [ours, opponent, note] of [
 			['tsv', 'oxc-parser', 'span-only, theirs larger'],
 			['tsv', 'oxc-parser-raw', 'span-only, theirs larger, binary transfer both'],
-			['tsv', 'yuku-parser', 'span-only, theirs larger'],
+			['tsv', 'yuku', 'span-only, theirs larger'],
 			['tsv-wasm', 'oxc-parser-wasm', 'span-only, theirs larger'],
-			['tsv-wasm', 'yuku-parser-wasm', 'span-only, theirs larger'],
+			['tsv-wasm', 'yuku-wasm', 'span-only, theirs larger'],
 			...canonical_pairs
 		] as const) {
 			const ours_result = results.find((r) => r.name === ours);
@@ -651,8 +651,8 @@ export interface AlternativeVersionInfo {
 	 */
 	oxc_parser_wasm?: string;
 	oxfmt?: string;
-	yuku_parser?: string;
-	yuku_parser_wasm?: string;
+	yuku?: string;
+	yuku_wasm?: string;
 	biome?: string;
 	dprint?: string;
 	malva?: string;
@@ -721,12 +721,7 @@ export function alternative_version_parts(versions: AlternativeVersionInfo): str
 	);
 	if (versions.oxfmt) parts.push(`oxfmt@${versions.oxfmt}`);
 	parts.push(
-		...binding_pair_version_parts(
-			'yuku',
-			versions.yuku_parser,
-			'@yuku-toolchain/wasm',
-			versions.yuku_parser_wasm
-		)
+		...binding_pair_version_parts('yuku', versions.yuku, '@yuku-toolchain/wasm', versions.yuku_wasm)
 	);
 	if (versions.biome) parts.push(`@biomejs/wasm-bundler@${versions.biome}`);
 	if (versions.dprint) parts.push(`@dprint/typescript@${versions.dprint}`);
@@ -832,14 +827,14 @@ const OXC_NOTE: FairnessNote = {
 
 const YUKU_NOTE: FairnessNote = {
 	terminal: [
-		'  (yuku-parser — native and wasm — decodes a binary AST buffer into JS objects,',
+		'  (yuku — native and wasm — decodes a binary AST buffer into JS objects,',
 		'   the transfer tsv’s default rows take too, and full eager materialization like',
 		'   theirs; its parse() is lazy, so the bench forces it —',
 		'   verified: no lazy accessors survive, and its tree serializes to oxc-parser’s size,',
 		'   so it is span-only like oxc and like tsv’s own rows)'
 	],
 	markdown:
-		'yuku-parser (native and wasm) decodes a binary AST buffer into JS objects — the kind of transfer tsv’s default rows take too (a binary tape and a generated decoder), and full eager materialization like theirs (verified: no lazy accessors survive, and the tree serializes to exactly oxc-parser’s length, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built'
+		'yuku (native and wasm) decodes a binary AST buffer into JS objects — the kind of transfer tsv’s default rows take too (a binary tape and a generated decoder), and full eager materialization like theirs (verified: no lazy accessors survive, and the tree serializes to exactly oxc-parser’s length, so it is span-only like oxc and like tsv’s own rows), but its `parse()` is lazy, so the bench reads `.program` to force it — an unforced row would report a throughput for a tree nobody built'
 };
 
 const SWC_NOTE: FairnessNote = {
@@ -952,7 +947,7 @@ const COMPARISON_SECTIONS: readonly ComparisonSectionSpec[] = [
 				{ row: CANONICAL_PARSER_ROWS, note: CANONICAL_PARSE_NOTE },
 				{ row: 'oxc-parser', note: OXC_NOTE },
 				{ row: 'oxc-parser-raw', note: OXC_RAW_NOTE },
-				{ row: 'yuku-parser', note: YUKU_NOTE },
+				{ row: 'yuku', note: YUKU_NOTE },
 				{ row: 'swc', note: SWC_NOTE },
 				{ row: 'rsvelte-parse', note: RSVELTE_PARSE_NOTE },
 				{ row: 'postcss', note: POSTCSS_NOTE }
@@ -973,7 +968,7 @@ const COMPARISON_SECTIONS: readonly ComparisonSectionSpec[] = [
 			parse: [
 				{ row: CANONICAL_PARSER_ROWS, note: CANONICAL_PARSE_NOTE },
 				{ row: 'oxc-parser-wasm', note: OXC_NOTE },
-				{ row: 'yuku-parser-wasm', note: YUKU_NOTE },
+				{ row: 'yuku-wasm', note: YUKU_NOTE },
 				{ row: 'postcss', note: POSTCSS_NOTE }
 			]
 		}
