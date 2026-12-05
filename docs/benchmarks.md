@@ -218,6 +218,18 @@ Things the published numbers measure that aren't quite what they look like.
   over the files tsc's parser rejects, and `diagnostics/css_over_acceptance.ts`
   (`npm run css:over-acceptance`) over the files `parseCss` rejects.
 
+  The conformance report itself carries one view of that axis for `parse/typescript`: the
+  **must-reject tables** (`rejection_by_source`), how many of each reject set's inputs each
+  row refuses, graded untimed by a pre-flight pass of their own and kept apart from the
+  coverage tables, never blended into one score (`lib/reject_sets.ts`). Two sets, each
+  chosen by metadata rather than by any row's verdict: **test262's parse negatives**, read at
+  their declared goal and behind `"use strict";` where the test is strict-only, which mix
+  early errors in with grammar errors without saying which is which — a parser that
+  defers early errors, tsv by design, refuses only part of the set — and **the tsc-corpus
+  rejects**, the test cases tsc's own parser refuses, where the `tsc` cell is 100% by
+  construction. Both are pinned (`docs/gate_counts.md`), and neither is ever loaded as
+  corpus: a must-reject file there would score every parser that rightly refuses it.
+
   The ad-hoc timed variant (coverage flag unset) times the all-tools-pass
   intersection — an adversarial
   corpus's "easy" subset (`BENCH_MODE=union` audits what it hides). test262 files
@@ -706,7 +718,9 @@ prettier. Load-bearing on two axes:
   row scoring "didn't throw" would report a fabricated 100% — and it **infers** the
   parse goal from the file rather than accepting one, so the conformance corpus's
   declared `goal` is ignored for this row alone. 6.x is the last JS implementation;
-  7.x is the Go port, whose npm package ships a binary with no in-process parser API.
+  7.x is the Go port, published as `typescript` from 7.0, whose npm package ships a
+  binary and, so far, only an `unstable/*` JS API — the row moves to it once that is
+  stable.
 - **oxc-parser (NAPI)** — fast TypeScript parser; TypeScript, JS. Like tsc and yuku
   it does not throw its verdict, it reports it: `parseSync` returns an `errors`
   array whose entries carry a severity (`Error` | `Warning` | `Advice`), so an
@@ -1021,13 +1035,22 @@ report quantify coverage.
 ## Binary size reporting
 
 Benchmark output includes a binary/WASM size comparison. Each row reports **raw
-on-disk size** plus **gzipped size** (≈ npm-tarball wire size), grouped by kind
+on-disk size** plus **gzipped size** (≈ npm-tarball wire size) of the **whole set a
+consumer loads**: the binary plus a minified bundle of the JS entry beside it, built at
+collection time like the `js bundle` rows (`JS_BUNDLES`, entries in
+`size_bundles/js_*.ts`, binaries left external), with the JS part also shown on its own
+(`of which JS`). A bundle counts what its entry can reach, lazily loaded modules included
+(oxfmt's reaches a whole prettier). tsv's entries read the staged packages
+(`build:bench:packages`), so a stale staging leaves that row's JS absent rather than
+sizing JS older than its binary. Rows are grouped by kind
 (WASM, native, and the synthesized `js bundle` rows of the canonical toolchain) with
 ratios relative to `tsv` — wasm and js-bundle rows against `tsv-wasm`; the native anchor is the
 binding the RUNTIME benchmarks (`tsv (ffi)` under Deno, `tsv (napi)` under Node/Bun),
 so the same third-party artifact reads a different `vs tsv` in the deno and node/bun
 reports; each table's footnote names its anchor. Implementation:
-`lib/binary_sizes.ts`; JSON output carries a per-entry `gzip_bytes: number | null`.
+`lib/binary_sizes.ts`; JSON output carries a per-entry `gzip_bytes: number | null` for the
+binary and, from report `version` 26, `js_bytes` / `js_gzip_bytes` for the JS beside it
+(the whole set is `bytes + js_bytes`).
 
 Sizes are **decimal** (`MB` = 1,000,000 B) — the convention shared by every byte
 figure the harness prints (this table, the report's `**Corpus:**` line, the terminal
@@ -1044,14 +1067,16 @@ invalidate. It never sits beside these numbers.
 whose *composition* varies by machine — and the ratios read the same either way
 (`biome is Nx tsv`), so an omission is easy to miss. The top-level
 `binary_sizes_absent` is the disclosure: every label the collector reached for and
-did not find. Two different facts share that list, told apart by the label. A **tsv**
+did not find. Three different facts share that list, told apart by the label. A **tsv**
 variant (`tsv format (ffi)`, `tsv-parse-wasm`, …) is absent whenever its optional
 build task hasn't run, routine on a machine that built only what it measures. A
 **third-party** label is absent although its impl initialized, which means the
 package shipped nothing where this module looked — a stale path here, or an upstream
 layout change. The one third-party label with a benign reading is `oxc-parser
 (wasm)`: its binding lives in no manifest, so a plain `npm install` leaves it absent
-with nothing else wrong.
+with nothing else wrong. A `<label> (js)` entry is a third fact: the row is present but
+its JS was not sized (a failed bundle, or a tsv row's stale or absent staging), so that
+row's size is its binary alone.
 
 - **`tsv`**: native FFI (`.so`/`.dylib`/`.dll`), N-API addon (`.node`), and WASM.
   The FFI side ships three rows from one `tsv_ffi` crate via its `format`/`parse`

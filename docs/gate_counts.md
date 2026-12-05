@@ -67,10 +67,12 @@ real move in a number is a deliberate, visible edit.
   Two pins are re-DERIVED a second time on their own surface: `TEST262_POSITIVES_PIN`
   by `conformance:test262` (its Rust twin) and `CSS_REJECTS_PIN` by the conformance
   coverage run (`bench:conformance`), whose oracle row's `parse/css` skips are the
-  reject set. Three more get a weaker cache-staleness check: `TS_REPO_REJECTS_PIN` from
-  `ts_repo_over_acceptance.ts`, and `SVELTE_REJECTS_PIN` / `PRETTIER_JSX_PIN` from the
-  conformance coverage run, which refuses to publish over an exclusion cache whose size
-  is not its pin (`bench_preflight.ts` `enforce_exclusion_caches`). `npm run doctor` reports a
+  reject set. The rest get a weaker cache-staleness check: `TS_REPO_REJECTS_PIN` from
+  `ts_repo_over_acceptance.ts`, and from the conformance coverage run, which refuses to
+  publish over a cache whose size is not its pin — `SVELTE_REJECTS_PIN` / `PRETTIER_JSX_PIN`
+  over the exclusion caches (`bench_preflight.ts` `enforce_exclusion_caches`), and
+  `TEST262_NEGATIVES_PIN` / `TS_REPO_REJECTS_PIN` over the reject sets its reject pass
+  grades (`lib/reject_sets.ts`). `npm run doctor` reports a
   stamp whose recorded checkout id is behind its checkout.
 - **`benches/js/lib/corpus_format_pins.txt` + `corpus_parse_pins.txt`** — the two
   corpus gates' counts, one row per corpus SOURCE (a `../corpora` collection, a prettier

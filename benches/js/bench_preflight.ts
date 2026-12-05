@@ -75,6 +75,7 @@ import {
 import { detect_corpus_snapshot, enrich_source_repos } from './lib/corpus_repos.ts';
 import { panic_report_lines, type PanicEntry } from './lib/divergence/panic_errors.ts';
 import { CSS_REJECTS_PIN } from './lib/gate_counts.ts';
+import { load_reject_set, REJECT_SETS } from './lib/reject_sets.ts';
 import {
 	get_alternative_versions,
 	get_benchmark_tasks,
@@ -94,6 +95,7 @@ import {
 import {
 	type CoverageBySource,
 	coverage_only_rows_missing_reason,
+	type RejectionBySource,
 	rows_missing_from_comparisons,
 	rows_missing_from_display_order,
 	rows_missing_from_payload_tiers,
@@ -544,6 +546,8 @@ const preflight_elapsed_ms: Map<string, number> = new Map();
  * and need its pre-flight state.
  */
 const task_tracking_by_group: Map<string, Map<string, string>> = new Map();
+/** Each group's tasks, for the reject pass (`run_reject_pass`), which sweeps them again. */
+const tasks_by_group: Map<string, ReturnType<typeof get_benchmark_tasks>> = new Map();
 /**
  * Every group pre-flight ran, as the snapshot carries it — the timed phase's plan
  * and the report's per-row coverage. Filled by `run_preflight_group`.
@@ -1383,6 +1387,7 @@ async function run_preflight_group(
 	log(`\n· ${group_name}`);
 
 	const tasks = get_benchmark_tasks(impls, operation, language, TASK_OPTIONS);
+	tasks_by_group.set(group_name, tasks);
 	await run_preflight(tasks, files, language);
 
 	const task_tracking = new Map<string, string>();
@@ -1498,6 +1503,64 @@ for (const lang of LANGUAGES) {
 	}
 }
 
+/**
+ * The reject pass: every `parse/typescript` row over each reject set (`lib/reject_sets.ts`),
+ * untimed, counting the inputs it refuses — the conformance report's `rejection_by_source`.
+ * Coverage counts accepts and so rewards permissiveness; this is the other half of the
+ * picture, kept in its own table so neither number blends into the other.
+ *
+ * Full conformance coverage runs only: a limited run's corpus is not what the sets are
+ * pinned against, and the perf surface publishes no conformance figures. A set's crash
+ * lands in `tsv_crashes`, failing the run like a crash on the corpus. An absent list fails
+ * unless `BENCH_ALLOW_MISSING=1`, which leaves that set out of the report; a list off its
+ * pin always fails, as the exclusion caches do (`enforce_exclusion_caches`).
+ */
+async function run_reject_pass(): Promise<RejectionBySource | null> {
+	if (!IS_CONFORMANCE || !COVERAGE_ONLY || IS_LIMITED) return null;
+	const tasks = tasks_by_group.get('parse/typescript');
+	if (tasks === undefined) return null;
+	log('\n· parse/typescript reject sets (must-reject inputs, untimed)');
+	const by_source: Record<string, Record<string, { rejected: number; total: number }>> = {};
+	for (const set of REJECT_SETS) {
+		const files = await load_reject_set(set);
+		if (files === null) {
+			if (ALLOW_MISSING) {
+				log(`  ⚠ ${set.source} absent — left out (BENCH_ALLOW_MISSING)`);
+				continue;
+			}
+			console.error(`FAIL: reject set ${set.source} is absent — run \`npm run ${set.task}\``);
+			exit(1);
+		}
+		if (files.length !== set.pin) {
+			console.error(
+				`FAIL: reject set ${set.source} holds ${files.length} inputs, not its pin ${set.pin} — ` +
+					`re-run \`npm run ${set.task}\`, or re-pin in lib/gate_counts.ts if the move is deliberate`
+			);
+			exit(1);
+		}
+		const cells: Record<string, { rejected: number; total: number }> = {};
+		for (const task of tasks) {
+			const sweep = await sweep_preflight_task(task, files, 'typescript', null);
+			tsv_crashes.push(...sweep.crashes);
+			cells[task.name] = { rejected: sweep.skipped.size, total: files.length };
+			log(`  ${set.source} · ${task.name}: rejected ${sweep.skipped.size}/${files.length}`);
+		}
+		// the judge chose the set, so anything short of all of it means the list and the judge
+		// now disagree — a stale harvest, or the judge's version moved without one
+		const judged = set.judge === null ? undefined : cells[set.judge];
+		if (judged !== undefined && judged.rejected !== judged.total) {
+			console.error(
+				`FAIL: ${set.judge} rejects ${judged.rejected} of ${set.source}'s ${judged.total} inputs, ` +
+					`though it chose them — re-run \`npm run ${set.task}\``
+			);
+			exit(1);
+		}
+		by_source[set.source] = cells;
+	}
+	return { 'parse/typescript': by_source };
+}
+const rejection_by_source = await run_reject_pass();
+
 // A tsv crash fails the run (`lib/preflight_sweep.ts`). Listed before the parity pass,
 // which exits on its own fatal findings, and failed after it, so a crash that splits a
 // pair's accept sets is read with that pass's warning beside it.
@@ -1603,6 +1666,7 @@ const snapshot: PreflightSnapshot = {
 	// runs only: on the perf surface every cell would read 100% by construction
 	// (an unlisted per-file failure hard-fails the run instead).
 	coverage_by_source: COVERAGE_ONLY ? serialize_coverage_by_source() : null,
+	rejection_by_source,
 	omissions: build_omissions() ?? null,
 	output_digest_ungraded: serialize_ungraded_digests(),
 	variant_parity: variant_parity_findings,

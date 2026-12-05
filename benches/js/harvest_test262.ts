@@ -1,5 +1,6 @@
 /**
- * Harvest the test262 graded-positive file list for the conformance corpus.
+ * Harvest the test262 graded-positive file list for the conformance corpus, and the
+ * graded-negative list the conformance report's reject pass reads.
  *
  * Runs `tsv_debug test262 --emit-manifest` (the Rust harness grades tsv's
  * subset from each test's front-matter: `negative:` expectations, the Annex B
@@ -19,8 +20,16 @@
  * `diagnostics/test262_compare.ts` differential remains the deeper per-tool
  * goal-aware view.)
  *
+ * The NEGATIVES (`negative:` with `phase: parse`) go to their own list, never into the corpus:
+ * the coverage surface counts accepts, and a must-reject file there would score every parser that
+ * rightly rejects it as failing. A negative entry carries `strict_prefix` when its graded run is a
+ * strict script (`onlyStrict`), which the reader must prepend `"use strict";\n` for, since such a
+ * test is an error only in strict code (the Rust grader's `graded_source`, and
+ * `diagnostics/test262_compare.ts`, prepend the same).
+ *
  * Output:
  * - benches/js/.cache/test262_files.json — sorted `{path, goal}` array (project-root-relative paths)
+ * - benches/js/.cache/test262_negatives.json — sorted `{path, goal, strict_prefix}` array
  * - benches/js/.cache/test262_manifest.json — the raw manifest (kept for inspection)
  *
  * Flags: `--if-present` tolerates a missing `../test262` checkout (warn +
@@ -44,7 +53,7 @@
 
 import { join } from 'node:path';
 
-import { TEST262_POSITIVES_PIN } from './lib/gate_counts.ts';
+import { TEST262_NEGATIVES_PIN, TEST262_POSITIVES_PIN } from './lib/gate_counts.ts';
 import {
 	checkout_skew,
 	git_head,
@@ -80,6 +89,7 @@ export const TEST262_ROOT = '../test262';
 const CACHE_DIR = 'benches/js/.cache';
 export const TEST262_MANIFEST_PATH = `${CACHE_DIR}/test262_manifest.json`;
 export const TEST262_FILES_PATH = `${CACHE_DIR}/test262_files.json`;
+export const TEST262_NEGATIVES_PATH = `${CACHE_DIR}/test262_negatives.json`;
 const STAMP_PATH = HARVEST_STAMPS.test262.path;
 
 /** One manifest row, as `tsv_debug test262 --emit-manifest` writes it. */
@@ -104,6 +114,16 @@ export interface Test262File {
 	goal: 'module' | 'script';
 }
 
+/** One entry of the negatives list: a test test262 expects every parser to reject. */
+export interface Test262NegativeFile extends Test262File {
+	/**
+	 * Whether the graded run is a strict script (`flags: [onlyStrict]`): the reader prepends
+	 * `"use strict";\n` before parsing, or the test is valid sloppy code. A module is strict by
+	 * its goal and never carries it.
+	 */
+	strict_prefix: boolean;
+}
+
 /**
  * The manifest's expected-positive tests as the corpus loader's entries, sorted by path
  * (`localeCompare`, the order the cache has always had): the goal is the manifest's `module`
@@ -115,6 +135,22 @@ export function test262_positive_files(manifest: Test262Manifest): Test262File[]
 		.map((t) => ({
 			path: join(manifest.test262_root, t.relative_path),
 			goal: (t.module ? 'module' : 'script') as 'module' | 'script'
+		}))
+		.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * The manifest's expected-negative tests (parse phase), sorted by path as the positives are: the goal
+ * from the `module` flag, `strict_prefix` where the row's graded parse is a strict script
+ * (`strict && !module`, the manifest's contract).
+ */
+export function test262_negative_files(manifest: Test262Manifest): Test262NegativeFile[] {
+	return manifest.tests
+		.filter((t) => t.expected === 'reject')
+		.map((t) => ({
+			path: join(manifest.test262_root, t.relative_path),
+			goal: (t.module ? 'module' : 'script') as 'module' | 'script',
+			strict_prefix: t.strict && !t.module
 		}))
 		.sort((a, b) => a.path.localeCompare(b.path));
 }
@@ -149,13 +185,15 @@ export async function run_harvest_test262(
 	const stamp_inputs: StampInputs = {
 		harvest: 'test262',
 		source_commit,
-		positives_pin: TEST262_POSITIVES_PIN
+		positives_pin: TEST262_POSITIVES_PIN,
+		negatives_pin: TEST262_NEGATIVES_PIN
 	};
 	if (
 		!force &&
 		source_commit !== null &&
 		(await harvest_up_to_date(deps.files, STAMP_PATH, stamp_inputs, [
 			TEST262_FILES_PATH,
+			TEST262_NEGATIVES_PATH,
 			TEST262_MANIFEST_PATH
 		]))
 	) {
@@ -205,7 +243,19 @@ export async function run_harvest_test262(
 		);
 		return 1;
 	}
+	const negatives = test262_negative_files(manifest);
+	if (negatives.length !== TEST262_NEGATIVES_PIN) {
+		console.error(
+			`FAIL: pinned count mismatch — ${negatives.length} expected-negative ≠ pinned ` +
+				`${TEST262_NEGATIVES_PIN}; cache not written. ${
+					checkout_skew({ [TEST262_ROOT]: source_commit }) ??
+					'If the move is deliberate, re-pin in lib/gate_counts.ts.'
+				}`
+		);
+		return 1;
+	}
 	await deps.files.write(TEST262_FILES_PATH, JSON.stringify(files, null, '\t'));
+	await deps.files.write(TEST262_NEGATIVES_PATH, JSON.stringify(negatives, null, '\t'));
 	if (source_commit !== null) {
 		await write_stamp(deps.files, STAMP_PATH, stamp_inputs);
 	}
@@ -213,7 +263,8 @@ export async function run_harvest_test262(
 	const module_count = manifest.tests.filter((t) => t.expected === 'accept' && t.module).length;
 	console.error(
 		`test262 harvest: ${files.length} expected-positive of ${manifest.count} graded tests ` +
-			`(${module_count} module-flagged) → ${TEST262_FILES_PATH}`
+			`(${module_count} module-flagged) → ${TEST262_FILES_PATH}; ${negatives.length} ` +
+			`expected-negative → ${TEST262_NEGATIVES_PATH}`
 	);
 	return 0;
 }

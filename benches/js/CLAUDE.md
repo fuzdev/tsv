@@ -945,7 +945,7 @@ overwrites `report.conformance.node.*`, so re-run `bench:conformance:run` after.
 npm run bench:harvest              # everything = :suites + :svelte-styles
 npm run bench:pins:suites          # the conformance-view group (five SUITE caches + the CSS reject pin); the pin-freshness preflight
 npm run bench:harvest:wpt          # ../wpt/css <style> blocks (outside <script>) → .cache/wpt_css
-npm run bench:harvest:test262      # graded positives → .cache/test262_files.json (runs cargo)
+npm run bench:harvest:test262      # graded positives → .cache/test262_files.json, parse negatives → .cache/test262_negatives.json (runs cargo)
 npm run bench:harvest:ts-repo      # tsc-corpus valid + rejects lists → .cache/ts_repo_{files,rejects}.json
 npm run bench:harvest:svelte-rejects    # svelte/compiler-rejected Svelte files → .cache/svelte_parse_rejects.json
 npm run bench:harvest:prettier-jsx      # Prettier .js fixtures its babel parser reads as JSX → .cache/prettier_jsx_files.json
@@ -1083,7 +1083,8 @@ name for its default call, a suffix for an option (`rsvelte-parse-skip-expr-loc`
 
 **The report JSON** (per-runtime schema version `bench.ts` `REPORT_SCHEMA_VERSION` — a committed
 report says which version wrote it, and lags the schema until the next refresh; the combined
-compose report carries its own version; coverage-only runs add `coverage_by_source`) carries,
+compose report carries its own version; coverage-only runs add `coverage_by_source`, and full
+ones from `version` 26 `rejection_by_source` — the must-reject tables, `lib/reject_sets.ts`) carries,
 beyond timing stats:
 
 - top-level `runtime`; a `machine` block (`cpu_model` + `os`/`arch` + `runtime_version` — the
@@ -1100,7 +1101,8 @@ beyond timing stats:
   was trained through, the `training` collections, and `disjoint_from_timed_corpus` —
   whether no training collection is one the run's corpus loaded, `null` when the corpus holds
   no snapshot collection — the md's **Native build:** line); and `binary_sizes` (each with
-  `gzip_bytes`, and on tsv's native rows `build` — `pgo` for a slot whose bytes the stamp
+  `gzip_bytes`, from `version` 26 `js_bytes` / `js_gzip_bytes` — the JS loaded beside the
+  binary, `JS_BUNDLES` — and on tsv's native rows `build` — `pgo` for a slot whose bytes the stamp
   names, `plain` for the size-only FFI subsets or an unnamed slot).
 - per `entries[]` row: `runtime`; `files_processed`/`files_total` (per-impl preflight coverage —
   the `Coverage:` line); `files_iterated` (the timed set — the `Files (intersection):` count) and,
@@ -1265,7 +1267,9 @@ Top-level `binary_sizes_absent` names the artifacts the size table reached for a
 the one section whose COMPOSITION varies by machine (a row exists only for a built artifact). A tsv
 variant listed there usually just means its optional build task wasn't run; a third-party label
 means its package shipped nothing where `binary_sizes.ts` looked; a `js bundle` label means
-`deno bundle` failed or was unreachable (`lib/canonical_bundles.ts`). `report.<runtime>.md`
+`deno bundle` failed or was unreachable (`lib/canonical_bundles.ts`); a `<label> (js)` label means
+that row's JS (`JS_BUNDLES`) was not sized — a failed bundle, or a tsv row's stale or absent
+staged package — so its size is the binary alone. `report.<runtime>.md`
 renders coverage/iterated as prose; the per-entry numbers, `suppressed_noise`, `variant_parity`,
 `unavailable`, `binary_sizes_absent` and `exit_hangs` are JSON-only (`process_noise` is the md's
 **Isolation:** line).
@@ -1661,7 +1665,8 @@ benches/js/
 ├── package-lock.json      # npm lock (committed for reproducibility)
 ├── deno.json              # nodeModulesDir: manual + lock: false + exclude (npm from package.json)
 ├── install_deps.ts        # `bench:install`: npm install + force-fetch the oxc wasi binding
-├── harvest_test262.ts     # `bench:harvest:test262`: graded positives → .cache (Node, its root in `roots/`)
+├── harvest_test262.ts     # `bench:harvest:test262`: graded positives + parse negatives → .cache (Node,
+│                          # its root in `roots/`)
 ├── harvest_ts_repo.ts     # `bench:harvest:ts-repo`: the tsc corpus's valid + rejects lists →
 │                          # .cache (Node, its root in `roots/`; tsc itself is the validity oracle)
 ├── bench.ts               # Benchmark entry point (runtime-neutral): the ORCHESTRATOR — starts the
@@ -1709,7 +1714,8 @@ benches/js/
 ├── divergence_audit.ts    # Divergence audit (Node, its root in `roots/`)
 ├── diagnostics/           # diagnostic scripts — see §Diagnostic scripts
 ├── size_bundles/          # Entry modules for the canonical toolchain's size rows (parse / format /
-│                          # all) — bundled and sized, never executed (lib/canonical_bundles.ts)
+│                          # all; lib/canonical_bundles.ts) and each row's JS (`js_*`;
+│                          # lib/binary_sizes.ts `JS_BUNDLES`) — bundled and sized, never executed
 ├── results/baseline.json  # Saved baseline for regression detection (gitignored)
 └── lib/
     ├── binary_sizes.ts    # Binary/WASM size collection and reporting
@@ -1828,6 +1834,8 @@ benches/js/
     │                      # every third-party wrapper that decides success by the absence of a
     │                      # throw. Also the `PRETTIER_DEBUG` switch that stops the svelte plugin
     │                      # echoing a block it could not format
+    ├── reject_sets.ts     # The conformance report's must-reject sets (test262 parse negatives, tsc
+    │                      # corpus rejects): loaded apart from `CorpusLoader`, graded by the reject pass
     ├── report.ts          # Summary report generation
     ├── rsvelte.ts         # rsvelte-fmt wrapper (Svelte only; COVERAGE-ONLY, never timed)
     ├── rsvelte_parse.ts   # rsvelte PARSE wrapper (N-API addon — a DIFFERENT package from rsvelte.ts,

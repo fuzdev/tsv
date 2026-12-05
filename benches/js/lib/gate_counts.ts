@@ -151,7 +151,7 @@ export const GATE_CHECKOUT_IDS: Record<
 	// stamps are the only other place the commit is recorded — listed here so
 	// `pins:audit:checkouts` names them when they move, like every other input.
 	'../wpt': { hash: '7437c7bc7', pins: ['WPT_CSS_HARVEST_PIN', 'CSS_REJECTS_PIN'] },
-	'../test262': { hash: '7153986fc', pins: ['TEST262_POSITIVES_PIN'] }
+	'../test262': { hash: '7153986fc', pins: ['TEST262_POSITIVES_PIN', 'TEST262_NEGATIVES_PIN'] }
 };
 
 /** Exact expected counts for a fixtures parse-conformance gate (`lib/fixtures_gate.ts`). */
@@ -424,6 +424,15 @@ export const WPT_CSS_HARVEST_PIN = 22_127;
 export const TEST262_POSITIVES_PIN = 43_739;
 
 /**
+ * bench:harvest:test262 — exact expected-NEGATIVE files in the negatives list: the graded tests whose
+ * `negative:` front-matter names the parse phase, the conformance report's test262 reject set. Measured
+ * 2026-12-04 from the manifest of ../test262 at 7153986f (48,274 graded): 198 of them module-flagged, 322
+ * strict scripts the list marks for a `"use strict"` prefix. test262's metadata does not tell a grammar
+ * error from an early error, so this set holds both — the report labels it so.
+ */
+export const TEST262_NEGATIVES_PIN = 4_535;
+
+/**
  * bench:harvest:ts-repo — exact size of the tsc-corpus VALID list: single-file
  * `.ts` under `../typescript/tests/cases/{conformance,compiler}` that both tsc's
  * parser and tsc's own `.errors.txt` baselines call well-formed. Measured
@@ -438,7 +447,7 @@ export const TS_REPO_CORPUS_PIN = 8_097;
 /**
  * bench:harvest:ts-repo — exact size of the tsc-corpus REJECTS list (files tsc's
  * PARSER rejects), the corpus `diagnostics/ts_repo_over_acceptance.ts` grades
- * over. Same measurement as {@link TS_REPO_CORPUS_PIN}. Deliberately NOT a corpus
+ * over, and the conformance report's tsc reject set (`lib/reject_sets.ts`). Same measurement as {@link TS_REPO_CORPUS_PIN}. Deliberately NOT a corpus
  * entry: accepting these is the failure, so folding them into a coverage
  * denominator would score permissiveness as fidelity.
  */

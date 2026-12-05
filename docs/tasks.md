@@ -295,7 +295,11 @@ The tsc-corpus over-acceptance profile: per tool, how many of the files tsc's pa
 
 ## `build:bench`
 
-Everything a bench leg measures or sizes: the profile-guided native pair every timed native row loads (`build:bench:pgo`), the two size-only FFI subset builds, which stay plain (no row executes them, and each would need a training of its own — a profile applies only to the feature set it was trained at), and the wasm bundles (never profile-guided).
+Everything a bench leg measures or sizes: the profile-guided native pair every timed native row loads (`build:bench:pgo`), the two size-only FFI subset builds, which stay plain (no row executes them, and each would need a training of its own — a profile applies only to the feature set it was trained at), and the wasm bundles (never profile-guided). Last, `build:bench:packages` stages the published JS packages (`build:packages` and the `@fuzdev/tsv` loader, `build_napi_packages.ts --loader-only`): the size table adds each tsv row's JS from the staged package (`benches/js/lib/binary_sizes.ts` `JS_BUNDLES`), so the JS it sizes is the JS that publishes. Unlike the wasm bundles, which skip a fresh build (`run_if_stale`), it rebuilds every time, as the published packages always are; a `:run` leg over a stale staging leaves that row's JS absent and says so.
+
+## `build:bench:packages`
+
+The published JS packages, staged for the size table: see [`build:bench`](#buildbench).
 
 ## `bench`
 
@@ -321,7 +325,7 @@ Every harvest runs under Node on gro's host modules, a library function with its
 
 ## `bench:harvest:test262`
 
-test262's graded positives into `benches/js/.cache/test262_files.json` (`benches/js/roots/harvest_test262.ts`, its library `benches/js/harvest_test262.ts`). Its reach: `../test262`, read for its presence; `cargo` with cargo's variables (`CARGO_PASS_ENV`), run in the checkout with its output inherited, which builds `tsv_debug` at `--release` and runs its `test262` grade, which writes `benches/js/.cache/test262_manifest.json` itself; that manifest, read back; the path list and the stamp, written.
+test262's graded positives into `benches/js/.cache/test262_files.json`, and its parse negatives into `benches/js/.cache/test262_negatives.json` for the conformance report's reject pass (`benches/js/lib/reject_sets.ts`), each list checked against its pin before either is written (`benches/js/roots/harvest_test262.ts`, its library `benches/js/harvest_test262.ts`). Its reach: `../test262`, read for its presence; `cargo` with cargo's variables (`CARGO_PASS_ENV`), run in the checkout with its output inherited, which builds `tsv_debug` at `--release` and runs its `test262` grade, which writes `benches/js/.cache/test262_manifest.json` itself; that manifest, read back; the two path lists and the stamp, written.
 
 ## `bench:harvest:ts-repo`
 

@@ -207,6 +207,7 @@ import {
 	generate_group_files_markdown,
 	generate_group_throughput_markdown,
 	generate_locations_note,
+	generate_rejection_by_source_markdown,
 	generate_skipped_files_markdown,
 	generate_skipped_files_report,
 	generate_summary_report,
@@ -215,9 +216,11 @@ import {
 	type GroupResults,
 	parse_payload_tier,
 	type PayloadTier,
+	type RejectionBySource,
 	type ReportVersions,
 	type SourceCoverageCell
 } from './lib/report.ts';
+import { REJECT_SETS } from './lib/reject_sets.ts';
 import { current_machine, type Machine, type Runtime, runtime_version } from './lib/runtime.ts';
 import {
 	CANONICAL_FORMATTER_ROW,
@@ -1091,8 +1094,14 @@ interface BaselineVersions extends ReportVersions {
  * AST by each language's wire writer, where 24 timed the JSON wire transcoded to the tape.
  * Same names, same tree, another producer, so a row compared across the two versions
  * compares two mechanisms.
+ *
+ * 26: conformance reports gain `rejection_by_source` — per reject set (`lib/reject_sets.ts`:
+ * test262's parse negatives, the tsc corpus's parser rejects), how many of its must-reject
+ * inputs each `parse/typescript` row refused (`{rejected, total}`). And `binary_sizes[]` rows
+ * gain `js_bytes` / `js_gzip_bytes`, the JS a consumer loads beside the binary
+ * (`lib/binary_sizes.ts` `JS_BUNDLES`), so a row's whole set is `bytes + js_bytes`.
  */
-const REPORT_SCHEMA_VERSION = 25;
+const REPORT_SCHEMA_VERSION = 26;
 
 interface Baseline {
 	/** See `REPORT_SCHEMA_VERSION`. */
@@ -1172,6 +1181,12 @@ interface Baseline {
 	 * Since `version` 8.
 	 */
 	coverage_by_source?: Record<string, Record<string, Record<string, SourceCoverageCell>>>;
+	/**
+	 * `group → reject set → row → {rejected, total}`: how many of each reject set's must-reject
+	 * inputs a row refused (`lib/reject_sets.ts`). Full conformance coverage runs only; absent
+	 * elsewhere. Since `version` 26.
+	 */
+	rejection_by_source?: RejectionBySource;
 	versions: BaselineVersions;
 	/**
 	 * What the native tsv rows measured: the library they loaded, hashed, and whether the PGO
@@ -1484,6 +1499,7 @@ async function build_results_data(
 		// runs only: on the perf surface every cell would read 100% by construction
 		// (an unlisted per-file failure hard-fails the run instead).
 		coverage_by_source: snapshot.coverage_by_source ?? undefined,
+		rejection_by_source: snapshot.rejection_by_source ?? undefined,
 		versions,
 		native_build: native_build_disclosure(
 			{ binding: RUNTIME === 'deno' ? 'ffi' : 'napi', path: native_artifact_check().path },
@@ -1631,7 +1647,10 @@ function generate_markdown_report(data: Baseline, groups: GroupResults[]): strin
 	if (COVERAGE_ONLY) {
 		lines.push(
 			...generate_coverage_only_markdown(LANGUAGES, OPERATIONS, task_tracking, effective_size),
-			...generate_coverage_by_source_markdown(LANGUAGES, OPERATIONS, coverage_by_source)
+			...generate_coverage_by_source_markdown(LANGUAGES, OPERATIONS, coverage_by_source),
+			...(snapshot.rejection_by_source === null
+				? []
+				: generate_rejection_by_source_markdown(snapshot.rejection_by_source, REJECT_SETS))
 		);
 		lines.push(
 			'**The test262 source is tsv-scope-filtered, and it favors tsv.** The cache the ' +

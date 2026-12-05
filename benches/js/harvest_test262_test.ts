@@ -12,11 +12,17 @@ import {
 	run_harvest_test262,
 	TEST262_FILES_PATH,
 	TEST262_MANIFEST_PATH,
+	TEST262_NEGATIVES_PATH,
 	type HarvestTest262Deps,
 	type Test262ManifestEntry,
+	test262_negative_files,
 	test262_positive_files
 } from './harvest_test262.ts';
-import { GATE_CHECKOUT_IDS, TEST262_POSITIVES_PIN } from './lib/gate_counts.ts';
+import {
+	GATE_CHECKOUT_IDS,
+	TEST262_NEGATIVES_PIN,
+	TEST262_POSITIVES_PIN
+} from './lib/gate_counts.ts';
 import {
 	fake_files,
 	fake_id,
@@ -38,9 +44,13 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-/** `positives` accepted rows (every third module-flagged), two rejected ones, in a shuffled
- * order whose names sort differently by locale than by code point. */
-const manifest_text = (positives = TEST262_POSITIVES_PIN): string => {
+/** `positives` accepted rows (every third module-flagged) and `negatives` rejected ones (every
+ * third module-flagged, every third after it a strict script, the rest sloppy scripts), in a
+ * shuffled order whose names sort differently by locale than by code point. */
+const manifest_text = (
+	positives = TEST262_POSITIVES_PIN,
+	negatives = TEST262_NEGATIVES_PIN
+): string => {
 	const names = ['b', 'B', '_u', 'a-b', 'a_b', 'é'];
 	const tests: Test262ManifestEntry[] = [
 		...Array.from({ length: positives }, (_, i) => ({
@@ -50,27 +60,20 @@ const manifest_text = (positives = TEST262_POSITIVES_PIN): string => {
 			expected: 'accept' as const,
 			tsv: 'accept' as const
 		})),
-		{
-			relative_path: 'test/neg1.js',
-			module: true,
-			strict: false,
-			expected: 'reject',
-			tsv: 'reject'
-		},
-		{
-			relative_path: 'test/neg2.js',
-			module: false,
-			strict: true,
-			expected: 'reject',
-			tsv: 'accept'
-		}
+		...Array.from({ length: negatives }, (_, i) => ({
+			relative_path: `test/neg_${names[i % names.length]}${negatives - i}.js`,
+			module: i % 3 === 0,
+			strict: i % 3 !== 2,
+			expected: 'reject' as const,
+			tsv: 'reject' as const
+		}))
 	];
 	return JSON.stringify({ test262_root: '../test262', count: tests.length, tests });
 };
 
 /** The stamp's bytes as the harvest writes them, spelled out. */
 const stamp_text = (commit: string): string =>
-	`{\n\t"harvest": "test262",\n\t"source_commit": "${commit}",\n\t"positives_pin": ${TEST262_POSITIVES_PIN}\n}\n`;
+	`{\n\t"harvest": "test262",\n\t"source_commit": "${commit}",\n\t"positives_pin": ${TEST262_POSITIVES_PIN},\n\t"negatives_pin": ${TEST262_NEGATIVES_PIN}\n}\n`;
 
 interface FakeOptions {
 	present?: boolean;
@@ -122,6 +125,16 @@ test('the positives become `{path, goal}` entries, sorted by locale', () => {
 	]);
 });
 
+test('the negatives become `{path, goal, strict_prefix}` entries: a strict script alone takes the prefix', () => {
+	const files = test262_negative_files(JSON.parse(manifest_text(0, 3)));
+	deepStrictEqual(files, [
+		{ path: '../test262/test/neg__u1.js', goal: 'script', strict_prefix: false },
+		{ path: '../test262/test/neg_B2.js', goal: 'script', strict_prefix: true },
+		// strict by its goal, so no prefix
+		{ path: '../test262/test/neg_b3.js', goal: 'module', strict_prefix: false }
+	]);
+});
+
 test('a stale stamp grades through cargo and writes the list and the stamp, byte for byte', async () => {
 	const { deps, files, cargo_calls } = fake_deps({
 		files: { [STAMP_PATH]: stamp_text(fake_id('older')) }
@@ -144,6 +157,7 @@ test('a stale stamp grades through cargo and writes the list and the stamp, byte
 	deepStrictEqual(files.log, [
 		'mkdir benches/js/.cache',
 		`write ${TEST262_FILES_PATH}`,
+		`write ${TEST262_NEGATIVES_PATH}`,
 		`write ${STAMP_PATH}`
 	]);
 	const list = files.files.get(TEST262_FILES_PATH)!;
@@ -151,11 +165,19 @@ test('a stale stamp grades through cargo and writes the list and the stamp, byte
 	ok(list.startsWith('[\n\t{\n\t\t"path": "../test262/test/_u'));
 	ok(list.endsWith('",\n\t\t"goal": "script"\n\t}\n]'));
 	strictEqual(JSON.parse(list).length, TEST262_POSITIVES_PIN);
+	const negatives = JSON.parse(files.files.get(TEST262_NEGATIVES_PATH)!);
+	strictEqual(negatives.length, TEST262_NEGATIVES_PIN);
+	strictEqual(
+		negatives.filter((n: { strict_prefix: boolean }) => n.strict_prefix).length,
+		Math.floor((TEST262_NEGATIVES_PIN + 1) / 3)
+	);
 	strictEqual(files.files.get(STAMP_PATH), stamp_text(COMMIT));
 	strictEqual(
 		err.at(-1),
-		`test262 harvest: ${TEST262_POSITIVES_PIN} expected-positive of ${TEST262_POSITIVES_PIN + 2} graded tests ` +
-			`(${Math.ceil(TEST262_POSITIVES_PIN / 3)} module-flagged) → ${TEST262_FILES_PATH}`
+		`test262 harvest: ${TEST262_POSITIVES_PIN} expected-positive of ` +
+			`${TEST262_POSITIVES_PIN + TEST262_NEGATIVES_PIN} graded tests ` +
+			`(${Math.ceil(TEST262_POSITIVES_PIN / 3)} module-flagged) → ${TEST262_FILES_PATH}; ` +
+			`${TEST262_NEGATIVES_PIN} expected-negative → ${TEST262_NEGATIVES_PATH}`
 	);
 });
 
@@ -163,6 +185,7 @@ test('a fresh stamp skips the grade with its line; --force grades past it', asyn
 	const fresh = {
 		[STAMP_PATH]: stamp_text(COMMIT),
 		[TEST262_FILES_PATH]: '[]',
+		[TEST262_NEGATIVES_PATH]: '[]',
 		[TEST262_MANIFEST_PATH]: '{}'
 	};
 	const skipped = fake_deps({ files: fresh });
@@ -247,5 +270,23 @@ test('a checkout with no commit grades and writes the list but no stamp', async 
 	const { deps, files, cargo_calls } = fake_deps({ commit: null });
 	strictEqual(await run_harvest_test262(deps, []), 0);
 	strictEqual(cargo_calls.length, 1);
-	deepStrictEqual(files.log, ['mkdir benches/js/.cache', `write ${TEST262_FILES_PATH}`]);
+	deepStrictEqual(files.log, [
+		'mkdir benches/js/.cache',
+		`write ${TEST262_FILES_PATH}`,
+		`write ${TEST262_NEGATIVES_PATH}`
+	]);
+});
+
+test('a negative count off the pin writes neither list, naming the re-pin', async () => {
+	const { deps, files } = fake_deps({
+		manifest: manifest_text(TEST262_POSITIVES_PIN, TEST262_NEGATIVES_PIN + 1),
+		commit: measured_id('../test262')
+	});
+	strictEqual(await run_harvest_test262(deps, []), 1);
+	deepStrictEqual(files.log, ['mkdir benches/js/.cache']);
+	strictEqual(
+		err.at(-1),
+		`FAIL: pinned count mismatch — ${TEST262_NEGATIVES_PIN + 1} expected-negative ≠ pinned ` +
+			`${TEST262_NEGATIVES_PIN}; cache not written. If the move is deliberate, re-pin in lib/gate_counts.ts.`
+	);
 });

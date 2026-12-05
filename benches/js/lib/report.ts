@@ -1660,6 +1660,18 @@ export interface SourceCoverageCell {
 export type CoverageBySource = Map<string, Map<string, Map<string, SourceCoverageCell>>>;
 
 /**
+ * One row's verdicts over one reject set (`lib/reject_sets.ts`): of `total` inputs a correct parser
+ * refuses, how many the row `rejected`. Since report `version` 26.
+ */
+export interface RejectionCell {
+	rejected: number;
+	total: number;
+}
+
+/** Per-group, per-reject-set, per-row rejection: `group → source → row name → cell`. */
+export type RejectionBySource = Record<string, Record<string, Record<string, RejectionCell>>>;
+
+/**
  * Per-SOURCE coverage tables for the conformance report — the aggregate
  * `**Coverage:**` line split by corpus entry.
  *
@@ -1713,6 +1725,61 @@ export function generate_coverage_by_source_markdown(
 				lines.push(`| \`${source}\` | ${total} | ${columns.join(' | ')} |`);
 			}
 			lines.push('');
+		}
+	}
+	return lines;
+}
+
+/**
+ * The reject tables for the conformance report: per reject set (`lib/reject_sets.ts`), how many
+ * of its must-reject inputs each row refused. Kept apart from the coverage tables, never blended
+ * into one score: the two sets are different files of different sizes, and coverage counts
+ * accepts where these count refusals, so a parser that defers static semantics reads lower here
+ * and higher there by the same design.
+ *
+ * A set's note says what the reader must know to read it: test262's mixes early errors in with
+ * grammar errors (a row that defers early errors refuses only part of it by design), and the
+ * tsc-corpus set is tsc's own parser's choice, so its `tsc` cell is 100% by construction.
+ */
+export function generate_rejection_by_source_markdown(
+	rejection_by_source: RejectionBySource,
+	sets: ReadonlyArray<{ source: string; early_errors: boolean; judge: string | null }>
+): string[] {
+	const lines: string[] = [];
+	for (const [group_name, by_source] of Object.entries(rejection_by_source)) {
+		const row_names: string[] = [];
+		for (const cells of Object.values(by_source)) {
+			for (const name of Object.keys(cells)) if (!row_names.includes(name)) row_names.push(name);
+		}
+		if (row_names.length === 0) continue;
+		lines.push(`### ${group_name} must-reject inputs\n`);
+		lines.push(`| Reject set | Inputs | ${row_names.join(' | ')} |`);
+		lines.push(`| --- | ---: | ${row_names.map(() => '---:').join(' | ')} |`);
+		for (const [source, cells] of Object.entries(by_source)) {
+			const total = Object.values(cells)[0]?.total ?? 0;
+			const columns = row_names.map((name) => {
+				const cell = cells[name];
+				return cell ? `${cell.rejected} (${coverage_pct(cell.rejected, cell.total)}%)` : '—';
+			});
+			lines.push(`| \`${source}\` | ${total} | ${columns.join(' | ')} |`);
+		}
+		lines.push('');
+		for (const set of sets) {
+			if (by_source[set.source] === undefined) continue;
+			if (set.early_errors) {
+				lines.push(
+					`\`${set.source}\` mixes early errors (static semantics) in with grammar errors, and ` +
+						'test262 does not say which is which: a parser that defers early errors refuses ' +
+						'only part of it by design. Like the positive set, it is cut to the tests tsv’s runner ' +
+						'grades (Annex B and the other out-of-scope tests dropped).\n'
+				);
+			}
+			if (set.judge !== null) {
+				lines.push(
+					`\`${set.source}\` is what \`${set.judge}\`'s own parser refuses, so its ` +
+						`\`${set.judge}\` cell is 100% by construction.\n`
+				);
+			}
 		}
 	}
 	return lines;

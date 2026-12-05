@@ -1,7 +1,8 @@
 /**
  * Binary/WASM size collection and reporting.
  *
- * Collects file sizes for each implementation's compiled binary. Native-kind
+ * Collects file sizes for each implementation's compiled binary, plus the JS a consumer
+ * loads beside it (`JS_BUNDLES`, bundled at collection time). Native-kind
  * rows are labeled by their binding mechanism: tsv ships an FFI shared library
  * AND an N-API addon; oxc-parser and oxfmt ship N-API `.node` bindings.
  * - tsv: FFI (.so/.dylib/.dll), N-API (.node), and WASM (.wasm)
@@ -22,7 +23,17 @@ import { execFile } from 'node:child_process';
 import { readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { build_canonical_bundles } from './canonical_bundles.ts';
+import {
+	napi_loader_checks,
+	type StagedCheck,
+	staged_staleness,
+	wasm_package_checks
+} from '../../../scripts/check_staged_freshness.ts';
+import {
+	build_bundle,
+	build_canonical_bundles,
+	type CanonicalBundle
+} from './canonical_bundles.ts';
 import { OXC_WASI_BINDING } from './versions.ts';
 import type { ImplementationSet } from './implementations.ts';
 import { current_arch, current_os, current_runtime } from './runtime.ts';
@@ -53,6 +64,15 @@ export interface BinarySize {
 	 * `version` 23.
 	 */
 	build?: 'pgo' | 'plain';
+	/**
+	 * The JS a consumer loads beside the binary: a minified bundle of the row's JS entry
+	 * (`JS_BUNDLES`), the binary itself left external. A row's whole shipped set is
+	 * `bytes + js_bytes`. Absent on a row with no JS beside it (a bare binary, the `js bundle`
+	 * rows, which ARE their JS). From report `version` 26.
+	 */
+	js_bytes?: number;
+	/** `js_bytes` gzipped the way `gzip_bytes` is; `null` when gzip is unavailable. */
+	js_gzip_bytes?: number | null;
 }
 
 /**
@@ -83,6 +103,116 @@ const LABELS = {
 	rsvelte_parse_napi: 'rsvelte compiler (napi)',
 	swc_napi: 'swc (napi)'
 } as const;
+
+/** One row's JS entry (`JS_BUNDLES`). */
+interface JsBundle extends Omit<CanonicalBundle, 'label'> {
+	/**
+	 * For a tsv row: the checks dating the staged package its entry reads
+	 * (`scripts/check_staged_freshness.ts`). A stale or absent staging leaves the row's JS
+	 * absent rather than sizing JS older than the binary beside it.
+	 */
+	staged?: () => StagedCheck[];
+}
+
+/**
+ * Bundle one row's JS, or `null` (with the cause on stderr) when its staging is stale or the
+ * bundle fails to build.
+ */
+async function build_js_bundle(label: string, bundle: JsBundle): Promise<string | null> {
+	for (const check of bundle.staged?.() ?? []) {
+		const stale = await staged_staleness(check);
+		if (stale !== undefined) {
+			console.error(
+				`⚠ size bundle "${label} (js)" not built: ${stale.reason} — run \`${check.rebuild}\``
+			);
+			return null;
+		}
+	}
+	return build_bundle({ label: `${label} (js)`, ...bundle });
+}
+
+/** Every binary a size row counts, left out of its JS bundle. */
+const BINARY_EXTERNALS = ['*.node', '*.wasm'] as const;
+
+/**
+ * The JS entry of each row whose package ships JS beside its binary, by row label — the
+ * bundles `collect_binary_sizes` adds as `js_bytes`, so a row reads as the whole set a consumer
+ * loads. Each entry module under `size_bundles/` names the scope it covers. tsv's entries read
+ * the STAGED packages (`build:packages`, `build_napi_packages.ts --loader-only`), the JS that
+ * publishes. A row absent here ships no JS of its own: `dprint (wasm)` / `malva (wasm)` /
+ * `markup_fmt (wasm)` share one host (`@dprint/formatter`, counted on `dprint (wasm)`), and the
+ * native size-only builds and `rsvelte-fmt (binary)` are loaded by no JS.
+ */
+const JS_BUNDLES: Record<string, JsBundle> = {
+	[LABELS.tsv_napi]: {
+		entry: 'js_tsv_napi',
+		platform: 'deno',
+		external: BINARY_EXTERNALS,
+		staged: napi_loader_checks
+	},
+	[LABELS.tsv_wasm]: {
+		entry: 'js_tsv_wasm',
+		external: BINARY_EXTERNALS,
+		staged: () => wasm_package_checks('all')
+	},
+	[TSV_ARTIFACTS.tsv_parse_wasm.label]: {
+		entry: 'js_tsv_parse_wasm',
+		external: BINARY_EXTERNALS,
+		staged: () => wasm_package_checks('parse')
+	},
+	[TSV_ARTIFACTS.tsv_format_wasm.label]: {
+		entry: 'js_tsv_format_wasm',
+		external: BINARY_EXTERNALS,
+		staged: () => wasm_package_checks('format')
+	},
+	[LABELS.biome_wasm]: {
+		entry: 'js_biome',
+		// js-api's other-host glue, which a bundler-target consumer never loads
+		external: [...BINARY_EXTERNALS, '@biomejs/wasm-nodejs', '@biomejs/wasm-web']
+	},
+	[LABELS.dprint_wasm]: { entry: 'js_dprint', external: BINARY_EXTERNALS },
+	[LABELS.oxc_parser_napi]: {
+		entry: 'js_oxc_parser',
+		platform: 'deno',
+		external: BINARY_EXTERNALS
+	},
+	[LABELS.oxfmt_napi]: {
+		entry: 'js_oxfmt',
+		platform: 'deno',
+		// The bundle counts what the entry can REACH, and oxfmt reaches a whole prettier (its
+		// dist ships it, imported lazily for the languages it hands to prettier — embedded CSS,
+		// Markdown, …), so most of this row's JS loads only for those. Counted anyway: it ships,
+		// and a consumer's bundler deploys it. The plugins below are optional peers it does not.
+		external: [
+			...BINARY_EXTERNALS,
+			'@astrojs/compiler-rs',
+			'@prettier/plugin-oxc',
+			'@prettier/plugin-hermes',
+			'prettier-plugin-marko',
+			'@zackad/prettier-plugin-twig',
+			'@prettier/plugin-pug',
+			'@shopify/prettier-plugin-liquid'
+		]
+	},
+	[LABELS.oxc_parser_wasm]: { entry: 'js_oxc_parser_wasm', external: BINARY_EXTERNALS },
+	[LABELS.yuku_parser_napi]: {
+		entry: 'js_yuku_parser',
+		platform: 'deno',
+		external: BINARY_EXTERNALS
+	},
+	[LABELS.yuku_parser_wasm]: { entry: 'js_yuku_parser_wasm', external: BINARY_EXTERNALS },
+	[LABELS.rsvelte_parse_napi]: {
+		entry: 'js_rsvelte_parse',
+		platform: 'deno',
+		external: BINARY_EXTERNALS
+	},
+	[LABELS.swc_napi]: {
+		entry: 'js_swc',
+		platform: 'deno',
+		// the WASI fallback a host with a native binding never loads
+		external: [...BINARY_EXTERNALS, '*/swc.wasi.cjs', '@swc/wasm']
+	}
+};
 
 /** Absolute path to the bench harness's `node_modules` (where the alternative
  * impls and their native/wasm bindings install — the single dep tree both
@@ -459,11 +589,42 @@ export async function collect_binary_sizes(
 		);
 	}
 
-	// Stage 2: gzip every collected file in parallel.
-	const gzipped = await Promise.all(staged.found.map((s) => gzip_size(s.path)));
+	// Stage 2: bundle each found row's JS (`JS_BUNDLES`), in parallel. A row whose bundle fails
+	// keeps its binary size and lists `<label> (js)` as absent, so a size missing its JS is
+	// never read as a whole set.
+	const js_paths = await Promise.all(
+		staged.found.map(({ entry }) => {
+			const bundle = JS_BUNDLES[entry.label];
+			return bundle === undefined ? null : build_js_bundle(entry.label, bundle);
+		})
+	);
+	staged.found.forEach(({ entry }, i) => {
+		if (JS_BUNDLES[entry.label] !== undefined && js_paths[i] === null) {
+			staged.absent.push(`${entry.label} (js)`);
+		}
+	});
+
+	// Stage 3: size and gzip every collected file in parallel.
+	const [gzipped, js_sizes] = await Promise.all([
+		Promise.all(staged.found.map((s) => gzip_size(s.path))),
+		Promise.all(
+			js_paths.map(async (path) =>
+				path === null
+					? null
+					: { bytes: (await file_size(path)) ?? 0, gzip_bytes: await gzip_size(path) }
+			)
+		)
+	]);
 
 	return {
-		sizes: staged.found.map(({ entry }, i) => ({ ...entry, gzip_bytes: gzipped[i] })),
+		sizes: staged.found.map(({ entry }, i) => {
+			const js = js_sizes[i];
+			return {
+				...entry,
+				gzip_bytes: gzipped[i],
+				...(js === null ? {} : { js_bytes: js.bytes, js_gzip_bytes: js.gzip_bytes })
+			};
+		}),
 		absent: staged.absent
 	};
 }
@@ -491,6 +652,12 @@ function format_bytes(bytes: number): string {
 	return `${bytes} B`;
 }
 
+/** What a row's size counts, for both report halves. */
+const JS_NOTE =
+	'Each size is the whole set a consumer loads: the binary plus a minified bundle of the JS ' +
+	'entry beside it (`of which JS`; entries in `benches/js/size_bundles/js_*.ts`), and `vs tsv` ' +
+	'compares those totals.';
+
 /**
  * The sentence naming what `vs tsv` divides by. The native anchor is RUNTIME-DEPENDENT
  * (FFI under Deno, N-API under Node/Bun), so the same third-party artifact reads a
@@ -502,7 +669,11 @@ function anchor_note(native_anchor: string | null): string {
 		`\`vs tsv\` divides native rows by ${native} — the binding this runtime benchmarks ` +
 		'(FFI under Deno, N-API under Node/Bun), so the same artifact reads a different ratio in ' +
 		'the deno and node/bun reports — and wasm and js-bundle rows by `tsv-wasm`, the ' +
-		'portable artifact a JS bundle stands beside.'
+		'portable artifact a JS bundle stands beside.' +
+		(native_anchor === LABELS.tsv_ffi
+			? ' `tsv (ffi)` is a C library no JS loads, so against it a native row’s loader JS is ' +
+				'counted on one side only.'
+			: '')
 	);
 }
 
@@ -528,6 +699,29 @@ function build_note(sizes: BinarySize[]): string | null {
 		);
 	}
 	return `Of tsv's native rows, ${parts.join('; ')}.`;
+}
+
+/**
+ * Whether a row's total is whole: it carries its JS, or ships none (`JS_BUNDLES` names no entry
+ * for it). The combined oxc row stands for its two halves, so it is whole when it carries JS.
+ */
+export function js_complete(entry: BinarySize): boolean {
+	return (
+		entry.js_bytes !== undefined ||
+		!(entry.label in JS_BUNDLES || entry.label === LABELS.oxc_combined_napi)
+	);
+}
+
+/** A row's whole shipped set: its binary plus the JS beside it (`BinarySize.js_bytes`). */
+export function total_bytes(entry: BinarySize): number {
+	return entry.bytes + (entry.js_bytes ?? 0);
+}
+
+/** `total_bytes` gzipped, or `null` when either part's gzip is unavailable. */
+export function total_gzip_bytes(entry: BinarySize): number | null {
+	if (entry.gzip_bytes === null) return null;
+	if (entry.js_bytes === undefined) return entry.gzip_bytes;
+	return entry.js_gzip_bytes == null ? null : entry.gzip_bytes + entry.js_gzip_bytes;
 }
 
 /** Display row: an entry plus ratios vs tsv on raw and gzipped bytes. */
@@ -578,19 +772,34 @@ function build_display_entries(sizes: BinarySize[]): {
 						oxc_parser.gzip_bytes !== null && oxfmt_entry.gzip_bytes !== null
 							? oxc_parser.gzip_bytes + oxfmt_entry.gzip_bytes
 							: null,
-					kind: 'native'
+					kind: 'native',
+					...(oxc_parser.js_bytes !== undefined && oxfmt_entry.js_bytes !== undefined
+						? {
+								js_bytes: oxc_parser.js_bytes + oxfmt_entry.js_bytes,
+								js_gzip_bytes:
+									oxc_parser.js_gzip_bytes != null && oxfmt_entry.js_gzip_bytes != null
+										? oxc_parser.js_gzip_bytes + oxfmt_entry.js_gzip_bytes
+										: null
+							}
+						: {})
 				}
 			: null;
 
+	// A total missing the JS its row ships (a stale staging, a bundle that failed) is not
+	// the whole set the note says `vs tsv` compares, so a ratio over one is left out.
 	function ratio_to(entry: BinarySize, reference: BinarySize | undefined): number | null {
 		if (!reference || entry === reference) return null;
-		return entry.bytes / reference.bytes;
+		if (!js_complete(entry) || !js_complete(reference)) return null;
+		return total_bytes(entry) / total_bytes(reference);
 	}
 
 	function gzip_ratio_to(entry: BinarySize, reference: BinarySize | undefined): number | null {
 		if (!reference || entry === reference) return null;
-		if (entry.gzip_bytes === null || reference.gzip_bytes === null) return null;
-		return entry.gzip_bytes / reference.gzip_bytes;
+		if (!js_complete(entry) || !js_complete(reference)) return null;
+		const gzip = total_gzip_bytes(entry);
+		const reference_gzip = total_gzip_bytes(reference);
+		if (gzip === null || reference_gzip === null) return null;
+		return gzip / reference_gzip;
 	}
 
 	function row(entry: BinarySize, reference: BinarySize | undefined): DisplayRow {
@@ -625,6 +834,11 @@ function format_ratio(ratio: number | null): string {
 	return ratio === null ? '—' : `${ratio.toFixed(1)}x`;
 }
 
+/** A row's JS part, or em-dash for a row with none. */
+function format_js_bytes(entry: BinarySize): string {
+	return entry.js_bytes === undefined ? '—' : format_bytes(entry.js_bytes);
+}
+
 /** True if any row has a gzipped size — i.e., gzip ran successfully somewhere. */
 function any_gzipped(rows: DisplayRow[]): boolean {
 	return rows.some((r) => r.entry.gzip_bytes !== null);
@@ -641,15 +855,18 @@ export function generate_binary_size_report(sizes: BinarySize[]): string | null 
 	const max_label_len = Math.max(...all_rows.map((r) => r.entry.label.length));
 
 	function format_row({ entry, ratio, gzip_ratio }: DisplayRow): string {
-		const size_str = format_bytes(entry.bytes).padStart(10);
-		const gzip_str = show_gzip ? `  gz ${format_gzip_bytes(entry.gzip_bytes).padStart(8)}` : '';
+		const size_str = format_bytes(total_bytes(entry)).padStart(10);
+		const js_str = `  js ${format_js_bytes(entry).padStart(8)}`;
+		const gzip_str = show_gzip
+			? `  gz ${format_gzip_bytes(total_gzip_bytes(entry)).padStart(8)}`
+			: '';
 		const ratio_str =
 			ratio !== null
 				? `  (${ratio.toFixed(1)}x tsv${
 						show_gzip && gzip_ratio !== null ? `, ${gzip_ratio.toFixed(1)}x gz` : ''
 					})`
 				: '';
-		return `  ${entry.label.padEnd(max_label_len)} ${size_str}${gzip_str}${ratio_str}`;
+		return `  ${entry.label.padEnd(max_label_len)} ${size_str}${js_str}${gzip_str}${ratio_str}`;
 	}
 
 	const lines: string[] = [];
@@ -679,6 +896,7 @@ export function generate_binary_size_report(sizes: BinarySize[]): string | null 
 	lines.push(`  ${anchor_note(native_anchor)}`);
 	const builds = build_note(sizes);
 	if (builds !== null) lines.push(`  ${builds}`);
+	lines.push(`  ${JS_NOTE}`);
 	if (show_gzip) {
 		lines.push('  Gzipped column ≈ the artifact’s wire size (`gzip -c`, system default level).');
 	}
@@ -696,11 +914,11 @@ export function generate_binary_size_markdown(sizes: BinarySize[]): string | nul
 	const lines: string[] = [];
 	lines.push('## Binary Sizes\n');
 	if (show_gzip) {
-		lines.push('| Binary | Size | Gzipped | vs tsv | vs tsv (gz) |');
-		lines.push('| --- | ---: | ---: | ---: | ---: |');
+		lines.push('| Binary | Size | of which JS | Gzipped | vs tsv | vs tsv (gz) |');
+		lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
 	} else {
-		lines.push('| Binary | Size | vs tsv |');
-		lines.push('| --- | ---: | ---: |');
+		lines.push('| Binary | Size | of which JS | vs tsv |');
+		lines.push('| --- | ---: | ---: | ---: |');
 	}
 
 	function add_rows(rows: DisplayRow[]): void {
@@ -708,12 +926,18 @@ export function generate_binary_size_markdown(sizes: BinarySize[]): string | nul
 			const cells = show_gzip
 				? [
 						entry.label,
-						format_bytes(entry.bytes),
-						format_gzip_bytes(entry.gzip_bytes),
+						format_bytes(total_bytes(entry)),
+						format_js_bytes(entry),
+						format_gzip_bytes(total_gzip_bytes(entry)),
 						format_ratio(ratio),
 						format_ratio(gzip_ratio)
 					]
-				: [entry.label, format_bytes(entry.bytes), format_ratio(ratio)];
+				: [
+						entry.label,
+						format_bytes(total_bytes(entry)),
+						format_js_bytes(entry),
+						format_ratio(ratio)
+					];
 			lines.push(`| ${cells.join(' | ')} |`);
 		}
 	}
@@ -725,7 +949,7 @@ export function generate_binary_size_markdown(sizes: BinarySize[]): string | nul
 	const builds = build_note(sizes);
 	lines.push('');
 	lines.push(
-		`_${anchor_note(native_anchor)}${builds === null ? '' : ` ${builds}`}${
+		`_${anchor_note(native_anchor)}${builds === null ? '' : ` ${builds}`} ${JS_NOTE}${
 			show_gzip
 				? ' Gzipped ≈ the artifact’s wire size (`gzip -c`, system default level; the `tsv (napi)` platform package also ships the `tsv` CLI binary, so its tarball is larger than this row). `vs tsv (gz)` compares gzipped bytes; `vs tsv` compares raw on-disk bytes.'
 				: ''

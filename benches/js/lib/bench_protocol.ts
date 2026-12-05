@@ -30,7 +30,7 @@ import type {
 	UnavailableImpl
 } from './implementations.ts';
 import type { GroupOmissions } from './perf_omit.ts';
-import type { ReportVersions, SourceCoverageCell } from './report.ts';
+import type { RejectionBySource, ReportVersions, SourceCoverageCell } from './report.ts';
 import type { Language, SourceFile } from './types.ts';
 
 /** What every child's spec carries. */
@@ -168,6 +168,8 @@ export interface PreflightSnapshot {
 	skipped_files: Record<string, Record<string, string>>;
 	/** `group → source → row → cell`; coverage-only runs only. */
 	coverage_by_source: Record<string, Record<string, Record<string, SourceCoverageCell>>> | null;
+	/** `group → reject set → row → cell`; full conformance coverage runs only. */
+	rejection_by_source: RejectionBySource | null;
 	/** Perf surface, intersection mode, timed runs only. */
 	omissions: GroupOmissions[] | null;
 	output_digest_ungraded: Record<string, number>;

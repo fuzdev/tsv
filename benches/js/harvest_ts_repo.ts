@@ -50,7 +50,8 @@
  *   entry: mixing them into the coverage denominator would make permissiveness read
  *   as superiority, the exact hazard the Svelte canonical-reject exclusion exists to
  *   prevent. It feeds `diagnostics/ts_repo_over_acceptance.ts`, where accepting is
- *   the FAILURE (lower is better). Its membership rule is tsc's parser alone — a
+ *   the FAILURE (lower is better), and the conformance report's reject pass
+ *   (`lib/reject_sets.ts`). Its membership rule is tsc's parser alone — a
  *   file tsc's parser accepts is not over-acceptance no matter what the checker's
  *   grammar checks say about it later.
  *

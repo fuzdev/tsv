@@ -362,7 +362,7 @@ describe('--checkouts over a present checkout', () => {
 			strictEqual(run.code, 0, run.err.join('\n'));
 			deepStrictEqual(run.out.slice(0, 2), [
 				'⚠ pins:audit:checkouts — checkout(s) moved since the gate counts were measured:',
-				`  · ../test262: measured at ${measured}, now at ${head.slice(0, measured.length)}, ${direction} — pins: TEST262_POSITIVES_PIN`
+				`  · ../test262: measured at ${measured}, now at ${head.slice(0, measured.length)}, ${direction} — pins: TEST262_POSITIVES_PIN, TEST262_NEGATIVES_PIN`
 			]);
 			// only the questions a case answers are asked, each of the clone's own objects
 			ok(

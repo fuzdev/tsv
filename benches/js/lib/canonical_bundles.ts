@@ -36,6 +36,16 @@ export interface CanonicalBundle {
 	label: string;
 	/** Entry module under `size_bundles/`, without extension — also the output's name. */
 	entry: string;
+	/**
+	 * `browser` (the default) for code a consumer would deploy to a page; `deno` for a Node
+	 * package whose entry reaches `node:*` builtins (an N-API loader).
+	 */
+	platform?: 'browser' | 'deno';
+	/**
+	 * Imports left out of the bundle: the binary a row's size already counts, and the optional
+	 * packages an entry reaches for only on another host (`deno bundle --external`).
+	 */
+	external?: readonly string[];
 }
 
 /**
@@ -55,10 +65,11 @@ const OUT_DIR = fileURLToPath(new URL('../.cache/size_bundles', import.meta.url)
 /**
  * Bundle one entry, returning the output path or `null` if the build failed
  * (`deno` unreachable from this runtime, run permission withheld, a resolution
- * error). `--platform browser` because the browser build is the deployable minimum;
- * the node platform's output differs by ~0.1%.
+ * error). `--platform browser` by default because the browser build is the deployable
+ * minimum (the node platform's output differs by ~0.1%); `bundle.platform` overrides it
+ * for an entry that reaches `node:*` builtins.
  */
-async function build_bundle(bundle: CanonicalBundle): Promise<string | null> {
+export async function build_bundle(bundle: CanonicalBundle): Promise<string | null> {
 	// `.js` on purpose: esbuild reads the output extension when it folds its ESM-interop
 	// helper, so another name sizes a few bytes off what a consumer's build would emit.
 	// (`deno.json` excludes `.cache`, or `deno check benches/js` would typecheck this.)
@@ -71,7 +82,8 @@ async function build_bundle(bundle: CanonicalBundle): Promise<string | null> {
 				'--quiet',
 				'--minify',
 				'--platform',
-				'browser',
+				bundle.platform ?? 'browser',
+				...(bundle.external ?? []).flatMap((spec) => ['--external', spec]),
 				'--config',
 				fileURLToPath(new URL('../deno.json', import.meta.url)),
 				'-o',
