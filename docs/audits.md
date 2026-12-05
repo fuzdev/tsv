@@ -1569,7 +1569,7 @@ npm run tape:corpus         # builds the corpus tsv_debug; :run skips the build
 `check:tape`'s grades over every file of the `gates` view's snapshot tiers in the three
 languages (`benches/js/tape_corpus.ts`), tsv's side one `tsv_debug tape --stdin` process: a
 panic, a transcoder refusal, a byte difference between the producers, a decoded tree that is not
-`JSON.parse`'s, an empty corpus, or a run that graded no file fails it, and so does any parse
+`JSON.parse`'s (but for the two JS values, graded as §Tape Gate grades them), an empty corpus, or a run that graded no file fails it, and so does any parse
 error but one: a TypeScript file tsv rejects at the module goal yet parses at the script goal (a
 sloppy script) has no wire at the parse's goal and is counted, not graded (its verdict is
 `corpus:compare:parse`'s). Every file's direct tape is graded as `check:tape` grades it, a

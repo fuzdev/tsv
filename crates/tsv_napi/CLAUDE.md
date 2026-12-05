@@ -368,7 +368,8 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   ones; the PGO CLI and addon byte-identical to the plain `release` CLI over the whole
   snapshot and every fixture (format) and over the fixture inputs plus a stride of the
   snapshot (parse, `parse --locations`, strip — the addon's tape route held to the plain
-  CLI's wire read back through `JSON.parse`, key order included), and the PGO addon's import
+  CLI's wire read back through `JSON.parse`, key order included, with the regex and BigInt literal
+  values spelled back as the wire spells them), and the PGO addon's import
   records equal to the instrumented addon's (the CLI has none); and the depth limits' stack contract in the
   staged addon itself (`scripts/pgo/addon_depth.ts`: every shape at its accepted depth on a
   `worker_threads` worker sized to the contract less its margin, after a control pass on a

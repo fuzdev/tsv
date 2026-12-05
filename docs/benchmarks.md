@@ -535,7 +535,7 @@ Things the published numbers measure that aren't quite what they look like.
   request (`{locations: true}`, built in JS as the tape is decoded) rather than a wire
   it ships — measured on the loc-bearing Rust emitter: 46–48% of TS wire bytes and ~61%
   of its `JSON.parse` time, three nested objects per node — and the `+locations` rows
-  below price it. Three further non-obvious points:
+  below price it. Further non-obvious points:
   - **The WASI binding (`oxc-parser-wasm`) does _not_ wrap**, so `.program` is
     the raw unparsed JSON _string_ — `lib/oxc_wasm.ts` runs it through the native
     package's own deserializer (`src-js/wrap.js` `jsonParseAst`) so the row
