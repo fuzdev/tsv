@@ -1000,52 +1000,39 @@ Decisions made during development with rationale preserved for future reference.
 
 ### Nested AST in Stores (Inline by Value, Recursive Edges by Id)
 
+**Why stores:** the motive is identity, not formatter speed. A formatter needs no per-node
+identity — it recovers parent and siblings from the walk — but the tool layers (the checker,
+the compiler, a linter) do, and an id is a dense, stable name for a node that a reference into
+an arena is not. Beside it: a parsed tree owns its storage (no lifetime threads through every
+signature), and native memory falls with 4 B ids where pointers were 8. The costs are the ones
+this section guards: the bounds check on every id read is permanent while `unsafe_code` is
+forbidden, a stale or foreign id reads a wrong row silently, and wasm32 gains no density, its
+pointers having been 4 B already. A store read is a load of the store's slice header and one
+indexed load, and rows are pushed in about parse order, which approximates traversal order.
+The `DocArena` (the doc-builder IR) is the same pattern for the build-once/render-once doc tree.
+
 Every parsed tree lives in per-document stores named by typed ids: TypeScript's in
 `AstStores` (its decoded strings and comments included), CSS's lists and strings in a
 stylesheet's `CssStores` (all but its top-level comments, a `Vec<Comment>` on the stylesheet),
 and the Svelte template's in the own half of a document's `SvelteStores`. No parse takes an
-arena.
+arena. Each crate's `CLAUDE.md` lists its stores and accessors; the shape is the same in all three:
 
-**`Expression`, `Statement` and `TSType` nodes and the rare payloads are rows of `AstStores`**
-(`ast/stores.rs`), one per document, kept beside the tree in a `ParsedTs` and shared across a Svelte component's
-embedded islands. An edge to an expression is an `ExprId`, an index into the
-`Store<Expression>`; a child list is a `Run` over a store of ids (`Run<ExprId>`: call and
-`new` arguments, sequence and template expressions; `Run<Option<ExprId>>`: array and
-array-pattern elements) or a value run over the expression store itself (`Run<Expression>`:
-parameter lists). A statement edge is a `StmtId` into the `Store<Statement>`, and every
-statement list (a program's, a block's, a `case`'s, a static block's, a namespace's body) a
-`Run<StmtId>`. A type edge is a `TyId` into the `Store<TSType>`, and every type list (union
-and intersection members, tuple elements, type arguments, template-literal types) a
-`Run<TyId>`. A list whose elements are built whole and stand nowhere else (object members,
-template quasis, declarators, `switch` cases, import and export specifiers, class and type
-members, type parameters, decorators and the rest) is a value run over a store of its element
-type (`Run<ObjectProperty>`, `Run<VariableDeclarator>`, …), built on that type's scratch stack
-and flushed into the store as a block when the list closes (every row type is `Copy`, the
-expressions, statements, types and payloads with the elements, so a row read by value is a
-copy of the whole row). A reader reaches them through an `AstView`, one word holding a
-reference to the stores; a store row, once pushed, is never edited or truncated, so a parser
-that replaces a node (a cover-grammar conversion, an annotated binding pattern) appends the
-new row and the old one is orphaned. The payloads too rare to sit inline in the node that
-refers to them (`ArrowFunctionExpression`, `FunctionDeclaration`, `TSImportType` and their
-fellows, a `for` head, a `try` statement and its catch clause, a labeled statement, a
-binding's extras, a call's type arguments, a comment-bound pair, an escaped name's text) are
-rows too, one store per payload type, each named by an id of its own type (`ArrowFnId`,
-`FnDeclId`, `ImportTypeId`, …). The stores also hold the tree's decoded strings, in one
-text pool a `PoolText<Text>` names, and its comments, a run of comment rows per program
-(`Run<Comment>`), each read through the view like a row. The CSS tree takes the same shape
-for its lists and strings: each of its list
-types (a stylesheet's nodes, a block's children, the three selector levels, a `::part()`'s
-name spans, a value list's members, a condition's parts and segments) is a value run over a
-`CssStores` store of its element type, built on that type's scratch stack (every element type
-`Copy` and flushed as a block), and every string it keeps as text of its own is a
-`PoolText<CssText>`, all read through a `CssView`. The Svelte template takes it too: each of
-its list types (a fragment's nodes, an element's attributes, an attribute's value parts, a
-directive's modifier spans, the wire's `{#snippet}` parameter lists) is a value run over a
-store of its element type in the own half of the document's `SvelteStores` (`SvelteOwn`),
-built on that type's scratch stack (every element type `Copy` and flushed as a block), and the
-one string it keeps as text of its own a `PoolText<SvelteText>`, all read through a
-`SvelteView`. The rest of this section states the layout rules the stores keep.
+- **An edge to a recursive or rare node is an id** into its type's store: `ExprId`, `StmtId`,
+  `TyId`, and one id type per stored payload (`ArrowFnId`, `FnDeclId`, `ImportTypeId`, …).
+- **A list is a `Run`**: of ids where the elements are already rows (`Run<ExprId>` for call
+  arguments, `Run<Option<ExprId>>` for array elements, `Run<StmtId>` for every statement body,
+  `Run<TyId>` for every type list), or of values where the parser builds the elements whole and
+  nothing else holds them (`Run<ObjectProperty>`, a CSS block's children, a Svelte fragment's
+  nodes), built on the element type's scratch stack and flushed into its store as a block.
+- **Text that is not the source's own bytes is pool text** (`PoolText<F>`, one family per
+  language); text that is stays a span.
+- **Every row is `Copy`** and is read by reference through the family's one-word view
+  (`AstView`, `CssView`, `SvelteView`).
+- **A pushed row is never edited or truncated**: a parser that replaces a node (a cover-grammar
+  conversion, an annotated binding pattern) appends the new row and orphans the old.
 
+TypeScript's stores are shared across a Svelte component's embedded islands. The rest of this
+section states the layout rules the stores keep.
 
 ```rust
 pub struct Program {
@@ -1068,27 +1055,18 @@ pub enum StatementKind {
 }
 ```
 
-A TypeScript parse returns the tree with the stores it wrote (`parse(source)` → `ParsedTs`, or
-`*_into` a caller's warm stores); a CSS parse does the same (`ParsedCss`, with the `CssStores`
-that hold every list and string of the CSS tree), and a Svelte parse too, its tree bundled
-with its `SvelteStores` (its own half, a TypeScript half and a CSS half; `ParsedSvelte`, or
-`*_into` a caller's).
-Each language crate parks its stores per thread, boxed, between documents (`with_stores`,
-which every parsing binding export runs under — through `tsv_binding`'s macros, the strip
-exports directly — and `WarmStores` for a slot the caller owns, as each `Formatter` does); a
-Svelte document's language halves are the boxes `tsv_ts`'s and `tsv_css`'s slots hand over,
-and its own half the box `tsv_svelte`'s slot hands over, so a thread parks one TypeScript
-store set and one CSS store set whatever mix of languages it parses. Each crate declares its
-own slot (a `thread_local!` cannot be generic); the protocol over it — take, park, the capped
-park, the owned `Warm` slot — is generic, stated once in `tsv_lang::store::park`. The public free
-functions (`format`, `strip*`, `parse_to_json*`, `parse_imports*`) take the same slots, and a
-format call `tsv_lang`'s one doc-arena slot beside them, but park each back only while its
-capacity is at most `tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES` (1 MiB), dropping it otherwise
-([residency](#allocation--memory), above). `format`/`convert`
-consume either into an owned `String`/JSON, so nothing borrowed escapes the call (no
-self-referential ownership — `unsafe_code = "forbid"`). Identifier and element/attribute
-names are **span-identity** — recovered from `source[span]` at each consumer, with the rare
-escaped name carried as pool text — so no name-table lifetime lands on the AST or the parser.
+A parse returns the tree with the stores it wrote (`ParsedTs`, `ParsedCss`, `ParsedSvelte`,
+whose stores hold its own half, a TypeScript half and a CSS half), or writes into a caller's
+warm stores (`*_into`). Each crate parks its stores per thread between documents (`with_stores`,
+which every parsing binding export runs under; `WarmStores` for a slot the caller owns, as each
+`Formatter` does); a Svelte document's language halves are the boxes the `tsv_ts` and `tsv_css`
+slots hand over, so a thread parks one store set per language. Each crate declares its own
+`thread_local!` slot over the generic protocol in `tsv_lang::store::park`; the free functions'
+1 MiB cap and the release valves are [residency](#allocation--memory). `format` / `convert`
+consume a parse into an owned `String` or JSON, so nothing borrowed escapes the call (no
+self-referential ownership — `unsafe_code = "forbid"`). Identifier and element/attribute names
+are **span-identity** — recovered from `source[span]` at each consumer, with the rare escaped
+name carried as pool text — so no name-table lifetime lands on the AST or the parser.
 
 **A handle is checked for its type and its bounds, and for nothing else.** An id, a run or a
 pool handle means something only to the stores that minted it, and only until they reset (a
@@ -1124,8 +1102,7 @@ rare and wide.
 Inline fields are
 *not* indirected to shrink node size in general — the formatter is traversal-bound,
 and the extra pointer-chases that size-minimization adds on hot traversal paths cost
-more than the cache-density they buy. (The contiguous allocation itself is the win; the
-node *layout* favors traversal locality over byte size.)
+more than the cache-density they buy.
 
 **The deliberate exceptions are two density rules, because an enum's width is the ELEMENT
 width of everything that holds one.** An `Expression` slot is paid on every row of the
@@ -1149,24 +1126,12 @@ payload is paid only where that variant is actually spelled. Where such a varian
   comment-bound pair, rare as a whole, is stored whole (`CommentPairId`). A template
   literal keeps no span of its own (its quasi's sits on the tagged template that holds
   one). That leaves `Identifier`, 20 B, the widest variant, so `ExpressionKind` is 24 with
-  an explicit one-byte tag. The tag is pinned explicit on purpose: at the width of its
+  an explicit tag. The tag is pinned explicit on purpose: at the width of its
   widest variant, rustc niches the tag into that variant's `bool`, and every `match` on
   the kind decodes it from there, several instructions where an explicit tag takes one
   load — at an unchanged size, so the size pin cannot see it. A test-build pin beside the
   enum asserts every payload at least 4 B narrower than the enum, over an exhaustive list
-  of its variants, so a variant that grows to fill it fails the build. `Expression` is a
-  header over its variant —
-  `struct Expression { span, kind: ExpressionKind }` (`ExpressionKind` 24 B) — so reading
-  an expression's span is a field load rather than a dispatch over the variants. A
-  variant struct carries no span of its own unless some node also holds that type
-  outside an `Expression` (`Identifier`, `Literal`, `RestElement`,
-  `SpreadElement`, `UnaryExpression`, `FunctionExpression`); those are wrapped only
-  through the `Expression::from_*` constructors, which take the header's span from the
-  node's own. Both spans are `pub` and nothing asserts they agree; they stay equal because
-  that is the only way the wrapped form is built and no span is written after construction
-  but the pattern wrapper's (an optional or annotated parameter's `?` / `: T` extension in
-  the parameter parser), which lands on array and object patterns, carrying no second span.
-  It is 32 B on wasm32 too.
+  of its variants, so a variant that grows to fill it fails the build.
 - `TSType` is **48 B** — `TSFunctionType`, `TSConstructorType`, `TSImportType` and
   `TSInferType` are stored, which leaves the inline variants (the widest 44 B) room for an
   explicit 4 B tag, pinned as `ExpressionKind`'s is: inline, `TSFunctionType` filled the
@@ -1184,10 +1149,8 @@ payload is paid only where that variant is actually spelled. Where such a varian
   `ExportAllDeclaration`, `TSImportEqualsDeclaration`, `TSEnumDeclaration`,
   `TSModuleDeclaration`, `TSExportAssignment`), and one level down `ForStatement`,
   `ForOfStatement` and `ForInStatement` hold their heads by id. Each of those heads is ≤0.2%
-  of statements on real source and a classic `for (;;)` is 0.05–0.22%. Rarity carries the
-  enum from 544 B down to 96; the second rule below, its one deliberate exception and a
-  narrow `Identifier` take it to 48, and storing `TryStatement` and `LabeledStatement` whole
-  to **32 B**.
+  of statements on real source and a classic `for (;;)` is 0.05–0.22%. Rarity, the second
+  rule below and its one exception hold `Statement` at **32 B**.
 
 All three widths are pinned by `const` asserts in `ast/mod.rs`, so a variant
 that widens any of these enums fails the test build rather than silently fattening every
@@ -1209,9 +1172,9 @@ pushed — *removing* work on 100% of the traffic instead of adding it. The two 
 whose own width was two such slots take it:
 
 - `Property` (an object literal's `key: value`, and a destructuring pattern's, which
-  reuses the same struct) is **20 B**, not 160 — so `ObjectProperty` is 20 and
+  reuses the same struct) is **20 B** — so `ObjectProperty` is 20 and
   `ObjectPatternProperty` 24 (a tag beside its two 20 B arms).
-- `VariableDeclarator` is **20 B**, not 160.
+- `VariableDeclarator` is **20 B**.
 - every `Expression`-holding `Statement` head takes it too, an `ExprId` costing 4 B where the
   value would cost the node: `ExpressionStatement` holds its id alone, `IfStatement`
   its test's id beside its branches' statement ids, `SwitchStatement` an id and its case
@@ -1254,39 +1217,33 @@ whose own width was two such slots take it:
   statement before the push), so every statement is a row and an edge or list element
   costs a 4 B id where it cost a pointer or the whole node.
 
-**The one exception to "rarity is the whole of the argument".** Once those heads
-narrowed, the only variants left setting `Statement`'s width were `ImportDeclaration`
-(6.8–11.7% of statements) and `ExportNamedDeclaration` (2.4–4.0%) — common, not rare.
-They are stored anyway, because a stored head's construction copies the same bytes into
-its store that it would otherwise have moved into the enum, so the cost is one row push
-and the return is 24 bytes off *every other* statement slot. With the id edges and a
-narrow `Identifier` (its binding extras named by a 4 B id, its decoded name, when it has
-one, by a handle into the text pool) `Statement` would be 48 B, set by an inline
-`TryStatement` (36 B) ahead of an inline `LabeledStatement` (24). Both are stored (0.49%
-and 0.09% of statements), which leaves every payload at most 20 B and `Statement` at
-**32 B**. The pair is stored together because one alone does not pay: with only
-`TryStatement` stored, the 24 B `LabeledStatement` fills the 24 B enum and rustc niches the
-tag into its label's bools, a decode on every statement `match` (the `ExpressionKind` lesson
-above). The trade is settled by measurement, not by rarity — the only place in the three
-enums where rarity is not the argument.
+**The one exception to "rarity is the whole of the argument".** `ImportDeclaration`
+(6.8–11.7% of statements) and `ExportNamedDeclaration` (2.4–4.0%) are common and stored
+anyway: a stored head's construction copies into its store the bytes it would otherwise move
+into the enum, so the cost is one row push and the return is 24 bytes off every other statement
+slot. `TryStatement` (36 B inline) and `LabeledStatement` (24 B) are stored together: with only
+`TryStatement` stored, the 24 B `LabeledStatement` fills the 24 B kind and rustc niches the tag
+into its label's bools, a decode on every statement `match`. That leaves every payload at most
+20 B. The trade is settled by measurement, not rarity — the one place in the three enums.
 
-`Statement` is a header over its variant, as `Expression` is —
-`struct Statement { span, kind: StatementKind }` (`StatementKind` 24 B, a 4 B tag beside
-a payload of at most 20, held there by the tag pin beside the enum) — with the same span
-rule: a variant struct carries no span of its own unless some node also holds that type
-outside a `Statement` (`VariableDeclaration`, `BlockStatement`, `FunctionDeclaration`,
-`TSDeclareFunction`, `ClassDeclaration`, `TSInterfaceDeclaration`, `TSModuleDeclaration`);
-those are wrapped only through the `Statement::from_*` constructors, which take the header's
-span from the node's own. Both spans are `pub`; they stay equal because that is the only way
-the wrapped form is built and no span write reaches one of those payloads after it is
-wrapped. A debug build asserts the agreement on every `Statement::span()` read for the two
-held inline; the five held in a store take the header span from the same value their row is
-pushed from. `Statement` is 32 B on wasm32 too.
+**`Expression` and `Statement` are headers over their variants** —
+`struct Expression { span, kind: ExpressionKind }` and `struct Statement { span, kind: StatementKind }`,
+each kind 24 B (an explicit tag beside a payload of at most 20, held there by the tag pin
+beside the enum) — so a span read is a field load, not a dispatch. A variant carries no span of
+its own unless some node also holds its type outside the header (`Identifier`, `Literal`,
+`RestElement`, `SpreadElement`, `UnaryExpression`, `FunctionExpression`; `VariableDeclaration`,
+`BlockStatement`, `FunctionDeclaration`, `TSDeclareFunction`, `ClassDeclaration`,
+`TSInterfaceDeclaration`, `TSModuleDeclaration`); those are wrapped only through the `from_*`
+constructors, which take the header's span from the node's own. Both spans are `pub` and stay
+equal because that is the only way the wrapped form is built, and no span is written after
+construction but the parameter parser's `?` / `: T` extension, which lands on array and object
+patterns. A debug build asserts the agreement on each `Statement::span()` read for the two
+statement payloads held inline. Both headers are 32 B on wasm32 too.
 
 `parse_expression` / `parse_assignment_expression` are the entry points these fields are
 filled from. The read side does pay one indexed load per `prop.key` / `decl.init`, which is why the trade is settled by
 measurement rather than by argument; measured, the parse-side copies removed and the
-5× narrower slice element dominate it.
+narrower list element dominate it.
 
 The fat inline nodes carry no by-value-return penalty in the **expression**
 recursion either: each node is pushed into the store and threaded up the recursive
@@ -1302,22 +1259,9 @@ three-field aggregate returned through an sret stack slot. (wasm32 returns every
 return: an arm holding a node by
 value reserves its bytes at every recursion level, whichever arm the dispatcher takes,
 so the choice sets the stack a level costs rather than throughput — and with it the
-margin the depth limits keep ([cli.md §Recursion Depth](./cli.md#recursion-depth)). Node *layout* is tuned for
-the format traversal while parse-time recursion is paid in pointer moves, so the
-*parse recursion* is never the reason to box a fat inline variant — the density rule
-above is; and because the enums sit on the expression and statement cycles, shrinking
-them widens that margin too, as a side effect rather than the goal.
-
-**Why stores:** the motive is identity, not formatter speed. A formatter needs no per-node
-identity — it recovers parent and siblings from the walk — but the tool layers (the checker,
-the compiler, a linter) do, and an id is a dense, stable name for a node that a reference into
-an arena is not. Beside it: a parsed tree owns its storage (no lifetime threads through every
-signature), and native memory falls with 4 B ids where pointers were 8. The costs are the ones
-this section guards: the bounds check on every id read is permanent while `unsafe_code` is
-forbidden, a stale or foreign id reads a wrong row silently, and wasm32 gains no density, its
-pointers having been 4 B already. A store read is a load of the store's slice header and one
-indexed load, and rows are pushed in about parse order, which approximates traversal order.
-The `DocArena` (the doc-builder IR) is the same pattern for the build-once/render-once doc tree.
+margin the depth limits keep ([cli.md §Recursion Depth](./cli.md#recursion-depth)). So parse recursion is never the reason
+to store a fat variant — the density rule is; a narrower enum widens the depth margin only as a
+side effect.
 
 **Still open (separate axis):** a struct-of-arrays layout (one column per field, as Zig's
 `MultiArrayList`) over the same ids — a separate question from the row stores, which keep
