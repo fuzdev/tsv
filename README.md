@@ -252,9 +252,9 @@ tsv's goal is to be an optimal, focused toolchain for TypeScript/JS, CSS, and Sv
   - the AST is span-only by default (`start`/`end` offsets, like acorn's `locations: false`);
     `{locations: true}` adds `loc` — acorn's exactly for TypeScript, and for Svelte
     the true line/column of every node rather than a copy of Svelte's own `loc` quirks
-  - [svelte-tsv](https://github.com/ryanatkn/svelte-tsv) is an experimental fork of Svelte
-    that parses with tsv (by the author of tsv), running Svelte's own compiler and test
-    suite on tsv's ASTs for conformance and benchmarks
+  - Svelte's own compiler, run with tsv as its parser, compiles the compile fixtures and a
+    real-code corpus to the same code as with Svelte's parser
+    ([docs/compile_tooling.md §Parse-Swap Check](docs/compile_tooling.md#parse-swap-check-compilevia-tsv))
 - formatters following Prettier
   - formatting is similar to Prettier and prettier-plugin-svelte for the common case,
     and diverges more often for Svelte than TypeScript;

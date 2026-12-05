@@ -941,41 +941,42 @@ overwrites `report.conformance.node.*`, so re-run `bench:conformance:run` after.
 
 ### Compile bench
 
-`npm run bench:compile` (Node only, on demand; ../../docs/tasks.md §`bench:compile`) times stock
-Svelte's compiler against the svelte-tsv fork's, whose parse phase is `@fuzdev/tsv/parse` plus a
-JS adapter. Not a leg of `bench`, `bench:perf`, `bench:compose` or `check`, and nothing
-tsv.fuz.dev reads.
+`npm run bench:compile` (Node only, on demand; ../../docs/tasks.md §`bench:compile`) times the
+bench's pinned Svelte, stock, against the same Svelte with tsv's parse swapped in — the parse
+swap `npm run compile:via-tsv` grades for output parity (`lib/svelte_swap.ts`, its adapter and
+override; ../../docs/compile_tooling.md §Parse-Swap Check). Not a leg of `bench`, `bench:perf`,
+`bench:compose` or `check`, and nothing tsv.fuz.dev reads.
 
-- **The sides** load from source in the sibling `../svelte-tsv`: the fork at `packages/svelte`,
-  stock at the detached `tmp/stock` worktree of the fork's base tag (the fork's
-  `tsv-fork/README.md` §The difference analysis sets it up; a missing one fails with its
-  commands). Each resolves its own dependencies, so the fork's `@fuzdev/tsv` is the published
-  package its install pins, not this checkout's build. The run refuses two sides whose
-  `packages/svelte/package.json` versions differ (`lib/svelte_compile.ts`
-  `check_side_versions`), and reports each side's version, commit, working-tree state and tsv
-  version, warning when either moved during the run.
+- **The sides** are one Svelte install, `node_modules/svelte` (the exact `svelte` pin), so one
+  release by construction; the swap refuses a Svelte its adapter was not read against
+  (`ADAPTER_SVELTE_VERSION`). tsv's side is this checkout's profile-guided N-API addon — the one
+  every native bench row loads — behind the npm facade's `parse_svelte`: `bench:compile` builds it
+  first (`build:bench:pgo`), `bench:compile:run` refuses a stale or unstamped one, and every row's
+  process re-checks its bytes against the ones the run started with. Every `svelte+tsv` process
+  compiles one probe untimed and refuses to run unless it parsed through tsv — a hook that failed
+  to take would otherwise publish stock's time as tsv's.
 - **Groups and rows** keep the `<operation>/<language>` grammar: `compile-client/svelte` and
   `compile-server/svelte` call `compile()` with vite-plugin-svelte's production options
   (`dev: false`, `css: 'external'`, no `modernAst`, so the legacy AST conversion runs as it does
   in a real build); `compile-parse/svelte` calls the internal `parse`
   (`phases/1-parse/index.js`) behind the `state.reset` `compile()` makes first, without which
   module state (the warnings list, the filename) would carry from one call to the next. Rows:
-  `svelte` (stock), `svelte-tsv` (the fork) and, in the parse group, `tsv+locations` — the one
-  `parse_svelte(source, {locations: true})` call the adapter makes, so `svelte-tsv` minus it is
+  `svelte` (stock), `svelte+tsv` (the swap) and, in the parse group, `tsv+locations` — the one
+  `parse_svelte(source, {locations: true})` call the adapter makes, so `svelte+tsv` minus it is
   the adapter's cost. Every call passes one constant filename (`COMPILE_FILENAME`).
 - **Corpus**: the perf view's `.svelte` files, refused if any is not from a third-party
   collection (the author's own are the native addon's PGO training input). Each group times
   the files no row of it failed (`intersect_accepted`), and the report lists each dropped file
   with its rows' errors. A `compile()` group also counts the timed files whose JS or CSS differs
-  between the sides — there the fork does different work.
+  between the sides — there the swapped compile does different work.
 - **Process model** is the bench's own, reused rather than copied: an orchestrator
   (`bench_compile.ts`) holding no compiler, one pre-flight process
-  (`bench_compile_preflight.ts`, both compilers + the corpus), and every row of every pass in a
-  fresh `bench_row.ts` process that loads one side's compiler (`init_compile_row_task`, told
-  apart from a registry row by its `package_dir`), passes rotated by `pass_order`, pooled by
+  (`bench_compile_preflight.ts`, the swap installed before any compiler loads, so it runs every
+  row + the corpus), and every row of every pass in a fresh `bench_row.ts` process
+  (`init_compile_row_task`, told apart from a registry row by its `svelte_dir`) — a stock row's
+  process installs no hook at all — passes rotated by `pass_order`, pooled by
   `lib/bench_pool.ts`, flagged by `unstable_readings`, under the same `BENCH_*` variables
-  (`BENCH_MODE` aside: always intersection). No artifact identities ride the row specs: the
-  compilers are source, not a build.
+  (`BENCH_MODE` aside: always intersection).
 - **Report**: `results/report.compile.node.{json,md}` on a full run or `--save-report`, the
   timestamped `…_<commit>.compile.node.*` pair always; its own schema (`version`), apart from the
   perf reports'.
@@ -1714,9 +1715,9 @@ benches/js/
 ├── bench_preflight.ts     # The run's pre-flight process: corpus + every impl, per-file accept
 │                          # sets, the run's standing grades, the timed file sets + snapshot
 ├── bench_row.ts           # One pass of one timed row, in a process holding that row's engine alone
-├── bench_compile.ts       # `bench:compile`'s orchestrator: stock Svelte's compiler vs the svelte-tsv
-│                          # fork's, timed through bench_row.ts (§Compile bench)
-├── bench_compile_preflight.ts # Its pre-flight process: both compilers + the perf view's .svelte files,
+├── bench_compile.ts       # `bench:compile`'s orchestrator: Svelte's compiler stock vs with tsv's parse
+│                          # swapped in, timed through bench_row.ts (§Compile bench)
+├── bench_compile_preflight.ts # Its pre-flight process: both sides + the perf view's .svelte files,
 │                          # each group's intersected file set, dropped files and output parity
 ├── conformance.ts         # Single-process pre-release aggregate driver: every leg, one
 │                          # module cache
@@ -1724,6 +1725,10 @@ benches/js/
 ├── strip_fixtures.ts      # `strip:fixtures:oracle` / `:update`: the type-strip fixtures' oracle side — expected
 │                          # outputs from ts-blank-space, cross-checked against Node's module.stripTypeScriptTypes
 │                          # (Node-only; tests/fixtures_strip/README.md)
+├── compile_via_tsv.ts     # `compile:via-tsv`: tsv's AST through Svelte's own compiler — stock vs
+│                          # tsv's parse swapped in, client and server; differing JS graded by one
+│                          # `tsv_debug compile_parity --stdin` process (Node, its root in `roots/`;
+│                          # verdicts in lib/compile_via_tsv_grade.ts; ../../docs/compile_tooling.md)
 ├── strip_corpus.ts        # `strip:corpus`: tsv_ts::strip vs ts-blank-space over the snapshot's TypeScript, tsv's
 │                          # side from one `tsv_debug strip --stdin` process (Node, its root in `roots/`;
 │                          # ../../docs/audits.md)
@@ -1892,8 +1897,14 @@ benches/js/
     │                      # reader each side binds (node:fs here, an fs handle in run_if_stale); a
     │                      # missing path counts as absent, an unreadable one throws naming it
     │                      # (unit-tested by source_mtime_test.ts)
-    ├── svelte_compile.ts  # The compile bench's sides, groups, version guard, intersection and row
-    │                      # loader (§Compile bench; unit-tested by svelte_compile_test.ts)
+    ├── svelte_compile.ts  # The compile bench's groups, rows, intersection and row loader
+    │                      # (§Compile bench; unit-tested by svelte_compile_test.ts)
+    ├── svelte_swap.ts     # The Svelte parse swap: the module hook that runs Svelte's own compiler
+    │                      # with tsv's parse, its state and version guard (`compile:via-tsv`,
+    │                      # `bench:compile`; unit-tested by svelte_swap_test.ts)
+    ├── svelte_swap_parse.js   # The swap's override of `phases/1-parse/index.js` and the adapter
+    ├── svelte_swap_adapter.js # (tsv's public AST → Svelte's internal one) — both SERVED inside the
+    │                      # patched Svelte, never imported from here, so out of `deno check`
     ├── swc.ts             # swc wrapper (parse-only, TS/JS; both surfaces — goal axis is `isModule`)
     ├── text_lines.ts      # `lines_of`: a byte stream's lines, linear in its length — the NDJSON
     │                      # reader `tsv_debug_server.ts` and `scripts/check_loc.ts` share

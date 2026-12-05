@@ -1299,7 +1299,11 @@ npm run compile:fixtures:validate    # an oracle-freshness failure is a stale ex
 npm run conformance                # checkouts, suite pins, both fixture trees, the fixtures
 #   gates, corpus parse/format, render:audit
 npm run compile:validation         # not in `conformance`; `:update` re-pins only an explained move
-# 5. prose that restated the old pin (below)
+# 5. (svelte only) the parse swap's adapter: re-read the checks it copies from Svelte
+#    (benches/js/lib/svelte_swap_adapter.js) against the new release, move ADAPTER_SVELTE_VERSION
+#    (benches/js/lib/svelte_swap.ts), then npm run compile:via-tsv — until then the swap refuses
+#    the new Svelte, and with it compile:via-tsv and bench:compile
+# 6. prose that restated the old pin (below)
 rg '<old>' --glob '!benches/js/results/**'
 ```
 

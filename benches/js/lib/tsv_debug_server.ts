@@ -1,7 +1,8 @@
 /**
  * One long-lived `tsv_debug <command> --stdin` process, asked one NDJSON request at a time —
  * the client the corpus tools share (`loc_wire_client.ts` for `loc_wires`, `strip_corpus.ts`
- * for `strip`, `imports_corpus.ts` for `imports`). Each command's module doc
+ * for `strip`, `imports_corpus.ts` for `imports`, `compile_via_tsv.ts` for
+ * `compile_parity`). Each command's module doc
  * (`crates/tsv_debug/src/cli/commands/<command>.rs`) states its request and reply; the server
  * loop they share answers every request with exactly one line, flushed before it reads the
  * next (`serve_ndjson`). One process for the whole run, since a spawn per file would cost the

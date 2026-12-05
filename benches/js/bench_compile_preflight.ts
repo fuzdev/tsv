@@ -2,15 +2,17 @@
  * The compile bench's pre-flight process (`bench_compile.ts` starts it once, before any
  * row is timed).
  *
- * It loads the perf view's `.svelte` files and both Svelte compilers, runs every row of
- * every group once per file untimed, and for each group writes the one file set its rows
- * are timed on: the files no row of the group failed (the harness's intersection rule,
- * `intersect_accepted`). Then it exits, so the timed rows run on a machine that holds
- * neither the corpus nor a second compiler.
+ * It loads the perf view's `.svelte` files and the bench's Svelte with tsv's parse swapped in
+ * (`lib/svelte_swap.ts`, installed before any compiler module loads, so one process can run
+ * the stock and the swapped rows alike), runs every row of every group once per file
+ * untimed, and for each group writes the one file set its rows are timed on: the files no
+ * row of the group failed (the harness's intersection rule, `intersect_accepted`). Then it
+ * exits, so the timed rows run on a machine that holds neither the corpus nor both sides.
  *
  * What it reports beside the plan: the files each group dropped and why, and, for the
- * `compile()` groups, the files whose output differs between the two sides — the fork
- * compiles the same component to different JS there, so its row does different work.
+ * `compile()` groups, the files whose output differs between the two sides — the swapped
+ * compile emits different JS there, so its row does different work (`npm run compile:via-tsv`
+ * is the check that grades those differences).
  *
  * @module
  */
@@ -40,9 +42,7 @@ import {
 	type CompileRowTask,
 	type DroppedFile,
 	init_compile_row_task,
-	intersect_accepted,
-	row_side,
-	type SvelteSideName
+	intersect_accepted
 } from './lib/svelte_compile.ts';
 import type { SourceFile } from './lib/types.ts';
 
@@ -50,8 +50,8 @@ import type { SourceFile } from './lib/types.ts';
 export interface CompilePreflightSpec extends ChildSpec {
 	/** The run's scratch directory, where the file sets are written. */
 	run_dir: string;
-	/** Each side's `packages/svelte`. */
-	package_dirs: Record<SvelteSideName, string>;
+	/** The Svelte package directory every row compiles with. */
+	svelte_dir: string;
 }
 
 /** One row as pre-flight ran it. */
@@ -80,8 +80,9 @@ export interface CompilePreflightGroup {
 	dropped: DroppedFile[];
 	/**
 	 * For a `compile()` group: kept files whose `js.code` or `css.code` differs between
-	 * `svelte` and `svelte-tsv`, and up to five of their paths. `null` for the parse group,
-	 * whose two ASTs differ by design (the fork README's §Caveats).
+	 * `svelte` and `svelte+tsv`, and up to five of their paths. `null` for the parse group,
+	 * whose two ASTs differ by design (the adapter keeps `loc` on every JS node tsv's wire
+	 * gives one, `docs/conformance_svelte.md`).
 	 */
 	output_mismatch: { count: number; examples: string[] } | null;
 }
@@ -116,7 +117,7 @@ await enrich_source_repos(loader.sources);
 
 // Third-party only: the author's own collections are the native addon's PGO training input,
 // held out of the perf view. The view's placement guarantees it; this refuses a run where it
-// stopped holding, since a compile row over training input would flatter the fork.
+// stopped holding, since a compile row over training input would flatter tsv's side.
 const origin_of = await corpus_file_origin_resolver();
 const not_third_party = candidates.filter((f) => origin_of(f) !== 'third_party');
 if (not_third_party.length > 0) {
@@ -178,12 +179,15 @@ for (const group of COMPILE_GROUPS) {
 	for (const name of group.rows) {
 		tasks.set(
 			name,
-			await init_compile_row_task({
-				operation: group.operation,
-				language: 'svelte',
-				name,
-				package_dir: spec.package_dirs[row_side(name)]
-			})
+			await init_compile_row_task(
+				{
+					operation: group.operation,
+					language: 'svelte',
+					name,
+					svelte_dir: spec.svelte_dir
+				},
+				{ install_swap: true }
+			)
 		);
 	}
 	const failures = new Map<CompileRowName, Map<string, string>>();
@@ -203,12 +207,12 @@ for (const group of COMPILE_GROUPS) {
 	let output_mismatch: CompilePreflightGroup['output_mismatch'] = null;
 	if (group.compile_options !== null) {
 		const stock = outputs.get('svelte')!;
-		const fork = outputs.get('svelte-tsv')!;
+		const swapped = outputs.get('svelte+tsv')!;
 		const examples: string[] = [];
 		let count = 0;
 		files.forEach((file, i) => {
 			if (!kept_set.has(file.path)) return;
-			if (compiled_text(stock[i]) !== compiled_text(fork[i])) {
+			if (compiled_text(stock[i]) !== compiled_text(swapped[i])) {
 				count++;
 				if (examples.length < 5) examples.push(file.path);
 			}

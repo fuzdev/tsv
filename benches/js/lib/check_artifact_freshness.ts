@@ -394,7 +394,17 @@ export interface ArtifactIdentity {
  * @throws if an artifact is missing — the freshness guard has already required them
  */
 export function executed_artifact_identities(): ArtifactIdentity[] {
-	return executed_artifact_checks().map(({ label, path }) => ({
+	return artifact_identities(executed_artifact_checks());
+}
+
+/**
+ * The identity of each of `checks`, read from disk now — for a run that executes its own
+ * set (`bench_compile.ts`, the native addon alone).
+ *
+ * @throws if an artifact is missing
+ */
+export function artifact_identities(checks: readonly ArtifactCheck[]): ArtifactIdentity[] {
+	return checks.map(({ label, path }) => ({
 		label,
 		path,
 		sha1: createHash('sha1').update(readFileSync(path)).digest('hex')

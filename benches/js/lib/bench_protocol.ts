@@ -188,7 +188,7 @@ export interface PreflightSnapshot {
 export interface RowSpec extends ChildSpec {
 	/**
 	 * The row: a registry row of `bench.ts`'s run, or a compile row of `bench_compile.ts`'s
-	 * (`lib/svelte_compile.ts`), told apart by the compile row's `package_dir`.
+	 * (`lib/svelte_compile.ts`), told apart by the compile row's `svelte_dir`.
 	 */
 	row: RowIdentity | CompileRowIdentity;
 	/** The run's registry options — the ones pre-flight asked the registry with. */

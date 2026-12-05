@@ -8,7 +8,7 @@ The tsv parser aims for **exact AST compatibility** with Svelte's parser on ever
 
 **Unmatched**: tsv produces different AST. The suffix `_svelte_divergence` marks these fixtures. tsv differs when Svelte or acorn-typescript is wrong — a spec violation, a missing feature, or a bug tsv corrects (e.g. Svelte's comment glue duplicating a comment across `<script>` boundaries). One exception isn't a correction: a lone UTF-16 surrogate can't survive tsv's UTF-8 strings (→ U+FFFD), so tsv differs there despite acorn being right. A difference in key order alone is never one (§Key Order).
 
-**Errors**: where both parsers reject, the conformance gates (an `input_invalid_*` fixture, `conformance:svelte-fixtures`' verdict parity) grade only that both reject, never an error's wording; a few positions are pinned against Svelte's in `tests/*.rs`. A tsv error is a message with no error code and a single position (a point, never a span), which for most errors is Svelte's position too. Where the two part, it is usually by one of three conventions. A `{:…}` continuation or `{/…}` close that does not fit its block points at its `{` in tsv, where Svelte points just past it (at the `:` or `/`, at a mismatched close's block name, or further in). A closing element tag `</x>` with no open element of its name to close points at its `/` in tsv and at its `<` in Svelte. A construct the input never closes — a comment, a `<script>`, `<style>` or `<textarea>`, a `{@…}` tag, a quoted attribute value — points where it opens in tsv (its `<`, the tag's keyword, the quote), where Svelte points where it gave up, usually the end of the input; a block keyword missing the whitespace after it (`{#key}`, `{@html}`) reads the same way, tsv at the keyword and Svelte at the byte the whitespace was due.
+**Errors**: where both parsers reject, the conformance gates (an `input_invalid_*` fixture, `conformance:svelte-fixtures`' verdict parity) grade only that both reject, never an error's wording; a few positions are pinned against Svelte's in `tests/*.rs`. A tsv error is a message with no error code and a single position (a point, never a span), which for most errors is Svelte's position too. Where the two part, it is usually by one of three conventions. A `{:…}` continuation or `{/…}` close that does not fit its block points at its `{` in tsv, where Svelte points just past it (at the `:` or `/`, at a mismatched close's block name, or further in). A closing element tag `</x>` with no open element of its name to close points at its `/` in tsv and at its `<` in Svelte. A construct the input never closes — a comment, a `<script>`, `<style>` or `<textarea>`, a `{@…}` tag, a quoted attribute value — points where it opens in tsv (its `<`, the tag's keyword, the quote), where Svelte points where it gave up, usually the end of the input; a block keyword missing the whitespace after it (`{#key}`, `{@html}`) reads the same way, tsv at the keyword and Svelte at the byte the whitespace was due. tsv has no error-tolerant mode (Svelte's `loose` parse, which editor tooling uses), and its parse raises none of the checks and warnings Svelte's reader makes beside the tree — a duplicate attribute, an invalid tag name, a reserved or unknown `<script>` attribute, `<svelte:options>` validation, an implicitly closed element, a non-expression `<svelte:element this>`. A consumer that needs them raises them from the tree, as the parse-swap check's adapter does ([compile_tooling.md §Parse-Swap Check](./compile_tooling.md#parse-swap-check-compilevia-tsv)).
 
 ## Classification
 
@@ -484,7 +484,10 @@ inputs, so the corpus AST differential is the regression oracle.
 
   The other direction is a superset: Svelte gives `loc` to acorn-parsed nodes only,
   and tsv gives one to every positioned object (template nodes, `Root`, `<style>`
-  and its `content`, `<svelte:options>`, attached comments, every CSS node), where
+  and its `content`, `<svelte:options>`, attached comments, every CSS node, and the
+  acorn-shaped nodes Svelte builds itself without one — a `{@const}` declaration, the
+  `Identifier` of a `bind:` or `class:` shorthand, the `TSTypeAnnotation` of a typed
+  `{@const}` or `{#each}` binding, a quoted `<svelte:element this>` literal), where
   there is no oracle to grade it against. The definition itself is graded by
   `tests/loc_definition.rs`.
 
@@ -1942,6 +1945,18 @@ users** (Svelte's fork handles them):
 **Abstract methods break namespace export scope tracking** (upstream `acorn-typescript`, reported at 1.4.13): Abstract methods inside abstract classes corrupt the module scope, causing subsequent namespace imports to fail. Raw `.ts` parsing fails but `.svelte` files work fine. No fixture needed.
 
 ---
+
+## Compile Neutrality
+
+Every divergence above that Svelte's compiler can see is claimed **compile-neutral**: the tree tsv emits, turned into Svelte's internal AST, compiles to the same JS and CSS as Svelte's own parse. `npm run compile:via-tsv` holds the claim — Svelte's own compiler, stock and with tsv's parse swapped in, over the compile fixtures and the real-code snapshot ([compile_tooling.md §Parse-Swap Check](./compile_tooling.md#parse-swap-check-compilevia-tsv)) — and a divergence that moves compiled code is a bug in tsv or in this claim. What the claim rests on:
+
+- **Key order** (§Key Order) — the compiler's visitors walk child-bearing keys, whose relative order tsv keeps; scalar order is invisible to it.
+- **`Nth.selector`** (§CSS Corrections) — scoping and pruning read the selector either way, so the compiled CSS is the same.
+- **The one import/export shape** (§Module dialect) — the compiler asks only whether a kind is `"type"`, and esrap prints either spelling.
+- **Comments attached once** (§Comment Attachment Differences) — the module-script comments Svelte copies onto the instance script reach no output; a comment esrap prints, it prints once either way.
+- **Plain objects** — tsv's JS nodes are plain objects rather than acorn's `Node` / `SourceLocation` instances; the compiler reads fields, never classes.
+
+One divergence moves output, and only comment position: tsv's `loc` on a node Svelte builds without one (the shorthand `Identifier` above). esrap flushes pending comments before the next node that carries a `loc`, so a comment the server output orphans (one inside a dropped `$effect`) prints at that node rather than at the next one Svelte positioned — the code identical, graded `cosmetic` by the check.
 
 ## Compat Behaviors
 

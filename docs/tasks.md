@@ -15,9 +15,9 @@ No script is named for an event npm runs on its own (`publish`, `install`, `prep
 rest of its lifecycle), nor `pre<name>` or `post<name>` beside a script `<name>`, which `npm
 run` runs around it (`scripts/roots/publish_deps_test.ts`). Through `npm run`, flags follow a
 `--`, so a script whose last leg takes the caller's flags ends in `--` itself (`strip:corpus`,
-`imports:corpus`, `corpus:compare:parse`, `bench:node`, `bench:bun`, `bench:conformance`), and
-a leg that passes flags of its own spells them after one (`npm run build:stamped -- -p tsv_ffi
---release`). `npm run` runs a body in `sh` on Linux and macOS and in `cmd.exe` on Windows, so
+`imports:corpus`, `corpus:compare:parse`, `compile:via-tsv`, `bench:compile`, `bench:node`,
+`bench:bun`, `bench:conformance`), and a leg that passes flags of its own spells them after
+one (`npm run build:stamped -- -p tsv_ffi --release`). `npm run` runs a body in `sh` on Linux and macOS and in `cmd.exe` on Windows, so
 what CI runs on Windows (`test:napi` and `test:napi:npm`, and the scripts they chain) is
 `&&`-joined `node`, `cargo`, and `npm run` words with no quoting, variable assignment, or glob;
 a body that sets a variable (`PKG_DIR=… node --test …`) runs only on Linux and macOS. `npm ci`
@@ -361,7 +361,11 @@ Folds the per-runtime bench reports into the combined `report.{json,md}` (`bench
 
 ## `bench:compile`
 
-On demand, Node only: stock Svelte's compiler against the svelte-tsv fork's, which parses with `@fuzdev/tsv/parse` and a JS adapter (`benches/js/bench_compile.ts`; benches/js/CLAUDE.md §Compile bench). No leg of `bench`, `bench:perf`, `bench:compose` or `check`, and nothing tsv.fuz.dev reads: the fork's `@fuzdev/tsv` is the published package its own install resolves, so the numbers say nothing about this checkout's build, which is also why the task builds nothing and has no `:run` twin. Both compilers load from source in the sibling `../svelte-tsv` checkout: the fork at `packages/svelte`, stock at the detached `tmp/stock` worktree of the fork's base tag, which the fork's README sets up; a missing one fails with those commands, and two sides at different `packages/svelte` versions refuse the run. The groups are `compile-client/svelte`, `compile-server/svelte` (each `compile()` with vite-plugin-svelte's production options) and `compile-parse/svelte` (the internal `parse` alone, plus `tsv+locations`, the one tsv call the adapter makes); the rows are `svelte` (stock), `svelte-tsv` (the fork) and `tsv+locations`. The corpus is the perf view's third-party `.svelte` files, intersected per group. It runs the bench's process model and reads the same `BENCH_*` variables; a full run writes `benches/js/results/report.compile.node.{json,md}`, a limited one only the timestamped pair unless `--save-report`.
+On demand, Node only: the bench's pinned Svelte (`benches/js/node_modules/svelte`), stock, against the same Svelte with tsv's parse swapped in through the parse swap `compile:via-tsv` grades (`benches/js/lib/svelte_swap.ts`; `benches/js/bench_compile.ts`; benches/js/CLAUDE.md §Compile bench). No leg of `bench`, `bench:perf`, `bench:compose` or `check`, and nothing tsv.fuz.dev reads. tsv's side is this checkout's build — the profile-guided N-API addon every native bench row loads, behind the npm facade's `parse_svelte` — so the task builds it first (`build:bench:pgo`); `bench:compile:run` skips that, freshness-guarded, and every row's process re-checks the addon's bytes (`assert_artifacts_unchanged`). Both sides are one Svelte install, so one release by construction; the run refuses only a Svelte the adapter was not read against (`ADAPTER_SVELTE_VERSION`). The groups are `compile-client/svelte`, `compile-server/svelte` (each `compile()` with vite-plugin-svelte's production options) and `compile-parse/svelte` (the internal `parse` alone, plus `tsv+locations`, the one tsv call the adapter makes); the rows are `svelte` (stock), `svelte+tsv` (the swap) and `tsv+locations`. The corpus is the perf view's third-party `.svelte` files, intersected per group. It runs the bench's process model and reads the same `BENCH_*` variables; a full run writes `benches/js/results/report.compile.node.{json,md}`, a limited one only the timestamped pair unless `--save-report`.
+
+## `bench:compile:run`
+
+`bench:compile` without its `build:bench:pgo` (§`bench:compile`), under Node with `--expose-gc` like the bench's own Node leg; refuses a stale or unstamped addon unless `BENCH_STALE_OK=1` (a stale one only).
 
 ## `perf:ab`
 
@@ -388,6 +392,14 @@ The one-pass setup check (`scripts/doctor.ts` has what each section grades and w
 ## `imports:fixtures:validate`
 
 The import-record fixtures (tests/fixtures_imports): per fixture, the tree's shape, ORACLE FRESHNESS (the canonical parser's tree — acorn-typescript, Svelte's parse — walked by tsv_debug's imports_fixtures oracle, regenerated in memory, must equal the committed expected.json; a fixture marked oracle.txt walks tsv's own parse wire instead) and tsv's records. Needs the sidecar, so it is NOT in `check`; `cargo test` grades tsv against the committed files alone (tests/imports_fixtures_tests.rs). `imports:fixtures:update` writes the files.
+
+## `compile:via-tsv`
+
+The parse-swap check (`benches/js/compile_via_tsv.ts`; docs/compile_tooling.md §Parse-Swap Check): every component compiled by the sidecar's pinned Svelte twice, client and server, stock and with tsv's parse swapped in, the outputs compared byte for byte and a JS difference graded by `tsv_debug compile_parity --stdin`. Fails on a code difference, a CSS difference, one side compiling where the other refuses, both refusing with a code tsv's parse did not raise, or a tsv panic. Reads `../corpora` and the sidecar's install, so it is NOT in `check`. tsv's side is the N-API addon at the `corpus` profile and the grader `build:check`'s `tsv_debug`, hence both builds; `compile:via-tsv:run` skips them (freshness-guarded). Positional paths (files or directories of `.svelte`) replace the default corpus — `tests/fixtures_compile` plus the snapshot's collections; `-v` lists the `both_fail` pairs too.
+
+## `compile:via-tsv:run`
+
+The parse-swap check without its builds (§`compile:via-tsv`), under Node on gro's host modules (`benches/js/roots/compile_via_tsv.ts`). Its reach: the corpus and `crates/tsv_debug/sidecar/node_modules/svelte`, read by the library; the checkout's `corpus`-profile N-API addon, loaded into the process; and the checkout's `target/corpus/tsv_debug`, run as `compile_parity --stdin` with gro's base environment plus `RUST_BACKTRACE` and `RUST_LIB_BACKTRACE`. It writes nothing. Like `strip:corpus:run`, it refuses any working directory but the checkout's root, first.
 
 ## `compile:corpus:compare`
 

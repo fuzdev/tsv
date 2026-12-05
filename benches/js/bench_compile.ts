@@ -1,7 +1,8 @@
 /**
- * The compile bench: stock Svelte's compiler against the svelte-tsv fork's, whose parse phase
- * is tsv's (`@fuzdev/tsv/parse`) plus a JS adapter. On demand and Node only — never a leg of
- * `bench`, `bench:perf` or `check`, and nothing tsv.fuz.dev reads.
+ * The compile bench: the bench's pinned Svelte, stock, against the same Svelte with tsv's parse
+ * swapped in (`lib/svelte_swap.ts` — the npm facade's `parse_svelte` over this checkout's
+ * profile-guided addon, plus a JS adapter). On demand and Node only — never a leg of `bench`,
+ * `bench:perf` or `check`, and nothing tsv.fuz.dev reads.
  *
  * ```bash
  * npm run bench:compile [-- --save-report]
@@ -11,13 +12,13 @@
  * orchestrator holds no compiler and no corpus; one pre-flight process
  * (`bench_compile_preflight.ts`) runs every row once per file and writes each group's
  * intersected file set; then every row of every pass is timed in a fresh process of its own
- * (`bench_row.ts`, which loads one side's compiler), the passes rotating each group's rows
- * (`pass_order`) and pooled as the bench pools them (`lib/bench_pool.ts`), with the same
- * stability readings. Separate processes are what make the two sides comparable at all: two
+ * (`bench_row.ts`, which loads Svelte's compiler, swapped for a tsv row), the passes
+ * rotating each group's rows (`pass_order`) and pooled as the bench pools them
+ * (`lib/bench_pool.ts`), with the same stability readings. Separate processes are what make the two sides comparable at all: two
  * sequential runs of identical code in one process have drifted by double.
  *
- * Refuses to run unless the two sides are the same Svelte release (`check_side_versions`).
- * The report is `results/report.compile.node.{json,md}` (a full run, or `--save-report`) plus a
+ * Both sides are one Svelte install, so they are one release by construction. The report is
+ * `results/report.compile.node.{json,md}` (a full run, or `--save-report`) plus a
  * timestamped pair, which every run writes.
  *
  * @module
@@ -28,9 +29,10 @@ declare global {
 }
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import process, { argv, exit, pid } from 'node:process';
+import { fileURLToPath } from 'node:url';
 import type { CompilePreflightGroup, CompilePreflightResult } from './bench_compile_preflight.ts';
 import {
 	BenchChildError,
@@ -62,21 +64,22 @@ import {
 } from './lib/bench_plan.ts';
 import { clean_pass, pooled_stats } from './lib/bench_pool.ts';
 import type { ChildSpec, RowResult, RowSpec } from './lib/bench_protocol.ts';
+import {
+	type ArtifactIdentity,
+	artifact_identities,
+	check_artifact_freshness,
+	native_artifact_check
+} from './lib/check_artifact_freshness.ts';
 import type { CorpusRepoRef, CorpusSource } from './lib/corpus.ts';
 import { current_machine, type Machine } from './lib/runtime.ts';
 import {
-	check_side_versions,
+	BENCH_SVELTE_DIR,
 	COMPILE_BASELINE_ROW,
 	COMPILE_FILENAME,
 	type CompileRowName,
-	missing_sides,
-	read_svelte_side,
-	row_side,
-	type SvelteSide,
-	svelte_tsv_paths,
-	svelte_tsv_setup_hint,
-	TSV_ROOT
+	row_side
 } from './lib/svelte_compile.ts';
+import { check_adapter_version } from './lib/svelte_swap.ts';
 
 /** The compile report's own schema version, apart from the perf reports'. */
 const COMPILE_REPORT_SCHEMA_VERSION = 1;
@@ -97,46 +100,33 @@ const save_report = !IS_LIMITED || args.includes('--save-report');
 
 if (RUNTIME !== 'node') {
 	console.error(
-		`bench:compile runs under Node only (this is ${RUNTIME}): the fork parses through ` +
-			'`@fuzdev/tsv`, a Node native addon'
+		`bench:compile runs under Node only (this is ${RUNTIME}): tsv's side parses through ` +
+			'the N-API addon'
 	);
 	exit(1);
 }
 
-const paths = svelte_tsv_paths(TSV_ROOT);
-const missing = missing_sides(paths);
-if (missing.length > 0) {
-	console.error(
-		`✗ The svelte-tsv checkout or its stock worktree is missing or not installed:\n` +
-			missing.map((m) => `  ${m}`).join('\n') +
-			`\n\nSet it up as the fork's README documents (tsv-fork/README.md §The difference analysis):\n` +
-			svelte_tsv_setup_hint(paths)
-	);
+// tsv's side is the profile-guided addon every native bench row loads; each row's process
+// re-checks these bytes before it loads anything (`assert_artifacts_unchanged`)
+const native_check = native_artifact_check();
+await check_artifact_freshness([native_check]);
+const artifacts: ArtifactIdentity[] = artifact_identities([native_check]);
+
+const svelte_dir = realpathSync(BENCH_SVELTE_DIR);
+const svelte_version = (
+	JSON.parse(readFileSync(`${svelte_dir}/package.json`, 'utf8')) as { version?: string }
+).version;
+const adapter_refusal = check_adapter_version(svelte_version ?? '');
+if (adapter_refusal !== null) {
+	console.error(`✗ ${adapter_refusal}`);
 	exit(1);
 }
 
-const sides_at_start = {
-	stock: read_svelte_side('stock', paths.stock),
-	fork: read_svelte_side('fork', paths.fork)
-};
-const version_error = check_side_versions(sides_at_start.stock, sides_at_start.fork);
-if (version_error !== null) {
-	console.error(`✗ ${version_error}`);
-	exit(1);
-}
-
-const describe_side = (s: SvelteSide): string =>
-	`svelte ${s.version} @ ${s.commit?.slice(0, 10) ?? '(no git)'}${s.dirty ? ' (dirty)' : ''}` +
-	(s.tsv_version === null ? '' : `, @fuzdev/tsv ${s.tsv_version}`) +
-	` — ${s.package_dir}`;
 console.log('Compile bench (Node)');
-console.log(`  stock: ${describe_side(sides_at_start.stock)}`);
-console.log(`  fork:  ${describe_side(sides_at_start.fork)}`);
-for (const side of [sides_at_start.stock, sides_at_start.fork]) {
-	if (side.dirty) {
-		console.log(`  ⚠ ${side.side}: packages/svelte has uncommitted changes`);
-	}
-}
+console.log(`  svelte ${svelte_version} — ${svelte_dir}`);
+console.log(
+	`  tsv: ${native_check.label} — ${native_check.path} (${artifacts[0].sha1.slice(0, 10)})`
+);
 if (typeof globalThis.gc !== 'function') {
 	console.log('  ⚠ started without --expose-gc: the rows cannot settle their heaps before warmup');
 }
@@ -161,10 +151,14 @@ process.on('SIGTERM', () => exit(143));
 const run_started = new Date().toISOString();
 const tsv_commit = (() => {
 	try {
-		return execFileSync('git', ['-C', TSV_ROOT, 'rev-parse', 'HEAD'], {
-			encoding: 'utf8',
-			stdio: ['ignore', 'pipe', 'ignore']
-		})
+		return execFileSync(
+			'git',
+			['-C', fileURLToPath(new URL('../../', import.meta.url)), 'rev-parse', 'HEAD'],
+			{
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'ignore']
+			}
+		)
 			.trim()
 			.slice(0, 8);
 	} catch {
@@ -217,7 +211,7 @@ const preflight = await run_child<CompilePreflightResult>(
 	{
 		result_path: `${RUN_DIR}/preflight.result.json`,
 		run_dir: RUN_DIR,
-		package_dirs: { stock: paths.stock, fork: paths.fork }
+		svelte_dir
 	} as ChildSpec,
 	`${RUN_DIR}/preflight.spec.json`,
 	'pre-flight',
@@ -231,7 +225,7 @@ const preflight = await run_child<CompilePreflightResult>(
 /** One row's pooled result. */
 interface CompileRowReport {
 	name: CompileRowName;
-	side: 'stock' | 'fork';
+	side: 'stock' | 'tsv';
 	mean_ns: number;
 	/** The row's mean over the baseline row's — below 1 is faster than stock. */
 	relative_to_baseline: number;
@@ -288,7 +282,7 @@ for (const group of preflight.groups) {
 					operation: group.operation,
 					language: 'svelte',
 					name: row.name,
-					package_dir: row_side(row.name) === 'stock' ? paths.stock : paths.fork
+					svelte_dir
 				},
 				task_options: {},
 				file_set: group.file_set,
@@ -299,8 +293,7 @@ for (const group of preflight.groups) {
 				warmup_ms: BENCH_WARMUP_MS,
 				min_iterations: pass_min_iterations,
 				gc_each_iteration: BENCH_GC,
-				// the compilers are source, not a build: no artifact to re-check per pass
-				artifacts: []
+				artifacts
 			};
 			const result = await run_child<RowResult>(
 				'bench_row.ts',
@@ -379,21 +372,6 @@ for (const group of preflight.groups) {
 
 const process_noise: ProcessNoise | null = summarize_process_noise(all_pass_means);
 
-// The sides as they stand now: a commit or an edit mid-run means the rows did not all
-// measure the code the header names.
-const sides_at_end = {
-	stock: read_svelte_side('stock', paths.stock),
-	fork: read_svelte_side('fork', paths.fork)
-};
-const sides_moved = (['stock', 'fork'] as const).filter(
-	(k) =>
-		sides_at_end[k].commit !== sides_at_start[k].commit ||
-		sides_at_end[k].dirty !== sides_at_start[k].dirty
-);
-for (const k of sides_moved) {
-	console.log(`  ⚠ the ${k} checkout changed during the run (commit or working-tree state)`);
-}
-
 //
 // Report
 //
@@ -406,9 +384,10 @@ interface CompileReport {
 	machine: Machine;
 	timestamp: string;
 	tsv_commit: string | null;
-	sides: { stock: SvelteSide; fork: SvelteSide };
-	/** Sides whose commit or working-tree state changed while the run was timing them. */
-	sides_moved: string[];
+	/** The Svelte both sides compile with (the bench's pin). */
+	svelte: { version: string; dir: string };
+	/** The native addon tsv's side loads, as every row's process checked it. */
+	tsv_native: ArtifactIdentity;
 	/** The filename every row passes `compile()` and `state.reset`. */
 	filename: string;
 	corpus: {
@@ -442,8 +421,8 @@ const report: CompileReport = {
 	machine: current_machine(),
 	timestamp: run_started,
 	tsv_commit,
-	sides: sides_at_start,
-	sides_moved: [...sides_moved],
+	svelte: { version: svelte_version ?? '', dir: svelte_dir },
+	tsv_native: artifacts[0],
 	filename: COMPILE_FILENAME,
 	corpus: {
 		view: 'perf',
@@ -474,13 +453,10 @@ const pct = (x: number | null): string => (x === null ? '—' : `${(x * 100).toF
 /** The report's markdown: a header, then a table per group and what each dropped. */
 function render_markdown(r: CompileReport): string {
 	const lines: string[] = [];
-	const side_line = (s: SvelteSide): string =>
-		`svelte ${s.version} @ \`${s.commit?.slice(0, 10) ?? 'no git'}\`${s.dirty ? ' (dirty)' : ''}` +
-		(s.tsv_version === null ? '' : `, \`@fuzdev/tsv\` ${s.tsv_version}`);
-	lines.push('# Svelte compile: stock vs svelte-tsv', '');
+	lines.push("# Svelte compile: stock vs tsv's parse swapped in", '');
 	lines.push(
-		`- **Stock:** ${side_line(r.sides.stock)}`,
-		`- **Fork:** ${side_line(r.sides.fork)}`,
+		`- **Svelte:** ${r.svelte.version}, both sides`,
+		`- **tsv:** ${r.tsv_native.label} \`${r.tsv_native.sha1.slice(0, 10)}\``,
 		`- **Runtime:** node ${r.machine.runtime_version} on ${r.machine.cpu_model} (${r.machine.os}/${r.machine.arch})`,
 		`- **tsv commit:** \`${r.tsv_commit ?? 'unknown'}\` · ${r.timestamp}`,
 		`- **Corpus:** perf view, third-party \`.svelte\` only — ${r.corpus.files}` +
@@ -498,13 +474,10 @@ function render_markdown(r: CompileReport): string {
 					`${pct(r.process_noise.p95)} at p95 (${r.process_noise.pairs} pairs)`),
 		''
 	);
-	if (r.sides_moved.length > 0) {
-		lines.push(`> ⚠ The ${r.sides_moved.join(' and ')} checkout changed during the run.`, '');
-	}
 	lines.push(
-		'`svelte` is stock, `svelte-tsv` the fork, and `tsv+locations` the one `parse_svelte(source, ' +
-			"{locations: true})` call the fork's adapter makes — `svelte-tsv` minus it is the adapter. " +
-			"The fork's `@fuzdev/tsv` is the published package its install resolves, not this checkout's build. " +
+		"`svelte` is stock, `svelte+tsv` the same Svelte with its parse phase swapped for tsv's, and " +
+			"`tsv+locations` the one `parse_svelte(source, {locations: true})` call the swap's adapter " +
+			"makes — `svelte+tsv` minus it is the adapter. tsv is this checkout's build. " +
 			"`× svelte` is stock's time over the row's: above 1 is faster than stock.",
 		''
 	);
@@ -536,12 +509,12 @@ function render_markdown(r: CompileReport): string {
 			`Timed on ${g.files_iterated} files (${(g.bytes_iterated / 1024).toFixed(0)} KiB), ` +
 				`digest \`${g.files_iterated_digest}\`.`
 		);
-		const adapter = g.rows.find((x) => x.name === 'svelte-tsv');
+		const adapter = g.rows.find((x) => x.name === 'svelte+tsv');
 		const tsv = g.rows.find((x) => x.name === 'tsv+locations');
 		if (adapter && tsv) {
 			lines.push(
-				`The adapter (\`svelte-tsv\` − \`tsv+locations\`): ${format_ms(adapter.mean_ns - tsv.mean_ns)} ` +
-					`a sweep, ${pct((adapter.mean_ns - tsv.mean_ns) / adapter.mean_ns)} of the fork's parse.`
+				`The adapter (\`svelte+tsv\` − \`tsv+locations\`): ${format_ms(adapter.mean_ns - tsv.mean_ns)} ` +
+					`a sweep, ${pct((adapter.mean_ns - tsv.mean_ns) / adapter.mean_ns)} of the swapped parse.`
 			);
 		}
 		if (g.output_mismatch !== null) {

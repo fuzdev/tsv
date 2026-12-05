@@ -107,12 +107,16 @@ const files = load_file_set();
 refuse_ffi_profile_override('bench row');
 assert_artifacts_unchanged(spec.artifacts);
 
-// A compile row (`bench_compile.ts`) loads one side's Svelte compiler instead of a registry
-// slot, through a module only its rows import; it has no heap a collection cannot settle.
+// A compile row (`bench_compile.ts`) loads Svelte's compiler instead of a registry slot —
+// with tsv's parse swapped in for a tsv row only, so a stock row's process runs Svelte with
+// no hook at all — through a module only its rows import; it has no heap a collection cannot
+// settle.
 const { task, impl } =
-	'package_dir' in row
+	'svelte_dir' in row
 		? {
-				task: await (await import('./lib/svelte_compile.ts')).init_compile_row_task(row),
+				task: await (await import('./lib/svelte_compile.ts')).init_compile_row_task(row, {
+					install_swap: row.name !== 'svelte'
+				}),
 				impl: { reset_heap: undefined }
 			}
 		: await init_row_task(row, spec.task_options);
