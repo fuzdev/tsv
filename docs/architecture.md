@@ -1339,6 +1339,15 @@ Don't add red-green tree infrastructure now. Evaluate when LSP development start
 
 **Evaluation trigger:** When LSP work begins, benchmark with realistic workloads. If p95 latency exceeds 16ms on typical files, or if incremental type checking shows clear wins from structural sharing, revisit.
 
+**A CST stays an additive layer, never a cost to the format build.** The formatter never needs one: it re-derives layout, and a CST's fidelity pays off only in tools no format artifact ships (an LSP, lint with autofix, incremental reparse). Because the printer reads the retained source, what a CST needs already exists as precise spans over that source, so a CST is a re-tokenize within spans plus trivia attachment, behind its own feature the way `json` keeps the wire writers out of the format build. What keeps that true:
+
+- **Every node's span is complete and precise**, raw leaves included: spans are the reconstruction substrate, and rotted spans turn a CST into a parser rewrite.
+- **Raw versus semantic is decided per field**, so the format AST is lean on purpose rather than half-lossy.
+- **Enums are made error-node-ready before LSP work**, not during it.
+- **When a CST lands, the AST derives from it or a second path is feature-gated** — the grammar is never duplicated into the format build, which would grow the artifact and let two parsers drift.
+
+**Structured CSS preludes are the deferred instance.** `@supports` and `@container` preludes parse into one condition vocabulary (`ConditionQuery`), while `@media` stays a raw string the printer wraps at `and` / `or`, and a condition part is still normalized text apart from a `selector()` argument, which parses as the selectors it is. The wire is a raw prelude string either way, as `parseCss` emits it, so the structure serves only the printer and a future linter. The spec-grounded target, when a consumer needs queryable preludes: `<media-condition>`, `<supports-condition>` and `<container-query>` are isomorphic (`not X | X [and X]* | X [or X]*`, where `X` is a nested condition, a feature, or `<general-enclosed>`), so one condition tree with one parser and one wrapping printer serves all three; `<general-enclosed>` is the spec's forward-compatible leaf and the per-prelude fallback, so unknown features round-trip verbatim; media features keep the spec's boolean, plain and range forms (two-sided ranges included) with a prelude-local value type for `<ratio>`, never a ratio arm on `CssValue`, which would reach every `/` in declaration values; and `@media`'s type-query form (`[not | only]? <media-type> [and <condition-without-or>]?`) is a second alternative beside the condition. The risk is carrying comment positions through the structured nodes. Its cost lands in the format build too, so price the size delta when it is built.
+
 ### Shared Parser, Divergent Tools
 
 Share parser and AST across tools; let each tool add its own layers:

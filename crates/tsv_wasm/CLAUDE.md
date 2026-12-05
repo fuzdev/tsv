@@ -11,6 +11,11 @@ WebAssembly bindings for `tsv`. Three npm packages from one Rust crate via the `
   `parse_imports_svelte`, the `imports` feature), neither of which a subset enables, included —
   plus the `tsv` CLI from `npm/cli.js`
 
+Why three: each name stays true for good. A subset is a real subset, built without the other
+half's code rather than shipping it unused, and removing an export from a published package
+breaks its consumers, while a new package is purely additive. The CLI ships in the full package
+only, so the subsets stay plain libraries.
+
 Package shape, version-of-truth rule, and the `npm run release` / `build:npm:*` commands:
 [../../CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
 
