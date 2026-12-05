@@ -11,35 +11,23 @@
  * sides: the current checkout's `crates/tsv_debug/examples/perf_ab.rs` (every language's parse
  * and format) and `perf_ab_strip.rs` (the type strip) are copied over each snapshot before it
  * builds, so only the measured libraries differ (the first file's module doc says why they are
- * examples, the second's why the strip has its own). A tree without the strip's entry point
- * (`STRIP_ENTRY_POINT`, older than the strip) builds the format driver alone, and a run with
- * such a side skips the strip rows, saying so on stderr and under the table.
+ * examples, the second's why the strip has its own).
  *
- * The entry points the drivers call change as the parse moves from the `Bump` into stores, so
- * each driver keeps its calls in one `api` arm per generation (`perf_ab.rs`'s module doc), and
- * each side's tree is probed for its generation (`DRIVER_APIS`, newest first). The current
- * tree's arm is the unmarked one; an older generation's is selected with a `perf_ab_api` cfg
- * passed to the example's own compilation (`build_args`: `cargo rustc … -- --cfg`, so every
- * library builds as `cargo build` builds it). Per generation, each side runs:
+ * The drivers keep their entry-point calls in an `api` module (`perf_ab.rs`'s module doc):
+ * every language parses into warm stores a handle of its own crate (`tsv_ts`, `tsv_svelte` and
+ * `tsv_css` each have a `__private::WarmStores`) takes before each timed region and parks after
+ * it, as the CLI's `Formatter` keeps them in a slot it owns (`parse_folded_into`, then
+ * `format_folded_in` through `parsed_ref`); the strip driver parses with
+ * `parse_with_goal_or_fallback_into` and strips with `strip_into`, into TypeScript's warm
+ * stores. Each side's tree is probed for the generation of entry points the drivers call
+ * (`DRIVER_APIS`), and a tree older than the parse stores (before 0.9.0) is refused before it
+ * builds. When a change moves an entry point, the old calls become an arm under a
+ * `perf_ab_api` cfg passed to the example's own compilation (`build_args`: `cargo rustc … --
+ * --cfg`, so every library builds as `cargo build` builds it), and the report names each
+ * side's generation.
  *
- * - current (a tree whose Svelte parse takes no `Bump`): every language parses into warm stores
- *   a handle of its own crate (`tsv_ts`, `tsv_svelte` and `tsv_css` each have a
- *   `__private::WarmStores`) takes before each timed region and parks after it, as the CLI's
- *   `Formatter` keeps them in a slot it owns (`parse_folded_into`, then `format_folded_in`
- *   through `parsed_ref`), every parse with no `Bump`; the strip driver parses with
- *   `parse_with_goal_or_fallback_into` and strips with `strip_into`, into TypeScript's warm
- *   stores.
- * - `no_stores` (an older tree, `main` before the stores and the tags `v0.6.0` through `v0.8.1`
- *   among them): every language parses into the `Bump` alone (`parse_folded`, then
- *   `format_folded_in`), and the strip driver calls `parse_with_goal_or_fallback` and `strip_in`.
- *
- * The trees of the stores' port between the two have no arm of their own: one is refused
- * before it builds (`tree_driver_api`).
- *
- * Both reuse one AST `Bump` and one `DocArena` across files and iterations, reset outside the
- * timed regions, so a side with stores keeps them warm as a side without them keeps its
- * `Bump`. The report names each side's generation, and a run whose sides differ says so on
- * stderr. The candidate
+ * One `DocArena` and the warm stores are reused across files and iterations, reset or parked
+ * outside the timed regions. The candidate
  * defaults to the WORKING TREE — `HEAD` plus every uncommitted change, untracked non-ignored
  * files included — snapshotted through a throwaway
  * copy of the index (`git add -A` + `git write-tree` under `GIT_INDEX_FILE`), so neither the
@@ -111,14 +99,13 @@
  *
  * `--one-shot` also times the public free functions a library caller reaches, each a whole call
  * with its output dropped inside the timer — on the thread's parked stores and doc arena, parked
- * back capped, on a tree whose free functions park them, and over fresh ones on an older tree: `tsv_<lang>::parse_to_json` and
+ * back capped: `tsv_<lang>::parse_to_json` and
  * `tsv_<lang>::format`, and `tsv_ts::parse_imports` and `tsv_ts::strip` (their `_with_goal`
  * forms where the extension names the goal), through a third driver,
  * `crates/tsv_debug/examples/perf_ab_one_shot.rs`, built only with the flag: linked into a warm
  * driver, those calls would move the code the warm path runs (that file's module doc). Each
  * round runs it beside the warm runs, a full run, a parse-only one and a zero-iteration one per
- * side (`ONE_SHOT_PHASES`, `phase_instructions`). Both sides need the strip, which the driver
- * calls; a run with a side older than it refuses the flag. The rows are INFORMATIONAL: printed in a table of their own with each verdict in parentheses and
+ * side (`ONE_SHOT_PHASES`, `phase_instructions`). The rows are INFORMATIONAL: printed in a table of their own with each verdict in parentheses and
  * under the JSON's `one_shot*` keys, they never reach the exit code, the sign-off rows, the
  * layout reading, the extra rounds or the noisy and unsettled lists, and `rows` is the same with
  * or without the flag. TypeScript's `parse_to_json` parses a module and never retries as a
@@ -183,7 +170,6 @@ import {
 	type RowSamples,
 	SIGN_OFF_EXCESS_PCT,
 	sign_off_rows,
-	strip_skip_reason,
 	trees_to_evict,
 	unsettled_rows,
 	WALL_REGRESSION_PCT,
@@ -211,31 +197,14 @@ function driver_of(lang: Lang, path: DriverPath): DriverKind {
 	return lang === 'strip' ? 'strip' : 'format';
 }
 
-/** The pattern (`git grep -E`) whose match in a tree's `crates/tsv_ts/src` says the strip
- * driver can build against it (`strip_skip_reason`): an entry point's declaration, spelled
- * `strip_in<'s>(` while its output borrowed the source, `strip_in(` beside `strip_into(` once
- * the stores came, and `strip_into(` alone once the strip took no arena; each answers the
- * driver's call for its generation (`DRIVER_APIS`). Anchored at the line start, where the item
- * is declared, so a comment or doc line naming it cannot answer for it. */
-const STRIP_ENTRY_POINT = '^pub fn strip_in(to)?[<(]';
-
 /** The pattern (`git grep -E`) whose match in a crate's `Cargo.toml` says the crate depends on
  * `bumpalo`: a tsv_svelte manifest where it matches no line has a parse that takes no `Bump`,
- * since no item of the crate can name the type, and every tree older than the stores' port that
- * a driver arm builds against depends on it. The manifest rather than a line of the
+ * since no item of the crate can name the type, and every tree older than the parse stores
+ * depends on it. The manifest rather than a line of the
  * parse, whose declaration spans lines and whose body any edit may respell: the compiler holds
  * the dependency's absence to its meaning. Anchored at the line start, where a dependency is
  * declared, so a comment cannot answer for it. */
 const DEPENDS_ON_BUMPALO = '^bumpalo([.]|[[:space:]]*=)';
-
-/** The pattern (`git grep -E`) whose match in a tree's `crates/tsv_ts/src` says it has the
- * stores: the declaration of `__private::parse_folded_into`, the warm parse. No tree older than
- * the stores' port declares it (every tag through `v0.8.1` among them), and every tree of the
- * port does, where `parse_folded` still takes the `Bump` but builds fresh stores on every call —
- * so a `no_stores` driver would build against one and time what no generation's arm means.
- * Anchored at the line start, where the item is declared, so a comment or doc line naming it
- * cannot answer for it. */
-const TS_PARSE_INTO_STORES = '^pub fn parse_folded_into[<(]';
 
 /** One entry-point generation the drivers have an arm for: the `perf_ab_api` cfg value that
  * selects its arm (`null` for the current tree's, the unmarked arm), the `git grep -E` pattern
@@ -248,9 +217,9 @@ export interface DriverApi {
 }
 
 /** The generations the drivers' `api` arms cover, newest first; a side takes the first whose
- * probe its tree matches (`tree_driver_api`), and a tree none matches — one of the stores'
- * port — is refused, each probe anchored at the line start as `STRIP_ENTRY_POINT` is. The
- * first is the current tree's and must stay
+ * probe its tree matches (`tree_driver_api`), and a tree none matches — one older than the
+ * parse stores — is refused, each probe anchored at the line start. The first is the current
+ * tree's and must stay
  * so: when a change moves an entry point a driver calls, its arm takes a new `perf_ab_api`
  * value, gets an entry here below a new first entry whose probe tells the two apart, and the
  * workspace's `check-cfg` list names the value (`perf_ab.rs`'s module doc). */
@@ -260,11 +229,6 @@ export const DRIVER_APIS: ReadonlyArray<DriverApi> = [
 		probe: { pattern: DEPENDS_ON_BUMPALO, path: 'crates/tsv_svelte/Cargo.toml', absent: true },
 		calls:
 			'warm stores: every language parses into stores a WarmStores handle of its own crate parks between iterations, with no Bump; the strip takes no Bump'
-	},
-	{
-		cfg: 'no_stores',
-		probe: { pattern: TS_PARSE_INTO_STORES, path: 'crates/tsv_ts/src', absent: true },
-		calls: 'no stores: every parse into the Bump alone'
 	}
 ];
 
@@ -305,14 +269,18 @@ export const BUILD_PROGRAM = 'nice';
  * builds it, on either side, with or without one. */
 export function build_args(example: string, api: DriverApi): Array<string> {
 	const values = DRIVER_APIS.flatMap((known) => (known.cfg === null ? [] : [`"${known.cfg}"`]));
-	const arm = [
-		'--',
-		// declared on every build, as the workspace's `check-cfg` declares it, since a tree older
-		// than that declaration would warn about the older arms' `cfg` on its own build
-		'--check-cfg',
-		`cfg(perf_ab_api, values(${values.join(', ')}))`,
-		...(api.cfg === null ? [] : ['--cfg', `perf_ab_api="${api.cfg}"`])
-	];
+	// with no older generation there is no arm to select and no cfg to declare
+	const arm =
+		values.length === 0
+			? []
+			: [
+					'--',
+					// declared on every build, as the workspace's `check-cfg` declares it, since a tree
+					// older than that declaration would warn about the older arms' `cfg` on its own build
+					'--check-cfg',
+					`cfg(perf_ab_api, values(${values.join(', ')}))`,
+					...(api.cfg === null ? [] : ['--cfg', `perf_ab_api="${api.cfg}"`])
+				];
 	return [
 		'-n',
 		'19',
@@ -431,8 +399,6 @@ export interface Side {
 	key: string;
 	/** The `BUILD_INPUTS` entries the tree has — what its snapshot extracts. */
 	inputs: Array<string>;
-	/** Whether the tree has the strip driver's entry point (`STRIP_ENTRY_POINT`). */
-	has_strip: boolean;
 	/** The entry-point generation the drivers build against for this tree (`DRIVER_APIS`). */
 	api: DriverApi;
 }
@@ -473,12 +439,12 @@ export interface PerfAbDeps extends ExtractTreeDeps {
 }
 
 /** The cache key and the present build inputs of `tree`, from one recursive `git ls-tree`
- * listing of `BUILD_INPUTS` (the drivers left out: the overlay replaces them), and whether it
- * has the strip. */
+ * listing of `BUILD_INPUTS` (the drivers left out: the overlay replaces them), and the
+ * generation of entry points the drivers build against. */
 async function build_inputs(
 	deps: PerfAbDeps,
 	tree: string
-): Promise<{ key: string; inputs: Array<string>; has_strip: boolean; api: DriverApi }> {
+): Promise<{ key: string; inputs: Array<string>; api: DriverApi }> {
 	const listing = await list_tree(deps.git, deps.checkout, tree, BUILD_INPUTS);
 	const { names, missing, key_text } = build_inputs_of(
 		listing,
@@ -491,14 +457,8 @@ async function build_inputs(
 	return {
 		key: await sha256_hex(new TextEncoder().encode(key_text)),
 		inputs: names,
-		has_strip: await tree_has_strip(deps.git, deps.checkout, tree),
 		api: await tree_driver_api(deps.git, deps.checkout, tree)
 	};
-}
-
-/** Whether `tree`'s `crates/tsv_ts/src` has `STRIP_ENTRY_POINT`, run in `cwd`. */
-export function tree_has_strip(git: SpawnProgram, cwd: FsReadDir, tree: string): Promise<boolean> {
-	return tree_matches(git, cwd, tree, STRIP_ENTRY_POINT, 'crates/tsv_ts/src');
 }
 
 /** The first of `DRIVER_APIS` whose probe `tree` matches, run in `cwd`; a tree none matches
@@ -512,9 +472,8 @@ export async function tree_driver_api(
 		if (await probe_matches(git, cwd, tree, api.probe)) return api;
 	}
 	throw new HarnessError(
-		`tree ${tree} is of no generation the drivers have an arm for: a tree of the stores' ` +
-			'port, whose tsv_svelte still depends on bumpalo while its tsv_ts declares ' +
-			"parse_folded_into (or a tree missing either crate's sources), has none"
+		`tree ${tree} is of no generation the drivers have an arm for: perf:ab measures trees ` +
+			'with the parse stores (0.9.0 and later), whose tsv_svelte no longer depends on bumpalo'
 	);
 }
 
@@ -747,23 +706,25 @@ export interface BuiltDriver {
 	program: SpawnProgram;
 }
 
-/** One side's built drivers; `strip` is null when the strip rows are skipped, `one_shot` when
- * the run has no `--one-shot`. */
-export type Binaries = Record<DriverKind, BuiltDriver | null>;
+/** One side's built drivers; `one_shot` is null when the run has no `--one-shot`. */
+export interface Binaries {
+	format: BuiltDriver;
+	strip: BuiltDriver;
+	one_shot: BuiltDriver | null;
+}
 
 /** The drivers a run builds, read from the checkout: the one-shot driver only with `--one-shot`. */
 export type DriverBuilds = Readonly<Record<'format' | 'strip', DriverBuild>> & {
 	readonly one_shot: DriverBuild | null;
 };
 
-/** Build (or reuse) `side`'s drivers, `strip` only when `with_strip` and the one-shot driver only
- * when `drivers` holds it, each made a program through the cache once its binary is in place. */
+/** Build (or reuse) `side`'s drivers, the one-shot driver only when `drivers` holds it, each made
+ * a program through the cache once its binary is in place. */
 export async function build_side(
 	deps: EnsureDriverDeps,
 	cache: PerfAbCache,
 	side: Side,
-	drivers: DriverBuilds,
-	with_strip: boolean
+	drivers: DriverBuilds
 ): Promise<Binaries> {
 	const built = async (driver: DriverBuild): Promise<BuiltDriver> => {
 		const name = await ensure_driver(deps, cache.dir, side, driver);
@@ -771,7 +732,7 @@ export async function build_side(
 	};
 	return {
 		format: await built(drivers.format),
-		strip: with_strip ? await built(drivers.strip) : null,
+		strip: await built(drivers.strip),
 		one_shot: drivers.one_shot === null ? null : await built(drivers.one_shot)
 	};
 }
@@ -1197,24 +1158,12 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 			`perf:ab: the sides call different entry points — base: ${base.api.calls}; cand: ${cand.api.calls}`
 		);
 	}
-	const strip_skip = strip_skip_reason(base.has_strip, cand.has_strip);
-	const strip_skip_line =
-		strip_skip === null
-			? null
-			: `perf:ab: ⚠️ ⚠️  STRIP ROWS SKIPPED — ${strip_skip}; the strip driver cannot build ` +
-				`against such a tree, so this run grades the format rows alone`;
-	if (strip_skip_line !== null) console.error(strip_skip_line);
-	if (options.one_shot && strip_skip !== null) {
-		throw new HarnessError(
-			`--one-shot: ${strip_skip}, and the one-shot driver calls the public strip, so it cannot build against such a tree`
-		);
-	}
 	const binaries: Array<Binaries> = [];
 	for (const side of sides) {
-		binaries.push(await build_side(deps, cache, side, drivers, strip_skip === null));
+		binaries.push(await build_side(deps, cache, side, drivers));
 	}
-	const sha256_of = async (binary: BuiltDriver | null): Promise<string | null> =>
-		binary === null ? null : sha256_hex(await cache.dir.read(binary.name));
+	const sha256_of = async (binary: BuiltDriver): Promise<string> =>
+		sha256_hex(await cache.dir.read(binary.name));
 	const binary_sha256 = await Promise.all(
 		binaries.map(async (b) => ({
 			format: await sha256_of(b.format),
@@ -1235,7 +1184,6 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 	const langs: Array<Lang> = [];
 	const absent: Array<Lang> = [];
 	for (const lang of LANGS) {
-		if (lang === 'strip' && strip_skip !== null) continue;
 		const [b, c] = await Promise.all(
 			binaries.map((b) => run_driver(runner, binary_for(b, lang), lang, 'fixed', false))
 		);
@@ -1362,7 +1310,6 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 				{
 					base: { ...base, binary_sha256: binary_sha256[0] },
 					cand: { ...cand, binary_sha256: binary_sha256[1] },
-					strip_skipped: strip_skip,
 					corpus: options.corpus,
 					rounds,
 					iterations: options.iterations,
@@ -1404,13 +1351,8 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 			)
 		);
 	} else {
-		const sha_text = (sha: {
-			format: string | null;
-			strip: string | null;
-			one_shot?: string | null;
-		}): string =>
-			`binary sha256 ${sha.format}` +
-			(sha.strip === null ? '' : `, strip ${sha.strip}`) +
+		const sha_text = (sha: { format: string; strip: string; one_shot?: string }): string =>
+			`binary sha256 ${sha.format}, strip ${sha.strip}` +
 			(sha.one_shot === undefined ? '' : `, one-shot ${sha.one_shot}`);
 		console.log(
 			`base: ${base.label}, ${sha_text(binary_sha256[0]!)}\n` +
@@ -1443,7 +1385,6 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 			console.log(`\none-shot rows — ${ONE_SHOT_NOTE}\n`);
 			console.log(render_table(one_shot_rows, { informational: true }));
 		}
-		if (strip_skip_line !== null) console.log(strip_skip_line);
 		console.log(passes ? 'perf:ab: PASS' : 'perf:ab: FAIL — a row regressed');
 	}
 	return passes ? 0 : 1;

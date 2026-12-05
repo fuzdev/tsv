@@ -38,8 +38,7 @@ import {
 	type PerfAbDeps,
 	run_perf_ab_command,
 	type Side,
-	tree_driver_api,
-	tree_has_strip
+	tree_driver_api
 } from './perf_ab.ts';
 import {
 	type AbRow,
@@ -123,120 +122,55 @@ test('the scratch repo ignores a caller git environment that names another repo'
 	}
 });
 
-/** Commit `strip_rs` as a scratch repo's `crates/tsv_ts/src/strip/mod.rs` and ask whether the
- * tree has the strip driver's entry point. */
-const has_strip_with = async (dir: FsDir, strip_rs: string): Promise<boolean> => {
-	await dir.write('crates/tsv_ts/src/strip/mod.rs', strip_rs);
-	await run_git(dir, ['add', '-A']);
-	return await tree_has_strip(make_git(), dir, await run_git(dir, ['write-tree']));
-};
-
-test('the strip entry point is found in each of its spellings, and nothing else', async () => {
-	clear_git_repo_env();
-	await using dir = await fs.temp_dir('perf_ab_test-');
-	await run_git(dir, ['init', '--quiet']);
-	await dir.mkdir('crates/tsv_ts/src/strip', { recursive: true });
-	const borrowed = "pub fn strip_in<'s>(\n    source: &'s str,\n) {}\n";
-	strictEqual(await has_strip_with(dir, borrowed), true);
-	strictEqual(await has_strip_with(dir, 'pub fn strip_in(\n    source: &str,\n) {}\n'), true);
-	strictEqual(await has_strip_with(dir, 'pub fn strip_into(\n    source: &str,\n) {}\n'), true);
-	strictEqual(await has_strip_with(dir, 'pub fn strip_intox(source: &str) {}\n'), false);
-	strictEqual(await has_strip_with(dir, 'pub fn strip(source: &str) {}\n'), false);
-	strictEqual(await has_strip_with(dir, 'pub fn strip_input(source: &str) {}\n'), false);
-	const mentioned =
-		'// pub fn strip_in(source: &str)\n/// see pub fn strip_in(\npub fn strip() {}\n';
-	strictEqual(await has_strip_with(dir, mentioned), false);
-});
-
-/** A tsv_svelte manifest that depends on `bumpalo`, as every tree older than the stores' port
- * has, and the port's own trees too. */
+/** A tsv_svelte manifest that depends on `bumpalo`, as every tree older than the parse stores
+ * has. */
 const BUMPALO_MANIFEST = '[dependencies]\ntsv_lang.workspace = true\nbumpalo.workspace = true\n';
 
-/** A tsv_ts `__private.rs` that declares no warm parse, as no tree older than the stores' port
- * does. */
-const TS_WITHOUT_STORES = "pub fn parse_folded<'arena>(\n    arena: &'arena Bump,\n) {}\n";
-
-/** Commit `svelte_manifest` as a scratch repo's `crates/tsv_svelte/Cargo.toml` and `private_rs`
- * as its `crates/tsv_ts/src/__private.rs`, and ask which entry-point generation the drivers
- * build against for the tree. */
-const driver_api_with = async (
-	dir: FsDir,
-	svelte_manifest: string,
-	private_rs = TS_WITHOUT_STORES
-): Promise<string | null> => {
+/** Commit `svelte_manifest` as a scratch repo's `crates/tsv_svelte/Cargo.toml` and ask which
+ * entry-point generation the drivers build against for the tree. */
+const driver_api_with = async (dir: FsDir, svelte_manifest: string): Promise<string | null> => {
 	await dir.write('crates/tsv_svelte/Cargo.toml', svelte_manifest);
-	await dir.write('crates/tsv_ts/src/__private.rs', private_rs);
 	await run_git(dir, ['add', '-A']);
 	return (await tree_driver_api(make_git(), dir, await run_git(dir, ['write-tree']))).cfg;
 };
 
-test('a tree whose tsv_svelte takes no bumpalo is the current generation, one whose tsv_ts has no warm parse the oldest, any other refused', async () => {
+test('a tree whose tsv_svelte takes no bumpalo is the current generation, any other refused', async () => {
 	clear_git_repo_env();
 	await using dir = await fs.temp_dir('perf_ab_test-');
 	await run_git(dir, ['init', '--quiet']);
 	await dir.mkdir('crates/tsv_svelte/src', { recursive: true });
-	await dir.mkdir('crates/tsv_ts/src', { recursive: true });
 	const free = '[dependencies]\ntsv_lang.workspace = true\n';
-	const into = "pub fn parse_folded_into<'arena>(\n    stores: &mut AstStores,\n) {}\n";
 	strictEqual(await driver_api_with(dir, free), null);
-	strictEqual(await driver_api_with(dir, free, into), null);
 	// a comment or a lookalike naming it is no dependency
 	strictEqual(await driver_api_with(dir, `# bumpalo.workspace = true\n${free}`), null);
 	strictEqual(await driver_api_with(dir, `${free}bumpalo_x.workspace = true\n`), null);
-	strictEqual(await driver_api_with(dir, BUMPALO_MANIFEST), 'no_stores');
-	strictEqual(await driver_api_with(dir, `${free}bumpalo = { workspace = true }\n`), 'no_stores');
+	// a tree older than the parse stores is refused, in either spelling of the dependency
+	const refused = /of no generation the drivers have an arm for/;
+	await rejects(driver_api_with(dir, BUMPALO_MANIFEST), refused);
+	await rejects(driver_api_with(dir, `${free}bumpalo = { workspace = true }\n`), refused);
 	// a manifest with no line is no evidence of the current generation
-	strictEqual(await driver_api_with(dir, ''), 'no_stores');
-	// nor is a comment or a lookalike naming the warm parse evidence of the stores
-	const mentioned =
-		"// pub fn parse_folded_into<'arena>(\n/// pub fn parse_folded_into(\npub fn parse_folded_into_arena() {}\n";
-	strictEqual(await driver_api_with(dir, BUMPALO_MANIFEST, mentioned), 'no_stores');
-	// a tree of the stores' port is refused, in either spelling of the declaration
-	await rejects(
-		driver_api_with(dir, BUMPALO_MANIFEST, into),
-		/of no generation the drivers have an arm for/
-	);
-	const lifetime_free = 'pub fn parse_folded_into(\n    stores: &mut AstStores,\n) {}\n';
-	await rejects(
-		driver_api_with(dir, '', lifetime_free),
-		/of no generation the drivers have an arm for/
-	);
-	// nor is a tree without the manifest the current generation
-	await dir.write('crates/tsv_ts/src/__private.rs', TS_WITHOUT_STORES);
+	await rejects(driver_api_with(dir, ''), refused);
+	// nor is a tree without the manifest
 	await dir.remove('crates/tsv_svelte/Cargo.toml');
+	await dir.write('crates/tsv_svelte/src/lib.rs', '');
 	await run_git(dir, ['add', '-A']);
-	const unmanifested = await run_git(dir, ['write-tree']);
-	strictEqual((await tree_driver_api(make_git(), dir, unmanifested)).cfg, 'no_stores');
-	// and a tree with no tsv_ts source is no evidence of the oldest
-	await dir.remove('crates/tsv_ts/src/__private.rs');
-	await run_git(dir, ['add', '-A']);
-	const unsourced = await run_git(dir, ['write-tree']);
-	await rejects(
-		tree_driver_api(make_git(), dir, unsourced),
-		/of no generation the drivers have an arm for/
-	);
+	await rejects(tree_driver_api(make_git(), dir, await run_git(dir, ['write-tree'])), refused);
 	// a tree git can't read fails rather than answering
 	await rejects(tree_driver_api(make_git(), dir, '0'.repeat(40)), HarnessError);
 });
 
-test('the workspace declares every older generation the drivers have an arm for', () => {
-	const manifest = readFileSync(join(CHECKOUT, 'Cargo.toml'), 'utf8');
-	const values = DRIVER_APIS.flatMap((api) => (api.cfg === null ? [] : [`"${api.cfg}"`]));
-	strictEqual(manifest.includes(`'cfg(perf_ab_api, values(${values.join(', ')}))'`), true);
-});
-
-test('an older generation differs from the current build only by its cfg', () => {
+test('every older generation the drivers have an arm for is declared, and selected by its cfg alone', () => {
 	const [current, ...older] = DRIVER_APIS;
 	strictEqual(current!.cfg, null);
-	// the oldest is probed too, so a tree no generation matches is refused, never read as it
-	strictEqual(older.at(-1)!.probe.absent, true);
 	const plain = build_args('perf_ab', current!);
-	const split = plain.indexOf('--');
-	deepStrictEqual(plain.slice(split), [
-		'--',
-		'--check-cfg',
-		`cfg(perf_ab_api, values(${older.map((api) => `"${api.cfg}"`).join(', ')}))`
-	]);
+	if (older.length === 0) {
+		// no arm to select, so the build passes no cfg at all
+		strictEqual(plain.includes('--'), false);
+		return;
+	}
+	const manifest = readFileSync(join(CHECKOUT, 'Cargo.toml'), 'utf8');
+	const values = older.map((api) => `"${api.cfg}"`).join(', ');
+	strictEqual(manifest.includes(`'cfg(perf_ab_api, values(${values}))'`), true);
 	for (const api of older) {
 		deepStrictEqual(build_args('perf_ab', api), [...plain, '--cfg', `perf_ab_api="${api.cfg}"`]);
 	}
@@ -276,7 +210,6 @@ const SIDE: Side = {
 	tree: 'b'.repeat(40),
 	key: KEY,
 	inputs: ['Cargo.toml', 'crates', 'src'],
-	has_strip: true,
 	api: DRIVER_APIS[0]!
 };
 const DRIVER_HASH_DIGITS = { format: '1', strip: '2', one_shot: '3' } as const;
@@ -486,7 +419,7 @@ test('each driver is made a program through the cache, by its name beneath it, o
 			return refusing_program(name);
 		}
 	};
-	const binaries = await build_side(ensure_deps(build.program), cache, SIDE, DRIVERS, true);
+	const binaries = await build_side(ensure_deps(build.program), cache, SIDE, DRIVERS);
 	const format = await binary_name('format');
 	const strip = await binary_name('strip');
 	deepStrictEqual(made, [
@@ -497,23 +430,11 @@ test('each driver is made a program through the cache, by its name beneath it, o
 		[binaries.format?.name, binaries.format?.program.name, binaries.strip?.name],
 		[format, format, strip]
 	);
-	// a side without the strip builds and makes the format driver alone
-	made.length = 0;
-	const without = await build_side(ensure_deps(build.program), cache, SIDE, DRIVERS, false);
-	deepStrictEqual(
-		[made.map((m) => m.name), without.strip, without.one_shot],
-		[[format], null, null]
-	);
+	strictEqual(binaries.one_shot, null);
 	// the one-shot driver is built only when the run reads it
 	made.length = 0;
 	const one_shot_drivers = { ...DRIVERS, one_shot: driver_build('one_shot') };
-	const with_one_shot = await build_side(
-		ensure_deps(build.program),
-		cache,
-		SIDE,
-		one_shot_drivers,
-		true
-	);
+	const with_one_shot = await build_side(ensure_deps(build.program), cache, SIDE, one_shot_drivers);
 	const one_shot = await binary_name('one_shot');
 	deepStrictEqual(
 		[made.map((m) => m.name), with_one_shot.one_shot?.name],
@@ -654,16 +575,19 @@ if [ -n "$out" ]; then printf '%s\\n' "$csv" > "$out"; else printf '%s\\n' "$csv
 exit $code
 `;
 
-/** A scratch tsv workspace: the build inputs a key needs, the strip's entry point, the drivers. */
+/** A scratch tsv workspace: the build inputs a key needs, a tsv_svelte manifest with no
+ * `bumpalo` (a tree with the parse stores), the drivers. */
 const make_workspace = async (): Promise<FsDir & AsyncDisposable> => {
 	const repo = await fs.temp_dir('perf_ab_test_workspace-');
 	await run_git(repo, ['init', '--quiet']);
 	await repo.mkdir('crates/tsv_ts/src', { recursive: true });
+	await repo.mkdir('crates/tsv_svelte', { recursive: true });
 	await repo.mkdir('crates/tsv_debug/examples', { recursive: true });
 	await repo.mkdir('src');
 	await repo.write('Cargo.toml', '[workspace]\n');
 	await repo.write('src/lib.rs', '');
-	await repo.write('crates/tsv_ts/src/lib.rs', 'pub fn strip_in(source: &str) {}\n');
+	await repo.write('crates/tsv_ts/src/lib.rs', 'pub fn strip_into(source: &str) {}\n');
+	await repo.write('crates/tsv_svelte/Cargo.toml', '[dependencies]\ntsv_lang.workspace = true\n');
 	await repo.write('crates/tsv_debug/examples/perf_ab.rs', 'fn main() {}\n');
 	await repo.write('crates/tsv_debug/examples/perf_ab_strip.rs', 'fn main() {}\n');
 	await commit_all(repo);
@@ -753,11 +677,11 @@ test('a run builds each driver once, runs it beneath the cache under perf, and p
 			['../target', 'unset']
 		]
 	);
-	// the scratch workspace has no warm parse, so each side is of the oldest generation
-	const oldest = DRIVER_APIS.at(-1)!;
+	// the scratch workspace's tsv_svelte takes no bumpalo, so each side is of the current generation
+	const current = DRIVER_APIS[0]!;
 	deepStrictEqual(
 		builds.map((line) => line.split('|')[0]),
-		[build_args('perf_ab', oldest).join(' '), build_args('perf_ab_strip', oldest).join(' ')]
+		[build_args('perf_ab', current).join(' '), build_args('perf_ab_strip', current).join(' ')]
 	);
 	// every counted run hands perf the driver's real path beneath the cache, after `--`
 	const counted = first.log.filter((line) =>
@@ -950,7 +874,6 @@ test('without --one-shot the one-shot driver is neither read, built nor run, and
 	deepStrictEqual(Object.keys(JSON.parse(run.out) as object), [
 		'base',
 		'cand',
-		'strip_skipped',
 		'corpus',
 		'rounds',
 		'iterations',
@@ -973,20 +896,25 @@ test('without --one-shot the one-shot driver is neither read, built nor run, and
 	deepStrictEqual(Object.keys(cand.binary_sha256), ['format', 'strip']);
 });
 
-test('--one-shot refuses a side without the strip before building anything', async () => {
+test('a side older than the parse stores is refused before building anything', async () => {
 	clear_git_repo_env();
 	await using workspace = await make_workspace();
-	await workspace.write('crates/tsv_ts/src/lib.rs', 'pub fn strip(source: &str) {}\n');
+	await workspace.write(
+		'crates/tsv_svelte/Cargo.toml',
+		'[dependencies]\ntsv_lang.workspace = true\nbumpalo.workspace = true\n'
+	);
 	await commit_all(workspace);
-	await workspace.write('crates/tsv_ts/src/lib.rs', 'pub fn strip_in(source: &str) {}\n');
-	await workspace.write('crates/tsv_debug/examples/perf_ab_one_shot.rs', 'fn main() {}\n');
+	await workspace.write(
+		'crates/tsv_svelte/Cargo.toml',
+		'[dependencies]\ntsv_lang.workspace = true\n'
+	);
 	await commit_all(workspace);
 	await using tools = await make_tools();
 	await using cache = await fs.temp_dir('perf_ab_test_cache-');
 
-	const run = await run_over_fakes(workspace, tools, cache, ['HEAD~1', 'HEAD', '--one-shot'], true);
+	const run = await run_over_fakes(workspace, tools, cache, ['HEAD~1', 'HEAD'], true);
 	strictEqual(run.code, 2, run.err);
-	ok(run.err.includes('--one-shot: the base lacks'), run.err);
+	ok(run.err.includes('of no generation the drivers have an arm for'), run.err);
 	deepStrictEqual(
 		run.log.filter((line) => line.startsWith('-n 19 ionice')),
 		[]

@@ -7,42 +7,33 @@
 //! code and only the measured libraries differ. That only works for a file that compiles
 //! against an old tree unchanged: an example is discovered by cargo with no manifest or
 //! subcommand registration to patch, and this one reads nothing but the language crates' hidden
-//! entry points, through its `api` arms (below): the folded parse (`parse_folded`, or
-//! `parse_folded_into` into stores kept warm by each language crate's `__private::WarmStores`),
+//! entry points, through its `api` module (below): the folded parse (`parse_folded_into`, into
+//! stores kept warm by each language crate's `__private::WarmStores`),
 //! the format (`format_folded_in`, through `parsed_ref` beside the stores), the
 //! carriage-return fold and `DocArena`.
 //! `profile` itself could not be overlaid — it carries every mode the subcommand grew since.
 //! A base tree that lacks one of those entry points fails the build, loudly.
 //!
-//! **One driver, one arm per entry-point generation.** The entry points this driver calls
-//! change as the parse moves from the `Bump` into stores, so the calls sit in an `api`
-//! module with one arm per generation of the trees it measures, and everything else — the
-//! walk, the timing, the statistics — is shared. The unmarked arm is the current tree's, which
-//! every `cargo check --all-targets` compiles; an older generation's arm is selected by a
-//! `perf_ab_api` cfg the task passes to this example's own compilation (`cargo rustc … --
-//! --cfg`, so no library is built differently) after probing the side's tree for it
-//! (`DRIVER_APIS` in the task). An older arm compiles only against trees of its generation and
-//! is never type-checked in the current one. When a change moves an entry point the driver
-//! calls, its arm becomes the previous generation's (a new `perf_ab_api` value, with the
-//! task's probe for it) and the unmarked arm takes the new calls.
+//! **One driver, one `api` module per entry-point generation.** The calls this driver makes sit
+//! in an `api` module, and everything else — the walk, the timing, the statistics — is shared.
+//! The task builds it only against trees with the parse stores (0.9.0 and later; it refuses an
+//! older side before it builds, `DRIVER_APIS` in the task). When a change moves an entry point
+//! the driver calls, the current module becomes an older generation's arm under a new
+//! `perf_ab_api` cfg value (the task passes it to this example's own compilation, `cargo rustc …
+//! -- --cfg`, after probing the side's tree for it, and the workspace's `check-cfg` declares
+//! it), and the unmarked module takes the new calls.
 //!
-//! - The current arm parses every language into warm stores through a handle of the
-//!   language's own crate (`tsv_ts`, `tsv_svelte` and `tsv_css` each have a
-//!   `__private::WarmStores`), which takes them from the previous iteration before the timed
-//!   regions and parks them after, as the CLI's `Formatter` keeps them in a slot it owns; the
-//!   arm names no store type and no lifetime, so its text stays the same while the stores change
-//!   beneath the handles. Every parse takes the stores alone; a Svelte document's handle
-//!   holds its own half, a TypeScript half and a CSS half.
-//! - `perf_ab_api = "no_stores"`, a tree older than the parse stores, parses every language
-//!   into the `Bump` alone.
-//!
-//! The trees between the two (the stores' port, commit by commit) have no arm: the task
-//! refuses a side of one before it builds.
+//! The `api` module parses every language into warm stores through a handle of the language's
+//! own crate (`tsv_ts`, `tsv_svelte` and `tsv_css` each have a `__private::WarmStores`), which
+//! takes them from the previous iteration before the timed regions and parks them after, as the
+//! CLI's `Formatter` keeps them in a slot it owns; it names no store type and no lifetime, so its
+//! text stays the same while the stores change beneath the handles. A Svelte document's handle
+//! holds its own half, a TypeScript half and a CSS half.
 //!
 //! Usage: `perf_ab <corpus-dir> --lang ts|svelte|css --iterations N [--parse-only]`.
 //!
 //! - The phases are `profile`'s format mode: the fold and the parse in the parse column, the
-//!   format in the format column; one AST `Bump`, one `DocArena` and the arm's warm stores
+//!   format in the format column; one `DocArena` and the warm stores
 //!   reused across every file and iteration, reset or parked between them outside the timed
 //!   regions.
 //! - The file set is `profile`'s directory walk (the discovery prune policy, the formattable
@@ -51,7 +42,7 @@
 //!   phase (format = full − parse-only); `--iterations 0` reads the files and times nothing,
 //!   which is the run's fixed cost.
 //!
-//! - The arena resets and the stores' take and park sit outside the timed regions (as in
+//! - The doc-arena reset and the stores' take and park sit outside the timed regions (as in
 //!   `profile`, whose wall numbers this matches), but inside the process an `instructions:u`
 //!   count covers — so the instruction column carries them (the `DocArena` reset lands in
 //!   format = full − parse-only, the take and park in parse = parse-only − fixed) and the
@@ -152,7 +143,6 @@ fn run(args: &Args) -> ExitCode {
             && ParserType::from_extension(&p.to_string_lossy()) == args.parser_type
     });
 
-    let mut arena = bumpalo::Bump::new();
     let mut doc_arena = DocArena::new();
     let mut warm = api::Warm::default();
     let mut ok_files = 0usize;
@@ -182,12 +172,10 @@ fn run(args: &Args) -> ExitCode {
                 &source,
                 args.parser_type,
                 args.parse_only,
-                &arena,
                 &doc_arena,
                 &mut warm,
             );
             // Teardown outside the timed regions, as `profile` does.
-            arena.reset();
             doc_arena.reset();
             match timed {
                 Ok((parse, format, output_len)) => {
@@ -233,14 +221,13 @@ fn time_once(
     source: &str,
     parser_type: ParserType,
     parse_only: bool,
-    arena: &bumpalo::Bump,
     doc_arena: &DocArena,
     warm: &mut api::Warm,
 ) -> Timed {
     match parser_type {
-        ParserType::TypeScript => api::ts(source, parse_only, arena, doc_arena, warm),
-        ParserType::Svelte => api::svelte(source, parse_only, arena, doc_arena, warm),
-        ParserType::Css => api::css(source, parse_only, arena, doc_arena, warm),
+        ParserType::TypeScript => api::ts(source, parse_only, doc_arena, warm),
+        ParserType::Svelte => api::svelte(source, parse_only, doc_arena, warm),
+        ParserType::Css => api::css(source, parse_only, doc_arena, warm),
     }
 }
 
@@ -248,9 +235,9 @@ fn time_once(
 /// `--parse-only`), or why the file failed.
 type Timed = Result<(Duration, Duration, usize), String>;
 
-/// The timed phases every language and every `api` arm shares: the fold and `parse` timed as
+/// The timed phases every language shares: the fold and `parse` timed as
 /// the parse, then `format` (skipped under `parse_only`) as the format. `state` is what both
-/// closures read — an arm's warm stores, or nothing — handed to each in turn so neither holds
+/// closures read — the warm stores — handed to each in turn so neither holds
 /// it across the other.
 fn time_phases<S, P>(
     source: &str,
@@ -271,13 +258,10 @@ fn time_phases<S, P>(
     Ok((parse, t1.elapsed(), len))
 }
 
-/// The entry points of the trees this driver measures: the current tree's, and under a
-/// `perf_ab_api` value those of an older generation (module doc).
+/// The entry points of the trees this driver measures (module doc).
 ///
-/// Each arm's `Warm` is what it keeps across files and iterations besides the AST `Bump`: the
-/// parked stores, taken before the timed regions and parked after them, so a parse reuses warm
-/// stores as the oldest arm reuses its `Bump`.
-#[cfg(not(perf_ab_api = "no_stores"))]
+/// `Warm` is what it keeps across files and iterations: the parked stores, taken before the
+/// timed regions and parked after them.
 mod api {
     use super::{Timed, time_phases};
     use tsv_lang::doc::arena::DocArena;
@@ -294,7 +278,6 @@ mod api {
     pub(super) fn ts(
         source: &str,
         parse_only: bool,
-        _arena: &bumpalo::Bump,
         doc_arena: &DocArena,
         warm: &mut Warm,
     ) -> Timed {
@@ -315,7 +298,6 @@ mod api {
     pub(super) fn svelte(
         source: &str,
         parse_only: bool,
-        _arena: &bumpalo::Bump,
         doc_arena: &DocArena,
         warm: &mut Warm,
     ) -> Timed {
@@ -336,7 +318,6 @@ mod api {
     pub(super) fn css(
         source: &str,
         parse_only: bool,
-        _arena: &bumpalo::Bump,
         doc_arena: &DocArena,
         warm: &mut Warm,
     ) -> Timed {
@@ -352,68 +333,6 @@ mod api {
                 },
             )
         })
-    }
-}
-
-/// The entry points of a tree older than the parse stores: every parse into the `Bump` alone.
-/// Built only against such a tree, never against the current one.
-#[cfg(perf_ab_api = "no_stores")]
-mod api {
-    use super::{Timed, time_phases};
-    use tsv_lang::doc::arena::DocArena;
-
-    /// Nothing is kept warm beside the `Bump`.
-    #[derive(Default)]
-    pub(super) struct Warm;
-
-    pub(super) fn ts(
-        source: &str,
-        parse_only: bool,
-        arena: &bumpalo::Bump,
-        doc_arena: &DocArena,
-        _warm: &mut Warm,
-    ) -> Timed {
-        time_phases(
-            source,
-            parse_only,
-            &mut (),
-            |folded, ()| tsv_ts::__private::parse_folded(folded, None, arena),
-            |ast, folded, ()| tsv_ts::__private::format_folded_in(ast, folded, doc_arena),
-        )
-    }
-
-    pub(super) fn svelte(
-        source: &str,
-        parse_only: bool,
-        arena: &bumpalo::Bump,
-        doc_arena: &DocArena,
-        _warm: &mut Warm,
-    ) -> Timed {
-        time_phases(
-            source,
-            parse_only,
-            &mut (),
-            |folded, ()| tsv_svelte::__private::parse_folded(folded, arena),
-            |ast, folded, ()| tsv_svelte::__private::format_folded_in(ast, folded, doc_arena),
-        )
-    }
-
-    pub(super) fn css(
-        source: &str,
-        parse_only: bool,
-        arena: &bumpalo::Bump,
-        doc_arena: &DocArena,
-        _warm: &mut Warm,
-    ) -> Timed {
-        time_phases(
-            source,
-            parse_only,
-            &mut (),
-            |folded, ()| tsv_css::__private::parse_folded(folded, arena),
-            |stylesheet, folded, ()| {
-                tsv_css::__private::format_folded_in(stylesheet, folded, doc_arena)
-            },
-        )
     }
 }
 

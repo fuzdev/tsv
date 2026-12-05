@@ -76,12 +76,11 @@ export interface TapeRequest {
 	language: 'svelte' | 'typescript' | 'css';
 	source: string;
 	goal?: 'script' | 'module';
-	repeat?: number;
 }
 
 /** One reply line of `tsv_debug tape --stdin`. */
 export type TapeReply =
-	| { span: unknown; loc: unknown; tape: string; direct?: string; transcode_ns?: number }
+	| { span: unknown; loc: unknown; tape: string; direct?: string }
 	| { error: string }
 	| { panic: string };
 

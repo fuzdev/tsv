@@ -1,8 +1,12 @@
 /**
  * The tape decoder's bench — `npm run tape:bench`: the generated decoder
  * (`crates/tsv_wasm/npm/tape_decode.js`, at its full shape-list size) against `JSON.parse` of the
- * same wire, per language, over the `gates` view's snapshot collections; and the transcoder's
- * time to write those tapes.
+ * same wire, per language, over the `gates` view's snapshot collections. The tapes are the
+ * transcoder's, the oracle the shipped writers are graded against byte for byte, so the decoder
+ * reads what ships; what the shipped writer costs is `tsv_debug json_profile --tape`'s.
+ *
+ * At the full shape-list size because a decoder generated for a few shapes misreports both its
+ * cold load and its warm decode (docs/tape_format.md §Design decisions).
  *
  * **Warm**: every file's span-only wire, as JSON text and as the transcoder's tape, held in
  * memory; each pass times one sweep of `JSON.parse` over every text and one of `decode_tape`
@@ -15,10 +19,6 @@
  * process, the decoder's module load timed apart from its first decode and with it. The process
  * pays its first young-generation collection before the clock starts: it costs milliseconds and
  * would land in whichever phase first crosses the initial heap limit.
- *
- * **Transcoder**: the fastest of a few transcodes of each wire, measured inside the
- * `tsv_debug tape --stdin` process — the `--profile corpus` build (optimized, no LTO), not a
- * shipped binary's profile, so a relative figure, not a shipped one.
  *
  * One machine, one sitting: read the ratios, not the absolute times.
  *
@@ -63,8 +63,6 @@ interface Doc {
 const PASSES = 15;
 /** Fresh processes per cold figure. */
 const COLD_RUNS = 7;
-/** Transcodes per wire, the fastest kept. */
-const TRANSCODE_REPEAT = 5;
 
 const median = (values: number[]): number => {
 	const sorted = [...values].sort((a, b) => a - b);
@@ -83,14 +81,9 @@ export async function run_tape_bench(deps: TapeBenchDeps): Promise<number> {
 	const collections_root = resolve(CORPORA_COLLECTIONS);
 	const files = await new CorpusLoader('gates', { only: is_collection_path }).load(() => {});
 	const docs: Record<Language, Doc[]> = { svelte: [], typescript: [], css: [] };
-	const transcode_ns: Record<Language, number> = { svelte: 0, typescript: 0, css: 0 };
 	for (const file of files) {
 		const source = file.content.toWellFormed();
-		const reply = await server.ask({
-			language: file.language,
-			source,
-			repeat: TRANSCODE_REPEAT
-		});
+		const reply = await server.ask({ language: file.language, source });
 		if (!('span' in reply)) continue;
 		let json: string;
 		try {
@@ -104,7 +97,6 @@ export async function run_tape_bench(deps: TapeBenchDeps): Promise<number> {
 			tape: new Uint8Array(Buffer.from(reply.tape, 'base64')),
 			source: wire_source(file.language, source)
 		});
-		transcode_ns[file.language] += reply.transcode_ns ?? 0;
 	}
 	await server.close();
 	const total = docs.svelte.length + docs.typescript.length + docs.css.length;
@@ -133,9 +125,9 @@ export async function run_tape_bench(deps: TapeBenchDeps): Promise<number> {
 	);
 	console.log('');
 	console.log(
-		'| language | JSON MB | tape MB | JSON.parse ms | decode_tape ms | decode/parse | iterative ms | transcode ms (MB/s) |'
+		'| language | JSON MB | tape MB | JSON.parse ms | decode_tape ms | decode/parse | iterative ms |'
 	);
-	console.log('| --- | --- | --- | --- | --- | --- | --- | --- |');
+	console.log('| --- | --- | --- | --- | --- | --- | --- |');
 	let sink = 0;
 	for (const language of ['typescript', 'svelte', 'css'] as const) {
 		const list = docs[language];
@@ -171,9 +163,8 @@ export async function run_tape_bench(deps: TapeBenchDeps): Promise<number> {
 		const parse = median(times.parse!);
 		const decode = median(times.decode!);
 		const iterative = median(times.iterative!);
-		const transcode = transcode_ns[language] / 1e6;
 		console.log(
-			`| ${language} | ${(json_bytes / 1e6).toFixed(1)} | ${(tape_bytes / 1e6).toFixed(1)} | ${parse.toFixed(1)} (${mb_per_s(json_bytes, parse)} MB/s) | ${decode.toFixed(1)} (${mb_per_s(json_bytes, decode)} MB/s) | ${(decode / parse).toFixed(2)} | ${iterative.toFixed(1)} | ${transcode.toFixed(1)} (${mb_per_s(json_bytes, transcode)}) |`
+			`| ${language} | ${(json_bytes / 1e6).toFixed(1)} | ${(tape_bytes / 1e6).toFixed(1)} | ${parse.toFixed(1)} (${mb_per_s(json_bytes, parse)} MB/s) | ${decode.toFixed(1)} (${mb_per_s(json_bytes, decode)} MB/s) | ${(decode / parse).toFixed(2)} | ${iterative.toFixed(1)} |`
 		);
 	}
 	console.log('');

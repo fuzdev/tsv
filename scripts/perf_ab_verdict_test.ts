@@ -37,7 +37,6 @@ import {
 	SIGN_OFF_EXCESS_PCT,
 	sign_off_rows,
 	spread_pct,
-	strip_skip_reason,
 	trees_to_evict,
 	unsettled_rows,
 	WALL_REGRESSION_PCT,
@@ -611,13 +610,6 @@ test('render_table: an informational table puts each verdict in parentheses, not
 	const cells = (line: string): Array<string> => line.split('|').map((cell) => cell.trim());
 	deepStrictEqual(cells(informational[2]!).slice(0, -2), cells(graded[2]!).slice(0, -2));
 	deepStrictEqual(cells(graded[2]!).at(-2), 'FAIL');
-});
-
-test('strip_skip_reason: measured only when both sides have the strip', () => {
-	deepStrictEqual(strip_skip_reason(true, true), null);
-	deepStrictEqual(strip_skip_reason(false, true)?.includes('the base lacks'), true);
-	deepStrictEqual(strip_skip_reason(true, false)?.includes('the candidate lacks'), true);
-	deepStrictEqual(strip_skip_reason(false, false)?.includes('neither side has'), true);
 });
 
 test('parse_perf_stat_counter reads a named event from perf stat -x, output', () => {

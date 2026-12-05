@@ -19,15 +19,13 @@
 //! ## `--stdin`: a tape on request
 //!
 //! The corpus leg (`npm run tape:corpus`) and the decoder bench ask this process for tsv's side:
-//! one NDJSON request per line on stdin, `{"language", "goal"?, "source", "repeat"?}` (`goal`
-//! `"script"` / `"module"`, TypeScript only; `repeat` a count of timed transcodes), answered
+//! one NDJSON request per line on stdin, `{"language", "goal"?, "source"}` (`goal`
+//! `"script"` / `"module"`, TypeScript only), answered
 //! by exactly one line on stdout, flushed before the next request is read:
 //!
-//! - `{"span": <wire>, "loc": <wire>, "tape": "<base64>", "direct"?: "<base64>",
-//!   "transcode_ns"?}` — the span-only wire, the same parse's `loc`-bearing wire, its tape, its
-//!   source's direct tape (as above), and
-//!   with `repeat` the fastest of that many transcodes of the wire on a warm transcoder, in
-//!   nanoseconds;
+//! - `{"span": <wire>, "loc": <wire>, "tape": "<base64>", "direct"?: "<base64>"}` — the
+//!   span-only wire, the same parse's `loc`-bearing wire, its tape, and its source's direct
+//!   tape (as above);
 //! - `{"error": "<message>"}` — tsv rejected the source, the transcoder refused the wire, or a
 //!   source's direct tape failed its grade (`direct: …`);
 //! - `{"panic": "<payload>"}` — tsv panicked (each request runs under `catch_unwind`).
@@ -171,15 +169,11 @@ struct TapeRequest {
     #[serde(default)]
     goal: Option<String>,
     source: String,
-    /// Transcode this many times and answer the fastest one's nanoseconds too (the decoder
-    /// bench's transcoder column).
-    #[serde(default)]
-    repeat: Option<u32>,
 }
 
 /// One request's product: the span-only wire, the `loc`-bearing wire, its tape, a direct tape
-/// (base64 both), and the timed transcode's nanoseconds.
-type Produced = (Vec<u8>, Vec<u8>, String, Option<String>, Option<u128>);
+/// (base64 both).
+type Produced = (Vec<u8>, Vec<u8>, String, Option<String>);
 
 /// The reply line for one request — `Err` only for a request no binding would accept.
 fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
@@ -226,17 +220,6 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
             .transcode(&span, wire_text)
             .map(base64)
             .map_err(|e| format!("transcode: {e}"))?;
-        // warm: the first transcode above grew the buffers
-        let fastest = request.repeat.map(|n| {
-            (0..n.max(1))
-                .map(|_| {
-                    let started = std::time::Instant::now();
-                    let _ = std::hint::black_box(transcoder.transcode(&span, wire_text));
-                    started.elapsed().as_nanos()
-                })
-                .min()
-                .unwrap_or(0)
-        });
         let mut sink = TapeSink::new();
         let direct = match language {
             "css" => Some(grade_css_direct_tape(
@@ -264,10 +247,10 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
             Some(graded) => Some(base64(&graded.map_err(|e| format!("direct: {e}"))?)),
             None => None,
         };
-        Ok((span, loc, tape, direct, fastest))
+        Ok((span, loc, tape, direct))
     });
     Ok(match produced {
-        Ok(Ok((span, loc, tape, direct, fastest))) => {
+        Ok(Ok((span, loc, tape, direct))) => {
             let mut reply = Vec::with_capacity(span.len() + loc.len() + tape.len() + 56);
             reply.extend_from_slice(b"{\"span\":");
             reply.extend_from_slice(&span);
@@ -280,9 +263,6 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
                 reply.extend_from_slice(b",\"direct\":\"");
                 reply.extend_from_slice(direct.as_bytes());
                 reply.push(b'"');
-            }
-            if let Some(ns) = fastest {
-                reply.extend_from_slice(format!(",\"transcode_ns\":{ns}").as_bytes());
             }
             reply.push(b'}');
             reply

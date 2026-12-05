@@ -1686,8 +1686,8 @@ benches/js/
 │                          # ../../docs/audits.md)
 ├── tape_corpus.ts         # `tape:corpus`: check:tape's grades over the snapshot, tsv's side from one
 │                          # `tsv_debug tape --stdin` process (Node, its root in `roots/`; ../../docs/audits.md)
-├── tape_bench.ts          # `tape:bench`: the generated tape decoder vs JSON.parse, warm and cold, and the
-│                          # transcoder's time (Node, its root in `roots/`; ../../docs/tape_format.md)
+├── tape_bench.ts          # `tape:bench`: the generated tape decoder vs JSON.parse, warm and cold, at the
+│                          # full shape-list size (Node, its root in `roots/`; ../../docs/tape_format.md)
 ├── imports_corpus.ts      # `imports:corpus`: parse_imports vs oxc-parser's module record over the snapshot's
 │                          # JS/TS and Svelte, every model difference a named normalization; tsv's side from
 │                          # one `tsv_debug imports --stdin` process (Node, its root in `roots/`;
@@ -1966,7 +1966,7 @@ state) shows in the coverage report and skip counts without `--verbose`.
   They differ only at the hand-over: N-API copies the words into a buffer the JS engine owns,
   the FFI wrapper copies them out of the library's allocation, WASM returns a view of its
   linear memory. Rust-side parse-vs-write timing: `cargo run --release -p tsv_debug --
-  json_profile <paths>`; the transcoder against the decoder, `npm run tape:bench`; the
+  json_profile <paths>`; the decoder against `JSON.parse`, `npm run tape:bench`; the
   end-to-end split, `diagnostics/facade_probe.ts --transfer` (per binding: the parse alone,
   the C FFI's JSON export where it has one, the raw tape export, the row) and
   `wasm_json_probe.ts`.

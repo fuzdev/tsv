@@ -4,9 +4,7 @@
 //!
 //! A separate example from `perf_ab.rs` (whose module doc says why the drivers are examples)
 //! because it reads an entry point the format driver does not, the strip
-//! (`tsv_ts::__private::strip_into` with the warm stores, or `strip_in`): an older base tree
-//! without it still builds the format driver, and the task leaves the strip row out for such a
-//! tree, saying so, rather than losing every row to a failed build.
+//! (`tsv_ts::__private::strip_into` with the warm stores).
 //!
 //! Usage: `perf_ab_strip <corpus-dir> --iterations N [--parse-only]`.
 //!
@@ -18,12 +16,10 @@
 //!   the strip column is the strip's time less the parse's — its walk and blank. Both read
 //!   the author's bytes: the strip folds no carriage returns, so the TypeScript format row's
 //!   parse (fold + `parse_folded`) is not this one.
-//! - The calls sit in an `api` module with one arm per entry-point generation, as
-//!   `perf_ab.rs`'s do (its module doc): the current arm parses into stores a
-//!   `tsv_ts::__private::WarmStores` handle takes before each timed call and parks after it, and
-//!   strips with no arena, and `perf_ab_api = "no_stores"`, a tree older than the stores, calls
-//!   `parse_with_goal_or_fallback` and `strip_in` over the `Bump` alone. The take, the park and
-//!   the arena resets sit outside the timed regions.
+//! - The calls sit in an `api` module, as `perf_ab.rs`'s do (its module doc says how a later
+//!   entry-point move gets an arm of its own): it parses into stores a
+//!   `tsv_ts::__private::WarmStores` handle takes before each timed call and parks after it. The
+//!   take and the park sit outside the timed regions.
 //! - `--parse-only` skips the strip. Since a full run parses twice per iteration, the task reads
 //!   the strip's own `instructions:u` as full − 2 × parse-only + the zero-iteration fixed cost;
 //!   `--iterations 0` reads the files and times nothing.
@@ -100,7 +96,6 @@ fn run(args: &Args) -> ExitCode {
             .is_some_and(|n| !n.starts_with("input_invalid") && is_strippable(n))
     });
 
-    let mut arena = bumpalo::Bump::new();
     let mut warm = api::Warm::default();
     let mut ok_files = 0usize;
     let mut bytes = 0usize;
@@ -127,8 +122,7 @@ fn run(args: &Args) -> ExitCode {
         let mut failed = false;
         let mut file_output = None;
         for iteration in 0..args.iterations {
-            let (parse, parsed) = api::parse(&source, goal, &arena, &mut warm);
-            arena.reset();
+            let (parse, parsed) = api::parse(&source, goal, &mut warm);
             if !parsed {
                 failed = true;
                 break;
@@ -137,7 +131,7 @@ fn run(args: &Args) -> ExitCode {
             if args.parse_only {
                 continue;
             }
-            let (strip, stripped) = api::strip(&source, goal, &arena, &mut warm);
+            let (strip, stripped) = api::strip(&source, goal, &mut warm);
             let output = match &stripped {
                 Ok(stripped) => Some(stripped.code.len()),
                 Err(tsv_ts::StripError::Parse(_)) => {
@@ -147,7 +141,6 @@ fn run(args: &Args) -> ExitCode {
                 Err(_) => None,
             };
             drop(stripped);
-            arena.reset();
             if iteration == 0 {
                 file_output = Some(output);
             }
@@ -183,14 +176,10 @@ fn timed<R>(f: impl FnOnce() -> R) -> (Duration, R) {
     (t0.elapsed(), result)
 }
 
-/// The entry points of the trees this driver measures: the current tree's, and under a
-/// `perf_ab_api` value those of an older generation (`perf_ab.rs`'s module doc says how an arm
-/// is chosen).
+/// The entry points of the trees this driver measures (`perf_ab.rs`'s module doc).
 ///
-/// Each arm's `Warm` is what it keeps across files and iterations besides the AST `Bump`: the
-/// parked stores, taken before each timed region and parked after it, as the bindings' strip
-/// keeps them.
-#[cfg(not(perf_ab_api = "no_stores"))]
+/// `Warm` is what it keeps across files and iterations: the parked stores, taken before each
+/// timed region and parked after it, as the bindings' strip keeps them.
 mod api {
     use super::timed;
     use std::time::Duration;
@@ -202,7 +191,6 @@ mod api {
     pub(super) fn parse(
         source: &str,
         goal: Option<tsv_ts::Goal>,
-        _arena: &bumpalo::Bump,
         warm: &mut Warm,
     ) -> (Duration, bool) {
         warm.with(|stores| {
@@ -216,42 +204,9 @@ mod api {
     pub(super) fn strip(
         source: &str,
         goal: Option<tsv_ts::Goal>,
-        _arena: &bumpalo::Bump,
         warm: &mut Warm,
     ) -> (Duration, Result<tsv_ts::Stripped, tsv_ts::StripError>) {
         warm.with(|stores| timed(|| tsv_ts::__private::strip_into(source, goal, stores)))
-    }
-}
-
-/// The entry points of a tree older than the parse stores: the parse and the strip into the
-/// `Bump` alone. Built only against such a tree, never against the current one.
-#[cfg(perf_ab_api = "no_stores")]
-mod api {
-    use super::timed;
-    use std::time::Duration;
-
-    /// Nothing is kept warm beside the `Bump`.
-    #[derive(Default)]
-    pub(super) struct Warm;
-
-    /// The parse's wall and whether it parsed.
-    pub(super) fn parse(
-        source: &str,
-        goal: Option<tsv_ts::Goal>,
-        arena: &bumpalo::Bump,
-        _warm: &mut Warm,
-    ) -> (Duration, bool) {
-        timed(|| tsv_ts::__private::parse_with_goal_or_fallback(source, goal, arena).is_ok())
-    }
-
-    /// The strip's wall, its own parse included, and what it returned.
-    pub(super) fn strip(
-        source: &str,
-        goal: Option<tsv_ts::Goal>,
-        arena: &bumpalo::Bump,
-        _warm: &mut Warm,
-    ) -> (Duration, Result<tsv_ts::Stripped, tsv_ts::StripError>) {
-        timed(|| tsv_ts::__private::strip_in(source, goal, arena))
     }
 }
 
