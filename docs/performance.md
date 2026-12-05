@@ -962,31 +962,24 @@ over each snapshot: only the measured libraries differ. The format driver times 
 `../corpora/collections`, and is an example rather than a `profile` flag so it compiles against an
 older tree unchanged.
 
-What changes between trees is the entry points the drivers call, as the parse moves from the
-`Bump` into stores, so each driver keeps those calls in an `api` module with one arm per
-generation of tree, and shares everything else. The task probes each side's tree for its
-generation and builds the matching arm: the current tree's is the unmarked one, and an older
-generation's is selected by a `perf_ab_api` cfg passed to the example's own compilation (`cargo
-rustc … -- --cfg`, so no library is built differently). The current tree's driver parses every
-language into stores kept warm across files, taken before each timed region and parked after it in
-a slot the driver owns, as the CLI's `Formatter` keeps them: one slot per language, through each
-language crate's own `__private::WarmStores` (a Svelte document's holds its own half, a TypeScript
-half and a CSS half), which names no store type, so the stores can change beneath it without a new
-arm. Every parse takes its stores alone, and so does the strip. On a tree older than the stores
-(`perf_ab_api = "no_stores"`, the tags `v0.6.0` through `v0.8.1` among them) every language
-parses into the `Bump` alone, which is kept warm the same way. The trees of the stores' port between the two
-have no arm: one is refused before it builds. The report names each side's generation, and a run
-whose sides differ says so: its rows then compare two call paths as well as two libraries. A
-change that moves an entry point a driver calls moves that driver's current arm to a new
-`perf_ab_api` value, adds the probe that tells the generations apart (`DRIVER_APIS` in
-`scripts/perf_ab.ts`) and names the value in the workspace's `check-cfg` list.
+The drivers keep their entry-point calls in an `api` module and share everything else. They
+parse every language into stores kept warm across files, taken before each timed region and
+parked after it in a slot the driver owns, as the CLI's `Formatter` keeps them: one slot per
+language, through each language crate's own `__private::WarmStores` (a Svelte document's holds
+its own half, a TypeScript half and a CSS half), which names no store type, so the stores can
+change beneath it without a driver change. Every parse takes its stores alone, and so does the
+strip. A side must have the parse stores (0.9.0 and later): an older tree is refused before it
+builds (`DRIVER_APIS` in `scripts/perf_ab.ts`). A change that moves an entry point a driver
+calls keeps the old calls as an arm under a new `perf_ab_api` cfg value — passed to the
+example's own compilation (`cargo rustc … -- --cfg`, so no library is built differently) — adds
+the probe that tells the generations apart to `DRIVER_APIS`, and names the value in the
+workspace's `check-cfg` list; the report then names each side's generation.
 
 So a side with the warm parse is measured on the warm path alone: stores reused across files in a
 slot the caller owns, as the CLI's `Formatter` runs them (the bindings run the same take and park
 over a per-thread slot instead). `--one-shot` also times the public free functions a library
-caller reaches — on a tree whose free functions run on the thread's parked stores and doc arena
-(parked back while each holds at most 1 MiB), on those; on an older tree, over fresh stores every
-call — each language's `parse_to_json` and
+caller reaches — on the thread's parked stores and doc arena (parked back while each holds at most
+1 MiB) — each language's `parse_to_json` and
 `format`, and the strip's `parse_imports` and `strip` (their `_with_goal` forms where the extension
 names the goal) — each a whole call with its output dropped inside the timer, in the same rounds as
 the warm runs. They run through a third driver, `crates/tsv_debug/examples/perf_ab_one_shot.rs`,
@@ -994,7 +987,7 @@ built only with the flag: linked into a warm driver, they would move the warm pa
 since the binary is optimized as one unit and the library functions both reach are then shaped
 for more callers, so the warm drivers build the same binaries with or without it. Their
 signatures are the same on every tree the task measures, so that driver has no arm per
-generation; it does call the strip, so a side without the strip refuses the flag. Those rows are
+generation. Those rows are
 informational: a table of their own with each verdict in parentheses, and `one_shot*` keys in the
 JSON, never the exit code, the sign-off and layout readings, the extra rounds or the noisy and
 unsettled lists. A one-shot file set that differs between the sides is a harness error, as a warm
@@ -1009,9 +1002,7 @@ The strip driver times what `profile --strip` times, over the files a module loa
 format row's parse column is not this one), then `tsv_ts::__private::strip_into`, the goal read from the
 extension as `tsv strip` reads a path; the strip column is the strip's time less the parse's, its
 walk + blank, and a refusal counts as a strip. It is its own example because it calls the strip,
-which an older tree lacks: a side without `tsv_ts::__private::strip_into` or `strip_in` builds the format driver
-alone, and the run skips the strip rows — loudly, on stderr and under the table — rather than
-failing every row. Its parse row is a null control for a change confined to the strip, which
+an entry point the format driver does not. Its parse row is a null control for a change confined to the strip, which
 leaves that code identical on both sides.
 
 The strip column's wall is a difference of two parse-sized walls, so it magnifies any relative
@@ -1100,6 +1091,35 @@ is the stronger signal, since a disturbance can leave the load average low. Run 
 (`perf:ab HEAD HEAD`, one binary against itself) to see the wall noise the 1.5% sits on that day —
 its instruction column reads flat. The JSON output also carries each row's cycles per iteration on
 each side, which the verdict never reads.
+
+### Gating a wire-writer change
+
+`perf:ab` times no wire write, so a change to a parse writer (`ast/convert/write*`, either copy)
+needs its own A/B: `tsv_debug json_profile --warm` (and `--tape` for the tape copy), base and
+candidate interleaved, the base built from a `git archive` of its ref into its own target dir. The
+neutrality bar: the tape copy sits behind `_tape`, which among shipped builds only the bindings' `parse`
+feature turns on, so the CLI's JSON copy must keep per-symbol `.text` identity; the FFI, N-API and WASM builds
+are graded by a PGO'd A/B that includes the format rows, because a tape copy compiled beside the
+format path can move format-path symbols.
+
+### What the store layout taught
+
+Codebase facts that change how a store-side lever is priced:
+
+- **A host that re-enters a guest parser breaks a per-document cost model.** A Svelte document
+  enters the TypeScript parser once per island, many times a document; count driver calls per
+  document before forecasting a fixed per-parse cost.
+- **A struct builder's cost is not linear in its fields past the inliner's threshold.** At about
+  twenty scratch marks LLVM stopped inlining the mark builder and every field took its own
+  overflow check; one OR of the heights and a single check (`MarkGroup`) brought it back.
+- **`Cell::set` is a replace plus a drop**: parking a large struct by value in a thread-local
+  copies it twice. Box what a slot parks.
+- **A niche-encoded tag costs in proportion to how wide the dispatch is.** The measured tag costs
+  sat in front of `match`es of about forty arms; an enum of three to five arms, or one matched
+  rarely, does not pay for an explicit tag.
+- **Size pins establish layout, not ABI.** Every `Parsed*` `Result` returns through a stack slot
+  on both targets; only a `Result` whose payload is a bare reference or a `u64` fits the
+  two-register return, on x86-64 alone, and wasm32 returns every aggregate through memory.
 
 ### Comparing two refs in one document — `npm run branch:report`
 

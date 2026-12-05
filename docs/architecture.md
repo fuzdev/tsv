@@ -19,7 +19,7 @@ A single AST cannot optimize for both manipulation and serialization.
 - Fast traversal (tight loops, cache-friendly)
 - Compact memory (u32 positions, span-identity identifier names)
 - Zero serialization overhead
-- Nested ownership (direct traversal, no index lookups)
+- Rows in per-document stores, reached by typed id through a one-word view ([§Nested AST in Stores](#nested-ast-in-stores-inline-by-value-recursive-edges-by-id))
 
 ### Public wire JSON (serialization boundary only)
 
@@ -1000,12 +1000,11 @@ Decisions made during development with rationale preserved for future reference.
 
 ### Nested AST in Stores (Inline by Value, Recursive Edges by Id)
 
-tsv's TypeScript tree lives in per-document stores named by typed ids (below), its decoded
-strings and comments included, so a TypeScript parse takes no arena. The CSS tree's lists
-and strings live in a stylesheet's `CssStores` (below; all but its top-level comments, a
-`Vec<Comment>` on the stylesheet), so a CSS parse takes no arena either, and the Svelte
-template's lists and strings live in the own half of a document's `SvelteStores` (below),
-so a Svelte parse takes none and no Svelte node is in an arena.
+Every parsed tree lives in per-document stores named by typed ids: TypeScript's in
+`AstStores` (its decoded strings and comments included), CSS's lists and strings in a
+stylesheet's `CssStores` (all but its top-level comments, a `Vec<Comment>` on the stylesheet),
+and the Svelte template's in the own half of a document's `SvelteStores`. No parse takes an
+arena.
 
 **`Expression`, `Statement` and `TSType` nodes and the rare payloads are rows of `AstStores`**
 (`ast/stores.rs`), one per document, kept beside the tree in a `ParsedTs` and shared across a Svelte component's
@@ -1045,7 +1044,7 @@ directive's modifier spans, the wire's `{#snippet}` parameter lists) is a value 
 store of its element type in the own half of the document's `SvelteStores` (`SvelteOwn`),
 built on that type's scratch stack (every element type `Copy` and flushed as a block), and the
 one string it keeps as text of its own a `PoolText<SvelteText>`, all read through a
-`SvelteView`. The rest of this section describes the layout the stores were built to keep.
+`SvelteView`. The rest of this section states the layout rules the stores keep.
 
 
 ```rust
@@ -1120,8 +1119,8 @@ copied node. Both guards compile in a build with debug assertions or with the la
 artifact carries neither, its `.text` byte-identical to one built without the guards.
 
 **Inline-by-value layout, size-minimized only at the variants that set an enum's
-width.** A node holds its children inline by value where they were owned inline
-before; only genuinely recursive children and the rare wide payloads sit behind an id.
+width.** A node holds its children inline by value unless a child is recursive or
+rare and wide.
 Inline fields are
 *not* indirected to shrink node size in general — the formatter is traversal-bound,
 and the extra pointer-chases that size-minimization adds on hot traversal paths cost
@@ -1228,7 +1227,7 @@ whose own width was two such slots take it:
   `{@render}` / `{@const}` / `{@attach}` tags, every directive's expression and a spread
   attribute hold `ExprId` (`Option<ExprId>` where it may be absent). So `ExpressionTag` —
   the element of every attribute value — is **12 B**, `AttributeNode` **56** and
-  `FragmentNode` **84** (52 and 80 on wasm32), the latter set by `SnippetBlock`. The binding
+  `FragmentNode` **84** (56 and 80 on wasm32), the latter set by `SnippetBlock`. The binding
   *patterns*
   among them (`{#each}`'s context, the `{:then}` / `{:catch}` bindings, `{@const}`'s id) are
   built by the TypeScript side as stored rows — converted from an expression, with an
@@ -1309,18 +1308,81 @@ the format traversal while parse-time recursion is paid in pointer moves, so the
 above is; and because the enums sit on the expression and statement cycles, shrinking
 them widens that margin too, as a side effect rather than the goal.
 
-**Rationale vs flat/indexed:** Flat/indexed layouts (index arrays, à la Zig's
-`MultiArrayList`) were benchmarked early in development and were slower —
-traversal replaced direct pointer/reference access with index lookups, and a
-formatter traverses constantly. That comparison is what the stores
-reopen: a store read is a load of the store's slice header and one indexed load, and the
-stores eliminate per-node `malloc`/`free` and keep locality (rows are pushed in ≈parse
-order, which approximates traversal order). The `DocArena` (the doc-builder IR) is the
-index-arena precedent for the build-once/render-once doc tree.
+**Why stores:** the motive is identity, not formatter speed. A formatter needs no per-node
+identity — it recovers parent and siblings from the walk — but the tool layers (the checker,
+the compiler, a linter) do, and an id is a dense, stable name for a node that a reference into
+an arena is not. Beside it: a parsed tree owns its storage (no lifetime threads through every
+signature), and native memory falls with 4 B ids where pointers were 8. The costs are the ones
+this section guards: the bounds check on every id read is permanent while `unsafe_code` is
+forbidden, a stale or foreign id reads a wrong row silently, and wasm32 gains no density, its
+pointers having been 4 B already. A store read is a load of the store's slice header and one
+indexed load, and rows are pushed in about parse order, which approximates traversal order.
+The `DocArena` (the doc-builder IR) is the same pattern for the build-once/render-once doc tree.
 
 **Still open (separate axis):** a struct-of-arrays layout (one column per field, as Zig's
 `MultiArrayList`) over the same ids — a separate question from the row stores, which keep
 each node's fields together.
+
+#### Working with the stores
+
+The invariants live in rustdoc (`tsv_lang::store`, each crate's `ast/stores.rs` and `ast/view.rs`);
+what a contributor does with them:
+
+- **Read through the view, in place.** Take rows by reference from an accessor
+  (`view.expr(id)`), never `*view.expr(id)` into a local you will key a memo by. A by-value
+  read compiles (rows are `Copy`) and is fine for reading fields; it is wrong only as a key.
+- **Adding a field: pick the form by who produced the value.** A child that is recursive, or
+  rare and wide, is an id into its type's store. A list whose elements are already store rows
+  (the ladder returned their ids) is an id list (`Run<ExprId>`). A list whose elements the
+  parser builds as values and nobody else holds is a value run (`Run<T>`) built on `T`'s scratch
+  stack. Everything else stays inline by value. Text that is not the source's own bytes goes in
+  the family's pool (`PoolText<F>`); text that is goes nowhere — read `span.text(source)`.
+- **Pushing a row.** Bind the `Copy` fields you need (ids, spans, flags) before the push, build
+  the row in a local and push it; no borrow of a store survives a push (the borrow checker
+  enforces it — do not answer it with a `clone`).
+- **Lists are LIFO scratch frames.** Mark the scratch top, push elements, flush the frame into
+  the store as one block when the list closes (`ListMark`, `MarkGroup` for many at once). A
+  speculative parse's checkpoint carries the scratch tops, so a rewind drops what it pushed.
+- **Writing from another crate** goes through `tsv_ts::__private`'s sealed `MintRow` /
+  `MintList`, and from a Svelte host through `tsv_svelte::__private::with_ts_stores`, a closure
+  that guarantees the stores are put back.
+- **Handles die with their parse.** Nothing id-, run- or pool-shaped outlives its document or
+  crosses to another store instance — a nested parse during format included.
+- **A store is not the tree.** Replaced rows are orphaned, never removed, so enumerating a
+  store visits dead rows; walk from the root.
+
+#### Changing an AST shape: the checklist
+
+For any change to a row, a store or an accessor:
+
+1. **Identity.** Fixtures, `corpus:compare:*`, both parse wires and the audits are
+   byte-identical unless the change means to move them; when store code moved, also run a
+   build with `_internal_store_check` (`npm run test:audits`, and the corpus-profile audits,
+   which carry it).
+2. **Each field keeps its encoding** — decoded (pool text), verbatim (`span.text`) or
+   span-identity ([Model Fidelity Principle](#model-fidelity-principle)). Dropping a span
+   silently un-decodes a field.
+3. **No silent row copy as a key** (above), and prove a change that could add copies by
+   per-symbol `.text`, not by argument: a `derive(Clone)` on a `Copy` type is `*self`, and a
+   generic helper moved across crates changes what LLVM outlines.
+4. **No clone to appease the borrow checker** — restructure the push.
+5. **Scratch flushes are unit-tested at the primitive** — interleaved same-type frames, an
+   empty frame, a run of one.
+6. **Width on both targets.** Re-pin the size asserts (`ast/mod.rs` for 64-bit, `tsv_wasm`'s
+   `layout.rs` for wasm32); check every `Option<Id>` / `Option<Run>` / `Option<PoolText>`
+   keeps its niche; and run `-Zprint-type-sizes` on every enum that **holds** a narrowed type,
+   printer and writer carriers included — a narrowing that hands an enum its tag niche costs a
+   decode on every `match`, at an unchanged size no pin sees. The explicit tags pinned today:
+   `ExpressionKind`, `TSType`, `StatementKind`, `CssBlockChild`, `CssValue` and
+   `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment says why.
+7. **Gates beyond `check`** for a parse- or wire-path change: `fuzz:audit:debug`,
+   `build:packages` + `validate:artifacts` (the wasm size bands), `test:depth` (a frame that grew
+   shrinks the depth margin), `scan:audit`, and `perf:ab` with its one-shot rows.
+
+A sealed trait seals its **methods** only if they take an argument type the owning crate alone
+can build: another crate can still call a sealed trait's methods through a generic bound
+(`fn f<T: Sealed>() { T::m() }`). `MintRow` / `MintList` are sealed that way: their supertraits'
+accessors take a `Seal` only `tsv_ts` can build.
 
 ### Red-Green Trees (Deferred)
 

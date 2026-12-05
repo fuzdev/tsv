@@ -381,7 +381,8 @@ const _: () = assert!(!std::mem::needs_drop::<DocNode>());
 // `DocNode` is an AoS node whose size the whole memory strategy is load-bearing on:
 // the arena's node store is walked linearly at render, so the AoS layout's cache locality is
 // the point (SoA and per-variant boxing both measured worse), and shrinking the node has been
-// refuted repeatedly (a smaller node loses on this traversal-bound engine — the bumpalo lesson).
+// refuted repeatedly (a smaller node measured slower on this traversal-bound render: the extra
+// hops cost more than the density buys).
 // A variant that bloats it would silently regress that locality with no other signal, so pin the
 // size — a change here is a deliberate decision, not an accident. The size is pointer-width
 // dependent (the `AlignRoot { n: usize }` and `DocText::Static(&str)` fat-pointer payloads), so it is

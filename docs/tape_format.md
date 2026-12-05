@@ -386,6 +386,44 @@ source or tape past the format's sizes — a pool reaching `i32::MAX` UTF-16 uni
 past which a pool ref's first word would read as a source slice. Its buffers keep their capacity
 across calls.
 
+## Design decisions
+
+The choices a change to the tape or the decoder is held to, and why:
+
+- **The JS tree stays eager plain objects.** `parse_<lang>` returns the tree `JSON.parse` makes of
+  the span-only wire — the drop-in contract. A lazy or visitor-over-tape API could come later as an
+  additional surface, never a replacement.
+- **The tape is decoupled from the Rust AST's memory layout.** It is its own format, defined by the
+  schema table, so the AST's layout can keep changing for performance without moving the wire. This
+  is why tsv does not hand JS its own memory ("raw transfer"): of an eager parse, the tape write and
+  the hand-over copy are a minority of the cost, and the parse and the object building remain
+  either way. That trade would be revisited only if a raw-transfer parser opened a large gap.
+- **N-API copies the tape into a V8-owned buffer** rather than handing JS an external one: an
+  external buffer is freed only when the event loop turns, so a synchronous parse loop would hold
+  every tape ([Where it ships](#where-it-ships)).
+- **The producer is two copies of one walk.** The JSON writer is mounted a second time over the
+  tape sink. The alternatives measured worse or cost more: printing JSON from the tape was about
+  twice the hand-tuned JSON writer's time, a hand-written second writer would repeat every quirk
+  and must replay the JSON writer's exact open/close order for comment attachment, and one writer
+  generic over its sink moved the JSON copy's codegen.
+- **Every key resolves at build time.** Run-time name lookups were the largest cost in the parse
+  package's size, so a site names its entry and a wrong key is a build error.
+- **The writer is walk-bound, not byte-bound.** The tape is about a quarter of the JSON's bytes and
+  takes about the JSON write's time; shrinking the output does not speed it.
+- **One small function per fast shape, one object literal per presence shape.** Each shape builds
+  its object the same way every time and stays small enough for the engine's top tier; one large
+  `switch` over every shape fell off it. Benchmark a decoder change at the full schema's size —
+  a decoder generated for a few shapes misreports both cold load and warm decode.
+- **Every fast shape keeps its function, and the tables load eagerly.** A decoder with functions
+  for the hot shapes only loads faster but decodes slower, which a parse-heavy process pays many
+  times; a process that only formats never loads the decoder. Lazily parsed tables buy almost
+  nothing: a cold parse's cost is the module's compile, the process's first young GC and the first
+  decode's compile.
+- **Generated sources stay ASCII.** One non-ASCII character makes V8 hold the whole source at two
+  bytes per character.
+- **Loc mode uses hot-N twins plus a generic reader.** Full twins would add cold load to every
+  `./parse` import for no gain over hot-N; the generic reader alone was slower.
+
 ## Stability
 
 The tape is internal transport, not an interface. `TAPE_FORMAT_VERSION` and `SHAPES_HASH` can

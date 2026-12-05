@@ -556,12 +556,14 @@ Worked example + full design: ./docs/architecture.md §Two-AST Design.
 
 **Key Rules**:
 
+- The internal AST lives in per-document stores: typed ids, `Copy` rows read through a one-word view. The model, working with the stores and the shape-change checklist: ./docs/architecture.md §Nested AST in Stores
 - Raw strings NEVER duplicated in the internal AST (extract via `source[span.range()]`)
 - The internal AST is NEVER the wire output — the writer hand-emits the wire JSON; `serde_json` is the writer substrate's test oracle (`tsv_lang`'s hand string escaper and its `zmij`-backed `f64` emitter are graded byte-for-byte against it) and reads bytes back into a `Value` in test and dev code only (`tsv_debug`'s fixture gate and audits, the root tests, `tsv_ffi`'s and `tsv_svelte`'s unit tests; `tsv_html`'s entity-table test reads its `entities.json` with it too); no crate meant for publishing has it as a normal or build dependency
 
 ### Position Types: u32 vs usize
 
 - **Span**: `u32` start/end (8 bytes total, 50% savings vs usize)
+- **Ids**: `Id<T>` a `NonZeroU32` row index into a per-type store, `Run<T>` a `NonZeroU32` start + `u32` length; the niche keeps `Option<Id>` at 4 B and `Option<Run>` at 8
 - **`Token`**: `u32` start/end, a small size-pinned POD written in place on the parser's hot path (`next_token_into`); layout and the out-of-band decoded value: ./docs/architecture.md §Allocation & Memory
 - **Lexer/Parser positions**: `usize` (natural for `source[pos]` indexing)
 - **Convert at boundaries only**: `as u32` when creating Spans/`Token` fields, `as usize` when extracting; prefer `span.text(source)` / `span.range()` over manual casts
@@ -582,7 +584,7 @@ The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh
 - `serde_json` — test oracle and dev-tooling reader, **never a normal or build dependency of a crate meant for publishing** (`npm run deps:audit` gates it; why: ./docs/audits.md §Published-Graph Dependency Audit)
 - `smallvec` — stack-allocated vectors (printers + `tsv_check`)
 - `unicode-ident` / `unicode-segmentation` / `unicode-width` — XID identifiers, grapheme clustering, display width (CJK, zero-width)
-- `bumpalo` — no parse takes it (every tree — TypeScript, CSS, Svelte — lives in its own stores); what remains is the dev tooling (`tsv_debug`'s census interner and the old-generation arms of its `perf:ab` drivers)
+- `bumpalo` — no parse takes it (every tree — TypeScript, CSS, Svelte — lives in its own stores); what remains is the dev tooling (`tsv_debug`'s census interner)
 - `talc` — WASM global allocator (`tsv_wasm`, wasm32-only target dep), replacing dlmalloc (./docs/architecture.md §Allocation & Memory)
 - `napi` / `napi-derive` / `napi-build` — N-API bindings for `tsv_napi` (tsv-scoped carve-out)
 

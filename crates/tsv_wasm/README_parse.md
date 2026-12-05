@@ -39,7 +39,7 @@ if (program.ok && stylesheet.ok) {
 
 Three parsers, each returning the AST its canonical parser returns: `parse_svelte` Svelte's modern `parse` AST, `parse_typescript` ESTree as acorn + acorn-typescript emit it, and `parse_css` Svelte's `parseCss` AST. Each takes a source `string` and an optional options object, and returns a result: `{ok: true, ast}`, or `{ok: false, error}` for a source that doesn't parse ([below](#errors-and-depth-limits)). The AST is **span-only** by default: `start`/`end` offsets on every node, no per-node `loc` (line/column) and no Svelte `name_loc` — pass `{locations: true}` for those.
 
-AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included.
+AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included. Its keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`); the order of the keys is tsv's own, one per node type.
 
 The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name (the WASM entries also re-export `init` / `init_sync` / `reinstantiate` there, which the native `@fuzdev/tsv` has no use for):
 

@@ -193,7 +193,9 @@ import records and `IgnoreStack`; `parse_<lang>`, the `locations.js`
 helpers and the AST, option and result types are the `./parse` entry's alone (no root
 re-export), since its static graph holds the tape decoder (`npm/tape_decode.js`, generated,
 [../../docs/tape_format.md](../../docs/tape_format.md)) — so a process that never parses never
-loads it, and no `require()` defers it. `parse_<lang>` is `create_parse_api`'s `engine.parse`
+loads it. Nothing in the facade defers through `require()` (gro does not support it; the
+native loader's `createRequire` loads only the `.node` addon), so deferred loading goes through
+the import graph alone, which is why the parse family is a subpath. `parse_<lang>` is `create_parse_api`'s `engine.parse`
 built by `npm/tape_engine.js` (`create_tape_parse`) over the raw `parse_tape_<lang>`: on a
 `Uint32Array` it decodes the tape — its exact bytes the header's length, against the text the
 wire indexes (a Svelte or CSS source less its leading BOM) — into `{ok: true, ast}`, the tree
@@ -810,21 +812,40 @@ item:
 - **An alias** — a `.d.ts` union (`Expression`, `FragmentNode`, `CSSSimpleSelector`, `CSSNode`),
   `intersect`-ed with the mixin where every member may carry attached comments.
 
-Maintenance checklist when a writer's emitted shape changes:
+Changing the wire — the checklist when a writer's emitted shape changes:
 
-1. Update the `write_*` function (the emitted field / key / skip condition).
-2. Find the entry (or entries, a base and its variants) in `types/tsv_ast_schema.json`, and
-   apply the same change: the key is exactly what the writer emits (e.g.
-   `w.raw(",\"typeParameters\":")` → `typeParameters`), in the order it emits it; a key it
-   emits only conditionally takes `presence: optional`, one it never emits is no field.
+1. **Edit the writer site with its site macro**, keeping the JSON literal:
+   `raw!` for a complete literal, `keyed!(w, "T", ",\"k\":")` for a stated key whose value the
+   next data call writes, `keyword!` for a keyword value, `node_header!` for a header (the
+   forms and when each applies: [../tsv_ts/CLAUDE.md](../tsv_ts/CLAUDE.md) §Distinctives, with
+   tsv_css's and tsv_svelte's own; [../../docs/tape_format.md](../../docs/tape_format.md) §A
+   direct writer). Both copies — JSON and tape — take the edit, since the writer is one body
+   mounted twice.
+2. **Edit the entry** (or entries, a base and its variants) in `types/tsv_ast_schema.json`:
+   the key is exactly what the writer emits, in the order it emits it; a key it emits only
+   conditionally takes `presence: optional`, one it never emits is no field. A new
+   **child-bearing** key goes where the canonical parser puts it relative to the other
+   child-bearing keys — that order is observable to Svelte's walker and to comment attachment
+   ([../../docs/conformance_svelte.md](../../docs/conformance_svelte.md) §Key Order); a scalar
+   key may go anywhere. A new entry name must be in the table before the tape copy builds.
 3. If the field carries positions (`start`/`end`/`loc`/`character`), make sure
    the writer (`ast/convert/write*`) emits them through the document's
    `WirePositions` (each writer's `Ctx::pos` and node-header helpers and
    `JsonWriter::span_start_end*` for offsets, `span_loc` / `loc_field` for `loc`) — a raw byte offset means
    silently untranslated positions on multibyte sources.
-4. Run `npm run ast-schema:update`, then `npm run schema:audit` (the writers against the
-   table, over every fixture document on both wires — [docs/audits.md §Schema Audit](../../docs/audits.md#schema-audit-schemaaudit)),
-   `npm run check:ast-types` and `cargo test --workspace`.
+4. `npm run ast-schema:update` — regenerates `tsv_ast.d.ts`, the decoder (`npm/tape_decode.js`)
+   and the Rust tape tables (`tsv_lang/src/tape/shapes.rs`).
+5. `npm run check:tape`; if it reports records outside the fast-shape list (a new optional field
+   makes new presence masks), `npm run tape-shapes:update`.
+6. `npm run schema:audit` (the writers against the table, over every fixture document on both
+   wires — [docs/audits.md §Schema Audit](../../docs/audits.md#schema-audit-schemaaudit)),
+   `npm run check:ast-types`, `npm run typecheck:features` (builds each `_tape` alone) and
+   `cargo test --workspace`.
+7. Before a release: `npm run tape:corpus`, and `npm run tape-hot:update` if it flags the
+   hot-shape list.
+8. A writer change that could move performance takes the wire-writer A/B
+   ([../../docs/performance.md](../../docs/performance.md) §Gating a wire-writer change) —
+   `perf:ab` times no wire write.
 
 `npm run check:ast-types` (in `npm run check`) runs three arms against the generated `tsv_ast.d.ts`
 ([docs/audits.md §Wire-Type Drift Check](../../docs/audits.md#wire-type-drift-check-checkast-types)):

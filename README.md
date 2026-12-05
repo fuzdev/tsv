@@ -241,10 +241,14 @@ tsv's goal is to be an optimal, focused toolchain for TypeScript/JS, CSS, and Sv
     and there are no config files or CLI options for formatting style;
     (opinionated like `gofmt`, `zig fmt`, and Python's Black)
 - parsers compatible with Svelte/acorn/acorn-typescript
-  - can generate a public JSON AST that should exactly match
-    Svelte 5's modern AST with acorn and acorn-typescript
-    (excluding bug fixes, see [docs/conformance_svelte.md](docs/conformance_svelte.md)),
-    and tsv has its own internal optimal AST
+  - can generate a public JSON AST that matches Svelte 5's modern AST with acorn and
+    acorn-typescript in every key, value and key presence
+    (excluding bug fixes, see [docs/conformance_svelte.md](docs/conformance_svelte.md));
+    the key order is tsv's own, one per node type
+    ([§Key Order](docs/conformance_svelte.md#key-order)), and tsv has its own internal optimal AST
+  - the npm parsers read a compact binary form of that AST (the tape, generated from one
+    schema table) and decode it straight to plain objects, the same tree `JSON.parse` makes;
+    the CLI and the Rust crates emit the JSON, and the C FFI offers both
   - the AST is span-only by default (`start`/`end` offsets, like acorn's `locations: false`);
     `{locations: true}` adds `loc` — acorn's exactly for TypeScript, and for Svelte
     the true line/column of every node rather than a copy of Svelte's own `loc` quirks
@@ -302,6 +306,7 @@ see [docs/architecture.md](docs/architecture.md).
 - [docs/cli.md](docs/cli.md) - commands and design
 - [docs/strip.md](docs/strip.md) - the type strip: TypeScript to JS by blanking, every position kept
 - [docs/imports.md](docs/imports.md) - import records: the modules a source requests, where, and whether type-only
+- [docs/tape_format.md](docs/tape_format.md) - the tape, the binary parse wire the npm parsers decode, and its design decisions
 - [docs/audits.md](docs/audits.md) - the standing audit gates: what each proves, its blind spots, and where it gates
 - [docs/benchmarks.md](docs/benchmarks.md) - benchmark fairness caveats, the implementation catalog, and binary size reporting
 - [docs/conformance_prettier.md](docs/conformance_prettier.md) - where formatting diverges from Prettier (and why); its §Catalogs table indexes the per-language catalogs

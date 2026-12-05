@@ -2050,8 +2050,9 @@ impl Style {
 // that cost more than the density win. The embedded TypeScript expressions are the other
 // story — the TS parser has already pushed each one, so the nodes hold its `ExprId` rather
 // than copying the row (`docs/architecture.md` §Nested AST, the second density rule).
-// `SnippetBlock` sets `FragmentNode`'s width. 64-bit here — the two enums' explicit tags
-// are 64-bit only, so wasm32 has a different layout, which `tsv_wasm` pins.
+// `SnippetBlock` sets `FragmentNode`'s width. 64-bit here — `FragmentNode`'s explicit tag is
+// 64-bit only (`AttributeNode`'s is explicit on every target), so wasm32 has a different
+// layout, which `tsv_wasm` pins.
 #[cfg(all(test, target_pointer_width = "64"))]
 const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<FragmentNode>() == 84);
 #[cfg(all(test, target_pointer_width = "64"))]
