@@ -79,13 +79,12 @@ export const RESET_GROWTH_BYTES = 16 * 1024 * 1024;
  * per-language `formatter.*` sections DO inherit the top-level ones and
  * override them where they set a key (measured in both directions); each
  * repeats the shared values anyway, so a rename that reached only the
- * top-level block can't silently un-pin every language at once. Biome has no
- * dedicated Svelte formatter — `html.experimentalFullSupportEnabled` is what lets
- * it format `.svelte` at all, via its experimental HTML-superset pipeline; that
- * path formats the markup and the embedded `<script>`/`<style>` (verified), but
- * leaves the template's expressions as written — parsed (a syntax error in one is
- * reported) yet not reprinted, where prettier-plugin-svelte and tsv reformat them —
- * so the svelte row does somewhat less work than theirs. `formatContent` ignores
+ * top-level block can't silently un-pin every language at once. Biome formats
+ * Svelte inside its HTML formatter, which parses Svelte's own syntax (blocks,
+ * directives, attachments) and reprints the markup, the template's expressions and
+ * the embedded `<script>`/`<style>` (verified on the pinned release), as
+ * prettier-plugin-svelte and tsv do; `html.experimentalFullSupportEnabled` is what
+ * turns that path on, since it is still experimental. `formatContent` ignores
  * `html.formatter.enabled`, which biome's CLI also needs before it formats a
  * `.svelte` (verified: even `false` formats in full here). Without the flag biome
  * returns only the formatted `<script>`, dropping the markup and `<style>`.

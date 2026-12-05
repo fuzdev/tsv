@@ -752,12 +752,11 @@ prettier. Load-bearing on two axes:
   proven to land at `init` — once per language it formats, so the Svelte fallback's
   own layout is proven too (see the pinning bullet in
   [Fairness caveats](#fairness-caveats)).
-- **biome (WASM)** — formatter/linter; TypeScript, JS, CSS, and Svelte (via
-  biome's experimental HTML-superset support, `html.experimentalFullSupportEnabled`;
-  it formats the markup **and** the embedded `<script>`/`<style>`, but leaves the
-  template's expressions as written — parsed, not reprinted — where
-  prettier-plugin-svelte and tsv reformat them, so it does somewhat less work than
-  theirs, on an experimental path).
+- **biome (WASM)** — formatter/linter; TypeScript, JS, CSS, and Svelte (inside its
+  HTML formatter, which parses Svelte's own syntax and reprints the markup, the
+  template's expressions and the embedded `<script>`/`<style>`, as
+  prettier-plugin-svelte and tsv do; still experimental, turned on by
+  `html.experimentalFullSupportEnabled`).
   Its per-language `formatter` sections inherit the top-level one and override it
   where they set a key (measured in both directions); each repeats the shared
   values anyway, so a rename reaching only the top-level block can't un-pin every
