@@ -35,11 +35,6 @@
 		doThing();
 	}, /** @type {A} */ (/** @type {B} */ (b)));
 
-	// a plain block comment ahead of the cast doesn't block the hug
-	foo(() => {
-		doThing();
-	}, /* c */ /** @type {T} */ ({}));
-
 	// the wrapped expression is re-asked the shortness question, so the call-arity rule
 	// still fires through the cast: one argument stays short ...
 	foo(() => {

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 381,
+	"end": 369,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,79 +12,79 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " a test call that gives up its flat layout for an argument-gap comment still reads no",
+			"value": " a test call whose argument carries a comment is no test call: it keeps the author's",
 			"start": 20,
-			"end": 107
+			"end": 106
 		},
 		{
 			"type": "Line",
-			"value": " blank line between its arguments, so it hugs its callback as prettier's test call does",
-			"start": 109,
-			"end": 198
+			"value": " blank line and breaks its arguments out, as an ordinary call does",
+			"start": 108,
+			"end": 176
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 210,
-			"end": 217
+			"start": 191,
+			"end": 198
 		},
 		{
 			"type": "Line",
 			"value": " an ordinary call keeps the author's blank line and breaks its arguments out",
-			"start": 241,
-			"end": 319
+			"start": 229,
+			"end": 307
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 335,
-			"end": 342
+			"start": 323,
+			"end": 330
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 380,
+		"end": 368,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 371,
+			"end": 359,
 			"body": [
 				{
 					"type": "ExpressionStatement",
-					"start": 200,
-					"end": 238,
+					"start": 178,
+					"end": 226,
 					"expression": {
 						"type": "CallExpression",
-						"start": 200,
-						"end": 237,
+						"start": 178,
+						"end": 225,
 						"callee": {
 							"type": "Identifier",
-							"start": 200,
-							"end": 202,
+							"start": 178,
+							"end": 180,
 							"name": "it"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 203,
-								"end": 209,
+								"start": 184,
+								"end": 190,
 								"value": "name",
 								"raw": "'name'",
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " c ",
-										"start": 210,
-										"end": 217
+										"start": 191,
+										"end": 198
 									}
 								]
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 219,
-								"end": 236,
+								"start": 203,
+								"end": 222,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -92,21 +92,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 225,
-									"end": 236,
+									"start": 209,
+									"end": 222,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 229,
-											"end": 233,
+											"start": 214,
+											"end": 218,
 											"expression": {
 												"type": "CallExpression",
-												"start": 229,
-												"end": 232,
+												"start": 214,
+												"end": 217,
 												"callee": {
 													"type": "Identifier",
-													"start": 229,
-													"end": 230,
+													"start": 214,
+													"end": 215,
 													"name": "g"
 												},
 												"arguments": [],
@@ -122,52 +122,52 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " a test call that gives up its flat layout for an argument-gap comment still reads no",
+							"value": " a test call whose argument carries a comment is no test call: it keeps the author's",
 							"start": 20,
-							"end": 107
+							"end": 106
 						},
 						{
 							"type": "Line",
-							"value": " blank line between its arguments, so it hugs its callback as prettier's test call does",
-							"start": 109,
-							"end": 198
+							"value": " blank line and breaks its arguments out, as an ordinary call does",
+							"start": 108,
+							"end": 176
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 321,
-					"end": 370,
+					"start": 309,
+					"end": 358,
 					"expression": {
 						"type": "CallExpression",
-						"start": 321,
-						"end": 369,
+						"start": 309,
+						"end": 357,
 						"callee": {
 							"type": "Identifier",
-							"start": 321,
-							"end": 324,
+							"start": 309,
+							"end": 312,
 							"name": "foo"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 328,
-								"end": 334,
+								"start": 316,
+								"end": 322,
 								"value": "name",
 								"raw": "'name'",
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " c ",
-										"start": 335,
-										"end": 342
+										"start": 323,
+										"end": 330
 									}
 								]
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 347,
-								"end": 366,
+								"start": 335,
+								"end": 354,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -175,21 +175,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 353,
-									"end": 366,
+									"start": 341,
+									"end": 354,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 358,
-											"end": 362,
+											"start": 346,
+											"end": 350,
 											"expression": {
 												"type": "CallExpression",
-												"start": 358,
-												"end": 361,
+												"start": 346,
+												"end": 349,
 												"callee": {
 													"type": "Identifier",
-													"start": 358,
-													"end": 359,
+													"start": 346,
+													"end": 347,
 													"name": "g"
 												},
 												"arguments": [],
@@ -206,8 +206,8 @@
 						{
 							"type": "Line",
 							"value": " an ordinary call keeps the author's blank line and breaks its arguments out",
-							"start": 241,
-							"end": 319
+							"start": 229,
+							"end": 307
 						}
 					]
 				}

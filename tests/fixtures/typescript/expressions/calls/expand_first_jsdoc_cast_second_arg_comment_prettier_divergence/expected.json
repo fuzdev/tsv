@@ -1,0 +1,450 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 691,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a plain block comment ahead of a JSDoc cast second argument is the first argument's",
+			"start": 10,
+			"end": 96
+		},
+		{
+			"type": "Line",
+			"value": " comment to prettier, which declines the expand-first hug for it; tsv breaks the",
+			"start": 98,
+			"end": 180
+		},
+		{
+			"type": "Line",
+			"value": " arguments out too and keeps the comment ahead of the cast, where it was written",
+			"start": 182,
+			"end": 264
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 302,
+			"end": 309
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 310,
+			"end": 326
+		},
+		{
+			"type": "Line",
+			"value": " the same with a non-empty object and an identifier inside the cast",
+			"start": 338,
+			"end": 407
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 445,
+			"end": 452
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 453,
+			"end": 469
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 522,
+			"end": 529
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 530,
+			"end": 546
+		},
+		{
+			"type": "Line",
+			"value": " control: a comment ahead of a bare second argument leads it, and the hug stays",
+			"start": 557,
+			"end": 638
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 669,
+			"end": 676
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 690,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 681,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 266,
+					"end": 335,
+					"expression": {
+						"type": "CallExpression",
+						"start": 266,
+						"end": 334,
+						"callee": {
+							"type": "Identifier",
+							"start": 266,
+							"end": 269,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 273,
+								"end": 298,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 279,
+									"end": 298,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 284,
+											"end": 294,
+											"expression": {
+												"type": "CallExpression",
+												"start": 284,
+												"end": 293,
+												"callee": {
+													"type": "Identifier",
+													"start": 284,
+													"end": 291,
+													"name": "doThing"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "ObjectExpression",
+								"start": 328,
+								"end": 330,
+								"properties": [],
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 302,
+										"end": 309
+									},
+									{
+										"type": "Block",
+										"value": "* @type {T} ",
+										"start": 310,
+										"end": 326
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a plain block comment ahead of a JSDoc cast second argument is the first argument's",
+							"start": 10,
+							"end": 96
+						},
+						{
+							"type": "Line",
+							"value": " comment to prettier, which declines the expand-first hug for it; tsv breaks the",
+							"start": 98,
+							"end": 180
+						},
+						{
+							"type": "Line",
+							"value": " arguments out too and keeps the comment ahead of the cast, where it was written",
+							"start": 182,
+							"end": 264
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 409,
+					"end": 484,
+					"expression": {
+						"type": "CallExpression",
+						"start": 409,
+						"end": 483,
+						"callee": {
+							"type": "Identifier",
+							"start": 409,
+							"end": 412,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 416,
+								"end": 441,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 422,
+									"end": 441,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 427,
+											"end": 437,
+											"expression": {
+												"type": "CallExpression",
+												"start": 427,
+												"end": 436,
+												"callee": {
+													"type": "Identifier",
+													"start": 427,
+													"end": 434,
+													"name": "doThing"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "ObjectExpression",
+								"start": 471,
+								"end": 479,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 473,
+										"end": 477,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 473,
+											"end": 474,
+											"name": "a"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 476,
+											"end": 477,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init"
+									}
+								],
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 445,
+										"end": 452
+									},
+									{
+										"type": "Block",
+										"value": "* @type {T} ",
+										"start": 453,
+										"end": 469
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the same with a non-empty object and an identifier inside the cast",
+							"start": 338,
+							"end": 407
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 486,
+					"end": 554,
+					"expression": {
+						"type": "CallExpression",
+						"start": 486,
+						"end": 553,
+						"callee": {
+							"type": "Identifier",
+							"start": 486,
+							"end": 489,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 493,
+								"end": 518,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 499,
+									"end": 518,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 504,
+											"end": 514,
+											"expression": {
+												"type": "CallExpression",
+												"start": 504,
+												"end": 513,
+												"callee": {
+													"type": "Identifier",
+													"start": 504,
+													"end": 511,
+													"name": "doThing"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 548,
+								"end": 549,
+								"name": "x",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 522,
+										"end": 529
+									},
+									{
+										"type": "Block",
+										"value": "* @type {T} ",
+										"start": 530,
+										"end": 546
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 640,
+					"end": 680,
+					"expression": {
+						"type": "CallExpression",
+						"start": 640,
+						"end": 679,
+						"callee": {
+							"type": "Identifier",
+							"start": 640,
+							"end": 643,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 644,
+								"end": 667,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 650,
+									"end": 667,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 654,
+											"end": 664,
+											"expression": {
+												"type": "CallExpression",
+												"start": 654,
+												"end": 663,
+												"callee": {
+													"type": "Identifier",
+													"start": 654,
+													"end": 661,
+													"name": "doThing"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 669,
+										"end": 676
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 677,
+								"end": 678,
+								"name": "x"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: a comment ahead of a bare second argument leads it, and the hug stays",
+							"start": 557,
+							"end": 638
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

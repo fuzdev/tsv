@@ -7,16 +7,16 @@
 	fn((a)=>a,(b)=>b, // trailing comment
 );
 
-	// Test call with trailing comment - comment moves outside (prettier quirk)
+	// A test call whose callback carries a comment is no test call: its arguments break out
 	it('test',()=>{expect(true).toBe(true);}, // trailing comment
 );
 
-	// Test call: an own-line comment follows the relocated trailing comment
+	// ... and an own-line comment stays below the trailing one
 	it('test2',()=>{expect(true).toBe(true);}, // trailing comment
 	// own-line comment
 );
 
-	// Test call: a trailing block stays inside the parens
+	// ... and a trailing block stays on its argument
 	it('test3',()=>{expect(true).toBe(true);} /* b */);
 
 	// Template literal with newlines and trailing comment

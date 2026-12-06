@@ -3267,6 +3267,24 @@ pub(super) fn should_expand_first_arg(printer: &Printer<'_>, args: &[ast::ExprId
     //
     // **on page**: `hasComment` is a pure layout question, so an owned annotation blocks the
     // hug just like any other comment.
+    //
+    // A comment ahead of a JSDoc cast second argument (`() => {…}, /* c */ /** @type {T} */
+    // ({})`) is no leading comment of the cast's: prettier attaches it as a TRAILING comment
+    // of the first argument, which `shouldExpandFirstArg`'s `!hasComment(firstArg)` refuses,
+    // so every argument breaks out. tsv prints the comment where it was written, ahead of
+    // the cast (a cataloged comment-position divergence).
+    let second = printer.view.expr(args[1]);
+    if let ast::ExpressionKind::CommentBoundPair(pair) = second.kind {
+        let pair = printer.view.comment_pair(pair);
+        if pair.kind == ast::CommentBoundPairKind::Cast
+            && printer.has_comments_on_page_between(
+                printer.view.expr(args[0]).span().end,
+                pair.comment.span.start,
+            )
+        {
+            return false;
+        }
+    }
     is_short_second_arg_for_expand_first(
         printer.view,
         printer.view.expr(args[1]),

@@ -1,0 +1,52 @@
+<script lang="ts">
+	// a test call whose argument carries a comment is no test call (prettier's
+	// `isTestCall`): its arguments lay out like any other call's, and a comment in the
+	// leading or an inter-argument gap keeps its own line
+	it(
+		// c
+		'text',
+		() => {
+			a();
+		}
+	);
+
+	it(
+		'text',
+		// c
+		() => {
+			a();
+		}
+	);
+
+	// the block spelling behaves the same
+	describe(
+		/* c */
+		'text',
+		() => {
+			a();
+		}
+	);
+
+	// a directive alone on its line freezes the following argument here too
+	test(
+		// prettier-ignore
+		'te  xt',
+		() => {
+			a();
+		}
+	);
+
+	// a glued block comment is attached to its argument as well, so the call breaks its
+	// arguments out
+	it(
+		'text',
+		/* c */ () => {
+			a();
+		}
+	);
+
+	// a comment past the whole call is no argument's, so the test call stays flat
+	it('text', () => {
+		a();
+	}); // c
+</script>

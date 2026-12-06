@@ -28,7 +28,7 @@ use super::arg_wrapping::{
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
 use super::module_paths::{get_module_path_chain_break, is_module_path_no_break};
-use super::test_patterns::{build_test_callee_flat_doc, is_test_call, test_call_flat_gaps_clear};
+use super::test_patterns::{build_test_callee_flat_doc, test_call_flat_layout_applies};
 use crate::ast;
 use crate::printer::comments::ShareSite;
 use crate::printer::expressions::functions::{
@@ -106,18 +106,14 @@ fn build_call_head(printer: &Printer<'_>, call: &ast::CallExpression, span: Span
     let ungroup_args = printer.long_curried_target.get() == Some(span);
 
     // Test function calls (`it`, `test.only`, `describe`, …) stay on one line even past
-    // the print width — unless an argument gap holds a comment the flat layout has no
-    // emitter for, in which case the call expands like any other. Asked ONCE, here, and
-    // re-read by the layout branch below: the flat CALLEE and the flat LAYOUT are two
-    // halves of one decision, and a second `test_call_flat_layout_applies` call is a
-    // second question that can answer differently. Spelled as its two halves because the
-    // argument side reads the `is_test_call` half alone too.
-    let test_call = if !is_test_call(call, printer) {
-        TestCall::No
-    } else if test_call_flat_gaps_clear(call, span, printer) {
+    // the print width — unless an argument carries a comment, which makes the call no test
+    // call at all, as in prettier. Asked ONCE, here, and re-read by the layout branch below:
+    // the flat CALLEE and the flat LAYOUT are two halves of one decision, and a second
+    // `test_call_flat_layout_applies` call is a second question that can answer differently.
+    let test_call = if test_call_flat_layout_applies(call, span, printer) {
         TestCall::Flat
     } else {
-        TestCall::Declined
+        TestCall::No
     };
     let test_call_flat = test_call == TestCall::Flat;
     let callee_expr = printer.view.expr(call.callee);
@@ -292,13 +288,10 @@ fn build_call_head(printer: &Printer<'_>, call: &ast::CallExpression, span: Span
 /// What a call's head decided about the test-call layout ([`CallHead::test_call`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TestCall {
-    /// The call is not a test call ([`is_test_call`]).
+    /// The call takes no test-call layout ([`test_call_flat_layout_applies`]).
     No,
     /// A test call taking the flat layout.
     Flat,
-    /// A test call whose argument gaps hold a comment the flat layout would drop
-    /// ([`test_call_flat_gaps_clear`]), so its arguments lay out like any other call's.
-    Declined,
 }
 
 /// The argument-list half of [`build_call_doc_with_wrapping`], `callee` being the head it
@@ -472,17 +465,11 @@ fn build_call_args_doc(
     // `arg_trailing_line_comment` above, and what keeps `build_call_args_with_blank_lines`'s
     // "no inter-arg comments here" invariant true.
     //
-    // ⚠️ A **test call has no `anyArgEmptyLine`**, and the predicate is `is_test_call` — the
-    // CALLEE — not `test_call_flat_layout_applies`, the layout that fired above. Prettier's
-    // `printCallExpression` takes its `isTestCall` branch unconditionally and joins the
-    // arguments itself, so `printCallArguments` (and with it `anyArgEmptyLine`) is never
-    // reached for one; tsv's flat layout additionally DECLINES when an argument gap holds a
-    // comment it has no emitter for (the sanctioned divergence pinned by
-    // `test_call_arg_comment_prettier_divergence`). Keying the blank on the layout would let
-    // a declined test call keep the blank, and that is not idempotent: pass 1 glues the
-    // own-line comment to its argument, which makes the flat layout apply on pass 2, which
-    // drops the blank again. Keying it on the callee gives both passes the same answer —
-    // prettier's — and `blanks:audit` caught exactly this as three NON-IDEMPOTENT shapes.
+    // ⚠️ A **test call has no `anyArgEmptyLine`**: prettier's `printCallExpression` takes its
+    // `isTestCall` branch unconditionally and joins the arguments itself, so
+    // `printCallArguments` (and with it `anyArgEmptyLine`) is never reached for one. A call
+    // whose argument carries a comment is no test call (`test_call_args_comment_free`), so it
+    // keeps the blank; the comment stays on the page on every pass, so both passes agree.
     let any_arg_empty_line = test_call == TestCall::No && any_arg_empty_line(arguments, printer);
 
     // A trailing BLOCK comment on the last argument — the block twin of the predicate above,

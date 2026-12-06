@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 950,
+	"end": 855,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,139 +12,133 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " a test call's flat one-line layout has no argument-gap comment emitter, so a",
+			"value": " a test call whose argument carries a comment is no test call (prettier's",
 			"start": 20,
-			"end": 99
+			"end": 95
 		},
 		{
 			"type": "Line",
-			"value": " comment in the leading or an inter-argument gap gives up that layout and the",
-			"start": 101,
+			"value": " `isTestCall`): its arguments lay out like any other call's, and a comment in the",
+			"start": 97,
 			"end": 180
 		},
 		{
 			"type": "Line",
-			"value": " call expands like any other — tsv keeps the comment on its own line where",
+			"value": " leading or an inter-argument gap keeps its own line",
 			"start": 182,
-			"end": 258
-		},
-		{
-			"type": "Line",
-			"value": " prettier relocates it onto the `(` (or the previous argument's) line",
-			"start": 260,
-			"end": 331
+			"end": 236
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 339,
-			"end": 343
+			"start": 244,
+			"end": 248
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 398,
-			"end": 402
+			"start": 303,
+			"end": 307
 		},
 		{
 			"type": "Line",
 			"value": " the block spelling behaves the same",
-			"start": 431,
-			"end": 469
+			"start": 336,
+			"end": 374
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 483,
-			"end": 490
+			"start": 388,
+			"end": 395
 		},
 		{
 			"type": "Line",
 			"value": " a directive alone on its line freezes the following argument here too",
-			"start": 529,
-			"end": 601
+			"start": 434,
+			"end": 506
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 611,
-			"end": 629
+			"start": 516,
+			"end": 534
 		},
 		{
 			"type": "Line",
-			"value": " a glued block comment is owned by its argument and rides inside its doc, so the",
-			"start": 670,
-			"end": 752
+			"value": " a glued block comment is attached to its argument as well, so the call breaks its",
+			"start": 575,
+			"end": 659
 		},
 		{
 			"type": "Line",
-			"value": " flat layout survives",
-			"start": 754,
-			"end": 777
+			"value": " arguments out",
+			"start": 661,
+			"end": 677
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 790,
-			"end": 797
+			"start": 695,
+			"end": 702
 		},
 		{
 			"type": "Line",
-			"value": " a trailing comment after the last argument is emitted by the flat layout itself",
-			"start": 820,
-			"end": 902
+			"value": " a comment past the whole call is no argument's, so the test call stays flat",
+			"start": 729,
+			"end": 807
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 935,
-			"end": 939
+			"start": 840,
+			"end": 844
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 949,
+		"end": 854,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 940,
+			"end": 845,
 			"body": [
 				{
 					"type": "ExpressionStatement",
-					"start": 333,
-					"end": 379,
+					"start": 238,
+					"end": 284,
 					"expression": {
 						"type": "CallExpression",
-						"start": 333,
-						"end": 378,
+						"start": 238,
+						"end": 283,
 						"callee": {
 							"type": "Identifier",
-							"start": 333,
-							"end": 335,
+							"start": 238,
+							"end": 240,
 							"name": "it"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 346,
-								"end": 352,
+								"start": 251,
+								"end": 257,
 								"value": "text",
 								"raw": "'text'",
 								"leadingComments": [
 									{
 										"type": "Line",
 										"value": " c",
-										"start": 339,
-										"end": 343
+										"start": 244,
+										"end": 248
 									}
 								]
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 356,
-								"end": 375,
+								"start": 261,
+								"end": 280,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -152,21 +146,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 362,
-									"end": 375,
+									"start": 267,
+									"end": 280,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 367,
-											"end": 371,
+											"start": 272,
+											"end": 276,
 											"expression": {
 												"type": "CallExpression",
-												"start": 367,
-												"end": 370,
+												"start": 272,
+												"end": 275,
 												"callee": {
 													"type": "Identifier",
-													"start": 367,
-													"end": 368,
+													"start": 272,
+													"end": 273,
 													"name": "a"
 												},
 												"arguments": [],
@@ -182,56 +176,50 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " a test call's flat one-line layout has no argument-gap comment emitter, so a",
+							"value": " a test call whose argument carries a comment is no test call (prettier's",
 							"start": 20,
-							"end": 99
+							"end": 95
 						},
 						{
 							"type": "Line",
-							"value": " comment in the leading or an inter-argument gap gives up that layout and the",
-							"start": 101,
+							"value": " `isTestCall`): its arguments lay out like any other call's, and a comment in the",
+							"start": 97,
 							"end": 180
 						},
 						{
 							"type": "Line",
-							"value": " call expands like any other — tsv keeps the comment on its own line where",
+							"value": " leading or an inter-argument gap keeps its own line",
 							"start": 182,
-							"end": 258
-						},
-						{
-							"type": "Line",
-							"value": " prettier relocates it onto the `(` (or the previous argument's) line",
-							"start": 260,
-							"end": 331
+							"end": 236
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 382,
-					"end": 428,
+					"start": 287,
+					"end": 333,
 					"expression": {
 						"type": "CallExpression",
-						"start": 382,
-						"end": 427,
+						"start": 287,
+						"end": 332,
 						"callee": {
 							"type": "Identifier",
-							"start": 382,
-							"end": 384,
+							"start": 287,
+							"end": 289,
 							"name": "it"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 388,
-								"end": 394,
+								"start": 293,
+								"end": 299,
 								"value": "text",
 								"raw": "'text'"
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 405,
-								"end": 424,
+								"start": 310,
+								"end": 329,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -239,21 +227,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 411,
-									"end": 424,
+									"start": 316,
+									"end": 329,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 416,
-											"end": 420,
+											"start": 321,
+											"end": 325,
 											"expression": {
 												"type": "CallExpression",
-												"start": 416,
-												"end": 419,
+												"start": 321,
+												"end": 324,
 												"callee": {
 													"type": "Identifier",
-													"start": 416,
-													"end": 417,
+													"start": 321,
+													"end": 322,
 													"name": "a"
 												},
 												"arguments": [],
@@ -266,8 +254,8 @@
 									{
 										"type": "Line",
 										"value": " c",
-										"start": 398,
-										"end": 402
+										"start": 303,
+										"end": 307
 									}
 								]
 							}
@@ -277,38 +265,38 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 471,
-					"end": 526,
+					"start": 376,
+					"end": 431,
 					"expression": {
 						"type": "CallExpression",
-						"start": 471,
-						"end": 525,
+						"start": 376,
+						"end": 430,
 						"callee": {
 							"type": "Identifier",
-							"start": 471,
-							"end": 479,
+							"start": 376,
+							"end": 384,
 							"name": "describe"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 493,
-								"end": 499,
+								"start": 398,
+								"end": 404,
 								"value": "text",
 								"raw": "'text'",
 								"leadingComments": [
 									{
 										"type": "Block",
 										"value": " c ",
-										"start": 483,
-										"end": 490
+										"start": 388,
+										"end": 395
 									}
 								]
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 503,
-								"end": 522,
+								"start": 408,
+								"end": 427,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -316,21 +304,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 509,
-									"end": 522,
+									"start": 414,
+									"end": 427,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 514,
-											"end": 518,
+											"start": 419,
+											"end": 423,
 											"expression": {
 												"type": "CallExpression",
-												"start": 514,
-												"end": 517,
+												"start": 419,
+												"end": 422,
 												"callee": {
 													"type": "Identifier",
-													"start": 514,
-													"end": 515,
+													"start": 419,
+													"end": 420,
 													"name": "a"
 												},
 												"arguments": [],
@@ -347,45 +335,45 @@
 						{
 							"type": "Line",
 							"value": " the block spelling behaves the same",
-							"start": 431,
-							"end": 469
+							"start": 336,
+							"end": 374
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 603,
-					"end": 667,
+					"start": 508,
+					"end": 572,
 					"expression": {
 						"type": "CallExpression",
-						"start": 603,
-						"end": 666,
+						"start": 508,
+						"end": 571,
 						"callee": {
 							"type": "Identifier",
-							"start": 603,
-							"end": 607,
+							"start": 508,
+							"end": 512,
 							"name": "test"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 632,
-								"end": 640,
+								"start": 537,
+								"end": 545,
 								"value": "te  xt",
 								"raw": "'te  xt'",
 								"leadingComments": [
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 611,
-										"end": 629
+										"start": 516,
+										"end": 534
 									}
 								]
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 644,
-								"end": 663,
+								"start": 549,
+								"end": 568,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -393,21 +381,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 650,
-									"end": 663,
+									"start": 555,
+									"end": 568,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 655,
-											"end": 659,
+											"start": 560,
+											"end": 564,
 											"expression": {
 												"type": "CallExpression",
-												"start": 655,
-												"end": 658,
+												"start": 560,
+												"end": 563,
 												"callee": {
 													"type": "Identifier",
-													"start": 655,
-													"end": 656,
+													"start": 560,
+													"end": 561,
 													"name": "a"
 												},
 												"arguments": [],
@@ -424,120 +412,37 @@
 						{
 							"type": "Line",
 							"value": " a directive alone on its line freezes the following argument here too",
-							"start": 529,
-							"end": 601
+							"start": 434,
+							"end": 506
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 779,
-					"end": 817,
+					"start": 679,
+					"end": 726,
 					"expression": {
 						"type": "CallExpression",
-						"start": 779,
-						"end": 816,
+						"start": 679,
+						"end": 725,
 						"callee": {
 							"type": "Identifier",
-							"start": 779,
-							"end": 781,
+							"start": 679,
+							"end": 681,
 							"name": "it"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 782,
-								"end": 788,
-								"value": "text",
-								"raw": "'text'",
-								"trailingComments": [
-									{
-										"type": "Block",
-										"value": " c ",
-										"start": 790,
-										"end": 797
-									}
-								]
-							},
-							{
-								"type": "ArrowFunctionExpression",
-								"start": 798,
-								"end": 815,
-								"id": null,
-								"expression": false,
-								"generator": false,
-								"async": false,
-								"params": [],
-								"body": {
-									"type": "BlockStatement",
-									"start": 804,
-									"end": 815,
-									"body": [
-										{
-											"type": "ExpressionStatement",
-											"start": 808,
-											"end": 812,
-											"expression": {
-												"type": "CallExpression",
-												"start": 808,
-												"end": 811,
-												"callee": {
-													"type": "Identifier",
-													"start": 808,
-													"end": 809,
-													"name": "a"
-												},
-												"arguments": [],
-												"optional": false
-											}
-										}
-									]
-								}
-							}
-						],
-						"optional": false
-					},
-					"leadingComments": [
-						{
-							"type": "Line",
-							"value": " a glued block comment is owned by its argument and rides inside its doc, so the",
-							"start": 670,
-							"end": 752
-						},
-						{
-							"type": "Line",
-							"value": " flat layout survives",
-							"start": 754,
-							"end": 777
-						}
-					]
-				},
-				{
-					"type": "ExpressionStatement",
-					"start": 904,
-					"end": 934,
-					"expression": {
-						"type": "CallExpression",
-						"start": 904,
-						"end": 933,
-						"callee": {
-							"type": "Identifier",
-							"start": 904,
-							"end": 906,
-							"name": "it"
-						},
-						"arguments": [
-							{
-								"type": "Literal",
-								"start": 907,
-								"end": 913,
+								"start": 685,
+								"end": 691,
 								"value": "text",
 								"raw": "'text'"
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 915,
-								"end": 932,
+								"start": 703,
+								"end": 722,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -545,21 +450,104 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 921,
-									"end": 932,
+									"start": 709,
+									"end": 722,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 925,
-											"end": 929,
+											"start": 714,
+											"end": 718,
 											"expression": {
 												"type": "CallExpression",
-												"start": 925,
-												"end": 928,
+												"start": 714,
+												"end": 717,
 												"callee": {
 													"type": "Identifier",
-													"start": 925,
-													"end": 926,
+													"start": 714,
+													"end": 715,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 695,
+										"end": 702
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a glued block comment is attached to its argument as well, so the call breaks its",
+							"start": 575,
+							"end": 659
+						},
+						{
+							"type": "Line",
+							"value": " arguments out",
+							"start": 661,
+							"end": 677
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 809,
+					"end": 839,
+					"expression": {
+						"type": "CallExpression",
+						"start": 809,
+						"end": 838,
+						"callee": {
+							"type": "Identifier",
+							"start": 809,
+							"end": 811,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 812,
+								"end": 818,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 820,
+								"end": 837,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 826,
+									"end": 837,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 830,
+											"end": 834,
+											"expression": {
+												"type": "CallExpression",
+												"start": 830,
+												"end": 833,
+												"callee": {
+													"type": "Identifier",
+													"start": 830,
+													"end": 831,
 													"name": "a"
 												},
 												"arguments": [],
@@ -575,17 +563,17 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " a trailing comment after the last argument is emitted by the flat layout itself",
-							"start": 820,
-							"end": 902
+							"value": " a comment past the whole call is no argument's, so the test call stays flat",
+							"start": 729,
+							"end": 807
 						}
 					],
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c",
-							"start": 935,
-							"end": 939
+							"start": 840,
+							"end": 844
 						}
 					]
 				}

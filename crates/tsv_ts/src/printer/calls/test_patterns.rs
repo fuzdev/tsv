@@ -4,7 +4,6 @@
 // Jest, Mocha, Jasmine, Playwright, Vitest patterns
 
 use super::super::Printer;
-use super::arg_comments::has_inter_argument_comments_slice;
 use super::call_paren_open;
 use crate::ast::AstView;
 use crate::ast::{self, IdentName};
@@ -139,83 +138,52 @@ fn get_member_chain_parts<'a>(
     }
 }
 
-/// Whether the test-call FLAT layout applies to `call` — [`is_test_call`] plus the one
-/// thing that layout cannot do: print a comment sitting in an argument gap
-/// ([`test_call_flat_gaps_clear`]).
+/// Whether the test-call FLAT layout applies to `call` — [`is_test_call`] plus the half of
+/// prettier's `isTestCall` that reads comments ([`test_call_args_comment_free`]).
 ///
 /// Both routing sites decide the flat layout this way (`calls/mod.rs`'s chain-bypass, and
 /// `build_call_doc_with_wrapping`, which asks ONCE at its head and reads the answer twice —
 /// once to build the break-free callee, once to pick the layout), so they cannot disagree
-/// about which calls take the flat form. The head spells it out as its two halves because it
-/// needs the [`is_test_call`] half on its own as well.
+/// about which calls take the flat form.
 pub(super) fn test_call_flat_layout_applies(
     call: &ast::CallExpression,
     span: Span,
     printer: &Printer<'_>,
 ) -> bool {
-    is_test_call(call, printer) && test_call_flat_gaps_clear(call, span, printer)
+    is_test_call(call, printer) && test_call_args_comment_free(call, span, printer)
 }
 
-/// Whether no argument gap of a test call holds a comment the flat layout would drop — the
-/// half of [`test_call_flat_layout_applies`] past [`is_test_call`].
+/// Whether no argument of a test call carries a comment — the half of
+/// [`test_call_flat_layout_applies`] past [`is_test_call`].
 ///
-/// The flat layout joins the argument docs with `", "` and appends a trailing-comment
-/// suffix after the last argument; it never opens the `(`→first-argument gap or any
-/// inter-argument gap, so a comment there is DROPPED outright (the hazard-4 shape in
-/// docs/comments.md — an alternate-layout builder that emits only its children's docs).
-/// A layout that cannot print a comment must not be chosen for a call that has one, so
-/// such a call falls through and expands like any other.
+/// Prettier's `isTestCall` (`utilities/test-libraries.js`) refuses a call any of whose
+/// arguments has a comment attached (`args.some((node) => hasComment(node))`), so such a call
+/// lays out like any other — its arguments expand, and an author's blank line between them
+/// is kept (`anyArgEmptyLine`). A comment attaches to an argument from the argument's gaps:
+/// the `(`→first-argument gap, an inter-argument gap, and the last-argument→`)` gap. A
+/// comment inside an argument's own body (the callback's block) attaches to a node inside it
+/// and leaves the layout alone.
 ///
-/// **To-emit axis**, deliberately: a GLUED block comment is owned by the argument it
-/// precedes and rides inside that argument's own doc, so the flat layout does print it
-/// — and keeping the flat layout there matches prettier. The question here is exactly
-/// "would a comment be dropped?", which is the to-emit axis's question. A comment
-/// trailing the whole call is likewise fine — the layout emits that itself. See
-/// conformance_prettier_ts_comments.md §Comment relocation.
-pub(super) fn test_call_flat_gaps_clear(
+/// **On-page axis**: a glued block comment the argument owns is attached to it all the same,
+/// so it counts. See docs/comments.md for the axes.
+pub(super) fn test_call_args_comment_free(
     call: &ast::CallExpression,
     span: Span,
     printer: &Printer<'_>,
 ) -> bool {
-    let paren_open = call_paren_open(printer, call, span);
-    // Zero-comment fast gate: ONE binary search over `[paren_open, last argument's start)`,
-    // which strictly contains every gap the check below looks at — the `(`→first-argument
-    // gap and each inter-argument gap all end at or before the last argument. So with no
-    // comment in it they are provably all empty.
-    //
-    // The window deliberately stops at the LAST argument rather than at the call's end: the
-    // last argument of a test call is its callback body, which is where a test file's
-    // comments overwhelmingly live, so a gate spanning it fires on nearly every call and
-    // gates nothing. Canonical reference: `build_params_doc_with_comments`.
-    let Some(last_start) = printer
-        .view
-        .expr_list(call.arguments)
-        .last()
-        .map(|a| printer.view.expr(*a).span().start)
-    else {
+    let arguments = printer.view.expr_list(call.arguments);
+    let (Some(first), Some(last)) = (arguments.first(), arguments.last()) else {
         return true;
     };
-    !(printer.has_comments_to_emit_between(paren_open, last_start)
-        && test_call_gaps_have_comments(call, printer, paren_open))
-}
-
-/// Whether any argument gap of `call` holds a comment this call would have to emit —
-/// the `(`→first-argument gap or an inter-argument gap. Only the gaps, never an
-/// argument's interior: a comment inside an argument is printed by that argument's own
-/// doc.
-fn test_call_gaps_have_comments(
-    call: &ast::CallExpression,
-    printer: &Printer<'_>,
-    paren_open: u32,
-) -> bool {
-    printer
-        .view
-        .expr_list(call.arguments)
-        .first()
-        .is_some_and(|first| {
-            printer.has_comments_to_emit_between(paren_open, printer.view.expr(*first).span().start)
+    let paren_open = call_paren_open(printer, call, span);
+    !(printer.has_comments_on_page_between(paren_open, printer.view.expr(*first).span().start)
+        || arguments.windows(2).any(|pair| {
+            printer.has_comments_on_page_between(
+                printer.view.expr(pair[0]).span().end,
+                printer.view.expr(pair[1]).span().start,
+            )
         })
-        || has_inter_argument_comments_slice(printer.view.expr_list(call.arguments), printer)
+        || printer.has_comments_on_page_between(printer.view.expr(*last).span().end, span.end))
 }
 
 /// Check if a call expression is a test function call that should stay on one line
