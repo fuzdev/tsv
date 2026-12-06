@@ -1,0 +1,495 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 600,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment dangling on the callback or the deps array is a comment on that argument",
+			"start": 20,
+			"end": 105
+		},
+		{
+			"type": "Line",
+			"value": " (prettier's `hasComment`), so the hook layout declines and every argument breaks out —",
+			"start": 107,
+			"end": 196
+		},
+		{
+			"type": "Line",
+			"value": " as it does for a comment leading the callback",
+			"start": 198,
+			"end": 246
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 262,
+			"end": 269
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 316,
+			"end": 323
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 390,
+			"end": 397
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 417,
+			"end": 424
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a comment on an element of the deps array is the element's, not the array's",
+			"start": 458,
+			"end": 545
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 577,
+			"end": 584
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 599,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 590,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 248,
+					"end": 298,
+					"expression": {
+						"type": "CallExpression",
+						"start": 248,
+						"end": 297,
+						"callee": {
+							"type": "Identifier",
+							"start": 248,
+							"end": 257,
+							"name": "useEffect"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 261,
+								"end": 287,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 274,
+									"end": 287,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 279,
+											"end": 283,
+											"expression": {
+												"type": "CallExpression",
+												"start": 279,
+												"end": 282,
+												"callee": {
+													"type": "Identifier",
+													"start": 279,
+													"end": 280,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 262,
+											"end": 269
+										}
+									]
+								}
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 291,
+								"end": 294,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 292,
+										"end": 293,
+										"name": "x"
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment dangling on the callback or the deps array is a comment on that argument",
+							"start": 20,
+							"end": 105
+						},
+						{
+							"type": "Line",
+							"value": " (prettier's `hasComment`), so the hook layout declines and every argument breaks out —",
+							"start": 107,
+							"end": 196
+						},
+						{
+							"type": "Line",
+							"value": " as it does for a comment leading the callback",
+							"start": 198,
+							"end": 246
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 300,
+					"end": 351,
+					"expression": {
+						"type": "CallExpression",
+						"start": 300,
+						"end": 350,
+						"callee": {
+							"type": "Identifier",
+							"start": 300,
+							"end": 309,
+							"name": "useEffect"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 313,
+								"end": 340,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 327,
+									"end": 340,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 332,
+											"end": 336,
+											"expression": {
+												"type": "CallExpression",
+												"start": 332,
+												"end": 335,
+												"callee": {
+													"type": "Identifier",
+													"start": 332,
+													"end": 333,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 316,
+											"end": 323
+										}
+									]
+								}
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 344,
+								"end": 347,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 345,
+										"end": 346,
+										"name": "x"
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 353,
+					"end": 402,
+					"expression": {
+						"type": "CallExpression",
+						"start": 353,
+						"end": 401,
+						"callee": {
+							"type": "Identifier",
+							"start": 353,
+							"end": 362,
+							"name": "useEffect"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 366,
+								"end": 385,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 372,
+									"end": 385,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 377,
+											"end": 381,
+											"expression": {
+												"type": "CallExpression",
+												"start": 377,
+												"end": 380,
+												"callee": {
+													"type": "Identifier",
+													"start": 377,
+													"end": 378,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 389,
+								"end": 398,
+								"elements": []
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 404,
+					"end": 455,
+					"expression": {
+						"type": "CallExpression",
+						"start": 404,
+						"end": 454,
+						"callee": {
+							"type": "Identifier",
+							"start": 404,
+							"end": 413,
+							"name": "useEffect"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 425,
+								"end": 444,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 431,
+									"end": 444,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 436,
+											"end": 440,
+											"expression": {
+												"type": "CallExpression",
+												"start": 436,
+												"end": 439,
+												"callee": {
+													"type": "Identifier",
+													"start": 436,
+													"end": 437,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 417,
+										"end": 424
+									}
+								]
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 448,
+								"end": 451,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 449,
+										"end": 450,
+										"name": "x"
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 390,
+							"end": 397
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 547,
+					"end": 589,
+					"expression": {
+						"type": "CallExpression",
+						"start": 547,
+						"end": 588,
+						"callee": {
+							"type": "Identifier",
+							"start": 547,
+							"end": 556,
+							"name": "useEffect"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 557,
+								"end": 574,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 563,
+									"end": 574,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 567,
+											"end": 571,
+											"expression": {
+												"type": "CallExpression",
+												"start": 567,
+												"end": 570,
+												"callee": {
+													"type": "Identifier",
+													"start": 567,
+													"end": 568,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 576,
+								"end": 587,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 585,
+										"end": 586,
+										"name": "x",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 577,
+												"end": 584
+											}
+										]
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a comment on an element of the deps array is the element's, not the array's",
+							"start": 458,
+							"end": 545
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

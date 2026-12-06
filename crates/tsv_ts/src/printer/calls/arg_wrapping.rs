@@ -808,7 +808,10 @@ pub(super) fn build_args_split_last(
 /// yes: almost every call declines, and a built opener would sit unrendered in the arena.
 ///
 /// `has_comments` is the caller's whole-argument-window gate, so a comment-free call never
-/// pays the per-gap scan.
+/// pays the per-gap scan. Prettier's `hasComment` also reads a comment DANGLING on an
+/// argument — in the callback's empty parameter list or behind it
+/// ([`Printer::arrow_holds_dangling_comment`]), or alone in an empty deps array — which no
+/// gap between the arguments holds ([`argument_holds_dangling_comment`]).
 ///
 /// `import(…)` cannot use this — its AST carries `source` + `options` rather than a slice —
 /// and asks [`super::arg_predicates::is_hook_callback_with_deps`] with its own two
@@ -821,8 +824,29 @@ pub(super) fn takes_hook_deps_layout(
     has_comments: bool,
 ) -> bool {
     is_react_hook_call_with_deps_array(printer.view, args, || {
-        has_comments && any_arg_gap_has_comment_on_page(args, printer, paren_open, call_end)
+        has_comments
+            && (any_arg_gap_has_comment_on_page(args, printer, paren_open, call_end)
+                || args
+                    .iter()
+                    .any(|&arg| argument_holds_dangling_comment(printer, printer.view.expr(arg))))
     })
+}
+
+/// Whether `arg` holds a comment prettier attaches to it as a DANGLING comment, read **on
+/// page**: an arrow's in its empty parameter list or between its signature and `=>`
+/// ([`Printer::arrow_holds_dangling_comment`]), an empty array's between its brackets. A
+/// comment beside an element is the element's, not the array's.
+fn argument_holds_dangling_comment(printer: &Printer<'_>, arg: &ast::Expression) -> bool {
+    match arg.kind {
+        ast::ExpressionKind::ArrowFunctionExpression(arrow) => {
+            printer.arrow_holds_dangling_comment(printer.view.arrow_fn(arrow))
+        }
+        ast::ExpressionKind::ArrayExpression(array) => {
+            array.elements.is_empty()
+                && printer.has_comments_on_page_between(arg.span.start, arg.span.end)
+        }
+        _ => false,
+    }
 }
 
 /// The layout [`takes_hook_deps_layout`] answers for: every argument on the callee's line,

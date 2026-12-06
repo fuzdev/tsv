@@ -492,12 +492,13 @@ pub(super) fn is_block_function(view: AstView<'_>, expr: &Expression) -> bool {
 /// the deps array is collapsed rather than preserved here.
 ///
 /// The `!args.some(hasComment)` conjunct asks about comments **attached to an argument**,
-/// not comments anywhere inside one: a comment in the callback's body or between the deps
-/// array's own brackets leaves the layout alone, while one leading or trailing an argument
-/// refuses it. The caller supplies that answer through `arg_gap_has_comment`, which it asks
-/// of the gaps around the arguments — `(`→first, each inter-argument gap, last→`)` — on the
-/// ON-PAGE axis, since an owned annotation glued to an argument is a comment prettier's
-/// `hasComment` sees.
+/// not comments anywhere inside one: a comment in the callback's body or beside a deps
+/// element leaves the layout alone, while one leading or trailing an argument, or dangling on
+/// it (the callback's empty parameter list, an empty deps array), refuses it. The caller
+/// supplies that answer through `arg_gap_has_comment`, which it asks of the gaps around the
+/// arguments — `(`→first, each inter-argument gap, last→`)` — and of the dangling positions,
+/// on the ON-PAGE axis, since an owned annotation glued to an argument is a comment
+/// prettier's `hasComment` sees.
 pub(super) fn is_react_hook_call_with_deps_array<F>(
     view: AstView<'_>,
     args: &[ExprId],
