@@ -101,34 +101,51 @@ pub(crate) struct ValueScope {
 }
 
 /// What a value's surroundings contribute to its separator rule: its [`ValueScope`] plus
-/// the one bit the value recursion itself accumulates.
+/// what the value recursion sets at each function and group it enters.
 #[derive(Clone, Copy)]
 pub(crate) struct ValueCtx {
     /// Fixed before the value is reached.
     pub(crate) scope: ValueScope,
-    /// Some enclosing function is `calc()` — prettier's
-    /// `insideValueFunctionNode(path, "calc")`. Its `+` / `-` gaps print as authored,
-    /// because css-values-4 makes that gap the difference between a valid expression and
-    /// an invalid one, so a formatter must not invent or remove one. ⚠️ `calc()` only:
-    /// `min()` / `max()` / `clamp()` take the ordinary rule, as they do in prettier.
-    pub(crate) in_calc: bool,
-    /// The **nearest** enclosing function is `type()` — prettier's
-    /// `insideValueFunctionNode(path, "type")`, whose `findAncestor` stops at the closest
-    /// `value-func` before comparing its name. Its `<syntax>` argument's `+` multiplier
-    /// stays glued where the author glued it: css-values-5 forbids whitespace before a
-    /// `<syntax-multiplier>`, so a space there makes the `<syntax>` invalid. ⚠️ Not sticky
-    /// like [`Self::in_calc`]: a named function nested inside `type()` clears it, a nameless
-    /// group (no `value-func` of its own) keeps it.
-    pub(crate) in_type: bool,
-    /// The **immediately** enclosing function is one of prettier's colour adjusters
-    /// (`isColorAdjusterFuncNode`), which takes a head sign's rule out inside a group of
-    /// its own. ⚠️ Unlike [`Self::in_calc`] this is a PARENT test, not an ancestor
-    /// walk: prettier reads `path.grandparent` — the function whose paren group holds this
-    /// very comma group — so a nameless group nested inside an adjuster clears it.
-    pub(crate) in_color_adjuster: bool,
+    /// The nearest enclosing function, where its name changes the gap rule.
+    pub(crate) nearest: NearestFunction,
+    /// The members are a math expression: the nearest enclosing named function is a math
+    /// function ([`is_math_function`]), or an arbitrary substitution function
+    /// ([`is_substitution_function`]) or a nameless group inside one. Its `+` / `-` gaps
+    /// print as authored, because css-values-4 requires whitespace on both sides of those
+    /// two in every `<calc-sum>`, so the gap is the difference between a valid declaration
+    /// and an invalid one and a formatter must not invent or remove one. ⚠️ Wider than
+    /// prettier, which keeps the gap only under the nearest `calc()`
+    /// (`css/values/functions/math_function_sum_gap_prettier_divergence`).
+    pub(crate) in_math: bool,
     /// Which list the members are, where that changes their gap rule. Cleared to
     /// [`MemberList::Plain`] at every function and group.
     pub(crate) members: MemberList,
+}
+
+/// The nearest enclosing function, as the gap rule reads it ([`ValueCtx::nearest`]) — one
+/// axis, since a function has one name. Each is prettier's `insideValueFunctionNode` or
+/// its colour-adjuster cousin, whose answers rest on the closest `value-func` alone.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NearestFunction {
+    /// None, or one whose name the gap rule does not read.
+    Other,
+    /// `calc()` — prettier's `insideValueFunctionNode(path, "calc")`, whose `findAncestor`
+    /// stops at the closest `value-func`. It takes prettier's "Formatting `/`, `+`, `-`
+    /// sign" arm out, so a glued `/` is spaced. A named function nested inside `calc()`
+    /// clears it, a nameless group (no `value-func` of its own) keeps it. The `+` / `-`
+    /// gap is [`ValueCtx::in_math`]'s.
+    Calc,
+    /// `type()` — prettier's `insideValueFunctionNode(path, "type")`. Its `<syntax>`
+    /// argument's `+` multiplier stays glued where the author glued it: css-values-5
+    /// forbids whitespace before a `<syntax-multiplier>`, so a space there makes the
+    /// `<syntax>` invalid. Cleared and kept like [`Self::Calc`].
+    Type,
+    /// One of prettier's colour adjusters (`isColorAdjusterFuncNode`), which takes a head
+    /// sign's rule out inside a group of its own. ⚠️ Unlike [`Self::Calc`] this is a
+    /// PARENT test: prettier reads `path.grandparent` — the function whose paren group
+    /// holds this very comma group — so a nameless group nested inside an adjuster
+    /// clears it.
+    ColorAdjuster,
 }
 
 /// Which list a value's members are, as their gap rule reads it ([`ValueCtx::members`]) —
@@ -147,14 +164,13 @@ pub(crate) enum MemberList {
 }
 
 impl ValueCtx {
-    /// The context a function's arguments inherit: `calc()` is sticky once entered, where
-    /// the `type()` and adjuster bits belong to this function alone and are rewritten at every
-    /// level, and the member-list role to the list's own members.
-    fn within_function(self, is_calc: bool, is_type: bool, is_color_adjuster: bool) -> Self {
+    /// The context a function's arguments inherit: the function bits are rewritten at
+    /// each level by the caller, which decides what a nameless group keeps, and the
+    /// member-list role belongs to the list's own members.
+    fn within_function(self, nearest: NearestFunction, in_math: bool) -> Self {
         Self {
-            in_calc: self.in_calc || is_calc,
-            in_type: is_type,
-            in_color_adjuster: is_color_adjuster,
+            nearest,
+            in_math,
             members: MemberList::Plain,
             ..self
         }
@@ -202,6 +218,57 @@ ascii_keyword_set! {
     "hsla",
     "hwb",
     "hwba",
+}
+
+/// css-values-4's math functions (§Mathematical Expressions, `calc()` aside — the caller
+/// asks it by name) and css-values-5's (`progress()`, `random()`, `calc-mix()`,
+/// `calc-interpolate()`): every one takes `<calc-sum>` arguments, where a `+` / `-` needs
+/// whitespace on both sides.
+const MATH_FUNCTIONS: &[&str] = &[
+    "min",
+    "max",
+    "clamp",
+    "round",
+    "mod",
+    "rem",
+    "sin",
+    "cos",
+    "tan",
+    "asin",
+    "acos",
+    "atan",
+    "atan2",
+    "pow",
+    "sqrt",
+    "hypot",
+    "log",
+    "exp",
+    "abs",
+    "sign",
+    "progress",
+    "random",
+    "calc-mix",
+    "calc-interpolate",
+];
+
+/// Is `name` a math function's ([`ValueCtx::in_math`])? Asked of the name verbatim,
+/// ASCII-case-insensitively.
+fn is_math_function(name: &str) -> bool {
+    MATH_FUNCTIONS
+        .iter()
+        .any(|kw| name.eq_ignore_ascii_case(kw))
+}
+
+/// Is `name` an arbitrary substitution function's — `var()` (css-variables), `env()`
+/// (css-env), `attr()` / `if()` / `inherit()` / `random-item()` (css-values-5), or a
+/// `--dashed()` custom function (css-mixins)? Its arguments are substituted into the
+/// value around it before that value is parsed, so inside a math function its fallback
+/// is math too ([`ValueCtx::in_math`]).
+fn is_substitution_function(name: &str) -> bool {
+    name.starts_with("--")
+        || ["var", "env", "attr", "if", "inherit", "random-item"]
+            .iter()
+            .any(|kw| name.eq_ignore_ascii_case(kw))
 }
 
 /// Is this member one of prettier's `value-word`s — the kind that makes an adjacent
@@ -438,13 +505,12 @@ impl<'a> Printer<'a> {
     }
 
     /// The value context the printer's own state supplies: the two declaration-scoped
-    /// bits, with `in_calc` left for the recursion to set where it enters one.
+    /// bits, with the function bits left for the recursion to set where it enters one.
     pub(super) fn value_ctx(&self) -> ValueCtx {
         ValueCtx {
             scope: self.value_scope,
-            in_calc: false,
-            in_type: false,
-            in_color_adjuster: false,
+            nearest: NearestFunction::Other,
+            in_math: false,
             members: MemberList::Plain,
         }
     }
@@ -670,21 +736,35 @@ impl<'a> Printer<'a> {
         ctx: ValueCtx,
     ) -> DocId {
         let d = self.d();
-        // `calc()` is sticky down the whole subtree, which is prettier's
-        // `insideValueFunctionNode(path, "calc")` — an ancestor walk, not a parent test.
-        // `type()` is the NEAREST `value-func` alone — prettier's `findAncestor` stops at the
-        // closest one — so a named function rewrites the bit, while a nameless group (a
-        // `value-paren_group`, no `value-func` of its own) keeps its parent's.
-        let is_type = if name_span.text(self.source).is_empty() {
-            ctx.in_type
+        // `calc()` and `type()` are each the NEAREST `value-func` alone — prettier's
+        // `insideValueFunctionNode` `findAncestor`s the closest one — so a named function
+        // rewrites the bit, while a nameless group (a `value-paren_group`, no `value-func`
+        // of its own) keeps its parent's; a colour adjuster is the PARENT alone, so a
+        // nameless group clears it. Math context is nearest too, but an arbitrary
+        // substitution function keeps it as a nameless group does: its fallback is
+        // substituted into the math around it before that math is parsed.
+        let name = name_span.text(self.source);
+        let ctx = if name.is_empty() {
+            let nearest = match ctx.nearest {
+                NearestFunction::ColorAdjuster => NearestFunction::Other,
+                kept => kept,
+            };
+            ctx.within_function(nearest, ctx.in_math)
         } else {
-            self.function_name_is(name_span, "type")
+            let nearest = if self.function_name_is(name_span, "calc") {
+                NearestFunction::Calc
+            } else if self.function_name_is(name_span, "type") {
+                NearestFunction::Type
+            } else if is_color_adjuster_function(name) {
+                NearestFunction::ColorAdjuster
+            } else {
+                NearestFunction::Other
+            };
+            let in_math = nearest == NearestFunction::Calc
+                || is_math_function(name)
+                || (ctx.in_math && is_substitution_function(name));
+            ctx.within_function(nearest, in_math)
         };
-        let ctx = ctx.within_function(
-            self.function_name_is(name_span, "calc"),
-            is_type,
-            is_color_adjuster_function(name_span.text(self.source)),
-        );
         // `url` is opaque whether or not its content was parsed, so it answers first and
         // in one place — the prelude path leaves `@import url(a.css)` unparsed (empty
         // args) while a declaration value parses them, and both want the same verbatim
@@ -1201,9 +1281,11 @@ impl<'a> Printer<'a> {
         // "Prevent the addition of a space inside type() declarations that include an +
         // operator": a `+` the author glued to the member before it, anywhere inside a
         // `type()`, is a `<syntax-multiplier>` (`type(<length>+)`), which css-values-5
-        // allows no whitespace before ([`ValueCtx::in_type`]). `#`, the other multiplier,
+        // allows no whitespace before ([`NearestFunction::Type`]). `#`, the other multiplier,
         // never reaches a gap: it lexes into the word before it.
-        if ctx.in_type && next_op == Some(ValueOperator::Addition) && authored_glued(current, next)
+        if ctx.nearest == NearestFunction::Type
+            && next_op == Some(ValueOperator::Addition)
+            && authored_glued(current, next)
         {
             return true;
         }
@@ -1232,8 +1314,21 @@ impl<'a> Printer<'a> {
             return true;
         }
 
+        // "Print spaces before and after addition and subtraction math operators as is in
+        // `calc` function": a `+` / `-` gap in a math expression prints as authored
+        // ([`ValueCtx::in_math`]). Read ahead of the sign arm below, which would otherwise
+        // glue a spaced head sign (`min(- 1px)`) into a valid `-1px`. ⚠️ Prettier asks it of
+        // the nearest `calc()` alone; tsv of every math function
+        // (`css/values/functions/math_function_sum_gap_prettier_divergence`).
+        if ctx.in_math
+            && (current_op.is_some_and(ValueOperator::is_sum)
+                || next_op.is_some_and(ValueOperator::is_sum))
+        {
+            return authored_glued(current, next);
+        }
+
         // "Formatting `/`, `+`, `-` sign". A `*` on either side takes the rule out, and so
-        // does `calc()`, whose own arm follows.
+        // does `calc()`, the nearest function only ([`NearestFunction::Calc`]).
         //
         // So does prettier's `isColorAdjusterNode`, the conjunct the arm opens on: a head
         // `+` / `-` the author SPACED from a number or a hex, inside one of the colour
@@ -1247,7 +1342,7 @@ impl<'a> Printer<'a> {
         // member list already is — and `!hasEmptyRawBefore` leaves an authored glue
         // glued. At a NUMBER the arm below reaches the same answer by a different road
         // (the merge refusal), so only a hex ever showed the absence.
-        let is_color_adjuster_node = ctx.in_color_adjuster
+        let is_color_adjuster_node = ctx.nearest == NearestFunction::ColorAdjuster
             && previous.is_none()
             && matches!(
                 current_op,
@@ -1273,22 +1368,11 @@ impl<'a> Printer<'a> {
         // …unless the glue would MERGE the pair into one token (`introduces_merge` above)
         // — the one place tsv does not follow the arm.
         if !beside_multiplication
-            && !ctx.in_calc
+            && ctx.nearest != NearestFunction::Calc
             && !is_color_adjuster_node
             && sign_keeps_its_gap
             && glued
             && !introduces_merge
-        {
-            return true;
-        }
-
-        // Inside `calc()` a `+` / `-` gap prints exactly as authored: css-values-4
-        // requires whitespace on both sides of those two, so the gap is the difference
-        // between a valid expression and an invalid one and is not a formatter's to move.
-        if ctx.in_calc
-            && (current_op.is_some_and(ValueOperator::is_sum)
-                || next_op.is_some_and(ValueOperator::is_sum))
-            && authored_glued(current, next)
         {
             return true;
         }
@@ -1351,8 +1435,9 @@ mod tests {
     /// by a word, an operator and a one-byte word — each operand kind, each operator, the
     /// three one-byte words the arms key on, and a one-byte identifier that is none of
     /// them — glued and spaced, through every scope the rule reads (a plain value, `font`,
-    /// a custom property, `calc()`, a colour adjuster, a nameless group, Tailwind's
-    /// `@utility`), so the assertion sees each arm with a plain operand on either side.
+    /// a custom property, `calc()`, another math function, a substitution fallback inside
+    /// `calc()`, a colour adjuster, a nameless group, Tailwind's `@utility`), so the
+    /// assertion sees each arm with a plain operand on either side.
     ///
     /// The grading is the debug assertion, so this test proves nothing in a build without
     /// debug assertions; the fixtures hold the gate's own answer.
@@ -1362,11 +1447,13 @@ mod tests {
             "ab", "a", "1.5", "12px", "#fff", "'s'", "f(a)", "(a)", "/", "*", "+", "-", ":", "@",
             "{", "}",
         ];
-        let scopes: [fn(&str) -> String; 7] = [
+        let scopes: [fn(&str) -> String; 9] = [
             |v| format!("a{{x:{v}}}"),
             |v| format!("a{{font:{v}}}"),
             |v| format!("a{{--x:{v}}}"),
             |v| format!("a{{x:calc({v})}}"),
+            |v| format!("a{{x:min({v})}}"),
+            |v| format!("a{{x:calc(var(--y,{v}))}}"),
             |v| format!("a{{x:color-mod({v})}}"),
             |v| format!("a{{x:({v})}}"),
             |v| format!("@utility u{{x:--value({v})}}"),

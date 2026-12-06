@@ -1,0 +1,160 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 13,
+		"end": 515,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 67,
+					"end": 70,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 67,
+							"end": 70,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 67,
+											"end": 70
+										}
+									],
+									"start": 67,
+									"end": 70
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 71,
+					"end": 506,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 75,
+							"end": 91,
+							"property": "width",
+							"value": "calc(a+b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 189,
+							"end": 213,
+							"property": "height",
+							"value": "calc(foo(a + b))"
+						},
+						{
+							"type": "Declaration",
+							"start": 217,
+							"end": 251,
+							"property": "margin",
+							"value": "calc(foo(bar(a + b, c/d)))"
+						},
+						{
+							"type": "Declaration",
+							"start": 255,
+							"end": 280,
+							"property": "padding",
+							"value": "calc(foo(1px/2))"
+						},
+						{
+							"type": "Declaration",
+							"start": 361,
+							"end": 378,
+							"property": "inset",
+							"value": "min(1px/2)"
+						},
+						{
+							"type": "Declaration",
+							"start": 382,
+							"end": 408,
+							"property": "top",
+							"value": "calc(var(--x, 1px/2))"
+						},
+						{
+							"type": "Declaration",
+							"start": 486,
+							"end": 502,
+							"property": "gap",
+							"value": "calc((a+b))"
+						}
+					]
+				},
+				"start": 67,
+				"end": 506
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " calc() prints a + / - gap as authored ",
+				"start": 22,
+				"end": 65
+			},
+			{
+				"type": "CSSComment",
+				"value": " only the nearest function counts: a function nested in calc() takes the ordinary rule ",
+				"start": 95,
+				"end": 186
+			},
+			{
+				"type": "CSSComment",
+				"value": " `/` takes calc()'s rule from the nearest function alone, math or not ",
+				"start": 284,
+				"end": 358
+			},
+			{
+				"type": "CSSComment",
+				"value": " a nameless group is no function of its own, so calc() still holds ",
+				"start": 412,
+				"end": 483
+			}
+		],
+		"content": {
+			"start": 20,
+			"end": 507,
+			"styles": "\n\t/* calc() prints a + / - gap as authored */\n\tdiv {\n\t\twidth: calc(a+b);\n\t\t/* only the nearest function counts: a function nested in calc() takes the ordinary rule */\n\t\theight: calc(foo(a + b));\n\t\tmargin: calc(foo(bar(a + b, c/d)));\n\t\tpadding: calc(foo(1px/2));\n\t\t/* `/` takes calc()'s rule from the nearest function alone, math or not */\n\t\tinset: min(1px/2);\n\t\ttop: calc(var(--x, 1px/2));\n\t\t/* a nameless group is no function of its own, so calc() still holds */\n\t\tgap: calc((a+b));\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 516,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "RegularElement",
+				"start": 0,
+				"end": 11,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 11,
+				"end": 13,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

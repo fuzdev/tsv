@@ -1,0 +1,155 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 13,
+		"end": 459,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 115,
+					"end": 118,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 115,
+							"end": 118,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 115,
+											"end": 118
+										}
+									],
+									"start": 115,
+									"end": 118
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 119,
+					"end": 450,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 123,
+							"end": 146,
+							"property": "width",
+							"value": "min(1px+pi, 2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 150,
+							"end": 170,
+							"property": "height",
+							"value": "max(1px +pi)"
+						},
+						{
+							"type": "Declaration",
+							"start": 174,
+							"end": 204,
+							"property": "inset",
+							"value": "clamp(1px, 2vw+pi, 4px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 208,
+							"end": 234,
+							"property": "margin",
+							"value": "round(up, 1px+ pi)"
+						},
+						{
+							"type": "Declaration",
+							"start": 238,
+							"end": 262,
+							"property": "padding",
+							"value": "calc(min(e+pi))"
+						},
+						{
+							"type": "Declaration",
+							"start": 348,
+							"end": 373,
+							"property": "gap",
+							"value": "calc(var(--x, pi+e))"
+						},
+						{
+							"type": "Declaration",
+							"start": 377,
+							"end": 419,
+							"property": "top",
+							"value": "min(env(safe-area-inset-top, 1px+pi))"
+						},
+						{
+							"type": "Declaration",
+							"start": 423,
+							"end": 446,
+							"property": "left",
+							"value": "calc(--f(1px+pi))"
+						}
+					]
+				},
+				"start": 115,
+				"end": 450
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " every math function requires whitespace around + and -, so the gap prints as authored ",
+				"start": 22,
+				"end": 113
+			},
+			{
+				"type": "CSSComment",
+				"value": " a substitution function's fallback is substituted into the math around it ",
+				"start": 266,
+				"end": 345
+			}
+		],
+		"content": {
+			"start": 20,
+			"end": 451,
+			"styles": "\n\t/* every math function requires whitespace around + and -, so the gap prints as authored */\n\tdiv {\n\t\twidth: min(1px+pi, 2px);\n\t\theight: max(1px +pi);\n\t\tinset: clamp(1px, 2vw+pi, 4px);\n\t\tmargin: round(up, 1px+ pi);\n\t\tpadding: calc(min(e+pi));\n\t\t/* a substitution function's fallback is substituted into the math around it */\n\t\tgap: calc(var(--x, pi+e));\n\t\ttop: min(env(safe-area-inset-top, 1px+pi));\n\t\tleft: calc(--f(1px+pi));\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 460,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "RegularElement",
+				"start": 0,
+				"end": 11,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 11,
+				"end": 13,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}
