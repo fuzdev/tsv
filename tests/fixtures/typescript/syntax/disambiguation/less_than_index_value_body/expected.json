@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 697,
+	"end": 707,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -37,29 +37,29 @@
 		{
 			"type": "Line",
 			"value": " The same body in a later member, and behind one.",
-			"start": 479,
-			"end": 530
+			"start": 489,
+			"end": 540
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 696,
+		"end": 706,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 687,
+			"end": 697,
 			"body": [
 				{
 					"type": "VariableDeclaration",
 					"start": 321,
-					"end": 349,
+					"end": 351,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
 							"start": 327,
-							"end": 348,
+							"end": 350,
 							"id": {
 								"type": "Identifier",
 								"start": 327,
@@ -69,43 +69,43 @@
 							"init": {
 								"type": "BinaryExpression",
 								"start": 332,
-								"end": 348,
+								"end": 350,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 332,
-									"end": 344,
+									"start": 333,
+									"end": 345,
 									"left": {
 										"type": "Identifier",
-										"start": 332,
-										"end": 333,
+										"start": 333,
+										"end": 334,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 336,
-										"end": 344,
+										"start": 337,
+										"end": 345,
 										"object": {
 											"type": "Identifier",
-											"start": 336,
-											"end": 337,
+											"start": 337,
+											"end": 338,
 											"name": "A"
 										},
 										"property": {
 											"type": "BinaryExpression",
-											"start": 338,
-											"end": 343,
+											"start": 339,
+											"end": 344,
 											"left": {
 												"type": "Identifier",
-												"start": 338,
-												"end": 339,
+												"start": 339,
+												"end": 340,
 												"name": "b"
 											},
 											"operator": "+",
 											"right": {
 												"type": "Literal",
-												"start": 342,
-												"end": 343,
+												"start": 343,
+												"end": 344,
 												"value": 1,
 												"raw": "1"
 											}
@@ -117,8 +117,8 @@
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 347,
-									"end": 348,
+									"start": 349,
+									"end": 350,
 									"name": "x"
 								}
 							}
@@ -154,52 +154,52 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 351,
-					"end": 377,
+					"start": 353,
+					"end": 381,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 357,
-							"end": 376,
+							"start": 359,
+							"end": 380,
 							"id": {
 								"type": "Identifier",
-								"start": 357,
-								"end": 359,
+								"start": 359,
+								"end": 361,
 								"name": "a2"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 362,
-								"end": 376,
+								"start": 364,
+								"end": 380,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 362,
-									"end": 372,
+									"start": 365,
+									"end": 375,
 									"left": {
 										"type": "Identifier",
-										"start": 362,
-										"end": 363,
+										"start": 365,
+										"end": 366,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 366,
-										"end": 372,
+										"start": 369,
+										"end": 375,
 										"object": {
 											"type": "Identifier",
-											"start": 366,
-											"end": 367,
+											"start": 369,
+											"end": 370,
 											"name": "A"
 										},
 										"property": {
 											"type": "CallExpression",
-											"start": 368,
-											"end": 371,
+											"start": 371,
+											"end": 374,
 											"callee": {
 												"type": "Identifier",
-												"start": 368,
-												"end": 369,
+												"start": 371,
+												"end": 372,
 												"name": "b"
 											},
 											"arguments": [],
@@ -212,8 +212,8 @@
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 375,
-									"end": 376,
+									"start": 379,
+									"end": 380,
 									"name": "x"
 								}
 							}
@@ -223,48 +223,48 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 379,
-					"end": 413,
+					"start": 383,
+					"end": 419,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 385,
-							"end": 412,
+							"start": 389,
+							"end": 418,
 							"id": {
 								"type": "Identifier",
-								"start": 385,
-								"end": 387,
+								"start": 389,
+								"end": 391,
 								"name": "a3"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 390,
-								"end": 412,
+								"start": 394,
+								"end": 418,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 390,
-									"end": 408,
+									"start": 395,
+									"end": 413,
 									"left": {
 										"type": "Identifier",
-										"start": 390,
-										"end": 391,
+										"start": 395,
+										"end": 396,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 394,
-										"end": 408,
+										"start": 399,
+										"end": 413,
 										"object": {
 											"type": "Identifier",
-											"start": 394,
-											"end": 395,
+											"start": 399,
+											"end": 400,
 											"name": "A"
 										},
 										"property": {
 											"type": "ArrowFunctionExpression",
-											"start": 396,
-											"end": 407,
+											"start": 401,
+											"end": 412,
 											"id": null,
 											"expression": true,
 											"generator": false,
@@ -272,19 +272,19 @@
 											"params": [],
 											"body": {
 												"type": "BinaryExpression",
-												"start": 402,
-												"end": 407,
+												"start": 407,
+												"end": 412,
 												"left": {
 													"type": "Identifier",
-													"start": 402,
-													"end": 403,
+													"start": 407,
+													"end": 408,
 													"name": "b"
 												},
 												"operator": "+",
 												"right": {
 													"type": "Literal",
-													"start": 406,
-													"end": 407,
+													"start": 411,
+													"end": 412,
 													"value": 1,
 													"raw": "1"
 												}
@@ -297,8 +297,8 @@
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 411,
-									"end": 412,
+									"start": 417,
+									"end": 418,
 									"name": "x"
 								}
 							}
@@ -308,64 +308,64 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 415,
-					"end": 449,
+					"start": 421,
+					"end": 457,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 421,
-							"end": 448,
+							"start": 427,
+							"end": 456,
 							"id": {
 								"type": "Identifier",
-								"start": 421,
-								"end": 423,
+								"start": 427,
+								"end": 429,
 								"name": "a4"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 426,
-								"end": 448,
+								"start": 432,
+								"end": 456,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 426,
-									"end": 442,
+									"start": 433,
+									"end": 449,
 									"left": {
 										"type": "Identifier",
-										"start": 426,
-										"end": 427,
+										"start": 433,
+										"end": 434,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 430,
-										"end": 442,
+										"start": 437,
+										"end": 449,
 										"object": {
 											"type": "Identifier",
-											"start": 430,
-											"end": 431,
+											"start": 437,
+											"end": 438,
 											"name": "A"
 										},
 										"property": {
 											"type": "ConditionalExpression",
-											"start": 432,
-											"end": 441,
+											"start": 439,
+											"end": 448,
 											"test": {
 												"type": "Identifier",
-												"start": 432,
-												"end": 433,
+												"start": 439,
+												"end": 440,
 												"name": "b"
 											},
 											"consequent": {
 												"type": "Identifier",
-												"start": 436,
-												"end": 437,
+												"start": 443,
+												"end": 444,
 												"name": "c"
 											},
 											"alternate": {
 												"type": "Identifier",
-												"start": 440,
-												"end": 441,
+												"start": 447,
+												"end": 448,
 												"name": "d"
 											}
 										},
@@ -376,14 +376,14 @@
 								"operator": ">",
 								"right": {
 									"type": "TemplateLiteral",
-									"start": 445,
-									"end": 448,
+									"start": 453,
+									"end": 456,
 									"expressions": [],
 									"quasis": [
 										{
 											"type": "TemplateElement",
-											"start": 446,
-											"end": 447,
+											"start": 454,
+											"end": 455,
 											"value": {
 												"raw": "t",
 												"cooked": "t"
@@ -399,54 +399,54 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 451,
-					"end": 476,
+					"start": 459,
+					"end": 486,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 457,
-							"end": 475,
+							"start": 465,
+							"end": 485,
 							"id": {
 								"type": "Identifier",
-								"start": 457,
-								"end": 459,
+								"start": 465,
+								"end": 467,
 								"name": "a5"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 462,
-								"end": 475,
+								"start": 470,
+								"end": 485,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 462,
-									"end": 471,
+									"start": 471,
+									"end": 480,
 									"left": {
 										"type": "Identifier",
-										"start": 462,
-										"end": 463,
+										"start": 471,
+										"end": 472,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 466,
-										"end": 471,
+										"start": 475,
+										"end": 480,
 										"object": {
 											"type": "Identifier",
-											"start": 466,
-											"end": 467,
+											"start": 475,
+											"end": 476,
 											"name": "A"
 										},
 										"property": {
 											"type": "UnaryExpression",
-											"start": 468,
-											"end": 470,
+											"start": 477,
+											"end": 479,
 											"operator": "-",
 											"prefix": true,
 											"argument": {
 												"type": "Identifier",
-												"start": 469,
-												"end": 470,
+												"start": 478,
+												"end": 479,
 												"name": "b"
 											}
 										},
@@ -457,8 +457,8 @@
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 474,
-									"end": 475,
+									"start": 484,
+									"end": 485,
 									"name": "x"
 								}
 							}
@@ -468,63 +468,63 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 532,
-					"end": 570,
+					"start": 542,
+					"end": 580,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 538,
-							"end": 569,
+							"start": 548,
+							"end": 579,
 							"id": {
 								"type": "Identifier",
-								"start": 538,
-								"end": 540,
+								"start": 548,
+								"end": 550,
 								"name": "b1"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 543,
-								"end": 569,
+								"start": 553,
+								"end": 579,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 544,
-									"end": 558,
+									"start": 554,
+									"end": 568,
 									"left": {
 										"type": "Identifier",
-										"start": 544,
-										"end": 545,
+										"start": 554,
+										"end": 555,
 										"name": "a"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 548,
-										"end": 558,
+										"start": 558,
+										"end": 568,
 										"object": {
 											"type": "Identifier",
-											"start": 548,
-											"end": 549,
+											"start": 558,
+											"end": 559,
 											"name": "b"
 										},
 										"property": {
 											"type": "BinaryExpression",
-											"start": 550,
-											"end": 557,
+											"start": 560,
+											"end": 567,
 											"left": {
 												"type": "Identifier",
-												"start": 550,
-												"end": 551,
+												"start": 560,
+												"end": 561,
 												"name": "c"
 											},
 											"operator": "|",
 											"right": {
 												"type": "CallExpression",
-												"start": 554,
-												"end": 557,
+												"start": 564,
+												"end": 567,
 												"callee": {
 													"type": "Identifier",
-													"start": 554,
-													"end": 555,
+													"start": 564,
+													"end": 565,
 													"name": "d"
 												},
 												"arguments": [],
@@ -538,19 +538,19 @@
 								"operator": "|",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 563,
-									"end": 568,
+									"start": 573,
+									"end": 578,
 									"left": {
 										"type": "Identifier",
-										"start": 563,
-										"end": 564,
+										"start": 573,
+										"end": 574,
 										"name": "e"
 									},
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 567,
-										"end": 568,
+										"start": 577,
+										"end": 578,
 										"name": "f"
 									}
 								}
@@ -562,69 +562,69 @@
 						{
 							"type": "Line",
 							"value": " The same body in a later member, and behind one.",
-							"start": 479,
-							"end": 530
+							"start": 489,
+							"end": 540
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 572,
-					"end": 608,
+					"start": 582,
+					"end": 618,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 578,
-							"end": 607,
+							"start": 588,
+							"end": 617,
 							"id": {
 								"type": "Identifier",
-								"start": 578,
-								"end": 580,
+								"start": 588,
+								"end": 590,
 								"name": "b2"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 583,
-								"end": 607,
+								"start": 593,
+								"end": 617,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 584,
-									"end": 596,
+									"start": 594,
+									"end": 606,
 									"left": {
 										"type": "Identifier",
-										"start": 584,
-										"end": 585,
+										"start": 594,
+										"end": 595,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 588,
-										"end": 596,
+										"start": 598,
+										"end": 606,
 										"object": {
 											"type": "Identifier",
-											"start": 588,
-											"end": 589,
+											"start": 598,
+											"end": 599,
 											"name": "A"
 										},
 										"property": {
 											"type": "CallExpression",
-											"start": 590,
-											"end": 595,
+											"start": 600,
+											"end": 605,
 											"callee": {
 												"type": "MemberExpression",
-												"start": 590,
-												"end": 593,
+												"start": 600,
+												"end": 603,
 												"object": {
 													"type": "Identifier",
-													"start": 590,
-													"end": 591,
+													"start": 600,
+													"end": 601,
 													"name": "b"
 												},
 												"property": {
 													"type": "Identifier",
-													"start": 592,
-													"end": 593,
+													"start": 602,
+													"end": 603,
 													"name": "c"
 												},
 												"computed": false,
@@ -640,19 +640,19 @@
 								"operator": "|",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 601,
-									"end": 606,
+									"start": 611,
+									"end": 616,
 									"left": {
 										"type": "Identifier",
-										"start": 601,
-										"end": 602,
+										"start": 611,
+										"end": 612,
 										"name": "B"
 									},
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 605,
-										"end": 606,
+										"start": 615,
+										"end": 616,
 										"name": "x"
 									}
 								}
@@ -663,74 +663,74 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 610,
-					"end": 646,
+					"start": 620,
+					"end": 656,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 616,
-							"end": 645,
+							"start": 626,
+							"end": 655,
 							"id": {
 								"type": "Identifier",
-								"start": 616,
-								"end": 618,
+								"start": 626,
+								"end": 628,
 								"name": "b3"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 621,
-								"end": 645,
+								"start": 631,
+								"end": 655,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 622,
-									"end": 627,
+									"start": 632,
+									"end": 637,
 									"left": {
 										"type": "Identifier",
-										"start": 622,
-										"end": 623,
+										"start": 632,
+										"end": 633,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 626,
-										"end": 627,
+										"start": 636,
+										"end": 637,
 										"name": "B"
 									}
 								},
 								"operator": "|",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 632,
-									"end": 644,
+									"start": 642,
+									"end": 654,
 									"left": {
 										"type": "MemberExpression",
-										"start": 632,
-										"end": 640,
+										"start": 642,
+										"end": 650,
 										"object": {
 											"type": "Identifier",
-											"start": 632,
-											"end": 633,
+											"start": 642,
+											"end": 643,
 											"name": "A"
 										},
 										"property": {
 											"type": "CallExpression",
-											"start": 634,
-											"end": 639,
+											"start": 644,
+											"end": 649,
 											"callee": {
 												"type": "MemberExpression",
-												"start": 634,
-												"end": 637,
+												"start": 644,
+												"end": 647,
 												"object": {
 													"type": "Identifier",
-													"start": 634,
-													"end": 635,
+													"start": 644,
+													"end": 645,
 													"name": "b"
 												},
 												"property": {
 													"type": "Identifier",
-													"start": 636,
-													"end": 637,
+													"start": 646,
+													"end": 647,
 													"name": "c"
 												},
 												"computed": false,
@@ -745,8 +745,8 @@
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 643,
-										"end": 644,
+										"start": 653,
+										"end": 654,
 										"name": "x"
 									}
 								}
@@ -757,60 +757,60 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 648,
-					"end": 686,
+					"start": 658,
+					"end": 696,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 654,
-							"end": 685,
+							"start": 664,
+							"end": 695,
 							"id": {
 								"type": "Identifier",
-								"start": 654,
-								"end": 656,
+								"start": 664,
+								"end": 666,
 								"name": "b4"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 659,
-								"end": 685,
+								"start": 669,
+								"end": 695,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 660,
-									"end": 674,
+									"start": 670,
+									"end": 684,
 									"left": {
 										"type": "Identifier",
-										"start": 660,
-										"end": 661,
+										"start": 670,
+										"end": 671,
 										"name": "f"
 									},
 									"operator": "<",
 									"right": {
 										"type": "MemberExpression",
-										"start": 664,
-										"end": 674,
+										"start": 674,
+										"end": 684,
 										"object": {
 											"type": "Identifier",
-											"start": 664,
-											"end": 665,
+											"start": 674,
+											"end": 675,
 											"name": "A"
 										},
 										"property": {
 											"type": "BinaryExpression",
-											"start": 666,
-											"end": 673,
+											"start": 676,
+											"end": 683,
 											"left": {
 												"type": "Literal",
-												"start": 666,
-												"end": 669,
+												"start": 676,
+												"end": 679,
 												"value": "a",
 												"raw": "'a'"
 											},
 											"operator": "+",
 											"right": {
 												"type": "Identifier",
-												"start": 672,
-												"end": 673,
+												"start": 682,
+												"end": 683,
 												"name": "b"
 											}
 										},
@@ -821,19 +821,19 @@
 								"operator": "|",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 679,
-									"end": 684,
+									"start": 689,
+									"end": 694,
 									"left": {
 										"type": "Identifier",
-										"start": 679,
-										"end": 680,
+										"start": 689,
+										"end": 690,
 										"name": "B"
 									},
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 683,
-										"end": 684,
+										"start": 693,
+										"end": 694,
 										"name": "x"
 									}
 								}

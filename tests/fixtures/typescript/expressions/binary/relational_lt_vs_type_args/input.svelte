@@ -43,10 +43,10 @@
 	// arithmetic inside the index is not a type, so the list stays a comparison even
 	// when a `>` closes it; a negated operand and the logical and relational operators
 	// are expressions too, never types
-	const a32 = a < arr[b - 1] > c;
-	const a33 = a < arr[-b] > c;
-	const a34 = a < B[0 || 1] > c;
-	const a35 = a < B[0 <= 1] > c;
+	const a32 = (a < arr[b - 1]) > c;
+	const a33 = (a < arr[-b]) > c;
+	const a34 = (a < B[0 || 1]) > c;
+	const a35 = (a < B[0 <= 1]) > c;
 
 	// a shift operator after the indexed operand continues the comparison chain — the
 	// `>` run belongs to the operator, not to a type-argument close

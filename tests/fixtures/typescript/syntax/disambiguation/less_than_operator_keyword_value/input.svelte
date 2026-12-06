@@ -28,10 +28,10 @@
 
 	// The reading holds where the chain breaks, after its `<` and its `>`.
 	const e1 =
-		n < unique - 1 + m > (lowerBoundaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ?? 0);
+		(n < unique - 1 + m) >
+		(lowerBoundaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ?? 0);
 	const e2 =
-		n <
-		unique - 1 + m >
+		(n < unique - 1 + m) >
 		(lowerBoundaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ?? 0);
 
 	// A statement ends the operand: the `>` of the next statement is no list's close.

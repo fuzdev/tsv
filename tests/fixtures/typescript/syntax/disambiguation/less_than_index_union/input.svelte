@@ -33,8 +33,8 @@
 	const c2 = a < b[c] || d > e;
 	const c3 = a < b[c] && d > e;
 	const c4 = a < b[c] ? d : e > f;
-	const c5 = a < b[c] - 1 > d;
-	const c6 = a < b[c].d > e;
+	const c5 = (a < b[c] - 1) > d;
+	const c6 = (a < b[c].d) > e;
 	const c7 = (a < b[c]) & (d >= e);
 
 	// A union or intersection member that is no type keeps the `<` a comparison, whatever

@@ -73,6 +73,7 @@ pub(crate) fn get_precedence(op: BinaryOperator) -> PrecedenceLevel {
 /// - Both are equality operators (x == y == z needs parens)
 /// - Mixing modulo with other multiplicative operators
 /// - Different multiplicative operators (*, /, %)
+/// - A `<` comparison on the left of a `>` (`(a < b) > c`)
 ///
 /// Returns true (can flatten, no parens) when:
 /// - Same operator at same precedence (x && y && z)
@@ -126,6 +127,12 @@ pub(crate) fn should_flatten(parent_op: BinaryOperator, child_op: BinaryOperator
     // x % y % z → (x % y) % z
     // Prettier adds parens for clarity when chaining modulo with itself
     if parent_op == BinaryOperator::Percent && child_op == BinaryOperator::Percent {
+        return false;
+    }
+
+    // Step 8: a `<` comparison on the left of a `>` doesn't flatten
+    // a < b > c → (a < b) > c: bare, the `<`…`>` reads like a type argument list
+    if parent_op == BinaryOperator::GreaterThan && child_op == BinaryOperator::LessThan {
         return false;
     }
 

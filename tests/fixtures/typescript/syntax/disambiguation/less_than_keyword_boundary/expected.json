@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1499,
+	"end": 1507,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -37,67 +37,67 @@
 		{
 			"type": "Line",
 			"value": " The same claim where the token past the would-be closing `>` does not start",
-			"start": 506,
-			"end": 584
+			"start": 508,
+			"end": 586
 		},
 		{
 			"type": "Line",
 			"value": " an expression (a template tag, a parenthesized sequence) — the shapes only",
-			"start": 586,
-			"end": 663
+			"start": 588,
+			"end": 665
 		},
 		{
 			"type": "Line",
 			"value": " the type-argument lookahead's own follow-token filter keeps as comparisons.",
-			"start": 665,
-			"end": 743
+			"start": 667,
+			"end": 745
 		},
 		{
 			"type": "Line",
 			"value": " An OPERATOR keyword's dispatch still differs from the identifier arm's (an",
-			"start": 899,
-			"end": 976
+			"start": 903,
+			"end": 980
 		},
 		{
 			"type": "Line",
 			"value": " atom's no longer does — both take the same follow-token filter), so an",
-			"start": 978,
-			"end": 1051
+			"start": 982,
+			"end": 1055
 		},
 		{
 			"type": "Line",
 			"value": " operator lookalike is where a broken word boundary would bite: matched as",
-			"start": 1053,
-			"end": 1129
+			"start": 1057,
+			"end": 1133
 		},
 		{
 			"type": "Line",
 			"value": " `keyof`/`unique`, the `-` would read as a type operand and commit to type",
-			"start": 1131,
-			"end": 1207
+			"start": 1135,
+			"end": 1211
 		},
 		{
 			"type": "Line",
 			"value": " arguments, making each line a parse error instead of a comparison.",
-			"start": 1209,
-			"end": 1278
+			"start": 1213,
+			"end": 1282
 		},
 		{
 			"type": "Line",
 			"value": " The bare keyword still opens them.",
-			"start": 1353,
-			"end": 1390
+			"start": 1361,
+			"end": 1398
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1498,
+		"end": 1506,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1489,
+			"end": 1497,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -260,12 +260,12 @@
 				{
 					"type": "VariableDeclaration",
 					"start": 402,
-					"end": 433,
+					"end": 435,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
 							"start": 408,
-							"end": 432,
+							"end": 434,
 							"id": {
 								"type": "Identifier",
 								"start": 408,
@@ -275,33 +275,33 @@
 							"init": {
 								"type": "BinaryExpression",
 								"start": 413,
-								"end": 432,
+								"end": 434,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 413,
-									"end": 428,
+									"start": 414,
+									"end": 429,
 									"left": {
 										"type": "Identifier",
-										"start": 413,
-										"end": 414,
+										"start": 414,
+										"end": 415,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 417,
-										"end": 428,
+										"start": 418,
+										"end": 429,
 										"left": {
 											"type": "Identifier",
-											"start": 417,
-											"end": 424,
+											"start": 418,
+											"end": 425,
 											"name": "string$"
 										},
 										"operator": "-",
 										"right": {
 											"type": "Literal",
-											"start": 427,
-											"end": 428,
+											"start": 428,
+											"end": 429,
 											"value": 1,
 											"raw": "1"
 										}
@@ -310,8 +310,8 @@
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 431,
-									"end": 432,
+									"start": 433,
+									"end": 434,
 									"name": "s"
 								}
 							}
@@ -321,62 +321,62 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 435,
-					"end": 468,
+					"start": 437,
+					"end": 470,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 441,
-							"end": 467,
+							"start": 443,
+							"end": 469,
 							"id": {
 								"type": "Identifier",
-								"start": 441,
-								"end": 443,
+								"start": 443,
+								"end": 445,
 								"name": "a4"
 							},
 							"init": {
 								"type": "ConditionalExpression",
-								"start": 446,
-								"end": 467,
+								"start": 448,
+								"end": 469,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 446,
-									"end": 455,
+									"start": 448,
+									"end": 457,
 									"left": {
 										"type": "Identifier",
-										"start": 446,
-										"end": 447,
+										"start": 448,
+										"end": 449,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 450,
-										"end": 455,
+										"start": 452,
+										"end": 457,
 										"name": "nullµ"
 									}
 								},
 								"consequent": {
 									"type": "Identifier",
-									"start": 458,
-									"end": 459,
+									"start": 460,
+									"end": 461,
 									"name": "q"
 								},
 								"alternate": {
 									"type": "BinaryExpression",
-									"start": 462,
-									"end": 467,
+									"start": 464,
+									"end": 469,
 									"left": {
 										"type": "Identifier",
-										"start": 462,
-										"end": 463,
+										"start": 464,
+										"end": 465,
 										"name": "r"
 									},
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 466,
-										"end": 467,
+										"start": 468,
+										"end": 469,
 										"name": "s"
 									}
 								}
@@ -387,62 +387,62 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 470,
-					"end": 503,
+					"start": 472,
+					"end": 505,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 476,
-							"end": 502,
+							"start": 478,
+							"end": 504,
 							"id": {
 								"type": "Identifier",
-								"start": 476,
-								"end": 478,
+								"start": 478,
+								"end": 480,
 								"name": "a5"
 							},
 							"init": {
 								"type": "ConditionalExpression",
-								"start": 481,
-								"end": 502,
+								"start": 483,
+								"end": 504,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 481,
-									"end": 490,
+									"start": 483,
+									"end": 492,
 									"left": {
 										"type": "Identifier",
-										"start": 481,
-										"end": 482,
+										"start": 483,
+										"end": 484,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 485,
-										"end": 490,
+										"start": 487,
+										"end": 492,
 										"name": "true$"
 									}
 								},
 								"consequent": {
 									"type": "Identifier",
-									"start": 493,
-									"end": 494,
+									"start": 495,
+									"end": 496,
 									"name": "q"
 								},
 								"alternate": {
 									"type": "BinaryExpression",
-									"start": 497,
-									"end": 502,
+									"start": 499,
+									"end": 504,
 									"left": {
 										"type": "Identifier",
-										"start": 497,
-										"end": 498,
+										"start": 499,
+										"end": 500,
 										"name": "r"
 									},
 									"operator": ">",
 									"right": {
 										"type": "Identifier",
-										"start": 501,
-										"end": 502,
+										"start": 503,
+										"end": 504,
 										"name": "s"
 									}
 								}
@@ -453,68 +453,68 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 745,
-					"end": 782,
+					"start": 747,
+					"end": 784,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 751,
-							"end": 781,
+							"start": 753,
+							"end": 783,
 							"id": {
 								"type": "Identifier",
-								"start": 751,
-								"end": 753,
+								"start": 753,
+								"end": 755,
 								"name": "a6"
 							},
 							"init": {
 								"type": "ConditionalExpression",
-								"start": 756,
-								"end": 781,
+								"start": 758,
+								"end": 783,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 756,
-									"end": 767,
+									"start": 758,
+									"end": 769,
 									"left": {
 										"type": "Identifier",
-										"start": 756,
-										"end": 757,
+										"start": 758,
+										"end": 759,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 760,
-										"end": 767,
+										"start": 762,
+										"end": 769,
 										"name": "string$"
 									}
 								},
 								"consequent": {
 									"type": "Identifier",
-									"start": 770,
-									"end": 771,
+									"start": 772,
+									"end": 773,
 									"name": "q"
 								},
 								"alternate": {
 									"type": "BinaryExpression",
-									"start": 774,
-									"end": 781,
+									"start": 776,
+									"end": 783,
 									"left": {
 										"type": "Identifier",
-										"start": 774,
-										"end": 775,
+										"start": 776,
+										"end": 777,
 										"name": "r"
 									},
 									"operator": ">",
 									"right": {
 										"type": "TemplateLiteral",
-										"start": 778,
-										"end": 781,
+										"start": 780,
+										"end": 783,
 										"expressions": [],
 										"quasis": [
 											{
 												"type": "TemplateElement",
-												"start": 779,
-												"end": 780,
+												"start": 781,
+												"end": 782,
 												"value": {
 													"raw": "t",
 													"cooked": "t"
@@ -532,87 +532,87 @@
 						{
 							"type": "Line",
 							"value": " The same claim where the token past the would-be closing `>` does not start",
-							"start": 506,
-							"end": 584
+							"start": 508,
+							"end": 586
 						},
 						{
 							"type": "Line",
 							"value": " an expression (a template tag, a parenthesized sequence) — the shapes only",
-							"start": 586,
-							"end": 663
+							"start": 588,
+							"end": 665
 						},
 						{
 							"type": "Line",
 							"value": " the type-argument lookahead's own follow-token filter keeps as comparisons.",
-							"start": 665,
-							"end": 743
+							"start": 667,
+							"end": 745
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 784,
-					"end": 821,
+					"start": 786,
+					"end": 823,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 790,
-							"end": 820,
+							"start": 792,
+							"end": 822,
 							"id": {
 								"type": "Identifier",
-								"start": 790,
-								"end": 792,
+								"start": 792,
+								"end": 794,
 								"name": "a7"
 							},
 							"init": {
 								"type": "ConditionalExpression",
-								"start": 795,
-								"end": 820,
+								"start": 797,
+								"end": 822,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 795,
-									"end": 806,
+									"start": 797,
+									"end": 808,
 									"left": {
 										"type": "Identifier",
-										"start": 795,
-										"end": 796,
+										"start": 797,
+										"end": 798,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 799,
-										"end": 806,
+										"start": 801,
+										"end": 808,
 										"name": "stringµ"
 									}
 								},
 								"consequent": {
 									"type": "Identifier",
-									"start": 809,
-									"end": 810,
+									"start": 811,
+									"end": 812,
 									"name": "q"
 								},
 								"alternate": {
 									"type": "BinaryExpression",
-									"start": 813,
-									"end": 820,
+									"start": 815,
+									"end": 822,
 									"left": {
 										"type": "Identifier",
-										"start": 813,
-										"end": 814,
+										"start": 815,
+										"end": 816,
 										"name": "r"
 									},
 									"operator": ">",
 									"right": {
 										"type": "TemplateLiteral",
-										"start": 817,
-										"end": 820,
+										"start": 819,
+										"end": 822,
 										"expressions": [],
 										"quasis": [
 											{
 												"type": "TemplateElement",
-												"start": 818,
-												"end": 819,
+												"start": 820,
+												"end": 821,
 												"value": {
 													"raw": "t",
 													"cooked": "t"
@@ -629,73 +629,73 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 823,
-					"end": 863,
+					"start": 825,
+					"end": 865,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 829,
-							"end": 862,
+							"start": 831,
+							"end": 864,
 							"id": {
 								"type": "Identifier",
-								"start": 829,
-								"end": 831,
+								"start": 831,
+								"end": 833,
 								"name": "a8"
 							},
 							"init": {
 								"type": "ConditionalExpression",
-								"start": 834,
-								"end": 862,
+								"start": 836,
+								"end": 864,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 834,
-									"end": 845,
+									"start": 836,
+									"end": 847,
 									"left": {
 										"type": "Identifier",
-										"start": 834,
-										"end": 835,
+										"start": 836,
+										"end": 837,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 838,
-										"end": 845,
+										"start": 840,
+										"end": 847,
 										"name": "string$"
 									}
 								},
 								"consequent": {
 									"type": "Identifier",
-									"start": 848,
-									"end": 849,
+									"start": 850,
+									"end": 851,
 									"name": "q"
 								},
 								"alternate": {
 									"type": "BinaryExpression",
-									"start": 852,
-									"end": 862,
+									"start": 854,
+									"end": 864,
 									"left": {
 										"type": "Identifier",
-										"start": 852,
-										"end": 853,
+										"start": 854,
+										"end": 855,
 										"name": "r"
 									},
 									"operator": ">",
 									"right": {
 										"type": "SequenceExpression",
-										"start": 857,
-										"end": 861,
+										"start": 859,
+										"end": 863,
 										"expressions": [
 											{
 												"type": "Identifier",
-												"start": 857,
-												"end": 858,
+												"start": 859,
+												"end": 860,
 												"name": "t"
 											},
 											{
 												"type": "Identifier",
-												"start": 860,
-												"end": 861,
+												"start": 862,
+												"end": 863,
 												"name": "u"
 											}
 										]
@@ -708,49 +708,49 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 865,
-					"end": 896,
+					"start": 867,
+					"end": 900,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 871,
-							"end": 895,
+							"start": 873,
+							"end": 899,
 							"id": {
 								"type": "Identifier",
-								"start": 871,
-								"end": 873,
+								"start": 873,
+								"end": 875,
 								"name": "a9"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 876,
-								"end": 895,
+								"start": 878,
+								"end": 899,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 876,
-									"end": 889,
+									"start": 879,
+									"end": 892,
 									"left": {
 										"type": "Identifier",
-										"start": 876,
-										"end": 877,
+										"start": 879,
+										"end": 880,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 880,
-										"end": 889,
+										"start": 883,
+										"end": 892,
 										"left": {
 											"type": "Identifier",
-											"start": 880,
-											"end": 885,
+											"start": 883,
+											"end": 888,
 											"name": "null$"
 										},
 										"operator": "-",
 										"right": {
 											"type": "Literal",
-											"start": 888,
-											"end": 889,
+											"start": 891,
+											"end": 892,
 											"value": 1,
 											"raw": "1"
 										}
@@ -759,14 +759,14 @@
 								"operator": ">",
 								"right": {
 									"type": "TemplateLiteral",
-									"start": 892,
-									"end": 895,
+									"start": 896,
+									"end": 899,
 									"expressions": [],
 									"quasis": [
 										{
 											"type": "TemplateElement",
-											"start": 893,
-											"end": 894,
+											"start": 897,
+											"end": 898,
 											"value": {
 												"raw": "t",
 												"cooked": "t"
@@ -782,49 +782,49 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 1280,
-					"end": 1312,
+					"start": 1284,
+					"end": 1318,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 1286,
-							"end": 1311,
+							"start": 1290,
+							"end": 1317,
 							"id": {
 								"type": "Identifier",
-								"start": 1286,
-								"end": 1288,
+								"start": 1290,
+								"end": 1292,
 								"name": "c1"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 1291,
-								"end": 1311,
+								"start": 1295,
+								"end": 1317,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 1291,
-									"end": 1305,
+									"start": 1296,
+									"end": 1310,
 									"left": {
 										"type": "Identifier",
-										"start": 1291,
-										"end": 1292,
+										"start": 1296,
+										"end": 1297,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 1295,
-										"end": 1305,
+										"start": 1300,
+										"end": 1310,
 										"left": {
 											"type": "Identifier",
-											"start": 1295,
-											"end": 1301,
+											"start": 1300,
+											"end": 1306,
 											"name": "keyof$"
 										},
 										"operator": "-",
 										"right": {
 											"type": "Literal",
-											"start": 1304,
-											"end": 1305,
+											"start": 1309,
+											"end": 1310,
 											"value": 1,
 											"raw": "1"
 										}
@@ -833,14 +833,14 @@
 								"operator": ">",
 								"right": {
 									"type": "TemplateLiteral",
-									"start": 1308,
-									"end": 1311,
+									"start": 1314,
+									"end": 1317,
 									"expressions": [],
 									"quasis": [
 										{
 											"type": "TemplateElement",
-											"start": 1309,
-											"end": 1310,
+											"start": 1315,
+											"end": 1316,
 											"value": {
 												"raw": "t",
 												"cooked": "t"
@@ -857,80 +857,80 @@
 						{
 							"type": "Line",
 							"value": " An OPERATOR keyword's dispatch still differs from the identifier arm's (an",
-							"start": 899,
-							"end": 976
+							"start": 903,
+							"end": 980
 						},
 						{
 							"type": "Line",
 							"value": " atom's no longer does — both take the same follow-token filter), so an",
-							"start": 978,
-							"end": 1051
+							"start": 982,
+							"end": 1055
 						},
 						{
 							"type": "Line",
 							"value": " operator lookalike is where a broken word boundary would bite: matched as",
-							"start": 1053,
-							"end": 1129
+							"start": 1057,
+							"end": 1133
 						},
 						{
 							"type": "Line",
 							"value": " `keyof`/`unique`, the `-` would read as a type operand and commit to type",
-							"start": 1131,
-							"end": 1207
+							"start": 1135,
+							"end": 1211
 						},
 						{
 							"type": "Line",
 							"value": " arguments, making each line a parse error instead of a comparison.",
-							"start": 1209,
-							"end": 1278
+							"start": 1213,
+							"end": 1282
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 1314,
-					"end": 1350,
+					"start": 1320,
+					"end": 1358,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 1320,
-							"end": 1349,
+							"start": 1326,
+							"end": 1357,
 							"id": {
 								"type": "Identifier",
-								"start": 1320,
-								"end": 1322,
+								"start": 1326,
+								"end": 1328,
 								"name": "c2"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 1325,
-								"end": 1349,
+								"start": 1331,
+								"end": 1357,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 1325,
-									"end": 1340,
+									"start": 1332,
+									"end": 1347,
 									"left": {
 										"type": "Identifier",
-										"start": 1325,
-										"end": 1326,
+										"start": 1332,
+										"end": 1333,
 										"name": "p"
 									},
 									"operator": "<",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 1329,
-										"end": 1340,
+										"start": 1336,
+										"end": 1347,
 										"left": {
 											"type": "Identifier",
-											"start": 1329,
-											"end": 1336,
+											"start": 1336,
+											"end": 1343,
 											"name": "uniqueµ"
 										},
 										"operator": "-",
 										"right": {
 											"type": "Literal",
-											"start": 1339,
-											"end": 1340,
+											"start": 1346,
+											"end": 1347,
 											"value": 1,
 											"raw": "1"
 										}
@@ -939,19 +939,19 @@
 								"operator": ">",
 								"right": {
 									"type": "SequenceExpression",
-									"start": 1344,
-									"end": 1348,
+									"start": 1352,
+									"end": 1356,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 1344,
-											"end": 1345,
+											"start": 1352,
+											"end": 1353,
 											"name": "t"
 										},
 										{
 											"type": "Identifier",
-											"start": 1347,
-											"end": 1348,
+											"start": 1355,
+											"end": 1356,
 											"name": "u"
 										}
 									]
@@ -963,39 +963,39 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 1392,
-					"end": 1416,
+					"start": 1400,
+					"end": 1424,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 1398,
-							"end": 1415,
+							"start": 1406,
+							"end": 1423,
 							"id": {
 								"type": "Identifier",
-								"start": 1398,
-								"end": 1400,
+								"start": 1406,
+								"end": 1408,
 								"name": "b1"
 							},
 							"init": {
 								"type": "CallExpression",
-								"start": 1403,
-								"end": 1415,
+								"start": 1411,
+								"end": 1423,
 								"callee": {
 									"type": "Identifier",
-									"start": 1403,
-									"end": 1405,
+									"start": 1411,
+									"end": 1413,
 									"name": "fn"
 								},
 								"arguments": [],
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 1405,
-									"end": 1413,
+									"start": 1413,
+									"end": 1421,
 									"params": [
 										{
 											"type": "TSStringKeyword",
-											"start": 1406,
-											"end": 1412
+											"start": 1414,
+											"end": 1420
 										}
 									]
 								}
@@ -1007,56 +1007,56 @@
 						{
 							"type": "Line",
 							"value": " The bare keyword still opens them.",
-							"start": 1353,
-							"end": 1390
+							"start": 1361,
+							"end": 1398
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 1418,
-					"end": 1451,
+					"start": 1426,
+					"end": 1459,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 1424,
-							"end": 1450,
+							"start": 1432,
+							"end": 1458,
 							"id": {
 								"type": "Identifier",
-								"start": 1424,
-								"end": 1426,
+								"start": 1432,
+								"end": 1434,
 								"name": "b2"
 							},
 							"init": {
 								"type": "CallExpression",
-								"start": 1429,
-								"end": 1450,
+								"start": 1437,
+								"end": 1458,
 								"callee": {
 									"type": "Identifier",
-									"start": 1429,
-									"end": 1431,
+									"start": 1437,
+									"end": 1439,
 									"name": "fn"
 								},
 								"arguments": [],
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 1431,
-									"end": 1448,
+									"start": 1439,
+									"end": 1456,
 									"params": [
 										{
 											"type": "TSUnionType",
-											"start": 1432,
-											"end": 1447,
+											"start": 1440,
+											"end": 1455,
 											"types": [
 												{
 													"type": "TSStringKeyword",
-													"start": 1432,
-													"end": 1438
+													"start": 1440,
+													"end": 1446
 												},
 												{
 													"type": "TSNumberKeyword",
-													"start": 1441,
-													"end": 1447
+													"start": 1449,
+													"end": 1455
 												}
 											]
 										}
@@ -1069,48 +1069,48 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 1453,
-					"end": 1488,
+					"start": 1461,
+					"end": 1496,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 1459,
-							"end": 1487,
+							"start": 1467,
+							"end": 1495,
 							"id": {
 								"type": "Identifier",
-								"start": 1459,
-								"end": 1461,
+								"start": 1467,
+								"end": 1469,
 								"name": "b3"
 							},
 							"init": {
 								"type": "CallExpression",
-								"start": 1464,
-								"end": 1487,
+								"start": 1472,
+								"end": 1495,
 								"callee": {
 									"type": "Identifier",
-									"start": 1464,
-									"end": 1466,
+									"start": 1472,
+									"end": 1474,
 									"name": "fn"
 								},
 								"arguments": [],
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 1466,
-									"end": 1485,
+									"start": 1474,
+									"end": 1493,
 									"params": [
 										{
 											"type": "TSTypeOperator",
-											"start": 1467,
-											"end": 1484,
+											"start": 1475,
+											"end": 1492,
 											"operator": "readonly",
 											"typeAnnotation": {
 												"type": "TSArrayType",
-												"start": 1476,
-												"end": 1484,
+												"start": 1484,
+												"end": 1492,
 												"elementType": {
 													"type": "TSStringKeyword",
-													"start": 1476,
-													"end": 1482
+													"start": 1484,
+													"end": 1490
 												}
 											}
 										}

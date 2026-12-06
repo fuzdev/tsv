@@ -7,6 +7,11 @@
 //! the list's bare form — a leading `|`, a redundant type paren, a comparison-looking
 //! authoring whose operand pair the printer strips. Each printed form is a new source the
 //! parser reads again, so each is asserted here to print, and then to stay, as written.
+//!
+//! A `<` comparison on the left of a `>` prints with a clarity pair of its own
+//! (`(a < b) > c`, as prettier does), so a chain these cases call bare — no pair the region
+//! owes — still prints that pair; what each case grades is that its printed form reads back
+//! as the comparison it was.
 
 use serde_json::Value;
 
@@ -121,8 +126,8 @@ fn expression_members_stay_comparisons() {
         ("(a < b[c] & d) >= (e);\n", "((a < b[c]) & d) >= e;\n"),
         ("a < (b[c] | d()) > e;\n", "(a < (b[c] | d())) > e;\n"),
         // a literal type takes one sign; a second one is an expression
-        ("a < - -1 > (c);\n", "a < -(-1) > c;\n"),
-        ("f<- -1>(x);\n", "f < -(-1) > x;\n"),
+        ("a < - -1 > (c);\n", "(a < -(-1)) > c;\n"),
+        ("f<- -1>(x);\n", "(f < -(-1)) > x;\n"),
     ] {
         assert_prints_fixed(source, printed);
         assert_ne!(expression_kind(source), "CallExpression", "{source:?}");
@@ -505,11 +510,11 @@ fn expression_index_bodies_stay_comparisons() {
         ("f<A[a.b()]>(x);\n", "(f < A[a.b()]) > x;\n"),
         ("f<A['a' + b]>(x);\n", "(f < A['a' + b]) > x;\n"),
         ("f<A[keyof(b, c)]>(x);\n", "(f < A[keyof(b, c)]) > x;\n"),
-        ("f<A[() => b + 1]>(x);\n", "f < A[() => b + 1] > x;\n"),
+        ("f<A[() => b + 1]>(x);\n", "(f < A[() => b + 1]) > x;\n"),
         // (an `asserts` an expression spells heads no predicate for the reading of the printed form)
         (
             "x = a < b[asserts in is] > c;\n",
-            "x = a < b[asserts in is] > c;\n",
+            "x = (a < b[asserts in is]) > c;\n",
         ),
         (
             "a < b[c | d()] | e > (f);\n",
@@ -520,7 +525,10 @@ fn expression_index_bodies_stay_comparisons() {
         // and at the list's own level it is every parser's ahead of a follower that refuses
         // the list; an import type is an operand like any other, so what follows it has to
         // continue a type
-        ("a < b[import(c)[d]] > (e);\n", "a < b[import(c)[d]] > e;\n"),
+        (
+            "a < b[import(c)[d]] > (e);\n",
+            "(a < b[import(c)[d]]) > e;\n",
+        ),
         ("a < import(c) || d > e;\n", "a < import(c) || d > e;\n"),
         ("a < import(c) || d >\ne;\n", "a < import(c) || d > e;\n"),
         (
@@ -528,16 +536,16 @@ fn expression_index_bodies_stay_comparisons() {
             "(a < b) | (import('m') + 1 > e);\n",
         ),
         // a paren shell inside an index is read by what it holds
-        ("a < b[(c, d)] > (e);\n", "a < b[(c, d)] > e;\n"),
-        ("a < b[c = d] > (e);\n", "a < b[(c = d)] > e;\n"),
-        ("a < b[(c = d)] > `t`;\n", "a < b[(c = d)] > `t`;\n"),
+        ("a < b[(c, d)] > (e);\n", "(a < b[(c, d)]) > e;\n"),
+        ("a < b[c = d] > (e);\n", "(a < b[(c = d)]) > e;\n"),
+        ("a < b[(c = d)] > `t`;\n", "(a < b[(c = d)]) > `t`;\n"),
         // a nested argument list ends a type only where a type's own follower stands
         ("a < b | c<d>(e) > (f);\n", "(a < b) | (c<d>(e) > f);\n"),
         (
             "a < b[c] | d<e>(f) > (g);\n",
             "(a < b[c]) | (d<e>(f) > g);\n",
         ),
-        ("a < d<e>(f) > (g);\n", "a < d<e>(f) > g;\n"),
+        ("a < d<e>(f) > (g);\n", "(a < d<e>(f)) > g;\n"),
         // only a type name takes an argument list, inside an index as outside one
         ("f<A | string<C>>(x);\n", "(f < A) | (string < C >> x);\n"),
         ("f<'a'<C>>(x);\n", "f < 'a' < C >> x;\n"),
@@ -560,8 +568,8 @@ fn expression_index_bodies_stay_comparisons() {
         ("f<A | -1<C>>(x);\n", "(f < A) | (-1 < C >> x);\n"),
         ("f<A[-1<C>>d]>(x);\n", "(f < A[-1 < C >> d]) > x;\n"),
         // and a shift behind one opens nothing
-        ("f<A[-1 << c]>(x);\n", "f < A[-1 << c] > x;\n"),
-        ("f<-1 << c>(x);\n", "f < -1 << c > x;\n"),
+        ("f<A[-1 << c]>(x);\n", "(f < A[-1 << c]) > x;\n"),
+        ("f<-1 << c>(x);\n", "(f < -1 << c) > x;\n"),
         // a second list that ends an index's body is the instantiation acorn-typescript
         // reads, where tsc has nothing for its type assertion to take and rejects
         (
@@ -603,7 +611,10 @@ fn expression_index_bodies_stay_comparisons() {
             "(f < A[(b<C>)<D> ? p : q]) > x;\n",
         ),
         // a generic arrow function's body is graded like any other
-        ("f<A[<T>() => b + 1]>(x);\n", "f < A[<T>() => b + 1] > x;\n"),
+        (
+            "f<A[<T>() => b + 1]>(x);\n",
+            "(f < A[<T>() => b + 1]) > x;\n",
+        ),
         // a `<` past a line break opens no list of the name before it: inside an index
         // the expression's own instantiation is what both parsers read
         ("f<A[B\n<C>]>(x);\n", "(f < A[B<C>]) > x;\n"),
@@ -616,12 +627,12 @@ fn expression_index_bodies_stay_comparisons() {
         ),
         ("f<A | B\n<C>>(x);\n", "(f < A) | (B < C >> x);\n"),
         // a radix literal takes no exponent, so its `e` is a digit and the `-` arithmetic
-        ("f<0xe-1>(x);\n", "f < 0xe - 1 > x;\n"),
+        ("f<0xe-1>(x);\n", "(f < 0xe - 1) > x;\n"),
         // a `[` past a line break is no index of the name before it, inside an index too
         ("f<A[B\n[c]]>(x);\n", "(f < A[B[c]]) > x;\n"),
         // a `.` behind a complete numeric literal is a member access
         ("a < b[c] | 1..x > (e);\n", "(a < b[c]) | ((1).x > e);\n"),
-        ("a < 1..x > (e);\n", "a < (1).x > e;\n"),
+        ("a < 1..x > (e);\n", "(a < (1).x) > e;\n"),
         // `<=` opens no list, and `is` past a line break begins a statement
         ("a < c <= d >\nc;\n", "a < c <= d > c;\n"),
         ("a < b\nis > (c);\n", "a < b;\nis > c;\n"),
@@ -638,14 +649,17 @@ fn expression_index_bodies_stay_comparisons() {
 fn chains_reach_their_fixed_point_in_one_pass() {
     for (source, printed) in [
         // a comment between a sign and its digits keeps a pair of its own
-        ("x = a < - /* c */ 1 > d;\n", "x = a < -(/* c */ 1) > d;\n"),
+        (
+            "x = a < - /* c */ 1 > d;\n",
+            "x = (a < -(/* c */ 1)) > d;\n",
+        ),
         (
             "x = a < (- /* c */ 1) > d;\n",
-            "x = a < -(/* c */ 1) > d;\n",
+            "x = (a < -(/* c */ 1)) > d;\n",
         ),
         (
             "x = a < b[- /* c */ 1] > d;\n",
-            "x = a < b[-(/* c */ 1)] > d;\n",
+            "x = (a < b[-(/* c */ 1)]) > d;\n",
         ),
         // a shell the printer strips, around a sign's digits or a `typeof`'s operand
         ("a < -(1) > c;\n", "(a < -1) > c;\n"),
@@ -668,9 +682,9 @@ fn chains_reach_their_fixed_point_in_one_pass() {
             "(a < b[(c < d) | (e() > [])]) > f;\n",
         ),
         // a shift in the index is no list's opener, and a `>` there closes none
-        ("a < b[c << d] > e;\n", "a < b[c << d] > e;\n"),
-        ("a < b[c > d] >\ne;\n", "a < b[c > d] > e;\n"),
-        ("a < b[c > (d)] > (e);\n", "a < b[c > d] > e;\n"),
+        ("a < b[c << d] > e;\n", "(a < b[c << d]) > e;\n"),
+        ("a < b[c > d] >\ne;\n", "(a < b[c > d]) > e;\n"),
+        ("a < b[c > (d)] > (e);\n", "(a < b[c > d]) > e;\n"),
         // past the body's first operand, anything that could continue a type takes the
         // rest of the index as it stands
         ("a < b[c | d()] > e;\n", "(a < b[c | d()]) > e;\n"),
@@ -683,16 +697,16 @@ fn chains_reach_their_fixed_point_in_one_pass() {
         ("a < b[unique - 1] > c;\n", "(a < b[unique - 1]) > c;\n"),
         ("a < b['c' + d] > e;\n", "(a < b['c' + d]) > e;\n"),
         // and a body whose first operand is followed by anything else keeps the chain bare
-        ("a < b[c + 1] > d;\n", "a < b[c + 1] > d;\n"),
-        ("a < b[infer - 1] > c;\n", "a < b[infer - 1] > c;\n"),
-        ("a < b[(c, d)] > e;\n", "a < b[(c, d)] > e;\n"),
+        ("a < b[c + 1] > d;\n", "(a < b[c + 1]) > d;\n"),
+        ("a < b[infer - 1] > c;\n", "(a < b[infer - 1]) > c;\n"),
+        ("a < b[(c, d)] > e;\n", "(a < b[(c, d)]) > e;\n"),
         // an instantiation nested in the index prints as written
         ("a < b[c<D>] > e;\n", "(a < b[c<D>]) > e;\n"),
         // an arrow function's bare-name parameter takes a pair
         ("a < b[x => y] > c;\n", "(a < b[(x) => y]) > c;\n"),
-        ("a < b[x => y + 1] > c;\n", "a < b[(x) => y + 1] > c;\n"),
+        ("a < b[x => y + 1] > c;\n", "(a < b[(x) => y + 1]) > c;\n"),
         // a member tail on a numeric literal
-        ("a < (1.5.x) > c;\n", "a < (1.5).x > c;\n"),
+        ("a < (1.5.x) > c;\n", "(a < (1.5).x) > c;\n"),
         // an import head and a negative literal's list are regions a parser claims
         ("a < import(c) > d;\n", "(a < import(c)) > d;\n"),
         (
@@ -704,7 +718,7 @@ fn chains_reach_their_fixed_point_in_one_pass() {
         ("f<import(c)!>(x);\n", "(f < import(c)!) > x;\n"),
         ("f<-1<C>(e)> x;\n", "(f < -1<C>(e)) > x;\n"),
         // a member on a negative literal prints on a parenthesized one, no literal type
-        ("f<-1..x> e;\n", "f < -(1).x > e;\n"),
+        ("f<-1..x> e;\n", "(f < -(1).x) > e;\n"),
         // a comment that carries a line break between a name and its list keeps the break
         // in the printed form, where the name heading the region is a claim
         (
@@ -715,7 +729,7 @@ fn chains_reach_their_fixed_point_in_one_pass() {
             "f<B /* c\n */<C>(e)> x;\n",
             "(f <\n\tB/* c\n\t */ <C>(e)) >\n\tx;\n",
         ),
-        ("f<B /* c */\n<C>(e)> x;\n", "f < B/* c */ <C>(e) > x;\n"),
+        ("f<B /* c */\n<C>(e)> x;\n", "(f < B/* c */ <C>(e)) > x;\n"),
         // a shell the printer keeps heads the printed region too, with the list behind it
         (
             "x = f < (typeof a)<C>`t` > y;\n",
@@ -737,11 +751,11 @@ fn chains_reach_their_fixed_point_in_one_pass() {
         // and one whose content is no type's keeps the chain bare
         (
             "x = f < (a ?? b)<C>(e) > y;\n",
-            "x = f < (a ?? b)<C>(e) > y;\n",
+            "x = (f < (a ?? b)<C>(e)) > y;\n",
         ),
         (
             "x = f < (typeof a())<C>(e) > y;\n",
-            "x = f < (typeof a())<C>(e) > y;\n",
+            "x = (f < (typeof a())<C>(e)) > y;\n",
         ),
         ("a < b[1..x] > c;\n", "(a < b[(1).x]) > c;\n"),
     ] {
@@ -1050,64 +1064,64 @@ fn claimed_regions_stay_rejected() {
 #[test]
 fn negative_literal_postfix_reads_as_the_comparison_tsc_reads() {
     for (source, printed) in [
-        ("f<-1 .x>(x);\n", "f < -(1).x > x;\n"),
-        ("f<-1(e)>(x);\n", "f < -1(e) > x;\n"),
-        ("f<-1`t`>(x);\n", "f < -1`t` > x;\n"),
+        ("f<-1 .x>(x);\n", "(f < -(1).x) > x;\n"),
+        ("f<-1(e)>(x);\n", "(f < -1(e)) > x;\n"),
+        ("f<-1`t`>(x);\n", "(f < -1`t`) > x;\n"),
         // a tail the claim's byte run does not reach to the list's close
-        ("f<-1..x + 1>(x);\n", "f < -(1).x + 1 > x;\n"),
-        ("f<-1..x.y(e)>(x);\n", "f < -(1).x.y(e) > x;\n"),
+        ("f<-1..x + 1>(x);\n", "(f < -(1).x + 1) > x;\n"),
+        ("f<-1..x.y(e)>(x);\n", "(f < -(1).x.y(e)) > x;\n"),
         // in an index whose body opens on the literal itself, on an arrow function, or on
         // a head no type-continuation token follows
-        ("f<A[-1(e)]>(x);\n", "f < A[-1(e)] > x;\n"),
-        ("f<A[-1`t`]>(x);\n", "f < A[-1`t`] > x;\n"),
-        ("f<A[-1?.x]>(x);\n", "f < A[-(1)?.x] > x;\n"),
-        ("f<A[-1(e) | B]>`t`;\n", "f < A[-1(e) | B] > `t`;\n"),
-        ("f<A[(-1(e)) | B]>(x);\n", "f < A[-1(e) | B] > x;\n"),
-        ("f<A[() => -1 .x]>(x);\n", "f < A[() => -(1).x] > x;\n"),
-        ("f<A[(a) => -1 .x]>(x);\n", "f < A[(a) => -(1).x] > x;\n"),
-        ("f<A[(a) => -1!]>(x);\n", "f < A[(a) => -1!] > x;\n"),
+        ("f<A[-1(e)]>(x);\n", "(f < A[-1(e)]) > x;\n"),
+        ("f<A[-1`t`]>(x);\n", "(f < A[-1`t`]) > x;\n"),
+        ("f<A[-1?.x]>(x);\n", "(f < A[-(1)?.x]) > x;\n"),
+        ("f<A[-1(e) | B]>`t`;\n", "(f < A[-1(e) | B]) > `t`;\n"),
+        ("f<A[(-1(e)) | B]>(x);\n", "(f < A[-1(e) | B]) > x;\n"),
+        ("f<A[() => -1 .x]>(x);\n", "(f < A[() => -(1).x]) > x;\n"),
+        ("f<A[(a) => -1 .x]>(x);\n", "(f < A[(a) => -(1).x]) > x;\n"),
+        ("f<A[(a) => -1!]>(x);\n", "(f < A[(a) => -1!]) > x;\n"),
         (
             "f<A[() => B | -1(e)]>(x);\n",
-            "f < A[() => B | -1(e)] > x;\n",
+            "(f < A[() => B | -1(e)]) > x;\n",
         ),
         (
             "f<A[readonly -1(e)]>(x);\n",
-            "f < A[readonly - 1(e)] > x;\n",
+            "(f < A[readonly - 1(e)]) > x;\n",
         ),
-        ("f<A[{} | -1(e)]>(x);\n", "f < A[{} | -1(e)] > x;\n"),
-        ("f<A[K][-1(e)]>(x);\n", "f < A[K][-1(e)] > x;\n"),
-        ("f<(A)[-1(e)]>(x);\n", "f < A[-1(e)] > x;\n"),
+        ("f<A[{} | -1(e)]>(x);\n", "(f < A[{} | -1(e)]) > x;\n"),
+        ("f<A[K][-1(e)]>(x);\n", "(f < A[K][-1(e)]) > x;\n"),
+        ("f<(A)[-1(e)]>(x);\n", "(f < A[-1(e)]) > x;\n"),
         // (a body whose second operand opens past a line break opens as no type)
         ("f<A[B\n[0] | -1(e)]>(x);\n", "(f < A[B[0] | -1(e)]) > x;\n"),
         // (a glued member tail with a further postfix, the literal opening the body)
-        ("f<A[-1..x()]>(x);\n", "f < A[-(1).x()] > x;\n"),
-        ("f<A[-1..x!]>(x);\n", "f < A[-(1).x!] > x;\n"),
-        ("f<A[-1..$x]>(x);\n", "f < A[-(1).$x] > x;\n"),
-        ("f<A[-1!]>(x);\n", "f < A[-1!] > x;\n"),
-        ("f<(-1 .x())>(x);\n", "f < -(1).x() > x;\n"),
-        ("f<-1..$x>(x);\n", "f < -(1).$x > x;\n"),
+        ("f<A[-1..x()]>(x);\n", "(f < A[-(1).x()]) > x;\n"),
+        ("f<A[-1..x!]>(x);\n", "(f < A[-(1).x!]) > x;\n"),
+        ("f<A[-1..$x]>(x);\n", "(f < A[-(1).$x]) > x;\n"),
+        ("f<A[-1!]>(x);\n", "(f < A[-1!]) > x;\n"),
+        ("f<(-1 .x())>(x);\n", "(f < -(1).x()) > x;\n"),
+        ("f<-1..$x>(x);\n", "(f < -(1).$x) > x;\n"),
         // (behind an arrow function's bare-name parameter, which prints in a pair)
         (
             "f<A[(a => B | -1..x)]>[0];\n",
-            "f < A[(a) => B | -(1).x] > [0];\n",
+            "(f < A[(a) => B | -(1).x]) > [0];\n",
         ),
         (
             "f<A[a => B | -1(e)]>(x);\n",
-            "f < A[(a) => B | -1(e)] > x;\n",
+            "(f < A[(a) => B | -1(e)]) > x;\n",
         ),
         // (a commented sign, which prints in a pair of its own)
         (
             "f<A[() => B | - /* c */ 1 | C]> x;\n",
-            "f < A[() => B | -(/* c */ 1) | C] > x;\n",
+            "(f < A[() => B | -(/* c */ 1) | C]) > x;\n",
         ),
         // (a glued member tail where the index opens as no type)
-        ("f<A[() => -1..x]>(x);\n", "f < A[() => -(1).x] > x;\n"),
+        ("f<A[() => -1..x]>(x);\n", "(f < A[() => -(1).x]) > x;\n"),
         ("f<A[B | -(1).x]>(x);\n", "(f < A[B | -(1).x]) > x;\n"),
         // (a shelled literal's call where the index opens as no type, and its member anywhere)
-        ("f<A[-(1)(e)]>(x);\n", "f < A[-1(e)] > x;\n"),
+        ("f<A[-(1)(e)]>(x);\n", "(f < A[-1(e)]) > x;\n"),
         (
             "f<A[() => B | -(1)(e)]>(x);\n",
-            "f < A[() => B | -1(e)] > x;\n",
+            "(f < A[() => B | -1(e)]) > x;\n",
         ),
         (
             "x = f < A[B | -(1).x] > y;\n",
@@ -1115,15 +1129,15 @@ fn negative_literal_postfix_reads_as_the_comparison_tsc_reads() {
         ),
         (
             "x = f < A[() => B | -(1).x] > y;\n",
-            "x = f < A[() => B | -(1).x] > y;\n",
+            "x = (f < A[() => B | -(1).x]) > y;\n",
         ),
-        ("x = (f < A[-1 .x]) > y;\n", "x = f < A[-(1).x] > y;\n"),
+        ("x = (f < A[-1 .x]) > y;\n", "x = (f < A[-(1).x]) > y;\n"),
         // (an operator word behind the literal is no postfix)
         ("f<A[B | -1 in y]>(x);\n", "(f < A[B | ((-1) in y)]) > x;\n"),
         // (a shift is no type continuation)
         (
             "f<A[B << c > d > [0] | -1(e)]>(x);\n",
-            "f < A[(B << c > d > [0]) | -1(e)] > x;\n",
+            "(f < A[(B << c > d > [0]) | -1(e)]) > x;\n",
         ),
         // (a `!=` is an operator)
         ("f<A[B | -1 != c]>(x);\n", "(f < A[B | (-1 != c)]) > x;\n"),
@@ -1202,29 +1216,32 @@ fn kept_shell_lists_keep_their_pair_under_more_spine() {
         // an OPTIONAL generic call prints `?.` behind the shell, which opens no list
         (
             "x = f < (typeof a)?.<T>(d) > c;\n",
-            "x = f < (typeof a)?.<T>(d) > c;\n",
+            "x = (f < (typeof a)?.<T>(d)) > c;\n",
         ),
         // and an optional call's instantiation callee takes a pair of its own, behind which
         // the `?.` stands, so the region closes there too
         (
             "x = f < (a | b)<C>?.(e) > y;\n",
-            "x = f < ((a | b)<C>)?.(e) > y;\n",
+            "x = (f < ((a | b)<C>)?.(e)) > y;\n",
         ),
         // a computed member under another hop closes the region at that hop
-        ("x = f < (a = b)[0].m > c;\n", "x = f < (a = b)[0].m > c;\n"),
+        (
+            "x = f < (a = b)[0].m > c;\n",
+            "x = (f < (a = b)[0].m) > c;\n",
+        ),
         // a union that holds a call is no type to the parser's grade of the shell
         (
             "x = f < (a() | b)<C>(e) > y;\n",
-            "x = f < (a() | b)<C>(e) > y;\n",
+            "x = (f < (a() | b)<C>(e)) > y;\n",
         ),
         (
             "x = f < (a | b())<C>(e) > y;\n",
-            "x = f < (a | b())<C>(e) > y;\n",
+            "x = (f < (a | b())<C>(e)) > y;\n",
         ),
         // a shell whose content the pair rule does not answer for stays bare under any spine
         (
             "x = f < (a ? b : c)<C>(e).m > y;\n",
-            "x = f < (a ? b : c)<C>(e).m > y;\n",
+            "x = (f < (a ? b : c)<C>(e).m) > y;\n",
         ),
     ] {
         assert_prints_fixed(source, printed);
@@ -1281,7 +1298,7 @@ fn claims_the_printed_form_holds_are_read_on_it() {
         ("x = f < -1n .x > y;\n", "x = (f < -1n.x) > y;\n"),
         ("x = f < -0x1fn.x > y;\n", "x = (f < -0x1fn.x) > y;\n"),
         // (a call behind the member is no claim, glued or not)
-        ("x = f < -1n.x() > y;\n", "x = f < -1n.x() > y;\n"),
+        ("x = f < -1n.x() > y;\n", "x = (f < -1n.x()) > y;\n"),
     ] {
         assert_prints_fixed(source, printed);
         let close = " > y;\n";
@@ -1298,15 +1315,15 @@ fn claims_the_printed_form_holds_are_read_on_it() {
     for (source, printed) in [
         (
             "f<typeof import('m')[-1(e)]>(x);\n",
-            "f < typeof import('m')[-1(e)] > x;\n",
+            "(f < typeof import('m')[-1(e)]) > x;\n",
         ),
         (
             "f<typeof import('m').B[-1`t`]>(x);\n",
-            "f < typeof import('m').B[-1`t`] > x;\n",
+            "(f < typeof import('m').B[-1`t`]) > x;\n",
         ),
         (
             "f<typeof import('m')[-1!]>(x);\n",
-            "f < typeof import('m')[-1!] > x;\n",
+            "(f < typeof import('m')[-1!]) > x;\n",
         ),
         (
             "f<A | typeof import('m')[-1(e)]>(x);\n",
@@ -1347,21 +1364,21 @@ fn expression_index_bodies_print_as_their_chain() {
             "f<A[() => -1.5<C>[]]>(x);\n",
             "(f < A[() => (-1.5 < C) > []]) > x;\n",
         ),
-        ("f<A[(a = 1) => 0]>(x);\n", "f < A[(a = 1) => 0] > x;\n"),
-        ("f<A[(a = 1) => 0]>`t`;\n", "f < A[(a = 1) => 0] > `t`;\n"),
+        ("f<A[(a = 1) => 0]>(x);\n", "(f < A[(a = 1) => 0]) > x;\n"),
+        ("f<A[(a = 1) => 0]>`t`;\n", "(f < A[(a = 1) => 0]) > `t`;\n"),
         (
             "f<A[(a: T = 1) => 0]>(x);\n",
-            "f < A[(a: T = 1) => 0] > x;\n",
+            "(f < A[(a: T = 1) => 0]) > x;\n",
         ),
         (
             "f<A[(a, b = 1) => 0]>(x);\n",
-            "f < A[(a, b = 1) => 0] > x;\n",
+            "(f < A[(a, b = 1) => 0]) > x;\n",
         ),
         (
             "f<A[({ a } = b) => 0]>(x);\n",
-            "f < A[({ a } = b) => 0] > x;\n",
+            "(f < A[({ a } = b) => 0]) > x;\n",
         ),
-        ("f<A[(a = 1) => B]>(x);\n", "f < A[(a = 1) => B] > x;\n"),
+        ("f<A[(a = 1) => B]>(x);\n", "(f < A[(a = 1) => B]) > x;\n"),
         // an import with options is no import type to acorn-typescript: a query over one
         // with two lists is an expression where the index opens as no type
         (
@@ -1395,28 +1412,28 @@ fn expression_index_bodies_print_as_their_chain() {
         // (an `==` or an arrow in a parameter's own default is no default of the list's)
         (
             "f<A[(a: T, b = (c) => c == d) => 0]>(x);\n",
-            "f < A[(a: T, b = (c) => c == d) => 0] > x;\n",
+            "(f < A[(a: T, b = (c) => c == d) => 0]) > x;\n",
         ),
         // a generic head is the same split: the chain, with no pair the source did not have
         (
             "f<A[<T>(a = 1) => B]>(x, y);\n",
-            "f < A[<T>(a = 1) => B] > (x, y);\n",
+            "(f < A[<T>(a = 1) => B]) > (x, y);\n",
         ),
         (
             "f<A[<T>({ a } = {}) => B]>(x, y);\n",
-            "f < A[<T>({ a } = {}) => B] > (x, y);\n",
+            "(f < A[<T>({ a } = {}) => B]) > (x, y);\n",
         ),
         (
             "f<A[<T>(a = (b = 1)) => B]>`t`;\n",
-            "f < A[<T>(a = (b = 1)) => B] > `t`;\n",
+            "(f < A[<T>(a = (b = 1)) => B]) > `t`;\n",
         ),
         (
             "f<A[() => <T>(a: T = 1) => B]>(x, y);\n",
-            "f <\n\tA[\n\t\t() =>\n\t\t\t<T>(a: T = 1) =>\n\t\t\t\tB\n\t] >\n\t(x, y);\n",
+            "(f <\n\tA[\n\t\t() =>\n\t\t\t<T>(a: T = 1) =>\n\t\t\t\tB\n\t]) >\n\t(x, y);\n",
         ),
         (
             "f<A[<T>(a = 1 // c\n) => B]>(x, y);\n",
-            "f <\n\tA[\n\t\t<T>(\n\t\t\ta = 1 // c\n\t\t) => B\n\t] >\n\t(x, y);\n",
+            "(f <\n\tA[\n\t\t<T>(\n\t\t\ta = 1 // c\n\t\t) => B\n\t]) >\n\t(x, y);\n",
         ),
         // (a pair the author wrote is kept)
         (
@@ -1426,7 +1443,7 @@ fn expression_index_bodies_print_as_their_chain() {
         // (and a chain written bare stays bare, ahead of a follower that commits no list too)
         (
             "f<A[<T>(a = 1) => B]> [0];\n",
-            "f < A[<T>(a = 1) => B] > [0];\n",
+            "(f < A[<T>(a = 1) => B]) > [0];\n",
         ),
         // (with a return no type spells the head decides nothing: the chain both parsers
         // read, which takes its pair)
@@ -1438,39 +1455,43 @@ fn expression_index_bodies_print_as_their_chain() {
         // does, and the chain behind it prints bare)
         (
             "f<import('m').B[<T>(a = 1) => b + 1]>`t`;\n",
-            "f < import('m').B[<T>(a = 1) => b + 1] > `t`;\n",
+            "(f < import('m').B[<T>(a = 1) => b + 1]) > `t`;\n",
         ),
     ] {
         assert_prints_fixed(source, printed);
         assert_ne!(expression_kind(source), "CallExpression", "{source:?}");
     }
-    // at a width that ends a line on the `>`, the bare chain reads back
+    // at a width that ends a line on the `>`, the chain reads back: the `<` comparison's
+    // clarity pair closes the region ahead of the `>`
     let tail = "y".repeat(50);
     let out = format(&format!("x = f < A[(a = 1) => 0] > {tail} + {tail};\n"));
     assert_eq!(
         out,
-        format!("x =\n\tf <\n\tA[(a = 1) => 0] >\n\t{tail} +\n\t\t{tail};\n")
+        format!("x =\n\t(f < A[(a = 1) => 0]) >\n\t{tail} +\n\t\t{tail};\n")
+    );
+    assert_eq!(
+        expression_kind(&out.replacen("x =", "", 1)),
+        "BinaryExpression"
     );
     assert_eq!(format(&out), out);
 }
 
 /// A non-null `!` inside an index is tsc's JSDoc non-nullable type and an expression's own
-/// to acorn-typescript, whose chain tsv reads. Where the index opens as no type the chain
-/// prints bare, so the compiler still reads the generic call it read; where it opens as
-/// one the chain takes its pair.
+/// to acorn-typescript, whose chain tsv reads. Every chain prints with the `<` comparison's
+/// clarity pair, so the output reads as that chain to the compiler too.
 #[test]
 fn non_null_in_an_index_keeps_the_chain_bare_where_no_type_opens() {
     for (source, printed) in [
         (
             "f<A[() => typeof b!]>`t`;\n",
-            "f < A[() => typeof b!] > `t`;\n",
+            "(f < A[() => typeof b!]) > `t`;\n",
         ),
         (
             "f<A[a => typeof b!]>(x);\n",
-            "f < A[(a) => typeof b!] > x;\n",
+            "(f < A[(a) => typeof b!]) > x;\n",
         ),
-        ("f<A[() => b[!c]]>`t`;\n", "f < A[() => b[!c]] > `t`;\n"),
-        ("f<A[(B | C)!]>`t`;\n", "f < A[(B | C)!] > `t`;\n"),
+        ("f<A[() => b[!c]]>`t`;\n", "(f < A[() => b[!c]]) > `t`;\n"),
+        ("f<A[(B | C)!]>`t`;\n", "(f < A[(B | C)!]) > `t`;\n"),
         ("f<A[B | c!]>(x);\n", "(f < A[B | c!]) > x;\n"),
         // a pair the author wrote is kept: that text was the comparison to tsc already
         (

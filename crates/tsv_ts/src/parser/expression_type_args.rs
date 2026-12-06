@@ -287,6 +287,11 @@ impl<'a> Parser<'a> {
     /// the one it read. So the pair is whatever the SOURCE had there: kept where the
     /// author wrote one, which that oracle read as the comparison too, and not added
     /// where there was none.
+    ///
+    /// Where the chain's `<` is the `>`'s left operand the printer adds the clarity pair
+    /// every such comparison takes whatever this answers (`should_flatten`, prettier's
+    /// `(a < b) > c`), so "bare" in this rule's notes means no pair the REGION owes; it
+    /// stays a printed fact only where the region's `<` sits deeper than that operand.
     pub(super) fn chain_owes_type_argument_pair(&self, lt_start: usize, source_pair: bool) -> bool {
         if !self.is_type_arguments_start_at(lt_start, TypeArgScan::Relex) {
             return false;

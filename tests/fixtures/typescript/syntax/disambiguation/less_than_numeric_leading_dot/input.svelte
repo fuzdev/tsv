@@ -27,7 +27,7 @@
 	// exactly as it does for a digit-led head, and an index that is arithmetic is
 	// an array access rather than an indexed-access type.
 	const c1 = x < 0.5 ? q : r > `t`;
-	const c2 = x < 0.5 + 1 > (t, u);
-	const c3 = x < (0.5).toString() > (t, u);
-	const c4 = x < a[0.5 + 1] > (t, u);
+	const c2 = (x < 0.5 + 1) > (t, u);
+	const c3 = (x < (0.5).toString()) > (t, u);
+	const c4 = (x < a[0.5 + 1]) > (t, u);
 </script>
