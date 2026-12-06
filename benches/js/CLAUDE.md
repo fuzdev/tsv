@@ -2057,19 +2057,20 @@ state) shows in the coverage report and skip counts without `--verbose`.
   output and a byte divergence over the files both accepted exits non-zero. Under Node
   and Bun the native row IS the N-API addon on the `napi` profile, which makes this
   the standing correctness check on the artifact the native npm packages ship.
-- **The oxc WASI binding is pinned APART from `oxc-parser`.** It is force-fetched
-  at its own `force_installed` pin (§Cross-Runtime), because past the version named
-  in `package.json`'s `//oxc-wasi` note the binding fails to load under both Deno
-  and Node (`this.bridge.setLastError is not a function`: it declares an alpha
+- **The oxc WASI binding has its own pin, moved with `oxc-parser`'s after a probe.**
+  It is force-fetched at its `force_installed` pin (§Cross-Runtime). Node and Deno load
+  its default entry; Bun can take only `parser.wasi-browser.js`, which fails at the
+  current pin (`this.bridge.setLastError is not a function`: it declares an alpha
   `@emnapi/core` that npm installs NESTED, while the hoisted `@napi-rs/wasm-runtime`
-  it also imports resolves the hoisted 1.x, so the two halves disagree). Same shape as the
-  per-runtime load splits in §Cross-Runtime but on the VERSION axis, and equally silent in the
+  it also imports resolves the hoisted 1.x, so the two halves disagree) — so
+  oxc-parser-wasm is absent from Bun's report, accepted (`package.json` `//oxc-wasi`).
+  Same shape as the other per-runtime load splits in §Cross-Runtime, and equally silent in the
   TABLES: an unloadable impl is absent, not fatal, so the row simply
   leaves both surfaces — only `unavailable` records the cause. Probe the CANDIDATE
-  binding before raising that pin (../../docs/benchmarks.md §Updating dependencies
-  carries the commands — a bare import resolves the INSTALLED binding and so always
-  passes); hoisting the alpha to the tree root works and was deliberately declined.
-  While the two pins differ, the `oxc-parser`↔`oxc-parser-wasm` parity pair spans
+  binding on every runtime before raising that pin (../../docs/benchmarks.md §Updating
+  dependencies carries the commands — a bare import resolves the INSTALLED binding and
+  so always passes), and hold it back if Node or Deno fails; hoisting the alpha to the
+  tree root works and was deliberately declined. If the two pins differ, the `oxc-parser`↔`oxc-parser-wasm` parity pair spans
   two oxc versions, so its accept-set warning can be an engine change rather than a
   binding bug.
 - **TypeScript canonical parser**: acorn-typescript fails on some modern syntax

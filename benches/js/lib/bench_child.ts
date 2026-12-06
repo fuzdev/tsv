@@ -15,7 +15,8 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execArgv, execPath } from 'node:process';
 import { fileURLToPath } from 'node:url';
-import type { ChildSpec } from './bench_protocol.ts';
+import type { ChildSpec, RowSpec } from './bench_protocol.ts';
+import type { ImplKey } from './implementations.ts';
 import { rsvelte_binary_path } from './rsvelte.ts';
 import { current_runtime } from './runtime.ts';
 
@@ -91,7 +92,7 @@ export interface BenchChildOutcome<TResult> {
  * - `--allow-read`, `--allow-env`, `--allow-sys` — module loading and the packages'
  *   own start-up probes;
  * - `--allow-write` to the run's directory alone — a child's result, and the
- *   pre-flight's file sets;
+ *   pre-flight's file sets — widened to `/` only where `DENO_ROOT_WRITE_IMPLS` says;
  * - `--no-prompt` — a missing permission fails the child rather than waiting on a
  *   terminal no one is reading.
  *
@@ -109,7 +110,11 @@ export interface BenchChildOutcome<TResult> {
  * `--v8-flags=--expose-gc` follows the orchestrator: if it has no `gc`, the run was
  * started without the flag (a coverage-only run needs none).
  */
-const child_runtime_args = (script: ChildScript, write_dir: string): string[] => {
+const child_runtime_args = (
+	script: ChildScript,
+	write_dir: string,
+	write_root: boolean
+): string[] => {
 	if (current_runtime() !== 'deno') return [...execArgv];
 	const args = [
 		'run',
@@ -117,7 +122,7 @@ const child_runtime_args = (script: ChildScript, write_dir: string): string[] =>
 		...(typeof globalThis.gc === 'function' ? ['--v8-flags=--expose-gc'] : []),
 		'--allow-ffi',
 		'--allow-read',
-		`--allow-write=${write_dir}`,
+		`--allow-write=${write_root ? '/' : write_dir}`,
 		'--allow-env',
 		'--allow-sys'
 	];
@@ -128,6 +133,27 @@ const child_runtime_args = (script: ChildScript, write_dir: string): string[] =>
 		args.push(`--allow-run=${run.join(',')}`, '--allow-net');
 	}
 	return args;
+};
+
+/**
+ * The implementations that cannot load under Deno without write access to `/`, so
+ * the Deno processes that load them — the pre-flight, which loads every engine, and
+ * a timed row backed by one — get `--allow-write=/` instead of the run's directory.
+ *
+ * `oxc_wasm`: the WASI binding's default entry (`parser.wasi.cjs`) preopens the
+ * filesystem root for WASI unconditionally, and Deno's `node:wasi` asks write
+ * permission of every preopen. Every other timed row keeps the narrow grant, so a
+ * row that writes outside the run still fails loudly. Keep in step with the `smoke`
+ * task's flags in `deno.json`.
+ */
+const DENO_ROOT_WRITE_IMPLS: ReadonlySet<ImplKey> = new Set<ImplKey>(['oxc_wasm']);
+
+/** Whether a child loads an implementation in `DENO_ROOT_WRITE_IMPLS`. */
+const loads_root_write_impl = (script: ChildScript, spec: ChildSpec): boolean => {
+	if (script === 'bench_preflight.ts') return true;
+	if (script !== 'bench_row.ts') return false;
+	const { row } = spec as RowSpec;
+	return 'impl' in row && DENO_ROOT_WRITE_IMPLS.has(row.impl);
 };
 
 /**
@@ -182,7 +208,11 @@ export const run_bench_child = async <TResult>(
 	// child's report
 	rmSync(spec.result_path, { force: true });
 	const script_path = fileURLToPath(new URL(`../${script}`, import.meta.url));
-	const args = [...child_runtime_args(script, write_dir), script_path, spec_path];
+	const args = [
+		...child_runtime_args(script, write_dir, loads_root_write_impl(script, spec)),
+		script_path,
+		spec_path
+	];
 	const fail = (message: string): BenchChildError =>
 		new BenchChildError(message, [execPath, ...args].map(shell_quote).join(' '));
 	const child = spawn(execPath, args, { stdio: 'inherit' });

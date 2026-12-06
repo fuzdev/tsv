@@ -54,26 +54,27 @@ export class OxcWasmImplementation extends BaseImplementation {
 
 	async init(): Promise<void> {
 		// The WASI binding ships two entries: the default CJS entry (`parser.wasi.cjs`)
-		// uses `node:wasi`, which only Node implements far enough to instantiate —
-		// Deno ships no `node:wasi` at all, and Bun's `WASI` class has no
-		// `initialize`. The explicit fetch-based browser entry
-		// (`parser.wasi-browser.js`, `@napi-rs/wasm-runtime` + `WebAssembly`) is the
-		// mirror image: Deno and Bun both load it, Node can't. So the runtime that
-		// takes the default entry is Node alone, and the oxc-parser-wasm comparison
-		// row is available on all three.
+		// over `node:wasi`, and the fetch-based browser entry (`parser.wasi-browser.js`,
+		// `@napi-rs/wasm-runtime` + `WebAssembly`). Node and Deno instantiate the
+		// default entry — under Deno only with write access to `/`, which it preopens
+		// (`lib/bench_child.ts` `DENO_ROOT_WRITE_IMPLS`). Bun's `WASI` class has no
+		// `initialize`, so Bun takes the browser entry — which fails at the current pin
+		// (`this.bridge.setLastError is not a function`, the `@emnapi/core` split in
+		// `package.json` `//oxc-wasi`), so the oxc-parser-wasm row is absent from Bun's
+		// report until upstream fixes it.
 		const entry =
-			current_runtime() === 'node'
-				? '@oxc-parser/binding-wasm32-wasi'
-				: '@oxc-parser/binding-wasm32-wasi/parser.wasi-browser.js';
+			current_runtime() === 'bun'
+				? '@oxc-parser/binding-wasm32-wasi/parser.wasi-browser.js'
+				: '@oxc-parser/binding-wasm32-wasi';
 		const mod = await import(entry);
 		this._parser = mod as OxcParserWasmModule;
 		// The native package's own deserializer (dependency-free ESM; the package's
 		// `exports` map carries a `./*` passthrough, so the deep import resolves).
 		// Importing rather than copying keeps the two rows' materialization identical
 		// by construction; a moved upstream path fails init loudly. ⚠ It comes from
-		// `oxc-parser` at ITS pin, while this binding is pinned apart (`package.json`
-		// `//oxc-wasi`): the two agree only while `wrap.js` is unchanged across that
-		// version gap, so re-diff it whenever either pin moves.
+		// `oxc-parser` at ITS pin, and this binding has its own (`package.json`
+		// `//oxc-wasi`): while the pins agree the two are one release, and if they
+		// split, re-diff `wrap.js` across the gap.
 		const wrap = await import('oxc-parser/src-js/wrap.js');
 		this._json_parse_ast = (wrap as { jsonParseAst: JsonParseAst }).jsonParseAst;
 

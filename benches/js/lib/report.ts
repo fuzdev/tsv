@@ -685,7 +685,8 @@ export type ReportVersions = CanonicalVersionInfo & AlternativeVersionInfo;
  * package. A matched pair collapses to the native label alone; a split pair prints
  * both, so a row measuring a different engine version than its sibling is legible in
  * the report rather than implied. yuku's pair is pinned together, so a split there is
- * a skewed install; oxc's is pinned apart on purpose (`package.json` `//oxc-wasi`).
+ * a skewed install; oxc's has two pins that split when the WASI binding is held back
+ * (`package.json` `//oxc-wasi`).
  */
 function binding_pair_version_parts(
 	native_label: string,

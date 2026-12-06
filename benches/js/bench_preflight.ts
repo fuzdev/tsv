@@ -830,8 +830,8 @@ const same_engine_sibling_name = (name: string): string | null => {
  * (rsvelte's option pair, tsv's own rows: one package each).
  *
  * Read by the accept-set warning alone: its "same engine" claim holds only while
- * the two sides are installed at ONE version, and oxc's pair is pinned apart on
- * purpose (`package.json` `//oxc-wasi`), so the warning has to say which case it is
+ * the two sides are installed at ONE version, and oxc's pair has two pins that can
+ * split (`package.json` `//oxc-wasi`), so the warning has to say which case it is
  * in rather than assert a binding bug over what may be an engine change.
  */
 const same_engine_pair_versions = (
@@ -868,8 +868,8 @@ const same_engine_pair_versions = (
  *   third-party binding's defect rather than something tsv's bench should hard-fail
  *   on — and oxc's WASI binding has a known one (lib/oxc_wasm.ts). They keep the
  *   accept-set warning, which is what surfaced that bug in the first place. oxc's
- *   pair is also pinned APART (the WASI binding is held back — `package.json`
- *   `//oxc-wasi`), so while the two pins differ a warning there can be an
+ *   pair also has two pins (the WASI binding is held back when a candidate fails to
+ *   load — `package.json` `//oxc-wasi`), so if they differ a warning there can be an
  *   engine-version difference rather than a binding one.
  *
  * The `-internal` rows are excluded because they parse without serializing and

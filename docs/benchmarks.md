@@ -1202,12 +1202,13 @@ entry out of the lockfile, the binding's own dependency closure (`@napi-rs/wasm-
 and what it pulls) resolves live on every `bench:install` — `package.json`'s
 `//force_installed` note says why that is left as is.
 
-⚠ **It is pinned APART from `oxc-parser`.** oxc ships every binding at one version,
-but the binding is a separate artifact with its own load path, and upstream versions
-past the one `benches/js/package.json`'s `//oxc-wasi` note names fail to load (that
-note also carries the `@emnapi/core` hoisting mismatch behind it, and the workaround
-that was deliberately declined). A separate pin keeps that break from capping the
-native `oxc-parser` row. An unloadable impl is ABSENT, not fatal, so a bad pin fails
+⚠ **Its pin moves WITH `oxc-parser`'s, after a probe on every runtime.** oxc ships
+every binding at one version, but the binding is a separate artifact with its own load
+path, and the entry Bun needs fails to load at the current pin, so that row is absent
+from Bun's report (`benches/js/package.json`'s `//oxc-wasi` note carries the entries,
+the `@emnapi/core` hoisting mismatch behind the failure, and the workaround that was
+deliberately declined). A candidate that fails on Node or Deno holds the binding's pin
+back rather than the native `oxc-parser` row. An unloadable impl is ABSENT, not fatal, so a bad pin fails
 nothing and the published TABLES carry no trace — only the report's JSON
 `unavailable` list records the cause, which nobody reads unless they already
 suspect a loss. So a bump of the binding's pin is the one routine bump
@@ -1225,11 +1226,15 @@ failed probe leaves `package.json` untouched):
 cd benches/js
 npm install @oxc-parser/binding-wasm32-wasi@<candidate> --force --no-save
 node -e "import('@oxc-parser/binding-wasm32-wasi').then(() => console.log('wasi binding loads'), (e) => { console.error(e.message); process.exit(1) })"
+deno eval --no-lock "import('@oxc-parser/binding-wasm32-wasi').then(() => console.log('wasi binding loads'), (e) => { console.error(e.message); Deno.exit(1) })"
+bun -e "import('@oxc-parser/binding-wasm32-wasi/parser.wasi-browser.js').then(() => console.log('wasi binding loads'), (e) => { console.error(e.message); process.exit(1) })"
 ```
 
-The rejection handler is the point: without it a load failure surfaces as an
-unhandled rejection rather than the one line naming the cause. Raise the
-`force_installed` pin only once that exits 0, then `npm run bench:install` to put the
+Each line imports the entry its runtime takes in `lib/oxc_wasm.ts`. The rejection
+handler is the point: without it a load failure surfaces as an unhandled rejection
+rather than the one line naming the cause. Raise the `force_installed` pin once the
+Node and Deno lines exit 0 (Bun's is known to fail at the current pin — the
+`//oxc-wasi` note), then `npm run bench:install` to put the
 tree back in agreement with `package.json`.
 
 The `deno task smoke` step above is the backstop: it names every impl that failed
