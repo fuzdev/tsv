@@ -1,10 +1,9 @@
 <!--
 	Block-style: an inline <span> wraps a wide inline child <span> whose open tag overflows, plus
 	trailing text. Both tags stay intact; content goes on its own indented lines. The trailing text
-	hugs the child's `</span>` line whichever way its boundary is authored — that boundary is
-	render-free, so tsv converges the newline form (prettier_variant_ownline) to the hug while
-	prettier keeps it stable. A compact authoring dangles under prettier (prettier_variant_compact)
-	but tsv likewise converges it to the hug form. See README.
+	hugs the child's `</span>` line when its boundary is a space; a newline boundary keeps its own
+	line (variant_ownline). The compact and dangled authorings converge on this form under both
+	formatters. See README.
 -->
 <p>
 	<span>

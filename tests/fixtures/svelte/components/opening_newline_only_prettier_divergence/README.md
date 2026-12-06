@@ -10,22 +10,22 @@ tsv's rule is that a component expands when the author broke **both** boundaries
 and otherwise the content collapses back inline ([expr_child](../expr_child/),
 [multi_expressions](../multi_expressions/)). The half-authored break lands in the second group.
 
-Prettier instead honors the lone break and, having nothing to put before the closing tag, **dangles
-its delimiter** (`{expr}</Comp⏎>`) so the content still hugs it. That is a third stable form for what
-is the same document — the layout is being selected by a character the compiler deletes. tsv holds
-to two forms (inline, or block-style with both tags intact) and never dangles *at a content
-boundary*. (It does dangle at a **sibling** boundary — the `>` handoff to a following block — but
-that one is keyed on inter-sibling whitespace, which Svelte 5 *keeps*. See
-[conformance_prettier_svelte.md §Svelte: Blocks](../../../../../docs/conformance_prettier_svelte.md#svelte-blocks).)
+Prettier instead reads the lone break as an expansion signal and **expands both boundaries**
+(`<Comp>⏎\t{expr}⏎</Comp>`, with one child per line) — the form `variant_expanded` pins, which a
+newline-authored boundary on both sides keeps under both formatters. So both formatters converge
+the one-sided authorings onto a single form, and pick a different one: prettier lets a character the
+compiler deletes select the expanded layout, tsv lets only a break on **both** sides do so.
 
-`prettier_variant_opening_newline` is prettier's stable dangle form (tsv normalizes it to `input`);
-the `unformatted_ours_*` variants are other authorings of the same document that tsv likewise
-converges and prettier does not.
+The `unformatted_ours_*` variants are the one-sided authorings of the same document; tsv collapses
+each to `input`, prettier expands each to `variant_expanded`:
 
-`unformatted_ours_newline_trailing_space` composes the lone break with a **render-free trailing
-space** (`{expr} </Comp>`): the space is trimmed, the break is still one-sided, so tsv collapses it
-the same. Prettier reads that space as a second broken boundary and **expands** instead of
-dangling — `variant_expanded` pins that expanded both-side-newline form, dual-stable (a
-newline-authored boundary on both sides keeps its layout meaning under both formatters).
+- `unformatted_ours_opening_newline` — the dangled authoring: the opening break with the closing
+  delimiter dangled to hold the content against it (`{expr}</Comp⏎>`).
+- `unformatted_ours_newlines` / `unformatted_ours_spaces` — the same dangle with extra blank-line,
+  newline and space padding around the content.
+- `unformatted_ours_newline_trailing_space` — the lone break composed with a **render-free trailing
+  space** (`{expr} </Comp>`): the space is trimmed, the break is still one-sided, so tsv collapses it
+  the same.
 
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+◆design_choice — see
+[conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

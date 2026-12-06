@@ -8,18 +8,21 @@ its `}` dangles, exactly as it does under a block parent. In every case the cons
 wide for one line, so the parent lays out block-style and the body drops.
 
 - `unformatted_ours_compact.svelte` — every case authored on one line; tsv normalizes it
-  to `input.svelte`, prettier to `prettier_variant_hug.svelte`.
-- `prettier_variant_hug.svelte` — prettier's form of the compact authoring: the parent's
-  delimiters dangle (`<Comp⏎\t>…</Comp⏎>`) and the block stays inline past print width.
+  to `input.svelte`.
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: the parent lays
+  out block-style as tsv's does, but the block stays inline (`{#await …}text{/await}`) past print
+  width, and after the component the component's `/>` breaks onto the head's line even at 100.
   Prettier-stable; tsv normalizes it to `input.svelte`.
+- `unformatted_ours_hug.svelte` — the dangled authoring: the same inline block with the parent's
+  delimiters dangled (`<Comp⏎\t>…</Comp⏎>`); tsv normalizes it to `input.svelte`.
 - `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never width-wraps a
   block head, so it rejoins each wrapped head onto one line — past print width, except
   after the component, where it breaks the component's `/>` onto the head's line instead.
 
 ## Reason
 
-A block head wraps and dangles its `}` once its line exceeds print width, whatever the
-parent. An `{#await}` does not force an inline parent multiline on its own, so this is the
+◆print_width — a block head wraps and dangles its `}` once its line exceeds print width,
+whatever the parent. An `{#await}` does not force an inline parent multiline on its own, so this is the
 shape where the parent's block-style layout comes from width alone — and the head must
 reach the same form in one pass. See
 [conformance_prettier_svelte.md §Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks).

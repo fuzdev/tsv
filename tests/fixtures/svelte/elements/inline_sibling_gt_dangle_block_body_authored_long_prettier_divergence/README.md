@@ -19,16 +19,19 @@ block element, which does not force the body open, and the same content with no 
 
 - `unformatted_ours_compact.svelte` — every case on one line but for the authored line breaks the
   sections-on-their-own-lines cases name. tsv normalizes it to `input.svelte`; prettier to
-  `prettier_variant_hugged.svelte`.
-- `unformatted_ours_kept_gt.svelte` — every `>` kept on its closing tag (`</b>{#if cond}`,
-  `</Comp><i`, `<i>text</i><b`) — the block-style layout with the `>` hugged. A deliberate copy
-  of `output_prettier.svelte`, carrying the claim that tsv normalizes it to `input.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: every element's
-  delimiters dangle around content it keeps welded to the block
+  `prettier_variant_compact.svelte`.
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: each element's
+  content goes on its own line, but the block keeps its sections glued to their content
+  (`{#await promise}text{:then value}<i>`) and the `{#if}` its body
+  (`{#if cond}<div>block1</div>⏎\t<div>block2</div>{/if}`), and the 101-column `{#await}` stays
+  on one line past printWidth. Prettier-stable; tsv normalizes it to `input.svelte`.
+- `unformatted_ours_hugged.svelte` — the dangled authoring: every element's delimiters dangle
+  around content kept welded to the block
   (`<b⏎\t>{#await promise}text{:then value}<i⏎\t\t\t>{#if cond}{value}{/if}</i⏎\t\t>{/await}</b⏎>{#if cond}…`).
-  Prettier-stable; tsv normalizes it to `input.svelte`.
+  tsv normalizes it to `input.svelte`; prettier does not.
 - `output_prettier.svelte` — prettier's form of `input.svelte`: the same layout with every `>`
-  kept on its closing tag.
+  kept on its closing tag (`</b>{#if cond}`, `</Comp><i`, `<i>text</i><b`). Prettier-stable; tsv
+  normalizes it back to `input.svelte`.
 
 Every form renders the same: the `>` moves only inside an end tag, and the forms otherwise differ
 only in whitespace at content boundaries, which is not rendered.

@@ -47,9 +47,6 @@ reference `&amp` still ends at the seam, so both formatters print the join as wr
 The zero-code edge, where tsv respells a seam that renders the same either way, is
 [lifted_run_glued_entity_zero_code](../lifted_run_glued_entity_zero_code_svelte_prettier_divergence/).
 
-With the comment glued to its section, prettier also drops the template's last node — the loss
-[lifted_run_glued_comment](../lifted_run_glued_comment_prettier_divergence/) pins.
-
 ## Reason
 
 ◆prettier_bug. See

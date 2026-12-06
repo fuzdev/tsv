@@ -9,10 +9,9 @@ element glued on both sides does.
 - **`<svelte:head>` with content, past the dangle → block-style.** The dangle line
   (`text1<svelte:head>…</svelte:head`) would be 101, one past the widest that still takes the
   closing-`>` dangle
-  ([global_glued_both_sides_head_dangle_bound_long](../global_glued_both_sides_head_dangle_bound_long/)
+  ([global_glued_both_sides_head_dangle_bound_long](../global_glued_both_sides_head_dangle_bound_long_prettier_divergence/)
   holds it at exactly 100), so tsv moves the content to its own indented line between the two
-  intact tags, both still glued to the text. Prettier **double-dangles**
-  (`<svelte:head⏎\t>…</svelte:head⏎>`).
+  intact tags, both still glued to the text. Prettier lays it out the same way.
 - **Inside a paragraph → the welded unit travels.** `text18<svelte:window …/>text19` is one
   unbreakable unit, and the whitespace in front of it is the one break available, so tsv moves the
   whole unit to a fresh line. Prettier keeps it on the text line and wraps the element's
@@ -21,8 +20,11 @@ element glued on both sides does.
   [global_glued_both_sides_long](../global_glued_both_sides_long/).
 
 `output_prettier.svelte` is prettier's output from `input.svelte` (it keeps the block-style head
-and wraps the paragraph's element). `prettier_variant_dangle.svelte` is prettier's stable form of
-the one-line authoring `unformatted_ours_compact.svelte`; tsv normalizes both to `input.svelte`.
+and wraps the paragraph's elements), and the form prettier reaches from every authoring here: the
+one-line `unformatted_ours_compact.svelte` and the double-dangled
+`unformatted_ours_dangle.svelte` (`<svelte:head⏎\t>…</svelte:head⏎>`) alike. tsv normalizes
+`output_prettier.svelte` and both authorings to `input.svelte`, so the divergence is the
+paragraph's welded-unit travel alone.
 All of them render identically — the content boundaries inside `<svelte:head>` are trimmed at
 compile, the break before the unit is inter-node whitespace, and the glued boundaries are never
 split.

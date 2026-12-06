@@ -1,0 +1,177 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 520,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 47,
+				"data": " 100 chars - stays inline (at boundary) "
+			},
+			{
+				"type": "Text",
+				"start": 47,
+				"end": 48,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 48,
+				"end": 148,
+				"name": "svelte:element",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 76,
+						"end": 145,
+						"name": "class",
+						"value": [
+							{
+								"start": 83,
+								"end": 144,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "span",
+					"raw": "'span'",
+					"start": 70,
+					"end": 74
+				}
+			},
+			{
+				"type": "Text",
+				"start": 148,
+				"end": 150,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 150,
+				"end": 199,
+				"data": " 101 chars self-closing - wraps all attrs "
+			},
+			{
+				"type": "Text",
+				"start": 199,
+				"end": 200,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 200,
+				"end": 303,
+				"name": "svelte:element",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 230,
+						"end": 300,
+						"name": "class",
+						"value": [
+							{
+								"start": 237,
+								"end": 299,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "span",
+					"raw": "'span'",
+					"start": 223,
+					"end": 227
+				}
+			},
+			{
+				"type": "Text",
+				"start": 303,
+				"end": 305,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 305,
+				"end": 395,
+				"data": " 101 chars with text children: the content lays out block-style (both tags intact) "
+			},
+			{
+				"type": "Text",
+				"start": 395,
+				"end": 396,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteElement",
+				"start": 396,
+				"end": 519,
+				"name": "svelte:element",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 424,
+						"end": 494,
+						"name": "class",
+						"value": [
+							{
+								"start": 431,
+								"end": 493,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 495,
+							"end": 502,
+							"raw": "\n\ttext\n",
+							"data": "\n\ttext\n"
+						}
+					]
+				},
+				"tag": {
+					"type": "Literal",
+					"value": "span",
+					"raw": "'span'",
+					"start": 418,
+					"end": 422
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

@@ -5,7 +5,11 @@
 -->
 
 <!-- a `//` inside the `this` binding: the list wraps and the `>` hugs the `}` -->
-<pre>a<svelte:element this={tag}>text1   text2</svelte:element>c</pre>
+<pre>a<svelte:element
+		this={tag}
+		// c
+	>text1   text2</svelte:element
+	>c</pre>
 
 <!-- a list ending on a `//` -->
 <pre>a<svelte:element

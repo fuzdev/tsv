@@ -16,7 +16,7 @@
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()}x{/snippet}
 </A>
 
-<!-- Compact spelling at 101 chars: prettier dangles the closing > instead -->
+<!-- Compact spelling at 101 chars: prettier goes block-style, the snippet glued to the text -->
 <A>
 	text
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()}x{/snippet}
@@ -28,13 +28,13 @@
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()}y{/snippet}
 </A>
 
-<!-- With attribute at 101 chars: prettier dangles the closing > -->
+<!-- With attribute at 101 chars: prettier goes block-style, the snippet glued to the text -->
 <A href={x}>
 	text
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()}y{/snippet}
 </A>
 
-<!-- With attribute at 102 chars: prettier dangles both tags -->
+<!-- With attribute at 102 chars: prettier goes block-style the same way -->
 <A href={x}>
 	ttext
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()}y{/snippet}
@@ -46,7 +46,7 @@
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa(a, b)}x{/snippet}
 </A>
 
-<!-- With params at 101 chars: prettier dangles the closing > -->
+<!-- With params at 101 chars: prettier goes block-style, the snippet glued to the text -->
 <A>
 	text
 	{#snippet aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa(a, b)}x{/snippet}

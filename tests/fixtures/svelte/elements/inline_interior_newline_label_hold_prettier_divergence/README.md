@@ -22,9 +22,15 @@ authored newline is the author's only structure, so the interior arm holds it ex
 sibling arms do.
 
 `unformatted_ours_hugged.svelte` is the hugged authoring of every case. tsv normalizes it to
-`input.svelte` in one pass; prettier keeps the hug and dangles the closing delimiter
-(`<span⏎><code>a</code>⏎<code>b</code> text1</span⏎>`) — its interior newline is held but never
-selects the element's layout.
+`input.svelte` in one pass. Prettier holds the interior newline in **every** run and expands the
+element around it — so for the label cases it reaches `input.svelte` too, and the divergence is
+the prose controls, where prettier keeps the newline and the element expanded instead of
+collapsing it (`divergent_variant_hugged.svelte`, prettier-stable). tsv reads that form's
+boundary newlines as authored air and keeps the element expanded, but flows the prose run's
+interior newline: `<span>⏎text1 text2 <code>a</code>⏎</span>`, a third form.
+`unformatted_ours_dangle.svelte` is the dangled authoring
+(`<span⏎><code>a</code>⏎<code>b</code> text1</span⏎>`); both formatters take it where they take
+the hugged one.
 
 The hold reaches **both spellings of the newline**, which is the point: an authored newline
 between two inline siblings is folded by the parser into a whitespace-only node when nothing else
@@ -37,12 +43,11 @@ So `<span>text1⏎<code>a</code></span>`, `<span><code>a</code>⏎text1</span>` 
 cases above do; a lone `,` is a word like any other, since a word is a run of non-collapsible
 whitespace and nothing else
 ([inline_sibling_newline_prose_words](../inline_sibling_newline_prose_words_prettier_divergence/)).
-Prettier holds the newline at both spellings too, so the hold is agreement and the divergence
-stays the dangle-vs-block-style spelling this fixture already owns.
+Prettier holds the newline at both spellings too, so the hold is agreement.
 
 The control is the two-word twin of the same edge (`<span>text1 text2 <code>a</code></span>`):
-the run is prose, the newline is the fill's own wrap point, and the element collapses — the
-positive case [inline_content_flow_collapse](../inline_content_flow_collapse_prettier_divergence/)
+the run is prose, the newline is the fill's own wrap point, and the element collapses — the one
+place prettier still differs, and the positive case [inline_content_flow_collapse](../inline_content_flow_collapse_prettier_divergence/)
 is built on.
 
 See

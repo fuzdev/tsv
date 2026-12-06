@@ -15,6 +15,10 @@ tsv:
 
 Prettier: `{foo}` (comment stripped).
 
+The one position where prettier keeps the comment is `<svelte:element this={}>` /
+`<svelte:component this={}>`, where it moves it **out of the braces** onto its own line in the
+attribute list (`this={tag}⏎\t// c`) — the comment survives but does not trail the expression.
+
 The closing brace stays in JS/expression context here, so the comment cannot be deferred
 past `}` (the way a trailing line comment is in a TypeScript statement, via `lineSuffix`):
 text after `}` is Svelte template **text**, so `{foo} // c` would render the literal
@@ -29,7 +33,7 @@ Affected contexts mirror the block-comment sibling, plus the buffer-printed tags
 
 A `this={}` line comment also expands its element (the `//` forces the attribute to break,
 so the attributes can no longer sit on the tag's own line) — prettier expands it the same
-way for the positions it does keep, e.g. [expr_special_this](../expr_special_this/). The
+way, as it does for the positions in [expr_special_this](../expr_special_this/). The
 same holds one level in for an `{#each}` **key**: the comment forces the key's own parens open
 (`(⏎\titem.id // c⏎)}`), whatever the key is, as it would an `if (⏎…⏎)` test's — and a broken
 head expands the whole construct, so the body and `{/each}` drop to their own lines exactly as
@@ -37,14 +41,14 @@ they do when the *collection* carries the comment. The two `{#each}` cases here 
 ([each/key_long](../../../blocks/each/key_long_prettier_divergence/)).
 
 `{@const x = value // c}` drops the comment like the rest — and this is the one case
-where prettier's output is additionally **corrupt**: under prettier-plugin-svelte 3.5.2
-*and* 4.1.1 alike it emits an unmatched paren, relocating the comment past the tag
-(`{@const y = it)} // c` — the committed `output_prettier.svelte` records those bytes
-verbatim, and prettier is at least stable on them).
+where prettier's output is additionally **corrupt**: it emits an unmatched paren, relocating the
+comment past the tag (`{@const y = it)} // c`). The committed `output_prettier.svelte` records
+those bytes verbatim; they do not reparse, so prettier cannot re-format its own output and the
+fixture has no stable prettier oracle.
 
 ## Reason
 
-User comments are valuable and shouldn't be silently removed. The comments are
+◆content_preservation ◆prettier_bug — user comments are valuable and shouldn't be silently removed. The comments are
 syntactically valid in these positions. See
 [conformance_prettier.md §Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy);
 cataloged in [conformance_prettier_svelte.md §Svelte: Attributes](../../../../../../docs/conformance_prettier_svelte.md#svelte-attributes).

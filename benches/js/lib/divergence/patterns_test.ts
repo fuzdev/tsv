@@ -70,36 +70,6 @@ function assert_ours_overruns(ctx: DetectionContext): void {
 	);
 }
 
-// ─── svelte_element_this_string ──────────────────────────────────
-
-test('svelte_element_this_string: positive - brace-wrapped literal re-quoted', () => {
-	const prettier = '<svelte:element this={"hello"}></svelte:element>';
-	const ours = "<svelte:element this={'hello'}></svelte:element>";
-	const match = run_pattern('svelte_element_this_string', make_context(ours, prettier));
-	assertNotEquals(match, null);
-	assertEquals(match!.pattern, 'svelte_element_this_string');
-});
-
-test('svelte_element_this_string: negative - different literal value', () => {
-	const prettier = '<svelte:element this={"hello"}></svelte:element>';
-	const ours = "<svelte:element this={'hi'}></svelte:element>";
-	assertEquals(run_pattern('svelte_element_this_string', make_context(ours, prettier)), null);
-});
-
-test('svelte_element_this_string: negative - plain attribute form is not a quote swap', () => {
-	// prettier's collapse of a comment-prefixed literal to the plain attribute drops the
-	// comment — a structural rewrite this detector must not vouch for.
-	const prettier = '<svelte:element this="hello"></svelte:element>';
-	const ours = "<svelte:element this={/* c */ 'hello'}></svelte:element>";
-	assertEquals(run_pattern('svelte_element_this_string', make_context(ours, prettier)), null);
-});
-
-test('svelte_element_this_string: negative - ordinary attribute single quotes', () => {
-	const prettier = '<div data-attr="a"></div>';
-	const ours = "<div data-attr='a\"b'></div>";
-	assertEquals(run_pattern('svelte_element_this_string', make_context(ours, prettier)), null);
-});
-
 // ─── inline_content_block_style: the comment-first arm ───────────
 
 test('inline_content_block_style: positive - comment-first inline content', () => {
@@ -342,9 +312,11 @@ test('fill_101_boundary: negative - we have fewer lines (not a break)', () => {
 
 // ─── spec_block_elements ────────────────────────────────────────────────────
 
-test('spec_block_elements: positive - prettier hugs menu content, we expand', () => {
-	const prettier = '<menu\n\tdata-attr1="value1"\n\tdata-attr2="value2">{@render fn()}</menu\n>';
-	const ours = '<menu\n\tdata-attr1="value1"\n\tdata-attr2="value2"\n>\n\t{@render fn()}\n</menu>';
+test('spec_block_elements: positive - prettier hugs summary content, we expand', () => {
+	const prettier =
+		'<summary\n\tdata-attr1="value1"\n\tdata-attr2="value2">{@render fn()}</summary\n>';
+	const ours =
+		'<summary\n\tdata-attr1="value1"\n\tdata-attr2="value2"\n>\n\t{@render fn()}\n</summary>';
 	const ctx = make_context(ours, prettier, 'svelte');
 	const match = run_pattern('spec_block_elements', ctx);
 	assertNotEquals(match, null);
@@ -365,14 +337,14 @@ test('spec_block_elements: positive - glued sibling after </summary> detaches to
 });
 
 test('spec_block_elements: negative - not svelte', () => {
-	const prettier = '<menu\n\tclass="nav">{@render fn()}</menu\n>';
-	const ours = '<menu\n\tclass="nav"\n>\n\t{@render fn()}\n</menu>';
+	const prettier = '<summary\n\tclass="nav">{@render fn()}</summary\n>';
+	const ours = '<summary\n\tclass="nav"\n>\n\t{@render fn()}\n</summary>';
 	const ctx = make_context(ours, prettier, 'typescript');
 	const match = run_pattern('spec_block_elements', ctx);
 	assertEquals(match, null);
 });
 
-test('spec_block_elements: negative - not a menu/summary element', () => {
+test('spec_block_elements: negative - not a summary element', () => {
 	const prettier = '<div\n\tclass="nav">content</div>';
 	const ours = '<div\n\tclass="nav"\n>\n\tcontent\n</div>';
 	const ctx = make_context(ours, prettier, 'svelte');
@@ -394,6 +366,18 @@ test('inline_content_hug: positive - prettier >content on same line, we break te
 	const prettier =
 		"<small\n\t>no action history{show ? '' : ', showing only write actions'}</small";
 	const ours = "<small>no action history{show\n\t? ''\n\t: ', showing only write actions'}</small";
+	const ctx = make_context(ours, prettier, 'svelte');
+	const match = run_pattern('inline_content_hug', ctx);
+	assertNotEquals(match, null);
+});
+
+test('inline_content_hug: positive - a glued cell pair, prettier opens the second cell at the line end', () => {
+	// the corpus shape it still explains: tsv gives the second `<td>` a line of its own with
+	// its content inline, prettier leaves `<td>` at the end of the first cell's line
+	const prettier =
+		'<tr>\n\t<td><code>[k]</code></td><td>\n\t\ttoggle (currently <code>{x}</code>)\n\t</td>\n</tr>';
+	const ours =
+		'<tr>\n\t<td><code>[k]</code></td>\n\t<td>toggle (currently <code>{x}</code>)</td>\n</tr>';
 	const ctx = make_context(ours, prettier, 'svelte');
 	const match = run_pattern('inline_content_hug', ctx);
 	assertNotEquals(match, null);
@@ -664,6 +648,64 @@ test('inline_content_block_style: negative - open tag legitimately starts its ow
 	const ctx = make_context(ours, prettier, 'svelte');
 	const match = run_pattern('inline_content_block_style', ctx);
 	assertEquals(match, null);
+});
+
+// ─── inline_element_travel ──────────────────────────────────────────────────
+
+test('inline_element_travel: positive - welded unit travels, prettier opens the element at the line end', () => {
+	// The fuz_css borders-page shape: `(<code>` is welded, so tsv moves the whole unit to
+	// a fresh line intact; prettier keeps `(<code>` at the end of the text line and puts
+	// the element's content on a line of its own.
+	const prettier =
+		'<p>\n' +
+		'\tClasses like <code>.border_a_{n}</code> apply the palette variables (<code>\n' +
+		'\t\t--palette_a_{n}\n' +
+		'\t</code>) to borders.\n' +
+		'</p>';
+	const ours =
+		'<p>\n' +
+		'\tClasses like <code>.border_a_{n}</code> apply the palette variables\n' +
+		'\t(<code>--palette_a_{n}</code>) to borders.\n' +
+		'</p>';
+	const match = run_pattern('inline_element_travel', make_context(ours, prettier));
+	assertNotEquals(match, null);
+	assertEquals(match!.pattern, 'inline_element_travel');
+});
+
+test('inline_element_travel: positive - attributes broken at the line end', () => {
+	const prettier =
+		'<p>\n' +
+		'\ttext1 text2 and <a\n' +
+		'\t\thref="aaaa"\n' +
+		'\t>\n' +
+		'\t\tcontent\n' +
+		'\t</a> tail\n' +
+		'</p>';
+	const ours = '<p>\n\ttext1 text2 and\n\t<a href="aaaa">content</a>\n\ttail\n</p>';
+	assertNotEquals(run_pattern('inline_element_travel', make_context(ours, prettier)), null);
+});
+
+test('inline_element_travel: negative - unit glued to the start of the line (no boundary to spend)', () => {
+	// The sibling-`>` dangle shape: the element is glued to the text in front of it with
+	// no whitespace, so it has nowhere to travel from — a different divergence.
+	const prettier = '<p>\n\tffff<span>\n\t\tx\n\t</span>bbbb\n</p>';
+	const ours = '<p>\n\tffff<span>x</span\n\t>bbbb\n</p>';
+	assertEquals(run_pattern('inline_element_travel', make_context(ours, prettier)), null);
+});
+
+test('inline_element_travel: negative - a content change is not a reflow', () => {
+	const prettier = '<p>\n\ttext1 text2 (<code>\n\t\tx\n\t</code>) tail\n</p>';
+	const ours = '<p>\n\ttext1 text2\n\t(<code>y</code>) tail\n</p>';
+	assertEquals(run_pattern('inline_element_travel', make_context(ours, prettier)), null);
+});
+
+test('inline_element_travel: negative - not svelte', () => {
+	const prettier = '<p>\n\ttext1 text2 (<code>\n\t\tx\n\t</code>) tail\n</p>';
+	const ours = '<p>\n\ttext1 text2\n\t(<code>x</code>) tail\n</p>';
+	assertEquals(
+		run_pattern('inline_element_travel', make_context(ours, prettier, 'typescript')),
+		null
+	);
 });
 
 // ─── spaced_tag_travel ──────────────────────────────────────────────────────

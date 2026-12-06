@@ -43,7 +43,8 @@ The fixture-pinned `◆prettier_bug` cases — where Prettier produces output th
 - CSS comma list ending in an empty element (`transition: a,,`, `linear-gradient(red,,)`, `--x: a,,`) — writes one comma too few, so its own next pass reads the element as gone and deletes it (non-idempotent); the shortened list is a **semantic** change — an invalid gradient the UA discards becomes a valid one that paints, and a custom property's substituted token sequence loses a token — [comma_trailing_empty_element](../tests/fixtures/css/values/lists/comma_trailing_empty_element_prettier_divergence/)
 - CSS `-` at an operand position before a byte postcss's word scan swallows but no token production opens (`+-[a]`, `+-#a`, `+-~a`; the full fifteen-byte set is enumerated in the CSS catalog's entry) — not idempotent on its own pass-1 output: from a spaced authoring pass 1 glues the head `-` onto the member (`+- [a]` → `+-[a]`), and pass 2 re-reads the glued text as postcss's single word `-[a]` and spaces the `+` off it (`+ -[a]`, prettier's fixed point). tsv reads the `-` as css-syntax-3 does at that position and holds pass 1's form — [hyphen_word_extent](../tests/fixtures/css/values/operators/hyphen_word_extent_prettier_divergence/)
 - CSS empty `<media-query>` in `@import` position (`@import url('a.css'),;`) — deletes the list's only entry; that list is the single query `not all` (**false**, so the import never applies), and an *empty* `<media-query-list>` evaluates **true** (mediaqueries-4 §"Media Queries"), so the import now always applies — a semantic change — [media_query_empty](../tests/fixtures/css/at_rules/media_query_empty_prettier_divergence/)
-- `<svelte:element this={'x'}>` — ignores `singleQuote` and skips escaping → invalid output (`this={"a"b"}`) — [svelte_element_this_string](../tests/fixtures/svelte/special_elements/svelte_element_this_string_prettier_divergence/)
+- `<svelte:element this={/* c */ 'x'}>` — anything between the `{` and a string literal collapses the binding to the plain attribute `this="x"`, deleting a comment there — [svelte_element_this_string](../tests/fixtures/svelte/special_elements/svelte_element_this_string_prettier_divergence/)
+- A space-only `{:catch}` body inside `<pre>` (`{:catch} {/await}`) — prints the space twice (`{:catch}  {/await}`), and inside `<pre>` that whitespace is rendered text, a content change; idempotent on its own output, so nothing reveals it — [empty_catch_no_binding](../tests/fixtures/svelte/blocks/await/empty_catch_no_binding_prettier_divergence/)
 - A text-position expression tag whose expression prints first a regex literal written in a stripped pair (`{(/a/).test(b)}`) — prints `{/a/.test(b)}`, whose `{/` Svelte reads as a block close → output fails to re-parse — [regex_led_tag](../tests/fixtures/svelte/expressions/regex_led_tag_prettier_divergence/)
 - `<svelte:element class="a  b">` — fails to collapse repeated whitespace — [svelte_element_class_whitespace](../tests/fixtures/svelte/special_elements/svelte_element_class_whitespace_prettier_divergence/)
 - Space after block element — strands a leading space, non-idempotent — [space_after_block](../tests/fixtures/svelte/elements/space_after_block_prettier_divergence/)
@@ -659,9 +660,10 @@ Independence](./audits.md#paren-authoring-independence-audit-parenaudit).
 **The tag for this stance is `◆stable_quirk`**, and it is distinct from `◆design_choice` on an
 axis worth naming: `◆stable_quirk` is a **convergence-count** disagreement (prettier holds a form
 per authoring, tsv holds one), `◆design_choice` a **representative** disagreement (both hold one
-form and choose differently). Most Svelte whitespace rules are **both** at once — tsv converges
-the authorings *and* lays the result out block-style where prettier dangles — which is why they
-read as one entry.
+form and choose differently). Many Svelte whitespace rules are **both** at once — tsv converges
+the authorings *and* places the result's breaks differently (an element moved whole to a fresh
+line where prettier opens it at the end of a text line, a sibling `>` dangled where prettier opens
+the element's content) — which is why they read as one entry.
 
 ⚠️ **The tags are not this section's index, and cannot cheaply become one.** They are used on the
 bullet-list catalogs and are largely absent from the prose-form ones — most of the Svelte

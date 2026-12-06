@@ -14,19 +14,26 @@
 <!-- With content, the `>` takes the next line one level in and hugs the content there, the
 	layout an over-width `<textarea>` already takes. The list wraps around the `//` like any
 	other list holding one, so only a comment the author put on the tag-name line stays -->
-<pre>text</pre>
+<pre
+	// c
+>text</pre>
 
 <pre data-attr="value">text</pre>
 // c
 
 <!-- With no content there is nothing for the `>` to protect, so it sits at base indent -->
-<pre></pre>
+<pre
+	// c
+></pre>
 
 <pre data-attr="value"></pre>
 // c
 
 <!-- `<textarea>` is the same element class and takes the same two shapes -->
-<textarea>text</textarea>
+<textarea
+	// c
+>text</textarea
+>
 
 <textarea data-attr="value"></textarea> // c
 

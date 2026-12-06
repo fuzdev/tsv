@@ -5,7 +5,7 @@
 	the receiver lays out block-style. The receiver's content on its own lines, whether authored or
 	printed, does not change the dangle; a receiver whose content is structurally multiline (a
 	block) keeps its predecessor's `>` intact. Prettier wraps the receiver's attributes and keeps
-	`</b><i` glued unless the shedder's own line is full — see output_prettier.svelte.
+	`</b><i` glued throughout — see output_prettier.svelte.
 -->
 
 <!-- 100: the opening-tag line fits, so no > dangles and only the content goes block-style -->
@@ -104,8 +104,9 @@ y"
 </span>
 
 <!-- a wide shedder dangles its >; the receiver's own opening line is 101, so it wraps -->
-<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"><u>b</u></b
-><i
+<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">
+	<u>b</u>
+</b><i
 	class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
 >
 	{b}

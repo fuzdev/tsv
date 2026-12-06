@@ -5,7 +5,7 @@
 	and dangles onto the receiver's line when the receiver's attributes wrap. A shedder multiline
 	only by authored line breaks sheds its > the same way; one multiline by structure (a block
 	child) keeps it. Prettier prints each block-style shedder the same, but joins </b><i where tsv
-	dangles the > and hugs a component shedder's content — see output_prettier.svelte.
+	dangles the > — see output_prettier.svelte.
 -->
 
 <!-- 100: the shedder's line to the receiver's opening tag fits, so it stays flat -->
@@ -34,9 +34,9 @@
 </b><i>x</i>
 
 <!-- a component shedder -->
-<Comp class="ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">x</Comp><i
-	>x</i
->
+<Comp class="ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">
+	x
+</Comp><i>x</i>
 
 <!-- the receiver's attributes wrap too: the > dangles from the shedder's closing-tag line -->
 <b class="ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">

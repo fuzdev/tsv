@@ -144,7 +144,7 @@ export const GATE_CHECKOUT_IDS: Record<
 		]
 	},
 	'../prettier-plugin-svelte': {
-		hash: '7809486',
+		hash: '183298a',
 		pins: ['SVELTE_REJECTS_PIN', 'corpus_format_pins.txt', 'corpus_parse_pins.txt']
 	},
 	// The two suite-only checkouts: no version file to align, so their harvest
@@ -466,9 +466,10 @@ export const TS_REPO_REJECTS_PIN = 519;
 export const PRETTIER_JSX_PIN = 39;
 
 /**
- * bench:harvest:svelte-rejects — exact reject count. Measured 2026-11-06: ../svelte
- * at f9cc0975c, ../prettier at 1dcd0b05d, ../prettier-plugin-svelte at 7809486,
- * oracle svelte@5.57.3, 145 of the conformance-view Svelte files.
+ * bench:harvest:svelte-rejects — exact reject count. Measured 2026-12-06: ../svelte
+ * at f9cc0975c, ../prettier at 1dcd0b05d, ../prettier-plugin-svelte at 183298a,
+ * oracle svelte@5.57.3, 145 of the conformance-view Svelte files (the count held across the
+ * ../prettier-plugin-svelte move to its 4.2.0 tag, the plugin's rejects staying 7).
  * Fewer = the svelte/compiler oracle stopped rejecting (broken import/config);
  * more = it started rejecting wholesale — either way the cache would corrupt the
  * published coverage number. Re-derived by `bench:pins:suites` (see there).

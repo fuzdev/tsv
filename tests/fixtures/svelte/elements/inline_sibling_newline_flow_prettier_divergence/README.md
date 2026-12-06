@@ -22,7 +22,7 @@ is never split, since breaking there would inject a rendered space. Only spaceâ†
 reshaped, never spaceâ†”nothing.
 
 This is the inter-sibling analog of the content-boundary convergence
-[inline_boundary_whitespace_multiline](../inline_boundary_whitespace_multiline_prettier_divergence/)
+[inline_boundary_whitespace_multiline](../inline_boundary_whitespace_multiline/)
 pins, and it turns the large majority of `authoring_audit`'s `content-leading` /
 `content-trailing` sites from `diverge (dual-stable)` to `converge`.
 

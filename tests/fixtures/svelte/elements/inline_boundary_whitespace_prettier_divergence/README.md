@@ -41,9 +41,9 @@ inside a content boundary. See
 
 ## Related
 
-- [inline_boundary_whitespace_multiline](../inline_boundary_whitespace_multiline_prettier_divergence/) —
+- [inline_boundary_whitespace_multiline](../inline_boundary_whitespace_multiline/) —
   the same convergence once the content goes multiline
 - [blocks/boundary_space_trim](../../blocks/boundary_space_trim_prettier_divergence/) —
   the block-section boundary counterpart
-- [text_non_breaking_whitespace](../text_non_breaking_whitespace_prettier_divergence/) —
+- [text_non_breaking_whitespace](../text_non_breaking_whitespace/) —
   NBSP handling in inline text

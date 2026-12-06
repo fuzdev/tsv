@@ -5,21 +5,25 @@ the same boundary as `inline_component_wide_long`. tsv drops the whole element t
 own line and keeps the preceding word (`and`) hugged — **identical in shape** to the
 component fixtures.
 
-Inline HTML elements already behave correctly here (unlike components, which strand the
-preceding word — see `inline_component_wide_long`). This fixture exists so that:
+This fixture exists so that:
 
-1. the wide-element behavior is not regressed by the component fix, and
-2. element and component output stay byte-identical in shape (the fix should make
-   components match elements, not introduce a second shape).
+1. the wide-element behavior holds alongside the component case, and
+2. element and component output stay byte-identical in shape (one shape, not two).
 
 tsv: word stays hugged, the whole element moves to its own line (each line ≤100)
-Prettier: keeps `and <a` on the text line (101) and breaks the element internally —
-see `prettier_variant_attrs_hug.svelte` (prettier's stable form, which tsv normalizes
-back to `input.svelte`).
+Prettier: keeps `and <a` on the text line and breaks the element internally (the
+attribute wraps, the content goes block-style onto its own line) — see
+`prettier_variant_compact.svelte` (prettier's stable form, which tsv normalizes back to
+`input.svelte`). The dangled authoring (`unformatted_ours_attrs_hug.svelte`: content
+hugging both tags, the closing `>` dangling before the tail) normalizes to `input.svelte`
+too.
 
 ## Reason
 
-Print width. tsv treats printWidth as a hard limit and keeps the element intact rather than
-splitting its attributes/closing `>`, so an over-wide element goes to its own line. The boundary
-before the element is a collapsible space, so the word before it stays on the text line.
-See [conformance_prettier_svelte.md §Svelte: Elements (Wide inline child own-line)](../../../../../docs/conformance_prettier_svelte.md#svelte-elements).
+◆design_choice — moving the element versus opening it where it stands. Prettier's form fits
+(its widest line is 98), so this is not a print-width claim: both render the same page — the space
+before the element collapses to one at compile and the content edges prettier breaks are trimmed —
+and tsv spends that space to move the whole element to the next line intact rather than opening it
+at the end of the text line. See
+[conformance_prettier_svelte.md §Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units)
+and [§Svelte: Elements (Wide inline child own-line)](../../../../../docs/conformance_prettier_svelte.md#svelte-elements).

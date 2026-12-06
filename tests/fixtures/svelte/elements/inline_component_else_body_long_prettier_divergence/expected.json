@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 938,
+	"end": 936,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -108,20 +108,20 @@
 			{
 				"type": "Comment",
 				"start": 181,
-				"end": 282,
-				"data": " 101 chars: construct overflows → the whole if drops (prettier hugs the } and breaks </Comp>) "
+				"end": 280,
+				"data": " 101 chars: construct overflows → the whole if drops (prettier hugs the } and opens <Comp>) "
 			},
 			{
 				"type": "Text",
-				"start": 282,
-				"end": 283,
+				"start": 280,
+				"end": 281,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 283,
-				"end": 402,
+				"start": 281,
+				"end": 400,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -129,20 +129,20 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 286,
-							"end": 288,
+							"start": 284,
+							"end": 286,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 288,
-							"end": 397,
+							"start": 286,
+							"end": 395,
 							"test": {
 								"type": "Identifier",
-								"start": 293,
-								"end": 294,
+								"start": 291,
+								"end": 292,
 								"name": "a"
 							},
 							"consequent": {
@@ -150,8 +150,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 295,
-										"end": 361,
+										"start": 293,
+										"end": 359,
 										"raw": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10a\n\t",
 										"data": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10a\n\t"
 									}
@@ -162,15 +162,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 368,
-										"end": 371,
+										"start": 366,
+										"end": 369,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "Component",
-										"start": 371,
-										"end": 390,
+										"start": 369,
+										"end": 388,
 										"name": "Comp",
 										"attributes": [],
 										"fragment": {
@@ -178,12 +178,12 @@
 											"nodes": [
 												{
 													"type": "ExpressionTag",
-													"start": 377,
-													"end": 383,
+													"start": 375,
+													"end": 381,
 													"expression": {
 														"type": "Identifier",
-														"start": 378,
-														"end": 382,
+														"start": 376,
+														"end": 380,
 														"name": "text"
 													}
 												}
@@ -192,8 +192,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 390,
-										"end": 392,
+										"start": 388,
+										"end": 390,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -202,8 +202,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 397,
-							"end": 398,
+							"start": 395,
+							"end": 396,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -212,28 +212,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 402,
-				"end": 404,
+				"start": 400,
+				"end": 402,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 404,
-				"end": 454,
+				"start": 402,
+				"end": 452,
 				"data": " 106 chars: same full drop at higher width "
 			},
 			{
 				"type": "Text",
-				"start": 454,
-				"end": 455,
+				"start": 452,
+				"end": 453,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 455,
-				"end": 579,
+				"start": 453,
+				"end": 577,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -241,20 +241,20 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 458,
-							"end": 460,
+							"start": 456,
+							"end": 458,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 460,
-							"end": 574,
+							"start": 458,
+							"end": 572,
 							"test": {
 								"type": "Identifier",
-								"start": 465,
-								"end": 466,
+								"start": 463,
+								"end": 464,
 								"name": "a"
 							},
 							"consequent": {
@@ -262,8 +262,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 467,
-										"end": 538,
+										"start": 465,
+										"end": 536,
 										"raw": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10abcdef\n\t",
 										"data": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10abcdef\n\t"
 									}
@@ -274,15 +274,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 545,
-										"end": 548,
+										"start": 543,
+										"end": 546,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "Component",
-										"start": 548,
-										"end": 567,
+										"start": 546,
+										"end": 565,
 										"name": "Comp",
 										"attributes": [],
 										"fragment": {
@@ -290,12 +290,12 @@
 											"nodes": [
 												{
 													"type": "ExpressionTag",
-													"start": 554,
-													"end": 560,
+													"start": 552,
+													"end": 558,
 													"expression": {
 														"type": "Identifier",
-														"start": 555,
-														"end": 559,
+														"start": 553,
+														"end": 557,
 														"name": "text"
 													}
 												}
@@ -304,8 +304,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 567,
-										"end": 569,
+										"start": 565,
+										"end": 567,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -314,8 +314,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 574,
-							"end": 575,
+							"start": 572,
+							"end": 573,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -324,28 +324,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 579,
-				"end": 581,
+				"start": 577,
+				"end": 579,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 581,
-				"end": 649,
+				"start": 579,
+				"end": 647,
 				"data": " HTML inline element with expression content: 100 chars fits "
 			},
 			{
 				"type": "Text",
-				"start": 649,
-				"end": 650,
+				"start": 647,
+				"end": 648,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 650,
-				"end": 758,
+				"start": 648,
+				"end": 756,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -353,20 +353,20 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 653,
-							"end": 655,
+							"start": 651,
+							"end": 653,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 655,
-							"end": 753,
+							"start": 653,
+							"end": 751,
 							"test": {
 								"type": "Identifier",
-								"start": 660,
-								"end": 661,
+								"start": 658,
+								"end": 659,
 								"name": "a"
 							},
 							"consequent": {
@@ -374,8 +374,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 662,
-										"end": 718,
+										"start": 660,
+										"end": 716,
 										"raw": "text1 text2 text3 text4 text5 text6 text7 text8 text9 te",
 										"data": "text1 text2 text3 text4 text5 text6 text7 text8 text9 te"
 									}
@@ -386,8 +386,8 @@
 								"nodes": [
 									{
 										"type": "RegularElement",
-										"start": 725,
-										"end": 748,
+										"start": 723,
+										"end": 746,
 										"name": "strong",
 										"attributes": [],
 										"fragment": {
@@ -395,12 +395,12 @@
 											"nodes": [
 												{
 													"type": "ExpressionTag",
-													"start": 733,
-													"end": 739,
+													"start": 731,
+													"end": 737,
 													"expression": {
 														"type": "Identifier",
-														"start": 734,
-														"end": 738,
+														"start": 732,
+														"end": 736,
 														"name": "text"
 													}
 												}
@@ -412,8 +412,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 753,
-							"end": 754,
+							"start": 751,
+							"end": 752,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -422,28 +422,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 758,
-				"end": 760,
+				"start": 756,
+				"end": 758,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 760,
-				"end": 817,
+				"start": 758,
+				"end": 815,
 				"data": " HTML inline element at 101 chars: same full drop "
 			},
 			{
 				"type": "Text",
-				"start": 817,
-				"end": 818,
+				"start": 815,
+				"end": 816,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 818,
-				"end": 937,
+				"start": 816,
+				"end": 935,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -451,20 +451,20 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 821,
-							"end": 823,
+							"start": 819,
+							"end": 821,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 823,
-							"end": 932,
+							"start": 821,
+							"end": 930,
 							"test": {
 								"type": "Identifier",
-								"start": 828,
-								"end": 829,
+								"start": 826,
+								"end": 827,
 								"name": "a"
 							},
 							"consequent": {
@@ -472,8 +472,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 830,
-										"end": 892,
+										"start": 828,
+										"end": 890,
 										"raw": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 tea\n\t",
 										"data": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 tea\n\t"
 									}
@@ -484,15 +484,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 899,
-										"end": 902,
+										"start": 897,
+										"end": 900,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "RegularElement",
-										"start": 902,
-										"end": 925,
+										"start": 900,
+										"end": 923,
 										"name": "strong",
 										"attributes": [],
 										"fragment": {
@@ -500,12 +500,12 @@
 											"nodes": [
 												{
 													"type": "ExpressionTag",
-													"start": 910,
-													"end": 916,
+													"start": 908,
+													"end": 914,
 													"expression": {
 														"type": "Identifier",
-														"start": 911,
-														"end": 915,
+														"start": 909,
+														"end": 913,
 														"name": "text"
 													}
 												}
@@ -514,8 +514,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 925,
-										"end": 927,
+										"start": 923,
+										"end": 925,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -524,8 +524,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 932,
-							"end": 933,
+							"start": 930,
+							"end": 931,
 							"raw": "\n",
 							"data": "\n"
 						}

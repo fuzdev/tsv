@@ -50,11 +50,13 @@ served markup differs too, and `render_compare` grades the pair **VISIBLE**.
 `unformatted_ours_head_glued.svelte` pins the container half: preserved content carrying a
 newline expands its parent, so a glued `<svelte:head><title>` authoring normalizes to `input` —
 the same behavior a glued `<div><pre>` already has, which is what the kind inherits by joining
-that family. Prettier's answer there is its delimiter dangle (`<svelte:head⏎\t><title>…`), so
-that variant is `unformatted_ours_*` rather than a plain one, and
-`divergent_variant_head_dangled.svelte` pins that form: prettier holds it stable, and tsv
-reproduces its trimmed titles rather than restoring them — once prettier has run, the bytes
-are gone and no formatter can put them back.
+that family. Prettier lays the head out block-style from it too, but trims the titles on the way
+(it reaches `output_prettier.svelte`), so that variant is `unformatted_ours_*` rather than a plain
+one. `unformatted_prettier_head_dangled.svelte` is the dangled authoring
+(`<svelte:head⏎\t><title>…`) with the titles already trimmed: prettier normalizes it to
+`output_prettier.svelte`, and tsv reaches the same form — it lays the head out block-style but
+keeps the trimmed titles rather than restoring them, since once the bytes are gone no formatter
+can put them back.
 
 The positional contrast is the **RegularElement** form — a `<title>` outside `<svelte:head>`,
 where `clean_nodes` does run and tsv trims — pinned by

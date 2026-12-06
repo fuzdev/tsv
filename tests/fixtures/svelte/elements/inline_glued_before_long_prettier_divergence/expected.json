@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1223,
+	"end": 1208,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,33 +10,33 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 361,
-				"data": "\n\tTwo glued-before shapes where tsv does NOT dangle the closing `>` (unlike the\n\tdangle case, see inline_glued_both_dangle). The dangle only applies while the\n\tdangle line (`prefix<span>content</span`) fits ≤100; past that, and when there is\n\ta trailing space to wrap at instead, tsv resolves the over-width line differently\n\tfrom prettier. Cases below.\n"
+				"end": 362,
+				"data": "\n\tTwo glued-before shapes where tsv does NOT dangle the closing `>` (unlike the\n\tdangle case, see inline_glued_both_dangle). The dangle only applies while the\n\tdangle line (`prefix<span>content</span`) fits ≤100; past that, and when there is\n\ta trailing space to wrap at instead, tsv resolves the over-width line with block-style\n\tor a wrap. Cases below.\n"
 			},
 			{
 				"type": "Text",
-				"start": 361,
-				"end": 363,
+				"start": 362,
+				"end": 364,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 363,
-				"end": 694,
-				"data": " glued both sides, dangle line at 101 (one past the widest that dangles) → block-style,\n     since dangling the `>` would leave `…<span>x</span` over-width; prettier double-dangles\n     (`<span⏎>x</span⏎>`). This is the block-style side of the dangle boundary — the\n     dangle@100 case is in inline_glued_both_dangle_long. "
+				"start": 364,
+				"end": 679,
+				"data": " glued both sides, dangle line at 101 (one past the widest that dangles) → block-style,\n     since dangling the `>` would leave `…<span>x</span` over-width; prettier takes the\n     same form. This is the block-style side of the dangle boundary — the\n     dangle@100 case is in inline_glued_both_dangle_long. "
 			},
 			{
 				"type": "Text",
-				"start": 694,
-				"end": 695,
+				"start": 679,
+				"end": 680,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 695,
-				"end": 820,
+				"start": 680,
+				"end": 805,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -44,15 +44,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 698,
-							"end": 786,
+							"start": 683,
+							"end": 771,
 							"raw": "\n\tffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
 							"data": "\n\tffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
 						},
 						{
 							"type": "RegularElement",
-							"start": 786,
-							"end": 805,
+							"start": 771,
+							"end": 790,
 							"name": "span",
 							"attributes": [],
 							"fragment": {
@@ -60,8 +60,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 792,
-										"end": 798,
+										"start": 777,
+										"end": 783,
 										"raw": "\n\t\tx\n\t",
 										"data": "\n\t\tx\n\t"
 									}
@@ -70,8 +70,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 805,
-							"end": 816,
+							"start": 790,
+							"end": 801,
 							"raw": "bbbbbbbbbb\n",
 							"data": "bbbbbbbbbb\n"
 						}
@@ -80,28 +80,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 820,
-				"end": 822,
+				"start": 805,
+				"end": 807,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 822,
-				"end": 902,
+				"start": 807,
+				"end": 887,
 				"data": " glued before, space after, fits at exactly 100 → stays inline (control) "
 			},
 			{
 				"type": "Text",
-				"start": 902,
-				"end": 903,
+				"start": 887,
+				"end": 888,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 903,
-				"end": 1011,
+				"start": 888,
+				"end": 996,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -109,15 +109,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 906,
-							"end": 949,
+							"start": 891,
+							"end": 934,
 							"raw": "\n\tfffffffffffffffffffffffffffffffffffffffff",
 							"data": "\n\tfffffffffffffffffffffffffffffffffffffffff"
 						},
 						{
 							"type": "RegularElement",
-							"start": 949,
-							"end": 963,
+							"start": 934,
+							"end": 948,
 							"name": "span",
 							"attributes": [],
 							"fragment": {
@@ -125,8 +125,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 955,
-										"end": 956,
+										"start": 940,
+										"end": 941,
 										"raw": "x",
 										"data": "x"
 									}
@@ -135,8 +135,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 963,
-							"end": 1007,
+							"start": 948,
+							"end": 992,
 							"raw": " bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
 							"data": " bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
 						}
@@ -145,28 +145,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1011,
-				"end": 1013,
+				"start": 996,
+				"end": 998,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1013,
-				"end": 1111,
+				"start": 998,
+				"end": 1096,
 				"data": " glued before, space after, 101 → wraps at the trailing space; prettier keeps the 101 line "
 			},
 			{
 				"type": "Text",
-				"start": 1111,
-				"end": 1112,
+				"start": 1096,
+				"end": 1097,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1112,
-				"end": 1222,
+				"start": 1097,
+				"end": 1207,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -174,15 +174,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1115,
-							"end": 1158,
+							"start": 1100,
+							"end": 1143,
 							"raw": "\n\tfffffffffffffffffffffffffffffffffffffffff",
 							"data": "\n\tfffffffffffffffffffffffffffffffffffffffff"
 						},
 						{
 							"type": "RegularElement",
-							"start": 1158,
-							"end": 1172,
+							"start": 1143,
+							"end": 1157,
 							"name": "span",
 							"attributes": [],
 							"fragment": {
@@ -190,8 +190,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1164,
-										"end": 1165,
+										"start": 1149,
+										"end": 1150,
 										"raw": "x",
 										"data": "x"
 									}
@@ -200,8 +200,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1172,
-							"end": 1218,
+							"start": 1157,
+							"end": 1203,
 							"raw": "\n\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
 							"data": "\n\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
 						}

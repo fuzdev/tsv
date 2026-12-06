@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 810,
+	"end": 814,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 589,
-				"data": "\n\tA glued text word, a glued HTML comment, and an inline element form one glued run with\n\tno whitespace between them, so the break lands at the last whitespace boundary BEFORE\n\tthe word: the whole run (word, comment, element) moves to the fresh line together.\n\tBreaking inside the run would inject a rendered space. Cases: fits at exactly 100 (stays\n\tinline, control); 101 (breaks before the glued word + collapses). Prettier pulls the\n\tglued word back onto the text line and dangles the element — see output_prettier.svelte\n\t(prettier keeps that form; tsv normalizes it to input).\n"
+				"end": 593,
+				"data": "\n\tA glued text word, a glued HTML comment, and an inline element form one glued run with\n\tno whitespace between them, so the break lands at the last whitespace boundary BEFORE\n\tthe word: the whole run (word, comment, element) moves to the fresh line together.\n\tBreaking inside the run would inject a rendered space. Cases: fits at exactly 100 (stays\n\tinline, control); 101 (breaks before the glued word + collapses). Prettier pulls the\n\tglued word back onto the text line and opens the element there — see output_prettier.svelte\n\t(prettier keeps that form; tsv normalizes it to input).\n"
 			},
 			{
 				"type": "Text",
-				"start": 589,
-				"end": 590,
+				"start": 593,
+				"end": 594,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 590,
-				"end": 698,
+				"start": 594,
+				"end": 702,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,32 +31,32 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 593,
-							"end": 658,
+							"start": 597,
+							"end": 662,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 wdx glued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 wdx glued"
 						},
 						{
 							"type": "Comment",
-							"start": 658,
-							"end": 666,
+							"start": 662,
+							"end": 670,
 							"data": "c"
 						},
 						{
 							"type": "RegularElement",
-							"start": 666,
-							"end": 692,
+							"start": 670,
+							"end": 696,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 669,
-									"end": 680,
+									"start": 673,
+									"end": 684,
 									"name": "href",
 									"value": [
 										{
-											"start": 675,
-											"end": 679,
+											"start": 679,
+											"end": 683,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -69,8 +69,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 681,
-										"end": 688,
+										"start": 685,
+										"end": 692,
 										"raw": "content",
 										"data": "content"
 									}
@@ -79,8 +79,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 692,
-							"end": 694,
+							"start": 696,
+							"end": 698,
 							"raw": ".\n",
 							"data": ".\n"
 						}
@@ -89,15 +89,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 698,
-				"end": 699,
+				"start": 702,
+				"end": 703,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 699,
-				"end": 809,
+				"start": 703,
+				"end": 813,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -105,32 +105,32 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 702,
-							"end": 769,
+							"start": 706,
+							"end": 773,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 wdxy\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 wdxy\n\tglued"
 						},
 						{
 							"type": "Comment",
-							"start": 769,
-							"end": 777,
+							"start": 773,
+							"end": 781,
 							"data": "c"
 						},
 						{
 							"type": "RegularElement",
-							"start": 777,
-							"end": 803,
+							"start": 781,
+							"end": 807,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 780,
-									"end": 791,
+									"start": 784,
+									"end": 795,
 									"name": "href",
 									"value": [
 										{
-											"start": 786,
-											"end": 790,
+											"start": 790,
+											"end": 794,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -143,8 +143,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 792,
-										"end": 799,
+										"start": 796,
+										"end": 803,
 										"raw": "content",
 										"data": "content"
 									}
@@ -153,8 +153,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 803,
-							"end": 805,
+							"start": 807,
+							"end": 809,
 							"raw": ".\n",
 							"data": ".\n"
 						}

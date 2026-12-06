@@ -9,12 +9,16 @@ content on its own indented line. The whitespace-sensitive rule for these elemen
 ([elements/pre_special_element_kinds](../../elements/pre_special_element_kinds/)) does not reach
 here.
 
-- `input.svelte` — tsv's form.
+- `input.svelte` — tsv's form, which prettier keeps stable.
 - `unformatted_ours_compact.svelte` — every element on one line; tsv normalizes it to
   `input.svelte`.
 - `unformatted_spaces.svelte` — spaced runs and tags; both formatters normalize it to `input.svelte`.
-- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: the text stays
-  glued to the tags and both delimiters dangle (`<svelte:boundary>` alone goes block-style). tsv
+- `unformatted_ours_dangle.svelte` — the dangled authoring, the text glued to the tags and both
+  delimiters dangling (`<slot⏎\t>text1 …</slot⏎>`); tsv normalizes it to `input.svelte`.
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring. It lays every
+  element's content out block-style as tsv does; the one difference is the `{#if}` around
+  `<svelte:self>`, whose body prettier keeps hugged to the block's tags
+  (`{#if cond}<svelte:self>⏎…⏎\t</svelte:self>{/if}`) where tsv puts it on its own line. tsv
   normalizes it to `input.svelte`.
 
 ## Reason

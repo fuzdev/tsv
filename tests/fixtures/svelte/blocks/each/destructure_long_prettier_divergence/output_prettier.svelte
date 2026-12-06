@@ -214,8 +214,9 @@
 	{/each}
 </span>
 
-<b>g</b
->{#each items as { a, b: c, ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd }, index (a ?? index)}
+<b>
+	g
+</b>{#each items as { a, b: c, ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd }, index (a ?? index)}
 	{a}
 {/each}
 

@@ -6,9 +6,9 @@ across the print-width boundary.
 tsv has **one form at every width**: the snippet is a declaration and takes its **own line**
 ([blocks/snippet/own_line](../own_line_prettier_divergence/)), so the component lays out
 block-style — both tags intact, text and snippet on their own indented lines. Prettier instead
-keys its layout on the compact spelling's width: it keeps the one-liner up to 100 chars, dangles
-the closing `>` at 101 (`…{/snippet}</A⏎>`), and dangles both tags once the opening tag also
-overflows (`<A href={x}⏎\t>…`).
+keys its layout on the compact spelling's width: it keeps the one-liner up to 100 chars, and from
+101 lays the component out block-style with the snippet still glued to the text
+(`<A>⏎\ttext{#snippet …}x{/snippet}⏎</A>`).
 
 ```svelte
 <!-- tsv (one form, any width) -->
@@ -18,17 +18,18 @@ overflows (`<A href={x}⏎\t>…`).
 </A>
 ```
 
-`prettier_variant_compact.svelte` carries prettier's stable form of every case — the ≤100 cases
-one-lined, the >100 cases in their dangled forms; tsv normalizes them all to `input`.
-`unformatted_ours_compact.svelte` authors every case flat on one line: tsv normalizes it to
-`input`, while prettier dangles the overflowing ones (landing on the variant's forms, not
-`input`). The 100/101(/102) pairs pin exactly where **prettier's** form changes — tsv's does not.
+`unformatted_ours_compact.svelte` authors every case flat on one line, and
+`prettier_variant_compact.svelte` is prettier's stable form of it — the cases up to 100 one-lined,
+the wider ones block-style with the glued `text{#snippet …}` line; tsv normalizes both to `input`.
+`unformatted_ours_dangle.svelte` is the dangled authoring of the wider cases (`…{/snippet}</A⏎>`,
+and `<A href={x}⏎\t>…` once the opening tag also overflows); tsv normalizes it to `input` too. The
+100/101 pairs pin exactly where **prettier's** form changes — tsv's does not.
 
 ## Reason
 
-The break between the text and the snippet is render-free (the snippet hoists out of the
-fragment before the whitespace rules run), so the layout question is free and tsv answers it
-with the declaration's own line — uniform at every width, render-safe under Svelte 5. See
+◆design_choice — the break between the text and the snippet is render-free (the snippet hoists
+out of the fragment before the whitespace rules run), so the layout question is free and tsv
+answers it with the declaration's own line — uniform at every width, render-safe under Svelte 5. See
 [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
 
 Note: when the snippet *name* alone overshoots printWidth (it is unbreakable), the snippet's own

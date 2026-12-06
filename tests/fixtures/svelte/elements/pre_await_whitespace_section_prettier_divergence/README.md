@@ -15,10 +15,10 @@ written.
 - `unformatted_ours_catch_first.svelte` — the two catch-first rows written with the `{:catch}`
   section first; tsv prints the then section first, as everywhere, and keeps the whitespace-only
   section in place.
-- `output_prettier.svelte` — prettier folds every whitespace-only pending into the shorthand and
-  drops every whitespace-only `{:then}`, deleting the whitespace both times; for the empty
-  `{:catch}` case it deletes the catch section too
-  ([empty_catch](../../blocks/await/empty_catch_prettier_divergence/)).
+- `output_prettier.svelte` — prettier folds every whitespace-only pending (the newline-authored
+  one included) into the shorthand and drops every whitespace-only `{:then}`, deleting the
+  whitespace both times; in the empty `{:catch}` case it keeps the catch section, folding the
+  pending into `{#await promise catch error}{/await}`.
 
 ## Reason
 

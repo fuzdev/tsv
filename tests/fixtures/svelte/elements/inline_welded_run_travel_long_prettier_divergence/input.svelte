@@ -12,7 +12,7 @@
 	whose TAG is the crossing point (the run travels the same way — which side of the tag the
 	width runs out on cannot matter); and a run welded THROUGH a mid-run tag
 	(element-tag-element glue, crossing past the tag). Prettier keeps each run on the text line
-	and dangles the tag delimiters — see prettier_variant_dangle.svelte.
+	and opens its element there — see prettier_variant_compact.svelte.
 -->
 <p>
 	text1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaa <code>.x</code>.w<b>yyyyyyyy</b>

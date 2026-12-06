@@ -48,12 +48,16 @@ member early. At exactly 100 the pair packs (both formatters keep it); at 101 it
 smallest-welded-unit contract — see `fill_glued_tag_travel_long_prettier_divergence`.
 
 tsv: `glued<a>` stays glued and moves to its own line together.
-Prettier: keeps the glued run on the text line and dangles the `<a>` closing tag — see
-`output_prettier.svelte` (prettier's stable form). `unformatted_ours_compact.svelte` is the
-compact authoring (tsv → `input.svelte`, prettier → `output_prettier.svelte`).
+Prettier: keeps each glued run on the text line. Where the run ends in an element it opens the
+element at the line end, its content block-style beneath (`… word11 glued<a href="/a/b">⏎\t\tcontent⏎\t</a>.`,
+wrapping the attributes too after a glued tag, to 103 in the fifth case); where it ends in a tag
+it packs the tag onto the text line (at 101, or opening the sixth case's ternary mid-line). See `output_prettier.svelte` (prettier's stable
+form). `unformatted_ours_compact.svelte` is the compact authoring (tsv → `input.svelte`,
+prettier → `output_prettier.svelte`).
 
 ## Reason
 
 Design choice, render-free under Svelte 5 for the *whitespace* boundary; render-significant
 for the *glued* boundary, which is therefore never split.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and its [§Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

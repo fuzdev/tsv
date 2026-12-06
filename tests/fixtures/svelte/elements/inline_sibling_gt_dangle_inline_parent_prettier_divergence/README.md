@@ -16,16 +16,20 @@ too. The element may also be the tail of a glued run, where only the run's LAST 
 dangles, and may follow text and a space (`text <span>text</span⏎>{#await…}`).
 
 - `unformatted_ours_compact.svelte` — every case authored on one line; tsv normalizes it
-  to `input.svelte`, prettier to `prettier_variant_hug.svelte`.
-- `prettier_variant_hug.svelte` — prettier's form of the compact authoring: it dangles the
-  PARENT's delimiters (`<Comp⏎\t>…</Comp⏎>`) where tsv lays the parent's content out
-  block-style (see
-  [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)),
-  and keeps the block welded to its body. Prettier-stable; tsv normalizes it to
-  `input.svelte`.
+  to `input.svelte`, prettier to `prettier_variant_compact.svelte`.
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: the parent's
+  content goes on its own line as tsv lays it out, but the `>` stays hugged and the block stays
+  welded to its body (`</span>{#await promise}<style>…</style>{/await}`), both width cases break
+  the body's attributes instead, and the multi-line-comment case stays on its authored line.
+  Prettier-stable; tsv normalizes it to `input.svelte`.
+- `unformatted_ours_hug.svelte` — the dangled authoring: the PARENT's delimiters dangle
+  (`<Comp⏎\t>…</Comp⏎>`) around content kept welded to the block, where tsv lays the parent's
+  content out block-style (see
+  [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)).
+  tsv normalizes it to `input.svelte`; prettier does not.
 - `output_prettier.svelte` — prettier's form of `input.svelte`: the same layout but for
   the `>`, which prettier hugs (`</span>{#await…}`), breaking the body's own attributes
-  where tsv's dangle leaves room.
+  where tsv's dangle leaves room. Prettier-stable; tsv normalizes it back to `input.svelte`.
 
 The dangle moves the `>` only inside the closing tag, so it is render-safe — the dangled and
 hugged forms compile to byte-identical server JS.

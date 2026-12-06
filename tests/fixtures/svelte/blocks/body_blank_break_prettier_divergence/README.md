@@ -16,7 +16,7 @@ pass.
 
 ## Reason
 
-Design choice. A blank line is a Tier-2 authoring signal independent of render, so it is
+◆design_choice — a blank line is a Tier-2 authoring signal independent of render, so it is
 content structure rather than boundary spelling: the body's own boundary whitespace is
 render-free and may not select the layout, but a blank *between two children* is exactly the
 kind of fact the body-expand decision already breaks on (consecutive block-element children,
@@ -32,6 +32,10 @@ breaks.
   reaches `input.svelte` in one pass, prettier reaches `prettier_variant_hugged.svelte`. It
   is also where every control that *has* a blank carries it, since a control written without
   one grades nothing.
+- `prettier_variant_hugged.svelte` — prettier's stable half-welded form; the component around
+  the nested snippet lays out block-style there, as in `input.svelte`.
+- `unformatted_ours_dangle.svelte` — the dangled authoring: the same half-welded bodies with the
+  component's delimiters dangled (`<Comp⏎\t>…</Comp⏎>`); tsv normalizes it to `input.svelte`.
 - `unformatted_boundary_blank.svelte` — air on the body's **own boundary** (after the head,
   before the close, on both sides of a `{:else}` marker). Render-free, so both formatters
   delete it while the interior blank beside it survives: the control that keeps "a blank

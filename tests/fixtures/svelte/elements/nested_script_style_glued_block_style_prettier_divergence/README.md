@@ -10,10 +10,12 @@ run renders nothing either, so the run stays glued through it.
 - **Inline element, component and block-body parents → block-style.** The fragment around the
   glued run goes block-style, as it does around any inline element that renders multiline.
   Prettier keeps that form when it is authored (`output_prettier.svelte` differs only in the last
-  case), but from the one-line authoring (`unformatted_ours_compact.svelte`) it dangles the
-  parent's delimiters (`<span⏎\t>text1<script>…</script>text2</span⏎>`) or hugs a block body
-  (`{#if cond}text1<script>…</script>text2{/if}`) — `prettier_variant_dangle.svelte`, stable as
-  such. tsv normalizes both to `input.svelte`.
+  case) and takes it for the inline element and component parents from the one-line authoring
+  (`unformatted_ours_compact.svelte`) too, but there it hugs each block body to the block's
+  delimiters (`{#if cond}text1<script>…</script>text2{:else}…{/if}`) —
+  `prettier_variant_compact.svelte`, stable as such. tsv normalizes both to `input.svelte`, and
+  the dangled authoring of the parents (`<span⏎\t>text1<script>…</script>text2</span⏎>`,
+  `unformatted_ours_dangle.svelte`) as well.
 - **A word in front of the glued run → the run starts its own line.** The space before
   `text2<script>` is inter-node whitespace, and the unit after it renders multiline, so tsv spends
   the space on a line break (`text1⏎text2<script>`). Prettier keeps `text1 text2<script>`

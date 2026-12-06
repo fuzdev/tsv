@@ -20,7 +20,7 @@
 <pre>{#await promise catch error}{error}{/await}</pre>
 
 <!-- an empty {:catch} keeps its place after the pending branch -->
-<pre>{#await promise}{/await}</pre>
+<pre>{#await promise catch error}{/await}</pre>
 
 <!-- the whitespace-preserving state reaches every descendant fragment -->
 <pre><b>{#await promise then value}{value}{/await}</b></pre>

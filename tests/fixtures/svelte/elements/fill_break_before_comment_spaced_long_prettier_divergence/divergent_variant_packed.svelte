@@ -9,7 +9,7 @@
 	printWidth); that same boundary with nothing after the comment at all; and the same boundary in
 	an INLINE container and in a table cell, whose content is collapsible so the container carries
 	no multiline cause — the boundary is the same question there. Prettier packs the comment onto
-	the text line and lets the line run over — see unformatted_ours_compact.svelte.
+	the text line and lets the line run over — see divergent_variant_packed.svelte.
 -->
 <p>
 	text1 text2 text3 text4 text5 text6 text7 <!--pad1 pad2 pad3 pad4 pad5 pad6 pad7 pad8 pad9xxxxx--> text8
@@ -27,17 +27,17 @@
 <p>
 	text1 text2 text3 text4 text5 text6 text7 <!--pad1 pad2 pad3 pad4 pad5 pad6 pad7 pad8 pad9xxxxxx-->
 </p>
-<span
-	>text1 text2 text3 text4 text5 text6 text7 text8
+<span>
+	text1 text2 text3 text4 text5 text6 text7 text8
 	xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx <!--pad1 pad2 pad3 pad4 pad5 pad6 pad7 pad8 pad9-->
-	text9 text10</span
->
+	text9 text10
+</span>
 <table>
-	<tr
-		><td
-			>text1 text2 text3 text4 text5 text6 text7 text8
+	<tr>
+		<td>
+			text1 text2 text3 text4 text5 text6 text7 text8
 			xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx <!--pad1 pad2 pad3 pad4 pad5 pad6 pad7 pad8 pad9-->
-			text9 text10</td
-		></tr
-	>
+			text9 text10
+		</td>
+	</tr>
 </table>

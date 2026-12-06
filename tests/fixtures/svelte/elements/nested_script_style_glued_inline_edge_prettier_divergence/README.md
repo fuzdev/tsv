@@ -19,14 +19,19 @@ element between the parent's two edges, and around a block holding a pair of the
   but reads as a render change to the validator's render key (whitespace never collapses across a
   nested element there), so `tests/svelte_nested_script_style_own_line.rs` pins a glued pair in a
   block parent.
-- `prettier_variant_dangle.svelte` — prettier's stable form of that authoring: it keeps the glue
-  too, and dangles the inline parents' delimiters; tsv normalizes it to `input.svelte`. Prettier
-  keeps `input.svelte` as written.
-- `unformatted_ours_hug.svelte` — the inline parents hugged around the breaking body, their
-  content at the container's indent (`text1<span><script>⏎…⏎</script>text2</span>text3`); tsv
-  normalizes it to `input.svelte`.
-- `prettier_variant_hug.svelte` — prettier's stable form of that authoring, which indents the
-  content and dangles each delimiter the hug had glued; tsv normalizes it to `input.svelte`.
+- `prettier_variant_one_line.svelte` — prettier's stable form of that authoring: it keeps the glue
+  too and lays every inline parent out as tsv does, but hugs the block body to its delimiters
+  (`text1{#if cond}text2<script>…</script>{/if}text3`); tsv normalizes it to `input.svelte`. That
+  block body is the one place the formatters differ. Prettier keeps `input.svelte` as
+  written.
+- `unformatted_ours_dangle.svelte` — the dangled authoring: each inline parent's delimiters
+  dangle around its content (`text1<span⏎\t\t>text2<script>…</script></span⏎\t>text3`), the block
+  body hugged; tsv normalizes it to `input.svelte`, prettier does not.
+- `unformatted_hug.svelte` — the inline parents hugged around the breaking body, their content at
+  the container's indent (`text1<span><script>⏎…⏎</script>text2</span>text3`); both formatters
+  normalize it to `input.svelte`.
+- `unformatted_hug_dangle.svelte` — the same with the content indented and each delimiter the hug
+  had glued dangled; both formatters normalize it to `input.svelte`.
 
 All of them render identically.
 

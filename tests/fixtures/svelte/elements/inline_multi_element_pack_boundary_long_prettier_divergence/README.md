@@ -28,10 +28,10 @@ Prettier:  lima                                                  (own-line autho
            <code>inline2</code> mike november oscar papa
 ```
 
-`unformatted_ours_compact` pins tsv's convergence from the other side: a single-line authoring
-normalizes to `input.svelte`, where prettier dangles the tag delimiters instead.
-`unformatted_spaces` (an extra-spaced run) normalizes to input under **both** formatters, so
-the divergence is confined to the element↔text boundary, not the run-interior reflow.
+`unformatted_compact` (a single-line authoring), `unformatted_spaces` (an extra-spaced run) and
+`unformatted_tag_dangle` (the dangled authoring, `<span⏎\t>alpha …papa</span⏎>`) normalize to
+`input.svelte` under **both** formatters, so the divergence is confined to the element↔text
+boundary's newline spelling, not the run-interior reflow or the container's tags.
 
 ## Reason
 

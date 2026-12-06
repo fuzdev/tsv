@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 3436,
+	"end": 3397,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,44 +10,44 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 655,
-				"data": "\n\tA glued inline-element pair (G2) whose SHEDDER, the first element, is too wide for its line.\n\tIts content drops to its own indented line and so does its closing tag, exactly as for an\n\telement that keeps its >: the shedder's > then hugs the receiver's opening tag when that fits\n\tand dangles onto the receiver's line when the receiver's attributes wrap. A shedder multiline\n\tonly by authored line breaks sheds its > the same way; one multiline by structure (a block\n\tchild) keeps it. Prettier prints each block-style shedder the same, but joins </b><i where tsv\n\tdangles the > and hugs a component shedder's content — see output_prettier.svelte.\n"
+				"end": 616,
+				"data": "\n\tA glued inline-element pair (G2) whose SHEDDER, the first element, is too wide for its line.\n\tIts content drops to its own indented line and so does its closing tag, exactly as for an\n\telement that keeps its >: the shedder's > then hugs the receiver's opening tag when that fits\n\tand dangles onto the receiver's line when the receiver's attributes wrap. A shedder multiline\n\tonly by authored line breaks sheds its > the same way; one multiline by structure (a block\n\tchild) keeps it. Prettier prints each block-style shedder the same, but joins </b><i where tsv\n\tdangles the > — see output_prettier.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 655,
-				"end": 657,
+				"start": 616,
+				"end": 618,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 657,
-				"end": 742,
+				"start": 618,
+				"end": 703,
 				"data": " 100: the shedder's line to the receiver's opening tag fits, so it stays flat "
 			},
 			{
 				"type": "Text",
-				"start": 742,
-				"end": 743,
+				"start": 703,
+				"end": 704,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 743,
-				"end": 840,
+				"start": 704,
+				"end": 801,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 746,
-						"end": 834,
+						"start": 707,
+						"end": 795,
 						"name": "class",
 						"value": [
 							{
-								"start": 753,
-								"end": 833,
+								"start": 714,
+								"end": 794,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -60,8 +60,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 835,
-							"end": 836,
+							"start": 796,
+							"end": 797,
 							"raw": "x",
 							"data": "x"
 						}
@@ -70,8 +70,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 840,
-				"end": 851,
+				"start": 801,
+				"end": 812,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -79,8 +79,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 843,
-							"end": 847,
+							"start": 804,
+							"end": 808,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -89,39 +89,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 851,
-				"end": 853,
+				"start": 812,
+				"end": 814,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 853,
-				"end": 938,
+				"start": 814,
+				"end": 899,
 				"data": " 101: the shedder's content drops to its own line and so does its closing tag "
 			},
 			{
 				"type": "Text",
-				"start": 938,
-				"end": 939,
+				"start": 899,
+				"end": 900,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 939,
-				"end": 1040,
+				"start": 900,
+				"end": 1001,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 942,
-						"end": 1031,
+						"start": 903,
+						"end": 992,
 						"name": "class",
 						"value": [
 							{
-								"start": 949,
-								"end": 1030,
+								"start": 910,
+								"end": 991,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -134,8 +134,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1032,
-							"end": 1036,
+							"start": 993,
+							"end": 997,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -144,8 +144,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1040,
-				"end": 1048,
+				"start": 1001,
+				"end": 1009,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -153,8 +153,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1043,
-							"end": 1044,
+							"start": 1004,
+							"end": 1005,
 							"raw": "x",
 							"data": "x"
 						}
@@ -163,39 +163,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 1048,
-				"end": 1050,
+				"start": 1009,
+				"end": 1011,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1050,
-				"end": 1091,
+				"start": 1011,
+				"end": 1052,
 				"data": " an expression tag in the shedder "
 			},
 			{
 				"type": "Text",
-				"start": 1091,
-				"end": 1092,
+				"start": 1052,
+				"end": 1053,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1092,
-				"end": 1193,
+				"start": 1053,
+				"end": 1154,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1095,
-						"end": 1182,
+						"start": 1056,
+						"end": 1143,
 						"name": "class",
 						"value": [
 							{
-								"start": 1102,
-								"end": 1181,
+								"start": 1063,
+								"end": 1142,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -208,26 +208,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1183,
-							"end": 1185,
+							"start": 1144,
+							"end": 1146,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 1185,
-							"end": 1188,
+							"start": 1146,
+							"end": 1149,
 							"expression": {
 								"type": "Identifier",
-								"start": 1186,
-								"end": 1187,
+								"start": 1147,
+								"end": 1148,
 								"name": "y"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 1188,
-							"end": 1189,
+							"start": 1149,
+							"end": 1150,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -236,8 +236,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1193,
-				"end": 1203,
+				"start": 1154,
+				"end": 1164,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -245,12 +245,12 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 1196,
-							"end": 1199,
+							"start": 1157,
+							"end": 1160,
 							"expression": {
 								"type": "Identifier",
-								"start": 1197,
-								"end": 1198,
+								"start": 1158,
+								"end": 1159,
 								"name": "y"
 							}
 						}
@@ -259,39 +259,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 1203,
-				"end": 1205,
+				"start": 1164,
+				"end": 1166,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1205,
-				"end": 1239,
+				"start": 1166,
+				"end": 1200,
 				"data": " an element in the shedder "
 			},
 			{
 				"type": "Text",
-				"start": 1239,
-				"end": 1240,
+				"start": 1200,
+				"end": 1201,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1240,
-				"end": 1341,
+				"start": 1201,
+				"end": 1302,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1243,
-						"end": 1325,
+						"start": 1204,
+						"end": 1286,
 						"name": "class",
 						"value": [
 							{
-								"start": 1250,
-								"end": 1324,
+								"start": 1211,
+								"end": 1285,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -304,15 +304,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1326,
-							"end": 1328,
+							"start": 1287,
+							"end": 1289,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 1328,
-							"end": 1336,
+							"start": 1289,
+							"end": 1297,
 							"name": "u",
 							"attributes": [],
 							"fragment": {
@@ -320,8 +320,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1331,
-										"end": 1332,
+										"start": 1292,
+										"end": 1293,
 										"raw": "y",
 										"data": "y"
 									}
@@ -330,8 +330,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1336,
-							"end": 1337,
+							"start": 1297,
+							"end": 1298,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -340,8 +340,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1341,
-				"end": 1349,
+				"start": 1302,
+				"end": 1310,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -349,8 +349,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1344,
-							"end": 1345,
+							"start": 1305,
+							"end": 1306,
 							"raw": "x",
 							"data": "x"
 						}
@@ -359,39 +359,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 1349,
-				"end": 1351,
+				"start": 1310,
+				"end": 1312,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1351,
-				"end": 1384,
+				"start": 1312,
+				"end": 1345,
 				"data": " a comment in the shedder "
 			},
 			{
 				"type": "Text",
-				"start": 1384,
-				"end": 1385,
+				"start": 1345,
+				"end": 1346,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1385,
-				"end": 1486,
+				"start": 1346,
+				"end": 1447,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1388,
-						"end": 1468,
+						"start": 1349,
+						"end": 1429,
 						"name": "class",
 						"value": [
 							{
-								"start": 1395,
-								"end": 1467,
+								"start": 1356,
+								"end": 1428,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -404,21 +404,21 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1469,
-							"end": 1471,
+							"start": 1430,
+							"end": 1432,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "Comment",
-							"start": 1471,
-							"end": 1481,
+							"start": 1432,
+							"end": 1442,
 							"data": " c "
 						},
 						{
 							"type": "Text",
-							"start": 1481,
-							"end": 1482,
+							"start": 1442,
+							"end": 1443,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -427,8 +427,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1486,
-				"end": 1494,
+				"start": 1447,
+				"end": 1455,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -436,8 +436,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1489,
-							"end": 1490,
+							"start": 1450,
+							"end": 1451,
 							"raw": "x",
 							"data": "x"
 						}
@@ -446,39 +446,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 1494,
-				"end": 1496,
+				"start": 1455,
+				"end": 1457,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1496,
-				"end": 1524,
+				"start": 1457,
+				"end": 1485,
 				"data": " a component shedder "
 			},
 			{
 				"type": "Text",
-				"start": 1524,
-				"end": 1525,
+				"start": 1485,
+				"end": 1486,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "Component",
-				"start": 1525,
-				"end": 1626,
+				"start": 1486,
+				"end": 1587,
 				"name": "Comp",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1531,
-						"end": 1614,
+						"start": 1492,
+						"end": 1575,
 						"name": "class",
 						"value": [
 							{
-								"start": 1538,
-								"end": 1613,
+								"start": 1499,
+								"end": 1574,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -491,8 +491,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1615,
-							"end": 1619,
+							"start": 1576,
+							"end": 1580,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -501,8 +501,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1626,
-				"end": 1634,
+				"start": 1587,
+				"end": 1595,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -510,8 +510,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1629,
-							"end": 1630,
+							"start": 1590,
+							"end": 1591,
 							"raw": "x",
 							"data": "x"
 						}
@@ -520,39 +520,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 1634,
-				"end": 1636,
+				"start": 1595,
+				"end": 1597,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1636,
-				"end": 1730,
+				"start": 1597,
+				"end": 1691,
 				"data": " the receiver's attributes wrap too: the > dangles from the shedder's closing-tag line "
 			},
 			{
 				"type": "Text",
-				"start": 1730,
-				"end": 1731,
+				"start": 1691,
+				"end": 1692,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1731,
-				"end": 1837,
+				"start": 1692,
+				"end": 1798,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1734,
-						"end": 1827,
+						"start": 1695,
+						"end": 1788,
 						"name": "class",
 						"value": [
 							{
-								"start": 1741,
-								"end": 1826,
+								"start": 1702,
+								"end": 1787,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -565,8 +565,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1828,
-							"end": 1832,
+							"start": 1789,
+							"end": 1793,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -575,19 +575,19 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1837,
-				"end": 1949,
+				"start": 1798,
+				"end": 1910,
 				"name": "i",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1841,
-						"end": 1939,
+						"start": 1802,
+						"end": 1900,
 						"name": "class",
 						"value": [
 							{
-								"start": 1848,
-								"end": 1938,
+								"start": 1809,
+								"end": 1899,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -600,8 +600,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1941,
-							"end": 1945,
+							"start": 1902,
+							"end": 1906,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -610,28 +610,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1949,
-				"end": 1951,
+				"start": 1910,
+				"end": 1912,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1951,
-				"end": 1988,
+				"start": 1912,
+				"end": 1949,
 				"data": " the middle of a run of three "
 			},
 			{
 				"type": "Text",
-				"start": 1988,
-				"end": 1989,
+				"start": 1949,
+				"end": 1950,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1989,
-				"end": 1997,
+				"start": 1950,
+				"end": 1958,
 				"name": "u",
 				"attributes": [],
 				"fragment": {
@@ -639,8 +639,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1992,
-							"end": 1993,
+							"start": 1953,
+							"end": 1954,
 							"raw": "a",
 							"data": "a"
 						}
@@ -649,19 +649,19 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 1997,
-				"end": 2090,
+				"start": 1958,
+				"end": 2051,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 2000,
-						"end": 2081,
+						"start": 1961,
+						"end": 2042,
 						"name": "class",
 						"value": [
 							{
-								"start": 2007,
-								"end": 2080,
+								"start": 1968,
+								"end": 2041,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -674,8 +674,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2082,
-							"end": 2086,
+							"start": 2043,
+							"end": 2047,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -684,8 +684,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 2090,
-				"end": 2098,
+				"start": 2051,
+				"end": 2059,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -693,8 +693,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2093,
-							"end": 2094,
+							"start": 2054,
+							"end": 2055,
 							"raw": "x",
 							"data": "x"
 						}
@@ -703,28 +703,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 2098,
-				"end": 2100,
+				"start": 2059,
+				"end": 2061,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2100,
-				"end": 2168,
+				"start": 2061,
+				"end": 2129,
 				"data": " the middle of a run of three receives a > and sheds its own "
 			},
 			{
 				"type": "Text",
-				"start": 2168,
-				"end": 2169,
+				"start": 2129,
+				"end": 2130,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2169,
-				"end": 2178,
+				"start": 2130,
+				"end": 2139,
 				"name": "b",
 				"attributes": [],
 				"fragment": {
@@ -732,8 +732,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2172,
-							"end": 2173,
+							"start": 2133,
+							"end": 2134,
 							"raw": "a",
 							"data": "a"
 						}
@@ -742,19 +742,19 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 2178,
-				"end": 2283,
+				"start": 2139,
+				"end": 2244,
 				"name": "i",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 2182,
-						"end": 2271,
+						"start": 2143,
+						"end": 2232,
 						"name": "class",
 						"value": [
 							{
-								"start": 2189,
-								"end": 2270,
+								"start": 2150,
+								"end": 2231,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -767,26 +767,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2273,
-							"end": 2275,
+							"start": 2234,
+							"end": 2236,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2275,
-							"end": 2278,
+							"start": 2236,
+							"end": 2239,
 							"expression": {
 								"type": "Identifier",
-								"start": 2276,
-								"end": 2277,
+								"start": 2237,
+								"end": 2238,
 								"name": "y"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 2278,
-							"end": 2279,
+							"start": 2239,
+							"end": 2240,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -795,8 +795,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 2283,
-				"end": 2296,
+				"start": 2244,
+				"end": 2257,
 				"name": "u",
 				"attributes": [],
 				"fragment": {
@@ -804,26 +804,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2286,
-							"end": 2288,
+							"start": 2247,
+							"end": 2249,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2288,
-							"end": 2291,
+							"start": 2249,
+							"end": 2252,
 							"expression": {
 								"type": "Identifier",
-								"start": 2289,
-								"end": 2290,
+								"start": 2250,
+								"end": 2251,
 								"name": "y"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 2291,
-							"end": 2292,
+							"start": 2252,
+							"end": 2253,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -832,45 +832,45 @@
 			},
 			{
 				"type": "Text",
-				"start": 2296,
-				"end": 2298,
+				"start": 2257,
+				"end": 2259,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2298,
-				"end": 2329,
+				"start": 2259,
+				"end": 2290,
 				"data": " behind a glued comment "
 			},
 			{
 				"type": "Text",
-				"start": 2329,
-				"end": 2330,
+				"start": 2290,
+				"end": 2291,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2330,
-				"end": 2340,
+				"start": 2291,
+				"end": 2301,
 				"data": " c "
 			},
 			{
 				"type": "RegularElement",
-				"start": 2340,
-				"end": 2431,
+				"start": 2301,
+				"end": 2392,
 				"name": "b",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 2343,
-						"end": 2422,
+						"start": 2304,
+						"end": 2383,
 						"name": "class",
 						"value": [
 							{
-								"start": 2350,
-								"end": 2421,
+								"start": 2311,
+								"end": 2382,
 								"type": "Text",
 								"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -883,8 +883,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2423,
-							"end": 2427,
+							"start": 2384,
+							"end": 2388,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -893,8 +893,8 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 2431,
-				"end": 2439,
+				"start": 2392,
+				"end": 2400,
 				"name": "i",
 				"attributes": [],
 				"fragment": {
@@ -902,8 +902,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2434,
-							"end": 2435,
+							"start": 2395,
+							"end": 2396,
 							"raw": "x",
 							"data": "x"
 						}
@@ -912,28 +912,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 2439,
-				"end": 2441,
+				"start": 2400,
+				"end": 2402,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2441,
-				"end": 2534,
+				"start": 2402,
+				"end": 2495,
 				"data": " after prose: the pair travels to a fresh line and the shedder goes block-style there "
 			},
 			{
 				"type": "Text",
-				"start": 2534,
-				"end": 2535,
+				"start": 2495,
+				"end": 2496,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2535,
-				"end": 2670,
+				"start": 2496,
+				"end": 2631,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -941,26 +941,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2538,
-							"end": 2551,
+							"start": 2499,
+							"end": 2512,
 							"raw": "\n\tsome text\n\t",
 							"data": "\n\tsome text\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 2551,
-							"end": 2652,
+							"start": 2512,
+							"end": 2613,
 							"name": "b",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2554,
-									"end": 2641,
+									"start": 2515,
+									"end": 2602,
 									"name": "class",
 									"value": [
 										{
-											"start": 2561,
-											"end": 2640,
+											"start": 2522,
+											"end": 2601,
 											"type": "Text",
 											"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 											"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -973,8 +973,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2642,
-										"end": 2648,
+										"start": 2603,
+										"end": 2609,
 										"raw": "\n\t\tx\n\t",
 										"data": "\n\t\tx\n\t"
 									}
@@ -983,8 +983,8 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 2652,
-							"end": 2660,
+							"start": 2613,
+							"end": 2621,
 							"name": "i",
 							"attributes": [],
 							"fragment": {
@@ -992,8 +992,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2655,
-										"end": 2656,
+										"start": 2616,
+										"end": 2617,
 										"raw": "x",
 										"data": "x"
 									}
@@ -1002,8 +1002,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2660,
-							"end": 2666,
+							"start": 2621,
+							"end": 2627,
 							"raw": " more\n",
 							"data": " more\n"
 						}
@@ -1012,28 +1012,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 2670,
-				"end": 2672,
+				"start": 2631,
+				"end": 2633,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2672,
-				"end": 2768,
+				"start": 2633,
+				"end": 2729,
 				"data": " a shedder multiline only by authored line breaks sheds its > like its width-broken twin "
 			},
 			{
 				"type": "Text",
-				"start": 2768,
-				"end": 2769,
+				"start": 2729,
+				"end": 2730,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2769,
-				"end": 2783,
+				"start": 2730,
+				"end": 2744,
 				"name": "b",
 				"attributes": [],
 				"fragment": {
@@ -1041,26 +1041,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2772,
-							"end": 2774,
+							"start": 2733,
+							"end": 2735,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2774,
-							"end": 2777,
+							"start": 2735,
+							"end": 2738,
 							"expression": {
 								"type": "Identifier",
-								"start": 2775,
-								"end": 2776,
+								"start": 2736,
+								"end": 2737,
 								"name": "y"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 2777,
-							"end": 2778,
+							"start": 2738,
+							"end": 2739,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -1069,19 +1069,19 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 2783,
-				"end": 2895,
+				"start": 2744,
+				"end": 2856,
 				"name": "i",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 2787,
-						"end": 2885,
+						"start": 2748,
+						"end": 2846,
 						"name": "class",
 						"value": [
 							{
-								"start": 2794,
-								"end": 2884,
+								"start": 2755,
+								"end": 2845,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -1094,8 +1094,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2887,
-							"end": 2891,
+							"start": 2848,
+							"end": 2852,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -1104,39 +1104,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 2895,
-				"end": 2897,
+				"start": 2856,
+				"end": 2858,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 2897,
-				"end": 2982,
+				"start": 2858,
+				"end": 2943,
 				"data": " control: a shedder multiline by structure (a block child) keeps its > intact "
 			},
 			{
 				"type": "Text",
-				"start": 2982,
-				"end": 2983,
+				"start": 2943,
+				"end": 2944,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2983,
-				"end": 3015,
+				"start": 2944,
+				"end": 2976,
 				"name": "a",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 2986,
-						"end": 2994,
+						"start": 2947,
+						"end": 2955,
 						"name": "href",
 						"value": [
 							{
-								"start": 2992,
-								"end": 2993,
+								"start": 2953,
+								"end": 2954,
 								"type": "Text",
 								"raw": "/",
 								"data": "/"
@@ -1149,20 +1149,20 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2995,
-							"end": 2997,
+							"start": 2956,
+							"end": 2958,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 2997,
-							"end": 3010,
+							"start": 2958,
+							"end": 2971,
 							"test": {
 								"type": "Identifier",
-								"start": 3002,
-								"end": 3003,
+								"start": 2963,
+								"end": 2964,
 								"name": "x"
 							},
 							"consequent": {
@@ -1170,8 +1170,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3004,
-										"end": 3005,
+										"start": 2965,
+										"end": 2966,
 										"raw": "a",
 										"data": "a"
 									}
@@ -1181,8 +1181,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 3010,
-							"end": 3011,
+							"start": 2971,
+							"end": 2972,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -1191,19 +1191,19 @@
 			},
 			{
 				"type": "RegularElement",
-				"start": 3015,
-				"end": 3127,
+				"start": 2976,
+				"end": 3088,
 				"name": "i",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 3019,
-						"end": 3117,
+						"start": 2980,
+						"end": 3078,
 						"name": "class",
 						"value": [
 							{
-								"start": 3026,
-								"end": 3116,
+								"start": 2987,
+								"end": 3077,
 								"type": "Text",
 								"raw": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 								"data": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -1216,8 +1216,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 3119,
-							"end": 3123,
+							"start": 3080,
+							"end": 3084,
 							"raw": "\n\tx\n",
 							"data": "\n\tx\n"
 						}
@@ -1226,28 +1226,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 3127,
-				"end": 3129,
+				"start": 3088,
+				"end": 3090,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 3129,
-				"end": 3155,
+				"start": 3090,
+				"end": 3116,
 				"data": " in a block parent "
 			},
 			{
 				"type": "Text",
-				"start": 3155,
-				"end": 3156,
+				"start": 3116,
+				"end": 3117,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 3156,
-				"end": 3279,
+				"start": 3117,
+				"end": 3240,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -1255,26 +1255,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 3161,
-							"end": 3163,
+							"start": 3122,
+							"end": 3124,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 3163,
-							"end": 3264,
+							"start": 3124,
+							"end": 3225,
 							"name": "b",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 3166,
-									"end": 3253,
+									"start": 3127,
+									"end": 3214,
 									"name": "class",
 									"value": [
 										{
-											"start": 3173,
-											"end": 3252,
+											"start": 3134,
+											"end": 3213,
 											"type": "Text",
 											"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 											"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -1287,8 +1287,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3254,
-										"end": 3260,
+										"start": 3215,
+										"end": 3221,
 										"raw": "\n\t\tx\n\t",
 										"data": "\n\t\tx\n\t"
 									}
@@ -1297,8 +1297,8 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 3264,
-							"end": 3272,
+							"start": 3225,
+							"end": 3233,
 							"name": "i",
 							"attributes": [],
 							"fragment": {
@@ -1306,8 +1306,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3267,
-										"end": 3268,
+										"start": 3228,
+										"end": 3229,
 										"raw": "x",
 										"data": "x"
 									}
@@ -1316,8 +1316,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 3272,
-							"end": 3273,
+							"start": 3233,
+							"end": 3234,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -1326,28 +1326,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 3279,
-				"end": 3281,
+				"start": 3240,
+				"end": 3242,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 3281,
-				"end": 3309,
+				"start": 3242,
+				"end": 3270,
 				"data": " in an inline parent "
 			},
 			{
 				"type": "Text",
-				"start": 3309,
-				"end": 3310,
+				"start": 3270,
+				"end": 3271,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 3310,
-				"end": 3435,
+				"start": 3271,
+				"end": 3396,
 				"name": "span",
 				"attributes": [],
 				"fragment": {
@@ -1355,26 +1355,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 3316,
-							"end": 3318,
+							"start": 3277,
+							"end": 3279,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 3318,
-							"end": 3419,
+							"start": 3279,
+							"end": 3380,
 							"name": "b",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 3321,
-									"end": 3408,
+									"start": 3282,
+									"end": 3369,
 									"name": "class",
 									"value": [
 										{
-											"start": 3328,
-											"end": 3407,
+											"start": 3289,
+											"end": 3368,
 											"type": "Text",
 											"raw": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 											"data": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -1387,8 +1387,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3409,
-										"end": 3415,
+										"start": 3370,
+										"end": 3376,
 										"raw": "\n\t\tx\n\t",
 										"data": "\n\t\tx\n\t"
 									}
@@ -1397,8 +1397,8 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 3419,
-							"end": 3427,
+							"start": 3380,
+							"end": 3388,
 							"name": "i",
 							"attributes": [],
 							"fragment": {
@@ -1406,8 +1406,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3422,
-										"end": 3423,
+										"start": 3383,
+										"end": 3384,
 										"raw": "x",
 										"data": "x"
 									}
@@ -1416,8 +1416,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 3427,
-							"end": 3428,
+							"start": 3388,
+							"end": 3389,
 							"raw": "\n",
 							"data": "\n"
 						}

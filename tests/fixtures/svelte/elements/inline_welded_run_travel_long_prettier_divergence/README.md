@@ -38,12 +38,16 @@ the run, what the run is made of, and what follows it, and all reach the same fo
   (`<code>.x</code>{ex}<b>…</b>`), crossing past the tag: the walk from the boundary in front
   must pass through the tag to reach the element that no longer fits.
 
-tsv: the run travels intact. Prettier keeps it on the text line and dangles the tag delimiters
-(double-dangling `<b⏎>yy</b⏎>` where both ends must give) — see `prettier_variant_dangle.svelte`,
-prettier's stable form, which tsv normalizes to `input.svelte`.
-`unformatted_ours_compact.svelte` is the compact one-line authoring both formatters start from:
-tsv normalizes it to `input.svelte`, prettier to the dangle form. `input.svelte` is itself
-prettier-stable, so there is no `output_prettier.svelte`.
+tsv: the run travels intact. Prettier keeps it on the text line and opens the element whose
+content no longer fits right there, its content on its own line
+(`aaaaa <code>.x</code>.w<b>⏎\t\tyyyyyyyy⏎\t</b>`) or wrapping a component's attributes
+(`<Comp2⏎\t\ta="v"⏎\t/>`), even where that leaves the text line past printWidth (the case whose
+tag is the crossing point) — see `prettier_variant_compact.svelte`, prettier's stable
+form of the compact one-line authoring `unformatted_ours_compact.svelte`; tsv normalizes both to
+`input.svelte`. `unformatted_ours_dangle.svelte` is the dangled authoring (the run kept on the text
+line, the tag delimiters dangled, double-dangling `<b⏎\t\t>yy</b⏎\t>` where both ends give);
+tsv normalizes it to `input.svelte`, prettier does not. `input.svelte` is itself prettier-stable,
+so there is no `output_prettier.svelte`.
 
 Every boundary tsv moves is render-free — the one it spends is inter-node whitespace, and the
 glued boundaries inside the run are never touched — so the output renders identically to the
@@ -57,6 +61,7 @@ only on the real-code corpus.
 ## Reason
 
 Design choice: "unbreakable inside" is not "immovable" — the unit spends the render-free boundary
-in front of it rather than standing and overrunning, and tsv lays wrapping inline content out
-block-style where prettier dangles the tag delimiters.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+in front of it rather than standing and overrunning, where prettier keeps the run on the text
+line and opens its element there.
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and [§Moving a run: break-before, travel, and welded units](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

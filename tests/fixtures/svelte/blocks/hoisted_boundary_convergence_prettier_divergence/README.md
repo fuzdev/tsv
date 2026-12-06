@@ -81,8 +81,12 @@ it; tsv normalizes it to `input`) with the interior control unchanged, so the fi
 edge/interior split on its own.
 
 `unformatted_ours_blank.svelte` carries the **blank-line** authoring of every **trimmed** case,
-and `prettier_variant_blank.svelte` is prettier's stable form of it (blanks kept, continuation
-indents). The trim consumes the blank too: a deleted run has no boundary left to carry a Tier-2
+and `divergent_variant_blank.svelte` is prettier's stable form of it (blanks kept, continuation
+indents, the `<svelte:head>` content laid out block-style). tsv trims every blank from it but keeps
+the `<svelte:head>` content on its own lines (`<svelte:head>⏎\t<title>text2</title>text3⏎</svelte:head>`),
+a third stable form — the newline-authored-content residual `divergent_variant_boundary_newline`
+shows below, not this rule; `unformatted_ours_dangle.svelte`, the same blank authoring with the
+`<svelte:head>` delimiters dangled (`<svelte:head⏎\t>…</svelte:head⏎>`), reaches `input`. The trim consumes the blank too: a deleted run has no boundary left to carry a Tier-2
 signal, so "every authoring reaches this one form" includes the blank spelling — deliberately the
 opposite answer from the **declaration** family, whose licence is spent on a *break* (a break can
 carry a blank, so there the blank survives — `tags/declaration_blank_line`). Render-safe like the
@@ -109,7 +113,7 @@ own fixed point).
 ## Related
 
 - [tags/declaration_own_line](../../tags/declaration_own_line_prettier_divergence/) — the hoist's
-  other consequence, on the tags this rule no longer covers
+  other consequence, on the tags this rule does not cover
 - [blocks/content_boundary_convergence](../content_boundary_convergence_prettier_divergence/) —
   the same convergence at an ordinary block-body boundary
 - [elements/inline_boundary_whitespace](../../elements/inline_boundary_whitespace_prettier_divergence/) —

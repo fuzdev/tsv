@@ -10,14 +10,18 @@ prose exactly as a glued inline element does.
   space and the fill reflows it. Prettier keeps the authored line.
 - **A unit that would end its line at 101 travels; one that ends it at exactly 100 stays.** The
   whitespace in front of the unit is the one break available, so tsv moves the whole unit to a
-  fresh line. Prettier keeps the unit on the text line: it dangles a `<svelte:head>`'s closing
-  `>` onto the following text, and wraps a self-closing element's attributes. At 100 both
-  formatters keep the line.
+  fresh line. Prettier keeps the unit on the text line: it opens a `<svelte:head>` there and lays
+  its content out block-style (`text15<svelte:head>⏎\t<title>…⏎</svelte:head>text17`), and wraps
+  a self-closing element's attributes. At 100 both formatters keep the line.
 
 `output_prettier.svelte` is prettier's output from `input.svelte`.
 `unformatted_ours_newline.svelte` is the authoring with the newline and every paragraph on one
-line: tsv normalizes it to `input.svelte`, prettier to `prettier_variant_newline.svelte`, which
-tsv also normalizes to `input.svelte`. All of them render identically.
+line: tsv normalizes it to `input.svelte`, prettier to `divergent_variant_newline.svelte` (the
+newline kept, the units laid out as in `output_prettier.svelte`). tsv rewrites that form, and
+`output_prettier.svelte` too, to a third one: the `<svelte:head>` travels, but its block-style
+content boundaries read as authored air and stay. `unformatted_ours_dangle.svelte` is the
+dangled authoring (`</svelte:head⏎>text17`), which tsv normalizes to `input.svelte`. All of them
+render identically.
 
 ## Reason
 

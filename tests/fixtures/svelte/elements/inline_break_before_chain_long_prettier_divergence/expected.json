@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 880,
+	"end": 876,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 658,
-				"data": "\n\tGlued inline-element CHAIN of 3+ (G2, generalized to a run). A whole run of byte-glued\n\tinline elements travels together: preceded by same-line text that must wrap, the entire\n\trun breaks to a fresh line at the whitespace boundary before it (a later wide element pulls\n\tthe whole run over — no earlier short element can strand the run on the text line), and\n\tat each glued boundary the first element's closing `>` hugs the next tag while its attributes\n\tfit and drops onto its line when they wrap (`</span><b`, then `</b` / `><a`). Prettier keeps the\n\trun on the text line and dangles the last tag's attributes instead — see output_prettier.svelte.\n"
+				"end": 654,
+				"data": "\n\tGlued inline-element CHAIN of 3+ (G2, generalized to a run). A whole run of byte-glued\n\tinline elements travels together: preceded by same-line text that must wrap, the entire\n\trun breaks to a fresh line at the whitespace boundary before it (a later wide element pulls\n\tthe whole run over — no earlier short element can strand the run on the text line), and\n\tat each glued boundary the first element's closing `>` hugs the next tag while its attributes\n\tfit and drops onto its line when they wrap (`</span><b`, then `</b` / `><a`). Prettier keeps\n\t`</b><a` glued instead, leaving the `<a` opening tag at a line end — see output_prettier.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 658,
-				"end": 659,
+				"start": 654,
+				"end": 655,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 659,
-				"end": 879,
+				"start": 655,
+				"end": 875,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 662,
-							"end": 733,
+							"start": 658,
+							"end": 729,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11\n\t",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 733,
-							"end": 747,
+							"start": 729,
+							"end": 743,
 							"name": "span",
 							"attributes": [],
 							"fragment": {
@@ -47,8 +47,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 739,
-										"end": 740,
+										"start": 735,
+										"end": 736,
 										"raw": "a",
 										"data": "a"
 									}
@@ -57,8 +57,8 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 747,
-							"end": 757,
+							"start": 743,
+							"end": 753,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -66,8 +66,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 750,
-										"end": 751,
+										"start": 746,
+										"end": 747,
 										"raw": "b",
 										"data": "b"
 									}
@@ -76,19 +76,19 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 757,
-							"end": 873,
+							"start": 753,
+							"end": 869,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 762,
-									"end": 854,
+									"start": 758,
+									"end": 850,
 									"name": "href",
 									"value": [
 										{
-											"start": 768,
-											"end": 853,
+											"start": 764,
+											"end": 849,
 											"type": "Text",
 											"raw": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 											"data": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -101,8 +101,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 857,
-										"end": 869,
+										"start": 853,
+										"end": 865,
 										"raw": "\n\t\tcontent\n\t",
 										"data": "\n\t\tcontent\n\t"
 									}
@@ -111,8 +111,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 873,
-							"end": 875,
+							"start": 869,
+							"end": 871,
 							"raw": ".\n",
 							"data": ".\n"
 						}

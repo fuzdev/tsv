@@ -32,7 +32,7 @@ there. An **own-line** `//` before the `>` carries its line break with it the sa
 ([ws_sensitive_attr_comment_own_line](../ws_sensitive_attr_comment_own_line/)'s rule), and the
 `>` keeps the next line, one level in.
 
-Prettier **ejects the comment out of the element**:
+With an attribute in the list, prettier **ejects the comment out of the element**:
 
 ```svelte
 <pre
@@ -40,10 +40,11 @@ Prettier **ejects the comment out of the element**:
 ```
 
 `// c` is now a text node in the template — it renders on the page — and prettier's own next pass
-moves it again (`</pre>⏎// c`), so its first output is not a fixed point.
-`<textarea>` takes the same corruption one place further in, into the closing tag
-(`</textarea // c⏎>`), which the next pass reads as junk and drops, deleting the comment. With no
-attribute in the list prettier deletes the comment outright at once — the empty-list rule of
+moves the `<pre>` cases again (`<pre data-attr="value">text</pre>⏎// c`), so its first output is
+not a fixed point (`audit_signature.txt` pins the chain). `<textarea>` and the own-line `//` take
+the same ejection. With no attribute in the list prettier keeps the comment in the tag but moves
+it off the tag-name line onto a line of its own (`<pre⏎\t// c⏎>text</pre>`), where tsv keeps the
+author's placement — the `//` rule of
 [attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/).
 
 The hug is why this position is its own case: everywhere else the `>` already has its own line, so
@@ -63,5 +64,5 @@ and the catalog entry in
 - [elements/ws_sensitive_head_attrs_wrap](../ws_sensitive_head_attrs_wrap/) — the head shape a breaking list takes with no comment in it (matches prettier)
 - [elements/pre_closing_tag](../pre_closing_tag/) — the dangling close tag in `<pre>` content
 - [elements/ws_sensitive_self_closing_kinds](../ws_sensitive_self_closing_kinds_prettier_divergence/) — the other question this printing path answers on its own
-- [attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/) — the empty-list deletion, here as the no-attribute arm
+- [attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/) — the tag-name-line `//` in an empty list, here as the no-attribute arm
 - [attributes/comment_trailing_same_line](../../attributes/comment_trailing_same_line/) — a trailing `//` where the `>` already has its own line (matches prettier)

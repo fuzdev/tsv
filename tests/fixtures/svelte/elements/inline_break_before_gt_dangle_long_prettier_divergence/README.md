@@ -13,9 +13,12 @@ the end tag (`</span⏎>`), so the boundary whitespace is tag-internal and the o
 a byte-identical AST — render-safe (confirmed by `ast_diff --render`).
 
 tsv: `</span`'s `>` dangles down; `<a` leads the continuation line and wraps its attributes.
-Prettier: keeps `<span>foo</span><a` glued on one line and dangles the `<a>` attributes/`>`
-instead — see `output_prettier.svelte`. `unformatted_ours_compact.svelte` is the compact
-authoring (tsv → `input.svelte`, prettier → a dangled form, never `input.svelte`).
+Prettier wraps the `<a>` attributes and lays its content out block-style the same way, but keeps
+`<span>foo</span><a` glued, leaving the `<a` opening tag at the end of the line — see
+`output_prettier.svelte`. From the compact authoring (`unformatted_ours_compact.svelte`) it never
+moves the run either: `<span>foo</span><a` stays on the text line (`prettier_variant_compact.svelte`,
+prettier-stable). `unformatted_ours_hugged.svelte` is that text-line form with the `<a>` content
+hugging its tags (`>content</a⏎>`). tsv normalizes all three to `input.svelte`.
 
 ## Reason
 

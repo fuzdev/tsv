@@ -14,7 +14,7 @@
 		"svelte": "5.57.3",
 		"@sveltejs/acorn-typescript": "1.0.13",
 		"prettier": "3.10.2",
-		"prettier-plugin-svelte": "4.1.1",
+		"prettier-plugin-svelte": "4.2.0",
 		"@biomejs/js-api": "6.1.0",
 		"@biomejs/wasm-bundler": "2.6.10",
 		"@dprint/formatter": "0.6.0",

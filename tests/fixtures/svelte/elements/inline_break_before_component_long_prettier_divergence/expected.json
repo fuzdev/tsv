@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 788,
+	"end": 804,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 461,
-				"data": "\n\tComponent parity for the break-before rule: an inline component preceded by same-line\n\ttext starts on a fresh line rather than dangling its opening tag. It collapses back\n\tinline when it fits, else lays out block-style. Byte-identical in shape to the HTML\n\tinline-element fixture (inline_break_before_wrap_long) — the fold is element-type\n\tagnostic. Prettier keeps the opening tag on the text line and dangles it — see\n\tprettier_variant_dangle.svelte.\n"
+				"end": 477,
+				"data": "\n\tComponent parity for the break-before rule: an inline component preceded by same-line\n\ttext starts on a fresh line rather than dangling its opening tag. It collapses back\n\tinline when it fits, else lays out block-style. Byte-identical in shape to the HTML\n\tinline-element fixture (inline_break_before_wrap_long) — the fold is element-type\n\tagnostic. Prettier keeps the opening tag on the text line and opens the component there —\n\tsee prettier_variant_compact.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 461,
-				"end": 462,
+				"start": 477,
+				"end": 478,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 462,
-				"end": 581,
+				"start": 478,
+				"end": 597,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,26 +31,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 465,
-							"end": 543,
+							"start": 481,
+							"end": 559,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t"
 						},
 						{
 							"type": "Component",
-							"start": 543,
-							"end": 575,
+							"start": 559,
+							"end": 591,
 							"name": "Comp",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 549,
-									"end": 560,
+									"start": 565,
+									"end": 576,
 									"name": "href",
 									"value": [
 										{
-											"start": 555,
-											"end": 559,
+											"start": 571,
+											"end": 575,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -63,8 +63,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 561,
-										"end": 568,
+										"start": 577,
+										"end": 584,
 										"raw": "content",
 										"data": "content"
 									}
@@ -73,8 +73,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 575,
-							"end": 577,
+							"start": 591,
+							"end": 593,
 							"raw": ".\n",
 							"data": ".\n"
 						}
@@ -83,15 +83,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 581,
-				"end": 582,
+				"start": 597,
+				"end": 598,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 582,
-				"end": 787,
+				"start": 598,
+				"end": 803,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -99,26 +99,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 585,
-							"end": 663,
+							"start": 601,
+							"end": 679,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t"
 						},
 						{
 							"type": "Component",
-							"start": 663,
-							"end": 781,
+							"start": 679,
+							"end": 797,
 							"name": "Comp",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 669,
-									"end": 678,
+									"start": 685,
+									"end": 694,
 									"name": "href",
 									"value": [
 										{
-											"start": 675,
-											"end": 677,
+											"start": 691,
+											"end": 693,
 											"type": "Text",
 											"raw": "/a",
 											"data": "/a"
@@ -131,8 +131,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 679,
-										"end": 774,
+										"start": 695,
+										"end": 790,
 										"raw": "\n\t\tcontent1 content2 content3 content4 content5 content6 content7 content8 content9 content10\n\t",
 										"data": "\n\t\tcontent1 content2 content3 content4 content5 content6 content7 content8 content9 content10\n\t"
 									}
@@ -141,8 +141,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 781,
-							"end": 783,
+							"start": 797,
+							"end": 799,
 							"raw": ".\n",
 							"data": ".\n"
 						}

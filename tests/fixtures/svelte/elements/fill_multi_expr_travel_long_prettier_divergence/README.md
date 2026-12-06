@@ -34,7 +34,7 @@ expression: printWidth is a hard limit, the whitespace boundaries in the run are
 and spending one costs nothing where tearing a ternary open costs the widest column. See
 [conformance_prettier.md §Print Width Philosophy](../../../../../docs/conformance_prettier.md#print-width-philosophy).
 
-See also: `fill_multiple_expr_long_prettier_divergence/` (the same run family at an indent
-where prettier instead dangles the parent's opening tag) and
+See also: `fill_multiple_expr_long_prettier_divergence/` (the same run family at a deeper
+indent, where prettier keeps the run packed and tears the last ternary open within printWidth) and
 `fill_competing_expr_prettier_divergence/` (the padded-boundary authorings that must
 converge without oscillating).

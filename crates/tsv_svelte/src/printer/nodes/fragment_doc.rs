@@ -880,7 +880,7 @@ impl<'a> Printer<'a> {
     /// `will_break` would see the break only on the NEXT pass: the first would keep the content
     /// hugged and wrap the text after the node against the closing delimiter, and the second
     /// would read those lines as authored and go block-style
-    /// (`syntax/prettier_ignore/multiline_inline_parent_long_prettier_divergence`).
+    /// (`syntax/prettier_ignore/multiline_inline_parent_long`).
     fn format_ignore_raw_doc(&self, node: &FragmentNode, frozen: Span) -> Option<DocId> {
         if let FragmentNode::Text(text) = node
             && text.is_collapsible_ws_only

@@ -7,11 +7,11 @@ the comment stood behind, now ends the document. tsv spells its last character `
 does when the script itself follows the text
 ([template_tail_nbsp](../template_tail_nbsp_prettier_divergence/)).
 
-Prettier carries the comment the same way, but a comment glued to a hoisted `<script>` makes it
-drop the template's **last** node — here the text, which the reorder leaves as the whole
-template — landing on `variant_text_dropped.svelte` in one pass, a render change. The loss is
-not about the respelled character: the same glue drops the last node wherever the section sits
-([lifted_run_glued_comment](../lifted_run_glued_comment_prettier_divergence/)).
+Prettier carries the comment the same way but prints the U+00A0 raw at the end of the document
+(`text NBSP`), where the next read trims it: its second pass lands on `text` with the character
+gone, a render change. `audit_signature_before_comment.txt` pins that chain — the same loss
+[template_tail_nbsp](../template_tail_nbsp_prettier_divergence/) records with the script itself
+following the text.
 
 ## Reason
 

@@ -1,0 +1,200 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 528,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 47,
+				"data": " 100 chars - stays inline (at boundary) "
+			},
+			{
+				"type": "Text",
+				"start": 47,
+				"end": 48,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteComponent",
+				"start": 48,
+				"end": 148,
+				"name": "svelte:component",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 75,
+						"end": 145,
+						"name": "attr",
+						"value": [
+							{
+								"start": 81,
+								"end": 144,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"expression": {
+					"type": "Identifier",
+					"start": 72,
+					"end": 73,
+					"name": "C"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 148,
+				"end": 150,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 150,
+				"end": 176,
+				"data": " 101 chars - wraps "
+			},
+			{
+				"type": "Text",
+				"start": 176,
+				"end": 177,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteComponent",
+				"start": 177,
+				"end": 280,
+				"name": "svelte:component",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 206,
+						"end": 277,
+						"name": "attr",
+						"value": [
+							{
+								"start": 212,
+								"end": 276,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"expression": {
+					"type": "Identifier",
+					"start": 202,
+					"end": 203,
+					"name": "C"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 280,
+				"end": 282,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 282,
+				"end": 382,
+				"data": " With children: the content lays out block-style (both tags intact) once the attributes wrap "
+			},
+			{
+				"type": "Text",
+				"start": 382,
+				"end": 383,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SvelteComponent",
+				"start": 383,
+				"end": 527,
+				"name": "svelte:component",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 415,
+						"end": 485,
+						"name": "data-attr",
+						"value": [
+							{
+								"start": 426,
+								"end": 484,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 487,
+							"end": 489,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 489,
+							"end": 507,
+							"name": "span",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 495,
+										"end": 500,
+										"raw": "child",
+										"data": "child"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 507,
+							"end": 508,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"expression": {
+					"type": "Identifier",
+					"start": 408,
+					"end": 412,
+					"name": "Comp"
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

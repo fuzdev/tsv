@@ -1,29 +1,27 @@
 # empty_catch_prettier_divergence
 
 An `{#await}` with an **empty-body `:catch`** — `{#await promise catch error}{/await}`,
-`{#await promise}x{:catch error}{/await}`. Prettier **deletes** the empty catch section
-(down to `{#await promise}{/await}` / `{#await promise}x{/await}`); **tsv keeps it**.
+`{#await promise}x{:catch error}{/await}`. Both formatters **keep** the empty catch section, as
+written, when it is authored glued: an empty `{:catch}` still *handles* a rejected promise (renders
+nothing), and deleting it would let the rejection **propagate** — a behavior change, not a
+formatting one. (An empty `:then` carries no such meaning — its `value` binding is unused when
+nothing renders — so it is dropped by both.)
 
-This is a deliberate **correctness** divergence. An empty `{:catch}` still *handles* a
-rejected promise (renders nothing); deleting it lets the rejection **propagate** instead —
-a behavior change, not a formatting one. So tsv preserves the section even though its body
-is empty. (An empty `:then` carries no such meaning — its `value` binding is unused when
-nothing renders — so tsv **drops** an empty `:then`, matching prettier. Only `:catch` diverges.)
-
-- **catch-shorthand** — `{#await promise catch error}{/await}` (kept)
-- **empty `:catch` after content** — `{#await promise}x{:catch error}{/await}` (kept)
+- **catch-shorthand** — `{#await promise catch error}{/await}`
+- **empty `:catch` after content** — `{#await promise}x{:catch error}{/await}`
 - **inline sibling** — an `<a>` directly before an empty-catch await keeps its closing `>`
   hugged (`</a>{#await …}`); the `>` is placed, never dropped (a dropped `>` is unreparseable)
 
-`unformatted_ours_spaces.svelte` authors the sections with spaces
-(`{#await promise} {:catch error}{/await}`); tsv folds + normalizes it to the `input.svelte`
-shorthand (this is the authoring that exercises the space-only layout path). Prettier would
-drop the catch instead, so it does not normalize to `input.svelte` — hence `unformatted_ours_*`.
+The divergence is the **space-only** authoring. `unformatted_ours_spaces.svelte` authors the
+sections with spaces (`{#await promise} {:catch error} {/await}`); tsv trims the render-free
+spaces and folds it to the `input.svelte` shorthand. Prettier folds the section into the shorthand
+too but keeps a space-only body, doubled (`{#await promise catch error}  {/await}`) —
+`prettier_variant_spaces.svelte`, its stable form, which tsv likewise normalizes to `input.svelte`.
 
 ## Reason
 
-Correctness over conformance: an empty `:catch` is a rejection handler, so removing it changes
-runtime behavior. tsv keeps it where prettier drops it. See
+◆stable_quirk — tsv converges the glued and space-only authorings on one form; prettier keeps a
+form per authoring. See
 [conformance_prettier_svelte.md §Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks).
 
 ## Related

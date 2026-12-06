@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 527,
+	"end": 503,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,60 +10,60 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 255,
-				"data": " An empty {:catch} is a rejection handler, so tsv keeps it (prettier deletes it). In the block form the kept-but-empty section keeps its own line, so {:catch error} and {/await} sit on their own lines with the empty body's blank line between them. "
+				"end": 231,
+				"data": " An empty {:catch} is a rejection handler, so it is kept. In the block form the kept-but-empty section keeps its own line, so {:catch error} and {/await} sit on their own lines with the empty body's blank line between them. "
 			},
 			{
 				"type": "Text",
-				"start": 255,
-				"end": 257,
+				"start": 231,
+				"end": 233,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 257,
-				"end": 310,
+				"start": 233,
+				"end": 286,
 				"data": " empty :catch after a multi-node pending body "
 			},
 			{
 				"type": "Text",
-				"start": 310,
-				"end": 311,
+				"start": 286,
+				"end": 287,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "AwaitBlock",
-				"start": 311,
-				"end": 372,
+				"start": 287,
+				"end": 348,
 				"expression": {
 					"type": "Identifier",
-					"start": 319,
-					"end": 326,
+					"start": 295,
+					"end": 302,
 					"name": "promise"
 				},
 				"value": null,
 				"error": {
 					"type": "Identifier",
 					"name": "error",
-					"start": 356,
-					"end": 361
+					"start": 332,
+					"end": 337
 				},
 				"pending": {
 					"type": "Fragment",
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 327,
-							"end": 329,
+							"start": 303,
+							"end": 305,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 329,
-							"end": 337,
+							"start": 305,
+							"end": 313,
 							"name": "p",
 							"attributes": [],
 							"fragment": {
@@ -71,8 +71,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 332,
-										"end": 333,
+										"start": 308,
+										"end": 309,
 										"raw": "a",
 										"data": "a"
 									}
@@ -81,15 +81,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 337,
-							"end": 339,
+							"start": 313,
+							"end": 315,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 339,
-							"end": 347,
+							"start": 315,
+							"end": 323,
 							"name": "p",
 							"attributes": [],
 							"fragment": {
@@ -97,8 +97,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 342,
-										"end": 343,
+										"start": 318,
+										"end": 319,
 										"raw": "b",
 										"data": "b"
 									}
@@ -107,8 +107,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 347,
-							"end": 348,
+							"start": 323,
+							"end": 324,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -120,8 +120,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 362,
-							"end": 364,
+							"start": 338,
+							"end": 340,
 							"raw": "\n\n",
 							"data": "\n\n"
 						}
@@ -130,60 +130,60 @@
 			},
 			{
 				"type": "Text",
-				"start": 372,
-				"end": 374,
+				"start": 348,
+				"end": 350,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 374,
-				"end": 430,
+				"start": 350,
+				"end": 406,
 				"data": " full form (pending + then bodies), empty :catch "
 			},
 			{
 				"type": "Text",
-				"start": 430,
-				"end": 431,
+				"start": 406,
+				"end": 407,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "AwaitBlock",
-				"start": 431,
-				"end": 526,
+				"start": 407,
+				"end": 502,
 				"expression": {
 					"type": "Identifier",
-					"start": 439,
-					"end": 446,
+					"start": 415,
+					"end": 422,
 					"name": "promise"
 				},
 				"value": {
 					"type": "Identifier",
 					"name": "value",
-					"start": 475,
-					"end": 480
+					"start": 451,
+					"end": 456
 				},
 				"error": {
 					"type": "Identifier",
 					"name": "error",
-					"start": 510,
-					"end": 515
+					"start": 486,
+					"end": 491
 				},
 				"pending": {
 					"type": "Fragment",
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 447,
-							"end": 449,
+							"start": 423,
+							"end": 425,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 449,
-							"end": 457,
+							"start": 425,
+							"end": 433,
 							"name": "p",
 							"attributes": [],
 							"fragment": {
@@ -191,14 +191,52 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 452,
-										"end": 453,
+										"start": 428,
+										"end": 429,
 										"raw": "a",
 										"data": "a"
 									}
 								]
 							}
 						},
+						{
+							"type": "Text",
+							"start": 433,
+							"end": 435,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 435,
+							"end": 443,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 438,
+										"end": 439,
+										"raw": "b",
+										"data": "b"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 443,
+							"end": 444,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"then": {
+					"type": "Fragment",
+					"nodes": [
 						{
 							"type": "Text",
 							"start": 457,
@@ -219,44 +257,6 @@
 										"type": "Text",
 										"start": 462,
 										"end": 463,
-										"raw": "b",
-										"data": "b"
-									}
-								]
-							}
-						},
-						{
-							"type": "Text",
-							"start": 467,
-							"end": 468,
-							"raw": "\n",
-							"data": "\n"
-						}
-					]
-				},
-				"then": {
-					"type": "Fragment",
-					"nodes": [
-						{
-							"type": "Text",
-							"start": 481,
-							"end": 483,
-							"raw": "\n\t",
-							"data": "\n\t"
-						},
-						{
-							"type": "RegularElement",
-							"start": 483,
-							"end": 491,
-							"name": "p",
-							"attributes": [],
-							"fragment": {
-								"type": "Fragment",
-								"nodes": [
-									{
-										"type": "Text",
-										"start": 486,
-										"end": 487,
 										"raw": "c",
 										"data": "c"
 									}
@@ -265,15 +265,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 491,
-							"end": 493,
+							"start": 467,
+							"end": 469,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 493,
-							"end": 501,
+							"start": 469,
+							"end": 477,
 							"name": "p",
 							"attributes": [],
 							"fragment": {
@@ -281,8 +281,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 496,
-										"end": 497,
+										"start": 472,
+										"end": 473,
 										"raw": "d",
 										"data": "d"
 									}
@@ -291,8 +291,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 501,
-							"end": 502,
+							"start": 477,
+							"end": 478,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -303,8 +303,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 516,
-							"end": 518,
+							"start": 492,
+							"end": 494,
 							"raw": "\n\n",
 							"data": "\n\n"
 						}

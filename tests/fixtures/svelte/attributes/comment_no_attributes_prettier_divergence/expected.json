@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1532,
+	"end": 1349,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 90,
-				"data": " Line comment after the tag name, no attributes: stays there (prettier deletes it) "
+				"end": 100,
+				"data": " Line comment after the tag name, no attributes: stays there (prettier moves it down a line) "
 			},
 			{
 				"type": "Text",
-				"start": 90,
-				"end": 91,
+				"start": 100,
+				"end": 101,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 91,
-				"end": 108,
+				"start": 101,
+				"end": 118,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -33,28 +33,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 108,
-				"end": 110,
+				"start": 118,
+				"end": 120,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 110,
-				"end": 204,
-				"data": " Own-line comment in an empty attribute list: keeps its own line (prettier deletes it) "
+				"start": 120,
+				"end": 192,
+				"data": " Own-line comment in an empty attribute list: keeps its own line "
 			},
 			{
 				"type": "Text",
-				"start": 204,
-				"end": 205,
+				"start": 192,
+				"end": 193,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 205,
-				"end": 223,
+				"start": 193,
+				"end": 211,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -64,28 +64,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 223,
-				"end": 225,
+				"start": 211,
+				"end": 213,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 225,
-				"end": 305,
-				"data": " Inline block comment, no attributes: stays inline (prettier deletes it) "
+				"start": 213,
+				"end": 271,
+				"data": " Inline block comment, no attributes: stays inline "
 			},
 			{
 				"type": "Text",
-				"start": 305,
-				"end": 306,
+				"start": 271,
+				"end": 272,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 306,
-				"end": 325,
+				"start": 272,
+				"end": 291,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -95,28 +95,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 325,
-				"end": 327,
+				"start": 291,
+				"end": 293,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 327,
-				"end": 400,
-				"data": " Own-line block comment: keeps its own line (prettier deletes it) "
+				"start": 293,
+				"end": 371,
+				"data": " Own-line block comment: keeps its own line (prettier pulls it inline) "
 			},
 			{
 				"type": "Text",
-				"start": 400,
-				"end": 401,
+				"start": 371,
+				"end": 372,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 401,
-				"end": 422,
+				"start": 372,
+				"end": 393,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -126,28 +126,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 422,
-				"end": 424,
+				"start": 393,
+				"end": 395,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 424,
-				"end": 500,
-				"data": " Consecutive block comments keep their order (prettier deletes both) "
+				"start": 395,
+				"end": 447,
+				"data": " Consecutive block comments keep their order "
 			},
 			{
 				"type": "Text",
-				"start": 500,
-				"end": 501,
+				"start": 447,
+				"end": 448,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 501,
-				"end": 530,
+				"start": 448,
+				"end": 477,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -157,28 +157,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 530,
-				"end": 532,
+				"start": 477,
+				"end": 479,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 532,
-				"end": 615,
-				"data": " Element with content: the comment is in the open tag (prettier deletes it) "
+				"start": 479,
+				"end": 540,
+				"data": " Element with content: the comment is in the open tag "
 			},
 			{
 				"type": "Text",
-				"start": 615,
-				"end": 616,
+				"start": 540,
+				"end": 541,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 616,
-				"end": 639,
+				"start": 541,
+				"end": 564,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -186,8 +186,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 629,
-							"end": 633,
+							"start": 554,
+							"end": 558,
 							"raw": "text",
 							"data": "text"
 						}
@@ -196,28 +196,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 639,
-				"end": 641,
+				"start": 564,
+				"end": 566,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 641,
-				"end": 717,
+				"start": 566,
+				"end": 642,
 				"data": " A `//` breaks the open tag, so the content goes block-style with it "
 			},
 			{
 				"type": "Text",
-				"start": 717,
-				"end": 718,
+				"start": 642,
+				"end": 643,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 718,
-				"end": 742,
+				"start": 643,
+				"end": 667,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -225,8 +225,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 729,
-							"end": 736,
+							"start": 654,
+							"end": 661,
 							"raw": "\n\ttext\n",
 							"data": "\n\ttext\n"
 						}
@@ -235,16 +235,47 @@
 			},
 			{
 				"type": "Text",
-				"start": 742,
-				"end": 744,
+				"start": 667,
+				"end": 669,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 744,
+				"start": 669,
+				"end": 700,
+				"data": " Self-closing component "
+			},
+			{
+				"type": "Text",
+				"start": 700,
+				"end": 701,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Component",
+				"start": 701,
+				"end": 717,
+				"name": "Comp",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 717,
+				"end": 719,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 719,
 				"end": 797,
-				"data": " Self-closing component (prettier deletes it) "
+				"data": " Line comment on a self-closing component: `/>` drops to the next line "
 			},
 			{
 				"type": "Text",
@@ -256,7 +287,7 @@
 			{
 				"type": "Component",
 				"start": 798,
-				"end": 814,
+				"end": 811,
 				"name": "Comp",
 				"attributes": [],
 				"fragment": {
@@ -266,59 +297,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 814,
-				"end": 816,
+				"start": 811,
+				"end": 813,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 816,
-				"end": 894,
-				"data": " Line comment on a self-closing component: `/>` drops to the next line "
+				"start": 813,
+				"end": 834,
+				"data": " Void element "
 			},
 			{
 				"type": "Text",
-				"start": 894,
-				"end": 895,
-				"raw": "\n",
-				"data": "\n"
-			},
-			{
-				"type": "Component",
-				"start": 895,
-				"end": 908,
-				"name": "Comp",
-				"attributes": [],
-				"fragment": {
-					"type": "Fragment",
-					"nodes": []
-				}
-			},
-			{
-				"type": "Text",
-				"start": 908,
-				"end": 910,
-				"raw": "\n\n",
-				"data": "\n\n"
-			},
-			{
-				"type": "Comment",
-				"start": 910,
-				"end": 953,
-				"data": " Void element (prettier deletes it) "
-			},
-			{
-				"type": "Text",
-				"start": 953,
-				"end": 954,
+				"start": 834,
+				"end": 835,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 954,
-				"end": 971,
+				"start": 835,
+				"end": 852,
 				"name": "input",
 				"attributes": [],
 				"fragment": {
@@ -328,28 +328,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 971,
-				"end": 973,
+				"start": 852,
+				"end": 854,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 973,
-				"end": 1042,
-				"data": " Special element with no `this` binding (prettier deletes it) "
+				"start": 854,
+				"end": 901,
+				"data": " Special element with no `this` binding "
 			},
 			{
 				"type": "Text",
-				"start": 1042,
-				"end": 1043,
+				"start": 901,
+				"end": 902,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SvelteHead",
-				"start": 1043,
-				"end": 1078,
+				"start": 902,
+				"end": 937,
 				"name": "svelte:head",
 				"attributes": [],
 				"fragment": {
@@ -359,28 +359,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1078,
-				"end": 1080,
+				"start": 937,
+				"end": 939,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1080,
-				"end": 1154,
-				"data": " Special element, self-closing, line comment (prettier deletes it) "
+				"start": 939,
+				"end": 1027,
+				"data": " Special element, self-closing, line comment (prettier moves it to its own line) "
 			},
 			{
 				"type": "Text",
-				"start": 1154,
-				"end": 1155,
+				"start": 1027,
+				"end": 1028,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SvelteWindow",
-				"start": 1155,
-				"end": 1177,
+				"start": 1028,
+				"end": 1050,
 				"name": "svelte:window",
 				"attributes": [],
 				"fragment": {
@@ -390,28 +390,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1177,
-				"end": 1179,
+				"start": 1050,
+				"end": 1052,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1179,
-				"end": 1214,
-				"data": " Slot (prettier deletes it) "
+				"start": 1052,
+				"end": 1065,
+				"data": " Slot "
 			},
 			{
 				"type": "Text",
-				"start": 1214,
-				"end": 1215,
+				"start": 1065,
+				"end": 1066,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SlotElement",
-				"start": 1215,
-				"end": 1231,
+				"start": 1066,
+				"end": 1082,
 				"name": "slot",
 				"attributes": [],
 				"fragment": {
@@ -421,28 +421,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1231,
-				"end": 1233,
+				"start": 1082,
+				"end": 1084,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1233,
-				"end": 1345,
-				"data": " A mixed run in one gap: the block stays inline, the `//` still forces the break (prettier deletes both) "
+				"start": 1084,
+				"end": 1184,
+				"data": " A mixed run in one gap: the block stays inline, the `//` forces the break (prettier splits) "
 			},
 			{
 				"type": "Text",
-				"start": 1345,
-				"end": 1346,
+				"start": 1184,
+				"end": 1185,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1346,
-				"end": 1373,
+				"start": 1185,
+				"end": 1212,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -452,28 +452,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1373,
-				"end": 1375,
+				"start": 1212,
+				"end": 1214,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1375,
-				"end": 1476,
-				"data": " Whitespace-sensitive elements (their own printer) keep the comment too (prettier deletes it) "
+				"start": 1214,
+				"end": 1293,
+				"data": " Whitespace-sensitive elements (their own printer) keep the comment too "
 			},
 			{
 				"type": "Text",
-				"start": 1476,
-				"end": 1477,
+				"start": 1293,
+				"end": 1294,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1477,
-				"end": 1500,
+				"start": 1294,
+				"end": 1317,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -481,8 +481,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1490,
-							"end": 1494,
+							"start": 1307,
+							"end": 1311,
 							"raw": "text",
 							"data": "text"
 						}
@@ -491,15 +491,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 1500,
-				"end": 1502,
+				"start": 1317,
+				"end": 1319,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1502,
-				"end": 1531,
+				"start": 1319,
+				"end": 1348,
 				"name": "textarea",
 				"attributes": [],
 				"fragment": {
@@ -513,110 +513,110 @@
 	"comments": [
 		{
 			"type": "Line",
-			"start": 96,
-			"end": 100,
+			"start": 106,
+			"end": 110,
 			"value": " c"
 		},
 		{
 			"type": "Line",
-			"start": 211,
-			"end": 215,
+			"start": 199,
+			"end": 203,
 			"value": " c"
 		},
 		{
 			"type": "Block",
-			"start": 311,
-			"end": 318,
+			"start": 277,
+			"end": 284,
 			"value": " c "
 		},
 		{
 			"type": "Block",
-			"start": 407,
-			"end": 414,
+			"start": 378,
+			"end": 385,
 			"value": " c "
 		},
 		{
 			"type": "Block",
-			"start": 506,
-			"end": 514,
+			"start": 453,
+			"end": 461,
 			"value": " c1 "
 		},
 		{
 			"type": "Block",
-			"start": 515,
-			"end": 523,
+			"start": 462,
+			"end": 470,
 			"value": " c2 "
 		},
 		{
 			"type": "Block",
-			"start": 621,
-			"end": 628,
+			"start": 546,
+			"end": 553,
 			"value": " c "
 		},
 		{
 			"type": "Line",
-			"start": 723,
-			"end": 727,
+			"start": 648,
+			"end": 652,
 			"value": " c"
 		},
 		{
 			"type": "Block",
+			"start": 707,
+			"end": 714,
+			"value": " c "
+		},
+		{
+			"type": "Line",
 			"start": 804,
-			"end": 811,
-			"value": " c "
-		},
-		{
-			"type": "Line",
-			"start": 901,
-			"end": 905,
+			"end": 808,
 			"value": " c"
 		},
 		{
 			"type": "Block",
-			"start": 961,
-			"end": 968,
+			"start": 842,
+			"end": 849,
 			"value": " c "
 		},
 		{
 			"type": "Block",
-			"start": 1056,
-			"end": 1063,
+			"start": 915,
+			"end": 922,
 			"value": " c "
 		},
 		{
 			"type": "Line",
-			"start": 1170,
-			"end": 1174,
+			"start": 1043,
+			"end": 1047,
 			"value": " c"
 		},
 		{
 			"type": "Block",
-			"start": 1221,
-			"end": 1228,
+			"start": 1072,
+			"end": 1079,
 			"value": " c "
 		},
 		{
 			"type": "Block",
-			"start": 1351,
-			"end": 1359,
+			"start": 1190,
+			"end": 1198,
 			"value": " c1 "
 		},
 		{
 			"type": "Line",
-			"start": 1360,
-			"end": 1365,
+			"start": 1199,
+			"end": 1204,
 			"value": " c2"
 		},
 		{
 			"type": "Block",
-			"start": 1482,
-			"end": 1489,
+			"start": 1299,
+			"end": 1306,
 			"value": " c "
 		},
 		{
 			"type": "Block",
-			"start": 1512,
-			"end": 1519,
+			"start": 1329,
+			"end": 1336,
 			"value": " c "
 		}
 	]

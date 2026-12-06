@@ -26,20 +26,24 @@ The cases vary what heads the run and how badly it overflows, and all reach it:
 
 ## Prettier's forms
 
-Prettier's answer here is both authoring- and shape-dependent, which is why this fixture carries
-two prettier files:
+Prettier's answer here is authoring-dependent, which is why this fixture carries two prettier
+files. Where it breaks, it never moves the run: it keeps the opening tag at the end of the text
+line and opens the element there, its content on its own line
+(`zz (<a href="/a/b">⏎\t\tqqqq⏎\t</a>):`), its attributes wrapping when the opening tag itself
+overflows (`(<a⏎\t\thref="…"⏎\t>⏎\t\tqqqq⏎\t</a>):`).
 
 - `output_prettier.svelte` — prettier from **this** authoring. It keeps tsv's form on five of the
-  six, and dangles only the two-word-head case (`</a⏎>):`), whose traveled form it will not hold
-  from either authoring.
-- `prettier_variant_dangle.svelte` — prettier from the compact one-line authoring
+  six, and opens the element at the line end only in the two-word-head case, whose traveled form
+  it will not hold from either authoring.
+- `prettier_variant_compact.svelte` — prettier from the compact one-line authoring
   (`unformatted_ours_compact.svelte`), its other stable form, which tsv normalizes to
-  `input.svelte`. Here every case that must break dangles, in three spellings: the closing `>`
-  alone, an attribute wrap plus `">qqqq</a⏎>`, and an attribute wrap plus a dangled `⏎>qqqq</a⏎>`.
+  `input.svelte`. Here every case that must break opens the element at the line end, the two
+  widest with their attributes wrapped.
+- `unformatted_ours_dangle.svelte` — the dangled authoring: each closing `>` dangled before the
+  glued tail (`qqqq</a⏎>):`), the wider cases with their attributes wrapped too. tsv normalizes it
+  to `input.svelte`; prettier does not.
 
-So prettier's dangle regime is bounded by what one column buys: at exactly 101 a dangled `>` makes
-the line fit and prettier takes it, and once the overflow is wider than that it breaks at the same
-boundary tsv does. tsv never dangles at either width.
+tsv never leaves an opening tag at the end of a text line at either width.
 
 The boundary tsv spends is inter-node whitespace, and the glued boundaries inside the run are
 never touched, so the output renders identically to the input.
@@ -52,6 +56,7 @@ round-trip all pass through them, and neither is over-width, so nothing measures
 ## Reason
 
 Design choice: "unbreakable inside" is not "immovable" — the unit spends the render-free boundary
-in front of it rather than standing and overrunning, and tsv lays wrapping inline content out
-block-style where prettier dangles the tag delimiters.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+in front of it rather than standing and overrunning, where prettier keeps the opening tag at the
+end of the text line and opens the element there.
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and [§Moving a run: break-before, travel, and welded units](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

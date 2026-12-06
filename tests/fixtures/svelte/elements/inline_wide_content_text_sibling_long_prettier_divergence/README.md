@@ -4,9 +4,9 @@ The companion to `inline_wide_content_trailing_long`: a wide inline element whos
 overflows, but here the following text (`mid`) is **non-terminal** — another inline element
 (`<b>`) follows it.
 
-tsv lays the element out **block-style** (both tags intact, the over-wide content wrapped within
-printWidth — prettier keeps it on one over-width dangled line), and the non-terminal text **hugs
-the intact closing tag**: `</a> mid <b>x</b>`. The tail boundary's **space** spelling after an
+tsv lays the element out **block-style** (both tags intact, the over-wide content on its own
+line — prettier does the same), and the non-terminal text **hugs the intact closing tag**:
+`</a> mid <b>x</b>`. The tail boundary's **space** spelling after an
 inline element is a per-width fill decision measured from the closing tag's own column, however
 the element came to be multiline; an authored **newline** there instead follows the element's
 rendered layout — preserved beside a multiline-rendering unwrapped element, reflowed beside a
@@ -32,30 +32,32 @@ both normalize to the hugged form in one pass.
 
 ## Prettier's forms
 
-Prettier groups the tail boundary WITH the element, so once the element is multiline the tail
-always drops — it never holds the hugged form:
+Prettier lays the element's content out block-style as tsv does, but groups the tail boundary WITH
+the element, so once the element is multiline the tail always drops — it never holds the hugged
+form:
 
 | file | authoring | claim |
 | --- | --- | --- |
-| `output_prettier.svelte` | prettier from `input` | keeps the block-style content (source newlines) but re-breaks the hugged tail to its own line; a form it keeps stable. tsv rewrites it to a third stable form: the first case's newline tail is **preserved** (a multiline-rendering, unwrapped element) while the second case's wrapped element keeps the per-width hug |
-| `unformatted_ours_compact.svelte` | everything on one line | tsv → `input` in one pass; prettier does not reach `input` from it |
-| `unformatted_ours_multiline.svelte` | content on one line inside a multiline `<p>` | tsv → `input` in one pass |
-| `divergent_variant_compact.svelte` | prettier from the compact authoring | dangles the tag delimiters around the over-width content (`>…</a⏎>`) with the tail on its own line; prettier keeps it, tsv rewrites it to the same third stable form as `output_prettier` |
+| `output_prettier.svelte` | prettier from `input` | the block-style content with the hugged tail re-broken to its own line (`</a>⏎\tmid <b>x</b>`); a form prettier keeps stable. tsv keeps it too: an authored newline after a multiline-rendering element is preserved, in both cases |
+| `unformatted_ours_compact.svelte` | everything on one line | tsv → `input` in one pass; prettier → `output_prettier` |
+| `unformatted_ours_multiline.svelte` | content on one line inside a multiline `<p>` | tsv → `input` in one pass; prettier → `output_prettier` |
+| `unformatted_prettier_compact.svelte` | the dangled authoring: the tag delimiters dangle around the over-width content (`>…</a⏎>`), the tail on its own line | prettier → `output_prettier`; tsv lays the content out block-style and keeps the authored newline tail, landing on `output_prettier` too |
+
+So the divergence is the space spelling alone: from `input` and every one-line authoring tsv hugs
+`</a> mid`, prettier breaks it.
 
 The boundary tsv folds is inter-node whitespace that renders as one space either way, so the
 output renders identically to the input.
 
 ## Reason
 
-Two deliberate choices:
+Two deliberate choices, the second the one that still diverges:
 
 1. **Block-style content** — tsv keeps printWidth a hard limit and lays the element out block-style
-   (both tags intact, content on its own indented line) rather than emitting prettier's single
-   over-width dangled line.
+   (both tags intact, content on its own indented line); prettier takes the same layout.
 2. **The non-terminal tail's space spelling hugs per width** — hug when it fits, break when it
    does not — where prettier's element-grouped boundary always breaks once the element is
-   multiline. An authored **newline** tail is layout-keyed instead: preserved beside the
-   multiline-rendering unwrapped element (first case), per-width beside the wrapped one (second
-   case) — see the catalog entry cited below.
+   multiline. An authored **newline** tail is layout-keyed instead, and beside these
+   multiline-rendering elements it is preserved — see the catalog entry cited below.
 
 See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

@@ -45,8 +45,10 @@ spelling after a multiline predecessor is a per-width fill decision measured fro
 predecessor's own end column, however it came to be multiline (an authored newline is
 layout-keyed instead — the catalog entry below), and a run that cannot hug spends its boundary
 space on the break — so
-every space-spelled authoring of the document reaches one fixed point. Prettier instead groups that
-boundary with the element, so a multiline element always drops a non-terminal tail while a
-terminal one hugs and the line runs past print width. The boundaries tsv moves are render-free
-under Svelte 5.
+every space-spelled authoring of the document reaches one fixed point. Prettier instead answers
+by authoring rather than width: from `input` it drops the non-terminal element tail at 100 to a
+fresh line, and in the terminal-element and tag cases packs `text3` onto the run's first line past
+print width (to 106); from the compact authoring it hugs
+the first word after every predecessor, the 101 cases included, and lets those lines run to 101.
+The boundaries tsv moves are render-free under Svelte 5.
 See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

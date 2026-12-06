@@ -57,7 +57,7 @@ mdz typescript compared=50 tsv_errors=0 canonical_errors=0 both_errors=0
 mdz css compared=1 tsv_errors=0 canonical_errors=0 both_errors=0
 open-props typescript compared=11 tsv_errors=0 canonical_errors=0 both_errors=0
 open-props css compared=25 tsv_errors=0 canonical_errors=0 both_errors=0
-prettier-plugin-svelte/test svelte compared=318 tsv_errors=0 canonical_errors=4 both_errors=3
+prettier-plugin-svelte/test svelte compared=328 tsv_errors=0 canonical_errors=4 both_errors=3
 prettier/tests/format/css typescript compared=78 tsv_errors=0 canonical_errors=0 both_errors=0
 prettier/tests/format/css css compared=117 tsv_errors=3 canonical_errors=7 both_errors=23
 prettier/tests/format/html svelte compared=84 tsv_errors=0 canonical_errors=3 both_errors=37

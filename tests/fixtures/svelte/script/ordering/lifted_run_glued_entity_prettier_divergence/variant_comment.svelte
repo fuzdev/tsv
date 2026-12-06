@@ -29,6 +29,7 @@ x&ampx;y
 <p>c</p>
 <!-- format-ignore-start -->x&a&#x6D;p;y<!-- format-ignore-end -->
 <p>c</p>
+x&a&#x6D;p;y
 
 <style>
 	p {

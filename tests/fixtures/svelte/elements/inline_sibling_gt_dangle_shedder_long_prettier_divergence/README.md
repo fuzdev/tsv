@@ -24,21 +24,28 @@ hugs at 101. The rule holds for the four rendering block heads (`{#if}`, `{#each
 for a component, for the tail of a glued run and an element behind a glued comment, in both the
 width-broken and the authored-multiline form, and in a block parent and an inline parent.
 
+Prettier lands every authoring here on `output_prettier.svelte`, which keeps each `>` on its
+closing tag. At the 100-column cases it measures the line through the hugged block head
+(`…{y}</b>{#if c}`), so it takes the element block-style there too; tsv reads that output as the
+authored-multiline twin and keeps it block-style with the `>` dangled, so tsv does not take
+prettier's form back to `input.svelte` at 100.
+
 - `unformatted_ours_compact.svelte` — every case on one line but for the authored line breaks
   its case names and each block's own body lines. tsv normalizes it to `input.svelte`; prettier
-  to `prettier_variant_hugged.svelte`.
+  to `output_prettier.svelte`.
 - `unformatted_ours_half_block.svelte` — each broken element's content on its own line with its
   closing tag hugging that line (`⏎\t{y}</b⏎>{#if c}`, `⏎\t{y}</b>{#if c}t{/if}`), half
   block-style, and each authored-multiline element keeping its `>` (`</b>{#if c}`). tsv
-  normalizes it to `input.svelte`; prettier to `prettier_variant_half_block_dangle.svelte`.
-- `prettier_variant_half_block_dangle.svelte` — prettier's form of the half block-style
-  authoring: the same but for the inline-block case, where the `>` dangles
-  (`⏎\t{y}</b⏎>{#if c}t{/if}`). Prettier-stable; tsv normalizes it to `input.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: the element's
-  opening `>` dangles onto its content's line (`<b class="…"⏎\t>{y}</b⏎>{#if c}`).
-  Prettier-stable; tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: every block-style element as tsv
-  prints it, but its `>` hugged to a multiline block's head (`</b>{#if c}`).
+  normalizes it to `input.svelte`; prettier to `output_prettier.svelte`.
+- `unformatted_ours_half_block_dangle.svelte` — the same but for the inline-block case, where
+  the `>` dangles (`⏎\t{y}</b⏎>{#if c}t{/if}`). tsv normalizes it to `input.svelte`; prettier to
+  `output_prettier.svelte`.
+- `unformatted_ours_hugged.svelte` — the dangled authoring: the element's opening `>` dangles
+  onto its content's line (`<b class="…"⏎\t>{y}</b⏎>{#if c}`). tsv normalizes it to
+  `input.svelte`; prettier to `output_prettier.svelte`.
+- `output_prettier.svelte` — prettier's form of `input.svelte`: every 101-column and
+  authored-multiline element block-style as tsv prints it, the 100-column elements block-style
+  too, and every `>` hugged to the block head (`</b>{#if c}`).
 
 Every form renders the same: the `>` moves only inside an end tag, and the content-boundary
 whitespace the forms differ in is trimmed at compile.
@@ -59,5 +66,5 @@ output never rewrites. See
 ## Related
 
 - [elements/inline_sibling_gt_dangle](../inline_sibling_gt_dangle_prettier_divergence/) — the dangle for an element that fits, all block heads
-- [elements/inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long/) — a wide element that stays flat while its `>` dangles
+- [elements/inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long_prettier_divergence/) — a wide element that stays flat while its `>` dangles
 - [elements/inline_break_before_gt_dangle_shedder_long](../inline_break_before_gt_dangle_shedder_long_prettier_divergence/) — the same shedder before a glued element

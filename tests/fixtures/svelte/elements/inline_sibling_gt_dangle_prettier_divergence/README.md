@@ -3,9 +3,9 @@
 An inline-element sibling immediately before an **expanding** block: tsv dangles the
 element's closing `>` onto its own line so the block head starts fresh
 (`</span⏎>{#if…}`). A short block that hugs within the width keeps the `>` hugged (a
-wide preceding element dangles the `>` with the block still inline — the prettier-matching
-case [inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long/)
-pins). Prettier keeps the `>` hugged in both.
+wide preceding element dangles the `>` with the block still inline — the case
+[inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long_prettier_divergence/)
+pins, where prettier opens the element's content instead). Prettier keeps the `>` hugged in both.
 
 - **Dangle case** — `<span>text</span>` directly before a block whose body overflows:
   the `</span>` closing `>` drops to the block-head line. The rule is uniform across

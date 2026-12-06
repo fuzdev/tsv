@@ -6,8 +6,8 @@
 	content on its own line) or wraps its attributes. Cases below, in order: fits at
 	exactly 100 (stays inline, control); 101 (breaks + collapses); last child (collapses);
 	content too long to collapse (block-style); opening tag itself over 100 (attrs wrap).
-	Prettier keeps the opening tag on the text line and dangles it — see
-	prettier_variant_dangle.svelte (prettier keeps that form; tsv normalizes it to input).
+	Prettier keeps the opening tag on the text line and opens the element there — see
+	prettier_variant_compact.svelte (prettier keeps that form; tsv normalizes it to input).
 -->
 <p>
 	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 ab <a href="/a/b">content</a>.

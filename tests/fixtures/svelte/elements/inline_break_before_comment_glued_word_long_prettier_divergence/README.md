@@ -16,11 +16,13 @@ Cases (in order):
 
 tsv: the run (`glued<!--c--><a …>content</a>.`) moves to its own line together, every line ≤100.
 
-Prettier: pulls the glued word back onto the text line and **dangles** the element (`</a` / `>`
-split across lines), letting the line run past printWidth — see `output_prettier.svelte`
-(prettier's stable form; tsv normalizes it back to `input.svelte`).
-`unformatted_ours_compact.svelte` is the compact authoring both formatters start from: tsv
-normalizes it to `input.svelte`, prettier normalizes it to `output_prettier.svelte`.
+Prettier: pulls the glued word back onto the text line and opens the element at the line end,
+its content block-style beneath (`… wdxy glued<!--c--><a href="/a/b">⏎\t\tcontent⏎\t</a>.`) —
+see `output_prettier.svelte` (prettier's stable form; tsv normalizes it back to `input.svelte`).
+Both forms fit within printWidth and render the same; tsv's moves the run whole and keeps the
+element intact on one line. `unformatted_ours_compact.svelte` is the compact authoring both
+formatters start from: tsv normalizes it to `input.svelte`, prettier normalizes it to
+`output_prettier.svelte`.
 
 ## Reason
 
@@ -28,4 +30,5 @@ Design choice, render-free under Svelte 5 for the *whitespace* boundary before t
 render-significant for every *glued* boundary inside it, which is therefore never split. The
 whitespace boundary collapses to a single space at compile, so turning it into a line break is
 render-equivalent (confirmed by `ast_diff --render`).
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and its [§Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

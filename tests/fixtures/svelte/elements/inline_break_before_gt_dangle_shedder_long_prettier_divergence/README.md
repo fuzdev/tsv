@@ -26,23 +26,27 @@ first and the shedder goes block-style there.
 
 - `unformatted_ours_compact.svelte` — every case on one line but for the authored line breaks
   its case names. tsv normalizes it to `input.svelte`; prettier to
-  `prettier_variant_hugged.svelte`.
+  `prettier_variant_compact.svelte`.
+- `unformatted_ours_hugged.svelte` — the dangled authoring: broken shedders' content kept on the
+  tag line with the receiver's delimiters dangled (`</b><i⏎\t>x</i⏎>`). tsv normalizes it to
+  `input.svelte`; prettier to `prettier_variant_compact.svelte`.
 - `unformatted_ours_half_block.svelte` — each broken shedder's content on its own line with its
-  closing tag hugging that line (`⏎\tx</b><i>x</i>`), half block-style. tsv normalizes it to
-  `input.svelte`; prettier to `prettier_variant_half_block_dangle.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: where tsv breaks
-  a shedder for width, prettier keeps its content on the tag line and dangles tag delimiters
-  instead, mostly the receiver's (`</b><i⏎\t>x</i⏎>`). Prettier-stable; tsv normalizes it to
-  `input.svelte`.
-- `prettier_variant_half_block_dangle.svelte` — prettier's form of the half block-style
-  authoring: the content keeps hugging `</b` and the `>` dangles onto the receiver's line
-  (`⏎\tx</b⏎><i>x</i>`). Prettier-stable; tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: every block-style shedder as tsv
-  prints it, but `</b><i` joined where tsv dangles the `>`, and a component shedder's content
-  hugged with the receiver's delimiters dangled.
+  closing tag hugging that line (`⏎\tx</b><i>x</i>`), half block-style.
+- `unformatted_ours_half_block_dangle.svelte` — the same with the `>` dangled onto the
+  receiver's line (`⏎\tx</b⏎><i>x</i>`). tsv normalizes both half block-style authorings to
+  `input.svelte`; prettier to `output_prettier.svelte`.
+- `output_prettier.svelte` — prettier's form of `input.svelte`: every shedder block-style as tsv
+  prints it, the component shedder included, but `</b><i` joined wherever tsv dangles the `>`
+  onto a receiver whose attributes wrap (the wrapped-receiver case, the run-of-three middle, the
+  authored-multiline shedder).
+- `prettier_variant_compact.svelte` — prettier's form of the compact and dangled authorings: as
+  `output_prettier.svelte`, except that after prose the pair never travels — `some text <b` keeps
+  the shedder's opening tag at the end of the text line and wraps its attributes there.
+  Prettier-stable; tsv normalizes it to `input.svelte`.
 
-Every form renders the same: the `>` moves only inside an end tag, and the content-boundary
-whitespace the forms differ in is trimmed at compile.
+Every form renders the same: the `>` moves only inside an end tag, the content-boundary
+whitespace the forms differ in is trimmed at compile, and the break before the travelled pair
+collapses to the one space prettier keeps.
 
 ## Reason
 

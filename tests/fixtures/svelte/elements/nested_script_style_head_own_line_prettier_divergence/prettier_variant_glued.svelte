@@ -3,8 +3,8 @@
 	page, so a nested `<script>` after it takes its own line.
 -->
 
-<svelte:head
-	><title>text</title><script type="application/ld+json">
+<svelte:head>
+	<title>text</title><script type="application/ld+json">
 		{ "a": 1 }
-	</script><meta name="value1" content="value2" /></svelte:head
->
+	</script><meta name="value1" content="value2" />
+</svelte:head>

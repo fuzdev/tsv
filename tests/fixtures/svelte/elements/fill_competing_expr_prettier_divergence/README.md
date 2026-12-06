@@ -13,12 +13,13 @@ the content boundary converge to. The travel rule itself is
 **convergence across boundary authorings**:
 
 - `unformatted_ours_hug.svelte` is the same document authored with the content hugging the
-  opening tag: tsv → `input.svelte`; prettier reads the hugged boundary as an instruction
-  and dangles the opening delimiter instead.
-- `prettier_variant_dangle.svelte` is that dangled form (prettier-stable, overshooting at
-  102 with the second ternary opened mid-line); tsv likewise normalizes it to
-  `input.svelte` — see
-  [§Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+  opening tag: tsv → `input.svelte`; prettier puts the content on its own line but keeps the
+  whole run there, overshooting at 102 with the second ternary opened mid-line
+  (`prettier_variant_hug.svelte`, prettier-stable), which tsv likewise normalizes to
+  `input.svelte`.
+- `unformatted_ours_dangle.svelte` is the same run with the opening delimiter dangled
+  (`<small⏎\t>{expr1abcdef} …`); tsv → `input.svelte`, prettier → `prettier_variant_hug.svelte`.
+  See [§Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
 
 Historically this shape oscillated when the boundary authorings were handled by stranding
 expression groups flat under a fits()-Break `line` — each pass left a *different* expression

@@ -34,5 +34,5 @@ and [conformance_prettier.md §Authoring Convergence Philosophy](../../../../../
 
 - [content_boundary_convergence](../../../blocks/content_boundary_convergence_prettier_divergence/)
   — the block-body rule for unfrozen content
-- [multiline_inline_parent_long](../multiline_inline_parent_long_prettier_divergence/) — the same
+- [multiline_inline_parent_long](../multiline_inline_parent_long/) — the same
   freeze in an inline element

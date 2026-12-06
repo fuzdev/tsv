@@ -1,0 +1,270 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 744,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 299,
+				"data": "\n\tAn EMPTY <textarea> hugged by an inline <label>. The whitespace-sensitive element has no\n\tcontent, so nothing at the label's boundary is whitespace-significant: the <label> lays out\n\tblock-style like any other inline element, and only the <textarea>'s own attributes react to\n\tprint width.\n"
+			},
+			{
+				"type": "Text",
+				"start": 299,
+				"end": 301,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 301,
+				"end": 367,
+				"data": " 100 chars: the textarea line fits, attributes stay inline "
+			},
+			{
+				"type": "Text",
+				"start": 367,
+				"end": 368,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 368,
+				"end": 514,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 373,
+							"end": 375,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 375,
+							"end": 507,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 380,
+										"end": 383,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "RegularElement",
+										"start": 383,
+										"end": 499,
+										"name": "label",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 390,
+													"end": 394,
+													"raw": "\n\t\t\t",
+													"data": "\n\t\t\t"
+												},
+												{
+													"type": "RegularElement",
+													"start": 394,
+													"end": 488,
+													"name": "textarea",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 404,
+															"end": 476,
+															"name": "data-attr",
+															"value": [
+																{
+																	"start": 415,
+																	"end": 475,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": []
+													}
+												},
+												{
+													"type": "Text",
+													"start": 488,
+													"end": 491,
+													"raw": "\n\t\t",
+													"data": "\n\t\t"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 499,
+										"end": 501,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 507,
+							"end": 508,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 514,
+				"end": 516,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 516,
+				"end": 591,
+				"data": " 101 chars: one longer, so the textarea's `>` drops to its own line "
+			},
+			{
+				"type": "Text",
+				"start": 591,
+				"end": 592,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 592,
+				"end": 743,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 597,
+							"end": 599,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 599,
+							"end": 736,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 604,
+										"end": 607,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "RegularElement",
+										"start": 607,
+										"end": 728,
+										"name": "label",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 614,
+													"end": 618,
+													"raw": "\n\t\t\t",
+													"data": "\n\t\t\t"
+												},
+												{
+													"type": "RegularElement",
+													"start": 618,
+													"end": 717,
+													"name": "textarea",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 628,
+															"end": 701,
+															"name": "data-attr",
+															"value": [
+																{
+																	"start": 639,
+																	"end": 700,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": []
+													}
+												},
+												{
+													"type": "Text",
+													"start": 717,
+													"end": 720,
+													"raw": "\n\t\t",
+													"data": "\n\t\t"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 728,
+										"end": 730,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 736,
+							"end": 737,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

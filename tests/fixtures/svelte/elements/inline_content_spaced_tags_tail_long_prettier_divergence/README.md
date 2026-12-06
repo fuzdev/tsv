@@ -24,9 +24,9 @@ interior policies become a two-pass cycle rather than a difference of taste.
   same packed layout, so what heads the run does not change it either.
 - **authored air** — the same run in an element made multiline by its own boundary newlines
   rather than by width. This is the parity assertion the whole fixture turns on: the two
-  multiline *causes* reach one interior. Prettier splits this one while dangling the width-broken
-  twin above, so the pair also shows the divergence is about the interior rather than about
-  either cause.
+  multiline *causes* reach one interior. Prettier splits this one exactly as it splits the
+  width-broken twin above, so prettier too reaches one interior from either cause — the
+  divergence is the interior itself (packed vs one tag per line), not either cause.
 
 `unformatted_ours_one_per_line.svelte` is prettier's form fed back in — tsv packs it to `input`
 in one pass, which is what makes the packed form the single fixed point rather than one of two.
@@ -42,7 +42,7 @@ renders identically to the input.
 
 ## Reason
 
-Design choice: one interior layout per run, independent of the element's multiline **cause**.
-tsv converges the width-broken and newline-authored spellings of one document onto a single
-fixed point, where prettier holds a distinct stable form for each.
+◆design_choice: one interior layout per run, independent of the element's multiline **cause**.
+Both formatters reach one interior from the width-broken and newline-authored spellings alike;
+they pick a different one — tsv packs the run as a fill, prettier splits it one tag per line.
 See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

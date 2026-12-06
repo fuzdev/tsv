@@ -27,12 +27,12 @@ so every non-terminal tail's space spelling now answers per width.
 `unformatted_ours_same_line` authors both cases on one line; tsv normalizes it to `input` in one
 pass. Prettier instead drops the tail to its own line once the element is multiline and holds a
 stable form per authoring: `output_prettier.svelte` is its form from `input` (tail dropped, the
-authored block layouts kept), `variant_dropped_tail` its form from the dropped-tail authoring —
-now **dual-stable**, since a tail's authored newline after a multiline-rendering unwrapped
-element is preserved (the layout-keyed rule; in these geometries the comment has its own line, so
-the element carries no wrap) — and `divergent_variant_dangle` its form from the one-line
-authoring (the tag delimiters dangled, the tail dropped), which tsv rewrites to the dropped-tail
-form rather than to `input`.
+authored block layouts kept, the 101 case's `<b>` still on a line of its own), and
+`variant_dropped_tail` its form from the one-line authoring (tail dropped, packed onto one line
+in both cases). `variant_dropped_tail` is **dual-stable**, since a tail's authored newline after a
+multiline-rendering unwrapped element is preserved (the layout-keyed rule; in these geometries
+the comment has its own line, so the element carries no wrap), and tsv rewrites
+`output_prettier.svelte` to it rather than to `input`.
 
 ## Reason
 

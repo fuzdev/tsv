@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1141,
+	"end": 1157,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 684,
-				"data": "\n\tA welded run — inline element, glued text, inline element — with terminal trailing text\n\tafter it. The glued boundaries are never split (breaking one injects a rendered space),\n\tbut the run is still MOVABLE: it travels whole to the whitespace boundary in front of it.\n\tCases: whole line @100 (all inline); the run still fits after its preceding word, line\n\t@100 (only the terminal tail drops); @101 (the whole run travels to a fresh line\n\ttogether); and the spaced control at that same column, where the boundary sits INSIDE the\n\trun, so only the part after it moves. Prettier keeps the run on the text line and dangles\n\tthe closing `>` — see prettier_variant_dangle.svelte.\n"
+				"end": 700,
+				"data": "\n\tA welded run — inline element, glued text, inline element — with terminal trailing text\n\tafter it. The glued boundaries are never split (breaking one injects a rendered space),\n\tbut the run is still MOVABLE: it travels whole to the whitespace boundary in front of it.\n\tCases: whole line @100 (all inline); the run still fits after its preceding word, line\n\t@100 (only the terminal tail drops); @101 (the whole run travels to a fresh line\n\ttogether); and the spaced control at that same column, where the boundary sits INSIDE the\n\trun, so only the part after it moves. Prettier keeps the run on the text line and opens the\n\tlast element at the line end — see prettier_variant_compact.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 684,
-				"end": 685,
+				"start": 700,
+				"end": 701,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 685,
-				"end": 793,
+				"start": 701,
+				"end": 809,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 688,
-							"end": 751,
+							"start": 704,
+							"end": 767,
 							"raw": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 ",
 							"data": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 "
 						},
 						{
 							"type": "RegularElement",
-							"start": 751,
-							"end": 766,
+							"start": 767,
+							"end": 782,
 							"name": "code",
 							"attributes": [],
 							"fragment": {
@@ -47,8 +47,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 757,
-										"end": 759,
+										"start": 773,
+										"end": 775,
 										"raw": ".x",
 										"data": ".x"
 									}
@@ -57,15 +57,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 766,
-							"end": 768,
+							"start": 782,
+							"end": 784,
 							"raw": ".w",
 							"data": ".w"
 						},
 						{
 							"type": "RegularElement",
-							"start": 768,
-							"end": 783,
+							"start": 784,
+							"end": 799,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -73,8 +73,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 771,
-										"end": 779,
+										"start": 787,
+										"end": 795,
 										"raw": "yyyyyyyy",
 										"data": "yyyyyyyy"
 									}
@@ -83,8 +83,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 783,
-							"end": 789,
+							"start": 799,
+							"end": 805,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}
@@ -93,15 +93,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 793,
-				"end": 794,
+				"start": 809,
+				"end": 810,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 794,
-				"end": 908,
+				"start": 810,
+				"end": 924,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -109,15 +109,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 797,
-							"end": 865,
+							"start": 813,
+							"end": 881,
 							"raw": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaa ",
 							"data": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 865,
-							"end": 880,
+							"start": 881,
+							"end": 896,
 							"name": "code",
 							"attributes": [],
 							"fragment": {
@@ -125,8 +125,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 871,
-										"end": 873,
+										"start": 887,
+										"end": 889,
 										"raw": ".x",
 										"data": ".x"
 									}
@@ -135,15 +135,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 880,
-							"end": 882,
+							"start": 896,
+							"end": 898,
 							"raw": ".w",
 							"data": ".w"
 						},
 						{
 							"type": "RegularElement",
-							"start": 882,
-							"end": 897,
+							"start": 898,
+							"end": 913,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -151,8 +151,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 885,
-										"end": 893,
+										"start": 901,
+										"end": 909,
 										"raw": "yyyyyyyy",
 										"data": "yyyyyyyy"
 									}
@@ -161,8 +161,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 897,
-							"end": 904,
+							"start": 913,
+							"end": 920,
 							"raw": "\n\ttail\n",
 							"data": "\n\ttail\n"
 						}
@@ -171,15 +171,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 908,
-				"end": 909,
+				"start": 924,
+				"end": 925,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 909,
-				"end": 1024,
+				"start": 925,
+				"end": 1040,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -187,15 +187,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 912,
-							"end": 982,
+							"start": 928,
+							"end": 998,
 							"raw": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaaa\n\t",
 							"data": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaaa\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 982,
-							"end": 997,
+							"start": 998,
+							"end": 1013,
 							"name": "code",
 							"attributes": [],
 							"fragment": {
@@ -203,8 +203,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 988,
-										"end": 990,
+										"start": 1004,
+										"end": 1006,
 										"raw": ".x",
 										"data": ".x"
 									}
@@ -213,15 +213,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 997,
-							"end": 999,
+							"start": 1013,
+							"end": 1015,
 							"raw": ".w",
 							"data": ".w"
 						},
 						{
 							"type": "RegularElement",
-							"start": 999,
-							"end": 1014,
+							"start": 1015,
+							"end": 1030,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -229,8 +229,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1002,
-										"end": 1010,
+										"start": 1018,
+										"end": 1026,
 										"raw": "yyyyyyyy",
 										"data": "yyyyyyyy"
 									}
@@ -239,8 +239,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1014,
-							"end": 1020,
+							"start": 1030,
+							"end": 1036,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}
@@ -249,15 +249,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 1024,
-				"end": 1025,
+				"start": 1040,
+				"end": 1041,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1025,
-				"end": 1140,
+				"start": 1041,
+				"end": 1156,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -265,15 +265,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1028,
-							"end": 1096,
+							"start": 1044,
+							"end": 1112,
 							"raw": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaa ",
 							"data": "\n\ttext1 text2 text3 text4 text5 text6 text7 text8 text9 text10 aaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 1096,
-							"end": 1111,
+							"start": 1112,
+							"end": 1127,
 							"name": "code",
 							"attributes": [],
 							"fragment": {
@@ -281,8 +281,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1102,
-										"end": 1104,
+										"start": 1118,
+										"end": 1120,
 										"raw": ".x",
 										"data": ".x"
 									}
@@ -291,15 +291,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 1111,
-							"end": 1115,
+							"start": 1127,
+							"end": 1131,
 							"raw": ".w\n\t",
 							"data": ".w\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 1115,
-							"end": 1130,
+							"start": 1131,
+							"end": 1146,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -307,8 +307,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1118,
-										"end": 1126,
+										"start": 1134,
+										"end": 1142,
 										"raw": "yyyyyyyy",
 										"data": "yyyyyyyy"
 									}
@@ -317,8 +317,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1130,
-							"end": 1136,
+							"start": 1146,
+							"end": 1152,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}

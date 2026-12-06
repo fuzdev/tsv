@@ -1,0 +1,1775 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2261,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 48,
+				"data": " Short handler - stays completely inline "
+			},
+			{
+				"type": "Text",
+				"start": 48,
+				"end": 49,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 49,
+				"end": 96,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 57,
+						"end": 82,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 67,
+							"end": 81,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 73,
+								"end": 81,
+								"callee": {
+									"type": "Identifier",
+									"start": 73,
+									"end": 75,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 76,
+										"end": 80,
+										"name": "aaaa"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 83,
+							"end": 87,
+							"raw": "text",
+							"data": "text"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 96,
+				"end": 98,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 98,
+				"end": 184,
+				"data": " 100 chars (at boundary) - the attr wraps and the content lays out block-style "
+			},
+			{
+				"type": "Text",
+				"start": 184,
+				"end": 185,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 185,
+				"end": 301,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 194,
+						"end": 286,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 204,
+							"end": 285,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 210,
+								"end": 285,
+								"callee": {
+									"type": "Identifier",
+									"start": 210,
+									"end": 212,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 213,
+										"end": 217,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 219,
+										"end": 223,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 225,
+										"end": 229,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 231,
+										"end": 235,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 237,
+										"end": 241,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 243,
+										"end": 247,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 249,
+										"end": 253,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 255,
+										"end": 259,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 261,
+										"end": 265,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 267,
+										"end": 271,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 273,
+										"end": 277,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 279,
+										"end": 284,
+										"name": "lllll"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 288,
+							"end": 292,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 301,
+				"end": 303,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 303,
+				"end": 363,
+				"data": " 101 chars - multiline attributes (exceeds boundary) "
+			},
+			{
+				"type": "Text",
+				"start": 363,
+				"end": 364,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 364,
+				"end": 481,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 373,
+						"end": 466,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 383,
+							"end": 465,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 389,
+								"end": 465,
+								"callee": {
+									"type": "Identifier",
+									"start": 389,
+									"end": 391,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 392,
+										"end": 396,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 398,
+										"end": 402,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 404,
+										"end": 408,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 410,
+										"end": 414,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 416,
+										"end": 420,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 422,
+										"end": 426,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 428,
+										"end": 432,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 434,
+										"end": 438,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 440,
+										"end": 444,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 446,
+										"end": 450,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 452,
+										"end": 456,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 458,
+										"end": 464,
+										"name": "llllll"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 468,
+							"end": 472,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 481,
+				"end": 483,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 483,
+				"end": 547,
+				"data": " Indented attribute: 100 chars - arrow body stays inline "
+			},
+			{
+				"type": "Text",
+				"start": 547,
+				"end": 548,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 548,
+				"end": 670,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 557,
+						"end": 655,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 567,
+							"end": 654,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 573,
+								"end": 654,
+								"callee": {
+									"type": "Identifier",
+									"start": 573,
+									"end": 575,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 576,
+										"end": 580,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 582,
+										"end": 586,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 588,
+										"end": 592,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 594,
+										"end": 598,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 600,
+										"end": 604,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 606,
+										"end": 610,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 612,
+										"end": 616,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 618,
+										"end": 622,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 624,
+										"end": 628,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 630,
+										"end": 634,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 636,
+										"end": 640,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 642,
+										"end": 648,
+										"name": "llllll"
+									},
+									{
+										"type": "Identifier",
+										"start": 650,
+										"end": 653,
+										"name": "mmm"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 657,
+							"end": 661,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 670,
+				"end": 672,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 672,
+				"end": 729,
+				"data": " Indented attribute: 101 chars - arrow body wraps "
+			},
+			{
+				"type": "Text",
+				"start": 729,
+				"end": 730,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 730,
+				"end": 855,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 739,
+						"end": 840,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 749,
+							"end": 839,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 757,
+								"end": 839,
+								"callee": {
+									"type": "Identifier",
+									"start": 757,
+									"end": 759,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 760,
+										"end": 764,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 766,
+										"end": 770,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 772,
+										"end": 776,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 778,
+										"end": 782,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 784,
+										"end": 788,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 790,
+										"end": 794,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 796,
+										"end": 800,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 802,
+										"end": 806,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 808,
+										"end": 812,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 814,
+										"end": 818,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 820,
+										"end": 824,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 826,
+										"end": 832,
+										"name": "llllll"
+									},
+									{
+										"type": "Identifier",
+										"start": 834,
+										"end": 838,
+										"name": "mmmm"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 842,
+							"end": 846,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 855,
+				"end": 857,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 857,
+				"end": 901,
+				"data": " Call args: 100 chars - stays inline "
+			},
+			{
+				"type": "Text",
+				"start": 901,
+				"end": 902,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 902,
+				"end": 1040,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 911,
+						"end": 1025,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 921,
+							"end": 1024,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 929,
+								"end": 1024,
+								"callee": {
+									"type": "Identifier",
+									"start": 929,
+									"end": 931,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 932,
+										"end": 936,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 938,
+										"end": 942,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 944,
+										"end": 948,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 950,
+										"end": 954,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 956,
+										"end": 960,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 962,
+										"end": 966,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 968,
+										"end": 972,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 974,
+										"end": 978,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 980,
+										"end": 984,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 986,
+										"end": 990,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 992,
+										"end": 996,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 998,
+										"end": 1004,
+										"name": "llllll"
+									},
+									{
+										"type": "Identifier",
+										"start": 1006,
+										"end": 1010,
+										"name": "mmmm"
+									},
+									{
+										"type": "Identifier",
+										"start": 1012,
+										"end": 1016,
+										"name": "nnnn"
+									},
+									{
+										"type": "Identifier",
+										"start": 1018,
+										"end": 1023,
+										"name": "ooooo"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1027,
+							"end": 1031,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1040,
+				"end": 1042,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1042,
+				"end": 1095,
+				"data": " Call args: 101 chars - wraps to one-per-line "
+			},
+			{
+				"type": "Text",
+				"start": 1095,
+				"end": 1096,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1096,
+				"end": 1284,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 1105,
+						"end": 1269,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 1115,
+							"end": 1268,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 1123,
+								"end": 1268,
+								"callee": {
+									"type": "Identifier",
+									"start": 1123,
+									"end": 1125,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1130,
+										"end": 1134,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 1139,
+										"end": 1143,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 1148,
+										"end": 1152,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 1157,
+										"end": 1161,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 1166,
+										"end": 1170,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 1175,
+										"end": 1179,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 1184,
+										"end": 1188,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 1193,
+										"end": 1197,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 1202,
+										"end": 1206,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 1211,
+										"end": 1215,
+										"name": "jjjj"
+									},
+									{
+										"type": "Identifier",
+										"start": 1220,
+										"end": 1224,
+										"name": "kkkk"
+									},
+									{
+										"type": "Identifier",
+										"start": 1229,
+										"end": 1235,
+										"name": "llllll"
+									},
+									{
+										"type": "Identifier",
+										"start": 1240,
+										"end": 1244,
+										"name": "mmmm"
+									},
+									{
+										"type": "Identifier",
+										"start": 1249,
+										"end": 1253,
+										"name": "nnnn"
+									},
+									{
+										"type": "Identifier",
+										"start": 1258,
+										"end": 1264,
+										"name": "oooooo"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1271,
+							"end": 1275,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1284,
+				"end": 1286,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1286,
+				"end": 1388,
+				"data": " With modifiers: 100 chars (at boundary) - the attr wraps and the content lays out block-style "
+			},
+			{
+				"type": "Text",
+				"start": 1388,
+				"end": 1389,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1389,
+				"end": 1505,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 1398,
+						"end": 1490,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 1423,
+							"end": 1489,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 1429,
+								"end": 1489,
+								"callee": {
+									"type": "Identifier",
+									"start": 1429,
+									"end": 1431,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1432,
+										"end": 1436,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 1438,
+										"end": 1442,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 1444,
+										"end": 1448,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 1450,
+										"end": 1454,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 1456,
+										"end": 1460,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 1462,
+										"end": 1466,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 1468,
+										"end": 1472,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 1474,
+										"end": 1478,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 1480,
+										"end": 1484,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 1486,
+										"end": 1488,
+										"name": "jj"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": [
+							"preventDefault"
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1492,
+							"end": 1496,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1505,
+				"end": 1507,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1507,
+				"end": 1553,
+				"data": " With modifiers: 101 chars - multiline "
+			},
+			{
+				"type": "Text",
+				"start": 1553,
+				"end": 1554,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1554,
+				"end": 1671,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 1563,
+						"end": 1656,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 1588,
+							"end": 1655,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 1594,
+								"end": 1655,
+								"callee": {
+									"type": "Identifier",
+									"start": 1594,
+									"end": 1596,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1597,
+										"end": 1601,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 1603,
+										"end": 1607,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 1609,
+										"end": 1613,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 1615,
+										"end": 1619,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 1621,
+										"end": 1625,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 1627,
+										"end": 1631,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 1633,
+										"end": 1637,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 1639,
+										"end": 1643,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 1645,
+										"end": 1649,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 1651,
+										"end": 1654,
+										"name": "jjj"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": [
+							"preventDefault"
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1658,
+							"end": 1662,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1671,
+				"end": 1673,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1673,
+				"end": 1709,
+				"data": " Block body - always expands "
+			},
+			{
+				"type": "Text",
+				"start": 1709,
+				"end": 1710,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1710,
+				"end": 1771,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 1719,
+						"end": 1756,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 1729,
+							"end": 1755,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 1735,
+								"end": 1755,
+								"body": [
+									{
+										"type": "ExpressionStatement",
+										"start": 1739,
+										"end": 1744,
+										"expression": {
+											"type": "Identifier",
+											"start": 1739,
+											"end": 1743,
+											"name": "aaaa"
+										}
+									},
+									{
+										"type": "ExpressionStatement",
+										"start": 1747,
+										"end": 1752,
+										"expression": {
+											"type": "Identifier",
+											"start": 1747,
+											"end": 1751,
+											"name": "bbbb"
+										}
+									}
+								]
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1758,
+							"end": 1762,
+							"raw": "\n\tt\n",
+							"data": "\n\tt\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1771,
+				"end": 1773,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1773,
+				"end": 1832,
+				"data": " Expression content: 100 chars - stays fully inline "
+			},
+			{
+				"type": "Text",
+				"start": 1832,
+				"end": 1833,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1833,
+				"end": 1933,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 1841,
+						"end": 1920,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 1851,
+							"end": 1919,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 1857,
+								"end": 1919,
+								"callee": {
+									"type": "Identifier",
+									"start": 1857,
+									"end": 1859,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1860,
+										"end": 1864,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 1866,
+										"end": 1870,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 1872,
+										"end": 1876,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 1878,
+										"end": 1882,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 1884,
+										"end": 1888,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 1890,
+										"end": 1894,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 1896,
+										"end": 1900,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 1902,
+										"end": 1906,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 1908,
+										"end": 1912,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 1914,
+										"end": 1918,
+										"name": "jjaa"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 1921,
+							"end": 1924,
+							"expression": {
+								"type": "Identifier",
+								"start": 1922,
+								"end": 1923,
+								"name": "x"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1933,
+				"end": 1935,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1935,
+				"end": 1998,
+				"data": " Expression content: 101 chars - SplitFinalBracket mode "
+			},
+			{
+				"type": "Text",
+				"start": 1998,
+				"end": 1999,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1999,
+				"end": 2103,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 2007,
+						"end": 2087,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 2017,
+							"end": 2086,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 2023,
+								"end": 2086,
+								"callee": {
+									"type": "Identifier",
+									"start": 2023,
+									"end": 2025,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2026,
+										"end": 2030,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 2032,
+										"end": 2036,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 2038,
+										"end": 2042,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 2044,
+										"end": 2048,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 2050,
+										"end": 2054,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 2056,
+										"end": 2060,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 2062,
+										"end": 2066,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 2068,
+										"end": 2072,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 2074,
+										"end": 2078,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 2080,
+										"end": 2085,
+										"name": "jjaaa"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2088,
+							"end": 2090,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2090,
+							"end": 2093,
+							"expression": {
+								"type": "Identifier",
+								"start": 2091,
+								"end": 2092,
+								"name": "x"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2093,
+							"end": 2094,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2103,
+				"end": 2105,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2105,
+				"end": 2154,
+				"data": " Expression content: 102 chars - Hug mode "
+			},
+			{
+				"type": "Text",
+				"start": 2154,
+				"end": 2155,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2155,
+				"end": 2260,
+				"name": "button",
+				"attributes": [
+					{
+						"start": 2163,
+						"end": 2244,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 2173,
+							"end": 2243,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "CallExpression",
+								"start": 2179,
+								"end": 2243,
+								"callee": {
+									"type": "Identifier",
+									"start": 2179,
+									"end": 2181,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2182,
+										"end": 2186,
+										"name": "aaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 2188,
+										"end": 2192,
+										"name": "bbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 2194,
+										"end": 2198,
+										"name": "cccc"
+									},
+									{
+										"type": "Identifier",
+										"start": 2200,
+										"end": 2204,
+										"name": "dddd"
+									},
+									{
+										"type": "Identifier",
+										"start": 2206,
+										"end": 2210,
+										"name": "eeee"
+									},
+									{
+										"type": "Identifier",
+										"start": 2212,
+										"end": 2216,
+										"name": "ffff"
+									},
+									{
+										"type": "Identifier",
+										"start": 2218,
+										"end": 2222,
+										"name": "gggg"
+									},
+									{
+										"type": "Identifier",
+										"start": 2224,
+										"end": 2228,
+										"name": "hhhh"
+									},
+									{
+										"type": "Identifier",
+										"start": 2230,
+										"end": 2234,
+										"name": "iiii"
+									},
+									{
+										"type": "Identifier",
+										"start": 2236,
+										"end": 2242,
+										"name": "jjaaaa"
+									}
+								],
+								"optional": false
+							}
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 2245,
+							"end": 2247,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 2247,
+							"end": 2250,
+							"expression": {
+								"type": "Identifier",
+								"start": 2248,
+								"end": 2249,
+								"name": "x"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2250,
+							"end": 2251,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

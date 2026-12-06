@@ -2,13 +2,16 @@
 
 An `{#await … then}` / `{#await … catch}` shorthand inside an inline component
 (`<Container>`) whose **breakable element body** exceeds printWidth. tsv **drops the
-body to its own line** (uniform body-expand), while prettier **hugs** the `}` and
-breaks the element internally (`prettier_variant_hug.svelte`).
+body to its own line** (uniform body-expand), while prettier **hugs** the body to the
+head's `}` and the `{/await}` to the element's `/>`, breaking the element internally
+(`prettier_variant_compact.svelte`, prettier's stable form of the compact one-liner).
+`<Container>` itself lays out block-style under both formatters.
 
-Both forms are stable under their own formatter; tsv normalizes prettier's hug (and
-the compact one-liner) back to `input.svelte`. The body-expand is render-safe inside
-an inline element — block-body boundary whitespace is non-significant there (verified
-against the Svelte compiler).
+Both forms are stable under their own formatter; tsv normalizes prettier's hug, the compact
+one-liner, and the dangled authoring (`unformatted_ours_hug.svelte`, the hug with
+`<Container⏎\t>` / `</Container⏎>` delimiters) back to `input.svelte`. The body-expand is
+render-safe inside an inline element — block-body boundary whitespace is non-significant there
+(verified against the Svelte compiler).
 
 ## Reason
 

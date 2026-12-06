@@ -1,0 +1,189 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 465,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 293,
+				"data": "\n\tA <slot> whose children are block elements goes multiline and lays out block-style — both tags\n\tintact, content on its own indented lines — exactly like a regular element in the same shape.\n\tThe hugged content boundary is render-free under Svelte 5, so it does not select the layout.\n"
+			},
+			{
+				"type": "Text",
+				"start": 293,
+				"end": 294,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SlotElement",
+				"start": 294,
+				"end": 346,
+				"name": "slot",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 300,
+							"end": 302,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 302,
+							"end": 319,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 307,
+										"end": 313,
+										"raw": "block1",
+										"data": "block1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 319,
+							"end": 321,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 321,
+							"end": 338,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 326,
+										"end": 332,
+										"raw": "block2",
+										"data": "block2"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 338,
+							"end": 339,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 346,
+				"end": 348,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 348,
+				"end": 411,
+				"data": " A regular inline element in the same shape, for parity "
+			},
+			{
+				"type": "Text",
+				"start": 411,
+				"end": 412,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 412,
+				"end": 464,
+				"name": "span",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 418,
+							"end": 420,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 420,
+							"end": 437,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 425,
+										"end": 431,
+										"raw": "block1",
+										"data": "block1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 437,
+							"end": 439,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 439,
+							"end": 456,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 444,
+										"end": 450,
+										"raw": "block2",
+										"data": "block2"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 456,
+							"end": 457,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

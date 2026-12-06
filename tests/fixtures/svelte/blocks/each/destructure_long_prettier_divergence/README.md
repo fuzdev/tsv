@@ -9,7 +9,7 @@ A long `{#each}` head with a destructuring pattern. tsv breaks it in this order:
 3. where the line up to the pattern's own opening delimiter is over printWidth too, the head
    expression breaks, and the clause after it answers 1 and 2 on its own line.
 
-Prettier keeps every one of these heads on one line.
+Prettier keeps every one of these heads on one line (`output_prettier.svelte`).
 
 A key that hugs (a call, `new`, a bracket literal) keeps its hug, and the line it is measured by
 ends at its own opener (`(fn(`). A lone object entry with nothing in it to break (`{ a }`,
@@ -28,12 +28,16 @@ the pattern first as above, keyed or not.
 
 `unformatted_ours_hanging.svelte` holds the heads with the head expression broken, or the key hung
 off its `(`, ahead of the pattern; they converge on `input.svelte`.
-`prettier_variant_inline_body.svelte` holds a body and an `{:else}` on the head's line, which
-prettier keeps there.
+`unformatted_ours_inline_body.svelte` holds every head on one line, some with a body and an
+`{:else}` on the head's line, and the `<b>g</b⏎>{#each …}` sibling-`>` dangle; tsv normalizes it to
+`input.svelte`. `prettier_variant_inline_body.svelte` is prettier's stable form of it: the heads and
+inline bodies kept as written, and the glued `<b>` laid out block-style (`<b>⏎\tg⏎</b>{#each …}`)
+where tsv dangles its closing `>` onto the head's line — see
+[§Where a content-boundary dangle survives](../../../../../../docs/conformance_prettier_svelte.md#where-a-content-boundary-dangle-survives).
 
 ## Reason
 
-See [conformance_prettier_svelte.md §Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks)
+◆print_width — see [conformance_prettier_svelte.md §Svelte: Blocks](../../../../../../docs/conformance_prettier_svelte.md#svelte-blocks)
 and [conformance_prettier.md §Print Width Philosophy](../../../../../../docs/conformance_prettier.md#print-width-philosophy)
 for why tsv treats the width as a limit where prettier lets a block head overflow.
 

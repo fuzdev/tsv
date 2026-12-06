@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 3359,
+	"end": 3372,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 2039,
-				"data": "\n\tGlued prefix travels with the element. When an inline element is glued (no whitespace)\n\tto preceding text/inline content, the break lands at the last whitespace boundary before\n\tthe whole glued run, which moves to the fresh line together — never between the glued\n\ttext and the element (that would inject a rendered space). And the unit is measured to\n\tits own END and no further: a spaced follower (` mid <b>x</b>`) wraps behind the unit's\n\town trailing boundary, which never enters the unit's fit check. Cases: the glued run\n\ttravels whole (terminal `.` glued to the element); a spaced non-terminal follower with\n\tthe unit ending at exactly 100 (the unit packs onto the text line and only the follower\n\twraps); the same at 101 (the unit travels and the follower packs after it); and the glue\n\trunning THROUGH an expression tag (`glued{x}<a …>`): a tag welded onward into an element\n\ttravels with the run all the same — one case crossing past the tag (inside the element)\n\tand one whose tag is itself the crossing point; and a glued tag whose expression must\n\tbreak: the unit still travels first, and the expression then breaks internally on the\n\tfresh line (the wide-element rule's tag analog — content that cannot fit flat starts on\n\ta fresh line rather than opening mid-line). (A glued tag that ENDS the run travels the\n\tsame way — the word+tag pair is the smallest welded unit; fill_glued_tag_travel_long\n\tpins that contract.) Two more follower axes, each probed at the exact 100/101 boundary:\n\tthe tag welded onward into ANOTHER tag (`glued{x}{y}` — mid-run glue, the measurement\n\twalks through the first tag into the second, so 100 packs and 101 travels), and the tag\n\tglued to a following BLOCK element — glue that survives only in the source, since the\n\tblock detaches to its own line regardless — where the measured unit is therefore the\n\tword+tag pair alone: at exactly 100 it packs, at 101 the pair travels. Prettier keeps\n\teach glued run on the text line and dangles the tag delimiters — see\n\toutput_prettier.svelte.\n"
+				"end": 2052,
+				"data": "\n\tGlued prefix travels with the element. When an inline element is glued (no whitespace)\n\tto preceding text/inline content, the break lands at the last whitespace boundary before\n\tthe whole glued run, which moves to the fresh line together — never between the glued\n\ttext and the element (that would inject a rendered space). And the unit is measured to\n\tits own END and no further: a spaced follower (` mid <b>x</b>`) wraps behind the unit's\n\town trailing boundary, which never enters the unit's fit check. Cases: the glued run\n\ttravels whole (terminal `.` glued to the element); a spaced non-terminal follower with\n\tthe unit ending at exactly 100 (the unit packs onto the text line and only the follower\n\twraps); the same at 101 (the unit travels and the follower packs after it); and the glue\n\trunning THROUGH an expression tag (`glued{x}<a …>`): a tag welded onward into an element\n\ttravels with the run all the same — one case crossing past the tag (inside the element)\n\tand one whose tag is itself the crossing point; and a glued tag whose expression must\n\tbreak: the unit still travels first, and the expression then breaks internally on the\n\tfresh line (the wide-element rule's tag analog — content that cannot fit flat starts on\n\ta fresh line rather than opening mid-line). (A glued tag that ENDS the run travels the\n\tsame way — the word+tag pair is the smallest welded unit; fill_glued_tag_travel_long\n\tpins that contract.) Two more follower axes, each probed at the exact 100/101 boundary:\n\tthe tag welded onward into ANOTHER tag (`glued{x}{y}` — mid-run glue, the measurement\n\twalks through the first tag into the second, so 100 packs and 101 travels), and the tag\n\tglued to a following BLOCK element — glue that survives only in the source, since the\n\tblock detaches to its own line regardless — where the measured unit is therefore the\n\tword+tag pair alone: at exactly 100 it packs, at 101 the pair travels. Prettier keeps\n\teach glued run on the text line, opening a trailing element at the line end — see\n\toutput_prettier.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 2039,
-				"end": 2040,
+				"start": 2052,
+				"end": 2053,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2040,
-				"end": 2151,
+				"start": 2053,
+				"end": 2164,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,26 +31,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2043,
-							"end": 2119,
+							"start": 2056,
+							"end": 2132,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11\n\tglued"
 						},
 						{
 							"type": "RegularElement",
-							"start": 2119,
-							"end": 2145,
+							"start": 2132,
+							"end": 2158,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2122,
-									"end": 2133,
+									"start": 2135,
+									"end": 2146,
 									"name": "href",
 									"value": [
 										{
-											"start": 2128,
-											"end": 2132,
+											"start": 2141,
+											"end": 2145,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -63,8 +63,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2134,
-										"end": 2141,
+										"start": 2147,
+										"end": 2154,
 										"raw": "content",
 										"data": "content"
 									}
@@ -73,8 +73,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2145,
-							"end": 2147,
+							"start": 2158,
+							"end": 2160,
 							"raw": ".\n",
 							"data": ".\n"
 						}
@@ -83,15 +83,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2151,
-				"end": 2152,
+				"start": 2164,
+				"end": 2165,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2152,
-				"end": 2274,
+				"start": 2165,
+				"end": 2287,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -99,26 +99,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2155,
-							"end": 2229,
+							"start": 2168,
+							"end": 2242,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcde glued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcde glued"
 						},
 						{
 							"type": "RegularElement",
-							"start": 2229,
-							"end": 2255,
+							"start": 2242,
+							"end": 2268,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2232,
-									"end": 2243,
+									"start": 2245,
+									"end": 2256,
 									"name": "href",
 									"value": [
 										{
-											"start": 2238,
-											"end": 2242,
+											"start": 2251,
+											"end": 2255,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -131,8 +131,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2244,
-										"end": 2251,
+										"start": 2257,
+										"end": 2264,
 										"raw": "content",
 										"data": "content"
 									}
@@ -141,15 +141,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 2255,
-							"end": 2261,
+							"start": 2268,
+							"end": 2274,
 							"raw": "\n\tmid ",
 							"data": "\n\tmid "
 						},
 						{
 							"type": "RegularElement",
-							"start": 2261,
-							"end": 2269,
+							"start": 2274,
+							"end": 2282,
 							"name": "b",
 							"attributes": [],
 							"fragment": {
@@ -157,8 +157,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2264,
-										"end": 2265,
+										"start": 2277,
+										"end": 2278,
 										"raw": "x",
 										"data": "x"
 									}
@@ -167,8 +167,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2269,
-							"end": 2270,
+							"start": 2282,
+							"end": 2283,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -177,15 +177,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2274,
-				"end": 2275,
+				"start": 2287,
+				"end": 2288,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2275,
-				"end": 2398,
+				"start": 2288,
+				"end": 2411,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -193,26 +193,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2278,
-							"end": 2354,
+							"start": 2291,
+							"end": 2367,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcdef\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcdef\n\tglued"
 						},
 						{
 							"type": "RegularElement",
-							"start": 2354,
-							"end": 2380,
+							"start": 2367,
+							"end": 2393,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2357,
-									"end": 2368,
+									"start": 2370,
+									"end": 2381,
 									"name": "href",
 									"value": [
 										{
-											"start": 2363,
-											"end": 2367,
+											"start": 2376,
+											"end": 2380,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -225,36 +225,10 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2369,
-										"end": 2376,
+										"start": 2382,
+										"end": 2389,
 										"raw": "content",
 										"data": "content"
-									}
-								]
-							}
-						},
-						{
-							"type": "Text",
-							"start": 2380,
-							"end": 2385,
-							"raw": " mid ",
-							"data": " mid "
-						},
-						{
-							"type": "RegularElement",
-							"start": 2385,
-							"end": 2393,
-							"name": "b",
-							"attributes": [],
-							"fragment": {
-								"type": "Fragment",
-								"nodes": [
-									{
-										"type": "Text",
-										"start": 2388,
-										"end": 2389,
-										"raw": "x",
-										"data": "x"
 									}
 								]
 							}
@@ -262,7 +236,33 @@
 						{
 							"type": "Text",
 							"start": 2393,
-							"end": 2394,
+							"end": 2398,
+							"raw": " mid ",
+							"data": " mid "
+						},
+						{
+							"type": "RegularElement",
+							"start": 2398,
+							"end": 2406,
+							"name": "b",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 2401,
+										"end": 2402,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 2406,
+							"end": 2407,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -271,15 +271,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2398,
-				"end": 2399,
+				"start": 2411,
+				"end": 2412,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2399,
-				"end": 2525,
+				"start": 2412,
+				"end": 2538,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -287,37 +287,37 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2402,
-							"end": 2490,
+							"start": 2415,
+							"end": 2503,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2490,
-							"end": 2493,
+							"start": 2503,
+							"end": 2506,
 							"expression": {
 								"type": "Identifier",
-								"start": 2491,
-								"end": 2492,
+								"start": 2504,
+								"end": 2505,
 								"name": "x"
 							}
 						},
 						{
 							"type": "RegularElement",
-							"start": 2493,
-							"end": 2519,
+							"start": 2506,
+							"end": 2532,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2496,
-									"end": 2507,
+									"start": 2509,
+									"end": 2520,
 									"name": "href",
 									"value": [
 										{
-											"start": 2502,
-											"end": 2506,
+											"start": 2515,
+											"end": 2519,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -330,8 +330,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2508,
-										"end": 2515,
+										"start": 2521,
+										"end": 2528,
 										"raw": "content",
 										"data": "content"
 									}
@@ -340,8 +340,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2519,
-							"end": 2521,
+							"start": 2532,
+							"end": 2534,
 							"raw": ".\n",
 							"data": ".\n"
 						}
@@ -350,15 +350,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2525,
-				"end": 2526,
+				"start": 2538,
+				"end": 2539,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2526,
-				"end": 2656,
+				"start": 2539,
+				"end": 2669,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -366,37 +366,37 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2529,
-							"end": 2617,
+							"start": 2542,
+							"end": 2630,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2617,
-							"end": 2631,
+							"start": 2630,
+							"end": 2644,
 							"expression": {
 								"type": "Identifier",
-								"start": 2618,
-								"end": 2630,
+								"start": 2631,
+								"end": 2643,
 								"name": "expr12345678"
 							}
 						},
 						{
 							"type": "RegularElement",
-							"start": 2631,
-							"end": 2651,
+							"start": 2644,
+							"end": 2664,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 2634,
-									"end": 2645,
+									"start": 2647,
+									"end": 2658,
 									"name": "href",
 									"value": [
 										{
-											"start": 2640,
-											"end": 2644,
+											"start": 2653,
+											"end": 2657,
 											"type": "Text",
 											"raw": "/a/b",
 											"data": "/a/b"
@@ -409,8 +409,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 2646,
-										"end": 2647,
+										"start": 2659,
+										"end": 2660,
 										"raw": "c",
 										"data": "c"
 									}
@@ -419,8 +419,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2651,
-							"end": 2652,
+							"start": 2664,
+							"end": 2665,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -429,15 +429,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2656,
-				"end": 2657,
+				"start": 2669,
+				"end": 2670,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2657,
-				"end": 2836,
+				"start": 2670,
+				"end": 2849,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -445,48 +445,48 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2660,
-							"end": 2729,
+							"start": 2673,
+							"end": 2742,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10\n\tglued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2729,
-							"end": 2830,
+							"start": 2742,
+							"end": 2843,
 							"expression": {
 								"type": "ConditionalExpression",
-								"start": 2730,
-								"end": 2829,
+								"start": 2743,
+								"end": 2842,
 								"test": {
 									"type": "BinaryExpression",
-									"start": 2730,
-									"end": 2745,
+									"start": 2743,
+									"end": 2758,
 									"left": {
 										"type": "Identifier",
-										"start": 2730,
-										"end": 2735,
+										"start": 2743,
+										"end": 2748,
 										"name": "cond1"
 									},
 									"operator": "===",
 									"right": {
 										"type": "Identifier",
-										"start": 2740,
-										"end": 2745,
+										"start": 2753,
+										"end": 2758,
 										"name": "cond2"
 									}
 								},
 								"consequent": {
 									"type": "Literal",
-									"start": 2750,
-									"end": 2787,
+									"start": 2763,
+									"end": 2800,
 									"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 									"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
 								},
 								"alternate": {
 									"type": "Literal",
-									"start": 2792,
-									"end": 2829,
+									"start": 2805,
+									"end": 2842,
 									"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'"
 								}
@@ -494,8 +494,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 2830,
-							"end": 2832,
+							"start": 2843,
+							"end": 2845,
 							"raw": ")\n",
 							"data": ")\n"
 						}
@@ -504,15 +504,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2836,
-				"end": 2837,
+				"start": 2849,
+				"end": 2850,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2837,
-				"end": 2945,
+				"start": 2850,
+				"end": 2958,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -520,37 +520,37 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2840,
-							"end": 2920,
+							"start": 2853,
+							"end": 2933,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaa glued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaa glued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2920,
-							"end": 2930,
+							"start": 2933,
+							"end": 2943,
 							"expression": {
 								"type": "Identifier",
-								"start": 2921,
-								"end": 2929,
+								"start": 2934,
+								"end": 2942,
 								"name": "expr1234"
 							}
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 2930,
-							"end": 2940,
+							"start": 2943,
+							"end": 2953,
 							"expression": {
 								"type": "Identifier",
-								"start": 2931,
-								"end": 2939,
+								"start": 2944,
+								"end": 2952,
 								"name": "expr5678"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 2940,
-							"end": 2941,
+							"start": 2953,
+							"end": 2954,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -559,15 +559,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 2945,
-				"end": 2946,
+				"start": 2958,
+				"end": 2959,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 2946,
-				"end": 3056,
+				"start": 2959,
+				"end": 3069,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -575,37 +575,37 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 2949,
-							"end": 3031,
+							"start": 2962,
+							"end": 3044,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaa\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaa\n\tglued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 3031,
-							"end": 3041,
+							"start": 3044,
+							"end": 3054,
 							"expression": {
 								"type": "Identifier",
-								"start": 3032,
-								"end": 3040,
+								"start": 3045,
+								"end": 3053,
 								"name": "expr1234"
 							}
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 3041,
-							"end": 3051,
+							"start": 3054,
+							"end": 3064,
 							"expression": {
 								"type": "Identifier",
-								"start": 3042,
-								"end": 3050,
+								"start": 3055,
+								"end": 3063,
 								"name": "expr5678"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 3051,
-							"end": 3052,
+							"start": 3064,
+							"end": 3065,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -614,15 +614,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 3056,
-				"end": 3057,
+				"start": 3069,
+				"end": 3070,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 3057,
-				"end": 3206,
+				"start": 3070,
+				"end": 3219,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -630,44 +630,44 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 3062,
-							"end": 3148,
+							"start": 3075,
+							"end": 3161,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaa glued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaa glued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 3148,
-							"end": 3162,
+							"start": 3161,
+							"end": 3175,
 							"expression": {
 								"type": "Identifier",
-								"start": 3149,
-								"end": 3161,
+								"start": 3162,
+								"end": 3174,
 								"name": "expr12345678"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 3162,
-							"end": 3164,
+							"start": 3175,
+							"end": 3177,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 3164,
-							"end": 3199,
+							"start": 3177,
+							"end": 3212,
 							"name": "div",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 3169,
-									"end": 3186,
+									"start": 3182,
+									"end": 3199,
 									"name": "data-attr",
 									"value": [
 										{
-											"start": 3180,
-											"end": 3185,
+											"start": 3193,
+											"end": 3198,
 											"type": "Text",
 											"raw": "value",
 											"data": "value"
@@ -680,8 +680,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3187,
-										"end": 3193,
+										"start": 3200,
+										"end": 3206,
 										"raw": "block1",
 										"data": "block1"
 									}
@@ -690,8 +690,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 3199,
-							"end": 3200,
+							"start": 3212,
+							"end": 3213,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -700,15 +700,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 3206,
-				"end": 3207,
+				"start": 3219,
+				"end": 3220,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 3207,
-				"end": 3358,
+				"start": 3220,
+				"end": 3371,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -716,44 +716,44 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 3212,
-							"end": 3300,
+							"start": 3225,
+							"end": 3313,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa\n\tglued"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 3300,
-							"end": 3314,
+							"start": 3313,
+							"end": 3327,
 							"expression": {
 								"type": "Identifier",
-								"start": 3301,
-								"end": 3313,
+								"start": 3314,
+								"end": 3326,
 								"name": "expr12345678"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 3314,
-							"end": 3316,
+							"start": 3327,
+							"end": 3329,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 3316,
-							"end": 3351,
+							"start": 3329,
+							"end": 3364,
 							"name": "div",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 3321,
-									"end": 3338,
+									"start": 3334,
+									"end": 3351,
 									"name": "data-attr",
 									"value": [
 										{
-											"start": 3332,
-											"end": 3337,
+											"start": 3345,
+											"end": 3350,
 											"type": "Text",
 											"raw": "value",
 											"data": "value"
@@ -766,8 +766,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 3339,
-										"end": 3345,
+										"start": 3352,
+										"end": 3358,
 										"raw": "block1",
 										"data": "block1"
 									}
@@ -776,8 +776,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 3351,
-							"end": 3352,
+							"start": 3364,
+							"end": 3365,
 							"raw": "\n",
 							"data": "\n"
 						}

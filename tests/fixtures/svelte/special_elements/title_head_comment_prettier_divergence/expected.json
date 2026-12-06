@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 400,
+	"end": 402,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 269,
-				"data": " A `<title>` in `<svelte:head>` preserves its content, so its head answers the `>` the way\n\t`<pre>` / `<textarea>` do. Attributes on a `<title>` are a compile error, so an empty\n\tattribute list is the only list it has, and prettier deletes every comment in one. "
+				"end": 271,
+				"data": " A `<title>` in `<svelte:head>` preserves its content, so its head answers the `>` the way\n\t`<pre>` / `<textarea>` do. Attributes on a `<title>` are a compile error, so an empty\n\tattribute list is the only list it has, and a comment there keeps its authored line. "
 			},
 			{
 				"type": "Text",
-				"start": 269,
-				"end": 270,
+				"start": 271,
+				"end": 272,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "SvelteHead",
-				"start": 270,
-				"end": 399,
+				"start": 272,
+				"end": 401,
 				"name": "svelte:head",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 283,
-							"end": 285,
+							"start": 285,
+							"end": 287,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "TitleElement",
-							"start": 285,
-							"end": 314,
+							"start": 287,
+							"end": 316,
 							"name": "title",
 							"attributes": [],
 							"fragment": {
@@ -47,8 +47,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 301,
-										"end": 306,
+										"start": 303,
+										"end": 308,
 										"raw": "text1",
 										"data": "text1"
 									}
@@ -57,15 +57,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 314,
-							"end": 317,
+							"start": 316,
+							"end": 319,
 							"raw": "\n\n\t",
 							"data": "\n\n\t"
 						},
 						{
 							"type": "TitleElement",
-							"start": 317,
-							"end": 350,
+							"start": 319,
+							"end": 352,
 							"name": "title",
 							"attributes": [],
 							"fragment": {
@@ -73,8 +73,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 335,
-										"end": 340,
+										"start": 337,
+										"end": 342,
 										"raw": "text2",
 										"data": "text2"
 									}
@@ -83,15 +83,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 350,
-							"end": 353,
+							"start": 352,
+							"end": 355,
 							"raw": "\n\n\t",
 							"data": "\n\n\t"
 						},
 						{
 							"type": "TitleElement",
-							"start": 353,
-							"end": 384,
+							"start": 355,
+							"end": 386,
 							"name": "title",
 							"attributes": [],
 							"fragment": {
@@ -99,8 +99,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 369,
-										"end": 374,
+										"start": 371,
+										"end": 376,
 										"raw": "text3",
 										"data": "text3"
 									}
@@ -109,8 +109,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 384,
-							"end": 385,
+							"start": 386,
+							"end": 387,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -123,20 +123,20 @@
 	"comments": [
 		{
 			"type": "Block",
-			"start": 292,
-			"end": 300,
+			"start": 294,
+			"end": 302,
 			"value": " c1 "
 		},
 		{
 			"type": "Block",
-			"start": 326,
-			"end": 334,
+			"start": 328,
+			"end": 336,
 			"value": " c2 "
 		},
 		{
 			"type": "Line",
-			"start": 360,
-			"end": 365,
+			"start": 362,
+			"end": 367,
 			"value": " c3"
 		}
 	]

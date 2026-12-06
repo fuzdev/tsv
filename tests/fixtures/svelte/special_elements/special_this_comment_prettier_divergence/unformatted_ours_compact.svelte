@@ -5,11 +5,11 @@ this={x} />
 <!-- Block comment before a plain-string `this` (prettier deletes it) -->
 <svelte:element/* c */this="div"></svelte:element>
 
-<!-- Line comment trailing `this`: stays trailing it (prettier deletes it) -->
+<!-- Line comment trailing `this`: stays trailing it (prettier moves it to its own line) -->
 <svelte:component this={Comp} // c
 />
 
-<!-- Block comments on both sides of `this` keep their sides (prettier deletes both) -->
+<!-- Block comments on both sides of `this` keep their sides (prettier deletes the first) -->
 <svelte:element/* c1 */this={x} /* c2 *//>
 
 <!-- With a real attribute, a comment before `this` keeps that side -->
@@ -34,5 +34,5 @@ data-attr="value" />
 <svelte:component // c
 this={Comp} prop="value" />
 
-<!-- A comment after a plain-string `this` stays trailing it (prettier deletes it) -->
+<!-- A comment after a plain-string `this` stays trailing it -->
 <svelte:element this="div"/* c *//>

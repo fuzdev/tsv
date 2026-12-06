@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 555,
+	"end": 518,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 449,
-				"data": "\n\tA boundary break on ONE side is not an expansion signal. Content-boundary whitespace is\n\trender-free under Svelte 5, and a component expands only when the author broke BOTH content\n\tboundaries (see ../expr_child_multiline/). Authored with just the opening newline, the content\n\tcollapses back inline. Prettier keeps the half-authored break and dangles the closing tag to\n\thold the content against it — see prettier_variant_opening_newline.\n"
+				"end": 412,
+				"data": "\n\tA boundary break on ONE side is not an expansion signal. Content-boundary whitespace is\n\trender-free under Svelte 5, and a component expands only when the author broke BOTH content\n\tboundaries (see ../expr_child_multiline/). Authored with just the opening newline, the content\n\tcollapses back inline. Prettier reads the half-authored break as a reason to expand both\n\tboundaries — see variant_expanded.\n"
 			},
 			{
 				"type": "Text",
-				"start": 449,
-				"end": 450,
+				"start": 412,
+				"end": 413,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "Component",
-				"start": 450,
-				"end": 469,
+				"start": 413,
+				"end": 432,
 				"name": "Comp",
 				"attributes": [],
 				"fragment": {
@@ -31,12 +31,12 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 456,
-							"end": 462,
+							"start": 419,
+							"end": 425,
 							"expression": {
 								"type": "Identifier",
-								"start": 457,
-								"end": 461,
+								"start": 420,
+								"end": 424,
 								"name": "expr"
 							}
 						}
@@ -45,28 +45,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 469,
-				"end": 471,
+				"start": 432,
+				"end": 434,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 471,
-				"end": 517,
+				"start": 434,
+				"end": 480,
 				"data": " Same with several expression children "
 			},
 			{
 				"type": "Text",
-				"start": 517,
-				"end": 518,
+				"start": 480,
+				"end": 481,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "Component",
-				"start": 518,
-				"end": 554,
+				"start": 481,
+				"end": 517,
 				"name": "Comp",
 				"attributes": [],
 				"fragment": {
@@ -74,48 +74,48 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 524,
-							"end": 531,
+							"start": 487,
+							"end": 494,
 							"expression": {
 								"type": "Identifier",
-								"start": 525,
-								"end": 530,
+								"start": 488,
+								"end": 493,
 								"name": "expr1"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 531,
-							"end": 532,
+							"start": 494,
+							"end": 495,
 							"raw": " ",
 							"data": " "
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 532,
-							"end": 539,
+							"start": 495,
+							"end": 502,
 							"expression": {
 								"type": "Identifier",
-								"start": 533,
-								"end": 538,
+								"start": 496,
+								"end": 501,
 								"name": "expr2"
 							}
 						},
 						{
 							"type": "Text",
-							"start": 539,
-							"end": 540,
+							"start": 502,
+							"end": 503,
 							"raw": " ",
 							"data": " "
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 540,
-							"end": 547,
+							"start": 503,
+							"end": 510,
 							"expression": {
 								"type": "Identifier",
-								"start": 541,
-								"end": 546,
+								"start": 504,
+								"end": 509,
 								"name": "expr3"
 							}
 						}

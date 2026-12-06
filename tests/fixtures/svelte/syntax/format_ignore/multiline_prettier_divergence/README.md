@@ -18,7 +18,7 @@ bytes breaks the fragment holding it, which lays out block-style. Prettier does 
 `format-ignore` is a tsv-native directive, honored alongside `prettier-ignore`; its layout around
 a frozen node that spans lines is the `prettier-ignore` one of
 [multiline_block_parent](../../prettier_ignore/multiline_block_parent/),
-[multiline_inline_parent_long](../../prettier_ignore/multiline_inline_parent_long_prettier_divergence/)
+[multiline_inline_parent_long](../../prettier_ignore/multiline_inline_parent_long/)
 and [multiline_block_body](../../prettier_ignore/multiline_block_body_prettier_divergence/).
 
 See

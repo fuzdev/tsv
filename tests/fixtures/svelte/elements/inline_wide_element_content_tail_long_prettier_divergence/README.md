@@ -31,13 +31,14 @@ that the two boundaries meeting on it resolved outside-in; that is retired — s
 ## Prettier's forms
 
 Prettier groups the tail boundary WITH the element, so once the element is multiline the tail
-always drops — it never holds the hugged form:
+always drops — it never holds the hugged form. The 100 case agrees; the divergence is the 101
+case's space-spelled tail alone:
 
 | file | authoring | claim |
 | --- | --- | --- |
-| `output_prettier.svelte` | prettier from `input` | re-breaks the hugged tail to its own line; a form **both** formatters now keep stable — the tail's authored newline after this multiline-rendering, unwrapped element is preserved (the layout-keyed rule), dual-stable beside `input`'s hug |
-| `unformatted_ours_compact.svelte` | everything on one line | tsv → `input` in one pass; prettier does not reach `input` from it |
-| `divergent_variant_compact.svelte` | prettier from the compact authoring | the 101 case dangles the closing `>` (`</span⏎>`) with the tail on its own line; prettier keeps it, tsv rewrites it to `output_prettier`'s form |
+| `output_prettier.svelte` | prettier from `input` | lays the 101 element out block-style as tsv does but re-breaks the hugged tail to its own line; a form **both** formatters keep stable — the tail's authored newline after this multiline-rendering, unwrapped element is preserved (the layout-keyed rule), dual-stable beside `input`'s hug |
+| `unformatted_ours_compact.svelte` | everything on one line | tsv → `input` in one pass; prettier → `output_prettier` |
+| `unformatted_prettier_compact.svelte` | the dangled authoring: the 101 case dangles the closing `>` (`</span⏎>`) with the tail on its own line | prettier → `output_prettier`; tsv lays the element out block-style and keeps the authored newline tail, landing on `output_prettier` too |
 
 The boundary tsv folds is inter-node whitespace that renders as one space either way, so the
 output renders identically to the input.

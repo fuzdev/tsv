@@ -1,0 +1,148 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 432,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 285,
+				"data": "\n\tOne document, three authorings of the content boundary. The whitespace between a tag and its\n\tcontent is render-free under Svelte 5, so it must not select the layout: tsv converges all\n\tthree on the block-style form below (both tags intact, content on its own indented line).\n"
+			},
+			{
+				"type": "Text",
+				"start": 285,
+				"end": 286,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Component",
+				"start": 286,
+				"end": 431,
+				"name": "Comp",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 293,
+						"end": 314,
+						"name": "prop1",
+						"value": [
+							{
+								"start": 300,
+								"end": 313,
+								"type": "Text",
+								"raw": "value1 value2",
+								"data": "value1 value2"
+							}
+						]
+					},
+					{
+						"type": "Attribute",
+						"start": 316,
+						"end": 337,
+						"name": "prop2",
+						"value": [
+							{
+								"start": 323,
+								"end": 336,
+								"type": "Text",
+								"raw": "value3 value4",
+								"data": "value3 value4"
+							}
+						]
+					},
+					{
+						"type": "Attribute",
+						"start": 339,
+						"end": 360,
+						"name": "prop3",
+						"value": [
+							{
+								"start": 346,
+								"end": 359,
+								"type": "Text",
+								"raw": "value5 value6",
+								"data": "value5 value6"
+							}
+						]
+					},
+					{
+						"type": "Attribute",
+						"start": 362,
+						"end": 383,
+						"name": "prop4",
+						"value": [
+							{
+								"start": 369,
+								"end": 382,
+								"type": "Text",
+								"raw": "value7 value8",
+								"data": "value7 value8"
+							}
+						]
+					},
+					{
+						"type": "Attribute",
+						"start": 385,
+						"end": 407,
+						"name": "prop5",
+						"value": [
+							{
+								"start": 392,
+								"end": 406,
+								"type": "Text",
+								"raw": "value9 value10",
+								"data": "value9 value10"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 409,
+							"end": 411,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 411,
+							"end": 423,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 416,
+										"end": 417,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 423,
+							"end": 424,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

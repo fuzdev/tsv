@@ -1,0 +1,216 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 565,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 430,
+				"data": "\n\tA <slot> whose only child is an expanding block ({#if}/{#each}/{#key}) with no boundary\n\twhitespace. The block forces the slot multiline, and it lays out block-style — both tags intact,\n\tcontent on its own indented line — exactly like a regular element in the same shape\n\t(../../../elements/inline_with_if_block_prettier_divergence/). The hugged boundary is render-free\n\tunder Svelte 5, so it does not select the layout.\n"
+			},
+			{
+				"type": "Text",
+				"start": 430,
+				"end": 431,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "SlotElement",
+				"start": 431,
+				"end": 466,
+				"name": "slot",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 437,
+							"end": 439,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 439,
+							"end": 458,
+							"test": {
+								"type": "Identifier",
+								"start": 444,
+								"end": 448,
+								"name": "cond"
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 449,
+										"end": 453,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							},
+							"alternate": null
+						},
+						{
+							"type": "Text",
+							"start": 458,
+							"end": 459,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 466,
+				"end": 468,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "SlotElement",
+				"start": 468,
+				"end": 527,
+				"name": "slot",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 474,
+						"end": 482,
+						"name": "name",
+						"value": [
+							{
+								"start": 480,
+								"end": 481,
+								"type": "Text",
+								"raw": "x",
+								"data": "x"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 483,
+							"end": 485,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "EachBlock",
+							"start": 485,
+							"end": 519,
+							"expression": {
+								"type": "Identifier",
+								"start": 492,
+								"end": 497,
+								"name": "items"
+							},
+							"body": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 506,
+										"end": 512,
+										"expression": {
+											"type": "Identifier",
+											"start": 507,
+											"end": 511,
+											"name": "item"
+										}
+									}
+								]
+							},
+							"context": {
+								"type": "Identifier",
+								"name": "item",
+								"start": 501,
+								"end": 505
+							}
+						},
+						{
+							"type": "Text",
+							"start": 519,
+							"end": 520,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 527,
+				"end": 529,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "SlotElement",
+				"start": 529,
+				"end": 564,
+				"name": "slot",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 535,
+							"end": 537,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "KeyBlock",
+							"start": 537,
+							"end": 556,
+							"expression": {
+								"type": "Identifier",
+								"start": 543,
+								"end": 545,
+								"name": "id"
+							},
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 546,
+										"end": 550,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 556,
+							"end": 557,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

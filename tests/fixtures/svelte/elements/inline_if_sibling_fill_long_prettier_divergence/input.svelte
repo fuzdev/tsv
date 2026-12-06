@@ -1,4 +1,9 @@
-<!-- A {#if} with an inline <span> sibling before it and a breakable <span> body, at the boundary of the block-head line the dangled </span> closing > opens: at exactly 100 the block stays inline on that fresh line, at 101 tsv drops the body to its own line. Prettier hugs the } at both widths and breaks the inner <span> internally (prettier_variant_inline) -->
+<!--
+	A {#if} with an inline <span> sibling before it and a breakable <span> body, at the boundary
+	of the block-head line the dangled </span> closing > opens: at exactly 100 the block stays
+	inline on that fresh line, at 101 tsv drops the body to its own line. Prettier hugs the } at
+	both widths and lays the inner <span> out block-style (divergent_variant_compact)
+-->
 <div>
 	<div>
 		<div>

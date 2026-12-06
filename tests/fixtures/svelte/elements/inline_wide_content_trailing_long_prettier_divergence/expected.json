@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 807,
+	"end": 788,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 544,
-				"data": "\n\tA wide inline element whose own content (not its attributes) overflows, followed by terminal\n\ttrailing text. tsv wraps the content within printWidth (both tags intact) and hugs the trailing\n\ttext onto the intact closing tag. That boundary is render-free, so the space- and\n\tnewline-authored spellings converge on this one form; an authored BLANK line is a separate\n\tsignal and survives (variant_blank_line_tail). Prettier keeps the content on one over-width\n\tline and distinguishes the two boundaries. See README. Covers <strong>/<a>.\n"
+				"end": 525,
+				"data": "\n\tA wide inline element whose own content (not its attributes) overflows, followed by terminal\n\ttrailing text. tsv wraps the content within printWidth (both tags intact) and hugs the trailing\n\ttext onto the intact closing tag. That boundary is render-free, so the space- and\n\tnewline-authored spellings converge on this one form; an authored BLANK line is a separate\n\tsignal and survives (variant_blank_line_tail). Prettier takes the same layout and\n\tdistinguishes the two boundaries. See README. Covers <strong>/<a>.\n"
 			},
 			{
 				"type": "Text",
-				"start": 544,
-				"end": 545,
+				"start": 525,
+				"end": 526,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 545,
-				"end": 675,
+				"start": 526,
+				"end": 656,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 548,
-							"end": 550,
+							"start": 529,
+							"end": 531,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 550,
-							"end": 665,
+							"start": 531,
+							"end": 646,
 							"name": "strong",
 							"attributes": [],
 							"fragment": {
@@ -47,8 +47,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 558,
-										"end": 656,
+										"start": 539,
+										"end": 637,
 										"raw": "\n\t\talpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike november oscar\n\t",
 										"data": "\n\t\talpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike november oscar\n\t"
 									}
@@ -57,8 +57,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 665,
-							"end": 671,
+							"start": 646,
+							"end": 652,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}
@@ -67,15 +67,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 675,
-				"end": 677,
+				"start": 656,
+				"end": 658,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 677,
-				"end": 806,
+				"start": 658,
+				"end": 787,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -83,26 +83,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 680,
-							"end": 682,
+							"start": 661,
+							"end": 663,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 682,
-							"end": 796,
+							"start": 663,
+							"end": 777,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 685,
-									"end": 693,
+									"start": 666,
+									"end": 674,
 									"name": "href",
 									"value": [
 										{
-											"start": 691,
-											"end": 692,
+											"start": 672,
+											"end": 673,
 											"type": "Text",
 											"raw": "#",
 											"data": "#"
@@ -115,8 +115,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 694,
-										"end": 792,
+										"start": 675,
+										"end": 773,
 										"raw": "\n\t\tnovember oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu abcdefg\n\t",
 										"data": "\n\t\tnovember oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu abcdefg\n\t"
 									}
@@ -125,8 +125,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 796,
-							"end": 802,
+							"start": 777,
+							"end": 783,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}

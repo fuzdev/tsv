@@ -13,16 +13,20 @@ block and block-body parents and the root; and a block element too wide for its 
 is a declaration glued to text on both sides, which stays glued.
 
 - `unformatted_ours_compact.svelte` — every case on one line. tsv normalizes it to
-  `input.svelte`; prettier to `prettier_variant_hugged.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: the declaration
-  stays glued to the content beside it (`{@const z = 1}t`). Prettier-stable; tsv normalizes it to
   `input.svelte`.
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: the parents lay
+  out block-style as tsv's do, but the declaration stays glued to the content beside it
+  (`{@const z = 1}t`), and the block body hugs its head and close (`{#if c}<p>{y}</p>`).
+  Prettier-stable; tsv normalizes it to `input.svelte`.
+- `unformatted_ours_hugged.svelte` — the dangled authoring: the same glued declarations with
+  the inline and component parents' delimiters dangled (`<Comp⏎\t>…</Comp⏎>`); tsv normalizes
+  it to `input.svelte`.
 
 Prettier keeps `input.svelte` as written. Every form renders the same.
 
 ## Reason
 
-Design choice. The declaration's own line is the layout tsv gives every declaration whose break
+◆design_choice ◆stable_quirk — the declaration's own line is the layout tsv gives every declaration whose break
 is render-free, and a break beside a block element is. Counting the block element as glued
 content would make the answer depend on the formatter's own output: the first pass puts the block
 element on its own line and keeps the declaration glued to the content, and the next pass reads
@@ -33,4 +37,4 @@ the declaration as glued on one side only and splits it from the content. See
 
 - [tags/declaration_own_line](../declaration_own_line_prettier_divergence/) — the declaration's own line, and the glued-both-sides exception
 - [blocks/snippet/own_line](../../blocks/snippet/own_line_prettier_divergence/) — the same rule for `{#snippet}`
-- [elements/inline_parent_block_child_await](../../elements/inline_parent_block_child_await_prettier_divergence/) — a block element beside an `{#await}`
+- [elements/inline_parent_block_child_await](../../elements/inline_parent_block_child_await/) — a block element beside an `{#await}`

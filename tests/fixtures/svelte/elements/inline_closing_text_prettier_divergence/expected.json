@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 375,
+	"end": 391,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 259,
-				"data": "\n\tAn inline component preceded by same-line text breaks to a fresh line and collapses\n\tinline, rather than dangling its opening tag on the text line. Prettier keeps the opening\n\ttag on the text line and dangles it — see prettier_variant_dangle.svelte.\n"
+				"end": 275,
+				"data": "\n\tAn inline component preceded by same-line text breaks to a fresh line and collapses\n\tinline, rather than dangling its opening tag on the text line. Prettier keeps the opening\n\ttag on the text line and opens the component there — see prettier_variant_compact.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 259,
-				"end": 260,
+				"start": 275,
+				"end": 276,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 260,
-				"end": 374,
+				"start": 276,
+				"end": 390,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,26 +31,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 263,
-							"end": 302,
+							"start": 279,
+							"end": 318,
 							"raw": "\n\ttext1 text2 text3 text4 text5 text6\n\t",
 							"data": "\n\ttext1 text2 text3 text4 text5 text6\n\t"
 						},
 						{
 							"type": "Component",
-							"start": 302,
-							"end": 368,
+							"start": 318,
+							"end": 384,
 							"name": "Comp",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 308,
-									"end": 357,
+									"start": 324,
+									"end": 373,
 									"name": "href",
 									"value": [
 										{
-											"start": 314,
-											"end": 356,
+											"start": 330,
+											"end": 372,
 											"type": "Text",
 											"raw": "https://fuz.dev/long/path/to/resource/aaaa",
 											"data": "https://fuz.dev/long/path/to/resource/aaaa"
@@ -63,8 +63,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 358,
-										"end": 361,
+										"start": 374,
+										"end": 377,
 										"raw": "MDN",
 										"data": "MDN"
 									}
@@ -73,8 +73,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 368,
-							"end": 370,
+							"start": 384,
+							"end": 386,
 							"raw": ".\n",
 							"data": ".\n"
 						}

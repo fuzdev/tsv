@@ -3,8 +3,13 @@
 A `{#if}` with a long text consequent and an inline-component (`<Comp>`) or HTML
 inline (`<strong>`) **`{:else}` body**. When the construct exceeds printWidth, tsv
 **drops the whole block** — consequent and `{:else}` body each onto their own line —
-while prettier keeps it inline and breaks only the closing `>` of the element
-(`prettier_variant_hug.svelte`).
+while prettier keeps the block inline and breaks the element instead, opening its
+content onto its own lines with `</Comp>{/if}` hugged
+(`{:else}<Comp>⏎\t\t\t{text}⏎\t\t</Comp>{/if}` — `divergent_variant_compact.svelte`, its
+form from the compact authoring `unformatted_ours_compact.svelte` and from the dangled
+authoring `unformatted_ours_hug.svelte`, `{text}</Comp⏎\t\t>{/if}`). tsv normalizes both
+authorings to `input.svelte`; prettier's form it lays out with the block dropped but the
+element's authored own-line content kept, a third stable form.
 
 This is the non-first-section breakable case: the breakable element sits in `{:else}`,
 behind an atomic consequent. tsv's uniform body-expand drops it cleanly in one pass

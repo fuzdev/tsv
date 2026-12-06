@@ -27,19 +27,23 @@ written, and keeps it (`<b>a</b><i⏎\tclass="…"`) — the control case, which
 identically.
 
 - `unformatted_ours_compact.svelte` — every case on one line but for the two authored line
-  breaks above. tsv normalizes it to `input.svelte`; prettier to
-  `prettier_variant_hugged.svelte`.
+  breaks above.
 - `unformatted_ours_multiline.svelte` — each receiver's content on its own lines with its
-  opening tag flat (`</b><i class="…">⏎\t{b}⏎</i>`). tsv normalizes it to `input.svelte`;
-  prettier to `output_prettier.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: it keeps the
-  receiver's attributes on the pair's line and dangles the receiver's own delimiters
-  (`<i class="…"⏎\t>{b}</i⏎>`). Prettier-stable; tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: `</b><i` glued, the receiver's
-  attributes wrapped under it. In the wide-shedder case and the block-content control it agrees
-  with tsv.
+  opening tag flat (`</b><i class="…">⏎\t{b}⏎</i>`).
+- `unformatted_ours_hugged.svelte` — the dangled authoring: the receiver's attributes on the
+  pair's line and its own delimiters dangled (`<i class="…"⏎\t>{b}</i⏎>`).
+- `output_prettier.svelte` — prettier's form of `input.svelte` and of all three authorings
+  above: the receiver laid out exactly as tsv lays it out (attributes wrapped, content
+  block-style), but `</b><i` kept glued, so the receiver's opening tag ends the pair's line. In
+  the block-content control it agrees with tsv; in the wide-shedder case it breaks the shedder's
+  content onto its own lines too (`<b class="…">⏎\t<u>b</u>⏎</b><i`).
 
-The `>` moves only inside an end tag, so every form parses to a byte-identical AST —
+tsv normalizes every authoring to `input.svelte`. `output_prettier.svelte` it rewrites to a
+third stable form that differs from `input.svelte` only in the wide-shedder case: the shedder
+keeps its own-line content, so its closing tag takes a line of its own and only the `>` moves on
+(`</b⏎><i`).
+
+The `>` moves only inside an end tag, so the dangle parses to a byte-identical AST —
 render-safe.
 
 ## Reason

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 694,
+	"end": 568,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 540,
-				"data": "\n\tBlock-style: an inline <span> wraps a wide inline child <span> whose open tag overflows, plus\n\ttrailing text. Both tags stay intact; content goes on its own indented lines. The trailing text\n\thugs the child's `</span>` line whichever way its boundary is authored — that boundary is\n\trender-free, so tsv converges the newline form (prettier_variant_ownline) to the hug while\n\tprettier keeps it stable. A compact authoring dangles under prettier (prettier_variant_compact)\n\tbut tsv likewise converges it to the hug form. See README.\n"
+				"end": 414,
+				"data": "\n\tBlock-style: an inline <span> wraps a wide inline child <span> whose open tag overflows, plus\n\ttrailing text. Both tags stay intact; content goes on its own indented lines. The trailing text\n\thugs the child's `</span>` line when its boundary is a space; a newline boundary keeps its own\n\tline (variant_ownline). The compact and dangled authorings converge on this form under both\n\tformatters. See README.\n"
 			},
 			{
 				"type": "Text",
-				"start": 540,
-				"end": 541,
+				"start": 414,
+				"end": 415,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 541,
-				"end": 693,
+				"start": 415,
+				"end": 567,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 544,
-							"end": 546,
+							"start": 418,
+							"end": 420,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 546,
-							"end": 688,
+							"start": 420,
+							"end": 562,
 							"name": "span",
 							"attributes": [],
 							"fragment": {
@@ -47,26 +47,26 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 552,
-										"end": 555,
+										"start": 426,
+										"end": 429,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "RegularElement",
-										"start": 555,
-										"end": 674,
+										"start": 429,
+										"end": 548,
 										"name": "span",
 										"attributes": [
 											{
 												"type": "Attribute",
-												"start": 561,
-												"end": 617,
+												"start": 435,
+												"end": 491,
 												"name": "class",
 												"value": [
 													{
-														"start": 568,
-														"end": 616,
+														"start": 442,
+														"end": 490,
 														"type": "Text",
 														"raw": "class1 class2 class3 class4 class5 class6 class7",
 														"data": "class1 class2 class3 class4 class5 class6 class7"
@@ -74,15 +74,15 @@
 												]
 											},
 											{
-												"start": 618,
-												"end": 635,
+												"start": 492,
+												"end": 509,
 												"type": "StyleDirective",
 												"name": "width",
 												"modifiers": [],
 												"value": [
 													{
-														"start": 631,
-														"end": 634,
+														"start": 505,
+														"end": 508,
 														"type": "Text",
 														"raw": "6ch",
 														"data": "6ch"
@@ -95,36 +95,36 @@
 											"nodes": [
 												{
 													"type": "Text",
-													"start": 636,
-													"end": 640,
+													"start": 510,
+													"end": 514,
 													"raw": "\n\t\t\t",
 													"data": "\n\t\t\t"
 												},
 												{
 													"type": "ExpressionTag",
-													"start": 640,
-													"end": 664,
+													"start": 514,
+													"end": 538,
 													"expression": {
 														"type": "ConditionalExpression",
-														"start": 641,
-														"end": 663,
+														"start": 515,
+														"end": 537,
 														"test": {
 															"type": "Identifier",
-															"start": 641,
-															"end": 645,
+															"start": 515,
+															"end": 519,
 															"name": "cond"
 														},
 														"consequent": {
 															"type": "Literal",
-															"start": 648,
-															"end": 654,
+															"start": 522,
+															"end": 528,
 															"value": "aaaa",
 															"raw": "'aaaa'"
 														},
 														"alternate": {
 															"type": "Literal",
-															"start": 657,
-															"end": 663,
+															"start": 531,
+															"end": 537,
 															"value": "bbbb",
 															"raw": "'bbbb'"
 														}
@@ -132,8 +132,8 @@
 												},
 												{
 													"type": "Text",
-													"start": 664,
-													"end": 667,
+													"start": 538,
+													"end": 541,
 													"raw": "\n\t\t",
 													"data": "\n\t\t"
 												}
@@ -142,8 +142,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 674,
-										"end": 681,
+										"start": 548,
+										"end": 555,
 										"raw": " text\n\t",
 										"data": " text\n\t"
 									}
@@ -152,8 +152,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 688,
-							"end": 689,
+							"start": 562,
+							"end": 563,
 							"raw": "\n",
 							"data": "\n"
 						}

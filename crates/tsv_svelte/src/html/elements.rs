@@ -113,13 +113,12 @@ element_set! {
      Elements NOT in this list are treated as inline for formatting (including table cells), \
      matching prettier's logic: `isInlineElement = !isBlockElement`. Intentionally absent: \
      `<center>`, `<select>`, `<svg>`, `<math>` — prettier-plugin-svelte omits these, and \
-     `<svg>`/`<math>` are handled separately as foreign elements. Two members are here for spec \
-     compliance where prettier-plugin-svelte omits them: `<menu>`, which the HTML spec treats \
-     identically to `<ul>`, and `<summary>`, whose every UA rule is block-level — plain \
-     `display: block`, and `display: list-item` (`li`'s own display, and `li` is a member) when \
-     it is a `details`' first summary. Note this list tracks UA *display*, not content model: \
+     `<svg>`/`<math>` are handled separately as foreign elements. One member is here for spec \
+     compliance where prettier-plugin-svelte omits it: `<summary>`, whose every UA rule is \
+     block-level — plain `display: block`, and `display: list-item` (`li`'s own display, and \
+     `li` is a member) when it is a `details`' first summary. Note this list tracks UA \
+     *display*, not content model: \
      `<p>` and `<summary>` are both phrasing-content-only and both block. See \
-     `tests/fixtures/svelte/elements/menu_block_prettier_divergence/README.md` and \
      `tests/fixtures/svelte/elements/summary_block_prettier_divergence/README.md`.",
     [
         "address", "article", "aside", "blockquote", "details", "dialog", "dd", "div", "dl", "dt",
@@ -384,7 +383,7 @@ mod tests {
     fn test_is_block_element() {
         assert!(is_block_element("div"));
         assert!(is_block_element("p"));
-        // <menu> is block per spec (prettier-plugin-svelte omits it).
+        // <menu> is block per spec, as in prettier-plugin-svelte's list.
         assert!(is_block_element("menu"));
         assert!(!is_block_element("span"));
         // Table cells are inline for formatting purposes.

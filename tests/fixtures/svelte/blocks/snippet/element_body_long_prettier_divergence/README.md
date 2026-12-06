@@ -2,11 +2,15 @@
 
 A `{#snippet}` inside an inline component (`<Container>`) whose **breakable element
 body** exceeds printWidth. tsv **drops the body to its own line** (uniform body-expand,
-including paramless snippets), while prettier **hugs** the `}` and breaks the element
-internally (`prettier_variant_hug.svelte`).
+including paramless snippets), while prettier **hugs** the body to the head's `}` and the
+`{/snippet}` to the element's `/>`, breaking the element internally
+(`prettier_variant_compact.svelte`, prettier's stable form of every authoring but `input`).
+`<Container>` itself lays out block-style under both formatters.
 
-Both forms are stable under their own formatter; tsv normalizes prettier's hug (and the
-compact/space-padded variants) back to `input.svelte`.
+Both forms are stable under their own formatter; tsv normalizes prettier's hug, the compact
+one-liner, the dangled authoring (`unformatted_ours_hug.svelte`, the hug with
+`<Container⏎\t>` / `</Container⏎>` delimiters) and its space-padded twin
+(`unformatted_ours_hug_spaced.svelte`) back to `input.svelte`.
 
 ## Reason
 

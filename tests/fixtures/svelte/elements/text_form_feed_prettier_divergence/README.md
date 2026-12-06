@@ -52,7 +52,7 @@ form feed is exempt from that rule rather than from whitespace handling generall
 
 ## Related
 
-- [text_non_breaking_whitespace](../text_non_breaking_whitespace_prettier_divergence/) — the other
+- [text_non_breaking_whitespace](../text_non_breaking_whitespace/) — the other
   character class that looks like whitespace and is content; prettier agrees there, since NBSP is
   outside its `[\t\n\f\r ]` set too
 - [inline_boundary_whitespace](../inline_boundary_whitespace_prettier_divergence/) — the boundary

@@ -32,14 +32,20 @@ The block body's content is read the way the block reads it, so the one-line aut
 block-style one decide alike: the body breaks in both, and neither sheds the `>`.
 
 - `unformatted_ours_compact.svelte` — every case on one line but for the blank line its case
-  names. tsv normalizes it to `input.svelte`; prettier to `prettier_variant_hugged.svelte`.
+  names. tsv normalizes it to `input.svelte`; prettier to `prettier_variant_compact.svelte`.
 - `unformatted_dangled_gt.svelte` — every case with its `>` dangled onto the next line
   (`</b⏎>{#if cond}`, `</b⏎><i`, `<i>text</i⏎\t><b`), the shed form of the block-style layout.
   Both formatters normalize it to `input.svelte`.
-- `prettier_variant_hugged.svelte` — prettier's form of the compact authoring: the element's
-  delimiters dangle around content it keeps welded to the block
+- `prettier_variant_compact.svelte` — prettier's form of the compact authoring: each element's
+  content goes on its own line, but the block keeps its sections glued to their content
+  (`{#await promise}<Comp />{:then value}<div>{value}</div>⏎\t\t<div>block1</div>{/await}`) and
+  the sibling block its body (`</b>{#if cond}<div>block1</div>⏎\t<div>block2</div>{/if}`); the
+  declaration case and the block-beside-content case stay on one line, and the `prettier-ignore`
+  case runs past printWidth. Prettier-stable; tsv normalizes it to `input.svelte`.
+- `unformatted_ours_hugged.svelte` — the dangled authoring: the element's delimiters dangle
+  around content kept welded to the block
   (`<b⏎\t>{#await promise}<Comp />{:then value}<div>{value}</div>⏎\t\t<div>block1</div>{/await}</b⏎>{#if cond}…`).
-  Prettier-stable; tsv normalizes it to `input.svelte`.
+  tsv normalizes it to `input.svelte`; prettier does not.
 
 Prettier keeps `input.svelte` as written. Every form renders the same: the `>` moves only inside an
 end tag, and the forms otherwise differ only in whitespace at content boundaries and beside block
@@ -59,4 +65,4 @@ the signal. See
 
 - [elements/inline_sibling_gt_dangle_block_body_authored_long](../inline_sibling_gt_dangle_block_body_authored_long_prettier_divergence/) — a block body that breaks by width, by authoring, or by a break inside an element: the element sheds its `>`
 - [elements/inline_sibling_gt_dangle_shedder_long](../inline_sibling_gt_dangle_shedder_long_prettier_divergence/) — the shedder whose own content breaks
-- [elements/inline_parent_block_child_await](../inline_parent_block_child_await_prettier_divergence/) — a block element beside an `{#await}`, structural too
+- [elements/inline_parent_block_child_await](../inline_parent_block_child_await/) — a block element beside an `{#await}`, structural too

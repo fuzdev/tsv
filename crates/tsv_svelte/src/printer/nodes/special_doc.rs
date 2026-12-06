@@ -249,7 +249,7 @@ impl<'a> Printer<'a> {
     /// block-kind element does not use a three-state group at all; it takes
     /// `build_opening_tag` + a plain group, which is what the branch above now does. Folding
     /// the rest onto that path is the obvious end state, but the hug state is pinned by
-    /// [`svelte_element_hug_long_prettier_divergence`](../../../../../tests/fixtures/svelte/special_elements/svelte_element_hug_long_prettier_divergence/),
+    /// [`svelte_element_hug_long`](../../../../../tests/fixtures/svelte/special_elements/svelte_element_hug_long/),
     /// so it needs a fixtures-first pass, not a delete.
     fn build_special_empty_doc(
         &self,

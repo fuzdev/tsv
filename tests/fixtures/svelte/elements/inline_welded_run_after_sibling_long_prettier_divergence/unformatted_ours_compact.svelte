@@ -6,9 +6,10 @@
 	@101 (travels); the same @101 before an expression TAG sibling; the same @101 with a TWO-word
 	head (the word count of the head cannot change where the run breaks); a run far too wide to
 	pack, which still fits on its own line; and a run whose element is wider than a whole line,
-	which travels anyway and then lays out block-style with both tags intact. Prettier dangles the
-	tag delimiters instead — from this authoring on the last three, from the compact one on all —
-	see output_prettier.svelte and prettier_variant_dangle.svelte.
+	which travels anyway and then lays out block-style with both tags intact. Prettier keeps the
+	opening tag on the text line and opens the element there instead — from this authoring on the
+	two-word head, from the compact one on every case that breaks — see output_prettier.svelte
+	and prettier_variant_compact.svelte.
 -->
 <p>aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkk <code>pppp</code> (<a href="/a/b">qqqq</a>):</p>
 <p>aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk <code>pppp</code> (<a href="/a/b">qqqq</a>):</p>

@@ -1411,52 +1411,6 @@ const attr_value_single_quote: DivergencePattern = {
 	}
 };
 
-const svelte_element_this_string: DivergencePattern = {
-	id: 'svelte_element_this_string',
-	description:
-		'<svelte:element this={…}> string literal single-quoted (prettier hardcodes double quotes)',
-	languages: ['svelte'],
-	conformance_sections: ['Svelte: Elements'],
-	fixtures: ['svelte/special_elements/svelte_element_this_string_prettier_divergence'],
-	detect(ctx) {
-		if (ctx.language !== 'svelte') return null;
-
-		// prettier-plugin-svelte prints a brace-wrapped string literal in `this={…}` as a
-		// hardcoded `"${value}"`, ignoring `singleQuote`; tsv hands the literal to the normal
-		// string printer, so it comes out single-quoted like every other JS string. The
-		// fingerprint is the pair: OUR line carries `this={'value'}` and a PRETTIER line in the
-		// same hunk carries `this={"value"}` with the SAME value — nothing else spells a
-		// single-quoted literal directly inside `this={…}`, and requiring the double-quoted
-		// twin keeps a genuine content change (a different string) unclaimed. The plain
-		// `this="value"` attribute form is not matched: prettier reaches it only by collapsing a
-		// paren- or comment-prefixed literal, a structural rewrite that drops the comment, and
-		// that case stays honestly unclaimed rather than vouched by a quote-swap detector.
-		const ours_single = /\bthis=\{'([^'\\]*)'\}/;
-
-		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
-			for (const line of hunk.added_lines) {
-				const m = ours_single.exec(line);
-				if (!m) continue;
-				const value = escape_regex(m[1]);
-				const prettier_double = new RegExp(`\\bthis=\\{"${value}"\\}`);
-				if (hunk.removed_lines.some((l) => prettier_double.test(l))) return true;
-			}
-			return false;
-		});
-
-		if (hunk_indices.length > 0) {
-			return {
-				pattern: 'svelte_element_this_string',
-				confidence: 'certain',
-				hunk_indices,
-				reason:
-					'<svelte:element this={…}> string literal single-quoted (prettier ignores singleQuote here)'
-			};
-		}
-		return null;
-	}
-};
-
 const empty_statement_removal: DivergencePattern = {
 	id: 'empty_statement_removal',
 	description: 'Standalone empty statement (;) removed',
@@ -2315,27 +2269,24 @@ const non_null_paren_base: DivergencePattern = {
 
 /**
  * The doc's own enumeration is the element set: prettier-plugin-svelte's blockElements
- * list carries `ol`/`ul` and `details`/`li` but omits `menu` and `summary`, the two
- * elements the HTML spec gives identical UA display (conformance_prettier_svelte.md
- * §Svelte: Elements). tsv classifies both as block, so their content — and their
- * FOLLOWING sibling, which as an inline element would hug the closing tag in the
- * surrounding fill — lays out on its own line where prettier keeps the inline form.
+ * list carries `details`/`li` but omits `summary`, whose every UA rule is block-level
+ * (conformance_prettier_svelte.md §Svelte: Elements). tsv classifies it as block, so its
+ * content — and its FOLLOWING sibling, which as an inline element would hug the closing
+ * tag in the surrounding fill — lays out on its own line where prettier keeps the inline
+ * form.
  */
-const spec_block_close = /<\/(?:menu|summary)/;
-const spec_block_close_own_line = /^\s*<\/(?:menu|summary)>/;
-const spec_block_open = /<(?:menu|summary)[\s>]/;
-const spec_block_hugs_close = />[^<\n]*<\/(?:menu|summary)/;
+const spec_block_close = /<\/summary/;
+const spec_block_close_own_line = /^\s*<\/summary>/;
+const spec_block_open = /<summary[\s>]/;
+const spec_block_hugs_close = />[^<\n]*<\/summary/;
 
 const spec_block_elements: DivergencePattern = {
 	id: 'spec_block_elements',
 	description:
-		'<menu>/<summary> treated as block elements (spec-compliant; prettier-plugin-svelte omits both from its blockElements list)',
+		'<summary> treated as a block element (spec-compliant; prettier-plugin-svelte omits it from its blockElements list)',
 	languages: ['svelte'],
 	conformance_sections: ['Svelte/HTML'],
-	fixtures: [
-		'svelte/elements/menu_block_prettier_divergence',
-		'svelte/elements/summary_block_prettier_divergence'
-	],
+	fixtures: ['svelte/elements/summary_block_prettier_divergence'],
 	detect(ctx) {
 		if (ctx.language !== 'svelte') return null;
 
@@ -2345,7 +2296,7 @@ const spec_block_elements: DivergencePattern = {
 		const prettier_lines = ctx.prettier_lines!;
 
 		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
-			// Check for a close tag in removed lines (prettier hugs: content</menu on the
+			// Check for a close tag in removed lines (prettier hugs: content</summary on the
 			// same line, with > possibly on next line — or a sibling glued after
 			// </summary> on the same line)
 			const removed_has_close = hunk.removed_lines.some((l) => spec_block_close.test(l));
@@ -2376,7 +2327,7 @@ const spec_block_elements: DivergencePattern = {
 				pattern: 'spec_block_elements',
 				confidence: 'certain',
 				hunk_indices,
-				reason: '<menu>/<summary> treated as block element (prettier treats as inline)'
+				reason: '<summary> treated as block element (prettier treats as inline)'
 			};
 		}
 		return null;
@@ -2385,13 +2336,20 @@ const spec_block_elements: DivergencePattern = {
 
 const inline_content_hug: DivergencePattern = {
 	id: 'inline_content_hug',
-	description: 'Expression breaks internally vs bracket breaks',
+	description:
+		"tsv keeps an element's content, holding an expression tag, on the opening tag's line where prettier ends a line on a `>` and opens the content below it",
 	languages: ['svelte'],
 	conformance_sections: ['Svelte/HTML'],
-	// No fixture: `inline_content_hug_long` moved to `inline_content_block_style` —
-	// inline content now lays out block-style, so that fixture records prettier
-	// dangling the delimiter, not us hugging. The pattern itself is still LIVE —
-	// `--audit-patterns` puts it at 31 corpus files — so only the listing was stale.
+	// No fixture of its own: the layout it was written for (tsv hugging `>{…}` while
+	// prettier dangled the `>`) is gone — both formatters now lay a lone element's
+	// overflowing content out block-style. What it still explains in the corpus is the
+	// other end of the same signature: a short element tsv gives a line of its own with
+	// its content inline (`<td>text <code>{x}</code></td>`), where prettier leaves the
+	// opening tag at the end of the previous line and opens the content below it — the
+	// glued `</td><td` pair in a `<tr>` authored with dangled delimiters. Retiring it
+	// moves such a file from known to unknown, so it stays; the predicate is loose (an
+	// ours line with `>…{` plus a prettier line ending in `>`), which is why it lists no
+	// fixtures and claims only `likely`.
 	fixtures: [],
 	detect(ctx) {
 		if (ctx.language !== 'svelte') return null;
@@ -2420,7 +2378,8 @@ const inline_content_hug: DivergencePattern = {
 				pattern: 'inline_content_hug',
 				confidence: 'likely',
 				hunk_indices,
-				reason: 'Expression breaks internally vs bracket breaks'
+				reason:
+					"element content kept on the opening tag's line; prettier ends a line on the `>` and opens the content below it"
 			};
 		}
 		return null;
@@ -2919,7 +2878,7 @@ const inline_sibling_newline_flow: DivergencePattern = {
 const inline_content_block_style: DivergencePattern = {
 	id: 'inline_content_block_style',
 	description:
-		'tsv lays out inline element/block content block-style (tags intact, content on its own line), breaks before an inline element whose text-line overflows so its opening tag starts a fresh line, and lays a whitespace-collapsing container (table/select/…) out block-style; prettier dangles the tag delimiters / hugs the content / dangles the opening tag / keeps the container inline',
+		"whitespace-only reflows where tsv's block-style layout reaches past prettier's: a control-flow body or a declaration on a line of its own, a whitespace-collapsing container (table/select/…) one child per line, an inline element started on a fresh line, a comment-first content run on its own line, a closing `>` dangled before a glued follower; prettier hugs the body to its head or the comment to the tag, keeps the container inline, opens the element at the end of the text line, or keeps the boundary in place",
 	languages: ['svelte'],
 	conformance_sections: ['Svelte: Inline content block-style', 'Svelte: Blocks'],
 	fixtures: [
@@ -2930,7 +2889,6 @@ const inline_content_block_style: DivergencePattern = {
 		'svelte/elements/block_body_drop_nested_siblings_prettier_divergence',
 		'svelte/elements/block_multiline_attrs_content_hug_prettier_divergence',
 		'svelte/elements/inline_if_sibling_fill_long_prettier_divergence',
-		'svelte/elements/inline_content_hug_long_prettier_divergence',
 		'svelte/elements/inline_break_before_wrap_long_prettier_divergence',
 		'svelte/elements/inline_break_before_component_long_prettier_divergence',
 		'svelte/elements/inline_break_before_void_long_prettier_divergence',
@@ -3096,7 +3054,7 @@ const inline_content_block_style: DivergencePattern = {
 			confidence: 'likely',
 			hunk_indices,
 			reason:
-				'inline/block content laid out block-style (tags intact, content on its own line), or an inline element broken before onto a fresh line; prettier dangles the tag delimiters / dangles the opening tag'
+				"block-style reach beyond prettier's (a body, declaration or container child on its own line, an element started on a fresh line, a delimiter dangled on one side only); whitespace-only"
 		};
 	}
 };
@@ -3293,6 +3251,105 @@ const spaced_tag_travel: DivergencePattern = {
 			hunk_indices,
 			reason:
 				'spaced wide expression tag traveled to a fresh line (collapsing flat or breaking internally there); prettier keeps it on the text line and opens it mid-line'
+		};
+	}
+};
+
+/**
+ * An inline element's opening tag at the END of a prettier line: `<name …>` or a bare
+ * `<name` whose attributes break onto the next lines. Captures the tag name.
+ */
+const trailing_open_tag = /<([A-Za-z][\w:.-]*)(?:\s[^<>]*)?>?$/;
+
+/**
+ * The welded unit's head on a prettier line that opens an element at its end: scan back from
+ * the `<` over glued bytes (a word, a `{tag}`, a closed glued element) to the whitespace in
+ * front of the unit. Null when the unit starts the line — there is no boundary in front of it
+ * to spend, so nothing travels (the glued-before shapes, whose break lands elsewhere).
+ */
+function unit_head_before_open(line: string, open: number): string | null {
+	let j = open;
+	while (j > 0 && line[j - 1] !== ' ' && line[j - 1] !== '\t') {
+		// A glued tag or `{expr}` is one byte run however it is spaced inside
+		// (`<Comp1 />.w<Comp2`): step over it whole to the bracket that opens it.
+		const close = line[j - 1];
+		const opener = close === '>' ? '<' : close === '}' ? '{' : null;
+		const at = opener === null ? -1 : line.lastIndexOf(opener, j - 2);
+		j = at >= 0 ? at : j - 1;
+	}
+	if (j === 0 || line.slice(0, j).trim().length === 0) return null;
+	return line.slice(j, open);
+}
+
+const inline_element_travel: DivergencePattern = {
+	id: 'inline_element_travel',
+	description:
+		'tsv moves an element (with whatever is welded to its front) to a fresh line intact rather than leave its opening tag at the end of a text line — an inline element that no longer fits there, or a block element after spaced text, which takes its own line at any width (the predicate keys on no element class); prettier keeps the opening tag at the line end and opens the element there, its content on lines of its own',
+	languages: ['svelte'],
+	conformance_sections: ['Svelte: Inline content block-style'],
+	fixtures: [
+		'svelte/elements/inline_element_wide_long_prettier_divergence',
+		'svelte/elements/inline_welded_run_travel_long_prettier_divergence',
+		'svelte/elements/inline_break_before_glued_long_prettier_divergence'
+	],
+	// NOT a char-frequency alterer: both sides carry the same non-whitespace bytes in the
+	// same order (the content gate below), so it may explain a hunk but never vouches for a
+	// SAFETY differential.
+	detect(ctx) {
+		if (ctx.language !== 'svelte') return null;
+		const ours_regions = ctx.ours_code_regions ?? [];
+		const prettier_regions = ctx.prettier_code_regions ?? [];
+
+		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
+			if (
+				overlaps_code_region(hunk.ours_range, ours_regions) ||
+				overlaps_code_region(hunk.prettier_range, prettier_regions)
+			) {
+				return false;
+			}
+			if (hunk.added_lines.length === 0 || hunk.removed_lines.length === 0) return false;
+			// A blank line is an authored separator this rule never touches.
+			if (
+				hunk.added_lines.some((l) => l.trim().length === 0) ||
+				hunk.removed_lines.some((l) => l.trim().length === 0)
+			) {
+				return false;
+			}
+			// CONTENT GATE: a pure whitespace reflow — every boundary either side moves is a
+			// render-free one (inter-node whitespace collapses to one space, a content edge is
+			// trimmed), so a single non-whitespace difference is some other divergence.
+			if (strip_all_ws(hunk.removed_lines.join('')) !== strip_all_ws(hunk.added_lines.join(''))) {
+				return false;
+			}
+			// OURS: every line within print width, save a unit that overruns from line start.
+			if (!ours_spent_every_break(hunk, overrun_regime(hunk, ctx))) return false;
+
+			// PRETTIER: a line that ends by opening an element mid-line, after the whitespace in
+			// front of the unit, whose closing tag later starts a line of its own — the element
+			// opened at the end of the text line.
+			return hunk.removed_lines.some((line, i) => {
+				const m = trailing_open_tag.exec(line);
+				if (!m) return false;
+				const name = m[1];
+				if (new RegExp(`^(?:${VOID_ELEMENTS})$`, 'i').test(name)) return false;
+				const head = unit_head_before_open(line, m.index);
+				if (head === null) return false;
+				// A self-closing tag whose attributes broke closes on a `/>` line instead.
+				const close = new RegExp(`^\\s*(?:</${escape_regex(name)}\\s*>|/>)`);
+				if (!hunk.removed_lines.slice(i + 1).some((l) => close.test(l))) return false;
+				// OURS: the same unit starts a line — it travelled, with its glued head.
+				const unit = head + '<' + name;
+				return hunk.added_lines.some((l) => l.trimStart().startsWith(unit));
+			});
+		});
+
+		if (hunk_indices.length === 0) return null;
+		return {
+			pattern: 'inline_element_travel',
+			confidence: 'likely',
+			hunk_indices,
+			reason:
+				'element moved intact to a fresh line; prettier keeps its opening tag at the end of the text line and opens the element there'
 		};
 	}
 };
@@ -5016,7 +5073,6 @@ export const PATTERNS: DivergencePattern[] = [
 	leading_zwnbsp,
 	self_closing_nonvoid,
 	attr_value_single_quote,
-	svelte_element_this_string,
 	empty_statement_removal,
 
 	// 2. CSS-specific patterns
@@ -5063,6 +5119,7 @@ export const PATTERNS: DivergencePattern[] = [
 	inline_sibling_newline_flow,
 	inline_content_block_style,
 	spaced_tag_travel,
+	inline_element_travel,
 	svelte_boundary_ws_trim,
 	fill_after_inline,
 	comment_preserved,

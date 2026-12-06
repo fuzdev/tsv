@@ -32,18 +32,22 @@ lost fixed point on a shape no earlier case had, not as a visibly wrong layout.
 
 tsv: as above, every line ≤100.
 
-Prettier: identical on cases 1, 3 and 4 — it keeps the run on its own line once the first word
-no longer fits, and is stable on that form. It differs on case 2, where it packs the whole run
-onto the comment line and lets it run to 106 columns; tsv treats printWidth as a hard limit and
-wraps. See `output_prettier.svelte`. On case 5 it additionally **dangles** the inline container's
-tag delimiters (`<span⏎\t>…</span⏎>`) — its own cataloged divergence, not this fixture's subject,
-but unavoidable in any inline-container case; `prettier_variant_first_word.svelte` carries that
-form, which tsv normalizes to `input`.
+Prettier, on `input`: identical on cases 1, 3 and 5, and stable on the moved run. It differs
+on case 2, where it packs the whole run onto the comment line and lets it run to 106 columns,
+and on case 4, where it packs the run's last word onto the continuation line at 104; tsv treats
+printWidth as a hard limit and wraps. See `output_prettier.svelte`.
+
+Prettier, on the compact authoring (`unformatted_ours_compact.svelte`): it never moves the run
+at all — on cases 3, 4 and 5 it keeps the first word on the comment line at 101 columns and
+wraps the rest after it (`prettier_variant_compact.svelte`), a form it holds stable and tsv
+normalizes to `input`. `unformatted_ours_first_word.svelte` is that same first-word authoring
+with the `<span>`'s delimiters dangled (`<span⏎\t>…</span⏎>`); tsv normalizes it to `input`
+too.
 
 ## Reason
 
-Print width as a hard limit (case 2), and render-free boundary layout for the rest. The
-whitespace boundary before the run collapses to a single rendered space at compile, so tsv is
+Print width as a hard limit (cases 2 and 4, and the compact authoring's first word), and
+render-free boundary layout for the rest. The whitespace boundary before the run collapses to a single rendered space at compile, so tsv is
 free to spend it on the line break; what it must not do is break there *and* re-emit the space,
 which strands a leading space at the head of the continuation line — a form the next pass reads
 as indentation and drops, so the format would have no fixed point.

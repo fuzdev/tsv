@@ -41,4 +41,4 @@ preserves it (and matches Svelte's parser AST while doing so). See
 ## Related
 
 - [bind/function_comment_inline_block](../bind/function_comment_inline_block_prettier_divergence/) — prettier drops a leading comment in a `bind:` sequence; tsv preserves
-- [on/long](../on/long_prettier_divergence/) — officially-supported `on:` modifiers (preserved by both formatters)
+- [on/long](../on/long/) — officially-supported `on:` modifiers (preserved by both formatters)

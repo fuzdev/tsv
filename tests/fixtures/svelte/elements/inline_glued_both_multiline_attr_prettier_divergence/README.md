@@ -13,32 +13,36 @@ expression content, and content long enough to wrap; inside a block element, ins
 prints flat forces nothing, so its element stays on one line (the last two cases, where prettier
 agrees), and an attribute list that merely wraps at print width is not this rule.
 
-Prettier hugs the content to the last attribute and dangles the closing `>` onto the following
-text's line (`}}>inline</button⏎\t>text2`), and keeps the block-style form stable too, so the
-divergence is one of normalization:
+Prettier takes the same block-style form, and normalizes the compact, hugged and dangled
+authorings to `input.svelte` as tsv does. The one remaining divergence is the padded authoring:
+prettier keeps the padded content boundaries of the element child and the flat cases
+(`<i> inline </i>`, `<button onclick={() => fn(a)}> inline </button>`), which tsv trims.
 
-- `unformatted_ours_compact.svelte` — each case authored on one line (bar the multi-line
-  attribute), and the flat cases' attributes authored across lines; tsv normalizes it to
-  `input.svelte`, prettier to its dangled form.
-- `unformatted_ours_spaces.svelte` — the same with padded tags and content boundaries, which the
-  compiler trims.
-- `unformatted_ours_hug.svelte` — the content hugged onto the attributes' `>` line
+- `unformatted_compact.svelte` — each case authored on one line (bar the multi-line attribute),
+  and the flat cases' attributes authored across lines; both normalize it to `input.svelte`.
+- `unformatted_hug.svelte` — the content hugged onto the attributes' `>` line
   (`}}⏎\t>inline</button>text2`) in every forced case, and the flat cases' attributes authored
-  across lines in the same hugged shape; tsv normalizes it to `input.svelte`.
-- `prettier_variant_dangle.svelte`, `prettier_variant_spaces.svelte`,
-  `prettier_variant_hug.svelte` — prettier's stable forms of the compact, spaced and hugged
-  authorings. The spaced one is block-style and keeps the padded content boundaries of the
-  element child and the flat cases; the hugged one is the dangled form except inside the inline
-  `<span>`, whose own tags it keeps block-style where the compact authoring dangles them too.
-  tsv normalizes each to `input.svelte`.
+  across lines in the same hugged shape; both normalize it to `input.svelte`.
+- `unformatted_dangle.svelte`, `unformatted_hug_dangle.svelte` — the dangled authorings, the
+  content hugged to the last attribute and the closing `>` dangled onto the following text's line
+  (`}}>inline</button⏎\t>text2`); both normalize them to `input.svelte`.
+- `unformatted_ours_spaces.svelte` — the same with padded tags and content boundaries, which the
+  compiler trims; tsv normalizes it to `input.svelte`, prettier to
+  `prettier_variant_spaces.svelte`.
+- `prettier_variant_spaces.svelte` — prettier's stable form of the padded authoring: block-style,
+  keeping the padded content boundaries of the element child and the flat cases. tsv normalizes it
+  to `input.svelte`.
 
 Every form renders identically: the content boundaries are trimmed at compile, and every glued
 boundary stays glued.
 
 ## Reason
 
-Design choice: content that goes multiline lays out block-style whatever made it multiline, and an
-element whose opening tag has already broken has no inline form for its content. See
+◆stable_quirk: both formatters lay the element out block-style and converge the compact, hugged
+and dangled authorings on it; what remains is the padded authoring, whose content boundaries
+(`<i> inline </i>`, `> inline </button>`) prettier keeps as written as a second stable form, where
+tsv trims them — the compiler trims them too, so the two render the same page — and converges every
+authoring on `input.svelte`. See
 [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
 (§Moving a run: break-before, travel, and welded units — the glued-both bounds) and the shared
 frame's
@@ -48,7 +52,7 @@ frame's
 
 - [inline_glued_both_breaking_content_prettier_divergence](../inline_glued_both_breaking_content_prettier_divergence/)
   — the same bound reached by content that breaks, including a CHILD's multi-line attribute
-- [inline_glued_both_dangle_long](../inline_glued_both_dangle_long/) — the dangle this bounds, on
+- [inline_glued_both_dangle_long](../inline_glued_both_dangle_long_prettier_divergence/) — the dangle this bounds, on
   an opening tag that stays on one line
 - [multiline_value_inline_prettier_divergence](../../attributes/multiline_value_inline_prettier_divergence/)
   — the spaced twin

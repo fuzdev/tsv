@@ -2,7 +2,8 @@
 
 tsv: an inline element whose content is a run of inline siblings converges on the **fully inline**
 form — the inter-sibling newline flows back onto the content line, the hugged boundaries are
-preserved, and the element collapses. Prettier: holds a distinct stable form for each authoring.
+preserved, and the element collapses. Prettier: keeps the inter-sibling newline and lays the
+content out block-style on its own lines (`divergent_variant_newline.svelte`).
 
 ## Reason
 
@@ -42,7 +43,8 @@ reflow, so there the boundary *is* the only signal and the authored lines stay �
 [inline_multiline_nontext](../inline_multiline_nontext/), where prettier agrees.
 
 Together they leave one form for the *inter-sibling* axis: the flowed content, boundaries hugged.
-Prettier does not converge it, so it keeps the dangled form for the inter-sibling newline. The
+Prettier does not converge it: it keeps the inter-sibling newline and puts the content on its own
+lines between the tags. The
 **boundary** axis is not converged by either formatter — an authored boundary newline is the
 author's air and both keep it (`variant_boundary_newline`, dual-stable; see
 [inline_boundary_air](../inline_boundary_air/)), so the divergence here is the inter-sibling
@@ -65,10 +67,14 @@ their newline in a text that also holds words, this one carries it in a node tha
 else, which is the one place the run's fill answer had to be consulted separately. Each is in
 the converged
 inline form, with the inter-sibling-newline authoring as
-`unformatted_ours_newline.svelte` (tsv normalizes it to `input`; prettier instead dangles the tag
-delimiters around it, a form it keeps stable — pinned as `prettier_variant_dangle.svelte`) and the
-boundary-newline authoring as `variant_boundary_newline.svelte` — **dual-stable**: it is the
-same document asking for air on the content boundaries, and both formatters preserve it.
+`unformatted_ours_newline.svelte` (tsv normalizes it to `input`; prettier keeps the inter-sibling
+newline and moves the content onto its own lines between the tags — pinned as
+`divergent_variant_newline.svelte`, prettier-stable, which tsv reads as boundary air and flows to
+`variant_boundary_newline.svelte`), the dangled authoring as `unformatted_ours_dangle.svelte`
+(`<span⏎\t\t>…</span⏎\t>`, the inter-sibling newline kept; tsv normalizes it to `input`, prettier
+takes it to the same form as the newline authoring) and the boundary-newline authoring as
+`variant_boundary_newline.svelte` — **dual-stable**: it is the same document asking for air on the
+content boundaries, and both formatters preserve it.
 
 See
 [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

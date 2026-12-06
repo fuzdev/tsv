@@ -8,10 +8,14 @@ render-free
 ([nested_script_style_own_line](../nested_script_style_own_line_prettier_divergence/)).
 
 - `unformatted_ours_glued.svelte` — every head boundary glued, the body lines kept: tsv normalizes
-  it to `input.svelte`.
-- `prettier_variant_glued.svelte` — prettier's stable form of that authoring: the head's delimiters
-  dangle around the glued children. tsv normalizes it to `input.svelte` too. Prettier also keeps
-  `input.svelte` as written, so there is no `output_prettier.svelte`.
+  it to `input.svelte`; prettier to `prettier_variant_glued.svelte`.
+- `prettier_variant_glued.svelte` — prettier's stable form of that authoring: the head's content
+  goes on its own line, but the children stay glued to each other
+  (`<title>text</title><script …>⏎…⏎</script><meta … />`). tsv normalizes it to `input.svelte`
+  too. Prettier also keeps `input.svelte` as written, so there is no `output_prettier.svelte`.
+- `unformatted_ours_dangle.svelte` — the dangled authoring: the head's delimiters dangle around
+  the glued children (`<svelte:head⏎\t><title>…</svelte:head⏎>`). tsv normalizes it to
+  `input.svelte`; prettier does not.
 
 All of them render identically.
 

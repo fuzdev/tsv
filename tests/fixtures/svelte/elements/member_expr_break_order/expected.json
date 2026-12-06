@@ -1,0 +1,300 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 348,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 144,
+				"data": " Member expr + {#if} as inline content: tsv lays it out block-style (both tags intact, content on its own indented line), here unbroken. "
+			},
+			{
+				"type": "Text",
+				"start": 144,
+				"end": 145,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 145,
+				"end": 347,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 150,
+							"end": 152,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 152,
+							"end": 340,
+							"name": "div",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 157,
+										"end": 160,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "RegularElement",
+										"start": 160,
+										"end": 332,
+										"name": "div",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 165,
+													"end": 169,
+													"raw": "\n\t\t\t",
+													"data": "\n\t\t\t"
+												},
+												{
+													"type": "RegularElement",
+													"start": 169,
+													"end": 323,
+													"name": "div",
+													"attributes": [],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "Text",
+																"start": 174,
+																"end": 179,
+																"raw": "\n\t\t\t\t",
+																"data": "\n\t\t\t\t"
+															},
+															{
+																"type": "RegularElement",
+																"start": 179,
+																"end": 313,
+																"name": "td",
+																"attributes": [],
+																"fragment": {
+																	"type": "Fragment",
+																	"nodes": [
+																		{
+																			"type": "Text",
+																			"start": 183,
+																			"end": 189,
+																			"raw": "\n\t\t\t\t\t",
+																			"data": "\n\t\t\t\t\t"
+																		},
+																		{
+																			"type": "RegularElement",
+																			"start": 189,
+																			"end": 303,
+																			"name": "a",
+																			"attributes": [
+																				{
+																					"type": "Attribute",
+																					"start": 192,
+																					"end": 200,
+																					"name": "href",
+																					"value": {
+																						"type": "ExpressionTag",
+																						"start": 197,
+																						"end": 200,
+																						"expression": {
+																							"type": "Identifier",
+																							"start": 198,
+																							"end": 199,
+																							"name": "u"
+																						}
+																					}
+																				}
+																			],
+																			"fragment": {
+																				"type": "Fragment",
+																				"nodes": [
+																					{
+																						"type": "Text",
+																						"start": 201,
+																						"end": 208,
+																						"raw": "\n\t\t\t\t\t\t",
+																						"data": "\n\t\t\t\t\t\t"
+																					},
+																					{
+																						"type": "ExpressionTag",
+																						"start": 208,
+																						"end": 268,
+																						"expression": {
+																							"type": "MemberExpression",
+																							"start": 209,
+																							"end": 267,
+																							"object": {
+																								"type": "MemberExpression",
+																								"start": 209,
+																								"end": 262,
+																								"object": {
+																									"type": "Identifier",
+																									"start": 209,
+																									"end": 257,
+																									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																								},
+																								"property": {
+																									"type": "Identifier",
+																									"start": 258,
+																									"end": 262,
+																									"name": "bbbb"
+																								},
+																								"computed": false,
+																								"optional": false
+																							},
+																							"property": {
+																								"type": "Identifier",
+																								"start": 263,
+																								"end": 267,
+																								"name": "cccc"
+																							},
+																							"computed": false,
+																							"optional": false
+																						}
+																					},
+																					{
+																						"type": "IfBlock",
+																						"elseif": false,
+																						"start": 268,
+																						"end": 293,
+																						"test": {
+																							"type": "MemberExpression",
+																							"start": 273,
+																							"end": 278,
+																							"object": {
+																								"type": "MemberExpression",
+																								"start": 273,
+																								"end": 276,
+																								"object": {
+																									"type": "Identifier",
+																									"start": 273,
+																									"end": 274,
+																									"name": "x"
+																								},
+																								"property": {
+																									"type": "Identifier",
+																									"start": 275,
+																									"end": 276,
+																									"name": "y"
+																								},
+																								"computed": false,
+																								"optional": false
+																							},
+																							"property": {
+																								"type": "Identifier",
+																								"start": 277,
+																								"end": 278,
+																								"name": "z"
+																							},
+																							"computed": false,
+																							"optional": false
+																						},
+																						"consequent": {
+																							"type": "Fragment",
+																							"nodes": [
+																								{
+																									"type": "Text",
+																									"start": 279,
+																									"end": 285,
+																									"raw": "&nbsp;",
+																									"data": " "
+																								},
+																								{
+																									"type": "ExpressionTag",
+																									"start": 285,
+																									"end": 288,
+																									"expression": {
+																										"type": "Identifier",
+																										"start": 286,
+																										"end": 287,
+																										"name": "d"
+																									}
+																								}
+																							]
+																						},
+																						"alternate": null
+																					},
+																					{
+																						"type": "Text",
+																						"start": 293,
+																						"end": 299,
+																						"raw": "\n\t\t\t\t\t",
+																						"data": "\n\t\t\t\t\t"
+																					}
+																				]
+																			}
+																		},
+																		{
+																			"type": "Text",
+																			"start": 303,
+																			"end": 308,
+																			"raw": "\n\t\t\t\t",
+																			"data": "\n\t\t\t\t"
+																		}
+																	]
+																}
+															},
+															{
+																"type": "Text",
+																"start": 313,
+																"end": 317,
+																"raw": "\n\t\t\t",
+																"data": "\n\t\t\t"
+															}
+														]
+													}
+												},
+												{
+													"type": "Text",
+													"start": 323,
+													"end": 326,
+													"raw": "\n\t\t",
+													"data": "\n\t\t"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 332,
+										"end": 334,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 340,
+							"end": 341,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

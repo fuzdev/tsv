@@ -7,7 +7,7 @@
 	collapses inline when it fits, else block-style. Cases below, in order: fits at exactly
 	100 (stays inline, control); 101 (breaks + collapses); content too long to collapse
 	(block-style); a run of two glued comments (both travel together). Prettier keeps the
-	opening tag on the text line and dangles it — see prettier_variant_dangle.svelte
+	opening tag on the text line and opens the element there — see prettier_variant_compact.svelte
 	(prettier keeps that form; tsv normalizes it to input).
 -->
 <p>word1 word2 word3 word4 word5 word6 word7 word8 word9 word10ab <!--c--><a href="/a/b">content</a>.</p>

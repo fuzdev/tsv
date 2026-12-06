@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 553,
+	"end": 567,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 348,
-				"data": "\n\tThe break-before rule with a following whitespace-separated sibling (non-terminal): the\n\telement breaks to a fresh line and lays out block-style (content too long to collapse); the\n\tterminal trailing text ` tail` hugs the intact `</a>`. Prettier keeps the opening tag on the\n\ttext line and dangles it — see prettier_variant_dangle.svelte.\n"
+				"end": 362,
+				"data": "\n\tThe break-before rule with a following whitespace-separated sibling (non-terminal): the\n\telement breaks to a fresh line and lays out block-style (content too long to collapse); the\n\tterminal trailing text ` tail` hugs the intact `</a>`. Prettier keeps the opening tag on the\n\ttext line and opens the element there — see prettier_variant_compact.svelte.\n"
 			},
 			{
 				"type": "Text",
-				"start": 348,
-				"end": 349,
+				"start": 362,
+				"end": 363,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 349,
-				"end": 552,
+				"start": 363,
+				"end": 566,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,26 +31,26 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 352,
-							"end": 430,
+							"start": 366,
+							"end": 444,
 							"raw": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t",
 							"data": "\n\tword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 430,
-							"end": 542,
+							"start": 444,
+							"end": 556,
 							"name": "a",
 							"attributes": [
 								{
 									"type": "Attribute",
-									"start": 433,
-									"end": 442,
+									"start": 447,
+									"end": 456,
 									"name": "href",
 									"value": [
 										{
-											"start": 439,
-											"end": 441,
+											"start": 453,
+											"end": 455,
 											"type": "Text",
 											"raw": "/a",
 											"data": "/a"
@@ -63,8 +63,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 443,
-										"end": 538,
+										"start": 457,
+										"end": 552,
 										"raw": "\n\t\tcontent1 content2 content3 content4 content5 content6 content7 content8 content9 content10\n\t",
 										"data": "\n\t\tcontent1 content2 content3 content4 content5 content6 content7 content8 content9 content10\n\t"
 									}
@@ -73,8 +73,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 542,
-							"end": 548,
+							"start": 556,
+							"end": 562,
 							"raw": " tail\n",
 							"data": " tail\n"
 						}

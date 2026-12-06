@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 864,
+	"end": 873,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 362,
-				"data": " A {#if} with an inline <span> sibling before it and a breakable <span> body, at the boundary of the block-head line the dangled </span> closing > opens: at exactly 100 the block stays inline on that fresh line, at 101 tsv drops the body to its own line. Prettier hugs the } at both widths and breaks the inner <span> internally (prettier_variant_inline) "
+				"end": 371,
+				"data": "\n\tA {#if} with an inline <span> sibling before it and a breakable <span> body, at the boundary\n\tof the block-head line the dangled </span> closing > opens: at exactly 100 the block stays\n\tinline on that fresh line, at 101 tsv drops the body to its own line. Prettier hugs the } at\n\tboth widths and lays the inner <span> out block-style (divergent_variant_compact)\n"
 			},
 			{
 				"type": "Text",
-				"start": 362,
-				"end": 363,
+				"start": 371,
+				"end": 372,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 363,
-				"end": 563,
+				"start": 372,
+				"end": 572,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 368,
-							"end": 370,
+							"start": 377,
+							"end": 379,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 370,
-							"end": 556,
+							"start": 379,
+							"end": 565,
 							"name": "div",
 							"attributes": [],
 							"fragment": {
@@ -47,15 +47,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 375,
-										"end": 378,
+										"start": 384,
+										"end": 387,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "RegularElement",
-										"start": 378,
-										"end": 548,
+										"start": 387,
+										"end": 557,
 										"name": "div",
 										"attributes": [],
 										"fragment": {
@@ -63,15 +63,15 @@
 											"nodes": [
 												{
 													"type": "Text",
-													"start": 383,
-													"end": 387,
+													"start": 392,
+													"end": 396,
 													"raw": "\n\t\t\t",
 													"data": "\n\t\t\t"
 												},
 												{
 													"type": "RegularElement",
-													"start": 387,
-													"end": 539,
+													"start": 396,
+													"end": 548,
 													"name": "small",
 													"attributes": [],
 													"fragment": {
@@ -79,15 +79,15 @@
 														"nodes": [
 															{
 																"type": "Text",
-																"start": 394,
-																"end": 399,
+																"start": 403,
+																"end": 408,
 																"raw": "\n\t\t\t\t",
 																"data": "\n\t\t\t\t"
 															},
 															{
 																"type": "RegularElement",
-																"start": 399,
-																"end": 436,
+																"start": 408,
+																"end": 445,
 																"name": "span",
 																"attributes": [],
 																"fragment": {
@@ -95,22 +95,22 @@
 																	"nodes": [
 																		{
 																			"type": "ExpressionTag",
-																			"start": 405,
-																			"end": 424,
+																			"start": 414,
+																			"end": 433,
 																			"expression": {
 																				"type": "MemberExpression",
-																				"start": 406,
-																				"end": 423,
+																				"start": 415,
+																				"end": 432,
 																				"object": {
 																					"type": "Identifier",
-																					"start": 406,
-																					"end": 409,
+																					"start": 415,
+																					"end": 418,
 																					"name": "obj"
 																				},
 																				"property": {
 																					"type": "Identifier",
-																					"start": 410,
-																					"end": 423,
+																					"start": 419,
+																					"end": 432,
 																					"name": "prop_name_abc"
 																				},
 																				"computed": false,
@@ -123,22 +123,22 @@
 															{
 																"type": "IfBlock",
 																"elseif": false,
-																"start": 436,
-																"end": 527,
+																"start": 445,
+																"end": 536,
 																"test": {
 																	"type": "MemberExpression",
-																	"start": 441,
-																	"end": 470,
+																	"start": 450,
+																	"end": 479,
 																	"object": {
 																		"type": "Identifier",
-																		"start": 441,
-																		"end": 444,
+																		"start": 450,
+																		"end": 453,
 																		"name": "obj"
 																	},
 																	"property": {
 																		"type": "Identifier",
-																		"start": 445,
-																		"end": 470,
+																		"start": 454,
+																		"end": 479,
 																		"name": "cond_prop_name_abcdefghij"
 																	},
 																	"computed": false,
@@ -149,8 +149,8 @@
 																	"nodes": [
 																		{
 																			"type": "RegularElement",
-																			"start": 471,
-																			"end": 522,
+																			"start": 480,
+																			"end": 531,
 																			"name": "span",
 																			"attributes": [],
 																			"fragment": {
@@ -158,22 +158,22 @@
 																				"nodes": [
 																					{
 																						"type": "ExpressionTag",
-																						"start": 477,
-																						"end": 515,
+																						"start": 486,
+																						"end": 524,
 																						"expression": {
 																							"type": "MemberExpression",
-																							"start": 478,
-																							"end": 514,
+																							"start": 487,
+																							"end": 523,
 																							"object": {
 																								"type": "Identifier",
-																								"start": 478,
-																								"end": 481,
+																								"start": 487,
+																								"end": 490,
 																								"name": "obj"
 																							},
 																							"property": {
 																								"type": "Identifier",
-																								"start": 482,
-																								"end": 514,
+																								"start": 491,
+																								"end": 523,
 																								"name": "prop_name_abcdefghijklmnopqrstuv"
 																							},
 																							"computed": false,
@@ -189,8 +189,8 @@
 															},
 															{
 																"type": "Text",
-																"start": 527,
-																"end": 531,
+																"start": 536,
+																"end": 540,
 																"raw": "\n\t\t\t",
 																"data": "\n\t\t\t"
 															}
@@ -199,8 +199,8 @@
 												},
 												{
 													"type": "Text",
-													"start": 539,
-													"end": 542,
+													"start": 548,
+													"end": 551,
 													"raw": "\n\t\t",
 													"data": "\n\t\t"
 												}
@@ -209,8 +209,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 548,
-										"end": 550,
+										"start": 557,
+										"end": 559,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -219,8 +219,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 556,
-							"end": 557,
+							"start": 565,
+							"end": 566,
 							"raw": "\n",
 							"data": "\n"
 						}
@@ -229,28 +229,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 563,
-				"end": 565,
+				"start": 572,
+				"end": 574,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 565,
-				"end": 650,
+				"start": 574,
+				"end": 659,
 				"data": " one char wider: the dangled block-head line overflows too, so the body drops "
 			},
 			{
 				"type": "Text",
-				"start": 650,
-				"end": 651,
+				"start": 659,
+				"end": 660,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 651,
-				"end": 863,
+				"start": 660,
+				"end": 872,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -258,15 +258,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 656,
-							"end": 658,
+							"start": 665,
+							"end": 667,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 658,
-							"end": 856,
+							"start": 667,
+							"end": 865,
 							"name": "div",
 							"attributes": [],
 							"fragment": {
@@ -274,15 +274,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 663,
-										"end": 666,
+										"start": 672,
+										"end": 675,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "RegularElement",
-										"start": 666,
-										"end": 848,
+										"start": 675,
+										"end": 857,
 										"name": "div",
 										"attributes": [],
 										"fragment": {
@@ -290,15 +290,15 @@
 											"nodes": [
 												{
 													"type": "Text",
-													"start": 671,
-													"end": 675,
+													"start": 680,
+													"end": 684,
 													"raw": "\n\t\t\t",
 													"data": "\n\t\t\t"
 												},
 												{
 													"type": "RegularElement",
-													"start": 675,
-													"end": 839,
+													"start": 684,
+													"end": 848,
 													"name": "small",
 													"attributes": [],
 													"fragment": {
@@ -306,15 +306,15 @@
 														"nodes": [
 															{
 																"type": "Text",
-																"start": 682,
-																"end": 687,
+																"start": 691,
+																"end": 696,
 																"raw": "\n\t\t\t\t",
 																"data": "\n\t\t\t\t"
 															},
 															{
 																"type": "RegularElement",
-																"start": 687,
-																"end": 724,
+																"start": 696,
+																"end": 733,
 																"name": "span",
 																"attributes": [],
 																"fragment": {
@@ -322,22 +322,22 @@
 																	"nodes": [
 																		{
 																			"type": "ExpressionTag",
-																			"start": 693,
-																			"end": 712,
+																			"start": 702,
+																			"end": 721,
 																			"expression": {
 																				"type": "MemberExpression",
-																				"start": 694,
-																				"end": 711,
+																				"start": 703,
+																				"end": 720,
 																				"object": {
 																					"type": "Identifier",
-																					"start": 694,
-																					"end": 697,
+																					"start": 703,
+																					"end": 706,
 																					"name": "obj"
 																				},
 																				"property": {
 																					"type": "Identifier",
-																					"start": 698,
-																					"end": 711,
+																					"start": 707,
+																					"end": 720,
 																					"name": "prop_name_abc"
 																				},
 																				"computed": false,
@@ -350,22 +350,22 @@
 															{
 																"type": "IfBlock",
 																"elseif": false,
-																"start": 724,
-																"end": 827,
+																"start": 733,
+																"end": 836,
 																"test": {
 																	"type": "MemberExpression",
-																	"start": 729,
-																	"end": 758,
+																	"start": 738,
+																	"end": 767,
 																	"object": {
 																		"type": "Identifier",
-																		"start": 729,
-																		"end": 732,
+																		"start": 738,
+																		"end": 741,
 																		"name": "obj"
 																	},
 																	"property": {
 																		"type": "Identifier",
-																		"start": 733,
-																		"end": 758,
+																		"start": 742,
+																		"end": 767,
 																		"name": "cond_prop_name_abcdefghij"
 																	},
 																	"computed": false,
@@ -376,15 +376,15 @@
 																	"nodes": [
 																		{
 																			"type": "Text",
-																			"start": 759,
-																			"end": 765,
+																			"start": 768,
+																			"end": 774,
 																			"raw": "\n\t\t\t\t\t",
 																			"data": "\n\t\t\t\t\t"
 																		},
 																		{
 																			"type": "RegularElement",
-																			"start": 765,
-																			"end": 817,
+																			"start": 774,
+																			"end": 826,
 																			"name": "span",
 																			"attributes": [],
 																			"fragment": {
@@ -392,22 +392,22 @@
 																				"nodes": [
 																					{
 																						"type": "ExpressionTag",
-																						"start": 771,
-																						"end": 810,
+																						"start": 780,
+																						"end": 819,
 																						"expression": {
 																							"type": "MemberExpression",
-																							"start": 772,
-																							"end": 809,
+																							"start": 781,
+																							"end": 818,
 																							"object": {
 																								"type": "Identifier",
-																								"start": 772,
-																								"end": 775,
+																								"start": 781,
+																								"end": 784,
 																								"name": "obj"
 																							},
 																							"property": {
 																								"type": "Identifier",
-																								"start": 776,
-																								"end": 809,
+																								"start": 785,
+																								"end": 818,
 																								"name": "prop_name_abcdefghijklmnopqrstuvw"
 																							},
 																							"computed": false,
@@ -419,8 +419,8 @@
 																		},
 																		{
 																			"type": "Text",
-																			"start": 817,
-																			"end": 822,
+																			"start": 826,
+																			"end": 831,
 																			"raw": "\n\t\t\t\t",
 																			"data": "\n\t\t\t\t"
 																		}
@@ -430,8 +430,8 @@
 															},
 															{
 																"type": "Text",
-																"start": 827,
-																"end": 831,
+																"start": 836,
+																"end": 840,
 																"raw": "\n\t\t\t",
 																"data": "\n\t\t\t"
 															}
@@ -440,8 +440,8 @@
 												},
 												{
 													"type": "Text",
-													"start": 839,
-													"end": 842,
+													"start": 848,
+													"end": 851,
 													"raw": "\n\t\t",
 													"data": "\n\t\t"
 												}
@@ -450,8 +450,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 848,
-										"end": 850,
+										"start": 857,
+										"end": 859,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -460,8 +460,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 856,
-							"end": 857,
+							"start": 865,
+							"end": 866,
 							"raw": "\n",
 							"data": "\n"
 						}

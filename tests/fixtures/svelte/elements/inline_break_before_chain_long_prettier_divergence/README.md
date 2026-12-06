@@ -23,10 +23,13 @@ still receives it. Nothing is ever stranded. The `>` moves only inside an end ta
 output parses to a byte-identical AST — render-safe (confirmed by `ast_diff --render`).
 
 tsv: the run on its own line, `>` dangling where the next tag wraps (`</b⏎><a`), the wide
-`<a>` wrapping its attributes. Prettier keeps `<span>a</span><b>b</b><a` glued on the text line
-and dangles the `<a>` attributes instead — see `output_prettier.svelte`.
-`unformatted_ours_compact.svelte` is the compact authoring (tsv → `input.svelte`, prettier → a
-dangled form, never `input`).
+`<a>` wrapping its attributes and laying its content out block-style. Prettier lays the `<a>`
+out the same way but keeps `</b><a` glued, leaving the `<a` opening tag at the end of the run's
+line — see `output_prettier.svelte`. From the compact authoring (`unformatted_ours_compact.svelte`)
+prettier never moves the run at all: `<span>a</span><b>b</b><a` stays on the text line
+(`prettier_variant_compact.svelte`, prettier-stable). `unformatted_ours_hugged.svelte` is that
+text-line form with the `<a>` content hugging its tags (`>content</a⏎>`). tsv normalizes all
+three to `input.svelte`.
 
 ## Reason
 

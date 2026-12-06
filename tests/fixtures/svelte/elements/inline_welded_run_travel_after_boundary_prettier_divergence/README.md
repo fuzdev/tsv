@@ -60,17 +60,20 @@ failing to be a tsv fixed point is what catches it.
 
 ## Prettier's form
 
-`output_prettier.svelte` keeps the run welded to the previous line in **all four** multiline
-cases, including the text-predecessor control — prettier's boundary measurement stops at the
-follower's first internal break, reports a fit, and opens the component's tag mid-line. So the
-divergence is uniform, and the controls are controls for tsv's own consistency rather than for
-prettier's. The **flat control is untouched by prettier too**, which is what makes it a control
-rather than a fifth divergence: both formatters preserve the authoring in each direction.
+`output_prettier.svelte` keeps the run welded to the previous line in the tag-predecessor case and
+the text-predecessor control — prettier's boundary measurement stops at the follower's first
+internal break, reports a fit, and opens the component's tag mid-line. After the breaking element it
+breaks in front of the `=` instead (`/>⏎= var(<Comp …>`), so the `=` leaves the element's line and
+the tag still opens mid-line. The **spaced-run control** it lays out as tsv does: with no weld, the
+component takes the fresh line under both formatters. So the controls are controls for tsv's own
+consistency rather than for prettier's. The **flat control is untouched by prettier too**, which is
+what makes it a control rather than another divergence: both formatters preserve the authoring in
+each direction.
 
 ## Reason
 
-Design choice: "unbreakable inside" is not "immovable" — a welded unit spends the render-free
+◆design_choice: "unbreakable inside" is not "immovable" — a welded unit spends the render-free
 boundary in front of it rather than standing and opening a forced-break follower's tag at the end
-of the previous line. tsv lays wrapping inline content out block-style where prettier dangles or
-hugs the tag delimiters.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+of the previous line, where prettier keeps the run on that line and opens the tag there.
+See [conformance_prettier_svelte.md §Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units)
+and [§Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

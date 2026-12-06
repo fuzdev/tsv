@@ -21,31 +21,37 @@
 	glued to a following BLOCK element — glue that survives only in the source, since the
 	block detaches to its own line regardless — where the measured unit is therefore the
 	word+tag pair alone: at exactly 100 it packs, at 101 the pair travels. Prettier keeps
-	each glued run on the text line and dangles the tag delimiters — see
+	each glued run on the text line, opening a trailing element at the line end — see
 	output_prettier.svelte.
 -->
 <p>
-	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 glued<a href="/a/b">content</a
-	>.
+	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 glued<a href="/a/b">
+		content
+	</a>.
 </p>
 <p>
 	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcde glued<a href="/a/b">content</a>
 	mid <b>x</b>
 </p>
 <p>
-	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcdef glued<a href="/a/b">content</a
-	>
+	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 abcdef glued<a href="/a/b">
+		content
+	</a>
 	mid <b>x</b>
 </p>
 <p>
 	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa glued{x}<a
-		href="/a/b">content</a
-	>.
+		href="/a/b"
+	>
+		content
+	</a>.
 </p>
 <p>
 	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 aaaaaaaaaaaaaaaaaa glued{expr12345678}<a
-		href="/a/b">c</a
+		href="/a/b"
 	>
+		c
+	</a>
 </p>
 <p>
 	word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 glued{cond1 === cond2

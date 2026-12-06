@@ -19,11 +19,15 @@ Cases (in order):
 tsv: the opening tag never dangles after a space — the element with its glued comment prefix
 moves to its own line, every line ≤100.
 
-Prettier: keeps the opening tag on the text line and **dangles** it (`</a` / `>` split across
-lines), letting the line run past printWidth — see `prettier_variant_dangle.svelte` (prettier
-keeps that form stable; tsv normalizes it back to `input.svelte`).
-`unformatted_ours_compact.svelte` is the compact authoring both formatters start from: tsv
-normalizes it to `input.svelte`, prettier normalizes it to the dangle form.
+Prettier: stable on `input`, but never moves the run itself. From the compact authoring
+(`unformatted_ours_compact.svelte`) and from the dangled authoring
+(`unformatted_ours_dangle.svelte`, the `</a⏎>` and `<a href="/a"⏎\t>` delimiters dangled) it
+keeps the comment and the opening tag on the text line and opens the element there, its content
+block-style beneath (`… word10abc <!--c--><a href="/a/b">⏎\t\tcontent⏎\t</a>.`, wrapping the
+attributes too in case 4) — `prettier_variant_compact.svelte`, prettier-stable. Every line fits
+within printWidth either way, and the two forms render the same; tsv's moves the whole intact
+element, which then collapses inline where it fits (cases 2 and 4, fewer lines). tsv normalizes all
+three authorings to `input.svelte`.
 
 ## Reason
 
@@ -33,5 +37,6 @@ so turning it into a line break is render-equivalent (confirmed by `ast_diff --r
 glued boundary inside the run is render-significant and is never split. tsv treats a wrapping
 inline element with its glued prefix uniformly — it starts a fresh line rather than leaving an
 opening tag stranded at the end of the preceding text line — where prettier lets the authored
-boundary decide and dangles the tag delimiters.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+boundary decide and opens the element at the end of the text line.
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and its [§Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

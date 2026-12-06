@@ -8,14 +8,16 @@ line — and the tags **pack on that content line**: the separating whitespace i
 that breaks per width, never with the container. Content that fits stays inline (the 100-char
 case). Text between the tags (the third case) flows as one fill the same way.
 
-**Prettier** puts each tag on its own line once the element is multiline — its `line` between
-two tags breaks with the container (`output_prettier.svelte`) — and on a compact single-line
-authoring instead **dangles** the closing delimiter (`<small>{a} {b}</small⏎>`) and lets the
-content run past printWidth (`prettier_variant_compact`).
+**Prettier** takes the same block-style layout but puts each tag on its own line — its `line`
+between two tags breaks with the container (`output_prettier.svelte`). Every authoring reaches
+that form under prettier: `input.svelte`, the compact single line and the dangled one alike. The
+separator between the tags is the whole divergence; text between them (the third case) keeps
+the two formatters in agreement.
 
 The layout is driven by width, never by the authored boundary whitespace: the compact authoring
-(`unformatted_ours_compact`) and prettier's dangle (`prettier_variant_compact`) both normalize to
-`input.svelte` under tsv in one pass, so the block-style form tsv emits is its own fixed point.
+(`unformatted_ours_compact`) and the dangled authoring (`unformatted_ours_dangle`,
+`<small>{a} {b}</small⏎>` with the content past printWidth) both normalize to `input.svelte` under
+tsv in one pass, so the block-style form tsv emits is its own fixed point.
 
 `variant_split.svelte` is prettier's form itself, and tsv keeps it stable too — the newline spelling of
 every boundary is held — so the two forms are two fixed points; a rule change that started

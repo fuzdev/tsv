@@ -7,7 +7,7 @@ deletes it.
 
 The boundary trim removes render-free whitespace, and it stops at content — an NBSP is content
 everywhere else already ([inline_boundary_whitespace](../inline_boundary_whitespace_prettier_divergence/),
-[text_non_breaking_whitespace](../text_non_breaking_whitespace_prettier_divergence/)). The root
+[text_non_breaking_whitespace](../text_non_breaking_whitespace/)). The root
 fragment is the one place that used a **wider** whitespace class than the rest of the printer
 (Rust's `str::trim`, i.e. the Unicode `White_Space` property) and so deleted it. Svelte's compiler
 keeps it: `clean_nodes` classifies with `regex_not_whitespace` = `/[^ \t\r\n]/`, which matches

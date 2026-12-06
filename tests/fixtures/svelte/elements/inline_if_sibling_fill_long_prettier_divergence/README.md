@@ -16,14 +16,22 @@ exact 100/101 column:
   to its own line**.
 
 Prettier diverges at both widths: it keeps `</span>{#if}` hugged, and its layout is
-driven by the body's authored form rather than by width — the body on its own line for
-this input (`output_prettier.svelte`), the inner `<span>` broken internally on the
-compact one-liner (`prettier_variant_inline.svelte`).
+driven by the body's authored form rather than by width. For this input
+(`output_prettier.svelte`) it lays the inner `<span>` out block-style at 100 (its content
+on its own line) and keeps the body on its own line at 101; for the compact one-liner
+(`divergent_variant_compact.svelte`) it lays the inner `<span>` out block-style at both
+widths. tsv reads a block-style inner `<span>` as authored boundary air and keeps it, so
+from prettier's forms it reaches a third form wherever one appears — the `>` dangled, the
+`{#if}` body on its own line, the inner `<span>` block-style inside it. The dangled authoring
+(`unformatted_ours_inline.svelte`: `<span⏎\t\t\t\t\t\t>{…}</span⏎\t\t\t\t\t>{/if}`) and the
+compact one (`unformatted_ours_compact.svelte`) both normalize to `input.svelte`.
 
 The plain-container twin of the 100 case is
-[inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long/),
-where tsv and prettier **agree** — the same middle state is a divergence only where a
-preceding inline sibling puts the block in a fill.
+[inline_sibling_gt_dangle_inline_block_long](../inline_sibling_gt_dangle_inline_block_long_prettier_divergence/),
+where prettier opens the element's content onto its own line instead of the dangle — the
+case of
+[§Where a content-boundary dangle survives](../../../../../docs/conformance_prettier_svelte.md#where-a-content-boundary-dangle-survives),
+without the fill.
 
 ## Reason
 

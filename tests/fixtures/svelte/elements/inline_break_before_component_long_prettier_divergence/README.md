@@ -8,12 +8,17 @@ its own indented line). Output is byte-identical in shape to the HTML inline-ele
 the break-before fold is element-type agnostic.
 
 tsv: opening tag never dangles after a space — the component moves to its own line.
-Prettier: keeps the opening tag on the text line and dangles it — see
-`prettier_variant_dangle.svelte` (prettier keeps that form; tsv normalizes it to `input.svelte`).
-`unformatted_ours_compact.svelte` is the compact authoring (tsv → `input.svelte`, prettier → dangle).
+Prettier: stable on `input`, but from the compact authoring (`unformatted_ours_compact.svelte`)
+and the dangled one (`unformatted_ours_dangle.svelte`, `<Comp href="/a/b"⏎\t\t>content</Comp⏎\t>.`)
+it keeps the opening tag at the end of the text line and opens the component there, its content
+block-style beneath (`… word12 <Comp href="/a/b">⏎\t\tcontent⏎\t</Comp>.`) —
+`prettier_variant_compact.svelte`, prettier-stable, which tsv normalizes to `input.svelte`. Both
+forms fit within printWidth and render the same; tsv's moves the intact component, which then
+collapses inline where it fits.
 
 ## Reason
 
 Design choice, render-free under Svelte 5 (the whitespace boundary before the component
 collapses to one space at compile, so the break is render-equivalent).
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and its [§Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

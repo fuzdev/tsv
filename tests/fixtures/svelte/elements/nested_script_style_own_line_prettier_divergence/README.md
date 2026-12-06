@@ -9,10 +9,14 @@ there collapses to the same single rendered space. It is the declaration tag's a
 - `input.svelte` — tsv's form, one the author can also write: prettier keeps it, so there is no
   `output_prettier.svelte`.
 - `unformatted_ours_compact.svelte` — each case authored on one line with spaced boundaries; tsv
-  normalizes it to `input.svelte`.
-- `prettier_variant_inline.svelte` — prettier's stable form of that authoring: the element stays
-  inline beside its spaced neighbours (the inline parents dangle their delimiters). tsv
-  normalizes it to `input.svelte` too.
+  normalizes it to `input.svelte`, prettier to `prettier_variant_compact.svelte`.
+- `prettier_variant_compact.svelte` — prettier's stable form of that authoring: each parent's
+  content goes on its own line, but the element stays inline beside its spaced neighbours
+  (`text1 <script>⏎…⏎</script> text2`), and the block body stays hugged to its delimiters; only
+  the component parent takes tsv's form. tsv normalizes it to `input.svelte`.
+- `unformatted_ours_inline.svelte` — the same inline elements with the inline and component
+  parents' delimiters dangled (`<span⏎\t>text1 <script>…</script> text2</span⏎>`); tsv normalizes
+  it to `input.svelte`, prettier does not.
 
 All of them render identically.
 

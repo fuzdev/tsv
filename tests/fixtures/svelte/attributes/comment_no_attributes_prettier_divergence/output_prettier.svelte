@@ -1,46 +1,61 @@
-<!-- Line comment after the tag name, no attributes: stays there (prettier deletes it) -->
-<div></div>
+<!-- Line comment after the tag name, no attributes: stays there (prettier moves it down a line) -->
+<div
+	// c
+></div>
 
-<!-- Own-line comment in an empty attribute list: keeps its own line (prettier deletes it) -->
-<div></div>
+<!-- Own-line comment in an empty attribute list: keeps its own line -->
+<div
+	// c
+></div>
 
-<!-- Inline block comment, no attributes: stays inline (prettier deletes it) -->
-<div></div>
+<!-- Inline block comment, no attributes: stays inline -->
+<div /* c */></div>
 
-<!-- Own-line block comment: keeps its own line (prettier deletes it) -->
-<div></div>
+<!-- Own-line block comment: keeps its own line (prettier pulls it inline) -->
+<div /* c */></div>
 
-<!-- Consecutive block comments keep their order (prettier deletes both) -->
-<div></div>
+<!-- Consecutive block comments keep their order -->
+<div /* c1 */ /* c2 */></div>
 
-<!-- Element with content: the comment is in the open tag (prettier deletes it) -->
-<div>text</div>
+<!-- Element with content: the comment is in the open tag -->
+<div /* c */>text</div>
 
 <!-- A `//` breaks the open tag, so the content goes block-style with it -->
-<div>text</div>
+<div
+	// c
+>
+	text
+</div>
 
-<!-- Self-closing component (prettier deletes it) -->
-<Comp />
+<!-- Self-closing component -->
+<Comp /* c */ />
 
 <!-- Line comment on a self-closing component: `/>` drops to the next line -->
-<Comp />
+<Comp
+	// c
+/>
 
-<!-- Void element (prettier deletes it) -->
-<input />
+<!-- Void element -->
+<input /* c */ />
 
-<!-- Special element with no `this` binding (prettier deletes it) -->
-<svelte:head></svelte:head>
+<!-- Special element with no `this` binding -->
+<svelte:head /* c */></svelte:head>
 
-<!-- Special element, self-closing, line comment (prettier deletes it) -->
-<svelte:window />
+<!-- Special element, self-closing, line comment (prettier moves it to its own line) -->
+<svelte:window
+	// c
+/>
 
-<!-- Slot (prettier deletes it) -->
-<slot />
+<!-- Slot -->
+<slot /* c */ />
 
-<!-- A mixed run in one gap: the block stays inline, the `//` still forces the break (prettier deletes both) -->
-<div></div>
+<!-- A mixed run in one gap: the block stays inline, the `//` forces the break (prettier splits) -->
+<div
+	/* c1 */
+	// c2
+></div>
 
-<!-- Whitespace-sensitive elements (their own printer) keep the comment too (prettier deletes it) -->
-<pre>text</pre>
+<!-- Whitespace-sensitive elements (their own printer) keep the comment too -->
+<pre /* c */>text</pre>
 
-<textarea></textarea>
+<textarea /* c */></textarea>

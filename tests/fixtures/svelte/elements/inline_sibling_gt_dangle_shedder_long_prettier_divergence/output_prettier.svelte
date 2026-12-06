@@ -9,8 +9,9 @@
 -->
 
 <!-- 100: the shedder's line up to its dangled > fits, so it stays flat -->
-<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">{y}</b
->{#if c}
+<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">
+	{y}
+</b>{#if c}
 	x
 {/if}
 
@@ -22,8 +23,9 @@
 {/if}
 
 <!-- an inline block, 100: the element's line up to its dangled > fits, so it stays flat -->
-<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">{y}</b
->{#if c}t{/if}
+<b class="cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">
+	{y}
+</b>{#if c}t{/if}
 
 <!-- an inline block, 101: the element goes block-style and its > hugs the block, which fits -->
 <b class="ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc">

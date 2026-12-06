@@ -8,26 +8,25 @@ tsv lays the content out **block-style**: both tags stay intact and the over-wid
 its own indented line(s) so every line stays ≤100. The trailing text's boundary is
 **layout-keyed**: a **space** hugs the intact closing tag (`</tag> tail`), and an authored
 **newline** keeps the tail's own line — the element renders multiline, so both spellings are clean
-and the authored one is kept (dual-stable; the layout-keyed rule). Prettier splits the boundary the
-same way, so the divergence here is the **content**: prettier keeps it on a **single over-width
-line** and **dangles** the tag delimiters (`>…content…</tag`) rather than laying out block-style.
+and the authored one is kept (dual-stable; the layout-keyed rule). Prettier takes the same layout
+for the content and splits the boundary the same way, so every authoring here reaches the same form
+under both formatters: nothing in this fixture diverges.
 
 ```
 tsv:       content lays out block-style (≤100); tail hugs a space, keeps an authored newline
-Prettier:  content on one over-width line;      tail hugs a space, keeps an authored newline
+Prettier:  content lays out block-style (≤100); tail hugs a space, keeps an authored newline
 ```
 
 ## What each file pins
 
-Both authored boundaries are covered symmetrically, each with the messy authoring tsv normalizes and
-the stable form prettier lands on:
+Both authored boundaries are covered symmetrically, each with the messy authorings both formatters
+normalize and the stable forms both keep:
 
 | file | authoring | claim |
 | --- | --- | --- |
-| `unformatted_ours_compact` | everything on one line, space tail | tsv → `input`; prettier → `prettier_variant_compact` |
-| `prettier_variant_compact` | prettier's dangled form, `> tail` hugged | prettier keeps it; tsv → `input` |
-| `unformatted_ours_multiline` | content on one line, **space** tail | tsv → `input`; prettier does not |
-| `divergent_variant_widecontent` | prettier's dangled form, tail on its own line | prettier keeps it; tsv rewrites it to `variant_newline_tail`'s form (content block-styled, the newline tail kept) |
+| `unformatted_compact` | everything on one line, space tail | both → `input` |
+| `unformatted_multiline` | content on one line, **space** tail | both → `input` |
+| `unformatted_dangle` | the dangled authoring (`<strong⏎\t\t>…</strong⏎\t> tail`), `> tail` hugged | both → `input` |
 | `variant_newline_tail` | `input` exactly, tail on its own line | **dual-stable** — both formatters keep it (the layout-keyed preserve) |
 | `variant_blank_line_tail` | `input` with a **blank line** before the tail | **dual-stable** — both formatters keep it |
 
@@ -36,11 +35,10 @@ differs from `input` in nothing but the newline, and both formatters hold each f
 
 ## Reason
 
-Two deliberate choices:
+Two deliberate choices, both of which prettier shares here:
 
 1. **Block-style content** — tsv keeps printWidth a hard limit and lays the element out block-style
-   (both tags intact, content on its own indented line) rather than emitting prettier's single
-   over-width dangled line.
+   (both tags intact, content on its own indented line).
 2. **The terminal tail is layout-keyed** — the whitespace between a closing tag and a *terminal*
    text sibling is **render-free** under Svelte 5: space and newline collapse alike. Beside this
    element, which renders multiline, both spellings are therefore clean and the authored one is

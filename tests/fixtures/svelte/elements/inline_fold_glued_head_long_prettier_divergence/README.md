@@ -24,11 +24,16 @@ Cases (in order):
   There the break is available in the interior, so only the part after it moves and `<code>.x</code>.w`
   stays put. The contrast is the assertion: identical widths, only the boundary's location differs.
 
-tsv: the run travels to the boundary in front of it, intact. Prettier keeps it on the text line and
-dangles the closing `>` (`</b⏎> tail`) — see `prettier_variant_dangle.svelte` (prettier's stable
-form, which tsv normalizes to `input.svelte`). `unformatted_ours_compact.svelte` is the compact
-one-line authoring both formatters start from: tsv normalizes it to `input.svelte`, prettier to the
-dangle form. `input.svelte` is itself prettier-stable, so there is no `output_prettier.svelte`.
+tsv: the run travels to the boundary in front of it, intact. Prettier keeps it on the text line,
+leaves the opening `<b>` at the line end and opens the element there (`.w<b>⏎\t\tyyyyyyyy⏎\t</b> tail`)
+— the inline-element-at-line-end shape of
+[§Moving a run](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units),
+where tsv moves the whole intact run instead (render-equal, one line shorter).
+`unformatted_ours_compact.svelte` is the compact one-line authoring both formatters start from: tsv
+normalizes it to `input.svelte`, prettier to `prettier_variant_compact.svelte` (prettier's stable
+form, which tsv normalizes to `input.svelte`). `unformatted_ours_dangle.svelte` is the dangled
+authoring (`</b⏎\t> tail`), which tsv normalizes to `input.svelte` too. `input.svelte` is itself
+prettier-stable, so there is no `output_prettier.svelte`.
 
 Every boundary tsv moves here is render-free — inter-node whitespace collapses to one space — so the
 output renders identically to the input (confirmed by `render_compare`).
@@ -42,4 +47,5 @@ glued boundary produces output that is its own fixed point, so F1, the seeded fu
 Design choice: a glued boundary is never split (its presence is render-significant under Svelte 5),
 but the welded unit still spends the render-free boundary in front of it rather than standing and
 overrunning.
-See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).
+See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style)
+and [§Moving a run: break-before, travel, and welded units](../../../../../docs/conformance_prettier_svelte.md#moving-a-run-break-before-travel-and-welded-units).

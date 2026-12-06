@@ -40,11 +40,11 @@
 {#each items as item}text1{:else}<span>inline1</span>
 
 	<span>inline2</span>{/each}
-<Comp
-	>{#snippet row()}<span>inline1</span>
+<Comp>
+	{#snippet row()}<span>inline1</span>
 
-		<span>inline2</span>{/snippet}</Comp
->
+		<span>inline2</span>{/snippet}
+</Comp>
 
 <!-- the other spelling: the blank is folded into a content text's edge whitespace -->
 {#if cond}text1 text2

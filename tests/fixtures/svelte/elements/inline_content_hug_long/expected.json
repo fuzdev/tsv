@@ -1,0 +1,1058 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 999,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 18,
+				"data": " 100 chars "
+			},
+			{
+				"type": "Text",
+				"start": 18,
+				"end": 19,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 19,
+				"end": 131,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 24,
+							"end": 26,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 26,
+							"end": 124,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 33,
+										"end": 53,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 34,
+											"end": 52,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 34,
+												"end": 41,
+												"left": {
+													"type": "Identifier",
+													"start": 34,
+													"end": 35,
+													"name": "a"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 40,
+													"end": 41,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 44,
+												"end": 47,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 50,
+												"end": 52,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 53,
+										"end": 73,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 54,
+											"end": 72,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 54,
+												"end": 61,
+												"left": {
+													"type": "Identifier",
+													"start": 54,
+													"end": 55,
+													"name": "b"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 60,
+													"end": 61,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 64,
+												"end": 67,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 70,
+												"end": 72,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 73,
+										"end": 116,
+										"expression": {
+											"type": "Identifier",
+											"start": 74,
+											"end": 115,
+											"name": "ccccccccccccccccccccccccccccccccccccccccc"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 124,
+							"end": 125,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 131,
+				"end": 133,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 133,
+				"end": 238,
+				"data": " 101 chars - overflows, lays out block-style (both tags intact, content on its own indented line) "
+			},
+			{
+				"type": "Text",
+				"start": 238,
+				"end": 239,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 239,
+				"end": 357,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 244,
+							"end": 246,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 246,
+							"end": 350,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 253,
+										"end": 256,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 256,
+										"end": 276,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 257,
+											"end": 275,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 257,
+												"end": 264,
+												"left": {
+													"type": "Identifier",
+													"start": 257,
+													"end": 258,
+													"name": "a"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 263,
+													"end": 264,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 267,
+												"end": 270,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 273,
+												"end": 275,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 276,
+										"end": 296,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 277,
+											"end": 295,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 277,
+												"end": 284,
+												"left": {
+													"type": "Identifier",
+													"start": 277,
+													"end": 278,
+													"name": "b"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 283,
+													"end": 284,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 287,
+												"end": 290,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 293,
+												"end": 295,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 296,
+										"end": 340,
+										"expression": {
+											"type": "Identifier",
+											"start": 297,
+											"end": 339,
+											"name": "cccccccccccccccccccccccccccccccccccccccccc"
+										}
+									},
+									{
+										"type": "Text",
+										"start": 340,
+										"end": 342,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 350,
+							"end": 351,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 357,
+				"end": 359,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 359,
+				"end": 450,
+				"data": " 102 chars - block-style; content still fits unbroken once on its own indented line "
+			},
+			{
+				"type": "Text",
+				"start": 450,
+				"end": 451,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 451,
+				"end": 570,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 456,
+							"end": 458,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 458,
+							"end": 563,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 465,
+										"end": 468,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 468,
+										"end": 488,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 469,
+											"end": 487,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 469,
+												"end": 476,
+												"left": {
+													"type": "Identifier",
+													"start": 469,
+													"end": 470,
+													"name": "a"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 475,
+													"end": 476,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 479,
+												"end": 482,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 485,
+												"end": 487,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 488,
+										"end": 508,
+										"expression": {
+											"type": "ConditionalExpression",
+											"start": 489,
+											"end": 507,
+											"test": {
+												"type": "BinaryExpression",
+												"start": 489,
+												"end": 496,
+												"left": {
+													"type": "Identifier",
+													"start": 489,
+													"end": 490,
+													"name": "b"
+												},
+												"operator": "!==",
+												"right": {
+													"type": "Literal",
+													"start": 495,
+													"end": 496,
+													"value": 1,
+													"raw": "1"
+												}
+											},
+											"consequent": {
+												"type": "Literal",
+												"start": 499,
+												"end": 502,
+												"value": "s",
+												"raw": "'s'"
+											},
+											"alternate": {
+												"type": "Literal",
+												"start": 505,
+												"end": 507,
+												"value": "",
+												"raw": "''"
+											}
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 508,
+										"end": 553,
+										"expression": {
+											"type": "Identifier",
+											"start": 509,
+											"end": 552,
+											"name": "ccccccccccccccccccccccccccccccccccccccccccc"
+										}
+									},
+									{
+										"type": "Text",
+										"start": 553,
+										"end": 555,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 563,
+							"end": 564,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 570,
+				"end": 572,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 572,
+				"end": 661,
+				"data": " Logical chain - block-style; the && chain fits unbroken on its own indented line "
+			},
+			{
+				"type": "Text",
+				"start": 661,
+				"end": 662,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 662,
+				"end": 785,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 667,
+							"end": 669,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 669,
+							"end": 778,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 676,
+										"end": 679,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 679,
+										"end": 768,
+										"expression": {
+											"type": "LogicalExpression",
+											"start": 680,
+											"end": 767,
+											"left": {
+												"type": "LogicalExpression",
+												"start": 680,
+												"end": 760,
+												"left": {
+													"type": "LogicalExpression",
+													"start": 680,
+													"end": 753,
+													"left": {
+														"type": "LogicalExpression",
+														"start": 680,
+														"end": 746,
+														"left": {
+															"type": "LogicalExpression",
+															"start": 680,
+															"end": 739,
+															"left": {
+																"type": "LogicalExpression",
+																"start": 680,
+																"end": 732,
+																"left": {
+																	"type": "LogicalExpression",
+																	"start": 680,
+																	"end": 725,
+																	"left": {
+																		"type": "LogicalExpression",
+																		"start": 680,
+																		"end": 718,
+																		"left": {
+																			"type": "LogicalExpression",
+																			"start": 680,
+																			"end": 711,
+																			"left": {
+																				"type": "LogicalExpression",
+																				"start": 680,
+																				"end": 704,
+																				"left": {
+																					"type": "LogicalExpression",
+																					"start": 680,
+																					"end": 697,
+																					"left": {
+																						"type": "LogicalExpression",
+																						"start": 680,
+																						"end": 690,
+																						"left": {
+																							"type": "Identifier",
+																							"start": 680,
+																							"end": 683,
+																							"name": "aaa"
+																						},
+																						"operator": "&&",
+																						"right": {
+																							"type": "Identifier",
+																							"start": 687,
+																							"end": 690,
+																							"name": "bbb"
+																						}
+																					},
+																					"operator": "&&",
+																					"right": {
+																						"type": "Identifier",
+																						"start": 694,
+																						"end": 697,
+																						"name": "ccc"
+																					}
+																				},
+																				"operator": "&&",
+																				"right": {
+																					"type": "Identifier",
+																					"start": 701,
+																					"end": 704,
+																					"name": "ddd"
+																				}
+																			},
+																			"operator": "&&",
+																			"right": {
+																				"type": "Identifier",
+																				"start": 708,
+																				"end": 711,
+																				"name": "eee"
+																			}
+																		},
+																		"operator": "&&",
+																		"right": {
+																			"type": "Identifier",
+																			"start": 715,
+																			"end": 718,
+																			"name": "fff"
+																		}
+																	},
+																	"operator": "&&",
+																	"right": {
+																		"type": "Identifier",
+																		"start": 722,
+																		"end": 725,
+																		"name": "ggg"
+																	}
+																},
+																"operator": "&&",
+																"right": {
+																	"type": "Identifier",
+																	"start": 729,
+																	"end": 732,
+																	"name": "hhh"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "Identifier",
+																"start": 736,
+																"end": 739,
+																"name": "iii"
+															}
+														},
+														"operator": "&&",
+														"right": {
+															"type": "Identifier",
+															"start": 743,
+															"end": 746,
+															"name": "jjj"
+														}
+													},
+													"operator": "&&",
+													"right": {
+														"type": "Identifier",
+														"start": 750,
+														"end": 753,
+														"name": "kkk"
+													}
+												},
+												"operator": "&&",
+												"right": {
+													"type": "Identifier",
+													"start": 757,
+													"end": 760,
+													"name": "lll"
+												}
+											},
+											"operator": "&&",
+											"right": {
+												"type": "Identifier",
+												"start": 764,
+												"end": 767,
+												"name": "mmm"
+											}
+										}
+									},
+									{
+										"type": "Text",
+										"start": 768,
+										"end": 770,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 778,
+							"end": 779,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 785,
+				"end": 787,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 787,
+				"end": 874,
+				"data": " Binary chain - block-style; the + chain fits unbroken on its own indented line "
+			},
+			{
+				"type": "Text",
+				"start": 874,
+				"end": 875,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 875,
+				"end": 998,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 880,
+							"end": 882,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 882,
+							"end": 991,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 889,
+										"end": 892,
+										"raw": "\n\t\t",
+										"data": "\n\t\t"
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 892,
+										"end": 981,
+										"expression": {
+											"type": "BinaryExpression",
+											"start": 893,
+											"end": 980,
+											"left": {
+												"type": "BinaryExpression",
+												"start": 893,
+												"end": 971,
+												"left": {
+													"type": "BinaryExpression",
+													"start": 893,
+													"end": 962,
+													"left": {
+														"type": "BinaryExpression",
+														"start": 893,
+														"end": 953,
+														"left": {
+															"type": "BinaryExpression",
+															"start": 893,
+															"end": 944,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 893,
+																"end": 935,
+																"left": {
+																	"type": "BinaryExpression",
+																	"start": 893,
+																	"end": 926,
+																	"left": {
+																		"type": "BinaryExpression",
+																		"start": 893,
+																		"end": 917,
+																		"left": {
+																			"type": "BinaryExpression",
+																			"start": 893,
+																			"end": 908,
+																			"left": {
+																				"type": "MemberExpression",
+																				"start": 893,
+																				"end": 899,
+																				"object": {
+																					"type": "Identifier",
+																					"start": 893,
+																					"end": 896,
+																					"name": "arr"
+																				},
+																				"property": {
+																					"type": "Literal",
+																					"start": 897,
+																					"end": 898,
+																					"value": 0,
+																					"raw": "0"
+																				},
+																				"computed": true,
+																				"optional": false
+																			},
+																			"operator": "+",
+																			"right": {
+																				"type": "MemberExpression",
+																				"start": 902,
+																				"end": 908,
+																				"object": {
+																					"type": "Identifier",
+																					"start": 902,
+																					"end": 905,
+																					"name": "arr"
+																				},
+																				"property": {
+																					"type": "Literal",
+																					"start": 906,
+																					"end": 907,
+																					"value": 1,
+																					"raw": "1"
+																				},
+																				"computed": true,
+																				"optional": false
+																			}
+																		},
+																		"operator": "+",
+																		"right": {
+																			"type": "MemberExpression",
+																			"start": 911,
+																			"end": 917,
+																			"object": {
+																				"type": "Identifier",
+																				"start": 911,
+																				"end": 914,
+																				"name": "arr"
+																			},
+																			"property": {
+																				"type": "Literal",
+																				"start": 915,
+																				"end": 916,
+																				"value": 2,
+																				"raw": "2"
+																			},
+																			"computed": true,
+																			"optional": false
+																		}
+																	},
+																	"operator": "+",
+																	"right": {
+																		"type": "MemberExpression",
+																		"start": 920,
+																		"end": 926,
+																		"object": {
+																			"type": "Identifier",
+																			"start": 920,
+																			"end": 923,
+																			"name": "arr"
+																		},
+																		"property": {
+																			"type": "Literal",
+																			"start": 924,
+																			"end": 925,
+																			"value": 3,
+																			"raw": "3"
+																		},
+																		"computed": true,
+																		"optional": false
+																	}
+																},
+																"operator": "+",
+																"right": {
+																	"type": "MemberExpression",
+																	"start": 929,
+																	"end": 935,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 929,
+																		"end": 932,
+																		"name": "arr"
+																	},
+																	"property": {
+																		"type": "Literal",
+																		"start": 933,
+																		"end": 934,
+																		"value": 4,
+																		"raw": "4"
+																	},
+																	"computed": true,
+																	"optional": false
+																}
+															},
+															"operator": "+",
+															"right": {
+																"type": "MemberExpression",
+																"start": 938,
+																"end": 944,
+																"object": {
+																	"type": "Identifier",
+																	"start": 938,
+																	"end": 941,
+																	"name": "arr"
+																},
+																"property": {
+																	"type": "Literal",
+																	"start": 942,
+																	"end": 943,
+																	"value": 5,
+																	"raw": "5"
+																},
+																"computed": true,
+																"optional": false
+															}
+														},
+														"operator": "+",
+														"right": {
+															"type": "MemberExpression",
+															"start": 947,
+															"end": 953,
+															"object": {
+																"type": "Identifier",
+																"start": 947,
+																"end": 950,
+																"name": "arr"
+															},
+															"property": {
+																"type": "Literal",
+																"start": 951,
+																"end": 952,
+																"value": 6,
+																"raw": "6"
+															},
+															"computed": true,
+															"optional": false
+														}
+													},
+													"operator": "+",
+													"right": {
+														"type": "MemberExpression",
+														"start": 956,
+														"end": 962,
+														"object": {
+															"type": "Identifier",
+															"start": 956,
+															"end": 959,
+															"name": "arr"
+														},
+														"property": {
+															"type": "Literal",
+															"start": 960,
+															"end": 961,
+															"value": 7,
+															"raw": "7"
+														},
+														"computed": true,
+														"optional": false
+													}
+												},
+												"operator": "+",
+												"right": {
+													"type": "MemberExpression",
+													"start": 965,
+													"end": 971,
+													"object": {
+														"type": "Identifier",
+														"start": 965,
+														"end": 968,
+														"name": "arr"
+													},
+													"property": {
+														"type": "Literal",
+														"start": 969,
+														"end": 970,
+														"value": 8,
+														"raw": "8"
+													},
+													"computed": true,
+													"optional": false
+												}
+											},
+											"operator": "+",
+											"right": {
+												"type": "MemberExpression",
+												"start": 974,
+												"end": 980,
+												"object": {
+													"type": "Identifier",
+													"start": 974,
+													"end": 977,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Literal",
+													"start": 978,
+													"end": 979,
+													"value": 9,
+													"raw": "9"
+												},
+												"computed": true,
+												"optional": false
+											}
+										}
+									},
+									{
+										"type": "Text",
+										"start": 981,
+										"end": 983,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 991,
+							"end": 992,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

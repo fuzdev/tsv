@@ -21,7 +21,7 @@ A body that fits on one line still collapses inline (`{#if cond}<div>a</div>{/if
 the stance is about layout, and layout is only at stake once the body breaks.
 
 The same rule, for the other fragment family (an element's content), is
-[content_boundary_convergence](../../components/content_boundary_convergence_prettier_divergence/).
+[content_boundary_convergence](../../components/content_boundary_convergence/).
 
 Not to be confused with the two dangles tsv keeps deliberately — the block **head** `}`
 dangle (`{#if cond⏎}`, keyed on head width) and the **sibling `>`** dangle

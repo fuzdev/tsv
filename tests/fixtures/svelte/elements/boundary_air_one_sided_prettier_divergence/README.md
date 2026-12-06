@@ -33,22 +33,25 @@ each a single fixed point rather than an authoring-dependent pair.
 
 Prettier agrees with `input` itself — the per-kind arity is not the divergence, and on the
 block-trailing and component-trailing authorings prettier normalizes to `input` too. What
-differs is the **normalization** of the remaining one-sided authorings: prettier keeps its own
-stable form (`prettier_variant_one_sided.svelte`), in two shapes this section already catalogs
-elsewhere:
+differs is the **normalization** of the remaining one-sided authorings: from both
+`unformatted_ours_one_sided.svelte` and the dangled authoring (`unformatted_ours_dangle.svelte`,
+the component content hugging its closing `</Comp⏎>`) prettier reaches its own stable form
+(`divergent_variant_one_sided.svelte`), in two shapes:
 
 - it converts a collapsed boundary newline into a render-free **space** it keeps
   (`<span> text1 …`, `… text2 </span>`) where tsv trims the boundary;
-- it keeps the leading newline and **dangles the closing delimiter** (`</Comp⏎>`) where tsv
-  collapses the content inline.
+- it reads a component's single leading newline as a request for air and **expands the content
+  onto its own lines** (`<Comp>⏎\ttext1 …⏎</Comp>`) where tsv collapses it inline.
 
 So both formatters hold `input` stable and only tsv converges every one-sided authoring onto
-it. Every boundary tsv trims is render-free under Svelte 5, so the output renders identically
-to the input.
+it. Prettier's form tsv does not take back to `input`: the expanded component carries a
+newline on *both* boundaries, which tsv preserves as air (a third stable form), while it trims
+the spans' boundary spaces. Every boundary tsv trims is render-free under Svelte 5, so the
+output renders identically to the input.
 
 ## Reason
 
 Design choice: tsv converges the one-sided authorings of a document onto the same fixed point
-both formatters already hold, rather than preserving prettier's boundary space and delimiter
-dangle. The per-kind arity itself is shared with prettier.
+both formatters already hold, rather than preserving prettier's boundary space and one-sided
+component expansion. The per-kind arity itself is shared with prettier.
 See [conformance_prettier_svelte.md §Svelte: Inline content block-style](../../../../../docs/conformance_prettier_svelte.md#svelte-inline-content-block-style).

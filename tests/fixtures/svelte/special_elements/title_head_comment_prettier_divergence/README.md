@@ -1,8 +1,8 @@
 # title_head_comment_prettier_divergence
 
-A comment in the head of a `<title>` that is a child of `<svelte:head>`. Two claims in one
-fixture: the comment survives (prettier deletes it), and the head lays out like the rest of
-the whitespace-preserving family.
+A comment in the head of a `<title>` that is a child of `<svelte:head>`. Both formatters keep
+the comment; they differ on where it sits and how the head lays out around it, and tsv's head
+lays out like the rest of the whitespace-preserving family.
 
 tsv:
 
@@ -20,17 +20,23 @@ tsv:
 </svelte:head>
 ```
 
-Prettier drops every comment outright:
+Prettier pulls the own-line block comment inline and moves the `//` to its own line, putting the
+`>` back at the tag's indent:
 
 ```svelte
 <svelte:head>
-	<title>text1</title>
+	<title /* c1 */>text1</title>
 
-	<title>text2</title>
+	<title /* c2 */>text2</title>
 
-	<title>text3</title>
+	<title
+		// c3
+	>text3</title
+	>
 </svelte:head>
 ```
+
+tsv re-indents that `>text3` line one level in (the family's head shape), a third stable form.
 
 ## Cases
 
@@ -42,12 +48,11 @@ Prettier drops every comment outright:
 
 ## Reason
 
-**◆content_preservation** for the comment: an attribute-less head has nothing for prettier to
-anchor a comment to, so it deletes it — the empty-list rule of
-[attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/),
-which pins the same deletion for `<div>`, components, void elements, `<slot>`, the special
-elements that take no `this`, and the whitespace-sensitive `<pre>` / `<textarea>`. A comment is
-content; deleting it is content loss.
+**◆comment_preservation** for the comment: the author's line choice is the signal — an own-line
+comment keeps its own line, a `//` stays on the tag-name line — the same rule
+[attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/)
+pins for `<div>`, components, void elements, `<slot>`, the special elements that take no `this`,
+and the whitespace-sensitive `<pre>` / `<textarea>`.
 
 The **layout** is the whitespace-preserving family's, not a choice this kind makes for itself. A
 head `<title>` prints its content verbatim
@@ -71,5 +76,5 @@ and the catalog entry in
 
 - [title_content_verbatim](../title_content_verbatim_prettier_divergence/) — the content half of the same kind
 - [elements/ws_sensitive_head_attrs_wrap](../../elements/ws_sensitive_head_attrs_wrap/) — the family's head shape with real attributes (matches prettier)
-- [attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/) — the empty-list deletion across every other tag kind
+- [attributes/comment_no_attributes](../../attributes/comment_no_attributes_prettier_divergence/) — the same empty-list comment positions across every other tag kind
 - [attributes/comment_with_attribute](../../attributes/comment_with_attribute/) — the discriminator: one real attribute and both formatters keep the comment

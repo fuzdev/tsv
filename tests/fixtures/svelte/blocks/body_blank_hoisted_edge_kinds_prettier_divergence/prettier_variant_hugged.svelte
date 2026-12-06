@@ -33,8 +33,8 @@
 	text's own edge and a different emitter deletes it. The split is the EMITTER, not the hoisted
 	kind. Third: inside a `<div>` head context stops, so the `<title>` is an ordinary element,
 	nothing is hoisted, and no trim is in play at all -->
-<svelte:head
-	>{#if cond}<b>text1</b>
+<svelte:head>
+	{#if cond}<b>text1</b>
 
 		<title>text2</title>{/if}
 	{#if cond}text1
@@ -44,8 +44,8 @@
 		{#if cond}text1
 
 			<title>text2</title>{/if}
-	</div></svelte:head
->
+	</div>
+</svelte:head>
 
 <!-- controls: the run IS deleted, so the blank carries nothing and the body stays hugged —
 	every content-end kind whose newline flows -->

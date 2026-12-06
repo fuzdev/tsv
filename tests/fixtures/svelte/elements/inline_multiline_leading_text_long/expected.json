@@ -1,0 +1,214 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 688,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 180,
+				"data": "\n\tFits: the inline span's line is exactly 100, so it stays on one line; the leading\n\tnewline before the first child is a render-free boundary run, trimmed (`<span>text1…`).\n"
+			},
+			{
+				"type": "Text",
+				"start": 180,
+				"end": 181,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 181,
+				"end": 289,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 184,
+							"end": 186,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 186,
+							"end": 284,
+							"name": "span",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 192,
+										"end": 257,
+										"raw": "text1 text2 text3 text4 text5 text6 text7 text8 text9abcdefghijk ",
+										"data": "text1 text2 text3 text4 text5 text6 text7 text8 text9abcdefghijk "
+									},
+									{
+										"type": "RegularElement",
+										"start": 257,
+										"end": 277,
+										"name": "a",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 260,
+												"end": 268,
+												"name": "href",
+												"value": [
+													{
+														"start": 266,
+														"end": 267,
+														"type": "Text",
+														"raw": "#",
+														"data": "#"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 269,
+													"end": 273,
+													"raw": "link",
+													"data": "link"
+												}
+											]
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 284,
+							"end": 285,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 289,
+				"end": 291,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 291,
+				"end": 572,
+				"data": " Breaks: one char longer (101), so the span lays out block-style — both tags intact, content on\n     its own indented line. The content ends by hugging `</span>` (an element child, no boundary\n     whitespace), but that hug is render-free and so does not select the layout. "
+			},
+			{
+				"type": "Text",
+				"start": 572,
+				"end": 573,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 573,
+				"end": 687,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 576,
+							"end": 578,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 578,
+							"end": 682,
+							"name": "span",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 584,
+										"end": 653,
+										"raw": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9abcdefghijkl ",
+										"data": "\n\t\ttext1 text2 text3 text4 text5 text6 text7 text8 text9abcdefghijkl "
+									},
+									{
+										"type": "RegularElement",
+										"start": 653,
+										"end": 673,
+										"name": "a",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 656,
+												"end": 664,
+												"name": "href",
+												"value": [
+													{
+														"start": 662,
+														"end": 663,
+														"type": "Text",
+														"raw": "#",
+														"data": "#"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 665,
+													"end": 669,
+													"raw": "link",
+													"data": "link"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 673,
+										"end": 675,
+										"raw": "\n\t",
+										"data": "\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 682,
+							"end": 683,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

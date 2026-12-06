@@ -1,0 +1,293 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1129,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 361,
+				"data": "\n\tAn inline element (`<small>`) whose text content overflows print width lays out block-style:\n\tboth tags stay intact and the content moves to its own indented line, exactly like a block\n\telement. Content that fits stays inline (`<small>short text</small>`). Content-boundary\n\twhitespace is render-free under Svelte 5, so the formatter places it freely.\n"
+			},
+			{
+				"type": "Text",
+				"start": 361,
+				"end": 362,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 362,
+				"end": 517,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 367,
+							"end": 369,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 369,
+							"end": 394,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 376,
+										"end": 386,
+										"raw": "short text",
+										"data": "short text"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 394,
+							"end": 396,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 396,
+							"end": 510,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 403,
+										"end": 502,
+										"raw": "\n\t\tword word word word word word word word word word word word word word word word word word word\n\t",
+										"data": "\n\t\tword word word word word word word word word word word word word word word word word word word\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 510,
+							"end": 511,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 517,
+				"end": 519,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 519,
+				"end": 583,
+				"data": " Exact 100/101 boundary: a 100-char <small> stays inline "
+			},
+			{
+				"type": "Text",
+				"start": 583,
+				"end": 584,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 584,
+				"end": 696,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 589,
+							"end": 591,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 591,
+							"end": 689,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 598,
+										"end": 681,
+										"raw": "word word word word word word word word word word word word word word word wordabcd",
+										"data": "word word word word word word word word word word word word word word word wordabcd"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 689,
+							"end": 690,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 696,
+				"end": 698,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 698,
+				"end": 773,
+				"data": " Exact 100/101 boundary: one char longer (101) flips to block-style "
+			},
+			{
+				"type": "Text",
+				"start": 773,
+				"end": 774,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 774,
+				"end": 892,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 779,
+							"end": 781,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 781,
+							"end": 885,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 788,
+										"end": 877,
+										"raw": "\n\t\tword word word word word word word word word word word word word word word wordabcde\n\t",
+										"data": "\n\t\tword word word word word word word word word word word word word word word wordabcde\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 885,
+							"end": 886,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 892,
+				"end": 894,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 894,
+				"end": 967,
+				"data": " Wider content fill-wraps within the block-style body (no dangle) "
+			},
+			{
+				"type": "Text",
+				"start": 967,
+				"end": 968,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 968,
+				"end": 1128,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 973,
+							"end": 975,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 975,
+							"end": 1121,
+							"name": "small",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 982,
+										"end": 1113,
+										"raw": "\n\t\tword word word word word word word word word word word word word word word word word word word\n\t\tword word word word word word\n\t",
+										"data": "\n\t\tword word word word word word word word word word word word word word word word word word word\n\t\tword word word word word word\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1121,
+							"end": 1122,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

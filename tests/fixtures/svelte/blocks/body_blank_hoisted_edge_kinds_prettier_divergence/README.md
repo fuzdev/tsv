@@ -11,7 +11,7 @@ avoid; tsv normalizes it to `input.svelte`.
 
 ## Reason
 
-Design choice — and the bound on one already made. The hoisted-edge trim is deliberately narrow:
+◆design_choice — and the bound on one already made. The hoisted-edge trim is deliberately narrow:
 the hoisted end must be a `{@debug}` and the content end a sibling whose own authored newline
 flows ([hoisted_boundary_sibling_kinds](../hoisted_boundary_sibling_kinds_prettier_divergence/)).
 At every kind it excludes, the run is **not** deleted — so the argument that retires the blank
@@ -72,7 +72,11 @@ Each stays hugged, and each isolates one way the blank genuinely carries nothing
 - `unformatted_ours_hugged.svelte` — every case authored hugged to its head and close. tsv reaches
   `input.svelte` in one pass; prettier reaches `prettier_variant_hugged.svelte`. This file carries
   the fixture's whole claim (see the second ⚠️ above).
-- `prettier_variant_hugged.svelte` — prettier's stable form of that authoring.
+- `prettier_variant_hugged.svelte` — prettier's stable form of that authoring; the
+  `<svelte:head>` around the `<title>` cases lays out block-style there, as in `input.svelte`.
+- `unformatted_ours_dangle.svelte` — the dangled authoring: the same half-welded bodies with the
+  `<svelte:head>` delimiters dangled (`<svelte:head⏎\t>…</svelte:head⏎>`); tsv normalizes it to
+  `input.svelte`.
 
 ## Related
 

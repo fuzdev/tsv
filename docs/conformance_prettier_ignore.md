@@ -32,7 +32,6 @@ For a whole-construct freeze the `prettier-ignore` family matches prettier (both
 - a frozen nested `<script>` / `<style>` glued to content on both sides, kept glued on both sides, where prettier never converges — ◆content_preservation — [nested_script_style_glued](../tests/fixtures/svelte/syntax/prettier_ignore/nested_script_style_glued_prettier_divergence/)
 - the boundary **after** a frozen nested `<script>` / `<style>` glued to the content before it, a line break: before text, where prettier never converges — ◆content_preservation — [nested_script_style_glued_before](../tests/fixtures/svelte/syntax/prettier_ignore/nested_script_style_glued_before_prettier_divergence/); before an inline element, a component or an expression tag, where prettier breaks the frozen body open and keeps a space before an inline element as a second stable form, converged on the break — ◆content_preservation ◆stable_quirk — [nested_script_style_glued_before_tag_follower](../tests/fixtures/svelte/syntax/prettier_ignore/nested_script_style_glued_before_tag_follower_prettier_divergence/)
 - a directive followed by **text** inside an element body in `<pre>` freezes that text, where prettier reaches past it to the next non-text node — ◆design_choice — [pre_text_follower](../tests/fixtures/svelte/syntax/prettier_ignore/pre_text_follower_prettier_divergence/)
-- a frozen node whose bytes span lines, inside an inline element or a component: the element lays out block-style, where prettier also keeps a dangled form for a glued authoring — ◆stable_quirk ◆design_choice — [multiline_inline_parent_long](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_inline_parent_long_prettier_divergence/)
 - a frozen node whose bytes span lines, inside a block body: the block lays out block-style, where prettier keeps a glued body hugged — ◆stable_quirk ◆design_choice — [multiline_block_body](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_block_body_prettier_divergence/)
 - a frozen node whose bytes span lines, inside a block element: the line after the frozen bytes holds the print width, where prettier keeps a word past it after a space or an indented last frozen line — ◆print_width — [multiline_block_parent_long](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_block_parent_long_prettier_divergence/)
 - `format-ignore` over a node whose bytes span lines — ◆design_choice — [multiline](../tests/fixtures/svelte/syntax/format_ignore/multiline_prettier_divergence/)
@@ -188,11 +187,12 @@ its third bound) — and in a block body (`{#if}` / `{:else}` / `{#each}` / `{#s
 / an `{#await}` phase), it is the block-style layout tsv gives any content that renders multiline
 ([conformance_prettier_svelte.md §Svelte: Inline content block-style](./conformance_prettier_svelte.md#svelte-inline-content-block-style),
 whose scope reaches block bodies): the content moves to its own indented line however the author
-wrote the content boundary, which the compiler trims. Prettier keeps that form too, but holds a
-second one for a glued authoring — it dangles an inline element's delimiters around the content,
-and keeps a block body hugged — where tsv converges the two
-([multiline_inline_parent_long](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_inline_parent_long_prettier_divergence/),
-[multiline_block_body](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_block_body_prettier_divergence/))
+wrote the content boundary, which the compiler trims. Inside an inline element or a component
+prettier converges every authoring on that form too
+([multiline_inline_parent_long](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_inline_parent_long/));
+in a block body it holds a second one for a glued authoring — it keeps the body hugged — where
+tsv converges the two
+([multiline_block_body](../tests/fixtures/svelte/syntax/prettier_ignore/multiline_block_body_prettier_divergence/))
 — ◆stable_quirk ◆design_choice. The layout is read from the frozen bytes, not from whether the
 author broke the content boundary: a glued authoring laid out hugged would wrap the text after the
 frozen node against the closing delimiter, and the next pass would read those lines as authored
