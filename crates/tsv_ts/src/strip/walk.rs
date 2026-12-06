@@ -554,10 +554,8 @@ impl<'s, 'b> Walk<'s, 'b> {
     fn blank_whole(&mut self, span: Span, semicolon: bool) {
         if semicolon {
             self.open = Tail::Closed;
-            self.blank_marked(span.start, span.end, Mark::Semicolon);
-        } else {
-            self.blank_marked(span.start, span.end, Mark::Plain);
         }
+        self.blank_marked(span.start, span.end, semicolon_mark(semicolon));
     }
 
     /// Blank a statement or class member whole, with a leading `;` where JS before it could
@@ -1825,11 +1823,19 @@ impl<'s, 'b> Walk<'s, 'b> {
             property.is_static.then_some(b"static".as_slice()),
             property.accessor.then_some(b"accessor".as_slice()),
         ];
+        let removed = [
+            property.accessibility.map(|a| a.as_str().as_bytes()),
+            property.readonly.then_some(b"readonly".as_slice()),
+            property.r#override.then_some(b"override".as_slice()),
+        ];
         // a computed key's `[` would index a field initializer before it once a modifier ahead
         // of it blanks, and a key named `in` or `instanceof` would continue one as the
         // operator (`a = x⏎private in⏎y` reads `x in y`): ts-blank-space writes the `;` for
-        // either whatever precedes the field
-        let operator_key = self.is_named(key, property.computed, &["in", "instanceof"]);
+        // either whatever precedes the field. Only a modifier that blanks reads it, so the
+        // key's name is asked only then.
+        let semicolon = property.computed
+            || (removed.iter().any(Option::is_some)
+                && self.is_named(key, property.computed, &["in", "instanceof"]));
         self.member_modifiers(MemberModifiers {
             from: decorators_end(
                 self.view.opt_decorators(property.decorators),
@@ -1837,12 +1843,8 @@ impl<'s, 'b> Walk<'s, 'b> {
             ),
             to: key.span.start,
             decorated: property.decorators.is_some(),
-            semicolon: property.computed || operator_key,
-            removed: [
-                property.accessibility.map(|a| a.as_str().as_bytes()),
-                property.readonly.then_some(b"readonly".as_slice()),
-                property.r#override.then_some(b"override".as_slice()),
-            ],
+            semicolon,
+            removed,
             kept,
         });
         // ts-blank-space visits the key, so a class in the initializer reads its last byte

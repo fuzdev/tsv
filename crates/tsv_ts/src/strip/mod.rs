@@ -39,8 +39,8 @@
 //!   first member, and not after an empty member's `;`;
 //! - a `;` starting an overload signature statement after a statement left open — one with
 //!   no `;` — where the line after it would continue that statement: it opens with `(`, `[`,
-//!   a template, `+` / `-` (not `++` / `--`), `/` or `*`, and only with an operator after a
-//!   postfix `++` / `--`. ts-blank-space misses these;
+//!   a template, a generic arrow's `<`, `+` / `-` (not `++` / `--`) or `/`, and only with an
+//!   operator after a postfix `++` / `--`. ts-blank-space misses these;
 //! - a `;` in place of a statement-final `as` / `satisfies` (`let x = y as T⏎(z)`);
 //! - a `;` in place of a blanked first modifier before a field's computed key or key named
 //!   `in` / `instanceof` (`a = x⏎private in`, which would read `x in …`), and, after JS that

@@ -112,7 +112,7 @@ const ALLOWED_NONDIVERGENCE_READMES: &[&str] = &[
     // (the format path folds it, so such a document is not a fixed point).
     "svelte/syntax/whitespace/line_terminators_acorn_regions",
     "svelte/syntax/whitespace/line_terminators_comment_dedent",
-    // A tsc / acorn-typescript reading split both formatters now repair alike: which bare
+    // A tsc / acorn-typescript reading split both formatters repair alike: which bare
     // spellings reach the fixture (a template cell) and which a sibling Rust test pins
     // instead (`tests/instantiation_follow_parens.rs`,
     // `tests/instantiation_line_break_unary_follow.rs`).

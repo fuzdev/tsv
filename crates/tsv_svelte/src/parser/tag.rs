@@ -135,8 +135,8 @@ impl<'a> SvelteParser<'a> {
     /// to an expression when it reads an `ExpressionStatement` — so its answer is
     /// acorn's: whether the identifier there IS the keyword. That is read with the
     /// lexer's identifier class (`is_id_continue`, plus `\`, which opens a `\u` escape
-    /// continuing the name), never a narrower one: an alphabetic-run read stopped at
-    /// `_`, `$`, a digit or `·` and over-rejected each of those names.
+    /// continuing the name), never a narrower one: an alphabetic-run read would stop at
+    /// `_`, `$`, a digit or `·` and over-reject each of those names.
     pub(crate) fn opens_declaration_tag(&self) -> bool {
         let after_brace = self.current_end();
         let rest = &self.source[after_brace..];

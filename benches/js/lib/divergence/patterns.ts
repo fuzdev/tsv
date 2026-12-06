@@ -2340,16 +2340,13 @@ const inline_content_hug: DivergencePattern = {
 		"tsv keeps an element's content, holding an expression tag, on the opening tag's line where prettier ends a line on a `>` and opens the content below it",
 	languages: ['svelte'],
 	conformance_sections: ['Svelte/HTML'],
-	// No fixture of its own: the layout it was written for (tsv hugging `>{…}` while
-	// prettier dangled the `>`) is gone — both formatters now lay a lone element's
-	// overflowing content out block-style. What it still explains in the corpus is the
-	// other end of the same signature: a short element tsv gives a line of its own with
-	// its content inline (`<td>text <code>{x}</code></td>`), where prettier leaves the
-	// opening tag at the end of the previous line and opens the content below it — the
-	// glued `</td><td` pair in a `<tr>` authored with dangled delimiters. Retiring it
-	// moves such a file from known to unknown, so it stays; the predicate is loose (an
-	// ours line with `>…{` plus a prettier line ending in `>`), which is why it lists no
-	// fixtures and claims only `likely`.
+	// No fixture of its own: both formatters lay a lone element's overflowing content out
+	// block-style. What it explains in the corpus is a short element tsv gives a line of
+	// its own with its content inline (`<td>text <code>{x}</code></td>`), where prettier
+	// leaves the opening tag at the end of the previous line and opens the content below
+	// it — the glued `</td><td` pair in a `<tr>` authored with dangled delimiters. The
+	// predicate is loose (an ours line with `>…{` plus a prettier line ending in `>`),
+	// which is why it lists no fixtures and claims only `likely`.
 	fixtures: [],
 	detect(ctx) {
 		if (ctx.language !== 'svelte') return null;
@@ -3331,7 +3328,7 @@ const inline_element_travel: DivergencePattern = {
 				const m = trailing_open_tag.exec(line);
 				if (!m) return false;
 				const name = m[1];
-				if (new RegExp(`^(?:${VOID_ELEMENTS})$`, 'i').test(name)) return false;
+				if (VOID_ELEMENT_NAME.test(name)) return false;
 				const head = unit_head_before_open(line, m.index);
 				if (head === null) return false;
 				// A self-closing tag whose attributes broke closes on a `/>` line instead.
@@ -3374,6 +3371,8 @@ const inline_element_travel: DivergencePattern = {
  */
 const VOID_ELEMENTS =
 	'area|base|br|col|command|embed|hr|img|input|keygen|link|meta|param|source|track|wbr';
+/** A whole tag name that is one of `VOID_ELEMENTS`, case-insensitively. */
+const VOID_ELEMENT_NAME = new RegExp(`^(?:${VOID_ELEMENTS})$`, 'i');
 /**
  * After a non-void, non-self-closed element/component open tag — content start. The tag
  * body tolerates `>` inside quoted attribute values (`title="a > b"`) and inside braced
