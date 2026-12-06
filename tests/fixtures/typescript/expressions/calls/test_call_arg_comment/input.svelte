@@ -59,6 +59,19 @@
 		}
 	);
 
+	// an expression body breaks below the `=>` as any call's last argument does, the call's `)`
+	// glued to it: prettier drops that `)` to its own line only for an arrow carrying no comment
+	it('does something long enough to overflow the print width when it is', () /* c */ =>
+		a(bbbbbbbbbbbbbbbbbb));
+
+	// a comment in an empty parameter list is the arrow's own too
+	it(
+		'does something long enough to overflow the print width when it is combined with the rest of it',
+		(/* c */) => {
+			a();
+		}
+	);
+
 	// a comment inside the parameter list is a parameter's, so the test call stays flat past the
 	// width
 	it('does something long enough to overflow the print width when it is combined', (done /* c */) => {

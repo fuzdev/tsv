@@ -12,13 +12,13 @@ use super::arg_predicates::{
     is_array_or_object_unwrapped, is_ternary_arrow_body,
 };
 use super::arg_wrapping::{
-    ArgOpener, AssumedParamHug, arrow_body_expands_internally, arrow_hug_refused_by_comments,
-    build_args_split_last, build_arrow_gap_break_multi_arg_doc, build_block_chain_printed,
-    build_break_body_ladder, build_expand_last_obj_array_doc, build_expanded_last_argument_doc,
-    build_hugged_arrow_sig_doc, build_joined_argument_doc, could_expand_arrow_chain,
-    last_arg_arrow_gap_break, last_two_args_same_type, prebuild_block_chain_body,
-    prebuild_expand_last_break_body, prebuild_expand_last_obj_array_body,
-    prepend_arrow_body_comments,
+    ArgOpener, AssumedParamHug, BrokenBodyClose, arrow_body_expands_internally,
+    arrow_hug_refused_by_comments, build_args_split_last, build_arrow_gap_break_multi_arg_doc,
+    build_block_chain_printed, build_break_body_ladder, build_expand_last_obj_array_doc,
+    build_expanded_last_argument_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
+    could_expand_arrow_chain, last_arg_arrow_gap_break, last_two_args_same_type,
+    prebuild_block_chain_body, prebuild_expand_last_break_body,
+    prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
 };
 use crate::ast;
 use crate::printer::Printer;
@@ -323,6 +323,7 @@ pub(super) fn try_expand_last_arg(
                 sig_doc,
                 body_doc,
                 arrow_body_breaks_after_space(printer, arrow, printer.view.expr(*body_expr)),
+                BrokenBodyClose::of(printer, arrow),
                 last_arg_doc,
                 all_args_broken,
             ));

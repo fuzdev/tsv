@@ -160,13 +160,13 @@ pub(super) fn test_call_flat_layout_applies(
 /// arguments has a comment attached (`args.some((node) => hasComment(node))`), so such a call
 /// lays out like any other — its arguments expand, and an author's blank line between them
 /// is kept (`anyArgEmptyLine`). A comment attaches to an argument from the argument's gaps:
-/// the `(`→first-argument gap, an inter-argument gap, and the last-argument→`)` gap. One
-/// comment INSIDE an argument attaches to it as well: a comment directly before an arrow
-/// callback's `=>` (`async () /* c */ => {…}`), which prettier's
-/// `handleCommentAfterArrowParams` makes the arrow's own dangling comment
-/// ([`comment_dangles_before_arrow`]). Every other comment inside an argument — its
-/// parameter list, between `=>` and the body, the callback's block — attaches to a node
-/// inside it and leaves the layout alone.
+/// the `(`→first-argument gap, an inter-argument gap, and the last-argument→`)` gap. Two
+/// comments INSIDE an arrow callback attach to it as well, as the arrow's own dangling
+/// comments ([`Printer::arrow_holds_dangling_comment`]): one directly before its `=>`
+/// (`async () /* c */ => {…}`, `<T,>() /* c */ => {…}`) and one in an empty parameter list
+/// (`(/* c */) => {…}`). Every other comment inside an argument — a parameter's, one
+/// between `=>` and the body, the callback's block — attaches to a node inside it and
+/// leaves the layout alone.
 ///
 /// **On-page axis**: a glued block comment the argument owns is attached to it all the same,
 /// so it counts. See docs/comments.md for the axes.
@@ -190,28 +190,16 @@ pub(super) fn test_call_args_comment_free(
         || printer.has_comments_on_page_between(printer.view.expr(*last).span().end, span.end)
         || arguments
             .iter()
-            .any(|&argument| comment_dangles_before_arrow(printer, printer.view.expr(argument))))
+            .any(|&argument| arrow_holds_dangling_comment(printer, printer.view.expr(argument))))
 }
 
-/// Whether `expr` is an arrow function with a comment between its signature — its
-/// parameter list, or its return type — and its `=>` (`(a) /* c */ => {…}`): the comment
-/// prettier attaches to the arrow itself, a dangling comment, which `hasComment` counts.
-///
-/// An arrow with type parameters and no parameters is the exception
-/// (`<T,>() /* c */ => {…}`): prettier attaches that comment to another node, so the call
-/// stays a test call there, a return type or not.
-fn comment_dangles_before_arrow(printer: &Printer<'_>, expr: &ast::Expression) -> bool {
+/// Whether `expr` is an arrow function holding a dangling comment
+/// ([`Printer::arrow_holds_dangling_comment`]).
+fn arrow_holds_dangling_comment(printer: &Printer<'_>, expr: &ast::Expression) -> bool {
     let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &expr.kind else {
         return false;
     };
-    let arrow = printer.view.arrow_fn(arrow);
-    if arrow.type_parameters.is_some() && printer.view.exprs(arrow.params).is_empty() {
-        return false;
-    }
-    printer.has_comments_on_page_between(
-        printer.arrow_signature_end(arrow, expr.span()),
-        arrow.arrow_token,
-    )
+    printer.arrow_holds_dangling_comment(printer.view.arrow_fn(arrow))
 }
 
 /// Check if a call expression is a test function call that should stay on one line

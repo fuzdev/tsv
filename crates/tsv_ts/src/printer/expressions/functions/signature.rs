@@ -353,7 +353,7 @@ impl<'a> Printer<'a> {
 
     /// Where an arrow's **signature** ends — after its return type when it has one,
     /// otherwise after its parameter list. The start of the gap before `=>`.
-    pub(in crate::printer) fn arrow_signature_end(
+    pub(super) fn arrow_signature_end(
         &self,
         arrow: &ast::ArrowFunctionExpression,
         span: Span,
@@ -369,6 +369,38 @@ impl<'a> Printer<'a> {
                 .params_start
                 .map_or(span.start, |_| arrow.body.span(self.view).start)
         })
+    }
+
+    /// Whether `arrow` holds a comment prettier attaches to the arrow node itself, as a
+    /// dangling comment: one inside an empty parameter list (`(/* c */) => …`,
+    /// `handleCommentInEmptyParens`), or one between the signature — the parameter list, or
+    /// the return type — and the `=>` (`(a) /* c */ => …`, `handleCommentAfterArrowParams`),
+    /// type parameters or not.
+    ///
+    /// Prettier's `hasComment(arrow)` reads exactly these: the arrow's leading and trailing
+    /// comments are its argument's, which the call layouts that ask this refuse first. Two
+    /// readers: a test call carrying one is no test call (`isTestCall`), and an
+    /// `expandLastArg` arrow carrying one prints no softline before the call's `)`
+    /// (`printArrowFunctionBody`'s `trailingSpace`).
+    ///
+    /// **On-page axis**: an owned block comment there is the arrow's all the same.
+    pub(in crate::printer) fn arrow_holds_dangling_comment(
+        &self,
+        arrow: &ast::ArrowFunctionExpression,
+    ) -> bool {
+        let params_end = self.arrow_params_end(arrow);
+        if arrow.params.is_empty()
+            && let (Some(open), Some(close)) = (arrow.params_start, params_end)
+            && self.has_comments_on_page_between(open, close)
+        {
+            return true;
+        }
+        arrow
+            .return_type
+            .as_ref()
+            .map(|rt| rt.span.end)
+            .or(params_end)
+            .is_some_and(|end| self.has_comments_on_page_between(end, arrow.arrow_token))
     }
 
     /// Whether a comment after an arrow's last parameter forces its parameter list

@@ -2793,6 +2793,8 @@ pub(super) fn last_two_args_same_type(view: AstView<'_>, args: &[ast::ExprId]) -
 /// (`printArrowFunctionBody`'s `shouldAddParensIfNotBreak` arm), so a `…, (a) =>` line of
 /// exactly the print width does not fit there. Every other body breaks with no space
 /// (`indent([line, body])`).
+///
+/// `close` is where the call's `)` goes ([`BrokenBodyClose`]).
 #[inline]
 fn build_break_body_state(
     d: &DocArena,
@@ -2801,6 +2803,7 @@ fn build_break_body_state(
     sig_doc: DocId,
     body_doc: DocId,
     conditional_body: bool,
+    close: BrokenBodyClose,
 ) -> DocId {
     d.concat(&[
         opener.open,
@@ -2808,9 +2811,42 @@ fn build_break_body_state(
         sig_doc,
         d.text(arrow_before_broken_body(conditional_body)),
         d.indent_hardline(body_doc),
-        d.hardline(),
-        d.text(")"),
+        close.doc(d),
     ])
+}
+
+/// Where the call's `)` goes when its last argument, an arrow, breaks its body below the
+/// `=>`: on a line of its own, or glued to the body's last line.
+///
+/// Prettier's `printArrowFunctionBody` ends an `expandLastArg` arrow's broken body with a
+/// `softline` that drops the `)` to its own line — only when the arrow carries no comment
+/// (`!hasComment(node)`). The comments it can carry there are its dangling ones
+/// ([`Printer::arrow_holds_dangling_comment`]), so `fn(a, () /* c */ =>⏎\tb());` keeps the
+/// `)` on the body's line.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum BrokenBodyClose {
+    /// `)` on its own line (`⏎)`).
+    OwnLine,
+    /// `)` right after the body (`b())`).
+    Glued,
+}
+
+impl BrokenBodyClose {
+    /// The close for the last argument `arrow`.
+    pub(super) fn of(printer: &Printer<'_>, arrow: &ast::ArrowFunctionExpression) -> Self {
+        if printer.arrow_holds_dangling_comment(arrow) {
+            Self::Glued
+        } else {
+            Self::OwnLine
+        }
+    }
+
+    fn doc(self, d: &DocArena) -> DocId {
+        match self {
+            Self::OwnLine => d.concat(&[d.hardline(), d.text(")")]),
+            Self::Glued => d.text(")"),
+        }
+    }
 }
 
 /// The `=>` an arrow argument prints ahead of a body that breaks onto the next line: with the
@@ -2836,7 +2872,8 @@ const fn arrow_before_broken_body(conditional_body: bool) -> &'static str {
 ///
 /// `sig_doc` is [`build_hugged_arrow_sig_doc`]'s: `None` for a signature that refuses the
 /// hug, which leaves only the all-broken-out state, prettier's `ArgExpansionBailout`.
-/// `conditional_body` is whether the body is a ternary ([`build_break_body_state`]).
+/// `conditional_body` is whether the body is a ternary and `close` where the call's `)` goes
+/// ([`build_break_body_state`]).
 #[expect(
     clippy::too_many_arguments,
     reason = "the ladder's pieces are each the caller's own; a struct would only rename them"
@@ -2848,6 +2885,7 @@ pub(super) fn build_break_body_ladder(
     sig_doc: Option<DocId>,
     body_doc: DocId,
     conditional_body: bool,
+    close: BrokenBodyClose,
     last_arg_doc: DocId,
     all_args_broken: DocId,
 ) -> DocId {
@@ -2862,14 +2900,29 @@ pub(super) fn build_break_body_ladder(
         // (`group(lastArg, { shouldBreak: true })`), so the comment keeps its line and the
         // body decides its own break below it; the break-body state would force one.
         let state_hug = if d.will_break(body_doc) {
-            build_break_body_state(d, opener, head_parts, sig_doc, body_doc, conditional_body)
+            build_break_body_state(
+                d,
+                opener,
+                head_parts,
+                sig_doc,
+                body_doc,
+                conditional_body,
+                close,
+            )
         } else {
             opener.hug(d, head_parts, last_arg_doc)
         };
         return opener.ladder(d, &[state_hug, state_expand_all]);
     }
-    let state_break_body =
-        build_break_body_state(d, opener, head_parts, sig_doc, body_doc, conditional_body);
+    let state_break_body = build_break_body_state(
+        d,
+        opener,
+        head_parts,
+        sig_doc,
+        body_doc,
+        conditional_body,
+        close,
+    );
     opener.ladder(
         d,
         &[
@@ -2951,9 +3004,13 @@ pub(super) fn build_ternary_arrow_hug_ladder(
         flat_pair && !arrow_body_has_leading_own_line_comment(printer, arrow, body_expr),
     );
     let arrow_broken = d.concat(&[sig_doc, d.text(arrow_before), d.indent_hardline(body_below)]);
-    // Break: the first hardline breaks after `=>`, the second drops `)` to its own line.
-    // No trailing comma (trailingComma: 'none').
-    let state_break = d.concat(&[prefix, arrow_broken, d.hardline(), d.text(")")]);
+    // Break: the hardline breaks after `=>`, and `)` drops to its own line unless the arrow
+    // holds a dangling comment ([`BrokenBodyClose`]). No trailing comma (trailingComma: 'none').
+    let state_break = d.concat(&[
+        prefix,
+        arrow_broken,
+        BrokenBodyClose::of(printer, arrow).doc(d),
+    ]);
     if d.will_break(body_doc) {
         // No flat state, but the break state still falls through to the argument on its own
         // line: a `callee((sig) =>` line too wide to hug breaks the argument out, as prettier's
@@ -3013,6 +3070,7 @@ pub(super) fn build_arrow_call_body_states(
         sig_doc,
         body_doc,
         false,
+        BrokenBodyClose::of(printer, arrow),
         arrow_doc,
         arrow_doc,
     )
