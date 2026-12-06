@@ -138,7 +138,7 @@ const make_world = (version = '0.8.1'): World => {
 		out: [],
 		err: [],
 		overrides: new Map(),
-		versions: { node: 'v24.14.1', 'wasm-pack': 'wasm-pack 0.15.0', bun: '1.3.0' },
+		versions: { node: 'v24.14.1', 'wasm-pack': 'wasm-pack 0.15.1', bun: '1.3.0' },
 		missing: new Set(),
 		commits: 0,
 		pushes: 0,

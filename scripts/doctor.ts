@@ -550,7 +550,7 @@ export const run_doctor = async (
 	// same): the published wasm sizes are produced by wasm-pack's bundled wasm-opt,
 	// and `validate_artifacts.ts`'s ±8% bounds are calibrated against this version —
 	// a different wasm-pack can move the bytes into failing bounds at publish time.
-	const WASM_PACK_PIN = '0.15.0';
+	const WASM_PACK_PIN = '0.15.1';
 	const wasm_pack_version = await run_version(programs.wasm_pack);
 	if (wasm_pack_version === null) {
 		warn(

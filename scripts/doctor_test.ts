@@ -202,7 +202,7 @@ const healthy = (): World => ({
 		},
 		bun: { '--version': exited('1.4.4\nrevision 1\n') },
 		cargo: { '--version': exited('cargo 1.94.1 (29ea6fb6a 2026-03-24)\n') },
-		wasm_pack: { '--version': exited('wasm-pack 0.15.0\n') },
+		wasm_pack: { '--version': exited('wasm-pack 0.15.1\n') },
 		npm: { '--version': exited('11.20.0\n') },
 		git: {
 			...Object.fromEntries(
@@ -300,7 +300,7 @@ describe('a provisioned machine', () => {
 			'node v24.14.1 meets engines.node >=24.14 (package.json + crates/tsv_debug/sidecar/package.json)',
 			'bun 1.4.4',
 			'cargo 1.94.1 (29ea6fb6a 2026-03-24)',
-			'wasm-pack 0.15.0 (matches pin)',
+			'wasm-pack 0.15.1 (matches pin)',
 			'npm 11.20.0',
 			'canonical pins OK — all agree'
 		]);
@@ -623,7 +623,7 @@ const CASES: Case[] = [
 		name: 'wasm-pack at another version',
 		change: (w) => void (w.programs.wasm_pack = version('wasm-pack 0.14.0\n')),
 		mark: '⚠',
-		line: 'wasm-pack 0.14.0 — differs from the pinned 0.15.0 (check.yml + the validate_artifacts.ts size-bound calibration); sizes may drift into failing bounds at publish',
+		line: 'wasm-pack 0.14.0 — differs from the pinned 0.15.1 (check.yml + the validate_artifacts.ts size-bound calibration); sizes may drift into failing bounds at publish',
 		code: 0
 	},
 	{
