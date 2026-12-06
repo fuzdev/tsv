@@ -1,7 +1,7 @@
 # inline_glued_before_long_prettier_divergence
 
 Two glued-before shapes where tsv does **not** dangle the closing `>` — the cases the
-sibling-`>` dangle-onto-text (`inline_glued_both_dangle_long`) deliberately excludes. That
+sibling-`>` dangle-onto-text (`inline_glued_both_dangle_long_prettier_divergence`) deliberately excludes. That
 dangle fires only while the dangle line (`prefix<span>content</span`) fits ≤100 and there is
 no trailing whitespace to wrap at; outside those bounds tsv resolves the over-width line with
 block-style or a trailing-space wrap. Prettier takes the same block-style form; the remaining

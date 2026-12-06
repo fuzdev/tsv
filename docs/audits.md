@@ -3055,7 +3055,7 @@ Svelte's own `parse`.
 **The normalizations.** The two models differ by construction, and each difference is named,
 reviewed and counted in the run's report (the script's module doc states each): oxc's specifier
 span includes the quotes; its dynamic record carries no value (read off oxc's own
-`ImportExpression`) and lists an `import()` inside a parenthesized assignment twice; its
+`ImportExpression`); its
 type-only, phase and attribute facts live on its tree, not its record (a static clause's presence
 is read off the source, since its tree holds an empty `with {}` as no clause); a local
 `export {a}` of an imported `a` is an indirect export in its record, carrying the import's span —

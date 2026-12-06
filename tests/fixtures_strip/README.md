@@ -58,7 +58,7 @@ oxc-parser in JS mode, semantic errors included, and keep the position contract 
 [Grading tsv](#grading-tsv), or the run fails and that fixture's claim is not written: the
 parse is the check that the output is JS at all. Both tasks run under Node and need
 `npm run bench:install`; ts-blank-space is pinned in `benches/js/package.json`, Node is
-whatever is installed, and the run prints both versions.
+whatever is installed, and the run prints both versions; the declared `node` divergences are graded under Node 24 (`engines.node`), and Node 26 already refuses one of them (`refuse/assertion_grouping_precedence`).
 
 **A U+2028 or U+2029 inside a string literal can't be fixtured.** The fold to LF turns it
 into a line break inside the string, which TypeScript does not parse, so the derivation has

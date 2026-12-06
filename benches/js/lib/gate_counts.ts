@@ -456,9 +456,9 @@ export const TS_REPO_REJECTS_PIN = 519;
 /**
  * bench:harvest:prettier-jsx — exact count of the conformance view's Prettier `.js`
  * fixtures that Prettier's own babel parser reads as JSX (`ast_has_jsx`), the
- * out-of-scope set the view drops. Measured 2026-11-01: ../prettier at 1dcd0b05d,
- * oracle prettier@3.9.10, 39 of the 795 JS-suite files the validity filter keeps (the
- * count held across the oracle move to that version).
+ * out-of-scope set the view drops. Measured 2026-12-05: ../prettier at 1dcd0b05d,
+ * oracle prettier@3.10.2, 39 of the 795 JS-suite files the validity filter keeps (the
+ * count held across the oracle move to 3.10.2).
  * Fewer = the oracle stopped seeing JSX (a broken import, or babel's JSX plugin off);
  * more = it started reading plain JS as JSX — either way the cache would move a
  * number every parser shares. Re-derived by `bench:pins:suites` (see there).

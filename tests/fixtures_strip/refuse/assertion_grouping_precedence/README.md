@@ -4,4 +4,4 @@ An assertion whose blanking would regroup the expression: TypeScript reads `(b +
 
 ## Divergence
 
-Node blanks the assertion and emits `b + c / d`, a different program. tsv follows ts-blank-space, which refuses it.
+Node 24 blanks the assertion and emits `b + c / d`, a different program (Node 26 refuses it, as ts-blank-space does). tsv follows ts-blank-space, which refuses it.
