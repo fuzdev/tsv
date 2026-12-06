@@ -1,0 +1,1539 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1289,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 1213,
+				"end": 1215,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1215,
+				"end": 1266,
+				"data": " A template expression takes the same rule. "
+			},
+			{
+				"type": "Text",
+				"start": 1266,
+				"end": 1267,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 1267,
+				"end": 1288,
+				"expression": {
+					"type": "CallExpression",
+					"start": 1268,
+					"end": 1287,
+					"callee": {
+						"type": "Identifier",
+						"start": 1268,
+						"end": 1270,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "BinaryExpression",
+							"start": 1271,
+							"end": 1276,
+							"left": {
+								"type": "Identifier",
+								"start": 1271,
+								"end": 1272,
+								"name": "a"
+							},
+							"operator": "<",
+							"right": {
+								"type": "Identifier",
+								"start": 1275,
+								"end": 1276,
+								"name": "b"
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 1278,
+							"end": 1286,
+							"left": {
+								"type": "Identifier",
+								"start": 1278,
+								"end": 1279,
+								"name": "c"
+							},
+							"operator": ">",
+							"right": {
+								"type": "TSInstantiationExpression",
+								"start": 1282,
+								"end": 1286,
+								"expression": {
+									"type": "Identifier",
+									"start": 1282,
+									"end": 1283,
+									"name": "f"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 1283,
+									"end": 1286,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 1284,
+											"end": 1285,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1284,
+												"end": 1285,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"optional": false
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comma is a type-argument separator, so a `>` in a later sibling closes the region an",
+			"start": 20,
+			"end": 109
+		},
+		{
+			"type": "Line",
+			"value": " earlier sibling's `<` opened, and a `(` past that `>` commits the list on any line. The",
+			"start": 111,
+			"end": 201
+		},
+		{
+			"type": "Line",
+			"value": " clarity pair both formatters put around an instantiation operand is that `(` here:",
+			"start": 203,
+			"end": 288
+		},
+		{
+			"type": "Line",
+			"value": " `fn(a < b, c > (f<T>))` is the generic call `a<b, c>(f<T>)`. So the operand prints bare.",
+			"start": 290,
+			"end": 381
+		},
+		{
+			"type": "Line",
+			"value": " The instantiation may stand under a prefix operator or an `await`.",
+			"start": 466,
+			"end": 535
+		},
+		{
+			"type": "Line",
+			"value": " The token past the comparison decides the comparison's own pair: a follower that does not",
+			"start": 618,
+			"end": 710
+		},
+		{
+			"type": "Line",
+			"value": " join the instantiation's `>` leaves it bare, one that does keeps it.",
+			"start": 712,
+			"end": 783
+		},
+		{
+			"type": "Line",
+			"value": " The rule is keyed on which regions are open, so it reaches a comparison no list can be",
+			"start": 962,
+			"end": 1051
+		},
+		{
+			"type": "Line",
+			"value": " read from as well.",
+			"start": 1053,
+			"end": 1074
+		},
+		{
+			"type": "Line",
+			"value": " A `>` no region reaches keeps the pair.",
+			"start": 1108,
+			"end": 1150
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1213,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1204,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 383,
+					"end": 403,
+					"expression": {
+						"type": "CallExpression",
+						"start": 383,
+						"end": 402,
+						"callee": {
+							"type": "Identifier",
+							"start": 383,
+							"end": 385,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 386,
+								"end": 391,
+								"left": {
+									"type": "Identifier",
+									"start": 386,
+									"end": 387,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 390,
+									"end": 391,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 393,
+								"end": 401,
+								"left": {
+									"type": "Identifier",
+									"start": 393,
+									"end": 394,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "TSInstantiationExpression",
+									"start": 397,
+									"end": 401,
+									"expression": {
+										"type": "Identifier",
+										"start": 397,
+										"end": 398,
+										"name": "f"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 398,
+										"end": 401,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 399,
+												"end": 400,
+												"typeName": {
+													"type": "Identifier",
+													"start": 399,
+													"end": 400,
+													"name": "T"
+												}
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comma is a type-argument separator, so a `>` in a later sibling closes the region an",
+							"start": 20,
+							"end": 109
+						},
+						{
+							"type": "Line",
+							"value": " earlier sibling's `<` opened, and a `(` past that `>` commits the list on any line. The",
+							"start": 111,
+							"end": 201
+						},
+						{
+							"type": "Line",
+							"value": " clarity pair both formatters put around an instantiation operand is that `(` here:",
+							"start": 203,
+							"end": 288
+						},
+						{
+							"type": "Line",
+							"value": " `fn(a < b, c > (f<T>))` is the generic call `a<b, c>(f<T>)`. So the operand prints bare.",
+							"start": 290,
+							"end": 381
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 405,
+					"end": 429,
+					"expression": {
+						"type": "NewExpression",
+						"start": 405,
+						"end": 428,
+						"callee": {
+							"type": "Identifier",
+							"start": 409,
+							"end": 411,
+							"name": "Fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 412,
+								"end": 417,
+								"left": {
+									"type": "Identifier",
+									"start": 412,
+									"end": 413,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 416,
+									"end": 417,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 419,
+								"end": 427,
+								"left": {
+									"type": "Identifier",
+									"start": 419,
+									"end": 420,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "TSInstantiationExpression",
+									"start": 423,
+									"end": 427,
+									"expression": {
+										"type": "Identifier",
+										"start": 423,
+										"end": 424,
+										"name": "f"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 424,
+										"end": 427,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 425,
+												"end": 426,
+												"typeName": {
+													"type": "Identifier",
+													"start": 425,
+													"end": 426,
+													"name": "T"
+												}
+											}
+										]
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 431,
+					"end": 463,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 437,
+							"end": 462,
+							"id": {
+								"type": "Identifier",
+								"start": 437,
+								"end": 439,
+								"name": "a1"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 442,
+								"end": 462,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 443,
+										"end": 448,
+										"left": {
+											"type": "Identifier",
+											"start": 443,
+											"end": 444,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 447,
+											"end": 448,
+											"name": "b"
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 450,
+										"end": 458,
+										"left": {
+											"type": "Identifier",
+											"start": 450,
+											"end": 451,
+											"name": "c"
+										},
+										"operator": ">",
+										"right": {
+											"type": "TSInstantiationExpression",
+											"start": 454,
+											"end": 458,
+											"expression": {
+												"type": "Identifier",
+												"start": 454,
+												"end": 455,
+												"name": "f"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 455,
+												"end": 458,
+												"params": [
+													{
+														"type": "TSTypeReference",
+														"start": 456,
+														"end": 457,
+														"typeName": {
+															"type": "Identifier",
+															"start": 456,
+															"end": 457,
+															"name": "T"
+														}
+													}
+												]
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 460,
+										"end": 461,
+										"name": "d"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 537,
+					"end": 558,
+					"expression": {
+						"type": "CallExpression",
+						"start": 537,
+						"end": 557,
+						"callee": {
+							"type": "Identifier",
+							"start": 537,
+							"end": 539,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 540,
+								"end": 545,
+								"left": {
+									"type": "Identifier",
+									"start": 540,
+									"end": 541,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 544,
+									"end": 545,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 547,
+								"end": 556,
+								"left": {
+									"type": "Identifier",
+									"start": 547,
+									"end": 548,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "UnaryExpression",
+									"start": 551,
+									"end": 556,
+									"operator": "!",
+									"prefix": true,
+									"argument": {
+										"type": "TSInstantiationExpression",
+										"start": 552,
+										"end": 556,
+										"expression": {
+											"type": "Identifier",
+											"start": 552,
+											"end": 553,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 553,
+											"end": 556,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 554,
+													"end": 555,
+													"typeName": {
+														"type": "Identifier",
+														"start": 554,
+														"end": 555,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The instantiation may stand under a prefix operator or an `await`.",
+							"start": 466,
+							"end": 535
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 560,
+					"end": 587,
+					"expression": {
+						"type": "CallExpression",
+						"start": 560,
+						"end": 586,
+						"callee": {
+							"type": "Identifier",
+							"start": 560,
+							"end": 562,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 563,
+								"end": 568,
+								"left": {
+									"type": "Identifier",
+									"start": 563,
+									"end": 564,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 567,
+									"end": 568,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 570,
+								"end": 585,
+								"left": {
+									"type": "Identifier",
+									"start": 570,
+									"end": 571,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "UnaryExpression",
+									"start": 574,
+									"end": 585,
+									"operator": "typeof",
+									"prefix": true,
+									"argument": {
+										"type": "TSInstantiationExpression",
+										"start": 581,
+										"end": 585,
+										"expression": {
+											"type": "Identifier",
+											"start": 581,
+											"end": 582,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 582,
+											"end": 585,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 583,
+													"end": 584,
+													"typeName": {
+														"type": "Identifier",
+														"start": 583,
+														"end": 584,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 589,
+					"end": 615,
+					"expression": {
+						"type": "CallExpression",
+						"start": 589,
+						"end": 614,
+						"callee": {
+							"type": "Identifier",
+							"start": 589,
+							"end": 591,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 592,
+								"end": 597,
+								"left": {
+									"type": "Identifier",
+									"start": 592,
+									"end": 593,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 596,
+									"end": 597,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 599,
+								"end": 613,
+								"left": {
+									"type": "Identifier",
+									"start": 599,
+									"end": 600,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "AwaitExpression",
+									"start": 603,
+									"end": 613,
+									"argument": {
+										"type": "TSInstantiationExpression",
+										"start": 609,
+										"end": 613,
+										"expression": {
+											"type": "Identifier",
+											"start": 609,
+											"end": 610,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 610,
+											"end": 613,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 611,
+													"end": 612,
+													"typeName": {
+														"type": "Identifier",
+														"start": 611,
+														"end": 612,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 785,
+					"end": 810,
+					"expression": {
+						"type": "CallExpression",
+						"start": 785,
+						"end": 809,
+						"callee": {
+							"type": "Identifier",
+							"start": 785,
+							"end": 787,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 788,
+								"end": 793,
+								"left": {
+									"type": "Identifier",
+									"start": 788,
+									"end": 789,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 792,
+									"end": 793,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 795,
+								"end": 808,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 795,
+									"end": 803,
+									"left": {
+										"type": "Identifier",
+										"start": 795,
+										"end": 796,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 799,
+										"end": 803,
+										"expression": {
+											"type": "Identifier",
+											"start": 799,
+											"end": 800,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 800,
+											"end": 803,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 801,
+													"end": 802,
+													"typeName": {
+														"type": "Identifier",
+														"start": 801,
+														"end": 802,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"operator": "==",
+								"right": {
+									"type": "Identifier",
+									"start": 807,
+									"end": 808,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The token past the comparison decides the comparison's own pair: a follower that does not",
+							"start": 618,
+							"end": 710
+						},
+						{
+							"type": "Line",
+							"value": " join the instantiation's `>` leaves it bare, one that does keeps it.",
+							"start": 712,
+							"end": 783
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 812,
+					"end": 837,
+					"expression": {
+						"type": "CallExpression",
+						"start": 812,
+						"end": 836,
+						"callee": {
+							"type": "Identifier",
+							"start": 812,
+							"end": 814,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 815,
+								"end": 820,
+								"left": {
+									"type": "Identifier",
+									"start": 815,
+									"end": 816,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 819,
+									"end": 820,
+									"name": "b"
+								}
+							},
+							{
+								"type": "LogicalExpression",
+								"start": 822,
+								"end": 835,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 822,
+									"end": 830,
+									"left": {
+										"type": "Identifier",
+										"start": 822,
+										"end": 823,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 826,
+										"end": 830,
+										"expression": {
+											"type": "Identifier",
+											"start": 826,
+											"end": 827,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 827,
+											"end": 830,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 828,
+													"end": 829,
+													"typeName": {
+														"type": "Identifier",
+														"start": 828,
+														"end": 829,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 834,
+									"end": 835,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 839,
+					"end": 867,
+					"expression": {
+						"type": "CallExpression",
+						"start": 839,
+						"end": 866,
+						"callee": {
+							"type": "Identifier",
+							"start": 839,
+							"end": 841,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 842,
+								"end": 847,
+								"left": {
+									"type": "Identifier",
+									"start": 842,
+									"end": 843,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 846,
+									"end": 847,
+									"name": "b"
+								}
+							},
+							{
+								"type": "ConditionalExpression",
+								"start": 849,
+								"end": 865,
+								"test": {
+									"type": "BinaryExpression",
+									"start": 849,
+									"end": 857,
+									"left": {
+										"type": "Identifier",
+										"start": 849,
+										"end": 850,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 853,
+										"end": 857,
+										"expression": {
+											"type": "Identifier",
+											"start": 853,
+											"end": 854,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 854,
+											"end": 857,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 855,
+													"end": 856,
+													"typeName": {
+														"type": "Identifier",
+														"start": 855,
+														"end": 856,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 860,
+									"end": 861,
+									"name": "d"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 864,
+									"end": 865,
+									"name": "e"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 869,
+					"end": 896,
+					"expression": {
+						"type": "CallExpression",
+						"start": 869,
+						"end": 895,
+						"callee": {
+							"type": "Identifier",
+							"start": 869,
+							"end": 871,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 872,
+								"end": 877,
+								"left": {
+									"type": "Identifier",
+									"start": 872,
+									"end": 873,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 876,
+									"end": 877,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 879,
+								"end": 894,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 880,
+									"end": 888,
+									"left": {
+										"type": "Identifier",
+										"start": 880,
+										"end": 881,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 884,
+										"end": 888,
+										"expression": {
+											"type": "Identifier",
+											"start": 884,
+											"end": 885,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 885,
+											"end": 888,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 886,
+													"end": 887,
+													"typeName": {
+														"type": "Identifier",
+														"start": 886,
+														"end": 887,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"operator": ">=",
+								"right": {
+									"type": "Identifier",
+									"start": 893,
+									"end": 894,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 898,
+					"end": 924,
+					"expression": {
+						"type": "CallExpression",
+						"start": 898,
+						"end": 923,
+						"callee": {
+							"type": "Identifier",
+							"start": 898,
+							"end": 900,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 901,
+								"end": 906,
+								"left": {
+									"type": "Identifier",
+									"start": 901,
+									"end": 902,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 905,
+									"end": 906,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 908,
+								"end": 922,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 909,
+									"end": 917,
+									"left": {
+										"type": "Identifier",
+										"start": 909,
+										"end": 910,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 913,
+										"end": 917,
+										"expression": {
+											"type": "Identifier",
+											"start": 913,
+											"end": 914,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 914,
+											"end": 917,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 915,
+													"end": 916,
+													"typeName": {
+														"type": "Identifier",
+														"start": 915,
+														"end": 916,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 921,
+									"end": 922,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 926,
+					"end": 959,
+					"expression": {
+						"type": "CallExpression",
+						"start": 926,
+						"end": 958,
+						"callee": {
+							"type": "Identifier",
+							"start": 926,
+							"end": 928,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 929,
+								"end": 934,
+								"left": {
+									"type": "Identifier",
+									"start": 929,
+									"end": 930,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 933,
+									"end": 934,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 936,
+								"end": 957,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 937,
+									"end": 951,
+									"left": {
+										"type": "Identifier",
+										"start": 937,
+										"end": 938,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "AwaitExpression",
+										"start": 941,
+										"end": 951,
+										"argument": {
+											"type": "TSInstantiationExpression",
+											"start": 947,
+											"end": 951,
+											"expression": {
+												"type": "Identifier",
+												"start": 947,
+												"end": 948,
+												"name": "f"
+											},
+											"typeArguments": {
+												"type": "TSTypeParameterInstantiation",
+												"start": 948,
+												"end": 951,
+												"params": [
+													{
+														"type": "TSTypeReference",
+														"start": 949,
+														"end": 950,
+														"typeName": {
+															"type": "Identifier",
+															"start": 949,
+															"end": 950,
+															"name": "T"
+														}
+													}
+												]
+											}
+										}
+									}
+								},
+								"operator": ">=",
+								"right": {
+									"type": "Identifier",
+									"start": 956,
+									"end": 957,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1076,
+					"end": 1105,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1082,
+							"end": 1104,
+							"id": {
+								"type": "Identifier",
+								"start": 1082,
+								"end": 1084,
+								"name": "b1"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 1087,
+								"end": 1104,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 1087,
+									"end": 1092,
+									"left": {
+										"type": "Identifier",
+										"start": 1087,
+										"end": 1088,
+										"name": "a"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 1091,
+										"end": 1092,
+										"name": "b"
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 1096,
+									"end": 1104,
+									"left": {
+										"type": "Identifier",
+										"start": 1096,
+										"end": 1097,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 1100,
+										"end": 1104,
+										"expression": {
+											"type": "Identifier",
+											"start": 1100,
+											"end": 1101,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 1101,
+											"end": 1104,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 1102,
+													"end": 1103,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1102,
+														"end": 1103,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The rule is keyed on which regions are open, so it reaches a comparison no list can be",
+							"start": 962,
+							"end": 1051
+						},
+						{
+							"type": "Line",
+							"value": " read from as well.",
+							"start": 1053,
+							"end": 1074
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1152,
+					"end": 1174,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1158,
+							"end": 1173,
+							"id": {
+								"type": "Identifier",
+								"start": 1158,
+								"end": 1160,
+								"name": "b2"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 1163,
+								"end": 1173,
+								"left": {
+									"type": "Identifier",
+									"start": 1163,
+									"end": 1164,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "TSInstantiationExpression",
+									"start": 1168,
+									"end": 1172,
+									"expression": {
+										"type": "Identifier",
+										"start": 1168,
+										"end": 1169,
+										"name": "f"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 1169,
+										"end": 1172,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 1170,
+												"end": 1171,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1170,
+													"end": 1171,
+													"name": "T"
+												}
+											}
+										]
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `>` no region reaches keeps the pair.",
+							"start": 1108,
+							"end": 1150
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1176,
+					"end": 1203,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1182,
+							"end": 1202,
+							"id": {
+								"type": "Identifier",
+								"start": 1182,
+								"end": 1184,
+								"name": "b3"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 1187,
+								"end": 1202,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 1187,
+									"end": 1197,
+									"left": {
+										"type": "Identifier",
+										"start": 1187,
+										"end": 1188,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "TSInstantiationExpression",
+										"start": 1192,
+										"end": 1196,
+										"expression": {
+											"type": "Identifier",
+											"start": 1192,
+											"end": 1193,
+											"name": "f"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 1193,
+											"end": 1196,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 1194,
+													"end": 1195,
+													"typeName": {
+														"type": "Identifier",
+														"start": 1194,
+														"end": 1195,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								},
+								"operator": ">=",
+								"right": {
+									"type": "Identifier",
+									"start": 1201,
+									"end": 1202,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

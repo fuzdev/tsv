@@ -982,7 +982,8 @@ pub(crate) fn ends_with_instantiation_close(
             let ctx = ParenContext::BinaryRight {
                 parent_op: binary.operator,
             };
-            !needs_parens(view, right, ctx, in_for_init)
+            (!needs_parens(view, right, ctx, in_for_init)
+                || prints_bare_behind_region_close(view, binary, right, in_for_init))
                 && ends_with_instantiation_close(view, right, in_for_init)
         }
         ExpressionKind::UnaryExpression(unary) => {
@@ -2069,24 +2070,31 @@ fn binary_child_pair(
 ///   call stands inside it, or one oracle alone reads a type there), and the author's
 ///   spelling is the one each of them read. Both authorings are therefore fixed points
 ///   where the pair is harmless: `a < b && c > (await d)` and `a < b && c > await d`.
+///   An instantiation operand's pair is the exception, withheld authored or not: it is
+///   the pair that ENDS the comparison, so the token past it — which the walk cannot see
+///   — decides whether the comparison needs a pair of its own, and only the bare spelling
+///   lets the parent ask ([`prints_bare_behind_region_close`]): `(c > (f<T>)) == 1`
+///   prints `c > f<T> == 1`, and `(c > f<T>) >= 1` keeps its pair.
 /// - **a pair the tree owes, or one whose `)` keeps two tokens apart**, ends the walk
 ///   with nothing withheld at all — the operand still opens on a `(`, so leaving out the
 ///   pairs above it would change the output and not what it reads as. The second kind is
-///   a clarity pair in name only: a binary operand that ends on an instantiation's `>` or
-///   on a function or class body's `}` reads differently, or not at all, once the token
-///   past the `)` stands directly behind it (`c > (await f<T>)`,
-///   `(await function () {}) / 2` — [`ends_with_instantiation_close`],
-///   `Printer::mark_dividend_tail`). A called function's pair is not asked: what follows
-///   its `)` is the call's own `(`, `?.`, `<` or template, never an operator.
+///   a clarity pair in name only: a binary operand that ends on a function or class
+///   body's `}` reads differently, or not at all, once the token past the `)` stands
+///   directly behind it (`(await function () {}) / 2` — `Printer::mark_dividend_tail`).
+///   An operand that ends on an instantiation's `>` is not that kind: below the close's
+///   own operand an operator that joins the `>` owes the pair (the walk ends there), and
+///   at the close's own operand the comparison's pair answers for the follower. A called
+///   function's pair is not asked: what follows its `)` is the call's own `(`, `?.`, `<`
+///   or template, never an operator.
+///
+/// Prettier pairs the instantiation operand behind the close all the same
+/// (`fn(a < b, c > (f<T>))`, a generic call), a cataloged ◆prettier_bug.
 ///
 /// It is LAYOUT-BLIND with the rest of the family, and keyed on the same SUPERSET: which
 /// regions are open is the parser's answer, and no model of what each parser's list
 /// grammar takes — so the pair is also withheld where it would have been harmless.
 // TODO: the pairs the PRINTER adds that this walk stops at still print behind such a
-// token and commit the list — the clarity pair around an instantiation that is the close's
-// own right operand (`fn(a < b, c > f<T>)` prints `c > (f<T>)`, whose follower past the
-// comparison the walk cannot see, and a joining one there owes a pair the bare spelling
-// would lose: `(c > f<T>) >= 1`), a function or class dividend's
+// token and commit the list — a function or class dividend's
 // (`fn(a < b, c > function () {} / 2)` prints `c > (function () {}) / 2`), an
 // instantiation's ahead of a token that would re-lex its `>` (`c > g<T>⏎+ 1` prints
 // `c > (g<T>) + 1`), a numeric literal's as a member object (`c > 0..toString()` prints
@@ -2095,7 +2103,11 @@ fn binary_child_pair(
 // no position, the instantiation's bare spelling is a line break, and the literal's is
 // one the number printer does not emit), so the answer there is a pair on the `<` side,
 // synthesized where no authored pair is present. A comma-list owner retains an
-// authored whole-element pair, which does not answer this invented-pair gap.
+// authored whole-element pair, which does not answer this invented-pair gap. The authored
+// twin: a comparison whose right operand keeps an authored clarity pair loses its OWN
+// authored pair under a non-joining parent (`fn(a < b, (c > (await d)) == 1)` prints
+// `c > (await d) == 1`, the call `a<b, c>(await d)` compared), where that pair is the
+// one the region needs.
 pub(in crate::printer) fn clarity_pairs_behind_region_close(
     view: AstView<'_>,
     close: &BinaryExpression,
@@ -2111,31 +2123,20 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
     // operand's — the one whose `)` an operator follows.
     let mut pair = binary_operand_pair(view, node, close.operator, true, in_for_init);
     let mut is_operand = true;
-    // Whether `node` is the close's own right operand, the one node whose follower — the
-    // token past the whole comparison — the walk cannot see. Every node below it on the
-    // spine is a binary's LEFT operand, followed by that binary's operator, and one that
-    // ends on an instantiation's `>` is followed by an operator that does not join it (a
-    // joining one owes the pair), so its clarity pair can be left out.
-    let mut is_close_operand = true;
     loop {
         match pair {
             OperandPair::None => {}
             OperandPair::Owed => return SmallVec::new(),
             OperandPair::Clarity => {
-                if source_holds_pair(node) {
+                if source_holds_pair(node) && !is_instantiation_operand(view, node) {
                     break;
                 }
-                if is_operand
-                    && ((is_close_operand
-                        && ends_with_instantiation_close(view, node, in_for_init))
-                        || ends_on_a_function_or_class_body(view, node, in_for_init))
-                {
+                if is_operand && ends_on_a_function_or_class_body(view, node, in_for_init) {
                     return SmallVec::new();
                 }
                 withheld.push(node.span());
             }
         }
-        is_close_operand = false;
         let Some((child, parenthesized)) = printed_left_spine_step(view, node, in_for_init) else {
             break;
         };
@@ -2159,6 +2160,28 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
         node = child;
     }
     withheld
+}
+
+/// Whether `right`, the right operand of `close`, prints BARE although it takes a clarity
+/// pair there: `close` may close a type-argument region and
+/// [`clarity_pairs_behind_region_close`] withholds the pair, so the comparison ends on
+/// whatever `right` ends on — an instantiation's `>`, which the token past the comparison
+/// may join (`(c > f<T>) >= 1` keeps its pair behind an open `a < b,`).
+///
+/// Exact for the one kind this is asked about — an operand that ends on an
+/// instantiation's `>` takes its clarity pair as an instantiation operand, which the walk
+/// withholds authored or not — so the comparison takes the outer pair a joining follower
+/// owes exactly where the bare spelling would lose it.
+fn prints_bare_behind_region_close(
+    view: AstView<'_>,
+    close: &BinaryExpression,
+    right: &Expression,
+    in_for_init: bool,
+) -> bool {
+    close.may_close_type_arguments
+        && !prints_its_own_paren_pair(right)
+        && binary_operand_pair(view, right, close.operator, true, in_for_init)
+            == OperandPair::Clarity
 }
 
 /// Whether `expr`, a call's callee or a tagged template's tag, is the one kind whose
