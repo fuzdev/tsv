@@ -1,0 +1,365 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 536,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment in the shell of an assignment chain's innermost value stays inside the",
+			"start": 20,
+			"end": 109
+		},
+		{
+			"type": "Line",
+			"value": " pair the position adds around the whole chain, where the same comment written in that",
+			"start": 111,
+			"end": 199
+		},
+		{
+			"type": "Line",
+			"value": " pair stays: that `)` survives, so the comment would have to cross it to reach the `;`",
+			"start": 201,
+			"end": 289
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 312,
+			"end": 319
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 350,
+			"end": 357
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 396,
+			"end": 403
+		},
+		{
+			"type": "Line",
+			"value": " where no pair closes over the chain, the comment follows the `;` as a bare value's does",
+			"start": 411,
+			"end": 501
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 518,
+			"end": 525
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 535,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 526,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 291,
+					"end": 321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 297,
+							"end": 320,
+							"id": {
+								"type": "Identifier",
+								"start": 297,
+								"end": 298,
+								"name": "k"
+							},
+							"init": {
+								"type": "AssignmentExpression",
+								"start": 302,
+								"end": 311,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 302,
+									"end": 303,
+									"name": "y"
+								},
+								"right": {
+									"type": "AssignmentExpression",
+									"start": 306,
+									"end": 311,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 306,
+										"end": 307,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 310,
+										"end": 311,
+										"name": "c"
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 312,
+										"end": 319
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment in the shell of an assignment chain's innermost value stays inside the",
+							"start": 20,
+							"end": 109
+						},
+						{
+							"type": "Line",
+							"value": " pair the position adds around the whole chain, where the same comment written in that",
+							"start": 111,
+							"end": 199
+						},
+						{
+							"type": "Line",
+							"value": " pair stays: that `)` survives, so the comment would have to cross it to reach the `;`",
+							"start": 201,
+							"end": 289
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 323,
+					"end": 359,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 329,
+							"end": 358,
+							"id": {
+								"type": "Identifier",
+								"start": 329,
+								"end": 330,
+								"name": "g"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 333,
+								"end": 358,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "AssignmentExpression",
+									"start": 340,
+									"end": 349,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 340,
+										"end": 341,
+										"name": "y"
+									},
+									"right": {
+										"type": "AssignmentExpression",
+										"start": 344,
+										"end": 349,
+										"operator": "=",
+										"left": {
+											"type": "Identifier",
+											"start": 344,
+											"end": 345,
+											"name": "a"
+										},
+										"right": {
+											"type": "Identifier",
+											"start": 348,
+											"end": 349,
+											"name": "c"
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 350,
+											"end": 357
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 361,
+					"end": 408,
+					"id": {
+						"type": "Identifier",
+						"start": 370,
+						"end": 371,
+						"name": "h"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 374,
+						"end": 408,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 378,
+								"end": 405,
+								"argument": {
+									"type": "AssignmentExpression",
+									"start": 386,
+									"end": 395,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 386,
+										"end": 387,
+										"name": "y"
+									},
+									"right": {
+										"type": "AssignmentExpression",
+										"start": 390,
+										"end": 395,
+										"operator": "=",
+										"left": {
+											"type": "Identifier",
+											"start": 390,
+											"end": 391,
+											"name": "a"
+										},
+										"right": {
+											"type": "Identifier",
+											"start": 394,
+											"end": 395,
+											"name": "c"
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 396,
+											"end": 403
+										}
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 503,
+					"end": 517,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 503,
+						"end": 516,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 503,
+							"end": 504,
+							"name": "x"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 507,
+							"end": 516,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 507,
+								"end": 508,
+								"name": "y"
+							},
+							"right": {
+								"type": "AssignmentExpression",
+								"start": 511,
+								"end": 516,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 511,
+									"end": 512,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 515,
+									"end": 516,
+									"name": "c"
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " where no pair closes over the chain, the comment follows the `;` as a bare value's does",
+							"start": 411,
+							"end": 501
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 518,
+							"end": 525
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

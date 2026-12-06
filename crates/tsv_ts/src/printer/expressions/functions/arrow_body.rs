@@ -911,7 +911,9 @@ impl<'a> Printer<'a> {
         // and a claim the hoist already made is refused by the shared gate, so the two
         // cannot double-print.
         if self.needs_parens(expr, ParenContext::ArrowBody) {
-            prepend(d.parens(self.build_flat_chain_expression_doc(expr)))
+            prepend(d.parens(self.with_position_pair(expr.span().end, || {
+                self.build_flat_chain_expression_doc(expr)
+            })))
         } else {
             prepend(self.build_value_with_outermost_owned_comment(expr, || {
                 self.build_flat_chain_expression_doc(expr)

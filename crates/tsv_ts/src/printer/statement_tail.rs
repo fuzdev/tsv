@@ -697,7 +697,32 @@ impl<'a> Printer<'a> {
     /// of line by the shell's hand-over ([`Self::shell_statement_tail_region`]).
     #[inline]
     pub(in crate::printer) fn statement_tail_may_take(&self, boundary_end: u32) -> bool {
-        self.statement_tail_ends_at(boundary_end) && self.statement_tail_bytes_admit(boundary_end)
+        self.statement_tail_ends_at(boundary_end)
+            && !self.position_pair_closes_at(boundary_end)
+            && self.statement_tail_bytes_admit(boundary_end)
+    }
+
+    /// Run `build`, the doc of a value ending at `value_end` that the position wraps in a
+    /// pair of its own (`const k = (y = a = c)`), with that pair recorded: a stripped shell
+    /// on the value's right spine closing at `value_end` (`y = (a = c /* c */)`) then keeps
+    /// its trailing comments inside the pair ([`Self::position_pair_closes_at`]) — the `)`
+    /// the shell's own deferral erases is not the last one the output prints there.
+    pub(in crate::printer) fn with_position_pair<T>(
+        &self,
+        value_end: u32,
+        build: impl FnOnce() -> T,
+    ) -> T {
+        let outer = self.position_pair_close.replace(Some(value_end));
+        let built = build();
+        self.position_pair_close.set(outer);
+        built
+    }
+
+    /// Whether a pair the position prints closes at `boundary_end`
+    /// ([`Self::with_position_pair`]): nothing inside it may defer past the statement's `;`.
+    #[inline]
+    pub(in crate::printer) fn position_pair_closes_at(&self, boundary_end: u32) -> bool {
+        self.position_pair_close.get() == Some(boundary_end)
     }
 
     /// The region a stripped value shell closing at `boundary_end` hands to the enclosing

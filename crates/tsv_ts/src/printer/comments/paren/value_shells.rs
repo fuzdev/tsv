@@ -629,8 +629,11 @@ impl<'a> Printer<'a> {
         // that statement's terminator gap instead ([`Self::shell_statement_tail_region`]) —
         // for its ASI spelling too, and in order with a comment written after it. This arm
         // answers the rest: a shell no armed statement tail closes at (a `return` / `throw`
-        // argument outside its binary arm).
+        // argument outside its binary arm). Neither hands over where a pair the position
+        // adds closes at the shell's end ([`Printer::with_position_pair`]): the shell's `)` is
+        // erased, but the position's survives (`const k = (y = a = c /* c */);`).
         if tail == ShellTail::StatementTerminator
+            && !self.position_pair_closes_at(boundary_end)
             && self.shell_meets_statement_terminator(boundary_end)
         {
             let mut parts: DocBuf = smallvec![inner];

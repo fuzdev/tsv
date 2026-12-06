@@ -744,6 +744,11 @@ pub(crate) struct Printer<'a> {
     /// The end of the last statement whose terminator printed a handed-over run ending in a
     /// `//`, which ends its output line ([`Printer::handed_tail_closes_line`]).
     pub(in crate::printer) handed_tail_closed: Cell<Option<u32>>,
+    /// The end of the value a position is wrapping in a pair of its own
+    /// ([`Printer::with_position_pair`]): a stripped shell closing there keeps its trailing
+    /// comments inside that pair, never deferring them past the statement's `;`.
+    /// Save/restored around the value's build.
+    pub(in crate::printer) position_pair_close: Cell<Option<u32>>,
     /// Where the last frozen statement slice printed without a `;` ends, when a `(` printed
     /// after it would continue it ([`Printer::build_frozen_statement_doc`]). A statement list
     /// compares it to the end of the statement it just printed, whose tail the slice then is —
@@ -1076,6 +1081,7 @@ impl<'a> Printer<'a> {
             statement_tail: Cell::new(None),
             has_paren_closing_comment: Cell::new(None),
             handed_tail_closed: Cell::new(None),
+            position_pair_close: Cell::new(None),
             open_frozen_end: Cell::new(None),
             frozen_chain_base: Cell::new(None),
             arrow_chain_context: Cell::new(ArrowChainContext::None),

@@ -772,7 +772,7 @@ impl<'a> Printer<'a> {
         };
         let inner = self.build_value_with_outermost_owned_comment(init, || {
             if position_parens {
-                self.without_statement_tail(build)
+                self.without_statement_tail(|| self.with_position_pair(init.span.end, build))
             } else {
                 build()
             }

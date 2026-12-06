@@ -195,7 +195,13 @@ impl<'a> Printer<'a> {
             {
                 return self.build_comment_paren_doc(keyword, keyword_end, arg, span_end, gap);
             }
-            let expr_doc = self.build_expression_doc(arg);
+            // `return` keeps a comment closing the chain inside its pair (below), so a
+            // stripped shell closing there keeps it inside too; `throw` sends it past the `;`.
+            let expr_doc = if keyword == "return" {
+                self.with_position_pair(argument_end, || self.build_expression_doc(arg))
+            } else {
+                self.build_expression_doc(arg)
+            };
             if self.argument_gap_hangs(&hang, expr_doc) {
                 return self.build_comment_paren_doc(keyword, keyword_end, arg, span_end, gap);
             }
