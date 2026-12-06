@@ -1195,7 +1195,14 @@ pub(super) fn build_arrow_gap_break_multi_arg_doc(
     // in for the other.
     let expanded =
         build_arrow_gap_break_expanded(printer, gap_break.inject, printed_last_arg_doc, build);
-    build_arrow_gap_break_ladder(d, opener, head_parts, expanded, all_args_broken, gap_break.close)
+    build_arrow_gap_break_ladder(
+        d,
+        opener,
+        head_parts,
+        expanded,
+        all_args_broken,
+        gap_break.close,
+    )
 }
 
 /// The body an own-line-post-arrow argument can have **pre-built and injected**, so its two

@@ -581,7 +581,8 @@ fn expression_index_bodies_stay_comparisons() {
         // and one ahead of a call's arguments or a template is tsc's comparison over a
         // type assertion, which no type spells — in the index itself and as an arrow
         // function's body, where the comparison takes a pair of its own besides, its `>`
-        // being one that may close the open region with the assertion's `<` behind it
+        // being one that may close the open region with the assertion's `<` behind it — the
+        // parser's superset, as no parser reads a list there
         (
             "f<A[() => b<C><D>(e)]>(x);\n",
             "(f < A[() => ((b < C) > <D>e)]) > x;\n",

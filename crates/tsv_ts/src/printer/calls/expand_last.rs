@@ -363,6 +363,34 @@ pub(super) fn try_expand_last_arg(
         {
             return Some(opener.expand_all(d, all_args_broken));
         }
+        // An empty parameter list holding a comment is the one signature the hug prints
+        // breakable (`printFunctionParameters` returns it ahead of its `removeLines`), so
+        // prettier's `group(lastArg, { shouldBreak: true })` state is measured only to that
+        // list's opening softline and hugs whenever `fn(a, (` fits, the list breaking open
+        // around its comment (`fn(a, (⏎\t/* c */⏎) => {`). The inline state measures the
+        // whole signature flat and so breaks every argument out where prettier hugs.
+        // A curried chain (`(/* c */) => (b) => {`) keeps the expand-all below.
+        // TODO: prettier hugs it, breaking the empty list open
+        // (`fn(a, (⏎\t/* c */⏎) => (b) => {`).
+        // TODO: a type-parameter list broken by the hug keeps the empty list flat
+        // (`fn(a, <⏎\tT⏎>(/* c */) => {`) where prettier also breaks it open
+        // (`<⏎\tT⏎>(⏎\t/* c */⏎) => {`).
+        if let Some(arg) = last_arg
+            && let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &arg.kind
+            && printer.arrow_empty_params_enclose_comments(printer.view.arrow_fn(arrow))
+            && !matches!(
+                printer.view.arrow_fn(arrow).body,
+                ast::ArrowFunctionBody::Expression(b)
+                    if matches!(printer.view.expr(b).kind, ast::ExpressionKind::ArrowFunctionExpression(_))
+            )
+        {
+            return Some(opener.inline_hug_or_expand_all(
+                d,
+                &head_parts,
+                last_arg_doc,
+                all_args_broken,
+            ));
+        }
         let assumed = assumed.map_or_else(Default::default, |hug| {
             // Prettier's `shouldExpandParameters`: a plain call's last of several arguments.
             let flattens_params = owner == ArgOwner::Call && arguments.len() > 1;

@@ -1525,6 +1525,25 @@ fn build_chain_args_multi(
             return with_chain_head(d, head, opener.expand_all(d, all_args_broken));
         }
 
+        // The plain-call / `new` arm's hug for an empty parameter list holding a comment, the
+        // one signature the hug prints breakable ([`try_expand_last_arg`]).
+        // A curried chain keeps the expand-all, as there (its TODOs name prettier's forms).
+        if let Some(&last) = arguments.last()
+            && let &ExpressionKind::ArrowFunctionExpression(arrow) = &printer.view.expr(last).kind
+            && printer.arrow_empty_params_enclose_comments(printer.view.arrow_fn(arrow))
+            && !matches!(
+                printer.view.arrow_fn(arrow).body,
+                ast::ArrowFunctionBody::Expression(b)
+                    if matches!(printer.view.expr(b).kind, ExpressionKind::ArrowFunctionExpression(_))
+            )
+        {
+            return with_chain_head(
+                d,
+                head,
+                opener.inline_hug_or_expand_all(d, &head_parts, last_arg_doc, all_args_broken),
+            );
+        }
+
         let last_index = call.arguments.len() - 1;
         // The chain's own convergence states ask for one hug state alone
         // (`chain::builder`'s assumed-hug and return-type hug states).

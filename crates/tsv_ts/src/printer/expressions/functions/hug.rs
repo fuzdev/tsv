@@ -761,6 +761,22 @@ impl<'a> Printer<'a> {
                 .is_some_and(|open| self.has_comments_on_page_between(open, arrow.arrow_token))
     }
 
+    /// Whether `arrow` has an empty parameter list with a comment INSIDE its parens
+    /// (`(/* c */) =>`) — [`Self::arrow_empty_params_hold_comments`] without the gap behind
+    /// them, which prints after the `)` with no break of its own (`() /* c */ =>`). Such a list
+    /// is the hug's one breakable signature: `printDanglingCommentsInList` wraps the comment
+    /// in softlines.
+    pub(in crate::printer) fn arrow_empty_params_enclose_comments(
+        &self,
+        arrow: &ast::ArrowFunctionExpression,
+    ) -> bool {
+        arrow.params.is_empty()
+            && arrow.params_start.is_some_and(|open| {
+                self.close_paren_after_params(open, None, arrow.arrow_token)
+                    .is_some_and(|after| self.has_comments_on_page_between(open + 1, after - 1))
+            })
+    }
+
     /// Whether both delimiter gaps around a lone parameter are free of comments to emit —
     /// the shared precondition of the sole-parameter hug at all three parameter builders.
     ///

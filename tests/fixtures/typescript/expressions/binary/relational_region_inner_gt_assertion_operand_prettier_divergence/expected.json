@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 674,
+	"end": 808,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -30,20 +30,32 @@
 		},
 		{
 			"type": "Line",
+			"value": " the rule's cost: \"may close\" is the parser's superset, so the pair stands where no parser",
+			"start": 484,
+			"end": 576
+		},
+		{
+			"type": "Line",
+			"value": " reads a list (`b && c` is no type)",
+			"start": 578,
+			"end": 615
+		},
+		{
+			"type": "Line",
 			"value": " controls: no region open, a pair the tree owes, an operator that closes no region",
-			"start": 510,
-			"end": 594
+			"start": 644,
+			"end": 728
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 673,
+		"end": 807,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 664,
+			"end": 798,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -682,130 +694,144 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 483,
-					"end": 507,
+					"start": 617,
+					"end": 641,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 483,
-						"end": 506,
+						"start": 617,
+						"end": 640,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 483,
-							"end": 484,
+							"start": 617,
+							"end": 618,
 							"name": "x"
 						},
 						"right": {
 							"type": "LogicalExpression",
-							"start": 487,
-							"end": 506,
+							"start": 621,
+							"end": 640,
 							"left": {
 								"type": "BinaryExpression",
-								"start": 487,
-								"end": 492,
+								"start": 621,
+								"end": 626,
 								"left": {
 									"type": "Identifier",
-									"start": 487,
-									"end": 488,
+									"start": 621,
+									"end": 622,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 491,
-									"end": 492,
+									"start": 625,
+									"end": 626,
 									"name": "b"
 								}
 							},
 							"operator": "&&",
 							"right": {
 								"type": "BinaryExpression",
-								"start": 497,
-								"end": 505,
+								"start": 631,
+								"end": 639,
 								"left": {
 									"type": "Identifier",
-									"start": 497,
-									"end": 498,
+									"start": 631,
+									"end": 632,
 									"name": "c"
 								},
 								"operator": ">",
 								"right": {
 									"type": "TSTypeAssertion",
-									"start": 501,
-									"end": 505,
+									"start": 635,
+									"end": 639,
 									"typeAnnotation": {
 										"type": "TSTypeReference",
-										"start": 502,
-										"end": 503,
+										"start": 636,
+										"end": 637,
 										"typeName": {
 											"type": "Identifier",
-											"start": 502,
-											"end": 503,
+											"start": 636,
+											"end": 637,
 											"name": "U"
 										}
 									},
 									"expression": {
 										"type": "Identifier",
-										"start": 504,
-										"end": 505,
+										"start": 638,
+										"end": 639,
 										"name": "x"
 									}
 								}
 							}
 						}
-					}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the rule's cost: \"may close\" is the parser's superset, so the pair stands where no parser",
+							"start": 484,
+							"end": 576
+						},
+						{
+							"type": "Line",
+							"value": " reads a list (`b && c` is no type)",
+							"start": 578,
+							"end": 615
+						}
+					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 596,
-					"end": 612,
+					"start": 730,
+					"end": 746,
 					"expression": {
 						"type": "CallExpression",
-						"start": 596,
-						"end": 611,
+						"start": 730,
+						"end": 745,
 						"callee": {
 							"type": "Identifier",
-							"start": 596,
-							"end": 598,
+							"start": 730,
+							"end": 732,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 599,
-								"end": 600,
+								"start": 733,
+								"end": 734,
 								"name": "a"
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 602,
-								"end": 610,
+								"start": 736,
+								"end": 744,
 								"left": {
 									"type": "Identifier",
-									"start": 602,
-									"end": 603,
+									"start": 736,
+									"end": 737,
 									"name": "c"
 								},
 								"operator": ">",
 								"right": {
 									"type": "TSTypeAssertion",
-									"start": 606,
-									"end": 610,
+									"start": 740,
+									"end": 744,
 									"typeAnnotation": {
 										"type": "TSTypeReference",
-										"start": 607,
-										"end": 608,
+										"start": 741,
+										"end": 742,
 										"typeName": {
 											"type": "Identifier",
-											"start": 607,
-											"end": 608,
+											"start": 741,
+											"end": 742,
 											"name": "U"
 										}
 									},
 									"expression": {
 										"type": "Identifier",
-										"start": 609,
-										"end": 610,
+										"start": 743,
+										"end": 744,
 										"name": "x"
 									}
 								}
@@ -817,78 +843,78 @@
 						{
 							"type": "Line",
 							"value": " controls: no region open, a pair the tree owes, an operator that closes no region",
-							"start": 510,
-							"end": 594
+							"start": 644,
+							"end": 728
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 614,
-					"end": 640,
+					"start": 748,
+					"end": 774,
 					"expression": {
 						"type": "CallExpression",
-						"start": 614,
-						"end": 639,
+						"start": 748,
+						"end": 773,
 						"callee": {
 							"type": "Identifier",
-							"start": 614,
-							"end": 616,
+							"start": 748,
+							"end": 750,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 617,
-								"end": 622,
+								"start": 751,
+								"end": 756,
 								"left": {
 									"type": "Identifier",
-									"start": 617,
-									"end": 618,
+									"start": 751,
+									"end": 752,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 621,
-									"end": 622,
+									"start": 755,
+									"end": 756,
 									"name": "b"
 								}
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 624,
-								"end": 638,
+								"start": 758,
+								"end": 772,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 625,
-									"end": 633,
+									"start": 759,
+									"end": 767,
 									"left": {
 										"type": "Identifier",
-										"start": 625,
-										"end": 626,
+										"start": 759,
+										"end": 760,
 										"name": "c"
 									},
 									"operator": ">",
 									"right": {
 										"type": "TSTypeAssertion",
-										"start": 629,
-										"end": 633,
+										"start": 763,
+										"end": 767,
 										"typeAnnotation": {
 											"type": "TSTypeReference",
-											"start": 630,
-											"end": 631,
+											"start": 764,
+											"end": 765,
 											"typeName": {
 												"type": "Identifier",
-												"start": 630,
-												"end": 631,
+												"start": 764,
+												"end": 765,
 												"name": "U"
 											}
 										},
 										"expression": {
 											"type": "Identifier",
-											"start": 632,
-											"end": 633,
+											"start": 766,
+											"end": 767,
 											"name": "x"
 										}
 									}
@@ -896,8 +922,8 @@
 								"operator": "+",
 								"right": {
 									"type": "Identifier",
-									"start": 637,
-									"end": 638,
+									"start": 771,
+									"end": 772,
 									"name": "d"
 								}
 							}
@@ -907,67 +933,67 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 642,
-					"end": 663,
+					"start": 776,
+					"end": 797,
 					"expression": {
 						"type": "CallExpression",
-						"start": 642,
-						"end": 662,
+						"start": 776,
+						"end": 796,
 						"callee": {
 							"type": "Identifier",
-							"start": 642,
-							"end": 644,
+							"start": 776,
+							"end": 778,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 645,
-								"end": 650,
+								"start": 779,
+								"end": 784,
 								"left": {
 									"type": "Identifier",
-									"start": 645,
-									"end": 646,
+									"start": 779,
+									"end": 780,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 649,
-									"end": 650,
+									"start": 783,
+									"end": 784,
 									"name": "b"
 								}
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 652,
-								"end": 661,
+								"start": 786,
+								"end": 795,
 								"left": {
 									"type": "Identifier",
-									"start": 652,
-									"end": 653,
+									"start": 786,
+									"end": 787,
 									"name": "c"
 								},
 								"operator": ">=",
 								"right": {
 									"type": "TSTypeAssertion",
-									"start": 657,
-									"end": 661,
+									"start": 791,
+									"end": 795,
 									"typeAnnotation": {
 										"type": "TSTypeReference",
-										"start": 658,
-										"end": 659,
+										"start": 792,
+										"end": 793,
 										"typeName": {
 											"type": "Identifier",
-											"start": 658,
-											"end": 659,
+											"start": 792,
+											"end": 793,
 											"name": "U"
 										}
 									},
 									"expression": {
 										"type": "Identifier",
-										"start": 660,
-										"end": 661,
+										"start": 794,
+										"end": 795,
 										"name": "x"
 									}
 								}

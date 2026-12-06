@@ -720,9 +720,9 @@ What ends that walk:
   compared).
 
 **An instantiation operand.** Prettier 3.10 puts a clarity pair around an instantiation
-operand under every binary operator but the logical ones (and on the right of `in` /
-`instanceof`), a bare `f<T>` or one behind a prefix operator or an `await` (`x == (f<T>)`,
-`(-f<T>) * 2`), and tsv follows it everywhere else. Behind
+operand under every binary operator but the logical ones, a bare `f<T>` (except on the right
+of `in` / `instanceof`), or one behind a prefix operator or an `await` (`x == (f<T>)`,
+`(-f<T>) * 2`, `a in (-f<T>)`), and tsv follows it everywhere else. Behind
 such a `>` that pair is the invented `(`: `fn(a < b, c > f<T>)` prints `fn(a < b, c > (f<T>))`,
 the generic call `a<b, c>(f<T>)`, which prettier's own second pass writes out. tsv leaves it out
 there, and — the one difference from the cells above — leaves out an AUTHORED pair too: the pair
@@ -742,6 +742,12 @@ not — `fn(a < b, (c > <U>x))`, `fn(a < b, (c > <U>x) == d)` — whose `)` ends
 the `<` is read. Prettier strips the author's pair (`fn(a < b, c > <U>x)`), and where it keeps
 the assertion's (`c > (<U>f<T>)`) prints the generic call on its second pass —
 [relational_region_inner_gt_assertion_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_assertion_operand_prettier_divergence/).
+The rule rides the parser's "may close" flag, a deliberate superset, so it also pairs where no
+parser reads a list — `x = a < b && (c > <U>x)`, where `b && c` is no type, and likewise behind
+a ternary's test or as an object literal's value — a pair that costs nothing but the
+divergence, since every parser reads the output as the same tree. Inside an array literal or a
+parenthesized sequence the pair is load-bearing: acorn-typescript reads `x = [a < b, c > <U>x]`
+and `x = (a < b, c > <U>x)` as an instantiation, as it does an argument list.
 
 A second chain in the later sibling is the comma-sibling cell with one more pair in play:
 `c < d > await e` takes the family's pair around its own `<` operand, which ends that region
