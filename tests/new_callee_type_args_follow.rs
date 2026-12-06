@@ -457,9 +457,10 @@ fn first_list_that_reads_as_an_operand_is_the_comparison() {
         ("f<(() => A)><U><V>(x);", "(f < (() => A)) > <U>(<V>x);\n"),
         ("f<(() => A)><U>(x).y;", "(f < (() => A)) > <U>x.y;\n"),
         ("new f<(() => A)><U>(x);", "(new f() < (() => A)) > <U>x;\n"),
-        // bare over the shift, which acorn-typescript reads as a list: the `<` twin of the
-        // relational-chain pair is unwritten
-        ("f<A<(() => T)>><U>(x);", "f < A < (() => T) >> <U>x;\n"),
+        // the shift, whose `>>` may close both open regions with the assertion's `<` behind
+        // it, takes a pair of its own, which every parser reads as the comparison (the `<`
+        // twin of the relational-chain pair is still unwritten)
+        ("f<A<(() => T)>><U>(x);", "f < A < ((() => T) >> <U>x);\n"),
         ("f<[...(() => T)]><U>(x);", "(f < [...() => T]) > <U>x;\n"),
         ("f<[(() => T)]><U>(x);", "(f < [() => T]) > <U>x;\n"),
         ("f<((() => T))><U>(x);", "(f < (() => T)) > <U>x;\n"),
@@ -557,8 +558,9 @@ fn type_operator_over_a_bracket_or_paren_reads_as_the_comparison() {
             "(f < keyof(() => T)) > <U>x;\n",
         ),
         ("f<[keyof [B]]><U>(x);", "(f < [keyof[B]]) > <U>x;\n"),
-        // bare over the shift (the `<` twin of the relational-chain pair is unwritten)
-        ("f<A<keyof [B]>><U>(x);", "f < A < keyof[B] >> <U>x;\n"),
+        // the shift takes a pair of its own (the `<` twin of the relational-chain pair is
+        // still unwritten)
+        ("f<A<keyof [B]>><U>(x);", "f < A < (keyof[B] >> <U>x);\n"),
         ("f<A | keyof [B]><U>(x);", "(f < A) | (keyof[B] > <U>x);\n"),
         ("f<keyof A[]><U>(x);", "(f<keyof A[]>)<U>(x);\n"),
         ("f<readonly A[]><U>(x);", "(f<readonly A[]>)<U>(x);\n"),

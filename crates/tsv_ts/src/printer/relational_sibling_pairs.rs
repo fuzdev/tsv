@@ -786,9 +786,15 @@ impl<'a> Printer<'a> {
     /// The pair recorded by the list owner, with a document-level fast gate so an ordinary
     /// expression never probes the set. Marks are never consumed: every layout candidate
     /// asks the same question of the same span.
+    ///
+    /// Also the pair a comparison owes behind its own region-closing `>` when a `<` follows
+    /// it ([`Self::comparison_owes_region_pair`]), authored or not: the positions that ask
+    /// this rather than [`Self::needs_parens`] (a ternary's test and branches, a sequence
+    /// operand, an arrow body) must print that pair too.
     #[inline]
     pub(in crate::printer) fn relational_sibling_pair_is_kept(&self, expr: &Expression) -> bool {
-        self.has_relational_sibling_pairs.get()
-            && self.relational_sibling_pair_targets.is_marked(expr.span())
+        (self.has_relational_sibling_pairs.get()
+            && self.relational_sibling_pair_targets.is_marked(expr.span()))
+            || self.comparison_owes_region_pair(expr)
     }
 }

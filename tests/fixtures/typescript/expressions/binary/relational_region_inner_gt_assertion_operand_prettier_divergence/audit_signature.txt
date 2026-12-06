@@ -1,0 +1,27 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(output_prettier.<ext>).
+# This file exists when prettier is non-idempotent on output_prettier.* — it pins
+# the full chain so the audit recognizes the case and the validator catches drift.
+# See docs/fixture_overview.md (rule F4) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	// an angle-bracket assertion behind a `>` that may close a type-argument region prints its `<`
+	// directly behind that `>`, a token acorn-typescript lets follow a list — so the comparison
+	// keeps a pair of its own, whose `(` stands where no `>` precedes it
+	fn(a < b, c > <U>x);
+	fn(a < b, c > <U>x == d);
+	fn(a < b, c > <U>x + d);
+	fn(a < b, c > <U>x.y);
+	fn(a<b, c>(<U>f<T>) && d);
+	fn(a<b, c>(<U>f<T>), d);
+	fn(a < b, c > <U>x ? d : e);
+	x = a < b && c > <U>x;
+
+	// controls: no region open, a pair the tree owes, an operator that closes no region
+	fn(a, c > <U>x);
+	fn(a < b, (c > <U>x) + d);
+	fn(a < b, c >= <U>x);
+</script>

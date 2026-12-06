@@ -93,7 +93,7 @@ pub(crate) use needs_parens::{
 };
 use needs_parens::{
     SecondTypeArgs, clarity_pairs_behind_region_close, instantiation_keeps_pair_before_type_args,
-    is_called_function, is_in_binary, needs_parens,
+    is_called_function, is_in_binary, needs_parens, region_close_opens_on_angle_bracket,
 };
 use types::unwrap_parenthesized;
 

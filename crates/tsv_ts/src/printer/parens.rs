@@ -4,7 +4,7 @@
 use super::{
     ParenContext, Printer, SecondTypeArgs, clarity_pairs_behind_region_close,
     instantiation_keeps_pair_before_type_args, is_called_function, is_in_binary, needs_parens,
-    next_significant_byte, paren_shell_close_after,
+    next_significant_byte, paren_shell_close_after, region_close_opens_on_angle_bracket,
 };
 use crate::ast;
 use tsv_lang::Span;
@@ -180,7 +180,8 @@ impl<'a> Printer<'a> {
     /// ([`Self::clarity_pair_is_withheld`]), and the assignment pair a comma-list region
     /// leaves out where the author wrote none ([`Self::region_withholds_assignment_pair`]),
     /// and prints the pairs such a region keeps where the author wrote them
-    /// ([`Self::region_keeps_authored_pair`]).
+    /// ([`Self::region_keeps_authored_pair`]), and the pair a comparison owes when its
+    /// region-closing `>` is followed by a `<` ([`Self::comparison_owes_region_pair`]).
     #[inline]
     pub(crate) fn needs_parens(&self, expr: &ast::Expression, ctx: ParenContext) -> bool {
         (needs_parens(self.view, expr, ctx, self.in_for_init.get())
@@ -188,6 +189,32 @@ impl<'a> Printer<'a> {
             && !self.region_withholds_assignment_pair(expr, ctx))
             || ((self.has_relational_sibling_pairs.get() || self.has_region_source_marks.get())
                 && self.region_keeps_authored_pair(expr, ctx))
+            || self.comparison_owes_region_pair(expr)
+    }
+
+    /// Whether `expr` is a comparison whose `>` may close a type-argument region and whose
+    /// right operand prints a `<` first, so it owes a pair of its own at every position
+    /// (`needs_parens`'s `region_close_opens_on_angle_bracket`): `fn(a < b, (c > <U>x))`.
+    ///
+    /// Asked by [`Self::needs_parens`] and, for the positions that decide their pair
+    /// without it, through [`Self::relational_sibling_pair_is_kept`].
+    #[inline]
+    pub(in crate::printer) fn comparison_owes_region_pair(&self, expr: &ast::Expression) -> bool {
+        matches!(
+            &expr.kind,
+            ast::ExpressionKind::BinaryExpression(binary)
+                if binary.may_close_type_arguments && self.region_close_opens_on_angle_bracket(binary)
+        )
+    }
+
+    /// [`Self::comparison_owes_region_pair`]'s walk, out of line: a comparison behind an open
+    /// `<` region is the rare one.
+    #[cold]
+    #[inline(never)]
+    fn region_close_opens_on_angle_bracket(&self, close: &ast::BinaryExpression) -> bool {
+        region_close_opens_on_angle_bracket(self.view, close, self.in_for_init.get(), |operand| {
+            self.source_holds_pair_around(operand)
+        })
     }
 
     /// The pairs a comma-list region keeps where the author wrote them, asked only in a

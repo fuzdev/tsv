@@ -686,7 +686,7 @@ fn a_relational_chain_over_a_shift_reads_as_tscs_tree() {
 fn a_reparse_that_fails_leaves_no_list_frame_open() {
     assert_eq!(
         tsv_ts::format("f<T><U>;\ng(1, x<T,U><T>\nax);\n").expect("the first reading parses"),
-        "(f<T>)<U>;\ng(1, x < T, U > <T>ax);\n"
+        "(f<T>)<U>;\ng(1, x < T, (U > <T>ax));\n"
     );
 }
 
@@ -696,6 +696,6 @@ fn an_island_reparse_that_fails_leaves_no_list_frame_open() {
     assert_eq!(
         tsv_svelte::format("<p>{g(1, x<T,U><T>\nax) + (f<T><U>)}</p>")
             .expect("the first reading parses"),
-        "<p>{g(1, x < T, U > <T>ax) + ((f<T>)<U>)}</p>\n"
+        "<p>{g(1, x < T, (U > <T>ax)) + ((f<T>)<U>)}</p>\n"
     );
 }

@@ -2104,10 +2104,15 @@ fn binary_child_pair(
 // one the number printer does not emit), so the answer there is a pair on the `<` side,
 // synthesized where no authored pair is present. A comma-list owner retains an
 // authored whole-element pair, which does not answer this invented-pair gap. The authored
-// twin: a comparison whose right operand keeps an authored clarity pair loses its OWN
-// authored pair under a non-joining parent (`fn(a < b, (c > (await d)) == 1)` prints
-// `c > (await d) == 1`, the call `a<b, c>(await d)` compared), where that pair is the
-// one the region needs.
+// twin: a comparison whose right operand opens on a kept pair loses its OWN authored pair
+// wherever the position asks none — behind a clarity pair the author wrote
+// (`fn(a < b, (c > (await d)) == 1)` prints `c > (await d) == 1`, the call
+// `a<b, c>(await d)` compared) and behind a pair the tree owes (`fn(a < b, (c > (d && e)))`
+// prints `c > (d && e)`, as do `(d > e)`, `(d ? e : g)` and `(d as T)` operands), under a
+// joining parent as well (`(c > (await d)) >= 1`) — where that pair is the one the region
+// needs. Each such input is one tsc rejects (its recovering list parse stops at the inner
+// `(`), so only acorn-typescript's reading is lost; the answer would be
+// [`region_close_opens_on_angle_bracket`]'s pair, widened from a `<` first token to a `(`.
 pub(in crate::printer) fn clarity_pairs_behind_region_close(
     view: AstView<'_>,
     close: &BinaryExpression,
@@ -2182,6 +2187,56 @@ fn prints_bare_behind_region_close(
         && !prints_its_own_paren_pair(right)
         && binary_operand_pair(view, right, close.operator, true, in_for_init)
             == OperandPair::Clarity
+}
+
+/// Whether the first token the right operand of `close` prints is the `<` of an
+/// angle-bracket assertion (`c > <U>x`, `c > <U>x + 1`, `c > <U>f<T>`), where `close` may
+/// close a type-argument region — so the comparison itself owes a pair, at every position.
+///
+/// Directly behind such a `>`, a `<` is a token acorn-typescript lets follow a type-argument
+/// list, so `fn(a < b, c > <U>x)` is to it the instantiation `a<b, c>` compared with `U`, and
+/// then with `x` — where tsc, whose `canFollowTypeArgumentsInExpression` refuses the `<`, and
+/// tsv's own parse read two comparisons. Withholding the assertion's clarity pair is what puts
+/// the `<` there ([`clarity_pairs_behind_region_close`]: a `(` behind the `>` would commit the
+/// list for every parser), so the pair moves out to the comparison, whose `(` stands where no
+/// `>` precedes it and ends the region before the `<` is read: `fn(a < b, (c > <U>x))`. The
+/// author's pair is kept by the same rule, and one the author left out is added, so tsv's
+/// reading is the one every parser takes from the output.
+///
+/// The first token is read down the printed left spine ([`printed_left_spine_step`]): a pair
+/// that still prints on it — owed, authored, or one the walk does not withhold — opens the
+/// operand on a `(` instead, and the comparison owes nothing.
+// TODO: one position prints the comparison through neither `Printer::needs_parens` nor
+// `Printer::relational_sibling_pair_is_kept` — the LAST operand of a `for` header's
+// sequence init (`Printer::build_for_clause_operand_doc`), so
+// `for (a < b, (c > <U>x); ;) {}` still prints `c > <U>x` there.
+pub(in crate::printer) fn region_close_opens_on_angle_bracket(
+    view: AstView<'_>,
+    close: &BinaryExpression,
+    in_for_init: bool,
+    source_holds_pair: impl Fn(&Expression) -> bool,
+) -> bool {
+    let withheld = clarity_pairs_behind_region_close(view, close, in_for_init, source_holds_pair);
+    let prints_pair = |node: &Expression, parenthesized: bool| {
+        prints_its_own_paren_pair(node) || (parenthesized && !withheld.contains(&node.span()))
+    };
+    let mut node = view.expr(close.right);
+    let root_pair = binary_operand_pair(view, node, close.operator, true, in_for_init);
+    if prints_pair(node, root_pair != OperandPair::None) {
+        return false;
+    }
+    loop {
+        if matches!(node.kind, ExpressionKind::TSTypeAssertion(_)) {
+            return true;
+        }
+        let Some((child, parenthesized)) = printed_left_spine_step(view, node, in_for_init) else {
+            return false;
+        };
+        if prints_pair(child, parenthesized) {
+            return false;
+        }
+        node = child;
+    }
 }
 
 /// Whether `expr`, a call's callee or a tagged template's tag, is the one kind whose

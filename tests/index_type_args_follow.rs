@@ -580,20 +580,21 @@ fn expression_index_bodies_stay_comparisons() {
         ("a < b[(A<B><C>)] > (c);\n", "(a < b[(A<B>)<C>]) > c;\n"),
         // and one ahead of a call's arguments or a template is tsc's comparison over a
         // type assertion, which no type spells — in the index itself and as an arrow
-        // function's body
+        // function's body, where the comparison takes a pair of its own besides, its `>`
+        // being one that may close the open region with the assertion's `<` behind it
         (
             "f<A[() => b<C><D>(e)]>(x);\n",
-            "(f < A[() => (b < C) > <D>e]) > x;\n",
+            "(f < A[() => ((b < C) > <D>e)]) > x;\n",
         ),
         (
             "f<A[() => b<C><D>(e)]>`t`;\n",
-            "(f < A[() => (b < C) > <D>e]) > `t`;\n",
+            "(f < A[() => ((b < C) > <D>e)]) > `t`;\n",
         ),
         ("f<A[b<C><D>(e)]>(x);\n", "(f < A[(b < C) > <D>e]) > x;\n"),
         ("f<A[b<C><D>`t`]>(x);\n", "(f < A[(b < C) > <D>`t`]) > x;\n"),
         (
             "f<A[() => b<C><D><E>(e)]>(x);\n",
-            "(f < A[() => (b < C) > <D>(<E>e)]) > x;\n",
+            "(f < A[() => ((b < C) > <D>(<E>e))]) > x;\n",
         ),
         // so is one no operand follows for tsc's type assertion: the compiler rejects
         // the spelling, and the instantiation is the only reading
@@ -1387,7 +1388,7 @@ fn expression_index_bodies_print_as_their_chain() {
         ),
         (
             "f<A[() => typeof import('m', { with: { a: 'b' } })<C><D>[K]]>(x);\n",
-            "(f < A[() => (typeof import('m', { with: { a: 'b' } }) < C) > <D>[K]]) > x;\n",
+            "(f < A[() => ((typeof import('m', { with: { a: 'b' } }) < C) > <D>[K])]) > x;\n",
         ),
         // a negative literal's list past a line break, in an index that opens as no type
         (
