@@ -218,6 +218,30 @@ pub(in crate::printer) fn leading_decorated_class<'e>(
     })
 }
 
+/// Whether a decorated class heads `expr`'s printed left spine, through any pair printed on
+/// the way ([`leading_decorated_class`] stops at the first one): a `(` printed ahead of the
+/// whole of `expr` would then stand before the `@` or before a pair holding it.
+pub(in crate::printer) fn left_spine_holds_decorated_class(
+    view: AstView<'_>,
+    expr: &ast::Expression,
+) -> bool {
+    let mut node = expr;
+    loop {
+        if let ast::ExpressionKind::ClassExpression(class) = node.kind
+            && class_expr_has_decorators(view, view.class_expr(class))
+        {
+            return true;
+        }
+        if let ast::ExpressionKind::SequenceExpression(_) = node.kind {
+            return false;
+        }
+        let Some((child, _)) = printed_left_spine_step(view, node, false) else {
+            return false;
+        };
+        node = child;
+    }
+}
+
 /// The first node `hit` answers for down `expr`'s left spine as it will be PRINTED
 /// ([`printed_left_spine_step`]), `expr` at a position that adds no pair of its own — `None`
 /// when a pair the printer prints (or any other token) comes first.

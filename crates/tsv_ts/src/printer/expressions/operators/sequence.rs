@@ -45,6 +45,32 @@ impl<'a> Printer<'a> {
         self.build_sequence_doc_inner(seq, span, span.end, SeqParens::FloatOut, layout)
     }
 
+    /// A `yield` or unary operator's operand: a sequence there hangs inside its pair
+    /// ([`SeqLayout::Hanging`], prettier's `printSequenceExpression` arm for a sequence
+    /// that is the argument of a `return`, `throw`, `yield` or unary operator), every other
+    /// operand prints as anywhere. The owned leading comment seam is this caller's, since
+    /// `build_sequence_doc` is not `build_expression_doc`.
+    ///
+    /// Not in a Svelte template expression (`{#if !(a, b)}`, embedded or a braced head with
+    /// no hang to offer), whose sequences keep the layout the host gives them: a hanging `)`
+    /// in a block head drops the head's `}` onto a line of its own.
+    // TODO: a template value position (`{x = !(a, b)}`) could take the hanging layout too,
+    // as prettier's estree printer gives it there; no fixture has the authoring yet.
+    pub(in crate::printer) fn build_hanging_sequence_operand_doc(
+        &self,
+        operand: &Expression,
+    ) -> DocId {
+        if let ExpressionKind::SequenceExpression(seq) = &operand.kind
+            && self.embed.mode == tsv_lang::LayoutMode::Standalone
+            && !self.embed.jsdoc_cast_cannot_hang
+        {
+            let doc = self.build_sequence_doc(*seq, operand.span, SeqLayout::Hanging);
+            self.prepend_owned_leading_comment(operand, doc)
+        } else {
+            self.build_expression_doc(operand)
+        }
+    }
+
     /// Bare variant: the comma-joined operands **without** the sequence's own
     /// wrapping parens (and without the paren-gap edge-comment floats). Used where an
     /// enclosing construct already supplies the required grouping parens and owns the

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 745,
+	"end": 708,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,49 +12,49 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " A yield operand's chain takes a continuation indent, like every other nested",
+			"value": " A yield operand's chain breaks inside a pair, as a `return` argument's does - both",
 			"start": 28,
-			"end": 107
+			"end": 113
 		},
 		{
 			"type": "Line",
-			"value": " binary operand - a YieldExpression parent is in neither of prettier's exempt lists",
-			"start": 110,
-			"end": 195
+			"value": " share one argument printer",
+			"start": 116,
+			"end": 145
 		},
 		{
 			"type": "Line",
 			"value": " The delegating spelling takes the same shape",
-			"start": 306,
-			"end": 353
+			"start": 259,
+			"end": 306
 		},
 		{
 			"type": "Line",
 			"value": " 100 chars - stays inline",
-			"start": 464,
-			"end": 491
+			"start": 420,
+			"end": 447
 		},
 		{
 			"type": "Line",
-			"value": " 101 chars - the chain breaks",
-			"start": 594,
-			"end": 625
+			"value": " 101 chars - the pair breaks open",
+			"start": 550,
+			"end": 585
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 744,
+		"end": 707,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 735,
+			"end": 698,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
 					"start": 10,
-					"end": 734,
+					"end": 697,
 					"id": {
 						"type": "Identifier",
 						"start": 20,
@@ -68,55 +68,55 @@
 					"body": {
 						"type": "BlockStatement",
 						"start": 24,
-						"end": 734,
+						"end": 697,
 						"body": [
 							{
 								"type": "VariableDeclaration",
-								"start": 198,
-								"end": 302,
+								"start": 148,
+								"end": 255,
 								"declarations": [
 									{
 										"type": "VariableDeclarator",
-										"start": 204,
-										"end": 301,
+										"start": 154,
+										"end": 254,
 										"id": {
 											"type": "Identifier",
-											"start": 204,
-											"end": 205,
+											"start": 154,
+											"end": 155,
 											"name": "a"
 										},
 										"init": {
 											"type": "YieldExpression",
-											"start": 208,
-											"end": 301,
+											"start": 158,
+											"end": 254,
 											"delegate": false,
 											"argument": {
 												"type": "LogicalExpression",
-												"start": 214,
-												"end": 301,
+												"start": 169,
+												"end": 250,
 												"left": {
 													"type": "LogicalExpression",
-													"start": 214,
-													"end": 291,
+													"start": 169,
+													"end": 243,
 													"left": {
 														"type": "Identifier",
-														"start": 214,
-														"end": 254,
+														"start": 169,
+														"end": 209,
 														"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 													},
 													"operator": "??",
 													"right": {
 														"type": "Identifier",
-														"start": 261,
-														"end": 291,
+														"start": 213,
+														"end": 243,
 														"name": "cccccccccccccccccccccccccccccc"
 													}
 												},
 												"operator": "??",
 												"right": {
 													"type": "Identifier",
-													"start": 298,
-													"end": 301,
+													"start": 247,
+													"end": 250,
 													"name": "ddd"
 												}
 											}
@@ -127,65 +127,65 @@
 								"leadingComments": [
 									{
 										"type": "Line",
-										"value": " A yield operand's chain takes a continuation indent, like every other nested",
+										"value": " A yield operand's chain breaks inside a pair, as a `return` argument's does - both",
 										"start": 28,
-										"end": 107
+										"end": 113
 									},
 									{
 										"type": "Line",
-										"value": " binary operand - a YieldExpression parent is in neither of prettier's exempt lists",
-										"start": 110,
-										"end": 195
+										"value": " share one argument printer",
+										"start": 116,
+										"end": 145
 									}
 								]
 							},
 							{
 								"type": "VariableDeclaration",
-								"start": 356,
-								"end": 460,
+								"start": 309,
+								"end": 416,
 								"declarations": [
 									{
 										"type": "VariableDeclarator",
-										"start": 362,
-										"end": 459,
+										"start": 315,
+										"end": 415,
 										"id": {
 											"type": "Identifier",
-											"start": 362,
-											"end": 363,
+											"start": 315,
+											"end": 316,
 											"name": "b"
 										},
 										"init": {
 											"type": "YieldExpression",
-											"start": 366,
-											"end": 459,
+											"start": 319,
+											"end": 415,
 											"delegate": true,
 											"argument": {
 												"type": "LogicalExpression",
-												"start": 373,
-												"end": 459,
+												"start": 331,
+												"end": 411,
 												"left": {
 													"type": "LogicalExpression",
-													"start": 373,
-													"end": 449,
+													"start": 331,
+													"end": 404,
 													"left": {
 														"type": "Identifier",
-														"start": 373,
-														"end": 412,
+														"start": 331,
+														"end": 370,
 														"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 													},
 													"operator": "??",
 													"right": {
 														"type": "Identifier",
-														"start": 419,
-														"end": 449,
+														"start": 374,
+														"end": 404,
 														"name": "cccccccccccccccccccccccccccccc"
 													}
 												},
 												"operator": "??",
 												"right": {
 													"type": "Identifier",
-													"start": 456,
-													"end": 459,
+													"start": 408,
+													"end": 411,
 													"name": "ddd"
 												}
 											}
@@ -197,58 +197,58 @@
 									{
 										"type": "Line",
 										"value": " The delegating spelling takes the same shape",
-										"start": 306,
-										"end": 353
+										"start": 259,
+										"end": 306
 									}
 								]
 							},
 							{
 								"type": "VariableDeclaration",
-								"start": 494,
-								"end": 590,
+								"start": 450,
+								"end": 546,
 								"declarations": [
 									{
 										"type": "VariableDeclarator",
-										"start": 500,
-										"end": 589,
+										"start": 456,
+										"end": 545,
 										"id": {
 											"type": "Identifier",
-											"start": 500,
-											"end": 501,
+											"start": 456,
+											"end": 457,
 											"name": "c"
 										},
 										"init": {
 											"type": "YieldExpression",
-											"start": 504,
-											"end": 589,
+											"start": 460,
+											"end": 545,
 											"delegate": false,
 											"argument": {
 												"type": "LogicalExpression",
-												"start": 510,
-												"end": 589,
+												"start": 466,
+												"end": 545,
 												"left": {
 													"type": "LogicalExpression",
-													"start": 510,
-													"end": 582,
+													"start": 466,
+													"end": 538,
 													"left": {
 														"type": "Identifier",
-														"start": 510,
-														"end": 550,
+														"start": 466,
+														"end": 506,
 														"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 													},
 													"operator": "??",
 													"right": {
 														"type": "Identifier",
-														"start": 554,
-														"end": 582,
+														"start": 510,
+														"end": 538,
 														"name": "cccccccccccccccccccccccccccc"
 													}
 												},
 												"operator": "??",
 												"right": {
 													"type": "Identifier",
-													"start": 586,
-													"end": 589,
+													"start": 542,
+													"end": 545,
 													"name": "ddd"
 												}
 											}
@@ -260,58 +260,58 @@
 									{
 										"type": "Line",
 										"value": " 100 chars - stays inline",
-										"start": 464,
-										"end": 491
+										"start": 420,
+										"end": 447
 									}
 								]
 							},
 							{
 								"type": "VariableDeclaration",
-								"start": 628,
-								"end": 731,
+								"start": 588,
+								"end": 694,
 								"declarations": [
 									{
 										"type": "VariableDeclarator",
-										"start": 634,
-										"end": 730,
+										"start": 594,
+										"end": 693,
 										"id": {
 											"type": "Identifier",
-											"start": 634,
-											"end": 635,
+											"start": 594,
+											"end": 595,
 											"name": "d"
 										},
 										"init": {
 											"type": "YieldExpression",
-											"start": 638,
-											"end": 730,
+											"start": 598,
+											"end": 693,
 											"delegate": false,
 											"argument": {
 												"type": "LogicalExpression",
-												"start": 644,
-												"end": 730,
+												"start": 609,
+												"end": 689,
 												"left": {
 													"type": "LogicalExpression",
-													"start": 644,
-													"end": 720,
+													"start": 609,
+													"end": 682,
 													"left": {
 														"type": "Identifier",
-														"start": 644,
-														"end": 684,
+														"start": 609,
+														"end": 649,
 														"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 													},
 													"operator": "??",
 													"right": {
 														"type": "Identifier",
-														"start": 691,
-														"end": 720,
+														"start": 653,
+														"end": 682,
 														"name": "ccccccccccccccccccccccccccccc"
 													}
 												},
 												"operator": "??",
 												"right": {
 													"type": "Identifier",
-													"start": 727,
-													"end": 730,
+													"start": 686,
+													"end": 689,
 													"name": "ddd"
 												}
 											}
@@ -322,9 +322,9 @@
 								"leadingComments": [
 									{
 										"type": "Line",
-										"value": " 101 chars - the chain breaks",
-										"start": 594,
-										"end": 625
+										"value": " 101 chars - the pair breaks open",
+										"start": 550,
+										"end": 585
 									}
 								]
 							}

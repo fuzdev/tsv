@@ -52,7 +52,9 @@ pub(crate) use paren::{
 pub(crate) use paren::{
     LeftSpineStep, leading_regex_start, left_spine_has_no_shell, left_spine_shell_is_comment_free,
 };
-pub(in crate::printer) use paren::{leading_decorated_class, printed_left_spine_step};
+pub(in crate::printer) use paren::{
+    leading_decorated_class, left_spine_holds_decorated_class, printed_left_spine_step,
+};
 
 // Re-export for submodules to use `super::X` instead of `super::super::X`.
 pub(super) use super::{Printer, calls};

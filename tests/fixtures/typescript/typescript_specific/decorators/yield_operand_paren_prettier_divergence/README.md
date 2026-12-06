@@ -14,7 +14,7 @@ const c = yield (                       const c = yield @dec
 ## Why tsv differs
 
 ◆prettier_bug ◆parser_compat. Both spellings are the same program to tsc, and the bare one
-is grammatical ([yield_operand](../yield_operand_svelte_divergence/)), but acorn rejects a
+is grammatical ([yield_operand](../yield_operand_svelte_prettier_divergence/)), but acorn rejects a
 `@` right after `yield`, so prettier's output does not parse under Svelte: a component whose
 `<script>` held `yield (@dec class {})` no longer compiles once prettier strips the pair.
 tsv keeps the pair the author wrote and adds none of its own. A bare `yield @dec class {}`
@@ -25,7 +25,8 @@ and a pair the author wrote around the whole operand moves onto the class.
 
 Where the operand prints a pair of its own ahead of the `@`, that pair is the class's and no
 second is added: an assignment's (`yield (@dec⏎class {}.x = 1)`), which prettier prints alike,
-and a sequence's (`yield (@dec⏎class {},⏎1)`), which prettier breaks open one element a line.
+and a sequence's, which hangs inside its pair one element a line in both tools
+(`yield (⏎@dec⏎class {},⏎1⏎)`).
 Under an operator prettier keeps a pair too, around the whole binary
 (`yield (⏎@dec⏎class {} % 2⏎)`), where tsv's stays on the class. So is the hanging pair a `//`
 comment after the `(` takes ([yield_operand_paren_line_comment](../yield_operand_paren_line_comment_prettier_divergence/)).

@@ -33,9 +33,11 @@
 		// a pair the operand prints anyway is the class's: an assignment's, a sequence's
 		const e = yield (@dec
 		class {}.x = 1);
-		const g = yield (@dec
-		class {},
-		1);
+		const g = yield (
+			@dec
+			class {},
+			1
+		);
 
 		// `yield*` takes the class bare in both tools: acorn reads the `@` after the `*`
 		yield* @dec

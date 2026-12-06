@@ -426,10 +426,10 @@ impl<'a> Printer<'a> {
             // operand's too ([`Printer::with_tight_follower_operand`]).
             if self.is_tight_follower_operand(unary.span) {
                 self.with_tight_follower_operand(argument.span(), || {
-                    self.build_expression_doc(argument)
+                    self.build_hanging_sequence_operand_doc(argument)
                 })
             } else {
-                self.build_expression_doc(argument)
+                self.build_hanging_sequence_operand_doc(argument)
             }
         };
 

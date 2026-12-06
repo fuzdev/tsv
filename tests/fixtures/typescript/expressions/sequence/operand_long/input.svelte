@@ -15,8 +15,10 @@
 		.prop;
 
 	// Unary operand
-	const e = !(expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
-	expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);
+	const e = !(
+		expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+		expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+	);
 
 	// Call callee
 	const f = (expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)(

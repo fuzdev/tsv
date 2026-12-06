@@ -55,9 +55,11 @@
 	// A run of blocks, and a multi-line one.
 	void (a, b /* c20 */ /* d */);
 
-	void (a,
-	b /* c21
-	 */);
+	void (
+		a,
+		b /* c21
+		 */
+	);
 
 	// Under another operator, and as the head of a larger expression.
 	-(-(a, b /* c22 */));
@@ -77,9 +79,11 @@
 	void (a, b /* c28 */, c);
 
 	// An operand a directive freezes prints its own pair.
-	void (a,
-	// prettier-ignore
-	b  +  (c /* c29 */));
+	void (
+		a,
+		// prettier-ignore
+		b  +  (c /* c29 */)
+	);
 
 	void (
 		// prettier-ignore
@@ -87,13 +91,17 @@
 	);
 
 	// A run that opens with a line comment, or on a line of its own, defers past the line.
-	void (a,
-	b); // c31
+	void (
+		a,
+		b // c31
+	);
 
-	void (a,
-	b);
-	/* c32 */
-	// d
+	void (
+		a,
+		b
+		/* c32 */
+		// d
+	);
 </script>
 
 %%PASS=2%%
@@ -167,9 +175,11 @@
 	void (a, b /* c28 */, c);
 
 	// An operand a directive freezes prints its own pair.
-	void (a,
-	// prettier-ignore
-	b  +  (c /* c29 */));
+	void (
+		a,
+		// prettier-ignore
+		b  +  (c /* c29 */)
+	);
 
 	void (
 		// prettier-ignore
@@ -177,11 +187,15 @@
 	);
 
 	// A run that opens with a line comment, or on a line of its own, defers past the line.
-	void (a, b); // c31
+	void (
+		(a, b) // c31
+	);
 
-	void (a, b);
-	/* c32 */
-	// d
+	void (
+		(a, b)
+		/* c32 */
+		// d
+	);
 </script>
 
 %%PASS=3 (fixed point)%%
@@ -255,9 +269,11 @@
 	void (a, b /* c28 */, c);
 
 	// An operand a directive freezes prints its own pair.
-	void (a,
-	// prettier-ignore
-	b  +  (c /* c29 */));
+	void (
+		a,
+		// prettier-ignore
+		b  +  (c /* c29 */)
+	);
 
 	void (
 		// prettier-ignore
@@ -265,9 +281,13 @@
 	);
 
 	// A run that opens with a line comment, or on a line of its own, defers past the line.
-	void (a, b); // c31
+	void (
+		(a, b) // c31
+	);
 
-	void (a, b);
-	/* c32 */
-	// d
+	void (
+		(a, b)
+		/* c32 */
+		// d
+	);
 </script>

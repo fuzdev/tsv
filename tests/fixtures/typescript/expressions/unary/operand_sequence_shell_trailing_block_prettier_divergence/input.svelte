@@ -68,9 +68,11 @@
 	void (a, b /* c28 */, c);
 
 	// An operand a directive freezes prints its own pair.
-	void (a,
-	// prettier-ignore
-	b  +  (c /* c29 */));
+	void (
+		a,
+		// prettier-ignore
+		b  +  (c /* c29 */)
+	);
 
 	void (
 		// prettier-ignore

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 952,
+	"end": 958,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -43,25 +43,25 @@
 		{
 			"type": "Line",
 			"value": " Call callee",
-			"start": 697,
-			"end": 711
+			"start": 703,
+			"end": 717
 		},
 		{
 			"type": "Line",
 			"value": " Await operand",
-			"start": 822,
-			"end": 838
+			"start": 828,
+			"end": 844
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 951,
+		"end": 957,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 942,
+			"end": 948,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -300,12 +300,12 @@
 				{
 					"type": "VariableDeclaration",
 					"start": 594,
-					"end": 694,
+					"end": 700,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
 							"start": 600,
-							"end": 693,
+							"end": 699,
 							"id": {
 								"type": "Identifier",
 								"start": 600,
@@ -315,24 +315,24 @@
 							"init": {
 								"type": "UnaryExpression",
 								"start": 604,
-								"end": 693,
+								"end": 699,
 								"operator": "!",
 								"prefix": true,
 								"argument": {
 									"type": "SequenceExpression",
-									"start": 606,
-									"end": 692,
+									"start": 609,
+									"end": 696,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 606,
-											"end": 653,
+											"start": 609,
+											"end": 656,
 											"name": "expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 										},
 										{
 											"type": "Identifier",
-											"start": 656,
-											"end": 692,
+											"start": 660,
+											"end": 696,
 											"name": "expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 										}
 									]
@@ -352,38 +352,38 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 713,
-					"end": 819,
+					"start": 719,
+					"end": 825,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 719,
-							"end": 818,
+							"start": 725,
+							"end": 824,
 							"id": {
 								"type": "Identifier",
-								"start": 719,
-								"end": 720,
+								"start": 725,
+								"end": 726,
 								"name": "f"
 							},
 							"init": {
 								"type": "CallExpression",
-								"start": 723,
-								"end": 818,
+								"start": 729,
+								"end": 824,
 								"callee": {
 									"type": "SequenceExpression",
-									"start": 724,
-									"end": 807,
+									"start": 730,
+									"end": 813,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 724,
-											"end": 764,
+											"start": 730,
+											"end": 770,
 											"name": "expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 										},
 										{
 											"type": "Identifier",
-											"start": 766,
-											"end": 807,
+											"start": 772,
+											"end": 813,
 											"name": "expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 										}
 									]
@@ -391,8 +391,8 @@
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 812,
-										"end": 815,
+										"start": 818,
+										"end": 821,
 										"name": "arg"
 									}
 								],
@@ -405,45 +405,45 @@
 						{
 							"type": "Line",
 							"value": " Call callee",
-							"start": 697,
-							"end": 711
+							"start": 703,
+							"end": 717
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 840,
-					"end": 941,
+					"start": 846,
+					"end": 947,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 846,
-							"end": 940,
+							"start": 852,
+							"end": 946,
 							"id": {
 								"type": "Identifier",
-								"start": 846,
-								"end": 847,
+								"start": 852,
+								"end": 853,
 								"name": "g"
 							},
 							"init": {
 								"type": "AwaitExpression",
-								"start": 850,
-								"end": 940,
+								"start": 856,
+								"end": 946,
 								"argument": {
 									"type": "SequenceExpression",
-									"start": 857,
-									"end": 939,
+									"start": 863,
+									"end": 945,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 857,
-											"end": 897,
+											"start": 863,
+											"end": 903,
 											"name": "expr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 										},
 										{
 											"type": "Identifier",
-											"start": 900,
-											"end": 939,
+											"start": 906,
+											"end": 945,
 											"name": "expr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 										}
 									]
@@ -456,8 +456,8 @@
 						{
 							"type": "Line",
 							"value": " Await operand",
-							"start": 822,
-							"end": 838
+							"start": 828,
+							"end": 844
 						}
 					]
 				}

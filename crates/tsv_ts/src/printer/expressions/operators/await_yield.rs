@@ -1,7 +1,9 @@
 // `await` and `yield` expression docs.
 
 use crate::ast::{self, ExpressionKind};
-use crate::printer::comments::{leading_decorated_class, left_spine_shell_is_comment_free};
+use crate::printer::comments::{
+    leading_decorated_class, left_spine_holds_decorated_class, left_spine_shell_is_comment_free,
+};
 use crate::printer::statements::restricted_production::ArgumentHang;
 use crate::printer::{ParenContext, Printer};
 use smallvec::smallvec;
@@ -245,7 +247,7 @@ impl<'a> Printer<'a> {
             ParenContext::YieldArgument,
             yield_expr_span.end,
             false,
-            || self.build_expression_doc(arg),
+            || self.build_hanging_sequence_operand_doc(arg),
         );
 
         // The keyword→operand run prints OUTSIDE the operand's pair, as at `await`: the gap
@@ -283,11 +285,29 @@ impl<'a> Printer<'a> {
                 self.leftmost_pair_target.set(prev);
                 hanging
             }
-            LeadingBreak::Soft => {
-                if let ExpressionKind::BinaryExpression(binary) = &arg.kind {
+            LeadingBreak::Soft | LeadingBreak::None
+                if let ExpressionKind::BinaryExpression(binary) = &arg.kind
+                    && (matches!(edge, LeadingBreak::Soft)
+                        || (self.leftmost_pair_target.get().is_none()
+                            && !self.needs_parens(arg, ParenContext::YieldArgument)
+                            && (yield_expr.delegate
+                                || !left_spine_holds_decorated_class(self.view, arg))
+                            && !self.has_comments_on_page_between(
+                                arg.span.end,
+                                yield_expr_span.end,
+                            ))) =>
+            {
+                {
                     // The binary arm's pair, as at `return`
                     // (`Printer::build_binary_paren_doc`): the ungrouped chain, grouped
-                    // inside the broken pair and flat in the keyword's group.
+                    // inside the broken pair and flat in the keyword's group. Taken with
+                    // no break owed too, as prettier's `yield` shares `return`'s argument
+                    // printer: a chain too wide for the line breaks inside the pair. A
+                    // comment past the operand keeps the operand's own layout, and so does a
+                    // leftmost decorated class under a plain `yield`: the pair would open
+                    // right before its `@`, which the next pass reads as the author's pair
+                    // around the class (`build_yield_doc`) and moves onto it. A pair the
+                    // operand keeps of its own (an authored relational pair) stays its own.
                     //
                     // TODO: a width window here is not F1: `yield ((/* d */⏎a).b ** Z) ** q`
                     // with `Z` a run of 68–80 `z`s at a two-tab depth (`yield*`: 67–80; the
@@ -318,12 +338,14 @@ impl<'a> Printer<'a> {
                     }
                     parts.push(pair);
                     let inner = d.concat(&parts);
-                    return if force_break {
+                    if force_break {
                         d.group_break(inner)
                     } else {
                         d.group(inner)
-                    };
+                    }
                 }
+            }
+            LeadingBreak::Soft => {
                 let pair = self.build_asi_soft_pair(tail);
                 self.debug_assert_argument_edge_holds(pair);
                 parts.push(pair);
