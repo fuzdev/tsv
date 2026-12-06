@@ -1451,7 +1451,7 @@ impl<'a> Printer<'a> {
         let async_lhs_paren = self.for_lhs_needs_async_paren(left, keyword, is_await);
 
         if breaks_for_gap_comment {
-            let left_doc = self.build_for_in_of_left_doc(left, async_lhs_paren, &spans);
+            let left_doc = self.build_for_in_of_left_doc(left, keyword, async_lhs_paren, &spans);
             return self.build_for_in_of_with_line_comments(
                 right, body, keyword, &spans, left_doc, &mut parts, body_ctx,
             );
@@ -1467,7 +1467,7 @@ impl<'a> Printer<'a> {
             }
         }
 
-        parts.push(self.build_for_in_of_left_doc(left, async_lhs_paren, &spans));
+        parts.push(self.build_for_in_of_left_doc(left, keyword, async_lhs_paren, &spans));
 
         // Comments after left, before the keyword
         self.append_for_in_of_block_comments(&mut parts, spans.left_end, spans.keyword_pos);
@@ -2374,6 +2374,7 @@ impl<'a> Printer<'a> {
     fn build_for_in_of_left_doc(
         &self,
         left: &ast::ForInOfLeft,
+        keyword: &str,
         wrap_async_paren: bool,
         spans: &ForInOfSpans,
     ) -> DocId {
@@ -2430,7 +2431,17 @@ impl<'a> Printer<'a> {
                 // The keyword→binding gap carries a comment (`for (const /* c */ x of y)`)
                 // that must not be dropped — see `build_for_decl_keyword_gap`. Covers
                 // `const`/`let`/`var`/`using`/`await using` uniformly.
-                let id_doc = self.build_expression_doc(self.view.expr(declarator.id));
+                let id = self.view.expr(declarator.id);
+                let id_doc = match &id.kind {
+                    ExpressionKind::Identifier(name)
+                        if keyword == "of"
+                            && decl.kind == ast::VariableDeclarationKind::Using
+                            && self.with_ident_name(name, |s| s == "of") =>
+                    {
+                        self.build_escaped_of_binding_doc(name)
+                    }
+                    _ => self.build_expression_doc(id),
+                };
                 self.build_for_decl_keyword_gap(decl, declarator.span.start, id_doc)
             }
             // `for ((async) of x)` keeps parens around the bare `async` identifier
@@ -2443,6 +2454,23 @@ impl<'a> Printer<'a> {
                 if wrap_async_paren { d.parens(doc) } else { doc }
             }
         }
+    }
+
+    /// A `using` declaration's binding named `of` in a for-of head, printed escaped as
+    /// `o\u{66}` (prettier's spelling, `print/identifier.js`). The proposal's
+    /// `[lookahead ≠ using of]` makes the decoded `for (using of of y)` the for-of over
+    /// the identifier `using` — whose right-hand side cannot start with `of`, so the
+    /// decoded print does not reparse — while an escaped `of` matches no terminal and
+    /// leaves the head a declaration. `await using` has no such reading and prints the
+    /// name decoded.
+    fn build_escaped_of_binding_doc(&self, id: &ast::Identifier) -> DocId {
+        let d = self.d();
+        let mut parts = DocBuf::new();
+        let head_end = self.push_identifier_head_doc_spelled(&mut parts, id, d.text("o\\u{66}"));
+        if let Some(type_annotation) = id.type_annotation(self.view) {
+            parts.push(self.build_binding_type_annotation_doc(head_end, type_annotation, false));
+        }
+        d.concat(&parts)
     }
 
     /// Whether the for-in/for-of LHS is a bare `async` identifier that must be

@@ -1,0 +1,161 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 13,
+		"end": 665,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 109,
+					"end": 112,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 109,
+							"end": 112,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 109,
+											"end": 112
+										}
+									],
+									"start": 109,
+									"end": 112
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 113,
+					"end": 656,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 117,
+							"end": 156,
+							"property": "border-radius",
+							"value": "attr(br type(<length>+))"
+						},
+						{
+							"type": "Declaration",
+							"start": 160,
+							"end": 195,
+							"property": "background",
+							"value": "attr(bg type(<color>#))"
+						},
+						{
+							"type": "Declaration",
+							"start": 199,
+							"end": 263,
+							"property": "margin",
+							"value": "attr(data-margin type(<percentage>+ | <number>+ | auto))"
+						},
+						{
+							"type": "Declaration",
+							"start": 267,
+							"end": 318,
+							"property": "padding",
+							"value": "attr(data-p type(<length> | <percentage>))"
+						},
+						{
+							"type": "Declaration",
+							"start": 322,
+							"end": 357,
+							"property": "aspect-ratio",
+							"value": "attr(data-ar type(*))"
+						},
+						{
+							"type": "Declaration",
+							"start": 455,
+							"end": 491,
+							"property": "width",
+							"value": "attr(data-w type(foo(a + b)))"
+						},
+						{
+							"type": "Declaration",
+							"start": 495,
+							"end": 537,
+							"property": "height",
+							"value": "attr(data-h type(foo(<length> +)))"
+						},
+						{
+							"type": "Declaration",
+							"start": 615,
+							"end": 652,
+							"property": "inset",
+							"value": "attr(data-i type((<length>+)))"
+						}
+					]
+				},
+				"start": 109,
+				"end": 656
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " css-values-5 forbids whitespace before a <syntax-multiplier>, so it stays glued ",
+				"start": 22,
+				"end": 107
+			},
+			{
+				"type": "CSSComment",
+				"value": " only the nearest function counts: a function nested in type() takes the ordinary rule ",
+				"start": 361,
+				"end": 452
+			},
+			{
+				"type": "CSSComment",
+				"value": " a nameless group is no function of its own, so type() still holds ",
+				"start": 541,
+				"end": 612
+			}
+		],
+		"content": {
+			"start": 20,
+			"end": 657,
+			"styles": "\n\t/* css-values-5 forbids whitespace before a <syntax-multiplier>, so it stays glued */\n\tdiv {\n\t\tborder-radius: attr(br type(<length>+));\n\t\tbackground: attr(bg type(<color>#));\n\t\tmargin: attr(data-margin type(<percentage>+ | <number>+ | auto));\n\t\tpadding: attr(data-p type(<length> | <percentage>));\n\t\taspect-ratio: attr(data-ar type(*));\n\t\t/* only the nearest function counts: a function nested in type() takes the ordinary rule */\n\t\twidth: attr(data-w type(foo(a + b)));\n\t\theight: attr(data-h type(foo(<length> +)));\n\t\t/* a nameless group is no function of its own, so type() still holds */\n\t\tinset: attr(data-i type((<length>+)));\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 666,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "RegularElement",
+				"start": 0,
+				"end": 11,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 11,
+				"end": 13,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

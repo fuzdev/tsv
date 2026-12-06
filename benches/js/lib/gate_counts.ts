@@ -129,12 +129,12 @@ export const GATE_CHECKOUT_IDS: Record<
 	// Both prettier suites are Svelte-language inputs in the conformance view —
 	// prettier's `tests/format/html` and the plugin's `test` are `.html` files the
 	// loader reads as Svelte — so both feed {@link SVELTE_REJECTS_PIN} as well as
-	// the CSS and corpus pins: of its 145 rejects, 40 come from ../prettier and 7
+	// the CSS and corpus pins: of its 148 rejects, 43 come from ../prettier and 7
 	// from ../prettier-plugin-svelte. A pin lists EVERY checkout it was measured
 	// over, not just the one it is named after; `gate_counts_test.ts` grades that
 	// each pin names at least one, which cannot see a missing second.
 	'../prettier': {
-		hash: '1dcd0b05d',
+		hash: '8a71c996d',
 		pins: [
 			'SVELTE_REJECTS_PIN',
 			'CSS_REJECTS_PIN',
@@ -456,20 +456,26 @@ export const TS_REPO_REJECTS_PIN = 519;
 /**
  * bench:harvest:prettier-jsx — exact count of the conformance view's Prettier `.js`
  * fixtures that Prettier's own babel parser reads as JSX (`ast_has_jsx`), the
- * out-of-scope set the view drops. Measured 2026-12-05: ../prettier at 1dcd0b05d,
- * oracle prettier@3.10.2, 39 of the 795 JS-suite files the validity filter keeps (the
- * count held across the oracle move to 3.10.2).
+ * out-of-scope set the view drops. Measured 2026-12-06: ../prettier at 8a71c996d (its
+ * 3.10.2 tag), oracle prettier@3.10.2, 42 of the 822 JS-suite files the validity filter
+ * keeps.
+ *
+ * 39 → 42: the ../prettier checkout moved to its 3.10.2 tag. The suite gained JSX inputs in
+ * `class-comment/superclass-2.js` and `nullish-coalescing/comments.js` (new files) and
+ * `ignore/semi/asi.js` (an existing file that gained a JSX case); twelve other entries were
+ * renamed with their directories (`arrows/` → `arrow-function/`, `yield/` →
+ * `yield-exprsssion/`, …) and stayed JSX.
+ *
  * Fewer = the oracle stopped seeing JSX (a broken import, or babel's JSX plugin off);
  * more = it started reading plain JS as JSX — either way the cache would move a
  * number every parser shares. Re-derived by `bench:pins:suites` (see there).
  */
-export const PRETTIER_JSX_PIN = 39;
+export const PRETTIER_JSX_PIN = 42;
 
 /**
  * bench:harvest:svelte-rejects — exact reject count. Measured 2026-12-06: ../svelte
- * at f9cc0975c, ../prettier at 1dcd0b05d, ../prettier-plugin-svelte at 183298a,
- * oracle svelte@5.57.3, 145 of the conformance-view Svelte files (the count held across the
- * ../prettier-plugin-svelte move to its 4.2.0 tag, the plugin's rejects staying 7).
+ * at f9cc0975c, ../prettier at 8a71c996d (its 3.10.2 tag), ../prettier-plugin-svelte at
+ * 183298a, oracle svelte@5.57.3, 148 of the conformance-view Svelte files.
  * Fewer = the svelte/compiler oracle stopped rejecting (broken import/config);
  * more = it started rejecting wholesale — either way the cache would corrupt the
  * published coverage number. Re-derived by `bench:pins:suites` (see there).
@@ -477,7 +483,7 @@ export const PRETTIER_JSX_PIN = 39;
  * Moves with THREE checkout commits in {@link GATE_CHECKOUT_IDS}, not just the
  * one it is named after: the Svelte-language conformance corpus is the svelte
  * suite plus both prettier suites' `.html` (which the loader reads as Svelte), and
- * the split of the 145 is 98 / 40 / 7. The harvest stamps all three, so a pull of
+ * the split of the 148 is 98 / 43 / 7. The harvest stamps all three, so a pull of
  * any of them re-grades this pin rather than leaving it describing the previous
  * corpus.
  *
@@ -498,8 +504,12 @@ export const PRETTIER_JSX_PIN = 39;
  * a parser fix (arrow function types inside a snippet's type parameters) the pinned oracle
  * predates, so the oracle rejects it. It leaves the list once the oracle moves to the release
  * carrying the fix; the pull's other new suite inputs parse.
+ *
+ * 145 → 148: the ../prettier checkout moved to its 3.10.2 tag, whose suite gained
+ * `html/cdata/` (`adjacent`, `multiline`, `nested`) — `<![CDATA[…]]>` in HTML content,
+ * which svelte/compiler rejects. No existing reject left the list.
  */
-export const SVELTE_REJECTS_PIN = 145;
+export const SVELTE_REJECTS_PIN = 148;
 
 /**
  * The conformance CSS corpus's REJECT count — files `svelte/compiler`'s `parseCss`
@@ -524,9 +534,11 @@ export const SVELTE_REJECTS_PIN = 145;
  * consumes the list), but graded and STAMPED like the harvests: `npm run
  * css:over-acceptance:pin` is a `bench:pins:suites` leg, so it is re-derived on
  * the same cadence as its siblings; the full `css:over-acceptance` profile grades it
- * too, and stamps the same three checkout commits. Measured 2026-11-06: ../prettier at 1dcd0b05d, ../svelte at f9cc0975c,
- * ../wpt at 7437c7bc7, oracle svelte@5.57.3, 207 of the conformance-view CSS files (the
- * count held across the ../svelte pull past that release, which added no CSS file).
+ * too, and stamps the same three checkout commits. Measured 2026-12-06: ../prettier at
+ * 8a71c996d (its 3.10.2 tag), ../svelte at f9cc0975c, ../wpt at 7437c7bc7, oracle
+ * svelte@5.57.3, 207 of the conformance-view CSS files (the count held across the ../svelte
+ * pull past that release, which added no CSS file, and across the ../prettier move to its
+ * 3.10.2 tag, whose new and edited CSS inputs all parse).
  *
  * 229 → 207 with no checkout or oracle moving: the conformance view's own filters
  * tightened. The Prettier CSS suite lost its front-matter (`css/yaml/`, all but the

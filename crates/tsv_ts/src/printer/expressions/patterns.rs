@@ -446,11 +446,20 @@ impl<'a> Printer<'a> {
         } else if let ExpressionKind::AssignmentExpression(rhs_assign) =
             &self.view.expr(assign.right).kind
         {
-            self.build_assignment_doc_with_context(
-                rhs_assign,
-                self.view.expr(assign.right).span,
-                AssignmentContext::Chain,
-            )
+            // The chain recursion builds the nested assignment itself, so a stripped shell
+            // around it (`x = y = (a = c /* c */)`) is never handed to the value-shell
+            // builder — its interior past the nested assignment's end has no other emitter,
+            // and a comment there was DROPPED. The caller-built shell tail takes it
+            // ([`Printer::build_stripped_shell_tail_doc`]): a block defers past the
+            // statement's `;` as the 2-segment value's does, a `//` retains the pair.
+            let right = self.view.expr(assign.right);
+            self.build_stripped_shell_tail_doc(right, right.span.end, assign_span.end, || {
+                self.build_assignment_doc_with_context(
+                    rhs_assign,
+                    right.span,
+                    AssignmentContext::Chain,
+                )
+            })
         } else {
             self.build_value_doc_keeping_relational_sibling_pair(
                 self.view.expr(assign.right),

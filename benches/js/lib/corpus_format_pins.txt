@@ -58,11 +58,11 @@ mdz css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 open-props typescript match=11 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 open-props css match=21 known=1 partial=0 unknown=3 errors=0 expected_errors=0
 prettier-plugin-svelte/test svelte match=295 known=37 partial=0 unknown=0 errors=0 expected_errors=3
-prettier/tests/format/css typescript match=78 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-prettier/tests/format/css css match=88 known=15 partial=8 unknown=13 errors=8 expected_errors=18
-prettier/tests/format/html svelte match=61 known=23 partial=0 unknown=0 errors=39 expected_errors=1
-prettier/tests/format/js typescript match=825 known=63 partial=16 unknown=24 errors=124 expected_errors=54
-prettier/tests/format/typescript typescript match=694 known=54 partial=8 unknown=24 errors=12 expected_errors=3
+prettier/tests/format/css typescript match=80 known=0 partial=0 unknown=0 errors=0 expected_errors=0
+prettier/tests/format/css css match=90 known=15 partial=8 unknown=15 errors=8 expected_errors=18
+prettier/tests/format/html svelte match=67 known=23 partial=0 unknown=0 errors=42 expected_errors=1
+prettier/tests/format/js typescript match=845 known=70 partial=19 unknown=27 errors=228 expected_errors=58
+prettier/tests/format/typescript typescript match=727 known=65 partial=8 unknown=28 errors=9 expected_errors=7
 runed typescript match=105 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com svelte match=28 known=3 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com typescript match=19 known=0 partial=0 unknown=0 errors=0 expected_errors=0

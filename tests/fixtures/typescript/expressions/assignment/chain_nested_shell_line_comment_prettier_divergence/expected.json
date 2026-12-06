@@ -1,0 +1,266 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 264,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a line comment trailing a stripped shell around a chain segment keeps the pair,",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Line",
+			"value": " as it does around a 2-segment value",
+			"start": 104,
+			"end": 142
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 167,
+			"end": 172
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 208,
+			"end": 213
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 243,
+			"end": 248
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 263,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 254,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 144,
+					"end": 177,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 144,
+						"end": 176,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 144,
+							"end": 145,
+							"name": "x"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 150,
+							"end": 176,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 150,
+								"end": 151,
+								"name": "y"
+							},
+							"right": {
+								"type": "AssignmentExpression",
+								"start": 161,
+								"end": 166,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 161,
+									"end": 162,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 165,
+									"end": 166,
+									"name": "c"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c1",
+										"start": 167,
+										"end": 172
+									}
+								]
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a line comment trailing a stripped shell around a chain segment keeps the pair,",
+							"start": 20,
+							"end": 102
+						},
+						{
+							"type": "Line",
+							"value": " as it does around a 2-segment value",
+							"start": 104,
+							"end": 142
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 179,
+					"end": 218,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 179,
+						"end": 217,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 179,
+							"end": 180,
+							"name": "x"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 185,
+							"end": 217,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 185,
+								"end": 186,
+								"name": "y"
+							},
+							"right": {
+								"type": "AssignmentExpression",
+								"start": 191,
+								"end": 217,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 191,
+									"end": 192,
+									"name": "z"
+								},
+								"right": {
+									"type": "AssignmentExpression",
+									"start": 202,
+									"end": 207,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 202,
+										"end": 203,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 206,
+										"end": 207,
+										"name": "c"
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 208,
+											"end": 213
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 220,
+					"end": 253,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 220,
+						"end": 252,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 220,
+							"end": 221,
+							"name": "x"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 226,
+							"end": 252,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 226,
+								"end": 227,
+								"name": "y"
+							},
+							"right": {
+								"type": "AssignmentExpression",
+								"start": 237,
+								"end": 242,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 237,
+									"end": 238,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 241,
+									"end": 242,
+									"name": "c"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c3",
+										"start": 243,
+										"end": 248
+									}
+								]
+							}
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

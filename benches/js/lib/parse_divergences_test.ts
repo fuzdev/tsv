@@ -1154,6 +1154,107 @@ function catalog_sections(markdown: string): Map<string, string> {
 	);
 }
 
+test('new_paren_callee_instantiation: the list closed inside the callee paren, nothing else', () => {
+	// `new (a<b>)();` as acorn-typescript reads it: the list hung on the `new`
+	const parens = 'new (a<b>)();';
+	const root = (start: number, callee_start: number, args_start: number, args_end: number) => ({
+		body: [
+			{
+				expression: {
+					type: 'NewExpression',
+					start,
+					callee: { type: 'Identifier', start: callee_start, end: args_start, name: 'a' },
+					typeArguments: { type: 'TSTypeParameterInstantiation', start: args_start, end: args_end }
+				}
+			}
+		]
+	});
+	const paren_root = root(0, 5, 6, 9);
+	const entry = (path: string, kind: Entry['kind'], ours: unknown, canonical: unknown): Entry => ({
+		kind,
+		path,
+		ours,
+		canonical
+	});
+	const claim = (e: Entry, r: unknown, source: string) =>
+		claims('new_paren_callee_instantiation', e, r, 'typescript', source);
+	const type = entry(
+		'body[0].expression.callee.type',
+		'value_mismatch',
+		'TSInstantiationExpression',
+		'Identifier'
+	);
+	strictEqual(claim(type, paren_root, parens), true);
+	strictEqual(
+		claim(
+			entry('body[0].expression.typeArguments', 'missing_ours', undefined, {}),
+			paren_root,
+			parens
+		),
+		true
+	);
+	strictEqual(
+		claim(entry('body[0].expression.callee.end', 'value_mismatch', 9, 6), paren_root, parens),
+		true
+	);
+	// tsv's callee must be the instantiation
+	strictEqual(claim({ ...type, ours: 'MemberExpression' }, paren_root, parens), false);
+	// the arguments are not the regrouped region
+	strictEqual(
+		claim(entry('body[0].expression.arguments', 'length_mismatch', 1, 0), paren_root, parens),
+		false
+	);
+	// `new (a)<b>()`: the list follows the paren, both parsers hang it on the `new`
+	strictEqual(claim(type, root(0, 5, 7, 10), 'new (a)<b>();'), false);
+	// `f(new a<b>)`: a `)` follows the list, but no paren opens after the keyword
+	strictEqual(claim(type, root(2, 6, 7, 10), 'f(new a<b>);'), false);
+});
+
+test('chain_inside_instantiation: the two wrappers swapped under the canonical chain', () => {
+	const chain = (top: string) => ({
+		body: [
+			{
+				expression: {
+					type: 'ChainExpression',
+					expression: { type: top, expression: { type: 'MemberExpression' } }
+				}
+			}
+		]
+	});
+	const entry = (path: string, ours: unknown, canonical: unknown): Entry => ({
+		kind: 'value_mismatch',
+		path,
+		ours,
+		canonical
+	});
+	const claim = (e: Entry, r: unknown) => claims('chain_inside_instantiation', e, r);
+	const root = chain('TSInstantiationExpression');
+	strictEqual(
+		claim(entry('body[0].expression.type', 'TSInstantiationExpression', 'ChainExpression'), root),
+		true
+	);
+	strictEqual(
+		claim(
+			entry('body[0].expression.expression.type', 'ChainExpression', 'TSInstantiationExpression'),
+			root
+		),
+		true
+	);
+	strictEqual(claim(entry('body[0].expression.expression.end', 4, 7), root), true);
+	// tsv's wrappers must be the swapped pair
+	strictEqual(
+		claim(entry('body[0].expression.type', 'CallExpression', 'ChainExpression'), root),
+		false
+	);
+	// a chain whose top is a call (`a?.b<c>()`) is one both parsers agree on
+	strictEqual(
+		claim(entry('body[0].expression.expression.end', 4, 7), chain('CallExpression')),
+		false
+	);
+	// outside the chain nothing is excused
+	strictEqual(claim(entry('body[0].start', 1, 0), root), false);
+});
+
 test('every conformance_section names a docs/conformance_svelte.md section', () => {
 	const doc = readFileSync(
 		fileURLToPath(new URL('../../../docs/conformance_svelte.md', import.meta.url)),

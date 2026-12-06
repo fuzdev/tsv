@@ -341,9 +341,23 @@ impl<'a> Printer<'a> {
     /// name and a bare `d.text("?")`, which silently skipped both gaps
     /// [`Self::push_modifier_marker_doc`] owns (`docs/comments.md` hazard 4, the head
     /// variant). A caller that needs an unusual annotation BODY passes it to
-    /// [`Self::build_binding_type_annotation_doc_with`]; nobody needs an unusual head.
+    /// [`Self::build_binding_type_annotation_doc_with`]; a caller that must SPELL the name
+    /// differently passes its doc to [`Self::push_identifier_head_doc_spelled`].
     pub(crate) fn push_identifier_head_doc(&self, parts: &mut DocBuf, id: &ast::Identifier) -> u32 {
-        parts.push(self.identifier_name_doc(id));
+        self.push_identifier_head_doc_spelled(parts, id, self.identifier_name_doc(id))
+    }
+
+    /// [`Self::push_identifier_head_doc`] with the name printed as `name` rather than as
+    /// the decoded name — the one caller is a binding whose decoded spelling would reparse
+    /// as another construct (`build_escaped_of_binding_doc`). The gap edges are the
+    /// source's either way: only the printed name differs.
+    pub(crate) fn push_identifier_head_doc_spelled(
+        &self,
+        parts: &mut DocBuf,
+        id: &ast::Identifier,
+        name: DocId,
+    ) -> u32 {
+        parts.push(name);
         let search_end = id
             .type_annotation(self.view)
             .map_or(id.span.end, |ta| ta.span.start);

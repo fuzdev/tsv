@@ -28,7 +28,8 @@
  *   `errors` option, which of them must THROW on which files — Prettier's own
  *   record of "this input is not valid for that grammar". The runner also adds
  *   implicit verify parsers (`get-parsers.js`: `babel` in a JS suite pulls in
- *   acorn, espree, meriyah, oxc; `typescript` pulls in babel-ts, oxc-ts), which
+ *   acorn, espree, meriyah, oxc, yuku; `typescript` pulls in babel-ts, oxc-ts,
+ *   yuku-ts), which
  *   is why a `["babel"]` directory can list `acorn: true`. A fixture is kept
  *   when at least one SPEC-GRAMMAR parser ({@link PRETTIER_SPEC_PARSERS}) is
  *   run on it without a declared error — Prettier expects a parser of the
@@ -99,10 +100,13 @@ export const PRETTIER_RANGE_MARKERS = [
 /**
  * The parsers whose acceptance is a verdict about the language's grammar rather
  * than Babel's plugin set: the ECMAScript/TypeScript parsers Prettier verifies
- * against, and postcss for the CSS suite. `babel*`, `flow`, and `hermes` parse
- * proposals and Flow, so their acceptance says nothing about validity here.
+ * against, and postcss for the CSS suite. `babel*` and `flow` parse proposals
+ * and Flow, so their acceptance says nothing about validity here.
  * The line is Prettier's, not ecma262's: `oxc` and `meriyah` take some stage-3
  * syntax (decorators, `import defer`), so a fixture only they accept stays.
+ * `yuku` / `yuku-ts` are run (implicit verify parsers) but left out: Prettier
+ * states no spec-grammar class for them (`verify-fixtures.js` lists them beside
+ * `flow` and `babel`), and adding them moves no verdict at the pinned checkout.
  */
 const PRETTIER_SPEC_PARSERS: ReadonlySet<string> = new Set([
 	'typescript',
@@ -203,11 +207,12 @@ export type PrettierSuite = 'typescript' | 'js' | 'css';
  * a skipped parser is one Prettier does NOT run, so reading it as run without
  * a declared error can keep a file no run spec-grammar parser accepts. It is
  * neutral at the pinned checkout, checked entry by entry: every spec-grammar
- * skip (`acorn`/`espree` at one `explicit-resource-management` file, `espree`
- * over `comments-closure-typecast/` and its `no-semi/`, `meriyah` at one
- * `decorators` file, `oxc-ts` over `typescript-only/`, `typescript` at two
- * `long-module-name` files) sits where another spec-grammar parser runs
- * with no declared error, so no verdict moves. A Prettier bump re-asks that.
+ * skip (`espree` over `comments-closure-typecast/` and its `no-semi/`, and
+ * `typescript` at `binary-expression/long-chain/2000.js`, a generated snippet
+ * rather than a file on disk) sits where another spec-grammar parser runs with
+ * no declared error, so no verdict moves; the `yuku` / `yuku-ts` skip at
+ * `await-expression/await-with-parens.js` skips no spec-grammar parser. A
+ * Prettier bump re-asks that.
  */
 export const prettier_parsers_run = (
 	suite: PrettierSuite,
@@ -220,10 +225,9 @@ export const prettier_parsers_run = (
 		for (const parser of parsers) if (!all.includes(parser)) all.push(parser);
 	};
 	if (explicit.includes('babel') && suite === 'js') {
-		add('acorn', 'espree', 'meriyah', 'oxc');
+		add('acorn', 'espree', 'meriyah', 'oxc', 'yuku');
 	}
-	if (explicit.includes('typescript')) add('babel-ts', 'oxc-ts');
-	if (explicit.includes('flow')) add('hermes');
+	if (explicit.includes('typescript')) add('babel-ts', 'oxc-ts', 'yuku-ts');
 	if (explicit.includes('babel')) add('__babel_estree');
 	return all;
 };

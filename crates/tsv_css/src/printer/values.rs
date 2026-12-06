@@ -112,6 +112,14 @@ pub(crate) struct ValueCtx {
     /// an invalid one, so a formatter must not invent or remove one. ⚠️ `calc()` only:
     /// `min()` / `max()` / `clamp()` take the ordinary rule, as they do in prettier.
     pub(crate) in_calc: bool,
+    /// The **nearest** enclosing function is `type()` — prettier's
+    /// `insideValueFunctionNode(path, "type")`, whose `findAncestor` stops at the closest
+    /// `value-func` before comparing its name. Its `<syntax>` argument's `+` multiplier
+    /// stays glued where the author glued it: css-values-5 forbids whitespace before a
+    /// `<syntax-multiplier>`, so a space there makes the `<syntax>` invalid. ⚠️ Not sticky
+    /// like [`Self::in_calc`]: a named function nested inside `type()` clears it, a nameless
+    /// group (no `value-func` of its own) keeps it.
+    pub(crate) in_type: bool,
     /// The **immediately** enclosing function is one of prettier's colour adjusters
     /// (`isColorAdjusterFuncNode`), which takes a head sign's rule out inside a group of
     /// its own. ⚠️ Unlike [`Self::in_calc`] this is a PARENT test, not an ancestor
@@ -140,11 +148,12 @@ pub(crate) enum MemberList {
 
 impl ValueCtx {
     /// The context a function's arguments inherit: `calc()` is sticky once entered, where
-    /// the adjuster bit belongs to this function alone and is rewritten at every level, and the
-    /// member-list role to the list's own members.
-    fn within_function(self, is_calc: bool, is_color_adjuster: bool) -> Self {
+    /// the `type()` and adjuster bits belong to this function alone and are rewritten at every
+    /// level, and the member-list role to the list's own members.
+    fn within_function(self, is_calc: bool, is_type: bool, is_color_adjuster: bool) -> Self {
         Self {
             in_calc: self.in_calc || is_calc,
+            in_type: is_type,
             in_color_adjuster: is_color_adjuster,
             members: MemberList::Plain,
             ..self
@@ -434,6 +443,7 @@ impl<'a> Printer<'a> {
         ValueCtx {
             scope: self.value_scope,
             in_calc: false,
+            in_type: false,
             in_color_adjuster: false,
             members: MemberList::Plain,
         }
@@ -662,8 +672,17 @@ impl<'a> Printer<'a> {
         let d = self.d();
         // `calc()` is sticky down the whole subtree, which is prettier's
         // `insideValueFunctionNode(path, "calc")` — an ancestor walk, not a parent test.
+        // `type()` is the NEAREST `value-func` alone — prettier's `findAncestor` stops at the
+        // closest one — so a named function rewrites the bit, while a nameless group (a
+        // `value-paren_group`, no `value-func` of its own) keeps its parent's.
+        let is_type = if name_span.text(self.source).is_empty() {
+            ctx.in_type
+        } else {
+            self.function_name_is(name_span, "type")
+        };
         let ctx = ctx.within_function(
             self.function_name_is(name_span, "calc"),
+            is_type,
             is_color_adjuster_function(name_span.text(self.source)),
         );
         // `url` is opaque whether or not its content was parsed, so it answers first and
@@ -1178,6 +1197,16 @@ impl<'a> Printer<'a> {
         // (`css/values/operators/slash_before_star_prettier_divergence`).
         let introduces_merge = !authored_glued(current, next)
             && current_op.is_some_and(|op| operator_glue_merges(op, next.span().text(source)));
+
+        // "Prevent the addition of a space inside type() declarations that include an +
+        // operator": a `+` the author glued to the member before it, anywhere inside a
+        // `type()`, is a `<syntax-multiplier>` (`type(<length>+)`), which css-values-5
+        // allows no whitespace before ([`ValueCtx::in_type`]). `#`, the other multiplier,
+        // never reaches a gap: it lexes into the word before it.
+        if ctx.in_type && next_op == Some(ValueOperator::Addition) && authored_glued(current, next)
+        {
+            return true;
+        }
 
         // A `/` with nothing before it binds to what follows (prettier's
         // `!iPrevNode && isDivisionNode(iNode)`, written for `-fb-url(/abs/path/)`).

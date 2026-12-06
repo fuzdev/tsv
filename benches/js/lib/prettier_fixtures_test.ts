@@ -94,6 +94,7 @@ test('parsers run: get-parsers.js implicit verify parsers', () => {
 		'espree',
 		'meriyah',
 		'oxc',
+		'yuku',
 		'__babel_estree'
 	]);
 	// the ES verify parsers are added for JS suites only
@@ -101,9 +102,11 @@ test('parsers run: get-parsers.js implicit verify parsers', () => {
 	deepStrictEqual(prettier_parsers_run('typescript', ['typescript']), [
 		'typescript',
 		'babel-ts',
-		'oxc-ts'
+		'oxc-ts',
+		'yuku-ts'
 	]);
-	deepStrictEqual(prettier_parsers_run('js', ['flow']), ['flow', 'hermes']);
+	// `flow` pulls in no verify parser
+	deepStrictEqual(prettier_parsers_run('js', ['flow']), ['flow']);
 	deepStrictEqual(prettier_parsers_run('css', ['css']), ['css']);
 	// an `_errors_/` directory runs exactly what it names
 	deepStrictEqual(prettier_parsers_run('js', ['babel', 'typescript'], true), [

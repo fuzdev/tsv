@@ -1,0 +1,217 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 357,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a using declaration binding `of` in a for-of head keeps the name escaped: bare,",
+			"start": 10,
+			"end": 92
+		},
+		{
+			"type": "Line",
+			"value": " `using of of` is the for-of over the identifier `using`",
+			"start": 94,
+			"end": 152
+		},
+		{
+			"type": "Line",
+			"value": " an `await using` head has no such reading, so its binding prints decoded",
+			"start": 243,
+			"end": 318
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 356,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 347,
+			"body": [
+				{
+					"type": "ForOfStatement",
+					"start": 154,
+					"end": 179,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 159,
+						"end": 172,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 165,
+								"end": 172,
+								"id": {
+									"type": "Identifier",
+									"start": 165,
+									"end": 172,
+									"name": "of"
+								},
+								"init": null
+							}
+						],
+						"kind": "using"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 176,
+						"end": 177,
+						"name": "y"
+					},
+					"body": {
+						"type": "EmptyStatement",
+						"start": 178,
+						"end": 179
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a using declaration binding `of` in a for-of head keeps the name escaped: bare,",
+							"start": 10,
+							"end": 92
+						},
+						{
+							"type": "Line",
+							"value": " `using of of` is the for-of over the identifier `using`",
+							"start": 94,
+							"end": 152
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 181,
+					"end": 207,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 186,
+						"end": 199,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 192,
+								"end": 199,
+								"id": {
+									"type": "Identifier",
+									"start": 192,
+									"end": 199,
+									"name": "of"
+								},
+								"init": null
+							}
+						],
+						"kind": "using"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 203,
+						"end": 205,
+						"name": "of"
+					},
+					"body": {
+						"type": "EmptyStatement",
+						"start": 206,
+						"end": 207
+					}
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 209,
+					"end": 241,
+					"await": true,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 220,
+						"end": 233,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 226,
+								"end": 233,
+								"id": {
+									"type": "Identifier",
+									"start": 226,
+									"end": 233,
+									"name": "of"
+								},
+								"init": null
+							}
+						],
+						"kind": "using"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 237,
+						"end": 239,
+						"name": "of"
+					},
+					"body": {
+						"type": "EmptyStatement",
+						"start": 240,
+						"end": 241
+					}
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 320,
+					"end": 346,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 325,
+						"end": 339,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 337,
+								"end": 339,
+								"id": {
+									"type": "Identifier",
+									"start": 337,
+									"end": 339,
+									"name": "of"
+								},
+								"init": null
+							}
+						],
+						"kind": "await using"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 343,
+						"end": 344,
+						"name": "y"
+					},
+					"body": {
+						"type": "EmptyStatement",
+						"start": 345,
+						"end": 346
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an `await using` head has no such reading, so its binding prints decoded",
+							"start": 243,
+							"end": 318
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

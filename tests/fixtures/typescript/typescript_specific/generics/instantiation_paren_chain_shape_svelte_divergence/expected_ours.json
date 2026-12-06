@@ -1,0 +1,414 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 265,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " an instantiation parenthesized as a `new` callee stays the callee",
+			"start": 20,
+			"end": 88
+		},
+		{
+			"type": "Line",
+			"value": " an optional chain ends before a bare instantiation, which wraps it",
+			"start": 143,
+			"end": 212
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 264,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 255,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 90,
+					"end": 103,
+					"expression": {
+						"type": "NewExpression",
+						"start": 90,
+						"end": 102,
+						"callee": {
+							"type": "TSInstantiationExpression",
+							"start": 95,
+							"end": 99,
+							"expression": {
+								"type": "Identifier",
+								"start": 95,
+								"end": 96,
+								"name": "a"
+							},
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 96,
+								"end": 99,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 97,
+										"end": 98,
+										"typeName": {
+											"type": "Identifier",
+											"start": 97,
+											"end": 98,
+											"name": "b"
+										}
+									}
+								]
+							}
+						},
+						"arguments": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an instantiation parenthesized as a `new` callee stays the callee",
+							"start": 20,
+							"end": 88
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 105,
+					"end": 120,
+					"expression": {
+						"type": "NewExpression",
+						"start": 105,
+						"end": 119,
+						"callee": {
+							"type": "TSInstantiationExpression",
+							"start": 110,
+							"end": 116,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 110,
+								"end": 113,
+								"object": {
+									"type": "Identifier",
+									"start": 110,
+									"end": 111,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 112,
+									"end": 113,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 113,
+								"end": 116,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 114,
+										"end": 115,
+										"typeName": {
+											"type": "Identifier",
+											"start": 114,
+											"end": 115,
+											"name": "c"
+										}
+									}
+								]
+							}
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 122,
+					"end": 141,
+					"expression": {
+						"type": "NewExpression",
+						"start": 122,
+						"end": 140,
+						"callee": {
+							"type": "TSInstantiationExpression",
+							"start": 127,
+							"end": 137,
+							"expression": {
+								"type": "TSNonNullExpression",
+								"start": 127,
+								"end": 134,
+								"expression": {
+									"type": "ChainExpression",
+									"start": 128,
+									"end": 132,
+									"expression": {
+										"type": "MemberExpression",
+										"start": 128,
+										"end": 132,
+										"object": {
+											"type": "Identifier",
+											"start": 128,
+											"end": 129,
+											"name": "a"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 131,
+											"end": 132,
+											"name": "b"
+										},
+										"computed": false,
+										"optional": true
+									}
+								}
+							},
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 134,
+								"end": 137,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 135,
+										"end": 136,
+										"typeName": {
+											"type": "Identifier",
+											"start": 135,
+											"end": 136,
+											"name": "c"
+										}
+									}
+								]
+							}
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 214,
+					"end": 222,
+					"expression": {
+						"type": "TSInstantiationExpression",
+						"start": 214,
+						"end": 221,
+						"expression": {
+							"type": "ChainExpression",
+							"start": 214,
+							"end": 218,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 214,
+								"end": 218,
+								"object": {
+									"type": "Identifier",
+									"start": 214,
+									"end": 215,
+									"name": "a"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 217,
+									"end": 218,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": true
+							}
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 218,
+							"end": 221,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 219,
+									"end": 220,
+									"typeName": {
+										"type": "Identifier",
+										"start": 219,
+										"end": 220,
+										"name": "c"
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an optional chain ends before a bare instantiation, which wraps it",
+							"start": 143,
+							"end": 212
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 224,
+					"end": 240,
+					"expression": {
+						"type": "NewExpression",
+						"start": 224,
+						"end": 239,
+						"callee": {
+							"type": "TSInstantiationExpression",
+							"start": 229,
+							"end": 236,
+							"expression": {
+								"type": "ChainExpression",
+								"start": 229,
+								"end": 233,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 229,
+									"end": 233,
+									"object": {
+										"type": "Identifier",
+										"start": 229,
+										"end": 230,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 232,
+										"end": 233,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": true
+								}
+							},
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 233,
+								"end": 236,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 234,
+										"end": 235,
+										"typeName": {
+											"type": "Identifier",
+											"start": 234,
+											"end": 235,
+											"name": "c"
+										}
+									}
+								]
+							}
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 242,
+					"end": 254,
+					"expression": {
+						"type": "TaggedTemplateExpression",
+						"start": 242,
+						"end": 253,
+						"tag": {
+							"type": "TSInstantiationExpression",
+							"start": 243,
+							"end": 250,
+							"expression": {
+								"type": "ChainExpression",
+								"start": 243,
+								"end": 247,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 243,
+									"end": 247,
+									"object": {
+										"type": "Identifier",
+										"start": 243,
+										"end": 244,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 246,
+										"end": 247,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": true
+								}
+							},
+							"typeArguments": {
+								"type": "TSTypeParameterInstantiation",
+								"start": 247,
+								"end": 250,
+								"params": [
+									{
+										"type": "TSTypeReference",
+										"start": 248,
+										"end": 249,
+										"typeName": {
+											"type": "Identifier",
+											"start": 248,
+											"end": 249,
+											"name": "c"
+										}
+									}
+								]
+							}
+						},
+						"quasi": {
+							"type": "TemplateLiteral",
+							"start": 251,
+							"end": 253,
+							"expressions": [],
+							"quasis": [
+								{
+									"type": "TemplateElement",
+									"start": 252,
+									"end": 252,
+									"value": {
+										"raw": "",
+										"cooked": ""
+									},
+									"tail": true
+								}
+							]
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

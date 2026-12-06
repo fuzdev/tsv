@@ -498,6 +498,21 @@ function next_token_at(text: string, at: number): number {
 	return at + TRIVIA_RUN.exec(text)![0].length;
 }
 
+/**
+ * Whether `node` is acorn-typescript's reading of a parenthesized instantiation callee
+ * (`new (a<b>)()`): a `NewExpression` whose callee opens behind a `(` written after the
+ * keyword and whose `typeArguments` are followed by a `)` — that paren's close, where the
+ * unparenthesized `new a<b>()` has its arguments' `(`.
+ */
+function is_new_paren_callee_instantiation(node: NodeLike | null, text: string): boolean {
+	if (node?.type !== 'NewExpression' || typeof node.start !== 'number') return false;
+	const callee = as_node(node.callee);
+	const type_args = as_node(node.typeArguments);
+	if (typeof callee?.start !== 'number' || typeof type_args?.end !== 'number') return false;
+	if (!text.slice(node.start, callee.start).includes('(')) return false;
+	return text[next_token_at(text, type_args.end)] === ')';
+}
+
 /** Whether the token at `at` is the lone `token` — not doubled, not followed by `=`. */
 function lone_punctuator(text: string, at: number, token: '<' | '+' | '-'): boolean {
 	return text[at] === token && text[at + 1] !== token && text[at + 1] !== '=';
@@ -1271,6 +1286,65 @@ export const DOCUMENTED_MATCHERS: DocumentedMatcher[] = [
 				if (i === segments.length - 1 && segments[i] === 'type') {
 					return entry.ours === 'BinaryExpression';
 				}
+				return true;
+			}
+			return false;
+		}
+	},
+	{
+		// tsc reads an instantiation inside a `new` callee's parens as the callee
+		// (`new (a<b>)()`: `NewExpression` over `ParenthesizedExpression` over
+		// `ExpressionWithTypeArguments`); acorn-typescript lifts the list out of the parens
+		// onto the `NewExpression` (`callee: a`, `typeArguments: <b>`), the shape of the
+		// unparenthesized `new a<b>()`. tsv follows tsc. Gated on acorn's tell — a `new`
+		// whose callee opens behind a `(` after the keyword and whose `typeArguments` are
+		// followed by a `)`, the close of that paren (`new (a)<b>()` puts the `(` of the
+		// arguments there, `f(new a<b>)` opens no paren after the keyword) — and admits the
+		// entries under that `new`'s callee and `typeArguments`, the region the two readings
+		// regroup; tsv's callee there must read `TSInstantiationExpression`.
+		name: 'new_paren_callee_instantiation',
+		conformance_section: "TypeScript Corrections — bare instantiation's shape",
+		matches: (entry, _canonical_parent, ctx) => {
+			if (ctx.language === 'css') return false;
+			const text = offset_text(ctx);
+			const segments = entry.path.split('.');
+			for (let i = 0; i < segments.length; i++) {
+				const node = as_node(get_at_path(ctx.canonical_root, segments.slice(0, i).join('.')));
+				if (!is_new_paren_callee_instantiation(node, text)) continue;
+				const field = segments[i]!;
+				if (field === 'typeArguments') {
+					return i < segments.length - 1 || entry.kind === 'missing_ours';
+				}
+				if (field !== 'callee') continue;
+				if (i === segments.length - 2 && segments[i + 1] === 'type') {
+					return entry.ours === 'TSInstantiationExpression';
+				}
+				return true;
+			}
+			return false;
+		}
+	},
+	{
+		// tsc ends an optional chain before a bare type argument list: its
+		// `ExpressionWithTypeArguments` carries no `OptionalChain` flag and wraps the chain
+		// (`a?.b<c>`: `TSInstantiationExpression` over `ChainExpression`); acorn-typescript
+		// puts the instantiation inside the chain (`ChainExpression` over
+		// `TSInstantiationExpression`). tsv follows tsc. Gated on acorn's tell — a
+		// `ChainExpression` whose top is an instantiation — and admits the entries under it,
+		// the two wrappers swapped; tsv's outer node must read `TSInstantiationExpression`
+		// and its inner one `ChainExpression`.
+		name: 'chain_inside_instantiation',
+		conformance_section: "TypeScript Corrections — bare instantiation's shape",
+		matches: (entry, _canonical_parent, ctx) => {
+			if (ctx.language === 'css') return false;
+			const segments = entry.path.split('.');
+			for (let i = 0; i < segments.length; i++) {
+				const node = as_node(get_at_path(ctx.canonical_root, segments.slice(0, i).join('.')));
+				if (node?.type !== 'ChainExpression') continue;
+				if (as_node(node.expression)?.type !== 'TSInstantiationExpression') continue;
+				const rest = segments.slice(i).join('.');
+				if (rest === 'type') return entry.ours === 'TSInstantiationExpression';
+				if (rest === 'expression.type') return entry.ours === 'ChainExpression';
 				return true;
 			}
 			return false;
