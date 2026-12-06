@@ -45,7 +45,7 @@ use crate::ast::{
     TSTypeAnnotation, TSTypeParameterDeclaration, TSTypeParameterInstantiation,
     VariableDeclaration,
 };
-use crate::ast::{AstView, Run, StmtId};
+use crate::ast::{AstView, ExprId, Run, StmtId, TemplateElement};
 use crate::ast::{
     ExportAllDeclaration, ImportAttribute, ImportExpression, LiteralValue, TSEnumDeclaration,
     TSImportEqualsDeclaration, TSModuleReference, VariableDeclarationKind,
@@ -120,12 +120,12 @@ pub(crate) struct Walk<'s, 'b> {
     /// The end of the last statement-final assertion blanked with a leading `;`, which
     /// terminates the statement or field it ends.
     terminated_at: Option<u32>,
-    /// How the last JS left standing in the current statement list or class body ends — a
-    /// statement or a field initializer ending in an expression with no `;` after it is open
-    /// to a following line that continues it. Narrower than `Walk::semicolon_needed`, which a `}`
-    /// or a `)` also sets; it decides the `;` that ts-blank-space never writes
-    /// (`blank_signature`, and a member key spelled like an operator), so each is written
-    /// only where the program would otherwise change.
+    /// How the last JS left standing in the current statement list ends — a statement ending
+    /// in an expression with no `;` after it is open to a following line that continues it.
+    /// Narrower than `Walk::semicolon_needed`, which a `}` or a `)` also sets; it decides the
+    /// `;` ts-blank-space never writes, before an overload signature statement
+    /// (`blank_signature`), so that one is written only where the program would otherwise
+    /// change.
     open: Tail,
     /// The chain-link operands open around the node being walked ([`Walk::link_operand`]).
     chain_frames: u32,
@@ -436,6 +436,8 @@ impl<'s, 'b> Walk<'s, 'b> {
         if self.collects() {
             self.record_dynamic(import, span);
         }
+        // the `import` callee is a node of ts-blank-space's, walked before the operands
+        self.mark(span.start + b"import".len() as u32);
         self.expr(self.view.expr(import.source));
         if let Some(options) = self.view.opt_expr(import.options) {
             self.expr(options);
@@ -567,11 +569,11 @@ impl<'s, 'b> Walk<'s, 'b> {
         );
     }
 
-    /// Blank a bodiless signature — an overload, an abstract method or accessor, an index
-    /// signature. ts-blank-space blanks these with no `;` ever, so an expression left open
-    /// before one (`Walk::open`) runs on into a following line that continues it (`(`, `[`,
-    /// a template, a generic arrow's `<`, a binary operator, a generator's `*`, a member key
-    /// `in` / `instanceof`); the `;` goes in exactly then.
+    /// Blank an overload signature statement. ts-blank-space blanks one with no `;` ever, so
+    /// a statement left open before it (`Walk::open`) runs on into a following line that
+    /// continues it (`(`, `[`, a template, a generic arrow's `<`, a binary operator); the `;`
+    /// goes in exactly then. A bodiless class member is no statement: it blanks as
+    /// ts-blank-space blanks it, through [`Self::blank_statement`].
     fn blank_signature(&mut self, span: Span, position: Position) {
         let hazard = self.open.continued_by(self.src.continuation(span.end));
         self.blank_whole(span, hazard || position == Position::Nested);
@@ -1265,10 +1267,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             &ExpressionKind::TaggedTemplateExpression(tagged) => {
                 let tagged = self.view.tagged_tpl(tagged);
                 self.type_arguments(tagged.type_arguments.as_ref());
-                for expression in self.view.expr_list(tagged.quasi.expressions) {
-                    let expression = self.view.expr(*expression);
-                    self.expr(expression);
-                }
+                self.template_spans(tagged.quasi.quasis, tagged.quasi.expressions);
             }
             ExpressionKind::TSInstantiationExpression(instantiation) => {
                 self.blank_span(instantiation.type_arguments.span);
@@ -1366,18 +1365,13 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
             ExpressionKind::SpreadElement(spread) => self.expr(self.view.expr(spread.argument)),
             ExpressionKind::TemplateLiteral(template) => {
-                for expression in self.view.expr_list(template.expressions) {
-                    let expression = self.view.expr(*expression);
-                    self.expr(expression);
-                }
+                self.template_spans(template.quasis, template.expressions);
             }
             &ExpressionKind::TaggedTemplateExpression(tagged) => {
                 let tagged = self.view.tagged_tpl(tagged);
                 self.link_operand(self.view.expr(tagged.tag));
                 self.type_arguments(tagged.type_arguments.as_ref());
-                for expression in self.view.expr_list(tagged.quasi.expressions) {
-                    self.expr(self.view.expr(*expression));
-                }
+                self.template_spans(tagged.quasi.quasis, tagged.quasi.expressions);
             }
             ExpressionKind::AwaitExpression(e) => {
                 self.module_syntax |= self.top_level_await();
@@ -1462,6 +1456,19 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
         }
         self.mark(e.span.end);
+    }
+
+    /// A template's substitutions, each walked after the quasi before it marks the `;` state
+    /// from its `${` (ts-blank-space visits a template head or middle as a node, whose last
+    /// byte is that `{`), so a class expression substituted first reads the state a `;`
+    /// before the template could not have left.
+    fn template_spans(&mut self, quasis: Run<TemplateElement>, expressions: Run<ExprId>) {
+        let quasis = self.view.quasis(quasis);
+        for (quasi, expression) in quasis.iter().zip(self.view.expr_list(expressions)) {
+            // `raw_span` excludes the delimiters: the `${` is the two bytes past its end
+            self.mark(quasi.raw_span.end + 2);
+            self.expr(self.view.expr(*expression));
+        }
     }
 
     /// A member past its object: the index walked, a name after `.` / `?.` left unread. The
@@ -1763,38 +1770,33 @@ impl<'s, 'b> Walk<'s, 'b> {
         self.class_members(class.body);
     }
 
+    /// The members, the `;` state carried from each to the next as ts-blank-space carries
+    /// it: the first member reads the state the class head left (the statement before the
+    /// class, a decorator, the superclass); a member left standing sets it from its last
+    /// byte, and so does an empty member — a `;` in the gap before a member, which the AST
+    /// holds no node for (a member's span takes its own `;`), clears it.
     fn class_members(&mut self, body: &ClassBody) {
         let outer_end = self.statement_end;
-        // open: the last member left standing is a field whose initializer has no `;`,
-        // which a following `[`, `*`, `in` or `instanceof` would continue
-        let outer_open = std::mem::replace(&mut self.open, Tail::Closed);
+        let mut gap_start = body.span.start + 1;
         for member in self.view.class_members(body.body) {
             let span = member.span();
+            if let Some(at) = self.src.rfind_char(gap_start, span.start, b';') {
+                self.mark(at + 1);
+            }
+            gap_start = span.end;
             self.statement_end = Some(span.end);
             if self.class_member(member) {
                 self.mark(span.end);
-                self.open = match member {
-                    ClassMember::PropertyDefinition(PropertyDefinition {
-                        value: Some(value),
-                        ..
-                    }) => self.unterminated_tail(self.view.expr(*value), span.end),
-                    _ => Tail::Closed,
-                };
             }
         }
         self.statement_end = outer_end;
-        self.open = outer_open;
     }
 
     /// The verdict on one member; `true` when JS stays.
     fn class_member(&mut self, member: &ClassMember) -> bool {
-        // read before the member's own walk, which can reach a nested class body
-        let open_field = self.open != Tail::Closed;
         match member {
-            ClassMember::PropertyDefinition(property) => {
-                self.property_definition(property, open_field)
-            }
-            ClassMember::MethodDefinition(method) => self.method_definition(method, open_field),
+            ClassMember::PropertyDefinition(property) => self.property_definition(property),
+            ClassMember::MethodDefinition(method) => self.method_definition(method),
             ClassMember::StaticBlock(block) => {
                 // a decorated block's decorators stay, as any member's do (their type
                 // arguments blank)
@@ -1805,13 +1807,13 @@ impl<'s, 'b> Walk<'s, 'b> {
                 true
             }
             ClassMember::IndexSignature(signature) => {
-                self.blank_signature(signature.span, Position::List);
+                self.blank_statement(signature.span, Position::List);
                 false
             }
         }
     }
 
-    fn property_definition(&mut self, property: &PropertyDefinition, open_field: bool) -> bool {
+    fn property_definition(&mut self, property: &PropertyDefinition) -> bool {
         let key = self.view.expr(property.key);
         // `declare x: T` and `abstract x: T` declare no runtime field
         if property.declare || property.r#abstract {
@@ -1823,11 +1825,11 @@ impl<'s, 'b> Walk<'s, 'b> {
             property.is_static.then_some(b"static".as_slice()),
             property.accessor.then_some(b"accessor".as_slice()),
         ];
-        // a key named `in` or `instanceof` would continue an open field's initializer as the
-        // operator once a modifier ahead of it blanks (`a = x⏎private in⏎y` reads `x in y`)
-        let operator_key = open_field
-            && kept.iter().all(Option::is_none)
-            && self.is_operator_key(key, property.computed);
+        // a computed key's `[` would index a field initializer before it once a modifier ahead
+        // of it blanks, and a key named `in` or `instanceof` would continue one as the
+        // operator (`a = x⏎private in⏎y` reads `x in y`): ts-blank-space writes the `;` for
+        // either whatever precedes the field
+        let operator_key = self.is_named(key, property.computed, &["in", "instanceof"]);
         self.member_modifiers(MemberModifiers {
             from: decorators_end(
                 self.view.opt_decorators(property.decorators),
@@ -1843,10 +1845,18 @@ impl<'s, 'b> Walk<'s, 'b> {
             ],
             kept,
         });
+        // ts-blank-space visits the key, so a class in the initializer reads its last byte
         if property.computed {
             self.expr(key);
+        } else {
+            self.mark(key.span.end);
         }
         let annotation = property.type_annotation.as_ref();
+        // a field named `get`, `set` or `static` with no initializer would, its `?` / `!` and
+        // annotation blanked, prefix the next member as that keyword (`get⏎foo() {}` reads a
+        // getter): the first of them blanked starts with a `;`, as ts-blank-space writes it
+        let mut keyword_name = property.value.is_none()
+            && self.is_named(key, property.computed, &["get", "set", "static"]);
         let mark = match property.modifier {
             PropertyModifier::None => None,
             PropertyModifier::Optional => Some(b'?'),
@@ -1863,11 +1873,16 @@ impl<'s, 'b> Walk<'s, 'b> {
                 })
                 .unwrap_or(property.span.end);
             if let Some(at) = self.src.find_char(key.span.end, end, mark) {
-                self.blank(at, at + 1);
+                self.blank_marked(at, at + 1, semicolon_mark(keyword_name));
+                keyword_name = false;
             }
         }
         if let Some(annotation) = annotation {
-            self.blank_span(annotation.span);
+            self.blank_marked(
+                annotation.span.start,
+                annotation.span.end,
+                semicolon_mark(keyword_name),
+            );
         }
         if let Some(value) = self.view.opt_expr(property.value) {
             self.enter_function();
@@ -1877,30 +1892,29 @@ impl<'s, 'b> Walk<'s, 'b> {
         true
     }
 
-    fn method_definition(&mut self, method: &MethodDefinition, open_field: bool) -> bool {
+    fn method_definition(&mut self, method: &MethodDefinition) -> bool {
         let key = self.view.expr(method.key);
         let func = &method.value;
         // an overload signature or an abstract method or accessor: no body
         if self.view.stmt_list(func.body.body).is_empty()
             && func.body.span.start == func.body.span.end
         {
-            self.blank_signature(method.span, Position::List);
+            self.blank_statement(method.span, Position::List);
             return false;
         }
+        // a computed key's `[`, a generator's `*` and a key named `in` or `instanceof` (read
+        // as the operator) would continue the member before once a modifier ahead of them
+        // blanks (`a = 1⏎public *g() {}`): ts-blank-space writes the `;` where its state asks
+        // for one, read before the member's decorators mark it
+        let continued = self.semicolon_needed()
+            && (method.computed
+                || func.generator
+                || self.is_named(key, method.computed, &["in", "instanceof"]));
         self.decorators(self.view.opt_decorators(method.decorators));
         let kept = [
             method.is_static.then_some(b"static".as_slice()),
             func.r#async.then_some(b"async".as_slice()),
         ];
-        // a generator's `*` would multiply an open field's initializer once a modifier
-        // ahead of it blanks (`a = 1⏎public *g() {}`), as a computed key's `[` would index it
-        let generator = func.generator && open_field && kept.iter().all(Option::is_none);
-        // so would a key named `in` or `instanceof`, read as the operator (`a = x⏎public in()`)
-        let operator_key = open_field
-            && method.kind == MethodKind::Method
-            && !func.generator
-            && kept.iter().all(Option::is_none)
-            && self.is_operator_key(key, method.computed);
         self.member_modifiers(MemberModifiers {
             from: decorators_end(
                 self.view.opt_decorators(method.decorators),
@@ -1908,7 +1922,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             ),
             to: key.span.start,
             decorated: method.decorators.is_some(),
-            semicolon: method.computed || generator || operator_key,
+            semicolon: continued,
             removed: [
                 method.accessibility.map(|a| a.as_str().as_bytes()),
                 method.r#override.then_some(b"override".as_slice()),
@@ -1916,8 +1930,12 @@ impl<'s, 'b> Walk<'s, 'b> {
             ],
             kept,
         });
+        // ts-blank-space visits the key (a constructor has none of its own), so a class in a
+        // parameter's pattern or default reads its last byte
         if method.computed {
             self.expr(key);
+        } else if method.kind != MethodKind::Constructor {
+            self.mark(key.span.end);
         }
         if method.optional {
             let end = func
@@ -1972,13 +1990,13 @@ impl<'s, 'b> Walk<'s, 'b> {
         self.in_namespace = outer_in_namespace;
     }
 
-    /// Whether a member key is an identifier spelled like a binary operator (`in`,
-    /// `instanceof`): once a modifier ahead of it blanks, an open field's initializer reads
-    /// the key as that operator and the next member as its right operand.
-    fn is_operator_key(&self, key: &Expression, computed: bool) -> bool {
+    /// Whether a member key is an identifier (not computed, not a string) spelled as one of
+    /// `names` — ts-blank-space's `isBinaryOperatorName` (`in`, `instanceof`) and
+    /// `isContextualModifierName` (`get`, `set`, `static`).
+    fn is_named(&self, key: &Expression, computed: bool, names: &[&str]) -> bool {
         !computed
             && matches!(&key.kind, ExpressionKind::Identifier(id)
-                if matches!(id.name(self.src.text, self.view), "in" | "instanceof"))
+                if names.contains(&id.name(self.src.text, self.view)))
     }
 
     /// Blank a kept member's TypeScript modifiers keyword by keyword (`static` and
@@ -2084,6 +2102,15 @@ fn is_link(e: &Expression) -> bool {
             | ExpressionKind::TSInstantiationExpression(_)
             | ExpressionKind::TSNonNullExpression(_)
     )
+}
+
+/// [`Mark::Semicolon`] when `semicolon`, else [`Mark::Plain`].
+const fn semicolon_mark(semicolon: bool) -> Mark {
+    if semicolon {
+        Mark::Semicolon
+    } else {
+        Mark::Plain
+    }
 }
 
 fn decorators_end(decorators: Option<&[Decorator]>, start: u32) -> u32 {

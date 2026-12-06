@@ -32,16 +32,23 @@
 //!   blanked whole as the lone body of an `if` / loop / label / `with` always becomes `;`,
 //!   so the output stays JS and the statement after it cannot become the body
 //!   (`if (a) g()`). The one such body tsc's grammar allows, as the body of an `if`, a loop
-//!   or a `with`, is an overload signature, which ts-blank-space blanks plain;
-//! - a `;` starting a bodiless signature (an overload, an abstract method, an index
-//!   signature) after an expression left open — a statement or field initializer with no
-//!   `;` — where the line after it would continue that expression: it opens with `(`, `[`,
-//!   a template, `+` / `-` (not `++` / `--`), `/`, `*`, or a key `in` / `instanceof`, and
-//!   only with an operator after a postfix `++` / `--`. ts-blank-space misses these;
+//!   or a `with`, is an overload signature, which ts-blank-space blanks plain.
+//!   A bodiless class member (an overload, an abstract method, an index signature) is a
+//!   statement or class member blanked whole in this sense, its `;` written as
+//!   ts-blank-space writes it: after a `}` too, with the state the class head left for the
+//!   first member, and not after an empty member's `;`;
+//! - a `;` starting an overload signature statement after a statement left open — one with
+//!   no `;` — where the line after it would continue that statement: it opens with `(`, `[`,
+//!   a template, `+` / `-` (not `++` / `--`), `/` or `*`, and only with an operator after a
+//!   postfix `++` / `--`. ts-blank-space misses these;
 //! - a `;` in place of a statement-final `as` / `satisfies` (`let x = y as T⏎(z)`);
-//! - a `;` in place of a blanked first modifier before a computed key (`a = 1⏎public [k]`),
-//!   or, after a field whose initializer has no `;`, before a generator method or a key
-//!   named `in` / `instanceof` (`a = x⏎private in`, which would read `x in …`);
+//! - a `;` in place of a blanked first modifier before a field's computed key or key named
+//!   `in` / `instanceof` (`a = x⏎private in`, which would read `x in …`), and, after JS that
+//!   does not end in `;`, before a method's computed key, generator `*` or key named `in` /
+//!   `instanceof` (`m() {}⏎protected *gen() {}`), ts-blank-space's cases;
+//! - a `;` in place of the first blanked `?` / `!` or `:` of a field named `get`, `set` or
+//!   `static` with no initializer, which would otherwise prefix the next member as that
+//!   keyword (`get: T⏎foo() {}` would read a getter);
 //! - a `)` moved to the end of an arrow's blanked return type when a line break precedes
 //!   the `=>`, and a `(` moved to the start of blanked type parameters when a line break
 //!   precedes the parameters' `(`.

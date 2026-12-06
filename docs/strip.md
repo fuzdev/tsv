@@ -77,7 +77,11 @@ The only other bytes the strip writes are single `;`, `(` or `)` substitutions i
 blanked range, where pure blanking would let the next line continue the expression: a `;`
 starting a statement or member blanked whole after JS that does not end in one
 (`let x = y⏎type T = 1⏎(z)`), in place of a statement-final `as` / `satisfies`
-(`let x = y as T⏎(z)`), or before a blanked bodiless signature after an expression left open;
+(`let x = y as T⏎(z)`), in place of a kept member's first blanked modifier before a computed
+key, a generator's `*` or a key named `in` / `instanceof` (`a = x⏎private in`), in place of
+the first blanked `?` / `!` or `:` of a field named `get`, `set` or `static` with no
+initializer (`get: T⏎foo() {}`), or before a blanked overload signature statement after a
+statement left open;
 a `)` moved to the end of an arrow's blanked return type when a line break precedes the
 `=>`; and a `(` moved to the start of blanked type parameters when a line break precedes
 the parameters' `(`. A line break here is any ECMAScript line terminator. The module doc of

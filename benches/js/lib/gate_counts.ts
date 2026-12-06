@@ -368,7 +368,7 @@ export const SVELTE_STYLES_BLOCKS_PIN = 345;
  * as ts-blank-space does. A move in `files` is a snapshot refresh, a collection joining a
  * tier, or a broken filter; `refusals` moves with the snapshot, or with a verdict change on
  * both sides at once (a ts-blank-space bump), the one move the per-file agreement cannot
- * see. Measured over ../corpora `collections/`, ts-blank-space 0.9.0.
+ * see. Measured over ../corpora `collections/`, ts-blank-space 0.10.1.
  *
  * files 4852 → 4844: fuz_mastodon leaves the corpus, taking its 8 strippable files.
  *

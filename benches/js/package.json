@@ -22,7 +22,7 @@
 		"oxc-parser": "0.161.0",
 		"oxfmt": "0.81.0",
 		"typescript": "6.0.3",
-		"ts-blank-space": "0.9.0",
+		"ts-blank-space": "0.10.1",
 		"yuku": "0.30.0",
 		"@yuku-toolchain/wasm": "0.30.0",
 		"@swc/core": "1.16.22",

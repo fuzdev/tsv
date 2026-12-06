@@ -81,6 +81,16 @@ every declared one must still fire. The accepted ones:
   arrow after a blanked bodiless signature, emitting a syntax error.
 - **Node writes a `;` before a blanked overload that nothing before it needs** (after a
   declaration ending in `}`). The same program; tsv keeps ts-blank-space's bytes.
+- **Node places a redundant class-body `;` where ts-blank-space doesn't, and the reverse.**
+  ts-blank-space starts a blanked bodiless member (an overload, an abstract method, an index
+  signature) with a `;` after any JS not ending in one — a member ending in `}`, or for the
+  first member the statement before the class or its superclass — and does the same for the
+  blanked modifier before a method's computed key, `*` or key named `in` / `instanceof`; Node
+  writes no `;` at the member, and writes one at the modifier after a field ending in `;`.
+  Nothing continues a `}` or a `;`, so it is the same program; tsv keeps ts-blank-space's bytes.
+- **Node writes the `;` of a field named `get`, `set` or `static` one column later**, after
+  its blanked `?` / `!` rather than in place of it. The same program; tsv keeps
+  ts-blank-space's bytes.
 - **Node refuses an overload signature as the lone body of an `if`**, and a member named `in`
   after a bodiless member, which it reads as a variance modifier. tsc accepts both.
 - **Node leaves `async` alone on its line** before a moved type-parameter `(`, a syntax error.
@@ -106,24 +116,18 @@ disagree with it (a stale override fails, like a stale divergence) and a departu
 Node must be declared with a plain `node` line. Node never derives a claim, so it takes no
 override. The overrides:
 
-- **ts-blank-space writes no `;` before a generator method or a member named `in` /
-  `instanceof`** whose blanked modifier follows a field with no `;` (`a = 1` then `*gen() {}`
-  reads as `a = 1 * gen() {}`, a syntax error; `a = x` then `in` then `y` reads `a = x in y`,
-  silently a different program). The `;` goes at the modifier, ts-blank-space's own placement
-  for a computed key; Node agrees.
 - **ts-blank-space leaves an `override` parameter property verbatim**, which is no
   JS and drops the assignment. The claim is the `ParameterProperty` refusal; Node
   refuses it too.
-- **ts-blank-space blanks a bodiless signature — an overload, an abstract method, an index
-  signature — with no `;` ever**, so an unterminated statement or field before it runs on into a
-  next line that continues it — one opening with `[`, `(`, a template, a generic arrow (its
-  `<T>` blanks to leave the `(` first), a binary operator, or a member named `in` /
-  `instanceof` (`a = 1` then `[k] = 2` reads `a = 1[k] = 2`). The `;` goes at the signature, as
-  a blanked `declare` field takes one, and only there. Node agrees on a statement, except
-  before a generic arrow, and not in a class body. As the lone body of an `if`, a loop, a label or
-  a script's `with`, the signature always becomes `;` (blanked plain, `if (a)` takes the next
-  statement as its body), as every statement blanked whole there does. The `with` case is a
-  script's alone, so the Rust tests pin it rather than a fixture.
+- **ts-blank-space blanks an overload signature statement with no `;` ever**, so an
+  unterminated statement before it runs on into a next line that continues it — one opening
+  with `[`, `(`, a template, a generic arrow (its `<T>` blanks to leave the `(` first), or a
+  binary operator (`let a = b` then `[1].map(f)` reads `b[1].map(f)`). The `;` goes at the
+  signature, as a statement blanked whole takes one, and only there. Node agrees, except
+  before a generic arrow. As the lone body of an `if`, a loop, a label or a script's `with`,
+  the signature always becomes `;` (blanked plain, `if (a)` takes the next statement as its
+  body), as every statement blanked whole there does. The `with` case is a script's alone, so
+  the Rust tests pin it rather than a fixture.
 - **ts-blank-space leaves an optional method's `?` and type parameters in place** and inserts
   blanks before them (`m?<T>()` to `m?   <T>()`), which is no JS and moves every later column.
   Node blanks both.
