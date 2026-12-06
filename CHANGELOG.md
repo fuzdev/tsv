@@ -17,11 +17,13 @@ Each `## Unreleased` section must be non-empty and carry a
   (`null` where the runtime cannot build it) and a `bigint`, no longer `{}` and the digit
   string; `JSON.stringify` of a tree holding a BigInt now throws, as acorn's does — the CLI, the
   C FFI and the Rust crates keep the JSON wire
-- feat: formatter output follows Prettier 3.10 and prettier-plugin-svelte 4.2 (parens around
-  instantiation operands and `a < b` under `>`, hung `yield` / sequence operands, `;` after
-  `prettier-ignore`d statements, blank lines between dangling comments, test calls that hold a
-  comment)
+- feat: formatter output follows Prettier 3.10 (parens around instantiation operands and
+  `a < b` under `>`, hung `yield` / sequence operands, `;` after `prettier-ignore`d statements,
+  blank lines between dangling comments, test calls that hold a comment) and
+  prettier-plugin-svelte 4.2, whose element-content layout tsv already used
 - feat: `strip` places the class body's redundant `;` as ts-blank-space 0.10 does
+- fix: the parser accepts more valid Svelte; the formatter keeps more comments where the author
+  wrote them, and the spacing around `+` / `-` in every CSS math function
 
 ## 0.9.0
 
