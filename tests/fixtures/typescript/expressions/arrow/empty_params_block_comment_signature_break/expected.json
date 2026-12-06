@@ -1,0 +1,278 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 457,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An empty parameter list holding a comment breaks open with its signature: after a broken",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " type-parameter list, and ahead of a return type, which then stays whole",
+			"start": 113,
+			"end": 187
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 289,
+			"end": 296
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 365,
+			"end": 372
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 456,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 447,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 189,
+					"end": 315,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 195,
+							"end": 314,
+							"id": {
+								"type": "Identifier",
+								"start": 195,
+								"end": 236,
+								"name": "fffffffffffffffffffffffffffffffffffffffff"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 239,
+								"end": 314,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 303,
+									"end": 314,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 307,
+											"end": 311,
+											"expression": {
+												"type": "CallExpression",
+												"start": 307,
+												"end": 310,
+												"callee": {
+													"type": "Identifier",
+													"start": 307,
+													"end": 308,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 289,
+											"end": 296
+										}
+									]
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 239,
+									"end": 285,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 240,
+											"end": 260,
+											"name": "TTTTTTTTTTTTTTTTTTTT"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 262,
+											"end": 284,
+											"name": "UUUUUUUUUUUUUUUUUUUUUU"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An empty parameter list holding a comment breaks open with its signature: after a broken",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " type-parameter list, and ahead of a return type, which then stays whole",
+							"start": 113,
+							"end": 187
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 317,
+					"end": 446,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 323,
+							"end": 445,
+							"id": {
+								"type": "Identifier",
+								"start": 323,
+								"end": 358,
+								"name": "ggggggggggggggggggggggggggggggggggg"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 361,
+								"end": 445,
+								"returnType": {
+									"type": "TSTypeAnnotation",
+									"start": 375,
+									"end": 430,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 377,
+										"end": 430,
+										"typeName": {
+											"type": "Identifier",
+											"start": 377,
+											"end": 384,
+											"name": "Promise"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 384,
+											"end": 430,
+											"params": [
+												{
+													"type": "TSUnionType",
+													"start": 385,
+													"end": 429,
+													"types": [
+														{
+															"type": "TSTypeReference",
+															"start": 385,
+															"end": 408,
+															"typeName": {
+																"type": "Identifier",
+																"start": 385,
+																"end": 408,
+																"name": "TTTTTTTTTTTTTTTTTTTTTTT"
+															}
+														},
+														{
+															"type": "TSTypeReference",
+															"start": 411,
+															"end": 429,
+															"typeName": {
+																"type": "Identifier",
+																"start": 411,
+																"end": 429,
+																"name": "UUUUUUUUUUUUUUUUUU"
+															}
+														}
+													]
+												}
+											]
+										}
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 365,
+											"end": 372
+										}
+									]
+								},
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 434,
+									"end": 445,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 438,
+											"end": 442,
+											"expression": {
+												"type": "CallExpression",
+												"start": 438,
+												"end": 441,
+												"callee": {
+													"type": "Identifier",
+													"start": 438,
+													"end": 439,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -263,6 +263,13 @@ impl<'a> Printer<'a> {
                 self.test_call_flat_params.set(false);
                 return self.build_function_parameter_doc(param);
             }
+            if arrow.params.is_empty()
+                && let Some(open) = arrow.params_start
+                && let Some(doc) = self.build_empty_arrow_params_with_comments_doc(open)
+            {
+                self.test_call_flat_params.set(false);
+                return doc;
+            }
             self.build_params_doc_with_comments(
                 self.view.exprs(arrow.params),
                 arrow.params_start,

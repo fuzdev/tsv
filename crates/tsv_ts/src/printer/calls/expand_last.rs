@@ -21,10 +21,10 @@ use super::arg_wrapping::{
     prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
 };
 use crate::ast;
-use crate::printer::Printer;
 use crate::printer::expressions::functions::{
     arrow_signature_refuses_hug, callback_signature_refuses_hug,
 };
+use crate::printer::{Printer, is_curried_arrow_chain};
 use tsv_lang::doc::arena::DocId;
 
 /// Which call-like node the arguments belong to.
@@ -365,13 +365,15 @@ pub(super) fn try_expand_last_arg(
             return Some(opener.expand_all(d, all_args_broken));
         }
         // An empty parameter list holding a comment: the hug that list prints breakable.
+        // A block-terminal curried chain hugs in its `lastArg` printing, the heads kept on
+        // the callee's line, as below.
         if last_arg.is_some_and(|arg| last_arg_empty_params_hold_comment_hug(printer, arg)) {
-            return Some(opener.inline_hug_or_expand_all(
-                d,
-                &head_parts,
-                last_arg_doc,
-                all_args_broken,
-            ));
+            let hugged = if last_arg.is_some_and(|arg| is_curried_arrow_chain(printer.view, arg)) {
+                build_expanded_last_argument_doc(printer, paren_open, arguments, block_chain)
+            } else {
+                last_arg_doc
+            };
+            return Some(opener.inline_hug_or_expand_all(d, &head_parts, hugged, all_args_broken));
         }
         let assumed = assumed.map_or_else(Default::default, |hug| {
             // Prettier's `shouldExpandParameters`: a plain call's last of several arguments.

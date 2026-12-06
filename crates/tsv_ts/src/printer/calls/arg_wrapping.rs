@@ -2868,22 +2868,17 @@ impl BrokenBodyClose {
 }
 
 /// Whether the last argument `last` is an arrow whose empty parameter list holds a comment
-/// ([`Printer::arrow_empty_params_enclose_comments`]) and whose body is no curried arrow, or a
-/// function expression whose empty parameter list holds one (`function (/* c */) {`) — the
-/// one signature the hug prints breakable, so it takes `ArgOpener::inline_hug_or_expand_all`.
+/// ([`Printer::arrow_empty_params_enclose_comments`]), the head of a curried chain included,
+/// or a function expression whose empty parameter list holds one (`function (/* c */) {`) —
+/// the one signature the hug prints breakable, so it takes `ArgOpener::inline_hug_or_expand_all`.
 ///
 /// `printFunctionParameters` returns such a list ahead of its `removeLines`, so prettier's
 /// `group(lastArg, { shouldBreak: true })` state is measured only to that list's opening
 /// softline and hugs whenever `fn(a, (` fits, the list breaking open around its comment
 /// (`fn(a, (⏎\t/* c */⏎) => {`). The inline state measures the whole signature flat and so
-/// breaks every argument out where prettier hugs. A curried chain (`(/* c */) => (b) => {`)
-/// keeps the expand-all. Shared by the plain-call / `new` arm (`try_expand_last_arg`) and the
-/// member chain's (`build_chain_args_multi`).
-// TODO: prettier hugs the curried chain, breaking the empty list open
-// (`fn(a, (⏎\t/* c */⏎) => (b) => {`).
-// TODO: a type-parameter list broken by the hug keeps the empty list flat
-// (`fn(a, <⏎\tT⏎>(/* c */) => {`) where prettier also breaks it open
-// (`<⏎\tT⏎>(⏎\t/* c */⏎) => {`).
+/// breaks every argument out where prettier hugs. A curried chain hugs in its `lastArg`
+/// printing (`fn(a, (⏎\t/* c */⏎) => (b) => {`). Shared by the plain-call / `new` arm
+/// (`try_expand_last_arg`) and the member chain's (`build_chain_args_multi`).
 pub(super) fn last_arg_empty_params_hold_comment_hug(
     printer: &Printer<'_>,
     last: &ast::Expression,
@@ -2902,11 +2897,6 @@ pub(super) fn last_arg_empty_params_hold_comment_hug(
         _ => return false,
     };
     printer.arrow_empty_params_enclose_comments(arrow)
-        && !matches!(
-            arrow.body,
-            ast::ArrowFunctionBody::Expression(b)
-                if matches!(printer.view.expr(b).kind, ast::ExpressionKind::ArrowFunctionExpression(_))
-        )
 }
 
 /// The `=>` an arrow argument prints ahead of a body that breaks onto the next line: with the

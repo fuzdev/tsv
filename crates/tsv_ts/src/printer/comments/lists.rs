@@ -1672,6 +1672,25 @@ impl<'a> Printer<'a> {
         closing: DocId,
         sep: DocId,
     ) -> DocId {
+        self.build_empty_bracketed_with_comments_doc_in(
+            span_start, span_end, opening, closing, sep, true,
+        )
+    }
+
+    /// [`Self::build_empty_bracketed_with_comments_doc`], its run in a group of its own when
+    /// `grouped`, else breaking with the enclosing group — an arrow's empty parameter list,
+    /// whose softlines prettier prints in the signature's group, so the list breaks open
+    /// ahead of a return type or after a broken type-parameter list
+    /// ([`Self::build_empty_arrow_params_with_comments_doc`]).
+    fn build_empty_bracketed_with_comments_doc_in(
+        &self,
+        span_start: u32,
+        span_end: u32,
+        opening: DocId,
+        closing: DocId,
+        sep: DocId,
+        grouped: bool,
+    ) -> DocId {
         let d = self.d();
         let body_start = span_start + 1; // After opening delimiter
         let body_end = span_end.saturating_sub(1); // Before closing delimiter
@@ -1698,12 +1717,30 @@ impl<'a> Printer<'a> {
         let has_line = comments.iter().any(|c| !c.is_block);
         let close_sep = if has_line { d.hardline() } else { sep };
 
-        d.group(d.concat(&[
+        let run = d.concat(&[
             opening,
             d.indent(d.concat(&[sep, d.concat(&comment_parts)])),
             close_sep,
             closing,
-        ]))
+        ]);
+        if grouped { d.group(run) } else { run }
+    }
+
+    /// An arrow's empty parameter list holding a comment (`(/* c */) =>`), its softlines in
+    /// the enclosing signature group rather than a group of their own: prettier's
+    /// `printFunctionParameters` returns the list bare, so it breaks open where the signature
+    /// does (`<⏎\tT⏎>(⏎\t/* c */⏎) => {`, `(⏎\t/* c */⏎): Promise<…> => {`).
+    pub(crate) fn build_empty_arrow_params_with_comments_doc(&self, open: u32) -> Option<DocId> {
+        let close_after = self.close_paren_after_params(open, None, self.source.len() as u32)?;
+        let d = self.d();
+        Some(self.build_empty_bracketed_with_comments_doc_in(
+            open,
+            close_after,
+            d.text("("),
+            d.text(")"),
+            d.softline(),
+            false,
+        ))
     }
 
     /// Append the comments between a signature's last content token and the

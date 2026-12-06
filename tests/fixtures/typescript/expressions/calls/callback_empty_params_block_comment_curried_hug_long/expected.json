@@ -1,0 +1,269 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 541,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A curried chain whose outer arrow's empty parameter list holds a block comment hugs as a",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " lone arrow does: the hug is measured to the list's opening paren, the list breaking open",
+			"start": 113,
+			"end": 204
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 307,
+			"end": 314
+		},
+		{
+			"type": "Line",
+			"value": " one column more breaks every argument out",
+			"start": 344,
+			"end": 388
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 494,
+			"end": 501
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 540,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 531,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 206,
+					"end": 341,
+					"expression": {
+						"type": "CallExpression",
+						"start": 206,
+						"end": 340,
+						"callee": {
+							"type": "Identifier",
+							"start": 206,
+							"end": 209,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 210,
+								"end": 301,
+								"value": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+								"raw": "'ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 303,
+								"end": 339,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "ArrowFunctionExpression",
+									"start": 321,
+									"end": 339,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 322,
+											"end": 323,
+											"name": "b"
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 328,
+										"end": 339,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 332,
+												"end": 336,
+												"expression": {
+													"type": "CallExpression",
+													"start": 332,
+													"end": 335,
+													"callee": {
+														"type": "Identifier",
+														"start": 332,
+														"end": 333,
+														"name": "a"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											}
+										]
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 307,
+											"end": 314
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A curried chain whose outer arrow's empty parameter list holds a block comment hugs as a",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " lone arrow does: the hug is measured to the list's opening paren, the list breaking open",
+							"start": 113,
+							"end": 204
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 390,
+					"end": 530,
+					"expression": {
+						"type": "CallExpression",
+						"start": 390,
+						"end": 529,
+						"callee": {
+							"type": "Identifier",
+							"start": 390,
+							"end": 393,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 397,
+								"end": 489,
+								"value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+								"raw": "'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 493,
+								"end": 526,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "ArrowFunctionExpression",
+									"start": 506,
+									"end": 526,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 507,
+											"end": 508,
+											"name": "b"
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 513,
+										"end": 526,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 518,
+												"end": 522,
+												"expression": {
+													"type": "CallExpression",
+													"start": 518,
+													"end": 521,
+													"callee": {
+														"type": "Identifier",
+														"start": 518,
+														"end": 519,
+														"name": "a"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											}
+										]
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 494,
+											"end": 501
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " one column more breaks every argument out",
+							"start": 344,
+							"end": 388
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
