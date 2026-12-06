@@ -49,4 +49,19 @@
 	it('text', () => {
 		a();
 	}); // c
+
+	// a comment directly before an arrow callback's `=>` is the arrow's own, so the call breaks
+	// its arguments out
+	it(
+		'does something long enough to overflow the print width when it is combined with',
+		async () /* c */ => {
+			a();
+		}
+	);
+
+	// a comment inside the parameter list is a parameter's, so the test call stays flat past the
+	// width
+	it('does something long enough to overflow the print width when it is combined', (done /* c */) => {
+		a();
+	});
 </script>

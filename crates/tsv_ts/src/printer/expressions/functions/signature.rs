@@ -353,7 +353,7 @@ impl<'a> Printer<'a> {
 
     /// Where an arrow's **signature** ends — after its return type when it has one,
     /// otherwise after its parameter list. The start of the gap before `=>`.
-    pub(super) fn arrow_signature_end(
+    pub(in crate::printer) fn arrow_signature_end(
         &self,
         arrow: &ast::ArrowFunctionExpression,
         span: Span,

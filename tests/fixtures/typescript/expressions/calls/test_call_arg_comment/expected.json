@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 855,
+	"end": 1322,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -93,17 +93,53 @@
 			"value": " c",
 			"start": 840,
 			"end": 844
+		},
+		{
+			"type": "Line",
+			"value": " a comment directly before an arrow callback's `=>` is the arrow's own, so the call breaks",
+			"start": 847,
+			"end": 939
+		},
+		{
+			"type": "Line",
+			"value": " its arguments out",
+			"start": 941,
+			"end": 961
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1063,
+			"end": 1070
+		},
+		{
+			"type": "Line",
+			"value": " a comment inside the parameter list is a parameter's, so the test call stays flat past the",
+			"start": 1094,
+			"end": 1187
+		},
+		{
+			"type": "Line",
+			"value": " width",
+			"start": 1189,
+			"end": 1197
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1286,
+			"end": 1293
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 854,
+		"end": 1321,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 845,
+			"end": 1312,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -574,6 +610,179 @@
 							"value": " c",
 							"start": 840,
 							"end": 844
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 963,
+					"end": 1091,
+					"expression": {
+						"type": "CallExpression",
+						"start": 963,
+						"end": 1090,
+						"callee": {
+							"type": "Identifier",
+							"start": 963,
+							"end": 965,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 969,
+								"end": 1050,
+								"value": "does something long enough to overflow the print width when it is combined with",
+								"raw": "'does something long enough to overflow the print width when it is combined with'"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 1054,
+								"end": 1087,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": true,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1074,
+									"end": 1087,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1079,
+											"end": 1083,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1079,
+												"end": 1082,
+												"callee": {
+													"type": "Identifier",
+													"start": 1079,
+													"end": 1080,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 1063,
+											"end": 1070
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment directly before an arrow callback's `=>` is the arrow's own, so the call breaks",
+							"start": 847,
+							"end": 939
+						},
+						{
+							"type": "Line",
+							"value": " its arguments out",
+							"start": 941,
+							"end": 961
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1199,
+					"end": 1311,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1199,
+						"end": 1310,
+						"callee": {
+							"type": "Identifier",
+							"start": 1199,
+							"end": 1201,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1202,
+								"end": 1278,
+								"value": "does something long enough to overflow the print width when it is combined",
+								"raw": "'does something long enough to overflow the print width when it is combined'"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 1280,
+								"end": 1309,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1281,
+										"end": 1285,
+										"name": "done",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 1286,
+												"end": 1293
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1298,
+									"end": 1309,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1302,
+											"end": 1306,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1302,
+												"end": 1305,
+												"callee": {
+													"type": "Identifier",
+													"start": 1302,
+													"end": 1303,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment inside the parameter list is a parameter's, so the test call stays flat past the",
+							"start": 1094,
+							"end": 1187
+						},
+						{
+							"type": "Line",
+							"value": " width",
+							"start": 1189,
+							"end": 1197
 						}
 					]
 				}
