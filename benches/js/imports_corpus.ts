@@ -32,9 +32,6 @@
  *   the value is read off oxc's `ImportExpression.source` — a string literal's value, or a
  *   substitution-free template's cooked quasi. Any other argument is computed: no specifier,
  *   as tsv has none.
- * - `duplicate_dynamic_import`: oxc's `dynamicImports` lists an `import()` inside a
- *   parenthesized assignment (`({a} = await import('./a'))`) twice, with the same span; an
- *   entry whose start and end both repeat an earlier one's is dropped.
  * - `type_only_from_ast`: oxc's record has `isType` per entry, which cannot tell
  *   `import type {A}` from `import {type A}`; the statement-level verdict is oxc's
  *   `importKind` / `exportKind`, and `specifiers` is "at least one entry, every one `isType`".
@@ -138,7 +135,6 @@ const ACCEPTED: ReadonlyArray<{ path: string; check: AcceptedCheck; why: string 
 const NORMALIZATIONS = [
 	'quoted_specifier_span',
 	'dynamic_value_from_ast',
-	'duplicate_dynamic_import',
 	'type_only_from_ast',
 	'phase_from_ast',
 	'attributes_from_ast',
@@ -173,11 +169,6 @@ const NORMALIZATION_PROBES: ReadonlyArray<{
 		normalization: 'dynamic_value_from_ast',
 		path: 'probe.ts',
 		source: "import(`./t`);\nimport('./s');\nimport(x);\nimport(`./${x}`);\n"
-	},
-	{
-		normalization: 'duplicate_dynamic_import',
-		path: 'probe.ts',
-		source: "({ a } = await import('./a'));\n"
 	},
 	{
 		normalization: 'type_only_from_ast',
@@ -649,14 +640,7 @@ function oxc_script(
 		}
 	}
 
-	const dynamic_spans = new Set<string>();
 	for (const d of module.dynamicImports) {
-		const span = `${d.start}-${d.end}`;
-		if (dynamic_spans.has(span)) {
-			note('duplicate_dynamic_import');
-			continue;
-		}
-		dynamic_spans.add(span);
 		const node = at('ImportExpression', d.start);
 		if (!node) return `no ImportExpression in oxc's tree at ${d.start}`;
 		note('dynamic_value_from_ast');
