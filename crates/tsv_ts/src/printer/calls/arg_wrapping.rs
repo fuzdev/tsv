@@ -2868,7 +2868,8 @@ impl BrokenBodyClose {
 }
 
 /// Whether the last argument `last` is an arrow whose empty parameter list holds a comment
-/// ([`Printer::arrow_empty_params_enclose_comments`]) and whose body is no curried arrow — the
+/// ([`Printer::arrow_empty_params_enclose_comments`]) and whose body is no curried arrow, or a
+/// function expression whose empty parameter list holds one (`function (/* c */) {`) — the
 /// one signature the hug prints breakable, so it takes `ArgOpener::inline_hug_or_expand_all`.
 ///
 /// `printFunctionParameters` returns such a list ahead of its `removeLines`, so prettier's
@@ -2887,10 +2888,19 @@ pub(super) fn last_arg_empty_params_hold_comment_hug(
     printer: &Printer<'_>,
     last: &ast::Expression,
 ) -> bool {
-    let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &last.kind else {
-        return false;
+    let arrow = match last.kind {
+        ast::ExpressionKind::ArrowFunctionExpression(arrow) => printer.view.arrow_fn(arrow),
+        ast::ExpressionKind::FunctionExpression(func) => {
+            let func = printer.view.fn_expr(func);
+            return func.params.is_empty()
+                && printer
+                    .find_closing_paren(func.params_start, func.body.span.start)
+                    .is_some_and(|after_paren| {
+                        printer.has_comments_on_page_between(func.params_start, after_paren - 1)
+                    });
+        }
+        _ => return false,
     };
-    let arrow = printer.view.arrow_fn(arrow);
     printer.arrow_empty_params_enclose_comments(arrow)
         && !matches!(
             arrow.body,
