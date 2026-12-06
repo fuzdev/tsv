@@ -2,49 +2,49 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1137,
+	"end": 1139,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
 		"nodes": [
 			{
 				"type": "Text",
-				"start": 1012,
-				"end": 1014,
+				"start": 1014,
+				"end": 1016,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "ExpressionTag",
-				"start": 1014,
-				"end": 1027,
+				"start": 1016,
+				"end": 1029,
 				"expression": {
 					"type": "TSAsExpression",
-					"start": 1015,
-					"end": 1026,
+					"start": 1017,
+					"end": 1028,
 					"expression": {
 						"type": "TSInstantiationExpression",
-						"start": 1016,
-						"end": 1020,
+						"start": 1018,
+						"end": 1022,
 						"expression": {
 							"type": "Identifier",
-							"start": 1016,
-							"end": 1017,
+							"start": 1018,
+							"end": 1019,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 1017,
-							"end": 1020,
+							"start": 1019,
+							"end": 1022,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 1018,
-									"end": 1019,
+									"start": 1020,
+									"end": 1021,
 									"typeName": {
 										"type": "Identifier",
-										"start": 1018,
-										"end": 1019,
+										"start": 1020,
+										"end": 1021,
 										"name": "T"
 									}
 								}
@@ -53,12 +53,12 @@
 					},
 					"typeAnnotation": {
 						"type": "TSTypeReference",
-						"start": 1025,
-						"end": 1026,
+						"start": 1027,
+						"end": 1028,
 						"typeName": {
 							"type": "Identifier",
-							"start": 1025,
-							"end": 1026,
+							"start": 1027,
+							"end": 1028,
 							"name": "T"
 						}
 					}
@@ -66,38 +66,38 @@
 			},
 			{
 				"type": "Text",
-				"start": 1027,
-				"end": 1028,
+				"start": 1029,
+				"end": 1030,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "IfBlock",
 				"elseif": false,
-				"start": 1028,
-				"end": 1060,
+				"start": 1030,
+				"end": 1062,
 				"test": {
 					"type": "TSSatisfiesExpression",
-					"start": 1033,
-					"end": 1053,
+					"start": 1035,
+					"end": 1055,
 					"expression": {
 						"type": "TSInstantiationExpression",
-						"start": 1034,
-						"end": 1040,
+						"start": 1036,
+						"end": 1042,
 						"expression": {
 							"type": "MemberExpression",
-							"start": 1034,
-							"end": 1037,
+							"start": 1036,
+							"end": 1039,
 							"object": {
 								"type": "Identifier",
-								"start": 1034,
-								"end": 1035,
+								"start": 1036,
+								"end": 1037,
 								"name": "a"
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 1036,
-								"end": 1037,
+								"start": 1038,
+								"end": 1039,
 								"name": "b"
 							},
 							"computed": false,
@@ -105,17 +105,17 @@
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 1037,
-							"end": 1040,
+							"start": 1039,
+							"end": 1042,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 1038,
-									"end": 1039,
+									"start": 1040,
+									"end": 1041,
 									"typeName": {
 										"type": "Identifier",
-										"start": 1038,
-										"end": 1039,
+										"start": 1040,
+										"end": 1041,
 										"name": "T"
 									}
 								}
@@ -124,12 +124,12 @@
 					},
 					"typeAnnotation": {
 						"type": "TSTypeReference",
-						"start": 1052,
-						"end": 1053,
+						"start": 1054,
+						"end": 1055,
 						"typeName": {
 							"type": "Identifier",
-							"start": 1052,
-							"end": 1053,
+							"start": 1054,
+							"end": 1055,
 							"name": "T"
 						}
 					}
@@ -139,8 +139,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1054,
-							"end": 1055,
+							"start": 1056,
+							"end": 1057,
 							"raw": "a",
 							"data": "a"
 						}
@@ -150,53 +150,53 @@
 			},
 			{
 				"type": "Text",
-				"start": 1060,
-				"end": 1061,
+				"start": 1062,
+				"end": 1063,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1061,
-				"end": 1093,
+				"start": 1063,
+				"end": 1095,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 1066,
-						"end": 1086,
+						"start": 1068,
+						"end": 1088,
 						"name": "data-a",
 						"value": {
 							"type": "ExpressionTag",
-							"start": 1073,
-							"end": 1086,
+							"start": 1075,
+							"end": 1088,
 							"expression": {
 								"type": "TSAsExpression",
-								"start": 1074,
-								"end": 1085,
+								"start": 1076,
+								"end": 1087,
 								"expression": {
 									"type": "TSInstantiationExpression",
-									"start": 1075,
-									"end": 1079,
+									"start": 1077,
+									"end": 1081,
 									"expression": {
 										"type": "Identifier",
-										"start": 1075,
-										"end": 1076,
+										"start": 1077,
+										"end": 1078,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 1076,
-										"end": 1079,
+										"start": 1078,
+										"end": 1081,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 1077,
-												"end": 1078,
+												"start": 1079,
+												"end": 1080,
 												"typeName": {
 													"type": "Identifier",
-													"start": 1077,
-													"end": 1078,
+													"start": 1079,
+													"end": 1080,
 													"name": "T"
 												}
 											}
@@ -205,12 +205,12 @@
 								},
 								"typeAnnotation": {
 									"type": "TSTypeReference",
-									"start": 1084,
-									"end": 1085,
+									"start": 1086,
+									"end": 1087,
 									"typeName": {
 										"type": "Identifier",
-										"start": 1084,
-										"end": 1085,
+										"start": 1086,
+										"end": 1087,
 										"name": "T"
 									}
 								}
@@ -225,42 +225,42 @@
 			},
 			{
 				"type": "Text",
-				"start": 1093,
-				"end": 1094,
+				"start": 1095,
+				"end": 1096,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "EachBlock",
-				"start": 1094,
-				"end": 1136,
+				"start": 1096,
+				"end": 1138,
 				"expression": {
 					"type": "TSAsExpression",
-					"start": 1101,
-					"end": 1114,
+					"start": 1103,
+					"end": 1116,
 					"expression": {
 						"type": "TSInstantiationExpression",
-						"start": 1102,
-						"end": 1106,
+						"start": 1104,
+						"end": 1108,
 						"expression": {
 							"type": "Identifier",
-							"start": 1102,
-							"end": 1103,
+							"start": 1104,
+							"end": 1105,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 1103,
-							"end": 1106,
+							"start": 1105,
+							"end": 1108,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 1104,
-									"end": 1105,
+									"start": 1106,
+									"end": 1107,
 									"typeName": {
 										"type": "Identifier",
-										"start": 1104,
-										"end": 1105,
+										"start": 1106,
+										"end": 1107,
 										"name": "T"
 									}
 								}
@@ -269,16 +269,16 @@
 					},
 					"typeAnnotation": {
 						"type": "TSArrayType",
-						"start": 1111,
-						"end": 1114,
+						"start": 1113,
+						"end": 1116,
 						"elementType": {
 							"type": "TSTypeReference",
-							"start": 1111,
-							"end": 1112,
+							"start": 1113,
+							"end": 1114,
 							"typeName": {
 								"type": "Identifier",
-								"start": 1111,
-								"end": 1112,
+								"start": 1113,
+								"end": 1114,
 								"name": "T"
 							}
 						}
@@ -289,12 +289,12 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 1123,
-							"end": 1129,
+							"start": 1125,
+							"end": 1131,
 							"expression": {
 								"type": "Identifier",
-								"start": 1124,
-								"end": 1128,
+								"start": 1126,
+								"end": 1130,
 								"name": "item"
 							}
 						}
@@ -303,8 +303,8 @@
 				"context": {
 					"type": "Identifier",
 					"name": "item",
-					"start": 1118,
-					"end": 1122
+					"start": 1120,
+					"end": 1124
 				}
 			}
 		]
@@ -356,19 +356,19 @@
 		{
 			"type": "Line",
 			"value": " An operand that does not end on the close prints bare in both formatters.",
-			"start": 887,
-			"end": 963
+			"start": 889,
+			"end": 965
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1012,
+		"end": 1014,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1003,
+			"end": 1005,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -1227,11 +1227,11 @@
 				{
 					"type": "ExpressionStatement",
 					"start": 864,
-					"end": 884,
+					"end": 886,
 					"expression": {
 						"type": "AssignmentExpression",
 						"start": 864,
-						"end": 883,
+						"end": 885,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
@@ -1242,11 +1242,11 @@
 						"right": {
 							"type": "TSAsExpression",
 							"start": 868,
-							"end": 883,
+							"end": 885,
 							"expression": {
 								"type": "BinaryExpression",
 								"start": 869,
-								"end": 877,
+								"end": 879,
 								"left": {
 									"type": "Identifier",
 									"start": 869,
@@ -1256,27 +1256,27 @@
 								"operator": "*",
 								"right": {
 									"type": "TSInstantiationExpression",
-									"start": 873,
-									"end": 877,
+									"start": 874,
+									"end": 878,
 									"expression": {
 										"type": "Identifier",
-										"start": 873,
-										"end": 874,
+										"start": 874,
+										"end": 875,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 874,
-										"end": 877,
+										"start": 875,
+										"end": 878,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 875,
-												"end": 876,
+												"start": 876,
+												"end": 877,
 												"typeName": {
 													"type": "Identifier",
-													"start": 875,
-													"end": 876,
+													"start": 876,
+													"end": 877,
 													"name": "T"
 												}
 											}
@@ -1286,12 +1286,12 @@
 							},
 							"typeAnnotation": {
 								"type": "TSTypeReference",
-								"start": 882,
-								"end": 883,
+								"start": 884,
+								"end": 885,
 								"typeName": {
 									"type": "Identifier",
-									"start": 882,
-									"end": 883,
+									"start": 884,
+									"end": 885,
 									"name": "T"
 								}
 							}
@@ -1300,37 +1300,37 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 965,
-					"end": 976,
+					"start": 967,
+					"end": 978,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 965,
-						"end": 975,
+						"start": 967,
+						"end": 977,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 965,
-							"end": 966,
+							"start": 967,
+							"end": 968,
 							"name": "x"
 						},
 						"right": {
 							"type": "TSAsExpression",
-							"start": 969,
-							"end": 975,
+							"start": 971,
+							"end": 977,
 							"expression": {
 								"type": "Identifier",
-								"start": 969,
-								"end": 970,
+								"start": 971,
+								"end": 972,
 								"name": "f"
 							},
 							"typeAnnotation": {
 								"type": "TSTypeReference",
-								"start": 974,
-								"end": 975,
+								"start": 976,
+								"end": 977,
 								"typeName": {
 									"type": "Identifier",
-									"start": 974,
-									"end": 975,
+									"start": 976,
+									"end": 977,
 									"name": "T"
 								}
 							}
@@ -1340,61 +1340,61 @@
 						{
 							"type": "Line",
 							"value": " An operand that does not end on the close prints bare in both formatters.",
-							"start": 887,
-							"end": 963
+							"start": 889,
+							"end": 965
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 978,
-					"end": 1002,
+					"start": 980,
+					"end": 1004,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 978,
-						"end": 1001,
+						"start": 980,
+						"end": 1003,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 978,
-							"end": 979,
+							"start": 980,
+							"end": 981,
 							"name": "x"
 						},
 						"right": {
 							"type": "TSSatisfiesExpression",
-							"start": 982,
-							"end": 1001,
+							"start": 984,
+							"end": 1003,
 							"expression": {
 								"type": "CallExpression",
-								"start": 982,
-								"end": 989,
+								"start": 984,
+								"end": 991,
 								"callee": {
 									"type": "Identifier",
-									"start": 982,
-									"end": 983,
+									"start": 984,
+									"end": 985,
 									"name": "f"
 								},
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 987,
-										"end": 988,
+										"start": 989,
+										"end": 990,
 										"name": "a"
 									}
 								],
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 983,
-									"end": 986,
+									"start": 985,
+									"end": 988,
 									"params": [
 										{
 											"type": "TSTypeReference",
-											"start": 984,
-											"end": 985,
+											"start": 986,
+											"end": 987,
 											"typeName": {
 												"type": "Identifier",
-												"start": 984,
-												"end": 985,
+												"start": 986,
+												"end": 987,
 												"name": "T"
 											}
 										}
@@ -1403,12 +1403,12 @@
 							},
 							"typeAnnotation": {
 								"type": "TSTypeReference",
-								"start": 1000,
-								"end": 1001,
+								"start": 1002,
+								"end": 1003,
 								"typeName": {
 									"type": "Identifier",
-									"start": 1000,
-									"end": 1001,
+									"start": 1002,
+									"end": 1003,
 									"name": "T"
 								}
 							}

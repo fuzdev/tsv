@@ -238,7 +238,11 @@ impl<'a> Printer<'a> {
         let takes_a_clarity_pair = match ctx {
             ParenContext::BinaryLeft { .. } | ParenContext::BinaryRight { .. } => matches!(
                 expr.kind,
-                ast::ExpressionKind::AwaitExpression(_) | ast::ExpressionKind::BinaryExpression(_)
+                ast::ExpressionKind::AwaitExpression(_)
+                    | ast::ExpressionKind::BinaryExpression(_)
+                    | ast::ExpressionKind::UnaryExpression(_)
+                    | ast::ExpressionKind::TSTypeAssertion(_)
+                    | ast::ExpressionKind::TSInstantiationExpression(_)
             ),
             ParenContext::Callee { .. } | ParenContext::TaggedTemplateTag => {
                 is_called_function(expr)

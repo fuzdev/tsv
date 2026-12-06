@@ -1,8 +1,8 @@
 <script lang="ts">
 	// an instantiation as a call's callee or a template's tag keeps its pair
-	(f<T>)();
+	((f<T>))();
 	(a.b<T>)(c);
-	(f<T>)`x`;
+	((f<T>))`x`;
 	(a.b<T>)`x`;
 	x = (f<T>)(c).d;
 	x = (f<T>)`x`.y;
@@ -12,8 +12,8 @@
 		.ccccccccccccccccccc()
 		.ddddddddddddddddddd()
 		.eeeeeeeeeeeeee();
-	// an optional call reads the instantiation as its callee bare, so the pair strips
-	f<T>?.();
+	// an optional call's instantiation callee keeps its pair as well
+	(f<T>)?.();
 </script>
 
 {(f<T>)()}

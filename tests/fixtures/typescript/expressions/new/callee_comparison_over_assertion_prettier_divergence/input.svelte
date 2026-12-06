@@ -32,10 +32,10 @@
 	((new f() < T) > <U>`x`)()();
 	((new f() < T) > <U>`x`)?.()();
 	((f < T) > <U>x`t`).y;
-	new ((f < T) > <U>x<T>)`t`();
-	new ((f < T) > <U>x.k<T>)`t`();
-	new ((f < T) > <U>x.k<T>)`t`.k();
-	new ((f < T) > <U>x.k<T>)`t`()();
+	new ((f < T) > (<U>x<T>))`t`();
+	new ((f < T) > (<U>x.k<T>))`t`();
+	new ((f < T) > (<U>x.k<T>))`t`.k();
+	new ((f < T) > (<U>x.k<T>))`t`()();
 </script>
 
 {(new f() < T) > <U>x}
@@ -48,5 +48,5 @@
 {((new f() < T) > <U>`x`)()()}
 {#if ((f < T) > <U>x)()}{/if}
 {((f < T) > <U>x`t`).y}
-{new ((f < T) > <U>x<T>)`t`()}
-{new ((f < T) > <U>x.k<T>)`t`()}
+{new ((f < T) > (<U>x<T>))`t`()}
+{new ((f < T) > (<U>x.k<T>))`t`()}

@@ -248,9 +248,8 @@ language/feature pattern claims a hunk before the broad `fill_101_boundary` /
    sole-parameter object type, the curried-callee callback, `block_expression_logical`, …
 4. **Svelte element/block patterns** — `inline_content_hug`, `short_expr_100`,
    `comment_preserved`, …
-5. **Semantic preservation patterns** — `instantiation_parens`,
-   `single_type_param_comma`, `block_comment_chain`,
-   `jsdoc_type_cast_parens`
+5. **Semantic preservation patterns** — `single_type_param_comma`,
+   `block_comment_chain`, `jsdoc_type_cast_parens`
 6. **Broad fallbacks, run last** — `css_value_wrap`, `fill_101_boundary`,
    `comment_position`
 

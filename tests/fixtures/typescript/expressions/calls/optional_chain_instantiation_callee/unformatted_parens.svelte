@@ -17,5 +17,3 @@
 	// control: with no arguments the `?.` fuses into the `?.(` opener
 	T<U>?.().b;
 </script>
-
-<p>{T<U>?.(a).b}</p>

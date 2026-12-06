@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 496,
+	"end": 498,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -31,48 +31,48 @@
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 249,
-			"end": 256
+			"start": 251,
+			"end": 258
 		},
 		{
 			"type": "Line",
 			"value": " After a postfix non-null `!`",
-			"start": 263,
-			"end": 294
+			"start": 265,
+			"end": 296
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 331,
-			"end": 338
+			"start": 333,
+			"end": 340
 		},
 		{
 			"type": "Line",
 			"value": " A prefix `!` after a statement's `)` opens the regex itself",
-			"start": 345,
-			"end": 407
+			"start": 347,
+			"end": 409
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 472,
-			"end": 479
+			"start": 474,
+			"end": 481
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 495,
+		"end": 497,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 486,
+			"end": 488,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
 					"start": 212,
-					"end": 260,
+					"end": 262,
 					"id": {
 						"type": "Identifier",
 						"start": 221,
@@ -86,7 +86,7 @@
 						{
 							"type": "AssignmentPattern",
 							"start": 225,
-							"end": 237,
+							"end": 239,
 							"left": {
 								"type": "Identifier",
 								"start": 225,
@@ -96,30 +96,30 @@
 							"right": {
 								"type": "BinaryExpression",
 								"start": 229,
-								"end": 237,
+								"end": 239,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 229,
-									"end": 233,
+									"start": 230,
+									"end": 234,
 									"expression": {
 										"type": "Identifier",
-										"start": 229,
-										"end": 230,
+										"start": 230,
+										"end": 231,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 230,
-										"end": 233,
+										"start": 231,
+										"end": 234,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 231,
-												"end": 232,
+												"start": 232,
+												"end": 233,
 												"typeName": {
 													"type": "Identifier",
-													"start": 231,
-													"end": 232,
+													"start": 232,
+													"end": 233,
 													"name": "T"
 												}
 											}
@@ -129,8 +129,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 236,
-									"end": 237,
+									"start": 238,
+									"end": 239,
 									"value": 2,
 									"raw": "2"
 								}
@@ -138,18 +138,18 @@
 						},
 						{
 							"type": "AssignmentPattern",
-							"start": 239,
-							"end": 248,
+							"start": 241,
+							"end": 250,
 							"left": {
 								"type": "Identifier",
-								"start": 239,
-								"end": 240,
+								"start": 241,
+								"end": 242,
 								"name": "b"
 							},
 							"right": {
 								"type": "Literal",
-								"start": 243,
-								"end": 248,
+								"start": 245,
+								"end": 250,
 								"value": {},
 								"raw": "/[)]/",
 								"regex": {
@@ -161,16 +161,16 @@
 								{
 									"type": "Block",
 									"value": " c ",
-									"start": 249,
-									"end": 256
+									"start": 251,
+									"end": 258
 								}
 							]
 						}
 					],
 					"body": {
 						"type": "BlockStatement",
-						"start": 258,
-						"end": 260,
+						"start": 260,
+						"end": 262,
 						"body": []
 					},
 					"leadingComments": [
@@ -196,12 +196,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 296,
-					"end": 342,
+					"start": 298,
+					"end": 344,
 					"id": {
 						"type": "Identifier",
-						"start": 305,
-						"end": 308,
+						"start": 307,
+						"end": 310,
 						"name": "fn2"
 					},
 					"expression": false,
@@ -210,34 +210,34 @@
 					"params": [
 						{
 							"type": "AssignmentPattern",
-							"start": 309,
-							"end": 319,
+							"start": 311,
+							"end": 321,
 							"left": {
 								"type": "Identifier",
-								"start": 309,
-								"end": 310,
+								"start": 311,
+								"end": 312,
 								"name": "a"
 							},
 							"right": {
 								"type": "BinaryExpression",
-								"start": 313,
-								"end": 319,
+								"start": 315,
+								"end": 321,
 								"left": {
 									"type": "TSNonNullExpression",
-									"start": 313,
-									"end": 315,
+									"start": 315,
+									"end": 317,
 									"expression": {
 										"type": "Identifier",
-										"start": 313,
-										"end": 314,
+										"start": 315,
+										"end": 316,
 										"name": "c"
 									}
 								},
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 318,
-									"end": 319,
+									"start": 320,
+									"end": 321,
 									"value": 2,
 									"raw": "2"
 								}
@@ -245,18 +245,18 @@
 						},
 						{
 							"type": "AssignmentPattern",
-							"start": 321,
-							"end": 330,
+							"start": 323,
+							"end": 332,
 							"left": {
 								"type": "Identifier",
-								"start": 321,
-								"end": 322,
+								"start": 323,
+								"end": 324,
 								"name": "b"
 							},
 							"right": {
 								"type": "Literal",
-								"start": 325,
-								"end": 330,
+								"start": 327,
+								"end": 332,
 								"value": {},
 								"raw": "/[)]/",
 								"regex": {
@@ -268,35 +268,35 @@
 								{
 									"type": "Block",
 									"value": " c ",
-									"start": 331,
-									"end": 338
+									"start": 333,
+									"end": 340
 								}
 							]
 						}
 					],
 					"body": {
 						"type": "BlockStatement",
-						"start": 340,
-						"end": 342,
+						"start": 342,
+						"end": 344,
 						"body": []
 					},
 					"leadingComments": [
 						{
 							"type": "Line",
 							"value": " After a postfix non-null `!`",
-							"start": 263,
-							"end": 294
+							"start": 265,
+							"end": 296
 						}
 					]
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 409,
-					"end": 485,
+					"start": 411,
+					"end": 487,
 					"id": {
 						"type": "Identifier",
-						"start": 418,
-						"end": 421,
+						"start": 420,
+						"end": 423,
 						"name": "fn3"
 					},
 					"expression": false,
@@ -305,18 +305,18 @@
 					"params": [
 						{
 							"type": "AssignmentPattern",
-							"start": 425,
-							"end": 466,
+							"start": 427,
+							"end": 468,
 							"left": {
 								"type": "Identifier",
-								"start": 425,
-								"end": 426,
+								"start": 427,
+								"end": 428,
 								"name": "a"
 							},
 							"right": {
 								"type": "ArrowFunctionExpression",
-								"start": 429,
-								"end": 466,
+								"start": 431,
+								"end": 468,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -324,41 +324,41 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 435,
-									"end": 466,
+									"start": 437,
+									"end": 468,
 									"body": [
 										{
 											"type": "IfStatement",
-											"start": 440,
-											"end": 462,
+											"start": 442,
+											"end": 464,
 											"test": {
 												"type": "Identifier",
-												"start": 444,
-												"end": 445,
+												"start": 446,
+												"end": 447,
 												"name": "c"
 											},
 											"consequent": {
 												"type": "ExpressionStatement",
-												"start": 447,
-												"end": 462,
+												"start": 449,
+												"end": 464,
 												"expression": {
 													"type": "UnaryExpression",
-													"start": 447,
-													"end": 461,
+													"start": 449,
+													"end": 463,
 													"operator": "!",
 													"prefix": true,
 													"argument": {
 														"type": "CallExpression",
-														"start": 448,
-														"end": 461,
+														"start": 450,
+														"end": 463,
 														"callee": {
 															"type": "MemberExpression",
-															"start": 448,
-															"end": 458,
+															"start": 450,
+															"end": 460,
 															"object": {
 																"type": "Literal",
-																"start": 448,
-																"end": 453,
+																"start": 450,
+																"end": 455,
 																"value": {},
 																"raw": "/[)]/",
 																"regex": {
@@ -368,8 +368,8 @@
 															},
 															"property": {
 																"type": "Identifier",
-																"start": 454,
-																"end": 458,
+																"start": 456,
+																"end": 460,
 																"name": "test"
 															},
 															"computed": false,
@@ -378,8 +378,8 @@
 														"arguments": [
 															{
 																"type": "Identifier",
-																"start": 459,
-																"end": 460,
+																"start": 461,
+																"end": 462,
 																"name": "d"
 															}
 														],
@@ -395,31 +395,31 @@
 						},
 						{
 							"type": "Identifier",
-							"start": 470,
-							"end": 471,
+							"start": 472,
+							"end": 473,
 							"name": "b",
 							"trailingComments": [
 								{
 									"type": "Block",
 									"value": " c ",
-									"start": 472,
-									"end": 479
+									"start": 474,
+									"end": 481
 								}
 							]
 						}
 					],
 					"body": {
 						"type": "BlockStatement",
-						"start": 483,
-						"end": 485,
+						"start": 485,
+						"end": 487,
 						"body": []
 					},
 					"leadingComments": [
 						{
 							"type": "Line",
 							"value": " A prefix `!` after a statement's `)` opens the regex itself",
-							"start": 345,
-							"end": 407
+							"start": 347,
+							"end": 409
 						}
 					]
 				}

@@ -6,7 +6,7 @@
 //! asks the line break first and reads `(f<T>) + c` past one; tsv follows tsc. The
 //! spelling is no format fixed point (the printer joins the line and pairs the chain's `<`
 //! operand), so the oracle-backed side is the `unformatted_ours_line_break` variant of the
-//! fixture `typescript/expressions/binary/relational_chain_type_arg_parens_unary_follow_prettier_divergence`,
+//! fixture `typescript/expressions/binary/relational_chain_type_arg_parens_unary_follow`,
 //! and the tree a variant cannot pin is asserted here. The catalog entry is
 //! `docs/conformance_svelte.md` §TypeScript Corrections.
 

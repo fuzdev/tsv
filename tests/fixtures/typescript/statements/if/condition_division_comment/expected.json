@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 365,
+	"end": 369,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -31,75 +31,75 @@
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 193,
-			"end": 200
+			"start": 195,
+			"end": 202
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 238,
-			"end": 245
+			"start": 242,
+			"end": 249
 		},
 		{
 			"type": "Line",
 			"value": " After a postfix non-null `!`",
-			"start": 254,
-			"end": 285
+			"start": 258,
+			"end": 289
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 298,
-			"end": 305
+			"start": 302,
+			"end": 309
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 341,
-			"end": 348
+			"start": 345,
+			"end": 352
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 364,
+		"end": 368,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 355,
+			"end": 359,
 			"body": [
 				{
 					"type": "IfStatement",
 					"start": 180,
-					"end": 206,
+					"end": 208,
 					"test": {
 						"type": "BinaryExpression",
 						"start": 184,
-						"end": 192,
+						"end": 194,
 						"left": {
 							"type": "TSInstantiationExpression",
-							"start": 184,
-							"end": 188,
+							"start": 185,
+							"end": 189,
 							"expression": {
 								"type": "Identifier",
-								"start": 184,
-								"end": 185,
+								"start": 185,
+								"end": 186,
 								"name": "f"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 185,
-								"end": 188,
+								"start": 186,
+								"end": 189,
 								"params": [
 									{
 										"type": "TSTypeReference",
-										"start": 186,
-										"end": 187,
+										"start": 187,
+										"end": 188,
 										"typeName": {
 											"type": "Identifier",
-											"start": 186,
-											"end": 187,
+											"start": 187,
+											"end": 188,
 											"name": "T"
 										}
 									}
@@ -109,8 +109,8 @@
 						"operator": "/",
 						"right": {
 							"type": "Literal",
-							"start": 191,
-							"end": 192,
+							"start": 193,
+							"end": 194,
 							"value": 2,
 							"raw": "2"
 						},
@@ -118,15 +118,15 @@
 							{
 								"type": "Block",
 								"value": " c ",
-								"start": 193,
-								"end": 200
+								"start": 195,
+								"end": 202
 							}
 						]
 					},
 					"consequent": {
 						"type": "BlockStatement",
-						"start": 202,
-						"end": 206,
+						"start": 204,
+						"end": 208,
 						"body": []
 					},
 					"alternate": null,
@@ -153,39 +153,39 @@
 				},
 				{
 					"type": "IfStatement",
-					"start": 208,
-					"end": 251,
+					"start": 210,
+					"end": 255,
 					"test": {
 						"type": "LogicalExpression",
-						"start": 212,
-						"end": 237,
+						"start": 214,
+						"end": 241,
 						"left": {
 							"type": "BinaryExpression",
-							"start": 212,
-							"end": 220,
+							"start": 214,
+							"end": 224,
 							"left": {
 								"type": "TSInstantiationExpression",
-								"start": 212,
-								"end": 216,
+								"start": 215,
+								"end": 219,
 								"expression": {
 									"type": "Identifier",
-									"start": 212,
-									"end": 213,
+									"start": 215,
+									"end": 216,
 									"name": "f"
 								},
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 213,
-									"end": 216,
+									"start": 216,
+									"end": 219,
 									"params": [
 										{
 											"type": "TSTypeReference",
-											"start": 214,
-											"end": 215,
+											"start": 217,
+											"end": 218,
 											"typeName": {
 												"type": "Identifier",
-												"start": 214,
-												"end": 215,
+												"start": 217,
+												"end": 218,
 												"name": "T"
 											}
 										}
@@ -195,8 +195,8 @@
 							"operator": "/",
 							"right": {
 								"type": "Literal",
-								"start": 219,
-								"end": 220,
+								"start": 223,
+								"end": 224,
 								"value": 2,
 								"raw": "2"
 							}
@@ -204,16 +204,16 @@
 						"operator": "&&",
 						"right": {
 							"type": "CallExpression",
-							"start": 224,
-							"end": 237,
+							"start": 228,
+							"end": 241,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 224,
-								"end": 234,
+								"start": 228,
+								"end": 238,
 								"object": {
 									"type": "Literal",
-									"start": 224,
-									"end": 229,
+									"start": 228,
+									"end": 233,
 									"value": {},
 									"raw": "/[)]/",
 									"regex": {
@@ -223,8 +223,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 230,
-									"end": 234,
+									"start": 234,
+									"end": 238,
 									"name": "test"
 								},
 								"computed": false,
@@ -233,15 +233,15 @@
 							"arguments": [
 								{
 									"type": "Identifier",
-									"start": 235,
-									"end": 236,
+									"start": 239,
+									"end": 240,
 									"name": "b",
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " c ",
-											"start": 238,
-											"end": 245
+											"start": 242,
+											"end": 249
 										}
 									]
 								}
@@ -251,36 +251,36 @@
 					},
 					"consequent": {
 						"type": "BlockStatement",
-						"start": 247,
-						"end": 251,
+						"start": 251,
+						"end": 255,
 						"body": []
 					},
 					"alternate": null
 				},
 				{
 					"type": "IfStatement",
-					"start": 287,
-					"end": 311,
+					"start": 291,
+					"end": 315,
 					"test": {
 						"type": "BinaryExpression",
-						"start": 291,
-						"end": 297,
+						"start": 295,
+						"end": 301,
 						"left": {
 							"type": "TSNonNullExpression",
-							"start": 291,
-							"end": 293,
+							"start": 295,
+							"end": 297,
 							"expression": {
 								"type": "Identifier",
-								"start": 291,
-								"end": 292,
+								"start": 295,
+								"end": 296,
 								"name": "a"
 							}
 						},
 						"operator": "/",
 						"right": {
 							"type": "Literal",
-							"start": 296,
-							"end": 297,
+							"start": 300,
+							"end": 301,
 							"value": 2,
 							"raw": "2"
 						},
@@ -288,15 +288,15 @@
 							{
 								"type": "Block",
 								"value": " c ",
-								"start": 298,
-								"end": 305
+								"start": 302,
+								"end": 309
 							}
 						]
 					},
 					"consequent": {
 						"type": "BlockStatement",
-						"start": 307,
-						"end": 311,
+						"start": 311,
+						"end": 315,
 						"body": []
 					},
 					"alternate": null,
@@ -304,39 +304,39 @@
 						{
 							"type": "Line",
 							"value": " After a postfix non-null `!`",
-							"start": 254,
-							"end": 285
+							"start": 258,
+							"end": 289
 						}
 					]
 				},
 				{
 					"type": "IfStatement",
-					"start": 313,
-					"end": 354,
+					"start": 317,
+					"end": 358,
 					"test": {
 						"type": "LogicalExpression",
-						"start": 317,
-						"end": 340,
+						"start": 321,
+						"end": 344,
 						"left": {
 							"type": "BinaryExpression",
-							"start": 317,
-							"end": 323,
+							"start": 321,
+							"end": 327,
 							"left": {
 								"type": "TSNonNullExpression",
-								"start": 317,
-								"end": 319,
+								"start": 321,
+								"end": 323,
 								"expression": {
 									"type": "Identifier",
-									"start": 317,
-									"end": 318,
+									"start": 321,
+									"end": 322,
 									"name": "a"
 								}
 							},
 							"operator": "/",
 							"right": {
 								"type": "Literal",
-								"start": 322,
-								"end": 323,
+								"start": 326,
+								"end": 327,
 								"value": 2,
 								"raw": "2"
 							}
@@ -344,16 +344,16 @@
 						"operator": "&&",
 						"right": {
 							"type": "CallExpression",
-							"start": 327,
-							"end": 340,
+							"start": 331,
+							"end": 344,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 327,
-								"end": 337,
+								"start": 331,
+								"end": 341,
 								"object": {
 									"type": "Literal",
-									"start": 327,
-									"end": 332,
+									"start": 331,
+									"end": 336,
 									"value": {},
 									"raw": "/[)]/",
 									"regex": {
@@ -363,8 +363,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 333,
-									"end": 337,
+									"start": 337,
+									"end": 341,
 									"name": "test"
 								},
 								"computed": false,
@@ -373,15 +373,15 @@
 							"arguments": [
 								{
 									"type": "Identifier",
-									"start": 338,
-									"end": 339,
+									"start": 342,
+									"end": 343,
 									"name": "b",
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " c ",
-											"start": 341,
-											"end": 348
+											"start": 345,
+											"end": 352
 										}
 									]
 								}
@@ -391,8 +391,8 @@
 					},
 					"consequent": {
 						"type": "BlockStatement",
-						"start": 350,
-						"end": 354,
+						"start": 354,
+						"end": 358,
 						"body": []
 					},
 					"alternate": null

@@ -10,9 +10,8 @@
 //! other bare followers sit either — a TEMPLATE expression, the one island prettier reads
 //! with acorn-typescript rather than with tsc's parser. Svelte's own parser rejects
 //! `{fn<T> << 1}`, so prettier THROWS on the whole component
-//! (`https://svelte.dev/e/js_parse_error`) where the variant rule needs it to LAND
-//! somewhere, and the same rejection leaves `svelte compile` nothing to render, so the
-//! render-equivalence arm has no oracle either.
+//! (`https://svelte.dev/e/js_parse_error`), and the same rejection leaves `svelte compile`
+//! nothing to render, so the render-equivalence arm has no oracle either.
 //!
 //! `fn<T> + 1` and `fn<T> - 1` are the CONTRAST that bounds the repair class, and they are
 //! unfixturable for the opposite reason: both parsers accept them, as a relational chain
@@ -33,10 +32,9 @@
 //! rejection where a Rust test reaches only tsv's.
 //!
 //! The oracle-backed rest of the same rule lives in fixtures:
-//! `typescript_specific/generics/instantiation_paren_follow_prettier_divergence` — the pair
-//! as authored, where prettier strips it, plus the two bare followers acorn DOES accept
-//! (`fn<T> < 1`, `fn<T> >= 1`), whose repair its `unformatted_ours_bare_follow` variant
-//! pins in a template expression — and
+//! `typescript_specific/generics/instantiation_paren_follow` — the pair
+//! as authored, plus the two bare followers acorn DOES accept (`fn<T> < 1`, `fn<T> >= 1`),
+//! whose repair its `unformatted_bare_follow` variant pins in a template expression — and
 //! `typescript_specific/generics/instantiation_operator_follow`, which pins the bare side
 //! from both ends: the followers a bare instantiation KEEPS as its `input.svelte`, and the
 //! ones neither parser admits (`f<T> > 1`, `f<T> >> 1`, `f<T> >>> 1`, `f<T>!`, and the
@@ -194,7 +192,7 @@ fn a_unary_or_update_operand_keeps_its_pair() {
         "x = (a--)<T>;\n",
         "x = (++a)<T>;\n",
         "x = (typeof a)<T>(b);\n",
-        "x = (f < B) | (typeof a)<T> | (D > c);\n",
+        "x = (f < B) | ((typeof a)<T>) | (D > c);\n",
     ] {
         assert_eq!(format(source), source);
     }

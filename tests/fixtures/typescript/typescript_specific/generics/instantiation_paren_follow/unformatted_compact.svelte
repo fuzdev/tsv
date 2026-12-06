@@ -34,18 +34,17 @@ const y=(a*<T>fn<U>)+1;
 // one needs none.
 const z=<T>(<U>fn<V>)+1;
 
-// Every other operator follows a bare instantiation, so the pair strips.
+// Every other operator follows a bare instantiation, and the pair stays for the reader.
 const n=fn<T>*1;
 const o=fn<T><=1;
 const p=fn<T> ==1;
 const q=1+fn<T>;
 </script>
 
-<!-- The same rule in a template expression, where prettier PARSES the bare spelling: Svelte
-	hands template expressions to acorn-typescript, while a `<script lang="ts">` body goes to
-	prettier's own tsc-based parse, which rejects `fn<T> < 1` outright. So both halves of the
-	rule are oracle-visible on these cells — prettier strips the pair, and tsv puts it back on
-	the bare spelling. -->
+<!-- The same rule in a template expression, where the bare spelling PARSES: Svelte hands
+	template expressions to acorn-typescript, while a `<script lang="ts">` body goes to
+	prettier's own tsc-based parse, which rejects `fn<T> < 1` outright. So the cells carry the
+	repair — both formatters put the pair back on the bare spelling. -->
 {(fn<T>)<1}
 {(fn<T>)>=1}
 {(f<A<B>>)>=1}

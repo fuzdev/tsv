@@ -2,49 +2,49 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 520,
+	"end": 505,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
 		"nodes": [
 			{
 				"type": "Text",
-				"start": 495,
-				"end": 497,
+				"start": 480,
+				"end": 482,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "ExpressionTag",
-				"start": 497,
-				"end": 507,
+				"start": 482,
+				"end": 492,
 				"expression": {
 					"type": "CallExpression",
-					"start": 498,
-					"end": 506,
+					"start": 483,
+					"end": 491,
 					"callee": {
 						"type": "TSInstantiationExpression",
-						"start": 499,
-						"end": 503,
+						"start": 484,
+						"end": 488,
 						"expression": {
 							"type": "Identifier",
-							"start": 499,
-							"end": 500,
+							"start": 484,
+							"end": 485,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 500,
-							"end": 503,
+							"start": 485,
+							"end": 488,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 501,
-									"end": 502,
+									"start": 486,
+									"end": 487,
 									"typeName": {
 										"type": "Identifier",
-										"start": 501,
-										"end": 502,
+										"start": 486,
+										"end": 487,
 										"name": "T"
 									}
 								}
@@ -57,42 +57,42 @@
 			},
 			{
 				"type": "Text",
-				"start": 507,
-				"end": 508,
+				"start": 492,
+				"end": 493,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "ExpressionTag",
-				"start": 508,
-				"end": 519,
+				"start": 493,
+				"end": 504,
 				"expression": {
 					"type": "TaggedTemplateExpression",
-					"start": 509,
-					"end": 518,
+					"start": 494,
+					"end": 503,
 					"tag": {
 						"type": "TSInstantiationExpression",
-						"start": 510,
-						"end": 514,
+						"start": 495,
+						"end": 499,
 						"expression": {
 							"type": "Identifier",
-							"start": 510,
-							"end": 511,
+							"start": 495,
+							"end": 496,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 511,
-							"end": 514,
+							"start": 496,
+							"end": 499,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 512,
-									"end": 513,
+									"start": 497,
+									"end": 498,
 									"typeName": {
 										"type": "Identifier",
-										"start": 512,
-										"end": 513,
+										"start": 497,
+										"end": 498,
 										"name": "T"
 									}
 								}
@@ -101,14 +101,14 @@
 					},
 					"quasi": {
 						"type": "TemplateLiteral",
-						"start": 515,
-						"end": 518,
+						"start": 500,
+						"end": 503,
 						"expressions": [],
 						"quasis": [
 							{
 								"type": "TemplateElement",
-								"start": 516,
-								"end": 517,
+								"start": 501,
+								"end": 502,
 								"value": {
 									"raw": "x",
 									"cooked": "x"
@@ -137,20 +137,20 @@
 		},
 		{
 			"type": "Line",
-			"value": " an optional call reads the instantiation as its callee bare, so the pair strips",
+			"value": " an optional call's instantiation callee keeps its pair as well",
 			"start": 392,
-			"end": 474
+			"end": 457
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 495,
+		"end": 480,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 486,
+			"end": 471,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -737,39 +737,39 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 476,
-					"end": 485,
+					"start": 459,
+					"end": 470,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 476,
-						"end": 484,
+						"start": 459,
+						"end": 469,
 						"expression": {
 							"type": "CallExpression",
-							"start": 476,
-							"end": 484,
+							"start": 459,
+							"end": 469,
 							"callee": {
 								"type": "TSInstantiationExpression",
-								"start": 476,
-								"end": 480,
+								"start": 460,
+								"end": 464,
 								"expression": {
 									"type": "Identifier",
-									"start": 476,
-									"end": 477,
+									"start": 460,
+									"end": 461,
 									"name": "f"
 								},
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 477,
-									"end": 480,
+									"start": 461,
+									"end": 464,
 									"params": [
 										{
 											"type": "TSTypeReference",
-											"start": 478,
-											"end": 479,
+											"start": 462,
+											"end": 463,
 											"typeName": {
 												"type": "Identifier",
-												"start": 478,
-												"end": 479,
+												"start": 462,
+												"end": 463,
 												"name": "T"
 											}
 										}
@@ -783,9 +783,9 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " an optional call reads the instantiation as its callee bare, so the pair strips",
+							"value": " an optional call's instantiation callee keeps its pair as well",
 							"start": 392,
-							"end": 474
+							"end": 457
 						}
 					]
 				}

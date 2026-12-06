@@ -18,7 +18,7 @@
 	// to it (a binary operand of `as` takes its pair in both formatters already).
 	x = (-f<T>) as T;
 	x = (typeof f<T>) satisfies T;
-	x = (a * f<T>) as T;
+	x = (a * (f<T>)) as T;
 
 	// An operand that does not end on the close prints bare in both formatters.
 	x = f as T;

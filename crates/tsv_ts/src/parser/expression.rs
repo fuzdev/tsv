@@ -1762,7 +1762,8 @@ impl<'a> Parser<'a> {
                         left,
                         start,
                         ParenContext::Callee {
-                            list_joins_call: true,
+                            own_list: false,
+                            optional: false,
                         },
                     )?;
                     self.advance()?; // consume '('

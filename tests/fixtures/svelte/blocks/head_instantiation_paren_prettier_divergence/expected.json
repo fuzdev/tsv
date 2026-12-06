@@ -350,12 +350,12 @@
 				"end": 555,
 				"expression": {
 					"type": "BinaryExpression",
-					"start": 524,
-					"end": 532,
+					"start": 523,
+					"end": 533,
 					"left": {
 						"type": "Identifier",
-						"start": 524,
-						"end": 525,
+						"start": 523,
+						"end": 524,
 						"name": "a"
 					},
 					"operator": "*",

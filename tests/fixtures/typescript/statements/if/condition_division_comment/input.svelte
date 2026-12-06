@@ -3,9 +3,9 @@
 	// parens, where the author wrote it.
 
 	// After a type-argument list's `>`
-	if (f<T> / 2 /* c */) {
+	if ((f<T>) / 2 /* c */) {
 	}
-	if (f<T> / 2 && /[)]/.test(b) /* c */) {
+	if ((f<T>) / 2 && /[)]/.test(b) /* c */) {
 	}
 
 	// After a postfix non-null `!`

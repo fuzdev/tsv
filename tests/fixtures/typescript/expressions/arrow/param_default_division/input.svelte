@@ -3,7 +3,7 @@
 	// the parameter list reads each `/` as the operator it is, not as a regex's opener.
 
 	// After a type-argument list's `>`
-	const a = (x = f<T> / 2) => x / 2;
+	const a = (x = (f<T>) / 2) => x / 2;
 
 	// After a postfix non-null `!`
 	const b = (x = c! / 2) => x / 2;

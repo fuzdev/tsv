@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 761,
+	"end": 781,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -30,7 +30,7 @@
 			{
 				"type": "RegularElement",
 				"start": 118,
-				"end": 139,
+				"end": 141,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -39,34 +39,34 @@
 						{
 							"type": "ExpressionTag",
 							"start": 123,
-							"end": 133,
+							"end": 135,
 							"expression": {
 								"type": "BinaryExpression",
 								"start": 124,
-								"end": 132,
+								"end": 134,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 124,
-									"end": 128,
+									"start": 125,
+									"end": 129,
 									"expression": {
 										"type": "Identifier",
-										"start": 124,
-										"end": 125,
+										"start": 125,
+										"end": 126,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 125,
-										"end": 128,
+										"start": 126,
+										"end": 129,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 126,
-												"end": 127,
+												"start": 127,
+												"end": 128,
 												"typeName": {
 													"type": "Identifier",
-													"start": 126,
-													"end": 127,
+													"start": 127,
+													"end": 128,
 													"name": "T"
 												}
 											}
@@ -76,8 +76,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 131,
-									"end": 132,
+									"start": 133,
+									"end": 134,
 									"value": 2,
 									"raw": "2"
 								}
@@ -88,15 +88,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 139,
-				"end": 140,
+				"start": 141,
+				"end": 142,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 140,
-				"end": 163,
+				"start": 142,
+				"end": 167,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -104,30 +104,30 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 145,
-							"end": 157,
+							"start": 147,
+							"end": 161,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 146,
-								"end": 156,
+								"start": 148,
+								"end": 160,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 146,
-									"end": 152,
+									"start": 149,
+									"end": 155,
 									"expression": {
 										"type": "MemberExpression",
-										"start": 146,
-										"end": 149,
+										"start": 149,
+										"end": 152,
 										"object": {
 											"type": "Identifier",
-											"start": 146,
-											"end": 147,
+											"start": 149,
+											"end": 150,
 											"name": "a"
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 148,
-											"end": 149,
+											"start": 151,
+											"end": 152,
 											"name": "b"
 										},
 										"computed": false,
@@ -135,17 +135,17 @@
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 149,
-										"end": 152,
+										"start": 152,
+										"end": 155,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 150,
-												"end": 151,
+												"start": 153,
+												"end": 154,
 												"typeName": {
 													"type": "Identifier",
-													"start": 150,
-													"end": 151,
+													"start": 153,
+													"end": 154,
 													"name": "T"
 												}
 											}
@@ -155,8 +155,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 155,
-									"end": 156,
+									"start": 159,
+									"end": 160,
 									"value": 2,
 									"raw": "2"
 								}
@@ -167,15 +167,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 163,
-				"end": 164,
+				"start": 167,
+				"end": 168,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 164,
-				"end": 188,
+				"start": 168,
+				"end": 194,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -183,50 +183,50 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 169,
-							"end": 182,
+							"start": 173,
+							"end": 188,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 170,
-								"end": 181,
+								"start": 174,
+								"end": 187,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 170,
-									"end": 177,
+									"start": 175,
+									"end": 182,
 									"expression": {
 										"type": "Identifier",
-										"start": 170,
-										"end": 171,
+										"start": 175,
+										"end": 176,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 171,
-										"end": 177,
+										"start": 176,
+										"end": 182,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 172,
-												"end": 176,
+												"start": 177,
+												"end": 181,
 												"typeName": {
 													"type": "Identifier",
-													"start": 172,
-													"end": 173,
+													"start": 177,
+													"end": 178,
 													"name": "A"
 												},
 												"typeArguments": {
 													"type": "TSTypeParameterInstantiation",
-													"start": 173,
-													"end": 176,
+													"start": 178,
+													"end": 181,
 													"params": [
 														{
 															"type": "TSTypeReference",
-															"start": 174,
-															"end": 175,
+															"start": 179,
+															"end": 180,
 															"typeName": {
 																"type": "Identifier",
-																"start": 174,
-																"end": 175,
+																"start": 179,
+																"end": 180,
 																"name": "B"
 															}
 														}
@@ -239,8 +239,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 180,
-									"end": 181,
+									"start": 186,
+									"end": 187,
 									"value": 2,
 									"raw": "2"
 								}
@@ -251,15 +251,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 188,
-				"end": 189,
+				"start": 194,
+				"end": 195,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 189,
-				"end": 212,
+				"start": 195,
+				"end": 220,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -267,24 +267,24 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 194,
-							"end": 206,
+							"start": 200,
+							"end": 214,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 195,
-								"end": 205,
+								"start": 201,
+								"end": 213,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 195,
-									"end": 201,
+									"start": 202,
+									"end": 208,
 									"expression": {
 										"type": "CallExpression",
-										"start": 195,
-										"end": 198,
+										"start": 202,
+										"end": 205,
 										"callee": {
 											"type": "Identifier",
-											"start": 195,
-											"end": 196,
+											"start": 202,
+											"end": 203,
 											"name": "f"
 										},
 										"arguments": [],
@@ -292,17 +292,17 @@
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 198,
-										"end": 201,
+										"start": 205,
+										"end": 208,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 199,
-												"end": 200,
+												"start": 206,
+												"end": 207,
 												"typeName": {
 													"type": "Identifier",
-													"start": 199,
-													"end": 200,
+													"start": 206,
+													"end": 207,
 													"name": "T"
 												}
 											}
@@ -312,8 +312,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 204,
-									"end": 205,
+									"start": 212,
+									"end": 213,
 									"value": 2,
 									"raw": "2"
 								}
@@ -324,53 +324,53 @@
 			},
 			{
 				"type": "Text",
-				"start": 212,
-				"end": 213,
+				"start": 220,
+				"end": 221,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 213,
-				"end": 245,
+				"start": 221,
+				"end": 255,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 218,
-						"end": 238,
+						"start": 226,
+						"end": 248,
 						"name": "data-attr",
 						"value": {
 							"type": "ExpressionTag",
-							"start": 228,
-							"end": 238,
+							"start": 236,
+							"end": 248,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 229,
-								"end": 237,
+								"start": 237,
+								"end": 247,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 229,
-									"end": 233,
+									"start": 238,
+									"end": 242,
 									"expression": {
 										"type": "Identifier",
-										"start": 229,
-										"end": 230,
+										"start": 238,
+										"end": 239,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 230,
-										"end": 233,
+										"start": 239,
+										"end": 242,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 231,
-												"end": 232,
+												"start": 240,
+												"end": 241,
 												"typeName": {
 													"type": "Identifier",
-													"start": 231,
-													"end": 232,
+													"start": 240,
+													"end": 241,
 													"name": "T"
 												}
 											}
@@ -380,8 +380,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 236,
-									"end": 237,
+									"start": 246,
+									"end": 247,
 									"value": 2,
 									"raw": "2"
 								}
@@ -396,61 +396,61 @@
 			},
 			{
 				"type": "Text",
-				"start": 245,
-				"end": 246,
+				"start": 255,
+				"end": 256,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 246,
-				"end": 282,
+				"start": 256,
+				"end": 294,
 				"name": "div",
 				"attributes": [
 					{
 						"type": "Attribute",
-						"start": 251,
-						"end": 275,
+						"start": 261,
+						"end": 287,
 						"name": "data-attr",
 						"value": [
 							{
-								"start": 262,
-								"end": 264,
+								"start": 272,
+								"end": 274,
 								"type": "Text",
 								"raw": "a ",
 								"data": "a "
 							},
 							{
 								"type": "ExpressionTag",
-								"start": 264,
-								"end": 274,
+								"start": 274,
+								"end": 286,
 								"expression": {
 									"type": "BinaryExpression",
-									"start": 265,
-									"end": 273,
+									"start": 275,
+									"end": 285,
 									"left": {
 										"type": "TSInstantiationExpression",
-										"start": 265,
-										"end": 269,
+										"start": 276,
+										"end": 280,
 										"expression": {
 											"type": "Identifier",
-											"start": 265,
-											"end": 266,
+											"start": 276,
+											"end": 277,
 											"name": "f"
 										},
 										"typeArguments": {
 											"type": "TSTypeParameterInstantiation",
-											"start": 266,
-											"end": 269,
+											"start": 277,
+											"end": 280,
 											"params": [
 												{
 													"type": "TSTypeReference",
-													"start": 267,
-													"end": 268,
+													"start": 278,
+													"end": 279,
 													"typeName": {
 														"type": "Identifier",
-														"start": 267,
-														"end": 268,
+														"start": 278,
+														"end": 279,
 														"name": "T"
 													}
 												}
@@ -460,8 +460,8 @@
 									"operator": "/",
 									"right": {
 										"type": "Literal",
-										"start": 272,
-										"end": 273,
+										"start": 284,
+										"end": 285,
 										"value": 2,
 										"raw": "2"
 									}
@@ -477,43 +477,43 @@
 			},
 			{
 				"type": "Text",
-				"start": 282,
-				"end": 283,
+				"start": 294,
+				"end": 295,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "IfBlock",
 				"elseif": false,
-				"start": 283,
-				"end": 306,
+				"start": 295,
+				"end": 320,
 				"test": {
 					"type": "BinaryExpression",
-					"start": 288,
-					"end": 296,
+					"start": 300,
+					"end": 310,
 					"left": {
 						"type": "TSInstantiationExpression",
-						"start": 288,
-						"end": 292,
+						"start": 301,
+						"end": 305,
 						"expression": {
 							"type": "Identifier",
-							"start": 288,
-							"end": 289,
+							"start": 301,
+							"end": 302,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 289,
-							"end": 292,
+							"start": 302,
+							"end": 305,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 290,
-									"end": 291,
+									"start": 303,
+									"end": 304,
 									"typeName": {
 										"type": "Identifier",
-										"start": 290,
-										"end": 291,
+										"start": 303,
+										"end": 304,
 										"name": "T"
 									}
 								}
@@ -523,8 +523,8 @@
 					"operator": "/",
 					"right": {
 						"type": "Literal",
-						"start": 295,
-						"end": 296,
+						"start": 309,
+						"end": 310,
 						"value": 2,
 						"raw": "2"
 					}
@@ -534,8 +534,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 297,
-							"end": 301,
+							"start": 311,
+							"end": 315,
 							"raw": "text",
 							"data": "text"
 						}
@@ -545,15 +545,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 306,
-				"end": 307,
+				"start": 320,
+				"end": 321,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 307,
-				"end": 334,
+				"start": 321,
+				"end": 350,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -561,35 +561,35 @@
 					"nodes": [
 						{
 							"type": "HtmlTag",
-							"start": 312,
-							"end": 328,
+							"start": 326,
+							"end": 344,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 319,
-								"end": 327,
+								"start": 333,
+								"end": 343,
 								"left": {
 									"type": "TSInstantiationExpression",
-									"start": 319,
-									"end": 323,
+									"start": 334,
+									"end": 338,
 									"expression": {
 										"type": "Identifier",
-										"start": 319,
-										"end": 320,
+										"start": 334,
+										"end": 335,
 										"name": "f"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 320,
-										"end": 323,
+										"start": 335,
+										"end": 338,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 321,
-												"end": 322,
+												"start": 336,
+												"end": 337,
 												"typeName": {
 													"type": "Identifier",
-													"start": 321,
-													"end": 322,
+													"start": 336,
+													"end": 337,
 													"name": "T"
 												}
 											}
@@ -599,8 +599,8 @@
 								"operator": "/",
 								"right": {
 									"type": "Literal",
-									"start": 326,
-									"end": 327,
+									"start": 342,
+									"end": 343,
 									"value": 2,
 									"raw": "2"
 								}
@@ -611,19 +611,19 @@
 			},
 			{
 				"type": "Text",
-				"start": 334,
-				"end": 335,
+				"start": 350,
+				"end": 351,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "EachBlock",
-				"start": 335,
-				"end": 378,
+				"start": 351,
+				"end": 396,
 				"expression": {
 					"type": "Identifier",
-					"start": 342,
-					"end": 347,
+					"start": 358,
+					"end": 363,
 					"name": "items"
 				},
 				"body": {
@@ -631,8 +631,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 367,
-							"end": 371,
+							"start": 385,
+							"end": 389,
 							"raw": "text",
 							"data": "text"
 						}
@@ -641,36 +641,36 @@
 				"context": {
 					"type": "Identifier",
 					"name": "item",
-					"start": 351,
-					"end": 355
+					"start": 367,
+					"end": 371
 				},
 				"key": {
 					"type": "BinaryExpression",
-					"start": 357,
-					"end": 365,
+					"start": 373,
+					"end": 383,
 					"left": {
 						"type": "TSInstantiationExpression",
-						"start": 357,
-						"end": 361,
+						"start": 374,
+						"end": 378,
 						"expression": {
 							"type": "Identifier",
-							"start": 357,
-							"end": 358,
+							"start": 374,
+							"end": 375,
 							"name": "f"
 						},
 						"typeArguments": {
 							"type": "TSTypeParameterInstantiation",
-							"start": 358,
-							"end": 361,
+							"start": 375,
+							"end": 378,
 							"params": [
 								{
 									"type": "TSTypeReference",
-									"start": 359,
-									"end": 360,
+									"start": 376,
+									"end": 377,
 									"typeName": {
 										"type": "Identifier",
-										"start": 359,
-										"end": 360,
+										"start": 376,
+										"end": 377,
 										"name": "T"
 									}
 								}
@@ -680,8 +680,8 @@
 					"operator": "/",
 					"right": {
 						"type": "Literal",
-						"start": 364,
-						"end": 365,
+						"start": 382,
+						"end": 383,
 						"value": 2,
 						"raw": "2"
 					}
@@ -689,15 +689,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 378,
-				"end": 379,
+				"start": 396,
+				"end": 397,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 379,
-				"end": 405,
+				"start": 397,
+				"end": 425,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -705,40 +705,40 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 384,
-							"end": 399,
+							"start": 402,
+							"end": 419,
 							"expression": {
 								"type": "TemplateLiteral",
-								"start": 385,
-								"end": 398,
+								"start": 403,
+								"end": 418,
 								"expressions": [
 									{
 										"type": "BinaryExpression",
-										"start": 388,
-										"end": 396,
+										"start": 406,
+										"end": 416,
 										"left": {
 											"type": "TSInstantiationExpression",
-											"start": 388,
-											"end": 392,
+											"start": 407,
+											"end": 411,
 											"expression": {
 												"type": "Identifier",
-												"start": 388,
-												"end": 389,
+												"start": 407,
+												"end": 408,
 												"name": "f"
 											},
 											"typeArguments": {
 												"type": "TSTypeParameterInstantiation",
-												"start": 389,
-												"end": 392,
+												"start": 408,
+												"end": 411,
 												"params": [
 													{
 														"type": "TSTypeReference",
-														"start": 390,
-														"end": 391,
+														"start": 409,
+														"end": 410,
 														"typeName": {
 															"type": "Identifier",
-															"start": 390,
-															"end": 391,
+															"start": 409,
+															"end": 410,
 															"name": "T"
 														}
 													}
@@ -748,8 +748,8 @@
 										"operator": "/",
 										"right": {
 											"type": "Literal",
-											"start": 395,
-											"end": 396,
+											"start": 415,
+											"end": 416,
 											"value": 2,
 											"raw": "2"
 										}
@@ -758,8 +758,8 @@
 								"quasis": [
 									{
 										"type": "TemplateElement",
-										"start": 386,
-										"end": 386,
+										"start": 404,
+										"end": 404,
 										"value": {
 											"raw": "",
 											"cooked": ""
@@ -768,8 +768,8 @@
 									},
 									{
 										"type": "TemplateElement",
-										"start": 397,
-										"end": 397,
+										"start": 417,
+										"end": 417,
 										"value": {
 											"raw": "",
 											"cooked": ""
@@ -784,28 +784,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 405,
-				"end": 407,
+				"start": 425,
+				"end": 427,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 407,
-				"end": 519,
+				"start": 427,
+				"end": 539,
 				"data": " a comparison, an arrow or an angle-bracket assertion ends no operand, so the `/` after it opens a regex "
 			},
 			{
 				"type": "Text",
-				"start": 519,
-				"end": 520,
+				"start": 539,
+				"end": 540,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 520,
-				"end": 548,
+				"start": 540,
+				"end": 568,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -813,31 +813,31 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 525,
-							"end": 542,
+							"start": 545,
+							"end": 562,
 							"expression": {
 								"type": "BinaryExpression",
-								"start": 526,
-								"end": 541,
+								"start": 546,
+								"end": 561,
 								"left": {
 									"type": "Identifier",
-									"start": 526,
-									"end": 527,
+									"start": 546,
+									"end": 547,
 									"name": "a"
 								},
 								"operator": ">",
 								"right": {
 									"type": "CallExpression",
-									"start": 530,
-									"end": 541,
+									"start": 550,
+									"end": 561,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 530,
-										"end": 538,
+										"start": 550,
+										"end": 558,
 										"object": {
 											"type": "Literal",
-											"start": 530,
-											"end": 533,
+											"start": 550,
+											"end": 553,
 											"value": {},
 											"raw": "/}/",
 											"regex": {
@@ -847,8 +847,8 @@
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 534,
-											"end": 538,
+											"start": 554,
+											"end": 558,
 											"name": "test"
 										},
 										"computed": false,
@@ -857,8 +857,8 @@
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 539,
-											"end": 540,
+											"start": 559,
+											"end": 560,
 											"name": "b"
 										}
 									],
@@ -871,15 +871,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 548,
-				"end": 549,
+				"start": 568,
+				"end": 569,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 549,
-				"end": 586,
+				"start": 569,
+				"end": 606,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -887,54 +887,54 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 554,
-							"end": 580,
+							"start": 574,
+							"end": 600,
 							"expression": {
 								"type": "LogicalExpression",
-								"start": 555,
-								"end": 579,
+								"start": 575,
+								"end": 599,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 555,
-									"end": 560,
+									"start": 575,
+									"end": 580,
 									"left": {
 										"type": "Identifier",
-										"start": 555,
-										"end": 556,
+										"start": 575,
+										"end": 576,
 										"name": "a"
 									},
 									"operator": "<",
 									"right": {
 										"type": "Identifier",
-										"start": 559,
-										"end": 560,
+										"start": 579,
+										"end": 580,
 										"name": "b"
 									}
 								},
 								"operator": "&&",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 564,
-									"end": 579,
+									"start": 584,
+									"end": 599,
 									"left": {
 										"type": "Identifier",
-										"start": 564,
-										"end": 565,
+										"start": 584,
+										"end": 585,
 										"name": "c"
 									},
 									"operator": ">",
 									"right": {
 										"type": "CallExpression",
-										"start": 568,
-										"end": 579,
+										"start": 588,
+										"end": 599,
 										"callee": {
 											"type": "MemberExpression",
-											"start": 568,
-											"end": 576,
+											"start": 588,
+											"end": 596,
 											"object": {
 												"type": "Literal",
-												"start": 568,
-												"end": 571,
+												"start": 588,
+												"end": 591,
 												"value": {},
 												"raw": "/}/",
 												"regex": {
@@ -944,8 +944,8 @@
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 572,
-												"end": 576,
+												"start": 592,
+												"end": 596,
 												"name": "test"
 											},
 											"computed": false,
@@ -954,8 +954,8 @@
 										"arguments": [
 											{
 												"type": "Identifier",
-												"start": 577,
-												"end": 578,
+												"start": 597,
+												"end": 598,
 												"name": "d"
 											}
 										],
@@ -969,15 +969,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 586,
-				"end": 587,
+				"start": 606,
+				"end": 607,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 587,
-				"end": 618,
+				"start": 607,
+				"end": 638,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -985,12 +985,12 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 592,
-							"end": 612,
+							"start": 612,
+							"end": 632,
 							"expression": {
 								"type": "ArrowFunctionExpression",
-								"start": 593,
-								"end": 611,
+								"start": 613,
+								"end": 631,
 								"id": null,
 								"expression": true,
 								"generator": false,
@@ -998,23 +998,23 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 594,
-										"end": 595,
+										"start": 614,
+										"end": 615,
 										"name": "s"
 									}
 								],
 								"body": {
 									"type": "CallExpression",
-									"start": 600,
-									"end": 611,
+									"start": 620,
+									"end": 631,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 600,
-										"end": 608,
+										"start": 620,
+										"end": 628,
 										"object": {
 											"type": "Literal",
-											"start": 600,
-											"end": 603,
+											"start": 620,
+											"end": 623,
 											"value": {},
 											"raw": "/}/",
 											"regex": {
@@ -1024,8 +1024,8 @@
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 604,
-											"end": 608,
+											"start": 624,
+											"end": 628,
 											"name": "test"
 										},
 										"computed": false,
@@ -1034,8 +1034,8 @@
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 609,
-											"end": 610,
+											"start": 629,
+											"end": 630,
 											"name": "s"
 										}
 									],
@@ -1048,15 +1048,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 618,
-				"end": 619,
+				"start": 638,
+				"end": 639,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 619,
-				"end": 655,
+				"start": 639,
+				"end": 675,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -1064,42 +1064,42 @@
 					"nodes": [
 						{
 							"type": "ExpressionTag",
-							"start": 624,
-							"end": 649,
+							"start": 644,
+							"end": 669,
 							"expression": {
 								"type": "LogicalExpression",
-								"start": 625,
-								"end": 648,
+								"start": 645,
+								"end": 668,
 								"left": {
 									"type": "Identifier",
-									"start": 625,
-									"end": 626,
+									"start": 645,
+									"end": 646,
 									"name": "a"
 								},
 								"operator": "&&",
 								"right": {
 									"type": "TSTypeAssertion",
-									"start": 630,
-									"end": 648,
+									"start": 650,
+									"end": 668,
 									"typeAnnotation": {
 										"type": "TSTypeReference",
-										"start": 631,
-										"end": 637,
+										"start": 651,
+										"end": 657,
 										"typeName": {
 											"type": "Identifier",
-											"start": 631,
-											"end": 637,
+											"start": 651,
+											"end": 657,
 											"name": "RegExp"
 										}
 									},
 									"expression": {
 										"type": "MemberExpression",
-										"start": 638,
-										"end": 648,
+										"start": 658,
+										"end": 668,
 										"object": {
 											"type": "Literal",
-											"start": 638,
-											"end": 641,
+											"start": 658,
+											"end": 661,
 											"value": {},
 											"raw": "/}/",
 											"regex": {
@@ -1109,8 +1109,8 @@
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 642,
-											"end": 648,
+											"start": 662,
+											"end": 668,
 											"name": "source"
 										},
 										"computed": false,
@@ -1124,39 +1124,39 @@
 			},
 			{
 				"type": "Text",
-				"start": 655,
-				"end": 656,
+				"start": 675,
+				"end": 676,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "IfBlock",
 				"elseif": false,
-				"start": 656,
-				"end": 689,
+				"start": 676,
+				"end": 709,
 				"test": {
 					"type": "TSTypeAssertion",
-					"start": 661,
-					"end": 679,
+					"start": 681,
+					"end": 699,
 					"typeAnnotation": {
 						"type": "TSTypeReference",
-						"start": 662,
-						"end": 668,
+						"start": 682,
+						"end": 688,
 						"typeName": {
 							"type": "Identifier",
-							"start": 662,
-							"end": 668,
+							"start": 682,
+							"end": 688,
 							"name": "RegExp"
 						}
 					},
 					"expression": {
 						"type": "MemberExpression",
-						"start": 669,
-						"end": 679,
+						"start": 689,
+						"end": 699,
 						"object": {
 							"type": "Literal",
-							"start": 669,
-							"end": 672,
+							"start": 689,
+							"end": 692,
 							"value": {},
 							"raw": "/}/",
 							"regex": {
@@ -1166,8 +1166,8 @@
 						},
 						"property": {
 							"type": "Identifier",
-							"start": 673,
-							"end": 679,
+							"start": 693,
+							"end": 699,
 							"name": "source"
 						},
 						"computed": false,
@@ -1179,8 +1179,8 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 680,
-							"end": 684,
+							"start": 700,
+							"end": 704,
 							"raw": "text",
 							"data": "text"
 						}
@@ -1190,15 +1190,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 689,
-				"end": 690,
+				"start": 709,
+				"end": 710,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 690,
-				"end": 760,
+				"start": 710,
+				"end": 780,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -1206,23 +1206,23 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 695,
-							"end": 697,
+							"start": 715,
+							"end": 717,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "ExpressionTag",
-							"start": 697,
-							"end": 753,
+							"start": 717,
+							"end": 773,
 							"expression": {
 								"type": "CallExpression",
-								"start": 698,
-								"end": 752,
+								"start": 718,
+								"end": 772,
 								"callee": {
 									"type": "ArrowFunctionExpression",
-									"start": 699,
-									"end": 749,
+									"start": 719,
+									"end": 769,
 									"id": null,
 									"expression": false,
 									"generator": false,
@@ -1230,25 +1230,25 @@
 									"params": [],
 									"body": {
 										"type": "BlockStatement",
-										"start": 705,
-										"end": 749,
+										"start": 725,
+										"end": 769,
 										"body": [
 											{
 												"type": "IfStatement",
-												"start": 709,
-												"end": 746,
+												"start": 729,
+												"end": 766,
 												"test": {
 													"type": "CallExpression",
-													"start": 713,
-													"end": 725,
+													"start": 733,
+													"end": 745,
 													"callee": {
 														"type": "MemberExpression",
-														"start": 713,
-														"end": 722,
+														"start": 733,
+														"end": 742,
 														"object": {
 															"type": "Literal",
-															"start": 713,
-															"end": 717,
+															"start": 733,
+															"end": 737,
 															"value": {},
 															"raw": "/\\)/",
 															"regex": {
@@ -1258,8 +1258,8 @@
 														},
 														"property": {
 															"type": "Identifier",
-															"start": 718,
-															"end": 722,
+															"start": 738,
+															"end": 742,
 															"name": "test"
 														},
 														"computed": false,
@@ -1268,8 +1268,8 @@
 													"arguments": [
 														{
 															"type": "Identifier",
-															"start": 723,
-															"end": 724,
+															"start": 743,
+															"end": 744,
 															"name": "s"
 														}
 													],
@@ -1277,31 +1277,31 @@
 												},
 												"consequent": {
 													"type": "ExpressionStatement",
-													"start": 727,
-													"end": 746,
+													"start": 747,
+													"end": 766,
 													"expression": {
 														"type": "TSTypeAssertion",
-														"start": 727,
-														"end": 745,
+														"start": 747,
+														"end": 765,
 														"typeAnnotation": {
 															"type": "TSTypeReference",
-															"start": 728,
-															"end": 734,
+															"start": 748,
+															"end": 754,
 															"typeName": {
 																"type": "Identifier",
-																"start": 728,
-																"end": 734,
+																"start": 748,
+																"end": 754,
 																"name": "RegExp"
 															}
 														},
 														"expression": {
 															"type": "MemberExpression",
-															"start": 735,
-															"end": 745,
+															"start": 755,
+															"end": 765,
 															"object": {
 																"type": "Literal",
-																"start": 735,
-																"end": 738,
+																"start": 755,
+																"end": 758,
 																"value": {},
 																"raw": "/}/",
 																"regex": {
@@ -1311,8 +1311,8 @@
 															},
 															"property": {
 																"type": "Identifier",
-																"start": 739,
-																"end": 745,
+																"start": 759,
+																"end": 765,
 																"name": "source"
 															},
 															"computed": false,
@@ -1331,8 +1331,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 753,
-							"end": 754,
+							"start": 773,
+							"end": 774,
 							"raw": "\n",
 							"data": "\n"
 						}

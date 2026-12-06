@@ -12,21 +12,19 @@
 //! An instantiation that prints its own pair ends the walk: the call inside that pair can
 //! no longer take the `new`'s argument list, so the callee takes no second one. The member
 //! twins (`new (f()<T>).k()`) are cells of the `new/call_callee_parens_ts` fixture; the `!`
-//! twins are asserted here, since prettier strips their pair to `new f()<T>!()`, which no
-//! parser accepts.
+//! twins (`new (f()<T>)!()`) are asserted here.
 //!
 //! An optional chain the author sealed keeps its pair under an instantiation
-//! (`typescript_specific/generics/instantiation_sealed_chain_prettier_divergence`). The
-//! spellings that normalize to those fixed points are asserted here: prettier's output from
-//! them does not parse (`` new a?.b()<T>`t`() ``), so no fixture variant can carry them. Their
-//! trees are not compared through tsv's wire, which hoists a list off an unparenthesized
-//! instantiation callee and not off a parenthesized one (the script-body difference above).
+//! (`typescript_specific/generics/instantiation_sealed_chain_prettier_divergence`), and a `new`
+//! callee keeps the instantiation's own pair around it (`new ((a?.b())<T>)()`). Those spellings
+//! are asserted here, as a `<script>` body's tree for them is acorn-typescript's hoisted one,
+//! which tsv's wire does not reproduce (the script-body difference above).
 //!
 //! A comment in the operand's own stripped shell under that pair leads the callee from the
 //! `new`→callee gap, ahead of the pair, in one pass: the instantiation is a step of the
 //! callee's left spine
 //! (`typescript_specific/generics/instantiation_operand_left_side_shell_comment_prettier_divergence`
-//! pins the other value seams; prettier strips the pair, the semantic slip above).
+//! pins the other value seams).
 
 use serde_json::Value;
 
@@ -96,9 +94,9 @@ fn a_sealed_chain_keeps_its_pair_under_an_instantiation() {
     for (source, printed) in [
         // a tag keeps the instantiation's own pair as well (`instantiation_callee_tag_parens.rs`)
         ("new ((a?.b())<T>)`t`();", "new ((a?.b())<T>)`t`();\n"),
-        ("new ((a?.b())<T>)();", "new (a?.b())<T>();\n"),
-        ("new ((a?.b())!<T>)();", "new (a?.b())!<T>();\n"),
-        ("new ((a?.b)<T>)();", "new (a?.b)<T>();\n"),
+        ("new ((a?.b())<T>)();", "new ((a?.b())<T>)();\n"),
+        ("new ((a?.b())!<T>)();", "new ((a?.b())!<T>)();\n"),
+        ("new ((a?.b)<T>)();", "new ((a?.b)<T>)();\n"),
         ("((a?.b)<T>)?.();", "(a?.b)<T>?.();\n"),
     ] {
         let out = format(source);
@@ -125,7 +123,7 @@ fn a_continuing_sealed_chain_prints_its_comments_once() {
             "x =\n\t// o\n\t(a?.b)<T>?.(c).d;\n",
         ),
         ("a?.b<T>?.(c).d;", "a?.b<T>?.(c).d;\n"),
-        ("(a /* t */)<T>?.(c).d;", "a/* t */ <T>?.(c).d;\n"),
+        ("(a /* t */)<T>?.(c).d;", "(a/* t */ <T>)?.(c).d;\n"),
     ] {
         let out = format(source);
         assert_eq!(out, printed, "printed from {source:?}");

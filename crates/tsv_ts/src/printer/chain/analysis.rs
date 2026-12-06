@@ -13,8 +13,9 @@ use crate::ast::{self, Expression, ExpressionKind, IdentName};
 use crate::printer::calls::{call_paren_open, is_memberish, sole_template_on_its_own_line};
 use crate::printer::comments::{paren_pair_keeps_leading_run, paren_shell_close_after};
 use crate::printer::{
-    ParenContext, Printer, SecondTypeArgs, SpanMarks, instantiation_keeps_pair_before_type_args,
-    is_called_function, is_multiline_template_expression, needs_parens,
+    ParenContext, Printer, SecondTypeArgs, SpanMarks, instantiates_optional_chain,
+    instantiation_keeps_pair_before_type_args, is_called_function,
+    is_multiline_template_expression, needs_parens,
 };
 use smallvec::SmallVec;
 use tsv_lang::doc::arena::DocId;
@@ -1064,12 +1065,16 @@ fn member_object_step<'a>(
 /// call's node prints the instantiation's type arguments and the walk continues into
 /// `inst.expression`, so the instantiation itself emits nothing.
 ///
-/// `expr<T>?.(args)` parses to an optional call whose callee is the instantiation, and an
-/// optional call reads it bare, so this is the one position where an instantiation is
-/// transparent — reached as a member object or a `!` operand it is a parenthesized base,
-/// and so is a plain call's (`(f<T>)(x).y`, whose bare spelling would make the list the
-/// call's own). A call with a list of its OWN (`f<T><U>(x).y`) has two, and the Call node
-/// prints only its own, so there the instantiation stays the base and prints the first.
+/// `a?.b<T>?.(args)` parses to an optional call whose callee is the instantiation of an
+/// optional chain, and the instantiation prints bare there: a pair around it
+/// (`(a?.b<T>)?.(args)`) would cut the chain in two, a different tree to acorn-typescript
+/// ([`instantiates_optional_chain`]). That is the one position where an instantiation is
+/// transparent — any other optional call's instantiation callee takes the pair every call
+/// gives one (`(T<U>)?.(a)`, `ParenContext::Callee`), as a member object or a `!` operand
+/// it is a parenthesized base, and so is a plain call's (`(f<T>)(x).y`, whose bare spelling
+/// would make the list the call's own). A call with a list of its OWN (`f<T><U>(x).y`) has
+/// two, and the Call node prints only its own, so there the instantiation stays the base
+/// and prints the first.
 ///
 /// ⚠️ One predicate for every reader — the linearizer, the call's head doc (which prints
 /// the list, and ahead of an optional call's `?.` when it comes from here) and
@@ -1084,7 +1089,7 @@ pub(crate) fn transparent_instantiation_callee<'a>(
     if !transparent_instantiation_call(call) {
         return None;
     }
-    transparent_instantiation_callee_of(call, view.expr(call.callee))
+    transparent_instantiation_callee_of(view, call, view.expr(call.callee))
 }
 
 /// [`transparent_instantiation_callee`] over the callee the caller already holds.
@@ -1093,11 +1098,15 @@ pub(crate) fn transparent_instantiation_callee<'a>(
 /// reads. The instantiation returned is a field of that row, so a caller keying a memo on
 /// it (its type arguments) must pass the store's row, never a copy.
 fn transparent_instantiation_callee_of<'a>(
+    view: AstView<'_>,
     call: &ast::CallExpression,
     callee: &'a Expression,
 ) -> Option<&'a ast::TSInstantiationExpression> {
     match &callee.kind {
-        ExpressionKind::TSInstantiationExpression(inst) if transparent_instantiation_call(call) => {
+        ExpressionKind::TSInstantiationExpression(inst)
+            if transparent_instantiation_call(call)
+                && instantiates_optional_chain(view, callee) =>
+        {
             Some(inst)
         }
         _ => None,
@@ -1138,7 +1147,7 @@ pub(crate) fn transparent_callee_sealed_chain<'a>(
         return None;
     }
     let callee = view.expr(call.callee);
-    let inst = transparent_instantiation_callee_of(call, callee)?;
+    let inst = transparent_instantiation_callee_of(view, call, callee)?;
     transparent_callee_sealed_chain_of(view, callee, inst)
 }
 
@@ -1206,7 +1215,7 @@ fn call_callee_step<'a>(
         push_sealed_chain_base(callee, span.start, nodes);
         return None;
     }
-    let inst = transparent_instantiation_callee_of(call, callee);
+    let inst = transparent_instantiation_callee_of(view, call, callee);
     if let Some((chain, open)) =
         inst.and_then(|inst| transparent_callee_sealed_chain_of(view, callee, inst))
     {

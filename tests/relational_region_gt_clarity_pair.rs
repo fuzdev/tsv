@@ -261,6 +261,21 @@ fn a_pair_the_author_wrote_stays() {
 }
 
 #[test]
+fn an_operand_ending_on_an_instantiation_below_the_close_is_withheld() {
+    // Below the close's own right operand every node on the printed spine is a binary's
+    // LEFT operand, followed by that binary's operator, which does not join the `>` the
+    // operand ends on (a joining one owes the pair) — so its clarity pair is left out like
+    // any other, and the bare spelling is the author's.
+    for source in [
+        "fn(a < b, c > await g<T> % 2 + f);",
+        "fn(a < b, c > g<T> * 2);",
+        "fn(a < b, c > -g<T> * 2);",
+    ] {
+        assert_eq!(stable(source), source, "{source}");
+    }
+}
+
+#[test]
 fn a_pair_the_tree_owes_ends_the_walk_with_nothing_withheld() {
     // The operand still opens on a `(` — an assertion's pair, a sequence's own, a looser
     // operand's — so the clarity pairs above and inside it print as they do anywhere.
@@ -297,8 +312,8 @@ fn a_pair_whose_close_keeps_two_tokens_apart_is_not_withheld() {
     // Each output still opens on a `(` behind the `>` — the rule's known gap, so none is
     // asserted a fixed point. What must hold is that the pair survived: bare, the first is
     // `await g < T > +1` and the second ends a function body directly ahead of a `/`.
-    // The last two are the same pairs one level down: the clarity pair above each is
-    // left in place with it. The instantiation is authored in a pair of its own, since
+    // The last but one is the same pair one level down: the clarity pair above it is left
+    // in place with it. The instantiation is authored in a pair of its own, since
     // no bare spelling holds one ahead of a `+` (`g<T>⏎+ 1` is `g < T > +1` to tsc, and to
     // tsv).
     for (source, kept) in [
@@ -311,14 +326,12 @@ fn a_pair_whose_close_keeps_two_tokens_apart_is_not_withheld() {
             "fn(a < b, c > function () {} / 2);",
             "c > (function () {}) / 2",
         ),
-        ("fn(a < b, c > d * (g<T>) + 1);", "c > (d * g<T>) + 1"),
+        // an instantiation operand takes a clarity pair of its own, so the operand ends on
+        // that `)` and no pair opens behind the `>`
+        ("fn(a < b, c > d * (g<T>) + 1);", "c > d * (g<T>) + 1"),
         (
             "fn(a < b, c > await function () {} % 2 + f);",
             "c > ((await function () {}) % 2) + f",
-        ),
-        (
-            "fn(a < b, c > await g<T> % 2 + f);",
-            "c > ((await g<T>) % 2) + f",
         ),
         // A numeric literal's pair as a member object is the printer's own too, and its
         // bare spelling is one the number printer does not emit.

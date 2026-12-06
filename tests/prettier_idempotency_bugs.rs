@@ -26,13 +26,14 @@ async fn check_space_after_block_idempotency_bug() {
 
 async fn check_optional_call_instantiation_callee_paren_comment_idempotency_bug() {
     // A comment in a redundant pair around an optional call's instantiation callee: prettier
-    // strips the pair and keeps the comment's spacing on its first pass, then re-spaces it on
-    // its second. The type arguments stay ahead of the `?.` in every pass, with arguments or
-    // without; the fixed point is a form of `optional_chain_instantiation_callee_comment`.
+    // moves the pair out around the whole instantiation and keeps the comment's spacing on its
+    // first pass, then re-spaces it on its second. The type arguments stay ahead of the `?.` in
+    // every pass, with arguments or without; the fixed point is a form of
+    // `optional_chain_instantiation_callee_comment`.
     assert_prettier_idempotency_bug(
         "<script lang=\"ts\">\n\t(T /* c1 */)<U>?.().a;\n\t(T /* c2 */)<U>?.(b).a;\n</script>\n",
-        "<script lang=\"ts\">\n\tT /* c1 */<U>?.().a;\n\tT /* c2 */<U>?.(b).a;\n</script>\n",
-        "<script lang=\"ts\">\n\tT/* c1 */ <U>?.().a;\n\tT/* c2 */ <U>?.(b).a;\n</script>\n",
+        "<script lang=\"ts\">\n\t(T /* c1 */<U>)?.().a;\n\t(T /* c2 */<U>)?.(b).a;\n</script>\n",
+        "<script lang=\"ts\">\n\t(T/* c1 */ <U>)?.().a;\n\t(T/* c2 */ <U>)?.(b).a;\n</script>\n",
     )
     .await;
 }

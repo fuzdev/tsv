@@ -15,5 +15,5 @@
 	(new f() < A) | (B > <C>x);
 </script>
 
-{f<A[K] | B> < C > x}
-{f<A | B> < C > x}
+{((f<A[K] | B>) < C) > x}
+{((f<A | B>) < C) > x}

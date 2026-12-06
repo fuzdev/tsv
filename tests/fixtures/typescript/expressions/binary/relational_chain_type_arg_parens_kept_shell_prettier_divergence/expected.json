@@ -3007,23 +3007,23 @@
 								"end": 3841,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 3817,
-									"end": 3836,
+									"start": 3816,
+									"end": 3837,
 									"left": {
 										"type": "Identifier",
-										"start": 3817,
-										"end": 3818,
+										"start": 3816,
+										"end": 3817,
 										"name": "x"
 									},
 									"operator": "<",
 									"right": {
 										"type": "ChainExpression",
-										"start": 3821,
-										"end": 3836,
+										"start": 3820,
+										"end": 3837,
 										"expression": {
 											"type": "CallExpression",
-											"start": 3821,
-											"end": 3836,
+											"start": 3820,
+											"end": 3837,
 											"callee": {
 												"type": "TSInstantiationExpression",
 												"start": 3821,
@@ -3068,8 +3068,8 @@
 											"arguments": [
 												{
 													"type": "Identifier",
-													"start": 3834,
-													"end": 3835,
+													"start": 3835,
+													"end": 3836,
 													"name": "d"
 												}
 											],

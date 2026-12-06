@@ -12,12 +12,12 @@
 	// longest punctuator swallows, leaving a comparison assigned to.
 
 	// `in` / `instanceof` — binary keyword operators.
-	const a = f<T> in x;
-	const b = f<T> instanceof C;
+	const a = (f<T>) in x;
+	const b = (f<T>) instanceof C;
 
 	// Equality operators.
-	const d = f<T> == c;
-	const e = f<T> === c;
-	const g = f<T> != c;
-	const h = f<T> !== c;
+	const d = (f<T>) == c;
+	const e = (f<T>) === c;
+	const g = (f<T>) != c;
+	const h = (f<T>) !== c;
 </script>

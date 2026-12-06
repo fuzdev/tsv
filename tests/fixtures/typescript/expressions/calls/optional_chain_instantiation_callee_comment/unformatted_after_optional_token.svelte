@@ -12,5 +12,3 @@
 	// after the `?.`, leading the first argument
 	T<U>?./* c7 */ (b).a;
 </script>
-
-<p>{T/* c8 */ <U>?.(b).a}</p>

@@ -4,5 +4,5 @@
 	const a = new (Foo /* c1 */);
 	const b = new (Foo.Bar /* c2 */);
 	const c = new (Foo`x` /* c3 */);
-	const d = new (Foo<T> /* c4 */);
+	const d = new Foo<T> /* c4 */();
 </script>

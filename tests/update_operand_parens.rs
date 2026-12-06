@@ -20,7 +20,7 @@
 //! oracle-backed half of the same rule — the operands acorn DOES accept — lives in
 //! the `typescript/expressions/unary/update_operand_paren` fixture, and the follower
 //! class's fixturable half in
-//! `typescript_specific/generics/instantiation_paren_follow_prettier_divergence`.
+//! `typescript_specific/generics/instantiation_paren_follow`.
 
 fn format(source: &str) -> String {
     let program = tsv_ts::__private::parse(source).expect("parse failed");
@@ -80,8 +80,9 @@ fn prefix_update_keeps_the_pair_below_a_unary() {
             "++((a) => a);\n",
             // The control for the postfix-only instantiation half below: the pair
             // survives the prefix spelling because the BINARY is below a unary, not
-            // because anything follows the type argument list.
-            "++(a * f<T>);\n",
+            // because anything follows the type argument list (the instantiation's own
+            // pair is the binary operand's clarity pair).
+            "++(a * (f<T>));\n",
             "--(a * b);\n",
         ],
         "prefix update below a unary",
@@ -130,11 +131,12 @@ fn postfix_update_keeps_a_composite_instantiation_pair_by_precedence() {
     // These end on an instantiation's `>` too, but the instantiation clause never
     // sees them: each is kept by the precedence clause, exactly as its
     // instantiation-free twin is (`(a * b)++`, `(-b)++`, `(await x)++`,
-    // `(a ? b : c)++`, `(<T>x)++`). The re-lex below is a second, independent reason
-    // the bare spelling could not have been authored.
+    // `(a ? b : c)++`, `(<T>x)++`); an instantiation that is a binary's operand takes
+    // that operand's clarity pair as well. The re-lex below is a second, independent
+    // reason the bare spelling could not have been authored.
     assert_stable(
         &[
-            "(a * f<T>)++;\n",
+            "(a * (f<T>))++;\n",
             "(-f<T>)++;\n",
             "(await f<T>)++;\n",
             "(a ? b : f<T>)++;\n",

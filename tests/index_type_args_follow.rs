@@ -116,7 +116,7 @@ fn expression_members_stay_comparisons() {
         // an indexed access takes no type arguments of its own
         ("f<A[K]<C>>(x);\n", "f < A[K] < C >> x;\n"),
         // nor is a second list behind that one a claim
-        ("f<A[K]<C><D>, B>(x);\n", "(f < (A[K]<C>)<D>, B > x);\n"),
+        ("f<A[K]<C><D>, B>(x);\n", "(f < ((A[K]<C>)<D>), B > x);\n"),
         ("(a < b[c] | d) > (e);\n", "((a < b[c]) | d) > e;\n"),
         ("(a < b[c] & d) >= (e);\n", "((a < b[c]) & d) >= e;\n"),
         ("a < (b[c] | d()) > e;\n", "(a < (b[c] | d())) > e;\n"),
@@ -542,7 +542,7 @@ fn expression_index_bodies_stay_comparisons() {
         ("f<A | string<C>>(x);\n", "(f < A) | (string < C >> x);\n"),
         ("f<'a'<C>>(x);\n", "f < 'a' < C >> x;\n"),
         ("f<A[string<C>]>(x);\n", "(f < A[string<C>]) > x;\n"),
-        ("f<A[B | 'a'<C>]>(x);\n", "(f < A[B | 'a'<C>]) > x;\n"),
+        ("f<A[B | 'a'<C>]>(x);\n", "(f < A[B | ('a'<C>)]) > x;\n"),
         ("f<A[(B)<C>]>(x);\n", "(f < A[B<C>]) > x;\n"),
         // a parenthesized name behind a bar, where the chain's own pair ends the region
         ("f<A | (B)<C>>(x);\n", "(f < A) | (B < C >> x);\n"),
@@ -552,7 +552,7 @@ fn expression_index_bodies_stay_comparisons() {
         ("f<(A | B)<C>> x;\n", "f < (A | B) < C >> x;\n"),
         (
             "f<(typeof a)<C> | D> x;\n",
-            "(f < (typeof a)<C>) | (D > x);\n",
+            "(f < ((typeof a)<C>)) | (D > x);\n",
         ),
         // a negative literal's list that closes on a shift is one to no parser
         ("f<-1<C>>(x);\n", "f < -1 < C >> x;\n"),
@@ -591,7 +591,7 @@ fn expression_index_bodies_stay_comparisons() {
         // the spelling, and the instantiation is the only reading
         (
             "f<A[() => b<C><D> | B]>(x);\n",
-            "(f < A[() => (b<C>)<D> | B]) > x;\n",
+            "(f < A[() => ((b<C>)<D>) | B]) > x;\n",
         ),
         ("f<A[b<C><D>, B]>(x);\n", "(f < A[((b<C>)<D>, B)]) > x;\n"),
         (
@@ -609,10 +609,10 @@ fn expression_index_bodies_stay_comparisons() {
         ("f<A[B\n<C>]>(x);\n", "(f < A[B<C>]) > x;\n"),
         ("f<A[() => B\n<C>]>(x);\n", "(f < A[() => B<C>]) > x;\n"),
         ("a < b[c\n<d>>(e)] > (f);\n", "(a < b[c < d >> e]) > f;\n"),
-        ("f<B\n<C> | D>(x);\n", "(f < B<C>) | (D > x);\n"),
+        ("f<B\n<C> | D>(x);\n", "(f < (B<C>)) | (D > x);\n"),
         (
             "f<typeof b\n<C, D> & E>(x);\n",
-            "(f < typeof b<C, D>) & (E > x);\n",
+            "(f < (typeof b<C, D>)) & (E > x);\n",
         ),
         ("f<A | B\n<C>>(x);\n", "(f < A) | (B < C >> x);\n"),
         // a radix literal takes no exponent, so its `e` is a digit and the `-` arithmetic
@@ -732,7 +732,7 @@ fn chains_reach_their_fixed_point_in_one_pass() {
         ),
         (
             "x = f < (-a)<C> | d > y;\n",
-            "x = (f < (-a)<C>) | (d > y);\n",
+            "x = (f < ((-a)<C>)) | (d > y);\n",
         ),
         // and one whose content is no type's keeps the chain bare
         (
@@ -1167,7 +1167,7 @@ fn ungraded_index_bodies_stay_rejected() {
 }
 
 /// A kept shell with a list behind it heads its region whatever stands ABOVE that list on
-/// the printed spine — a second call, a member, an optional call, an arithmetic tail —
+/// the printed spine — a second call, a member, a non-null `!`, an arithmetic tail —
 /// since the parser's claim behind such a shell reads nothing past the list. So the chain
 /// keeps its pair there, at a width that puts the `>` at a line's end included.
 #[test]
@@ -1184,10 +1184,6 @@ fn kept_shell_lists_keep_their_pair_under_more_spine() {
         (
             "x = f < (!a)<C>`t`.m > y;\n",
             "x = (f < (!a)<C>`t`.m) > y;\n",
-        ),
-        (
-            "x = f < (a | b)<C>?.(e) > y;\n",
-            "x = (f < (a | b)<C>?.(e)) > y;\n",
         ),
         (
             "x = f < (typeof a)<C>(e) + 1 > y;\n",
@@ -1207,6 +1203,12 @@ fn kept_shell_lists_keep_their_pair_under_more_spine() {
         (
             "x = f < (typeof a)?.<T>(d) > c;\n",
             "x = f < (typeof a)?.<T>(d) > c;\n",
+        ),
+        // and an optional call's instantiation callee takes a pair of its own, behind which
+        // the `?.` stands, so the region closes there too
+        (
+            "x = f < (a | b)<C>?.(e) > y;\n",
+            "x = f < ((a | b)<C>)?.(e) > y;\n",
         ),
         // a computed member under another hop closes the region at that hop
         ("x = f < (a = b)[0].m > c;\n", "x = f < (a = b)[0].m > c;\n"),
@@ -1240,10 +1242,6 @@ fn kept_shell_lists_keep_their_pair_under_more_spine() {
             "x =\n\t(f < (typeof a)<C>(e).m) >",
         ),
         ("x = f < (!a)<C>`t`.m >", "x =\n\t(f < (!a)<C>`t`.m) >"),
-        (
-            "x = f < (a | b)<C>?.(e) >",
-            "x =\n\t(f < (a | b)<C>?.(e)) >",
-        ),
         (
             "x = f < (typeof a)<C>(e) + 1 >",
             "x =\n\t(f < (typeof a)<C>(e) + 1) >",

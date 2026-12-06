@@ -87,8 +87,8 @@ pub(crate) use expressions::assignment::{
 pub(crate) use expressions::conditional::{ternary_branch_takes_pair, ternary_test_takes_pair};
 pub(crate) use needs_parens::{
     ParenContext, binary_left_operand_reenters, ends_with_instantiation_close,
-    flattened_left_operand, operator_operand_takes_no_pair, printer_adds_operand_pair,
-    printer_parenthesizes_chain_base,
+    flattened_left_operand, instantiates_optional_chain, operator_operand_takes_no_pair,
+    printer_adds_operand_pair, printer_parenthesizes_chain_base,
 };
 use needs_parens::{
     SecondTypeArgs, clarity_pairs_behind_region_close, instantiation_keeps_pair_before_type_args,

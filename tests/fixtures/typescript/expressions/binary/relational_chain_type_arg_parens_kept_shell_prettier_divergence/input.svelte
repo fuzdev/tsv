@@ -80,7 +80,7 @@
 	// optional call, an arithmetic tail
 	const k42 = (x < (typeof a)<T>(d).m) > c;
 	const k43 = (x < (typeof a)<T>(d)(g)) > c;
-	const k44 = (x < (a | b)<T>?.(d)) > c;
+	const k44 = x < ((a | b)<T>)?.(d) > c;
 	const k45 = (x < (!a[0])<T>(d) + 1) > c;
 
 	// A shell that parse refuses by its content — a logical or arithmetic operator, `as`,

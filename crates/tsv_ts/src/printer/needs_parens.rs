@@ -68,12 +68,12 @@ pub(crate) enum ParenContext {
     /// Binary right operand: `x + <expr>`
     BinaryRight { parent_op: BinaryOperator },
 
-    /// Callee position: `<expr>()`. `list_joins_call` is whether a bare instantiation
-    /// callee's list would become the call's own type arguments — a plain call with no list
-    /// of its own ([`ParenContext::callee_of`]). An optional call reads the instantiation as
-    /// its callee bare (`f<T>?.()`), and a call with a list of its own leaves the pair to the
-    /// second-list rule ([`instantiation_keeps_pair_before_type_args`]).
-    Callee { list_joins_call: bool },
+    /// Callee position: `<expr>()`. `own_list` is whether the call has a type argument
+    /// list of its own, which leaves an instantiation callee's pair to the second-list rule
+    /// ([`instantiation_keeps_pair_before_type_args`]); `optional` is whether it is an
+    /// optional call (`<expr>?.()`), whose instantiation callee over an optional chain
+    /// prints bare ([`instantiates_optional_chain`]). Both from [`ParenContext::callee_of`].
+    Callee { own_list: bool, optional: bool },
 
     /// New expression callee: `new <expr>()`
     NewCallee,
@@ -271,6 +271,22 @@ pub(crate) fn instantiation_operand_is_sealed_chain(
         || operand.is_sealing_non_null(view)
 }
 
+/// Whether the instantiation `head` instantiates an optional chain, sealed by an authored
+/// pair or not (`a?.b<T>`, `(a?.b)<T>`): the one instantiation an optional call takes as
+/// its callee bare. A pair around the whole instantiation would end the chain there
+/// (`(a?.b<T>)?.()` is two chains to acorn-typescript where `a?.b<T>?.()` is one), so the
+/// optional call continues it instead, and its `?.` carries the short-circuit on.
+pub(crate) fn instantiates_optional_chain<'a>(view: AstView<'a>, head: &'a Expression) -> bool {
+    let mut level = head;
+    let ExpressionKind::TSInstantiationExpression(_) = &level.kind else {
+        return false;
+    };
+    while let ExpressionKind::TSInstantiationExpression(inst) = &level.kind {
+        level = view.expr(inst.expression);
+    }
+    level.has_optional_in_chain(view) || level.is_sealing_non_null(view)
+}
+
 /// Whether the instantiation chain `head` is built on an optional chain no authored pair
 /// has sealed (`a?.b<T>`, not `(a?.b)<T>`).
 fn ends_open_optional_chain(view: AstView<'_>, head: &Expression) -> bool {
@@ -288,7 +304,8 @@ impl ParenContext {
     /// The [`ParenContext::Callee`] context of `call`'s callee.
     pub(crate) fn callee_of(call: &CallExpression) -> Self {
         Self::Callee {
-            list_joins_call: !call.optional && call.type_args.is_none(),
+            own_list: call.type_args.is_some(),
+            optional: call.optional,
         }
     }
 }
@@ -390,19 +407,22 @@ pub(super) fn needs_parens(
             {
                 return true;
             }
-            // An instantiation called or tagged keeps its pair (`(f<T>)()`, `` (f<T>)`x` ``):
-            // bare, its list is the call's or the tag's own type arguments, a different
-            // tree to tsc and acorn-typescript alike (`f<T>()` is a generic call), and over
-            // an open optional chain the pair is where the chain ends. An optional call
-            // reads the instantiation as its callee bare (`f<T>?.()`), so that pair strips,
-            // and a call with a list of its own (`(f<T>)<U>()`) is the second-list rule's;
-            // a `new` callee's list folds onto the `new` (the parser's `NewExpression`
-            // reading), so `NewCallee` is not asked here.
+            // An instantiation called, constructed or tagged keeps its pair (`(f<T>)()`,
+            // `new (f<T>)()`, `` (f<T>)`x` ``): bare, its list is the call's, the `new`'s or
+            // the tag's own type arguments, a different tree to tsc and acorn-typescript
+            // alike (`f<T>()` is a generic call), and over an open optional chain the pair is
+            // where the chain ends. An optional call's callee takes it too (`(T<U>)?.(a)`,
+            // the same tree as the bare spelling, which acorn-typescript reads as the
+            // instantiation called), except over an optional chain, which the call continues
+            // bare ([`instantiates_optional_chain`]); a call with a list of its own
+            // (`(f<T>)<U>()`) is the second-list rule's. Prettier's
+            // `TSInstantiationExpression` callee/tag rule.
             if matches!(expr.kind, ExpressionKind::TSInstantiationExpression(_))
                 && match ctx {
-                    ParenContext::Callee { list_joins_call } => list_joins_call,
-                    ParenContext::TaggedTemplateTag => true,
-                    _ => false,
+                    ParenContext::Callee { own_list, optional } => {
+                        !own_list && (!optional || !instantiates_optional_chain(view, expr))
+                    }
+                    _ => true,
                 }
             {
                 return true;
@@ -461,7 +481,7 @@ pub(super) fn needs_parens(
         // parens redundant, and prettier strips them. An instantiation expression
         // does: a `!` starts an expression, so it cannot follow a type argument list
         // (`f<T>!` does not parse — tsc's `canFollowTypeArgumentsInExpression`), and
-        // prettier's bare `f<T>!` is a cataloged ◆prettier_bug.
+        // prettier keeps that pair too.
         ParenContext::NonNull => {
             is_lower_precedence(expr)
                 || is_unary_or_update(expr)
@@ -620,6 +640,12 @@ pub(super) fn needs_parens(
         // `extends (Base!)` drops to `extends Base!`, while `extends (new Base()!)`
         // keeps the parens because the stripped `new` still wraps.
         ParenContext::SuperClass => {
+            // An instantiation superclass keeps its pair (`extends (f<T>)`): bare, its list
+            // is the heritage's own type arguments, another tree (prettier's
+            // `TSInstantiationExpression` superclass rule).
+            if matches!(expr.kind, ExpressionKind::TSInstantiationExpression(_)) {
+                return true;
+            }
             let stripped = strip_non_null_wrappers(view, expr);
             is_lower_precedence(stripped)
                 || is_unary_or_update(stripped)
@@ -801,6 +827,28 @@ fn is_unary_or_update(expr: &Expression) -> bool {
         expr.kind,
         ExpressionKind::UnaryExpression(_) | ExpressionKind::UpdateExpression(_)
     )
+}
+
+/// Whether `expr` is an instantiation expression reached through the prefix forms that
+/// print their operand bare after the operator — a unary operator's, an `await`'s, a
+/// `yield`'s, an angle-bracket assertion's: `f<T>`, `-f<T>`, `await f<T>`, `<U>f<T>`.
+/// Prettier's `isInstantiationExpressionOperand` walk, which parenthesizes such an operand
+/// under every binary operator ([`binary_operand_pair`]).
+fn is_instantiation_operand<'a>(view: AstView<'a>, mut expr: &'a Expression) -> bool {
+    loop {
+        expr = match &expr.kind {
+            ExpressionKind::TSInstantiationExpression(_) => return true,
+            ExpressionKind::UnaryExpression(unary) => view.expr(unary.argument),
+            ExpressionKind::AwaitExpression(await_expr) => view.expr(await_expr.argument),
+            ExpressionKind::YieldExpression(yield_expr) => match view.opt_expr(yield_expr.argument)
+            {
+                Some(argument) => argument,
+                None => return false,
+            },
+            ExpressionKind::TSTypeAssertion(assertion) => view.expr(assertion.expression),
+            _ => return false,
+        };
+    }
 }
 
 /// Whether a binary operator's printed spelling JOINS a `>` the operand before it ended on
@@ -1831,10 +1879,10 @@ fn binary_operand_pair(
     // as `f < T > +1`, a different program) and `<`, `>`, `>=`, `<<`, `>>` and `>>>` leave a
     // form tsc or acorn-typescript rejects (`f<T> >= 1` does not parse). The axis is the JOIN
     // of the operand's last token and the operator's first, not the operand's node or
-    // precedence — `a * fn<T> + 1` and `-fn<T> + 1` rebind exactly as `fn<T> + 1` does,
+    // precedence — `-fn<T> + 1` and `<T>fn<U> + 1` rebind exactly as `fn<T> + 1` does,
     // so the walk follows the rightmost printed child (`ends_with_instantiation_close`).
-    // Every other binary operator follows a bare instantiation (`f<T> * 1`, `f<T> <= 1`).
-    // Prettier strips the pair at every one of these, a cataloged ◆prettier_bug.
+    // Every other binary operator follows a bare instantiation (`f<T> * 1`, `f<T> <= 1`),
+    // where the clarity arm below pairs it all the same. Prettier pairs these too.
     if !is_right
         && joins_a_trailing_angle_bracket(parent_op)
         && ends_with_instantiation_close(view, expr, in_for_init)
@@ -1884,6 +1932,26 @@ fn binary_operand_pair(
     // over the PRINTED right operand (the printer strips and adds pairs there, and tsc reads a
     // leading parenthesized type through to a `>`), since a source-keyed rule changes some
     // programs and pairs plain-JS shift chains no parser misreads.
+
+    // An operand that IS an instantiation expression — directly, or as the operand of a
+    // prefix operator, an `await` or an angle-bracket assertion printed bare around it —
+    // keeps a CLARITY pair under every binary operator but the logical ones (prettier's
+    // `LogicalExpression`, which its rule does not name), on either side: `(f<T>) * 2`,
+    // `x == (f<T>)`, `(-f<T>) * 2`, `x + (<U>f<T>)`. The bare spelling is the same tree
+    // wherever the operator's first token does not join the `>` (those owe the pair, the
+    // arm above), so the pair is for the reader: a type argument list then never stands
+    // beside an operator that could be read as its close. Prettier's rule (its
+    // `BinaryExpression`-parent check over the operand's prefix chain), with the one
+    // exception it makes: the right operand of `instanceof` / `in` stays bare when it is
+    // the instantiation itself (`x instanceof f<T>`).
+    if !parent_op.is_logical()
+        && is_instantiation_operand(view, expr)
+        && !(is_right
+            && matches!(parent_op, BinaryOperator::In | BinaryOperator::Instanceof)
+            && matches!(expr.kind, ExpressionKind::TSInstantiationExpression(_)))
+    {
+        return OperandPair::Clarity;
+    }
 
     // A unary left operand of `in` / `instanceof` keeps CLARITY parens (prettier's
     // `parentheses/needs-parentheses.js`, the `UnaryExpression` → `BinaryExpression` arm).
@@ -2015,7 +2083,10 @@ fn binary_child_pair(
 /// regions are open is the parser's answer, and no model of what each parser's list
 /// grammar takes — so the pair is also withheld where it would have been harmless.
 // TODO: the pairs the PRINTER adds that this walk stops at still print behind such a
-// token and commit the list — a function or class dividend's
+// token and commit the list — the clarity pair around an instantiation that is the close's
+// own right operand (`fn(a < b, c > f<T>)` prints `c > (f<T>)`, whose follower past the
+// comparison the walk cannot see, and a joining one there owes a pair the bare spelling
+// would lose: `(c > f<T>) >= 1`), a function or class dividend's
 // (`fn(a < b, c > function () {} / 2)` prints `c > (function () {}) / 2`), an
 // instantiation's ahead of a token that would re-lex its `>` (`c > g<T>⏎+ 1` prints
 // `c > (g<T>) + 1`), a numeric literal's as a member object (`c > 0..toString()` prints
@@ -2040,6 +2111,12 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
     // operand's — the one whose `)` an operator follows.
     let mut pair = binary_operand_pair(view, node, close.operator, true, in_for_init);
     let mut is_operand = true;
+    // Whether `node` is the close's own right operand, the one node whose follower — the
+    // token past the whole comparison — the walk cannot see. Every node below it on the
+    // spine is a binary's LEFT operand, followed by that binary's operator, and one that
+    // ends on an instantiation's `>` is followed by an operator that does not join it (a
+    // joining one owes the pair), so its clarity pair can be left out.
+    let mut is_close_operand = true;
     loop {
         match pair {
             OperandPair::None => {}
@@ -2049,7 +2126,8 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
                     break;
                 }
                 if is_operand
-                    && (ends_with_instantiation_close(view, node, in_for_init)
+                    && ((is_close_operand
+                        && ends_with_instantiation_close(view, node, in_for_init))
                         || ends_on_a_function_or_class_body(view, node, in_for_init))
                 {
                     return SmallVec::new();
@@ -2057,6 +2135,7 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
                 withheld.push(node.span());
             }
         }
+        is_close_operand = false;
         let Some((child, parenthesized)) = printed_left_spine_step(view, node, in_for_init) else {
             break;
         };

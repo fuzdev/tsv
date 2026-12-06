@@ -4,7 +4,7 @@ The paren pair around an instantiation expression that a second type argument li
 
 ## Reason
 
-**Semantic preservation.** This is the `<` member of the follower class [instantiation_paren_follow](../instantiation_paren_follow_prettier_divergence/) pins, reached one level down: the `<` after the close opens a type argument list (of a `new`, a call, a tagged template or another instantiation) rather than a comparison, but the token is the same, and tsc's grammar never reads a first list ahead of it (`canFollowTypeArgumentsInExpression` refuses a `<` unconditionally). So the stripped spellings are other programs or none:
+**Semantic preservation.** This is the `<` member of the follower class [instantiation_paren_follow](../instantiation_paren_follow/) pins, reached one level down: the `<` after the close opens a type argument list (of a `new`, a call, a tagged template or another instantiation) rather than a comparison, but the token is the same, and tsc's grammar never reads a first list ahead of it (`canFollowTypeArgumentsInExpression` refuses a `<` unconditionally). So the stripped spellings are other programs or none:
 
 - `f<T><U>(x)` parses under tsc as the comparison `(f < T) > <U>(x)`, whose right operand is the type assertion `<U>(x)`, and `new f<T><U>(x)` as `(new f < T) > <U>(x)` — different programs, with no diagnostic.
 - `f<T><U>`x`` is the same comparison over an asserted template.

@@ -574,7 +574,7 @@ fn a_spaced_greater_equal_follower_keeps_the_acorn_reading() {
         ("a?.b<T> >= c;", "(a?.b<T>) >= c;\n"),
         ("new f<T> >= c;", "new f<T>() >= c;\n"),
         ("a < b > >= c;", "(a<b>) >= c;\n"),
-        ("x = a + f<T> >= c;", "x = (a + f<T>) >= c;\n"),
+        ("x = a + f<T> >= c;", "x = a + (f<T>) >= c;\n"),
         ("f<T>= c;", "f < T >= c;\n"),
         ("a < b >= c;", "a < b >= c;\n"),
         ("f<T>>c;", "f < T >> c;\n"),
@@ -702,7 +702,7 @@ fn a_close_glued_to_an_equals_is_no_close() {
     ] {
         assert!(rejects(source), "must reject: {source:?}");
     }
-    assert_eq!(format("f<T> == c;"), "f<T> == c;\n");
+    assert_eq!(format("f<T> == c;"), "(f<T>) == c;\n");
 }
 
 /// A same-line `/=` refuses the list as a `>`-led operator does, one rule over: tsc takes a

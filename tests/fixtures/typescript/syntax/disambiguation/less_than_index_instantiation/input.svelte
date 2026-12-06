@@ -3,10 +3,10 @@
 	// optional call, an operator, a member, or nothing (an instantiation expression) — is
 	// the same type-argument list, and the only reading there is.
 	fn<A[K] | B>();
-	fn<A[K] & B>?.(x);
+	(fn<A[K] & B>)?.(x);
 	new fn<A[K] | B>();
 	fn<A[K] | B>;
-	fn<A[K] | B> == c;
+	(fn<A[K] | B>) == c;
 	fn<A[K] | B> ?? c;
 	(fn<A[K] | B>)[x];
 	const a1 = fn<A[K] | B>;

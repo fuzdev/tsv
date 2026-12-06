@@ -3,7 +3,7 @@
 	// comment stays inside the parameter list, where the author wrote it.
 
 	// After a type-argument list's `>`
-	function fn1(a = f<T> / 2, b = /[)]/ /* c */) {}
+	function fn1(a = (f<T>) / 2, b = /[)]/ /* c */) {}
 
 	// After a postfix non-null `!`
 	function fn2(a = c! / 2, b = /[)]/ /* c */) {}

@@ -2,97 +2,11 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 487,
+	"end": 485,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
-		"nodes": [
-			{
-				"type": "Text",
-				"start": 464,
-				"end": 466,
-				"raw": "\n\n",
-				"data": "\n\n"
-			},
-			{
-				"type": "RegularElement",
-				"start": 466,
-				"end": 486,
-				"name": "p",
-				"attributes": [],
-				"fragment": {
-					"type": "Fragment",
-					"nodes": [
-						{
-							"type": "ExpressionTag",
-							"start": 469,
-							"end": 482,
-							"expression": {
-								"type": "ChainExpression",
-								"start": 470,
-								"end": 481,
-								"expression": {
-									"type": "MemberExpression",
-									"start": 470,
-									"end": 481,
-									"object": {
-										"type": "CallExpression",
-										"start": 470,
-										"end": 479,
-										"callee": {
-											"type": "TSInstantiationExpression",
-											"start": 470,
-											"end": 474,
-											"expression": {
-												"type": "Identifier",
-												"start": 470,
-												"end": 471,
-												"name": "T"
-											},
-											"typeArguments": {
-												"type": "TSTypeParameterInstantiation",
-												"start": 471,
-												"end": 474,
-												"params": [
-													{
-														"type": "TSTypeReference",
-														"start": 472,
-														"end": 473,
-														"typeName": {
-															"type": "Identifier",
-															"start": 472,
-															"end": 473,
-															"name": "U"
-														}
-													}
-												]
-											}
-										},
-										"arguments": [
-											{
-												"type": "Identifier",
-												"start": 477,
-												"end": 478,
-												"name": "a"
-											}
-										],
-										"optional": true
-									},
-									"property": {
-										"type": "Identifier",
-										"start": 480,
-										"end": 481,
-										"name": "b"
-									},
-									"computed": false,
-									"optional": false
-								}
-							}
-						}
-					]
-				}
-			}
-		]
+		"nodes": []
 	},
 	"options": null,
 	"comments": [
@@ -105,59 +19,59 @@
 		{
 			"type": "Line",
 			"value": " control: with no arguments the `?.` fuses into the `?.(` opener",
-			"start": 375,
-			"end": 441
+			"start": 393,
+			"end": 459
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 464,
+		"end": 484,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 455,
+			"end": 475,
 			"body": [
 				{
 					"type": "ExpressionStatement",
 					"start": 107,
-					"end": 119,
+					"end": 121,
 					"expression": {
 						"type": "ChainExpression",
 						"start": 107,
-						"end": 118,
+						"end": 120,
 						"expression": {
 							"type": "MemberExpression",
 							"start": 107,
-							"end": 118,
+							"end": 120,
 							"object": {
 								"type": "CallExpression",
 								"start": 107,
-								"end": 116,
+								"end": 118,
 								"callee": {
 									"type": "TSInstantiationExpression",
-									"start": 107,
-									"end": 111,
+									"start": 108,
+									"end": 112,
 									"expression": {
 										"type": "Identifier",
-										"start": 107,
-										"end": 108,
+										"start": 108,
+										"end": 109,
 										"name": "T"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 108,
-										"end": 111,
+										"start": 109,
+										"end": 112,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 109,
-												"end": 110,
+												"start": 110,
+												"end": 111,
 												"typeName": {
 													"type": "Identifier",
-													"start": 109,
-													"end": 110,
+													"start": 110,
+													"end": 111,
 													"name": "U"
 												}
 											}
@@ -167,8 +81,8 @@
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 114,
-										"end": 115,
+										"start": 116,
+										"end": 117,
 										"name": "a"
 									}
 								],
@@ -176,8 +90,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 117,
-								"end": 118,
+								"start": 119,
+								"end": 120,
 								"name": "b"
 							},
 							"computed": false,
@@ -195,49 +109,49 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 121,
-					"end": 139,
+					"start": 123,
+					"end": 143,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 121,
-						"end": 138,
+						"start": 123,
+						"end": 142,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 121,
-							"end": 122,
+							"start": 123,
+							"end": 124,
 							"name": "x"
 						},
 						"right": {
 							"type": "ChainExpression",
-							"start": 125,
-							"end": 138,
+							"start": 127,
+							"end": 142,
 							"expression": {
 								"type": "MemberExpression",
-								"start": 125,
-								"end": 138,
+								"start": 127,
+								"end": 142,
 								"object": {
 									"type": "CallExpression",
-									"start": 125,
-									"end": 136,
+									"start": 127,
+									"end": 140,
 									"callee": {
 										"type": "TSInstantiationExpression",
-										"start": 125,
-										"end": 131,
+										"start": 128,
+										"end": 134,
 										"expression": {
 											"type": "MemberExpression",
-											"start": 125,
-											"end": 128,
+											"start": 128,
+											"end": 131,
 											"object": {
 												"type": "Identifier",
-												"start": 125,
-												"end": 126,
+												"start": 128,
+												"end": 129,
 												"name": "a"
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 127,
-												"end": 128,
+												"start": 130,
+												"end": 131,
 												"name": "b"
 											},
 											"computed": false,
@@ -245,17 +159,17 @@
 										},
 										"typeArguments": {
 											"type": "TSTypeParameterInstantiation",
-											"start": 128,
-											"end": 131,
+											"start": 131,
+											"end": 134,
 											"params": [
 												{
 													"type": "TSTypeReference",
-													"start": 129,
-													"end": 130,
+													"start": 132,
+													"end": 133,
 													"typeName": {
 														"type": "Identifier",
-														"start": 129,
-														"end": 130,
+														"start": 132,
+														"end": 133,
 														"name": "U"
 													}
 												}
@@ -265,8 +179,8 @@
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 134,
-											"end": 135,
+											"start": 138,
+											"end": 139,
 											"name": "c"
 										}
 									],
@@ -274,8 +188,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 137,
-									"end": 138,
+									"start": 141,
+									"end": 142,
 									"name": "d"
 								},
 								"computed": false,
@@ -286,73 +200,73 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 141,
-					"end": 173,
+					"start": 145,
+					"end": 179,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 147,
-							"end": 172,
+							"start": 151,
+							"end": 178,
 							"id": {
 								"type": "Identifier",
-								"start": 147,
-								"end": 148,
+								"start": 151,
+								"end": 152,
 								"name": "v"
 							},
 							"init": {
 								"type": "ChainExpression",
-								"start": 151,
-								"end": 172,
+								"start": 155,
+								"end": 178,
 								"expression": {
 									"type": "CallExpression",
-									"start": 151,
-									"end": 172,
+									"start": 155,
+									"end": 178,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 151,
-										"end": 170,
+										"start": 155,
+										"end": 176,
 										"object": {
 											"type": "MemberExpression",
-											"start": 151,
-											"end": 168,
+											"start": 155,
+											"end": 174,
 											"object": {
 												"type": "CallExpression",
-												"start": 151,
-												"end": 166,
+												"start": 155,
+												"end": 172,
 												"callee": {
 													"type": "TSInstantiationExpression",
-													"start": 151,
-													"end": 158,
+													"start": 156,
+													"end": 163,
 													"expression": {
 														"type": "Identifier",
-														"start": 151,
-														"end": 152,
+														"start": 156,
+														"end": 157,
 														"name": "T"
 													},
 													"typeArguments": {
 														"type": "TSTypeParameterInstantiation",
-														"start": 152,
-														"end": 158,
+														"start": 157,
+														"end": 163,
 														"params": [
 															{
 																"type": "TSTypeReference",
-																"start": 153,
-																"end": 154,
+																"start": 158,
+																"end": 159,
 																"typeName": {
 																	"type": "Identifier",
-																	"start": 153,
-																	"end": 154,
+																	"start": 158,
+																	"end": 159,
 																	"name": "U"
 																}
 															},
 															{
 																"type": "TSTypeReference",
-																"start": 156,
-																"end": 157,
+																"start": 161,
+																"end": 162,
 																"typeName": {
 																	"type": "Identifier",
-																	"start": 156,
-																	"end": 157,
+																	"start": 161,
+																	"end": 162,
 																	"name": "V"
 																}
 															}
@@ -362,14 +276,14 @@
 												"arguments": [
 													{
 														"type": "Identifier",
-														"start": 161,
-														"end": 162,
+														"start": 167,
+														"end": 168,
 														"name": "a"
 													},
 													{
 														"type": "Identifier",
-														"start": 164,
-														"end": 165,
+														"start": 170,
+														"end": 171,
 														"name": "b"
 													}
 												],
@@ -377,8 +291,8 @@
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 167,
-												"end": 168,
+												"start": 173,
+												"end": 174,
 												"name": "c"
 											},
 											"computed": false,
@@ -386,8 +300,8 @@
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 169,
-											"end": 170,
+											"start": 175,
+											"end": 176,
 											"name": "d"
 										},
 										"computed": false,
@@ -403,43 +317,43 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 175,
-					"end": 190,
+					"start": 181,
+					"end": 198,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 175,
-						"end": 189,
+						"start": 181,
+						"end": 197,
 						"expression": {
 							"type": "CallExpression",
-							"start": 175,
-							"end": 189,
+							"start": 181,
+							"end": 197,
 							"callee": {
 								"type": "CallExpression",
-								"start": 175,
-								"end": 184,
+								"start": 181,
+								"end": 192,
 								"callee": {
 									"type": "TSInstantiationExpression",
-									"start": 175,
-									"end": 179,
+									"start": 182,
+									"end": 186,
 									"expression": {
 										"type": "Identifier",
-										"start": 175,
-										"end": 176,
+										"start": 182,
+										"end": 183,
 										"name": "T"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 176,
-										"end": 179,
+										"start": 183,
+										"end": 186,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 177,
-												"end": 178,
+												"start": 184,
+												"end": 185,
 												"typeName": {
 													"type": "Identifier",
-													"start": 177,
-													"end": 178,
+													"start": 184,
+													"end": 185,
 													"name": "U"
 												}
 											}
@@ -449,8 +363,8 @@
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 182,
-										"end": 183,
+										"start": 190,
+										"end": 191,
 										"name": "a"
 									}
 								],
@@ -459,8 +373,8 @@
 							"arguments": [
 								{
 									"type": "Identifier",
-									"start": 187,
-									"end": 188,
+									"start": 195,
+									"end": 196,
 									"name": "b"
 								}
 							],
@@ -470,54 +384,54 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 192,
-					"end": 208,
+					"start": 200,
+					"end": 218,
 					"expression": {
 						"type": "CallExpression",
-						"start": 192,
-						"end": 207,
+						"start": 200,
+						"end": 217,
 						"callee": {
 							"type": "Identifier",
-							"start": 192,
-							"end": 194,
+							"start": 200,
+							"end": 202,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "ChainExpression",
-								"start": 195,
-								"end": 206,
+								"start": 203,
+								"end": 216,
 								"expression": {
 									"type": "MemberExpression",
-									"start": 195,
-									"end": 206,
+									"start": 203,
+									"end": 216,
 									"object": {
 										"type": "CallExpression",
-										"start": 195,
-										"end": 204,
+										"start": 203,
+										"end": 214,
 										"callee": {
 											"type": "TSInstantiationExpression",
-											"start": 195,
-											"end": 199,
+											"start": 204,
+											"end": 208,
 											"expression": {
 												"type": "Identifier",
-												"start": 195,
-												"end": 196,
+												"start": 204,
+												"end": 205,
 												"name": "T"
 											},
 											"typeArguments": {
 												"type": "TSTypeParameterInstantiation",
-												"start": 196,
-												"end": 199,
+												"start": 205,
+												"end": 208,
 												"params": [
 													{
 														"type": "TSTypeReference",
-														"start": 197,
-														"end": 198,
+														"start": 206,
+														"end": 207,
 														"typeName": {
 															"type": "Identifier",
-															"start": 197,
-															"end": 198,
+															"start": 206,
+															"end": 207,
 															"name": "U"
 														}
 													}
@@ -527,8 +441,8 @@
 										"arguments": [
 											{
 												"type": "Identifier",
-												"start": 202,
-												"end": 203,
+												"start": 212,
+												"end": 213,
 												"name": "a"
 											}
 										],
@@ -536,8 +450,8 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 205,
-										"end": 206,
+										"start": 215,
+										"end": 216,
 										"name": "b"
 									},
 									"computed": false,
@@ -550,43 +464,43 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 210,
-					"end": 223,
+					"start": 220,
+					"end": 235,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 210,
-						"end": 222,
+						"start": 220,
+						"end": 234,
 						"expression": {
 							"type": "MemberExpression",
-							"start": 210,
-							"end": 222,
+							"start": 220,
+							"end": 234,
 							"object": {
 								"type": "CallExpression",
-								"start": 210,
-								"end": 219,
+								"start": 220,
+								"end": 231,
 								"callee": {
 									"type": "TSInstantiationExpression",
-									"start": 210,
-									"end": 214,
+									"start": 221,
+									"end": 225,
 									"expression": {
 										"type": "Identifier",
-										"start": 210,
-										"end": 211,
+										"start": 221,
+										"end": 222,
 										"name": "T"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 211,
-										"end": 214,
+										"start": 222,
+										"end": 225,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 212,
-												"end": 213,
+												"start": 223,
+												"end": 224,
 												"typeName": {
 													"type": "Identifier",
-													"start": 212,
-													"end": 213,
+													"start": 223,
+													"end": 224,
 													"name": "U"
 												}
 											}
@@ -596,8 +510,8 @@
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 217,
-										"end": 218,
+										"start": 229,
+										"end": 230,
 										"name": "a"
 									}
 								],
@@ -605,8 +519,8 @@
 							},
 							"property": {
 								"type": "Literal",
-								"start": 220,
-								"end": 221,
+								"start": 232,
+								"end": 233,
 								"value": 0,
 								"raw": "0"
 							},
@@ -617,47 +531,47 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 225,
-					"end": 238,
+					"start": 237,
+					"end": 252,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 225,
-						"end": 237,
+						"start": 237,
+						"end": 251,
 						"expression": {
 							"type": "MemberExpression",
-							"start": 225,
-							"end": 237,
+							"start": 237,
+							"end": 251,
 							"object": {
 								"type": "TSNonNullExpression",
-								"start": 225,
-								"end": 235,
+								"start": 237,
+								"end": 249,
 								"expression": {
 									"type": "CallExpression",
-									"start": 225,
-									"end": 234,
+									"start": 237,
+									"end": 248,
 									"callee": {
 										"type": "TSInstantiationExpression",
-										"start": 225,
-										"end": 229,
+										"start": 238,
+										"end": 242,
 										"expression": {
 											"type": "Identifier",
-											"start": 225,
-											"end": 226,
+											"start": 238,
+											"end": 239,
 											"name": "T"
 										},
 										"typeArguments": {
 											"type": "TSTypeParameterInstantiation",
-											"start": 226,
-											"end": 229,
+											"start": 239,
+											"end": 242,
 											"params": [
 												{
 													"type": "TSTypeReference",
-													"start": 227,
-													"end": 228,
+													"start": 240,
+													"end": 241,
 													"typeName": {
 														"type": "Identifier",
-														"start": 227,
-														"end": 228,
+														"start": 240,
+														"end": 241,
 														"name": "U"
 													}
 												}
@@ -667,8 +581,8 @@
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 232,
-											"end": 233,
+											"start": 246,
+											"end": 247,
 											"name": "a"
 										}
 									],
@@ -677,8 +591,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 236,
-								"end": 237,
+								"start": 250,
+								"end": 251,
 								"name": "b"
 							},
 							"computed": false,
@@ -688,51 +602,51 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 240,
-					"end": 257,
+					"start": 254,
+					"end": 273,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 240,
-						"end": 256,
+						"start": 254,
+						"end": 272,
 						"expression": {
 							"type": "CallExpression",
-							"start": 240,
-							"end": 256,
+							"start": 254,
+							"end": 272,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 240,
-								"end": 254,
+								"start": 254,
+								"end": 270,
 								"object": {
 									"type": "MemberExpression",
-									"start": 240,
-									"end": 251,
+									"start": 254,
+									"end": 267,
 									"object": {
 										"type": "CallExpression",
-										"start": 240,
-										"end": 249,
+										"start": 254,
+										"end": 265,
 										"callee": {
 											"type": "TSInstantiationExpression",
-											"start": 240,
-											"end": 244,
+											"start": 255,
+											"end": 259,
 											"expression": {
 												"type": "Identifier",
-												"start": 240,
-												"end": 241,
+												"start": 255,
+												"end": 256,
 												"name": "T"
 											},
 											"typeArguments": {
 												"type": "TSTypeParameterInstantiation",
-												"start": 241,
-												"end": 244,
+												"start": 256,
+												"end": 259,
 												"params": [
 													{
 														"type": "TSTypeReference",
-														"start": 242,
-														"end": 243,
+														"start": 257,
+														"end": 258,
 														"typeName": {
 															"type": "Identifier",
-															"start": 242,
-															"end": 243,
+															"start": 257,
+															"end": 258,
 															"name": "U"
 														}
 													}
@@ -742,8 +656,8 @@
 										"arguments": [
 											{
 												"type": "Identifier",
-												"start": 247,
-												"end": 248,
+												"start": 263,
+												"end": 264,
 												"name": "a"
 											}
 										],
@@ -751,8 +665,8 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 250,
-										"end": 251,
+										"start": 266,
+										"end": 267,
 										"name": "b"
 									},
 									"computed": false,
@@ -760,8 +674,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 253,
-									"end": 254,
+									"start": 269,
+									"end": 270,
 									"name": "c"
 								},
 								"computed": false,
@@ -774,71 +688,71 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 259,
-					"end": 372,
+					"start": 275,
+					"end": 390,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 259,
-						"end": 371,
+						"start": 275,
+						"end": 389,
 						"expression": {
 							"type": "CallExpression",
-							"start": 259,
-							"end": 371,
+							"start": 275,
+							"end": 389,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 259,
-								"end": 368,
+								"start": 275,
+								"end": 386,
 								"object": {
 									"type": "CallExpression",
-									"start": 259,
-									"end": 354,
+									"start": 275,
+									"end": 372,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 259,
-										"end": 351,
+										"start": 275,
+										"end": 369,
 										"object": {
 											"type": "CallExpression",
-											"start": 259,
-											"end": 336,
+											"start": 275,
+											"end": 354,
 											"callee": {
 												"type": "MemberExpression",
-												"start": 259,
-												"end": 333,
+												"start": 275,
+												"end": 351,
 												"object": {
 													"type": "CallExpression",
-													"start": 259,
-													"end": 320,
+													"start": 275,
+													"end": 338,
 													"callee": {
 														"type": "MemberExpression",
-														"start": 259,
-														"end": 317,
+														"start": 275,
+														"end": 335,
 														"object": {
 															"type": "CallExpression",
-															"start": 259,
-															"end": 304,
+															"start": 275,
+															"end": 322,
 															"callee": {
 																"type": "TSInstantiationExpression",
-																"start": 259,
-																"end": 287,
+																"start": 276,
+																"end": 304,
 																"expression": {
 																	"type": "Identifier",
-																	"start": 259,
-																	"end": 273,
+																	"start": 276,
+																	"end": 290,
 																	"name": "someObjectName"
 																},
 																"typeArguments": {
 																	"type": "TSTypeParameterInstantiation",
-																	"start": 273,
-																	"end": 287,
+																	"start": 290,
+																	"end": 304,
 																	"params": [
 																		{
 																			"type": "TSTypeReference",
-																			"start": 274,
-																			"end": 286,
+																			"start": 291,
+																			"end": 303,
 																			"typeName": {
 																				"type": "Identifier",
-																				"start": 274,
-																				"end": 286,
+																				"start": 291,
+																				"end": 303,
 																				"name": "TypeArgument"
 																			}
 																		}
@@ -848,8 +762,8 @@
 															"arguments": [
 																{
 																	"type": "Identifier",
-																	"start": 290,
-																	"end": 303,
+																	"start": 308,
+																	"end": 321,
 																	"name": "argumentValue"
 																}
 															],
@@ -857,8 +771,8 @@
 														},
 														"property": {
 															"type": "Identifier",
-															"start": 308,
-															"end": 317,
+															"start": 326,
+															"end": 335,
 															"name": "methodOne"
 														},
 														"computed": false,
@@ -867,8 +781,8 @@
 													"arguments": [
 														{
 															"type": "Identifier",
-															"start": 318,
-															"end": 319,
+															"start": 336,
+															"end": 337,
 															"name": "x"
 														}
 													],
@@ -876,8 +790,8 @@
 												},
 												"property": {
 													"type": "Identifier",
-													"start": 324,
-													"end": 333,
+													"start": 342,
+													"end": 351,
 													"name": "methodTwo"
 												},
 												"computed": false,
@@ -886,8 +800,8 @@
 											"arguments": [
 												{
 													"type": "Identifier",
-													"start": 334,
-													"end": 335,
+													"start": 352,
+													"end": 353,
 													"name": "y"
 												}
 											],
@@ -895,8 +809,8 @@
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 340,
-											"end": 351,
+											"start": 358,
+											"end": 369,
 											"name": "methodThree"
 										},
 										"computed": false,
@@ -905,8 +819,8 @@
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 352,
-											"end": 353,
+											"start": 370,
+											"end": 371,
 											"name": "z"
 										}
 									],
@@ -914,8 +828,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 358,
-									"end": 368,
+									"start": 376,
+									"end": 386,
 									"name": "methodFour"
 								},
 								"computed": false,
@@ -924,8 +838,8 @@
 							"arguments": [
 								{
 									"type": "Identifier",
-									"start": 369,
-									"end": 370,
+									"start": 387,
+									"end": 388,
 									"name": "w"
 								}
 							],
@@ -935,43 +849,43 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 443,
-					"end": 454,
+					"start": 461,
+					"end": 474,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 443,
-						"end": 453,
+						"start": 461,
+						"end": 473,
 						"expression": {
 							"type": "MemberExpression",
-							"start": 443,
-							"end": 453,
+							"start": 461,
+							"end": 473,
 							"object": {
 								"type": "CallExpression",
-								"start": 443,
-								"end": 451,
+								"start": 461,
+								"end": 471,
 								"callee": {
 									"type": "TSInstantiationExpression",
-									"start": 443,
-									"end": 447,
+									"start": 462,
+									"end": 466,
 									"expression": {
 										"type": "Identifier",
-										"start": 443,
-										"end": 444,
+										"start": 462,
+										"end": 463,
 										"name": "T"
 									},
 									"typeArguments": {
 										"type": "TSTypeParameterInstantiation",
-										"start": 444,
-										"end": 447,
+										"start": 463,
+										"end": 466,
 										"params": [
 											{
 												"type": "TSTypeReference",
-												"start": 445,
-												"end": 446,
+												"start": 464,
+												"end": 465,
 												"typeName": {
 													"type": "Identifier",
-													"start": 445,
-													"end": 446,
+													"start": 464,
+													"end": 465,
 													"name": "U"
 												}
 											}
@@ -983,8 +897,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 452,
-								"end": 453,
+								"start": 472,
+								"end": 473,
 								"name": "b"
 							},
 							"computed": false,
@@ -995,8 +909,8 @@
 						{
 							"type": "Line",
 							"value": " control: with no arguments the `?.` fuses into the `?.(` opener",
-							"start": 375,
-							"end": 441
+							"start": 393,
+							"end": 459
 						}
 					]
 				}

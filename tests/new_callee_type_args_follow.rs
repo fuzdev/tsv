@@ -367,7 +367,7 @@ fn tsc_rejected_second_type_argument_list_prints_the_repair() {
 fn second_list_repair_is_decided_from_the_tree() {
     for (source, printed) in [
         ("f<T><U> < 1;", "((f<T>)<U>) < 1;\n"),
-        ("f<T><U> <= 1;", "(f<T>)<U> <= 1;\n"),
+        ("f<T><U> <= 1;", "((f<T>)<U>) <= 1;\n"),
         ("f<T><U><V>;", "((f<T>)<U>)<V>;\n"),
         ("f<T><U>\n<V>;", "((f<T>)<U>)<V>;\n"),
         ("new f<T><U><V>();", "new ((f<T>)<U>)<V>();\n"),
