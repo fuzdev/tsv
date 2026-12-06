@@ -221,6 +221,7 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
 - Basic declaration (`{const x = value}` / `{let x = value}`)
 - Binding-less `let` (`{let x}` → `{let x;}`)
 - Declaration with destructuring
+- A name that only starts with the keyword is an expression (`{const_length}`, `{let$}`, `{const1}`)
 - Declaration in various contexts (root, if, each, snippet, element, component)
 - Own line in its fragment, on the same rule as `{@const}` above (`{#snippet}` follows the
   same rule — it declares a binding and hoists alike; see its section below)

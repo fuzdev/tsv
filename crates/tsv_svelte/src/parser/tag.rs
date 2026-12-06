@@ -8,7 +8,7 @@ use crate::whitespace::is_svelte_ws;
 use tsv_lang::source_scan::TriviaProfile;
 use tsv_lang::store::Run;
 use tsv_lang::{Error, Span};
-use tsv_ts::__private::BareIsland;
+use tsv_ts::__private::{BareIsland, is_id_continue};
 use tsv_ts::ast::ExprId;
 use tsv_ts::ast::{AstView, Expression, ExpressionKind};
 
@@ -127,14 +127,28 @@ impl<'a> SvelteParser<'a> {
     /// When positioned at a `{` (`LeftBrace`), detect whether it opens a
     /// `{const …}` / `{let …}` declaration tag rather than an ordinary `{expr}`
     /// mustache. Leading whitespace after `{` is skipped to match Svelte's
-    /// `allow_whitespace`. Only the exact keywords `const`/`let` match (the
-    /// alphabetic-run read gives the `\b` word boundary for free, so identifiers
-    /// like `constant`/`letter` and expressions like `cond ? …` fall through).
+    /// `allow_whitespace`. Only the exact keywords `const`/`let` match: the word must
+    /// end where the identifier does, so `{const_length}`, `{let$}`, `{const1}`,
+    /// `{constant}` and `{const\u0061}` fall through to an expression.
+    ///
+    /// Canonical gates on `/(?:let|const)\b/` and then parses a statement, falling back
+    /// to an expression when it reads an `ExpressionStatement` — so its answer is
+    /// acorn's: whether the identifier there IS the keyword. That is read with the
+    /// lexer's identifier class (`is_id_continue`, plus `\`, which opens a `\u` escape
+    /// continuing the name), never a narrower one: an alphabetic-run read stopped at
+    /// `_`, `$`, a digit or `·` and over-rejected each of those names.
     pub(crate) fn opens_declaration_tag(&self) -> bool {
         let after_brace = self.current_end();
         let rest = &self.source[after_brace..];
-        let kw_start = after_brace + (rest.len() - rest.trim_start_matches(is_svelte_ws).len());
-        matches!(self.keyword_at(kw_start), "const" | "let")
+        let word = rest.trim_start_matches(is_svelte_ws);
+        ["const", "let"].iter().any(|keyword| {
+            word.strip_prefix(keyword).is_some_and(|after| {
+                !after
+                    .chars()
+                    .next()
+                    .is_some_and(|c| is_id_continue(c) || c == '\\')
+            })
+        })
     }
 
     /// At a `{` (`LeftBrace`), parse either a `{const}`/`{let}` declaration tag
