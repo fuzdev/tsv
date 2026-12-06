@@ -33,7 +33,6 @@
 	fn(
 
 		// dangling1
-
 		// dangling2
 
 	);

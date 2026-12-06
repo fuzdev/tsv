@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 91,
+	"end": 93,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -19,36 +19,36 @@
 		{
 			"type": "Block",
 			"value": " block2 ",
-			"start": 40,
-			"end": 52
+			"start": 41,
+			"end": 53
 		},
 		{
 			"type": "Line",
 			"value": " line",
-			"start": 55,
-			"end": 62
+			"start": 56,
+			"end": 63
 		},
 		{
 			"type": "Block",
 			"value": " block3 ",
-			"start": 65,
-			"end": 77
+			"start": 67,
+			"end": 79
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 90,
+		"end": 92,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 81,
+			"end": 83,
 			"body": [
 				{
 					"type": "SwitchStatement",
 					"start": 10,
-					"end": 80,
+					"end": 82,
 					"discriminant": {
 						"type": "Identifier",
 						"start": 18,
@@ -66,20 +66,20 @@
 						{
 							"type": "Block",
 							"value": " block2 ",
-							"start": 40,
-							"end": 52
+							"start": 41,
+							"end": 53
 						},
 						{
 							"type": "Line",
 							"value": " line",
-							"start": 55,
-							"end": 62
+							"start": 56,
+							"end": 63
 						},
 						{
 							"type": "Block",
 							"value": " block3 ",
-							"start": 65,
-							"end": 77
+							"start": 67,
+							"end": 79
 						}
 					]
 				}

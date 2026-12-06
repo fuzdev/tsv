@@ -1234,7 +1234,8 @@ impl<'a> Printer<'a> {
     }
 
     /// Append a **dangling** comment run — the comments alone inside an otherwise empty
-    /// delimiter pair, with no node to lead or trail — joined by a `hardline` (prettier's
+    /// delimiter pair, with no node to lead or trail — joined by a `hardline`, kept blank
+    /// where the author left a blank line directly above the comment (prettier's
     /// `printDanglingComments`).
     ///
     /// The separator sits strictly BETWEEN comments: the delimiter pair supplies the break
@@ -1257,12 +1258,15 @@ impl<'a> Printer<'a> {
         parts: &mut DocBuf,
         comments: impl IntoIterator<Item = &'c ast::Comment>,
     ) {
-        let d = self.d();
-        for (i, comment) in comments.into_iter().enumerate() {
-            if i > 0 {
-                parts.push(d.hardline());
+        let mut prev_end = None;
+        for comment in comments {
+            if let Some(prev_end) = prev_end {
+                // Prettier's `printDanglingComments` separator: a blank line directly above
+                // a comment is kept (`isPreviousLineEmpty`), a hardline otherwise.
+                self.push_adjacent_blank_hardline(parts, prev_end, comment.span.start);
             }
             parts.push(self.build_comment_doc(comment));
+            prev_end = Some(comment.span.end);
         }
     }
 
