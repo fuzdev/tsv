@@ -95,7 +95,8 @@
 		b: 2;
 	};
 
-	// CONTROL: a class field is not one either
+	// a class field is not one either; prettier 3.10 ends it at its content, as it does a
+	// statement, so the two part here (README)
 	class C {
 		a = 1
 		/* c20 */;
