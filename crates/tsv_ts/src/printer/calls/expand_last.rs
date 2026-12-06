@@ -275,13 +275,13 @@ pub(super) fn try_expand_last_arg(
 
     // A broken `=>`→body gap drops the closing paren to its own line, asked above every
     // body-kind arm for the reason [`last_arg_arrow_gap_break`] gives.
-    if arrow_gap_break.is_some()
+    if let Some(gap_break) = &arrow_gap_break
         && let Some(last) = last_arg
     {
         return Some(build_arrow_gap_break_multi_arg_doc(
             printer,
             opener,
-            inject,
+            gap_break,
             &head_parts,
             last_arg_doc,
             all_args_broken,

@@ -860,6 +860,10 @@ pub(super) struct ArrowGapBreak {
     /// build of its own. `None` for a shape [`prebuild_arrow_gap_break_body`] does not
     /// reproduce, where the ladder degenerates to one printing.
     pub(crate) inject: Option<(u32, DocId)>,
+    /// Where the call's `)` goes after the dropped body: prettier's `trailingSpace` softline
+    /// is withheld from a terminal arrow that holds a comment, gluing `)` to the body's last
+    /// line ([`BrokenBodyClose`]).
+    close: BrokenBodyClose,
 }
 
 /// Does the last argument's arrow **break its `=>`→body gap**, dropping the body onto its
@@ -928,6 +932,7 @@ pub(super) fn last_arg_arrow_gap_break(
     if printer.has_own_line_post_arrow_comment(sig_end, body_start) {
         return (!refused()).then(|| ArrowGapBreak {
             inject: prebuild_arrow_gap_break_body(printer, Some(last_arg)),
+            close: BrokenBodyClose::of(printer, arrow),
         });
     }
     // The broke-after arm costs a body doc, so it is asked last and behind its own cheap
@@ -935,8 +940,9 @@ pub(super) fn last_arg_arrow_gap_break(
     // the hug arm asks of the same DocId once the caller arms it.
     printer.arrow_gap_broke_after_run(arrow, arrow_span, sig_end, body_start)?;
     let inject = prebuild_arrow_gap_break_body(printer, Some(last_arg))?;
-    (printer.d().will_break(inject.1) && !refused()).then_some(ArrowGapBreak {
+    (printer.d().will_break(inject.1) && !refused()).then(|| ArrowGapBreak {
         inject: Some(inject),
+        close: BrokenBodyClose::of(printer, arrow),
     })
 }
 
@@ -1013,9 +1019,11 @@ pub(super) fn arrow_hug_refused_by_comments(
 
 /// Assemble the single `expandLastArg` state
 /// [`last_arg_arrow_gap_break`] selects: the head arguments stay inline, the
-/// last one breaks, and the softline drops `)` to its own line
-/// (`fn(a, () =>⏎\t// c⏎\t({ b: 1 })⏎);`). Without it every hug state glues `))` onto the
-/// body line, which prettier never emits.
+/// last one breaks, and prettier's `trailingSpace` softline drops `)` to its own line
+/// (`fn(a, () =>⏎\t// c⏎\t({ b: 1 })⏎);`). The hug states glue `))` onto the body line,
+/// which prettier emits only when the terminal arrow holds a dangling comment and the
+/// softline is withheld (`fn(a, () /* c */ =>⏎\t// d⏎\tb(1));`) — `close`, the
+/// [`BrokenBodyClose`] the gate computed.
 ///
 /// ⚠️ **The pair must be asked BEFORE the hug states, not selected among them.** The
 /// comment's forced break truncates the `fits()` walk (tsv has no `propagateBreaks`, so a
@@ -1039,13 +1047,13 @@ fn build_arrow_gap_break_state(
     opener: ArgOpener,
     head_parts: &[DocId],
     last_arg_doc: DocId,
+    close: BrokenBodyClose,
 ) -> DocId {
     d.group_break(d.concat(&[
         opener.open,
         d.concat(head_parts),
         d.group_break(last_arg_doc),
-        d.softline(),
-        d.text(")"),
+        close.doc(d),
     ]))
 }
 
@@ -1076,11 +1084,12 @@ fn build_arrow_gap_break_ladder(
     head_parts: &[DocId],
     expanded_last_arg_doc: DocId,
     all_args_broken: DocId,
+    close: BrokenBodyClose,
 ) -> DocId {
     opener.ladder(
         d,
         &[
-            build_arrow_gap_break_state(d, opener, head_parts, expanded_last_arg_doc),
+            build_arrow_gap_break_state(d, opener, head_parts, expanded_last_arg_doc, close),
             opener.expand_all_state(d, all_args_broken),
         ],
     )
@@ -1156,7 +1165,7 @@ pub(super) fn build_arrow_gap_break_single_arg_doc(
     let d = printer.d();
     let docs = build_arrow_gap_break_arg_docs(printer, gap_break.inject, arg, build)
         .with_leading(d, leading);
-    build_arrow_gap_break_ladder(d, opener, &[], docs.expanded, docs.printed)
+    build_arrow_gap_break_ladder(d, opener, &[], docs.expanded, docs.printed, gap_break.close)
 }
 
 /// The same layout for the **multi-argument** sites, whose `printedArguments` docs already
@@ -1171,7 +1180,7 @@ pub(super) fn build_arrow_gap_break_single_arg_doc(
 pub(super) fn build_arrow_gap_break_multi_arg_doc(
     printer: &Printer<'_>,
     opener: ArgOpener,
-    inject: Option<(u32, DocId)>,
+    gap_break: &ArrowGapBreak,
     head_parts: &[DocId],
     printed_last_arg_doc: DocId,
     all_args_broken: DocId,
@@ -1184,8 +1193,9 @@ pub(super) fn build_arrow_gap_break_multi_arg_doc(
     // The state reads the `expandLastArg` printing (flat parameters) and the fallback the
     // `printedArguments` one — see [`build_arrow_gap_break_ladder`] for why neither can stand
     // in for the other.
-    let expanded = build_arrow_gap_break_expanded(printer, inject, printed_last_arg_doc, build);
-    build_arrow_gap_break_ladder(d, opener, head_parts, expanded, all_args_broken)
+    let expanded =
+        build_arrow_gap_break_expanded(printer, gap_break.inject, printed_last_arg_doc, build);
+    build_arrow_gap_break_ladder(d, opener, head_parts, expanded, all_args_broken, gap_break.close)
 }
 
 /// The body an own-line-post-arrow argument can have **pre-built and injected**, so its two

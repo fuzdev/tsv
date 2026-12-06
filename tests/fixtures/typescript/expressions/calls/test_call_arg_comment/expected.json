@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1828,
+	"end": 1827,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -139,37 +139,37 @@
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 1568,
-			"end": 1575
+			"start": 1567,
+			"end": 1574
 		},
 		{
 			"type": "Line",
 			"value": " a comment inside the parameter list is a parameter's, so the test call stays flat past the",
-			"start": 1600,
-			"end": 1693
+			"start": 1599,
+			"end": 1692
 		},
 		{
 			"type": "Line",
 			"value": " width",
-			"start": 1695,
-			"end": 1703
+			"start": 1694,
+			"end": 1702
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 1792,
-			"end": 1799
+			"start": 1791,
+			"end": 1798
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1827,
+		"end": 1826,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1818,
+			"end": 1817,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -807,11 +807,11 @@
 				{
 					"type": "ExpressionStatement",
 					"start": 1461,
-					"end": 1597,
+					"end": 1596,
 					"expression": {
 						"type": "CallExpression",
 						"start": 1461,
-						"end": 1596,
+						"end": 1595,
 						"callee": {
 							"type": "Identifier",
 							"start": 1461,
@@ -822,14 +822,14 @@
 							{
 								"type": "Literal",
 								"start": 1467,
-								"end": 1563,
-								"value": "does something long enough to overflow the print width when it is combined with the rest of it",
-								"raw": "'does something long enough to overflow the print width when it is combined with the rest of it'"
+								"end": 1562,
+								"value": "does something long enough to overrun the print width when it is combined with the rest of it",
+								"raw": "'does something long enough to overrun the print width when it is combined with the rest of it'"
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 1567,
-								"end": 1593,
+								"start": 1566,
+								"end": 1592,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -837,21 +837,21 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 1580,
-									"end": 1593,
+									"start": 1579,
+									"end": 1592,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 1585,
-											"end": 1589,
+											"start": 1584,
+											"end": 1588,
 											"expression": {
 												"type": "CallExpression",
-												"start": 1585,
-												"end": 1588,
+												"start": 1584,
+												"end": 1587,
 												"callee": {
 													"type": "Identifier",
-													"start": 1585,
-													"end": 1586,
+													"start": 1584,
+													"end": 1585,
 													"name": "a"
 												},
 												"arguments": [],
@@ -863,8 +863,8 @@
 										{
 											"type": "Block",
 											"value": " c ",
-											"start": 1568,
-											"end": 1575
+											"start": 1567,
+											"end": 1574
 										}
 									]
 								}
@@ -883,30 +883,30 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 1705,
-					"end": 1817,
+					"start": 1704,
+					"end": 1816,
 					"expression": {
 						"type": "CallExpression",
-						"start": 1705,
-						"end": 1816,
+						"start": 1704,
+						"end": 1815,
 						"callee": {
 							"type": "Identifier",
-							"start": 1705,
-							"end": 1707,
+							"start": 1704,
+							"end": 1706,
 							"name": "it"
 						},
 						"arguments": [
 							{
 								"type": "Literal",
-								"start": 1708,
-								"end": 1784,
+								"start": 1707,
+								"end": 1783,
 								"value": "does something long enough to overflow the print width when it is combined",
 								"raw": "'does something long enough to overflow the print width when it is combined'"
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 1786,
-								"end": 1815,
+								"start": 1785,
+								"end": 1814,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -914,36 +914,36 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 1787,
-										"end": 1791,
+										"start": 1786,
+										"end": 1790,
 										"name": "done",
 										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 1792,
-												"end": 1799
+												"start": 1791,
+												"end": 1798
 											}
 										]
 									}
 								],
 								"body": {
 									"type": "BlockStatement",
-									"start": 1804,
-									"end": 1815,
+									"start": 1803,
+									"end": 1814,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 1808,
-											"end": 1812,
+											"start": 1807,
+											"end": 1811,
 											"expression": {
 												"type": "CallExpression",
-												"start": 1808,
-												"end": 1811,
+												"start": 1807,
+												"end": 1810,
 												"callee": {
 													"type": "Identifier",
-													"start": 1808,
-													"end": 1809,
+													"start": 1807,
+													"end": 1808,
 													"name": "a"
 												},
 												"arguments": [],
@@ -960,14 +960,14 @@
 						{
 							"type": "Line",
 							"value": " a comment inside the parameter list is a parameter's, so the test call stays flat past the",
-							"start": 1600,
-							"end": 1693
+							"start": 1599,
+							"end": 1692
 						},
 						{
 							"type": "Line",
 							"value": " width",
-							"start": 1695,
-							"end": 1703
+							"start": 1694,
+							"end": 1702
 						}
 					]
 				}

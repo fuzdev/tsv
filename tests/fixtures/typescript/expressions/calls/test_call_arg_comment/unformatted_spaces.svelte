@@ -66,7 +66,7 @@
 
 	// a comment in an empty parameter list is the arrow's own too
 	it(
-		'does something long enough to overflow the print width when it is combined with the rest of it'  ,
+		'does something long enough to overrun the print width when it is combined with the rest of it'  ,
 		(/* c */) => {
 			a();
 		}

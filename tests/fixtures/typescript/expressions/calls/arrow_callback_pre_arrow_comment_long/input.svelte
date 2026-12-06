@@ -29,6 +29,25 @@
 	x.fn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, (a) /* c */ =>
 		call(a, bbbbbbbbbbb));
 
+	// an own-line comment ahead of the body breaks the gap the same way, and the `)` still stays
+	// on the body's last line — a plain call, a lone argument, a chain, `new`, a comment in an
+	// empty parameter list
+	fn(x, () /* c */ =>
+		// d
+		call(1));
+	fn(() /* c */ =>
+		// d
+		call(1));
+	x.fn(x, () /* c */ =>
+		// d
+		call(1));
+	new Comp(() /* c */ =>
+		// d
+		call(1));
+	fn(x, (/* c */) =>
+		// d
+		call(1));
+
 	// the comment-free arrow drops the `)` to its own line
 	fn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, (a) =>
 		call(a, bbbbbbbbbbbbbbbbbbbbb)

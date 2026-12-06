@@ -1457,7 +1457,7 @@ fn build_chain_args_multi(
             build_arrow_gap_break_multi_arg_doc(
                 printer,
                 opener,
-                body_reuse,
+                &gap_break,
                 &head_parts,
                 printed_last_arg_doc,
                 all_args_broken,
