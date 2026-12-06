@@ -11,7 +11,9 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: minor -->
+<!-- bump: patch -->
+
+## 0.10.0
 
 - **breaking** feat: the npm parse's regex and BigInt `Literal.value` are acorn's: a `RegExp`
   (`null` where the runtime cannot build it) and a `bigint`, no longer `{}` and the digit
