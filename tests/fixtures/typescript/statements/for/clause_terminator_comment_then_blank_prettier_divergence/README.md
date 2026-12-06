@@ -30,7 +30,7 @@ the run's own last separator are two candidate emitters for one authored blank, 
 while both read it the blank printed TWICE. Only a run whose last comment GLUES to the
 next item (which leaves no line below itself) takes the hoisted placement —
 [`Printer::glued_run_blank_anchor`], whose glued cells live in
-[comment_before_detached_semicolon](../../../syntax/comments/comment_before_detached_semicolon/).
+[comment_before_detached_semicolon](../../../syntax/comments/comment_before_detached_semicolon_prettier_divergence/).
 
 Reason: the `;` between the comment and the blank is structure, so the hoist is
 lossless; the blank is authored separation and crossing it re-orders the pair and

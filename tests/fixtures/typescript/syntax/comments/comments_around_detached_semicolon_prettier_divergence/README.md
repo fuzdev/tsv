@@ -3,7 +3,7 @@
 An own-line comment in a statement's terminator gap **and** a comment trailing that
 statement's own `;` on the terminator's line. The two sides take different seams —
 the gap's comment is the LIST's and leads the next statement
-([comment_before_detached_semicolon](../comment_before_detached_semicolon/)); the `;`-line
+([comment_before_detached_semicolon](../comment_before_detached_semicolon_prettier_divergence/)); the `;`-line
 comment trails the statement, because the `;` prints back up on the content's line
 ([comment_after_detached_semicolon](../comment_after_detached_semicolon/)) — and here they
 would cross.

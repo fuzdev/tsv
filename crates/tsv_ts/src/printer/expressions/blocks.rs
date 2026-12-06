@@ -149,8 +149,9 @@ impl StatementBlankScan {
     ///   disjunct is taken only when the run's last comment GLUES to the item
     ///   ([`Printer::glued_run_blank_anchor`]) and so keeps no line below itself: the "rides
     ///   above instead, the break it sat on is gone" reading
-    ///   `syntax/comments/comment_before_detached_semicolon` pins. A run that ends its own
-    ///   line keeps the blank below, where `push_leading_comment_run` puts it back — reading
+    ///   `syntax/comments/comment_before_detached_semicolon_prettier_divergence` pins. A run
+    ///   that ends its own line keeps the blank below, where `push_leading_comment_run` puts
+    ///   it back — reading
     ///   it here as well printed the author's single blank TWICE. One `literalline` either
     ///   way, so an author blank on both sides still prints once.
     /// - Otherwise the ordinary [`Self::blank_before`], over the blank cursor.
@@ -181,7 +182,8 @@ impl StatementBlankScan {
                 // decided by the run's own last separator. A run whose last comment GLUES to
                 // the next item (`a()⏎/* c */;⏎⏎b()` → `a();⏎⏎/* c */ b();`) leaves no line
                 // below itself to carry the blank, so it rides above instead — the "the break
-                // it sat on is gone" reading `syntax/comments/comment_before_detached_semicolon`
+                // it sat on is gone" reading
+                // `syntax/comments/comment_before_detached_semicolon_prettier_divergence`
                 // pins. A run that ends its own line keeps it below, where
                 // [`Printer::push_leading_comment_run`]'s `push_blank_preserving_hardline`
                 // finds it and puts it back — the authored relative order the
