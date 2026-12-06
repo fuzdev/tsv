@@ -21,14 +21,14 @@ type N = {
 };
 ```
 
-**Prettier**: breaks the `[K in Keys]` brackets and trails the comment after the
-key type instead:
+**Prettier**: breaks the `[K in Keys]` brackets and trails the line comment after the
+key type, ahead of the block it followed, which stays after `:`:
 
 ```
 type M = {
 	[
-		K in Keys /* b */ // c
-	]: A;
+		K in Keys // c
+	]: /* b */ A;
 };
 ```
 

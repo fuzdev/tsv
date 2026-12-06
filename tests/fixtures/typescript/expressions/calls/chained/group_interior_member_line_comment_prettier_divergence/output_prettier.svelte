@@ -19,7 +19,8 @@
 		.baz.qux();
 
 	// the factory / `this` merge is refused when the merged member's gap holds one
-	Object.keys(x) // c6
+	Object // c6
+		.keys(x)
 		.map(f);
 	this.x // c7
 		.y();

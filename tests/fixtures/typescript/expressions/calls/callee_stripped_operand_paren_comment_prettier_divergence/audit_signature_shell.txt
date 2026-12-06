@@ -38,7 +38,8 @@
 	) // d5
 	();
 	k6 = (a +
-		b) // c6 // d6
+		b)  // c6
+	// d6
 	`t`;
 	k7 = (
 		a +
@@ -128,11 +129,11 @@
 			a +
 			b // c21 // d21
 	)().m;
-	k22 = (
-		() =>
-			a +
-			b // c22 // d22
-	)`t`;
+	k22 = (() =>
+		a +
+		b)  // c22
+	// d22
+	`t`;
 	k23 = (
 		() =>
 			a +
@@ -182,8 +183,8 @@
 	) // c5
 	// d5
 	();
-	k6 = (a +
-		b) // c6 // d6
+	k6 = (a + b) // c6
+	// d6
 	`t`;
 	k7 = (
 		a +
@@ -247,8 +248,7 @@
 	().m;
 
 	// a tag with type arguments keeps the comment ahead of them
-	k17 = (a +
-		b)<T> // c17
+	k17 = (a + b)<T> // c17
 	`t`;
 
 	// a function callee's pair keeps its own interior: the comment stays inside the pair, as
@@ -265,9 +265,9 @@
 	k21 = (
 		() => a + b // c21 // d21
 	)().m;
-	k22 = (
-		() => a + b // c22 // d22
-	)`t`;
+	k22 = (() => a + b) // c22
+	// d22
+	`t`;
 	k23 = (
 		() => a + b /* x23 */ // c23
 	)();
@@ -315,8 +315,8 @@
 	) // c5
 	// d5
 	();
-	k6 = (a +
-		b) // c6 // d6
+	k6 = (a + b) // c6
+	// d6
 	`t`;
 	k7 = (
 		a +
@@ -382,8 +382,7 @@
 	().m;
 
 	// a tag with type arguments keeps the comment ahead of them
-	k17 = (a +
-		b)<T> // c17
+	k17 = (a + b)<T> // c17
 	`t`;
 
 	// a function callee's pair keeps its own interior: the comment stays inside the pair, as
@@ -400,9 +399,9 @@
 	k21 = (
 		() => a + b // c21 // d21
 	)().m;
-	k22 = (
-		() => a + b // c22 // d22
-	)`t`;
+	k22 = (() => a + b) // c22
+	// d22
+	`t`;
 	k23 = (
 		() => a + b /* x23 */ // c23
 	)();

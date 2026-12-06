@@ -1,14 +1,13 @@
 # of_line_comment_prettier_divergence
 
-Prettier scatters the line comments authored inside a broken for-of header to
-several different positions: it collapses the header inline, keeps `// before
-const` trailing the `(` (`for (// before const`), trails `// after left` on the
-header's `{` line, and pushes the remaining gap comments (`// after of`,
-`// trailing`) into the body, merged onto one line. (Prettier needs two passes
-to settle the body comments — pinned by `audit_signature.txt`.)
+Prettier keeps `// before const` trailing the `(` (`for (// before const`),
+`// after left` after the binding and `// after of` after the keyword, but does
+not break after `(` or before `)`. It moves `// trailing` past the `{`
+(`items) { // trailing`), and its second pass moves it into the body
+(`audit_signature.txt`).
 
 tsv: preserves each comment where the user placed it (inside the header)
-Prettier: relocates the comments to different positions
+Prettier: relocates the iterable→`)` comment and does not break after `(` or before `)`
 
 ## Reason
 

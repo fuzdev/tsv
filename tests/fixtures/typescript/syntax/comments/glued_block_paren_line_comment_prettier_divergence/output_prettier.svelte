@@ -44,8 +44,10 @@
 		);
 	}
 	function* fn4() {
-		yield /* c6 */ // d6
-		a;
+		yield (
+			/* c6 */ // d6
+			a
+		);
 	}
 	void (
 		/* c7 */ // d7
@@ -104,7 +106,7 @@
 		: b;
 	/* c21 */ // d21
 	a;
-	for (const p /* c22 */ of // d22
+	for (const p of /* c22 */ // d22
 	a);
 	fn(
 		.../* c23 */ // d23
@@ -158,8 +160,10 @@
 			);
 		}
 		function* fn4() {
-			yield /* g6 */ // h6
-			a;
+			yield (
+				/* g6 */ // h6
+				a
+			);
 		}
 		void (
 			/* g7 */ // h7
@@ -210,7 +214,8 @@
 			: b;
 		/* g21 */ // h21
 		a;
-		for (const p /* g22 */ of a); // h22
+		for (const p of /* g22 */ // h22
+		a);
 		fn(
 			.../* g23 */ // h23
 			a

@@ -1462,12 +1462,9 @@ const empty_statement_removal: DivergencePattern = {
 	description: 'Standalone empty statement (;) removed',
 	languages: ['typescript', 'svelte'],
 	conformance_sections: ['TypeScript'],
-	// No fixture, and no pattern claims one. `empty_standalone` was listed here but
-	// pins the BLANK LINES left behind — both formatters drop the `;`, so the
-	// removed-standalone-`;` test below can never fire on it. It stays honestly
-	// uncovered in `divergence:audit` rather than forced into an allowlist; a
-	// blank-line-collapse detector would be the real fix. The pattern itself is
-	// LIVE (3 corpus files via `--audit-patterns`), so it earns its keep regardless.
+	// No fixture: both formatters drop a standalone `;` and keep the blank lines around
+	// it (`typescript/statements/empty_standalone`). The pattern itself is LIVE (it fires on
+	// real corpus files via `--audit-patterns`), so it earns its keep regardless.
 	fixtures: [],
 	detect(ctx) {
 		// Look for hunks where removed lines contain standalone semicolons
@@ -3893,7 +3890,7 @@ const instantiation_parens: DivergencePattern = {
 	description: 'Parens preserved in ternary/binary/unary instantiation expressions',
 	languages: ['typescript', 'svelte'],
 	conformance_sections: ['TypeScript'],
-	fixtures: ['typescript/typescript_specific/assertions/instantiation_parens_prettier_divergence'],
+	fixtures: [],
 	detect(ctx) {
 		if (ctx.language !== 'typescript' && ctx.language !== 'svelte') return null;
 
@@ -4002,42 +3999,6 @@ const single_type_param_comma: DivergencePattern = {
 				hunk_indices,
 				reason:
 					'Single unconstrained arrow type param stays bare `<T>` (tsv emits no JSX); prettier-in-Svelte forces `<T,>`'
-			};
-		}
-		return null;
-	}
-};
-
-const block_comment_computed_member: DivergencePattern = {
-	id: 'block_comment_computed_member',
-	description: 'Block comment preserved inside computed member brackets',
-	languages: ['typescript', 'svelte'],
-	conformance_sections: ['TypeScript: Comments'],
-	fixtures: ['typescript/syntax/comments/block_comment_computed_member_long_prettier_divergence'],
-	detect(ctx) {
-		if (ctx.language !== 'typescript' && ctx.language !== 'svelte') return null;
-
-		// Prettier hoists block comments from inside brackets to before the chain:
-		//   removed: /* @type {T} */ obj.aaa.bbb?.[
-		//   added:   obj.aaa.bbb?.[
-		//            /* @type {T} */ d
-		// Matches both /* */ and /** */ (JSDoc) comments.
-		const block_comment_before_chain = /\/\*.*?\*\/\s+\w+\.\w+/;
-		const block_comment_before_ident = /\/\*.*?\*\/\s+\w+\s*$/;
-
-		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
-			const prettier_hoisted = hunk.removed_lines.some((l) => block_comment_before_chain.test(l));
-			const ours_preserved = hunk.added_lines.some((l) => block_comment_before_ident.test(l));
-			return prettier_hoisted && ours_preserved;
-		});
-
-		if (hunk_indices.length > 0) {
-			return {
-				pattern: 'block_comment_computed_member',
-				confidence: 'certain',
-				hunk_indices,
-				reason:
-					'Block comment preserved inside computed member brackets (Prettier hoists, changing association)'
 			};
 		}
 		return null;
@@ -5183,7 +5144,6 @@ export const PATTERNS: DivergencePattern[] = [
 	// 5. Semantic preservation patterns
 	instantiation_parens,
 	single_type_param_comma,
-	block_comment_computed_member,
 	block_comment_chain,
 	jsdoc_type_cast_parens,
 

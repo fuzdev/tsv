@@ -11,14 +11,15 @@ expression it builds for the class without `abstract`, with `abstract: true`
 [after_export_default_abstract](../after_export_default_abstract_svelte_divergence/).
 
 **Formatter (prettier):** tsv keeps the comment glued to `@dec`, where the parser bound it,
-exactly as for the class without `abstract`; prettier relocates it back past `default`
-(`export default /* c */⏎@dec`) and then adds one blank line below it per pass, saturating at
-two — `output_prettier.svelte` is its first pass and `audit_signature.txt` pins the chain. The
-one-line authoring (`unformatted_ours_inline`, `export default /* c */ @dec abstract class {}`)
-glues the comment to `@dec` too, so tsv prints it as `input`, while prettier's chain from it
-lands on `output_prettier.svelte`. See the class without `abstract`,
+exactly as for the class without `abstract`, in the layout the comment-free class takes;
+prettier keeps it before `@dec` too, but joins the whole export onto one line
+(`export default /* c */ @dec abstract class {}`,
+`output_prettier.svelte`). The one-line authoring (`unformatted_ours_inline`) is that same
+text: it glues the comment to `@dec` too, so tsv prints it as `input`, while prettier holds it
+stable. See the class without `abstract`,
 [default_decorator_lead_comment](../../../modules/exports/default_decorator_lead_comment_prettier_divergence/).
 
 See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
 Corrections and
-[conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).
+[conformance_prettier_ts.md §TypeScript](../../../../../../docs/conformance_prettier_ts.md#typescript)
+("Export-default decorated class, comment leading the first decorator").

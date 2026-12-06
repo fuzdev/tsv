@@ -5,9 +5,13 @@ An empty custom-property value carrying `!important` and a trailing comment
 normalizing the empty value to a single space like
 [empty_value_important](../empty_value_important_prettier_divergence/).
 
-Prettier is **non-convergent** here as on the comment-free form — it adds a space before
-`!important` on every pass — so `prettier_nonconvergent.txt` records the claim and the
-validator live-verifies it (rule F5). The non-custom spelling, where prettier is stable and
-agrees, is [css/tokens/important_empty_value](../../../tokens/important_empty_value/).
+Prettier keeps whatever spacing the source has before `!important`, as on the comment-free
+form, so `prettier_variant_compact.svelte` (`--a:!important /* c */;`) and
+`prettier_variant_spaces.svelte` (`--a:   !important /* c */;`) are stable under prettier,
+and tsv normalizes both to input. The non-custom spelling, where prettier glues `:!important`
+and tsv keeps one space, is
+[css/tokens/important_empty_value](../../../tokens/important_empty_value_prettier_divergence/).
 
-See [conformance_prettier_css.md §CSS: Values](../../../../../../docs/conformance_prettier_css.md#css-values) ("Empty value + `!important`").
+## Reason
+
+◆stable_quirk. See [conformance_prettier_css.md §CSS: Values](../../../../../../docs/conformance_prettier_css.md#css-values) ("Empty custom-property value").

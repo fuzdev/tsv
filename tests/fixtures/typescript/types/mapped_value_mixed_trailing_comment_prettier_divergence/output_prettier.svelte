@@ -1,8 +1,8 @@
 <script lang="ts">
 	type M = {
 		[
-			K in Keys /* b */ // c
-		]: A;
+			K in Keys // c
+		]: /* b */ A;
 	};
 	type N = {
 		[

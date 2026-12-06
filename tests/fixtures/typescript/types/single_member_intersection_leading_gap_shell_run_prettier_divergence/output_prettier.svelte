@@ -10,7 +10,7 @@
 
 	// an object type's value
 	type C = {
-		p /* c2 */: D; // d2
+		p: /* c2 */ D; // d2
 	};
 
 	// a union member

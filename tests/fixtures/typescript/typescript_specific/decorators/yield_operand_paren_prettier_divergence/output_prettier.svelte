@@ -4,10 +4,14 @@
 	function* gen() {
 		yield @dec
 		class {};
-		const a = yield @dec
-		class {} % 2;
-		const b = yield @dec
-		class {} ** 2;
+		const a = yield (
+			@dec
+			class {} % 2
+		);
+		const b = yield (
+			@dec
+			class {} ** 2
+		);
 		const c = yield @dec
 		class {}.x;
 		const d = yield @a
@@ -21,9 +25,11 @@
 		// a pair the operand prints anyway is the class's: an assignment's, a sequence's
 		const e = yield (@dec
 		class {}.x = 1);
-		const g = yield (@dec
-		class {},
-		1);
+		const g = yield (
+			@dec
+			class {},
+			1
+		);
 
 		// `yield*` takes the class bare in both tools: acorn reads the `@` after the `*`
 		yield* @dec

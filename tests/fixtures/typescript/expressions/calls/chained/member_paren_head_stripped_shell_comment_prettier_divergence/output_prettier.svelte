@@ -108,10 +108,12 @@
 		);
 	}
 	function* y() {
-		yield // c44
-		(a +
-			b) // c43
-		[k];
+		yield (
+			// c44
+			(a +
+				b) // c43
+			[k]
+		);
 	}
 	const u =
 		/* c46 */

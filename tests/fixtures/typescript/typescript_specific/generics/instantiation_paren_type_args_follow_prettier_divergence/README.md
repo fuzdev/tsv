@@ -1,9 +1,6 @@
 # instantiation_paren_type_args_follow_prettier_divergence
 
-Prettier strips the paren pair around an instantiation expression that a second type argument list follows; tsv keeps it.
-
-tsv: `new (f<T>)<U>(x)`, `(f<T>)<U>(x)`, `(f<T>)<U>`
-Prettier: `new f<T><U>(x)`, `f<T><U>(x)`, `f<T><U>`
+The paren pair around an instantiation expression that a second type argument list follows is kept by both formatters (`new (f<T>)<U>(x)`, `(f<T>)<U>(x)`, `(f<T>)<U>`). The divergence is the bare argument-less spelling, `f<T><U>`, which tsv repairs to the pair and prettier keeps bare in a template (below).
 
 ## Reason
 
@@ -15,8 +12,8 @@ Prettier: `new f<T><U>(x)`, `f<T><U>(x)`, `f<T><U>`
 
 - In a member chain, `f<T><U>(x).y` is the same comparison with `(x).y` asserted; and in a class heritage, bare `extends f<T><U>` parses under neither tsc nor tsv, which read `extends f<T>` and stop at the second `<`.
 
-Paired, every one is the tree acorn-typescript and tsc build alike: the pair settles the first list at its own `)`, leaving the second to be read on its own terms. A redundant pair (`unformatted_ours_double_paren`, `new ((a.b<T>))<U>()`) collapses to one, and an argument-less paired `new` (`unformatted_ours_no_args`, `new (a.b<T>)<U>`) gets its argument list; prettier strips the pair from both.
+Paired, every one is the tree acorn-typescript and tsc build alike: the pair settles the first list at its own `)`, leaving the second to be read on its own terms. A redundant pair (`unformatted_double_paren`, `new ((a.b<T>))<U>()`) collapses to one, and an argument-less paired `new` (`unformatted_no_args`, `new (a.b<T>)<U>`) gets its argument list, in both formatters.
 
-**The bare spelling tsv repairs.** `f<T><U>` with no argument list is acorn-typescript's instantiation of an instantiation, and a syntax error to tsc (`Expression expected`), so tsv prints it with the pair, `(f<T>)<U>`, the form both read alike. Prettier keeps it bare in a template, where the component's expressions are not read by tsc's parser, so the template's `unformatted_ours_bare_follow` variant bares `{f<T><U>}`: tsv lands on `input.svelte`, prettier on `output_prettier.svelte`. (A bare spelling tsc accepts as a comparison, `f<T><U>(x)`, tsv reads as that comparison, as tsc does, and prints it with the relational-chain pair, `(f < T) > <U>x`: [callee_comparison_over_assertion](../../../expressions/new/callee_comparison_over_assertion_prettier_divergence/).)
+**The bare spelling tsv repairs.** `f<T><U>` with no argument list is acorn-typescript's instantiation of an instantiation, and a syntax error to tsc (`Expression expected`), so tsv prints it with the pair, `(f<T>)<U>`, the form both read alike. Prettier keeps it bare in a template, where the component's expressions are not read by tsc's parser, so the template's `unformatted_ours_bare_follow` variant bares `{f<T><U>}`: tsv lands on `input.svelte`, prettier keeps it as written. (A bare spelling tsc accepts as a comparison, `f<T><U>(x)`, tsv reads as that comparison, as tsc does, and prints it with the relational-chain pair, `(f < T) > <U>x`: [callee_comparison_over_assertion](../../../expressions/new/callee_comparison_over_assertion_prettier_divergence/).)
 
 See [conformance_prettier.md](../../../../../../docs/conformance_prettier.md) §Prettier bug index and [conformance_prettier_ts.md](../../../../../../docs/conformance_prettier_ts.md) §TypeScript (Instantiation expression parens).

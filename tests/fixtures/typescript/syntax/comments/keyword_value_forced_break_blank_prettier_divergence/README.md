@@ -25,8 +25,10 @@ C1();
 ```
 
 The cases cover `new`, `await`, a switch label's `case`, `satisfies`, `keyof`, the `typeof` type
-query, `infer`, the function-type `=>` and `export default` — every keyword→value gap where
-prettier leaves the comment in the gap, so the indent is the whole divergence. The gaps where
+query, `infer`, the function-type `=>` and `export default` — every keyword→value gap
+where prettier leaves the comment in the gap, so the indent is the whole divergence —
+except `satisfies`, where prettier indents the tail too but moves the block onto its own
+line below the keyword (`a satisfies⏎\t/* x⏎y */⏎⏎\tB`). The gaps where
 prettier moves the comment across the keyword are
 [keyword_value_forced_break_blank_relocated](../keyword_value_forced_break_blank_relocated_prettier_divergence/).
 

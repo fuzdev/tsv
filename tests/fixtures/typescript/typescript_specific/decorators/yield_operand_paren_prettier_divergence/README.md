@@ -24,8 +24,10 @@ class alone under a member, a call or an operator, as at the arrow-body leftmost
 and a pair the author wrote around the whole operand moves onto the class.
 
 Where the operand prints a pair of its own ahead of the `@`, that pair is the class's and no
-second is added: an assignment's (`yield (@dec⏎class {}.x = 1)`) and a sequence's
-(`yield (@dec⏎class {},⏎1)`), which prettier prints alike. So is the hanging pair a `//`
+second is added: an assignment's (`yield (@dec⏎class {}.x = 1)`), which prettier prints alike,
+and a sequence's (`yield (@dec⏎class {},⏎1)`), which prettier breaks open one element a line.
+Under an operator prettier keeps a pair too, around the whole binary
+(`yield (⏎@dec⏎class {} % 2⏎)`), where tsv's stays on the class. So is the hanging pair a `//`
 comment after the `(` takes ([yield_operand_paren_line_comment](../yield_operand_paren_line_comment_prettier_divergence/)).
 A comment inside the author's shell around the class alone, behind the class
 (`yield (@dec class {} // c⏎) < 1`), is printed by what follows that shell, so there the class

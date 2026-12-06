@@ -9,19 +9,21 @@ gave it: a comment glued to the previous one keeps that line, an own-line one
 keeps its own, and a blank line between two of them is preserved. A `//` in the
 run therefore always ends its line.
 
-Prettier collapses the header inline and relocates the run out of it, which
-**reorders** the comments (`for (a of /* c2 */ // c1`) and, where the run ends
-in a `//` followed by a multiline block, folds the line comment *into* the block
-(`/* c2 // c1 ⏎ c3 */`) — the line comment stops being a comment of its own. Its
-form here also needs three passes to settle (pinned by `audit_signature.txt`).
+Prettier keeps the run in place and in order, on the author's lines, in the
+binding→keyword, keyword→iterable and `(`→binding gaps. It differs there only in
+the header layout: no break after `(`, the keyword and iterable on one
+continuation line (`for (a // c1⏎/* c2 */⏎  of arr)`), and `)` on the iterable's
+line. The iterable→`)` run it relocates past the `)`
+(`for (f of arr) // c1⏎/* c2 */`), and its second pass then moves `// c1` into the
+body, pinned by `audit_signature.txt`.
 
 The glued run (`b /* c1 */ /* c2 */ // c3`) is the control: both formatters keep
-that line intact, and only its position differs.
+that line intact, and only the header layout differs.
 
 The `(`→binding gap is a **leading** run rather than a trailing one, so it splits
 at the binding: the glued suffix leads it inline (`/* c1 */ /* c2 */ h`) and the
 rest take their own lines, with an author blank between two of them preserved.
-Prettier agrees on both inside its own collapsed header — only the header layout
+Prettier agrees on both inside its own header layout — only the header layout
 differs there.
 
 ## Reason

@@ -52,7 +52,7 @@ input, and none of them is a form tsv can follow — a formatter's output has to
 input meant. Its own next pass reads the re-bound form back as a `new` with a member callee and
 appends the argument list, compounding the change to `new A.b()`, `new F!()`,
 `` new J`t`() ``, and for the type-argument cells reading the `<T>` as two comparisons
-(`new DD() < T > [0]`). On the remaining hosts prettier keeps the
+(`(new DD() < T) > [0]`). On the remaining hosts prettier keeps the
 pair and relocates the directive to trail the `=` instead, a placement **inert** under tsv's own
 classification, so following it would lose the freeze on tsv's second pass; the `for`-init and
 `**` cells keep the directive on its own line and break after the operator instead.

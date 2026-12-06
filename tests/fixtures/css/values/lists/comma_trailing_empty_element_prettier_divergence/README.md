@@ -42,5 +42,5 @@ Prettier keeps the comma in the one place tsv also does — `var()`'s empty fall
 ## Related
 
 - [comma_empty_element](../comma_empty_element/) — a leading or interior empty element, where tsv and prettier agree
-- [var_comma_fallback](../../variables/var_comma_fallback/) — `var()`'s fallback is a comma token, and both formatters keep it
+- [var_comma_fallback](../../variables/var_comma_fallback_prettier_divergence/) — `var()`'s fallback is a comma token, which tsv keeps and prettier deletes
 - [media_query_empty](../../../at_rules/media_query_empty_prettier_divergence/) — the same construct in a `<media-query-list>`

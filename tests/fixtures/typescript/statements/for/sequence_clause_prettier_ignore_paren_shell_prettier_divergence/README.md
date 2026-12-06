@@ -13,11 +13,14 @@ directive on the line the author gave it, and supplies the `[~In]` pair the head
 needs outside the slice (`('aaa'  in  bbb)`, and nothing for an operand with no `in`
 under it). The operands stay on one line, which is where the reparse reads the
 directive: ahead of the whole clause, leading the sequence node.
-**Prettier** drops every operand after the first onto a continuation line
-(`('aaa'  in  bbb),⏎\tg;`) and keeps that break, so the authored form normalizes to
-`input.svelte` for tsv only, and prettier's own stable form is one tsv keeps too
-(`variant_paren_shell` — reading the directive from the clause's leading gap, tsv
-freezes the whole clause there and holds prettier's break verbatim).
+**Prettier** keeps the input as written but, from the authored shell, keeps the shell
+too, broken open around the directive (`for ((⏎// prettier-ignore⏎'aaa'  in  bbb⏎), g; ;)`
+— `divergent_variant_paren_shell`), a stable form tsv rewrites: its leading edges to
+`input.svelte`'s, while the frozen operand's trailing `//` keeps the float past the `;`
+prettier gave it (the third form). Prettier's former break, every operand after the first on
+a continuation line (`variant_paren_shell`), is a form both formatters keep — reading the
+directive from the clause's leading gap, tsv freezes the whole clause there and holds the
+break verbatim.
 
 **Frozen operand's trailing gap.** The freeze does not take the operand out of its
 shell: the slice is the operand's own node span, so the gap between it and the erased

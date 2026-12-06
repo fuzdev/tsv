@@ -18,8 +18,9 @@
 	const f = { prop: 1 } as const; // c6
 
 	// Two stacked line comments each keep their own line.
-	const g = x as // c8 // c7
-	A;
+	const g = x as // c7
+		// c8
+		A;
 
 	// An operand that needs the parens anyway takes no second pair.
 	const h = (a + b) as A; // c9
@@ -29,9 +30,10 @@
 
 	// A multiline block comment breaks the line too, so it keeps the parens — and a
 	// shell that breaks expands rather than gluing its operand to the `(`.
-	const j = x as /* m1
+	const j = x as
+		/* m1
 	m2 */
-	A;
+		A;
 
 	// An object operand at statement position: the shell's `(` already keeps the
 	// statement from starting with `{`, so no second pair is added.
@@ -76,9 +78,10 @@
 	// Nested shells collapse into the one emitted pair, so the split is the OUTERMOST
 	// `)`: `((x // c29⏎) /* c30 */) /* c31 */ as A` settles here, with the comment
 	// between the two closers inside the pair and the one past both outside it.
-	const t = x as /* c30 */ // c29
+	const t = x as // c29
 	/* c31 */
-	A;
+		/* c30 */
+		A;
 
 	// an author blank BELOW the pulled comment survives — the blank is authorship, not
 	// the container's leading gap (the blank ABOVE one stays erased, against the delimiter)

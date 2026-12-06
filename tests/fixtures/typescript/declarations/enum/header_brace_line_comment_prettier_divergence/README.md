@@ -1,11 +1,11 @@
 # header_brace_line_comment_prettier_divergence
 
 A line comment between an `enum` header and its body `{` keeps its own line, and
-the `{` drops below it. Prettier relocates the comment past the `{` — into the
-body, or trailing the collapsed `{}`.
+the `{` drops below it. Prettier relocates the comment past the `{` into the
+body, on its own line, expanding an empty body to hold it.
 
 tsv: `enum E // c1\n{` — the comment stays in the gap the author wrote it in
-Prettier: `enum E { // c1` (then, on its second pass, `enum E {\n\t// c1`)
+Prettier: `enum E {\n\t// c1`
 
 ```
 // tsv                          // prettier
@@ -23,16 +23,15 @@ content corruption, not a position change. So the gap must break after a `//`
 either way; the only question left is where the comment goes, and tsv keeps it
 where the author wrote it (see Comment Position Philosophy).
 
-Prettier's relocation is also information-losing here. From a run it emits
-`enum G // c4 // c3`: the two comments are **reordered** and **merged** onto one
-line, where `// c3` stops being a comment and becomes text inside `// c4`. tsv
-keeps each on its own line, in order, so a reparse still finds two comments. A
-line comment followed by a **block** is reordered the same way
-(`enum H /* c6 */ // c5`).
+Prettier keeps a run in order, each comment on its own line inside the body
+(`enum G {⏎\t// c3⏎\t// c4`, `enum H {⏎\t// c5⏎\t/* c6 */⏎}`), so the divergence is
+position alone.
 
 A single-line **block** comment in the gap carries no such hazard, so it
-collapses onto the header line with `{` hugging it, matching prettier
-(`enum L /* c8 */ {`).
+collapses onto the header line with `{` hugging it, matching prettier when
+it is written there (`enum L /* c8 */ {`). Written on its own line, prettier
+moves it into the body instead —
+[enum_namespace](../../../syntax/comments/declaration_head_body_own_line_block_enum_namespace_prettier_divergence/).
 
 This is the `enum` face of the declaration header→`{` gap, whose model is the
 class/interface header ([heritage_last_item_line_comment](../../class/heritage/heritage_last_item_line_comment_prettier_divergence/));

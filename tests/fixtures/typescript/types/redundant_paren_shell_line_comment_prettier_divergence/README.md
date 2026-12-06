@@ -20,7 +20,7 @@ const a = b as (
 
 **Prettier**: strips the shell, hangs the leading run in the keyword→value gap, and carries
 the trailing one out to the end of the enclosing line — where the comment that already sits
-there is waiting (`const a = b as // c1⏎C; // c2 // c3`).
+there is waiting (`const a = b as⏎\t// c1⏎\tC; // c2 // c3`).
 
 ## Reason: the two comments are authored in DIFFERENT gaps and WELD
 

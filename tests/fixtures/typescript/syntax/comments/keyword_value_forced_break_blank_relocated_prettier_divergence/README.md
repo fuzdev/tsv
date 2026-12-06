@@ -19,12 +19,14 @@ Prettier moves the block comment across the keyword, and the blank goes with the
 (`output_prettier.svelte`):
 
 ```ts
-x1 = a /* x */ as // y
-B;
+x1 = a /* x */ as
+	// y
+	B;
 ```
 
-Prettier's own form is not its fixed point — its second pass floats the line comment further,
-past the statement (`x1 = a /* x */ as B; // y`), which `audit_signature.txt` pins.
+At predicate `is` and conditional `extends` prettier's form is not its fixed point: its
+second pass floats the line comment further (`function f2(a): a /* x */ is B {} // y`),
+which `audit_signature.txt` pins.
 
 The cases cover a class property's `=`, `as`, predicate `is`, a type parameter's `extends` and
 `=`, and a conditional type's `extends`: the relocation gaps of

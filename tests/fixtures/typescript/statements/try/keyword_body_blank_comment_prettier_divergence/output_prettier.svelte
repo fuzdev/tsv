@@ -7,6 +7,7 @@
 	// Try - a blank between two own-line comments is preserved
 	try {
 		// c2
+
 		// c3
 	} catch (e) {}
 
@@ -14,6 +15,7 @@
 	try {
 	} catch {
 		// c4
+
 		// c5
 	}
 
@@ -21,6 +23,7 @@
 	try {
 	} finally {
 		// c6
+
 		// c7
 	}
 

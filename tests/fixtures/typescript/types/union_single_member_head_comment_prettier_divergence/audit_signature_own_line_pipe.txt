@@ -1,0 +1,85 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script lang="ts">
+	// An own-line block after a sole member's authored pipe compacts as the bare
+	// annotation's does, at every seam whose bare rule compacts it
+	let a: /* c */
+	{ a: number };
+	type R = () => /* c */
+	{ a: number };
+	const b = x as
+		/* c */
+		{ a: number };
+	type D = T extends /* c */
+	{ a: number }
+		? 1
+		: 2;
+	type F<
+		T extends /* c */
+		{ a: number }
+	> = T;
+	function g(x: unknown): x is /* c */
+	{ a: number } {}
+	type H = keyof /* c */
+	{ a: number };
+	type J = T extends U
+		? /* c */
+			{ a: number }
+		: 2;
+	type K = {
+		[
+			P in /* c */
+			A
+		]: 1;
+	};
+	interface L {
+		p: /* c */
+		{ a: number };
+	}
+	type N = X[/* c */
+	K];
+	let o: /* c */
+	A;
+
+	// At `=` the bare own-line block keeps its line, and the pipe authoring reaches it
+	type E =
+		/* c */
+		{ a: number };
+</script>
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	// An own-line block after a sole member's authored pipe compacts as the bare
+	// annotation's does, at every seam whose bare rule compacts it
+	let a: /* c */ { a: number };
+	type R = () => /* c */ { a: number };
+	const b = x as
+		/* c */
+		{ a: number };
+	type D = T /* c */ extends { a: number } ? 1 : 2;
+	type F<T /* c */ extends { a: number }> = T;
+	function g(x: unknown): x /* c */ is { a: number } {}
+	type H = keyof /* c */ { a: number };
+	type J = T extends U ? /* c */ { a: number } : 2;
+	type K = {
+		[P /* c */ in A]: 1;
+	};
+	interface L {
+		p: /* c */ { a: number };
+	}
+	type N = X /* c */[K];
+	let o: /* c */ A;
+
+	// At `=` the bare own-line block keeps its line, and the pipe authoring reaches it
+	type E =
+		/* c */
+		{ a: number };
+</script>

@@ -34,10 +34,7 @@ pair's group, it broke with the chain, and the reparse printed a second form.
 At `yield` the claimed run leads the argument, ahead of the pair the binary prints: where it
 keeps a line of its own (`yield ((/* d */⏎⏎a).b ** zz) ** q`) the argument takes the
 restricted production's hanging pair, and where its line breaks only with the chain the
-binary's conditional pair, which prints with that break. These are the cases where the two
-formatters do NOT meet: prettier prints `yield /* d */⏎⏎(a.b ** zz) ** q` from `input`
-(`output_prettier.svelte`, `audit_signature.txt`), and the line break after `yield` is ASI —
-the reparse is a bare `yield` followed by an expression statement.
+binary's conditional pair, which prints with that break. Prettier keeps both as written.
 
 The second `yield` case's 83 `z`s sit past a window that is a known gap: with 68–80 (67–80
 at `yield*`, at this fixture's depth) the comment's line breaks with the chain on the first pass and tsv's second pass

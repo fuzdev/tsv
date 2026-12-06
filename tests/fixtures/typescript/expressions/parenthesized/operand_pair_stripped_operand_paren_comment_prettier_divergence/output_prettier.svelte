@@ -23,8 +23,10 @@
 		/* x5 */ // d5
 	}
 	function* fn2() {
-		k6 = yield a + b; // c6
-		/* x6 */ // d6
+		k6 = yield (
+			a + b // c6
+			/* x6 */ // d6
+		);
 	}
 	export = a + b; // c7
 	/* x7 */ // d7

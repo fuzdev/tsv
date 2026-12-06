@@ -15,22 +15,18 @@ divergence (`output_prettier.svelte`).
 The own-line authoring (`[K in keyof T]⏎/* c */⏎: V;`) collapses to the same
 inline form under tsv in one pass — a single-line block forces nothing, and
 own-line-ness is authoring signal for a leading position, not a trailing one.
-Prettier reaches its in-bracket relocation from that authoring
+Prettier reaches its fixed point from that authoring
 non-idempotently: pass 1 crosses the `:` and hangs the value
-(`[K in keyof T]: /* c */⏎V;`), pass 2 moves the comment inside the brackets —
-one comment per pass, so the own-line run takes 3 passes (two distinct
-intermediates, past what a `prettier_intermediate_*` pin carries; the run is
-therefore left inline in `unformatted_ours_own_line.svelte` and its chain is
-recorded here). The relocated landing is dual-stable — tsv preserves a comment
-*authored* inside the brackets — so the two authorings keep two fixed points,
-and only prettier moves between them.
+(`[K in keyof T]: /* c */⏎V;`), and pass 2 collapses a lone comment there, past the `:`
+(`[K in keyof T]: /* c */ V;`), while it moves a two-comment run inside the brackets — a
+fixed point no single form holds, so the chain is pinned whole. The in-bracket
+form is dual-stable — tsv preserves a comment *authored* inside the brackets.
 
-- `unformatted_ours_own_line.svelte` — the own-line authoring (single case):
-  tsv normalizes it to input; prettier's chain lands on the in-bracket
-  relocation instead.
-- `prettier_intermediate_to_variant_own_line.svelte` — prettier's unstable
-  first pass on that variant.
-- `variant_own_line.svelte` — the in-bracket landing, dual-stable.
+- `unformatted_ours_own_line.svelte` — the own-line authoring: tsv normalizes
+  it to input; prettier's chain lands on the mix above instead.
+- `audit_signature_own_line.txt` — prettier's two-pass chain from that
+  authoring.
+- `variant_own_line.svelte` — the in-bracket form, dual-stable.
 - `unformatted_ours_compact.svelte` — the glued spelling (`]/* c */:V`): tsv
   normalizes it to input; prettier lands in-bracket.
 

@@ -13,9 +13,9 @@
 	// own `(`, or the cast re-parses onto the enclosing paren's expression.
 
 	// clarity parens around a `??` ternary operand
-	const a = cond ? x : /** @type {A} */ (b.c ?? d);
-	const e = cond ? /** @type {A} */ (b.c ?? d) : x;
-	const f = /** @type {A} */ (b.c ?? d) ? x : y;
+	const a = cond ? x : (/** @type {A} */ (b).c ?? d);
+	const e = cond ? (/** @type {A} */ (b).c ?? d) : x;
+	const f = (/** @type {A} */ (b).c ?? d) ? x : y;
 
 	// required parens: `??` mixed with `||`, member base, callee, `new` callee, `**` operand
 	const g = /** @type {A} */ (b.c ?? d) || x;

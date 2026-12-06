@@ -14,7 +14,7 @@ binary chain's operand and a spread's argument — take the same order.
 
 tsv: `-(⏎\ta + b // c⏎\t/* x */ // d⏎)`, the comments in the order written — the form tsv gives the
 bare spelling (`-(a + b // c⏎/* x */ // d⏎)`)
-Prettier: from the input, moves the run past the `;` at `await`, `yield` and `export =`, and
+Prettier: from the input, moves the run past the `;` at `await` and `export =` (at `yield` it matches tsv), and
 past the operator of a binary chain (`(a + b) * // c`, `output_prettier`); from the stripped-pair
 spelling it puts the comments on one line, the block ahead of the `//`s, where the two `//` weld
 into one comment (`a + b /* x */ // c // d`, `audit_signature_shell`); with a block alone after the

@@ -13,9 +13,10 @@
 	d3 */ D;
 
 	// control: a lone multi-line block the author broke after hangs the type the same way
-	const e = x as /* c5
+	const e = x as
+		/* c5
 	d5 */
-	F;
+		F;
 
 	// a `//` TAIL after the multi-line block: prettier welds it into the block's first line
 	const g = x as /* c6 // c7

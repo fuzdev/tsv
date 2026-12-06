@@ -17,11 +17,11 @@ template follows the `>`, and the printed-form grade does not read the follower,
 stands whatever follows it. The bare comparison (`unformatted_ours_type_spelling`'s
 `fn < readonly[A][0] > (x, y)`) normalizes to it.
 
-Prettier formats TypeScript with tsc's parser, so it keeps the call spelling
-(`prettier_variant_type_spelling`, whose wire pin `expected_prettier_variant_type_spelling.json`
-is acorn's comparison) and strips the pair (`output_prettier.svelte`), which at
-`fn < readonly[A][0] > (x, y)` leaves a line tsc reads as the call and acorn-typescript as the
-comparison.
+Prettier keeps the paired form (`input.svelte`) as written, but it formats TypeScript with
+tsc's parser, so it keeps the call spelling too (`prettier_variant_type_spelling`, whose wire
+pin `expected_prettier_variant_type_spelling.json` is acorn's comparison), and from the bare
+comparison it writes that call spelling — at `fn < readonly[A][0] > (x, y)`, a line tsc reads
+as the call and acorn-typescript as the comparison.
 
 A line whose comparison reading then fails is rejected, as acorn-typescript rejects it: a
 tuple or parenthesized body that is no expression (`[a: A]`, `[A?]`, `[...A]`, `[A[]]`,

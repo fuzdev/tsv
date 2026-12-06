@@ -32,9 +32,10 @@ field's comment stays in the class body.
 comment indented under it (`q =⏎\tx +⏎\ty;⏎\t// c`), and its second takes it back — the
 divergence is the pass count, not the destination. The exception is a block written past the `;`
 (`if (t) q = a + (b⏎// c⏎); /* e */`): prettier's fixed point moves it ahead of the run
-(`q = a + b; /* e */⏎// c`), where tsv keeps source order. Prettier's chain from the shells is
+(`q = a + b; /* e */⏎// c`), where tsv keeps source order. From the ASI spelling of the `yield` cell prettier's fixed point keeps the run inside a
+pair around the argument (`yield (⏎a && (b || c)⏎// c⏎)`). Prettier's chain from the shells is
 the `audit_signature_parens` file, and from their ASI spellings the
-`prettier_intermediate_parens_asi` file.
+`audit_signature_parens_asi` file.
 
 The run behind the shell's `)` keeps a line of its own too
 ([statement_end_paren_line_comment_run](../statement_end_paren_line_comment_run_prettier_divergence/));

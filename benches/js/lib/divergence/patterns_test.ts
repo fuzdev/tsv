@@ -2534,35 +2534,6 @@ test('single_type_param_comma: negative - both sides keep <T,> (no divergence)',
 	assertEquals(match, null);
 });
 
-// ─── block_comment_computed_member ────────────────────────────────────────
-
-test('block_comment_computed_member: positive - JSDoc hoisted from brackets', () => {
-	const prettier = '\t/** @type {string} */ obj.aaaa.bbbb.cccc?.[\n\t\td\n\t];';
-	const ours = '\tobj.aaaa.bbbb.cccc?.[\n\t\t/** @type {string} */ d\n\t];';
-	const ctx = make_context(ours, prettier, 'svelte');
-	const match = run_pattern('block_comment_computed_member', ctx);
-	assertNotEquals(match, null);
-	assertEquals(match!.pattern, 'block_comment_computed_member');
-	assertEquals(match!.confidence, 'certain');
-});
-
-test('block_comment_computed_member: negative - JSDoc in normal position', () => {
-	const prettier = '\t/** @type {string} */ const x = 1;';
-	const ours = '\t/** @type {string} */ const x = 1;';
-	const ctx = make_context(ours, prettier, 'svelte');
-	const match = run_pattern('block_comment_computed_member', ctx);
-	assertEquals(match, null);
-});
-
-test('block_comment_computed_member: positive - non-optional computed', () => {
-	// Same pattern with non-optional computed member (still detects)
-	const prettier = '\t/** @type {string} */ obj.aaaa.bbbb.cccc[\n\t\td\n\t];';
-	const ours = '\tobj.aaaa.bbbb.cccc[\n\t\t/** @type {string} */ d\n\t];';
-	const ctx = make_context(ours, prettier, 'svelte');
-	const match = run_pattern('block_comment_computed_member', ctx);
-	assertNotEquals(match, null);
-});
-
 // ─── block_comment_chain ──────────────────────────────────────────────────
 
 test('block_comment_chain: positive - comment spacing before dot differs', () => {
@@ -2599,18 +2570,6 @@ test('block_comment_chain: negative - CSS (not applicable)', () => {
 	const ctx = make_context(ours, prettier, 'css');
 	const match = run_pattern('block_comment_chain', ctx);
 	assertEquals(match, null);
-});
-
-// ─── block_comment_computed_member (additional) ──────────────────────────
-
-test('block_comment_computed_member: positive - regular block comment (not JSDoc)', () => {
-	// Same hoisting behavior with /* */ instead of /** */
-	const prettier = '\t/* cast */ obj.aaaa.bbbb.cccc?.[\n\t\td\n\t];';
-	const ours = '\tobj.aaaa.bbbb.cccc?.[\n\t\t/* cast */ d\n\t];';
-	const ctx = make_context(ours, prettier, 'typescript');
-	const match = run_pattern('block_comment_computed_member', ctx);
-	assertNotEquals(match, null);
-	assertEquals(match!.pattern, 'block_comment_computed_member');
 });
 
 // ─── fill_after_inline (additional) ───────────────────────────────────────

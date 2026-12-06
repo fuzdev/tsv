@@ -29,15 +29,17 @@ y */
 	}
 
 	// Enum body brace.
-	enum D /* x
-y */ {
+	enum D {
+		/* x
+y */
 		A,
 		B
 	}
 
 	// Namespace body brace.
-	namespace E /* x
-y */ {
+	namespace E {
+		/* x
+y */
 		export const x = 1;
 	}
 </script>

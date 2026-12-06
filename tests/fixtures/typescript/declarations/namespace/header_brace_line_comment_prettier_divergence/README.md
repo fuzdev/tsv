@@ -2,12 +2,12 @@
 
 A line comment between a `namespace`/`module`/`declare global` header and its
 body `{` keeps its own line, and the `{` drops below it. Prettier relocates the
-comment past the `{` — into the body, or trailing the collapsed `{}`. The header's
+comment past the `{` into the body, on its own line, expanding an empty body to hold it. The header's
 name shape doesn't change the gap: a bare identifier, a dotted one, the `global`
 keyword and a string-literal external-module name all take the same rule.
 
 tsv: `namespace N1 // c1\n{` — the comment stays in the gap the author wrote it in
-Prettier: `namespace N1 { // c1` (then, on its second pass, `namespace N1 {\n\t// c1`)
+Prettier: `namespace N1 {\n\t// c1`
 
 ```
 // tsv                          // prettier
@@ -25,15 +25,14 @@ reparse — content corruption, not a position change. So the gap must break aft
 a `//` either way; the only question left is where the comment goes, and tsv
 keeps it where the author wrote it (see Comment Position Philosophy).
 
-Prettier's relocation is also information-losing here. From a run it emits
-`namespace N3 // c4 // c3`: the two comments are **reordered** and **merged**
-onto one line, where `// c3` stops being a comment and becomes text inside
-`// c4`. tsv keeps each on its own line, in order, so a reparse still finds two
-comments.
+Prettier keeps a run in order, each comment on its own line inside the body
+(`namespace N3 {⏎\t// c3⏎\t// c4`), so the divergence is position alone.
 
 A single-line **block** comment in the gap carries no such hazard, so it
-collapses onto the header line with `{` hugging it, matching prettier
-(`namespace N5 /* c8 */ {`).
+collapses onto the header line with `{` hugging it, matching prettier when
+it is written there (`namespace N5 /* c8 */ {`). Written on its own line, prettier
+moves it into the body instead —
+[enum_namespace](../../../syntax/comments/declaration_head_body_own_line_block_enum_namespace_prettier_divergence/).
 
 The rule is the same for every spelling of this header: the `module` keyword,
 `declare global` (where `global` is both keyword and name, so the gap follows

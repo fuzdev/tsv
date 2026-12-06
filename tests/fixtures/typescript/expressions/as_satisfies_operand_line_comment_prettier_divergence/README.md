@@ -41,18 +41,16 @@ and idempotency and round-trip were both blind to it.
 An operand that needs the parens anyway (`(a + b // c9⏎) as A`) takes no second
 pair — the required paren is the one that holds the comment.
 
-Two stacked line comments (c7/c8) show why the position is preserved rather than
-floated: prettier merges them onto one line **and reorders them**
-(`x as // c8 // c7⏎A;` on the first pass, `x as A; // c8 // c7` on the second —
-`audit_signature.txt` pins the chain), so `// c7` becomes text of `// c8`. tsv
-keeps both distinct, per
+Two stacked line comments (c7/c8): prettier moves them across the keyword, in order,
+each on its own line, and hangs the type (`x as // c7⏎\t// c8⏎\tA;`); tsv keeps both
+where they were written, per
 [§Comment Position Philosophy](../../../../../docs/conformance_prettier.md#comment-position-philosophy)
 principle 5.
 
 A **multiline block** carries a line terminator of its own, so it keeps the shell
 for the same reason a `//` does — stripping it puts a real line break in the gap
-and the output does not re-parse at all (prettier still does this; §Prettier bug
-index). The retained shell **expands**, giving the operand its own indented line
+and the output does not re-parse at all (prettier still does this at a postfix
+`++`/`--`, and at `as` moves the block past the keyword; §Prettier bug index). The retained shell **expands**, giving the operand its own indented line
 rather than gluing it to the `(`, so the two authorings of one comment reach a
 single form instead of disagreeing at the same gap — the rule a breaking paren
 already follows elsewhere.

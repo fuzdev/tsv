@@ -30,8 +30,9 @@
 	// an own-line comment after the pair already takes a line of its own, and the non-null
 	// operand keeps the two comments apart
 	k6 = (a +
-		b) as // d6 // c6
-	T;
+		b) as // c6
+		// d6
+		T;
 	k7 = (a +
 		b)!; // c7 // d7
 
@@ -90,7 +91,9 @@
 
 	// an own-line comment after the pair already takes a line of its own, and the non-null
 	// operand keeps the two comments apart
-	k6 = (a + b) as T; // d6 // c6
+	k6 = (a + b) as // c6
+		// d6
+		T;
 	k7 = (a + b)!; // c7 // d7
 
 	// with nothing written after the pair, the comment trails the statement

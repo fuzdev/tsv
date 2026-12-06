@@ -6,7 +6,7 @@ layout, tsv keeps the `for`-to-`(` region intact: a pre-paren block comment
 from the AST.
 
 tsv: preserves the pre-paren comment in place; `for await` from the AST
-Prettier: moves the pre-paren comment inside `(` and the line comment after `)`
+Prettier: moves the pre-paren comment inside `(` (`for (/* a */ x // b⏎  of arr)`); the line comment stays after the binding
 
 ## Reason
 

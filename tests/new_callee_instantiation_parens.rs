@@ -3,7 +3,7 @@
 //! and calls the result with `<T>`, where `new (f()<T>)()` constructs the instantiated
 //! result of `f()`.
 //!
-//! The fixture `typescript/expressions/new/call_callee_instantiation_parens_prettier_divergence`
+//! The fixture `typescript/expressions/new/call_callee_instantiation_parens`
 //! pins these spellings in a template expression, where Svelte's parse matches tsv's tree.
 //! In a `<script>` body acorn-typescript hoists the list off the parenthesized callee onto
 //! the `new` (`new (f())<T>()`'s tree), which tsv's wire does not reproduce, so the script

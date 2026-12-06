@@ -4,10 +4,10 @@
 	// drops to a continuation line indented one level. An object pattern's
 	// braces expand under the forced break, an array pattern's brackets do not.
 	const {
-		a // c1
-	}: T = x;
+		a
+	} // c1
+	: T = x;
 
-	const [
-		b // c2
-	]: U = y;
+	const [b] // c2
+	: U = y;
 </script>

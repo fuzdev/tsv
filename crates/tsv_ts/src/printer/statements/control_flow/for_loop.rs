@@ -521,9 +521,8 @@ impl<'a> Printer<'a> {
 
         // Rule: an own-line directive in a clause's leading gap freezes that WHOLE clause
         // ([`Printer::value_head_frozen_span`]). The slice is the clause's node span, so
-        // the header's `;` stays parent-owned — prettier's slice swallows it and emits a
-        // header that no longer parses
-        // (`init_declaration_prettier_ignore_head_prettier_divergence`).
+        // the header's `;` stays parent-owned — a slice that swallowed it would emit a header
+        // that no longer parses (`init_declaration_prettier_ignore_head`).
         // Each clause is absent-able independently of its gap, so the clause span is the
         // `Option` and the gap is a plain offset.
         let clause_frozen = |gap: u32, start: Option<u32>, end: Option<u32>| {

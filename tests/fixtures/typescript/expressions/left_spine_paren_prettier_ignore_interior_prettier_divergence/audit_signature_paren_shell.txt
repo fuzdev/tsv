@@ -29,10 +29,10 @@
 	i`t`;
 
 	// a sequence's first operand, the rest of the list normalizing around it
-	const j =
-		(// prettier-ignore
-		{x:   4},
-		{ y: 5 });
+	const j = ((
+		// prettier-ignore
+		{x:   4}
+	), {y:   5});
 
 	// a base the chain REQUIRES parens around keeps them, outside the frozen slice
 	const k = // prettier-ignore
@@ -88,7 +88,10 @@
 		i`t`;
 
 	// a sequence's first operand, the rest of the list normalizing around it
-	const j = ({ x: 4 }, { y: 5 }); // prettier-ignore
+	const j = ((
+		// prettier-ignore
+		{x:   4}
+	), {y:   5});
 
 	// a base the chain REQUIRES parens around keeps them, outside the frozen slice
 	const k = // prettier-ignore

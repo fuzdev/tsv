@@ -1,0 +1,41 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(output_prettier.<ext>).
+# This file exists when prettier is non-idempotent on output_prettier.* — it pins
+# the full chain so the audit recognizes the case and the validator catches drift.
+# See docs/fixture_overview.md (rule F4) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	// an own-line directive in the `for (`→left gap freezes the whole left clause
+	for (// prettier-ignore
+	const  xxx of yyy) {
+		fn();
+	}
+
+	// for-in shares the head, so it shares the freeze
+	for (// prettier-ignore
+	const  kkk in obj) {
+		fn();
+	}
+
+	// a left that is a destructuring pattern freezes whole
+	for (// prettier-ignore
+	[ aaa , bbb ] of yyy) {
+		fn();
+	}
+
+	// an own-line block comment behaves identically — placement keys the freeze, and holds
+	// the header open so the directive keeps the line that makes it honored
+	for (/* prettier-ignore */
+	const  zzz of yyy) {
+		fn();
+	}
+
+	// the same placement rule in the keyword→binding gap, where the header breaks for
+	// either spelling and the binding normalizes
+	for (const /* prettier-ignore */ [aaa, bbb] of yyy) {
+		fn();
+	}
+</script>

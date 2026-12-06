@@ -55,8 +55,8 @@ An **escaped** comma is content, not a separator, so it closes nothing and
 nothing is appended after it — pinned by
 [escaped_whitespace](../../escaped_whitespace_prettier_divergence/) (`gap: a, b\,`,
 which prettier corrupts) and by
-[var_comma_fallback](../../variables/var_comma_fallback/) (`var(--b, x\,)`, where
-the two agree).
+[var_comma_fallback](../../variables/var_comma_fallback_prettier_divergence/) (`var(--b, x\,)`,
+which prettier corrupts the same way).
 
 ## Reason
 
@@ -71,5 +71,5 @@ preservation. See
 
 - [comma_trailing_empty_element](../comma_trailing_empty_element_prettier_divergence/) — one comma further, where the last element is empty and the list cannot be spelled without it
 - [comma_empty_element](../comma_empty_element/) — a leading or interior empty element, where tsv and prettier agree
-- [var_comma_fallback](../../variables/var_comma_fallback/) — `var()`'s fallback comma, which prettier keeps too
+- [var_comma_fallback](../../variables/var_comma_fallback_prettier_divergence/) — `var()`'s fallback comma, which tsv keeps and prettier deletes
 - [media_query_closing_comma](../../../at_rules/media_query_closing_comma_prettier_divergence/) — the one construct whose closing comma tsv deletes

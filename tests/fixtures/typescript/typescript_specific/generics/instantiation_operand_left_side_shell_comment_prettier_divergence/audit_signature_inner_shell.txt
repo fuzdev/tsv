@@ -40,16 +40,22 @@
 	function h() {
 		// a restricted production holds the run inside its hanging pair, for a block the author
 		// broke after and a `//` alike
-		return /* c9 */
-		a<T>;
+		return (
+			/* c9 */
+			a<T>
+		);
 	}
 	function i() {
-		return // c10
-		a<T>;
+		return (
+			// c10
+			a<T>
+		);
 	}
 	function* j() {
-		yield /* c11 */
-		a<T>;
+		yield (
+			/* c11 */
+			a<T>
+		);
 	}
 	function k() {
 		throw (
@@ -90,16 +96,22 @@
 	function h() {
 		// a restricted production holds the run inside its hanging pair, for a block the author
 		// broke after and a `//` alike
-		return; /* c9 */
-		a<T>;
+		return (
+			/* c9 */
+			a<T>
+		);
 	}
 	function i() {
-		return; // c10
-		a<T>;
+		return (
+			// c10
+			a<T>
+		);
 	}
 	function* j() {
-		yield; /* c11 */
-		a<T>;
+		yield (
+			/* c11 */
+			a<T>
+		);
 	}
 	function k() {
 		throw (

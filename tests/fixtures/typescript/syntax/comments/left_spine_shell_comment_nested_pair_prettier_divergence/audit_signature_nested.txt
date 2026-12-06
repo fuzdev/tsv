@@ -46,14 +46,18 @@
 	// at `yield`, the claimed run takes the hanging pair where it keeps a line of its own, and
 	// the binary's conditional pair where its line breaks only with the chain
 	function* g() {
-		yield (/* d */
+		yield (
+			(/* d */
 
-		a.b **
-			zz) **
-			q;
-		yield (/* d */ a.b **
-			zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
-			q;
+			a.b **
+				zz) **
+			q
+		);
+		yield (
+			(/* d */ a.b **
+				zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
+			q
+		);
 	}
 </script>
 
@@ -94,13 +98,17 @@
 	// at `yield`, the claimed run takes the hanging pair where it keeps a line of its own, and
 	// the binary's conditional pair where its line breaks only with the chain
 	function* g() {
-		yield /* d */
+		yield (
+			/* d */
 
-		(a.b ** zz) **
-			q;
-		yield /* d */ (a.b **
-			zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
-			q;
+			(a.b ** zz) **
+			q
+		);
+		yield (
+			/* d */ (a.b **
+				zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
+			q
+		);
 	}
 </script>
 
@@ -141,11 +149,15 @@
 	// at `yield`, the claimed run takes the hanging pair where it keeps a line of its own, and
 	// the binary's conditional pair where its line breaks only with the chain
 	function* g() {
-		yield; /* d */
+		yield (
+			/* d */
 
-		(a.b ** zz) ** q;
-		yield /* d */ (a.b **
-			zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
-			q;
+			(a.b ** zz) ** q
+		);
+		yield (
+			/* d */ (a.b **
+				zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz) **
+			q
+		);
 	}
 </script>

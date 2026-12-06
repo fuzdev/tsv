@@ -24,8 +24,9 @@ here is the whole annotation. Where a second comment already sits in the gap pre
 also **merges the two onto one line** (`b: // prettier-ignore // c`), which makes the
 second `//` ordinary text — a content loss tsv's own-line placement avoids. Prettier's
 form is not self-stable either: its second pass floats the directive past the `;`
-(`a: { x: 1 }; // prettier-ignore`) and loses the freeze, and moves the block spelling
-in front of the `?` (non-idempotent, pinned via `audit_signature.txt`).
+(`a: { x: 1 }; // prettier-ignore`) and loses the freeze, while the block spelling keeps
+its place and its freeze, the type only joining the directive's line
+(`d?: /* prettier-ignore */ {z:   3}`) — non-idempotent, pinned via `audit_signature.txt`.
 
 `unformatted_ours_spaces.svelte` perturbs whitespace outside the frozen slices; tsv
 normalizes it to input (prettier does not — it relocates the directive).

@@ -15,7 +15,7 @@ let a: // c1
 ```
 
 **Prettier**: the same placement, the continuation left **flush** at the construct's own
-indent (`let a: // c1⏎A[];`) — the indent-only difference this rule diverges on everywhere.
+indent (`let a: // c1⏎A[];`) — the indent-only difference this rule diverges on everywhere but an own-line `as` (c10, c17), where prettier hangs too.
 
 ## Reason: the indent is the enclosing gap's, uniformly
 

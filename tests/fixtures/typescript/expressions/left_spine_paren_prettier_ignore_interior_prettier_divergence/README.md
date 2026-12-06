@@ -44,9 +44,10 @@ tsv's own output — is
 ## Why tsv differs
 
 Prettier relocates the directive out of the parens to trail the `=`, and never comes back:
-its own second pass reformats the operand the directive froze, so the freeze is lost on every
-root host (the sequence cell goes further and demotes the directive to a statement-trailing
-comment). `audit_signature_paren_shell.txt` pins that chain, which never reaches
+its own second pass reformats the operand the directive froze, so the freeze is lost on
+every root host but the sequence, where prettier keeps the directive in the parens and
+freezes the whole parenthesized sequence verbatim (`{y:   5}` included), a scope wider
+than tsv's one operand. `audit_signature_paren_shell.txt` pins that chain, which never reaches
 `input.svelte`. At the nested host prettier pulls the directive onto the operator's line in
 both spellings and holds it there — a placement it honors and tsv's floor calls inert
 (`output_prettier.svelte`, its second pass pinned by `audit_signature.txt`). A head-trailing placement is **inert** under tsv's classification, so the

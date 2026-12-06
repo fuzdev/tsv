@@ -30,10 +30,9 @@ already takes for the same interior (`/** @type {T} */ (⏎// d⏎x⏎)`). Under
 operator's own comment-holding pair wraps it, as it wraps a cast
 (`void (⏎/* c7 */ (⏎// d7⏎a⏎)⏎)`). Prettier strips the pair at every position and places the
 block where its own attachment puts it: behind the keyword with the `//` on the same line,
-ahead of the `=` / `:` / `?` / `+`, inside the parens a `return` / `void` re-emits, on one
+ahead of the `=` / `:` / `?` / `+`, inside the parens a `return` / `yield` / `void` re-emits, on one
 line with the `//` at an arrow body, a call argument, an array element, a template
-interpolation, a spread and a statement-level expression, or — at `yield` — after a `yield;` it
-inserts on its second pass, which drops the argument.
+interpolation, a spread and a statement-level expression.
 
 The block may be the tail of a glued run (`/* a31 */ /* c31 */ (`) or span lines (`c32`); it
 is the one glued to the `(` that binds. The run inside the pair keeps its authoring: a blank

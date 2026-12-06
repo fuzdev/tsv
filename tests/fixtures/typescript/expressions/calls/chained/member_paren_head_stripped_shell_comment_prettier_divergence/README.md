@@ -29,9 +29,11 @@ v = (a + (b // c1
   `c38`) staying where it was.
 - **prettier**: its first pass keeps the comment inside the pair and opens it
   (`(⏎\ta +⏎\tb // c1⏎) /* c2 */`); its next pass carries it past the `)` to tsv's
-  placement (`audit_signature_authored.txt`), and from there its usual relocations of the
+  placement (`audit_signature_authored.txt`), except at a `yield`'s operand, where it
+  wraps the argument in a pair of its own that holds the comment
+  (`(yield (⏎\ta + b // c32⏎)) /* c33 */`), and from there its usual relocations of the
   parenthesized head apply: an own-line comment after the `)` is hoisted above the statement,
-  after the `=`, or inside `return (` / `if (`, and the head's parens expand
+  after the `=`, or inside `return (` / `yield (` / `if (`, and the head's parens expand
   (`output_prettier.svelte`, `audit_signature.txt`).
 
 What the fixture pins is one placement for both authorings. Left to the binary, the

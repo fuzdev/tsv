@@ -16,8 +16,8 @@ These two constructs are the outliers of prettier's own answer: for a function
 *declaration* and a class method — the same signature shape, the same emitter on tsv's side
 — prettier relocates the comment out before the parameter list instead
 ([relocated](../declaration_head_body_own_line_block_relocated_prettier_divergence/)), and
-for an `enum` / `namespace` it collapses the break on a second pass
-([two_pass](../declaration_head_body_own_line_block_two_pass_prettier_divergence/)). tsv
+for an `enum` / `namespace` it moves the comment into the body
+([enum_namespace](../declaration_head_body_own_line_block_enum_namespace_prettier_divergence/)). tsv
 gives all of them one answer.
 
 A **multiline** block the author broke after is outside this rule and keeps its break —

@@ -15,14 +15,16 @@ point the pipe-less authoring reaches.
 
 - `unformatted_ours_own_line_pipe.svelte` — the pipe authoring at every seam; tsv
   normalizes it to `input.svelte`.
-- `prettier_intermediate_to_variant_own_line_pipe.svelte` — prettier's unstable first pass:
-  the pipe dropped, the comment pulled onto the operator's line with the author's break
-  kept (`let a: /* c */⏎{ a: number }`).
-- `variant_own_line_pipe.svelte` — where that lands, dual-stable: the `:`, `=>`, `keyof`,
-  branch and `=` cells reach input's form, while the relocation gaps settle on prettier's
-  cataloged before-keyword forms (`x /* c */ as {…}`, `T /* c */ extends`,
-  `x /* c */ is`, `P /* c */ in A`, `p /* c */:`, `X /* c */[K]`), which tsv keeps as
-  authored.
+- `audit_signature_own_line_pipe.txt` — prettier's two-pass chain from that authoring. Its
+  first pass drops the pipe and pulls the comment onto the operator's line with the
+  author's break kept (`let a: /* c */⏎{ a: number }`); its fixed point reaches input's
+  form at the `:`, `=>`, `keyof`, branch and `=` cells and at a property signature's `:`,
+  keeps the `as` cell's own-line run as written (`x as⏎/* c */⏎{ a: number }`), and
+  settles the other relocation gaps on prettier's cataloged before-keyword forms
+  (`T /* c */ extends`, `x /* c */ is`, `P /* c */ in A`, `X /* c */[K]`) — a mix no single
+  form holds, so the chain is pinned whole.
+- `variant_own_line_pipe.svelte` — the before-keyword forms at every relocation gap
+  (`x /* c */ as {…}`, `p /* c */:` included), dual-stable: tsv keeps them as authored.
 
 ## Reason
 

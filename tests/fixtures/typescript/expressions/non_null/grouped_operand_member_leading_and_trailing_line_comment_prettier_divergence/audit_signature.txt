@@ -1,0 +1,23 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(output_prettier.<ext>).
+# This file exists when prettier is non-idempotent on output_prettier.* — it pins
+# the full chain so the audit recognizes the case and the validator catches drift.
+# See docs/fixture_overview.md (rule F4) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	// A `//` in both gaps of a retained `)!` shell: one shell, the leading comment on
+	// the `(` line, the trailing one beside the operand, and an operand that breaks
+	// inside it keeps its own continuation.
+	x.m()
+		.m()
+		.c // c1
+		(() => d)! // t1
+		.f();
+	// c2
+	(a + // m
+		b)! // t2
+		.f();
+</script>

@@ -23,8 +23,10 @@
 		);
 	}
 	function* fn3() {
-		yield /* c */
-		a.b + 1;
+		yield (
+			/* c */
+			a.b + 1
+		);
 	}
 
 	// a multi-line block glues the same way
@@ -129,8 +131,10 @@
 		);
 	}
 	function* fn3() {
-		yield; /* c */
-		a.b + 1;
+		yield (
+			/* c */
+			a.b + 1
+		);
 	}
 
 	// a multi-line block glues the same way

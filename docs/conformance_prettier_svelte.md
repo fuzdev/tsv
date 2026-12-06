@@ -286,7 +286,8 @@ parser refuses the body it does not swallow the error but throws — its JavaScr
 fixture carries a `prettier_rejects.txt` instead —
 [nested_script_style_comment_opener](../tests/fixtures/svelte/elements/nested_script_style_comment_opener_prettier_divergence/)
 (a body opening on a `<!--` that never closes: raw text to Svelte's parser, so the document
-parses and both bodies stay as written).
+parses and both bodies stay as written; prettier's JavaScript parser reads the `<script>` one
+as an HTML-like comment, and postcss throws on the `<style>` one).
 
 ## Svelte: Inline content block-style
 

@@ -39,9 +39,8 @@ own. The two passes disagreed: an F1 violation, not a divergence, at all six.
 Prettier drops the run onto its own line below the delimiter where tsv keeps it on the line
 the author glued it to — the placement
 [conformance_prettier_ts_comments.md §Comment relocation](../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation)
-catalogs for the type-argument `<`, the tuple `[` and the union member gap. At `C` it goes
-further and relocates `/* c2 */` **before the `:`** and `// d2` past the `;`
-(`p /* c2 */: D; // d2`), re-binding both comments; tsv keeps each where it was written.
+catalogs for the type-argument `<`, the tuple `[` and the union member gap. At `C` it
+goes further and moves `// d2` past the `;` (`p: /* c2 */ D; // d2`); tsv keeps each where it was written.
 
 ## Files
 

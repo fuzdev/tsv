@@ -19,7 +19,7 @@
 	};
 
 	interface C {
-		d /* prettier-ignore */?: { z: 3 };
+		d?: /* prettier-ignore */ {z:   3};
 	}
 
 	// before the `?` marker: the freeze starts at the marker, the text the directive

@@ -8,9 +8,9 @@ parses.
 Neither body is something tsv formats (`<!--a` is not JavaScript, `<!-- b` is not a style
 sheet), so each is kept exactly as written and the element stays on one line.
 
-Prettier throws on each body — `Unexpected token` from its JavaScript parser on the first, a
-`CssSyntaxError` from postcss on the second — so no format oracle exists.
-`prettier_rejects.txt` pins the first, which is the one prettier reaches.
+Prettier reads the first body as JavaScript (an HTML-like `<!--` comment) and breaks the
+element open around it, and throws on the second — a `CssSyntaxError` from postcss — so no
+format oracle exists for the document. `prettier_rejects.txt` pins that error.
 
 ## Reason
 

@@ -974,8 +974,8 @@ impl<'a> Printer<'a> {
     ///
     /// `Some` is the span to freeze: the value's own node span, so the delimiter that
     /// CLOSES it (the header's `;`, the grouping `)`, the closing `}`) stays parent-owned —
-    /// prettier's `for`-init slice swallows the `;` and emits a header that no longer
-    /// parses (`init_declaration_prettier_ignore_head_prettier_divergence`).
+    /// a slice that swallowed the `;` would emit a header that no longer parses
+    /// (`init_declaration_prettier_ignore_head`).
     ///
     /// Span-shaped rather than node-shaped because a `for` init is a `VariableDeclaration`
     /// as often as an `Expression`, and **not** composite-transparent: a value's own

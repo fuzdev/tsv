@@ -15,18 +15,19 @@ and the interface arm
 [modifier_after_comment](../../../types/type_members/modifier_after_comment_prettier_divergence/)),
 while keeping the class property inline (a match pinned in
 [property_modifier_type_comment](../../../statements/class/property_modifier_type_comment/)).
-From the **own-line** authoring it reaches the same before-`?` relocation in
-every context — including the class property it leaves alone when the comment
-is authored inline — via an unstable first pass that crosses the `:` for
-signatures (`a?: /* c1 */⏎number;`) and keeps the break for the class property.
+From the **own-line** authoring it takes two passes, via a first pass that
+crosses the `:` for signatures (`a?: /* c1 */⏎number;`) and keeps the break for
+the class property, and settles on a mix: the signature comments stay past the
+`:` (`a?: /* c1 */ number;`), the class property's moves before the `?`
+(`c /* c3 */?: number = 1;`).
 
 - `unformatted_ours_own_line.svelte` — the own-line authoring: tsv normalizes it
-  to input; prettier's first pass lands on the intermediate instead.
-- `prettier_intermediate_to_variant_own_line.svelte` — prettier's unstable first
-  pass.
-- `variant_own_line.svelte` — prettier's landing: all three comments relocated
-  before `?`, dual-stable (a comment *authored* before the marker is a match in
-  both formatters — [optional_marker_before_comment](../../../types/type_literal/optional_marker_before_comment/)).
+  to input; prettier's chain lands on the mix instead.
+- `audit_signature_own_line.txt` — prettier's two-pass chain from that authoring,
+  pinned whole since no single form holds its fixed point.
+- `variant_own_line.svelte` — all three comments relocated before `?`,
+  dual-stable (a comment *authored* before the marker is a match in
+both formatters — [optional_marker_before_comment](../../../types/type_literal/optional_marker_before_comment/)).
 
 The same-gap **line** comment (which forces the break → continuation indent) is
 [optional_marker_line_comment](../optional_marker_line_comment_prettier_divergence/);

@@ -1,0 +1,683 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 654,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Own-line comments with no blank between them in the `}`→`else` gap keep their",
+			"start": 20,
+			"end": 100
+		},
+		{
+			"type": "Line",
+			"value": " lines and stay together",
+			"start": 102,
+			"end": 128
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 150,
+			"end": 155
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 157,
+			"end": 162
+		},
+		{
+			"type": "Line",
+			"value": " Block comments",
+			"start": 183,
+			"end": 200
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 222,
+			"end": 230
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 232,
+			"end": 240
+		},
+		{
+			"type": "Line",
+			"value": " A longer run",
+			"start": 261,
+			"end": 276
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 298,
+			"end": 303
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 305,
+			"end": 310
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 312,
+			"end": 317
+		},
+		{
+			"type": "Line",
+			"value": " else-if is the same gap",
+			"start": 338,
+			"end": 364
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 386,
+			"end": 391
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 393,
+			"end": 398
+		},
+		{
+			"type": "Line",
+			"value": " A non-block consequent reaches this gap through its own terminator",
+			"start": 426,
+			"end": 495
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 510,
+			"end": 516
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 518,
+			"end": 524
+		},
+		{
+			"type": "Line",
+			"value": " A block run in that terminator gap",
+			"start": 538,
+			"end": 575
+		},
+		{
+			"type": "Block",
+			"value": " c12 ",
+			"start": 590,
+			"end": 599
+		},
+		{
+			"type": "Block",
+			"value": " c13 ",
+			"start": 601,
+			"end": 610
+		},
+		{
+			"type": "Block",
+			"value": " c14 ",
+			"start": 612,
+			"end": 621
+		},
+		{
+			"type": "Block",
+			"value": " c15 ",
+			"start": 623,
+			"end": 632
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 653,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 644,
+			"body": [
+				{
+					"type": "IfStatement",
+					"start": 130,
+					"end": 180,
+					"test": {
+						"type": "Identifier",
+						"start": 134,
+						"end": 135,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 137,
+						"end": 148,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 141,
+								"end": 145,
+								"expression": {
+									"type": "CallExpression",
+									"start": 141,
+									"end": 144,
+									"callee": {
+										"type": "Identifier",
+										"start": 141,
+										"end": 142,
+										"name": "f"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "BlockStatement",
+						"start": 169,
+						"end": 180,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 173,
+								"end": 177,
+								"expression": {
+									"type": "CallExpression",
+									"start": 173,
+									"end": 176,
+									"callee": {
+										"type": "Identifier",
+										"start": 173,
+										"end": 174,
+										"name": "g"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						],
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c1",
+								"start": 150,
+								"end": 155
+							},
+							{
+								"type": "Line",
+								"value": " c2",
+								"start": 157,
+								"end": 162
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Own-line comments with no blank between them in the `}`→`else` gap keep their",
+							"start": 20,
+							"end": 100
+						},
+						{
+							"type": "Line",
+							"value": " lines and stay together",
+							"start": 102,
+							"end": 128
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 202,
+					"end": 258,
+					"test": {
+						"type": "Identifier",
+						"start": 206,
+						"end": 207,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 209,
+						"end": 220,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 213,
+								"end": 217,
+								"expression": {
+									"type": "CallExpression",
+									"start": 213,
+									"end": 216,
+									"callee": {
+										"type": "Identifier",
+										"start": 213,
+										"end": 214,
+										"name": "f"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "BlockStatement",
+						"start": 247,
+						"end": 258,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 251,
+								"end": 255,
+								"expression": {
+									"type": "CallExpression",
+									"start": 251,
+									"end": 254,
+									"callee": {
+										"type": "Identifier",
+										"start": 251,
+										"end": 252,
+										"name": "g"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						],
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c3 ",
+								"start": 222,
+								"end": 230
+							},
+							{
+								"type": "Block",
+								"value": " c4 ",
+								"start": 232,
+								"end": 240
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Block comments",
+							"start": 183,
+							"end": 200
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 278,
+					"end": 335,
+					"test": {
+						"type": "Identifier",
+						"start": 282,
+						"end": 283,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 285,
+						"end": 296,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 289,
+								"end": 293,
+								"expression": {
+									"type": "CallExpression",
+									"start": 289,
+									"end": 292,
+									"callee": {
+										"type": "Identifier",
+										"start": 289,
+										"end": 290,
+										"name": "f"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "BlockStatement",
+						"start": 324,
+						"end": 335,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 328,
+								"end": 332,
+								"expression": {
+									"type": "CallExpression",
+									"start": 328,
+									"end": 331,
+									"callee": {
+										"type": "Identifier",
+										"start": 328,
+										"end": 329,
+										"name": "g"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						],
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c5",
+								"start": 298,
+								"end": 303
+							},
+							{
+								"type": "Line",
+								"value": " c6",
+								"start": 305,
+								"end": 310
+							},
+							{
+								"type": "Line",
+								"value": " c7",
+								"start": 312,
+								"end": 317
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A longer run",
+							"start": 261,
+							"end": 276
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 366,
+					"end": 423,
+					"test": {
+						"type": "Identifier",
+						"start": 370,
+						"end": 371,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 373,
+						"end": 384,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 377,
+								"end": 381,
+								"expression": {
+									"type": "CallExpression",
+									"start": 377,
+									"end": 380,
+									"callee": {
+										"type": "Identifier",
+										"start": 377,
+										"end": 378,
+										"name": "f"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "IfStatement",
+						"start": 405,
+						"end": 423,
+						"test": {
+							"type": "Identifier",
+							"start": 409,
+							"end": 410,
+							"name": "b"
+						},
+						"consequent": {
+							"type": "BlockStatement",
+							"start": 412,
+							"end": 423,
+							"body": [
+								{
+									"type": "ExpressionStatement",
+									"start": 416,
+									"end": 420,
+									"expression": {
+										"type": "CallExpression",
+										"start": 416,
+										"end": 419,
+										"callee": {
+											"type": "Identifier",
+											"start": 416,
+											"end": 417,
+											"name": "g"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							]
+						},
+						"alternate": null,
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c8",
+								"start": 386,
+								"end": 391
+							},
+							{
+								"type": "Line",
+								"value": " c9",
+								"start": 393,
+								"end": 398
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " else-if is the same gap",
+							"start": 338,
+							"end": 364
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 497,
+					"end": 535,
+					"test": {
+						"type": "Identifier",
+						"start": 501,
+						"end": 502,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 504,
+						"end": 508,
+						"expression": {
+							"type": "CallExpression",
+							"start": 504,
+							"end": 507,
+							"callee": {
+								"type": "Identifier",
+								"start": 504,
+								"end": 505,
+								"name": "f"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 531,
+						"end": 535,
+						"expression": {
+							"type": "CallExpression",
+							"start": 531,
+							"end": 534,
+							"callee": {
+								"type": "Identifier",
+								"start": 531,
+								"end": 532,
+								"name": "g"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c10",
+								"start": 510,
+								"end": 516
+							},
+							{
+								"type": "Line",
+								"value": " c11",
+								"start": 518,
+								"end": 524
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A non-block consequent reaches this gap through its own terminator",
+							"start": 426,
+							"end": 495
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 577,
+					"end": 643,
+					"test": {
+						"type": "Identifier",
+						"start": 581,
+						"end": 582,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 584,
+						"end": 588,
+						"expression": {
+							"type": "CallExpression",
+							"start": 584,
+							"end": 587,
+							"callee": {
+								"type": "Identifier",
+								"start": 584,
+								"end": 585,
+								"name": "f"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 639,
+						"end": 643,
+						"expression": {
+							"type": "CallExpression",
+							"start": 639,
+							"end": 642,
+							"callee": {
+								"type": "Identifier",
+								"start": 639,
+								"end": 640,
+								"name": "g"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c12 ",
+								"start": 590,
+								"end": 599
+							},
+							{
+								"type": "Block",
+								"value": " c13 ",
+								"start": 601,
+								"end": 610
+							},
+							{
+								"type": "Block",
+								"value": " c14 ",
+								"start": 612,
+								"end": 621
+							},
+							{
+								"type": "Block",
+								"value": " c15 ",
+								"start": 623,
+								"end": 632
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block run in that terminator gap",
+							"start": 538,
+							"end": 575
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

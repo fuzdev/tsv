@@ -22,8 +22,9 @@ void (a, (b /* x1
 ```
 
 - **tsv**: one pass to `input.svelte`.
-- **prettier**: its first pass keeps the block inside the sequence's pair and breaks the
-  sequence after its comma (`void (a,⏎b /* x1⏎ */) as T`, `prettier_intermediate_shell.svelte`);
+- **prettier**: its first pass keeps the block inside the sequence's pair and expands
+  that pair, one operand per line (`void (⏎\ta,⏎\tb /* x1⏎\t */⏎) as T`,
+  `prettier_intermediate_shell.svelte`);
   its second pass reads the block in that pair's trailing gap and settles on `input.svelte`,
   the same fixed point.
 

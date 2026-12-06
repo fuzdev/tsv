@@ -47,7 +47,7 @@
 
 	// A second chain's own pair ends its own region and no other: the first sibling's is still
 	// open behind the `>`.
-	fn(a < b, c < d > (await e));
+	fn(a < b, (c < d) > (await e));
 
 	// A pair the AUTHOR wrote stays. Behind a region that reads as a list it is the argument
 	// list of a generic call, to every parser.
@@ -70,7 +70,7 @@
 	// So is a `>` no region reaches: the chain's own pair ends its region on a `)`, the
 	// closer of the delimiter the `<` was written in ends it too, and a statement starts none.
 	// Nor does a shift close more regions than are open, or a `<=` open one.
-	const b3 = a < b > (await c);
+	const b3 = (a < b) > (await c);
 	fn(g(a < b), c > (await d));
 	fn([a < b], c > (d % e) + f);
 	fn(c > (await d));

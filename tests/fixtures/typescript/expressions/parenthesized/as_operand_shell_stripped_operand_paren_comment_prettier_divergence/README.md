@@ -14,10 +14,11 @@ where prettier's fixed point from the stripped-pair spelling puts it ahead of th
 
 tsv: `(⏎\ta + b // c⏎\t// d⏎) as T`, the two comments in the order written, each on its own
 line — the form tsv gives the bare spelling (`(a + b // c⏎// d⏎) as T`)
-Prettier: moves the two comments past the `;` and puts them on one line, where they weld into
-one comment — from the input in the reverse order (`(a + b) as T; // d // c`, its first pass
-parking them between the keyword and the type, `output_prettier` + `audit_signature`), from
-the stripped-pair spelling in the order written (`audit_signature_shell`)
+Prettier: from the input, moves the two comments across the keyword, in order, each on
+its own line, and hangs the type (`(a + b) as // c⏎\t// d⏎\tT;`, `output_prettier`);
+from the stripped-pair spelling, moves them past the `;` onto one line in the order
+written, where they weld into one comment (`(a + b) as T; // c // d`,
+`audit_signature_shell`)
 
 An own-line comment after the pair, and the non-null operand with nothing between its pair
 and the comment, already keep the two apart, and with nothing written after the pair, at `as`

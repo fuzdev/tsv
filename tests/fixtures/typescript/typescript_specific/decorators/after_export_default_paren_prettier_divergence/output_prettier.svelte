@@ -54,7 +54,6 @@
 
 	// a comment glued to the first decorator stays inside the pair
 	export default /* c4 */ (
-
 		@dec
 		class F {}
 	);

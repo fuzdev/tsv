@@ -30,7 +30,7 @@ Prettier takes **two passes** to get there (`prettier_intermediate_inner_shell.s
 first pass attaches the comment to the test — the leftmost leaf, still inside the
 conditional's group — so the hardline the comment carries breaks the conditional
 (`(a as any)⏎? b⏎: c`); only once the comment has moved ahead of the whole argument does
-the group fit flat. The same at a sequence head (`a,⏎b` → `a, b`). tsv lifts the comment
+the group fit flat. At a sequence head prettier's first pass already prints the group flat (`a, b`). tsv lifts the comment
 out of the left side when it wraps, so the authored form converges in one pass.
 
 The walk reaches a comment the argument's left spine prints ahead of a pair, too: below

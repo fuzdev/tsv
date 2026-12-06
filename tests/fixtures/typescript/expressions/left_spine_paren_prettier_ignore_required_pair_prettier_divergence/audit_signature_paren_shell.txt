@@ -127,7 +127,7 @@
 		// prettier-ignore
 		new DD<T> + 1;
 	const ff = // prettier-ignore
-		new DD() < T > [0];
+		(new DD() < T) > [0];
 
 	// no join, so no pair — `**` and `?:` cannot open an expression after the `>`, the parse
 	// backtracks to the type arguments, and the bare form is the same tree

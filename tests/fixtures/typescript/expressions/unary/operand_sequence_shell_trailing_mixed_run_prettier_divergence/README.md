@@ -7,8 +7,9 @@ the last operand's redundant pair holds a block and then a `//`
 
 - **tsv**: the run keeps together, inside the pair the operator prints, as the bare spelling
   `void (a, b /* c1 */ // d1⏎)` does.
-- **prettier**: from the shell, splits the run at its fixed point, the block inside the
-  operator's pair and the `//` past the `;` (`void ((a, b) /* c1 */); // d1`); the bare spelling
-  it keeps as tsv does, except at `await`, where it relocates both past the `;`.
+- **prettier**: from the shell, reaches tsv's form at a unary operator over three passes
+  (`audit_signature_shell.txt`); at `await` it relocates both past the `;`
+  (`await (a, b); /* c3 */ // d3`), and from `input.svelte` splits the run there
+  (`await (a, b) /* c3 */; // d3`).
 
 See [conformance_prettier_ts_comments.md](../../../../../../docs/conformance_prettier_ts_comments.md) §Comment relocation.

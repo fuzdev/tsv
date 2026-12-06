@@ -24,8 +24,8 @@ authored in either of those slots — so the divergence is entirely in how the
 The other constructs in this gap answer it differently and are pinned separately: a
 function expression and an object method, where prettier keeps the break
 ([break_kept](../declaration_head_body_own_line_block_break_kept_prettier_divergence/)), and
-an `enum` / `namespace`, where prettier reaches tsv's own form in two passes
-([two_pass](../declaration_head_body_own_line_block_two_pass_prettier_divergence/)).
+an `enum` / `namespace`, where prettier moves the comment into the body
+([enum_namespace](../declaration_head_body_own_line_block_enum_namespace_prettier_divergence/)).
 
 A **multiline** block the author broke after is outside this rule and keeps its break
 ([declaration_head_body_multiline_block_break](../declaration_head_body_multiline_block_break_prettier_divergence/),

@@ -8,15 +8,20 @@ normalizes here.
 
 - **tsv** collapses to `class P extends /* a */ Q {}` — the comment stays after the
   keyword, on the heritage type, in one pass.
-- **Prettier** keeps the comment on its **own line before** the keyword
-  (`class P⏎/* a */⏎extends Q {}`) — stable in one pass; it relocates the comment
-  across the keyword but, unlike the other relocation gaps, does *not* inline it.
+- **Prettier**, at a class `extends`, keeps the comment on its **own line before** the
+  keyword (`class P⏎/* a */⏎extends Q {}`) — stable in one pass; it relocates the
+  comment across the keyword but, unlike the other relocation gaps, does *not* inline
+  it. At class `implements` and interface `extends` it takes two passes: first it keeps
+  the comment after the keyword and drops the type flush below
+  (`class R implements /* b */⏎S {}`), then it moves the comment inline before the
+  keyword (`class R /* b */ implements S {}`), pinned by `audit_signature_own_line.txt`.
 
 Heritage is the odd one out among the relocation gaps: the other gaps
-(`as`/`satisfies`, predicate `is`, conditional `extends`, type-param
-`extends`/`=`, indexed access) reach an *inline* relocated form
-(`x /* c */ as A`) over two passes, but Prettier keeps the heritage comment
-broken onto its own line — in one pass, stably. Prettier's stable form
+(predicate `is`, conditional `extends`, type-param `extends`/`=`, indexed access)
+reach an *inline* relocated form (`A /* c */[K]`) over two passes, but at a class
+`extends` Prettier keeps the heritage comment broken onto its own line — in one pass,
+stably; at `implements` and interface `extends` it reaches the inline relocated form
+over two passes, like the other gaps. Prettier's stable form
 (`class P⏎/* a */⏎extends Q`) is **not** dual-stable: tsv re-collapses it to a
 *third* form (`class P /* a */ extends Q` — comment before the keyword, inline).
 Those three distinct stable forms (input, Prettier's `V`, and tsv's `ours(V)`) are

@@ -20,12 +20,12 @@ interface I {
 }
 ```
 
-**Prettier**: relocates the block before `:` (`a /* b */: A`) and floats the line
-comment to trail the member `;` (`; // c`); the trailing block stays inline:
+**Prettier**: keeps the block after `:` and floats the line comment to trail the member
+`;` (`a: /* b */ A; // c`); the trailing block stays inline:
 
 ```
 interface I {
-	a /* b */: A; // c
+	a: /* b */ A; // c
 	b: B /* t */; // c
 }
 ```

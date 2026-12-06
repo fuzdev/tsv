@@ -12,17 +12,16 @@
 	// line, and the comment and its `(` sit indented under it — the layout every other
 	// value gap gives an own-line cast.
 	const {
-		/** @type {A} */
-		objDefault = someObject.somePropertyName.someOtherProperty.andAnotherOne.more
+		objDefault = /** @type {A} */
+		(someObject.somePropertyName.someOtherProperty.andAnotherOne.more)
 	} = obj;
 
 	const [
-		/** @type {A} */
-		arrDefault = someObject.somePropertyName.someOtherProperty.andAnotherOne.mor
+		arrDefault = /** @type {A} */ (someObject.somePropertyName.someOtherProperty.andAnotherOne.mor)
 	] = arr;
 
 	function fn1(
-		/** @type {A} */
-		paramDefault = someObject.somePropertyName.someOtherProperty.andAnother.m
+		paramDefault = /** @type {A} */
+		(someObject.somePropertyName.someOtherProperty.andAnother.m)
 	) {}
 </script>

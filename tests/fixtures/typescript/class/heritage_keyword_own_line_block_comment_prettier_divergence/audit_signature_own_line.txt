@@ -1,0 +1,40 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script lang="ts">
+	// A single-line block comment after a heritage keyword (`extends`/`implements`)
+	// collapses inline; the own-line authoring (unformatted_ours_own_line) collapses
+	// to this. Prettier keeps it on its own line before the keyword (it relocates the
+	// comment across the keyword but, unlike the other gaps, does not inline it).
+	class P
+		/* a */
+		extends Q {}
+
+	class R implements /* b */
+	S {}
+
+	interface T extends /* c */
+	U {}
+</script>
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	// A single-line block comment after a heritage keyword (`extends`/`implements`)
+	// collapses inline; the own-line authoring (unformatted_ours_own_line) collapses
+	// to this. Prettier keeps it on its own line before the keyword (it relocates the
+	// comment across the keyword but, unlike the other gaps, does not inline it).
+	class P
+		/* a */
+		extends Q {}
+
+	class R /* b */ implements S {}
+
+	interface T /* c */ extends U {}
+</script>

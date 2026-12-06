@@ -5,10 +5,10 @@ expression** (`export /* c */ default @dec class {}`). tsv keeps it after `expor
 **relocates** it past `default`.
 
 ```ts
-// tsv (preserve)          // prettier (relocate past the keyword)
-export /* c */ default     export default /* c */
-@dec                       @dec
-class {}                   class {}
+// tsv (preserve)          // prettier (relocate past the keyword, one line)
+export /* c */ default     export default /* c */ @dec class {}
+@dec
+class {}
 ```
 
 The decorated-class path of [default_keyword_comment](../default_keyword_comment_prettier_divergence/) —

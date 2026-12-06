@@ -1,0 +1,94 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 125,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Empty statement alone",
+			"start": 20,
+			"end": 44
+		},
+		{
+			"type": "Line",
+			"value": " Multiple empty statements",
+			"start": 46,
+			"end": 74
+		},
+		{
+			"type": "Line",
+			"value": " Comment before empty",
+			"start": 76,
+			"end": 99
+		},
+		{
+			"type": "Block",
+			"value": " comment ",
+			"start": 101,
+			"end": 114
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 124,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 115,
+			"body": [],
+			"sourceType": "module",
+			"trailingComments": [
+				{
+					"type": "Line",
+					"value": " Empty statement alone",
+					"start": 20,
+					"end": 44
+				},
+				{
+					"type": "Line",
+					"value": " Multiple empty statements",
+					"start": 46,
+					"end": 74
+				},
+				{
+					"type": "Line",
+					"value": " Comment before empty",
+					"start": 76,
+					"end": 99
+				},
+				{
+					"type": "Block",
+					"value": " comment ",
+					"start": 101,
+					"end": 114
+				}
+			]
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -22,9 +22,8 @@ a `//` glued to the `(` of a retained `)!` shell **and** a `//` before its `)`
 
 - **prettier**: relocates both comments out of the pair. For the chain operand
   (c1) it strips the pair, moves the leading comment into the chain
-  (`.c// c1⏎(() => d)`) and the trailing one past the operand, and that output
-  does not reparse (`// t1⏎!.f();`) — so `output_prettier.svelte` is its one pass,
-  with no fixed point to compare with. For the binary operand (c2) it hoists the
+  (`.c// c1⏎(() => d)`) and the trailing one past the `)!` (`(() => d)! // t1⏎.f();`);
+  its next pass only spaces the `//` (`.c // c1`), pinned by `audit_signature.txt`. For the binary operand (c2) it hoists the
   leading comment above the statement and moves the trailing one past the `)!`
   (`// c2⏎(a + // m⏎\tb)! // t2⏎\t.f();`).
 

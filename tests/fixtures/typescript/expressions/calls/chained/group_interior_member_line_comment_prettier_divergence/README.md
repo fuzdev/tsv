@@ -17,11 +17,12 @@ author wrote it.
 
 - **tsv**: each comment in place; the members after it indent one level
   (`fn() // c1⏎\t.bar.baz;`), an initializer's chain stays on the `=` line.
-- **prettier**: applies the same grouping but **relocates** the comment in three of the
-  shapes — an own-line comment is hoisted before the whole statement (`// c4⏎fn().bar.baz;`),
-  and a comment ahead of a refused merge is carried past the merged member (`Object.keys(x)
-  // c6⏎.map(f)`, `this.x // c7⏎.y()`). Where it keeps the comment in place the difference is
-  layout only: the member group at the statement's indent (`fn() // c1⏎.bar.baz;`), a break
+- **prettier**: applies the same grouping but **relocates** the comment in two of the
+  shapes — an own-line comment is hoisted before the whole statement
+  (`// c4⏎fn().bar.baz;`), and a comment ahead of the refused `this` merge is carried
+  past the merged member (`this.x // c7⏎.y()`); ahead of the refused factory merge it
+  keeps the comment in place (`Object // c6⏎\t.keys(x)`), matching tsv. Where it keeps
+  the comment in place the difference is layout only: the member group at the statement's indent (`fn() // c1⏎.bar.baz;`), a break
   after `fn()` in the `.bar // c5` case, and a break after `=` in an initializer.
 
 `unformatted_ours_glued.svelte` is the compact authoring (`fn()// c1⏎.bar.baz;`), which

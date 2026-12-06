@@ -393,7 +393,7 @@ precede:
 - Own-line directive kept own-line at a single-child head — ◆comment_preservation
   ◆prettier_bug — at the annotation `:`, constraint `extends`, default `=`, named-tuple
   `label:`, tuple-rest `...`, mapped-type `]:`, conditional-branch `?` · `:`, conditional-`extends`,
-  function/constructor-return `)` · `=>`, predicate `is`, `as` · `satisfies`, prefix
+  function/constructor-return `)` · `=>`, predicate `is`, prefix
   type operator (`keyof` / `readonly` / `unique`), `typeof` type query, `infer`, and
   indexed-access `[` heads, prettier relocates an own-line directive before a
   non-composite child to trail the head (`let v: // prettier-ignore`) and dedents the
@@ -401,8 +401,8 @@ precede:
   head-trailing directive is inert under tsv's placement classification, so the relocated
   form would lose the freeze on tsv's second pass — and prettier's relocated form is not
   even self-stable: its own second pass loses the freeze at the property-signature,
-  constraint/default, named-tuple, mapped-value, conditional-`extends`, indexed-index,
-  and `as`/`satisfies` positions, and the predicate position crosses three forms before
+  constraint/default, named-tuple, mapped-value, conditional-`extends` and indexed-index
+  positions, and the predicate position crosses three forms before
   settling (trail `is` → trail the body's `{` → lead `return`) — all non-idempotent,
   pinned via each fixture's `audit_signature.txt`. (The conditional-branch and return-`=>`
   relocations are the self-stable minority; the return-`)` gap — whose child is the whole
@@ -411,7 +411,8 @@ precede:
   the same shape: prettier's second pass keeps the freeze and only collapses a
   block-spelled element onto one line.) Prettier itself
   keeps the directive own-line
-  at the alias `=` and assertion `<` heads and before every union child —
+  at the alias `=` and assertion `<` heads, after `as` / `satisfies`
+  ([as_satisfies_prettier_ignore_type](../tests/fixtures/typescript/expressions/as_satisfies_prettier_ignore_type/)) and before every union child —
   [annotation](../tests/fixtures/typescript/types/annotation_prettier_ignore_own_line_prettier_divergence/),
   [type-param constraint/default](../tests/fixtures/typescript/types/type_param_prettier_ignore_value_prettier_divergence/),
   [named tuple](../tests/fixtures/typescript/types/named_tuple_prettier_ignore_own_line_prettier_divergence/),
@@ -420,7 +421,6 @@ precede:
   [conditional extends](../tests/fixtures/typescript/types/conditional_prettier_ignore_extends_prettier_divergence/),
   [fn/ctor return](../tests/fixtures/typescript/types/function_type_prettier_ignore_return_prettier_divergence/),
   [predicate](../tests/fixtures/typescript/types/type_predicate_prettier_ignore_type_prettier_divergence/),
-  [as/satisfies](../tests/fixtures/typescript/expressions/as_satisfies_prettier_ignore_type_prettier_divergence/),
   [indexed index](../tests/fixtures/typescript/types/indexed_access_prettier_ignore_index_prettier_divergence/),
   [prefix operator / type query / infer](../tests/fixtures/typescript/types/type_operator_prettier_ignore_operand_prettier_divergence/),
   [tuple rest](../tests/fixtures/typescript/types/tuple/rest_prettier_ignore_own_line_prettier_divergence/).
@@ -800,24 +800,10 @@ tsv diverges at the places below (the last two entries record agreements):
   relocated authoring is dual-stable (`variant_relocated`): there the directive really does
   lead the test clause, and tsv freezes it too —
   [empty slot inert](../tests/fixtures/typescript/statements/for/empty_slot_prettier_ignore_inert_prettier_divergence/)
-- `yield` / `yield*` operand — ◆comment_preservation ◆prettier_bug — tsv freezes and keeps the
-  hanging-paren layout the own-line comment forces; prettier relocates the directive onto the
-  keyword's line and strips the parens (the pre-existing `yield` relocation in
-  [§Comment relocation](./conformance_prettier_ts_comments.md#comment-relocation), here
-  carrying the directive). Its relocated form is **not a fixed point** — the
-  next pass reformats the plain-`yield` operand and **loses the freeze**, pinned in
-  `audit_signature.txt`. `return` / `throw` match prettier —
-  [yield operand](../tests/fixtures/typescript/statements/return_throw/yield_operand_prettier_ignore_head_prettier_divergence/)
-- `for` init that is a **declaration** — ◆prettier_bug — prettier's frozen slice swallows the
-  header's `;` and then emits the separator after it (`let i  =  0, j = 1;;`), producing a
-  four-clause header that **does not parse**. tsv keeps the separator parent-owned, as at
-  every other frozen list item —
-  [init declaration](../tests/fixtures/typescript/statements/for/init_declaration_prettier_ignore_head_prettier_divergence/)
-- **for-in / for-of left clause** — ◆comment_preservation ◆prettier_bug — prettier relocates the
+- **for-in / for-of left clause** — ◆comment_preservation — prettier relocates the
   directive flush against the `(` (`for (// prettier-ignore⏎const  xxx …`), a placement tsv never
-  writes; and where the left is a **declaration** its frozen slice is followed by a `;`, giving
-  `for (const  xxx; of yyy)` — the same unparseable output as the `for`-init form above. A
-  **pattern** left freezes correctly for both, so there only the relocation differs. tsv keeps
+  writes. The freeze itself is honored for a declaration and a pattern left alike, so
+  only the relocation differs. tsv keeps
   the directive on its own line, which holds the header in the standing for-in/for-of
   line-comment layout (binding, keyword and iterable each on their own line) — for **both**
   spellings, unlike an ordinary block comment, which still rides inline. The same placement
@@ -1295,12 +1281,8 @@ slice — so the ordinary fixtures `statements/switch/case_prettier_ignore_head`
   [catch_between_comment](../tests/fixtures/typescript/statements/try/catch_between_comment_prettier_divergence/) —
   [handler head](../tests/fixtures/typescript/statements/try/handler_prettier_ignore_head_prettier_divergence/)
 - **Declaration body** — ◆comment_preservation — tsv freezes the whole body at all four heads.
-  Prettier splits: at `class` and `interface` it pulls the `{` up onto the head line, moves the
-  directive inside the body and freezes the **first member**; at `enum` and `namespace` it
-  relocates the directive onto the *header* line, where the freeze does not survive its own
-  second pass — pass 1 keeps the body verbatim under `enum Aaa // prettier-ignore`, pass 2
-  normalizes it, so the authored directive ends up affecting nothing. That is the same
-  second-pass loss tsv's own-line placement exists to avoid, one formatter over —
+  At all four heads prettier pulls the `{` up onto the head line, moves the directive inside
+  the body and freezes only the **first member**, so the rest of the body normalizes —
   [class body head](../tests/fixtures/typescript/class/body_prettier_ignore_head_prettier_divergence/),
   [interface body head](../tests/fixtures/typescript/declarations/interface/body_prettier_ignore_head_prettier_divergence/),
   [enum body head](../tests/fixtures/typescript/declarations/enum/body_prettier_ignore_head_prettier_divergence/),
@@ -1368,7 +1350,7 @@ trailing a case's last statement ends the case and freezes it whole, label inclu
 trailing an earlier statement of the consequent freezes that statement. Prettier freezes the same
 statement or case, whatever its kind and whichever list holds it —
 [statement](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement/),
-[every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list/),
+[every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list_prettier_divergence/),
 [every kind](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_kinds/),
 [semicolons](../tests/fixtures/typescript/syntax/asi/prettier_ignore_trailing_semicolon/),
 [Svelte hosts](../tests/fixtures/svelte/syntax/prettier_ignore/trailing_statement/). A directive in
@@ -1397,6 +1379,13 @@ tsv diverges where the directive does not end a statement:
   glued placement, and a directive alone on the last line of a list has no construct below it. Prettier
   freezes the member, `b()`, and the statement before it —
   [inert](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_inert_prettier_divergence/)
+
+**A frozen declaration ending in `}`** — ◆prettier_bug — an `export default` function
+declaration frozen by a trailing directive (`export default function  h( a ) {  } // prettier-ignore`)
+takes no `;`, and tsv prints none. Prettier prints one behind the slice, which after a declaration
+ending in `}` is an `EmptyStatement` the input did not have — a statement its own printer deletes
+anywhere else (`class A {};` prints `class A {}`) —
+[every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list_prettier_divergence/)
 
 **On declaration heads and parenthesized statements.** The last two statement-level heads are
 the ones where prettier **relocates the directive out of the gap** and freezes anyway — the

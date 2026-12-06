@@ -41,7 +41,7 @@ is the same here as at the four sites above.
 The complementary case is a cast in a position that is **not** a value gap — a statement, a
 label, a call argument — where the author's break after the `*/` is kept rather than
 reflowed, because those lists keep lines. That is
-[`jsdoc_type_cast_leading_run_break`](../jsdoc_type_cast_leading_run_break/), and the two
+[`jsdoc_type_cast_leading_run_break`](../jsdoc_type_cast_leading_run_break_prettier_divergence/), and the two
 fixtures together are the whole of the cast's separator rule.
 
 ## Reason

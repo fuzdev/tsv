@@ -3,8 +3,10 @@
 The anonymous-class twin of
 [decorator_first_default_keyword_comment](../decorator_first_default_keyword_comment_prettier_divergence/):
 block comments inside the `export default` keyword when the **decorators precede `export`** and
-the class has **no name**. tsv keeps each where the author wrote it; prettier **relocates both** up
-onto the decorator line.
+the class has **no name**. tsv keeps each where the author wrote it; prettier
+**relocates both** up onto the decorator line, and its next pass moves them again, into
+the class body (`export default class {⏎\t/* c1 */⏎\t/* c2 */⏎}`,
+`audit_signature.txt`).
 
 ```ts
 // tsv (preserve)                              // prettier (relocate onto the decorator)

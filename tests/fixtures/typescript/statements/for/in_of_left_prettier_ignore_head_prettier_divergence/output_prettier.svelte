@@ -1,13 +1,13 @@
 <script lang="ts">
 	// an own-line directive in the `for (`→left gap freezes the whole left clause
 	for (// prettier-ignore
-	const  xxx; of yyy) {
+	const  xxx of yyy) {
 		fn();
 	}
 
 	// for-in shares the head, so it shares the freeze
 	for (// prettier-ignore
-	const  kkk; in obj) {
+	const  kkk in obj) {
 		fn();
 	}
 
@@ -20,7 +20,7 @@
 	// an own-line block comment behaves identically — placement keys the freeze, and holds
 	// the header open so the directive keeps the line that makes it honored
 	for (/* prettier-ignore */
-	const  zzz; of yyy) {
+	const  zzz of yyy) {
 		fn();
 	}
 

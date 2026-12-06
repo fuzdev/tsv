@@ -102,10 +102,12 @@
 	}
 
 	function* g() {
-		yield a &&
+		yield (
+			a &&
 			(b ||
-				c);
+				c)
 				// c
+		);
 	}
 
 	class A {
@@ -186,8 +188,10 @@
 	}
 
 	function* g() {
-		yield a && (b || c);
-		// c
+		yield (
+			a && (b || c)
+			// c
+		);
 	}
 
 	class A {

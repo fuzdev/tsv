@@ -2,7 +2,7 @@
 	// A block comment leading the comparison stays inside the pair
 	fn(/* k */ a < b, c > (d, e));
 	const a1 = [/* k */ a < b, c > (d, e)];
-	(/* k */ a < b, c > (d, e));
+	/* k */ (a < b, c > (d, e));
 	// A block comment ahead of the pair stays ahead of it
 	fn(/* k */ a < b, c > (d, e));
 	const a2 = [/* k */ a < b, c > (d, e)];

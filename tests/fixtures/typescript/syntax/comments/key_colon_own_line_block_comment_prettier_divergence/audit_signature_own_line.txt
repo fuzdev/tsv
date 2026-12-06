@@ -28,11 +28,11 @@
 %%PASS=2%%
 <script lang="ts">
 	interface I {
-		a /* c1 */: number;
+		a: /* c1 */ number;
 	}
 
 	type T = {
-		b /* c2 */: number;
+		b: /* c2 */ number;
 	};
 
 	class A {
@@ -43,11 +43,11 @@
 %%PASS=3 (fixed point)%%
 <script lang="ts">
 	interface I {
-		a /* c1 */: number;
+		a: /* c1 */ number;
 	}
 
 	type T = {
-		b /* c2 */: number;
+		b: /* c2 */ number;
 	};
 
 	class A {

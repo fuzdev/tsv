@@ -15,12 +15,10 @@ for (
 }
 ```
 
-Prettier diverges twice over. It **relocates** the directive flush against the `(`
-(`for (// prettier-ignore⏎const  xxx …`), a placement tsv never writes; and where the left is a
-**declaration** its frozen slice is followed by a `;`, producing `for (const  xxx; of yyy)` —
-a header that **does not parse** (`js_parse_error`). Prettier is stable on that output only
-because it never re-reads it. A **pattern** left (`[ aaa , bbb ]`) freezes correctly for both
-tools, so there only the relocation differs.
+Prettier **relocates** the directive flush against the `(`
+(`for (// prettier-ignore⏎const  xxx of yyy)`), a placement tsv never writes. It honors the
+freeze for a declaration left and a pattern left (`[ aaa , bbb ]`) alike, so only the
+relocation differs.
 
 The header's own broken layout — binding, keyword and iterable each on their own line — is the
 standing for-in/for-of line-comment layout, shared with
@@ -31,16 +29,16 @@ to the following token and the freeze would be lost on the second pass.
 
 That placement rule holds in the keyword→binding gap too, where nothing freezes today — the
 last case pins the layout. (Prettier freezes the binding there, but only by relocating the
-directive up beside `const`, the placement tsv treats as inert.)
+directive up beside `const`, the placement tsv treats as inert. That form is not its own
+fixed point either: its second pass joins the binding onto the directive's line
+(`for (const /* prettier-ignore */ [aaa, bbb] of yyy)`), pinned by `audit_signature.txt`.)
 
 The C-style `for` clauses are the ordinary sibling
-[clauses_prettier_ignore_head](../clauses_prettier_ignore_head/); the declaration-init form has
-the same prettier separator bug, pinned in
-[init_declaration_prettier_ignore_head](../init_declaration_prettier_ignore_head_prettier_divergence/).
+[clauses_prettier_ignore_head](../clauses_prettier_ignore_head/); the declaration-init
+form is [init_declaration_prettier_ignore_head](../init_declaration_prettier_ignore_head/).
 
 ## Reason
 
 tsv never relocates a directive — the placement the author wrote is the placement that decides
-the freeze — and a formatter must not emit code that fails to parse; ◆comment_preservation
-◆prettier_bug. See
+the freeze; ◆comment_preservation. See
 [conformance_prettier_ignore.md §Format-ignore directive](../../../../../../docs/conformance_prettier_ignore.md#format-ignore-directive).

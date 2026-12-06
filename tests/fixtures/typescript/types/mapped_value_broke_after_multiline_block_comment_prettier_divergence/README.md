@@ -6,16 +6,15 @@ A multi-line block comment the author broke after, ahead of a mapped type's plai
 **tsv** keeps the block after the `:` and hangs the value below it, one level under
 the member — the answer its union value already gives
 (`mapped_value_own_line_block_comment`).
-**Prettier** is non-idempotent here: its first pass leaves the block after the `:`
-with the value flush at the member's indent, its second breaks the `[K in T]`
-brackets open and trails the block after the key type, inside them
-(`[⏎K in T /* c⏎d */⏎]: V`), which is where it settles (`audit_signature.txt`).
+**Prettier** leaves the block after the `:` with the value flush at the member's
+indent (`[K in T]: /* c⏎d */⏎V`), its fixed point. The difference is the
+continuation indent alone.
 
 ## Reason
 
 Per Comment Position Philosophy: the author wrote the block after the member `:`,
-ahead of the value, so tsv keeps it bound to the value rather than floating it into
-the key's brackets. The break after the `*/` is prettier's own `printLeadingComment`
+ahead of the value, so tsv keeps it bound to the value and hangs the value one level
+under the member. The break after the `*/` is prettier's own `printLeadingComment`
 rule — a block with a newline after it takes a soft `line`, which a multi-line
 block forces open. A multi-line block glued to the value keeps that line, and a
 single-line block the author broke after collapses onto the value, in both

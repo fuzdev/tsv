@@ -1,8 +1,9 @@
 <script lang="ts">
 	// Cast keyword→value: the shell holds a leading run and a trailing one, and a third
 	// comment follows it in the declarator's own gap
-	const a = b as // c1
-	C; // c2 // c3
+	const a = b as
+		// c1
+		C; // c2 // c3
 
 	// The same position with the trailing run alone — the trailing `//` retains the
 	// shell on its own, with no leading run to hang

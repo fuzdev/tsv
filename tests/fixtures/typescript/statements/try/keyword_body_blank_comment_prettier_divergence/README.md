@@ -3,7 +3,7 @@
 Blank lines around own-line comments in the `try` / `catch` / `finally` keyword→`{` gap.
 
 tsv: keeps the comment in the gap where the author wrote it, applying the header→body blank rule
-Prettier: absorbs the comment into the block body, collapsing the blanks with it
+Prettier: absorbs the comments into the block body, keeping a blank between two of them
 
 ## Reason
 
@@ -18,8 +18,9 @@ tsv applies one rule here, the same one the `if`/`while` `)`→`{` gap applies
   below a blank (`unformatted_ours_blank_above.svelte` normalizes to `input.svelte`)
 - a blank **between** two own-line comments is **preserved** — it separates two distinct remarks
 
-Prettier is no oracle: it relocates the comments into the block body and collapses every blank in
-the run, so it makes no statement about the authored gap at all.
+Prettier relocates the comments into the block body, carrying the blank between two of
+them along; a blank above the first has nowhere to land and is dropped. Its blank
+handling agrees with tsv's, and only the position differs.
 
 Bare `catch` is used rather than `catch (e)` deliberately — a parameterized `catch` sends prettier
 into the catch *parens* instead of the block body, which is a different absorption target and would

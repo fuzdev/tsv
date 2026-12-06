@@ -7,8 +7,8 @@
 //! acorn-typescript reads a second type argument list on any line, the call
 //! `(f<T>)<U>(z)`; tsv follows tsc. The bare spelling is no format fixed point (the
 //! printer pairs the chain's `<` operand), so the oracle-backed side is the
-//! `unformatted_ours_same_line` and `unformatted_ours_line_break` variants of the fixture
-//! `typescript/expressions/binary/relational_chain_type_arg_parens_assertion_follow_prettier_divergence`,
+//! `unformatted_same_line` and `unformatted_line_break` variants of the fixture
+//! `typescript/expressions/binary/relational_chain_type_arg_parens_assertion_follow`,
 //! and the tree a variant cannot pin is asserted here. So is the other side of the rule:
 //! where tsc rejects the text — a list its comparison cannot read, or a comparison whose
 //! `,` the context refuses, a Svelte head's grammar included — every list in it reads as

@@ -9,16 +9,14 @@ its line.
 declarator's is pinned as the sibling's `variant_hung`). The comment and its `(` sit indented
 under the `=`, and the cast survives intact.
 
-**Prettier relocates the comment across the `=`**, out of the value gap entirely, to lead
-the *binding* (`/** @type {A} */⏎objDefault = (…)`) — and that move is not idempotent:
-having separated the comment from the `(` it no longer reads as a cast, so prettier's own
-second pass **strips the parens** and the type assertion stops existing.
-`audit_signature.txt` pins that whole chain, pass 2 included. The comment is now attached to
-the binding name, which is not what `/** @type {A} */` in front of a parenthesized value
-means.
+**Prettier keeps the comment after the `=` but does not hang**: the `(` lands on the next
+line at the binding's own indent (`objDefault = /** @type {A} */⏎(…)`). That is the
+hardline-with-no-hang form described below, and it is not idempotent: prettier's second pass
+joins the array-pattern default onto one line (`arrDefault = /** @type {A} */ (…)`).
+`audit_signature.txt` pins that chain.
 
 That is why this authoring is a fixture rather than a variant marker: every variant marker
-asserts something about a **prettier-stable** form, and prettier has none here.
+asserts something about a **prettier-stable** form, and prettier's first pass is not one.
 `input.svelte` is tsv's own fixed point, `output_prettier.svelte` is prettier's first pass,
 and the signature carries the rest.
 
@@ -47,11 +45,8 @@ as its `C` member.
 
 ## Reason
 
-**Comment position.** Prettier moves the comment across the `=` to a different syntactic
-position, and in doing so loses the cast — the standing
-[§Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy)
-difference in its sharpest form, since the relocation is information-losing rather than merely
-cosmetic. tsv keeps the comment in the gap the author wrote it in.
+**Layout.** Both formatters keep the comment and the cast; prettier leaves the `(` flush below
+the binding, a form that is not its own fixed point, where tsv hangs it.
 
 See [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation)
 and [§JSDoc / paren semantics](../../../../../../docs/conformance_prettier_ts_comments.md#jsdoc--paren-semantics).

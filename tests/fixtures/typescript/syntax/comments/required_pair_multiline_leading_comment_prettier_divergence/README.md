@@ -30,7 +30,9 @@ declines at any pair the printer re-emits — the comment is claimed inside the 
 outside the operand's group. Prettier hoists it in front of the `(` at all of them.
 
 Both positions are dual-stable in our formatter — prettier's output is a fixed point of
-tsv too, pinned by `variant_hoisted.svelte`.
+tsv too, pinned by `variant_hoisted.svelte`. From `unformatted_ours_line_comment_inside_pair` — a `//` written in the
+pair's trailing gap — prettier's fixed point also moves that comment ahead of the cast's type
+(`(b, c) as⏎// t⏎T`, `variant_line_comment_inside_pair.svelte`), another form tsv keeps.
 
 See [conformance_prettier.md](../../../../../../docs/conformance_prettier.md) §Comment Position Philosophy and
 [conformance_prettier_ts_comments.md](../../../../../../docs/conformance_prettier_ts_comments.md) §Comment relocation.

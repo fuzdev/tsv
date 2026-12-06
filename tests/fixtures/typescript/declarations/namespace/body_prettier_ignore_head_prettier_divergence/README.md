@@ -13,10 +13,10 @@ module Bbb
 }
 ```
 
-Prettier **relocates** the directive onto the header line
-(`namespace Aaa // prettier-ignore`) and pulls the `{` up on the pass after. That
-placement is inert, so prettier's own **second** pass normalizes the body and the freeze
-is lost entirely — the authored directive ends up affecting nothing. tsv keeps the
+Prettier pulls the `{` up onto the header line and moves the directive inside the body,
+where it freezes only the **first statement**
+(`namespace Aaa {⏎\t// prettier-ignore⏎\tconst mmm   =   1;`). That is its `class` /
+`interface` answer, in one pass. tsv keeps the
 directive on the line the author wrote it on, which is what keeps it honored across
 tsv's own second pass.
 

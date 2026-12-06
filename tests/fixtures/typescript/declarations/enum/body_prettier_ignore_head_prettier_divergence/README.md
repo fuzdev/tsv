@@ -13,10 +13,9 @@ const enum Bbb
 }
 ```
 
-Prettier **relocates** the directive onto the header line (`enum Aaa // prettier-ignore`)
-and pulls the `{` up on the pass after. That placement is inert, so prettier's own
-**second** pass normalizes the body and the freeze is lost entirely — the authored
-directive ends up affecting nothing. tsv keeps the directive on the line the author
+Prettier pulls the `{` up onto the header line and moves the directive inside the body,
+where it freezes only the **first member** (`enum Aaa {⏎\t// prettier-ignore⏎\tmmm   =   1,⏎\tnnn⏎}`);
+the members after it normalize. That is its `class` / `interface` answer, in one pass. tsv keeps the directive on the line the author
 wrote it on, which is what keeps it honored across tsv's own second pass.
 
 **Both spellings** behave alike — placement keys the freeze, not the comment's

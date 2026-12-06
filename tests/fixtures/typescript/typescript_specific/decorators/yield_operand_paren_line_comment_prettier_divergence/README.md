@@ -14,28 +14,26 @@ yield ( // c
 );
 ```
 
-Prettier trails the comment on the keyword and strips the pair, from either authoring:
+Prettier keeps the pair too, and relocates the comment to its own line inside it, as it does
+for every restricted production:
 
 ```ts
-yield // c
-@dec
-class {};
+yield (
+	// c
+	@dec
+	class {}
+);
 ```
 
 ## Reason
 
-◆prettier_bug. `yield` is `yield [no LineTerminator here] AssignmentExpression`, so ASI ends
-the `yield` at the newline and `@dec class {}` becomes a statement of its own, where a
-decorated class expression cannot stand: prettier throws on its own pass 1. tsv keeps the
-author's pair, which keeps both the break and the `@` legal. See
+Comment placement is a deliberate authoring choice, and only the same-line authoring
+diverges. See
 [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation)
 (`yield`/`yield*` grouping `(`→argument line comment) and
 [conformance_prettier.md §Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy).
 
 ## Cases
 
-- the comment authored on the `(` line;
-- the comment authored on its own line below the `(`.
-
-Both are tsv fixed points; prettier gives both the same throwing form, so no
-`audit_signature.txt` is pinned (prettier's chain stops at its pass 1).
+- the comment authored on the `(` line, which diverges;
+- the comment authored on its own line below the `(`, which both formatters keep.

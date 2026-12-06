@@ -100,8 +100,10 @@
 		b) /* c31 */ // c30
 		.h();
 	function* gen() {
-		v = (yield a +
-			b) /* c33 */ // c32
+		v = (yield (
+			a +
+			b // c32
+		)) /* c33 */
 			.h();
 	}
 
@@ -284,7 +286,9 @@
 	v = (x = a + b) /* c31 */ // c30
 		.h();
 	function* gen() {
-		v = (yield a + b) /* c33 */ // c32
+		v = (yield (
+			a + b // c32
+		)) /* c33 */
 			.h();
 	}
 
@@ -462,7 +466,9 @@
 	v = (x = a + b) /* c31 */ // c30
 		.h();
 	function* gen() {
-		v = (yield a + b) /* c33 */ // c32
+		v = (yield (
+			a + b // c32
+		)) /* c33 */
 			.h();
 	}
 

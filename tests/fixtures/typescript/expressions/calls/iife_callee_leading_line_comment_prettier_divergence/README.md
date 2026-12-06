@@ -30,8 +30,10 @@ The IIFE position of the required-pair comment rule: the parens a function calle
     (`(() => {}) /* c12 */()` → `(⏎\t() => {} /* c12 */⏎)()`), which tsv does not:
     that comment is outside the pair as authored and stays there.
 
-  So no comment leaves the pair on either side; the divergence is the rendering,
-  plus that one relocation.
+  So no comment leaves the pair on either side in prettier's first pass; the divergence
+  is the rendering, plus that one relocation — and at the template tag, whose trailing
+  run prettier's next pass moves back out past the `)` (`(() => {}) /* c11 */⏎\`tpl\``,
+  `audit_signature.txt`).
 
 With **both** gaps commented (c14–c17) the pair takes ONE expanded shell — the
 leading run above the function, the trailing run beside it, the `)` back out —

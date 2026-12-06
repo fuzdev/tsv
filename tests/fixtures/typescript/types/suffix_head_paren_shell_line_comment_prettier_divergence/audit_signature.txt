@@ -55,7 +55,9 @@
 		// c9
 		R[];
 
-	const s = t as U[]; // c10
+	const s = t as
+		// c10
+		U[];
 
 	type V = {
 		[
@@ -85,7 +87,9 @@
 	let d3: // c16
 	D3[];
 
-	const e3 = f3 as G3['k']; // c17
+	const e3 = f3 as
+		// c17
+		G3['k'];
 </script>
 
 %%PASS=3 (fixed point)%%
@@ -137,7 +141,9 @@
 		// c9
 		R[];
 
-	const s = t as U[]; // c10
+	const s = t as
+		// c10
+		U[];
 
 	type V = {
 		[
@@ -168,5 +174,7 @@
 	let d3: // c16
 	D3[];
 
-	const e3 = f3 as G3['k']; // c17
+	const e3 = f3 as
+		// c17
+		G3['k'];
 </script>

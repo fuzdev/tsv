@@ -31,9 +31,9 @@
 	// The pair around a kept-shell chain answers the OUTER `>` alone, so that one still ends its
 	// line; the inner one is the first the region reaches, and leads its own.
 	const s1 =
-		x <
-		(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >
-			bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) >
+		(x <
+			(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >
+				bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)) >
 		c;
 
 	// An arrow body and an array head reach the same `>` through a function type and a tuple.

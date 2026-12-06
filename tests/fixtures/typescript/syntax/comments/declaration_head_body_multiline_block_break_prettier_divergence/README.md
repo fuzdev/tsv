@@ -13,7 +13,7 @@ indent belongs to a separator + value that has no block structure of its own. It
 same landing the class/interface line-comment sibling already takes (`class A // c⏎{`).
 
 ```ts
-// tsv (preserve the break)              // prettier (three landings, see below)
+// tsv (preserve the break)              // prettier (two landings, see below)
 function a() /* x                        function a /* x
 y */                                   y */() {
 {                                          fn();
@@ -21,23 +21,14 @@ y */                                   y */() {
 }
 ```
 
-Prettier answers the constructs here three different ways, none of them preservation
+Prettier answers the constructs here two different ways, none of them preservation
 (`output_prettier.svelte`):
 
 - **relocated before the parameter list** for a function declaration and a class method
   (`function a /* x⏎y */() {`) — the same destination it hoists an in-paren comment to
-  ([open_paren_block_comment](../../../declarations/function/open_paren_block_comment_prettier_divergence/)),
-  and it takes two passes to get there
-- **absorbed into the body** for a class and an interface, a move across the `{` the
-  comment was written outside
-- **the break collapsed** for an `enum` and a `namespace`, where prettier's first pass
-  keeps it and its second glues it back
-
-Prettier gluing an `enum`/`namespace` break is not a reason to glue: tsv already keeps the
-break where prettier glues at six other gaps — a class property `=`, an enum member `=`, a
-property-signature key→`:`, and all three binding defaults
-([default_equals_multiline_block_break](../../../expressions/destructuring/default_equals_multiline_block_break_prettier_divergence/),
-where prettier "draws no distinction between the two authorings at all").
+([open_paren_block_comment](../../../declarations/function/open_paren_block_comment_prettier_divergence/))
+- **absorbed into the body** for a class, an interface, an `enum` and a `namespace`, a
+  move across the `{` the comment was written outside
 
 The constructs prettier **agrees** with tsv on — a function expression and an object method
 — live in the non-divergence sibling
@@ -49,7 +40,7 @@ exactly as at the value and pre-separator gaps. The own-line single-line authori
 by its three siblings — prettier
 [relocates](../declaration_head_body_own_line_block_relocated_prettier_divergence/),
 [keeps the break](../declaration_head_body_own_line_block_break_kept_prettier_divergence/),
-or [takes two passes](../declaration_head_body_own_line_block_two_pass_prettier_divergence/)
+or [moves it into the body](../declaration_head_body_own_line_block_enum_namespace_prettier_divergence/)
 — and the inline form both formatters hold stable is
 [declaration_head_body_comment](../declaration_head_body_comment/).
 

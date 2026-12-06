@@ -9,7 +9,7 @@
 
 <!-- The pair wraps a head that ENDS on the close, whatever node ends it there. -->
 {#each -f<T> as { a }}{a}{/each}
-{#each a * f<T> as item}{item}{/each}
+{#each a * (f<T>) as item}{item}{/each}
 {#each a ?? f<T> as item}{item}{/each}
 {#each <U>f<T> as item}{item}{/each}
 {#each c ? a : f<T> as item}{item}{/each}

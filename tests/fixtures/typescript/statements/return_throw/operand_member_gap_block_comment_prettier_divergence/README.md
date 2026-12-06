@@ -56,8 +56,8 @@ return (
 
 Prettier hoists the block above the argument, inside the hanging pair
 (`return (⏎/* c */⏎a.b⏎);`), relocating it out of the gap it was written in; it hoists the `//`
-the same way (`return (⏎// c⏎a.b⏎);`). At `yield`, which its pair never reaches, its output
-loses the argument to ASI (`yield /* c */⏎a.b + 1;` reparses as `yield;`). For a member the
+the same way (`return (⏎// c⏎a.b⏎);`). At `yield` it hoists the same way
+(`yield (⏎/* c */⏎a.b + 1⏎);`). For a member the
 chain's head absorbs it reaches tsv's form on its second pass (`audit_signature_own_line.txt`),
 and it keeps tsv's form of the member-only chain broken for width, though it hoists the block
 out of the authored one. At the kept pair it moves both comments past the `;`
@@ -68,7 +68,7 @@ The shell-run reading of the same rule, where a comment in a mid-chain shell pri
 member gap after the head, is
 [operand_paren_mid_chain_shell_comment](../operand_paren_mid_chain_shell_comment_prettier_divergence/).
 
-Reason: comment position; the `yield` cell is a prettier bug (ASI). See
+Reason: comment position. See
 [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation)
 (Return/throw/yield operand, block comment in a member gap) and
 [conformance_prettier.md §Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy).

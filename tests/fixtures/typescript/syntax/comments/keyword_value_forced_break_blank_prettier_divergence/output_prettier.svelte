@@ -36,10 +36,11 @@
 	}
 
 	// `satisfies`
-	x2 = a satisfies /* x
+	x2 = a satisfies
+		/* x
 	y */
 
-	B;
+		B;
 
 	// prefix type operators, type query and `infer`
 	type T3 = keyof /* x */

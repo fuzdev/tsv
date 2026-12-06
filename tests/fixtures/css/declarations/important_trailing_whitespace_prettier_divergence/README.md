@@ -21,5 +21,5 @@ See [conformance_prettier_css.md §CSS: Values](../../../../../docs/conformance_
 
 ## Related
 
-- [empty_value_important](../../values/variables/empty_value_important_prettier_divergence/) — the
-  other `!important` spacing quirk, on the value side of the keyword
+- [important_empty_value](../../tokens/important_empty_value_prettier_divergence/) — the
+  other `!important` spacing divergence, on the value side of the keyword

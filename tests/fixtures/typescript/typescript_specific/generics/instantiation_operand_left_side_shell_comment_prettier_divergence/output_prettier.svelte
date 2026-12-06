@@ -47,8 +47,10 @@
 		);
 	}
 	function* j() {
-		yield /* c11 */
-		a<T>;
+		yield (
+			/* c11 */
+			a<T>
+		);
 	}
 	function k() {
 		throw (

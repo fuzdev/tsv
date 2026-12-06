@@ -16,9 +16,9 @@ tsv: `(a + b) // c⏎\t// d⏎\t();`, the two comments in the order written, eac
 the form tsv gives the bare spelling (`(a + b // c⏎// d⏎)()`)
 Prettier: breaks the callee's pair open and keeps the continuation flush
 (`(⏎\ta + b⏎) // c⏎// d⏎();`, `output_prettier`), moving the comment written after the inner pair
-inside a non-empty argument list; from
-the stripped-pair spelling at a template tag it puts the two on one line, where they weld into
-one comment (`(a +⏎\tb) // c // d⏎\`t\``, `audit_signature_shell`)
+inside a non-empty argument list; from the stripped-pair spelling at a template tag it
+reaches tsv's form at its fixed point (`(a + b) // c⏎// d⏎\`t\``,
+`audit_signature_shell`)
 
 A call-headed chain takes the callee's form (`(a + b) // c⏎\t// d⏎\t().m;`), and a tag with type
 arguments keeps the comment ahead of them (`(a + b) // c⏎<T>\`t\``), as the bare spelling does. A
@@ -29,10 +29,12 @@ written last in a stripped shell down its right edge is that interior: it prints
 which breaks open, as the bare spelling's does (`(() => a + (b // c⏎))()` prints
 `(⏎\t() => a + b // c⏎)();`, the form both formatters give `(() => a + b // c⏎)()`), at a
 chain's head and at a tag too. A comment written after the pair stays after it, in the order
-written (`(() => a + (b // c⏎)) // d⏎()` prints `(⏎\t() => a + b // c⏎) // d⏎\t();`), where
-prettier moves it inside the pair, below the first (`output_prettier`), and from the
-stripped-pair spelling puts the two on one line, where they weld into one comment
-(`audit_signature_shell`). A comment the author writes after the statement stays there — a
+written (`(() => a + (b // c⏎)) // d⏎()` prints `(⏎\t() => a + b // c⏎) // d⏎\t();`),
+where prettier moves it inside the pair, below the first (`output_prettier`), and from
+the stripped-pair spelling puts the two on one line, where they weld into one comment
+(`audit_signature_shell`); at a tag it instead moves the comment written inside the pair
+out past the `)`, collapsing the pair (`(() => a + b) // c⏎// d⏎\`t\``), from both
+spellings. A comment the author writes after the statement stays there — a
 control. A block in a shell under the pair the printer adds around a conditional or assignment
 arrow body prints past that pair (`(() => q ? r : a + (b /* c */))()` prints
 `(() => (q ? r : a + b) /* c */)();`), as both formatters print the bare spelling, where prettier

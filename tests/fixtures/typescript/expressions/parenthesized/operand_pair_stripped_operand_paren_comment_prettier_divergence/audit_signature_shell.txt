@@ -34,8 +34,10 @@
 			b) /* x5 */; // c5 // d5
 	}
 	function* fn2() {
-		k6 = yield a +
-			b /* x6 */; // c6 // d6
+		k6 = yield (
+			a +
+			b /* x6 */ // c6 // d6
+		);
 	}
 	export = a +
 		b /* x7 */; // c7 // d7
@@ -117,8 +119,10 @@
 			b) // c22
 	];
 	function* fn4() {
-		k23 = yield a +
-			b; // c23
+		k23 = yield (
+			a +
+			b // c23
+		);
 	}
 	k24 = -(
 		/* l24 */ a +
@@ -150,7 +154,9 @@
 		k5 = await (a + b); /* x5 */ // c5 // d5
 	}
 	function* fn2() {
-		k6 = yield a + b; /* x6 */ // c6 // d6
+		k6 = yield (
+			a + b /* x6 */ // c6 // d6
+		);
 	}
 	export = a + b /* x7 */; // c7 // d7
 
@@ -215,7 +221,9 @@
 		...(a + b) // c22
 	];
 	function* fn4() {
-		k23 = yield a + b; // c23
+		k23 = yield (
+			a + b // c23
+		);
 	}
 	k24 = -(
 		/* l24 */ a +

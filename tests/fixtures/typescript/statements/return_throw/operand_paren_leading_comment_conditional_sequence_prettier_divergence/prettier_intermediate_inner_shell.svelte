@@ -14,8 +14,7 @@
 	function fn2() {
 		return (
 			// c
-			a,
-			b
+			a, b
 		);
 	}
 

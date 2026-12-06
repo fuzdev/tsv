@@ -10,12 +10,16 @@
 %%PASS=1%%
 <script lang="ts">
 	// A `//` behind the block stays behind it, inside the operator's pair.
-	void (a,
-	b /* c1 */); // d1
+	void (
+		a,
+		b /* c1 */ // d1
+	);
 
-	!(a,
-	b /* c2 */);
-	// d2
+	!(
+		a,
+		b /* c2 */
+		// d2
+	);
 
 	async () => {
 		await (a,
@@ -24,18 +28,24 @@
 
 	// A comment behind the shell stays behind the run in it.
 	void (
-		(a,
-		b /* c4 */) /* e4 */ // d4
+		(
+			a,
+			b /* c4 */ // d4
+		) /* e4 */
 	);
 </script>
 
 %%PASS=2%%
 <script lang="ts">
 	// A `//` behind the block stays behind it, inside the operator's pair.
-	void ((a, b) /* c1 */); // d1
+	void (
+		(a, b) /* c1 */ // d1
+	);
 
-	!((a, b) /* c2 */);
-	// d2
+	!(
+		(a, b) /* c2 */
+		// d2
+	);
 
 	async () => {
 		await (a, b) /* c3 */; // d3
@@ -43,17 +53,22 @@
 
 	// A comment behind the shell stays behind the run in it.
 	void (
-		(a, b) /* c4 */ /* e4 */ // d4
+		(a, b) /* c4 */ // d4
+		/* e4 */
 	);
 </script>
 
 %%PASS=3 (fixed point)%%
 <script lang="ts">
 	// A `//` behind the block stays behind it, inside the operator's pair.
-	void ((a, b) /* c1 */); // d1
+	void (
+		(a, b) /* c1 */ // d1
+	);
 
-	!((a, b) /* c2 */);
-	// d2
+	!(
+		(a, b) /* c2 */
+		// d2
+	);
 
 	async () => {
 		await (a, b); /* c3 */ // d3
@@ -61,6 +76,7 @@
 
 	// A comment behind the shell stays behind the run in it.
 	void (
-		(a, b) /* c4 */ /* e4 */ // d4
+		(a, b) /* c4 */ // d4
+		/* e4 */
 	);
 </script>

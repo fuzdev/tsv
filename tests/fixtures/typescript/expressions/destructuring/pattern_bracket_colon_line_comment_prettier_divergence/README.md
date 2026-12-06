@@ -2,26 +2,22 @@
 
 A line comment between a destructuring pattern's closing `}`/`]` and its `:` annotation.
 tsv keeps the comment after the bracket and drops the `: type` to a continuation line
-**indented one level** (uniform forced-continuation indent). Prettier relocates it *into
-the brackets*, trailing the last element.
+**indented one level** (uniform forced-continuation indent). Prettier keeps it in the
+same place and differs only in leaving the `: type` continuation flush.
 
 ```ts
-// tsv (comment keeps its gap)   // prettier (into the brackets)
-const {                         const {
-	a                             a // c1
-} // c1                         }: T = x;
-	: T = x;
+// tsv (continuation indented)   // prettier (continuation flush)
+const {                          const {
+	a                                a
+} // c1                          } // c1
+	: T = x;                         : T = x;
 
-const [b] // c2                 const [
-	: U = y;                      b // c2
-                                ]: U = y;
+const [b] // c2                  const [b] // c2
+	: U = y;                         : U = y;
 ```
 
-Relocating re-associates the comment with the last element — `// c1` reads as a comment
-about `a` rather than about the binding — so tsv preserves the authored position. An
-object pattern's braces still expand under the forced break (both formatters expand
-them); an array pattern's brackets do not, since only prettier's relocated comment
-forces them open.
+An object pattern's braces still expand under the forced break (both formatters expand
+them); an array pattern's brackets do not, in either.
 
 The pattern spelling of the cross-construct
 [before-`:` key/binding gap](../../../declarations/variable/binding_key_colon_line_comment_prettier_divergence/)
@@ -30,4 +26,4 @@ parameters, destructuring renames, named tuple members). The block-comment sibli
 the same gap is a match — [pattern_bracket_colon_comment](../pattern_bracket_colon_comment/).
 
 See [conformance_prettier.md](../../../../../../docs/conformance_prettier.md)
-§Uniform Forced-Continuation Indent and §Comment Position Philosophy.
+§Uniform Forced-Continuation Indent.

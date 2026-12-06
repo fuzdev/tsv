@@ -45,8 +45,9 @@
 		// c9
 		R[];
 
-	const s = t as // c10
-	U[];
+	const s = t as
+		// c10
+		U[];
 
 	type V = {
 		[W in string]: // c11
@@ -76,6 +77,7 @@
 	let d3: // c16
 	D3[];
 
-	const e3 = f3 as // c17
-	G3['k'];
+	const e3 = f3 as
+		// c17
+		G3['k'];
 </script>

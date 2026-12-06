@@ -6,12 +6,14 @@ single-line block forces nothing, and a comment in this gap trails the key (a
 trailing position), so tsv collapses the authored breaks and keeps the comment
 inline in its authored syntactic slot — `a /* c1 */: number`, the class
 property keeping the spaced inline form `c /* c3 */ : number` both formatters
-use for that site — reaching in **one pass** the fixed point prettier itself
-converges to **non-idempotently over three passes** (pass 1 relocates the
-comment across the `:` — `a: /* c1 */⏎number` — pass 2 pulls it back inline
-glued, pass 3 settles the class property's spacing).
+use for that site — in **one pass**. Prettier holds that inline form stable, but
+from the own-line authoring it relocates the comment across the `:` at the
+interface and type-literal members and settles there (`a: /* c1 */⏎number`, then
+`a: /* c1 */ number`). The class property reaches tsv's form over three passes
+(`c /* c3 */⏎: number`, then `c /* c3 */: number`, then `c /* c3 */ : number`).
 
-The end states agree, so this is a pass-count divergence, not an end-state one:
+At the class property this is a pass-count divergence; at the interface and
+type-literal members the end states differ too:
 `unformatted_ours_own_line.svelte` normalizes to input under tsv only (the
 one-pass claim; prettier's first pass lands elsewhere), and no
 `output_prettier.svelte` exists because input is prettier-stable. The chain is

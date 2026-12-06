@@ -10,8 +10,9 @@
 	}
 
 	// `as`
-	x1 = a /* x */ as // y
-	B;
+	x1 = a /* x */ as
+		// y
+		B;
 
 	// type predicate `is`
 	function f2(a): a /* x */ is // y

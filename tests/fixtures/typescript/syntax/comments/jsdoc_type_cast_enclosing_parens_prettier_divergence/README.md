@@ -7,14 +7,15 @@ under `||`, a member/call base, a `new` callee, a `**` operand, a value-position
 sequence or assignment — that paren must be emitted **outside** the comment:
 
 ```js
-const a = cond ? x : (/** @type {A} */ (b).c ?? d); // tsv — cast still on `b`
+const g = (/** @type {A} */ (b).c ?? d) || x; // tsv — cast still on `b`
 ```
 
-Prettier emits it **inside**, between the comment and the cast's own `(`:
+Prettier does so for the ternary clarity parens it keeps, but emits the required parens
+**inside**, between the comment and the cast's own `(`:
 
 ```js
-const a = cond ? x : /** @type {A} */ ((b).c ?? d); // prettier, pass 1
-const a = cond ? x : /** @type {A} */ (b.c ?? d); // prettier, pass 2 (fixed point)
+const g = /** @type {A} */ ((b).c ?? d) || x; // prettier, pass 1
+const g = /** @type {A} */ (b.c ?? d) || x; // prettier, pass 2 (fixed point)
 ```
 
 This is a `◆prettier_bug` on two counts. Prettier's pass-1 output is **not a fixed
@@ -43,7 +44,8 @@ Ternary alternate / consequent / test (clarity parens around `??`); `??` mixed w
 `||`; member base; callee; `new` callee; `**` operand; value-position sequence and
 assignment. `unformatted_ours_clarity.svelte` authors the three ternary operands
 *without* the optional clarity parens (the same AST) — tsv adds them around the
-comment, prettier adds them after it.
+comment; prettier adds them around it at the consequent and alternate and after it at
+the test (`f`), pinned by `audit_signature_clarity.txt`.
 
 ## Related fixtures
 

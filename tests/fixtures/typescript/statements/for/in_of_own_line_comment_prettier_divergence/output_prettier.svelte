@@ -10,24 +10,30 @@
 	for (x of /* a */ arr) expr;
 
 	// Line comment between left and keyword (breaks)
-	for (x in obj) // a
+	for (x // a
+	  in obj)
 		expr;
 
-	for (x of arr) // a
+	for (x // a
+	  of arr)
 		expr;
 
 	// Line comment between keyword and right (breaks)
-	for (x in obj) // a
+	for (x in // a
+	obj)
 		expr;
 
-	for (x of arr) // a
+	for (x of // a
+	arr)
 		expr;
 
 	// Block comment between ) and body in breaking layout
-	for (x in obj) // a
+	for (x // a
+	  in obj)
 		/* b */ expr;
 
-	for (x of arr) // a
+	for (x // a
+	  of arr)
 		/* b */ expr;
 
 	// With declaration
