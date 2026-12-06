@@ -176,7 +176,7 @@ jobs:
           rustup component add llvm-tools-preview
           rustup show active-toolchain
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: matrix.build == 'native'
         with:
           # One cache per row, keyed by the triple it builds rather than by the
@@ -205,7 +205,7 @@ jobs:
       # stripping, >= 22.18). None of them imports a package, so this job installs
       # no npm dependencies. Pinned to match check.yml.
       - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.1'
 
@@ -488,7 +488,7 @@ jobs:
 
       # registry-url writes the .npmrc that reads NODE_AUTH_TOKEN at publish.
       - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.1'
           registry-url: 'https://registry.npmjs.org'
@@ -586,7 +586,7 @@ jobs:
       # `contents: write` and `id-token: write`, so it installs no npm dependencies
       # (docs/tasks.md §`release:notes`, §`release:assets`).
       - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.1'
 
@@ -676,7 +676,7 @@ jobs:
 
       # Pinned to the version the gate is written against; bump deliberately.
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
           tool: cargo-semver-checks@0.51.0
 
@@ -684,7 +684,7 @@ jobs:
       # (docs/tasks.md §`publish:crates`), the one script this job runs. Pinned
       # to match the other jobs.
       - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.1'
 
