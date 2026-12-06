@@ -3232,7 +3232,7 @@ fn can_start_type_operand(bytes: &[u8], pos: usize) -> bool {
 /// cannot head a qualified type name. Admitting a bare `.` there commits the lookahead
 /// and turns that comparison into a parse error, which is why the sites ask one
 /// predicate rather than a byte class each:
-/// [less_than_keyword_member_prettier_divergence](../../../../tests/fixtures/typescript/syntax/disambiguation/less_than_keyword_member_prettier_divergence/)
+/// [less_than_keyword_member](../../../../tests/fixtures/typescript/syntax/disambiguation/less_than_keyword_member/)
 /// pins the comparison,
 /// [less_than_numeric_leading_dot](../../../../tests/fixtures/typescript/syntax/disambiguation/less_than_numeric_leading_dot/)
 /// the instantiation.

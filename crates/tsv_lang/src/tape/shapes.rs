@@ -22,7 +22,7 @@ pub const TAPE_FORMAT_VERSION: u32 = 2;
 pub const PRE_TYPE_MAX: usize = 4;
 
 /// The hash of the schema and shape list these tables were generated from.
-pub const SHAPES_HASH: u32 = 0x0153e4c1;
+pub const SHAPES_HASH: u32 = 0x26181efa;
 
 /// The keyword vocabularies a `keyword` field names by its `aux`.
 pub static KEYWORDS: [&[&str]; 17] = [
@@ -2823,7 +2823,7 @@ pub static ENTRIES: [Entry; 219] = [
 ];
 
 /// The fast shapes as `(entry, mask)`, sorted; a shape's id is its index plus one.
-pub static SHAPES: [(u16, u32); 864] = [
+pub static SHAPES: [(u16, u32); 865] = [
     (0, 0),
     (1, 0),
     (2, 0),
@@ -3201,6 +3201,7 @@ pub static SHAPES: [(u16, u32); 864] = [
     (73, 768),
     (73, 772),
     (73, 1024),
+    (73, 1028),
     (73, 1040),
     (73, 1088),
     (73, 1152),

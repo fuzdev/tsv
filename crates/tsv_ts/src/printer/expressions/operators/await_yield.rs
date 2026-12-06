@@ -306,8 +306,10 @@ impl<'a> Printer<'a> {
                     // comment past the operand keeps the operand's own layout, and so does a
                     // leftmost decorated class under a plain `yield`: the pair would open
                     // right before its `@`, which the next pass reads as the author's pair
-                    // around the class (`build_yield_doc`) and moves onto it. A pair the
-                    // operand keeps of its own (an authored relational pair) stays its own.
+                    // around the class (`build_yield_doc`) and moves onto it — a known gap,
+                    // since the bare form is the one acorn rejects; closing it means telling
+                    // that pair from the author's by its `)`. A pair the operand keeps of its
+                    // own (an authored relational pair) stays its own.
                     //
                     // TODO: a width window here is not F1: `yield ((/* d */⏎a).b ** Z) ** q`
                     // with `Z` a run of 68–80 `z`s at a two-tab depth (`yield*`: 67–80; the

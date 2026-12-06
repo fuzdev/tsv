@@ -18,11 +18,13 @@
 	const b4 = (a < b[[c++]]) > d;
 
 	// A body whose first operand is followed by a token that continues no type — to tsv's
-	// parse and to acorn-typescript's — keeps the chain bare: arithmetic, a call, a
-	// sequence, an assignment, an arrow function returning an expression, a unary operand,
-	// a shift, a conditional, a dynamic import. Four of the nine are regions tsc still
-	// claims past a line break: a shelled sequence or assignment (`c3`, `c4`), a shift its
-	// type parser re-scans (`c7`) and an import type that takes any specifier (`c9`).
+	// parse and to acorn-typescript's — leaves a region that owes no pair: arithmetic, a
+	// call, a sequence, an assignment, an arrow function returning an expression, a unary
+	// operand, a shift, a conditional, a dynamic import. The pair prints all the same, the
+	// clarity pair both formatters put around a `<` under a `>`. Four of the nine are
+	// regions tsc still claims past a line break: a shelled sequence or assignment (`c3`,
+	// `c4`), a shift its type parser re-scans (`c7`) and an import type that takes any
+	// specifier (`c9`).
 	const c1 = a < b[c + 1] > d;
 	const c2 = a < b[c()] > d;
 	const c3 = a < b[(c, d)] > e;
@@ -51,7 +53,7 @@
 	const d12 = (a < b[import.meta]) > c;
 
 	// A call-shaped authoring whose index is an expression is one of these chains, with
-	// whichever pair its body takes; the `unformatted_ours_call_shaped` variant carries
+	// whichever pair its body takes; the `unformatted_call_shaped` variant carries
 	// that spelling of each.
 	const e1 = (f < A[a.b()]) > x;
 	const e2 = (f < A['a' + b]) > x;

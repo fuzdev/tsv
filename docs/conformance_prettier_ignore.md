@@ -614,9 +614,9 @@ part from it, and two are freeze questions:
   placement. Every call spelling agrees, and with nothing glued to the backtick the
   newline before it declines the hug anyway, so both tools expand —
   [template argument](../tests/fixtures/typescript/expressions/calls/template_arg_prettier_ignore_expands_prettier_divergence/)
-- The flat **test-call** layout, which is a comment-position question rather than a freeze
-  one: see [§Comment relocation](./conformance_prettier_ts_comments.md#comment-relocation)'s
-  test-call entry.
+- The flat **test-call** layout, which is a layout question rather than a freeze one: a
+  comment attached to any argument, a directive included, makes the call no test call, in
+  both formatters (the test-call paragraph of [conformance_prettier.md](./conformance_prettier.md)).
 
 **On module and declarator lists.** Rule A once more, over the remaining comma lists: an
 own-line directive in the `{`→first-item gap or between two items freezes the **following
@@ -1344,9 +1344,11 @@ Two kinds stay as authored:
   prints a leading `(` its source did not have, the pair of lines would read as one call, so tsv
   prints the `;` ASI supplied there (`frozen_slice_is_open`), a position prettier's output calls.
 
-A class property's terminator below a `//` (`a  = 1 // c⏎;`) stays below it, the
-detached-terminator rule above — prettier prints `a  = 1; // c` —
-[class property](../tests/fixtures/typescript/declarations/interface/members_prettier_ignore_line_comment_before_separator_prettier_divergence/).
+A comment before a class property's terminator stays before it: below a `//`
+(`a  = 1 // c⏎;`) the `;` stays below, the detached-terminator rule above, and behind a block
+comment (`a  = 1 /* c */;`) the comment stays ahead of the `;` — prettier prints `a  = 1; // c`
+and `a  = 1; /* c */` —
+[class property, comment before the terminator](../tests/fixtures/typescript/declarations/interface/members_prettier_ignore_comment_before_separator_prettier_divergence/).
 
 **On trailing a statement.** A directive at the end of a statement's line, in either comment
 spelling, freezes the **outermost statement of its statement list that ends there**: the run the
