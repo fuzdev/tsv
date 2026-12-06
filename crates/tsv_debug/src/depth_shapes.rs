@@ -200,9 +200,10 @@ pub const PREFIXES: &[&str] = &[
 /// The comments the prefix sweep puts in an operator's gap.
 const PREFIX_COMMENTS: &[&str] = &["/*c*/", "// c\n"];
 
-/// The links `check`'s prefix sweep ends its operands in ([`Scope::Check`]); the full sweep
-/// takes every one of [`SEGMENTS`].
-const CHECK_PREFIX_LINKS: &[&str] = &[".b", "()", "!", "`t`", " as T"];
+/// The links `check`'s prefix sweep ends its operands in ([`Scope::Check`]), a binary
+/// operator among them (the pair `yield` hangs a binary operand in); the full sweep takes
+/// every one of [`SEGMENTS`].
+const CHECK_PREFIX_LINKS: &[&str] = &[".b", "()", "!", "`t`", " as T", " || a"];
 
 /// The binary operators `check`'s prefix sweep takes prefixed operands of
 /// ([`Scope::Check`]); the full sweep takes every operator in [`SEGMENTS`].

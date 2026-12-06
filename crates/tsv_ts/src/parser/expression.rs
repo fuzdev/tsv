@@ -3143,6 +3143,7 @@ impl<'a> Parser<'a> {
         // The argument is a fresh expression frame for a parenthesized arrow's return
         // type (tsc's `parseYieldExpression` passes `allowReturnTypeInArrowFunction:
         // true`), so a consequent's bar does not reach `a ? yield (b): c => d : e`.
+        let argument_token = self.current_pos().0;
         let (argument, end) = if delegate {
             // yield* requires an argument
             let parsed = self
@@ -3152,6 +3153,7 @@ impl<'a> Parser<'a> {
                 .id();
             let end = self.prev_token_end() as u32;
             debug_assert_encloses(self.stores.view(), start as u32, end, parsed, parsed);
+            self.restricted_argument_pair(parsed, argument_token)?;
             (Some(parsed), end)
         } else if self.can_insert_semicolon() || matches!(self.current_kind(), TokenKind::Eof) {
             // No argument - yield with no value
@@ -3165,6 +3167,7 @@ impl<'a> Parser<'a> {
                 .id();
             let end = self.prev_token_end() as u32;
             debug_assert_encloses(self.stores.view(), start as u32, end, parsed, parsed);
+            self.restricted_argument_pair(parsed, argument_token)?;
             (Some(parsed), end)
         } else {
             // No argument

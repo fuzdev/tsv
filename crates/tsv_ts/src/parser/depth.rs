@@ -390,10 +390,11 @@ impl<'a> Parser<'a> {
         pairs
     }
 
-    /// Count the pair the printer writes around a `return` / `throw` argument that is a
-    /// bare binary chain, once the chain breaks (`return (⏎\ta &&⏎\tb⏎);`, prettier's
-    /// `printReturnOrThrowArgument`) — a level of the output's nesting. `argument_token` is
-    /// the start of the argument's first token.
+    /// Count the pair the printer writes around a `return` / `throw` / `yield` argument that
+    /// is a bare binary chain, once the chain breaks (`return (⏎\ta &&⏎\tb⏎);`, prettier's
+    /// `printReturnOrThrowArgument`, which its `yield` shares) — a level of the output's
+    /// nesting, counted whether or not the chain breaks. `argument_token` is the start of the
+    /// argument's first token.
     #[inline]
     pub(super) fn restricted_argument_pair(
         &mut self,
