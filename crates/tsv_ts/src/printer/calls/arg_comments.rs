@@ -365,8 +365,8 @@ pub(super) fn has_inter_argument_comments_slice(
 ///
 /// ⚠️ A caller whose construct prettier prints WITHOUT `printCallArguments` must exclude it
 /// itself: a **test call** is joined by `printCallExpression` directly, so it has no
-/// `anyArgEmptyLine` at all (see `call_formatting.rs`, which asks `is_test_call` — the callee, not
-/// the layout).
+/// `anyArgEmptyLine` at all (see `call_formatting.rs`, which keys the exclusion on the test-call
+/// flat LAYOUT — a call whose argument carries a comment is no test call, and keeps its blank).
 pub(super) fn any_arg_empty_line(arguments: &[ast::ExprId], printer: &Printer<'_>) -> bool {
     arguments.windows(2).any(|pair| {
         printer.is_next_line_empty(

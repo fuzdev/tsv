@@ -16,8 +16,8 @@ use super::arg_wrapping::{
     arrow_hug_refused_by_comments, build_args_split_last, build_arrow_gap_break_multi_arg_doc,
     build_block_chain_printed, build_break_body_ladder, build_expand_last_obj_array_doc,
     build_expanded_last_argument_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
-    could_expand_arrow_chain, last_arg_arrow_gap_break, last_two_args_same_type,
-    prebuild_block_chain_body, prebuild_expand_last_break_body,
+    could_expand_arrow_chain, last_arg_arrow_gap_break, last_arg_empty_params_hold_comment_hug,
+    last_two_args_same_type, prebuild_block_chain_body, prebuild_expand_last_break_body,
     prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
 };
 use crate::ast;
@@ -273,7 +273,8 @@ pub(super) fn try_expand_last_arg(
         return Some(bail);
     }
 
-    // A broken `=>`→body gap drops the closing paren to its own line, asked above every
+    // A broken `=>`→body gap drops the body to its own line, and the closing paren with it
+    // unless the arrow holds a dangling comment ([`BrokenBodyClose`]), asked above every
     // body-kind arm for the reason [`last_arg_arrow_gap_break`] gives.
     if let Some(gap_break) = &arrow_gap_break
         && let Some(last) = last_arg
@@ -363,27 +364,8 @@ pub(super) fn try_expand_last_arg(
         {
             return Some(opener.expand_all(d, all_args_broken));
         }
-        // An empty parameter list holding a comment is the one signature the hug prints
-        // breakable (`printFunctionParameters` returns it ahead of its `removeLines`), so
-        // prettier's `group(lastArg, { shouldBreak: true })` state is measured only to that
-        // list's opening softline and hugs whenever `fn(a, (` fits, the list breaking open
-        // around its comment (`fn(a, (⏎\t/* c */⏎) => {`). The inline state measures the
-        // whole signature flat and so breaks every argument out where prettier hugs.
-        // A curried chain (`(/* c */) => (b) => {`) keeps the expand-all below.
-        // TODO: prettier hugs it, breaking the empty list open
-        // (`fn(a, (⏎\t/* c */⏎) => (b) => {`).
-        // TODO: a type-parameter list broken by the hug keeps the empty list flat
-        // (`fn(a, <⏎\tT⏎>(/* c */) => {`) where prettier also breaks it open
-        // (`<⏎\tT⏎>(⏎\t/* c */⏎) => {`).
-        if let Some(arg) = last_arg
-            && let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &arg.kind
-            && printer.arrow_empty_params_enclose_comments(printer.view.arrow_fn(arrow))
-            && !matches!(
-                printer.view.arrow_fn(arrow).body,
-                ast::ArrowFunctionBody::Expression(b)
-                    if matches!(printer.view.expr(b).kind, ast::ExpressionKind::ArrowFunctionExpression(_))
-            )
-        {
+        // An empty parameter list holding a comment: the hug that list prints breakable.
+        if last_arg.is_some_and(|arg| last_arg_empty_params_hold_comment_hug(printer, arg)) {
             return Some(opener.inline_hug_or_expand_all(
                 d,
                 &head_parts,

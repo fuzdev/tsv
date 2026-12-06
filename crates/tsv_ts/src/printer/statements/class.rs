@@ -315,7 +315,7 @@ impl<'a> Printer<'a> {
                 has_comments: self.has_comments_on_page_between(body.span.start, body.span.end),
                 delimiter_pull_pos,
                 blank_scan: MemberBlankScan::FromCursor,
-                freeze: MemberFreeze::SpanTerminated,
+                freeze: MemberFreeze::Span,
                 seam: MemberSeam::Whole {
                     floor: MemberFloor::PastStraySemicolons,
                 },

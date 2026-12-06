@@ -40,8 +40,8 @@ pub(in crate::printer) enum StatementTerminator {
     /// `export default function f() {}`): no `;` belongs after it, and one printed there
     /// would be an `EmptyStatement` the input did not have — prettier prints it, a
     /// cataloged divergence (`docs/conformance_prettier_ignore.md`, "A frozen declaration
-    /// ending in `}`"). Such an
-    /// export carries no `;` of its own, so in practice the freeze prints none.
+    /// ending in `}`"). A `;` written after that `}` parses as an `EmptyStatement` of its
+    /// own, so such an export never carries one and the freeze prints none.
     IfAuthored,
     /// The kind owns no terminator, so a trailing `;` is content and freezes with it.
     Never,
@@ -182,7 +182,9 @@ impl<'a> Printer<'a> {
 
     /// Whether `stmt`, an `export`, exports a declaration that ends in its own body's `}` — a
     /// function, a class, an interface, an enum or a namespace with a body — after which no
-    /// `;` belongs ([`StatementTerminator::IfAuthored`]).
+    /// `;` belongs ([`StatementTerminator::IfAuthored`]). A `FunctionDeclaration` always has
+    /// a body: a bodiless one (an overload signature, a `declare function`) is a
+    /// `TSDeclareFunction`, which ends in a `;` it owns, as prettier reads it.
     fn export_ends_in_body(&self, stmt: &ast::Statement) -> bool {
         use ast::StatementKind as K;
         match stmt.kind {

@@ -188,18 +188,13 @@ pub(super) fn test_call_args_comment_free(
             )
         })
         || printer.has_comments_on_page_between(printer.view.expr(*last).span().end, span.end)
-        || arguments
-            .iter()
-            .any(|&argument| arrow_holds_dangling_comment(printer, printer.view.expr(argument))))
-}
-
-/// Whether `expr` is an arrow function holding a dangling comment
-/// ([`Printer::arrow_holds_dangling_comment`]).
-fn arrow_holds_dangling_comment(printer: &Printer<'_>, expr: &ast::Expression) -> bool {
-    let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &expr.kind else {
-        return false;
-    };
-    printer.arrow_holds_dangling_comment(printer.view.arrow_fn(arrow))
+        || arguments.iter().any(|&argument| {
+            matches!(
+                printer.view.expr(argument).kind,
+                ast::ExpressionKind::ArrowFunctionExpression(arrow)
+                    if printer.arrow_holds_dangling_comment(printer.view.arrow_fn(arrow))
+            )
+        }))
 }
 
 /// Check if a call expression is a test function call that should stay on one line

@@ -20,7 +20,8 @@
 use crate::ast::AstView;
 use crate::ast::{
     ArrowFunctionBody, AssignmentOperator, BinaryExpression, BinaryOperator, CallExpression,
-    Expression, ExpressionKind, LiteralValue, UnaryOperator, UpdateOperator,
+    Expression, ExpressionKind, LiteralValue, TSInstantiationExpression, UnaryOperator,
+    UpdateOperator,
 };
 use crate::printer::chain::child_stops_optional_chain;
 use crate::printer::class_expr_has_decorators;
@@ -276,11 +277,11 @@ pub(crate) fn instantiation_operand_is_sealed_chain(
 /// its callee bare. A pair around the whole instantiation would end the chain there
 /// (`(a?.b<T>)?.()` is two chains to acorn-typescript where `a?.b<T>?.()` is one), so the
 /// optional call continues it instead, and its `?.` carries the short-circuit on.
-pub(crate) fn instantiates_optional_chain<'a>(view: AstView<'a>, head: &'a Expression) -> bool {
-    let mut level = head;
-    let ExpressionKind::TSInstantiationExpression(_) = &level.kind else {
-        return false;
-    };
+pub(crate) fn instantiates_optional_chain(
+    view: AstView<'_>,
+    head: &TSInstantiationExpression,
+) -> bool {
+    let mut level = view.expr(head.expression);
     while let ExpressionKind::TSInstantiationExpression(inst) = &level.kind {
         level = view.expr(inst.expression);
     }
@@ -417,10 +418,10 @@ pub(super) fn needs_parens(
             // bare ([`instantiates_optional_chain`]); a call with a list of its own
             // (`(f<T>)<U>()`) is the second-list rule's. Prettier's
             // `TSInstantiationExpression` callee/tag rule.
-            if matches!(expr.kind, ExpressionKind::TSInstantiationExpression(_))
+            if let ExpressionKind::TSInstantiationExpression(inst) = &expr.kind
                 && match ctx {
                     ParenContext::Callee { own_list, optional } => {
-                        !own_list && (!optional || !instantiates_optional_chain(view, expr))
+                        !own_list && (!optional || !instantiates_optional_chain(view, inst))
                     }
                     _ => true,
                 }
@@ -928,49 +929,31 @@ pub(crate) fn ends_with_instantiation_close(
     match &expr.kind {
         ExpressionKind::TSInstantiationExpression(_) => true,
         ExpressionKind::ConditionalExpression(conditional) => {
-            !ternary_branch_needs_parens(view.expr(conditional.alternate))
-                && ends_with_instantiation_close(
-                    view,
-                    view.expr(conditional.alternate),
-                    in_for_init,
-                )
+            ends_with_instantiation_close(view, view.expr(conditional.alternate), in_for_init)
+                && !ternary_branch_needs_parens(view.expr(conditional.alternate))
         }
         &ExpressionKind::ArrowFunctionExpression(arrow) => match view.arrow_fn(arrow).body {
             // A sequence body prints its own pair; a conditional one takes the arrow's
             // pair only when flat (see above), so it counts as bare.
             ArrowFunctionBody::Expression(body) => {
-                let bare = matches!(
-                    view.expr(body).kind,
-                    ExpressionKind::ConditionalExpression(_)
-                ) || (!needs_parens(
-                    view,
-                    view.expr(body),
-                    ParenContext::ArrowBody,
-                    in_for_init,
-                ) && !matches!(
-                    view.expr(body).kind,
-                    ExpressionKind::SequenceExpression(_)
-                ));
-                bare && ends_with_instantiation_close(view, view.expr(body), in_for_init)
+                let body = view.expr(body);
+                ends_with_instantiation_close(view, body, in_for_init)
+                    && (matches!(body.kind, ExpressionKind::ConditionalExpression(_))
+                        || (!needs_parens(view, body, ParenContext::ArrowBody, in_for_init)
+                            && !matches!(body.kind, ExpressionKind::SequenceExpression(_))))
             }
             ArrowFunctionBody::BlockStatement(_) => false,
         },
         ExpressionKind::AwaitExpression(await_expr) => {
-            !needs_parens(
-                view,
-                view.expr(await_expr.argument),
-                ParenContext::AwaitArgument,
-                in_for_init,
-            ) && ends_with_instantiation_close(view, view.expr(await_expr.argument), in_for_init)
+            let argument = view.expr(await_expr.argument);
+            ends_with_instantiation_close(view, argument, in_for_init)
+                && !needs_parens(view, argument, ParenContext::AwaitArgument, in_for_init)
         }
         ExpressionKind::YieldExpression(yield_expr) => {
             yield_expr.argument.is_some_and(|argument| {
-                !needs_parens(
-                    view,
-                    view.expr(argument),
-                    ParenContext::YieldArgument,
-                    in_for_init,
-                ) && ends_with_instantiation_close(view, view.expr(argument), in_for_init)
+                let argument = view.expr(argument);
+                ends_with_instantiation_close(view, argument, in_for_init)
+                    && !needs_parens(view, argument, ParenContext::YieldArgument, in_for_init)
             })
         }
         // The PRINTED right operand: a same-operator logical chain nested to the right
@@ -982,26 +965,26 @@ pub(crate) fn ends_with_instantiation_close(
             let ctx = ParenContext::BinaryRight {
                 parent_op: binary.operator,
             };
-            (!needs_parens(view, right, ctx, in_for_init)
-                || prints_bare_behind_region_close(view, binary, right, in_for_init))
-                && ends_with_instantiation_close(view, right, in_for_init)
+            ends_with_instantiation_close(view, right, in_for_init)
+                && (!needs_parens(view, right, ctx, in_for_init)
+                    || prints_bare_behind_region_close(view, binary, right, in_for_init))
         }
         ExpressionKind::UnaryExpression(unary) => {
             let ctx = ParenContext::UnaryArgument {
                 parent_op: unary.operator,
             };
-            !needs_parens(view, view.expr(unary.argument), ctx, in_for_init)
-                && ends_with_instantiation_close(view, view.expr(unary.argument), in_for_init)
+            ends_with_instantiation_close(view, view.expr(unary.argument), in_for_init)
+                && !needs_parens(view, view.expr(unary.argument), ctx, in_for_init)
         }
         ExpressionKind::UpdateExpression(update) if update.prefix => {
             let ctx = ParenContext::UpdateArgument { postfix: false };
-            !needs_parens(view, view.expr(update.argument), ctx, in_for_init)
-                && ends_with_instantiation_close(view, view.expr(update.argument), in_for_init)
+            ends_with_instantiation_close(view, view.expr(update.argument), in_for_init)
+                && !needs_parens(view, view.expr(update.argument), ctx, in_for_init)
         }
         ExpressionKind::TSTypeAssertion(assertion) => {
             let ctx = ParenContext::AngleBracketAssertion;
-            !needs_parens(view, view.expr(assertion.expression), ctx, in_for_init)
-                && ends_with_instantiation_close(view, view.expr(assertion.expression), in_for_init)
+            ends_with_instantiation_close(view, view.expr(assertion.expression), in_for_init)
+                && !needs_parens(view, view.expr(assertion.expression), ctx, in_for_init)
         }
         _ => false,
     }

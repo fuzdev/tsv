@@ -1104,8 +1104,7 @@ fn transparent_instantiation_callee_of<'a>(
 ) -> Option<&'a ast::TSInstantiationExpression> {
     match &callee.kind {
         ExpressionKind::TSInstantiationExpression(inst)
-            if transparent_instantiation_call(call)
-                && instantiates_optional_chain(view, callee) =>
+            if transparent_instantiation_call(call) && instantiates_optional_chain(view, inst) =>
         {
             Some(inst)
         }

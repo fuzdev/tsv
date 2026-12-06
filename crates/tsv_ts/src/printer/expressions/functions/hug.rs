@@ -770,11 +770,24 @@ impl<'a> Printer<'a> {
         &self,
         arrow: &ast::ArrowFunctionExpression,
     ) -> bool {
-        arrow.params.is_empty()
-            && arrow.params_start.is_some_and(|open| {
-                self.close_paren_after_params(open, None, arrow.arrow_token)
-                    .is_some_and(|after| self.has_comments_on_page_between(open + 1, after - 1))
-            })
+        // The wider window behind the `)` holds every comment the list does, so an empty one
+        // settles it before the `)` scan runs.
+        self.arrow_empty_params_hold_comments(arrow)
+            && self.arrow_empty_params_enclose_comments_before(arrow, self.arrow_params_end(arrow))
+    }
+
+    /// [`Self::arrow_empty_params_enclose_comments`] given the list's end, `params_end`
+    /// ([`Self::arrow_params_end`]), for a caller that has already located it.
+    pub(super) fn arrow_empty_params_enclose_comments_before(
+        &self,
+        arrow: &ast::ArrowFunctionExpression,
+        params_end: Option<u32>,
+    ) -> bool {
+        if let (Some(open), Some(close)) = (arrow.params_start, params_end) {
+            arrow.params.is_empty() && self.has_comments_on_page_between(open, close)
+        } else {
+            false
+        }
     }
 
     /// Whether both delimiter gaps around a lone parameter are free of comments to emit —

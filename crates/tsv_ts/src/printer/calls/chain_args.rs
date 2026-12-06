@@ -34,10 +34,11 @@ use super::arg_wrapping::{
     build_hook_deps_args_doc, build_hugged_arrow_sig_doc, build_joined_argument_doc,
     build_printed_argument_doc, build_single_arrow_hug_doc, build_ternary_arrow_hug_ladder,
     classify_chain_arg, first_arg_signature_refuses_expand_first, is_block_terminal_arrow_chain,
-    last_arg_arrow_gap_break, last_two_args_same_type, prebuild_block_chain_body,
-    prebuild_expand_last_break_body, prebuild_expand_last_obj_array_body,
-    prepend_arrow_body_comments, prepend_hugged_arrow_body_comments, should_expand_first_arg,
-    sole_template_on_its_own_line, takes_hook_deps_layout,
+    last_arg_arrow_gap_break, last_arg_empty_params_hold_comment_hug, last_two_args_same_type,
+    prebuild_block_chain_body, prebuild_expand_last_break_body,
+    prebuild_expand_last_obj_array_body, prepend_arrow_body_comments,
+    prepend_hugged_arrow_body_comments, should_expand_first_arg, sole_template_on_its_own_line,
+    takes_hook_deps_layout,
 };
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind};
@@ -888,12 +889,13 @@ fn build_chain_args_single(
         _ => None,
     };
 
-    // A broken `=>`→body gap forces the closing paren onto its own
-    // line. Above every body-kind arm below, because the rule is the gap's and not the arms'
-    // body-kind split — the one body question it does owe, prettier's `couldExpandArg`, the
-    // helper applies itself — see [`last_arg_arrow_gap_break`]. The argument doc is built
-    // here rather than reused from an arm because the arms below never run for this shape;
-    // asking the cheap comment question first keeps that build off every other path.
+    // A broken `=>`→body gap drops the body to its own line, and the closing paren with it unless
+    // the arrow holds a dangling comment ([`BrokenBodyClose`]). Above every body-kind arm below,
+    // because the rule is the gap's and not the arms' body-kind split — the one body question it
+    // does owe, prettier's `couldExpandArg`, the helper applies itself — see
+    // [`last_arg_arrow_gap_break`]. The argument doc is built here rather than reused from an arm
+    // because the arms below never run for this shape; asking the cheap comment question first
+    // keeps that build off every other path.
     if has_any_comment_text
         && !last_arg_commented
         && let Some(gap_break) = last_arg_arrow_gap_break(printer, arg)
@@ -1525,18 +1527,10 @@ fn build_chain_args_multi(
             return with_chain_head(d, head, opener.expand_all(d, all_args_broken));
         }
 
-        // The plain-call / `new` arm's hug for an empty parameter list holding a comment, the
-        // one signature the hug prints breakable ([`try_expand_last_arg`]).
-        // A curried chain keeps the expand-all, as there (its TODOs name prettier's forms).
-        if let Some(&last) = arguments.last()
-            && let &ExpressionKind::ArrowFunctionExpression(arrow) = &printer.view.expr(last).kind
-            && printer.arrow_empty_params_enclose_comments(printer.view.arrow_fn(arrow))
-            && !matches!(
-                printer.view.arrow_fn(arrow).body,
-                ast::ArrowFunctionBody::Expression(b)
-                    if matches!(printer.view.expr(b).kind, ExpressionKind::ArrowFunctionExpression(_))
-            )
-        {
+        // The plain-call / `new` arm's hug for an empty parameter list holding a comment.
+        if arguments.last().is_some_and(|&last| {
+            last_arg_empty_params_hold_comment_hug(printer, printer.view.expr(last))
+        }) {
             return with_chain_head(
                 d,
                 head,

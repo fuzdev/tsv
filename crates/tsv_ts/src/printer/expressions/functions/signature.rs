@@ -358,13 +358,10 @@ impl<'a> Printer<'a> {
         arrow: &ast::ArrowFunctionExpression,
         span: Span,
     ) -> u32 {
-        if let Some(rt) = &arrow.return_type {
-            return rt.span.end;
-        }
         // The floor is reached only on the shape [`Self::arrow_params_end`] calls out, and
         // it still lands past the parameter list either way — so the pre-`=>` emitter can
         // never reach back over a parameter's own comment and print it a second time.
-        self.arrow_params_end(arrow).unwrap_or_else(|| {
+        arrow_signature_end_from(arrow, || self.arrow_params_end(arrow)).unwrap_or_else(|| {
             arrow
                 .params_start
                 .map_or(span.start, |_| arrow.body.span(self.view).start)
@@ -388,19 +385,22 @@ impl<'a> Printer<'a> {
         &self,
         arrow: &ast::ArrowFunctionExpression,
     ) -> bool {
-        let params_end = self.arrow_params_end(arrow);
-        if arrow.params.is_empty()
-            && let (Some(open), Some(close)) = (arrow.params_start, params_end)
-            && self.has_comments_on_page_between(open, close)
-        {
-            return true;
+        // Both windows sit between the parameter list's start and the `=>`, so an empty wider
+        // range settles it before the `)` scan ([`Self::arrow_params_end`]) runs, as at
+        // [`Self::append_pre_arrow_comments`].
+        let floor = arrow.params_start.or_else(|| {
+            self.view
+                .exprs(arrow.params)
+                .first()
+                .map(|p| p.span().start)
+        });
+        if !floor.is_some_and(|floor| self.has_comments_on_page_between(floor, arrow.arrow_token)) {
+            return false;
         }
-        arrow
-            .return_type
-            .as_ref()
-            .map(|rt| rt.span.end)
-            .or(params_end)
-            .is_some_and(|end| self.has_comments_on_page_between(end, arrow.arrow_token))
+        let params_end = self.arrow_params_end(arrow);
+        self.arrow_empty_params_enclose_comments_before(arrow, params_end)
+            || arrow_signature_end_from(arrow, || params_end)
+                .is_some_and(|end| self.has_comments_on_page_between(end, arrow.arrow_token))
     }
 
     /// Whether a comment after an arrow's last parameter forces its parameter list
@@ -672,5 +672,19 @@ impl<'a> Printer<'a> {
             || trailing_comments_end.unwrap_or_else(|| params[index].span().end),
             |next| self.param_start_with_decorators(next),
         )
+    }
+}
+
+/// Where an arrow's signature ends given its parameter list's end — the return type's end
+/// when it has one, otherwise `params_end` ([`Printer::arrow_params_end`], asked only then).
+/// The one rule [`Printer::arrow_signature_end`] and [`Printer::arrow_holds_dangling_comment`]
+/// share.
+fn arrow_signature_end_from(
+    arrow: &ast::ArrowFunctionExpression,
+    params_end: impl FnOnce() -> Option<u32>,
+) -> Option<u32> {
+    match &arrow.return_type {
+        Some(rt) => Some(rt.span.end),
+        None => params_end(),
     }
 }

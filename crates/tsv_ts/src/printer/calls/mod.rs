@@ -1136,9 +1136,10 @@ impl<'a> Printer<'a> {
             // 2. **A sole multiline template on the `(` line** keeps the whole call flat
             //    (`` a.b().c().d(`x⏎y`) ``, where the chain path would break the heads).
             //
-            // Each declines on a comment its flat form has no emitter for — the test call on
-            // an argument-gap comment (its own predicate), the template on a LINE comment
-            // anywhere in the callee. A `//` in a chain gap defers as a `line_suffix`, and
+            // Each declines on a comment — the test call on one attached to an argument, which
+            // makes it no test call at all (`test_patterns::test_call_args_comment_free`), the
+            // template on a LINE comment, which its flat form has no emitter for, anywhere in
+            // the callee. A `//` in a chain gap defers as a `line_suffix`, and
             // with the heads flat there is no break of its own left to flush at, so it drains
             // at the first break the ARGUMENT side produces — welding onto the `(`-line run's
             // own comment (`a.b().c() // c⏎.d(// z⏎…)` → `.d(// z // c`), content loss the

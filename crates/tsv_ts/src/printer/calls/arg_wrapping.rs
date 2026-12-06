@@ -867,7 +867,8 @@ pub(super) struct ArrowGapBreak {
 }
 
 /// Does the last argument's arrow **break its `=>`→body gap**, dropping the body onto its
-/// own line — and therefore the call's `)` with it?
+/// own line — and therefore the call's `)` with it, unless the arrow holds a dangling comment
+/// ([`BrokenBodyClose`])?
 ///
 /// Prettier decides this inside the arrow printer, above every argument layout:
 /// `shouldPutBodyOnSameLine` opens with `!hasLeadingOwnLineComment(text, functionBody)`, so
@@ -2866,6 +2867,38 @@ impl BrokenBodyClose {
     }
 }
 
+/// Whether the last argument `last` is an arrow whose empty parameter list holds a comment
+/// ([`Printer::arrow_empty_params_enclose_comments`]) and whose body is no curried arrow — the
+/// one signature the hug prints breakable, so it takes `ArgOpener::inline_hug_or_expand_all`.
+///
+/// `printFunctionParameters` returns such a list ahead of its `removeLines`, so prettier's
+/// `group(lastArg, { shouldBreak: true })` state is measured only to that list's opening
+/// softline and hugs whenever `fn(a, (` fits, the list breaking open around its comment
+/// (`fn(a, (⏎\t/* c */⏎) => {`). The inline state measures the whole signature flat and so
+/// breaks every argument out where prettier hugs. A curried chain (`(/* c */) => (b) => {`)
+/// keeps the expand-all. Shared by the plain-call / `new` arm (`try_expand_last_arg`) and the
+/// member chain's (`build_chain_args_multi`).
+// TODO: prettier hugs the curried chain, breaking the empty list open
+// (`fn(a, (⏎\t/* c */⏎) => (b) => {`).
+// TODO: a type-parameter list broken by the hug keeps the empty list flat
+// (`fn(a, <⏎\tT⏎>(/* c */) => {`) where prettier also breaks it open
+// (`<⏎\tT⏎>(⏎\t/* c */⏎) => {`).
+pub(super) fn last_arg_empty_params_hold_comment_hug(
+    printer: &Printer<'_>,
+    last: &ast::Expression,
+) -> bool {
+    let &ast::ExpressionKind::ArrowFunctionExpression(arrow) = &last.kind else {
+        return false;
+    };
+    let arrow = printer.view.arrow_fn(arrow);
+    printer.arrow_empty_params_enclose_comments(arrow)
+        && !matches!(
+            arrow.body,
+            ast::ArrowFunctionBody::Expression(b)
+                if matches!(printer.view.expr(b).kind, ast::ExpressionKind::ArrowFunctionExpression(_))
+        )
+}
+
 /// The `=>` an arrow argument prints ahead of a body that breaks onto the next line: with the
 /// trailing space for a ternary body ([`build_break_body_state`]), which the renderer trims at
 /// the break but a `fits` measurement of the `=>` line counts.
@@ -3348,24 +3381,19 @@ pub(super) fn should_expand_first_arg(printer: &Printer<'_>, args: &[ast::ExprId
     // of the first argument, which `shouldExpandFirstArg`'s `!hasComment(firstArg)` refuses,
     // so every argument breaks out. tsv prints the comment where it was written, ahead of
     // the cast (a cataloged comment-position divergence).
+    let first_end = printer.view.expr(args[0]).span().end;
     let second = printer.view.expr(args[1]);
     if let ast::ExpressionKind::CommentBoundPair(pair) = second.kind {
         let pair = printer.view.comment_pair(pair);
         if pair.kind == ast::CommentBoundPairKind::Cast
-            && printer.has_comments_on_page_between(
-                printer.view.expr(args[0]).span().end,
-                pair.comment.span.start,
-            )
+            && printer.has_comments_on_page_between(first_end, pair.comment.span.start)
         {
             return false;
         }
     }
-    is_short_second_arg_for_expand_first(
-        printer.view,
-        printer.view.expr(args[1]),
-        printer.view.expr(args[0]).span().end,
-        |start, end| printer.has_comments_on_page_between(start, end),
-    )
+    is_short_second_arg_for_expand_first(printer.view, second, first_end, |start, end| {
+        printer.has_comments_on_page_between(start, end)
+    })
 }
 
 /// Whether the first argument's own signature refuses the expand-FIRST hug — prettier's

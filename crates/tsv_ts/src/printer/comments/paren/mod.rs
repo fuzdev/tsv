@@ -235,6 +235,8 @@ pub(in crate::printer) fn left_spine_holds_decorated_class(
         if let ast::ExpressionKind::SequenceExpression(_) = node.kind {
             return false;
         }
+        // `in_for_init` feeds only the step's pair answer, which this walk reads through, so
+        // `false` cannot change the child it reaches.
         let Some((child, _)) = printed_left_spine_step(view, node, false) else {
             return false;
         };

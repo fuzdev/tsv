@@ -89,9 +89,10 @@ struct CallHead {
     doc: DocId,
     /// The one [`super::CalleeGap`] derivation both halves read.
     gap: CalleeGap,
-    /// The test-call decision — asked ONCE (see below) and re-read by the layout and by the
-    /// argument side's blank-line question.
-    test_call: TestCall,
+    /// Whether the call takes the test-call flat layout ([`test_call_flat_layout_applies`]) —
+    /// asked ONCE (see below) and re-read by the layout and by the argument side's blank-line
+    /// question.
+    test_call_flat: bool,
     /// The argument list opens with `?.(` because the `?.` fused into it.
     fuse_optional: bool,
     /// This call is the callee of a call taking fewer arguments, so its default tail prints
@@ -110,12 +111,7 @@ fn build_call_head(printer: &Printer<'_>, call: &ast::CallExpression, span: Span
     // call at all, as in prettier. Asked ONCE, here, and re-read by the layout branch below:
     // the flat CALLEE and the flat LAYOUT are two halves of one decision, and a second
     // `test_call_flat_layout_applies` call is a second question that can answer differently.
-    let test_call = if test_call_flat_layout_applies(call, span, printer) {
-        TestCall::Flat
-    } else {
-        TestCall::No
-    };
-    let test_call_flat = test_call == TestCall::Flat;
+    let test_call_flat = test_call_flat_layout_applies(call, span, printer);
     let callee_expr = printer.view.expr(call.callee);
 
     // Two callee positions print a required pair that keeps BOTH its gaps inside it: an
@@ -279,19 +275,10 @@ fn build_call_head(printer: &Printer<'_>, call: &ast::CallExpression, span: Span
     CallHead {
         doc: callee,
         gap,
-        test_call,
+        test_call_flat,
         fuse_optional,
         ungroup_args,
     }
-}
-
-/// What a call's head decided about the test-call layout ([`CallHead::test_call`]).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum TestCall {
-    /// The call takes no test-call layout ([`test_call_flat_layout_applies`]).
-    No,
-    /// A test call taking the flat layout.
-    Flat,
 }
 
 /// The argument-list half of [`build_call_doc_with_wrapping`], `callee` being the head it
@@ -314,7 +301,7 @@ fn build_call_args_doc(
     let d = printer.d();
     let &CallHead {
         gap,
-        test_call,
+        test_call_flat,
         fuse_optional,
         ungroup_args,
         ..
@@ -372,7 +359,7 @@ fn build_call_args_doc(
 
     // The test-call flat layout, whose break-free callee `callee` already carries (built
     // at the top, so the type arguments and the removed-paren comments wrap it there).
-    if test_call == TestCall::Flat {
+    if test_call_flat {
         // Check for trailing comments on last arg. The empty-args case returned
         // above, so `arguments` is non-empty here and `.last()` is always `Some`.
         #[expect(clippy::unreachable)] // empty args already returned above ⇒ last() is Some
@@ -392,9 +379,10 @@ fn build_call_args_doc(
         // an argument that never consumed it.
         //
         // Keyed on the flat LAYOUT — this branch — and not on `is_test_call`, deliberately: the
-        // flat-parameter licence is the overrunning line's, so a call that DECLINES the flat
-        // layout (an argument gap holds a comment) is an ordinary call, and its callback's
-        // parameters break on width like any other's, as prettier's do too. Both boundaries are
+        // flat-parameter licence is the overrunning line's, and a call whose argument carries a
+        // comment is no test call at all (`test_call_args_comment_free`, prettier's
+        // `isTestCall`), so its callback's parameters break on width like any other call's, as
+        // prettier's do too. Both boundaries are
         // pinned by `tests/fixtures/typescript/expressions/calls/test_call_expanded_params_long`;
         // reasoning in docs/conformance_prettier.md §Print Width Philosophy.
         let arg_docs: DocBuf = printer
@@ -470,7 +458,7 @@ fn build_call_args_doc(
     // `printCallArguments` (and with it `anyArgEmptyLine`) is never reached for one. A call
     // whose argument carries a comment is no test call (`test_call_args_comment_free`), so it
     // keeps the blank; the comment stays on the page on every pass, so both passes agree.
-    let any_arg_empty_line = test_call == TestCall::No && any_arg_empty_line(arguments, printer);
+    let any_arg_empty_line = !test_call_flat && any_arg_empty_line(arguments, printer);
 
     // A trailing BLOCK comment on the last argument — the block twin of the predicate above,
     // disqualifying the hug arms the same way. Computed here rather than at the first hug

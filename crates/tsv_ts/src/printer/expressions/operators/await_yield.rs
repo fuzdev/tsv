@@ -288,64 +288,9 @@ impl<'a> Printer<'a> {
             LeadingBreak::Soft | LeadingBreak::None
                 if let ExpressionKind::BinaryExpression(binary) = &arg.kind
                     && (matches!(edge, LeadingBreak::Soft)
-                        || (self.leftmost_pair_target.get().is_none()
-                            && !self.needs_parens(arg, ParenContext::YieldArgument)
-                            && (yield_expr.delegate
-                                || !left_spine_holds_decorated_class(self.view, arg))
-                            && !self.has_comments_on_page_between(
-                                arg.span.end,
-                                yield_expr_span.end,
-                            ))) =>
+                        || self.yield_binary_takes_bare_pair(yield_expr, yield_expr_span, arg)) =>
             {
-                {
-                    // The binary arm's pair, as at `return`
-                    // (`Printer::build_binary_paren_doc`): the ungrouped chain, grouped
-                    // inside the broken pair and flat in the keyword's group. Taken with
-                    // no break owed too, as prettier's `yield` shares `return`'s argument
-                    // printer: a chain too wide for the line breaks inside the pair. A
-                    // comment past the operand keeps the operand's own layout, and so does a
-                    // leftmost decorated class under a plain `yield`: the pair would open
-                    // right before its `@`, which the next pass reads as the author's pair
-                    // around the class (`build_yield_doc`) and moves onto it — a known gap,
-                    // since the bare form is the one acorn rejects; closing it means telling
-                    // that pair from the author's by its `)`. A pair the operand keeps of its
-                    // own (an authored relational pair) stays its own.
-                    //
-                    // TODO: a width window here is not F1: `yield ((/* d */⏎a).b ** Z) ** q`
-                    // with `Z` a run of 68–80 `z`s at a two-tab depth (`yield*`: 67–80; the
-                    // window moves with the indentation) breaks the chain on the
-                    // first pass and prints a different form on the second. `return` / `throw`
-                    // close the same window by gluing the comment's line
-                    // (`DocArena::glue_leading_comment_lines`), which measured worse here, so
-                    // the boundary the `left_spine_shell_comment_nested_pair` fixture pins
-                    // (83 `z`s) sits past the window rather than in it.
-                    let expr_doc = self.prepend_opt(
-                        leading_comments_opt,
-                        self.build_binary_chain_doc_ungrouped(binary, arg.span),
-                    );
-                    let broken = d.concat(&[
-                        d.text("("),
-                        d.indent(d.concat(&[d.softline(), d.group(expr_doc)])),
-                        d.softline(),
-                        d.text(")"),
-                    ]);
-                    let pair = d.if_break(broken, expr_doc);
-                    let force_break = d.will_break(expr_doc);
-                    if cfg!(debug_assertions) {
-                        self.debug_assert_argument_edge_holds(if force_break {
-                            d.group_break(pair)
-                        } else {
-                            d.group(pair)
-                        });
-                    }
-                    parts.push(pair);
-                    let inner = d.concat(&parts);
-                    if force_break {
-                        d.group_break(inner)
-                    } else {
-                        d.group(inner)
-                    }
-                }
+                self.build_yield_binary_pair_doc(parts, leading_comments_opt, binary, arg.span)
             }
             LeadingBreak::Soft => {
                 let pair = self.build_asi_soft_pair(tail);
@@ -358,6 +303,76 @@ impl<'a> Printer<'a> {
                 parts.push(tail);
                 d.concat(&parts)
             }
+        }
+    }
+
+    /// Whether a binary `yield` operand whose edge prints no break still takes the binary
+    /// arm's pair ([`Self::build_yield_binary_pair_doc`]): no pair the target, the operand
+    /// or a leftmost decorated class owes of its own, and no comment past the operand.
+    fn yield_binary_takes_bare_pair(
+        &self,
+        yield_expr: ast::YieldExpression,
+        yield_expr_span: Span,
+        arg: &ast::Expression,
+    ) -> bool {
+        self.leftmost_pair_target.get().is_none()
+            && !self.needs_parens(arg, ParenContext::YieldArgument)
+            && (yield_expr.delegate || !left_spine_holds_decorated_class(self.view, arg))
+            && !self.has_comments_on_page_between(arg.span.end, yield_expr_span.end)
+    }
+
+    /// The binary arm of [`Self::build_yield_doc_inner`], appended to `parts` (the keyword
+    /// and its space).
+    fn build_yield_binary_pair_doc(
+        &self,
+        mut parts: DocBuf,
+        leading_comments_opt: Option<DocId>,
+        binary: &ast::BinaryExpression,
+        arg_span: Span,
+    ) -> DocId {
+        let d = self.d();
+        // The binary arm's pair, as at `return` (`Printer::build_binary_paren_doc`): the ungrouped
+        // chain, grouped inside the broken pair and flat in the keyword's group. Taken with no
+        // break owed too, as prettier's `yield` shares `return`'s argument printer: a chain too
+        // wide for the line breaks inside the pair. A comment past the operand keeps the operand's
+        // own layout, and so does a leftmost decorated class under a plain `yield`: the pair would
+        // open right before its `@`, which the next pass reads as the author's pair around the
+        // class (`build_yield_doc`) and moves onto it — a known gap, since the bare form is the one
+        // acorn rejects; closing it means telling that pair from the author's by its `)`. A pair
+        // the operand keeps of its own (an authored relational pair) stays its own.
+        //
+        // TODO: a width window here is not F1: `yield ((/* d */⏎a).b ** Z) ** q` with `Z` a run of
+        // 68–80 `z`s at a two-tab depth (`yield*`: 67–80; the window moves with the indentation)
+        // breaks the chain on the first pass and prints a different form on the second. `return` /
+        // `throw` close the same window by gluing the comment's line
+        // (`DocArena::glue_leading_comment_lines`), which measured worse here, so the boundary the
+        // `left_spine_shell_comment_nested_pair` fixture pins (83 `z`s) sits past the window rather
+        // than in it.
+        let expr_doc = self.prepend_opt(
+            leading_comments_opt,
+            self.build_binary_chain_doc_ungrouped(binary, arg_span),
+        );
+        let broken = d.concat(&[
+            d.text("("),
+            d.indent(d.concat(&[d.softline(), d.group(expr_doc)])),
+            d.softline(),
+            d.text(")"),
+        ]);
+        let pair = d.if_break(broken, expr_doc);
+        let force_break = d.will_break(expr_doc);
+        if cfg!(debug_assertions) {
+            self.debug_assert_argument_edge_holds(if force_break {
+                d.group_break(pair)
+            } else {
+                d.group(pair)
+            });
+        }
+        parts.push(pair);
+        let inner = d.concat(&parts);
+        if force_break {
+            d.group_break(inner)
+        } else {
+            d.group(inner)
         }
     }
 }
