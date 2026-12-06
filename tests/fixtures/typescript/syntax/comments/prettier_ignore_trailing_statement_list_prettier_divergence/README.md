@@ -4,15 +4,19 @@ A `// prettier-ignore` trailing a statement freezes that statement in every stat
 a function body, a block, a `case` consequent, a module's top level. Both formatters freeze
 the same statement in every list.
 
-They part on one cell, an `export default` function declaration, which ends at its `}` and
-takes no `;`:
+They part on the exported declarations that end at their `}` and take no `;` — an
+`export default` function and a decorated `export class`:
 
 ```ts
 // tsv (input.svelte)
 export default function  h( a ) {  } // prettier-ignore
+@dec( a )
+export class D  { x = 1 } // prettier-ignore
 
 // prettier
 export default function  h( a ) {  }; // prettier-ignore
+@dec( a )
+export class D  { x = 1 }; // prettier-ignore
 ```
 
 ## Reason

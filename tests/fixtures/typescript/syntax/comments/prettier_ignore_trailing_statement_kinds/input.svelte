@@ -25,7 +25,7 @@
 		fn1(a);
 	}
 	function g2() {
-		"use strict" // prettier-ignore
+		"use strict"; // prettier-ignore
 		fn1(a);
 	}
 	function g3() {
@@ -41,8 +41,6 @@
 	class A  { x = 1 } // prettier-ignore
 	abstract class B  { x = 1 } // prettier-ignore
 	@dec( a ) class C  { x = 1 } // prettier-ignore
-	@dec( a )
-	export class D  { x = 1 } // prettier-ignore
 
 	type E  =  { x : 1 }; // prettier-ignore
 	type F =

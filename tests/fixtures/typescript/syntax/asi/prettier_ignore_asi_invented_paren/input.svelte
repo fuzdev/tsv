@@ -1,6 +1,6 @@
 <script lang="ts">
-	// a frozen statement written without its `;` gets one where the next statement prints a `(`
-	// its source did not have, which would otherwise call it
+	// a frozen statement written without its `;` gets one back, so a next statement that prints a
+	// `(` its source did not have cannot call it
 	async function f() {
 		// prettier-ignore
 		a  = x;
@@ -46,11 +46,11 @@
 		(await fn1()) && fn2();
 	}
 
-	// control - any other follower leaves the statement as written
+	// any other follower too
 	// prettier-ignore
-	e  = x
+	e  = x;
 	fn3(a);
 	// prettier-ignore
-	g  = x
+	g  = x;
 	/* c */ fn3(a);
 </script>

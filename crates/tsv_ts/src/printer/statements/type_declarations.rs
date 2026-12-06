@@ -14,7 +14,7 @@ use crate::printer::types::{
 };
 use crate::printer::{
     CommentFilter, CommentSpacing, CommentVec, ContinuationValue, HeritageKeyword, LeadingGlue,
-    MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam, ParenContext,
+    MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam, ParenContext,
 };
 use smallvec::smallvec;
 use tsv_lang::Span;
@@ -1256,7 +1256,7 @@ impl<'a> Printer<'a> {
                 },
             },
             ast::TSTypeElement::span,
-            |member| member.span().end,
+            |member| MemberAnchor::at(member.span().end),
             |member, _deferred| self.build_type_element_doc(member),
         );
 

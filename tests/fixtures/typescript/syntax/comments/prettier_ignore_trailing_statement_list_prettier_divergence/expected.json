@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 912,
+	"end": 969,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -105,17 +105,23 @@
 			"value": " prettier-ignore",
 			"start": 883,
 			"end": 901
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 940,
+			"end": 958
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 911,
+		"end": 968,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 902,
+			"end": 959,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
@@ -1045,6 +1051,87 @@
 							"value": " prettier-ignore",
 							"start": 883,
 							"end": 901
+						}
+					]
+				},
+				{
+					"type": "ExportNamedDeclaration",
+					"start": 914,
+					"end": 939,
+					"exportKind": "value",
+					"declaration": {
+						"type": "ClassDeclaration",
+						"start": 903,
+						"end": 939,
+						"decorators": [
+							{
+								"type": "Decorator",
+								"start": 903,
+								"end": 912,
+								"expression": {
+									"type": "CallExpression",
+									"start": 904,
+									"end": 912,
+									"callee": {
+										"type": "Identifier",
+										"start": 904,
+										"end": 907,
+										"name": "dec"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 909,
+											"end": 910,
+											"name": "a"
+										}
+									]
+								}
+							}
+						],
+						"id": {
+							"type": "Identifier",
+							"start": 927,
+							"end": 928,
+							"name": "D"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 930,
+							"end": 939,
+							"body": [
+								{
+									"type": "PropertyDefinition",
+									"start": 932,
+									"end": 937,
+									"static": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 932,
+										"end": 933,
+										"name": "x"
+									},
+									"value": {
+										"type": "Literal",
+										"start": 936,
+										"end": 937,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							]
+						}
+					},
+					"specifiers": [],
+					"source": null,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 940,
+							"end": 958
 						}
 					]
 				}

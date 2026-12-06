@@ -22,7 +22,7 @@ pub(in crate::printer) struct StatementTail {
 }
 
 /// Which terminator a statement kind owns — prettier's `shouldIgnoredNodePrintSemicolon`,
-/// read as the three answers it gives. It is therefore also what a freeze over the
+/// read as the three answers tsv gives. It is therefore also what a freeze over the
 /// statement must NOT copy.
 ///
 /// The distinction that matters is `Never` vs. the other two: a `;` a kind does not own is
@@ -31,11 +31,17 @@ pub(in crate::printer) struct StatementTail {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in crate::printer) enum StatementTerminator {
     /// The kind ends in a `;` however it was authored — ASI supplies one where the author
-    /// did not. `VariableDeclaration`, `break` / `continue` / `debugger`.
-    Always,
-    /// The kind ends in a `;` only where the author wrote one; ASI spellings get none.
+    /// did not. `VariableDeclaration`, `break` / `continue` / `debugger`,
     /// `ExpressionStatement` (a directive prologue entry included), `return` / `throw` /
     /// do-while and the module declarations.
+    Always,
+    /// The kind ends in a `;` only where the author wrote one; ASI spellings get none. An
+    /// `export` of a declaration that ends in its own body's `}` (`export class A {}`,
+    /// `export default function f() {}`): no `;` belongs after it, and one printed there
+    /// would be an `EmptyStatement` the input did not have — prettier prints it, a
+    /// cataloged divergence (`docs/conformance_prettier_ignore.md`, "A frozen declaration
+    /// ending in `}`"). Such an
+    /// export carries no `;` of its own, so in practice the freeze prints none.
     IfAuthored,
     /// The kind owns no terminator, so a trailing `;` is content and freezes with it.
     Never,
@@ -150,9 +156,15 @@ impl<'a> Printer<'a> {
             | ast::StatementKind::ThrowStatement(_)
             | ast::StatementKind::DoWhileStatement(_)
             | ast::StatementKind::ImportDeclaration(_)
-            | ast::StatementKind::ExportNamedDeclaration(_)
-            | ast::StatementKind::ExportDefaultDeclaration(_)
-            | ast::StatementKind::ExportAllDeclaration(_) => StatementTerminator::IfAuthored,
+            | ast::StatementKind::ExportAllDeclaration(_) => StatementTerminator::Always,
+            ast::StatementKind::ExportNamedDeclaration(_)
+            | ast::StatementKind::ExportDefaultDeclaration(_) => {
+                if self.export_ends_in_body(stmt) {
+                    StatementTerminator::IfAuthored
+                } else {
+                    StatementTerminator::Always
+                }
+            }
             ast::StatementKind::IfStatement(s) => {
                 return Err(self.view.stmt(s.alternate.unwrap_or(s.consequent)));
             }
@@ -166,6 +178,33 @@ impl<'a> Printer<'a> {
             }
             _ => StatementTerminator::Never,
         })
+    }
+
+    /// Whether `stmt`, an `export`, exports a declaration that ends in its own body's `}` — a
+    /// function, a class, an interface, an enum or a namespace with a body — after which no
+    /// `;` belongs ([`StatementTerminator::IfAuthored`]).
+    fn export_ends_in_body(&self, stmt: &ast::Statement) -> bool {
+        use ast::StatementKind as K;
+        match stmt.kind {
+            K::ExportNamedDeclaration(decl) => self
+                .view
+                .opt_stmt(self.view.export_named(decl).declaration)
+                .is_some_and(|decl| match decl.kind {
+                    K::FunctionDeclaration(_)
+                    | K::ClassDeclaration(_)
+                    | K::TSInterfaceDeclaration(_)
+                    | K::TSEnumDeclaration(_) => true,
+                    K::TSModuleDeclaration(module) => self.view.module_decl(module).body.is_some(),
+                    _ => false,
+                }),
+            K::ExportDefaultDeclaration(decl) => matches!(
+                self.view.export_default(decl).declaration,
+                ast::ExportDefaultValue::FunctionDeclaration(_)
+                    | ast::ExportDefaultValue::ClassDeclaration(_)
+                    | ast::ExportDefaultValue::TSInterfaceDeclaration(_)
+            ),
+            _ => false,
+        }
     }
 
     /// Where a statement's own CONTENT ends — prettier's `locEnd` overrides
@@ -197,6 +236,14 @@ impl<'a> Printer<'a> {
         if self.statement_terminator(stmt) == StatementTerminator::Never {
             return span.end;
         }
+        self.content_end_before_semicolon(span)
+    }
+
+    /// Where the content of a node spanning `span` ends ahead of its authored `;` — the
+    /// span's end when no `;` ends it (ASI). Whitespace between the two is trimmed; a comment
+    /// there stays content. The reading [`Self::statement_content_end`] gives a statement
+    /// and a frozen class property shares ([`Printer::frozen_terminated_slice`]).
+    pub(in crate::printer) fn content_end_before_semicolon(&self, span: Span) -> u32 {
         let Some(content) = span.text(self.source).strip_suffix(';') else {
             // ASI supplied the terminator: there is no authored `;` for content to end before.
             return span.end;

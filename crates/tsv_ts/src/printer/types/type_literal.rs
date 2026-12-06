@@ -14,7 +14,7 @@ use crate::ast::{
     TSIntersectionType, TSParenthesizedType, TSType, TSTypeElement, TSTypeLiteral, TSUnionType,
 };
 use crate::printer::{
-    AssumedBreak, LeadingGlue, MemberBlankScan, MemberBody, MemberFreeze, MemberSeam,
+    AssumedBreak, LeadingGlue, MemberAnchor, MemberBlankScan, MemberBody, MemberFreeze, MemberSeam,
     ShellLeadingRun, ShellPair,
 };
 use smallvec::{SmallVec, smallvec};
@@ -892,7 +892,7 @@ impl<'a> Printer<'a> {
                     MemberFreeze::Never,
                 ),
                 TSTypeElement::span,
-                |m| m.content_end(self.source),
+                |m| MemberAnchor::at(m.content_end(self.source)),
                 |m, deferred| self.build_type_member_doc_inner(m, deferred),
             );
         } else {
@@ -1283,7 +1283,7 @@ impl<'a> Printer<'a> {
                     MemberFreeze::Span,
                 ),
                 TSTypeElement::span,
-                |m| m.content_end(self.source),
+                |m| MemberAnchor::at(m.content_end(self.source)),
                 |m, deferred| self.build_type_member_doc_inner(m, deferred),
             );
 

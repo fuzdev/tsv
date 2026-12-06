@@ -1329,17 +1329,24 @@ body), and one belonging to a kind prettier's table does not list (`type A  =  B
   is part of the comment and the slice ends after it; the terminator still stays below
   ([detached terminator, line comment ending in whitespace](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_line_comment_trailing_whitespace_prettier_divergence/)).
 
-An `ExpressionStatement`, `return`, `throw`, `export =` or `export default` value, or an exported
-variable declaration frozen whole, written without its `;` keeps none, on both formatters, with one
-exception:
+A statement of a kind that always carries a terminator — an `ExpressionStatement` or directive, a
+`return`, `throw` or `do`-`while`, an `import`, an `export` of anything but a declaration ending
+in its own body's `}`, and a variable declaration — takes the `;` back when the author relied on
+ASI, on both formatters (prettier's `nodeTypesWithContentEnd`); so does a frozen class property
+([semicolons](../tests/fixtures/typescript/syntax/asi/prettier_ignore_trailing_semicolon/),
+[invented paren](../tests/fixtures/typescript/syntax/asi/prettier_ignore_asi_invented_paren/),
+[class property](../tests/fixtures/typescript/statements/class/property_prettier_ignore_semicolon/)).
+Two kinds stay as authored:
 
-- **A paren the printer invents on the next statement** — ◆prettier_bug — where that statement
-  prints a leading `(` its source did not have (`await fn() || b` → `(await fn()) || b`, a mixed
-  logical or `%`, an `as` operand, a sequence, a string kept from reading as a directive, an arrow's
-  bare parameter), the pair of lines would read as one call, so the frozen statement takes the `;`
-  ASI supplied. Prettier prints none, and its output is the call, or does not parse. It is asked of
-  the statement as printed, so it holds for every rule that prints such a pair —
-  [invented paren](../tests/fixtures/typescript/syntax/asi/prettier_ignore_asi_invented_paren_prettier_divergence/)
+- **An exported declaration that ends in `}`** (`export class D { x = 1 }`, `export function
+  f() {}`) — the divergence "A frozen declaration ending in `}`" below.
+- **`export =`**, which neither formatter's table lists, keeps none; where the next statement
+  prints a leading `(` its source did not have, the pair of lines would read as one call, so tsv
+  prints the `;` ASI supplied there (`frozen_slice_is_open`), a position prettier's output calls.
+
+A class property's terminator below a `//` (`a  = 1 // c⏎;`) stays below it, the
+detached-terminator rule above — prettier prints `a  = 1; // c` —
+[class property](../tests/fixtures/typescript/declarations/interface/members_prettier_ignore_line_comment_before_separator_prettier_divergence/).
 
 **On trailing a statement.** A directive at the end of a statement's line, in either comment
 spelling, freezes the **outermost statement of its statement list that ends there**: the run the
@@ -1380,9 +1387,9 @@ tsv diverges where the directive does not end a statement:
   freezes the member, `b()`, and the statement before it —
   [inert](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_inert_prettier_divergence/)
 
-**A frozen declaration ending in `}`** — ◆prettier_bug — an `export default` function
-declaration frozen by a trailing directive (`export default function  h( a ) {  } // prettier-ignore`)
-takes no `;`, and tsv prints none. Prettier prints one behind the slice, which after a declaration
+**A frozen declaration ending in `}`** — ◆prettier_bug — an exported declaration ending in its
+own `}` frozen by a trailing directive (`export default function  h( a ) {  } // prettier-ignore`,
+`@dec( a )⏎export class D  { x = 1 } // prettier-ignore`) takes no `;`, and tsv prints none. Prettier prints one behind the slice, which after a declaration
 ending in `}` is an `EmptyStatement` the input did not have — a statement its own printer deletes
 anywhere else (`class A {};` prints `class A {}`) —
 [every list](../tests/fixtures/typescript/syntax/comments/prettier_ignore_trailing_statement_list_prettier_divergence/)

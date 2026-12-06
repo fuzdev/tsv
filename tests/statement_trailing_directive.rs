@@ -95,9 +95,10 @@ fn a_statement_ended_by_asi_before_an_invented_paren() {
                 ),
             );
         }
+        // any other follower too: the frozen expression statement takes its `;` back
         assert_formats(
             &format!("fn( a ) {directive}\nb( 1 )\n"),
-            &format!("fn( a ) {directive}\nb(1);\n"),
+            &format!("fn( a ); {directive}\nb(1);\n"),
         );
     }
 }

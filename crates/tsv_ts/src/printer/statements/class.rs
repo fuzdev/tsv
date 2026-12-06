@@ -7,7 +7,8 @@ use crate::printer::class_common::ClassTypeParamsGap;
 use crate::printer::comments::ValueGap;
 use crate::printer::expressions::assignment::{AssignmentLeft, RhsCommentInfo};
 use crate::printer::{
-    ContinuationValue, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam,
+    ContinuationValue, MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze,
+    MemberSeam,
 };
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
@@ -314,13 +315,16 @@ impl<'a> Printer<'a> {
                 has_comments: self.has_comments_on_page_between(body.span.start, body.span.end),
                 delimiter_pull_pos,
                 blank_scan: MemberBlankScan::FromCursor,
-                freeze: MemberFreeze::Span,
+                freeze: MemberFreeze::SpanTerminated,
                 seam: MemberSeam::Whole {
                     floor: MemberFloor::PastStraySemicolons,
                 },
             },
             ast::ClassMember::span,
-            |member| member.span().end,
+            |member| MemberAnchor {
+                anchor: member.span().end,
+                terminated: matches!(member, ast::ClassMember::PropertyDefinition(_)),
+            },
             |member, _deferred| self.build_class_member_doc(member),
         );
 

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 870,
+	"end": 875,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -43,97 +43,97 @@
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 291,
-			"end": 309
+			"start": 292,
+			"end": 310
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 320,
-			"end": 338
+			"start": 322,
+			"end": 340
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 367,
-			"end": 385
+			"start": 370,
+			"end": 388
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 410,
-			"end": 428
+			"start": 414,
+			"end": 432
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 463,
-			"end": 481
+			"start": 468,
+			"end": 486
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 499,
-			"end": 517
+			"start": 504,
+			"end": 522
 		},
 		{
 			"type": "Line",
 			"value": " a `;` on the next line belongs to the statement the directive trails",
-			"start": 520,
-			"end": 591
+			"start": 525,
+			"end": 596
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 608,
-			"end": 626
+			"start": 613,
+			"end": 631
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 663,
-			"end": 681
+			"start": 668,
+			"end": 686
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 713,
-			"end": 721
+			"start": 718,
+			"end": 726
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 722,
-			"end": 740
+			"start": 727,
+			"end": 745
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 771,
-			"end": 789
+			"start": 776,
+			"end": 794
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 799,
-			"end": 820
+			"start": 804,
+			"end": 825
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 832,
-			"end": 850
+			"start": 837,
+			"end": 855
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 869,
+		"end": 874,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 860,
+			"end": 865,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -279,7 +279,7 @@
 				{
 					"type": "ExpressionStatement",
 					"start": 277,
-					"end": 290,
+					"end": 291,
 					"expression": {
 						"type": "AssignmentExpression",
 						"start": 277,
@@ -325,52 +325,52 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 291,
-							"end": 309
+							"start": 292,
+							"end": 310
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 311,
-					"end": 319,
+					"start": 312,
+					"end": 321,
 					"expression": {
 						"type": "CallExpression",
-						"start": 311,
-						"end": 319,
+						"start": 312,
+						"end": 320,
 						"callee": {
 							"type": "Identifier",
-							"start": 311,
-							"end": 314,
+							"start": 312,
+							"end": 315,
 							"name": "fn1"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 316,
-								"end": 317,
-								"name": "a",
-								"trailingComments": [
-									{
-										"type": "Line",
-										"value": " prettier-ignore",
-										"start": 320,
-										"end": 338
-									}
-								]
+								"start": 317,
+								"end": 318,
+								"name": "a"
 							}
 						],
 						"optional": false
-					}
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 322,
+							"end": 340
+						}
+					]
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 340,
-					"end": 388,
+					"start": 342,
+					"end": 391,
 					"id": {
 						"type": "Identifier",
-						"start": 349,
-						"end": 350,
+						"start": 351,
+						"end": 352,
 						"name": "f"
 					},
 					"expression": false,
@@ -379,25 +379,25 @@
 					"params": [],
 					"body": {
 						"type": "BlockStatement",
-						"start": 353,
-						"end": 388,
+						"start": 355,
+						"end": 391,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 357,
-								"end": 366,
+								"start": 359,
+								"end": 369,
 								"argument": {
 									"type": "Identifier",
-									"start": 365,
-									"end": 366,
+									"start": 367,
+									"end": 368,
 									"name": "a"
 								},
 								"trailingComments": [
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 367,
-										"end": 385
+										"start": 370,
+										"end": 388
 									}
 								]
 							}
@@ -406,77 +406,77 @@
 				},
 				{
 					"type": "IfStatement",
-					"start": 390,
-					"end": 409,
+					"start": 393,
+					"end": 413,
 					"test": {
 						"type": "Identifier",
-						"start": 394,
-						"end": 398,
+						"start": 397,
+						"end": 401,
 						"name": "cond"
 					},
 					"consequent": {
 						"type": "ExpressionStatement",
-						"start": 401,
-						"end": 409,
+						"start": 404,
+						"end": 413,
 						"expression": {
 							"type": "CallExpression",
-							"start": 401,
-							"end": 409,
+							"start": 404,
+							"end": 412,
 							"callee": {
 								"type": "Identifier",
-								"start": 401,
-								"end": 404,
+								"start": 404,
+								"end": 407,
 								"name": "fn2"
 							},
 							"arguments": [
 								{
 									"type": "Identifier",
-									"start": 406,
-									"end": 407,
-									"name": "a",
-									"trailingComments": [
-										{
-											"type": "Line",
-											"value": " prettier-ignore",
-											"start": 410,
-											"end": 428
-										}
-									]
+									"start": 409,
+									"end": 410,
+									"name": "a"
 								}
 							],
 							"optional": false
 						}
 					},
-					"alternate": null
+					"alternate": null,
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 414,
+							"end": 432
+						}
+					]
 				},
 				{
 					"type": "DoWhileStatement",
-					"start": 430,
-					"end": 462,
+					"start": 434,
+					"end": 467,
 					"body": {
 						"type": "BlockStatement",
-						"start": 433,
-						"end": 447,
+						"start": 437,
+						"end": 451,
 						"body": [
 							{
 								"type": "ExpressionStatement",
-								"start": 436,
-								"end": 444,
+								"start": 440,
+								"end": 448,
 								"expression": {
 									"type": "CallExpression",
-									"start": 436,
-									"end": 444,
+									"start": 440,
+									"end": 448,
 									"callee": {
 										"type": "Identifier",
-										"start": 436,
-										"end": 439,
+										"start": 440,
+										"end": 443,
 										"name": "fn3"
 									},
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 441,
-											"end": 442,
+											"start": 445,
+											"end": 446,
 											"name": "a"
 										}
 									],
@@ -487,54 +487,54 @@
 					},
 					"test": {
 						"type": "Identifier",
-						"start": 456,
-						"end": 460,
-						"name": "cond",
-						"trailingComments": [
-							{
-								"type": "Line",
-								"value": " prettier-ignore",
-								"start": 463,
-								"end": 481
-							}
-						]
-					}
+						"start": 460,
+						"end": 464,
+						"name": "cond"
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 468,
+							"end": 486
+						}
+					]
 				},
 				{
 					"type": "TSTypeAliasDeclaration",
-					"start": 483,
-					"end": 498,
+					"start": 488,
+					"end": 503,
 					"id": {
 						"type": "Identifier",
-						"start": 488,
-						"end": 489,
+						"start": 493,
+						"end": 494,
 						"name": "T"
 					},
 					"typeAnnotation": {
 						"type": "TSUnionType",
-						"start": 493,
-						"end": 498,
+						"start": 498,
+						"end": 503,
 						"types": [
 							{
 								"type": "TSLiteralType",
-								"start": 493,
-								"end": 494,
+								"start": 498,
+								"end": 499,
 								"literal": {
 									"type": "Literal",
-									"start": 493,
-									"end": 494,
+									"start": 498,
+									"end": 499,
 									"value": 1,
 									"raw": "1"
 								}
 							},
 							{
 								"type": "TSLiteralType",
-								"start": 497,
-								"end": 498,
+								"start": 502,
+								"end": 503,
 								"literal": {
 									"type": "Literal",
-									"start": 497,
-									"end": 498,
+									"start": 502,
+									"end": 503,
 									"value": 2,
 									"raw": "2"
 								}
@@ -545,42 +545,42 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 499,
-							"end": 517
+							"start": 504,
+							"end": 522
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 593,
-					"end": 607,
+					"start": 598,
+					"end": 612,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 593,
-						"end": 606,
+						"start": 598,
+						"end": 611,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 593,
-							"end": 594,
+							"start": 598,
+							"end": 599,
 							"name": "d"
 						},
 						"right": {
 							"type": "ArrayExpression",
-							"start": 598,
-							"end": 606,
+							"start": 603,
+							"end": 611,
 							"elements": [
 								{
 									"type": "Literal",
-									"start": 599,
-									"end": 600,
+									"start": 604,
+									"end": 605,
 									"value": 1,
 									"raw": "1"
 								},
 								{
 									"type": "Literal",
-									"start": 604,
-									"end": 605,
+									"start": 609,
+									"end": 610,
 									"value": 2,
 									"raw": "2"
 								}
@@ -591,48 +591,48 @@
 						{
 							"type": "Line",
 							"value": " a `;` on the next line belongs to the statement the directive trails",
-							"start": 520,
-							"end": 591
+							"start": 525,
+							"end": 596
 						}
 					],
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 608,
-							"end": 626
+							"start": 613,
+							"end": 631
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 628,
-					"end": 640,
+					"start": 633,
+					"end": 645,
 					"expression": {
 						"type": "CallExpression",
-						"start": 628,
-						"end": 639,
+						"start": 633,
+						"end": 644,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 628,
-							"end": 635,
+							"start": 633,
+							"end": 640,
 							"object": {
 								"type": "ArrayExpression",
-								"start": 628,
-								"end": 631,
+								"start": 633,
+								"end": 636,
 								"elements": [
 									{
 										"type": "Identifier",
-										"start": 629,
-										"end": 630,
+										"start": 634,
+										"end": 635,
 										"name": "a"
 									}
 								]
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 632,
-								"end": 635,
+								"start": 637,
+								"end": 640,
 								"name": "map"
 							},
 							"computed": false,
@@ -641,8 +641,8 @@
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 636,
-								"end": 638,
+								"start": 641,
+								"end": 643,
 								"name": "fn"
 							}
 						],
@@ -651,35 +651,35 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 642,
-					"end": 662,
+					"start": 647,
+					"end": 667,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 648,
-							"end": 661,
+							"start": 653,
+							"end": 666,
 							"id": {
 								"type": "Identifier",
-								"start": 648,
-								"end": 649,
+								"start": 653,
+								"end": 654,
 								"name": "e"
 							},
 							"init": {
 								"type": "ArrayExpression",
-								"start": 653,
-								"end": 661,
+								"start": 658,
+								"end": 666,
 								"elements": [
 									{
 										"type": "Literal",
-										"start": 654,
-										"end": 655,
+										"start": 659,
+										"end": 660,
 										"value": 1,
 										"raw": "1"
 									},
 									{
 										"type": "Literal",
-										"start": 659,
-										"end": 660,
+										"start": 664,
+										"end": 665,
 										"value": 2,
 										"raw": "2"
 									}
@@ -692,45 +692,45 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 663,
-							"end": 681
+							"start": 668,
+							"end": 686
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 683,
-					"end": 696,
+					"start": 688,
+					"end": 701,
 					"expression": {
 						"type": "CallExpression",
-						"start": 683,
-						"end": 695,
+						"start": 688,
+						"end": 700,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 683,
-							"end": 693,
+							"start": 688,
+							"end": 698,
 							"object": {
 								"type": "LogicalExpression",
-								"start": 684,
-								"end": 690,
+								"start": 689,
+								"end": 695,
 								"left": {
 									"type": "Identifier",
-									"start": 684,
-									"end": 685,
+									"start": 689,
+									"end": 690,
 									"name": "a"
 								},
 								"operator": "||",
 								"right": {
 									"type": "Identifier",
-									"start": 689,
-									"end": 690,
+									"start": 694,
+									"end": 695,
 									"name": "b"
 								}
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 692,
-								"end": 693,
+								"start": 697,
+								"end": 698,
 								"name": "c"
 							},
 							"computed": false,
@@ -742,35 +742,35 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 698,
-					"end": 712,
+					"start": 703,
+					"end": 717,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 698,
-						"end": 711,
+						"start": 703,
+						"end": 716,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 698,
-							"end": 699,
+							"start": 703,
+							"end": 704,
 							"name": "g"
 						},
 						"right": {
 							"type": "ArrayExpression",
-							"start": 703,
-							"end": 711,
+							"start": 708,
+							"end": 716,
 							"elements": [
 								{
 									"type": "Literal",
-									"start": 704,
-									"end": 705,
+									"start": 709,
+									"end": 710,
 									"value": 1,
 									"raw": "1"
 								},
 								{
 									"type": "Literal",
-									"start": 709,
-									"end": 710,
+									"start": 714,
+									"end": 715,
 									"value": 2,
 									"raw": "2"
 								}
@@ -781,40 +781,40 @@
 						{
 							"type": "Block",
 							"value": " c1 ",
-							"start": 713,
-							"end": 721
+							"start": 718,
+							"end": 726
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 742,
-					"end": 754,
+					"start": 747,
+					"end": 759,
 					"expression": {
 						"type": "CallExpression",
-						"start": 742,
-						"end": 753,
+						"start": 747,
+						"end": 758,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 742,
-							"end": 749,
+							"start": 747,
+							"end": 754,
 							"object": {
 								"type": "ArrayExpression",
-								"start": 742,
-								"end": 745,
+								"start": 747,
+								"end": 750,
 								"elements": [
 									{
 										"type": "Identifier",
-										"start": 743,
-										"end": 744,
+										"start": 748,
+										"end": 749,
 										"name": "a"
 									}
 								]
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 746,
-								"end": 749,
+								"start": 751,
+								"end": 754,
 								"name": "map"
 							},
 							"computed": false,
@@ -823,8 +823,8 @@
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 750,
-								"end": 752,
+								"start": 755,
+								"end": 757,
 								"name": "fn"
 							}
 						],
@@ -834,42 +834,42 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 722,
-							"end": 740
+							"start": 727,
+							"end": 745
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 756,
-					"end": 770,
+					"start": 761,
+					"end": 775,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 756,
-						"end": 769,
+						"start": 761,
+						"end": 774,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 756,
-							"end": 757,
+							"start": 761,
+							"end": 762,
 							"name": "h"
 						},
 						"right": {
 							"type": "ArrayExpression",
-							"start": 761,
-							"end": 769,
+							"start": 766,
+							"end": 774,
 							"elements": [
 								{
 									"type": "Literal",
-									"start": 762,
-									"end": 763,
+									"start": 767,
+									"end": 768,
 									"value": 1,
 									"raw": "1"
 								},
 								{
 									"type": "Literal",
-									"start": 767,
-									"end": 768,
+									"start": 772,
+									"end": 773,
 									"value": 2,
 									"raw": "2"
 								}
@@ -880,30 +880,30 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 771,
-							"end": 789
+							"start": 776,
+							"end": 794
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 791,
-					"end": 798,
+					"start": 796,
+					"end": 803,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 791,
-						"end": 797,
+						"start": 796,
+						"end": 802,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 791,
-							"end": 792,
+							"start": 796,
+							"end": 797,
 							"name": "m"
 						},
 						"right": {
 							"type": "Identifier",
-							"start": 796,
-							"end": 797,
+							"start": 801,
+							"end": 802,
 							"name": "x"
 						}
 					},
@@ -911,30 +911,30 @@
 						{
 							"type": "Block",
 							"value": " prettier-ignore ",
-							"start": 799,
-							"end": 820
+							"start": 804,
+							"end": 825
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 822,
-					"end": 831,
+					"start": 827,
+					"end": 836,
 					"expression": {
 						"type": "CallExpression",
-						"start": 822,
-						"end": 830,
+						"start": 827,
+						"end": 835,
 						"callee": {
 							"type": "Identifier",
-							"start": 822,
-							"end": 825,
+							"start": 827,
+							"end": 830,
 							"name": "fn4"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 827,
-								"end": 828,
+								"start": 832,
+								"end": 833,
 								"name": "a"
 							}
 						],
@@ -944,30 +944,30 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 832,
-							"end": 850
+							"start": 837,
+							"end": 855
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 852,
-					"end": 859,
+					"start": 857,
+					"end": 864,
 					"expression": {
 						"type": "CallExpression",
-						"start": 852,
-						"end": 858,
+						"start": 857,
+						"end": 863,
 						"callee": {
 							"type": "Identifier",
-							"start": 852,
-							"end": 855,
+							"start": 857,
+							"end": 860,
 							"name": "fn5"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 856,
-								"end": 857,
+								"start": 861,
+								"end": 862,
 								"name": "a"
 							}
 						],

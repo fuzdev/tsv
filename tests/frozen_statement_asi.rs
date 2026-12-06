@@ -1,10 +1,9 @@
-//! A statement frozen by a format-ignore directive and ended by ASI gets its `;` back where the
-//! next statement prints a `(` its source did not have: printed bare, the two would read as one
-//! call.
+//! A statement frozen by a format-ignore directive and ended by ASI gets its `;` back, so a
+//! next statement that prints a `(` its source did not have cannot read as a call on it.
 //!
-//! Not a fixture: prettier's output of these does not parse, or reads as the call, and its
-//! second pass then rewrites that. The shapes whose call form both formatters keep are pinned
-//! by `typescript/syntax/asi/prettier_ignore_asi_invented_paren_prettier_divergence`.
+//! The authorings whose next statement prettier reads alike are pinned by
+//! `typescript/syntax/asi/prettier_ignore_asi_invented_paren`; these are the followers whose
+//! prettier output does not parse, which no fixture can carry.
 
 fn format(source: &str) -> String {
     let program = tsv_ts::__private::parse(source).expect("parse failed");
@@ -73,13 +72,19 @@ fn the_slice_holds_its_terminator() {
 #[test]
 fn nothing_to_continue() {
     for host in [
-        "do {  } while ( a )",
-        "import  a from 'a'",
         "type A  = typeof b",
         "class A  {}",
         "export default class  {}",
     ] {
         let source = format!("// prettier-ignore\n{host}\n(y) => 1;\n");
         assert_formats(&source.replace("(y)", "y"), &source);
+    }
+    // a kind that always carries a terminator takes it back whatever follows
+    for host in ["do {  } while ( a )", "import  a from 'a'"] {
+        let source = format!("// prettier-ignore\n{host}\ny => 1;\n");
+        assert_formats(
+            &source,
+            &format!("// prettier-ignore\n{host};\n(y) => 1;\n"),
+        );
     }
 }

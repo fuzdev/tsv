@@ -44,7 +44,9 @@ pub(in crate::printer) use scan::ends_no_trivia;
 pub(crate) use declarations::{ContinuationValue, HeritageKeyword};
 pub(super) use element_comma::{block_is_before_comma, next_real_element_start, run_defers_line};
 pub(crate) use lists::{BlankRule, MemberGap, StandaloneGlue};
-pub(crate) use member_body::{MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam};
+pub(crate) use member_body::{
+    MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam,
+};
 pub(crate) use paren::{
     AsiOperandShell, LeftSpineClaim, ParenLeadingValue, next_significant_byte,
     paren_pair_keeps_leading_run, paren_shell_close_after,

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 982,
+	"end": 936,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,125 +12,125 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " a frozen statement written without its `;` gets one where the next statement prints a `(`",
+			"value": " a frozen statement written without its `;` gets one back, so a next statement that prints a",
 			"start": 20,
-			"end": 112
+			"end": 114
 		},
 		{
 			"type": "Line",
-			"value": " its source did not have, which would otherwise call it",
-			"start": 114,
-			"end": 171
-		},
-		{
-			"type": "Line",
-			"value": " prettier-ignore",
-			"start": 196,
-			"end": 214
+			"value": " `(` its source did not have cannot call it",
+			"start": 116,
+			"end": 161
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 254,
-			"end": 272
+			"start": 186,
+			"end": 204
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 309,
-			"end": 327
+			"start": 244,
+			"end": 262
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 363,
-			"end": 381
+			"start": 299,
+			"end": 317
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 412,
-			"end": 430
+			"start": 353,
+			"end": 371
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 402,
+			"end": 420
 		},
 		{
 			"type": "Line",
 			"value": " the body of a header and of a label",
-			"start": 455,
-			"end": 493
+			"start": 445,
+			"end": 483
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 506,
-			"end": 524
+			"start": 496,
+			"end": 514
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 581,
-			"end": 599
+			"start": 571,
+			"end": 589
 		},
 		{
 			"type": "Line",
 			"value": " a switch case's consequent list",
-			"start": 630,
-			"end": 664
+			"start": 620,
+			"end": 654
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 695,
-			"end": 713
+			"start": 685,
+			"end": 703
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 763,
-			"end": 781
+			"start": 753,
+			"end": 771
 		},
 		{
 			"type": "Line",
-			"value": " control - any other follower leaves the statement as written",
-			"start": 826,
-			"end": 889
-		},
-		{
-			"type": "Line",
-			"value": " prettier-ignore",
-			"start": 891,
-			"end": 909
+			"value": " any other follower too",
+			"start": 816,
+			"end": 841
 		},
 		{
 			"type": "Line",
 			"value": " prettier-ignore",
-			"start": 928,
-			"end": 946
+			"start": 843,
+			"end": 861
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 881,
+			"end": 899
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 956,
-			"end": 963
+			"start": 910,
+			"end": 917
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 981,
+		"end": 935,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 972,
+			"end": 926,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
-					"start": 173,
-					"end": 823,
+					"start": 163,
+					"end": 813,
 					"id": {
 						"type": "Identifier",
-						"start": 188,
-						"end": 189,
+						"start": 178,
+						"end": 179,
 						"name": "f"
 					},
 					"expression": false,
@@ -139,28 +139,28 @@
 					"params": [],
 					"body": {
 						"type": "BlockStatement",
-						"start": 192,
-						"end": 823,
+						"start": 182,
+						"end": 813,
 						"body": [
 							{
 								"type": "ExpressionStatement",
-								"start": 217,
-								"end": 224,
+								"start": 207,
+								"end": 214,
 								"expression": {
 									"type": "AssignmentExpression",
-									"start": 217,
-									"end": 223,
+									"start": 207,
+									"end": 213,
 									"operator": "=",
 									"left": {
 										"type": "Identifier",
-										"start": 217,
-										"end": 218,
+										"start": 207,
+										"end": 208,
 										"name": "a"
 									},
 									"right": {
 										"type": "Identifier",
-										"start": 222,
-										"end": 223,
+										"start": 212,
+										"end": 213,
 										"name": "x"
 									}
 								},
@@ -168,31 +168,31 @@
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 196,
-										"end": 214
+										"start": 186,
+										"end": 204
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 227,
-								"end": 250,
+								"start": 217,
+								"end": 240,
 								"expression": {
 									"type": "LogicalExpression",
-									"start": 227,
-									"end": 249,
+									"start": 217,
+									"end": 239,
 									"left": {
 										"type": "AwaitExpression",
-										"start": 228,
-										"end": 239,
+										"start": 218,
+										"end": 229,
 										"argument": {
 											"type": "CallExpression",
-											"start": 234,
-											"end": 239,
+											"start": 224,
+											"end": 229,
 											"callee": {
 												"type": "Identifier",
-												"start": 234,
-												"end": 237,
+												"start": 224,
+												"end": 227,
 												"name": "fn1"
 											},
 											"arguments": [],
@@ -202,12 +202,12 @@
 									"operator": "||",
 									"right": {
 										"type": "CallExpression",
-										"start": 244,
-										"end": 249,
+										"start": 234,
+										"end": 239,
 										"callee": {
 											"type": "Identifier",
-											"start": 244,
-											"end": 247,
+											"start": 234,
+											"end": 237,
 											"name": "fn2"
 										},
 										"arguments": [],
@@ -217,23 +217,23 @@
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 275,
-								"end": 284,
+								"start": 265,
+								"end": 274,
 								"expression": {
 									"type": "CallExpression",
-									"start": 275,
-									"end": 283,
+									"start": 265,
+									"end": 273,
 									"callee": {
 										"type": "Identifier",
-										"start": 275,
-										"end": 278,
+										"start": 265,
+										"end": 268,
 										"name": "fn3"
 									},
 									"arguments": [
 										{
 											"type": "Identifier",
-											"start": 280,
-											"end": 281,
+											"start": 270,
+											"end": 271,
 											"name": "a"
 										}
 									],
@@ -243,46 +243,46 @@
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 254,
-										"end": 272
+										"start": 244,
+										"end": 262
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 287,
-								"end": 305,
+								"start": 277,
+								"end": 295,
 								"expression": {
 									"type": "LogicalExpression",
-									"start": 287,
-									"end": 304,
+									"start": 277,
+									"end": 294,
 									"left": {
 										"type": "LogicalExpression",
-										"start": 288,
-										"end": 294,
+										"start": 278,
+										"end": 284,
 										"left": {
 											"type": "Identifier",
-											"start": 288,
-											"end": 289,
+											"start": 278,
+											"end": 279,
 											"name": "a"
 										},
 										"operator": "&&",
 										"right": {
 											"type": "Identifier",
-											"start": 293,
-											"end": 294,
+											"start": 283,
+											"end": 284,
 											"name": "b"
 										}
 									},
 									"operator": "||",
 									"right": {
 										"type": "CallExpression",
-										"start": 299,
-										"end": 304,
+										"start": 289,
+										"end": 294,
 										"callee": {
 											"type": "Identifier",
-											"start": 299,
-											"end": 302,
+											"start": 289,
+											"end": 292,
 											"name": "fn2"
 										},
 										"arguments": [],
@@ -292,23 +292,23 @@
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 330,
-								"end": 337,
+								"start": 320,
+								"end": 327,
 								"expression": {
 									"type": "AssignmentExpression",
-									"start": 330,
-									"end": 336,
+									"start": 320,
+									"end": 326,
 									"operator": "=",
 									"left": {
 										"type": "Identifier",
-										"start": 330,
-										"end": 331,
+										"start": 320,
+										"end": 321,
 										"name": "b"
 									},
 									"right": {
 										"type": "Identifier",
-										"start": 335,
-										"end": 336,
+										"start": 325,
+										"end": 326,
 										"name": "x"
 									}
 								},
@@ -316,54 +316,54 @@
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 309,
-										"end": 327
+										"start": 299,
+										"end": 317
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 340,
-								"end": 359,
+								"start": 330,
+								"end": 349,
 								"expression": {
 									"type": "SequenceExpression",
-									"start": 341,
-									"end": 357,
+									"start": 331,
+									"end": 347,
 									"expressions": [
 										{
 											"type": "AssignmentExpression",
-											"start": 342,
-											"end": 347,
+											"start": 332,
+											"end": 337,
 											"operator": "=",
 											"left": {
 												"type": "Identifier",
-												"start": 342,
-												"end": 343,
+												"start": 332,
+												"end": 333,
 												"name": "a"
 											},
 											"right": {
 												"type": "Literal",
-												"start": 346,
-												"end": 347,
+												"start": 336,
+												"end": 337,
 												"value": 1,
 												"raw": "1"
 											}
 										},
 										{
 											"type": "AssignmentExpression",
-											"start": 351,
-											"end": 356,
+											"start": 341,
+											"end": 346,
 											"operator": "=",
 											"left": {
 												"type": "Identifier",
-												"start": 351,
-												"end": 352,
+												"start": 341,
+												"end": 342,
 												"name": "b"
 											},
 											"right": {
 												"type": "Literal",
-												"start": 355,
-												"end": 356,
+												"start": 345,
+												"end": 346,
 												"value": 2,
 												"raw": "2"
 											}
@@ -373,23 +373,23 @@
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 384,
-								"end": 391,
+								"start": 374,
+								"end": 381,
 								"expression": {
 									"type": "AssignmentExpression",
-									"start": 384,
-									"end": 390,
+									"start": 374,
+									"end": 380,
 									"operator": "=",
 									"left": {
 										"type": "Identifier",
-										"start": 384,
-										"end": 385,
+										"start": 374,
+										"end": 375,
 										"name": "c"
 									},
 									"right": {
 										"type": "Identifier",
-										"start": 389,
-										"end": 390,
+										"start": 379,
+										"end": 380,
 										"name": "x"
 									}
 								},
@@ -397,37 +397,37 @@
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 363,
-										"end": 381
+										"start": 353,
+										"end": 371
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 394,
-								"end": 408,
+								"start": 384,
+								"end": 398,
 								"expression": {
 									"type": "LogicalExpression",
-									"start": 394,
-									"end": 407,
+									"start": 384,
+									"end": 397,
 									"left": {
 										"type": "TSAsExpression",
-										"start": 395,
-										"end": 401,
+										"start": 385,
+										"end": 391,
 										"expression": {
 											"type": "Identifier",
-											"start": 395,
-											"end": 396,
+											"start": 385,
+											"end": 386,
 											"name": "a"
 										},
 										"typeAnnotation": {
 											"type": "TSTypeReference",
-											"start": 400,
-											"end": 401,
+											"start": 390,
+											"end": 391,
 											"typeName": {
 												"type": "Identifier",
-												"start": 400,
-												"end": 401,
+												"start": 390,
+												"end": 391,
 												"name": "T"
 											}
 										}
@@ -435,31 +435,31 @@
 									"operator": "||",
 									"right": {
 										"type": "Identifier",
-										"start": 406,
-										"end": 407,
+										"start": 396,
+										"end": 397,
 										"name": "b"
 									}
 								}
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 433,
-								"end": 440,
+								"start": 423,
+								"end": 430,
 								"expression": {
 									"type": "AssignmentExpression",
-									"start": 433,
-									"end": 439,
+									"start": 423,
+									"end": 429,
 									"operator": "=",
 									"left": {
 										"type": "Identifier",
-										"start": 433,
-										"end": 434,
+										"start": 423,
+										"end": 424,
 										"name": "d"
 									},
 									"right": {
 										"type": "Identifier",
-										"start": 438,
-										"end": 439,
+										"start": 428,
+										"end": 429,
 										"name": "x"
 									}
 								},
@@ -467,52 +467,52 @@
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 412,
-										"end": 430
+										"start": 402,
+										"end": 420
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 443,
-								"end": 451,
+								"start": 433,
+								"end": 441,
 								"expression": {
 									"type": "Literal",
-									"start": 444,
-									"end": 449,
+									"start": 434,
+									"end": 439,
 									"value": "str",
 									"raw": "'str'"
 								}
 							},
 							{
 								"type": "IfStatement",
-								"start": 496,
-								"end": 537,
+								"start": 486,
+								"end": 527,
 								"test": {
 									"type": "Identifier",
-									"start": 500,
-									"end": 501,
+									"start": 490,
+									"end": 491,
 									"name": "a"
 								},
 								"consequent": {
 									"type": "ExpressionStatement",
-									"start": 528,
-									"end": 537,
+									"start": 518,
+									"end": 527,
 									"expression": {
 										"type": "CallExpression",
-										"start": 528,
-										"end": 536,
+										"start": 518,
+										"end": 526,
 										"callee": {
 											"type": "Identifier",
-											"start": 528,
-											"end": 531,
+											"start": 518,
+											"end": 521,
 											"name": "fn3"
 										},
 										"arguments": [
 											{
 												"type": "Identifier",
-												"start": 533,
-												"end": 534,
+												"start": 523,
+												"end": 524,
 												"name": "a"
 											}
 										],
@@ -522,8 +522,8 @@
 										{
 											"type": "Line",
 											"value": " prettier-ignore",
-											"start": 506,
-											"end": 524
+											"start": 496,
+											"end": 514
 										}
 									]
 								},
@@ -532,31 +532,31 @@
 									{
 										"type": "Line",
 										"value": " the body of a header and of a label",
-										"start": 455,
-										"end": 493
+										"start": 445,
+										"end": 483
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 540,
-								"end": 570,
+								"start": 530,
+								"end": 560,
 								"expression": {
 									"type": "ConditionalExpression",
-									"start": 540,
-									"end": 569,
+									"start": 530,
+									"end": 559,
 									"test": {
 										"type": "AwaitExpression",
-										"start": 541,
-										"end": 552,
+										"start": 531,
+										"end": 542,
 										"argument": {
 											"type": "CallExpression",
-											"start": 547,
-											"end": 552,
+											"start": 537,
+											"end": 542,
 											"callee": {
 												"type": "Identifier",
-												"start": 547,
-												"end": 550,
+												"start": 537,
+												"end": 540,
 												"name": "fn1"
 											},
 											"arguments": [],
@@ -565,12 +565,12 @@
 									},
 									"consequent": {
 										"type": "CallExpression",
-										"start": 556,
-										"end": 561,
+										"start": 546,
+										"end": 551,
 										"callee": {
 											"type": "Identifier",
-											"start": 556,
-											"end": 559,
+											"start": 546,
+											"end": 549,
 											"name": "fn2"
 										},
 										"arguments": [],
@@ -578,12 +578,12 @@
 									},
 									"alternate": {
 										"type": "CallExpression",
-										"start": 564,
-										"end": 569,
+										"start": 554,
+										"end": 559,
 										"callee": {
 											"type": "Identifier",
-											"start": 564,
-											"end": 567,
+											"start": 554,
+											"end": 557,
 											"name": "fn3"
 										},
 										"arguments": [],
@@ -593,27 +593,27 @@
 							},
 							{
 								"type": "LabeledStatement",
-								"start": 574,
-								"end": 611,
+								"start": 564,
+								"end": 601,
 								"body": {
 									"type": "ExpressionStatement",
-									"start": 602,
-									"end": 611,
+									"start": 592,
+									"end": 601,
 									"expression": {
 										"type": "CallExpression",
-										"start": 602,
-										"end": 610,
+										"start": 592,
+										"end": 600,
 										"callee": {
 											"type": "Identifier",
-											"start": 602,
-											"end": 605,
+											"start": 592,
+											"end": 595,
 											"name": "fn3"
 										},
 										"arguments": [
 											{
 												"type": "Identifier",
-												"start": 607,
-												"end": 608,
+												"start": 597,
+												"end": 598,
 												"name": "a"
 											}
 										],
@@ -623,88 +623,88 @@
 										{
 											"type": "Line",
 											"value": " prettier-ignore",
-											"start": 581,
-											"end": 599
+											"start": 571,
+											"end": 589
 										}
 									]
 								},
 								"label": {
 									"type": "Identifier",
-									"start": 574,
-									"end": 577,
+									"start": 564,
+									"end": 567,
 									"name": "lll"
 								}
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 614,
-								"end": 626,
+								"start": 604,
+								"end": 616,
 								"expression": {
 									"type": "BinaryExpression",
-									"start": 614,
-									"end": 625,
+									"start": 604,
+									"end": 615,
 									"left": {
 										"type": "BinaryExpression",
-										"start": 615,
-										"end": 620,
+										"start": 605,
+										"end": 610,
 										"left": {
 											"type": "Identifier",
-											"start": 615,
-											"end": 616,
+											"start": 605,
+											"end": 606,
 											"name": "a"
 										},
 										"operator": "%",
 										"right": {
 											"type": "Identifier",
-											"start": 619,
-											"end": 620,
+											"start": 609,
+											"end": 610,
 											"name": "b"
 										}
 									},
 									"operator": "*",
 									"right": {
 										"type": "Identifier",
-										"start": 624,
-										"end": 625,
+										"start": 614,
+										"end": 615,
 										"name": "c"
 									}
 								}
 							},
 							{
 								"type": "SwitchStatement",
-								"start": 667,
-								"end": 759,
+								"start": 657,
+								"end": 749,
 								"discriminant": {
 									"type": "Identifier",
-									"start": 675,
-									"end": 676,
+									"start": 665,
+									"end": 666,
 									"name": "a"
 								},
 								"cases": [
 									{
 										"type": "SwitchCase",
-										"start": 683,
-										"end": 755,
+										"start": 673,
+										"end": 745,
 										"consequent": [
 											{
 												"type": "ExpressionStatement",
-												"start": 718,
-												"end": 727,
+												"start": 708,
+												"end": 717,
 												"expression": {
 													"type": "CallExpression",
-													"start": 718,
-													"end": 726,
+													"start": 708,
+													"end": 716,
 													"callee": {
 														"type": "Identifier",
-														"start": 718,
-														"end": 721,
+														"start": 708,
+														"end": 711,
 														"name": "fn3"
 													},
 													"arguments": [
 														{
 															"type": "Identifier",
-															"start": 723,
-															"end": 724,
+															"start": 713,
+															"end": 714,
 															"name": "a"
 														}
 													],
@@ -714,31 +714,31 @@
 													{
 														"type": "Line",
 														"value": " prettier-ignore",
-														"start": 695,
-														"end": 713
+														"start": 685,
+														"end": 703
 													}
 												]
 											},
 											{
 												"type": "ExpressionStatement",
-												"start": 732,
-												"end": 755,
+												"start": 722,
+												"end": 745,
 												"expression": {
 													"type": "LogicalExpression",
-													"start": 732,
-													"end": 754,
+													"start": 722,
+													"end": 744,
 													"left": {
 														"type": "AwaitExpression",
-														"start": 733,
-														"end": 744,
+														"start": 723,
+														"end": 734,
 														"argument": {
 															"type": "CallExpression",
-															"start": 739,
-															"end": 744,
+															"start": 729,
+															"end": 734,
 															"callee": {
 																"type": "Identifier",
-																"start": 739,
-																"end": 742,
+																"start": 729,
+																"end": 732,
 																"name": "fn1"
 															},
 															"arguments": [],
@@ -748,12 +748,12 @@
 													"operator": "??",
 													"right": {
 														"type": "CallExpression",
-														"start": 749,
-														"end": 754,
+														"start": 739,
+														"end": 744,
 														"callee": {
 															"type": "Identifier",
-															"start": 749,
-															"end": 752,
+															"start": 739,
+															"end": 742,
 															"name": "fn2"
 														},
 														"arguments": [],
@@ -764,8 +764,8 @@
 										],
 										"test": {
 											"type": "Literal",
-											"start": 688,
-											"end": 689,
+											"start": 678,
+											"end": 679,
 											"value": 1,
 											"raw": "1"
 										}
@@ -775,50 +775,50 @@
 									{
 										"type": "Line",
 										"value": " a switch case's consequent list",
-										"start": 630,
-										"end": 664
+										"start": 620,
+										"end": 654
 									}
 								]
 							},
 							{
 								"type": "ReturnStatement",
-								"start": 784,
-								"end": 794,
+								"start": 774,
+								"end": 784,
 								"argument": {
 									"type": "Identifier",
-									"start": 792,
-									"end": 793,
+									"start": 782,
+									"end": 783,
 									"name": "a"
 								},
 								"leadingComments": [
 									{
 										"type": "Line",
 										"value": " prettier-ignore",
-										"start": 763,
-										"end": 781
+										"start": 753,
+										"end": 771
 									}
 								]
 							},
 							{
 								"type": "ExpressionStatement",
-								"start": 797,
-								"end": 820,
+								"start": 787,
+								"end": 810,
 								"expression": {
 									"type": "LogicalExpression",
-									"start": 797,
-									"end": 819,
+									"start": 787,
+									"end": 809,
 									"left": {
 										"type": "AwaitExpression",
-										"start": 798,
-										"end": 809,
+										"start": 788,
+										"end": 799,
 										"argument": {
 											"type": "CallExpression",
-											"start": 804,
-											"end": 809,
+											"start": 794,
+											"end": 799,
 											"callee": {
 												"type": "Identifier",
-												"start": 804,
-												"end": 807,
+												"start": 794,
+												"end": 797,
 												"name": "fn1"
 											},
 											"arguments": [],
@@ -828,12 +828,12 @@
 									"operator": "&&",
 									"right": {
 										"type": "CallExpression",
-										"start": 814,
-										"end": 819,
+										"start": 804,
+										"end": 809,
 										"callee": {
 											"type": "Identifier",
-											"start": 814,
-											"end": 817,
+											"start": 804,
+											"end": 807,
 											"name": "fn2"
 										},
 										"arguments": [],
@@ -846,74 +846,74 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " a frozen statement written without its `;` gets one where the next statement prints a `(`",
+							"value": " a frozen statement written without its `;` gets one back, so a next statement that prints a",
 							"start": 20,
-							"end": 112
+							"end": 114
 						},
 						{
 							"type": "Line",
-							"value": " its source did not have, which would otherwise call it",
-							"start": 114,
-							"end": 171
+							"value": " `(` its source did not have cannot call it",
+							"start": 116,
+							"end": 161
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 911,
-					"end": 917,
+					"start": 863,
+					"end": 870,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 911,
-						"end": 917,
+						"start": 863,
+						"end": 869,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 911,
-							"end": 912,
+							"start": 863,
+							"end": 864,
 							"name": "e"
 						},
 						"right": {
 							"type": "Identifier",
-							"start": 916,
-							"end": 917,
+							"start": 868,
+							"end": 869,
 							"name": "x"
 						}
 					},
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " control - any other follower leaves the statement as written",
-							"start": 826,
-							"end": 889
+							"value": " any other follower too",
+							"start": 816,
+							"end": 841
 						},
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 891,
-							"end": 909
+							"start": 843,
+							"end": 861
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 919,
-					"end": 926,
+					"start": 872,
+					"end": 879,
 					"expression": {
 						"type": "CallExpression",
-						"start": 919,
-						"end": 925,
+						"start": 872,
+						"end": 878,
 						"callee": {
 							"type": "Identifier",
-							"start": 919,
-							"end": 922,
+							"start": 872,
+							"end": 875,
 							"name": "fn3"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 923,
-								"end": 924,
+								"start": 876,
+								"end": 877,
 								"name": "a"
 							}
 						],
@@ -922,23 +922,23 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 948,
-					"end": 954,
+					"start": 901,
+					"end": 908,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 948,
-						"end": 954,
+						"start": 901,
+						"end": 907,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 948,
-							"end": 949,
+							"start": 901,
+							"end": 902,
 							"name": "g"
 						},
 						"right": {
 							"type": "Identifier",
-							"start": 953,
-							"end": 954,
+							"start": 906,
+							"end": 907,
 							"name": "x"
 						}
 					},
@@ -946,30 +946,30 @@
 						{
 							"type": "Line",
 							"value": " prettier-ignore",
-							"start": 928,
-							"end": 946
+							"start": 881,
+							"end": 899
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 964,
-					"end": 971,
+					"start": 918,
+					"end": 925,
 					"expression": {
 						"type": "CallExpression",
-						"start": 964,
-						"end": 970,
+						"start": 918,
+						"end": 924,
 						"callee": {
 							"type": "Identifier",
-							"start": 964,
-							"end": 967,
+							"start": 918,
+							"end": 921,
 							"name": "fn3"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 968,
-								"end": 969,
+								"start": 922,
+								"end": 923,
 								"name": "a"
 							}
 						],
@@ -979,8 +979,8 @@
 						{
 							"type": "Block",
 							"value": " c ",
-							"start": 956,
-							"end": 963
+							"start": 910,
+							"end": 917
 						}
 					]
 				}

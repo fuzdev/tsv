@@ -1394,11 +1394,21 @@ impl<'a> Printer<'a> {
         if terminator == StatementTerminator::Never {
             return (span, false);
         }
-        let content_end = self.statement_content_end(stmt);
+        self.frozen_terminated_slice(span, terminator == StatementTerminator::Always)
+    }
+
+    /// [`Self::frozen_statement_slice`] for a node of a kind that owns a terminator, given its
+    /// span: the content ahead of an authored `;` and a `;` printed after it. Where ASI
+    /// supplied the terminator nothing is trimmed, and the `;` is printed back only if
+    /// `always` — the kind always carries one. A frozen class property is the other caller.
+    pub(in crate::printer) fn frozen_terminated_slice(
+        &self,
+        span: Span,
+        always: bool,
+    ) -> (Span, bool) {
+        let content_end = self.content_end_before_semicolon(span);
         if content_end == span.end {
-            // ASI supplied the terminator: nothing to trim, and only a kind that always
-            // carries one gets it printed back.
-            return (span, terminator == StatementTerminator::Always);
+            return (span, always);
         }
         if self.frozen_slice_ends_in_line_comment(span.start, content_end) {
             return (span, false);

@@ -64,6 +64,31 @@ pub(crate) enum MemberFreeze {
     Never,
     /// The member's whole span, its terminator included.
     Span,
+    /// The class body's: the member's whole span, except that a member the walk's
+    /// `terminated` hook names (a class property) prints as a frozen statement does — its
+    /// content, then a `;` whether or not the author wrote one
+    /// ([`Printer::frozen_terminated_slice`]), prettier's `nodeTypesWithContentEnd` reading
+    /// of an ignored class property.
+    SpanTerminated,
+}
+
+/// What the member walk asks of each member besides its span: where its trailing run opens
+/// (`anchor`), and whether a freeze over it prints a `;` after its content
+/// (`terminated`, read under [`MemberFreeze::SpanTerminated`]).
+#[derive(Clone, Copy)]
+pub(crate) struct MemberAnchor {
+    pub anchor: u32,
+    pub terminated: bool,
+}
+
+impl MemberAnchor {
+    /// A trailing run opening at `anchor`, for a member no freeze terminates.
+    pub(crate) fn at(anchor: u32) -> Self {
+        Self {
+            anchor,
+            terminated: false,
+        }
+    }
 }
 
 /// Where the leads-next test ([`Printer::trailing_claim_end`]) opens in the gap after a
@@ -140,7 +165,7 @@ impl<'a> Printer<'a> {
     /// that emitter's business — and states the per-family facts ([`MemberBody`]).
     ///
     /// `get_span` is the member's own span; `seam_anchor` is where its trailing run
-    /// opens, which is the span end for a member that prints its own terminator and the
+    /// opens ([`MemberAnchor`]), which is the span end for a member that prints its own terminator and the
     /// **content** end for a type member, whose span swallows the `;`/`,` the walk
     /// re-emits. `build_member` builds the member doc, pushing into the supplied sink any
     /// comments its member→`;` gap deferred past the terminator — that run belongs
@@ -152,7 +177,7 @@ impl<'a> Printer<'a> {
         members: &[T],
         body: MemberBody,
         get_span: impl Fn(&T) -> Span,
-        seam_anchor: impl Fn(&T) -> u32,
+        seam_anchor: impl Fn(&T) -> MemberAnchor,
         build_member: impl Fn(&T, &mut DocBuf) -> DocId,
     ) {
         let d = self.d();
@@ -216,13 +241,23 @@ impl<'a> Printer<'a> {
 
             // A preceding format-ignore directive keeps the member's source verbatim, over
             // the extent the family named ([`MemberBody::freeze`]).
-            let anchor = seam_anchor(member);
+            let MemberAnchor { anchor, terminated } = seam_anchor(member);
             let mut deferred = DocBuf::new();
             let frozen = body.has_comments
                 && !matches!(body.freeze, MemberFreeze::Never)
                 && self.member_gap_frozen(prev_end, member_start);
             parts.push(if frozen {
-                self.raw_source_doc(member_span)
+                if body.freeze == MemberFreeze::SpanTerminated && terminated {
+                    let (slice, semicolon) = self.frozen_terminated_slice(member_span, true);
+                    let doc = self.raw_source_doc(slice);
+                    if semicolon {
+                        d.concat(&[doc, d.text(";")])
+                    } else {
+                        doc
+                    }
+                } else {
+                    self.raw_source_doc(member_span)
+                }
             } else {
                 build_member(member, &mut deferred)
             });

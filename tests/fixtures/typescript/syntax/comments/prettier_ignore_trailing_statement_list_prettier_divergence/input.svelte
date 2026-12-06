@@ -49,4 +49,6 @@
 		break; // prettier-ignore
 	}
 	export default function  h( a ) {  } // prettier-ignore
+	@dec( a )
+	export class D  { x = 1 } // prettier-ignore
 </script>

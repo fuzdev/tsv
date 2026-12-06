@@ -7,13 +7,13 @@
 	}
 
 	// an expression statement, `return` or `throw` written without one stays without one
-	c  = [1,   2] // prettier-ignore
-	fn1( a ) // prettier-ignore
+	c  = [1,   2]; // prettier-ignore
+	fn1( a ); // prettier-ignore
 	function f() {
-		return  a // prettier-ignore
+		return  a; // prettier-ignore
 	}
-	if (cond)  fn2( a ) // prettier-ignore
-	do {  fn3( a )  } while ( cond ) // prettier-ignore
+	if (cond)  fn2( a ); // prettier-ignore
+	do {  fn3( a )  } while ( cond ); // prettier-ignore
 	type T  = 1 | 2 // prettier-ignore
 
 	// a `;` on the next line belongs to the statement the directive trails
