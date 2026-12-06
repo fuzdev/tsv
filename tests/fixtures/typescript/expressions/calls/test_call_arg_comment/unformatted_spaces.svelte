@@ -38,9 +38,12 @@
 
 	// a glued block comment is attached to its argument as well, so the call breaks its
 	// arguments out
-	it('text',   /* c */ () => {
-		a();
-	});
+	it(
+		'text',
+		/* c */   () => {
+			a();
+		}
+	);
 
 	// a comment past the whole call is no argument's, so the test call stays flat
 	it('text', () => {

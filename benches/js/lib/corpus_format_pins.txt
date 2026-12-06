@@ -62,7 +62,7 @@ prettier/tests/format/css typescript match=78 known=0 partial=0 unknown=0 errors
 prettier/tests/format/css css match=88 known=15 partial=8 unknown=13 errors=8 expected_errors=18
 prettier/tests/format/html svelte match=55 known=29 partial=0 unknown=0 errors=39 expected_errors=1
 prettier/tests/format/js typescript match=825 known=63 partial=16 unknown=24 errors=124 expected_errors=54
-prettier/tests/format/typescript typescript match=693 known=56 partial=7 unknown=24 errors=12 expected_errors=3
+prettier/tests/format/typescript typescript match=694 known=54 partial=8 unknown=24 errors=12 expected_errors=3
 runed typescript match=105 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com svelte match=28 known=3 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com typescript match=19 known=0 partial=0 unknown=0 errors=0 expected_errors=0
@@ -74,7 +74,7 @@ skeleton svelte match=307 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 skeleton typescript match=178 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 skeleton css match=55 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 storybook typescript match=1661 known=8 partial=0 unknown=2 errors=0 expected_errors=0
-svelte typescript match=415 known=1 partial=0 unknown=0 errors=0 expected_errors=0
+svelte typescript match=416 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo svelte match=12 known=15 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo typescript match=118 known=0 partial=0 unknown=2 errors=0 expected_errors=0
 svelte-docinfo css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
