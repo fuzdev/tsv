@@ -4,9 +4,9 @@ Design decisions and technical rationale for tsv.
 
 ## Core Philosophy
 
-tsv is a **multi-tool foundation** for Svelte/TypeScript/CSS—formatter, parser, and future linter/LSP. Efficient internal manipulation comes first, JSON compatibility second — the inverse of the typical approach, where JSON compatibility drives AST design.
+tsv is a **multi-tool foundation** for Svelte/TypeScript/CSS—formatter, parser, and future linter and static analysis. Efficient internal manipulation comes first, JSON compatibility second — the inverse of the typical approach, where JSON compatibility drives AST design.
 
-**Optimal artifacts (invariant).** Runtime speed _and_ compiled code size are first-class, non-negotiable goals for **every** shipped artifact. The format-only `@fuzdev/tsv-format-wasm`, first-shipped and most-developed, is the current yardstick but holds no long-term primacy; `@fuzdev/tsv-parse-wasm`, the CLI, and the native N-API binding count just as much. The architecture serves this directly: concrete types end-to-end (no `dyn` dispatch), per-language crates that WASM tree-shakes independently, and unneeded layers excluded at the link level — the printers from parse-only builds, the convert layer from format-only builds (see §"Closed Scope, Open Convention"). Heavier infrastructure for future tools—incremental reparse, red-green/CST layers for LSP—must be added as later, feature-gated layers that don't regress this, not as weight in the initial artifacts (see §"Red-Green Trees (Deferred)").
+**Optimal artifacts (invariant).** Runtime speed _and_ compiled code size are first-class, non-negotiable goals for **every** shipped artifact. The format-only `@fuzdev/tsv-format-wasm`, first-shipped and most-developed, is the current yardstick but holds no long-term primacy; `@fuzdev/tsv-parse-wasm`, the CLI, and the native N-API binding count just as much. The architecture serves this directly: concrete types end-to-end (no `dyn` dispatch), per-language crates that WASM tree-shakes independently, and unneeded layers excluded at the link level — the printers from parse-only builds, the convert layer from format-only builds (see §"Closed Scope, Open Convention"). Heavier infrastructure for future tools—a CST layer for lint autofix, the analysis tables—must be added as later, feature-gated layers that don't regress this, not as weight in the initial artifacts (see §"Red-Green Trees (Deferred)").
 
 **Safety constraint**: `unsafe_code = "forbid"` at the workspace level — no unsafe Rust in core crates. Only the two native binding crates relax it, both to `"deny"`: `tsv_ffi` (the crate *is* the C ABI boundary and hand-writes the raw-pointer work) lifts it item by item with `#[expect(unsafe_code, reason = "…")]` on each `unsafe fn` and export, and adds `clippy::undocumented_unsafe_blocks` so every block states its `// SAFETY:` invariant; `tsv_napi` hand-writes no unsafe, and `#[napi]`'s generated items carry their own `#[allow(unsafe_code)]`, which overrides `deny`. In both, every other site stays a compile error. Neither can inherit `forbid`, which no inner `allow` or `expect` may override; `tests/lint_parity.rs` pins both relaxations and guards the hand-mirrored tables against drift. A deliberately small dependency set keeps the attack surface and audit burden minimal (authoritative list: `[workspace.dependencies]` in the root `Cargo.toml` — the library/binding externals, the `napi`/`napi-derive`/`napi-build` trio being the N-API carve-out, plus the CLI/debug-only `argh`/`tokio`/`futures-util`/`serde`; the wasm32-only `talc` allocator lives in `tsv_wasm`'s own manifest; purpose table in [CLAUDE.md § Rust Crates](../CLAUDE.md#rust-crates-minimal-deps)). `serde` stays out of every published library crate's normal graph: `tsv_cli` reaches it only through `argh` → `argh_shared`, which carries no `serde_json`; why `serde_json` itself is kept to dev-dependencies and unpublished crates is [audits.md §Published-Graph Dependency Audit](./audits.md#published-graph-dependency-audit-depsaudit).
 
@@ -68,7 +68,7 @@ fn write_literal(w: &mut JsonWriter, lit: &Literal, ctx: &Ctx) {
 
 ### Model Fidelity Principle
 
-The internal AST is the **spec-faithful model** every tool reads — the formatter today, and the linter / LSP / compiler / type-checker to come. Svelte's parse quirks and prettier's formatting choices live **only at the boundaries**: Svelte-JSON quirks in `ast/convert`, prettier layout choices in the printer. They are never baked into the internal model.
+The internal AST is the **spec-faithful model** every tool reads — the formatter today, and the linter / compiler / type-checker to come. Svelte's parse quirks and prettier's formatting choices live **only at the boundaries**: Svelte-JSON quirks in `ast/convert`, prettier layout choices in the printer. They are never baked into the internal model.
 
 The formatter can absorb looseness; a tool built on a loose model inherits it as wrong answers, and the cost compounds as more tools share the model. So when the spec, Svelte, and prettier disagree, the **model follows the spec**, and each consumer reproduces only the divergences it needs at its own boundary — the public AST matches Svelte's JSON, the printer matches prettier's layout. There is no "prefer prettier if it reads better" carve-out at the model layer; that judgment belongs to the printer, on its output, not to the data every tool shares.
 
@@ -957,8 +957,8 @@ fn decode_character_references(html: &str, context: ReferenceContext) -> Cow<'_,
 
 Inline-ness is derived by negation in consumers (`!is_block_element(...)`) — no positive inline list exists.
 
-Pure functions over names and text, independent of any one tool, so the formatter, a linter, an
-LSP and the compiler share them without duplication.
+Pure functions over names and text, independent of any one tool, so the formatter, a linter
+and the compiler share them without duplication.
 
 ## Fixture-Driven Development
 
@@ -992,7 +992,7 @@ A generic `visit(node, callback)` across all three languages is not feasible —
 
 tsv_svelte already does multi-language traversal in its printer: walk the Svelte AST, delegate to tsv_ts for `<script>`, delegate to tsv_css for `<style>`. Future tools (linter, LSP) would follow the same delegation pattern.
 
-The crate structure scales to new languages and tools. A new language crate depends on `tsv_lang`, implements its own lexer/parser/AST/printer, and gets the doc builder formatting algorithm for free. A new tool (linter, LSP) consumes the same internal AST and adds its own layers (visitor traits, scope resolution, error recovery, etc.).
+The crate structure scales to new languages and tools. A new language crate depends on `tsv_lang`, implements its own lexer/parser/AST/printer, and gets the doc builder formatting algorithm for free. A new tool (a linter, an analyzer) consumes the same internal AST and adds its own layers (visitor traits, scope resolution, error recovery, etc.).
 
 ## Architectural Decisions
 
@@ -1333,17 +1333,16 @@ accessors take a `Seal` only `tsv_ts` can build.
 
 ### Red-Green Trees (Deferred)
 
-Don't add red-green tree infrastructure now. Evaluate when LSP development starts.
+No red-green tree infrastructure, and none planned.
 
-**Rationale:** Red-green adds complexity to parser and all consumers. Current parsing is sub-millisecond on typical source files (see [performance.md](./performance.md) for measurement methodology), but the real value of red-green is structural sharing for incremental _type checking_, not just parsing. rust-analyzer uses red-green despite fast parsing.
+**Rationale:** Red-green adds complexity to the parser and every consumer, and what it buys is structural sharing across edits: incremental reparse and incremental type checking inside an editing session. tsv does not design for editing-time tools — no language server is planned, and the tools after the formatter are batch static analysis over complete files, where a full parse is already cheap (see [performance.md](./performance.md) for measurement methodology).
 
-**Evaluation trigger:** When LSP work begins, benchmark with realistic workloads. If p95 latency exceeds 16ms on typical files, or if incremental type checking shows clear wins from structural sharing, revisit.
+**Reopen** only if a tool that must hold many versions of one file appears.
 
-**A CST stays an additive layer, never a cost to the format build.** The formatter never needs one: it re-derives layout, and a CST's fidelity pays off only in tools no format artifact ships (an LSP, lint with autofix, incremental reparse). Because the printer reads the retained source, what a CST needs already exists as precise spans over that source, so a CST is a re-tokenize within spans plus trivia attachment, behind its own feature the way `json` keeps the wire writers out of the format build. What keeps that true:
+**A CST stays an additive layer, never a cost to the format build.** The formatter never needs one: it re-derives layout, and a CST's fidelity pays off only in tools no format artifact ships (lint with autofix). Because the printer reads the retained source, what a CST needs already exists as precise spans over that source, so a CST is a re-tokenize within spans plus trivia attachment, behind its own feature the way `json` keeps the wire writers out of the format build. What keeps that true:
 
 - **Every node's span is complete and precise**, raw leaves included: spans are the reconstruction substrate, and rotted spans turn a CST into a parser rewrite.
 - **Raw versus semantic is decided per field**, so the format AST is lean on purpose rather than half-lossy.
-- **Enums are made error-node-ready before LSP work**, not during it.
 - **When a CST lands, the AST derives from it or a second path is feature-gated** — the grammar is never duplicated into the format build, which would grow the artifact and let two parsers drift.
 
 **Structured CSS preludes are the deferred instance.** `@supports` and `@container` preludes parse into one condition vocabulary (`ConditionQuery`), while `@media` stays a raw string the printer wraps at `and` / `or`, and a condition part is still normalized text apart from a `selector()` argument, which parses as the selectors it is. The wire is a raw prelude string either way, as `parseCss` emits it, so the structure serves only the printer and a future linter. The spec-grounded target, when a consumer needs queryable preludes: `<media-condition>`, `<supports-condition>` and `<container-query>` are isomorphic (`not X | X [and X]* | X [or X]*`, where `X` is a nested condition, a feature, or `<general-enclosed>`), so one condition tree with one parser and one wrapping printer serves all three; `<general-enclosed>` is the spec's forward-compatible leaf and the per-prelude fallback, so unknown features round-trip verbatim; media features keep the spec's boolean, plain and range forms (two-sided ranges included) with a prelude-local value type for `<ratio>`, never a ratio arm on `CssValue`, which would reach every `/` in declaration values; and `@media`'s type-query form (`[not | only]? <media-type> [and <condition-without-or>]?`) is a second alternative beside the condition. The risk is carrying comment positions through the structured nodes. Its cost lands in the format build too, so price the size delta when it is built.
@@ -1365,14 +1364,14 @@ Share parser and AST across tools; let each tool add its own layers:
          ┌───────────────┼───────────────┐
          ▼               ▼               ▼
    ┌───────────┐   ┌───────────┐   ┌───────────┐
-   │ Formatter │   │  Compiler │   │    LSP    │
+   │ Formatter │   │  Compiler │   │ Analysis  │
    │           │   │           │   │           │
-   │ printer/* │   │ HIR/IR    │   │ red-green │
-   │ (current) │   │ codegen   │   │ wrapper   │
+   │ printer/* │   │ HIR/IR    │   │ binder    │
+   │ (current) │   │ codegen   │   │ checker   │
    └───────────┘   └───────────┘   └───────────┘
 ```
 
-**Rationale:** Formatter is stable; compiler needs transforms/codegen that formatter doesn't; LSP needs incremental parsing that CLI tools don't. Each tool optimizes for its needs.
+**Rationale:** Formatter is stable; compiler needs transforms/codegen that formatter doesn't; static analysis needs name and type resolution that neither does. Each tool optimizes for its needs.
 
 ### One Walk, Two Products: the Strip and the Import Records
 
@@ -1416,7 +1415,7 @@ The closest Rust projects embody the alternative shapes, which makes the trade-o
 - **[Biome](https://biomejs.dev/)** is multi-language like tsv and chose the centralized shape
   tsv rejects: a shared red-green CST (rowan) with unified formatter infrastructure across
   languages, comments attached to tokens as trivia. tsv instead keeps concrete per-language
-  ASTs with detached comments, defers red-green until LSP work shows the need (see
+  ASTs with detached comments, plans no red-green tree (see
   [Red-Green Trees](#red-green-trees-deferred)), and gets link-level tree-shaking per artifact
   in exchange.
 
@@ -1425,9 +1424,8 @@ The closest Rust projects embody the alternative shapes, which makes the trade-o
 Issues that need architectural decisions before building future tools.
 
 - **Scope/symbol resolution** — The shipped ASTs are syntax-only; meaningful linting requires name resolution. The experimental `tsv_check` binder (`crates/tsv_check`, consumed only by `tsv_debug`) is the candidate answer, but nothing shipped links it. *(When: before linter.)*
-- **Error recovery** — Fail-fast parsers block LSP/linter (need partial ASTs from broken code); also required for full CSS-spec compliance — CSS Syntax 3 §5.5 recovery (drop the bad rule, keep parsing), see conformance_svelte.md §CSS Parser Scope & Error Model. *(When: for full CSS-spec compliance (CSS) / before LSP/linter.)*
+- **Error recovery** — None for TypeScript / JavaScript or Svelte, by decision: those parsers stay fail-fast. Recovery there is heuristic, every consumer assumes a complete tree, and no planned tool reads a partial one. CSS is the open case, because its recovery is specified: full CSS-spec compliance needs CSS Syntax 3 §5.5 (drop the bad rule, keep parsing), see conformance_svelte.md §CSS Parser Scope & Error Model. *(When: for full CSS-spec compliance.)*
 - **Source maps** — A shipped compiler must map output positions to input; the experimental `tsv_svelte_compile` emits none. How do spans survive transforms? *(When: before the compiler ships.)*
-- **Cancellation** — LSP operations must be cancellable mid-parse. Current parser has no cancellation points. *(When: before LSP.)*
 
 ## References
 

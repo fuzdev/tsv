@@ -90,7 +90,6 @@ Future features (unknown order):
     what [rsvelte](https://github.com/baseballyama/rsvelte) already provides:
     - linter - type aware, initially focused on serializable data-only plugins for extensibility
     - svelte-check replacement
-    - LSP
     - includes an experimental first-party typechecker `tsv_check` (which may never ship)
   - minifier (maybe in a different project)
   - Svelte compiler (experimental partial implementation, may never ship -
@@ -278,7 +277,7 @@ tsv's goal is to be an optimal, focused toolchain for TypeScript/JS, CSS, and Sv
   - ships optimal binary artifacts: so if all you need is a formatter or parser,
     a minimal build is available (currently just for WASM where it matters more,
     and with lang-specific artifacts likely coming),
-    and heavier future layers (incremental parsing, CST for LSP) will be feature-gated so they
+    and heavier future layers will be feature-gated so they
     don't regress the focused artifacts
 - modern and Web-conformant, roughly aiming to be up-to-date with late-stage TC39 proposals
 
