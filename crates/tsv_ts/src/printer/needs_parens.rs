@@ -34,6 +34,13 @@ use tsv_lang::Span;
 ///
 /// This enum captures WHERE an expression appears in the AST, which determines
 /// whether it needs parentheses.
+///
+/// Every payload is one byte at the same offset, so the tag stays a byte of its own that
+/// the dispatch in [`fn@needs_parens`] jumps on directly, and a constant context folds that
+/// dispatch away wherever the function inlines. A payload of two bytes would let rustc
+/// encode the tag in a niche of the wider one, which costs a decode on every dispatch and
+/// keeps the inliner from folding a constant context: [`CallShape`] packs its two facts
+/// into one byte for that reason.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum ParenContext {
     /// Variable declarator init: `const x = <expr>`
@@ -69,12 +76,9 @@ pub(crate) enum ParenContext {
     /// Binary right operand: `x + <expr>`
     BinaryRight { parent_op: BinaryOperator },
 
-    /// Callee position: `<expr>()`. `own_list` is whether the call has a type argument
-    /// list of its own, which leaves an instantiation callee's pair to the second-list rule
-    /// ([`instantiation_keeps_pair_before_type_args`]); `optional` is whether it is an
-    /// optional call (`<expr>?.()`), whose instantiation callee over an optional chain
-    /// prints bare ([`instantiates_optional_chain`]). Both from [`ParenContext::callee_of`].
-    Callee { own_list: bool, optional: bool },
+    /// Callee position: `<expr>()`. `shape` holds the call's two facts its callee's pair
+    /// reads ([`CallShape`]), from [`ParenContext::callee_of`].
+    Callee { shape: CallShape },
 
     /// New expression callee: `new <expr>()`
     NewCallee,
@@ -305,9 +309,49 @@ impl ParenContext {
     /// The [`ParenContext::Callee`] context of `call`'s callee.
     pub(crate) fn callee_of(call: &CallExpression) -> Self {
         Self::Callee {
-            own_list: call.type_args.is_some(),
-            optional: call.optional,
+            shape: CallShape::new(call.type_args.is_some(), call.optional),
         }
+    }
+}
+
+/// The facts of a call that its callee's pair reads, packed into one byte so
+/// [`ParenContext`] keeps a tag of its own (see its doc).
+///
+/// - `own_list`: whether the call has a type argument list of its own, which leaves an
+///   instantiation callee's pair to the second-list rule
+///   ([`instantiation_keeps_pair_before_type_args`]);
+/// - `optional`: whether it is an optional call (`<expr>?.()`), whose instantiation callee
+///   over an optional chain prints bare ([`instantiates_optional_chain`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct CallShape(u8);
+
+impl CallShape {
+    const OWN_LIST: u8 = 1;
+    const OPTIONAL: u8 = 2;
+
+    /// A plain call: no type argument list of its own, not optional (`<expr>()`).
+    pub(crate) const PLAIN: Self = Self(0);
+
+    #[inline]
+    #[must_use]
+    pub(crate) const fn new(own_list: bool, optional: bool) -> Self {
+        let own_list = if own_list { Self::OWN_LIST } else { 0 };
+        let optional = if optional { Self::OPTIONAL } else { 0 };
+        Self(own_list | optional)
+    }
+
+    /// Whether the call has a type argument list of its own (`<expr><T>()`).
+    #[inline]
+    #[must_use]
+    pub(crate) const fn own_list(self) -> bool {
+        self.0 & Self::OWN_LIST != 0
+    }
+
+    /// Whether the call is optional (`<expr>?.()`).
+    #[inline]
+    #[must_use]
+    pub(crate) const fn optional(self) -> bool {
+        self.0 & Self::OPTIONAL != 0
     }
 }
 
@@ -420,8 +464,9 @@ pub(super) fn needs_parens(
             // `TSInstantiationExpression` callee/tag rule.
             if let ExpressionKind::TSInstantiationExpression(inst) = &expr.kind
                 && match ctx {
-                    ParenContext::Callee { own_list, optional } => {
-                        !own_list && (!optional || !instantiates_optional_chain(view, inst))
+                    ParenContext::Callee { shape } => {
+                        !shape.own_list()
+                            && (!shape.optional() || !instantiates_optional_chain(view, inst))
                     }
                     _ => true,
                 }

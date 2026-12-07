@@ -12,7 +12,7 @@ use crate::ast::{
     UpdateOperator, YieldExpression,
 };
 use crate::lexer::{KeywordKind, TokenKind};
-use crate::printer::ParenContext;
+use crate::printer::{CallShape, ParenContext};
 use tsv_lang::printing::visual_width;
 use tsv_lang::source_scan;
 use tsv_lang::store::push_row;
@@ -1762,8 +1762,7 @@ impl<'a> Parser<'a> {
                         left,
                         start,
                         ParenContext::Callee {
-                            own_list: false,
-                            optional: false,
+                            shape: CallShape::PLAIN,
                         },
                     )?;
                     self.advance()?; // consume '('

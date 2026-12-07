@@ -170,6 +170,10 @@ pub(super) fn test_call_flat_layout_applies(
 ///
 /// **On-page axis**: a glued block comment the argument owns is attached to it all the same,
 /// so it counts. See docs/comments.md for the axes.
+///
+/// Out of line: every call asks [`test_call_flat_layout_applies`], and only a test call
+/// gets this far, so the common answer stays a short frame.
+#[inline(never)]
 pub(super) fn test_call_args_comment_free(
     call: &ast::CallExpression,
     span: Span,
@@ -180,13 +184,20 @@ pub(super) fn test_call_args_comment_free(
         return true;
     };
     let paren_open = call_paren_open(printer, call, span);
-    !(printer.has_comments_on_page_between(paren_open, printer.view.expr(*first).span().start)
-        || arguments.windows(2).any(|pair| {
-            printer.has_comments_on_page_between(
-                printer.view.expr(pair[0]).span().end,
-                printer.view.expr(pair[1]).span().start,
-            )
-        })
+    let last_start = printer.view.expr(*last).span().start;
+    // Zero-comment fast gate: the `(`→first-argument gap and every inter-argument gap lie
+    // inside `[paren_open, last_start)`, and an on-page search is monotone in its window, so
+    // ONE search over it settles them all when it finds nothing. The window stops at the last argument, a test call's callback, where
+    // a test file's comments overwhelmingly live; a gate spanning it would gate nothing.
+    !((printer.has_comments_on_page_between(paren_open, last_start)
+        && (printer
+            .has_comments_on_page_between(paren_open, printer.view.expr(*first).span().start)
+            || arguments.windows(2).any(|pair| {
+                printer.has_comments_on_page_between(
+                    printer.view.expr(pair[0]).span().end,
+                    printer.view.expr(pair[1]).span().start,
+                )
+            })))
         || printer.has_comments_on_page_between(printer.view.expr(*last).span().end, span.end)
         || arguments.iter().any(|&argument| {
             matches!(
