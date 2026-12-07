@@ -45,7 +45,7 @@ use crate::ast::{
     TSTypeAnnotation, TSTypeParameterDeclaration, TSTypeParameterInstantiation,
     VariableDeclaration,
 };
-use crate::ast::{AstView, ExprId, Run, StmtId, TemplateElement};
+use crate::ast::{AstView, Comment, ExprId, Run, StmtId, TemplateElement};
 use crate::ast::{
     ExportAllDeclaration, ImportAttribute, ImportExpression, LiteralValue, TSEnumDeclaration,
     TSImportEqualsDeclaration, TSModuleReference, VariableDeclarationKind,
@@ -129,6 +129,10 @@ pub(crate) struct Walk<'s, 'b> {
     open: Tail,
     /// The chain-link operands open around the node being walked ([`Walk::link_operand`]).
     chain_frames: u32,
+    /// The program's comments in source order, set by [`Walk::program`]: what
+    /// [`Walk::class_members`] steps over to find a `;` between members without rescanning
+    /// a comment's bytes.
+    comments: &'b [Comment],
 }
 
 /// The chain-link operands [`Walk::link_operand`] walks by recursion, a frame each, before
@@ -188,6 +192,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             terminated_at: None,
             open: Tail::Closed,
             chain_frames: 0,
+            comments: &[],
         }
     }
 
@@ -281,6 +286,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         // of its own, and than asking at the import and export arms). The strip runs this
         // loop too, its mode asked per statement: measured cheaper for it than a call to
         // `statement_list`
+        self.comments = self.view.comments(program.comments);
         let outer_end = self.statement_end;
         let outer_open = std::mem::replace(&mut self.open, Tail::Closed);
         for statement in self.view.stmt_list(program.body) {
@@ -1460,7 +1466,17 @@ impl<'s, 'b> Walk<'s, 'b> {
     /// from its `${` (ts-blank-space visits a template head or middle as a node, whose last
     /// byte is that `{`), so a class expression substituted first reads the state a `;`
     /// before the template could not have left.
+    ///
+    /// Inline for the template with no substitution, most of them, which has nothing to walk
+    /// or mark; the loop stays out of line.
+    #[inline]
     fn template_spans(&mut self, quasis: Run<TemplateElement>, expressions: Run<ExprId>) {
+        if !expressions.is_empty() {
+            self.template_substitutions(quasis, expressions);
+        }
+    }
+
+    fn template_substitutions(&mut self, quasis: Run<TemplateElement>, expressions: Run<ExprId>) {
         let quasis = self.view.quasis(quasis);
         for (quasi, expression) in quasis.iter().zip(self.view.expr_list(expressions)) {
             // `raw_span` excludes the delimiters: the `${` is the two bytes past its end
@@ -1776,14 +1792,30 @@ impl<'s, 'b> Walk<'s, 'b> {
     fn class_members(&mut self, body: &ClassBody) {
         let outer_end = self.statement_end;
         let mut gap_start = body.span.start + 1;
+        // a gap holds only trivia and empty members' `;`: the comments in it are stepped over
+        // by the parse's list (a cursor, as members come in source order), so what is read
+        // byte by byte is the whitespace between them
+        let comments = self.comments;
+        let mut next = comments.partition_point(|c| c.span.start < gap_start);
         for member in self.view.class_members(body.body) {
             let span = member.span();
-            // a gap is mostly whitespace and a doc comment with no `;` byte at all: the
-            // vectorized search answers it ahead of the per-byte comment-skipping scan
-            let gap = &self.src.bytes[gap_start as usize..span.start as usize];
-            if gap.contains(&b';')
-                && let Some(at) = self.src.rfind_char(gap_start, span.start, b';')
-            {
+            while next < comments.len() && comments[next].span.start < gap_start {
+                next += 1;
+            }
+            let mut piece_start = gap_start;
+            let mut semicolon = None;
+            loop {
+                let comment = comments.get(next).filter(|c| c.span.start < span.start);
+                let piece_end = comment.map_or(span.start, |c| c.span.start);
+                let piece = &self.src.bytes[piece_start as usize..piece_end as usize];
+                if let Some(at) = piece.iter().rposition(|&b| b == b';') {
+                    semicolon = Some(piece_start + at as u32);
+                }
+                let Some(comment) = comment else { break };
+                piece_start = comment.span.end;
+                next += 1;
+            }
+            if let Some(at) = semicolon {
                 self.mark(at + 1);
             }
             gap_start = span.end;
