@@ -131,6 +131,13 @@ the timed regions — the stores' lifecycle in `tsv format`'s `Formatter`, the p
 free functions and every binding. A board of what ships takes `--warm`; a row the
 default form shows in allocation or store growth may be one the product never pays.
 
+By default each file runs its iterations back to back. `--sweep` instead runs every file
+once a round, rounds outer — what a batch format or a bench row does. The repeat loop
+leaves the branch predictors and caches trained on the file it just ran, so it reads
+every phase low, parse most, and Svelte and CSS more than TypeScript: a relative A/B on
+one tool may take either order, but an absolute time set beside another tool's sweep (or
+a bench row) must come from `--sweep`. `json_profile` takes the same switch.
+
 ```bash
 # Profile a directory
 cargo run --release -p tsv_debug -- profile ../corpora/collections/zzz/src/lib
@@ -210,7 +217,8 @@ cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/
 # JSON output with per-file data (e.g. to split costs by multibyte flag)
 cargo run --release -p tsv_debug -- json_profile ../corpora/collections/zzz/src/lib --json
 # Also: --iterations <n> (default: 5), --locations (the loc emitter), --tape (the tape copy),
-# --warm (stores kept warm across files and iterations, as every binding keeps them)
+# --warm (stores kept warm across files and iterations, as every binding keeps them),
+# --sweep (every file once a round, rounds outer — see `profile` above)
 ```
 
 Output shows, per language: file/byte/wire-byte/multibyte counts and the

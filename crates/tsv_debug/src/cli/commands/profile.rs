@@ -41,6 +41,13 @@ pub struct ProfileCommand {
     #[argh(switch)]
     warm: bool,
 
+    /// run each iteration as a SWEEP — every file once a round, rounds outer — instead of
+    /// repeating each file back to back; a repeat loop reads parse well below what a pass over
+    /// many files costs (predictor and cache state carry over), so take any absolute time set
+    /// beside another tool's sweep from this mode
+    #[argh(switch)]
+    sweep: bool,
+
     /// file paths, directories, or glob patterns
     #[argh(positional)]
     paths: Vec<String>,
@@ -86,16 +93,36 @@ impl ProfileCommand {
         let mut doc_arena = tsv_lang::doc::arena::DocArena::new();
         let mut warm = self.warm.then(WarmStores::default);
 
+        let mut loaded: Vec<LoadedFile> = Vec::with_capacity(files.len());
         for path in &files {
-            match profile_file(path, self.iterations, mode, &mut doc_arena, warm.as_mut()) {
-                Ok(result) => results.push(result),
-                Err(err) => {
-                    eprintln!("Error profiling {}: {err}", path.display());
-                    // A failed iteration bails before its in-loop reset.
-                    doc_arena.reset();
+            match std::fs::read_to_string(path) {
+                Ok(source) => loaded.push(LoadedFile::new(path, source, self.iterations)),
+                Err(e) => eprintln!("Error profiling {}: read error: {e}", path.display()),
+            }
+        }
+        let mut once = |f: &mut LoadedFile| {
+            if f.failed {
+                return;
+            }
+            if let Err(err) = f.iterate(mode, &mut doc_arena, warm.as_mut()) {
+                eprintln!("Error profiling {}: {err}", f.path.display());
+                f.failed = true;
+                // A failed iteration bails before its in-loop reset.
+                doc_arena.reset();
+            }
+        };
+        if self.sweep {
+            for _ in 0..self.iterations {
+                loaded.iter_mut().for_each(&mut once);
+            }
+        } else {
+            for f in &mut loaded {
+                for _ in 0..self.iterations {
+                    once(f);
                 }
             }
         }
+        results.extend(loaded.into_iter().filter_map(LoadedFile::into_result));
 
         if results.is_empty() {
             eprintln!("No files profiled successfully.");
@@ -112,9 +139,9 @@ impl ProfileCommand {
         // Only a format has a doc build and a render to tell apart.
         let phases = tsv_lang::phase_timing::ENABLED && matches!(mode, Mode::Format);
         if self.json {
-            print_json(&results, self.iterations, skipped, phases);
+            print_json(&results, self.iterations, self.sweep, skipped, phases);
         } else {
-            print_table(&results, self.iterations, skipped);
+            print_table(&results, self.iterations, self.sweep, skipped);
             if phases {
                 print_phases(&results);
             }
@@ -319,64 +346,89 @@ fn files_label(n: usize) -> String {
     }
 }
 
-/// Profile a single file: parse and format N times, return median timing.
+/// One file under profile: its source, and each phase's time per iteration so far (reported
+/// as medians).
 ///
 /// The doc arena is shared across the whole run (see `run`); the owned
 /// `tsv_*::format` entry would instead allocate and drop a fresh `DocArena`
 /// inside the timed region — a per-call teardown (`drop_in_place<Vec<DocNode>>`)
 /// no production hot path pays per file.
-fn profile_file(
-    path: &Path,
-    iterations: usize,
-    mode: Mode,
-    doc_arena: &mut tsv_lang::doc::arena::DocArena,
-    mut warm: Option<&mut WarmStores>,
-) -> Result<FileResult, String> {
-    let source = std::fs::read_to_string(path).map_err(|e| format!("read error: {e}"))?;
-    let parser_type = ParserType::from_extension(&path.to_string_lossy());
+struct LoadedFile {
+    path: PathBuf,
+    source: String,
+    parser_type: ParserType,
+    parse_times: Vec<Duration>,
+    format_times: Vec<Duration>,
+    render_times: Vec<Duration>,
+    bind_stats: Option<BindStats>,
+    /// An iteration failed; the file takes no more and reports nothing.
+    failed: bool,
+}
 
-    let mut parse_times = Vec::with_capacity(iterations);
-    let mut format_times = Vec::with_capacity(iterations);
-    let mut render_times = Vec::with_capacity(iterations);
-    let mut bind_stats = None;
+impl LoadedFile {
+    fn new(path: &Path, source: String, iterations: usize) -> Self {
+        Self {
+            path: path.to_path_buf(),
+            parser_type: ParserType::from_extension(&path.to_string_lossy()),
+            source,
+            parse_times: Vec::with_capacity(iterations),
+            format_times: Vec::with_capacity(iterations),
+            render_times: Vec::with_capacity(iterations),
+            bind_stats: None,
+            failed: false,
+        }
+    }
 
-    for _ in 0..iterations {
+    /// One iteration of `mode` over this file, its times pushed to the file's columns.
+    fn iterate(
+        &mut self,
+        mode: Mode,
+        doc_arena: &mut tsv_lang::doc::arena::DocArena,
+        warm: Option<&mut WarmStores>,
+    ) -> Result<(), String> {
         // Clears what a failed iteration left behind.
         let _ = tsv_lang::phase_timing::take_render_time();
+        let source = &self.source;
         let (parse_dur, format_dur) = match mode {
             Mode::Bind => {
-                let (parse_dur, format_dur, stats) = profile_bind_once(&source)?;
-                bind_stats = Some(stats); // deterministic — any iteration's copy
+                let (parse_dur, format_dur, stats) = profile_bind_once(source)?;
+                self.bind_stats = Some(stats); // deterministic — any iteration's copy
                 (parse_dur, format_dur)
             }
-            Mode::Strip => profile_strip_once(&source)?,
-            Mode::Format => profile_once(&source, parser_type, doc_arena, warm.as_deref_mut())?,
+            Mode::Strip => profile_strip_once(source)?,
+            Mode::Format => profile_once(source, self.parser_type, doc_arena, warm)?,
         };
-        parse_times.push(parse_dur);
-        format_times.push(format_dur);
-        render_times.push(tsv_lang::phase_timing::take_render_time());
+        self.parse_times.push(parse_dur);
+        self.format_times.push(format_dur);
+        self.render_times
+            .push(tsv_lang::phase_timing::take_render_time());
         // Arena teardown outside the timed regions, mirroring how arena setup is
         // excluded: the timers isolate parse/format work proper.
         doc_arena.reset();
+        Ok(())
     }
 
-    parse_times.sort();
-    format_times.sort();
-    render_times.sort();
-
-    let parse_us = median_us(&parse_times);
-    let format_us = median_us(&format_times);
-
-    Ok(FileResult {
-        path: path.to_path_buf(),
-        size: source.len(),
-        parser_type,
-        parse_us,
-        format_us,
-        render_us: median_us(&render_times),
-        total_us: parse_us + format_us,
-        bind_stats,
-    })
+    /// The file's per-phase medians, or `None` when an iteration failed or none ran.
+    fn into_result(mut self) -> Option<FileResult> {
+        if self.failed || self.parse_times.is_empty() {
+            return None;
+        }
+        self.parse_times.sort();
+        self.format_times.sort();
+        self.render_times.sort();
+        let parse_us = median_us(&self.parse_times);
+        let format_us = median_us(&self.format_times);
+        Some(FileResult {
+            size: self.source.len(),
+            path: self.path,
+            parser_type: self.parser_type,
+            parse_us,
+            format_us,
+            render_us: median_us(&self.render_times),
+            total_us: parse_us + format_us,
+            bind_stats: self.bind_stats,
+        })
+    }
 }
 
 /// Run one parse + lower+bind iteration for TypeScript, returning
@@ -457,7 +509,7 @@ pub(crate) struct WarmStores {
 /// With `warm` the parse goes into its language's warm stores (`parse_folded_into`), whose
 /// take and park sit outside both timed regions; without it, into fresh stores.
 ///
-/// The doc arena is caller-owned and reset between iterations (see `profile_file`);
+/// The doc arena is caller-owned and reset between iterations (see `LoadedFile::iterate`);
 /// setup/teardown stays outside both timed regions.
 ///
 /// `examples/perf_ab.rs` (the `npm run perf:ab` driver) times these same phases in a
@@ -617,7 +669,7 @@ pub(crate) fn lang_token(parser_type: ParserType) -> &'static str {
 /// file.
 const MAX_TABLE_ROWS: usize = 200;
 
-fn print_table(results: &[FileResult], iterations: usize, skipped: usize) {
+fn print_table(results: &[FileResult], iterations: usize, sweep: bool, skipped: usize) {
     let total = Aggregate::from_results(results.iter());
     let langs = lang_groups(results);
     let total_label = files_label(total.files);
@@ -733,7 +785,12 @@ fn print_table(results: &[FileResult], iterations: usize, skipped: usize) {
     } else {
         String::new()
     };
-    eprintln!("iterations: {iterations} (median shown{skip_msg})");
+    let order = if sweep {
+        "sweeps"
+    } else {
+        "each file repeated"
+    };
+    eprintln!("iterations: {iterations}, {order} (median shown{skip_msg})");
 }
 
 /// The format column split into doc build and render, per language and overall (a build
@@ -765,7 +822,13 @@ fn print_phases(results: &[FileResult]) {
     row("all", &Aggregate::from_results(results.iter()));
 }
 
-fn print_json(results: &[FileResult], iterations: usize, skipped: usize, phases: bool) {
+fn print_json(
+    results: &[FileResult],
+    iterations: usize,
+    sweep: bool,
+    skipped: usize,
+    phases: bool,
+) {
     let total = Aggregate::from_results(results.iter());
 
     let files: Vec<serde_json::Value> = results
@@ -795,6 +858,7 @@ fn print_json(results: &[FileResult], iterations: usize, skipped: usize, phases:
 
     let output = serde_json::json!({
         "iterations": iterations,
+        "sweep": sweep,
         "skipped": skipped,
         "files": files,
         "langs": langs,

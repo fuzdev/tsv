@@ -67,6 +67,13 @@ pub struct JsonProfileCommand {
     #[argh(switch)]
     warm: bool,
 
+    /// run each iteration as a SWEEP — every file once a round, rounds outer — instead of
+    /// repeating each file back to back; a repeat loop reads parse well below what a pass over
+    /// many files costs (predictor and cache state carry over), so take any absolute time set
+    /// beside another tool's sweep from this mode
+    #[argh(switch)]
+    sweep: bool,
+
     /// file paths, directories, or glob patterns
     #[argh(positional)]
     paths: Vec<String>,
@@ -91,10 +98,46 @@ impl JsonProfileCommand {
         let mut parse_errors = 0usize;
         let mut warm = self.warm.then(WarmStores::default);
 
+        let mut loaded: Vec<LoadedFile> = Vec::with_capacity(files.len());
         for path in &files {
-            match profile_file(path, self.iterations, wire, warm.as_mut(), &mut sink) {
-                Ok(result) => results.push(result),
+            match std::fs::read_to_string(path) {
+                Ok(source) => loaded.push(LoadedFile::new(path, source)),
                 Err(_) => parse_errors += 1,
+            }
+        }
+        let mut once = |f: &mut LoadedFile| {
+            if f.failed {
+                return;
+            }
+            if profile_once(
+                &f.source,
+                f.parser_type,
+                wire,
+                warm.as_mut(),
+                &mut sink,
+                &mut f.steps,
+                &mut f.meta,
+            )
+            .is_err()
+            {
+                f.failed = true;
+            }
+        };
+        if self.sweep {
+            for _ in 0..self.iterations {
+                loaded.iter_mut().for_each(&mut once);
+            }
+        } else {
+            for f in &mut loaded {
+                for _ in 0..self.iterations {
+                    once(f);
+                }
+            }
+        }
+        for f in loaded {
+            match f.into_result() {
+                Some(result) => results.push(result),
+                None => parse_errors += 1,
             }
         }
 
@@ -110,12 +153,20 @@ impl JsonProfileCommand {
                 &aggregates,
                 &results,
                 self.iterations,
+                self.sweep,
                 parse_errors,
                 skipped,
                 wire,
             );
         } else {
-            print_report(&aggregates, self.iterations, parse_errors, skipped, wire);
+            print_report(
+                &aggregates,
+                self.iterations,
+                self.sweep,
+                parse_errors,
+                skipped,
+                wire,
+            );
         }
 
         // Session perf counters, when built with `--features _internal_census` (no-op otherwise).
@@ -175,45 +226,49 @@ struct IterMeta {
     wire_bytes: usize,
 }
 
-fn profile_file(
-    path: &Path,
-    iterations: usize,
-    wire: Writer,
-    mut warm: Option<&mut WarmStores>,
-    sink: &mut TapeSink,
-) -> Result<FileResult, String> {
-    let source = std::fs::read_to_string(path).map_err(|e| format!("read error: {e}"))?;
-    let parser_type = ParserType::from_extension(&path.to_string_lossy());
+/// One file's source and what its iterations have timed so far.
+struct LoadedFile {
+    path: PathBuf,
+    source: String,
+    parser_type: ParserType,
+    steps: StepDurations,
+    meta: Option<IterMeta>,
+    /// An iteration failed (a parse error or a refused tape); the file takes no more.
+    failed: bool,
+}
 
-    let mut steps = StepDurations::default();
-    let mut meta: Option<IterMeta> = None;
-
-    for _ in 0..iterations {
-        profile_once(
-            &source,
-            parser_type,
-            wire,
-            warm.as_deref_mut(),
-            sink,
-            &mut steps,
-            &mut meta,
-        )?;
+impl LoadedFile {
+    fn new(path: &Path, source: String) -> Self {
+        Self {
+            path: path.to_path_buf(),
+            parser_type: ParserType::from_extension(&path.to_string_lossy()),
+            source,
+            steps: StepDurations::default(),
+            meta: None,
+            failed: false,
+        }
     }
 
-    let meta = meta.ok_or("no iterations ran")?;
-    let median = |mut v: Vec<Duration>| {
-        v.sort();
-        median_us(&v)
-    };
-    Ok(FileResult {
-        path: path.to_path_buf(),
-        size: source.len(),
-        wire_bytes: meta.wire_bytes,
-        parser_type,
-        multibyte: meta.multibyte,
-        parse_us: median(steps.parse),
-        write_us: median(steps.write),
-    })
+    /// The file's per-phase medians, or `None` when an iteration failed or none ran.
+    fn into_result(self) -> Option<FileResult> {
+        if self.failed {
+            return None;
+        }
+        let meta = self.meta?;
+        let median = |mut v: Vec<Duration>| {
+            v.sort();
+            median_us(&v)
+        };
+        Some(FileResult {
+            path: self.path,
+            size: self.source.len(),
+            wire_bytes: meta.wire_bytes,
+            parser_type: self.parser_type,
+            multibyte: meta.multibyte,
+            parse_us: median(self.steps.parse),
+            write_us: median(self.steps.write),
+        })
+    }
 }
 
 /// One iteration of the parse path: `parse`, then the writer `wire` names — the span-only
@@ -362,6 +417,7 @@ fn aggregate(results: &[FileResult]) -> Vec<(ParserType, LangAggregate)> {
 fn print_report(
     aggregates: &[(ParserType, LangAggregate)],
     iterations: usize,
+    sweep: bool,
     parse_errors: usize,
     skipped: usize,
     wire: Writer,
@@ -391,8 +447,13 @@ fn print_report(
         eprintln!();
     }
 
+    let order = if sweep {
+        "sweeps"
+    } else {
+        "each file repeated"
+    };
     let mut notes = vec![format!(
-        "iterations: {iterations} (sums of per-file medians)"
+        "iterations: {iterations}, {order} (sums of per-file medians)"
     )];
     if parse_errors > 0 {
         notes.push(format!("{parse_errors} files skipped (parse errors)"));
@@ -407,6 +468,7 @@ fn print_json(
     aggregates: &[(ParserType, LangAggregate)],
     results: &[FileResult],
     iterations: usize,
+    sweep: bool,
     parse_errors: usize,
     skipped: usize,
     wire: Writer,
@@ -449,6 +511,7 @@ fn print_json(
             Writer::Tape => "tape",
         },
         "iterations": iterations,
+        "sweep": sweep,
         "parse_errors": parse_errors,
         "skipped": skipped,
         "languages": languages,
