@@ -252,15 +252,17 @@ impl FunctionName {
 /// top of every function node and again in its rare `var` arm, and with two call sites
 /// the compiler would otherwise move it out of line on the hot one too.
 ///
-/// One fold into a stack buffer and one match on the folded bytes answers every verbatim
-/// keyword: the match compiles to a dispatch on the length, so most names a stylesheet
-/// holds are refused by a bucket compare or two. What misses it is a `--dashed` name, or
-/// a name that could still be an escape-spelled grammar keyword. An escape spends at
-/// least two bytes on the one character it spells, so a decoded spelling of a keyword is
-/// always LONGER than it — an exact-length miss is final — and a longer name's first
-/// decoded character is either its first byte verbatim or an escape's `\`, so only a
-/// first byte that is `\` or opens `calc` / `type` / `url` / `var` reaches the escape
-/// walk, which is outlined and cold ([`classify_escaped_function_name`]).
+/// One lookup answers every verbatim keyword, whatever the name: its bytes read a word at
+/// a time from the document, folded to lowercase a word at a time, and hashed into a table
+/// built at compile time whose slot holds the one keyword the name can be
+/// ([`classify_verbatim_name`], [`NameWordTable`]) — no per-byte loop, no dispatch on the
+/// length or the first byte. What misses it is a `--dashed` name, or a name that could still
+/// be an escape-spelled grammar keyword. An escape spends at least two bytes on the one
+/// character it spells, so a decoded spelling of a keyword is always LONGER than it — an
+/// exact-length miss is final — and a longer name's first decoded character is either its
+/// first byte verbatim or an escape's `\`, so only a first byte that is `\` or opens `calc` /
+/// `type` / `url` / `var` reaches the escape walk, which is outlined and cold
+/// ([`classify_escaped_function_name`]).
 ///
 /// Since the value classifier reads postcss's word rather than the spec's ident sequence
 /// (`parser::value::is_function_name`), a name that survives the first-byte test is two
@@ -268,31 +270,13 @@ impl FunctionName {
 /// classifier, and a name carrying the punctuation a word admits (`u/rl`, `url/`). Only
 /// the first can match, and the walk settles it — it requires a `\` in the name before it
 /// decodes anything, so `url/(a.png)` stays the generic function prettier also prints.
+#[expect(clippy::inline_always)]
 #[inline(always)]
-fn classify_function_name(name: &str) -> FunctionName {
-    const LONGEST: usize = "calc-interpolate".len();
+fn classify_function_name(source: &str, name_span: Span) -> FunctionName {
+    let name = name_span.text(source);
     let bytes = name.as_bytes();
-    if bytes.len() <= LONGEST {
-        let mut folded = [0u8; LONGEST];
-        for (to, from) in folded.iter_mut().zip(bytes) {
-            *to = from.to_ascii_lowercase();
-        }
-        let verbatim = match &folded[..bytes.len()] {
-            b"calc" => FunctionName::Calc,
-            b"type" => FunctionName::Type,
-            b"url" => FunctionName::Url,
-            b"var" => FunctionName::Var,
-            b"red" | b"green" | b"blue" | b"alpha" | b"a" | b"rgb" | b"hue" | b"h"
-            | b"saturation" | b"s" | b"lightness" | b"l" | b"whiteness" | b"w" | b"blackness"
-            | b"b" | b"tint" | b"shade" | b"blend" | b"blenda" | b"contrast" | b"hsl" | b"hsla"
-            | b"hwb" | b"hwba" => FunctionName::ColorAdjuster,
-            b"min" | b"max" | b"clamp" | b"round" | b"mod" | b"rem" | b"sin" | b"cos" | b"tan"
-            | b"asin" | b"acos" | b"atan" | b"atan2" | b"pow" | b"sqrt" | b"hypot" | b"log"
-            | b"exp" | b"abs" | b"sign" | b"progress" | b"random" | b"calc-mix"
-            | b"calc-interpolate" => FunctionName::Math,
-            b"env" | b"attr" | b"if" | b"inherit" | b"random-item" => FunctionName::Substitution,
-            _ => FunctionName::Other,
-        };
+    if bytes.len() <= NAME_WORD_BYTES {
+        let verbatim = classify_verbatim_name(source.as_bytes(), name_span.start_usize(), bytes);
         if verbatim != FunctionName::Other {
             return verbatim;
         }
@@ -303,6 +287,227 @@ fn classify_function_name(name: &str) -> FunctionName {
             classify_escaped_function_name(name)
         }
         _ => FunctionName::Other,
+    }
+}
+
+/// The longest name [`classify_function_name`] reads as words: the longest verbatim
+/// keyword, `calc-interpolate`. A longer name is no keyword verbatim.
+const NAME_WORD_BYTES: usize = 16;
+
+/// What covers a name's word past the name's end, in every lane, so the hash and the
+/// first-word compare read the name alone and not the bytes after it. It is the length
+/// compare ([`NameWordTable::classify`]) that refuses a keyword followed by more bytes, NUL
+/// included; `0xFF`, which occurs in no UTF-8 text, only adds that the cover can never
+/// spell a byte of a name either.
+const NAME_WORD_PAD: u64 = u64::MAX;
+
+/// `word` with every lane from lane `n` up covered by [`NAME_WORD_PAD`]; nothing covered at
+/// `n >= 8`, where the `8 * n` bit shift overflows the word and `checked_shl` answers none.
+#[inline]
+fn pad_name_word(word: u64, n: usize) -> u64 {
+    word | NAME_WORD_PAD.checked_shl(8 * n as u32).unwrap_or(0)
+}
+
+/// The verbatim keyword class of `name`, at `start` in `host` and at most
+/// [`NAME_WORD_BYTES`] long ([`NameWordTable::classify`]).
+///
+/// The name is read from the HOST — the sixteen bytes from its start, two word loads, the
+/// lanes past its end covered by the classifier — where copying a run-time length into a
+/// padded buffer is a `memcpy` call. A name ends with a `(` and its arguments after it, so
+/// only one within sixteen bytes of the document's end has no such window, and that one is
+/// classified out of line ([`classify_verbatim_name_near_end`]).
+#[expect(clippy::inline_always)]
+#[inline(always)]
+fn classify_verbatim_name(host: &[u8], start: usize, name: &[u8]) -> FunctionName {
+    debug_assert_eq!(host.get(start..start + name.len()), Some(name));
+    match host
+        .get(start..)
+        .and_then(<[u8]>::first_chunk::<NAME_WORD_BYTES>)
+    {
+        Some(window) => NAME_WORDS.classify(window, name.len()),
+        None => classify_verbatim_name_near_end(name),
+    }
+}
+
+/// [`classify_verbatim_name`] for a name within sixteen bytes of its host's end: the name
+/// copied into a window of its own, the bytes after it ones the classifier covers.
+#[cold]
+#[inline(never)]
+fn classify_verbatim_name_near_end(name: &[u8]) -> FunctionName {
+    let mut window = [0; NAME_WORD_BYTES];
+    window[..name.len()].copy_from_slice(name);
+    NAME_WORDS.classify(&window, name.len())
+}
+
+/// Every verbatim keyword [`classify_function_name`] answers, by class, space-separated —
+/// the one list; the table below is built from it.
+const NAME_WORD_KEYWORDS: &[(FunctionName, &str)] = &[
+    (FunctionName::Calc, "calc"),
+    (FunctionName::Type, "type"),
+    (FunctionName::Url, "url"),
+    (FunctionName::Var, "var"),
+    (
+        FunctionName::ColorAdjuster,
+        "red green blue alpha a rgb hue h saturation s lightness l whiteness w blackness b \
+         tint shade blend blenda contrast hsl hsla hwb hwba",
+    ),
+    (
+        FunctionName::Math,
+        "min max clamp round mod rem sin cos tan asin acos atan atan2 pow sqrt hypot log exp \
+         abs sign progress random calc-mix calc-interpolate",
+    ),
+    (
+        FunctionName::Substitution,
+        "env attr if inherit random-item",
+    ),
+];
+
+/// [`NAME_WORD_KEYWORDS`] as a perfect hash, built at compile time.
+/// A test build tolerates a collision ([`NameWordTable::build`]), so the multiplier's draw
+/// still compiles to be run; the committed-multiplier test fails there instead.
+static NAME_WORDS: NameWordTable = NameWordTable::build(NAME_WORD_KEYWORDS, !cfg!(test));
+
+/// A perfect hash of the verbatim keywords over a name's FIRST word — its first eight bytes,
+/// the lanes past a shorter name's end covered by [`NAME_WORD_PAD`], ASCII-lowercased a word
+/// at a time (`swar::ascii_lowercase_word`, exact per lane: only `A`..=`Z` change, so the
+/// pad and every other byte stay as they are). The first word tells every keyword apart —
+/// the keywords longer than a word differ in their first eight bytes from each other and from
+/// the eight-byte ones — so a name's slot ([`NameWordTable::slot`]) holds the one keyword it
+/// can be, and a lookup is one multiply, one load and the compares, whatever the name.
+///
+/// A slot answers a name that matches its keyword's first word AND length — the length is
+/// what refuses a name that only extends the keyword past its first word (`contrastx`) —
+/// and then, only for a keyword longer than a word, its second word, folded the same way.
+/// An empty slot holds no keyword's length and answers [`FunctionName::Other`].
+struct NameWordTable {
+    entries: [NameWordEntry; NameWordTable::SLOTS],
+}
+
+#[derive(Clone, Copy)]
+struct NameWordEntry {
+    /// The keyword's two words, folded and padded as a name's are.
+    word: [u64; 2],
+    /// The keyword's length; zero in an empty slot. The one name an empty slot can match is
+    /// the empty one — a nameless group, whose all-pad first word may hash there — and it
+    /// reads the slot's [`FunctionName::Other`], as it should.
+    len: u8,
+    class: FunctionName,
+}
+
+impl NameWordTable {
+    /// The slot count's bits — the knob to raise as the keyword list grows: a draw that
+    /// separates the keywords takes far more tries as the table fills.
+    const SLOT_BITS: u32 = 8;
+    const SLOTS: usize = 1 << Self::SLOT_BITS;
+
+    /// The first draw of a `splitmix64` stream seeded at zero, each draw OR'd with 1 to make
+    /// it odd, that sends every keyword's first word to a slot of its own — drawn by the
+    /// ignored test `draw_name_word_multiplier`
+    /// (`cargo test -p tsv_css --lib draw_name_word_multiplier -- --ignored --nocapture`;
+    /// `--lib`, since a doctest build is no test build). [`Self::build`] proves it at
+    /// compile time, so a keyword list it no longer separates fails the build until that
+    /// test is run and its multiplier pasted here (a test build compiles regardless, so the
+    /// draw can run, and `the_committed_multiplier_separates_every_keyword` fails in its
+    /// place).
+    const MULTIPLIER: u64 = 0x3505_b779_6bd1_a507;
+
+    #[inline]
+    const fn slot(first_word: u64) -> usize {
+        Self::slot_under(first_word, Self::MULTIPLIER)
+    }
+
+    /// A first word's slot under `multiplier` — [`Self::slot`]'s hash, and the one the
+    /// multiplier's draw tries.
+    #[inline]
+    const fn slot_under(first_word: u64, multiplier: u64) -> usize {
+        (first_word.wrapping_mul(multiplier) >> (u64::BITS - Self::SLOT_BITS)) as usize
+    }
+
+    /// The table of `keywords`, refusing to build if two of them share a first word — which
+    /// no multiplier can separate — and, when `refuse_collisions`, if two share a slot.
+    const fn build(keywords: &[(FunctionName, &str)], refuse_collisions: bool) -> Self {
+        let empty = NameWordEntry {
+            word: [NAME_WORD_PAD; 2],
+            len: 0,
+            class: FunctionName::Other,
+        };
+        let mut entries = [empty; Self::SLOTS];
+        let mut i = 0;
+        while i < keywords.len() {
+            let (class, list) = keywords[i];
+            let list = list.as_bytes();
+            let mut start = 0;
+            while start < list.len() {
+                let mut end = start;
+                while end < list.len() && list[end] != b' ' {
+                    end += 1;
+                }
+                let word = Self::keyword_word(list, start, end);
+                let mut placed = 0;
+                while placed < Self::SLOTS {
+                    assert!(
+                        entries[placed].len == 0 || entries[placed].word[0] != word[0],
+                        "two function-name keywords share their first eight bytes: the \
+                         table would need the second word in its hash"
+                    );
+                    placed += 1;
+                }
+                let slot = Self::slot(word[0]);
+                assert!(
+                    !refuse_collisions || entries[slot].len == 0,
+                    "two function-name keywords share a slot: run `cargo test -p tsv_css --lib \
+                     draw_name_word_multiplier -- --ignored --nocapture` and paste the \
+                     multiplier it prints into `NameWordTable::MULTIPLIER`"
+                );
+                entries[slot] = NameWordEntry {
+                    word,
+                    len: (end - start) as u8,
+                    class,
+                };
+                start = end + 1;
+            }
+            i += 1;
+        }
+        Self { entries }
+    }
+
+    /// The keyword `list[start..end]` as two words, at compile time, as [`Self::classify`]
+    /// reads a name's. The keyword must already be its own fold — lowercase ASCII — and fit
+    /// the two words, or the build fails.
+    const fn keyword_word(list: &[u8], start: usize, end: usize) -> [u64; 2] {
+        assert!(start < end && end - start <= NAME_WORD_BYTES);
+        let mut word = [NAME_WORD_PAD; 2];
+        let mut i = start;
+        while i < end {
+            let b = list[i];
+            assert!(b.is_ascii_graphic() && !b.is_ascii_uppercase());
+            let lane = i - start;
+            let shift = 8 * (lane % 8);
+            word[lane / 8] = (word[lane / 8] & !(0xFF << shift)) | ((b as u64) << shift);
+            i += 1;
+        }
+        word
+    }
+
+    /// The class of the name of `len` bytes, at most [`NAME_WORD_BYTES`], that starts
+    /// `window`; the bytes past it are covered by [`NAME_WORD_PAD`] before they are read.
+    #[expect(clippy::inline_always)]
+    #[inline(always)]
+    fn classify(&self, window: &[u8; NAME_WORD_BYTES], len: usize) -> FunctionName {
+        debug_assert!(len <= NAME_WORD_BYTES);
+        let (lo, hi) = window.split_at(8);
+        let word = |half: &[u8]| u64::from_le_bytes(half.try_into().unwrap_or_default());
+        let (lo, hi) = (word(lo), word(hi));
+        let fold = tsv_lang::swar::ascii_lowercase_word;
+        let lo = fold(pad_name_word(lo, len));
+        let entry = &self.entries[Self::slot(lo)];
+        if entry.word[0] != lo || usize::from(entry.len) != len {
+            return FunctionName::Other;
+        }
+        if len > 8 && entry.word[1] != fold(pad_name_word(hi, len - 8)) {
+            return FunctionName::Other;
+        }
+        entry.class
     }
 }
 
@@ -819,7 +1024,7 @@ impl<'a> Printer<'a> {
                 FunctionName::Other,
             )
         } else {
-            let class = classify_function_name(name);
+            let class = classify_function_name(self.source, name_span);
             (
                 ctx.within_function(class.nearest(), class.in_math(ctx.in_math)),
                 class,
@@ -924,7 +1129,7 @@ impl<'a> Printer<'a> {
         // recursive function's frame.
         if closing_comma
             && matches!(
-                classify_function_name(name_span.text(self.source)),
+                classify_function_name(self.source, name_span),
                 FunctionName::Var | FunctionName::EscapedVar
             )
         {
@@ -1443,9 +1648,15 @@ fn function_paren_interior(raw: &str, name_span: Span, span: Span) -> Option<&st
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        FunctionName, NearestFunction, ValueOperator, classify_function_name, operator_glue_merges,
-    };
+    use super::{FunctionName, NearestFunction, ValueOperator, operator_glue_merges};
+    use tsv_lang::Span;
+
+    /// [`super::classify_function_name`] over a name that is its whole host — the window
+    /// copied out of line for every name shorter than the word, the host read in place for
+    /// one exactly as long.
+    fn classify_function_name(name: &str) -> FunctionName {
+        super::classify_function_name(name, Span::new(0, name.len() as u32))
+    }
 
     /// The plain-operand gate against the rule it stands in front of.
     ///
@@ -1756,11 +1967,164 @@ mod tests {
             "rgba",
             "selector",
             "attr2",
+            // a keyword then NUL bytes: the length compare refuses each, and the 0xFF pad
+            // could not spell a NUL besides
+            "a\0",
+            "var\0",
+            "calc\0\0",
+            "calc-interpolat\0",
+            "\0",
+            // the bytes beside the letter ranges, which a case fold must leave alone
+            "@",
+            "[",
+            "`",
+            "{",
+            "v@r",
+            "v`r",
+            "var[",
+            "var{",
+            "\u{80}",
+            "var\u{80}",
+            "\u{c1}",
+            "v\u{e1}r",
+            "ÿ",
+            // every position's case, at and around the word boundary
+            "CALC-INTERPOLATE",
+            "Calc-Interpolate",
+            "calc-interpolatE",
+            "calc-intErpolate",
+            "calC-interpolate",
+            "RANDOM-ITEM",
+            "random-iteM",
+            "SaTuRaTiOn",
+            "saturatioN",
+            "PROGRESS",
+            "progresS",
+            "abcdefghijklmnop",
+            "calc-interpolatf",
+            "dalc-interpolate",
         ] {
             check(name);
         }
         check(&"a".repeat(40));
         check(&format!("--{}", "a".repeat(40)));
         check(&format!("calc{}", "a".repeat(40)));
+    }
+
+    /// Does `multiplier` send every verbatim keyword's first word to a slot of its own?
+    fn multiplier_separates_every_keyword(multiplier: u64) -> bool {
+        use super::{NAME_WORD_KEYWORDS, NameWordTable};
+        let mut taken = [false; NameWordTable::SLOTS];
+        NAME_WORD_KEYWORDS
+            .iter()
+            .flat_map(|(_, list)| list.split(' '))
+            .map(|keyword| NameWordTable::keyword_word(keyword.as_bytes(), 0, keyword.len())[0])
+            .all(|word| {
+                !std::mem::replace(
+                    &mut taken[NameWordTable::slot_under(word, multiplier)],
+                    true,
+                )
+            })
+    }
+
+    /// The committed multiplier separates the keywords — what the table's build refuses on
+    /// outside a test build, asked here where that build tolerates a collision.
+    #[test]
+    fn the_committed_multiplier_separates_every_keyword() {
+        assert!(
+            multiplier_separates_every_keyword(super::NameWordTable::MULTIPLIER),
+            "run `cargo test -p tsv_css --lib draw_name_word_multiplier -- --ignored \
+             --nocapture` and paste the multiplier it prints into `NameWordTable::MULTIPLIER`"
+        );
+    }
+
+    /// Draws [`super::NameWordTable::MULTIPLIER`]: the first draw of a `splitmix64` stream
+    /// seeded at zero, each OR'd with 1, under which every keyword's first word takes a slot
+    /// of its own. Run it after a keyword change the build refuses —
+    /// `cargo test -p tsv_css --lib draw_name_word_multiplier -- --ignored --nocapture` — and
+    /// paste what it prints. It gives up after a bounded number of draws: past that the table
+    /// is too full for its keywords, and `SLOT_BITS` is what to raise.
+    #[test]
+    #[ignore = "draws a new multiplier; run by hand when the keyword table refuses to build"]
+    fn draw_name_word_multiplier() {
+        const DRAWS: u64 = 1 << 24;
+        let mut state = 0u64;
+        for draw in 1..=DRAWS {
+            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = state;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            let multiplier = (z ^ (z >> 31)) | 1;
+            if multiplier_separates_every_keyword(multiplier) {
+                println!("draw {draw}: MULTIPLIER = {multiplier:#018x}");
+                println!("committed:   {:#018x}", super::NameWordTable::MULTIPLIER);
+                return;
+            }
+        }
+        panic!(
+            "no multiplier in {DRAWS} draws separates the keywords: raise \
+             `NameWordTable::SLOT_BITS` and draw again"
+        );
+    }
+
+    /// The name read in place from its host answers as the name alone does: every keyword
+    /// in three casings and its near-misses, and the inputs a case fold or a pad could get
+    /// wrong, at every offset into a host that carries bytes past the name — so the lanes
+    /// the pad covers held something else first — and again with the name ending its host
+    /// at every distance from the window's reach.
+    #[test]
+    fn a_name_read_from_its_host_answers_as_the_name_alone() {
+        let mut names: Vec<String> = Vec::new();
+        let keywords = ["calc", "type", "url", "var"]
+            .into_iter()
+            .chain(reference::COLOR_ADJUSTERS.iter().copied())
+            .chain(reference::MATH.iter().copied())
+            .chain(reference::SUBSTITUTION.iter().copied());
+        for keyword in keywords {
+            names.push(keyword.to_string());
+            names.push(keyword.to_ascii_uppercase());
+            names.push(format!("{keyword}x"));
+            names.push(format!("{keyword}\0"));
+            names.push(keyword[..keyword.len() - 1].to_string());
+            names.push(format!("--{keyword}"));
+            names.push(format!("\\{:x} {}", keyword.as_bytes()[0], &keyword[1..]));
+        }
+        names.extend(
+            [
+                "a\0",
+                "@",
+                "[",
+                "`",
+                "{",
+                "\u{80}",
+                "\u{c1}",
+                "ÿ",
+                "abcdefghijklmnop",
+                "é",
+                "-x",
+            ]
+            .map(String::from),
+        );
+        for name in &names {
+            let alone = classify_function_name(name);
+            for prefix in ["", "a", "Ab:", "\u{c1}xyzw!"] {
+                for suffix in [
+                    "",
+                    "(",
+                    "(1px)",
+                    "ZZZZZZZZZZZZZZZZ",
+                    "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                    "ÿÿÿÿÿÿÿÿ",
+                ] {
+                    let host = format!("{prefix}{name}{suffix}");
+                    let span = Span::new(prefix.len() as u32, (prefix.len() + name.len()) as u32);
+                    assert_eq!(
+                        super::classify_function_name(&host, span),
+                        alone,
+                        "{name:?} in {host:?}"
+                    );
+                }
+            }
+        }
     }
 }

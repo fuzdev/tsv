@@ -11,11 +11,12 @@
 //! below. Read the guarantee before adding a caller.
 //!
 //! [`next_byte_of`], [`next_byte_below_or_of`], [`has_ascii_uppercase`] and
-//! [`count_byte_up_to`] are the **public** entry points, and the only items here that are
-//! scans rather than lane kernels: `tsv_ts`, `tsv_css` and `tsv_svelte` reach them from their
-//! lexers, parsers and printers, which is what a language crate wants and what keeps another
-//! hand-rolled word loop from being written. The density caveat is stated on
-//! [`next_byte_of`].
+//! [`count_byte_up_to`] are the **public** scans: `tsv_ts`, `tsv_css` and `tsv_svelte` reach
+//! them from their lexers, parsers and printers, which is what a language crate wants and
+//! what keeps another hand-rolled word loop from being written. The density caveat is stated
+//! on [`next_byte_of`]. [`ascii_lowercase_word`] is the one public lane kernel — a
+//! transform, exact per lane, rather than a question — for a caller that folds a name it
+//! already holds in a word.
 
 /// `0x01` in every lane — the borrow unit the has-zero / has-less kernels
 /// subtract.
@@ -350,6 +351,16 @@ pub(crate) const fn uppercase_lanes(v: u64) -> u64 {
     at_least_a & !past_z & !v & HIGH_BITS
 }
 
+/// `v` with every ASCII uppercase byte (`A`..=`Z`) lowercased and every other byte — the
+/// rest of ASCII, a zero, a non-ASCII byte — kept: [`uppercase_lanes`]'s exact mask moved
+/// down from each lane's high bit to its `0x20` bit and OR'd in, eight bytes in a handful of
+/// instructions with no branch. The word form of [`u8::to_ascii_lowercase`], for a caller
+/// that folds a short name it has already loaded into a word.
+#[inline]
+pub const fn ascii_lowercase_word(v: u64) -> u64 {
+    v | (uppercase_lanes(v) >> 2)
+}
+
 /// Does `bytes` hold an ASCII uppercase letter (`A`..=`Z`)? [`uppercase_lanes`] a word at
 /// a time.
 ///
@@ -608,6 +619,28 @@ mod tests {
                             }
                             None => assert_eq!(mask, 0, "{label}: spurious hit in {lanes:?}"),
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /// [`ascii_lowercase_word`] is [`u8::to_ascii_lowercase`] in every lane: every byte value
+    /// at every lane, beside every byte value in the lane above it and below it, over
+    /// backgrounds of a letter of each case, a zero and a non-ASCII byte — so a carry or a
+    /// borrow that moved any lane's answer is caught, not just a lane's own.
+    #[test]
+    fn ascii_lowercase_word_is_to_ascii_lowercase_per_lane() {
+        for fill in [b'a', b'Z', 0x00, 0xC1, 0xFF] {
+            for k in 0..7 {
+                for a in 0..=0xFFu8 {
+                    for b in 0..=0xFFu8 {
+                        let mut lanes = [fill; 8];
+                        lanes[k] = a;
+                        lanes[k + 1] = b;
+                        let want = lanes.map(|l| l.to_ascii_lowercase());
+                        let got = ascii_lowercase_word(u64::from_le_bytes(lanes)).to_le_bytes();
+                        assert_eq!(got, want, "{lanes:02x?}");
                     }
                 }
             }
