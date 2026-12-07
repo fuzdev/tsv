@@ -1,7 +1,7 @@
 // Entry points: whole-program parse and the driver functions
 
-use super::Parser;
 use super::{BraceIsland, TopLevelAs, expression_assignable, scan, statement};
+use super::{Parser, PeekSlot};
 use crate::Goal;
 use crate::ast::*;
 use crate::lexer::TokenKind;
@@ -138,8 +138,7 @@ impl<'a> Parser<'a> {
         if self.current.kind != TokenKind::BraceClose
             // defensive: no expression path is known to leave a peek behind its last token,
             // and one would mean a token past the `}` was read
-            || self.peek.is_some()
-            || self.lexer_error.is_some()
+            || !matches!(self.peek, PeekSlot::Empty)
         {
             return Err(self.error_expected_found("'}'"));
         }

@@ -2142,7 +2142,7 @@ impl<'a> Parser<'a> {
                 // would leave a stale token behind, and comments drained by that peek
                 // would be re-read as regex pattern chars.
                 debug_assert!(
-                    self.peek.is_none(),
+                    self.peek.token().is_none(),
                     "regex relex with populated peek cache"
                 );
                 let lexer_start = self.current.start as usize;

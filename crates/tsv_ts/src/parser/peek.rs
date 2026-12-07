@@ -1,6 +1,6 @@
 // Peek helpers: lookahead over the next code token
 
-use super::Parser;
+use super::{Parser, PeekSlot};
 use super::{comment_from_token, scan};
 use crate::ast::*;
 use crate::lexer::is_es_line_terminator;
@@ -18,7 +18,7 @@ impl<'a> Parser<'a> {
     // draining are recorded in `peek_had_line_terminator` for the
     // advance() that later consumes the cached token.
     pub(super) fn peek_kind(&mut self) -> TokenKind {
-        if self.peek.is_none() && self.lexer_error.is_none() {
+        if matches!(self.peek, PeekSlot::Empty) {
             self.peek_had_line_terminator = false;
             loop {
                 match self.lexer.next_token() {
@@ -52,26 +52,24 @@ impl<'a> Parser<'a> {
                             self.stores.comment_scratch.push(comment);
                             continue;
                         }
-                        self.peek = Some(token);
+                        self.peek = PeekSlot::Token(token);
                         self.peek_decoded = self.decoded_to_pool();
                     }
                     Err(err) => {
                         // Store error to be returned on next advance().
-                        self.lexer_error = Some(err);
+                        self.peek = PeekSlot::Error(err);
                     }
                 }
                 break;
             }
         }
-        self.peek
-            .as_ref()
-            .map_or(TokenKind::Eof, |t| t.kind.clone())
+        self.peek.token().map_or(TokenKind::Eof, |t| t.kind.clone())
     }
 
     /// Get the value of the peek token as a string slice
     pub(super) fn peek_value(&self) -> &str {
         self.peek
-            .as_ref()
+            .token()
             .map_or("", |t| &self.source[t.start as usize..t.end as usize])
     }
 
@@ -105,7 +103,7 @@ impl<'a> Parser<'a> {
 
     /// Get the start position of the peek token (cache must be populated via peek_kind() first)
     pub(super) fn peek_start(&self) -> usize {
-        self.peek.as_ref().map_or(0, |t| t.start as usize)
+        self.peek.token().map_or(0, |t| t.start as usize)
     }
 
     /// Whether a line terminator separates the current token from the peeked one.
@@ -312,7 +310,7 @@ impl<'a> Parser<'a> {
     /// predicate needs. A comment spanning a line counts as one (per ASI rules).
     fn scan_past_peek(&mut self) -> (usize, bool) {
         self.peek_kind(); // populate the cache
-        let after_peek = self.peek.as_ref().map_or(0, |t| t.end as usize);
+        let after_peek = self.peek.token().map_or(0, |t| t.end as usize);
         let pos = scan::skip_whitespace_and_comments(self.source.as_bytes(), after_peek);
         (
             pos,

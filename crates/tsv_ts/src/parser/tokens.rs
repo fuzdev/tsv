@@ -1,6 +1,6 @@
 // Token matching: error construction, operator reads and expectations
 
-use super::Parser;
+use super::{Parser, PeekSlot};
 use crate::ast::*;
 use crate::lexer::{KeywordKind, TokenKind};
 use tsv_lang::Error;
@@ -233,7 +233,7 @@ impl<'a> Parser<'a> {
                 self.current = token;
                 self.current_decoded = self.decoded_to_pool();
                 // Clear peek cache since token changed
-                self.peek = None;
+                self.peek = PeekSlot::Empty;
                 self.peek_decoded = None;
                 Ok(())
             }

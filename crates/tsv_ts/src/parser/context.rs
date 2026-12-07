@@ -188,7 +188,6 @@ impl<'a> Parser<'a> {
             had_line_terminator: self.had_line_terminator,
             peek_had_line_terminator: self.peek_had_line_terminator,
             prev_end: self.prev_end,
-            lexer_error: self.lexer_error.clone(),
             grouping_depth: self.grouping_depth,
             depth: self.depth,
             spine: self.spine,
@@ -218,7 +217,6 @@ impl<'a> Parser<'a> {
             had_line_terminator,
             peek_had_line_terminator,
             prev_end,
-            lexer_error,
             grouping_depth,
             depth,
             spine,
@@ -239,7 +237,6 @@ impl<'a> Parser<'a> {
         self.had_line_terminator = had_line_terminator;
         self.peek_had_line_terminator = peek_had_line_terminator;
         self.prev_end = prev_end;
-        self.lexer_error = lexer_error;
         self.grouping_depth = grouping_depth;
         self.depth = depth;
         self.spine = spine;

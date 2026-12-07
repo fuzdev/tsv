@@ -493,17 +493,37 @@ fn call_spine_step(view: AstView<'_>, inner: ExprId) -> ControlFlow<u32, ExprId>
 /// drained ahead of its checkpoint. The parameter site keeps any claim its decorator-list
 /// read makes across the rewind, and that is safe: the re-read parses the same decorator
 /// list the same way, so every surviving claim is one it makes again.
+/// The parser's one-token lookahead slot: nothing cached, the next code token, or the
+/// lexer error lexing it hit — held for the next `advance` to return, so a peek never
+/// swallows an error. One enum, so `advance` asks it one question.
+#[derive(Clone)]
+pub(super) enum PeekSlot {
+    Empty,
+    Token(Token),
+    Error(Error),
+}
+
+impl PeekSlot {
+    /// The cached token, if one is.
+    #[inline]
+    pub(super) fn token(&self) -> Option<&Token> {
+        match self {
+            Self::Token(token) => Some(token),
+            Self::Empty | Self::Error(_) => None,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct Checkpoint {
     lexer: LexerCheckpoint,
     current: Token,
     current_decoded: Option<PoolText<Text>>,
-    peek: Option<Token>,
+    peek: PeekSlot,
     peek_decoded: Option<PoolText<Text>>,
     had_line_terminator: bool,
     peek_had_line_terminator: bool,
     prev_end: usize,
-    lexer_error: Option<Error>,
     grouping_depth: u32,
     depth: DepthBudget,
     spine: SpineCount,
@@ -551,8 +571,9 @@ pub(crate) struct Parser<'a> {
     /// Single-token lookahead slot, stored as the 16-byte `Token` POD with its
     /// decoded value out-of-band in `peek_decoded` (mirroring the `current` /
     /// `current_decoded` split). Consuming the peek is then a direct `Token` copy
-    /// into `current` with no intermediate lookahead struct to reassemble.
-    peek: Option<Token>,
+    /// into `current` with no intermediate lookahead struct to reassemble. A lexer
+    /// error the peek hit waits here too, for the next `advance` to return.
+    peek: PeekSlot,
     peek_decoded: Option<PoolText<Text>>,
     base_offset: usize, // Offset in full source (for embedded expressions)
     /// Where this parser's comment ledger starts on the stores' comment scratch: the
@@ -647,9 +668,6 @@ pub(crate) struct Parser<'a> {
     /// namespace` is an ordinary function declaration (its ambient implementation
     /// error is deferred to diagnostics).
     in_ambient_context: bool,
-    /// Stored lexer error from peek_kind(). Returned on next advance() call.
-    /// This ensures lexer errors propagate even when peek swallows them.
-    lexer_error: Option<Error>,
     /// Whether a line terminator (including before/inside comments drained
     /// during the peek) precedes the cached peek token. Only meaningful while
     /// `peek` is `Some`; consumed by `advance_inner()`.
@@ -1153,7 +1171,7 @@ impl<'a> Parser<'a> {
                 end: 0,
             },
             current_decoded: None,
-            peek: None,
+            peek: PeekSlot::Empty,
             peek_decoded: None,
             base_offset,
             comment_mark,
@@ -1170,7 +1188,6 @@ impl<'a> Parser<'a> {
             record_grouping_parens: false,   // Only while a binding pattern is read
             grouping_parens: Vec::new(),     // Filled only while that flag is set
             in_ambient_context: false,       // Not in declare namespace/module
-            lexer_error: None,               // No stored lexer error
             peek_had_line_terminator: false, // No peek cached yet
             allow_in: true,                  // Allow `in` binary operator by default
             in_for_header: false,
@@ -1224,35 +1241,31 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn advance(&mut self) -> Result<(), Error> {
-        // Check for stored lexer error from peek_kind() - propagate it now
-        if let Some(err) = self.lexer_error.take() {
-            return Err(err);
-        }
-        self.advance_inner()
-    }
-
-    /// The token step of [`Parser::advance`], once no lexer error is held back.
-    fn advance_inner(&mut self) -> Result<(), Error> {
-        // Save previous token's end position for ASI span calculation
-        self.prev_end = self.current.end as usize;
-
-        // Get next token (from peek cache or lexer)
-        if let Some(peek) = self.peek.take() {
-            // Direct 16-byte copy of the cached token POD — no field-by-field
-            // reassembly or `usize`→`u32` conversion.
-            self.current = peek;
-            self.current_decoded = self.peek_decoded.take();
-            // Recorded while populating the peek cache — includes line
-            // terminators before/inside comments drained during the peek.
-            self.had_line_terminator = self.peek_had_line_terminator;
-        } else {
-            // Write the lexed token straight into the current slot — `next_token_into`
-            // writes through `&mut self.current` (disjoint from `&mut self.lexer`), so no
-            // intermediate `Token` is returned through a stack slot, reloaded and
-            // re-scattered here.
-            self.lexer.next_token_into(&mut self.current)?;
-            self.current_decoded = self.decoded_to_pool();
-            self.had_line_terminator = self.lexer.had_line_terminator();
+        // One question of the lookahead slot: a lexer error a peek held back is returned
+        // now, a cached token becomes current, and an empty slot lexes the next token.
+        match std::mem::replace(&mut self.peek, PeekSlot::Empty) {
+            PeekSlot::Empty => {
+                // Save previous token's end position for ASI span calculation
+                self.prev_end = self.current.end as usize;
+                // Write the lexed token straight into the current slot — `next_token_into`
+                // writes through `&mut self.current` (disjoint from `&mut self.lexer`), so no
+                // intermediate `Token` is returned through a stack slot, reloaded and
+                // re-scattered here.
+                self.lexer.next_token_into(&mut self.current)?;
+                self.current_decoded = self.decoded_to_pool();
+                self.had_line_terminator = self.lexer.had_line_terminator();
+            }
+            PeekSlot::Token(peek) => {
+                self.prev_end = self.current.end as usize;
+                // Direct 16-byte copy of the cached token POD — no field-by-field
+                // reassembly or `usize`→`u32` conversion.
+                self.current = peek;
+                self.current_decoded = self.peek_decoded.take();
+                // Recorded while populating the peek cache — includes line
+                // terminators before/inside comments drained during the peek.
+                self.had_line_terminator = self.peek_had_line_terminator;
+            }
+            PeekSlot::Error(err) => return Err(err),
         }
 
         self.collect_comments()
