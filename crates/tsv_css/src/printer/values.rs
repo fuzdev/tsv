@@ -220,43 +220,53 @@ ascii_keyword_set! {
     "hwba",
 }
 
-/// css-values-4's math functions (§Mathematical Expressions, `calc()` aside — the caller
-/// asks it by name) and css-values-5's (`progress()`, `random()`, `calc-mix()`,
-/// `calc-interpolate()`): every one takes `<calc-sum>` arguments, where a `+` / `-` needs
-/// whitespace on both sides.
-const MATH_FUNCTIONS: &[&str] = &[
-    "min",
-    "max",
-    "clamp",
-    "round",
-    "mod",
-    "rem",
-    "sin",
-    "cos",
-    "tan",
-    "asin",
-    "acos",
-    "atan",
-    "atan2",
-    "pow",
-    "sqrt",
-    "hypot",
-    "log",
-    "exp",
-    "abs",
-    "sign",
-    "progress",
-    "random",
-    "calc-mix",
-    "calc-interpolate",
-];
-
 /// Is `name` a math function's ([`ValueCtx::in_math`])? Asked of the name verbatim,
-/// ASCII-case-insensitively.
+/// ASCII-case-insensitively, of every function node the printer meets.
+///
+/// The set: css-values-4's math functions (§Mathematical Expressions, `calc()` aside —
+/// the caller asks it by name) and css-values-5's (`progress()`, `random()`,
+/// `calc-mix()`, `calc-interpolate()`): every one takes `<calc-sum>` arguments, where a
+/// `+` / `-` needs whitespace on both sides. Folded into a stack buffer and matched as
+/// byte strings, which compiles to a dispatch on the length — not `ascii_keyword_set!`,
+/// whose table takes letters alone (`atan2`, `calc-mix`) — since most names it is asked
+/// (`var`, `rgb`, `url`) are in no bucket at all.
 fn is_math_function(name: &str) -> bool {
-    MATH_FUNCTIONS
-        .iter()
-        .any(|kw| name.eq_ignore_ascii_case(kw))
+    const LONGEST: usize = "calc-interpolate".len();
+    let name = name.as_bytes();
+    if name.len() > LONGEST {
+        return false;
+    }
+    let mut folded = [0u8; LONGEST];
+    for (to, from) in folded.iter_mut().zip(name) {
+        *to = from.to_ascii_lowercase();
+    }
+    matches!(
+        &folded[..name.len()],
+        b"min"
+            | b"max"
+            | b"clamp"
+            | b"round"
+            | b"mod"
+            | b"rem"
+            | b"sin"
+            | b"cos"
+            | b"tan"
+            | b"asin"
+            | b"acos"
+            | b"atan"
+            | b"atan2"
+            | b"pow"
+            | b"sqrt"
+            | b"hypot"
+            | b"log"
+            | b"exp"
+            | b"abs"
+            | b"sign"
+            | b"progress"
+            | b"random"
+            | b"calc-mix"
+            | b"calc-interpolate"
+    )
 }
 
 /// Is `name` an arbitrary substitution function's — `var()` (css-variables), `env()`
@@ -1426,7 +1436,7 @@ fn function_paren_interior(raw: &str, name_span: Span, span: Span) -> Option<&st
 
 #[cfg(test)]
 mod tests {
-    use super::{ValueOperator, operator_glue_merges};
+    use super::{ValueOperator, is_math_function, operator_glue_merges};
 
     /// The plain-operand gate against the rule it stands in front of.
     ///
@@ -1528,5 +1538,33 @@ mod tests {
         assert!(!operator_glue_merges(ValueOperator::Colon, "2.5"));
         // a member that is nothing at all merges with nothing
         assert!(!minus(""));
+    }
+
+    /// The folded match answers each member in any casing, and nothing a member merely
+    /// starts or ends, or a longer name that folds past the buffer.
+    #[test]
+    fn math_functions_match_whole_names_in_any_casing() {
+        for name in [
+            "min",
+            "MAX",
+            "Atan2",
+            "calc-MIX",
+            "calc-interpolate",
+            "Progress",
+        ] {
+            assert!(is_math_function(name), "{name}");
+        }
+        for name in [
+            "",
+            "mi",
+            "mins",
+            "calc",
+            "var",
+            "atan3",
+            "calc-interpolatex",
+            "--min",
+        ] {
+            assert!(!is_math_function(name), "{name}");
+        }
     }
 }
