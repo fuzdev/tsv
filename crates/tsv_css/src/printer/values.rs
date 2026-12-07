@@ -16,7 +16,6 @@
 
 use super::{Printer, value_normalization};
 use crate::ast::{Color, CssValue, StringCooked};
-use crate::keyword_set::ascii_keyword_set;
 use crate::lexer::hyphen_starts_own_token;
 use crate::number::sign_starts_number;
 use std::borrow::Cow;
@@ -109,8 +108,8 @@ pub(crate) struct ValueCtx {
     /// The nearest enclosing function, where its name changes the gap rule.
     pub(crate) nearest: NearestFunction,
     /// The members are a math expression: the nearest enclosing named function is a math
-    /// function ([`is_math_function`]), or an arbitrary substitution function
-    /// ([`is_substitution_function`]) or a nameless group inside one. Its `+` / `-` gaps
+    /// function ([`FunctionName::Math`], or `calc()`), or an arbitrary substitution
+    /// function ([`FunctionName::Substitution`]) or a nameless group inside one. Its `+` / `-` gaps
     /// print as authored, because css-values-4 requires whitespace on both sides of those
     /// two in every `<calc-sum>`, so the gap is the difference between a valid declaration
     /// and an invalid one and a formatter must not invent or remove one. ⚠️ Wider than
@@ -177,108 +176,162 @@ impl ValueCtx {
     }
 }
 
-ascii_keyword_set! {
-    /// prettier's `colorAdjusterFunctions` (`src/language-css/utilities/index.js`),
-    /// transcribed — the colour-component functions a head `+` / `-` is an ADJUSTMENT
-    /// inside of rather than an operator.
-    static COLOR_ADJUSTER_FUNCTIONS;
-
-    /// Is `name` one of prettier's colour-adjuster functions
-    /// (`isColorAdjusterFuncNode`, which lowercases the node's value before probing)?
-    ///
-    /// Asked of the function name **verbatim**, which is what prettier asks too: its
-    /// value parser hands back the author's own bytes, so an escape-spelled `\\72 gb(` is
-    /// no `rgb` on either side (measured). That is the one place this differs from
-    /// `Printer::function_name_is`, whose `url` / `calc` / `var` recognition resolves an
-    /// escape — there the name is a grammar keyword, here it is prettier's own table.
-    fn is_color_adjuster_function;
-
-    "red",
-    "green",
-    "blue",
-    "alpha",
-    "a",
-    "rgb",
-    "hue",
-    "h",
-    "saturation",
-    "s",
-    "lightness",
-    "l",
-    "whiteness",
-    "w",
-    "blackness",
-    "b",
-    "tint",
-    "shade",
-    "blend",
-    "blenda",
-    "contrast",
-    "hsl",
-    "hsla",
-    "hwb",
-    "hwba",
-}
-
-/// Is `name` a math function's ([`ValueCtx::in_math`])? Asked of the name verbatim,
-/// ASCII-case-insensitively, of every function node the printer meets.
+/// What a named function's name is, as [`Printer::build_value_function_doc`] reads it —
+/// answered by [`classify_function_name`], so one look at the name answers every
+/// question the function printer asks of it.
 ///
-/// The set: css-values-4's math functions (§Mathematical Expressions, `calc()` aside —
-/// the caller asks it by name) and css-values-5's (`progress()`, `random()`,
-/// `calc-mix()`, `calc-interpolate()`): every one takes `<calc-sum>` arguments, where a
-/// `+` / `-` needs whitespace on both sides. Folded into a stack buffer and matched as
-/// byte strings, which compiles to a dispatch on the length — not `ascii_keyword_set!`,
-/// whose table takes letters alone (`atan2`, `calc-mix`) — since most names it is asked
-/// (`var`, `rgb`, `url`) are in no bucket at all.
-fn is_math_function(name: &str) -> bool {
-    const LONGEST: usize = "calc-interpolate".len();
-    let name = name.as_bytes();
-    if name.len() > LONGEST {
-        return false;
-    }
-    let mut folded = [0u8; LONGEST];
-    for (to, from) in folded.iter_mut().zip(name) {
-        *to = from.to_ascii_lowercase();
-    }
-    matches!(
-        &folded[..name.len()],
-        b"min"
-            | b"max"
-            | b"clamp"
-            | b"round"
-            | b"mod"
-            | b"rem"
-            | b"sin"
-            | b"cos"
-            | b"tan"
-            | b"asin"
-            | b"acos"
-            | b"atan"
-            | b"atan2"
-            | b"pow"
-            | b"sqrt"
-            | b"hypot"
-            | b"log"
-            | b"exp"
-            | b"abs"
-            | b"sign"
-            | b"progress"
-            | b"random"
-            | b"calc-mix"
-            | b"calc-interpolate"
-    )
+/// Two recognitions with different rules meet here. `calc`, `type`, `url` and `var` are
+/// grammar keywords: function names are ASCII case-insensitive ("like keywords, function
+/// names are ASCII case-insensitive" — css-values-4 §"Functional Notations"), and a name
+/// may be escape-spelled (`\75 rl(` is a `url()`). The value subtree stores the author's
+/// own bytes (`CssValue::Function::name_span`), so recognition — not emission — is where
+/// an escape is resolved. The colour adjusters, the math functions and the substitution
+/// functions are read from the name **verbatim** (ASCII case aside): the adjusters are
+/// prettier's own table, whose value parser hands back the author's bytes, so an
+/// escape-spelled `\72 gb(` is no `rgb` on either side (measured); the math and
+/// substitution sets follow the same reading. Every keyword in every set is distinct, so
+/// a name is at most one of them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum FunctionName {
+    /// None of the names below.
+    Other,
+    /// `calc()`, verbatim or escape-spelled — [`NearestFunction::Calc`], and math.
+    Calc,
+    /// `type()`, verbatim or escape-spelled — [`NearestFunction::Type`].
+    Type,
+    /// `url()`, verbatim or escape-spelled — opaque, printed by its own arm.
+    Url,
+    /// `var()` spelled verbatim: the empty-fallback arm's, and a substitution function.
+    Var,
+    /// `var()` escape-spelled (`\76 ar(`): the empty-fallback arm's, but — read verbatim —
+    /// no substitution function.
+    EscapedVar,
+    /// One of prettier's colour adjusters (`colorAdjusterFunctions`,
+    /// `src/language-css/utilities/index.js`; `isColorAdjusterFuncNode` lowercases the
+    /// node's value before probing) — the colour-component functions a head `+` / `-` is
+    /// an ADJUSTMENT inside of rather than an operator. [`NearestFunction::ColorAdjuster`].
+    ColorAdjuster,
+    /// A math function ([`ValueCtx::in_math`]): css-values-4's (§Mathematical
+    /// Expressions, `calc()` aside — it is [`Self::Calc`]) and css-values-5's
+    /// (`progress()`, `random()`, `calc-mix()`, `calc-interpolate()`). Every one takes
+    /// `<calc-sum>` arguments, where a `+` / `-` needs whitespace on both sides.
+    Math,
+    /// An arbitrary substitution function other than a verbatim `var()` — `env()`
+    /// (css-env), `attr()` / `if()` / `inherit()` / `random-item()` (css-values-5), or a
+    /// `--dashed()` custom function (css-mixins). Its arguments are substituted into the
+    /// value around it before that value is parsed, so inside a math function its
+    /// fallback is math too ([`ValueCtx::in_math`]).
+    Substitution,
 }
 
-/// Is `name` an arbitrary substitution function's — `var()` (css-variables), `env()`
-/// (css-env), `attr()` / `if()` / `inherit()` / `random-item()` (css-values-5), or a
-/// `--dashed()` custom function (css-mixins)? Its arguments are substituted into the
-/// value around it before that value is parsed, so inside a math function its fallback
-/// is math too ([`ValueCtx::in_math`]).
-fn is_substitution_function(name: &str) -> bool {
-    name.starts_with("--")
-        || ["var", "env", "attr", "if", "inherit", "random-item"]
-            .iter()
-            .any(|kw| name.eq_ignore_ascii_case(kw))
+impl FunctionName {
+    /// The nearest-function bit a named function with this name sets.
+    fn nearest(self) -> NearestFunction {
+        match self {
+            Self::Calc => NearestFunction::Calc,
+            Self::Type => NearestFunction::Type,
+            Self::ColorAdjuster => NearestFunction::ColorAdjuster,
+            _ => NearestFunction::Other,
+        }
+    }
+
+    /// Are this function's arguments math, given whether its parent's are? A math
+    /// function opens math, a substitution function keeps its parent's, any other named
+    /// function closes it.
+    fn in_math(self, parent_in_math: bool) -> bool {
+        match self {
+            Self::Calc | Self::Math => true,
+            Self::Var | Self::Substitution => parent_in_math,
+            _ => false,
+        }
+    }
+}
+
+/// Classify a function name ([`FunctionName`]) — asked of every named function node the
+/// printer meets. Always inlined: [`Printer::build_value_function_doc`] asks it at the
+/// top of every function node and again in its rare `var` arm, and with two call sites
+/// the compiler would otherwise move it out of line on the hot one too.
+///
+/// One fold into a stack buffer and one match on the folded bytes answers every verbatim
+/// keyword: the match compiles to a dispatch on the length, so most names a stylesheet
+/// holds are refused by a bucket compare or two. What misses it is a `--dashed` name, or
+/// a name that could still be an escape-spelled grammar keyword. An escape spends at
+/// least two bytes on the one character it spells, so a decoded spelling of a keyword is
+/// always LONGER than it — an exact-length miss is final — and a longer name's first
+/// decoded character is either its first byte verbatim or an escape's `\`, so only a
+/// first byte that is `\` or opens `calc` / `type` / `url` / `var` reaches the escape
+/// walk, which is outlined and cold ([`classify_escaped_function_name`]).
+///
+/// Since the value classifier reads postcss's word rather than the spec's ident sequence
+/// (`parser::value::is_function_name`), a name that survives the first-byte test is two
+/// things rather than one: an escape-spelled name, from an `@import` prelude or from that
+/// classifier, and a name carrying the punctuation a word admits (`u/rl`, `url/`). Only
+/// the first can match, and the walk settles it — it requires a `\` in the name before it
+/// decodes anything, so `url/(a.png)` stays the generic function prettier also prints.
+#[inline(always)]
+fn classify_function_name(name: &str) -> FunctionName {
+    const LONGEST: usize = "calc-interpolate".len();
+    let bytes = name.as_bytes();
+    if bytes.len() <= LONGEST {
+        let mut folded = [0u8; LONGEST];
+        for (to, from) in folded.iter_mut().zip(bytes) {
+            *to = from.to_ascii_lowercase();
+        }
+        let verbatim = match &folded[..bytes.len()] {
+            b"calc" => FunctionName::Calc,
+            b"type" => FunctionName::Type,
+            b"url" => FunctionName::Url,
+            b"var" => FunctionName::Var,
+            b"red" | b"green" | b"blue" | b"alpha" | b"a" | b"rgb" | b"hue" | b"h"
+            | b"saturation" | b"s" | b"lightness" | b"l" | b"whiteness" | b"w" | b"blackness"
+            | b"b" | b"tint" | b"shade" | b"blend" | b"blenda" | b"contrast" | b"hsl" | b"hsla"
+            | b"hwb" | b"hwba" => FunctionName::ColorAdjuster,
+            b"min" | b"max" | b"clamp" | b"round" | b"mod" | b"rem" | b"sin" | b"cos" | b"tan"
+            | b"asin" | b"acos" | b"atan" | b"atan2" | b"pow" | b"sqrt" | b"hypot" | b"log"
+            | b"exp" | b"abs" | b"sign" | b"progress" | b"random" | b"calc-mix"
+            | b"calc-interpolate" => FunctionName::Math,
+            b"env" | b"attr" | b"if" | b"inherit" | b"random-item" => FunctionName::Substitution,
+            _ => FunctionName::Other,
+        };
+        if verbatim != FunctionName::Other {
+            return verbatim;
+        }
+    }
+    match bytes.first() {
+        Some(b'-') if bytes.get(1) == Some(&b'-') => FunctionName::Substitution,
+        Some(b'\\' | b'c' | b'C' | b't' | b'T' | b'u' | b'U' | b'v' | b'V') => {
+            classify_escaped_function_name(name)
+        }
+        _ => FunctionName::Other,
+    }
+}
+
+/// The escaped tail of [`classify_function_name`]: is `name` an escape-spelled `calc`,
+/// `type`, `url` or `var`? Outlined and cold, so the escape walk stays off every function
+/// value's path. The walk compares the name as it decodes
+/// (`escapes::decodes_to_ascii_ignore_case`) rather than decoding it into a `String`
+/// first: the same verdict, with nothing allocated on a path no corpus reaches.
+#[cold]
+#[inline(never)]
+fn classify_escaped_function_name(name: &str) -> FunctionName {
+    let bytes = name.as_bytes();
+    if !bytes.contains(&b'\\') {
+        return FunctionName::Other;
+    }
+    [
+        ("calc", FunctionName::Calc),
+        ("type", FunctionName::Type),
+        ("url", FunctionName::Url),
+        ("var", FunctionName::EscapedVar),
+    ]
+    .into_iter()
+    .find(|(kw, _)| {
+        let kw = kw.as_bytes();
+        bytes.len() > kw.len()
+            && (bytes[0].eq_ignore_ascii_case(&kw[0]) || bytes[0] == b'\\')
+            && crate::escapes::decodes_to_ascii_ignore_case(name, kw)
+    })
+    .map_or(FunctionName::Other, |(_, class)| class)
 }
 
 /// Is this member one of prettier's `value-word`s — the kind that makes an adjacent
@@ -321,6 +374,7 @@ fn is_number_or_hex_member(value: &CssValue) -> bool {
 /// ⚠️ A **nameless** group is not: postcss gives `(1.5)` a `value-paren_group`, a node
 /// neither this nor [`is_word_member`] claims, and the whole of the operator-before-group
 /// rule turns on that. A colour *function* is one, tsv having folded it into `Color`.
+#[inline]
 fn is_func_member(value: &CssValue, source: &str) -> bool {
     match value {
         CssValue::Function { name_span, .. } => !name_span.text(source).is_empty(),
@@ -736,8 +790,8 @@ impl<'a> Printer<'a> {
     ///
     /// A **nameless** `name_span` is the parenthesized group (css-syntax-3's `()`-block,
     /// `value/mod.rs::extract_function_parts`), and it takes every rule above unchanged —
-    /// the name simply emits nothing. `url` / `var` recognition refuses it on length, so no
-    /// arm needs a clause for it.
+    /// the name simply emits nothing. It classifies as [`FunctionName::Other`], so no arm
+    /// needs a clause for it.
     pub(super) fn build_value_function_doc(
         &self,
         name_span: Span,
@@ -752,28 +806,24 @@ impl<'a> Printer<'a> {
         // of its own) keeps its parent's; a colour adjuster is the PARENT alone, so a
         // nameless group clears it. Math context is nearest too, but an arbitrary
         // substitution function keeps it as a nameless group does: its fallback is
-        // substituted into the math around it before that math is parsed.
+        // substituted into the math around it before that math is parsed. One
+        // classification ([`FunctionName`]) answers the context and the `url` arm below.
         let name = name_span.text(self.source);
-        let ctx = if name.is_empty() {
+        let (ctx, class) = if name.is_empty() {
             let nearest = match ctx.nearest {
                 NearestFunction::ColorAdjuster => NearestFunction::Other,
                 kept => kept,
             };
-            ctx.within_function(nearest, ctx.in_math)
+            (
+                ctx.within_function(nearest, ctx.in_math),
+                FunctionName::Other,
+            )
         } else {
-            let nearest = if self.function_name_is(name_span, "calc") {
-                NearestFunction::Calc
-            } else if self.function_name_is(name_span, "type") {
-                NearestFunction::Type
-            } else if is_color_adjuster_function(name) {
-                NearestFunction::ColorAdjuster
-            } else {
-                NearestFunction::Other
-            };
-            let in_math = nearest == NearestFunction::Calc
-                || is_math_function(name)
-                || (ctx.in_math && is_substitution_function(name));
-            ctx.within_function(nearest, in_math)
+            let class = classify_function_name(name);
+            (
+                ctx.within_function(class.nearest(), class.in_math(ctx.in_math)),
+                class,
+            )
         };
         // `url` is opaque whether or not its content was parsed, so it answers first and
         // in one place — the prelude path leaves `@import url(a.css)` unparsed (empty
@@ -782,7 +832,7 @@ impl<'a> Printer<'a> {
         // it takes the same path (casing preserved via `span`) rather than generic-function
         // normalization — which would space an interior `/*` in the now-lexed `URL(x/*y)`
         // url-token.
-        if self.function_name_is(name_span, "url") {
+        if class == FunctionName::Url {
             // Quoted url() — a single string arg. Print it through the normal string
             // path so the quote is normalized (`"x"` → `'x'`), matching prettier.
             if let [arg @ CssValue::String { .. }] = args {
@@ -868,8 +918,16 @@ impl<'a> Printer<'a> {
         // var()'s empty fallback (`var(--a,)`, `var(--a, ,)`) is kept flat: the generic
         // path below spells the same closing comma, but wraps the argument list in a
         // breakable group, and prettier never breaks a `var()`. `var(--a, red)` has no
-        // closing comma and takes the generic path with the normal `, ` separator.
-        if closing_comma && self.function_name_is(name_span, "var") {
+        // closing comma and takes the generic path with the normal `, ` separator. The name
+        // is classified again here rather than carried from the top: a closing comma is
+        // rare, and a classification held live across the calls above would widen this
+        // recursive function's frame.
+        if closing_comma
+            && matches!(
+                classify_function_name(name_span.text(self.source)),
+                FunctionName::Var | FunctionName::EscapedVar
+            )
+        {
             let args_doc = d.join(args.iter().map(|arg| self.build_css_value_doc(arg)), ", ");
             let comma = d.text(",");
             return self.flat_function_doc(name_span, d.concat(&[args_doc, comma]));
@@ -935,57 +993,6 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let parts = self.build_space_fill_parts(values, ctx);
         d.group(d.indent(d.fill(&parts)))
-    }
-
-    /// Is the function name at `name_span` — read **verbatim** from the source — the
-    /// keyword `kw`?
-    ///
-    /// Function names are ASCII case-insensitive ("like keywords, function names are
-    /// ASCII case-insensitive" — css-values-4 §"Functional Notations"), and a name may be
-    /// escape-spelled: `\75 rl(` is a `url()`. The value subtree stores the author's own
-    /// bytes (`CssValue::Function::name_span`), so recognition — not emission — is where
-    /// an escape is resolved.
-    ///
-    /// Two byte tests answer every name a stylesheet really holds, which is what keeps
-    /// the escape walk off this path (this question is asked of every function value):
-    ///
-    /// - **An escape spends at least two bytes on the one character it spells**, so a
-    ///   decoded spelling of `kw` is always LONGER than `kw` — an exact-length name is
-    ///   answered by the bytes alone, and 82% of names are three bytes.
-    /// - **A longer name's first decoded character is either its first byte verbatim or
-    ///   an escape's `\`**, so a first byte that is neither `\` nor `kw`'s own opening
-    ///   character cannot spell `kw` however it decodes — `calc(` refuses `url` on one
-    ///   compare.
-    ///
-    /// What survives both is a LONGER name whose first byte could still begin `kw`, which
-    /// since the value classifier reads postcss's word rather than the spec's ident sequence
-    /// (`parser::value::is_function_name`) is two things rather than one: an escape-spelled
-    /// name, from an `@import` prelude or from that classifier, and a name carrying the
-    /// punctuation a word admits (`u/rl`, `url/`). Only the first can match, and the walk
-    /// below is where that is settled — it requires a `\` in the name before it decodes
-    /// anything, so a punctuation-bearing name refuses on one `memchr` and `url/(a.png)`
-    /// stays the generic function prettier also prints. No corpus holds either.
-    #[inline]
-    fn function_name_is(&self, name_span: Span, kw: &str) -> bool {
-        let name = &self.source.as_bytes()[name_span.range()];
-        let kw = kw.as_bytes();
-        if name.len() == kw.len() {
-            return name.eq_ignore_ascii_case(kw);
-        }
-        name.len() > kw.len()
-            && (name[0].eq_ignore_ascii_case(&kw[0]) || name[0] == b'\\')
-            && self.escaped_function_name_is(name_span, kw)
-    }
-
-    /// The escaped tail of `function_name_is` — outlined and cold, so the escape walk it
-    /// runs stays off every function value's path. The walk compares the name as it
-    /// decodes (`escapes::decodes_to_ascii_ignore_case`) rather than decoding it into a
-    /// `String` first: the same verdict, with nothing allocated on a path no corpus reaches.
-    #[cold]
-    #[inline(never)]
-    fn escaped_function_name_is(&self, name_span: Span, kw: &[u8]) -> bool {
-        let name = name_span.text(self.source);
-        name.as_bytes().contains(&b'\\') && crate::escapes::decodes_to_ascii_ignore_case(name, kw)
     }
 
     /// The members of a space-separated value list, each gap decided on its own, with
@@ -1342,7 +1349,7 @@ impl<'a> Printer<'a> {
         //
         // So does prettier's `isColorAdjusterNode`, the conjunct the arm opens on: a head
         // `+` / `-` the author SPACED from a number or a hex, inside one of the colour
-        // ADJUSTER functions ([`is_color_adjuster_function`]), is an adjustment rather
+        // ADJUSTER functions ([`FunctionName::ColorAdjuster`]), is an adjustment rather
         // than an operator and keeps the author's gap
         // (`prettier/tests/format/css/color/color-adjuster.css`,
         // `css/values/functions/color_adjuster_sign`). ⚠️ Its three positional
@@ -1436,7 +1443,9 @@ fn function_paren_interior(raw: &str, name_span: Span, span: Span) -> Option<&st
 
 #[cfg(test)]
 mod tests {
-    use super::{ValueOperator, is_math_function, operator_glue_merges};
+    use super::{
+        FunctionName, NearestFunction, ValueOperator, classify_function_name, operator_glue_merges,
+    };
 
     /// The plain-operand gate against the rule it stands in front of.
     ///
@@ -1540,31 +1549,218 @@ mod tests {
         assert!(!minus(""));
     }
 
-    /// The folded match answers each member in any casing, and nothing a member merely
-    /// starts or ends, or a longer name that folds past the buffer.
-    #[test]
-    fn math_functions_match_whole_names_in_any_casing() {
-        for name in [
+    /// The answers the function printer read before it classified a name once, restated
+    /// as it asked them: four escape-resolving keyword asks and three verbatim set probes.
+    mod reference {
+        pub(super) const COLOR_ADJUSTERS: &[&str] = &[
+            "red",
+            "green",
+            "blue",
+            "alpha",
+            "a",
+            "rgb",
+            "hue",
+            "h",
+            "saturation",
+            "s",
+            "lightness",
+            "l",
+            "whiteness",
+            "w",
+            "blackness",
+            "b",
+            "tint",
+            "shade",
+            "blend",
+            "blenda",
+            "contrast",
+            "hsl",
+            "hsla",
+            "hwb",
+            "hwba",
+        ];
+        pub(super) const MATH: &[&str] = &[
             "min",
-            "MAX",
-            "Atan2",
-            "calc-MIX",
+            "max",
+            "clamp",
+            "round",
+            "mod",
+            "rem",
+            "sin",
+            "cos",
+            "tan",
+            "asin",
+            "acos",
+            "atan",
+            "atan2",
+            "pow",
+            "sqrt",
+            "hypot",
+            "log",
+            "exp",
+            "abs",
+            "sign",
+            "progress",
+            "random",
+            "calc-mix",
             "calc-interpolate",
-            "Progress",
-        ] {
-            assert!(is_math_function(name), "{name}");
+        ];
+        pub(super) const SUBSTITUTION: &[&str] =
+            &["var", "env", "attr", "if", "inherit", "random-item"];
+
+        /// Is `name` the grammar keyword `kw`, ASCII case aside and escapes resolved?
+        pub(super) fn name_is(name: &str, kw: &str) -> bool {
+            let (name_bytes, kw_bytes) = (name.as_bytes(), kw.as_bytes());
+            if name_bytes.len() == kw_bytes.len() {
+                return name_bytes.eq_ignore_ascii_case(kw_bytes);
+            }
+            name_bytes.len() > kw_bytes.len()
+                && (name_bytes[0].eq_ignore_ascii_case(&kw_bytes[0]) || name_bytes[0] == b'\\')
+                && name_bytes.contains(&b'\\')
+                && crate::escapes::decodes_to_ascii_ignore_case(name, kw_bytes)
+        }
+
+        fn in_set(set: &[&str], name: &str) -> bool {
+            set.iter().any(|kw| kw.eq_ignore_ascii_case(name))
+        }
+
+        pub(super) fn is_color_adjuster(name: &str) -> bool {
+            in_set(COLOR_ADJUSTERS, name)
+        }
+
+        pub(super) fn is_math(name: &str) -> bool {
+            in_set(MATH, name)
+        }
+
+        pub(super) fn is_substitution(name: &str) -> bool {
+            name.starts_with("--") || in_set(SUBSTITUTION, name)
+        }
+    }
+
+    /// One classification answers every question the function printer asked of a named
+    /// function's name, exactly as the separate asks did: the nearest-function bit, math
+    /// under both parent contexts, and the `url` and `var` arms — over every keyword in
+    /// several casings, its near-misses, escape-spelled names (which only the four grammar
+    /// keywords resolve), `--dashed` names, and names past the folding buffer.
+    #[test]
+    fn classifying_a_function_name_answers_as_the_separate_asks_did() {
+        use std::fmt::Write as _;
+
+        let check = |name: &str| {
+            let class = classify_function_name(name);
+            let nearest = if reference::name_is(name, "calc") {
+                NearestFunction::Calc
+            } else if reference::name_is(name, "type") {
+                NearestFunction::Type
+            } else if reference::is_color_adjuster(name) {
+                NearestFunction::ColorAdjuster
+            } else {
+                NearestFunction::Other
+            };
+            assert!(class.nearest() == nearest, "{name:?}: nearest, {class:?}");
+            for parent_in_math in [false, true] {
+                let in_math = nearest == NearestFunction::Calc
+                    || reference::is_math(name)
+                    || (parent_in_math && reference::is_substitution(name));
+                assert_eq!(
+                    class.in_math(parent_in_math),
+                    in_math,
+                    "{name:?}: in_math under {parent_in_math}, {class:?}"
+                );
+            }
+            assert_eq!(
+                class == FunctionName::Url,
+                reference::name_is(name, "url"),
+                "{name:?}: url, {class:?}"
+            );
+            assert_eq!(
+                matches!(class, FunctionName::Var | FunctionName::EscapedVar),
+                reference::name_is(name, "var"),
+                "{name:?}: var, {class:?}"
+            );
+        };
+
+        let keywords = ["calc", "type", "url", "var"]
+            .into_iter()
+            .chain(reference::COLOR_ADJUSTERS.iter().copied())
+            .chain(reference::MATH.iter().copied())
+            .chain(reference::SUBSTITUTION.iter().copied());
+        for keyword in keywords {
+            check(keyword);
+            check(&keyword.to_ascii_uppercase());
+            let mut mixed = keyword.to_string();
+            mixed[..1].make_ascii_uppercase();
+            check(&mixed);
+            check(&format!("{keyword}x"));
+            check(&keyword[1..]);
+            check(&keyword[..keyword.len() - 1]);
+            check(&format!("-{keyword}"));
+            check(&format!("--{keyword}"));
+            check(&format!("{keyword}-"));
+            check(&format!("{keyword}/"));
+            for i in 0..keyword.len() {
+                let mut near = keyword.as_bytes().to_vec();
+                near[i] = if near[i] == b'z' { b'a' } else { near[i] + 1 };
+                check(std::str::from_utf8(&near).unwrap());
+            }
+            // the first letter escape-spelled, as a hex escape (upper- and lowercase
+            // digits, with and without its terminating space) and as an identity escape
+            let (first, rest) = (keyword.as_bytes()[0], &keyword[1..]);
+            check(&format!("\\{first:x} {rest}"));
+            check(&format!("\\{first:X} {rest}"));
+            check(&format!("\\{first:06x}{rest}"));
+            check(&format!("\\{}{rest}", char::from(first)));
+            // and a later letter
+            if keyword.len() > 1 {
+                let (head, tail) = keyword.split_at(1);
+                let (second, tail) = (tail.as_bytes()[0], &tail[1..]);
+                check(&format!("{head}\\{second:x} {tail}"));
+                check(&format!("{}\\{second:x} {tail}", head.to_ascii_uppercase()));
+            }
+            // every letter escape-spelled, past the folding buffer
+            let mut spelled = String::new();
+            for b in keyword.bytes() {
+                write!(spelled, "\\{b:06x}").unwrap();
+            }
+            check(&spelled);
         }
         for name in [
             "",
-            "mi",
-            "mins",
-            "calc",
-            "var",
-            "atan3",
+            "-",
+            "--",
+            "--x",
+            "--X",
+            "---",
+            "-x",
+            r"--\61",
+            r"--x\62",
+            "\\",
+            r"url\",
+            r"--\75 rl",
+            r"\63",
+            r"\75 r",
+            r"\75 rlx",
+            r"\76 ar ",
+            "u/rl",
+            "url/",
+            "c\\",
+            "é",
+            "càlc",
             "calc-interpolatex",
-            "--min",
+            "random-itemx",
+            "linear-gradient",
+            "translate",
+            "translatex",
+            "cubic-bezier",
+            "color-mix",
+            "rgba",
+            "selector",
+            "attr2",
         ] {
-            assert!(!is_math_function(name), "{name}");
+            check(name);
         }
+        check(&"a".repeat(40));
+        check(&format!("--{}", "a".repeat(40)));
+        check(&format!("calc{}", "a".repeat(40)));
     }
 }

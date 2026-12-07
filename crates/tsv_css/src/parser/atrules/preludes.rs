@@ -1462,7 +1462,7 @@ pub(super) fn parse_import_prelude(parser: &mut CssParser<'_>) -> Result<Prelude
         let value_end = parser.span_pos(parser.current_end());
         // The name is the token text up to its `(` — the ident that opened the url-token,
         // so the `(` is the first one in it. The printer reads this span only as a
-        // url-detection key (`function_name_is(.., "url")`, which decodes an escaped
+        // url-detection key (`classify_function_name`, which decodes an escaped
         // spelling); the emitted text and the public AST both come from `span`, so real
         // casing and content are preserved regardless.
         let name_len = parser

@@ -593,7 +593,7 @@ pub enum CssValue {
     /// `CssDeclaration.property`, which are decoded identifiers.
     ///
     /// Recognition (`url`, `var`) reads the span and decodes only when it holds a `\`
-    /// — see `printer::values::function_name_is`.
+    /// — see `printer::values::classify_function_name`.
     Function {
         span: Span,
         name_span: Span,

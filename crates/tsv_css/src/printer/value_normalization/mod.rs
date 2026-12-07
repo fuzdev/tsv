@@ -274,7 +274,7 @@ pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
             // literally too, so `u\72 l(1.50)` is `1.5` and `u\72 l(#FFF)` is `#fff` on
             // both sides. Teaching this arm the ident sequence's real extent would make
             // tsv the only one preserving them. The parser's own recognition, which does
-            // decode the escape (`printer::values::function_name_is`), answers a different
+            // decode the escape (`printer::values::classify_function_name`), answers a different
             // question — an `@import` prelude the lexer tokenized, not this raw text.
             //
             // The opacity is the VALUE reader's rule, so the media path keeps it everywhere

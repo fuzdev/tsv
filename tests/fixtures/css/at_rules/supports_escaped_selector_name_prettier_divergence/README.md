@@ -7,9 +7,9 @@ An `@supports` condition whose `selector()` function name is **escape-spelled** 
 payload as ident content, so `s\65 lector` is the single ident `selector` — the same
 function name as `selector`, which css-values-4 §"Functional Notations" makes ASCII
 case-insensitive. tsv resolves the escape when it recognizes the name
-(`printer::values::function_name_is`), so the argument is parsed and printed as a selector
-and the ID keeps its case: an ID selector is case-sensitive (selectors-4 §"ID selectors"),
-so `#ABC` and `#abc` match different elements.
+(`parser::atrules::preludes::at_selector_function`), so the argument is parsed and
+printed as a selector and the ID keeps its case: an ID selector is case-sensitive
+(selectors-4 §"ID selectors"), so `#ABC` and `#abc` match different elements.
 
 Prettier's `selector()` check reads the name's bytes verbatim, so an escape-spelled name
 falls through to its declaration path, where the argument is a value and `#ABC` is a hex

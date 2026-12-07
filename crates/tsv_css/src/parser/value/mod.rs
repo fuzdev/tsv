@@ -828,7 +828,7 @@ fn is_value_word_code_point(c: char) -> bool {
 
 /// The escaped tail of [`is_function_name`] — outlined and cold, so the escape walk stays off
 /// every function value's path, the same split the printer's own escape-spelled-name question
-/// takes (`printer::values::function_name_is`).
+/// takes (`printer::values::classify_function_name` → `classify_escaped_function_name`).
 #[cold]
 #[inline(never)]
 fn escaped_name_is_value_word(name: &str) -> bool {
