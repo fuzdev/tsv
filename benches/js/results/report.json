@@ -1,7 +1,7 @@
 {
 	"version": 22,
 	"kind": "combined",
-	"generated": "2026-12-05T19:27:06.788Z",
+	"generated": "2026-12-06T23:50:26.220Z",
 	"runtimes": [
 		"deno",
 		"node",
@@ -9,9 +9,9 @@
 	],
 	"mixed_vintage": false,
 	"conformance_vintage": {
-		"git_commit": "f08be8a8",
-		"timestamp": "2026-12-05T19:26:04.005Z",
-		"tsv": "0.9.0",
+		"git_commit": "98ab4dd7",
+		"timestamp": "2026-12-06T23:49:24.295Z",
+		"tsv": "0.10.0",
 		"stale": false
 	},
 	"mixed_machine": false,
@@ -20,17 +20,17 @@
 		"loaded": {
 			"binding": "ffi",
 			"path": ".pgo/bench/libtsv_ffi.so",
-			"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0"
+			"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
-				"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
+				"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd",
+				"profile_sha256": "8676b1ab5754edcfcfa7ca35e0cabe9ffe0946aad92601483efb70c032163457",
 				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
-				"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
+				"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9",
+				"profile_sha256": "36692e562eb35787400bded4ae22ae02741a76cd9d04ef09f5515fd328efa52e",
 				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
@@ -58,13 +58,14 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": true,
-		"staged": "2026-12-05T16:43:22.657Z"
+		"staged": "2026-12-06T21:11:05.951Z"
 	},
 	"mixed_native_build": false,
 	"unavailable_by_runtime": [
 		{
 			"runtime": "bun",
 			"rows": [
+				"oxc-parser-wasm",
 				"oxc-parser-raw"
 			]
 		}
@@ -72,44 +73,54 @@
 	"partial_rows": [],
 	"unstable_cells": [
 		{
-			"group": "parse/svelte",
-			"name": "tsv+locations",
+			"group": "parse/typescript",
+			"name": "acorn-typescript",
 			"runtime": "node",
-			"cv": 0.028186628916261787,
-			"cv_raw": 0.027947455117535595,
-			"drift": -0.0022363869103876333,
-			"pass_spread": 0.06369968529045389,
-			"samples": 168
+			"cv": 0.03207937049495535,
+			"cv_raw": 0.03040596580650295,
+			"drift": 0.0024704999197373567,
+			"pass_spread": 0.06990455571440402,
+			"samples": 21
 		},
 		{
 			"group": "parse/typescript",
-			"name": "oxc-parser-wasm",
-			"runtime": "bun",
-			"cv": 0.02635972349093059,
-			"cv_raw": 0.02635972349093059,
-			"drift": 0.05542833690453297,
-			"pass_spread": 0.018254641852962772,
-			"samples": 24
+			"name": "oxc-parser-raw",
+			"runtime": "deno",
+			"cv": 0.03336051628245874,
+			"cv_raw": 0.03336051628245874,
+			"drift": 0.061663354029169115,
+			"pass_spread": 0.008364871104333371,
+			"samples": 33
 		},
 		{
 			"group": "parse/typescript",
 			"name": "oxc-parser-raw",
 			"runtime": "node",
-			"cv": 0.049194472631653496,
-			"cv_raw": 0.046655474215915614,
-			"drift": -0.02015602089056112,
-			"pass_spread": 0.11019604598879473,
-			"samples": 31
+			"cv": 0.035444749542120256,
+			"cv_raw": 0.039691939108552635,
+			"drift": -0.026211274660557615,
+			"pass_spread": 0.07052590550136184,
+			"samples": 29
+		},
+		{
+			"group": "format/typescript",
+			"name": "prettier",
+			"runtime": "deno",
+			"cv": 0.025051179073677418,
+			"cv_raw": 0.024952323301390203,
+			"drift": -0.0044757545024027845,
+			"pass_spread": 0.05215156044220004,
+			"samples": 23
 		},
 		{
 			"group": "format/css",
-			"name": "prettier",
-			"runtime": "deno",
-			"cv": 0.02836959611280337,
-			"cv_raw": 0.02836959611280337,
-			"drift": -0.050770583702324124,
-			"pass_spread": 0.04854799910382801,
-			"samples": 24
+			"name": "biome-wasm",
+			"runtime": "bun",
+			"cv": 0.039514736858285764,
+			"cv_raw": 0.039514736858285764,
+			"drift": 0.05526123352702195,
+			"pass_spread": 0.018074520663065474,
+			"samples": 102
 		}
 	],
 	"within_noise": [
@@ -120,8 +131,8 @@
 				"deno",
 				"bun"
 			],
-			"delta": 0.00022426816721710097,
-			"noise": 0.012535116816806274,
+			"delta": 0.0032622150694676666,
+			"noise": 0.007705246100226554,
 			"basis": [
 				"passes",
 				"passes"
@@ -138,62 +149,8 @@
 				"node",
 				"bun"
 			],
-			"delta": 0.00043749969574180536,
-			"noise": 0.014776303247070154,
-			"basis": [
-				"passes",
-				"passes"
-			],
-			"samples": [
-				3,
-				3
-			]
-		},
-		{
-			"group": "format/svelte",
-			"name": "tsv",
-			"runtimes": [
-				"node",
-				"bun"
-			],
-			"delta": 0.0016223323733153272,
-			"noise": 0.006785505600925131,
-			"basis": [
-				"passes",
-				"passes"
-			],
-			"samples": [
-				3,
-				3
-			]
-		},
-		{
-			"group": "parse/typescript",
-			"name": "oxc-parser",
-			"runtimes": [
-				"deno",
-				"node"
-			],
-			"delta": 0.005172839737105139,
-			"noise": 0.01251200312769751,
-			"basis": [
-				"passes",
-				"passes"
-			],
-			"samples": [
-				3,
-				3
-			]
-		},
-		{
-			"group": "format/typescript",
-			"name": "prettier",
-			"runtimes": [
-				"deno",
-				"bun"
-			],
-			"delta": 0.002396080714030191,
-			"noise": 0.01856092239583166,
+			"delta": 0.004781446650081067,
+			"noise": 0.009349659802503326,
 			"basis": [
 				"passes",
 				"passes"
@@ -210,44 +167,8 @@
 				"deno",
 				"node"
 			],
-			"delta": 0.0004009335565843264,
-			"noise": 0.00963373337803977,
-			"basis": [
-				"passes",
-				"passes"
-			],
-			"samples": [
-				3,
-				3
-			]
-		},
-		{
-			"group": "format/typescript",
-			"name": "tsv",
-			"runtimes": [
-				"deno",
-				"bun"
-			],
-			"delta": 0.0002713249952114305,
-			"noise": 0.007331879306499878,
-			"basis": [
-				"passes",
-				"passes"
-			],
-			"samples": [
-				3,
-				3
-			]
-		},
-		{
-			"group": "format/typescript",
-			"name": "tsv",
-			"runtimes": [
-				"node",
-				"bun"
-			],
-			"delta": 0.00012966054663698934,
-			"noise": 0.007506341676530577,
+			"delta": 0.001869330384296708,
+			"noise": 0.0045773869260953975,
 			"basis": [
 				"passes",
 				"passes"
@@ -264,8 +185,8 @@
 				"deno",
 				"node"
 			],
-			"delta": 0.009139025912904053,
-			"noise": 0.01566214281743296,
+			"delta": 0.007228334729367902,
+			"noise": 0.009869942813682331,
 			"basis": [
 				"passes",
 				"passes"
@@ -276,14 +197,32 @@
 			]
 		},
 		{
-			"group": "parse/css",
-			"name": "postcss",
+			"group": "format/css",
+			"name": "tsv",
 			"runtimes": [
 				"deno",
 				"node"
 			],
-			"delta": 0.0034165805460342202,
-			"noise": 0.021494776854755673,
+			"delta": 0.0011342605031471331,
+			"noise": 0.003662801418474526,
+			"basis": [
+				"passes",
+				"passes"
+			],
+			"samples": [
+				3,
+				3
+			]
+		},
+		{
+			"group": "format/css",
+			"name": "oxfmt",
+			"runtimes": [
+				"deno",
+				"node"
+			],
+			"delta": 0.004257076503790591,
+			"noise": 0.017133587361096134,
 			"basis": [
 				"passes",
 				"passes"
@@ -300,8 +239,8 @@
 				"deno",
 				"bun"
 			],
-			"delta": 0.014404110824827177,
-			"noise": 0.017251553227381446,
+			"delta": 0.009580609236990112,
+			"noise": 0.015258944387299262,
 			"basis": [
 				"passes",
 				"passes"
@@ -315,9 +254,9 @@
 	"sources": [
 		{
 			"runtime": "deno",
-			"timestamp": "2026-12-05T16:44:48.610Z",
-			"git_commit": "f08be8a8",
-			"tsv": "0.9.0",
+			"timestamp": "2026-12-06T21:11:18.752Z",
+			"git_commit": "98ab4dd7",
+			"tsv": "0.10.0",
 			"corpus_snapshot": "e6e8f911158039b162644eaee44f79b14e287749",
 			"machine": {
 				"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
@@ -331,17 +270,17 @@
 				"loaded": {
 					"binding": "ffi",
 					"path": ".pgo/bench/libtsv_ffi.so",
-					"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0"
+					"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd"
 				},
 				"bindings": {
 					"ffi": {
-						"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
-						"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
+						"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd",
+						"profile_sha256": "8676b1ab5754edcfcfa7ca35e0cabe9ffe0946aad92601483efb70c032163457",
 						"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 					},
 					"napi": {
-						"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
-						"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
+						"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9",
+						"profile_sha256": "36692e562eb35787400bded4ae22ae02741a76cd9d04ef09f5515fd328efa52e",
 						"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 					}
 				},
@@ -369,14 +308,14 @@
 					"snapshot_tree": "1a14f15ac"
 				},
 				"disjoint_from_timed_corpus": true,
-				"staged": "2026-12-05T16:43:22.657Z"
+				"staged": "2026-12-06T21:11:05.951Z"
 			}
 		},
 		{
 			"runtime": "node",
-			"timestamp": "2026-12-05T17:39:59.420Z",
-			"git_commit": "f08be8a8",
-			"tsv": "0.9.0",
+			"timestamp": "2026-12-06T22:05:58.246Z",
+			"git_commit": "98ab4dd7",
+			"tsv": "0.10.0",
 			"corpus_snapshot": "e6e8f911158039b162644eaee44f79b14e287749",
 			"machine": {
 				"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
@@ -390,17 +329,17 @@
 				"loaded": {
 					"binding": "napi",
 					"path": ".pgo/bench/libtsv_napi.so",
-					"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f"
+					"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9"
 				},
 				"bindings": {
 					"ffi": {
-						"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
-						"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
+						"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd",
+						"profile_sha256": "8676b1ab5754edcfcfa7ca35e0cabe9ffe0946aad92601483efb70c032163457",
 						"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 					},
 					"napi": {
-						"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
-						"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
+						"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9",
+						"profile_sha256": "36692e562eb35787400bded4ae22ae02741a76cd9d04ef09f5515fd328efa52e",
 						"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 					}
 				},
@@ -428,14 +367,14 @@
 					"snapshot_tree": "1a14f15ac"
 				},
 				"disjoint_from_timed_corpus": true,
-				"staged": "2026-12-05T16:43:22.657Z"
+				"staged": "2026-12-06T21:11:05.951Z"
 			}
 		},
 		{
 			"runtime": "bun",
-			"timestamp": "2026-12-05T18:34:55.307Z",
-			"git_commit": "f08be8a8",
-			"tsv": "0.9.0",
+			"timestamp": "2026-12-06T23:00:41.315Z",
+			"git_commit": "98ab4dd7",
+			"tsv": "0.10.0",
 			"corpus_snapshot": "e6e8f911158039b162644eaee44f79b14e287749",
 			"machine": {
 				"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
@@ -444,6 +383,13 @@
 				"runtime_version": "1.4.5"
 			},
 			"unavailable": [
+				{
+					"impl": "OXC WASM",
+					"reason": "this.bridge.setLastError is not a function. (In 'this.bridge.setLastError(this.address, 0, 0, 0)', 'this.bridge.setLastError' is undefined)",
+					"rows": [
+						"oxc-parser-wasm"
+					]
+				},
 				{
 					"impl": "OXC raw transfer",
 					"reason": "oxc-parser raw transfer is not supported on this runtime (`rawTransferSupported()` is false)",
@@ -457,17 +403,17 @@
 				"loaded": {
 					"binding": "napi",
 					"path": ".pgo/bench/libtsv_napi.so",
-					"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f"
+					"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9"
 				},
 				"bindings": {
 					"ffi": {
-						"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
-						"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
+						"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd",
+						"profile_sha256": "8676b1ab5754edcfcfa7ca35e0cabe9ffe0946aad92601483efb70c032163457",
 						"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 					},
 					"napi": {
-						"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
-						"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
+						"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9",
+						"profile_sha256": "36692e562eb35787400bded4ae22ae02741a76cd9d04ef09f5515fd328efa52e",
 						"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 					}
 				},
@@ -495,7 +441,7 @@
 					"snapshot_tree": "1a14f15ac"
 				},
 				"disjoint_from_timed_corpus": true,
-				"staged": "2026-12-05T16:43:22.657Z"
+				"staged": "2026-12-06T21:11:05.951Z"
 			}
 		}
 	],
@@ -504,14 +450,14 @@
 			"group": "parse/svelte",
 			"name": "svelte/compiler",
 			"ops_per_second": {
-				"deno": 1.4372148228607373,
-				"node": 1.2947707603815466,
-				"bun": 1.2253191231590623
+				"deno": 1.4353543574923127,
+				"node": 1.287612068591356,
+				"bun": 1.2227836349324481
 			},
 			"mean_ns": {
-				"deno": 695790207.625,
-				"node": 772337490.6190476,
-				"bun": 816113925.8333334
+				"deno": 696692071.0416666,
+				"node": 776631428.3571428,
+				"bun": 817806169
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -523,14 +469,14 @@
 			"group": "parse/svelte",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 16.58374753421319,
-				"node": 15.853237131889621,
-				"bun": 14.123771985598026
+				"deno": 16.708795900430037,
+				"node": 15.982254160411053,
+				"bun": 14.050802751894429
 			},
 			"mean_ns": {
-				"deno": 60300001.428322785,
-				"node": 63078599.76360584,
-				"bun": 70802615.69074447
+				"deno": 59848717.16424897,
+				"node": 62569396.65476329,
+				"bun": 71170310.8824279
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -542,14 +488,14 @@
 			"group": "parse/svelte",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 8.997840053771354,
-				"node": 10.27203524638908,
-				"bun": 8.995822124673582
+				"deno": 9.04803173932818,
+				"node": 10.270312117791065,
+				"bun": 9.07754836481724
 			},
 			"mean_ns": {
-				"deno": 111137783.51515152,
-				"node": 97351690.8785461,
-				"bun": 111162713.77323233
+				"deno": 110521274.55006588,
+				"node": 97368024.31424837,
+				"bun": 110161902.73089592
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -561,14 +507,14 @@
 			"group": "parse/svelte",
 			"name": "tsv+locations",
 			"ops_per_second": {
-				"deno": 12.003435293023356,
-				"node": 11.30181784720758,
-				"bun": 9.14357058337384
+				"deno": 12.020909098260276,
+				"node": 11.512551027177118,
+				"bun": 9.256647063502582
 			},
 			"mean_ns": {
-				"deno": 83309483.95924795,
-				"node": 88481341.10098732,
-				"bun": 109366465.85507245
+				"deno": 83188383.82570623,
+				"node": 86861721.40643275,
+				"bun": 108030477.24946038
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -580,14 +526,14 @@
 			"group": "parse/svelte",
 			"name": "tsv-wasm+locations",
 			"ops_per_second": {
-				"deno": 7.3695705301906544,
-				"node": 8.205116085820286,
-				"bun": 6.701375088148754
+				"deno": 7.404711537201854,
+				"node": 8.16530801227273,
+				"bun": 6.654825898712588
 			},
 			"mean_ns": {
-				"deno": 135693117.51659557,
-				"node": 121875180.01459543,
-				"bun": 149223105.23529413
+				"deno": 135049150.1223135,
+				"node": 122469354.30934958,
+				"bun": 150266891.30867502
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -599,10 +545,10 @@
 			"group": "parse/svelte",
 			"name": "tsv-internal",
 			"ops_per_second": {
-				"deno": 43.55191136714217
+				"deno": 43.471387463929865
 			},
 			"mean_ns": {
-				"deno": 22961104.77379535
+				"deno": 23003636.606486145
 			},
 			"files_iterated": {
 				"deno": 2331
@@ -612,14 +558,14 @@
 			"group": "parse/svelte",
 			"name": "tsv-wasm-internal",
 			"ops_per_second": {
-				"deno": 20.160814034085636,
-				"node": 24.100284551042616,
-				"bun": 24.089740683884244
+				"deno": 20.233034708994076,
+				"node": 23.892480905222474,
+				"bun": 24.006721528008878
 			},
 			"mean_ns": {
-				"deno": 49601171.77358576,
-				"node": 41493286.01834863,
-				"bun": 41511447.26389638
+				"deno": 49424123.19173632,
+				"node": 41854171.777591236,
+				"bun": 41655000.614444174
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -631,14 +577,14 @@
 			"group": "parse/svelte",
 			"name": "rsvelte-parse",
 			"ops_per_second": {
-				"deno": 0.9662370946507638,
-				"node": 0.9528152974420186,
-				"bun": 1.2602378147426765
+				"deno": 0.961594678035343,
+				"node": 0.9383318791904504,
+				"bun": 1.2429622926017874
 			},
 			"mean_ns": {
-				"deno": 1034942671.4583334,
-				"node": 1049521352.8630953,
-				"bun": 793501026.7916666
+				"deno": 1039939199.7916666,
+				"node": 1065721012.125,
+				"bun": 804529635.3333334
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -650,14 +596,14 @@
 			"group": "parse/svelte",
 			"name": "rsvelte-parse-skip-expr-loc",
 			"ops_per_second": {
-				"deno": 1.6377758748707671,
-				"node": 1.6000612704503296,
-				"bun": 2.023300196677342
+				"deno": 1.6389033336129648,
+				"node": 1.6154684968880035,
+				"bun": 2.0221370136533094
 			},
 			"mean_ns": {
-				"deno": 610584155.8320106,
-				"node": 624976067.1468254,
-				"bun": 494242031.72727275
+				"deno": 610164113.7037036,
+				"node": 619015475.6507936,
+				"bun": 494526331.9191919
 			},
 			"files_iterated": {
 				"deno": 2331,
@@ -669,14 +615,14 @@
 			"group": "format/svelte",
 			"name": "prettier",
 			"ops_per_second": {
-				"deno": 0.09496676138879645,
-				"node": 0.0906997215995776,
-				"bun": 0.10994694997908665
+				"deno": 0.09298374797337254,
+				"node": 0.08976764922726464,
+				"bun": 0.11071419789783235
 			},
 			"mean_ns": {
-				"deno": 10530000027.125,
-				"node": 11025392166.194445,
-				"bun": 9095295505.607141
+				"deno": 10754567564.714285,
+				"node": 11139870639.458334,
+				"bun": 9032265228.736113
 			},
 			"files_iterated": {
 				"deno": 2329,
@@ -688,14 +634,14 @@
 			"group": "format/svelte",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 11.595369394229467,
-				"node": 11.93319139652487,
-				"bun": 11.91383179380532
+				"deno": 11.466391115793005,
+				"node": 11.738959391778986,
+				"bun": 11.799167734808877
 			},
 			"mean_ns": {
-				"deno": 86241323.238711,
-				"node": 83799879.40956143,
-				"bun": 83936051.58333333
+				"deno": 87211398.0677556,
+				"node": 85186426.3795238,
+				"bun": 84751740.33248863
 			},
 			"files_iterated": {
 				"deno": 2329,
@@ -707,14 +653,14 @@
 			"group": "format/svelte",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 4.719976222920488,
-				"node": 5.540797154149771,
-				"bun": 5.483738754547857
+				"deno": 4.715949717326477,
+				"node": 5.501771487401142,
+				"bun": 5.414100732312661
 			},
 			"mean_ns": {
-				"deno": 211865474.05555558,
-				"node": 180479445.85934746,
-				"bun": 182357337.7142857
+				"deno": 212046366.04287437,
+				"node": 181759639.10714284,
+				"bun": 184702880.39373899
 			},
 			"files_iterated": {
 				"deno": 2329,
@@ -726,14 +672,14 @@
 			"group": "format/svelte",
 			"name": "oxfmt",
 			"ops_per_second": {
-				"deno": 0.09439819231459166,
-				"node": 0.09218067225829821,
-				"bun": 0.1107244415589411
+				"deno": 0.09422380280701546,
+				"node": 0.09169139808106712,
+				"bun": 0.11007692625550758
 			},
 			"mean_ns": {
-				"deno": 10593423194.666666,
-				"node": 10848261088.809525,
-				"bun": 9031429609.583334
+				"deno": 10613029512.809525,
+				"node": 10906148460.25,
+				"bun": 9084555992.041666
 			},
 			"files_iterated": {
 				"deno": 2329,
@@ -745,14 +691,14 @@
 			"group": "format/svelte",
 			"name": "biome-wasm",
 			"ops_per_second": {
-				"deno": 0.5991860370825137,
-				"node": 0.6535250428173575,
-				"bun": 0.6114136335355853
+				"deno": 0.6004876105165762,
+				"node": 0.6554806039314451,
+				"bun": 0.6200548779946969
 			},
 			"mean_ns": {
-				"deno": 1668930746.2321427,
-				"node": 1530163244.6845238,
-				"bun": 1635553977.1289682
+				"deno": 1665313292.875,
+				"node": 1525598155.0059521,
+				"bun": 1612760475.7083333
 			},
 			"files_iterated": {
 				"deno": 2329,
@@ -764,14 +710,14 @@
 			"group": "parse/typescript",
 			"name": "acorn-typescript",
 			"ops_per_second": {
-				"deno": 0.5892807422965345,
-				"node": 0.45560835387919413,
-				"bun": 0.5173005828314899
+				"deno": 0.5846014265802859,
+				"node": 0.4538564599625865,
+				"bun": 0.5153047030480905
 			},
 			"mean_ns": {
-				"deno": 1696984014.9583333,
-				"node": 2194867568.7916665,
-				"bun": 1933112069.0535715
+				"deno": 1710567156.5833333,
+				"node": 2203339796.2043653,
+				"bun": 1940599404.75
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -783,14 +729,14 @@
 			"group": "parse/typescript",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 3.579412610578205,
-				"node": 3.448867140168065,
-				"bun": 3.1640735859528815
+				"deno": 3.568495728870139,
+				"node": 3.4375655480980756,
+				"bun": 3.178352365107059
 			},
 			"mean_ns": {
-				"deno": 279375447.537037,
-				"node": 289950282.0370371,
-				"bun": 316048275.375
+				"deno": 280230123.8333333,
+				"node": 290903543.8039215,
+				"bun": 314628425.40000004
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -802,14 +748,14 @@
 			"group": "parse/typescript",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 2.0049429434848065,
-				"node": 2.3214880231937927,
-				"bun": 2.1803236421104066
+				"deno": 1.995376530865695,
+				"node": 2.3098922402962208,
+				"bun": 2.179041684793531
 			},
 			"mean_ns": {
-				"deno": 498767310.68560606,
-				"node": 430758199.0555556,
-				"bun": 458647505.6666667
+				"deno": 501158545.5333333,
+				"node": 432920628.31111115,
+				"bun": 458917333.6969697
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -821,14 +767,14 @@
 			"group": "parse/typescript",
 			"name": "tsv+locations",
 			"ops_per_second": {
-				"deno": 2.6073330273826265,
-				"node": 2.495468998854117,
-				"bun": 2.162848009804095
+				"deno": 2.59932293836222,
+				"node": 2.4958290463325747,
+				"bun": 2.161450653534733
 			},
 			"mean_ns": {
-				"deno": 383533668.11904764,
-				"node": 400726276.4871795,
-				"bun": 462353339.42424244
+				"deno": 384715567.75091577,
+				"node": 400668467.8461538,
+				"bun": 462652246.24242425
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -840,14 +786,14 @@
 			"group": "parse/typescript",
 			"name": "tsv-wasm+locations",
 			"ops_per_second": {
-				"deno": 1.6576830206784952,
-				"node": 1.8508651682109765,
-				"bun": 1.645280873717264
+				"deno": 1.6593670700558945,
+				"node": 1.8412163364492322,
+				"bun": 1.642547575056284
 			},
 			"mean_ns": {
-				"deno": 603251639.5026455,
-				"node": 540287870.3296295,
-				"bun": 607798957.5972222
+				"deno": 602639414.7777778,
+				"node": 543119230.588889,
+				"bun": 608810371.8796296
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -859,10 +805,10 @@
 			"group": "parse/typescript",
 			"name": "tsv-internal",
 			"ops_per_second": {
-				"deno": 8.482014219869972
+				"deno": 8.409836387963962
 			},
 			"mean_ns": {
-				"deno": 117896524.82041346
+				"deno": 118908377.50793652
 			},
 			"files_iterated": {
 				"deno": 5698
@@ -872,14 +818,14 @@
 			"group": "parse/typescript",
 			"name": "tsv-wasm-internal",
 			"ops_per_second": {
-				"deno": 3.960639214114497,
-				"node": 4.6653852127227635,
-				"bun": 4.8565532641576254
+				"deno": 3.933200854268279,
+				"node": 4.6866489789947865,
+				"bun": 4.7986063730035395
 			},
 			"mean_ns": {
-				"deno": 252484497.05701756,
-				"node": 214344572.7210145,
-				"bun": 205907347.37333333
+				"deno": 254245851.42017543,
+				"node": 213372071.27777776,
+				"bun": 208393838.18308082
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -891,14 +837,14 @@
 			"group": "parse/typescript",
 			"name": "oxc-parser",
 			"ops_per_second": {
-				"deno": 0.516480940412091,
-				"node": 0.5138092672800699,
-				"bun": 0.9490003144012735
+				"deno": 0.516739847516399,
+				"node": 0.5156638673864798,
+				"bun": 0.9480407066059165
 			},
 			"mean_ns": {
-				"deno": 1936179869.875,
-				"node": 1946247496.2619047,
-				"bun": 1053740430.6666666
+				"deno": 1935209767.170635,
+				"node": 1939247760.5,
+				"bun": 1054807027.8333334
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -910,31 +856,28 @@
 			"group": "parse/typescript",
 			"name": "oxc-parser-wasm",
 			"ops_per_second": {
-				"deno": 0.47167539760592525,
-				"node": 0.4890648522590726,
-				"bun": 0.6771985278861787
+				"deno": 0.4802840887094971,
+				"node": 0.4963533530767086
 			},
 			"mean_ns": {
-				"deno": 2120102097.9166667,
-				"node": 2044718599.9583333,
-				"bun": 1476671845.5833333
+				"deno": 2082101038.7559526,
+				"node": 2014693753.5555556
 			},
 			"files_iterated": {
 				"deno": 5698,
-				"node": 5698,
-				"bun": 5698
+				"node": 5698
 			}
 		},
 		{
 			"group": "parse/typescript",
 			"name": "oxc-parser-raw",
 			"ops_per_second": {
-				"deno": 2.116303021573488,
-				"node": 2.17555087510638
+				"deno": 2.112302794854193,
+				"node": 2.224849459167713
 			},
 			"mean_ns": {
-				"deno": 472522124.57575756,
-				"node": 459653695.7340067
+				"deno": 473416975.27272725,
+				"node": 449468612.7546296
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -945,14 +888,14 @@
 			"group": "parse/typescript",
 			"name": "yuku",
 			"ops_per_second": {
-				"deno": 3.9629782771496176,
-				"node": 3.8465996592677163,
-				"bun": 3.2726310815944437
+				"deno": 3.9552525921188506,
+				"node": 3.835308172938996,
+				"bun": 3.311466968290454
 			},
 			"mean_ns": {
-				"deno": 252335473.49122807,
-				"node": 259969866.52631578,
-				"bun": 305564536.627451
+				"deno": 252828353.36296296,
+				"node": 260735240.79649124,
+				"bun": 301980967.8235294
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -964,14 +907,14 @@
 			"group": "parse/typescript",
 			"name": "yuku-wasm",
 			"ops_per_second": {
-				"deno": 1.867803717083491,
-				"node": 3.1882018297908736,
-				"bun": 2.840088746515035
+				"deno": 1.8728941062134103,
+				"node": 3.2038278476120485,
+				"bun": 2.8368559723393885
 			},
 			"mean_ns": {
-				"deno": 535388162.5,
-				"node": 313656428.7291667,
-				"bun": 352101673.31111115
+				"deno": 533933016.65185183,
+				"node": 312126633.3786765,
+				"bun": 352502915.1111111
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -983,14 +926,14 @@
 			"group": "parse/typescript",
 			"name": "swc",
 			"ops_per_second": {
-				"deno": 0.42714766456772885,
-				"node": 0.41678565478774665,
-				"bun": 0.6577506401206208
+				"deno": 0.40749729242566934,
+				"node": 0.3983001682117468,
+				"bun": 0.6129857095743078
 			},
 			"mean_ns": {
-				"deno": 2341110774.9166665,
-				"node": 2399314824.0892854,
-				"bun": 1520332994
+				"deno": 2454004035.3333335,
+				"node": 2510669288.6666665,
+				"bun": 1631359401.0119047
 			},
 			"files_iterated": {
 				"deno": 5698,
@@ -1002,14 +945,14 @@
 			"group": "format/typescript",
 			"name": "prettier",
 			"ops_per_second": {
-				"deno": 0.04683671255148775,
-				"node": 0.04437364730862092,
-				"bun": 0.04694893709514094
+				"deno": 0.04993444245365693,
+				"node": 0.04594291222965855,
+				"bun": 0.04852711966759581
 			},
 			"mean_ns": {
-				"deno": 21350772620.958332,
-				"node": 22535898233.583332,
-				"bun": 21299736732.559525
+				"deno": 20026257446.011906,
+				"node": 21766143056,
+				"bun": 20607033898.773808
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1021,14 +964,14 @@
 			"group": "format/typescript",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 2.1281812255782064,
-				"node": 2.1273279663103795,
-				"bun": 2.1276037968173673
+				"deno": 2.083712968925105,
+				"node": 2.07981782096014,
+				"bun": 2.09436057098358
 			},
 			"mean_ns": {
-				"deno": 469884795.5151515,
-				"node": 470073263.6606061,
-				"bun": 470012321.60606056
+				"deno": 479912547.8956229,
+				"node": 480811343.1484849,
+				"bun": 477472701.62289554
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1040,14 +983,14 @@
 			"group": "format/typescript",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 0.945024971641668,
-				"node": 1.105352906602209,
-				"bun": 1.0902980908160183
+				"deno": 0.9336326921475159,
+				"node": 1.0891228814620864,
+				"bun": 1.0804105939373039
 			},
 			"mean_ns": {
-				"deno": 1058173095.9583334,
-				"node": 904688442.9642857,
-				"bun": 917180364.1805555
+				"deno": 1071085029.9166666,
+				"node": 918170040.3333334,
+				"bun": 925574041.5833334
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1059,14 +1002,14 @@
 			"group": "format/typescript",
 			"name": "oxfmt",
 			"ops_per_second": {
-				"deno": 0.8948127463605887,
-				"node": 0.9029904632367749,
-				"bun": 0.9143075051419305
+				"deno": 0.8978700974482817,
+				"node": 0.8913799918404354,
+				"bun": 0.9206813373971153
 			},
 			"mean_ns": {
-				"deno": 1117552252.2083333,
-				"node": 1107431407.875,
-				"bun": 1093723932.4583333
+				"deno": 1113746858.0833333,
+				"node": 1121856008.8333333,
+				"bun": 1086152134.7083333
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1078,14 +1021,14 @@
 			"group": "format/typescript",
 			"name": "biome-wasm",
 			"ops_per_second": {
-				"deno": 0.1878544917167734,
-				"node": 0.21242974162542916,
-				"bun": 0.2099753083969194
+				"deno": 0.1874822384265463,
+				"node": 0.21223442939676657,
+				"bun": 0.20908548551819509
 			},
 			"mean_ns": {
-				"deno": 5323269041.166667,
-				"node": 4707438762.333333,
-				"bun": 4762464728.041667
+				"deno": 5333838599.285714,
+				"node": 4711770860.375,
+				"bun": 4782732754.125
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1097,14 +1040,14 @@
 			"group": "format/typescript",
 			"name": "dprint-wasm",
 			"ops_per_second": {
-				"deno": 0.543486248468252,
-				"node": 0.6430625714003627,
-				"bun": 0.6655434264235817
+				"deno": 0.5421670821739746,
+				"node": 0.6468790072042032,
+				"bun": 0.6688869473069484
 			},
 			"mean_ns": {
-				"deno": 1839972957.5833333,
-				"node": 1555058628,
-				"bun": 1502531555.8650792
+				"deno": 1844449862.1904762,
+				"node": 1545884143.5,
+				"bun": 1495020950.8888886
 			},
 			"files_iterated": {
 				"deno": 5699,
@@ -1116,14 +1059,14 @@
 			"group": "parse/css",
 			"name": "svelte/compiler",
 			"ops_per_second": {
-				"deno": 51.342421479504885,
-				"node": 52.42758488570732,
-				"bun": 26.516831989410484
+				"deno": 51.255567765303105,
+				"node": 52.13324339745737,
+				"bun": 26.549318151120996
 			},
 			"mean_ns": {
-				"deno": 19477071.22460488,
-				"node": 19073928.39437503,
-				"bun": 37711895.614051886
+				"deno": 19510075.560550887,
+				"node": 19181618.7682037,
+				"bun": 37665750.74764309
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1135,14 +1078,14 @@
 			"group": "parse/css",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 134.84940010473912,
-				"node": 128.94854963666987,
-				"bun": 116.14225650008545
+				"deno": 136.35015963799387,
+				"node": 130.0732729868241,
+				"bun": 117.30068822028677
 			},
 			"mean_ns": {
-				"deno": 7415680.004681431,
-				"node": 7755031.001260863,
-				"bun": 8610130.628891855
+				"deno": 7334058.153323575,
+				"node": 7687974.454992734,
+				"bun": 8525099.171814179
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1154,14 +1097,14 @@
 			"group": "parse/css",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 75.78474367936654,
-				"node": 90.3300722527413,
-				"bun": 89.21278064223063
+				"deno": 74.82082730782733,
+				"node": 91.07350280233067,
+				"bun": 90.13116605117686
 			},
 			"mean_ns": {
-				"deno": 13195267.958295727,
-				"node": 11070510.352322368,
-				"bun": 11209156.275604645
+				"deno": 13365262.534264782,
+				"node": 10980142.07458823,
+				"bun": 11094941.337297197
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1173,14 +1116,14 @@
 			"group": "parse/css",
 			"name": "tsv+locations",
 			"ops_per_second": {
-				"deno": 103.2977915204321,
-				"node": 99.25269718175304,
-				"bun": 78.11573559737913
+				"deno": 103.55130560424469,
+				"node": 99.44917220469259,
+				"bun": 79.71251709172098
 			},
 			"mean_ns": {
-				"deno": 9680749.077798067,
-				"node": 10075292.948148148,
-				"bun": 12801518.059743537
+				"deno": 9657048.688713094,
+				"node": 10055387.871321207,
+				"bun": 12545081.20536895
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1192,14 +1135,14 @@
 			"group": "parse/css",
 			"name": "tsv-wasm+locations",
 			"ops_per_second": {
-				"deno": 64.40207143397134,
-				"node": 74.96964667252237,
-				"bun": 68.31175448091886
+				"deno": 64.70634757567177,
+				"node": 74.54402961536951,
+				"bun": 68.22965043118344
 			},
 			"mean_ns": {
-				"deno": 15527450.868179863,
-				"node": 13338731.665204937,
-				"bun": 14638769.090308232
+				"deno": 15454434.340163236,
+				"node": 13414890.570844853,
+				"bun": 14656384.63161411
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1211,10 +1154,10 @@
 			"group": "parse/css",
 			"name": "tsv-internal",
 			"ops_per_second": {
-				"deno": 258.49691034625874
+				"deno": 259.8243358814979
 			},
 			"mean_ns": {
-				"deno": 3868518.1910317293
+				"deno": 3848754.1846583816
 			},
 			"files_iterated": {
 				"deno": 192
@@ -1224,14 +1167,14 @@
 			"group": "parse/css",
 			"name": "tsv-wasm-internal",
 			"ops_per_second": {
-				"deno": 124.2970195398567,
-				"node": 152.40328298532117,
-				"bun": 164.93481792385336
+				"deno": 125.37737625805558,
+				"node": 152.9646856740222,
+				"bun": 166.01856157442745
 			},
 			"mean_ns": {
-				"deno": 8045245.201389105,
-				"node": 6561538.442031565,
-				"bun": 6063001.206098746
+				"deno": 7975920.61538893,
+				"node": 6537456.639704838,
+				"bun": 6023422.866193742
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1243,14 +1186,14 @@
 			"group": "parse/css",
 			"name": "postcss",
 			"ops_per_second": {
-				"deno": 45.262611315200886,
-				"node": 45.10796795791866,
-				"bun": 36.65207216252659
+				"deno": 45.89211530031293,
+				"node": 45.25961300970258,
+				"bun": 37.08702556673607
 			},
 			"mean_ns": {
-				"deno": 22093290.04542348,
-				"node": 22169032.33000659,
-				"bun": 27283587.01155262
+				"deno": 21790235.500283882,
+				"node": 22094753.655662585,
+				"bun": 26963607.480480064
 			},
 			"files_iterated": {
 				"deno": 192,
@@ -1262,14 +1205,14 @@
 			"group": "format/css",
 			"name": "prettier",
 			"ops_per_second": {
-				"deno": 0.9986270758870307,
-				"node": 0.9618811992378564,
-				"bun": 1.1967440505941263
+				"deno": 1.0164477660507933,
+				"node": 0.9704805908964106,
+				"bun": 1.2069402448338393
 			},
 			"mean_ns": {
-				"deno": 1001374811.625,
-				"node": 1039629426.9940476,
-				"bun": 835600560.9583334
+				"deno": 983818385.3611112,
+				"node": 1030417310.125,
+				"bun": 828541433
 			},
 			"files_iterated": {
 				"deno": 188,
@@ -1281,14 +1224,14 @@
 			"group": "format/css",
 			"name": "tsv",
 			"ops_per_second": {
-				"deno": 135.87783071018112,
-				"node": 135.31917204184285,
-				"bun": 139.85511522026167
+				"deno": 133.7824419933281,
+				"node": 133.6306978533605,
+				"bun": 137.8481600987788
 			},
 			"mean_ns": {
-				"deno": 7359552.288797848,
-				"node": 7389935.845090628,
-				"bun": 7150256.881380939
+				"deno": 7474822.443814199,
+				"node": 7483310.467310057,
+				"bun": 7254358.703688342
 			},
 			"files_iterated": {
 				"deno": 188,
@@ -1300,14 +1243,14 @@
 			"group": "format/css",
 			"name": "tsv-wasm",
 			"ops_per_second": {
-				"deno": 66.45168384890509,
-				"node": 80.88066659946215,
-				"bun": 86.09129971613558
+				"deno": 64.96470464667127,
+				"node": 79.39618328402008,
+				"bun": 84.21812843697927
 			},
 			"mean_ns": {
-				"deno": 15048527.62307357,
-				"node": 12363894.142369123,
-				"bun": 11615575.595876107
+				"deno": 15392973.85309115,
+				"node": 12595063.876342127,
+				"bun": 11873928.078896975
 			},
 			"files_iterated": {
 				"deno": 188,
@@ -1319,14 +1262,14 @@
 			"group": "format/css",
 			"name": "oxfmt",
 			"ops_per_second": {
-				"deno": 31.321976059656862,
-				"node": 30.962903247330953,
-				"bun": 31.773141274072746
+				"deno": 31.68128213860643,
+				"node": 31.54641249680421,
+				"bun": 31.984808122903253
 			},
 			"mean_ns": {
-				"deno": 31926465.881187294,
-				"node": 32296713.005625576,
-				"bun": 31473123.521973312
+				"deno": 31564379.106406555,
+				"node": 31699325.560435895,
+				"bun": 31264842.864070002
 			},
 			"files_iterated": {
 				"deno": 188,
@@ -1338,14 +1281,14 @@
 			"group": "format/css",
 			"name": "biome-wasm",
 			"ops_per_second": {
-				"deno": 6.37069613503281,
-				"node": 7.165297457562286,
-				"bun": 7.318114617187586
+				"deno": 6.378641632064479,
+				"node": 7.157371323627162,
+				"bun": 7.3267036912256644
 			},
 			"mean_ns": {
-				"deno": 156968717.20202518,
-				"node": 139561547.29411766,
-				"bun": 136647217.52941176
+				"deno": 156773190.54469988,
+				"node": 139716098.93969104,
+				"bun": 136487026.38235295
 			},
 			"files_iterated": {
 				"deno": 188,
@@ -1357,14 +1300,14 @@
 			"group": "format/css",
 			"name": "malva-wasm",
 			"ops_per_second": {
-				"deno": 12.361188559120492,
-				"node": 14.146763847007437,
-				"bun": 12.159874144734204
+				"deno": 12.392831191725655,
+				"node": 14.140820969103284,
+				"bun": 12.138257143950186
 			},
 			"mean_ns": {
-				"deno": 80898369.53924362,
-				"node": 70687544.57306764,
-				"bun": 82237693.260423
+				"deno": 80691811.62313192,
+				"node": 70717252.00290215,
+				"bun": 82384150.22361004
 			},
 			"files_iterated": {
 				"deno": 188,

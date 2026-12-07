@@ -2,8 +2,8 @@
 	"version": 27,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-12-05T19:26:04.005Z",
-	"git_commit": "f08be8a8",
+	"timestamp": "2026-12-06T23:49:24.295Z",
+	"git_commit": "98ab4dd7",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
@@ -11,83 +11,83 @@
 		"runtime_version": "26.13.0"
 	},
 	"corpus": {
-		"svelte": 4689,
-		"typescript": 53323,
-		"css": 22450
+		"svelte": 4705,
+		"typescript": 53386,
+		"css": 22454
 	},
 	"corpus_sources": [
 		{
 			"path": "../prettier-plugin-svelte/test",
-			"files": 318,
+			"files": 328,
 			"by_language": {
-				"svelte": 318,
+				"svelte": 328,
 				"typescript": 0,
 				"css": 0
 			},
 			"repo": {
 				"url": "https://github.com/sveltejs/prettier-plugin-svelte",
 				"slug": "sveltejs/prettier-plugin-svelte",
-				"commit": "7809486a9716faa2234c8a45d88b601034de52d8",
+				"commit": "183298a9e3eabed84f7801ee6d39822384008a5b",
 				"subpath": "test"
 			}
 		},
 		{
 			"path": "../prettier/tests/format/typescript",
-			"files": 591,
+			"files": 630,
 			"by_language": {
 				"svelte": 0,
-				"typescript": 591,
+				"typescript": 630,
 				"css": 0
 			},
 			"repo": {
 				"url": "https://github.com/prettier/prettier",
 				"slug": "prettier/prettier",
-				"commit": "1dcd0b05d026356cce5bf538c6d425955b29903b",
+				"commit": "8a71c996df67a1d16d0471c5c0c94f70fb55fdc6",
 				"subpath": "tests/format/typescript"
 			}
 		},
 		{
 			"path": "../prettier/tests/format/js",
-			"files": 756,
+			"files": 780,
 			"by_language": {
 				"svelte": 0,
-				"typescript": 756,
+				"typescript": 780,
 				"css": 0
 			},
 			"repo": {
 				"url": "https://github.com/prettier/prettier",
 				"slug": "prettier/prettier",
-				"commit": "1dcd0b05d026356cce5bf538c6d425955b29903b",
+				"commit": "8a71c996df67a1d16d0471c5c0c94f70fb55fdc6",
 				"subpath": "tests/format/js"
 			}
 		},
 		{
 			"path": "../prettier/tests/format/css",
-			"files": 139,
+			"files": 143,
 			"by_language": {
 				"svelte": 0,
 				"typescript": 0,
-				"css": 139
+				"css": 143
 			},
 			"repo": {
 				"url": "https://github.com/prettier/prettier",
 				"slug": "prettier/prettier",
-				"commit": "1dcd0b05d026356cce5bf538c6d425955b29903b",
+				"commit": "8a71c996df67a1d16d0471c5c0c94f70fb55fdc6",
 				"subpath": "tests/format/css"
 			}
 		},
 		{
 			"path": "../prettier/tests/format/html",
-			"files": 82,
+			"files": 88,
 			"by_language": {
-				"svelte": 82,
+				"svelte": 88,
 				"typescript": 0,
 				"css": 0
 			},
 			"repo": {
 				"url": "https://github.com/prettier/prettier",
 				"slug": "prettier/prettier",
-				"commit": "1dcd0b05d026356cce5bf538c6d425955b29903b",
+				"commit": "8a71c996df67a1d16d0471c5c0c94f70fb55fdc6",
 				"subpath": "tests/format/html"
 			}
 		},
@@ -153,61 +153,61 @@
 		}
 	],
 	"exclusion_caches": {
-		"canonical-reject": 145,
-		"prettier-jsx": 39
+		"canonical-reject": 148,
+		"prettier-jsx": 42
 	},
 	"coverage_by_source": {
 		"parse/svelte": {
 			"../prettier-plugin-svelte/test": {
 				"svelte/compiler": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				},
 				"tsv": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				},
 				"tsv-wasm": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				},
 				"tsv-wasm-internal": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				},
 				"rsvelte-parse": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				},
 				"rsvelte-parse-skip-expr-loc": {
-					"processed": 318,
-					"total": 318
+					"processed": 328,
+					"total": 328
 				}
 			},
 			"../prettier/tests/format/html": {
 				"svelte/compiler": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				},
 				"tsv": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				},
 				"tsv-wasm": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				},
 				"tsv-wasm-internal": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				},
 				"rsvelte-parse": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				},
 				"rsvelte-parse-skip-expr-loc": {
-					"processed": 82,
-					"total": 82
+					"processed": 88,
+					"total": 88
 				}
 			},
 			"../svelte/packages/svelte/tests": {
@@ -240,110 +240,111 @@
 		"parse/typescript": {
 			"../prettier/tests/format/typescript": {
 				"acorn-typescript": {
-					"processed": 515,
-					"total": 591
+					"processed": 554,
+					"total": 630,
+					"script_only": 1
 				},
 				"tsv": {
-					"processed": 583,
-					"total": 591,
+					"processed": 624,
+					"total": 630,
 					"script_only": 1
 				},
 				"tsv-wasm": {
-					"processed": 583,
-					"total": 591,
+					"processed": 624,
+					"total": 630,
 					"script_only": 1
 				},
 				"tsv-wasm-internal": {
-					"processed": 583,
-					"total": 591,
+					"processed": 624,
+					"total": 630,
 					"script_only": 1
 				},
 				"oxc-parser": {
-					"processed": 569,
-					"total": 591
+					"processed": 604,
+					"total": 630
 				},
 				"oxc-parser-wasm": {
-					"processed": 570,
-					"total": 591
+					"processed": 604,
+					"total": 630
 				},
 				"oxc-parser-raw": {
-					"processed": 569,
-					"total": 591
+					"processed": 604,
+					"total": 630
 				},
 				"tsc": {
-					"processed": 590,
-					"total": 591
+					"processed": 629,
+					"total": 630
 				},
 				"yuku": {
-					"processed": 581,
-					"total": 591,
+					"processed": 618,
+					"total": 630,
 					"script_only": 1
 				},
 				"yuku-wasm": {
-					"processed": 581,
-					"total": 591,
+					"processed": 618,
+					"total": 630,
 					"script_only": 1
 				},
 				"swc": {
-					"processed": 562,
-					"total": 591,
+					"processed": 602,
+					"total": 630,
 					"script_only": 1
 				}
 			},
 			"../prettier/tests/format/js": {
 				"acorn-typescript": {
-					"processed": 709,
-					"total": 756,
-					"script_only": 34
+					"processed": 727,
+					"total": 780,
+					"script_only": 36
 				},
 				"tsv": {
-					"processed": 740,
-					"total": 756,
-					"script_only": 11
+					"processed": 759,
+					"total": 780,
+					"script_only": 12
 				},
 				"tsv-wasm": {
-					"processed": 740,
-					"total": 756,
-					"script_only": 11
+					"processed": 759,
+					"total": 780,
+					"script_only": 12
 				},
 				"tsv-wasm-internal": {
-					"processed": 740,
-					"total": 756,
-					"script_only": 11
+					"processed": 759,
+					"total": 780,
+					"script_only": 12
 				},
 				"oxc-parser": {
-					"processed": 750,
-					"total": 756,
-					"script_only": 1
+					"processed": 775,
+					"total": 780,
+					"script_only": 2
 				},
 				"oxc-parser-wasm": {
-					"processed": 750,
-					"total": 756,
-					"script_only": 1
+					"processed": 775,
+					"total": 780,
+					"script_only": 2
 				},
 				"oxc-parser-raw": {
-					"processed": 750,
-					"total": 756,
-					"script_only": 1
+					"processed": 775,
+					"total": 780,
+					"script_only": 2
 				},
 				"tsc": {
-					"processed": 743,
-					"total": 756
+					"processed": 763,
+					"total": 780
 				},
 				"yuku": {
-					"processed": 752,
-					"total": 756,
-					"script_only": 1
+					"processed": 773,
+					"total": 780,
+					"script_only": 3
 				},
 				"yuku-wasm": {
-					"processed": 752,
-					"total": 756,
-					"script_only": 1
+					"processed": 773,
+					"total": 780,
+					"script_only": 3
 				},
 				"swc": {
-					"processed": 736,
-					"total": 756,
-					"script_only": 14
+					"processed": 756,
+					"total": 780,
+					"script_only": 16
 				}
 			},
 			"../svelte/packages/svelte/tests": {
@@ -460,7 +461,7 @@
 					"total": 8097
 				},
 				"oxc-parser-wasm": {
-					"processed": 7984,
+					"processed": 7983,
 					"total": 8097
 				},
 				"oxc-parser-raw": {
@@ -488,24 +489,24 @@
 		"parse/css": {
 			"../prettier/tests/format/css": {
 				"svelte/compiler": {
-					"processed": 118,
-					"total": 139
+					"processed": 122,
+					"total": 143
 				},
 				"tsv": {
-					"processed": 122,
-					"total": 139
+					"processed": 126,
+					"total": 143
 				},
 				"tsv-wasm": {
-					"processed": 122,
-					"total": 139
+					"processed": 126,
+					"total": 143
 				},
 				"tsv-wasm-internal": {
-					"processed": 122,
-					"total": 139
+					"processed": 126,
+					"total": 143
 				},
 				"postcss": {
-					"processed": 139,
-					"total": 139
+					"processed": 143,
+					"total": 143
 				}
 			},
 			"../svelte/packages/svelte/tests": {
@@ -578,7 +579,7 @@
 					"total": 4535
 				},
 				"oxc-parser-wasm": {
-					"rejected": 2691,
+					"rejected": 2698,
 					"total": 4535
 				},
 				"oxc-parser-raw": {
@@ -624,7 +625,7 @@
 					"total": 519
 				},
 				"oxc-parser-wasm": {
-					"rejected": 504,
+					"rejected": 506,
 					"total": 519
 				},
 				"oxc-parser-raw": {
@@ -651,26 +652,26 @@
 		}
 	},
 	"versions": {
-		"tsv": "0.9.0",
+		"tsv": "0.10.0",
 		"svelte": "5.57.3",
 		"acorn": "8.19.0",
 		"acorn_ts": "1.0.13",
-		"prettier": "3.9.10",
-		"prettier_svelte": "4.1.1",
+		"prettier": "3.10.2",
+		"prettier_svelte": "4.2.0",
 		"oxc_parser": "0.161.0",
-		"oxc_parser_wasm": "0.142.0",
+		"oxc_parser_wasm": "0.161.0",
 		"oxfmt": "0.81.0",
 		"yuku": "0.30.0",
 		"yuku_wasm": "0.30.0",
 		"biome": "2.6.10",
-		"dprint": "0.103.4",
+		"dprint": "0.104.0",
 		"malva": "0.16.1",
 		"markup": "0.28.0",
 		"postcss": "8.5.34",
 		"rsvelte_fmt": "0.7.27",
 		"rsvelte_parse": "0.3.19",
 		"rsvelte_parse_svelte_target": "5.57.3",
-		"swc": "1.16.22",
+		"swc": "1.16.30",
 		"tsc": "6.0.3"
 	},
 	"native_build": {
@@ -678,17 +679,17 @@
 		"loaded": {
 			"binding": "napi",
 			"path": ".pgo/bench/libtsv_napi.so",
-			"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f"
+			"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "5276688f5105d6db063ed747b782936559ee2f339acc21272c53170376eff0c0",
-				"profile_sha256": "d6d94438156e534fb7798324ba61309772d3cbe6dd5c010cdef7152082a9a88f",
+				"sha256": "115415e8dc07febdd2af0bf95e71ee9ccabb9c5e7420b49a9622e134e6f0dbdd",
+				"profile_sha256": "8676b1ab5754edcfcfa7ca35e0cabe9ffe0946aad92601483efb70c032163457",
 				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "2bbd36be091978e36fc642769df0c38b80e2c25e2571a580587608eb5ca7d55f",
-				"profile_sha256": "1840f6d30835470f2276fdb30802a533274f986568871c61eb468814a665325a",
+				"sha256": "fa98095d3088eacace662ff259889b528fee7ee21a39884c471ccdef6c4021f9",
+				"profile_sha256": "36692e562eb35787400bded4ae22ae02741a76cd9d04ef09f5515fd328efa52e",
 				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
@@ -716,62 +717,62 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": null,
-		"staged": "2026-12-05T19:24:36.363Z"
+		"staged": "2026-12-06T23:49:11.720Z"
 	},
 	"binary_sizes": [
 		{
 			"label": "tsv (ffi)",
-			"bytes": 5415632,
+			"bytes": 5415152,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2662874
+			"gzip_bytes": 2663465
 		},
 		{
 			"label": "tsv format (ffi)",
-			"bytes": 3980408,
+			"bytes": 3995496,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 1907090
+			"gzip_bytes": 1912588
 		},
 		{
 			"label": "tsv parse (ffi)",
-			"bytes": 2059304,
+			"bytes": 2060696,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 932464
+			"gzip_bytes": 933054
 		},
 		{
 			"label": "tsv (napi)",
-			"bytes": 5496344,
+			"bytes": 5509544,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2724500,
-			"js_bytes": 192755,
-			"js_gzip_bytes": 27083
+			"gzip_bytes": 2730964,
+			"js_bytes": 192938,
+			"js_gzip_bytes": 27100
 		},
 		{
 			"label": "tsv-format-wasm",
-			"bytes": 2983509,
+			"bytes": 2993539,
 			"kind": "wasm",
-			"gzip_bytes": 1166141,
+			"gzip_bytes": 1169561,
 			"js_bytes": 14615,
 			"js_gzip_bytes": 4561
 		},
 		{
 			"label": "tsv-parse-wasm",
-			"bytes": 1131704,
+			"bytes": 1131355,
 			"kind": "wasm",
-			"gzip_bytes": 446255,
-			"js_bytes": 194657,
-			"js_gzip_bytes": 27679
+			"gzip_bytes": 446280,
+			"js_bytes": 194839,
+			"js_gzip_bytes": 27698
 		},
 		{
 			"label": "tsv-wasm",
-			"bytes": 3293412,
+			"bytes": 3301518,
 			"kind": "wasm",
-			"gzip_bytes": 1268285,
-			"js_bytes": 203803,
-			"js_gzip_bytes": 29194
+			"gzip_bytes": 1271683,
+			"js_bytes": 203985,
+			"js_gzip_bytes": 29209
 		},
 		{
 			"label": "svelte + acorn-typescript parsers (js bundle)",
@@ -781,15 +782,15 @@
 		},
 		{
 			"label": "prettier + svelte plugin (js bundle)",
-			"bytes": 2215562,
+			"bytes": 2240119,
 			"kind": "js",
-			"gzip_bytes": 567363
+			"gzip_bytes": 571539
 		},
 		{
 			"label": "prettier + parsers (js bundle)",
-			"bytes": 2216002,
+			"bytes": 2240559,
 			"kind": "js",
-			"gzip_bytes": 567463
+			"gzip_bytes": 571762
 		},
 		{
 			"label": "biome (wasm)",
@@ -801,9 +802,9 @@
 		},
 		{
 			"label": "dprint (wasm)",
-			"bytes": 3651157,
+			"bytes": 3648400,
 			"kind": "wasm",
-			"gzip_bytes": 1094879,
+			"gzip_bytes": 1093721,
 			"js_bytes": 13655,
 			"js_gzip_bytes": 5257
 		},
@@ -825,11 +826,11 @@
 		},
 		{
 			"label": "oxc-parser (wasm)",
-			"bytes": 1486624,
+			"bytes": 1853901,
 			"kind": "wasm",
-			"gzip_bytes": 481382,
-			"js_bytes": 239475,
-			"js_gzip_bytes": 57011
+			"gzip_bytes": 614485,
+			"js_bytes": 301201,
+			"js_gzip_bytes": 72651
 		},
 		{
 			"label": "yuku (napi)",
@@ -875,11 +876,11 @@
 		},
 		{
 			"label": "swc (napi)",
-			"bytes": 10761664,
+			"bytes": 9725544,
 			"kind": "native",
-			"gzip_bytes": 10362237,
-			"js_bytes": 18529,
-			"js_gzip_bytes": 4861
+			"gzip_bytes": 9318670,
+			"js_bytes": 16858,
+			"js_gzip_bytes": 4635
 		}
 	],
 	"binary_sizes_absent": [],
@@ -909,8 +910,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "drop_in",
@@ -941,8 +942,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -973,8 +974,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1005,8 +1006,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "none",
@@ -1037,8 +1038,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "drop_in",
@@ -1069,8 +1070,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 4689,
-			"files_total": 4689,
+			"files_processed": 4705,
+			"files_total": 4705,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "own_shape",
@@ -1101,8 +1102,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52614,
-			"files_total": 53323,
+			"files_processed": 52671,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "drop_in",
@@ -1133,8 +1134,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53219,
-			"files_total": 53323,
+			"files_processed": 53279,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1165,8 +1166,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53219,
-			"files_total": 53323,
+			"files_processed": 53279,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1197,8 +1198,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53219,
-			"files_total": 53323,
+			"files_processed": 53279,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "none",
@@ -1229,8 +1230,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53167,
-			"files_total": 53323,
+			"files_processed": 53227,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1261,8 +1262,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53169,
-			"files_total": 53323,
+			"files_processed": 53227,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1293,8 +1294,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53166,
-			"files_total": 53323,
+			"files_processed": 53226,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1325,8 +1326,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53247,
-			"files_total": 53323,
+			"files_processed": 53306,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "own_shape",
@@ -1357,8 +1358,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53179,
-			"files_total": 53323,
+			"files_processed": 53237,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1389,8 +1390,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53179,
-			"files_total": 53323,
+			"files_processed": 53237,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1421,8 +1422,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52797,
-			"files_total": 53323,
+			"files_processed": 52857,
+			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "own_shape",
@@ -1453,8 +1454,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22243,
-			"files_total": 22450,
+			"files_processed": 22247,
+			"files_total": 22454,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1485,8 +1486,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22295,
-			"files_total": 22450,
+			"files_processed": 22299,
+			"files_total": 22454,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1517,8 +1518,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22295,
-			"files_total": 22450,
+			"files_processed": 22299,
+			"files_total": 22454,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "span_only",
@@ -1549,8 +1550,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22295,
-			"files_total": 22450,
+			"files_processed": 22299,
+			"files_total": 22454,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "none",
@@ -1581,8 +1582,8 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 22362,
-			"files_total": 22450,
+			"files_processed": 22366,
+			"files_total": 22454,
 			"files_iterated": null,
 			"files_iterated_digest": null,
 			"payload": "own_shape",
@@ -1592,15 +1593,6 @@
 	"suppressed_noise": {},
 	"output_digest_ungraded": {},
 	"variant_parity": [
-		{
-			"group": "parse/typescript",
-			"impl": "oxc-parser",
-			"sibling": "oxc-parser-wasm",
-			"impl_only": 0,
-			"sibling_only": 2,
-			"output_mismatch": 0,
-			"output_mismatch_examples": []
-		},
 		{
 			"group": "parse/typescript",
 			"impl": "oxc-parser-raw",
