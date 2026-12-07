@@ -762,15 +762,28 @@ fn type_args_close_is_joined_or_gt_followed(bytes: &[u8], close_end: usize, afte
 /// (tagged template), and other non-expression tokens (`;`, `,`, `)`, `.`, an operator…)
 /// continue the instantiation — and across a line break an expression-starting token
 /// leaves the `<…>` an instantiation too, whether it then begins a new statement via ASI
-/// (`x<y>⏎c`) or continues as an operand (`x<y>⏎++c`). This is acorn-typescript's rule; the
-/// followers tsc refuses beyond it — a `<` on any line, a `+` / `-` past a line break — are
-/// asked of the list once it is read ([`type_args_follower_refused_by_tsc_alone`]). The
-/// whole follower split, tsc's beside acorn's, is in `docs/conformance_prettier_ts.md`
-/// §Relational chain type-argument parens.
+/// (`x<y>⏎c`) or continues as an operand (`x<y>⏎++c`). This is acorn-typescript's rule but
+/// for one pair of words, which tsc keeps the list ahead of and acorn does not: a same-line
+/// `as` or `satisfies` ([`is_assertion_keyword_at`]). The followers tsc refuses beyond it —
+/// a `<` on any line, a `+` / `-` past a line break — are asked of the list once it is
+/// read ([`type_args_follower_refused_by_tsc_alone`]). The whole follower split, tsc's
+/// beside acorn's, is in `docs/conformance_prettier_ts.md` §Relational chain type-argument
+/// parens.
 fn expression_follows_type_args_close(bytes: &[u8], close_end: usize, after: usize) -> bool {
     after < bytes.len()
         && starts_expression_after_type_args(bytes, after)
+        && !is_assertion_keyword_at(bytes, after)
         && !has_line_terminator_between(bytes, close_end, after)
+}
+
+/// Whether `as` or `satisfies` stands at `pos`: a binary operator to tsc, whose
+/// `canFollowTypeArgumentsInExpression` keeps the list ahead of one (`f<T> as T` asserts
+/// over the instantiation), where acorn-typescript lexes either as a plain name that
+/// starts an expression and reads the close as a comparison. tsv follows tsc, so a
+/// spelling both parse (`f<T> as [T]`, `f<T> as -1`) is tsc's assertion, and `f<T> as;`
+/// is rejected as tsc rejects it.
+fn is_assertion_keyword_at(bytes: &[u8], pos: usize) -> bool {
+    is_word_at(bytes, pos, b"as") || is_word_at(bytes, pos, b"satisfies")
 }
 
 /// Whether the token at `after`, the first past a type-argument list whose closing `>`
@@ -817,18 +830,13 @@ pub(super) fn type_args_follower_refused_by_tsc_alone(
 /// at all and the parser rejects (`f<(a: T) => U> + 1`, `f<() => U> >> c`), as tsc and
 /// acorn-typescript both do.
 ///
-/// `as` and `satisfies` are the one place the two oracles part on such a head, and the one
-/// word this differs from the scan on. To tsc they are binary operators, which continue an
-/// instantiation (`f<(a: T) => U> as C`); acorn-typescript lexes them as plain names, which
-/// start an expression. The scan follows acorn because a plain head has the chain acorn
-/// reads (`a < b > as`); a function-type head has none, so the compiler's reading is the
-/// only one there is.
+/// A same-line `as` / `satisfies` continues the instantiation here as on every head
+/// (`f<(a: T) => U> as C`), tsc's reading ([`is_assertion_keyword_at`]).
 pub(super) fn type_args_follower_refuses(bytes: &[u8], close_end: usize, after: usize) -> bool {
     if type_args_close_is_joined_or_gt_followed(bytes, close_end, after) {
         return true;
     }
-    !(is_word_at(bytes, after, b"as") || is_word_at(bytes, after, b"satisfies"))
-        && expression_follows_type_args_close(bytes, close_end, after)
+    expression_follows_type_args_close(bytes, close_end, after)
 }
 
 /// Where a generic function type's RETURN begins — the byte past its `=>` — if `pos` (the
@@ -1411,9 +1419,10 @@ pub(super) fn starts_expression_after_type_args(bytes: &[u8], pos: usize) -> boo
         // operators `in` / `instanceof` (`f<T> in x` is `(f<T>) in x`) and the statement and
         // clause keywords — acorn's keyword tokens without `startsExpr`, where tsc's
         // `isStartOfExpression` agrees — so a Svelte head's `catch` keeps the list
-        // (`{#await f<T> catch e}`). Every other word (`as` / `satisfies` included — acorn
-        // lexes those as plain names) starts an expression and disqualifies the
-        // type-argument reading.
+        // (`{#await f<T> catch e}`). Every other word starts an expression, `as` /
+        // `satisfies` included (acorn lexes those as plain names, and a type assertion's
+        // operand may be one); the follower check after a close lets those two through
+        // as binary operators (`is_assertion_keyword_at`).
         let len = skip_identifier(bytes, pos) - pos;
         return keyword_at(bytes, pos, len).is_none_or(KeywordKind::starts_expression);
     }

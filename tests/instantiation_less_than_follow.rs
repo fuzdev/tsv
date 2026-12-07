@@ -456,7 +456,6 @@ fn a_svelte_head_both_readings_refuse_reports_acorns_error() {
             "`const` declarations require an initializer",
             "const a",
         ),
-        ("{#each f<T, U><V> as item}{/each}", "Expected '}'", "item}"),
         ("{#each f<T, U><V>(x) junk}{/each}", "Expected '}'", "junk}"),
         (
             "{#await f<T, U><V>(x) junk}{/await}",

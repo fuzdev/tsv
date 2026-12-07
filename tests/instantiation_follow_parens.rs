@@ -106,29 +106,19 @@ fn a_follower_that_re_lexes_is_not_repaired() {
 }
 
 #[test]
-fn an_assertion_keeps_the_pair_its_bare_spelling_would_misread() {
-    // Each pair is a fixed point, and each bare twin is a DIFFERENT program to tsv (and to
-    // acorn-typescript): the word after the close continues a comparison, and the type
-    // reads as an expression — an index, a subtraction, a tagged template.
-    for (kept, bare, misread) in [
-        (
-            "x = (f<T>) as [T];\n",
-            "x = f<T> as [T];\n",
-            "x = (f < T) > as[T];\n",
-        ),
-        (
-            "x = (f<T>) as -1;\n",
-            "x = f<T> as -1;\n",
-            "x = (f < T) > as - 1;\n",
-        ),
-        (
-            "x = (f<T>) as `t`;\n",
-            "x = f<T> as `t`;\n",
-            "x = (f < T) > as`t`;\n",
-        ),
+fn an_assertion_keeps_the_pair_its_bare_spelling_reads_differently_to_acorn() {
+    // Each pair is a fixed point. Each bare twin is a DIFFERENT program to
+    // acorn-typescript — the word after the close continues a comparison, and the type
+    // reads as an expression: an index, a subtraction, a tagged template — while tsc and
+    // tsv read it as the same assertion, which tsv prints with the pair every parser reads
+    // alike (`tests/instantiation_assertion_follow.rs`).
+    for (kept, bare) in [
+        ("x = (f<T>) as [T];\n", "x = f<T> as [T];\n"),
+        ("x = (f<T>) as -1;\n", "x = f<T> as -1;\n"),
+        ("x = (f<T>) as `t`;\n", "x = f<T> as `t`;\n"),
     ] {
         assert_eq!(format(kept), kept, "the pair ahead of `as` must stay");
-        assert_eq!(format(bare), misread, "the bare spelling is a comparison");
+        assert_eq!(format(bare), kept, "the bare spelling is tsc's assertion");
     }
 }
 
