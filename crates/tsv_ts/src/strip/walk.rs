@@ -1778,7 +1778,12 @@ impl<'s, 'b> Walk<'s, 'b> {
         let mut gap_start = body.span.start + 1;
         for member in self.view.class_members(body.body) {
             let span = member.span();
-            if let Some(at) = self.src.rfind_char(gap_start, span.start, b';') {
+            // a gap is mostly whitespace and a doc comment with no `;` byte at all: the
+            // vectorized search answers it ahead of the per-byte comment-skipping scan
+            let gap = &self.src.bytes[gap_start as usize..span.start as usize];
+            if gap.contains(&b';')
+                && let Some(at) = self.src.rfind_char(gap_start, span.start, b';')
+            {
                 self.mark(at + 1);
             }
             gap_start = span.end;
@@ -1996,9 +2001,13 @@ impl<'s, 'b> Walk<'s, 'b> {
     /// `names` — ts-blank-space's `isBinaryOperatorName` (`in`, `instanceof`) and
     /// `isContextualModifierName` (`get`, `set`, `static`).
     fn is_named(&self, key: &Expression, computed: bool, names: &[&str]) -> bool {
+        // an unescaped name is its source bytes, `name_len` of them: a length no name in
+        // `names` has answers before the name is resolved (most keys)
         !computed
             && matches!(&key.kind, ExpressionKind::Identifier(id)
-                if names.contains(&id.name(self.src.text, self.view)))
+                if (id.escaped_name.is_some()
+                    || names.iter().any(|name| name.len() == usize::from(id.name_len)))
+                    && names.contains(&id.name(self.src.text, self.view)))
     }
 
     /// Blank a kept member's TypeScript modifiers keyword by keyword (`static` and
