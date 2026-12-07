@@ -662,8 +662,7 @@ impl<'a> Parser<'a> {
 
         // Optional leading `readonly` modifier (bare; `+readonly` / `-readonly`
         // are handled by the caller's `+`/`-` check).
-        if matches!(self.current.kind, TokenKind::Identifier) && self.current_value() == "readonly"
-        {
+        if matches!(self.current.kind, TokenKind::Identifier) && self.current_is("readonly") {
             pos = skip_whitespace_and_comments(bytes, skip_identifier(bytes, pos));
         }
 
@@ -1879,9 +1878,7 @@ impl<'a> Parser<'a> {
                 TokenKind::Keyword(KeywordKind::Const) => TSTypeParameterModifier::Const,
                 TokenKind::Keyword(KeywordKind::In) => TSTypeParameterModifier::In,
                 // `out` is contextual, so it lexes as an identifier.
-                TokenKind::Identifier if self.current_value() == "out" => {
-                    TSTypeParameterModifier::Out
-                }
+                TokenKind::Identifier if self.current_is("out") => TSTypeParameterModifier::Out,
                 _ => break,
             };
             // A modifier keyword is only a MODIFIER when a name can still follow it on

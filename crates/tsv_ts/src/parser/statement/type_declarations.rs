@@ -316,7 +316,7 @@ impl<'a> Parser<'a> {
                 self.parse_declare_function(start, true)
             }
             TokenKind::Keyword(KeywordKind::Class) => self.parse_declare_class(start, false),
-            TokenKind::Identifier if self.current_value() == "abstract" => {
+            TokenKind::Identifier if self.current_is("abstract") => {
                 // declare abstract class
                 self.advance()?;
                 if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Class)) {
@@ -363,7 +363,7 @@ impl<'a> Parser<'a> {
                 self.parse_declare_variable(start)
             }
             TokenKind::Identifier
-                if self.current_value() == "namespace" || self.current_value() == "module" =>
+                if self.current_is("namespace") || self.current_is("module") =>
             {
                 // declare namespace/module — the name must be on the SAME line; see
                 // `require_same_line_declaration_name`, which the `interface`/`type` arm
@@ -371,18 +371,18 @@ impl<'a> Parser<'a> {
                 self.require_same_line_declaration_name(self.current_value())?;
                 self.parse_module_declaration_with_start(true, start)
             }
-            TokenKind::Identifier if self.current_value() == "interface" => {
+            TokenKind::Identifier if self.current_is("interface") => {
                 // declare interface — the same rule the `namespace`/`module` arm above
                 // asks, for another of the four contextual heads.
                 self.require_same_line_declaration_name("interface")?;
                 self.parse_interface_declaration_with_start(start)
             }
-            TokenKind::Identifier if self.current_value() == "type" => {
+            TokenKind::Identifier if self.current_is("type") => {
                 // declare type — see the `interface` arm above.
                 self.require_same_line_declaration_name("type alias")?;
                 self.parse_type_alias_declaration_with_start(start)
             }
-            TokenKind::Identifier if self.current_value() == "global" => {
+            TokenKind::Identifier if self.current_is("global") => {
                 // declare global { }
                 self.parse_global_declaration(start, true)
             }
@@ -790,9 +790,9 @@ impl<'a> Parser<'a> {
         // Capture which keyword was used: 'namespace' or 'module'
         debug_assert!(
             matches!(self.current_kind(), TokenKind::Identifier)
-                && (self.current_value() == "namespace" || self.current_value() == "module")
+                && (self.current_is("namespace") || self.current_is("module"))
         );
-        let kind = if self.current_value() == "module" {
+        let kind = if self.current_is("module") {
             TSModuleDeclarationKind::Module
         } else {
             TSModuleDeclarationKind::Namespace

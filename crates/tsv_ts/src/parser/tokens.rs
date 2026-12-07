@@ -326,7 +326,7 @@ impl<'a> Parser<'a> {
     /// returned, as [`Parser::eat`] returns one.
     #[inline]
     pub(super) fn eat_contextual_keyword(&mut self, keyword: &str) -> Result<bool, Error> {
-        if matches!(self.current_kind(), TokenKind::Identifier) && self.current_value() == keyword {
+        if matches!(self.current_kind(), TokenKind::Identifier) && self.current_is(keyword) {
             self.advance()?;
             Ok(true)
         } else {
@@ -373,7 +373,7 @@ impl<'a> Parser<'a> {
     /// `asserts /*⏎*/ a` declines on the same rule.
     pub(super) fn eat_type_predicate_asserts(&mut self) -> Result<bool, Error> {
         if matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "asserts"
+            && self.current_is("asserts")
             && self.peek_is_identifier_or_keyword()
             && !self.peek_preceded_by_line_terminator()
         {

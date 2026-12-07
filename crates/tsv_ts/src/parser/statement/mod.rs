@@ -378,28 +378,28 @@ impl<'a> Parser<'a> {
                 // break demotes `type` to a plain identifier and ASI splits the
                 // statement in two. The name may itself be a contextual type keyword
                 // (`type any = …`). peek_kind() skips comments: `type /* c */ A = T`.
-                if self.current_value() == "type" && self.peek_is_same_line_name_word() {
+                if self.current_is("type") && self.peek_is_same_line_name_word() {
                     return self.parse_type_alias_declaration();
                 }
                 // Contextual keyword `interface` starts a declaration only when the
                 // name is on the SAME line (tsc `nextTokenIsIdentifierOnSameLine`); a
                 // line break demotes it to an identifier. The name may itself be a
                 // contextual type keyword (`interface string {}`). peek_kind() skips comments.
-                if self.current_value() == "interface" && self.peek_is_same_line_name_word() {
+                if self.current_is("interface") && self.peek_is_same_line_name_word() {
                     return self.parse_interface_declaration();
                 }
                 // Contextual keyword `declare` is an ambient-declaration modifier only
                 // when a declaration starter follows on the SAME line (tsc
                 // `isDeclaration`: `nextToken(); if (hasPrecedingLineBreak()) return
                 // false`). Otherwise `declare` is a plain identifier.
-                if self.current_value() == "declare" && self.peek_starts_ambient_declaration() {
+                if self.current_is("declare") && self.peek_starts_ambient_declaration() {
                     return self.parse_declare_statement();
                 }
                 // Check for contextual keyword 'abstract' followed by class
                 // peek_kind() skips comments: `abstract /* c */ class A {}`.
                 // `abstract [no LineTerminator here] class` — a break makes `abstract`
                 // an identifier statement and the class a plain declaration (tsc + acorn)
-                if self.current_value() == "abstract"
+                if self.current_is("abstract")
                     && self.peek_kind() == TokenKind::Keyword(KeywordKind::Class)
                     && !self.peek_preceded_by_line_terminator()
                 {
@@ -412,9 +412,9 @@ impl<'a> Parser<'a> {
                 // type keyword (`namespace number {}`). Only `module` also takes a
                 // string-literal name (`module 'x' {}`); acorn rejects
                 // `namespace 'x'`. peek_kind() skips comments.
-                if (matches!(self.current_value(), "namespace" | "module")
+                if ((self.current_is("namespace") || self.current_is("module"))
                     && self.peek_is_same_line_name_word())
-                    || (self.current_value() == "module"
+                    || (self.current_is("module")
                         && self.peek_kind() == TokenKind::String
                         && !self.peek_preceded_by_line_terminator())
                 {
@@ -427,7 +427,7 @@ impl<'a> Parser<'a> {
                 // the `{` disambiguates it from `global` as an identifier
                 // (`global.x`, `global = …`). declare is false (acorn omits it).
                 // peek_kind() skips comments.
-                if self.current_value() == "global" && self.peek_kind() == TokenKind::BraceOpen {
+                if self.current_is("global") && self.peek_kind() == TokenKind::BraceOpen {
                     let start = self.current_pos().0;
                     return self.parse_global_declaration(start, false);
                 }

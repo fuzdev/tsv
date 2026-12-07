@@ -183,7 +183,7 @@ impl<'a> Parser<'a> {
     /// (`declare module 'x' {}`).
     pub(super) fn peek_is_same_line_declaration_name(&mut self) -> bool {
         self.peek_is_same_line_name_word()
-            || (self.current_value() == "module"
+            || (self.current_is("module")
                 && self.peek_kind() == TokenKind::String
                 && !self.peek_preceded_by_line_terminator())
     }
@@ -398,7 +398,7 @@ impl<'a> Parser<'a> {
     /// a C-style init's declaration of `of` escapes.
     pub(super) fn at_using_declaration(&mut self) -> bool {
         *self.current_kind() == TokenKind::Identifier
-            && self.current_value() == "using"
+            && self.current_is("using")
             && self.peek_is_same_line_binding_word()
     }
 

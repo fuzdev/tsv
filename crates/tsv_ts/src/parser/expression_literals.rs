@@ -122,8 +122,8 @@ impl<'a> Parser<'a> {
                 && !is_generator
                 && *self.current_kind() == TokenKind::Identifier
             {
-                let is_get = self.current_value() == "get";
-                let is_set = self.current_value() == "set";
+                let is_get = self.current_is("get");
+                let is_set = self.current_is("set");
                 if (is_get || is_set) && self.peek_is_property_name() {
                     let kind = if is_get {
                         PropertyKind::Get

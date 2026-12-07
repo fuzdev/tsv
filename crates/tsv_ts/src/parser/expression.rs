@@ -3473,7 +3473,7 @@ impl<'a> Parser<'a> {
         // Check for new.target meta property
         if *self.current_kind() == TokenKind::Dot {
             self.advance()?; // consume '.'
-            if *self.current_kind() == TokenKind::Identifier && self.current_value() == "target" {
+            if *self.current_kind() == TokenKind::Identifier && self.current_is("target") {
                 let (prop_start, prop_end) = self.current_pos();
                 self.advance()?; // consume 'target'
                 // Both tokens are already consumed; their spans cover exactly
@@ -3684,7 +3684,7 @@ impl<'a> Parser<'a> {
         let mut phase = ImportPhase::None;
         if *self.current_kind() == TokenKind::Dot {
             self.advance()?; // consume '.'
-            if *self.current_kind() == TokenKind::Identifier && self.current_value() == "meta" {
+            if *self.current_kind() == TokenKind::Identifier && self.current_is("meta") {
                 // `import.meta` is a Module-goal-only construct (early error:
                 // "Syntax Error if the syntactic goal symbol is not Module").
                 if self.goal != crate::Goal::Module {

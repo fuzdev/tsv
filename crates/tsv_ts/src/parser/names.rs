@@ -97,6 +97,18 @@ impl<'a> Parser<'a> {
         &self.source[self.current.start as usize..self.current.end as usize]
     }
 
+    /// Whether the current token's verbatim source text is `text` — `current_value() == text`
+    /// without slicing the `str`: the length settles most asks (a contextual-keyword test
+    /// against an ordinary name), and the bytes the rest, with none of a `str` range's
+    /// char-boundary checks (bytes equal to a `&str`'s are that `&str`). Like
+    /// `current_value`, it reads the raw source, so an escaped name never matches its word.
+    #[inline]
+    pub(super) fn current_is(&self, text: &str) -> bool {
+        let (start, end) = (self.current.start as usize, self.current.end as usize);
+        end.wrapping_sub(start) == text.len()
+            && self.source.as_bytes().get(start..end) == Some(text.as_bytes())
+    }
+
     /// Get the decoded string value for the current token (for strings with escapes)
     ///
     /// Used for:

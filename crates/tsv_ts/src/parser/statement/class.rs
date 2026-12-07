@@ -252,7 +252,7 @@ impl<'a> Parser<'a> {
         let head_start = self.current_pos().0;
         let is_declare = name_required
             && matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "declare"
+            && self.current_is("declare")
             && !self.peek_preceded_by_line_terminator()
             && (self.peek_kind() == TokenKind::Keyword(KeywordKind::Class)
                 || (matches!(self.peek_kind(), TokenKind::Identifier)
@@ -265,7 +265,7 @@ impl<'a> Parser<'a> {
         // reason: `@dec abstract⏎class B {}` is TS1146 to tsc, and acorn's accept is
         // the same overlapping-node shape.
         let is_abstract = matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "abstract"
+            && self.current_is("abstract")
             && !self.peek_preceded_by_line_terminator()
             && self.peek_kind() == TokenKind::Keyword(KeywordKind::Class);
         if is_abstract {
@@ -348,7 +348,7 @@ impl<'a> Parser<'a> {
     /// applies (`export default @dec abstract⏎class C {}` is TS1146 to tsc).
     pub(super) fn at_abstract_class_modifier(&mut self) -> bool {
         matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "abstract"
+            && self.current_is("abstract")
             && !self.peek_preceded_by_line_terminator()
             && self.peek_kind() == TokenKind::Keyword(KeywordKind::Class)
     }
@@ -526,7 +526,7 @@ impl<'a> Parser<'a> {
     /// decides whether a missing name is an error (declaration) or fine (expression /
     /// `export default`). Shared by both class paths.
     fn take_class_name(&mut self) -> Result<Option<Identifier>, Error> {
-        if self.current_value() == "implements" && self.peek_is_identifier_or_keyword() {
+        if self.current_is("implements") && self.peek_is_identifier_or_keyword() {
             return Ok(None);
         }
         self.take_binding_identifier()
@@ -811,7 +811,7 @@ impl<'a> Parser<'a> {
     #[inline]
     fn eat_modifier_keyword(&mut self, kw: &str) -> bool {
         if matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == kw
+            && self.current_is(kw)
             && (self.peek_is_class_member_name() || self.peek_is(&TokenKind::Star))
             && !self.peek_preceded_by_line_terminator()
         {
@@ -873,7 +873,7 @@ impl<'a> Parser<'a> {
                 accessibility = Some(this);
             } else if !is_static
                 && matches!(self.current_kind(), TokenKind::Identifier)
-                && self.current_value() == "static"
+                && self.current_is("static")
                 && (self.peek_is_class_member_name()
                     || self.peek_is(&TokenKind::BraceOpen)
                     || self.peek_is(&TokenKind::Star))
@@ -900,7 +900,7 @@ impl<'a> Parser<'a> {
             } else if self.eat_modifier_keyword("readonly") {
                 readonly = true;
             } else if matches!(self.current_kind(), TokenKind::Identifier)
-                && self.current_value() == "accessor"
+                && self.current_is("accessor")
                 && self.peek_is_class_member_name()
                 && !self.peek_preceded_by_line_terminator()
             {

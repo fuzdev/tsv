@@ -301,7 +301,7 @@ impl<'a> Parser<'a> {
     fn for_in_of_separator(&self) -> Option<ForInOf> {
         if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::In)) {
             Some(ForInOf::In)
-        } else if self.current_value() == "of" {
+        } else if self.current_is("of") {
             Some(ForInOf::Of)
         } else {
             None

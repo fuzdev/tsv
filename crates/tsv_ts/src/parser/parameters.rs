@@ -277,7 +277,7 @@ impl<'a> Parser<'a> {
     /// lookahead (`canFollowModifier`), and only acorn rejects.
     fn eat_param_modifier_keyword(&mut self, kw: &str) -> Result<bool, Error> {
         if matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == kw
+            && self.current_is(kw)
             && self.peek_starts_parameter_binding()
             && !self.peek_preceded_by_line_terminator()
         {

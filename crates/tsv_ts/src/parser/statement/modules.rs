@@ -129,7 +129,7 @@ impl<'a> Parser<'a> {
                 // require('m')` is a *value* re-export of a binding named `type` —
                 // the same name-vs-modifier disambiguation the plain import path uses.
                 let import_kind = if matches!(self.current_kind(), TokenKind::Identifier)
-                    && self.current_value() == "type"
+                    && self.current_is("type")
                     && self.peek_kind().is_binding_name_word()
                 {
                     self.advance()?; // consume `type`
@@ -162,7 +162,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::As) => {
                 self.advance()?; // consume 'as'
                 if !matches!(self.current_kind(), TokenKind::Identifier)
-                    || self.current_value() != "namespace"
+                    || !self.current_is("namespace")
                 {
                     return Err(self.error_expected_after("'namespace'", "export as"));
                 }
@@ -383,7 +383,7 @@ impl<'a> Parser<'a> {
         // break before the name (then `interface` is an expression). The `&&`
         // short-circuits, so the peek runs only when the keyword is actually present.
         let is_default_interface =
-            self.current_value() == "interface" && self.peek_is_same_line_name_word();
+            self.current_is("interface") && self.peek_is_same_line_name_word();
 
         // `export default async⏎function () {}` — the `async` function keyword requires
         // `function` on the *same line* (ECMAScript `async [no LineTerminator here] function`);
@@ -404,7 +404,7 @@ impl<'a> Parser<'a> {
         // expression arm also makes the bare `export default abstract;` parse, which an
         // unconditional `class` demand would reject. Computed before the match for the
         // same borrow reason as `is_default_interface`.
-        let is_default_abstract_class = self.current_value() == "abstract"
+        let is_default_abstract_class = self.current_is("abstract")
             && self.peek_is(&TokenKind::Keyword(KeywordKind::Class))
             && !self.peek_preceded_by_line_terminator();
 
@@ -818,7 +818,7 @@ impl<'a> Parser<'a> {
             // plain path and errors at `A`.
             if matches!(export_kind, ExportKind::Value)
                 && matches!(self.current_kind(), TokenKind::Identifier)
-                && self.current_value() == "type"
+                && self.current_is("type")
             {
                 let parts = self.parse_type_specifier_parts(/* is_import */ false)?;
                 let local = ModuleExportName::Identifier(parts.left);
@@ -1092,35 +1092,34 @@ impl<'a> Parser<'a> {
         }
 
         // Check for `import type` (type-only import)
-        let import_kind = if matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "type"
-        {
-            // Look ahead to see if this is `import type { ... }` or `import type X from ...`
-            // vs `import type from "y"` (importing a default export named "type").
-            // Skip comments so `import type /* c */ {}` isn't misread as a default
-            // import named `type` (the comment is collected for the printer).
-            //
-            // A type-only default binding is a `BindingIdentifier`, so a contextual
-            // type keyword is a valid name (`import type any from "y"`) — the
-            // binding-name set after `type` therefore includes `can_be_binding_name`
-            // keywords, not just plain identifiers. `from` is a binding name too, but
-            // stays excluded (the `!From` guard): `import type from "y"` is instead a
-            // *value* import of a default binding named `type`.
-            let next_kind = self.peek_kind();
-            let next_starts_type_import =
-                matches!(next_kind, TokenKind::BraceOpen | TokenKind::Star)
-                    || next_kind.is_binding_name_word();
-            if next_starts_type_import
-                && !matches!(next_kind, TokenKind::Keyword(KeywordKind::From))
-            {
-                self.advance()?; // consume 'type'
-                ImportKind::Type
+        let import_kind =
+            if matches!(self.current_kind(), TokenKind::Identifier) && self.current_is("type") {
+                // Look ahead to see if this is `import type { ... }` or `import type X from ...`
+                // vs `import type from "y"` (importing a default export named "type").
+                // Skip comments so `import type /* c */ {}` isn't misread as a default
+                // import named `type` (the comment is collected for the printer).
+                //
+                // A type-only default binding is a `BindingIdentifier`, so a contextual
+                // type keyword is a valid name (`import type any from "y"`) — the
+                // binding-name set after `type` therefore includes `can_be_binding_name`
+                // keywords, not just plain identifiers. `from` is a binding name too, but
+                // stays excluded (the `!From` guard): `import type from "y"` is instead a
+                // *value* import of a default binding named `type`.
+                let next_kind = self.peek_kind();
+                let next_starts_type_import =
+                    matches!(next_kind, TokenKind::BraceOpen | TokenKind::Star)
+                        || next_kind.is_binding_name_word();
+                if next_starts_type_import
+                    && !matches!(next_kind, TokenKind::Keyword(KeywordKind::From))
+                {
+                    self.advance()?; // consume 'type'
+                    ImportKind::Type
+                } else {
+                    ImportKind::Value
+                }
             } else {
                 ImportKind::Value
-            }
-        } else {
-            ImportKind::Value
-        };
+            };
 
         // Whether a default specifier was parsed with no following comma — used to
         // reject `import x * as ns` / `import x { a }` (a default must be separated
@@ -1236,7 +1235,7 @@ impl<'a> Parser<'a> {
                 // at `A` — mirroring the `export type { … }` guard below.
                 if matches!(import_kind, ImportKind::Value)
                     && matches!(self.current_kind(), TokenKind::Identifier)
-                    && self.current_value() == "type"
+                    && self.current_is("type")
                 {
                     let parts = self.parse_type_specifier_parts(/* is_import */ true)?;
                     // An import's rename target is a `BindingIdentifier`, so `right`
@@ -1473,7 +1472,7 @@ impl<'a> Parser<'a> {
         let id = Identifier::simple(name, Span::new(id_start as u32, id_end as u32));
 
         let module_reference = if matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "require"
+            && self.current_is("require")
             && matches!(self.peek_kind(), TokenKind::ParenOpen)
         {
             // `require("module")`

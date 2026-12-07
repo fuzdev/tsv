@@ -132,7 +132,7 @@ impl<'a> Parser<'a> {
         // `readonly x(): void` and leaves it to the checker (TS1024), so the member keeps
         // the token rather than losing it.
         let readonly = matches!(self.current_kind(), TokenKind::Identifier)
-            && self.current_value() == "readonly"
+            && self.current_is("readonly")
             && self.peek_is_property_name()
             && !self.peek_preceded_by_line_terminator();
         if readonly {
@@ -203,8 +203,8 @@ impl<'a> Parser<'a> {
         // Check for accessor signatures: `get x(): T` or `set x(v: T)`
         // These are contextual keywords - only treated as get/set when followed by a property name
         let accessor_kind = if *self.current_kind() == TokenKind::Identifier {
-            let is_get = self.current_value() == "get";
-            let is_set = self.current_value() == "set";
+            let is_get = self.current_is("get");
+            let is_set = self.current_is("set");
             if (is_get || is_set) && self.peek_is_property_name() {
                 let kind = if is_get {
                     MethodKind::Get
