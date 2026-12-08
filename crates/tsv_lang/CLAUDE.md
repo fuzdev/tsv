@@ -48,7 +48,7 @@ Visibility in parens: private modules surface through `pub use` only; `pub mod` 
 - `phase_timing` (`phase_timing.rs`, pub, always compiled; its bodies switch on the **`_internal_phase_timing` feature**, outside the `_internal_audits` umbrella) — per-thread render timers at the renderer's output entry points, read by `tsv_debug profile` to split its `format` column into doc build and render. The timer sites are `#[cfg]`-gated, so a build without the feature carries none
 - `census` (`census.rs`, pub, always compiled; its bodies switch on the **`_internal_census` feature**) — opt-in perf census counters for a perf session: throwaway `census::add` / `hit` / `hit_if` calls at the sites being priced, labelled in `LABELS`, reported by `tsv_debug profile` / `json_profile` when built with `--features _internal_census`; plus the durable `site` hook `DocArena::concat` / `fill` feed their part counts. With the feature off every entry point is an empty `#[inline]` function, so an instrumented tree left un-reverted is inert in a default build. ⚠️ A census sizes the INSTRUCTION channel, never cycles — usage and the census-the-right-axis rules are in the module doc.
 
-Each language parser keeps its own single-token lookahead as `peek: Option<Token>` (the lexer's own token POD), with any decoded escape value parked out-of-band — there is no shared lookahead type.
+Each language parser keeps its own single-token lookahead over the lexer's own token POD — `peek: Option<Token>` in the CSS and Svelte parsers, a `PeekSlot` (empty / token / a peek's held lexer error) in the TS parser — with any decoded escape value parked out-of-band; there is no shared lookahead type.
 
 ## Doc Builder
 
@@ -127,7 +127,7 @@ The `_resolved_*_into` forms thread the document `source` (so `DocText::SourceSp
 use tsv_lang::{Error, Result, Span};
 use tsv_lang::WirePositions;    // What a wire writer emits positions from (root re-export)
 use tsv_lang::Comment;          // Collected during parsing (root re-export)
-// Lookahead is each parser's own `peek: Option<Token>` over its lexer's token POD.
+// Lookahead is each parser's own peek slot over its lexer's token POD (no shared type).
 
 // Errors enriched with context, in the language's wire coordinates:
 parser.parse().map_err(|e| e.with_context(source, WIRE_COORDINATES))

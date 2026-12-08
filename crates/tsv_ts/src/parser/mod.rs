@@ -670,7 +670,7 @@ pub(crate) struct Parser<'a> {
     in_ambient_context: bool,
     /// Whether a line terminator (including before/inside comments drained
     /// during the peek) precedes the cached peek token. Only meaningful while
-    /// `peek` is `Some`; consumed by `advance_inner()`.
+    /// `peek` holds a token (`PeekSlot::Token`); consumed by `advance()`.
     peek_had_line_terminator: bool,
     /// Whether to allow `in` as a binary operator.
     /// Set to false when parsing for-loop headers to distinguish `for (x in y)` from expressions.
@@ -1078,7 +1078,7 @@ impl<'a> Parser<'a> {
     ///
     /// Only the test inlines; the copy is [`Parser::copy_decoded_to_pool`]'s. Inlined,
     /// the pool push and its `memcpy` call kept two callee-saved registers live in
-    /// [`Parser::advance_inner`], which then saved and restored them on every token.
+    /// [`Parser::advance`], which then saved and restored them on every token.
     #[inline]
     fn decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
         if self.lexer.decoded_str().is_some() {
@@ -1272,7 +1272,7 @@ impl<'a> Parser<'a> {
     }
 
     /// Drain any `Comment` tokens at the current position into the ledger, leaving the current
-    /// token at the first non-comment token. Shared by `advance_inner` and the regex relex path
+    /// token at the first non-comment token. Shared by `advance` and the regex relex path
     /// (`parse_primary_expression`), both of which land on a fresh token and must absorb any
     /// comments before the next consumer reads the current token.
     ///

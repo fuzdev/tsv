@@ -2167,12 +2167,12 @@ impl<'a> Parser<'a> {
                         .min(u16::MAX as usize) as u16;
 
                 // Advance past the regex token by reading the next token. The regex relex
-                // bypasses advance_inner() (the lexer was resynced by read_regex_literal), so
+                // bypasses advance() (the lexer was resynced by read_regex_literal), so
                 // mirror the bookkeeping we need by hand: record the regex token's end as
                 // prev_end (so prev_token_end() covers the regex — object Property/SpreadElement
                 // spans read it), set the current token, refresh the ASI line-terminator flag,
                 // and absorb any comments that land right after the regex (`{a: /re/ /*c*/}`) the
-                // same way advance_inner() does — without this the comment stays as the current
+                // same way advance() does — without this the comment stays as the current
                 // token and the next consumer rejects it.
                 self.prev_end = lexer_end;
                 let next_token = self.lexer.next_token()?;
