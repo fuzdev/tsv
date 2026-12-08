@@ -967,7 +967,7 @@ pub(crate) fn resolve_profile_files_named(
         eprintln!("Error: No files provided. Use file paths, directories, or glob patterns.");
         return Err(CliError::Failed);
     }
-    let mut files = resolve_and_keep(paths, subject, keep)?;
+    let mut files = resolve_and_keep(paths, subject, keep, is_pruned_dir)?;
     let total = files.len();
     files.retain(|p| !is_input_invalid_fixture(p));
     let skipped = total - files.len();
@@ -1059,7 +1059,7 @@ pub(crate) fn resolve_seed_files_named(
     } else {
         arg_paths.to_vec()
     };
-    let mut files = resolve_and_keep(&paths, subject, keep)?;
+    let mut files = resolve_and_keep(&paths, subject, keep, is_pruned_dir)?;
     // After the empty check, never before: `0` means unlimited, so a positive limit
     // cannot empty a non-empty set and the order is unobservable — stated so a future
     // reader doesn't "fix" it into a truncate that can produce the vacuity above.
@@ -1069,7 +1069,33 @@ pub(crate) fn resolve_seed_files_named(
     Ok(files)
 }
 
-/// The resolution body both `resolve_*_files_named` share: [`resolve_files`], then
+/// The seed files of the installed package trees `arg_paths` name, for an audit whose
+/// subject is the code packages ship (`fuzz --packages`): [`resolve_seed_files`]'s rules
+/// and limit, but the walk enters what every other corpus walk prunes as dependencies and
+/// build output (`node_modules`, `dist`, `build`, `target`), where a package's code lives,
+/// pruning only [`is_pruned_package_dir`]'s. No default corpus: the paths are required.
+///
+/// # Errors
+///
+/// Returns [`CliError::Failed`] (after a user-facing message) when no paths are given, a
+/// path fails to resolve, or no seed files remain.
+pub(crate) fn resolve_package_seed_files(
+    arg_paths: &[String],
+    limit: usize,
+) -> Result<Vec<PathBuf>, CliError> {
+    if arg_paths.is_empty() {
+        eprintln!("Error: no package trees given (pass a `node_modules` directory)");
+        return Err(CliError::Failed);
+    }
+    let mut files = resolve_and_keep(arg_paths, "seed files", |_| true, is_pruned_package_dir)?;
+    if limit > 0 {
+        files.truncate(limit);
+    }
+    Ok(files)
+}
+
+/// The resolution body the `resolve_*_files_named` pair and [`resolve_package_seed_files`]
+/// share: [`resolve_files`] pruning by `prune`, then
 /// the caller's subject filter, then **empty-is-an-error** — one definition of the
 /// walk failure, the subject-named vacuity message, and which of the two comes
 /// first. Not public: the two wrappers differ in what precedes it (a default corpus
@@ -1084,8 +1110,9 @@ fn resolve_and_keep(
     paths: &[String],
     subject: &str,
     keep: impl Fn(&Path) -> bool,
+    prune: fn(&str) -> bool,
 ) -> Result<Vec<PathBuf>, CliError> {
-    let mut files = match resolve_files(paths) {
+    let mut files = match resolve_files(paths, prune) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("Error: {e}");
@@ -1100,22 +1127,24 @@ fn resolve_and_keep(
     Ok(files)
 }
 
-/// Resolve paths to files, expanding directories. The **one** directory walk behind
-/// every corpus-walking command — the profilers, the audits' seed resolution
-/// ([`resolve_seed_files_named`]), and the glob expansion below.
-pub(crate) fn resolve_files(paths: &[String]) -> Result<Vec<PathBuf>, String> {
+/// Resolve paths to files, expanding directories, each directory walk and glob expansion
+/// pruning the child directories `prune` names. The **one** directory walk behind every
+/// corpus-walking command — the profilers and the audits' seed resolution
+/// ([`resolve_seed_files_named`], pruning [`is_pruned_dir`]'s; [`resolve_package_seed_files`],
+/// pruning [`is_pruned_package_dir`]'s) — and the glob expansion below.
+fn resolve_files(paths: &[String], prune: fn(&str) -> bool) -> Result<Vec<PathBuf>, String> {
     let mut files = Vec::new();
     for path_str in paths {
         let path = PathBuf::from(path_str);
         if path.is_dir() {
-            collect_files_recursive(&path, &mut files);
+            collect_files_recursive(&path, &mut files, prune);
         } else if path.is_file() {
             if is_supported_file(&path) {
                 files.push(path);
             }
         } else {
             // Try as glob pattern
-            let matched = glob_files(path_str);
+            let matched = glob_files(path_str, prune);
             if matched.is_empty() {
                 return Err(format!("No files found matching: {path_str}"));
             }
@@ -1131,21 +1160,17 @@ pub(crate) fn resolve_files(paths: &[String]) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-fn collect_files_recursive(dir: &Path, files: &mut Vec<PathBuf>) {
+fn collect_files_recursive(dir: &Path, files: &mut Vec<PathBuf>, prune: fn(&str) -> bool) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
-            if path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .is_none_or(is_pruned_dir)
-            {
+            if path.file_name().and_then(|n| n.to_str()).is_none_or(prune) {
                 continue;
             }
-            collect_files_recursive(&path, files);
+            collect_files_recursive(&path, files, prune);
         } else if is_supported_file(&path) {
             files.push(path);
         }
@@ -1177,6 +1202,14 @@ pub(crate) fn is_pruned_dir(name: &str) -> bool {
         || tsv_discover::HEURISTIC_DIRS.contains(&name)
 }
 
+/// Whether a walk over installed package trees ([`resolve_package_seed_files`]) prunes a
+/// child directory: the version-control [safety nets](tsv_discover::SAFETY_NET_DIRS) and
+/// hidden directories (`.bin`'s links, a package's `.github`), never `node_modules` or the
+/// build-output names, which hold the code a package ships.
+pub(crate) fn is_pruned_package_dir(name: &str) -> bool {
+    (tsv_discover::is_safety_net(name) && name != "node_modules") || name.starts_with('.')
+}
+
 /// Whether a file is in scope for a corpus walk — the same
 /// [extension set](tsv_discover::FORMATTABLE_EXTENSIONS) `tsv format`'s own discovery
 /// uses, so an audit's corpus is the set the production formatter would process
@@ -1188,7 +1221,7 @@ fn is_supported_file(path: &Path) -> bool {
 }
 
 /// Simple glob expansion (handles patterns like tests/fixtures/**/input.ts)
-fn glob_files(pattern: &str) -> Vec<PathBuf> {
+fn glob_files(pattern: &str, prune: fn(&str) -> bool) -> Vec<PathBuf> {
     // Use a simple approach: split at the first wildcard, list the directory, filter
     // For more complex globs, the user can pipe through find
     if !pattern.contains('*') {
@@ -1215,7 +1248,7 @@ fn glob_files(pattern: &str) -> Vec<PathBuf> {
     };
 
     let mut files = Vec::new();
-    collect_files_recursive(&base, &mut files);
+    collect_files_recursive(&base, &mut files, prune);
 
     // Filter by suffix if present
     if !suffix.is_empty() {
@@ -1228,6 +1261,54 @@ fn glob_files(pattern: &str) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The package walk enters `node_modules` and the build-output names, a package's own
+    /// `node_modules` and `dist` among them, and prunes version-control and hidden
+    /// directories; the source walk prunes all of those but the root it is given.
+    #[test]
+    fn the_package_walk_enters_what_the_source_walk_prunes() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("node_modules");
+        for file in [
+            "p/index.js",
+            "p/dist/a.mjs",
+            "p/build/b.ts",
+            "p/node_modules/q/c.js",
+            "p/.bin/d.js",
+            "p/.git/e.js",
+            "p/README.md",
+        ] {
+            let path = root.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "").unwrap();
+        }
+        let named = |files: Vec<PathBuf>| -> Vec<String> {
+            files
+                .iter()
+                .map(|f| {
+                    f.strip_prefix(&root)
+                        .unwrap()
+                        .to_string_lossy()
+                        .into_owned()
+                })
+                .collect()
+        };
+        let paths = [root.to_string_lossy().into_owned()];
+        assert_eq!(
+            named(resolve_package_seed_files(&paths, 0).unwrap()),
+            [
+                "p/build/b.ts",
+                "p/dist/a.mjs",
+                "p/index.js",
+                "p/node_modules/q/c.js"
+            ]
+        );
+        assert_eq!(
+            named(resolve_seed_files(&paths, 0).unwrap()),
+            ["p/index.js"]
+        );
+        assert_eq!(resolve_package_seed_files(&[], 0), Err(CliError::Failed));
+    }
 
     #[test]
     fn resolve_profile_files_no_paths_fails() {

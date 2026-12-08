@@ -42,8 +42,13 @@
 //!   the strip's own contract (`strip_fixtures::contract_violations` — UTF-16 length and
 //!   position identity, terminators kept) and its idempotence
 //!   (`strip_fixtures::idempotence_failure`; a panic of its second strip is a
-//!   `strip_panic`, like one of the first). A refusal or a parse error is a verdict, not
-//!   a finding.
+//!   `strip_panic`, like one of the first). Then the module goal a module loader strips
+//!   at (`strip_fixtures::module_loader_violations`): the combined strip-and-imports walk
+//!   returns what the strip and the import parse return apart, the unset goal agrees, the
+//!   output strips again at the module goal to itself, and its loading import records are
+//!   the source's — what lets a loader read a module's imports from its TypeScript and
+//!   hand the engine the stripped JS. A refusal or a parse error is a verdict, not a
+//!   finding, and a break of any of these is a `strip_contract`.
 //! - **The import records.** Every TypeScript-family and Svelte input goes through
 //!   `parse_imports` (TypeScript at the unset-goal fallback, as the strip) and the
 //!   bindings' JSON writer in the language's wire coordinates: no panic, and on a parse,
@@ -60,9 +65,14 @@
 //!   `tape_direct` finding when it does not.
 //!
 //! Each leg's graded count is floored: a run whose locations leg graded nothing, whose
-//! strip leg stripped nothing although it had TypeScript seeds, whose imports leg
+//! strip leg stripped nothing (at either goal) although it had TypeScript seeds, whose imports leg
 //! collected nothing although it had TypeScript or Svelte seeds, or whose tape leg wrote
 //! nothing although it had seeds, fails rather than reporting a clean run it never made.
+//!
+//! **`--packages`** seeds the run from installed package trees: the walk enters
+//! `node_modules`, `dist`, `build` and `target`, which every other corpus walk prunes, so a
+//! `node_modules` path seeds every JS, TS, Svelte and CSS file its packages ship — the code a loader that strips
+//! `.ts` inside `node_modules` faces, written by strangers (`npm run fuzz:packages`).
 //!
 //! **`--embedded css|ts`** reseeds the run from the `<style>` / `<script>` bodies of the
 //! Svelte seeds (plus the standalone files of that language), so the CSS parser and
@@ -103,13 +113,13 @@ use std::time::{Duration, Instant};
 
 use tsv_cli::cli::input::ParserType;
 
-use super::profile::{lang_token, resolve_seed_files};
+use super::profile::{lang_token, resolve_package_seed_files, resolve_seed_files};
 use crate::audit::panic_hook::{CapturingPanicHook, take_last_panic};
 use crate::audit::properties::{F1Outcome, f1_check};
 use crate::audit::tally::CappedPaths;
 use crate::audit::vacuity::check_graded_nonzero;
 use crate::cli::CliError;
-use crate::strip_fixtures::{contract_violations, idempotence_failure};
+use crate::strip_fixtures::{contract_violations, idempotence_failure, module_loader_violations};
 
 /// Seeded mutational fuzzer: mutate corpus bytes and assert the parser never
 /// panics, `format` is idempotent, and formatted output reparses structurally
@@ -196,6 +206,12 @@ pub struct FuzzCommand {
     /// found — the wide CSS and standalone-TypeScript seed sets
     #[argh(option)]
     embedded: Option<EmbeddedSeeds>,
+
+    /// seed from installed package trees: the walk enters `node_modules`, `dist`, `build`
+    /// and `target`, which it otherwise prunes, so the paths (required) can name a
+    /// `node_modules` and seed every JS, TS, Svelte and CSS file its packages ship
+    #[argh(switch)]
+    packages: bool,
 
     /// seed corpus file paths / directories (default: tests/fixtures)
     #[argh(positional)]
@@ -515,17 +531,13 @@ impl Outcome {
 /// What one guarded attempt produced: its [`Outcome`], the finding's detail (a strip or
 /// imports contract break), and which of the extra legs graded the input — the counts
 /// their vacuity floors read.
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "one flag per leg the attempt graded, each counted apart by `LegCounts`"
-)]
 struct Attempt {
     outcome: Outcome,
     detail: Option<String>,
     /// The `locations` wire was written (the input parsed).
     locations: bool,
-    /// The type strip produced output (not a refusal or a parse error).
-    stripped: bool,
+    /// The goals the type strip produced output at (not a refusal or a parse error).
+    stripped: Stripped,
     /// The import records were collected (the input parsed).
     imports: bool,
     /// A direct tape was written and graded (the input parsed).
@@ -546,7 +558,7 @@ fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) ->
     let _ = take_last_panic();
     let mut leg = Leg::Format;
     let mut locations = false;
-    let mut stripped = false;
+    let mut stripped = Stripped::default();
     let mut imports = false;
     let mut taped = false;
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -656,32 +668,55 @@ fn locations_wire(src: &str, parser: ParserType) -> bool {
 /// Strip `src` at the unset-goal fallback (`tsv_ts::strip`, what `tsv strip <file.ts>`
 /// and a bare `strip_typescript(source)` run) and check the output the way the strip
 /// corpus differential does (`strip --stdin`'s reply): the position contract and
-/// idempotence. Returns whether it stripped, and the finding with its
-/// detail: [`Outcome::StripContract`] carrying the joined breaks, or
-/// [`Outcome::Panic`] of [`Leg::Strip`] when the second strip of the idempotence check
-/// panicked (caught there, its location recorded by the capturing hook).
-fn strip_check(src: &str) -> (bool, Option<(Outcome, String)>) {
-    let Ok(stripped) = tsv_ts::strip(src) else {
-        return (false, None);
-    };
-    let code = stripped.code.as_str();
-    let mut broken: Vec<String> = contract_violations(src, code)
-        .into_iter()
-        .map(|(check, detail)| format!("{}: {detail}", check.as_str()))
-        .collect();
+/// idempotence. Then grade the module goal a module loader strips at
+/// (`strip_fixtures::module_loader_violations`): one verdict from the combined
+/// strip-and-imports walk and the two apart, the unset goal agreeing, the output still a
+/// module, and its loading import records the source's. Returns whether each goal
+/// stripped, and the finding with its detail: [`Outcome::StripContract`] carrying the
+/// joined breaks, or [`Outcome::Panic`] of [`Leg::Strip`] when the second strip of the
+/// unset-goal idempotence check panicked (caught there, its location recorded by the
+/// capturing hook).
+fn strip_check(src: &str) -> (Stripped, Option<(Outcome, String)>) {
+    let unset = tsv_ts::strip(src).ok().map(|stripped| stripped.code);
+    let mut broken: Vec<String> = Vec::new();
     let mut outcome = Outcome::StripContract;
-    if let Some(failure) = idempotence_failure(src, code) {
-        if failure.is_panic() {
-            outcome = Outcome::Panic(Leg::Strip);
-            broken.insert(0, failure.to_string());
-        } else {
-            broken.push(failure.to_string());
+    if let Some(code) = unset.as_deref() {
+        broken.extend(
+            contract_violations(src, code)
+                .into_iter()
+                .map(|(check, detail)| format!("{}: {detail}", check.as_str())),
+        );
+        if let Some(failure) = idempotence_failure(src, code, None) {
+            if failure.is_panic() {
+                outcome = Outcome::Panic(Leg::Strip);
+                broken.insert(0, failure.to_string());
+            } else {
+                broken.push(failure.to_string());
+            }
         }
     }
+    let (module, module_broken) = module_loader_violations(src, unset.as_deref());
+    broken.extend(
+        module_broken
+            .into_iter()
+            .map(|detail| format!("module goal: {detail}")),
+    );
     (
-        true,
+        Stripped {
+            unset: unset.is_some(),
+            module,
+        },
         (!broken.is_empty()).then(|| (outcome, broken.join("; "))),
     )
+}
+
+/// Which goals the strip leg's strips produced output at.
+#[derive(Clone, Copy, Default)]
+struct Stripped {
+    /// The unset-goal fallback.
+    unset: bool,
+    /// The module goal.
+    module: bool,
 }
 
 /// Collect the import records of `src` (`parse_imports`; TypeScript at the unset-goal
@@ -997,6 +1032,8 @@ struct LegCounts {
     locations: usize,
     /// Inputs the type strip stripped (a refusal or a parse error grades no output).
     stripped: usize,
+    /// Inputs the type strip stripped at the module goal.
+    stripped_module: usize,
     /// Inputs whose import records were collected (a parse error grades none).
     imports: usize,
     /// Inputs whose direct tape was written and graded.
@@ -1007,7 +1044,8 @@ impl LegCounts {
     /// Count one attempt's legs, passing the attempt through.
     fn count(&mut self, attempt: Attempt) -> Attempt {
         self.locations += usize::from(attempt.locations);
-        self.stripped += usize::from(attempt.stripped);
+        self.stripped += usize::from(attempt.stripped.unset);
+        self.stripped_module += usize::from(attempt.stripped.module);
         self.imports += usize::from(attempt.imports);
         self.taped += usize::from(attempt.taped);
         attempt
@@ -1029,7 +1067,11 @@ impl FuzzCommand {
         // Intentionally-invalid fixtures are poor seeds (they don't parse), but
         // they're still valid *bytes* to mutate — keep them, so no subject filter;
         // the shared resolution caps the count and fails loud on an empty walk.
-        let files = resolve_seed_files(&self.paths, self.limit)?;
+        let files = if self.packages {
+            resolve_package_seed_files(&self.paths, self.limit)?
+        } else {
+            resolve_seed_files(&self.paths, self.limit)?
+        };
 
         let mut skipped_unreadable = 0usize;
         let mut seeds: Vec<Seed> = Vec::new();
@@ -1249,6 +1291,10 @@ impl FuzzCommand {
                 stats.legs.stripped,
                 "TypeScript inputs the type strip stripped",
             )?;
+            check_graded_nonzero(
+                stats.legs.stripped_module,
+                "TypeScript inputs the type strip stripped at the module goal",
+            )?;
         }
         if has_imports_seeds {
             check_graded_nonzero(
@@ -1318,6 +1364,7 @@ impl FuzzCommand {
                 "ok": stats.ok,
                 "locations_graded": stats.legs.locations,
                 "strip_graded": stats.legs.stripped,
+                "strip_module_graded": stats.legs.stripped_module,
                 "imports_graded": stats.legs.imports,
                 "tape_graded": stats.legs.taped,
                 "evolved": stats.evolved,
@@ -1355,6 +1402,10 @@ impl FuzzCommand {
         println!(
             "  {:>7}  stripped by the type strip (no panic, contract + idempotence held)",
             stats.legs.stripped
+        );
+        println!(
+            "  {:>7}  stripped at the module goal (one verdict, still a module, imports kept)",
+            stats.legs.stripped_module
         );
         println!(
             "  {:>7}  import records collected (no panic, the records' contract held)",

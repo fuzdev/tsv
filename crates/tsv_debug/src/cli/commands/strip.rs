@@ -123,7 +123,7 @@ fn answer(source: &str) -> serde_json::Value {
                 .into_iter()
                 .map(|(_, detail)| detail)
                 .collect();
-            findings.extend(idempotence_failure(source, &code).map(|f| f.to_string()));
+            findings.extend(idempotence_failure(source, &code, None).map(|f| f.to_string()));
             (code, findings)
         })
     });

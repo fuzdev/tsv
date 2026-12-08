@@ -163,6 +163,7 @@
 		"fuzz:audit": "cargo run --profile corpus -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 && npm run fuzz:audit:css && npm run fuzz:audit:ts",
 		"fuzz:audit:css": "cargo run --profile corpus -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded css",
 		"fuzz:audit:ts": "cargo run --profile corpus -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded ts tests/fixtures tests/fixtures_strip tests/fixtures_imports",
+		"fuzz:packages": "cargo run --profile corpus -p tsv_debug --features _internal_audits --quiet fuzz --packages --seed 0 --iterations 6000 ../corpora/node_modules",
 		"fuzz:audit:debug": "cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 && cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded css && cargo run --profile corpus-debug -p tsv_debug --features _internal_audits --quiet fuzz --seed 0 --iterations 5000 --embedded ts tests/fixtures tests/fixtures_strip tests/fixtures_imports",
 		"metrics": "cargo run -p tsv_debug --quiet metrics",
 		"type-sizes": "cargo run -p tsv_debug --quiet type_sizes",

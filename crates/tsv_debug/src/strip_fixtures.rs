@@ -484,7 +484,7 @@ pub fn check_fixture(fixture: &StripFixture) -> Vec<Finding> {
             for (check, detail) in contract_violations(&input, code) {
                 push(check, detail);
             }
-            match idempotence_failure(&input, code) {
+            match idempotence_failure(&input, code, None) {
                 Some(failure) if failure.is_panic() => {
                     push(StripCheck::Panic, failure.to_string());
                 }
@@ -662,6 +662,9 @@ impl std::fmt::Display for IdempotenceFailure {
 }
 
 /// Why stripping `code` — the strip of `input` — again is not the identity, if it is not.
+/// The second strip reads `code` at `goal` as [`tsv_ts::strip_with_goal`] does, or at the
+/// unset-goal fallback [`tsv_ts::strip`] takes when `goal` is `None`: at `Goal::Module`,
+/// a second strip that parses is what proves a module strip's output is still a module.
 ///
 /// One re-strip difference is excused: the JS/TS ambiguity of `<`. The output is JS, yet
 /// the second strip reads it as TypeScript, where a comparison pair may read as a
@@ -670,8 +673,16 @@ impl std::fmt::Display for IdempotenceFailure {
 /// call `a<b, c>(d)`, whose list the second strip blanks. The first output is the right one
 /// (ts-blank-space's and Node's bytes), so a re-strip whose every change is the blanking of
 /// such a list is not a failure ([`only_reread_type_arguments`]); any other change is.
-pub fn idempotence_failure(input: &str, code: &str) -> Option<IdempotenceFailure> {
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| tsv_ts::strip(code))) {
+pub fn idempotence_failure(
+    input: &str,
+    code: &str,
+    goal: Option<tsv_ts::Goal>,
+) -> Option<IdempotenceFailure> {
+    let again = || match goal {
+        Some(goal) => tsv_ts::strip_with_goal(code, goal),
+        None => tsv_ts::strip(code),
+    };
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(again)) {
         Err(payload) => Some(IdempotenceFailure::Panicked(caught_panic_report(
             payload.as_ref(),
         ))),
@@ -716,6 +727,184 @@ fn only_reread_type_arguments(input: &str, code: &str, again: &str) -> bool {
         .all(|(i, (_, &theirs))| {
             theirs == u16::from(b' ') && reread.iter().any(|&(start, end)| start <= i && i < end)
         })
+}
+
+/// What a module loader that strips TypeScript relies on, beyond the contract and
+/// idempotence the unset-goal strip is graded by, as one message per break. Such a loader
+/// takes the module goal alone, since every ES module evaluates as one, and reads the
+/// module's imports from its TypeScript in the strip's own parse, then hands the engine the
+/// stripped JS, which requests its imports itself. So, at [`tsv_ts::Goal::Module`]:
+///
+/// - **One verdict.** [`tsv_ts::strip_and_parse_imports_with_goal`] returns exactly what
+///   [`tsv_ts::strip_with_goal`] and [`tsv_ts::parse_imports_with_goal`] return apart — the
+///   same code and records, or the same error — and a source whose strip fails to parse
+///   fails the import parse too, while one that strips has records.
+/// - **The unset goal agrees.** A source that strips at the module goal strips to the same
+///   code at the unset-goal fallback, which tries the module goal first; `unset` is that
+///   strip's code, `None` when it failed.
+/// - **Still a module.** The output strips again at the module goal to itself
+///   ([`idempotence_failure`] at `Goal::Module`): a refusal or a parse error there is a
+///   break, so the JS a loader hands the engine parses at the goal it runs at.
+/// - **The same imports.** The output's loading records — every static import, re-export
+///   and `import()` but a type-only statement, read from the output at the module goal —
+///   are the source's, in order, each starting where the source's does with the same
+///   specifier, phase and attributes, but for a source `import()` whose first character
+///   the strip blanked (one inside a construct blanked whole, such as a `declare` field's
+///   initializer). A static import or re-export is never excused: one blanked whole is a
+///   dropped request. A record the output gains, drops, or keeps and changes is a request
+///   the engine makes that the loader never read, or the reverse.
+///
+/// Returns whether the module-goal strip produced output, and the breaks.
+pub fn module_loader_violations(source: &str, unset: Option<&str>) -> (bool, Vec<String>) {
+    use tsv_ts::Goal;
+    let mut broken = Vec::new();
+    let strip = tsv_ts::strip_with_goal(source, Goal::Module);
+    let imports = tsv_ts::parse_imports_with_goal(source, Goal::Module);
+    match (
+        tsv_ts::strip_and_parse_imports_with_goal(source, Goal::Module),
+        &strip,
+    ) {
+        (Ok((together, records)), Ok(apart)) => {
+            if together.code != apart.code {
+                broken.push(format!(
+                    "the combined strip's code differs: {}",
+                    first_difference(&apart.code, &together.code)
+                ));
+            }
+            if imports.as_ref().ok() != Some(&records) {
+                broken.push("the combined strip's import records differ".to_owned());
+            }
+        }
+        (Err(together), Err(apart)) if together == *apart => {}
+        (together, apart) => broken.push(format!(
+            "the combined strip's verdict differs: {:?} where the strip's is {:?}",
+            together.map(|(stripped, _)| stripped.code),
+            apart.as_ref().map(|stripped| &stripped.code)
+        )),
+    }
+    let code = match strip {
+        Ok(stripped) => stripped.code,
+        Err(tsv_ts::StripError::Parse(_)) => {
+            if imports.is_ok() {
+                broken.push("the strip fails to parse where the import parse succeeds".to_owned());
+            }
+            return (false, broken);
+        }
+        Err(_) => return (false, broken),
+    };
+    if unset != Some(code.as_str()) {
+        broken.push(format!(
+            "the unset-goal strip differs from the module goal's: {}",
+            unset.map_or_else(
+                || "it failed".to_owned(),
+                |unset| first_difference(&code, unset)
+            )
+        ));
+    }
+    if let Some(failure) = idempotence_failure(source, &code, Some(Goal::Module)) {
+        broken.push(format!("at the module goal, {failure}"));
+    }
+    let Ok(imports) = imports else {
+        broken.push("the source strips but its import parse fails".to_owned());
+        return (true, broken);
+    };
+    match tsv_ts::parse_imports_with_goal(&code, Goal::Module) {
+        Ok(kept) => broken.extend(kept_imports_difference(source, &code, &imports, &kept)),
+        Err(e) => broken.push(format!("the output's import parse fails: {e}")),
+    }
+    (true, broken)
+}
+
+/// A loading record's identity across the strip: its kind, where it starts, its specifier's
+/// span and decoded value, its phase and its attributes' span. Not its `type_only`, which an emptied `import {type A} from 'x'`
+/// changes from `Specifiers` to `No`, nor where it ends: a statement left without its `;`
+/// ends at the `;` a blanked statement after it becomes (`export * from 'a'⏎type T = 1`).
+/// Its offsets are UTF-16 ones: the strip keeps those, not byte offsets, writing one space
+/// per UTF-16 unit of a blanked character.
+type LoadingKey = (
+    tsv_ts::ImportRecordKind,
+    u32,
+    Option<(u32, u32)>,
+    Option<String>,
+    tsv_ts::ImportPhase,
+    Option<(u32, u32)>,
+);
+
+/// The UTF-16 offset of every byte offset of `text`, its length's included; a byte inside a
+/// character maps to the character's end.
+fn utf16_offsets(text: &str) -> Vec<u32> {
+    let mut offsets = Vec::with_capacity(text.len() + 1);
+    let mut unit = 0u32;
+    for c in text.chars() {
+        for _ in 0..c.len_utf8() {
+            offsets.push(unit);
+        }
+        unit += if c.len_utf16() == 2 { 2 } else { 1 };
+    }
+    offsets.push(unit);
+    offsets
+}
+
+/// The loading records of `imports`, read from `text`, whose [`utf16_offsets`] are
+/// `offsets`: a static import, a re-export or an `import()`, but not a type-only
+/// statement, which the strip removes.
+fn loading_keys(imports: &tsv_ts::Imports, text: &str, offsets: &[u32]) -> Vec<LoadingKey> {
+    use tsv_ts::ImportRecordKind;
+    let range = |span: tsv_ts::Span| (offsets[span.start as usize], offsets[span.end as usize]);
+    imports
+        .records
+        .iter()
+        .filter(|record| record.type_only != tsv_ts::TypeOnly::Statement)
+        .filter(|record| {
+            matches!(
+                record.kind,
+                ImportRecordKind::Static | ImportRecordKind::ReExport | ImportRecordKind::Dynamic
+            )
+        })
+        .map(|record| {
+            (
+                record.kind,
+                offsets[record.span.start as usize],
+                record.specifier.map(range),
+                record.specifier_value(text).map(String::from),
+                record.phase,
+                record.attributes.map(range),
+            )
+        })
+        .collect()
+}
+
+/// How the loading records of `code`, the strip of `source`, differ from `source`'s, past
+/// the source `import()`s the strip blanked (`module_loader_violations`' §The same imports):
+/// the first difference, if any.
+fn kept_imports_difference(
+    source: &str,
+    code: &str,
+    imports: &tsv_ts::Imports,
+    kept: &tsv_ts::Imports,
+) -> Option<String> {
+    let source_units: Vec<u16> = source.encode_utf16().collect();
+    let code_units: Vec<u16> = code.encode_utf16().collect();
+    let blanked = |start: u32| source_units.get(start as usize) != code_units.get(start as usize);
+    let read: Vec<LoadingKey> = loading_keys(imports, source, &utf16_offsets(source))
+        .into_iter()
+        .filter(|(kind, span, ..)| !(*kind == tsv_ts::ImportRecordKind::Dynamic && blanked(*span)))
+        .collect();
+    let requested = loading_keys(kept, code, &utf16_offsets(code));
+    if read == requested {
+        return None;
+    }
+    let at = read
+        .iter()
+        .zip(&requested)
+        .position(|(a, b)| a != b)
+        .unwrap_or_else(|| read.len().min(requested.len()));
+    Some(format!(
+        "the output's loading import records differ from the source's at record {at} \
+         (UTF-16 ranges): {:?} where the source reads {:?}",
+        requested.get(at),
+        read.get(at)
+    ))
 }
 
 /// The UTF-16 spans of every expression-level type-argument list in `source`'s parse — the
@@ -901,6 +1090,89 @@ mod tests {
         assert!(found[0].1.contains("at 4:1 "), "{}", found[0].1);
     }
 
+    /// A strip whose output is a module with the source's loading imports keeps every
+    /// loader property: a type-only import gone, an emptied `import {type A}` kept, a
+    /// non-ASCII character blanked ahead of the imports (one space per UTF-16 unit, so the
+    /// byte offsets after it move and the UTF-16 ones do not), and an `import()` blanked
+    /// with the `declare` field holding it.
+    #[test]
+    fn a_module_strip_keeps_the_loader_properties() {
+        let source = "import type {T} from './t.ts';\nlet \u{e9}: '\u{1F600}' = 1;\n\
+                      import {type A} from './a.ts';\nexport * from './b.ts';\n\
+                      class C { declare x: T = import('./c.ts'); }\n\
+                      const d = import('./d.ts', {with: {type: 'json'}});\n";
+        let code = tsv_ts::strip(source).expect("it strips").code;
+        let (stripped, broken) = module_loader_violations(source, Some(code.as_str()));
+        assert!(stripped);
+        assert_eq!(broken, Vec::<String>::new());
+    }
+
+    /// The import check compares the source's loading records with the output's: a
+    /// specifier the output changed, a record it gained, a record it dropped without
+    /// blanking its first character, and a static import blanked whole each break it; an
+    /// `import()` blanked from its first character does not, nor a statement that ends at a
+    /// `;` the strip wrote.
+    #[test]
+    fn the_kept_imports_check_finds_a_changed_gained_or_dropped_record() {
+        let imports =
+            |text: &str| tsv_ts::parse_imports_with_goal(text, tsv_ts::Goal::Module).unwrap();
+        let source = "import '\u{e9}a';\nf(import('b'));\n";
+        let same =
+            |code: &str| kept_imports_difference(source, code, &imports(source), &imports(code));
+        assert_eq!(same(source), None);
+        // the dynamic import blanked from its first character: not read, not requested
+        assert_eq!(same("import '\u{e9}a';\nf(           );\n"), None);
+        // the specifier changed in place, or blanked inside its quotes
+        assert!(same("import '\u{e9}c';\nf(import('b'));\n").is_some());
+        assert!(same("import '\u{e9}a';\nf(import(' '));\n").is_some());
+        // a record gained
+        assert!(same("import '\u{e9}a';\nf(import('b'));import('x')\n").is_some());
+        // a record dropped with its first character kept
+        assert!(same("import '\u{e9}a';\nf(i           );\n").is_some());
+        // a static import blanked whole is still a dropped record: only an import() is excused
+        let source = "import {type A} from './a';\n";
+        let blanked = " ".repeat(source.len() - 1) + "\n";
+        assert!(
+            kept_imports_difference(source, &blanked, &imports(source), &imports(&blanked))
+                .is_some()
+        );
+        // a statement ending at a `;` the strip wrote is the same record
+        let source = "export * from 'a'\n\nexport type T = 1\n";
+        let code = tsv_ts::strip(source).expect("it strips").code;
+        assert!(code.contains(';'), "{code:?}");
+        assert_eq!(
+            kept_imports_difference(source, &code, &imports(source), &imports(&code)),
+            None
+        );
+    }
+
+    /// An unset-goal strip that differs from the module goal's, or failed, is a break; the
+    /// strip makes neither, so a hand-made `unset` stands in.
+    #[test]
+    fn the_module_goal_check_finds_a_differing_unset_strip() {
+        let source = "let x: T = 1;\n";
+        let (stripped, broken) = module_loader_violations(source, Some("let x    = 2;\n"));
+        assert!(stripped);
+        assert_eq!(broken.len(), 1, "{broken:?}");
+        assert!(
+            broken[0].starts_with("the unset-goal strip differs"),
+            "{broken:?}"
+        );
+        let (_, broken) = module_loader_violations(source, None);
+        assert!(broken[0].contains("it failed"), "{broken:?}");
+    }
+
+    /// A source the module goal refuses to parse grades as a verdict, not a break, and so
+    /// does a refusal; neither produced output.
+    #[test]
+    fn a_module_goal_parse_error_or_refusal_is_a_verdict() {
+        for source in ["with (a) b;\n", "enum E { A }\n", "let x =\n"] {
+            let (stripped, broken) = module_loader_violations(source, None);
+            assert!(!stripped, "{source}");
+            assert_eq!(broken, Vec::<String>::new(), "{source}");
+        }
+    }
+
     /// The JS/TS ambiguity: the output's comparison pair re-reads as TypeScript's generic
     /// call `a<b, c>(d)`, whose list the second strip blanks. Excused — the first output is
     /// the right one.
@@ -914,7 +1186,7 @@ mod tests {
             "the re-read the excuse is for"
         );
         assert!(only_reread_type_arguments(input, code, &again.code));
-        assert_eq!(idempotence_failure(input, code), None);
+        assert_eq!(idempotence_failure(input, code, None), None);
     }
 
     /// Every other re-strip change still fails: a first strip that left an annotation in
@@ -925,12 +1197,12 @@ mod tests {
         let input = "let y: T = f(a < b, c as any > (d));\n";
         let leftover_annotation = "let y: T = f(a < b, c        > (d));\n";
         assert!(matches!(
-            idempotence_failure(input, leftover_annotation),
+            idempotence_failure(input, leftover_annotation, None),
             Some(IdempotenceFailure::Changes(_))
         ));
         let input = "f<T>(x);\n";
         assert!(matches!(
-            idempotence_failure(input, input),
+            idempotence_failure(input, input, None),
             Some(IdempotenceFailure::Changes(_))
         ));
     }

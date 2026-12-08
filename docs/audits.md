@@ -51,7 +51,7 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Binding](#commenttoken-binding-audit-bindingaudit) | `binding:audit` | a glued comment re-bound to a different subtree by a migrating paren | `npm run check`; `audit:corpus` (real code) |
 | [Render equivalence](#render-equivalence-audit-renderaudit) | `render:audit` | `tsv format` changing what a Svelte component renders | `npm run conformance` (release) |
 | [Layout neutrality](#layout-neutrality-audit-neutrality_audit) | — | a layout gate reading comment *ownership* instead of page occupancy | dev tool (pre-ownership-change) |
-| [Fuzz](#seeded-mutational-fuzzer-fuzzaudit) | `fuzz:audit` · `fuzz:audit:debug` | panic / non-idempotency / node loss / structural divergence on arbitrary input; a panic in the `locations` wire; a type-strip panic or contract break; an import-records panic or contract break; with `:debug`, a fired `debug_assert!` or overflow check | `npm run check`; `idempotency:sweep` / `audit:corpus` (real code) |
+| [Fuzz](#seeded-mutational-fuzzer-fuzzaudit) | `fuzz:audit` · `fuzz:audit:debug` | panic / non-idempotency / node loss / structural divergence on arbitrary input; a panic in the `locations` wire; a type-strip panic or contract break; an import-records panic or contract break; with `:debug`, a fired `debug_assert!` or overflow check | `npm run check`; `idempotency:sweep` / `audit:corpus` (real code); `fuzz:packages` (installed packages, mutated) |
 | [F1 sweep](#f1-idempotency-sweep-idempotencysweep) | `idempotency:sweep` | pass-2 reflow on real code; a panic in the `locations` wire, a type-strip panic or contract break, an import-records panic or contract break | conformance cadence |
 | [Corpus bundle](#the-corpus-bundle-auditcorpus) | `audit:corpus` | the content-loss / robustness bundle over real code | publish Step 3c |
 | [Lexer diff](#differential-lexer-harness-lex_diff) | — | token-stream drift after a lexer change | dev tool |
@@ -2416,6 +2416,7 @@ cargo run -p tsv_debug fuzz --seed 7 --iterations 20000 --evolve --minimize --du
 cargo run -p tsv_debug fuzz --iterations 0 ../corpora/collections/zzz/src       # pristine pass only = an F1 sweep
 cargo run -p tsv_debug fuzz --embedded css                     # seeds = every <style> body + the .css files
 cargo run -p tsv_debug fuzz --embedded ts tests/fixtures tests/fixtures_strip tests/fixtures_imports  # every <script> body + the TS files
+cargo run -p tsv_debug fuzz --packages ../corpora/node_modules  # seeds = every JS, TS, Svelte and CSS file installed packages ship
 # Also: --max-mutations N, --limit N, --max-findings N (HARD only), --slow-budget-ms N, --strict, --no-render, --json
 ```
 
@@ -2443,8 +2444,19 @@ Three more legs ride every attempt, over entry points the format leg never reach
   unset-goal fallback the shipped entry points take. Properties: no panic, and on a strip the
   checks `strip:corpus` makes of its tsv side — the position contract
   (`strip_fixtures::contract_violations`: UTF-16 length, every kept character in place,
-  terminators kept) and idempotence (`idempotence_failure`). A refusal or
-  a parse error is a verdict, not a finding;
+  terminators kept) and idempotence (`idempotence_failure`). Then the module goal, the
+  one a module loader strips at, since every ES module evaluates as one
+  (`strip_fixtures::module_loader_violations`): the combined strip-and-imports walk
+  (`strip_and_parse_imports_with_goal`) returns exactly what `strip_with_goal` and
+  `parse_imports_with_goal` return apart, a source the module goal strips strips to the
+  same code at the unset goal, the output strips again at the module goal to itself (so it
+  is still a module), and the output's loading import records — static imports,
+  re-exports and `import()`s, type-only statements aside — are the source's, at the same
+  UTF-16 starts with the same specifiers, phases and attributes, but for an `import()` the
+  strip blanked whole; a static import or re-export blanked whole is a dropped request. That last is what lets a loader read a module's imports from its
+  TypeScript and hand the engine the stripped JS, which requests its imports itself; the
+  contract alone cannot see it, since a blank is allowed at any offset. A refusal or a
+  parse error is a verdict, not a finding;
 - **the import records** — every TypeScript-family and Svelte input goes through
   `parse_imports` (TypeScript at the same unset-goal fallback) and the bindings' JSON writer in
   the language's wire coordinates. Properties: no panic, and on a parse the records' own
@@ -2461,7 +2473,7 @@ Three more legs ride every attempt, over entry points the format leg never reach
 
 All four ride the pristine pass too, so the `fuzz --iterations 0` of `idempotency:sweep` and
 `audit:corpus` grades them over real code. Each leg's graded count is floored after the
-report: zero inputs written through the `locations` wire, zero stripped when the run had
+report: zero inputs written through the `locations` wire, zero stripped (at either goal) when the run had
 TypeScript seeds, zero collected by the imports leg when it had TypeScript or Svelte seeds, or
 zero direct tapes, fails the run as vacuous. Every TypeScript-family seed is stripped — a `.js`
 file and an `--embedded ts` body (a `<script>` without `lang="ts"` included) alike, since the
@@ -2473,6 +2485,18 @@ strip among them) from a handful of files. `--embedded css|ts` reseeds the run f
 Svelte seed's `<style>` body (`css`) or instance and module `<script>` bodies (`ts`) — the text
 between the tags, each its own seed and stream (`<path>#style`, `#script`, `#module`) — plus the
 standalone files of that language; a Svelte seed tsv cannot parse gives no body.
+
+**Installed packages (`--packages`, the `fuzz:packages` task).** A loader that strips `.ts`
+inside `node_modules`, where Node refuses to, runs the strip and the import parse over code
+written by strangers, so they face adversarial input there. `--packages` seeds the run from
+installed package trees: the walk enters `node_modules`, `dist`, `build` and `target`, which
+every other corpus walk prunes as dependencies and build output, and prunes only version-control
+and hidden directories (`.bin`'s links; it follows symlinked directories). The `fuzz:packages`
+task runs it over `../corpora/node_modules`, the corpora checkout's own install, at a fixed
+seed: the pristine pass grades every JS, TS, Svelte and CSS file its packages ship as authored, and the mutants walk from there. Not in `check`: it reads a sibling
+checkout and its install, which CI has neither of. Deep nesting there is `test:depth`'s
+question, which runs the strip and the combined strip-and-imports walk at every depth-limited
+shape's limit and one past it, on a thread far smaller than the stack the library asks for.
 
 **Findings.** HARD (exit 1): panic / locations_panic / strip_panic / strip_contract /
 imports_panic / imports_contract / tape_panic / tape_direct / unreparseable / node_loss / leaf_value_corruption /
