@@ -165,10 +165,25 @@ pub fn generic_header(entry: u16, mask: u32) -> u32 {
 #[must_use]
 #[inline]
 pub(crate) fn header_of(entry: u16, mask: u32) -> u32 {
+    let e = usize::from(entry);
+    let lo = usize::from(SHAPE_STARTS[e]);
     if mask == 0 {
-        return u32::from(SHAPE_STARTS[usize::from(entry)]) + 1;
+        return lo as u32 + 1;
     }
-    shape_id(entry, mask).unwrap_or_else(|| generic_header(entry, mask))
+    // The run is sorted by mask, mask `0` first (`build_tape_schema` guarantees both). Most
+    // records' masks sit in the run's first few slots, so a forward scan that stops at the first
+    // larger mask costs fewer instructions than a binary search over the run; a few hot entries
+    // with long runs (`PropertyDefinition`, `TSPropertySignature`) scan further.
+    let hi = usize::from(SHAPE_STARTS[e + 1]);
+    for (i, &(_, m)) in shapes::SHAPES[lo + 1..hi].iter().enumerate() {
+        if m >= mask {
+            if m == mask {
+                return (lo + 1 + i) as u32 + 1;
+            }
+            break;
+        }
+    }
+    generic_header(entry, mask)
 }
 
 // The compile-time lookups a direct writer's sites make (`tsv_css`'s `entry!` / `bit!` /
@@ -320,6 +335,34 @@ pub fn read_header(word: u32) -> Option<Header> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `SHAPES` is strictly sorted by entry then mask, and each entry's run opens with mask `0`:
+    /// what `shape_id`'s search and `header_of`'s early-stopping scan both rely on.
+    #[test]
+    fn shapes_are_sorted_with_mask_zero_first() {
+        assert!(shapes::SHAPES.windows(2).all(|w| w[0] < w[1]));
+        for (entry, &start) in SHAPE_STARTS[..shapes::ENTRIES.len()].iter().enumerate() {
+            assert_eq!(shapes::SHAPES[usize::from(start)], (entry as u16, 0));
+        }
+    }
+
+    /// The forward scan `header_of` makes answers what `shape_id`'s search does, for every
+    /// listed shape and for masks between, around and past each entry's run.
+    #[test]
+    fn header_of_is_shape_id_or_generic() {
+        for entry in 0..shapes::ENTRIES.len() as u16 {
+            let mut masks: Vec<u32> = vec![0, 1, 2, 3, 1 << 20];
+            for &(e, m) in &shapes::SHAPES {
+                if e == entry {
+                    masks.extend([m, m.saturating_sub(1), m + 1]);
+                }
+            }
+            for mask in masks {
+                let want = shape_id(entry, mask).unwrap_or_else(|| generic_header(entry, mask));
+                assert_eq!(header_of(entry, mask), want, "entry {entry} mask {mask}");
+            }
+        }
+    }
 
     /// The per-entry shape runs answer what a search of the whole sorted list answers.
     #[test]
