@@ -37,8 +37,11 @@ pub(super) fn parse_raw_prelude_content(
     // joined at the end (the `parse_declaration` raw-buffer idiom, extended to the at-rule
     // prelude siblings): each token value is `push_str`ed directly and each normalized
     // separator is a single `push(' ')`, so a `@media (min-width: …) and (…)` prelude
-    // no longer allocs a heap `String` per token and per space.
-    let mut prelude = String::new();
+    // allocates no heap `String` per token or per space. The buffer is the parser's
+    // `prelude_scratch`, reused across the parse's preludes; it is put back once the pool
+    // holds the text, and an error exit drops it, so the next prelude starts a fresh one.
+    let mut prelude = std::mem::take(&mut parser.prelude_scratch);
+    prelude.clear();
     // Count of trailing programmatically-inserted single spaces — the normalize path's
     // collapse unit. Tracked as a counter (truncate this many bytes) instead of scanning
     // `prelude.ends_with(' ')`, so an identifier whose raw slice ends in an escape-terminator
@@ -124,12 +127,14 @@ pub(super) fn parse_raw_prelude_content(
             // would defeat the width accounting and the `and`/`or` wrap that re-decides
             // the prelude's own line breaks. A cataloged divergence
             // (conformance_prettier_css.md §CSS: At-Rules, `@media value newline`).
-            let raw_run = parser.current_value();
+            // Sliced from the source's own lifetime, so it outlives the `advance` below
+            // without a copy.
+            let raw_run = &parser.source()[parser.current_start()..parser.current_end()];
             let verbatim_run = paren_depth >= 1
                 && feature_colon_seen
                 && !after_splitting_colon
                 && !raw_run.contains(['\n', '\r']);
-            let raw_run: Option<String> = verbatim_run.then(|| raw_run.to_owned());
+            let raw_run: Option<&str> = verbatim_run.then_some(raw_run);
 
             parser.advance()?;
 
@@ -141,7 +146,7 @@ pub(super) fn parse_raw_prelude_content(
                 // the `:`/`,` truncation below must not eat it — which is why it is
                 // announced on `ends_in_verbatim_run` instead of counted.
                 Some(run) => {
-                    prelude.push_str(&run);
+                    prelude.push_str(run);
                     trailing_spaces = 0;
                     ends_in_verbatim_run = true;
                 }
@@ -410,15 +415,15 @@ pub(super) fn parse_raw_prelude_content(
     // §4.3.7). Trimming it strands the backslash onto the `;` (or the block's `{`), which
     // it then escapes — output that no longer parses. The CSS-only trim also leaves an
     // NBSP alone: it is prelude content, not padding.
-    let prelude = ends
-        .respell(
-            parser.source(),
-            prelude_start_raw,
-            parser.current_start(),
-            &prelude,
-        )
-        .unwrap_or(prelude);
-    let content = parser.stores.text.push(crate::escapes::trim_css(&prelude));
+    let respelled = ends.respell(
+        parser.source(),
+        prelude_start_raw,
+        parser.current_start(),
+        &prelude,
+    );
+    let text = respelled.as_deref().unwrap_or(&prelude);
+    let content = parser.stores.text.push(crate::escapes::trim_css(text));
+    parser.prelude_scratch = prelude;
     let prelude_end = parser.span_pos(parser.current_start());
     let span = Span {
         start: prelude_start,

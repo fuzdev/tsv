@@ -62,6 +62,12 @@ pub(crate) struct CssParser<'a> {
     /// because the scan runs behind `&CssParser` (the disambiguation is a read-only
     /// lookahead).
     speculative_declaration: Cell<Option<(usize, ScannedDeclaration)>>,
+    /// The buffer a raw at-rule prelude is built in before its text is copied into the
+    /// stores' text pool (`atrules::raw::parse_raw_prelude_content`), reused across the
+    /// parse's preludes as the lexer's decode scratch is across its identifiers: the reader
+    /// takes it, clears it, and puts it back once the pool holds the text. Its contents
+    /// between preludes are stale and never read.
+    pub(in crate::parser) prelude_scratch: String,
 }
 
 impl<'a> CssParser<'a> {
@@ -88,6 +94,7 @@ impl<'a> CssParser<'a> {
             comments: Vec::new(),
             stores,
             speculative_declaration: Cell::new(None),
+            prelude_scratch: String::new(),
         })
     }
 
