@@ -69,6 +69,13 @@
 		g(a);
 	});
 
+	// An authored expansion of a short object type keeps the hug as written
+	fn(lead, function <T>(a: {
+		b: C;
+	}) {
+		g(a);
+	});
+
 	// control: without type parameters, both formatters break the arguments out
 	fn(
 		lead,

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 2328,
+	"end": 2458,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -78,26 +78,32 @@
 		},
 		{
 			"type": "Line",
-			"value": " control: without type parameters, both formatters break the arguments out",
+			"value": " An authored expansion of a short object type keeps the hug as written",
 			"start": 1906,
-			"end": 1982
+			"end": 1978
+		},
+		{
+			"type": "Line",
+			"value": " control: without type parameters, both formatters break the arguments out",
+			"start": 2036,
+			"end": 2112
 		},
 		{
 			"type": "Line",
 			"value": " control: as the first argument, both formatters hug and break the parameters",
-			"start": 2108,
-			"end": 2187
+			"start": 2238,
+			"end": 2317
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 2327,
+		"end": 2457,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 2318,
+			"end": 2448,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -1397,29 +1403,164 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 1984,
-					"end": 2105,
+					"start": 1980,
+					"end": 2033,
 					"expression": {
 						"type": "CallExpression",
-						"start": 1984,
-						"end": 2104,
+						"start": 1980,
+						"end": 2032,
 						"callee": {
 							"type": "Identifier",
-							"start": 1984,
-							"end": 1986,
+							"start": 1980,
+							"end": 1982,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 1990,
-								"end": 1994,
+								"start": 1983,
+								"end": 1987,
 								"name": "lead"
 							},
 							{
 								"type": "FunctionExpression",
-								"start": 1998,
-								"end": 2101,
+								"start": 1989,
+								"end": 2031,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1998,
+									"end": 2001,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1999,
+											"end": 2000,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 2002,
+										"end": 2017,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2003,
+											"end": 2017,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 2005,
+												"end": 2017,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 2009,
+														"end": 2014,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 2009,
+															"end": 2010,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 2010,
+															"end": 2013,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 2012,
+																"end": 2013,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 2012,
+																	"end": 2013,
+																	"name": "C"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2019,
+									"end": 2031,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2023,
+											"end": 2028,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2023,
+												"end": 2027,
+												"callee": {
+													"type": "Identifier",
+													"start": 2023,
+													"end": 2024,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 2025,
+														"end": 2026,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An authored expansion of a short object type keeps the hug as written",
+							"start": 1906,
+							"end": 1978
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2114,
+					"end": 2235,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2114,
+						"end": 2234,
+						"callee": {
+							"type": "Identifier",
+							"start": 2114,
+							"end": 2116,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 2120,
+								"end": 2124,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 2128,
+								"end": 2231,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -1427,21 +1568,21 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 2008,
-										"end": 2085,
+										"start": 2138,
+										"end": 2215,
 										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 										"typeAnnotation": {
 											"type": "TSTypeAnnotation",
-											"start": 2041,
-											"end": 2085,
+											"start": 2171,
+											"end": 2215,
 											"typeAnnotation": {
 												"type": "TSTypeReference",
-												"start": 2043,
-												"end": 2085,
+												"start": 2173,
+												"end": 2215,
 												"typeName": {
 													"type": "Identifier",
-													"start": 2043,
-													"end": 2085,
+													"start": 2173,
+													"end": 2215,
 													"name": "Tttttttttttttttttttttttttttttttttttttttttt"
 												}
 											}
@@ -1450,28 +1591,28 @@
 								],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2087,
-									"end": 2101,
+									"start": 2217,
+									"end": 2231,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 2092,
-											"end": 2097,
+											"start": 2222,
+											"end": 2227,
 											"expression": {
 												"type": "CallExpression",
-												"start": 2092,
-												"end": 2096,
+												"start": 2222,
+												"end": 2226,
 												"callee": {
 													"type": "Identifier",
-													"start": 2092,
-													"end": 2093,
+													"start": 2222,
+													"end": 2223,
 													"name": "g"
 												},
 												"arguments": [
 													{
 														"type": "Identifier",
-														"start": 2094,
-														"end": 2095,
+														"start": 2224,
+														"end": 2225,
 														"name": "a"
 													}
 												],
@@ -1488,43 +1629,43 @@
 						{
 							"type": "Line",
 							"value": " control: without type parameters, both formatters break the arguments out",
-							"start": 1906,
-							"end": 1982
+							"start": 2036,
+							"end": 2112
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2189,
-					"end": 2317,
+					"start": 2319,
+					"end": 2447,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2189,
-						"end": 2316,
+						"start": 2319,
+						"end": 2446,
 						"callee": {
 							"type": "Identifier",
-							"start": 2189,
-							"end": 2191,
+							"start": 2319,
+							"end": 2321,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "FunctionExpression",
-								"start": 2192,
-								"end": 2309,
+								"start": 2322,
+								"end": 2439,
 								"id": null,
 								"expression": false,
 								"generator": false,
 								"async": false,
 								"typeParameters": {
 									"type": "TSTypeParameterDeclaration",
-									"start": 2201,
-									"end": 2204,
+									"start": 2331,
+									"end": 2334,
 									"params": [
 										{
 											"type": "TSTypeParameter",
-											"start": 2202,
-											"end": 2203,
+											"start": 2332,
+											"end": 2333,
 											"name": "T"
 										}
 									]
@@ -1532,21 +1673,21 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 2208,
-										"end": 2293,
+										"start": 2338,
+										"end": 2423,
 										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 										"typeAnnotation": {
 											"type": "TSTypeAnnotation",
-											"start": 2251,
-											"end": 2293,
+											"start": 2381,
+											"end": 2423,
 											"typeAnnotation": {
 												"type": "TSTypeReference",
-												"start": 2253,
-												"end": 2293,
+												"start": 2383,
+												"end": 2423,
 												"typeName": {
 													"type": "Identifier",
-													"start": 2253,
-													"end": 2293,
+													"start": 2383,
+													"end": 2423,
 													"name": "Tttttttttttttttttttttttttttttttttttttttt"
 												}
 											}
@@ -1555,28 +1696,28 @@
 								],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2297,
-									"end": 2309,
+									"start": 2427,
+									"end": 2439,
 									"body": [
 										{
 											"type": "ExpressionStatement",
-											"start": 2301,
-											"end": 2306,
+											"start": 2431,
+											"end": 2436,
 											"expression": {
 												"type": "CallExpression",
-												"start": 2301,
-												"end": 2305,
+												"start": 2431,
+												"end": 2435,
 												"callee": {
 													"type": "Identifier",
-													"start": 2301,
-													"end": 2302,
+													"start": 2431,
+													"end": 2432,
 													"name": "g"
 												},
 												"arguments": [
 													{
 														"type": "Identifier",
-														"start": 2303,
-														"end": 2304,
+														"start": 2433,
+														"end": 2434,
 														"name": "a"
 													}
 												],
@@ -1588,8 +1729,8 @@
 							},
 							{
 								"type": "Identifier",
-								"start": 2311,
-								"end": 2315,
+								"start": 2441,
+								"end": 2445,
 								"name": "lead"
 							}
 						],
@@ -1599,8 +1740,8 @@
 						{
 							"type": "Line",
 							"value": " control: as the first argument, both formatters hug and break the parameters",
-							"start": 2108,
-							"end": 2187
+							"start": 2238,
+							"end": 2317
 						}
 					]
 				}

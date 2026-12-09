@@ -18,10 +18,14 @@ formatters hug it flat; at 101 the divergence), two parameters, a return type, `
 parameters, a parameter too wide for the broken-out line, and a member chain. A sole parameter's
 object type takes the hug rules of the non-generic callback, with the boundary on the broken-out
 line: at 100 that line holds the flat object type and the arguments break out; at 101 the
-callback keeps the hug with the object type broken. Controls: without type parameters both
-formatters break the arguments out, and as the first argument both hug and break the parameters.
+callback keeps the hug with the object type broken. A short object type the author expanded keeps
+the hug as written too, where prettier collapses it (**Hugged sole-parameter object type**).
+Controls: without type parameters both formatters break the arguments out, and as the first
+argument both hug and break the parameters.
 
-`unformatted_ours_type_parameters_broken` is prettier's form, which tsv normalizes to `input`.
+`unformatted_ours_type_parameters_broken` is prettier's form, which tsv normalizes to `input`, but
+for the authored-expansion cell, which keeps `input`'s form: tsv keeps prettier's collapsed object
+type flat.
 
 See [conformance_prettier_ts.md](../../../../../../docs/conformance_prettier_ts.md)
 §Generic `function` callback hug.
