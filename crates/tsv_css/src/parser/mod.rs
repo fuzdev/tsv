@@ -989,6 +989,24 @@ impl<'a> CssParser<'a> {
         Error::invalid_syntax(message.to_string(), self.current_pos())
     }
 
+    /// Whether the current token opens a `//` — a `/` delim with a second `/` glued to it.
+    ///
+    /// CSS has one comment syntax, `/* … */` (css-syntax-3 §4.3.2); `//` is two delim tokens,
+    /// and where the grammar expects a rule, a declaration, a selector or a block's `{`, they
+    /// are almost always a comment from another language (SCSS, Less, JavaScript). The sites
+    /// that meet one there report [`Self::line_comment_error`] at it, rather than whatever
+    /// the parser meets once it has read past it. Two byte reads, asked only on a path that
+    /// is already failing or skipping.
+    pub(crate) fn at_line_comment(&self) -> bool {
+        self.current.kind == TokenKind::Slash
+            && self.source.as_bytes().get(self.current_start() + 1) == Some(&b'/')
+    }
+
+    /// The error for a `//` ([`Self::at_line_comment`]), at its first `/`.
+    pub(crate) fn line_comment_error(&self) -> Error {
+        self.error_msg("CSS has no '//' comments; use '/* ... */'")
+    }
+
     /// Create an error with custom message at custom position
     pub(crate) fn error_msg_at(&self, message: &str, position: usize) -> Error {
         Error::invalid_syntax(message.to_string(), position)

@@ -117,6 +117,10 @@ fn parse_rule_body(parser: &mut CssParser<'_>, nested: bool, sink: RuleSink) -> 
 
     // Expect { and capture its start
     let block_start = parser.span_pos(parser.current_start());
+    // A `//` after the prelude (`a // c⏎{`) is named where it stands.
+    if parser.at_line_comment() {
+        return Err(parser.line_comment_error());
+    }
     parser.expect(TokenKind::LeftBrace)?;
     parser.skip_whitespace()?;
 
@@ -165,6 +169,10 @@ fn parse_rule_body(parser: &mut CssParser<'_>, nested: bool, sink: RuleSink) -> 
         // Otherwise, parse as declaration
         if parser.check(TokenKind::Identifier) {
             parse_declaration(parser)?;
+        } else if parser.at_line_comment() {
+            // Not skipped like the stray tokens below: read past, the comment's text would
+            // parse as whatever follows the `//` (`//x: y;` a live declaration `x: y`).
+            return Err(parser.line_comment_error());
         } else {
             // Skip unexpected tokens
             parser.advance()?;

@@ -338,10 +338,17 @@ Where the two goals conflict on conformant input, Svelte-parity wins for now.
   than `parseCss`, not equal to it: `parseCss`'s declaration reader is
   colon-optional and scan-based (`read_declaration`), so it **lenient-accepts**
   malformed `prop value;` — and even `//`-comment — lines as `{property, value}`
-  nodes that tsv rejects. prettier/postcss rejects those same lines, so tsv's
+  nodes that tsv rejects. prettier/postcss rejects most of those same lines (it reads
+  a `//x: y;` line as the property `//x` and keeps it as written), so tsv's
   stricter parse currently tracks the _formatter_ oracle; spec error recovery
   matches **neither** oracle (parseCss keeps the bad declaration, prettier rejects
-  the whole file) and is tracked as future work.
+  the whole file) and is tracked as future work. A `//` where a block expects a
+  declaration, a nested rule or the `}` — or where a rule expects a selector or its
+  `{` — is rejected at the `//` with `CSS has no '//' comments; use '/* ... */'`,
+  including the spellings parseCss reads as a declaration (`//x: y;`,
+  `color: red; // c: d;`): read past, they would turn an inert line into a live
+  declaration —
+  [line_comment_declaration](../tests/fixtures/css/comments/line_comment_declaration_svelte_divergence/).
 - **A corpus "CSS failure" is usually a deliberate rejection, not a gap.** In the
   benchmark corpus tsv parses a lower share of `.css` than prettier/biome/oxfmt,
   but that gap is **scope, not deficiency**: those tools run the lenient PostCSS /

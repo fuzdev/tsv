@@ -1445,8 +1445,8 @@ pub fn expression_printed_start(
 /// chain (`a ?? b ?? [1]`) whose earlier operators need a home takes prettier's
 /// `samePrecedenceSubExpression` arm, `group([head, indent(rest)])`, and reaches it only
 /// where the value's parent is one of prettier's `shouldIndentIfInlining` nodes. tsv_svelte's
-/// `{@const}` tag is exactly that parent — prettier-plugin-svelte prints the tag's body as a
-/// VariableDeclarator — while `{const}`/`{let}` get the mark for free through
+/// `{@const}` tag is exactly that parent — prettier-plugin-svelte prints the tag's body as an
+/// AssignmentExpression, one of those nodes — while `{const}`/`{let}` get the mark for free through
 /// [`build_variable_declaration_doc`]. Without it the two sibling tags disagree on one shape.
 ///
 /// The value is also marked as the operand of prettier's member call-object clause

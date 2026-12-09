@@ -542,6 +542,8 @@ fn parse_block_child(
         )
     } else if parser.check(TokenKind::Identifier) {
         super::declarations::parse_declaration(parser)
+    } else if parser.at_line_comment() {
+        Err(parser.line_comment_error())
     } else {
         Err(unexpected_block_token(parser, name))
     }

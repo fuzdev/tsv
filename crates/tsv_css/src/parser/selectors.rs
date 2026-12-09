@@ -1056,6 +1056,7 @@ pub(crate) fn parse_simple_selector(parser: &mut CssParser<'_>) -> Result<Simple
                 Err(parser.error_expected_after("element name or '*'", "no-namespace prefix '|'"))
             }
         }
+        _ if parser.at_line_comment() => Err(parser.line_comment_error()),
         _ => Err(parser.error_msg_at(
             &format!("Unexpected token in selector: {}", parser.current_kind()),
             start,
