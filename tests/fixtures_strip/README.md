@@ -134,6 +134,10 @@ override. The overrides:
 - **Both oracles blank an assertion over a unary operand of `**`** (`-x as T ** 2` to
   `-x ** 2`, likewise `typeof` and `await`), a syntax error. The claim is an
   `AssertionGrouping` refusal.
+- **Both oracles blank the `abstract` of an abstract class standing as a lone statement body**
+  (`if (a) abstract class C {}` to `if (a)          class C {}`), leaving a class declaration
+  where JS takes only a statement, a syntax error. The claim is an `AbstractClassBody`
+  refusal.
 
 ## Grading tsv
 

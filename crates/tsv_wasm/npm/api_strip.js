@@ -43,7 +43,8 @@ const CONSTRUCTS = new Set([
 	'import_equals',
 	'export_equals',
 	'type_assertion',
-	'assertion_grouping'
+	'assertion_grouping',
+	'abstract_class_body'
 ]);
 
 /**

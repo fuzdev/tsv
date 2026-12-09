@@ -416,6 +416,7 @@ const kinds: Exact<
 	| 'export_equals'
 	| 'type_assertion'
 	| 'assertion_grouping'
+	| 'abstract_class_body'
 > = true;
 void [returns, construct, kinds];
 `;

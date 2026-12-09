@@ -61,9 +61,10 @@ export type StripResult = StripSuccess | StripFailure;
 export type StripError = TsvParseError | TooDeepError | StripRefusedError;
 
 /**
- * TypeScript that type blanking cannot erase — a construct with runtime semantics, or an
- * assertion whose blanking would regroup its expression — which the strip refuses rather
- * than transform. The first six are what `erasableSyntaxOnly` rejects.
+ * TypeScript that type blanking cannot erase — a construct with runtime semantics, an
+ * assertion whose blanking would regroup its expression, or an abstract class where blanking
+ * leaves a declaration no JS statement position takes — which the strip refuses rather than
+ * transform. The first six are what `erasableSyntaxOnly` rejects.
  */
 export type StripRefusedConstruct =
 	/** A non-`declare` `enum`, `const enum` included. */
@@ -79,7 +80,9 @@ export type StripRefusedConstruct =
 	/** An angle-bracket assertion, `<T>x`. */
 	| 'type_assertion'
 	/** An `as` / `satisfies` whose blanking would regroup the expression around it (`a + b as T / c`, `-a as T ** 2`); parenthesize it to keep it. */
-	| 'assertion_grouping';
+	| 'assertion_grouping'
+	/** An `abstract` class as the lone body of an `if` / `else`, a loop or a `with` (`if (a) abstract class C {}`), which blanks to a class declaration no JS accepts there; brace the body to keep it. */
+	| 'abstract_class_body';
 
 /**
  * The source holds a construct the strip refuses; `start` / `end` / `loc` are its span. The

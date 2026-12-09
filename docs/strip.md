@@ -108,7 +108,8 @@ import whose braces only held `type` specifiers (`import {} from 'x'` still load
 need symbol resolution), and every comment outside a blanked range.
 
 **Refused** — TypeScript that type blanking cannot erase: a construct with runtime semantics,
-or an assertion whose blanking would regroup its expression. The strip refuses rather than
+an assertion whose blanking would regroup its expression, or an abstract class where blanking
+leaves a declaration no JS statement position takes. The strip refuses rather than
 transforms, so the output is always the input with ranges blanked:
 
 | `construct` | what |
@@ -120,10 +121,13 @@ transforms, so the output is always the input with ranges blanked:
 | `export_equals` | `export = x` |
 | `type_assertion` | the angle-bracket assertion `<T>x` |
 | `assertion_grouping` | an `as` / `satisfies` whose blanking would regroup the expression around it (`a + b as T / c`, `-a as T ** 2`) |
+| `abstract_class_body` | an `abstract` class as the lone body of an `if` / `else`, a loop or a script's `with` (`if (a) abstract class C {}`) |
 
 The first six are what TypeScript's `erasableSyntaxOnly` rejects, so code that type-checks
-under it meets only the last, which a pair of parentheses keeps (`a + (b as T) / c`). A
-refusal's span is the construct's (for a parameter property, its first modifier).
+under it meets only the last two: a pair of parentheses keeps a grouping assertion
+(`a + (b as T) / c`), and a pair of braces an abstract class body (`if (a) { abstract class C {} }`).
+A refusal's span is the construct's (for a parameter property, its first modifier; for an
+abstract class body, its `abstract` keyword).
 
 **Assumed tsc-checked.** tsv's parser is permissive and defers static-semantic early errors
 ([conformance_tsc.md](./conformance_tsc.md)), so it accepts some value-bearing shapes tsc
@@ -131,8 +135,10 @@ rejects — a class field `declare x = 1` or `abstract x = 1`, `declare let a = 
 member of a `declare class`. Each is blanked whole, as ts-blank-space blanks it, so the
 value is silently gone; refusing those is the diagnostics layer's job, not the strip's.
 tsc also accepts a class declaration as the lone body of an `if`, a loop or a script's
-`with` (`if (a) abstract class A {}`), which no JS grammar does; it passes through with only
-`abstract` blanked, as both oracles leave it.
+`with`, which no JS grammar does; tsv's parser accepts only an `abstract` one there (as
+acorn-typescript does), and the strip refuses it (`abstract_class_body`) where both oracles
+blank its `abstract` and leave a class declaration as the body. A `declare abstract class`
+there blanks whole to `;`.
 
 ## Oracles
 

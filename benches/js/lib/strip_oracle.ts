@@ -48,7 +48,8 @@ export const UNSUPPORTED_KINDS = [
 	'ImportEquals',
 	'ExportEquals',
 	'TypeAssertion',
-	'AssertionGrouping'
+	'AssertionGrouping',
+	'AbstractClassBody'
 ] as const;
 export type UnsupportedConstruct = (typeof UNSUPPORTED_KINDS)[number];
 

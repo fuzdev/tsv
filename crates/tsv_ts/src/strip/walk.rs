@@ -728,13 +728,17 @@ impl<'s, 'b> Walk<'s, 'b> {
                     self.blank_statement(outer, position);
                     return false;
                 }
-                // TODO: an `abstract` class as the lone body of an `if`, a loop or a `with`
-                // (`if (a) abstract class C {}`, which the parser accepts as TypeScript)
-                // blanks to a class declaration there, which no JS parse accepts: a
-                // declaration is no `Statement`. ts-blank-space and Node write the same
-                // bytes. No blank or one-character substitution makes it JS, so it wants a
-                // refusal of its own.
-                self.class(ClassView::declaration(self.view, class), outer.start);
+                let class = ClassView::declaration(self.view, class);
+                // an `abstract` class as the lone body of an `if`, a loop or a `with`, which
+                // TypeScript accepts, blanks to a class declaration there, which no JS parse
+                // accepts: a declaration is no `Statement`, and no blank or one-character
+                // substitution makes it one. The class is still walked, so a refusal starting
+                // before the keyword (in a decorator) is the one reported.
+                if position == Position::Nested && class.r#abstract {
+                    let keyword = self.abstract_keyword(&class, outer.start).unwrap_or(outer);
+                    self.refuse(UnsupportedConstruct::AbstractClassBody, keyword);
+                }
+                self.class(class, outer.start);
                 true
             }
             &StatementKind::ExportNamedDeclaration(export) => {
@@ -1761,22 +1765,28 @@ impl<'s, 'b> Walk<'s, 'b> {
         )
     }
 
+    /// The `abstract` keyword of an abstract class, read from where its modifiers can start
+    /// (`outer_start`, past any decorator); `None` for a class with no `abstract`.
+    fn abstract_keyword(&self, class: &ClassView<'_>, outer_start: u32) -> Option<Span> {
+        if !class.r#abstract {
+            return None;
+        }
+        let from = class.modifiers_from(outer_start);
+        let at = self
+            .src
+            .find_keyword(from, class.body.span.start, b"abstract")?;
+        Some(Span::new(at, at + b"abstract".len() as u32))
+    }
+
     /// A class: decorators stay, `abstract`, type parameters, superclass type arguments
     /// and `implements` blank, and the members take their own verdicts. `outer_start` is
     /// where the class's modifiers can start (an `export` included).
     fn class(&mut self, class: ClassView<'_>, outer_start: u32) {
         self.decorators(class.decorators);
-        let modifiers_from = class
-            .decorators
-            .and_then(<[Decorator]>::last)
-            .map_or(outer_start, |last| last.span.end.max(outer_start));
-        if class.r#abstract
-            && let Some(at) =
-                self.src
-                    .find_keyword(modifiers_from, class.body.span.start, b"abstract")
-        {
-            self.blank(at, at + b"abstract".len() as u32);
+        if let Some(keyword) = self.abstract_keyword(&class, outer_start) {
+            self.blank_span(keyword);
         }
+        let modifiers_from = class.modifiers_from(outer_start);
         if let Some(type_parameters) = class.type_parameters {
             self.blank_span(type_parameters.span);
         }
@@ -2238,6 +2248,14 @@ struct ClassView<'n> {
 }
 
 impl<'n> ClassView<'n> {
+    /// Where the class's modifiers can start: past its last decorator, and never before
+    /// `outer_start` (an `export` before a decorator).
+    fn modifiers_from(&self, outer_start: u32) -> u32 {
+        self.decorators
+            .and_then(<[Decorator]>::last)
+            .map_or(outer_start, |last| last.span.end.max(outer_start))
+    }
+
     fn declaration(view: AstView<'n>, class: &'n ClassDeclaration) -> Self {
         Self {
             decorators: view.opt_decorators(class.decorators),

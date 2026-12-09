@@ -33,6 +33,9 @@
 //!   so the output stays JS and the statement after it cannot become the body
 //!   (`if (a) g()`). An overload signature never reaches that position: the parser refuses
 //!   a function declaration, a bodiless one included, as a lone body and as a labelled item.
+//!   An `abstract` class does reach it, as TypeScript accepts one there, and is refused:
+//!   its blanked `abstract` would leave a class declaration as the body, which no JS parse
+//!   accepts.
 //!   A bodiless class member (an overload, an abstract method, an index signature) is a
 //!   statement or class member blanked whole in this sense, its `;` written as
 //!   ts-blank-space writes it: after a `}` too, with the state the class head left for the
@@ -365,7 +368,8 @@ pub enum StripError {
     /// inner error itself, so an error-chain printer prints its message once.
     Parse(Error),
     /// The source holds TypeScript syntax that type blanking cannot erase: a construct
-    /// with runtime semantics, or an assertion whose blanking would regroup the expression.
+    /// with runtime semantics, an assertion whose blanking would regroup the expression, or
+    /// an `abstract` class where blanking leaves a declaration no JS statement position takes.
     /// Fields may be added, so a pattern over it takes `..`.
     #[non_exhaustive]
     Unsupported {
@@ -403,12 +407,18 @@ pub enum UnsupportedConstruct {
     /// unary operand of `**`, so the blanked `-a as T ** 2` reads `-a ** 2` (a syntax
     /// error). The span is the assertion expression.
     AssertionGrouping,
+    /// An `abstract` class as the lone body of an `if` / `else`, a loop or a `with`
+    /// (`if (a) abstract class C {}`): blanking its `abstract` leaves a class declaration
+    /// there, which is no JS `Statement`, and no blank or one-character substitution makes
+    /// it one. A `declare abstract class` there blanks whole, as any statement does. The
+    /// span is the `abstract` keyword.
+    AbstractClassBody,
 }
 
 impl UnsupportedConstruct {
     /// The construct's wire name — snake_case, the `construct` a JS refusal carries
     /// (`enum`, `value_namespace`, `parameter_property`, `import_equals`, `export_equals`,
-    /// `type_assertion`, `assertion_grouping`).
+    /// `type_assertion`, `assertion_grouping`, `abstract_class_body`).
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -419,6 +429,7 @@ impl UnsupportedConstruct {
             Self::ExportEquals => "export_equals",
             Self::TypeAssertion => "type_assertion",
             Self::AssertionGrouping => "assertion_grouping",
+            Self::AbstractClassBody => "abstract_class_body",
         }
     }
 
@@ -434,6 +445,7 @@ impl UnsupportedConstruct {
             Self::ExportEquals => "an 'export =' assignment",
             Self::TypeAssertion => "an angle-bracket type assertion",
             Self::AssertionGrouping => "an assertion whose blanking would regroup its expression",
+            Self::AbstractClassBody => "an abstract class as a statement body",
         }
     }
 }
@@ -583,6 +595,7 @@ mod tests {
             "let a = b + import('a') as T / d;",
             "import a = require('a');",
             "let x = <T>import('a');",
+            "if (a) abstract class C { m = import('a'); }",
             "let x =",
         ] {
             assert_eq!(
@@ -815,6 +828,98 @@ mod tests {
         ));
     }
 
+    /// An `abstract` class as the lone body of an `if` / `else`, a loop or a `with` (a
+    /// script's, through the unset goal's retry) is refused over its `abstract` keyword:
+    /// blanking the keyword would leave a class declaration as the body.
+    #[test]
+    fn an_abstract_class_as_a_lone_body_is_refused() {
+        for source in [
+            "if (a) abstract class C {}\n",
+            "if (a) ;\nelse abstract class C {}\n",
+            "if (a) if (b) abstract class C {}\n",
+            "while (a) abstract class C {}\n",
+            "do abstract class C {} while (a);\n",
+            "for (;;) abstract class C {}\n",
+            "for (x in y) abstract class C {}\n",
+            "for (x of y) abstract class C {}\n",
+            "with (o) abstract class C {}\n",
+            "if (a) @d /* abstract */ abstract class C<T> extends B<T> {}\n",
+            "if (a) @abstract abstract class C {}\n",
+        ] {
+            let error = strip_error(source);
+            let StripError::Unsupported { construct, .. } = &error else {
+                panic!("expected a refusal for {source:?}: {error:#}");
+            };
+            assert_eq!(
+                *construct,
+                UnsupportedConstruct::AbstractClassBody,
+                "{source:?}"
+            );
+            let keyword = source.find("abstract class").expect("the source holds one");
+            assert_eq!(
+                error.span().map(Span::range),
+                Some(keyword..keyword + "abstract".len()),
+                "{source:?}"
+            );
+            assert_eq!(
+                error.message(),
+                "cannot strip an abstract class as a statement body"
+            );
+        }
+    }
+
+    /// The refusal is only the lone body's: a `declare abstract class` there blanks whole to
+    /// an empty statement, and an abstract class in a statement list strips; a refusal
+    /// starting before the keyword, in a decorator or the `if`'s test, is the one reported.
+    #[test]
+    fn an_abstract_class_strips_outside_a_lone_body() {
+        for (source, code) in [
+            (
+                "if (a) declare abstract class C {}\n",
+                "if (a) ;                          \n",
+            ),
+            ("abstract class C {}\n", "         class C {}\n"),
+            (
+                "@abstract abstract class C {}\n",
+                "@abstract          class C {}\n",
+            ),
+            ("{ abstract class C {} }\n", "{          class C {} }\n"),
+            (
+                "if (a) { abstract class C {} }\n",
+                "if (a) {          class C {} }\n",
+            ),
+            (
+                "export abstract class C {}\n",
+                "export          class C {}\n",
+            ),
+            (
+                "switch (a) { case 1: abstract class C {} }\n",
+                "switch (a) { case 1:          class C {} }\n",
+            ),
+            (
+                "if (a) abstract\nclass C {}\n",
+                "if (a) abstract\nclass C {}\n",
+            ),
+        ] {
+            assert_eq!(stripped(source), code, "{source:?}");
+        }
+        for source in [
+            "if (a) @d(<T>x) abstract class C {}\n",
+            "if (<T>a) abstract class C {}\n",
+        ] {
+            assert!(
+                matches!(
+                    strip_error(source),
+                    StripError::Unsupported {
+                        construct: UnsupportedConstruct::TypeAssertion,
+                        ..
+                    }
+                ),
+                "{source:?}"
+            );
+        }
+    }
+
     /// When both grammars reject the source, the error is the one the format path's
     /// fallback reports: the script attempt's when it reached further without dying on a
     /// module-only construct — a broken sloppy script's own typo, not the `with` the retry
@@ -971,6 +1076,10 @@ mod tests {
             (
                 UnsupportedConstruct::AssertionGrouping,
                 "assertion_grouping",
+            ),
+            (
+                UnsupportedConstruct::AbstractClassBody,
+                "abstract_class_body",
             ),
         ] {
             assert_eq!(construct.as_str(), name);

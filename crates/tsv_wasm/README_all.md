@@ -164,7 +164,7 @@ It never throws for what it finds in the source. It returns `{ok: true, code}`, 
 
 - `'parse'` — the source does not parse: the error a `parse_typescript` of it returns at the goal the error belongs to;
 - `'too_deep'` — the source nests past tsv's depth limits ([above](#errors-and-depth-limits));
-- `'refused'` — the source holds TypeScript that type blanking cannot erase: `error.construct` names it (`'enum'`, `'value_namespace'`, `'parameter_property'`, `'import_equals'`, `'export_equals'`, `'type_assertion'` for `<T>x`, or `'assertion_grouping'` for an `as` / `satisfies` whose removal would regroup its expression), `start`/`end` and `loc` give its span in the AST's coordinates, `message` says it on one line, and `frame` shows the line and a caret.
+- `'refused'` — the source holds TypeScript that type blanking cannot erase: `error.construct` names it (`'enum'`, `'value_namespace'`, `'parameter_property'`, `'import_equals'`, `'export_equals'`, `'type_assertion'` for `<T>x`, `'assertion_grouping'` for an `as` / `satisfies` whose removal would regroup its expression, or `'abstract_class_body'` for an `abstract` class as the lone body of an `if`, a loop or a `with`), `start`/`end` and `loc` give its span in the AST's coordinates, `message` says it on one line, and `frame` shows the line and a caret.
 
 ```typescript
 import {strip_typescript} from '@fuzdev/tsv-wasm';

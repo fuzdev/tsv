@@ -91,7 +91,8 @@ test('strip: every construct the engines name is passed through by name', () => 
 		'import_equals',
 		'export_equals',
 		'type_assertion',
-		'assertion_grouping'
+		'assertion_grouping',
+		'abstract_class_body'
 	]) {
 		const { api } = fake_strip(() => engine_failure(refusal(construct)));
 		const result = api.strip_typescript('x');

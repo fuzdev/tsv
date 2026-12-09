@@ -43,7 +43,8 @@ export type StripConstruct =
 	| 'import_equals'
 	| 'export_equals'
 	| 'type_assertion'
-	| 'assertion_grouping';
+	| 'assertion_grouping'
+	| 'abstract_class_body';
 
 /** How a refusal's message names each construct: `cannot strip <description>`. */
 export const STRIP_CONSTRUCT_DESCRIPTIONS: Readonly<Record<StripConstruct, string>> = {
@@ -53,7 +54,8 @@ export const STRIP_CONSTRUCT_DESCRIPTIONS: Readonly<Record<StripConstruct, strin
 	import_equals: "an 'import =' declaration",
 	export_equals: "an 'export =' assignment",
 	type_assertion: 'an angle-bracket type assertion',
-	assertion_grouping: 'an assertion whose blanking would regroup its expression'
+	assertion_grouping: 'an assertion whose blanking would regroup its expression',
+	abstract_class_body: 'an abstract class as a statement body'
 };
 
 /** The options bag a row passes, when any: the parse goal, named. */
@@ -205,6 +207,13 @@ export const STRIP_REFUSAL_ROWS: ReadonlyArray<StripRefusalRow> = [
 		construct: 'assertion_grouping',
 		start: 8,
 		end: 18
+	},
+	{
+		name: 'an abstract class as a statement body, spanning its keyword',
+		source: 'if (a) abstract class C {}\n',
+		construct: 'abstract_class_body',
+		start: 7,
+		end: 15
 	},
 	{
 		// UTF-16 offsets, not bytes: the astral character ahead of the enum is two units
