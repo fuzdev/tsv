@@ -195,18 +195,15 @@ impl Failure {
 }
 
 /// A parse error as the export ends on it: every pointed error RETURNED as
-/// `{ok: false, error}` - `kind` `'parse'` for a syntax error, `'refused'` for a format's
-/// refusal of a source that parses (`Error::to_report`'s `kind`, `ErrorKind::Refusal`) - and a
+/// `{ok: false, error}`, its `kind` named from `Error::to_report`'s by
+/// `tsv_binding::failure_kind` (`'parse'` for a syntax error, `'too_deep'` for a source past the
+/// depth limits, `'refused'` for a format's refusal of a source that parses) - and a
 /// positionless one (a source over the size cap) thrown as a plain `Error`.
 #[cfg(feature = "_internal_exports")]
 fn parse_failure(e: &Error) -> Failure {
     match e.to_report() {
         Some(report) => Failure::Returned(failure_result(
-            if report.kind == tsv_ts::ErrorKind::Refusal {
-                "refused"
-            } else {
-                "parse"
-            },
+            tsv_binding::failure_kind(report.kind),
             None,
             &report,
         )),
@@ -259,9 +256,9 @@ fn position(point: tsv_ts::WirePoint) -> PlainObject {
 /// module grammar retried as a script; set, exact.
 ///
 /// Returns the JS string, or `{ok: false, error}` ([`failure_result`]): a source that does
-/// not parse as every parse export returns one (`kind` `'parse'`), and TypeScript the strip
-/// refuses as `kind` `'unsupported'` with its `construct` (the construct's snake_case name)
-/// and the refused span. A source over the size cap throws.
+/// not parse as every parse export returns one (`kind` `'parse'`, or `'too_deep'` past the
+/// depth limits), and TypeScript the strip refuses as `kind` `'refused'` with its `construct`
+/// (the construct's snake_case name) and the refused span. A source over the size cap throws.
 #[cfg(feature = "strip")]
 #[wasm_bindgen]
 pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
@@ -275,8 +272,9 @@ pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, J
             Err(tsv_ts::StripError::Unsupported {
                 construct, error, ..
             }) => match error.to_report() {
+                // the refusal's own report is `ErrorKind::Refusal`: `'refused'`
                 Some(report) => Ok(failure_result(
-                    "unsupported",
+                    tsv_binding::failure_kind(report.kind),
                     Some(construct.as_str()),
                     &report,
                 )),

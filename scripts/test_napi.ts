@@ -126,6 +126,16 @@ describe('tsv_napi addon (real N-API JS boundary)', () => {
 			['refused', 9, 10, { start: { line: 1, column: 9 }, end: { line: 1, column: 10 } }]
 		);
 		assert.match(refused.error.message, /^Lone carriage return/);
+		// a source past the depth limits: its own kind, a point
+		const deep = `x = ${'['.repeat(300)}${']'.repeat(300)};`;
+		for (const too_deep of [
+			addon.parse_tape_typescript(deep),
+			addon.format_typescript(deep)
+		] as any[]) {
+			assert.equal(too_deep.ok, false);
+			assert.equal(too_deep.error.kind, 'too_deep');
+			assert.equal(too_deep.error.end, too_deep.error.start);
+		}
 		// an argument refusal still THROWS, with no own keys (no napi-rs `code`, which the wasm
 		// engine's errors lack too)
 		assert.throws(

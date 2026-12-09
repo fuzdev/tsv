@@ -1,7 +1,7 @@
 /**
  * The errors every parse, format, strip and imports export of a tsv npm package returns:
- * their shared shape `TsvError`, and the parse failure every export returns for a source
- * that does not parse. Types only — the error itself is built by the facade (`api.js`) —
+ * their shared shape `TsvError`, and the two failures every export returns — `TsvParseError`
+ * for a source that does not parse, `TooDeepError` for one past tsv's depth limits. Types only — the error itself is built by the facade (`api.js`) —
  * and its own file so every package ships it, the format-only and parse-only ones alike,
  * beside whichever family's declarations they carry (each imports it from here).
  */
@@ -10,8 +10,8 @@
  * What every error a tsv export RETURNS carries, whatever its `kind` — the `error` of a
  * `{ok: false}` result. A plain object (no stack, structured-clone-able, so a worker can post
  * it) whose span is shaped like a wire node's, in the same coordinates as the parse wire's own
- * `start` / `end`. Each kind extends it: `TsvParseError`, `FormatRefusedError`,
- * `StripUnsupportedError`.
+ * `start` / `end`. Each kind extends it: `TsvParseError`, `TooDeepError`,
+ * `FormatRefusedError`, `StripRefusedError`.
  *
  * Every argument refusal — a source that is not a well-formed UTF-16 string, a bad options
  * bag — is a thrown `TypeError` instead, and so is no result at all; nor is an engine
@@ -21,7 +21,7 @@
  */
 export interface TsvError {
 	/** Which failure: narrowed by each error type that extends this one. */
-	kind: 'parse' | 'refused' | 'unsupported';
+	kind: 'parse' | 'too_deep' | 'refused';
 	/**
 	 * What went wrong, on one line (`Expected ';', found 'y'`). A line terminator it quotes from
 	 * the source (LF, CR, U+2028, U+2029) is spelled `<U+000A>` and so on, so it never breaks
@@ -72,5 +72,19 @@ export interface TsvError {
 export interface TsvParseError extends TsvError {
 	kind: 'parse';
 	/** Equal to `start`: a parse error is a point, not a span. */
+	end: number;
+}
+
+/**
+ * The source nests or chains past tsv's depth limits — returned by every parse, format, strip
+ * and imports export. A resource bound, not a verdict on the grammar: the source may well be
+ * valid, but every input under the limits fits the stack the engine runs on, and this one
+ * would not. Located like a parse error, at the point the limit tripped; a format, a strip or
+ * an imports parse reports it where a parse of the same source does, and a TypeScript source
+ * with no `sourceType` named is not retried as a script.
+ */
+export interface TooDeepError extends TsvError {
+	kind: 'too_deep';
+	/** Equal to `start`: the refusal is a point, not a span. */
 	end: number;
 }

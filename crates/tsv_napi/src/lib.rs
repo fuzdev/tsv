@@ -114,9 +114,10 @@ enum Failure {
     /// over the size cap: THROWN as a plain `Error` carrying this message.
     Plain(String),
     /// A failure the source causes, RETURNED as `{ok: false, error}`: `kind` `'parse'` (a
-    /// syntax error), `'refused'` (a format's refusal of a source that parses), or
-    /// `'unsupported'` (a strip refusal, with its `construct`, the construct's wire name —
-    /// `tsv_ts::UnsupportedConstruct::as_str`), over the report's message, frame and span.
+    /// syntax error), `'too_deep'` (a source past the depth limits), or `'refused'` (a format's
+    /// refusal of a source that parses, or a strip refusal, with its `construct`, the
+    /// construct's wire name — `tsv_ts::UnsupportedConstruct::as_str`) — named by
+    /// `tsv_binding::failure_kind` — over the report's message, frame and span.
     Returned {
         kind: &'static str,
         construct: Option<&'static str>,
@@ -125,18 +126,14 @@ enum Failure {
 }
 
 impl Failure {
-    /// A parse error: a pointed one returned with its report (`'refused'` for a format
-    /// refusal, `'parse'` otherwise), and the positionless one (a source over the size cap)
+    /// A parse error: a pointed one returned with its report, its kind named by
+    /// `tsv_binding::failure_kind`, and the positionless one (a source over the size cap)
     /// thrown.
     #[cfg(feature = "_internal_exports")]
     fn parse(e: &Error) -> Self {
         match e.to_report() {
             Some(report) => Failure::Returned {
-                kind: if report.kind == tsv_ts::ErrorKind::Refusal {
-                    "refused"
-                } else {
-                    "parse"
-                },
+                kind: tsv_binding::failure_kind(report.kind),
                 construct: None,
                 report,
             },
@@ -469,8 +466,9 @@ fn strip_typescript_engine(source: &str, source_type: Option<String>) -> Result<
             Err(tsv_ts::StripError::Unsupported {
                 construct, error, ..
             }) => match error.to_report() {
+                // the refusal's own report is `ErrorKind::Refusal`: `'refused'`
                 Some(report) => Err(Failure::Returned {
-                    kind: "unsupported",
+                    kind: tsv_binding::failure_kind(report.kind),
                     construct: Some(construct.as_str()),
                     report,
                 }),
@@ -487,7 +485,7 @@ fn strip_typescript_engine(source: &str, source_type: Option<String>) -> Result<
 /// type-only range blanked to whitespace so every surviving character keeps its line and UTF-16
 /// column. The source type is read as `format_typescript` reads it: omitted, the module grammar
 /// retried as a script; set, exact. A parse failure is returned as the parse exports return one;
-/// a refusal is returned as `{ok: false, error}` with `kind` `'unsupported'`, its `construct` and
+/// a refusal is returned as `{ok: false, error}` with `kind` `'refused'`, its `construct` and
 /// its span ([`failure_result`]).
 #[cfg(feature = "strip")]
 #[napi(js_name = "strip_typescript", catch_unwind)]
@@ -1218,6 +1216,68 @@ mod tests {
         }
     }
 
+    /// A source past the depth limits fails every family with a returned `'too_deep'`, its own
+    /// kind apart from a syntax error's: the parse, the format, the strip and the import records.
+    #[test]
+    #[cfg(all(feature = "format", feature = "parse"))]
+    fn depth_refusals_are_too_deep_in_every_family() {
+        let nested = |open: &str, close: &str| format!("{}{}", open.repeat(300), close.repeat(300));
+        let typescript = format!("x = {};", nested("[", "]"));
+        let svelte = format!("<p>{{{}}}</p>", nested("[", "]"));
+        let css = nested("a{", "}");
+        type Engine = (&'static str, TapeFn, StringFn);
+        let cases: [(Engine, &str); 3] = [
+            (
+                (
+                    "typescript",
+                    typescript_engine::parse_tape,
+                    typescript_engine::format,
+                ),
+                &typescript,
+            ),
+            (("css", css_engine::parse_tape, css_engine::format), &css),
+            (
+                ("svelte", svelte_engine::parse_tape, svelte_engine::format),
+                &svelte,
+            ),
+        ];
+        let assert_too_deep = |label: &str, failure: Failure| {
+            let Failure::Returned {
+                kind: "too_deep",
+                construct: None,
+                report,
+            } = &failure
+            else {
+                panic!("{label}: a depth refusal is returned, kind 'too_deep': {failure:?}");
+            };
+            assert!(
+                report.message.contains("depth limit"),
+                "{label}: {report:?}"
+            );
+            assert_eq!(report.end, report.start, "{label}: a point");
+        };
+        for ((label, parse_fn, format_fn), src) in cases {
+            assert_too_deep(label, parse_fn(src, None).unwrap_err());
+            assert_too_deep(label, at_default(format_fn, src).unwrap_err());
+        }
+        #[cfg(feature = "strip")]
+        assert_too_deep(
+            "strip",
+            strip_typescript_engine(&typescript, None).unwrap_err(),
+        );
+        #[cfg(feature = "imports")]
+        {
+            assert_too_deep(
+                "imports typescript",
+                parse_imports_typescript_engine(&typescript, None).unwrap_err(),
+            );
+            assert_too_deep(
+                "imports svelte",
+                parse_imports_svelte_engine(&svelte, None).unwrap_err(),
+            );
+        }
+    }
+
     // --- parse_tape: the language writer's tape, and its failures exactly ---
 
     /// Signature shared by every `parse_tape` engine half.
@@ -1395,7 +1455,7 @@ mod tests {
         // character ahead of the enum is two)
         let src = "let \u{1D49C}: T = 1;\nenum E {}\n";
         let Failure::Returned {
-            kind: "unsupported",
+            kind: "refused",
             construct: Some(construct),
             report,
         } = strip_typescript_engine(src, None).unwrap_err()

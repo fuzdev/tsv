@@ -86,13 +86,13 @@ A set value is exact. With none named and both grammars rejecting the source, th
 
 `strip_typescript(source)` turns TypeScript into JS by blanking every type to whitespace — no transform, no sourcemap: every surviving character keeps its line and UTF-16 column, line terminators are kept verbatim, and a type-free source comes back unchanged. Where blanking alone would let the next line continue the statement, one `;`, `(` or `)` takes a blanked character's place.
 
-It returns a result rather than throwing for what it finds in the source: `{ok: true, code}`, or `{ok: false, error}` with `error.kind` `'parse'` (the error a `parse_typescript` of the source returns at the goal the error belongs to) or `'unsupported'` (TypeScript that type blanking cannot erase — an `enum`, a value `namespace`, a parameter property, `import =`, `export =`, `<T>x`, or an `as` / `satisfies` whose removal would regroup its expression — named by `error.construct`, with its span as `start`/`end` and `loc`, a one-line `message`, and a `frame` with the line and a caret).
+It returns a result rather than throwing for what it finds in the source: `{ok: true, code}`, or `{ok: false, error}` with `error.kind` `'parse'` (the error a `parse_typescript` of the source returns at the goal the error belongs to), `'too_deep'` (a source past tsv's depth limits, [below](#errors)) or `'refused'` (TypeScript that type blanking cannot erase — an `enum`, a value `namespace`, a parameter property, `import =`, `export =`, `<T>x`, or an `as` / `satisfies` whose removal would regroup its expression — named by `error.construct`, with its span as `start`/`end` and `loc`, a one-line `message`, and a `frame` with the line and a caret).
 
 ```javascript
 import {strip_typescript} from '@fuzdev/tsv';
 
 const result = strip_typescript('let id: string = "a";\nenum Color { Red }\n');
-if (!result.ok && result.error.kind === 'unsupported') {
+if (!result.ok && result.error.kind === 'refused') {
 	result.error.construct; // 'enum'
 	result.error.loc.start; // {line: 2, column: 0}
 }
@@ -154,7 +154,7 @@ if (!result.ok) {
 
 What still throws is what no result can report: an argument error (a `TypeError`, above), a source over the 4 GiB size cap, and the engine failures below.
 
-A Rust panic — always a tsv bug, please report it — is also thrown rather than aborting the process, as an `Error` whose message is `panic: ` and the panic's message; stack overflow is the one crash that could still abort, as a bare `SIGSEGV`, and tsv's depth limits keep it out of reach: a source nested or chained past them is refused as an ordinary parse error (`{ok: false, error}`) — counting the parens the formatter would add, so the output of any source it accepts parses again — and every input under them fits a 2 MiB thread — graded with every shape the limits count at its deepest accepted depth (the limits and the stack contract are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). A main thread (the process stack limit, commonly 8 MiB) and a `worker_threads` worker (Node's 4 MiB default) both hold it; only a worker you start with `resourceLimits.stackSizeMb` below 2 is under the contract. The bundled `tsv` CLI sizes its own stack. `reconstruct_locations` runs in JS without recursion, and the object parsers' decode (`{locations: true}` included) falls back to a pass that recurses nowhere when a tree outgrows the JS stack, so both reach as deep as the parse does.
+A Rust panic — always a tsv bug, please report it — is also thrown rather than aborting the process, as an `Error` whose message is `panic: ` and the panic's message; stack overflow is the one crash that could still abort, as a bare `SIGSEGV`, and tsv's depth limits keep it out of reach: a source nested or chained past them is refused with a result of its own kind, `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`, exported; a parse error's shape and point, but no verdict on the grammar) — counting the parens the formatter would add, so the output of any source it accepts parses again — and every input under them fits a 2 MiB thread — graded with every shape the limits count at its deepest accepted depth (the limits and the stack contract are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). A main thread (the process stack limit, commonly 8 MiB) and a `worker_threads` worker (Node's 4 MiB default) both hold it; only a worker you start with `resourceLimits.stackSizeMb` below 2 is under the contract. The bundled `tsv` CLI sizes its own stack. `reconstruct_locations` runs in JS without recursion, and the object parsers' decode (`{locations: true}` included) falls back to a pass that recurses nowhere when a tree outgrows the JS stack, so both reach as deep as the parse does.
 
 ## Status
 

@@ -24,7 +24,12 @@
  * own backslash. Invisible characters — a BOM, U+2028, U+2029, a CR — are spelled as
  * escapes, never written literally.
  *
- * Beside the table, the one format **refusal** of a source that parses: a lone CR inside a
+ * Beside the table, a source past tsv's depth limits in each language, which every export —
+ * the parse, the format, the import records and the strip — returns as its own kind,
+ * `'too_deep'`, the same error from each: a point, like a parse error, but no verdict on the
+ * grammar.
+ *
+ * And the one format **refusal** of a source that parses: a lone CR inside a
  * Svelte in-tag `//` comment, which the format path's CR fold would end early
  * (`tsv_svelte::__private::parse_folded`). The source is valid Svelte, so the refusal is an error of
  * its own kind, `'refused'`, spanning the CR — never the `'parse'` a parse failure is.
@@ -327,6 +332,14 @@ export function parse_failures(api: Record<string, any>): Map<string, ReturnedPa
 	return out;
 }
 
+/** A source per language nested past the depth limits: an array literal, in a Svelte
+ * template expression, and nested CSS rules. */
+export const TOO_DEEP_SOURCES: Readonly<Record<Language, string>> = {
+	typescript: `x = ${'['.repeat(300)}${']'.repeat(300)};`,
+	svelte: `<p>{${'['.repeat(300)}${']'.repeat(300)}}</p>`,
+	css: `${'a{'.repeat(300)}${'}'.repeat(300)}`
+};
+
 /** A `div` with no attributes: Svelte's reader runs the `//` comment past the CR to the `\n`. */
 export const LONE_CR_TAG_COMMENT = '<div // c\rclass="x"\n>hi</div>\n';
 
@@ -371,6 +384,42 @@ export function register_parse_failure_suite(
 				if (row.format_at === undefined && found.length > 1) {
 					for (const error of found) assert.deepEqual(error, found[0]);
 				}
+			});
+		}
+	});
+	describe(`a source past the depth limits is kind 'too_deep' from every export: ${label}`, () => {
+		for (const [language, source] of Object.entries(TOO_DEEP_SOURCES) as Array<
+			[Language, string]
+		>) {
+			it(language, () => {
+				const api = typeof api_or_getter === 'function' ? api_or_getter() : api_or_getter;
+				const names = [
+					`parse_${language}`,
+					`format_${language}`,
+					`parse_imports_${language}`,
+					`strip_${language}`
+				].filter((name) => typeof api[name] === 'function');
+				assert.ok(names.length > 0, 'the package exports this language');
+				const errors = names.map((name) => {
+					const result = api[name](source);
+					assert.deepEqual(Object.keys(result), ['ok', 'error'], name);
+					assert.equal(result.ok, false, name);
+					const { error } = result;
+					assert.ok(!(error instanceof Error), `${name}: a plain object, not an Error`);
+					assert.deepEqual(Object.keys(error), ERROR_KEYS, name);
+					assert.equal(error.kind, 'too_deep', name);
+					assert.match(error.message, /^Nesting exceeds tsv's depth limit of /, name);
+					assert.equal(error.end, error.start, `${name}: a point`);
+					assert.deepEqual(
+						error.loc,
+						source_create_locator(source, { language }).loc_of(error),
+						`${name}: loc is the locator's loc_of the error`
+					);
+					assert_frame(error, name);
+					return error;
+				});
+				// one error for one source, whichever export met it
+				for (const error of errors) assert.deepEqual(error, errors[0]);
 			});
 		}
 	});

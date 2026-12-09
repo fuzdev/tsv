@@ -14,7 +14,7 @@
  *
  * `parse_<lang>` returns a result, as every facade export does (`api.js`'s module doc):
  * `{ok: true, ast}`, or the `{ok: false, error}` the engine returned, a `kind: 'parse'`
- * error, for a source that does not parse.
+ * error for a source that does not parse (`'too_deep'` for one past the depth limits).
  *
  * A separate module from `api.js` so the format-only package, which ships no parse code,
  * never loads any.

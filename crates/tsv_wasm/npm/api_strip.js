@@ -5,10 +5,11 @@
  *
  * `strip_<lang>(source, options?)` RETURNS what the strip concludes about the source and
  * never throws for it: `{ok: true, code}` for the JS, or `{ok: false, error}` for a source
- * that does not parse (`error.kind === 'parse'`, the error `parse_<lang>(source, {sourceType})`
- * returns for the goal the error belongs to) or one holding TypeScript the strip refuses
- * (`error.kind === 'unsupported'`: the `construct`, its one-line `message`, the `frame` under
- * it, and its span as `start` / `end` / `loc: {start, end}`). The error is a plain object,
+ * that does not parse (`error.kind === 'parse'`, or `'too_deep'` past the depth limits - the
+ * error `parse_<lang>(source, {sourceType})` returns for the goal the error belongs to) or one
+ * holding TypeScript the strip refuses (`error.kind === 'refused'`, as a format's refusal is:
+ * the `construct`, its one-line `message`, the `frame` under it, and its span as `start` /
+ * `end` / `loc: {start, end}`). The error is a plain object,
  * with no stack captured per failure, and structured-clone-able, so a worker can post it. What
  * still throws is what throws on every other export: an argument refusal (a `TypeError`), and
  * an engine failure with no point (the size cap, a caught panic, a WASM trap, stack
@@ -28,8 +29,8 @@
 
 import { read_failure, read_options, read_source } from './api.js';
 
-/** The error kinds the strip returns: a parse failure, or a refusal. */
-const STRIP_KINDS = new Set(['parse', 'unsupported']);
+/** The error kinds the strip returns: a parse export's, or a refusal. */
+const STRIP_KINDS = new Set(['parse', 'too_deep', 'refused']);
 
 /**
  * The constructs a refusal names, as the engines spell `construct`. One outside this set
@@ -81,7 +82,7 @@ export function create_strip_api(strip) {
 function read_strip_failure(value) {
 	const failure = read_failure(value, STRIP_KINDS);
 	const { error } = failure;
-	if (error.kind === 'unsupported' && !CONSTRUCTS.has(error.construct)) {
+	if (error.kind === 'refused' && !CONSTRUCTS.has(error.construct)) {
 		throw new Error('internal error: the engine refused a construct the strip never names', {
 			cause: value
 		});

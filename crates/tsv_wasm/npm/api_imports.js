@@ -5,8 +5,9 @@
  *
  * `parse_imports_<lang>(source, options?)` RETURNS what the parse concludes about the source
  * and never throws for it: `{ok: true, hasModuleSyntax, imports}` for a source that parses, or
- * `{ok: false, error}` for one that does not (`error.kind === 'parse'`, the error
- * `parse_<lang>(source, {sourceType})` returns for the goal the error belongs to). What still
+ * `{ok: false, error}` for one that does not (`error.kind === 'parse'`, or `'too_deep'` past
+ * the depth limits - the error `parse_<lang>(source, {sourceType})` returns for the goal the
+ * error belongs to). What still
  * throws is what throws on every other export: an argument refusal (a `TypeError`), and an
  * engine failure with no point (the size cap, a caught panic, a WASM trap, stack exhaustion).
  *

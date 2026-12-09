@@ -973,12 +973,12 @@ function is_output_ceiling(error) {
  * The line a single-input run - `--content`/`--stdin` (`format_single`), `parse` on any of
  * its three inputs, a file path included (`run_parse`), or `strip` - dies with when the
  * facade returns a failure: `Parse error:` for a source that does not parse (`kind`
- * `'parse'`), and `Error:` for a format's refusal of a source that parses (`'refused'`), as
- * the native CLI splits the two (`exit_with_parse_error`) - and for a strip's refusal
- * (`'unsupported'`).
+ * `'parse'`) or nests past the depth limits (`'too_deep'`), and `Error:` for a format's or a
+ * strip's refusal of a source that parses (`'refused'`), as the native CLI splits them
+ * (`exit_with_parse_error`).
  */
 function result_failure(error) {
-	return `${error.kind === 'parse' ? 'Parse error' : 'Error'}: ${failure_text(error)}`;
+	return `${error.kind === 'refused' ? 'Error' : 'Parse error'}: ${failure_text(error)}`;
 }
 
 /**
@@ -1796,7 +1796,8 @@ function run_strip({ values, positionals }) {
 	if (result.ok) {
 		if (!values.check) print(result.code);
 	} else {
-		exit_with_error(result.error.kind === 'parse' ? 2 : 1, result_failure(result.error));
+		// a refusal is the strip's verdict, exit 1; a parse or depth failure is exit 2
+		exit_with_error(result.error.kind === 'refused' ? 1 : 2, result_failure(result.error));
 	}
 }
 

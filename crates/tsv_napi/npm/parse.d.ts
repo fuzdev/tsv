@@ -20,5 +20,5 @@ export type {
 	ParseFailure,
 	ParseResult
 } from './facade_parse.js';
-export type { TsvError, TsvParseError } from './facade_error.js';
+export type { TsvError, TsvParseError, TooDeepError } from './facade_error.js';
 export { parse_svelte, parse_typescript, parse_css } from './facade_parse.js';

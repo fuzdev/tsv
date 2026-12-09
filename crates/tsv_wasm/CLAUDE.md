@@ -95,8 +95,9 @@ a caller tells "you called it wrong" (a throw) from "the source doesn't parse" (
 hold — [the helper](#linecolumn-reconstruction-helper-npmlocationsjs)).
 
 **The result's error.** A plain object — no stack captured per failure, structured-clone-able
-across a worker — whose span is shaped like a wire node's. A parse failure (every family) is
-`{kind: 'parse', message, frame, start, end, loc}`: `message` what went wrong, on one line
+across a worker — whose span is shaped like a wire node's, its `kind` named from the report's
+`ErrorKind` by one table both engines share (`tsv_binding::failure_kind`). A parse failure
+(every family) is `{kind: 'parse', message, frame, start, end, loc}`: `message` what went wrong, on one line
 (`Error::message`; a line terminator it quotes from the source spelled `<U+XXXX>`), `frame` the
 `line:col` header with the excerpted line, then the caret line (`Error::to_report`'s `message` /
 `frame` — the Rust `Error`'s full (`{:#}`) text is exactly `` `${message}\n${frame}` ``, the
@@ -107,8 +108,11 @@ knows a point, not a span, so `end === start`), and `loc` their `{start: {line, 
 {language}).loc_of(error)`. A format's refusal of a source that parses is `{kind: 'refused',
 message, frame, start, end, loc}`, the same shape over the refused character: `format_svelte`
 refuses a lone CR inside an in-tag `//` comment, which the format's CR fold would end early
-(`tsv_svelte::__private::parse_folded`, an `Error::refusal` — no syntax error, its span the CR).
-The strip adds its own `'unsupported'` (below).
+(`tsv_svelte::__private::parse_folded`, an `Error::refusal` — no syntax error, its span the CR);
+the strip's refusal is a `'refused'` too, with its `construct` (below). A source past the depth
+limits is `{kind: 'too_deep', …}` from every family — located like a parse failure (`end ===
+start`), but a resource bound, not a verdict on the grammar, so a caller can tell the two
+apart; both CLIs still print it as `Parse error:`, with the parse failure's exit code.
 
 **The engines build it and RETURN it.** A failure the source causes is no exception: each
 engine returns `{ok: false, error}` in its product's place — no `Error` constructed, nothing
@@ -123,11 +127,11 @@ returned as a `JsValue` string (one decode, as a `String` return costs), a tape 
 `read_failure` (in `api.js`) checks the failure's shape and hands back the engine's object
 rebuilt key for key in the facade's own realm — the N-API addon builds its object in the host's
 main realm, which a caller in a `node:vm` context or a vitest vm pool does not share, so without
-the copy that caller's `toStrictEqual` and `instanceof Object` would fail. A malformed failure, or a `kind` the export never returns (a refusal from a parse export,
-`'unsupported'` from a format), is thrown as `Error('internal error: the engine returned neither
-its product nor a failure', {cause})` — an engine bug, never a result. Both engines' results for
+the copy that caller's `toStrictEqual` and `instanceof Object` would fail. A malformed failure, or a `kind` the export never returns (a refusal
+from a parse export, a kind no export names), is thrown as `Error('internal error: the engine
+returned neither its product nor a failure', {cause})` — an engine bug, never a result. Both engines' results for
 one input are identical (`scripts/parse_failure_suite.ts` holds both package suites to one
-table, the refusal included, and the napi suite compares the two engines directly;
+table, the depth refusal and the format refusal included, and the napi suite compares the two engines directly;
 `npm run test:bun` runs that table under Bun).
 
 Anything else an engine throws passes through as itself, THROWN: the raw engines' own
@@ -138,8 +142,9 @@ onto the caller's source, so it reports the span a parse of that source would.
 
 **The strip family** (`npm/api_strip.js` + `npm/facade_strip.d.ts`, in `@fuzdev/tsv-wasm` and the
 native `@fuzdev/tsv` alone — [docs/strip.md](../../docs/strip.md)). `strip_typescript(source,
-options?)` returns `{ok: true, code}` or `{ok: false, error}`, `error.kind` `'parse'` (the error a
-parse of the source returns at the goal the error belongs to) or `'unsupported'` (`construct`,
+options?)` returns `{ok: true, code}` or `{ok: false, error}`, `error.kind` `'parse'` or
+`'too_deep'` (the error a parse of the source returns at the goal the error belongs to) or
+`'refused'` (`construct`,
 `message`, `frame`, `start`, `end`, `loc: {start, end}` — the refusal's `Error::to_report`).
 Argument misuse is still a `TypeError` (the shared `read_source` / `read_options`, whose `'strip'`
 kind takes `sourceType` as a format's does), and an engine failure with no point still throws as
@@ -154,7 +159,7 @@ and the native `@fuzdev/tsv` alone — [docs/imports.md](../../docs/imports.md))
 `parse_imports_typescript(source, options?)` and
 `parse_imports_svelte(source, options?)` return `{ok: true, hasModuleSyntax, imports}` — the
 records `tests/fixtures_imports/*/expected.json` pins, offsets in UTF-16 units — or `{ok: false,
-error}`, `error.kind` `'parse'`. `read_options`' `'imports'` kind takes `sourceType` on
+error}`, `error.kind` `'parse'` or `'too_deep'`. `read_options`' `'imports'` kind takes `sourceType` on
 TypeScript alone, as a strip's; Svelte refuses a set one. The raw exports
 `parse_imports_<lang>(source, source_type?)` read an unset source type as a strip does
 (`tsv_binding::Family::Imports`) and return the records as ONE JSON string
@@ -262,11 +267,12 @@ under an alias, since the glue's own are `__wbg_init` / `initSync`).
 
 **Typed returns.** The returned error's shape is declared once, `TsvError` in
 `npm/facade_error.d.ts` (`kind`, `message`, `frame`, `start`, `end`, `loc`, with the field docs), beside
-the parse failure `TsvParseError` that extends it (its own file, so every package ships it beside
-whichever family's declarations it carries, each of which imports it); `FormatRefusedError` and
-`StripUnsupportedError` extend it too, adding only their `kind` (+ `construct`) and what their
-`end` covers. `TsvError` and `TsvParseError` are re-exported by name from every entry and
-from the napi `index.d.ts` and `parse.d.ts`. The published declarations are the facade's hand-written
+the parse failure `TsvParseError` and the depth refusal `TooDeepError` that extend it (its own
+file, so every package ships them beside whichever family's declarations it carries, each of
+which imports them); `FormatRefusedError` and `StripRefusedError` extend it too, adding only
+their `kind` (+ `construct`) and what their `end` covers. `TsvError`, `TsvParseError` and
+`TooDeepError` are re-exported by name from every entry and from the napi `index.d.ts` and
+`parse.d.ts`. The published declarations are the facade's hand-written
 `npm/facade_format.d.ts` (format and its `FormatResult` / `FormatRefusedError`; in the
 format-capable packages), `npm/facade_parse.d.ts` (parse, `ParseResult<T>`),
 `npm/facade_strip.d.ts` and `npm/facade_imports.d.ts`, re-exported **by name** from

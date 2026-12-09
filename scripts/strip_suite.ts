@@ -11,15 +11,16 @@
  *   result object and never throws for a strip outcome — `{ok: true, code}` for JS, or
  *   `{ok: false, error}` for a source that does not parse (`error.kind === 'parse'`, the
  *   point `parse_typescript` reports for it at the goal the error is attributed to) or one
- *   holding TypeScript that type blanking cannot erase (`error.kind === 'unsupported'`, the
- *   refused construct and its span). The parse goal reads as the format path reads it: a
+ *   holding TypeScript that type blanking cannot erase (`error.kind === 'refused'`, the
+ *   refused construct and its span). A source past the depth limits is `'too_deep'`, held
+ *   with every other export's by `scripts/parse_failure_suite.ts`. The parse goal reads as the format path reads it: a
  *   named `sourceType` is exact, and with none the source is parsed as a module and retried
  *   as a script only if that fails. Only argument misuse throws, as a `TypeError` in the
  *   facade's own words;
  * - **the CLI** (`register_strip_cli_suite`): `tsv strip <file>` / `--content` / `--stdin`
- *   print the stripped code to stdout verbatim, `--check` writes nothing to stdout, and the exit code
- *   is 0 stripped, 1 refused, 2 a parse error or a usage error (argh's own flag-parsing
- *   refusals included, as for every command).
+ *   print the stripped code to stdout verbatim, `--check` writes nothing to stdout, and the
+ *   exit code is 0 stripped, 1 refused, 2 a parse error (a depth refusal included) or a usage
+ *   error (argh's own flag-parsing refusals included, as for every command).
  *
  * The rows reach what the strip's position invariant turns on: a blanked range holding a
  * multi-unit character, CRLF and U+2028 kept verbatim, a leading BOM and a hashbang kept,
@@ -301,7 +302,7 @@ export function register_strip_api_suite(
 				assert.deepStrictEqual(
 					{ ...error, message: undefined, frame: undefined },
 					{
-						kind: 'unsupported',
+						kind: 'refused',
 						construct: row.construct,
 						message: undefined,
 						frame: undefined,
@@ -504,6 +505,14 @@ export const STRIP_CLI_ROWS: ReadonlyArray<StripCliRow> = [
 		status: 2,
 		stdout: '',
 		stderr_starts: "Parse error: Expected expression, found ';'\n1:7 let = ;\n"
+	},
+	{
+		// a depth refusal is no strip verdict: the CLI prints it as a parse error, exit 2
+		name: 'a source past the depth limits exits 2 as a parse error',
+		args: ['strip', '--content', `x = ${'['.repeat(300)}${']'.repeat(300)};`],
+		status: 2,
+		stdout: '',
+		stderr_starts: "Parse error: Nesting exceeds tsv's depth limit of"
 	},
 	{
 		name: '--check on strippable input prints nothing and exits 0',

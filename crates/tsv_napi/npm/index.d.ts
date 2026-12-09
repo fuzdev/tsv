@@ -35,8 +35,8 @@ export type {
 	StripFailure,
 	StripResult,
 	StripError,
-	StripUnsupportedConstruct,
-	StripUnsupportedError
+	StripRefusedConstruct,
+	StripRefusedError
 } from './facade_strip.js';
 export type {
 	TypeScriptImportsOptions,
@@ -49,7 +49,7 @@ export type {
 	ImportsFailure,
 	ImportsResult
 } from './facade_imports.js';
-export type { TsvError, TsvParseError } from './facade_error.js';
+export type { TsvError, TsvParseError, TooDeepError } from './facade_error.js';
 export { format_svelte, format_typescript, format_css } from './facade_format.js';
 export { strip_typescript } from './facade_strip.js';
 export { parse_imports_typescript, parse_imports_svelte } from './facade_imports.js';

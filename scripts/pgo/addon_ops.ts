@@ -156,9 +156,7 @@ const main = async (): Promise<void> => {
 		// a strip's refusal is a verdict; every other failure means the input did not train
 		const bad = records.filter(
 			(r) =>
-				r.unreadable ||
-				r.thrown ||
-				(r.ok === false && !(r.op === 'strip' && r.kind === 'unsupported'))
+				r.unreadable || r.thrown || (r.ok === false && !(r.op === 'strip' && r.kind === 'refused'))
 		);
 		const counts = Object.fromEntries(
 			ops.map((op) => [op, records.filter((r) => r.op === op).length])

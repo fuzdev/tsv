@@ -41,6 +41,9 @@
  *
  * - `{kind: 'parse', message, frame, start, end, loc}` - the source does not parse. A parse
  *   error knows a point, not a span, so `end === start`.
+ * - `{kind: 'too_deep', message, frame, start, end, loc}` - the source nests or chains past
+ *   tsv's depth limits, refused at the point the limit tripped (`end === start`): a resource
+ *   bound, not a verdict on the grammar.
  * - `{kind: 'refused', message, frame, start, end, loc}` - a format's refusal of a source that
  *   parses: a lone CR inside a Svelte in-tag `//` comment, which the format's CR fold would
  *   end early; the span is the CR.
@@ -281,12 +284,12 @@ function lone_surrogate_offset(source) {
 	return -1;
 }
 
-/** The error kinds a parse export returns. */
-export const PARSE_KINDS = new Set(['parse']);
+/** The error kinds a parse export returns: a parse failure, or a depth refusal. */
+export const PARSE_KINDS = new Set(['parse', 'too_deep']);
 
-/** The error kinds a format export returns: a parse failure, or a refusal of a source that
+/** The error kinds a format export returns: a parse export's, or a refusal of a source that
  * parses. */
-const FORMAT_KINDS = new Set(['parse', 'refused']);
+const FORMAT_KINDS = new Set(['parse', 'too_deep', 'refused']);
 
 /**
  * An engine's returned failure, checked: the `{ok: false, error}` the engine built, handed

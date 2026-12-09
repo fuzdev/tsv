@@ -19,7 +19,7 @@
  * and TypeScript resolves `./tsv_ast.js` to `./tsv_ast.d.ts`.
  */
 
-import type { TsvParseError } from './facade_error.js';
+import type { TooDeepError, TsvParseError } from './facade_error.js';
 
 /**
  * Options accepted by `parse_svelte` / `parse_css`. The parse goal is TypeScript's
@@ -64,10 +64,10 @@ export interface ParseSuccess<T> {
 	ast: T;
 }
 
-/** A source that did not parse. */
+/** A source that did not parse, or nests past tsv's depth limits — `kind` says which. */
 export interface ParseFailure {
 	ok: false;
-	error: TsvParseError;
+	error: TsvParseError | TooDeepError;
 }
 
 /**

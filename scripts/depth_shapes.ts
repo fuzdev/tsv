@@ -55,9 +55,13 @@ export function read_shapes(path: string): Array<ShapeLimit> {
 export const make_shape = (shape: ShapeLimit, n: number): string =>
 	shape.pre + shape.unit.repeat(n) + shape.mid + shape.close.repeat(n) + shape.post;
 
-/** The depth refusal's two messages (`tsv_lang::DepthLimit`). */
-export const is_depth_refusal = (message: string): boolean =>
-	message.includes('depth limit of') || message.includes('length limit');
+/** Whether a call's result is a depth refusal: the facade's `kind: 'too_deep'` failure, which
+ * both of the limits' messages (`tsv_lang::DepthLimit`) return. */
+export const is_depth_refusal = (result: unknown): boolean => {
+	// deno-lint-ignore no-explicit-any
+	const r = result as any;
+	return r?.ok === false && r.error?.kind === 'too_deep';
+};
 
 /**
  * The calls a shape is graded through at its depth, each `[phase, call]`, in order: the
@@ -110,9 +114,7 @@ export const shape_calls = (
 export const call_passes = (phase: string, result: unknown): boolean => {
 	// deno-lint-ignore no-explicit-any
 	const r = result as any;
-	return (
-		r?.ok === true || (phase === 'strip' && r?.ok === false && r.error?.kind === 'unsupported')
-	);
+	return r?.ok === true || (phase === 'strip' && r?.ok === false && r.error?.kind === 'refused');
 };
 
 /**

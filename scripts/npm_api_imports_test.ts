@@ -6,8 +6,8 @@
  * The raw engine contract (both `tsv_wasm` and `tsv_napi`): `parse_imports_<lang>(source,
  * source_type?)` — the source type as the bag named it, `undefined` when unset — returns the
  * records as a JSON string, or the `{ok: false, error}` it built for a parse failure
- * (`kind: 'parse'`), which the facade checks and hands back as it is. Anything an engine
- * throws passes through as itself. A fake engine rather than a built package, so this gates
+ * (`kind: 'parse'`, or `'too_deep'` past the depth limits), which the facade checks and hands
+ * back as it is. Anything an engine throws passes through as itself. A fake engine rather than a built package, so this gates
  * in `npm run check` on a bare clone; `scripts/imports_suite.ts` grades the same surface
  * through the real engines.
  */
@@ -74,6 +74,13 @@ test('imports: a returned parse failure is the result, copied', () => {
 	deepStrictEqual(api.parse_imports_svelte('<div'), failure);
 });
 
+test('imports: a returned depth refusal is the result, copied', () => {
+	const failure = { ok: false, error: { ...PARSE_ERROR, kind: 'too_deep' } };
+	const { api } = fake_imports(() => failure);
+	deepStrictEqual(api.parse_imports_typescript('x'), failure);
+	deepStrictEqual(api.parse_imports_svelte('x'), failure);
+});
+
 test('imports: invalid JSON from the engine is thrown as an engine bug', () => {
 	const { api } = fake_imports(() => '{"hasModuleSyntax":');
 	throws(
@@ -89,6 +96,7 @@ test('imports: a malformed returned failure is thrown as an engine bug', () => {
 	const returned = [
 		// a kind the imports parse never returns
 		{ ok: false, error: { ...PARSE_ERROR, kind: 'refused' } },
+		{ ok: false, error: { ...PARSE_ERROR, kind: 'refused', construct: 'enum' } },
 		{ ok: false, error: { ...PARSE_ERROR, kind: 'unsupported', construct: 'enum' } },
 		{ ok: false, error: { ...PARSE_ERROR, start: 0.5 } },
 		{ ok: false },

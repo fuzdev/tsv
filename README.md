@@ -214,7 +214,7 @@ without `parse_to_json*`.
 | `parse_typescript(src, {sourceType})` (an object)      | - (`parse_to_json` and a JSON reader)                                      |
 | `parse_*(src, {locations: true})`, `reconstruct_locations` | `JsonOptions::new().locations(true)` (`locations` feature)                 |
 | `{ok: false, error}`                                   | `Err(Error)` (strip: `Err(StripError)`)                                    |
-| `error.kind` `'parse'` / `'refused'` / `'unsupported'` | `ErrorKind::Syntax` or `TooDeep` / `ErrorKind::Refusal` / `StripError::Unsupported` |
+| `error.kind` `'parse'` / `'too_deep'` / `'refused'`    | `ErrorKind::Syntax` / `ErrorKind::TooDeep` / `ErrorKind::Refusal` (strip: `StripError::Unsupported`) |
 | `error.message`, `error.frame`                         | `message()` / `to_report()`'s `message`, `frame` (`{e:#}` is both)         |
 | `error.start` / `end`, `error.loc`                     | `to_report()`'s `start` / `end` (`WirePoint`: offset, line, column)        |
 | a thrown error for a source over 4 GiB                 | `ErrorKind::TooLarge`                                                      |

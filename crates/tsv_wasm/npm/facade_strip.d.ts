@@ -7,7 +7,7 @@
  * dependency on the parse half's declarations.
  */
 
-import type { TsvError, TsvParseError } from './facade_error.js';
+import type { TooDeepError, TsvError, TsvParseError } from './facade_error.js';
 
 /**
  * Options accepted by `strip_typescript`: the parse goal, read as `format_typescript` reads it.
@@ -55,16 +55,17 @@ export type StripResult = StripSuccess | StripFailure;
  * `parse_typescript(source, {sourceType})` returns for the goal the error belongs to — the
  * named `sourceType`, or with none named the module's, unless the script retry reached
  * further into the source without stopping at a construct only a module holds (a top-level
- * `import` / `export`, `import.meta`, a top-level `await`), which makes it the script's.
+ * `import` / `export`, `import.meta`, a top-level `await`), which makes it the script's. A
+ * `TooDeepError` is the one a parse of the source returns.
  */
-export type StripError = TsvParseError | StripUnsupportedError;
+export type StripError = TsvParseError | TooDeepError | StripRefusedError;
 
 /**
  * TypeScript that type blanking cannot erase — a construct with runtime semantics, or an
  * assertion whose blanking would regroup its expression — which the strip refuses rather
  * than transform. The first six are what `erasableSyntaxOnly` rejects.
  */
-export type StripUnsupportedConstruct =
+export type StripRefusedConstruct =
 	/** A non-`declare` `enum`, `const enum` included. */
 	| 'enum'
 	/** A non-`declare` `namespace` holding a value member. */
@@ -80,10 +81,14 @@ export type StripUnsupportedConstruct =
 	/** An `as` / `satisfies` whose blanking would regroup the expression around it (`a + b as T / c`, `-a as T ** 2`); parenthesize it to keep it. */
 	| 'assertion_grouping';
 
-/** The source holds a construct the strip refuses; `start` / `end` / `loc` are its span. */
-export interface StripUnsupportedError extends TsvError {
-	kind: 'unsupported';
-	construct: StripUnsupportedConstruct;
+/**
+ * The source holds a construct the strip refuses; `start` / `end` / `loc` are its span. The
+ * same `kind` as a format's refusal (`FormatRefusedError`): a source that parses, which the
+ * operation will not transform.
+ */
+export interface StripRefusedError extends TsvError {
+	kind: 'refused';
+	construct: StripRefusedConstruct;
 	/** The end of the refused construct: the span covers it whole. */
 	end: number;
 }

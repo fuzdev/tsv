@@ -150,7 +150,7 @@ What still throws is what no result can report: an argument error (a `TypeError`
 
 A Rust panic — always a tsv bug, please report it — surfaces as a `RuntimeError: unreachable` with the real message on `console.error`; the instance survives it, so the next call works.
 
-Deeply nested input has a ceiling, and tsv draws it before the engine's stacks do: a source nested or chained past tsv's depth limits is refused as an ordinary parse error (`{ok: false, error}`) — counting the parens the formatter would add, so the output of any source it accepts parses again — and every input under them fits the WASM engine on a JavaScript main thread — graded with every shape the limits count at its deepest accepted depth, on a Node main thread both before and after the engine optimizes, under V8's default tiering (the limits, the stack contract and each host's ceiling are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). Run on a smaller stack than that, or on an engine flagged to compile everything optimized up front, a deep call can still overflow: it traps (`memory access out of bounds`, or a `RangeError` from the engine's own stack), and unlike a parse error or a panic it **poisons the instance** — every later call throws the same thing. `reinstantiate()` is the recovery: it synchronously swaps in a fresh instance from the already-compiled module (no recompile — same environment constraints as `init_sync`), and every import keeps working against it. Objects created before the swap (an `IgnoreStack`) are invalidated — rebuild them after: every method on a stale one throws, and `free()` on it is a safe no-op. The `tsv` bin does this automatically, so a file that overflows is one per-file error and the rest of the run formats normally.
+Deeply nested input has a ceiling, and tsv draws it before the engine's stacks do: a source nested or chained past tsv's depth limits is refused with a result of its own kind, `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`, exported; a parse error's shape and point, but no verdict on the grammar) — counting the parens the formatter would add, so the output of any source it accepts parses again — and every input under them fits the WASM engine on a JavaScript main thread — graded with every shape the limits count at its deepest accepted depth, on a Node main thread both before and after the engine optimizes, under V8's default tiering (the limits, the stack contract and each host's ceiling are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). Run on a smaller stack than that, or on an engine flagged to compile everything optimized up front, a deep call can still overflow: it traps (`memory access out of bounds`, or a `RangeError` from the engine's own stack), and unlike a parse error or a panic it **poisons the instance** — every later call throws the same thing. `reinstantiate()` is the recovery: it synchronously swaps in a fresh instance from the already-compiled module (no recompile — same environment constraints as `init_sync`), and every import keeps working against it. Objects created before the swap (an `IgnoreStack`) are invalidated — rebuild them after: every method on a stale one throws, and `free()` on it is a safe no-op. The `tsv` bin does this automatically, so a file that overflows is one per-file error and the rest of the run formats normally.
 
 ### Worker pools
 
@@ -163,7 +163,8 @@ To run tsv across threads, compile once and share: the main entry exports `wasm_
 It never throws for what it finds in the source. It returns `{ok: true, code}`, or `{ok: false, error}` where `error.kind` says why:
 
 - `'parse'` — the source does not parse: the error a `parse_typescript` of it returns at the goal the error belongs to;
-- `'unsupported'` — the source holds TypeScript that type blanking cannot erase: `error.construct` names it (`'enum'`, `'value_namespace'`, `'parameter_property'`, `'import_equals'`, `'export_equals'`, `'type_assertion'` for `<T>x`, or `'assertion_grouping'` for an `as` / `satisfies` whose removal would regroup its expression), `start`/`end` and `loc` give its span in the AST's coordinates, `message` says it on one line, and `frame` shows the line and a caret.
+- `'too_deep'` — the source nests past tsv's depth limits ([above](#errors-and-depth-limits));
+- `'refused'` — the source holds TypeScript that type blanking cannot erase: `error.construct` names it (`'enum'`, `'value_namespace'`, `'parameter_property'`, `'import_equals'`, `'export_equals'`, `'type_assertion'` for `<T>x`, or `'assertion_grouping'` for an `as` / `satisfies` whose removal would regroup its expression), `start`/`end` and `loc` give its span in the AST's coordinates, `message` says it on one line, and `frame` shows the line and a caret.
 
 ```typescript
 import {strip_typescript} from '@fuzdev/tsv-wasm';
@@ -171,7 +172,7 @@ import {strip_typescript} from '@fuzdev/tsv-wasm';
 const result = strip_typescript('const total: number = add(1, 2) as number;\n');
 if (result.ok) {
 	result.code; // 'const total         = add(1, 2)          ;\n'
-} else if (result.error.kind === 'unsupported') {
+} else if (result.error.kind === 'refused') {
 	console.error(result.error.construct, result.error.loc.start);
 } else {
 	console.error(`${result.error.message}\n${result.error.frame}`);

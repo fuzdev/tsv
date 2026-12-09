@@ -29,7 +29,7 @@
  * `moduleResolution: node16`/`nodenext` an extensionless one is TS2834 at the consumer.
  */
 
-import type { TsvError, TsvParseError } from './facade_error.js';
+import type { TooDeepError, TsvError, TsvParseError } from './facade_error.js';
 
 /**
  * Options accepted by `format_svelte` / `format_css`. Formatting itself is
@@ -85,7 +85,7 @@ export interface FormatFailure {
 export type FormatResult = FormatSuccess | FormatFailure;
 
 /** Why a format failed — `kind` says which. */
-export type FormatError = TsvParseError | FormatRefusedError;
+export type FormatError = TsvParseError | TooDeepError | FormatRefusedError;
 
 /**
  * The source parses, but the formatter cannot print it without changing what it means, so

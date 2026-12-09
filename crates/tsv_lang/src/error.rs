@@ -497,7 +497,8 @@ pub enum ErrorKind {
     Refusal,
     /// The source passed one of the parsers' depth limits — a resource bound rather than a
     /// grammar verdict. Located like a syntax error: [`Error::span`] is the point the limit
-    /// tripped at.
+    /// tripped at. The CLI prints it as a parse error; the npm packages return it as its own
+    /// `kind: 'too_deep'`.
     TooDeep,
     /// The source is longer than the `u32` offsets can index (over 4 GiB − 1 bytes). No
     /// position: [`Error::span`] is `None`.

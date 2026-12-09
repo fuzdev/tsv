@@ -33,9 +33,9 @@ repository = "https://github.com/fuzdev/tsv"
 tsv_lang = { path = "crates/tsv_lang", version = "=0.10.0" }
 # The bindings' shared substrate: the per-thread doc arena for the format hot loop
 # and the goal-axis macros (shared by tsv_ffi, tsv_napi, and tsv_wasm).
-# default-features = false here so a parse-only binding pulls no tsv_lang; each
-# binding re-enables `format` (the doc-arena helper, which pulls tsv_lang) from
-# its own `format` feature. A standalone `cargo test -p tsv_binding` still uses the
+# default-features = false here so a binding gets neither `parse_format!` nor
+# `parse_tape!` by default; each binding re-enables `format` from its own
+# `format` feature. A standalone `cargo test -p tsv_binding` still uses the
 # crate's own `default = ["format"]`, so the doc arena is exercised there.
 tsv_binding = { path = "crates/tsv_binding", default-features = false }
 tsv_html = { path = "crates/tsv_html", version = "=0.10.0" }

@@ -7,8 +7,9 @@
 //! [`parse_ast_for_format!`], [`goal_allowed!`]), the export bodies built on them
 //! ([`parse_convert!`], [`parse_internal!`], [`parse_imports_json!`], the format path's
 //! `parse_format!` and the tape's `parse_tape!`), the export [`Family`] and the string-axis decoder
-//! ([`decode_source_type`]) are below, with [`format_panic`], the one text both native
-//! bindings report a caught panic with.
+//! ([`decode_source_type`]) are below, with [`failure_kind`], the one table both JS bindings name
+//! a returned error's `kind` from, and [`format_panic`], the one text both native bindings
+//! report a caught panic with.
 //!
 //! # The doc arena
 //!
@@ -55,6 +56,27 @@ pub fn format_panic(payload: &(dyn std::any::Any + Send)) -> String {
         format!("panic: {s}")
     } else {
         "panic: <unknown>".to_owned()
+    }
+}
+
+/// The `kind` the two JS bindings (`tsv_napi`, `tsv_wasm`) name a pointed error by in the
+/// `{ok: false, error}` they return: `'refused'` for a refusal of a source that parses (a
+/// format's or the type strip's), `'too_deep'` for a source past the parsers' depth limits,
+/// and `'parse'` for a syntax error. The npm facade (`crates/tsv_wasm/npm/api.js`'s
+/// `read_failure`) checks it against the kinds each export returns, so this is the one table
+/// both engines name it from, and a package swap cannot change it.
+///
+/// Only a pointed error reaches it — an [`tsv_lang::ErrorReport`]'s `kind`, never
+/// [`tsv_lang::ErrorKind::TooLarge`], which has no point and is thrown instead.
+#[must_use]
+pub const fn failure_kind(kind: tsv_lang::ErrorKind) -> &'static str {
+    match kind {
+        tsv_lang::ErrorKind::Refusal => "refused",
+        tsv_lang::ErrorKind::TooDeep => "too_deep",
+        // `Syntax`, and the kinds no report carries (`TooLarge`; `ErrorKind` is
+        // `#[non_exhaustive]`): a kind the facade does not declare would be thrown as an
+        // engine bug, so an unnamed one reads as the parse failure it is closest to
+        _ => "parse",
     }
 }
 
@@ -643,6 +665,14 @@ mod tests {
             decode_source_type(Some(""), true, Family::Parse, from),
             Err("invalid sourceType '' (expected 'script' or 'module')".to_owned())
         );
+    }
+
+    #[test]
+    fn failure_kind_names_each_pointed_kind() {
+        use tsv_lang::ErrorKind;
+        assert_eq!(failure_kind(ErrorKind::Syntax), "parse");
+        assert_eq!(failure_kind(ErrorKind::Refusal), "refused");
+        assert_eq!(failure_kind(ErrorKind::TooDeep), "too_deep");
     }
 
     #[test]

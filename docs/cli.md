@@ -242,7 +242,7 @@ The caret is padded by the display width of what the excerpt prints ahead of it 
 as a tab), so it sits under the error's character even where the header's UTF-16 column and
 the screen column differ. The text is `tsv_lang`'s `Error` in its full (`{:#}`) form and is
 the same on both bins and in every package — where the `{kind: 'parse'}` error the facade
-returns carries it split in two, the first line as `message` (`Error::message`) and the header,
+returns (`{kind: 'too_deep'}` for a [depth refusal](#the-depth-limits)) carries it split in two, the first line as `message` (`Error::message`) and the header,
 excerpt and caret lines as `frame` (so `` `${message}\n${frame}` `` is the text), beside a
 `start` / `end` / `loc` span over the same point (`crates/tsv_wasm/npm/api.js`).
 
@@ -252,7 +252,8 @@ size cap the parsers' `u32` offsets index, and a `format` refusal. Neither is a 
 error (`Error::kind` is `TooLarge` / `Refusal`, not `Syntax` / `TooDeep`), which is how the
 native bin tells them from a parse error (`cli::out::exit_with_parse_error`, which prints
 the error's full `{:#}` form); `cli.js` tells them by the facade: the size cap throws,
-and the refusal is a returned error of `kind` `'refused'` where a parse failure's is `'parse'`.
+and the refusal is a returned error of `kind` `'refused'` where a parse failure's is `'parse'`
+(or `'too_deep'`, which it prints as a parse error too).
 
 The refusal: a Svelte document holding a lone CR (not part of a CRLF) with comment text after
 it inside a `//` comment between a tag's attributes. Svelte ends that comment at LF alone, so
@@ -519,7 +520,8 @@ exceeds tsv's depth limit of 256 wire levels`, `Chain of operators, member acces
 assertions or type suffixes exceeds tsv's length limit` — no number, since the spine limit
 counts weighted units with the nesting charged on top, which no count of links names; a
 CSS value's at the `(` that passes the limit): `parse` and `format` report it like any other,
-and its `Error::kind` (`ErrorKind::TooDeep`) tells it apart. A speculative parse that meets it hands it
+and its `Error::kind` (`ErrorKind::TooDeep`) tells it apart — as the npm packages' `kind:
+'too_deep'` does, from every export, where both bins print it as a parse error. A speculative parse that meets it hands it
 back rather than trying the other reading, since that reading would be chosen for the
 stack's sake, not the grammar's — and for the same reason a format's module goal refused by
 it is not retried as a script, which could only succeed by reading `await` as a name. It is a deliberate over-rejection — every canonical

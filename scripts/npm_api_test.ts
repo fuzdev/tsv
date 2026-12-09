@@ -871,15 +871,17 @@ const engine_failure = (kind: string) => ({
 	}
 });
 
-test("a returned engine failure of kind 'parse' is the result, copied", () => {
-	let last: any;
-	const { api } = failing_api(() => (last = engine_failure('parse')), 'return');
-	for (const name of PUBLISHED) {
-		// the engine's object, copied key for key: nothing added, nothing reordered
-		const result = api[name]('x\nx y');
-		deepStrictEqual(result, last, name);
-		deepStrictEqual(Object.keys(result.error), Object.keys(last.error), name);
-		notStrictEqual(result, last, name);
+test("a returned engine failure of kind 'parse' or 'too_deep' is the result, copied", () => {
+	for (const kind of ['parse', 'too_deep']) {
+		let last: any;
+		const { api } = failing_api(() => (last = engine_failure(kind)), 'return');
+		for (const name of PUBLISHED) {
+			// the engine's object, copied key for key: nothing added, nothing reordered
+			const result = api[name]('x\nx y');
+			deepStrictEqual(result, last, `${kind} ${name}`);
+			deepStrictEqual(Object.keys(result.error), Object.keys(last.error), `${kind} ${name}`);
+			notStrictEqual(result, last, `${kind} ${name}`);
+		}
 	}
 });
 
@@ -936,6 +938,8 @@ test('a malformed returned failure is thrown as an engine bug, the value its cau
 		() => ({ ok: false, error: null }),
 		() => ({ ok: 'false', error: complete.error }),
 		() => ({ ok: false, error: { ...complete.error, kind: 'enum' } }),
+		// the strip's retired refusal kind, which no export returns
+		() => ({ ok: false, error: { ...complete.error, kind: 'unsupported' } }),
 		() => ({ ok: false, error: { ...complete.error, start: 1.5 } }),
 		() => ({ ok: false, error: { ...complete.error, end: '9' } }),
 		() => ({ ok: false, error: { ...complete.error, loc: null } }),

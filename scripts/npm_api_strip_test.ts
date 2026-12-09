@@ -5,9 +5,9 @@
  *
  * The raw engine contract (both `tsv_wasm` and `tsv_napi`): `strip_typescript(source,
  * source_type?)` — the source type as the bag named it, `undefined` when unset — returns the
- * code, or the `{ok: false, error}` it built for a parse failure (`kind: 'parse'`) or a
- * refusal (`kind: 'unsupported'`, its `construct`), which the facade checks and hands back as
- * it is. Anything an engine throws passes through as itself. A fake engine rather than a
+ * code, or the `{ok: false, error}` it built for a parse failure (`kind: 'parse'`), a depth
+ * refusal (`kind: 'too_deep'`) or a refusal (`kind: 'refused'`, its `construct`), which the
+ * facade checks and hands back as it is. Anything an engine throws passes through as itself. A fake engine rather than a
  * built package, so this gates in `npm run check` on a bare clone; `scripts/strip_suite.ts`
  * grades the same surface through the real engines.
  */
@@ -43,7 +43,7 @@ const PARSE_ERROR = {
 
 /** A refusal of `construct`, as both engines return one. */
 const refusal = (construct: string) => ({
-	kind: 'unsupported',
+	kind: 'refused',
 	construct,
 	message: 'cannot strip an enum',
 	frame: '2:1 enum E {}\n    ^ here',
@@ -65,6 +65,16 @@ test('strip: a returned parse failure is the result, copied', () => {
 	const failure = engine_failure(PARSE_ERROR);
 	const { api } = fake_strip(() => failure);
 	deepStrictEqual(api.strip_typescript('let = ;'), failure);
+});
+
+test('strip: a returned depth refusal is the result, copied', () => {
+	const failure = engine_failure({
+		...PARSE_ERROR,
+		kind: 'too_deep',
+		message: "Nesting exceeds tsv's depth limit of 256 wire levels"
+	});
+	const { api } = fake_strip(() => failure);
+	deepStrictEqual(api.strip_typescript('x'), failure);
 });
 
 test('strip: a returned refusal is the result, copied', () => {
@@ -94,8 +104,10 @@ test('strip: a malformed returned failure is thrown as an engine bug', () => {
 	const returned = [
 		// a refusal naming a construct the facade does not know
 		engine_failure(refusal('decorator')),
-		// a kind the strip never returns
+		// a refusal naming no construct
 		engine_failure({ ...PARSE_ERROR, kind: 'refused' }),
+		// a kind the strip never returns
+		engine_failure({ ...refusal('enum'), kind: 'unsupported' }),
 		// a non-integer offset, a missing frame
 		engine_failure({ ...PARSE_ERROR, start: 0.5 }),
 		engine_failure({ ...PARSE_ERROR, frame: undefined }),

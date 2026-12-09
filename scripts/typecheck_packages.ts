@@ -11,7 +11,7 @@
  * - every exported subpath — the root, `./worker` (wasm), `./parse` and `./locations`
  *   (parse-capable; the parse-only package's root graded as a parser too) —
  *   through lean consumer modules that call the surface with typed returns, forwarded
- *   option bags, the format / parse result narrowing (`TsvParseError`, the format's
+ *   option bags, the format / parse result narrowing (`TsvParseError`, `TooDeepError`, the format's
  *   `FormatRefusedError`), the `IgnoreStack` verdict union and loose-root parameters (one
  *   declared type in both engines' packages), the type strip's and the
  *   import records' result narrowing (in the two packages that carry them), plus
@@ -197,6 +197,7 @@ import type {
 	FormatOptions,
 	FormatRefusedError,
 	FormatResult,
+	TooDeepError,
 	TsvError,
 	TsvParseError,
 	TypeScriptFormatOptions
@@ -213,9 +214,10 @@ const returns: [
 	Exact<TsvParseError['frame'], string>,
 	Exact<TsvParseError['loc'], {start: {line: number; column: number}; end: {line: number; column: number}}>,
 	Exact<FormatRefusedError['loc'], {start: {line: number; column: number}; end: {line: number; column: number}}>,
-	Exact<FormatError['kind'], 'parse' | 'refused'>,
+	Exact<FormatError['kind'], 'parse' | 'too_deep' | 'refused'>,
+	Exact<TooDeepError['kind'], 'too_deep'>,
 	Exact<ReturnType<IgnoreStack['classify_dir']>, 'descend' | 'prune' | 'prune_warn'>
-] = [true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true];
 
 const result = format_svelte('<p>x</p>');
 // @ts-expect-error the code is there only once \`ok\` says so
@@ -237,6 +239,9 @@ if (!failed.ok) {
 	if (error.kind === 'refused') {
 		const refusal: FormatRefusedError = error;
 		void refusal;
+	} else if (error.kind === 'too_deep') {
+		const deep: TooDeepError = error;
+		void deep;
 	}
 	const {start, end, loc}: {start: number; end: number; loc: {start: {line: number; column: number}; end: {line: number; column: number}}} = error;
 	const message: string = error.message;
@@ -277,6 +282,7 @@ import type {
 	Root,
 	SourceLocation,
 	StyleSheetFile,
+	TooDeepError,
 	TsvParseError,
 	TypeScriptParseOptions
 } from '${specifier}';
@@ -315,7 +321,14 @@ parse_svelte('<p>x</p>', {sourceType: 'module'});
 parse_typescript('let a', {locatons: true});
 const failed = parse_css('a {');
 if (!failed.ok) {
-	const error: TsvParseError = failed.error;
+	const error: TsvParseError | TooDeepError = failed.error;
+	if (error.kind === 'too_deep') {
+		const deep: TooDeepError = error;
+		void deep;
+	} else {
+		const syntax: TsvParseError = error;
+		void syntax;
+	}
 	const {start, loc}: {start: number; loc: {start: {line: number; column: number}; end: {line: number; column: number}}} = error;
 	// the error's span is a node's to the locator
 	const located: SourceLocation | null = create_locator('a {', {language: 'css'}).loc_of(error);
@@ -339,8 +352,9 @@ import type {
 	StripError,
 	StripOptions,
 	StripResult,
-	StripUnsupportedError,
-	StripUnsupportedConstruct,
+	StripRefusedError,
+	StripRefusedConstruct,
+	TooDeepError,
 	TsvError
 } from '${pkg.name}';
 
@@ -359,7 +373,7 @@ strip_typescript('let x', {sourceType: 'sloppy'});
 strip_typescript('let x', {locations: true});
 // @ts-expect-error the code is there only once \`ok\` says so
 void result.code;
-let construct: StripUnsupportedConstruct | undefined;
+let construct: StripRefusedConstruct | undefined;
 if (result.ok) {
 	const code: string = result.code;
 	void code;
@@ -367,20 +381,23 @@ if (result.ok) {
 	const error: StripError = result.error;
 	// @ts-expect-error a parse error names no construct: narrow on \`kind\` first
 	void error.construct;
-	if (error.kind === 'unsupported') {
-		const refusal: StripUnsupportedError = error;
+	if (error.kind === 'refused') {
+		const refusal: StripRefusedError = error;
 		const base: TsvError = refusal;
 		void base;
 		construct = refusal.construct;
 		const span: [number, number, number] = [refusal.start, refusal.end, refusal.loc.end.column];
 		void span;
+	} else if (error.kind === 'too_deep') {
+		const deep: TooDeepError = error;
+		void deep;
 	} else {
 		const point: {line: number; column: number} = error.loc.start;
 		void [error.start, error.frame, point];
 	}
 }
 const kinds: Exact<
-	StripUnsupportedConstruct,
+	StripRefusedConstruct,
 	| 'enum'
 	| 'value_namespace'
 	| 'parameter_property'
@@ -402,6 +419,7 @@ import type {
 	ImportRecordSpecifier,
 	ImportsOptions,
 	ImportsResult,
+	TooDeepError,
 	TsvParseError,
 	TypeScriptImportsOptions
 } from '${pkg.name}';
@@ -440,7 +458,7 @@ if (result.ok) {
 	}
 	void has_module_syntax;
 } else {
-	const error: TsvParseError = result.error;
+	const error: TsvParseError | TooDeepError = result.error;
 	void [error.start, error.frame, error.loc.start.line];
 }
 const kinds: Exact<ImportRecordKind, 'static' | 're_export' | 'dynamic' | 'import_equals'> = true;

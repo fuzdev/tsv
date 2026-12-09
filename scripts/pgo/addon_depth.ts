@@ -181,7 +181,7 @@ async function run_worker(input: WorkerInput): Promise<void> {
 		}
 		try {
 			const over = tsv[`parse_${shape.language}`](make_shape(shape, shape.n + 1));
-			if (over?.ok !== false || !is_depth_refusal(String(over.error?.message))) {
+			if (!is_depth_refusal(over)) {
 				fail(
 					shape,
 					'past the limit',

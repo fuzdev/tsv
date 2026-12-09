@@ -1046,7 +1046,7 @@ const cmd_byteid = (): void => {
 			fail(`byteid: the addon answered an unasked ${rec.op} of ${rec.path}`);
 		// a returned failure: a strip refusal is the CLI's exit 1, a parse failure its exit 1
 		// from `parse` and 2 from `strip`; its message is in the CLI's stderr either way
-		const failure_status = rec.op === 'strip' && rec.kind !== 'unsupported' ? 2 : 1;
+		const failure_status = rec.op === 'strip' && rec.kind !== 'refused' ? 2 : 1;
 		// a tape tree `JSON.stringify` could not write agrees with a CLI wire it could not
 		// write either (`canonical_tree_hash` undefined on a parsed file): the same harness
 		// limit on both sides, not a PGO difference

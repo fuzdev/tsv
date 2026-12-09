@@ -7,7 +7,7 @@
  * dependency on the parse half's declarations.
  */
 
-import type { TsvParseError } from './facade_error.js';
+import type { TooDeepError, TsvParseError } from './facade_error.js';
 
 /**
  * Options accepted by `parse_imports_typescript`: the parse goal, read as
@@ -102,7 +102,7 @@ export interface ImportsSuccess {
 	imports: ImportRecord[];
 }
 
-/** A source that did not parse. */
+/** A source that did not parse, or nests past tsv's depth limits — `kind` says which. */
 export interface ImportsFailure {
 	ok: false;
 	/**
@@ -110,7 +110,7 @@ export interface ImportsFailure {
 	 * to — with no `sourceType` named, the module's, unless the script retry reached further
 	 * into the source without stopping at a construct only a module holds.
 	 */
-	error: TsvParseError;
+	error: TsvParseError | TooDeepError;
 }
 
 /** What `parse_imports_<lang>` returns: it never throws for what it finds in the source. */
