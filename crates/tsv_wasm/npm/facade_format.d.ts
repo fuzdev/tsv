@@ -71,20 +71,25 @@ export interface FormatSuccess {
 	code: string;
 }
 
-/** A source that did not format, and why. */
-export interface FormatFailure {
+/**
+ * A source that did not format, and why. `E` is what the formatter can fail with: every
+ * `FormatError` for `format_svelte`, and `TsvParseError | TooDeepError` alone for
+ * `format_typescript` and `format_css`, which refuse nothing that parses.
+ */
+export interface FormatFailure<E extends TsvError = FormatError> {
 	ok: false;
-	error: FormatError;
+	error: E;
 }
 
 /**
  * What every `format_<lang>` returns: it never throws for what it finds in the source (an
  * argument refusal is a thrown `TypeError`, and an engine failure with no point — the 4 GiB
- * size cap, a WASM trap, stack exhaustion — throws too).
+ * size cap, a WASM trap, stack exhaustion — throws too). `E` narrows the failure per
+ * formatter (`FormatFailure`); the default is any formatter's.
  */
-export type FormatResult = FormatSuccess | FormatFailure;
+export type FormatResult<E extends TsvError = FormatError> = FormatSuccess | FormatFailure<E>;
 
-/** Why a format failed — `kind` says which. */
+/** Why a format failed — `kind` says which. Only `format_svelte` returns a `FormatRefusedError`. */
 export type FormatError = TsvParseError | TooDeepError | FormatRefusedError;
 
 /**
@@ -116,11 +121,14 @@ export declare function format_svelte(source: string, options?: FormatOptions): 
 export declare function format_typescript(
 	source: string,
 	options?: TypeScriptFormatOptions
-): FormatResult;
+): FormatResult<TsvParseError | TooDeepError>;
 /**
  * Format CSS.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key or a set `sourceType`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
-export declare function format_css(source: string, options?: FormatOptions): FormatResult;
+export declare function format_css(
+	source: string,
+	options?: FormatOptions
+): FormatResult<TsvParseError | TooDeepError>;

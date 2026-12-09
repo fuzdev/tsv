@@ -31,7 +31,7 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
   options?)` in `@fuzdev/tsv-wasm` and the native `@fuzdev/tsv` — the `imports` cargo feature
   of `tsv_wasm` and `tsv_napi`, in each crate's default set, which the format-only and
   parse-only wasm packages build without. Each returns a result instead of throwing for what it
-  finds in the source, as every facade export does: `{ok: true, hasModuleSyntax, imports}` or
+  finds in the source, as every facade export does: `{ok: true, hasModuleSyntax, records}` or
   `{ok: false, error}`, the error `parse_<lang>` returns. The TypeScript bag takes `sourceType`
   as a strip's does; the Svelte bag takes none (a `<script>` is always a module). Argument misuse
   throws a `TypeError`, as on every export

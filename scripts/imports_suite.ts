@@ -6,7 +6,7 @@
  * held to one table.
  *
  * `parse_imports_<lang>(source, options?)` returns a result object and never throws for what
- * it finds in the source: `{ok: true, hasModuleSyntax, imports}`, or `{ok: false, error}` for a
+ * it finds in the source: `{ok: true, hasModuleSyntax, records}`, or `{ok: false, error}` for a
  * source that does not parse (`error.kind === 'parse'`, the error `parse_<lang>` returns at the
  * goal the error is attributed to). Only argument misuse throws, as a `TypeError` in the
  * facade's own words.
@@ -125,18 +125,23 @@ export function register_imports_api_suite(
 			assert.ok(fixtures.length > 0, `no fixtures under ${FIXTURES_DIR}`);
 			for (const { name, language, source, expected } of fixtures) {
 				const result = call(language, source);
-				assert.deepStrictEqual(Object.keys(result), ['ok', 'hasModuleSyntax', 'imports'], name);
-				assert.deepStrictEqual(result, { ok: true, ...(expected as object) }, name);
+				assert.deepStrictEqual(Object.keys(result), ['ok', 'hasModuleSyntax', 'records'], name);
+				// the fixture keys the records `imports`, as the Rust writer does
+				const { hasModuleSyntax, imports } = expected as {
+					hasModuleSyntax: boolean;
+					imports: unknown;
+				};
+				assert.deepStrictEqual(result, { ok: true, hasModuleSyntax, records: imports }, name);
 			}
 		});
 
 		it('every record keeps its keys in one order', () => {
-			const { imports } = call(
+			const { records } = call(
 				'typescript',
 				"import a from 'a' with { type: 'json' };\nexport * from 'b';\nimport(c);\n"
 			);
-			assert.equal(imports.length, 3);
-			for (const record of imports) {
+			assert.equal(records.length, 3);
+			for (const record of records) {
 				assert.deepStrictEqual(Object.keys(record), [
 					'kind',
 					'start',
@@ -147,9 +152,9 @@ export function register_imports_api_suite(
 					'attributes'
 				]);
 			}
-			assert.deepStrictEqual(Object.keys(imports[0].specifier), ['value', 'start', 'end']);
-			assert.deepStrictEqual(Object.keys(imports[0].attributes), ['start', 'end']);
-			assert.equal(imports[2].specifier, null, 'a computed specifier');
+			assert.deepStrictEqual(Object.keys(records[0].specifier), ['value', 'start', 'end']);
+			assert.deepStrictEqual(Object.keys(records[0].attributes), ['start', 'end']);
+			assert.equal(records[2].specifier, null, 'a computed specifier');
 		});
 
 		it('indexes the text parse_<lang> indexes past a leading BOM', () => {
@@ -158,17 +163,17 @@ export function register_imports_api_suite(
 			const ts_source = "\uFEFFimport a from 'x';\n";
 			const ts = call('typescript', ts_source);
 			const ts_statement = api.parse_typescript(ts_source).ast.body[0];
-			assert.equal(ts.imports[0].start, 1);
-			assert.equal(ts.imports[0].start, ts_statement.start);
-			assert.equal(ts.imports[0].end, ts_statement.end);
-			assert.equal(ts.imports[0].specifier.start, ts_statement.source.start + 1);
+			assert.equal(ts.records[0].start, 1);
+			assert.equal(ts.records[0].start, ts_statement.start);
+			assert.equal(ts.records[0].end, ts_statement.end);
+			assert.equal(ts.records[0].specifier.start, ts_statement.source.start + 1);
 			const svelte_source = "\uFEFF<script>import 'x';</script>";
 			const svelte = call('svelte', svelte_source);
 			const svelte_statement = api.parse_svelte(svelte_source).ast.instance.content.body[0];
-			assert.equal(svelte.imports[0].start, 8);
-			assert.equal(svelte.imports[0].start, svelte_statement.start);
-			assert.equal(svelte.imports[0].end, svelte_statement.end);
-			assert.equal(svelte.imports[0].specifier.start, svelte_statement.source.start + 1);
+			assert.equal(svelte.records[0].start, 8);
+			assert.equal(svelte.records[0].start, svelte_statement.start);
+			assert.equal(svelte.records[0].end, svelte_statement.end);
+			assert.equal(svelte.records[0].specifier.start, svelte_statement.source.start + 1);
 		});
 
 		it('reads the goal as a strip does', () => {
@@ -177,7 +182,7 @@ export function register_imports_api_suite(
 			const retried = call('typescript', sloppy);
 			assert.equal(retried.ok, true);
 			assert.equal(retried.hasModuleSyntax, false);
-			assert.equal(retried.imports[0].specifier.value, './a');
+			assert.equal(retried.records[0].specifier.value, './a');
 			assert.deepStrictEqual(call('typescript', sloppy, { sourceType: 'script' }), retried);
 			assert.equal(call('typescript', sloppy, { sourceType: 'module' }).ok, false);
 			// a module-valid source is never read as a script
@@ -210,7 +215,7 @@ export function register_imports_api_suite(
 		}
 
 		it('takes a sourceType bag', () => {
-			const ok = { ok: true, hasModuleSyntax: false, imports: [] };
+			const ok = { ok: true, hasModuleSyntax: false, records: [] };
 			for (const bag of [undefined, null, {}, { sourceType: undefined }]) {
 				assert.deepStrictEqual(call('typescript', 'let x;', bag), ok);
 				assert.deepStrictEqual(call('svelte', '<p>x</p>', bag), ok);

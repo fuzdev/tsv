@@ -221,7 +221,7 @@ const engine_call = (impl: TsvBinding, operation: Operation, language: Language)
 	const tape_parse = create_tape_parse(engine.parse_tape)[language]!;
 	const parse: Call = (source) => (tape_parse(source) as { ast: unknown }).ast;
 	if (operation === 'parse') return parse;
-	return (source) => reconstruct_locations(parse(source), source, { language });
+	return (source) => reconstruct_locations(source, parse(source), { language });
 };
 
 /**

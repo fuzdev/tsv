@@ -5,11 +5,11 @@
  *
  * The raw engine contract (both `tsv_wasm` and `tsv_napi`): `parse_imports_<lang>(source,
  * source_type?)` — the source type as the bag named it, `undefined` when unset — returns the
- * records as a JSON string, or the `{ok: false, error}` it built for a parse failure
- * (`kind: 'parse'`, or `'too_deep'` past the depth limits), which the facade checks and hands
- * back as it is. Anything an engine throws passes through as itself. A fake engine rather than a built package, so this gates
- * in `npm run check` on a bare clone; `scripts/imports_suite.ts` grades the same surface
- * through the real engines.
+ * records as a JSON string, or the `{ok: false, error}` it built for a parse failure (`kind:
+ * 'parse'`, or `'too_deep'` past the depth limits), which the facade checks and hands back as it
+ * is. Anything an engine throws passes through as itself. A fake engine rather than a built
+ * package, so this gates in `npm run check` on a bare clone; `scripts/imports_suite.ts` grades the
+ * same surface through the real engines.
  */
 
 import { deepStrictEqual, strictEqual, throws } from 'node:assert';
@@ -57,8 +57,13 @@ const PARSE_ERROR = {
 test('imports: the records, as an ok result', () => {
 	const { api, calls } = fake_imports(() => JSON.stringify(RECORDS));
 	const result = api.parse_imports_typescript("import 'a';");
-	deepStrictEqual(result, { ok: true, ...RECORDS });
-	deepStrictEqual(Object.keys(result), ['ok', 'hasModuleSyntax', 'imports']);
+	// the engine's `imports` key is the result's `records`
+	deepStrictEqual(result, {
+		ok: true,
+		hasModuleSyntax: RECORDS.hasModuleSyntax,
+		records: RECORDS.imports
+	});
+	deepStrictEqual(Object.keys(result), ['ok', 'hasModuleSyntax', 'records']);
 	deepStrictEqual(api.parse_imports_svelte('<script>import "a";</script>'), result);
 	// each engine takes the source and the source type, unset here
 	deepStrictEqual(calls, [

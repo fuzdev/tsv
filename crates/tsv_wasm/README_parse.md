@@ -83,11 +83,11 @@ const located = parse_typescript(src, {locations: true});
 // the same data, in two steps (the helper appends its keys last):
 const parsed = parse_typescript(src);
 if (parsed.ok) {
-	const same = reconstruct_locations(parsed.ast, src);
+	const same = reconstruct_locations(src, parsed.ast);
 }
 ```
 
-`reconstruct_locations(ast, source)` adds `loc` to every object with `start`/`end` and `name_loc` to Svelte elements, attributes, and directives, **in place** (keys appended last), and returns the tree; `structuredClone` it first to keep the input. The tree must be acyclic — the parse's own, or a clone of it; one given `parent` back-pointers never finishes.
+`reconstruct_locations(source, ast)` adds `loc` to every object with `start`/`end` and `name_loc` to Svelte elements, attributes, and directives, **in place** (keys appended last), and returns the tree; `structuredClone` it first to keep the input. The tree must be acyclic — the parse's own, or a clone of it; one given `parent` back-pointers never finishes.
 
 - Lines follow the document's rule: ECMAScript's terminators for TypeScript (as acorn counts them), LF alone for a whole Svelte document and for CSS. Offsets are UTF-16 units; a leading BOM counts in TypeScript offsets, not in Svelte or CSS ones.
 - On the nodes where Svelte's own `loc` carries a `character` offset (listed on the bundled `Position` type), so does this one.

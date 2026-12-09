@@ -102,14 +102,14 @@ The one option is `sourceType`, read as `format_typescript` reads it: omitted, t
 
 ### Listing imports
 
-`parse_imports_typescript(source)` and `parse_imports_svelte(source)` list a source's module requests — every static `import`, re-export, dynamic `import(…)` and `import x = require(…)`, in source order — without handing you an AST: `{ok: true, hasModuleSyntax, imports}`, or `{ok: false, error}` for a source that does not parse. Each record is `{kind, start, end, specifier, typeOnly, phase, attributes}` — `kind` `'static'` / `'re_export'` / `'dynamic'` / `'import_equals'`, `specifier` `{value, start, end}` (the decoded string, its span quotes excluded) or `null` for a computed `import(x)`, `typeOnly` `'statement'` / `'specifiers'` / `null`, `phase` `'source'` / `'defer'` / `null`, `attributes` a `{start, end}` span or `null` — in UTF-16 offsets, the same records `@fuzdev/tsv-wasm` returns.
+`parse_imports_typescript(source)` and `parse_imports_svelte(source)` list a source's module requests — every static `import`, re-export, dynamic `import(…)` and `import x = require(…)`, in source order — without handing you an AST: `{ok: true, hasModuleSyntax, records}`, or `{ok: false, error}` for a source that does not parse (`kind: 'parse'`) or is past the depth limits (`kind: 'too_deep'`). Each record is `{kind, start, end, specifier, typeOnly, phase, attributes}` — `kind` `'static'` / `'re_export'` / `'dynamic'` / `'import_equals'`, `specifier` `{value, start, end}` (the decoded string, its span quotes excluded) or `null` for a computed `import(x)`, `typeOnly` `'statement'` / `'specifiers'` / `null`, `phase` `'source'` / `'defer'` / `null`, `attributes` a `{start, end}` span or `null` — in UTF-16 offsets, the same records `@fuzdev/tsv-wasm` returns.
 
 ```javascript
 import {parse_imports_svelte} from '@fuzdev/tsv';
 
 const result = parse_imports_svelte('<script>\n\timport Button from "./Button.svelte";\n</script>\n');
 if (result.ok) {
-	result.imports[0]?.specifier?.value; // './Button.svelte'
+	result.records[0]?.specifier?.value; // './Button.svelte'
 	result.hasModuleSyntax; // true
 }
 ```

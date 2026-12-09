@@ -125,7 +125,7 @@ const main = async (): Promise<void> => {
 						? result.code
 						: JSON.stringify({
 								hasModuleSyntax: result.hasModuleSyntax,
-								imports: result.imports
+								records: result.records
 							});
 		} catch (e) {
 			// `JSON.stringify` refusing the answer (a stack overflow, the one way a decoded tree

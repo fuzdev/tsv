@@ -3,21 +3,21 @@
  * the native `@fuzdev/tsv`) - the imports half of the facade `api.js` opens with (its module
  * doc carries the bag's rules, and its `read_options` / `read_source` the error texts).
  *
- * `parse_imports_<lang>(source, options?)` RETURNS what the parse concludes about the source
- * and never throws for it: `{ok: true, hasModuleSyntax, imports}` for a source that parses, or
- * `{ok: false, error}` for one that does not (`error.kind === 'parse'`, or `'too_deep'` past
- * the depth limits - the error `parse_<lang>(source, {sourceType})` returns for the goal the
- * error belongs to). What still
- * throws is what throws on every other export: an argument refusal (a `TypeError`), and an
- * engine failure with no point (the size cap, a caught panic, a WASM trap, stack exhaustion).
+ * `parse_imports_<lang>(source, options?)` RETURNS what the parse concludes about the source and
+ * never throws for it: `{ok: true, hasModuleSyntax, records}` for a source that parses, or `{ok:
+ * false, error}` for one that does not (`error.kind === 'parse'`, or `'too_deep'` past the depth
+ * limits - the error `parse_<lang>(source, {sourceType})` returns for the goal the error belongs
+ * to). What still throws is what throws on every other export: an argument refusal (a `TypeError`),
+ * and an engine failure with no point (the size cap, a caught panic, a WASM trap, stack
+ * exhaustion).
  *
- * The raw engines (`tsv_wasm`, `tsv_napi`) export `parse_imports_<lang>(source, source_type?)`,
- * the flat shape every other export has, with the source type the bag names forwarded as it
- * is (unset stays `undefined`: the module grammar, retried as a script, as a strip reads it).
- * They return the records as one JSON string - `{hasModuleSyntax, imports}`, every offset a
- * UTF-16 code unit - which the facade `JSON.parse`s, or the `{ok: false, error}` they built,
- * which it checks and copies (`read_failure`). A string that is not valid JSON is
- * an engine bug, thrown rather than returned.
+ * The raw engines (`tsv_wasm`, `tsv_napi`) export `parse_imports_<lang>(source, source_type?)`, the
+ * flat shape every other export has, with the source type the bag names forwarded as it is (unset
+ * stays `undefined`: the module grammar, retried as a script, as a strip reads it). They return the
+ * records as one JSON string - `{hasModuleSyntax, imports}`, every offset a UTF-16 code unit -
+ * which the facade `JSON.parse`s, handing the records back as `records`, or the `{ok: false,
+ * error}` they built, which it checks and copies (`read_failure`). A string that is not valid JSON
+ * is an engine bug, thrown rather than returned.
  *
  * A module of its own so the packages without the import records load none of it; it imports
  * nothing but `api.js`'s readers.
@@ -43,8 +43,9 @@ export function create_imports_api(imports) {
 				const { source_type } = read_options(options, 'imports', language);
 				const json = parse_imports_language(text, source_type);
 				if (typeof json !== 'string') return read_failure(json, PARSE_KINDS);
-				const { hasModuleSyntax, imports } = parse_records(json);
-				return { ok: true, hasModuleSyntax, imports };
+				// the engines' JSON keys the records `imports`, the Rust writer's own spelling
+				const { hasModuleSyntax, imports: records } = parse_records(json);
+				return { ok: true, hasModuleSyntax, records };
 			}
 		});
 	}

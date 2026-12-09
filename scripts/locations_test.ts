@@ -182,7 +182,7 @@ test('reconstruct_locations: random trees answer as a full binary search does', 
 		const expected = structuredClone(tree);
 		reference_reconstruct(expected, starts);
 		const via_locator = structuredClone(tree);
-		const reconstructed = reconstruct_locations(tree, source, { language });
+		const reconstructed = reconstruct_locations(source, tree, { language });
 		deepStrictEqual(reconstructed, expected, `seed ${seed}`);
 		// deep equality ignores key order; the serialization does not
 		strictEqual(

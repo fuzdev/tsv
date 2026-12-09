@@ -937,7 +937,7 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 		const located = ok_ast(parse_entry.parse_typescript(ts, { locations: true }));
 		assert.deepEqual(
 			located,
-			parse_entry.reconstruct_locations(ok_ast(parse_entry.parse_typescript(ts)), ts)
+			parse_entry.reconstruct_locations(ts, ok_ast(parse_entry.parse_typescript(ts)))
 		);
 		assert.equal(loc_key_order(located), null);
 		assert.deepEqual(Object.keys(located.body[0]).slice(0, 4), ['type', 'start', 'end', 'loc']);
@@ -956,8 +956,8 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 		const sv = '<p>x</p>';
 		// named, the subtree reconstructs under Svelte's rule, `name_loc` included
 		const fragment = parse_entry.reconstruct_locations(
-			ok_ast(parse_entry.parse_svelte(sv)).fragment,
 			sv,
+			ok_ast(parse_entry.parse_svelte(sv)).fragment,
 			{
 				language: 'svelte'
 			}
@@ -984,7 +984,7 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 		const located = ok_ast(parse_entry.parse_css(css, { locations: true }));
 		assert.deepEqual(
 			located,
-			parse_entry.reconstruct_locations(ok_ast(parse_entry.parse_css(css)), css)
+			parse_entry.reconstruct_locations(css, ok_ast(parse_entry.parse_css(css)))
 		);
 		assert.equal(loc_key_order(located), null);
 		// a lone CR opens no line in a CSS document (it is a column), and the CRLF's LF ends
@@ -1007,7 +1007,7 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 			const located = ok_ast(parse_entry.parse_svelte(sv, { locations: true }));
 			assert.deepEqual(
 				located,
-				parse_entry.reconstruct_locations(ok_ast(parse_entry.parse_svelte(sv)), sv, {
+				parse_entry.reconstruct_locations(sv, ok_ast(parse_entry.parse_svelte(sv)), {
 					language: 'svelte'
 				}),
 				JSON.stringify(sv.slice(0, 60))
@@ -1144,7 +1144,7 @@ describe(`locations helper (index.js): ${pkg_dir}`, { skip: !has_parse }, () => 
 			const locator = parse_entry.create_locator(source, { language });
 			const nodes = spanned(span_only);
 			const answers = nodes.map((n) => locator.loc_of(n));
-			const recon = parse_entry.reconstruct_locations(span_only, source, { language });
+			const recon = parse_entry.reconstruct_locations(source, span_only, { language });
 			if (!isDeepStrictEqual(recon, located)) {
 				findings.push(`${rel}: {locations: true} differs from reconstruct_locations`);
 			}
@@ -1246,7 +1246,7 @@ describe(`browser entry (browser.js): ${pkg_dir}`, () => {
 		// init_sync below, proving the helper carries no init guard (it never
 		// touches WASM). This is why browser.js re-exports it directly.
 		const ast = { type: 'Program', start: 0, end: 5, body: [] };
-		const out = browser_parse.reconstruct_locations(ast, 'x = 1');
+		const out = browser_parse.reconstruct_locations('x = 1', ast);
 		assert.deepEqual(out.loc, {
 			start: { line: 1, column: 0 },
 			end: { line: 1, column: 5 }
@@ -1741,7 +1741,7 @@ const locator = create_locator(src, {language: 'typescript'});
 console.log(JSON.stringify({
 	position: locator.position_at(3),
 	node: locator.loc_of(tree.body[0]),
-	root: reconstruct_locations(tree, src).loc
+	root: reconstruct_locations(src, tree).loc
 }));`;
 		const run = spawnSync(process.execPath, ['--input-type=module', '--eval', source], {
 			cwd: locations_only_dir,

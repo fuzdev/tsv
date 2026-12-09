@@ -1599,7 +1599,8 @@ each package (`@fuzdev/tsv-format-wasm`, `-parse-wasm`, `-wasm`, and the napi lo
 `files` it declares — and compiles lean consumer modules against it through the `exports` map,
 every subpath (the root, `./worker`, `./parse`, `./locations`). What they type:
 
-- every facade function's return (`FormatResult` from each formatter,
+- every facade function's return (`FormatResult` from each formatter, narrowed to a parse
+  failure for the two that refuse nothing,
   `ParseResult<Root>` / `<Program>` / `<StyleSheetFile>` from the parsers, each narrowing on
   `ok`) and every option type by name, with a forwarded
   `{sourceType: undefined}` bag on the goalless exports;

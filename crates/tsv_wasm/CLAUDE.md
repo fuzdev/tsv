@@ -157,14 +157,16 @@ imports nothing but `api.js`'s readers, and the patcher stages it into the `all`
 **The imports family** (`npm/api_imports.js` + `npm/facade_imports.d.ts`, in `@fuzdev/tsv-wasm`
 and the native `@fuzdev/tsv` alone — [docs/imports.md](../../docs/imports.md)).
 `parse_imports_typescript(source, options?)` and
-`parse_imports_svelte(source, options?)` return `{ok: true, hasModuleSyntax, imports}` — the
-records `tests/fixtures_imports/*/expected.json` pins, offsets in UTF-16 units — or `{ok: false,
-error}`, `error.kind` `'parse'` or `'too_deep'`. `read_options`' `'imports'` kind takes `sourceType` on
+`parse_imports_svelte(source, options?)` return `{ok: true, hasModuleSyntax, records}` — the
+records `tests/fixtures_imports/*/expected.json` pins (under its `imports` key, the Rust
+writer's), offsets in UTF-16 units — or `{ok: false, error}`, `error.kind` `'parse'` or
+`'too_deep'`. `read_options`' `'imports'` kind takes `sourceType` on
 TypeScript alone, as a strip's; Svelte refuses a set one. The raw exports
 `parse_imports_<lang>(source, source_type?)` read an unset source type as a strip does
 (`tsv_binding::Family::Imports`) and return the records as ONE JSON string
 (`tsv_ts::__private::write_imports_json_string`, in the language's `WIRE_COORDINATES`) or the
-`{ok: false, error}` they built; the facade `JSON.parse`s the string into the result, and a
+`{ok: false, error}` they built; the facade `JSON.parse`s the string into the result, the
+string's `imports` key handed back as `records`, and a
 string that is not JSON is thrown as `Error('internal error: import records serialized to
 invalid JSON', {cause})` — an engine bug, never a result. A string, not engine-built objects:
 the records would cost a property set per field across the boundary, and a prototype that built
@@ -279,8 +281,11 @@ format-capable packages), `npm/facade_parse.d.ts` (parse, `ParseResult<T>`),
 each entry's `index.d.ts` / `browser.d.ts` — the parse half from `parse.d.ts`, the `./parse`
 entry's (the napi `index.d.ts` / `parse.d.ts` the same way):
 `parse_svelte(...): ParseResult<Root>`, `parse_typescript(...): ParseResult<Program>`,
-`parse_css(...): ParseResult<StyleSheetFile>`, `format_<lang>(...): FormatResult`. Each result
-narrows on `ok`, its error on `kind`.
+`parse_css(...): ParseResult<StyleSheetFile>`, `format_svelte(...): FormatResult`, and
+`format_typescript` / `format_css` `FormatResult<TsvParseError | TooDeepError>` — the generic's
+argument narrows the failure to what the formatter returns, only Svelte's refusing a source that
+parses (`api.js` grades each formatter's kinds to match). Each result narrows on `ok`, its error
+on `kind`.
 They are named apart from `api.js` / `api_parse.js` on purpose: they
 declare the entries' re-exports, not those modules' own exports (`read_options`,
 `create_*_api`), and a `.d.ts` sharing a `.js`'s basename is read as that module's types —
@@ -502,9 +507,11 @@ byte for byte.
 `npm/locations.js` (pure JS, no deps, no WASM; it imports only the internal
 `npm/locations_core.js` it shares with the decoder) is the reconstruction, shipped so callers
 holding a tree apart from its parse don't reimplement the line rules — in every package that
-parses, native `@fuzdev/tsv` included: `reconstruct_locations(ast,
-source, options?)` (one-shot, adds `loc` to every object carrying `start`/`end`, **mutates in
-place**; `options.language` inferred from the root when omitted) and `create_locator(source,
+parses, native `@fuzdev/tsv` included: `reconstruct_locations(source, ast, options?)`
+(one-shot, adds `loc` to every object carrying `start`/`end`, **mutates in place**;
+`options.language` inferred from the root when omitted; the source first, as
+`create_locator`'s is, and graded first, so a call in the other order throws on its
+non-string source) and `create_locator(source,
 {language})` (amortized — builds the line table once and exposes `position_at(offset)` /
 `loc_of(node)` / `reconstruct(ast)` over it). There is no per-call single-node form: one
 would rebuild the O(source) table per lookup. `create_locator` takes the language

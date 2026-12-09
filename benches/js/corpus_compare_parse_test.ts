@@ -46,7 +46,7 @@ const capture_console = (): string[] => {
 const SPAN_AST = { type: 'Program', start: 0, end: 7, body: [] };
 /** The loc wire is by definition the span-only wire with its locations reconstructed. */
 const loc_ast = (source: string): unknown =>
-	reconstruct_locations(structuredClone(SPAN_AST), source, { language: 'typescript' });
+	reconstruct_locations(source, structuredClone(SPAN_AST), { language: 'typescript' });
 
 /**
  * How the fake tsv treats a source holding `crash`: parses it, panics (both wires), traps (the

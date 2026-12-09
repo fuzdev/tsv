@@ -96,10 +96,7 @@
 
 import { extname, relative, resolve } from 'node:path';
 
-import type {
-	ImportRecordKind,
-	ImportsSuccess
-} from '../../crates/tsv_wasm/npm/facade_imports.d.ts';
+import type { ImportRecord, ImportRecordKind } from '../../crates/tsv_wasm/npm/facade_imports.d.ts';
 import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
 import { CorpusLoader } from './lib/corpus.ts';
@@ -271,8 +268,12 @@ interface FileProjection {
 	imports: Projected[];
 }
 
-/** One reply line of `tsv_debug imports --stdin`: the records as a binding returns them. */
-type ImportsReply = { imports: Omit<ImportsSuccess, 'ok'> } | { error: string } | { panic: string };
+/** One reply line of `tsv_debug imports --stdin`: the records as a raw binding returns them,
+ * before the npm facade hands them back as `records`. */
+type ImportsReply =
+	| { imports: { hasModuleSyntax: boolean; imports: ImportRecord[] } }
+	| { error: string }
+	| { panic: string };
 
 // deno-lint-ignore no-explicit-any
 type Node = any;

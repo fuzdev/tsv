@@ -99,7 +99,7 @@ export interface ImportsSuccess {
 	 * Every module request, in source order. Ambient code (`declare` declarations and
 	 * bodies, overloads) holds none, nor does a type position.
 	 */
-	imports: ImportRecord[];
+	records: ImportRecord[];
 }
 
 /** A source that did not parse, or nests past tsv's depth limits — `kind` says which. */

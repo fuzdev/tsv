@@ -96,7 +96,7 @@ export function loc_definition_violation(
 	language: Language,
 	span_form: 'json' | 'npm' = 'json'
 ): string | null {
-	const reconstructed = reconstruct_locations(structuredClone(span_wire), source, { language });
+	const reconstructed = reconstruct_locations(source, structuredClone(span_wire), { language });
 	if (span_form === 'json') return first_difference(loc_wire, reconstructed);
 	// the exception reads the JSON side's literal, so the JSON side is the second argument; the
 	// message keeps the `wire vs reconstruct` order by swapping it back

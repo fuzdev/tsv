@@ -93,7 +93,7 @@ const located = parse_typescript(src, {locations: true});
 // the same data, in two steps (the helper appends its keys last):
 const parsed = parse_typescript(src);
 if (parsed.ok) {
-	const same = reconstruct_locations(parsed.ast, src);
+	const same = reconstruct_locations(src, parsed.ast);
 }
 ```
 
@@ -183,7 +183,7 @@ The first six refusals are exactly what TypeScript's `erasableSyntaxOnly` reject
 
 ### Listing imports
 
-`parse_imports_typescript(source)` and `parse_imports_svelte(source)` list a source's module requests — every static `import`, re-export (`export … from`), dynamic `import(…)` and `import x = require(…)`, in source order — without building an AST for you: the parser runs, and only the records cross into JS. They return `{ok: true, hasModuleSyntax, imports}`, or `{ok: false, error}` for a source that does not parse (the error `parse_typescript` / `parse_svelte` returns for it).
+`parse_imports_typescript(source)` and `parse_imports_svelte(source)` list a source's module requests — every static `import`, re-export (`export … from`), dynamic `import(…)` and `import x = require(…)`, in source order — without building an AST for you: the parser runs, and only the records cross into JS. They return `{ok: true, hasModuleSyntax, records}`, or `{ok: false, error}` for a source that does not parse (the error `parse_typescript` / `parse_svelte` returns for it).
 
 Each record is `{kind, start, end, specifier, typeOnly, phase, attributes}`: `kind` is `'static'`, `'re_export'`, `'dynamic'` or `'import_equals'`; `start`/`end` span the whole request; `specifier` is `{value, start, end}` — the decoded string and the span of its contents, quotes excluded — or `null` for a computed `import(x)`; `typeOnly` is `'statement'` (`import type`), `'specifiers'` (every specifier an inline `type`) or `null`; `phase` is `'source'`, `'defer'` or `null`; `attributes` spans a `with {…}` clause or a dynamic import's options, else `null`. Offsets are UTF-16 code units, in the AST's coordinates. Ambient code (`declare`, overloads) and type positions hold no records. `hasModuleSyntax` says whether the source uses syntax only a module parses (a top-level `import`/`export`, `import.meta`, a top-level `await`) — the module-syntax core of what Node's ESM detection reads. A Svelte component's records come from both `<script>` blocks, in document order.
 
@@ -194,7 +194,7 @@ const result = parse_imports_typescript(
 	"import type {User} from './user.js';\nconst page = await import(`./pages/${name}.js`);\n"
 );
 if (result.ok) {
-	for (const record of result.imports) {
+	for (const record of result.records) {
 		// 'static' './user.js' 'statement', then 'dynamic' null null
 		console.log(record.kind, record.specifier?.value ?? null, record.typeOnly);
 	}

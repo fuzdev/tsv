@@ -544,7 +544,7 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		const source = 'const x = 1;\nconst y = 2;\n';
 		const spans = ok_ast(api.parse_typescript(source));
 		assert.equal(spans.body[1].loc, undefined, 'the default wire starts without loc');
-		assert.equal(api.reconstruct_locations(spans, source), spans, 'mutates and returns the ast');
+		assert.equal(api.reconstruct_locations(source, spans), spans, 'mutates and returns the ast');
 		assert.deepEqual(spans, ok_ast(api.parse_typescript(source, { locations: true })));
 		// The amortized entry point over the same source, the language named.
 		const locator = api.create_locator(source, { language: 'typescript' });
@@ -555,11 +555,11 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		const sv =
 			'<script>\nlet a = 1;\u2028let b = 2;\n</script>\n<div /* c */ {x}>\n{#each xs as { a }}{a}{/each}\n</div>\n<style>\np { }\n</style>\n';
 		const sv_located = ok_ast(api.parse_svelte(sv, { locations: true }));
-		assert.deepEqual(api.reconstruct_locations(ok_ast(api.parse_svelte(sv)), sv), sv_located);
+		assert.deepEqual(api.reconstruct_locations(sv, ok_ast(api.parse_svelte(sv))), sv_located);
 		assert.ok(sv_located.fragment.nodes.some((node: any) => node.name_loc));
 		const css = '/* c */\na {\n\tcolor: red;\n}\r\nb { }';
 		const css_located = ok_ast(api.parse_css(css, { locations: true }));
-		assert.deepEqual(api.reconstruct_locations(ok_ast(api.parse_css(css)), css), css_located);
+		assert.deepEqual(api.reconstruct_locations(css, ok_ast(api.parse_css(css))), css_located);
 		assert.ok(css_located.children[0].loc);
 		for (const tree of [ok_ast(api.parse_typescript(source, { locations: true })), sv_located]) {
 			assert.equal(loc_key_order(tree), null);
@@ -802,7 +802,7 @@ const locator = create_locator(src, {language: 'typescript'});
 process.stdout.write(JSON.stringify({
 	position: locator.position_at(3),
 	node: locator.loc_of(tree.body[0]),
-	root: reconstruct_locations(tree, src).loc
+	root: reconstruct_locations(src, tree).loc
 }));`
 			],
 			{ cwd: staged_bare, encoding: 'utf-8' }

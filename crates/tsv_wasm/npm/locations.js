@@ -13,7 +13,7 @@
  * internal sibling module `locations_core.js` both import.
  *
  * Two entry points:
- * - `reconstruct_locations(ast, source, options?)` - one-shot: build the line table once,
+ * - `reconstruct_locations(source, ast, options?)` - one-shot: build the line table once,
  *   walk the tree, add `loc` to every node (and `name_loc` back to the Svelte nodes that
  *   carry one), return the (mutated) ast. The language is inferred from the root when
  *   `options.language` is omitted - a whole parse's root (`Root`, `StyleSheetFile`, or a
@@ -466,8 +466,11 @@ export function create_locator(source, options) {
  * gets positions computed from offsets the text may not have. The tree must be acyclic:
  * the parse's own tree, or a structured clone of it; one with back-pointers never finishes.
  *
- * @param {any} ast - a span-only AST, as every tsv parse returns it by default
+ * The source comes first, as `create_locator`'s does: the line table is the source's, and the
+ * tree is what it is applied to.
+ *
  * @param {string} source - the exact source `ast` was parsed from
+ * @param {any} ast - a span-only AST, as every tsv parse returns it by default
  * @param {{language?: 'typescript' | 'svelte' | 'css'}} [options] - the document's
  *   language; inferred from the root node (`Root`/`Program`/`StyleSheetFile`) when omitted.
  * @returns {any} the same `ast`, now with `loc` on every node (plus `name_loc` on
@@ -476,7 +479,8 @@ export function create_locator(source, options) {
  *   key other than `language`, `options.language` is omitted and `ast` is not one of those
  *   three roots, or it is set and not one of the three languages
  */
-export function reconstruct_locations(ast, source, options) {
+export function reconstruct_locations(source, ast, options) {
+	// graded first, so a call in the other argument order throws here
 	read_locations_source(source);
 	// an unset `language` infers; a set one - `null` included - is graded by `create_locator`
 	const named = read_language_option(options);

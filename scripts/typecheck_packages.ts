@@ -207,8 +207,8 @@ ${EXACT}
 
 const returns: [
 	Exact<ReturnType<typeof format_svelte>, FormatResult>,
-	Exact<ReturnType<typeof format_typescript>, FormatResult>,
-	Exact<ReturnType<typeof format_css>, FormatResult>,
+	Exact<ReturnType<typeof format_typescript>, FormatResult<TsvParseError | TooDeepError>>,
+	Exact<ReturnType<typeof format_css>, FormatResult<TsvParseError | TooDeepError>>,
 	Exact<TsvParseError['start'], number>,
 	Exact<TsvParseError['end'], number>,
 	Exact<TsvParseError['frame'], string>,
@@ -233,7 +233,7 @@ format_typescript('let a', forwarded);
 format_css('a {}', {sourceType: 'module'});
 // @ts-expect-error an unknown option key
 format_svelte('<p>x</p>', {sourceTyp: undefined});
-const failed = format_typescript('const = ;');
+const failed = format_svelte('<p>{x y}</p>');
 if (!failed.ok) {
 	const error: FormatError = failed.error;
 	if (error.kind === 'refused') {
@@ -249,6 +249,15 @@ if (!failed.ok) {
 	// every kind is a TsvError
 	const base: TsvError = error;
 	void [start, end, loc, message, frame, base];
+}
+// only format_svelte refuses a source that parses
+const failed_typescript = format_typescript('const = ;');
+if (!failed_typescript.ok) {
+	const error: TsvParseError | TooDeepError = failed_typescript.error;
+	const any_format: FormatError = failed_typescript.error;
+	// @ts-expect-error format_typescript never returns a refusal
+	const refusal: FormatRefusedError = failed_typescript.error;
+	void [error, any_format, refusal];
 }
 
 ${pkg.engine === 'wasm' ? 'using stack = new IgnoreStack();' : 'const stack = new IgnoreStack();'}
@@ -340,7 +349,9 @@ const position: Position = locator.position_at(0);
 const location: SourceLocation | null = locator.loc_of(program.body[0]);
 const loc_of_returns: Exact<ReturnType<typeof locator.loc_of>, SourceLocation | null> = true;
 const again: Program = locator.reconstruct(program);
-const same: StyleSheetFile = reconstruct_locations(sheet, 'a {}');
+const same: StyleSheetFile = reconstruct_locations('a {}', sheet);
+// @ts-expect-error the source comes first, then the tree
+reconstruct_locations(sheet, 'a {}');
 void [returns, root, wire, position, location, loc_of_returns, again, same];
 `;
 
@@ -441,11 +452,11 @@ parse_imports_svelte('<p>x</p>', {sourceType: 'module'});
 // @ts-expect-error an unknown option key
 parse_imports_typescript('x', {locations: true});
 // @ts-expect-error the records are there only once \`ok\` says so
-void result.imports;
+void result.records;
 let specifiers: Array<string> = [];
 if (result.ok) {
 	const has_module_syntax: boolean = result.hasModuleSyntax;
-	const records: Array<ImportRecord> = result.imports;
+	const records: Array<ImportRecord> = result.records;
 	for (const record of records) {
 		// @ts-expect-error a computed dynamic import has no specifier: check it first
 		void record.specifier.value;
@@ -480,7 +491,7 @@ const language: LocationLanguage = 'svelte';
 const options: LocatorOptions = {language};
 const locator: Locator = create_locator('<p>x</p>', options);
 const line: number = locator.position_at(0).line;
-reconstruct_locations({type: 'Root', start: 0, end: 8}, '<p>x</p>', {language: undefined});
+reconstruct_locations('<p>x</p>', {type: 'Root', start: 0, end: 8}, {language: undefined});
 // @ts-expect-error the language is required: it picks the line rule
 create_locator('a', {});
 void [line, parse_css];

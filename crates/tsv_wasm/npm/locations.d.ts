@@ -105,7 +105,7 @@ export declare function create_locator(source: string, options: LocatorOptions):
  *   a language that is not one of the three
  */
 export declare function reconstruct_locations<T>(
-	ast: T,
 	source: string,
+	ast: T,
 	options?: ReconstructLocationsOptions
 ): T;

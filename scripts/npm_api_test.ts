@@ -64,7 +64,7 @@ function fake_engine() {
 			// the engine builds `loc` itself when asked, as the tape route's decoder does
 			parse: family('parse', (language, source, locations) => {
 				const ast = JSON.parse(span_wire(roots[language]!, source));
-				if (locations === true) reconstruct_locations(ast, source, { language: language as 'css' });
+				if (locations === true) reconstruct_locations(source, ast, { language: language as 'css' });
 				return { ok: true, ast };
 			}),
 			format: family('format', (_language, source) => `formatted:${source}`)
@@ -295,20 +295,20 @@ test('reconstruct_locations: the language is inferred from a root, never guessed
 		['StyleSheetFile', 1]
 	] as const) {
 		const tree = JSON.parse(span_wire(type, lf_cr));
-		const ast = reconstruct_locations(tree, lf_cr);
+		const ast = reconstruct_locations(lf_cr, tree);
 		strictEqual(ast, tree, 'mutated in place and returned');
 		strictEqual(ast.loc.end.line, line, type);
 	}
 	// a subtree names no document: refused, rather than read under TypeScript's rule
 	const fragment: LocatedNode = { type: 'Fragment', start: 0, end: 3, nodes: [] };
 	throws_type_error(
-		() => reconstruct_locations(fragment, lf_cr),
+		() => reconstruct_locations(lf_cr, fragment),
 		"locations option 'language' is required: cannot infer the document's language from " +
 			"a 'Fragment' root — pass {language: 'typescript' | 'svelte' | 'css'}, or the " +
 			"parse's own root (Root, Program or StyleSheetFile)"
 	);
 	throws_type_error(
-		() => reconstruct_locations({ start: 0, end: 3 }, lf_cr),
+		() => reconstruct_locations(lf_cr, { start: 0, end: 3 }),
 		"locations option 'language' is required: cannot infer the document's language from " +
 			"a root with no type — pass {language: 'typescript' | 'svelte' | 'css'}, or the " +
 			"parse's own root (Root, Program or StyleSheetFile)"
@@ -324,20 +324,20 @@ test('reconstruct_locations: the language is inferred from a root, never guessed
 		sourceType: 'module'
 	};
 	throws_type_error(
-		() => reconstruct_locations(script_program, svelte_source),
+		() => reconstruct_locations(svelte_source, script_program),
 		"locations option 'language' is required: cannot infer the document's language from " +
 			"a 'Program' that does not span the source — pass {language: 'typescript' | " +
 			"'svelte' | 'css'}, or the parse's own root (Root, Program or StyleSheetFile)"
 	);
 	strictEqual(
-		reconstruct_locations(script_program, svelte_source, { language: 'svelte' }).loc!.end.line,
+		reconstruct_locations(svelte_source, script_program, { language: 'svelte' }).loc!.end.line,
 		3
 	);
 	// named, a subtree reconstructs under that language's rule
-	strictEqual(reconstruct_locations(fragment, lf_cr, { language: 'svelte' }).loc!.end.line, 1);
+	strictEqual(reconstruct_locations(lf_cr, fragment, { language: 'svelte' }).loc!.end.line, 1);
 	// a named language that is not one of the three keeps the locator's own refusal
 	throws_type_error(
-		() => reconstruct_locations(fragment, lf_cr, { language: 'html' as 'css' }),
+		() => reconstruct_locations(lf_cr, fragment, { language: 'html' as 'css' }),
 		"locations option 'language' must be 'typescript', 'svelte' or 'css' (got 'html')"
 	);
 });
@@ -353,8 +353,13 @@ test('locations: a non-string source is refused, as read_source refuses one', ()
 		const message = `locations source must be a string (got ${got})`;
 		const bad = source as unknown as string;
 		throws_type_error(() => create_locator(bad, { language: 'typescript' }), message);
-		throws_type_error(() => reconstruct_locations(ast, bad), message);
+		throws_type_error(() => reconstruct_locations(bad, ast), message);
 	}
+	// the source comes first: a call in the other order is refused, never read as a tree
+	throws_type_error(
+		() => reconstruct_locations(ast as unknown as string, 'x'),
+		'locations source must be a string (got object)'
+	);
 });
 
 // The line table has two builders — an `indexOf('\n')` walk when LF is the only terminator in
@@ -527,7 +532,7 @@ test('locations: the options bag is read as the facade reads one', () => {
 			'locations options must be an object'
 		);
 		throws_type_error(
-			() => reconstruct_locations(ast, 'a', bag as never),
+			() => reconstruct_locations('a', ast, bag as never),
 			'locations options must be an object'
 		);
 	}
@@ -550,7 +555,7 @@ test('locations: the options bag is read as the facade reads one', () => {
 	);
 	// a set `language` is never inferred around, `null` included
 	throws_type_error(
-		() => reconstruct_locations(ast, 'a', { language: null } as never),
+		() => reconstruct_locations('a', ast, { language: null } as never),
 		"locations option 'language' must be 'typescript', 'svelte' or 'css' (got null)"
 	);
 	// `create_locator` takes no inference: the language is required, the value described
@@ -567,7 +572,7 @@ test('locations: the options bag is read as the facade reads one', () => {
 	}
 	// unset — an absent bag, `null`, or the key set to `undefined` — infers
 	for (const bag of [undefined, null, {}, { language: undefined }]) {
-		strictEqual(reconstruct_locations({ ...ast }, 'a', bag as never).loc!.end.column, 1);
+		strictEqual(reconstruct_locations('a', { ...ast }, bag as never).loc!.end.column, 1);
 	}
 	// the bag is read by its own enumerable keys alone, as `read_options` reads one: an
 	// inherited `language` is not a setting
@@ -579,7 +584,7 @@ test('locations: the options bag is read as the facade reads one', () => {
 	// so the language is inferred from the `Program` root (TypeScript's rule: the lone CR
 	// breaks a line), not read off the prototype (CSS's: it does not)
 	const program: LocatedNode = { type: 'Program', start: 0, end: 3 };
-	strictEqual(reconstruct_locations(program, 'a\rb', inherited).loc!.end.line, 2);
+	strictEqual(reconstruct_locations('a\rb', program, inherited).loc!.end.line, 2);
 });
 
 test('reconstruct_locations: depth costs no JS stack', () => {
@@ -599,7 +604,7 @@ test('reconstruct_locations: depth costs no JS stack', () => {
 		};
 	}
 	const root = { type: 'Root', start: 0, end: 1, fragment: { type: 'Fragment', nodes: [element] } };
-	reconstruct_locations(root, 'x');
+	reconstruct_locations('x', root);
 	deepStrictEqual(innermost.loc, { start: { line: 1, column: 0 }, end: { line: 1, column: 1 } });
 });
 
@@ -656,7 +661,7 @@ test('reconstruct_locations: an in-tag comment is told by where it sits in the t
 		fragment: { type: 'Fragment', nodes: [div, element] },
 		comments: [a, b, c]
 	};
-	reconstruct_locations(root, source);
+	reconstruct_locations(source, root);
 	deepStrictEqual(a.loc, {
 		start: { line: 1, column: 5, character: 5 },
 		end: { line: 1, column: 12, character: 12 }
@@ -905,15 +910,16 @@ test("a failure built in another realm comes back in the caller's", () => {
 	}
 });
 
-test("a format's returned refusal is the result; a parse export throws it", () => {
+test("format_svelte's returned refusal is the result; every other export throws it", () => {
 	let last: unknown;
 	const { api } = failing_api(() => (last = engine_failure('refused')), 'return');
 	for (const name of PUBLISHED) {
-		if (name.startsWith('format_')) {
+		if (name === 'format_svelte') {
 			deepStrictEqual(api[name]('x'), last, name);
 			continue;
 		}
-		// only a format refuses a source that parses: from a parse export it is an engine bug
+		// only format_svelte refuses a source that parses: from any other export, typed to fail
+		// with a parse failure alone, it is an engine bug
 		const error = caught(() => api[name]('x')) as Error;
 		strictEqual(
 			error.message,

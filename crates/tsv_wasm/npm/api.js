@@ -42,18 +42,18 @@
  * - `{kind: 'parse', message, frame, start, end, loc}` - the source does not parse. A parse
  *   error knows a point, not a span, so `end === start`.
  * - `{kind: 'too_deep', message, frame, start, end, loc}` - the source nests or chains past
- *   tsv's depth limits, refused at the point the limit tripped (`end === start`): a resource
- *   bound, not a verdict on the grammar.
- * - `{kind: 'refused', message, frame, start, end, loc}` - a format's refusal of a source that
- *   parses: a lone CR inside a Svelte in-tag `//` comment, which the format's CR fold would
+ *   tsv's depth limits, refused at the point the limit tripped (`end === start`): a resource bound,
+ *   not a verdict on the grammar.
+ * - `{kind: 'refused', message, frame, start, end, loc}` - `format_svelte`'s refusal of a source
+ *   that parses: a lone CR inside a Svelte in-tag `//` comment, which the format's CR fold would
  *   end early; the span is the CR.
  *
  * The engines build that result themselves and RETURN it in the product's place - a string
  * for a format, a `Uint32Array` for a tape - so the facade tells the two apart by type;
  * `read_failure` checks the shape, throws a malformed one as the engine bug it is (as it does
- * a `kind` the export never returns: a refusal from a parse export), and hands back a copy
- * built in this module's realm. What still
- * THROWS is an engine failure with no point, passed through as itself: a source over the
+ * a `kind` the export never returns: a refusal from a parse export, or from any formatter but
+ * `format_svelte`), and hands back a copy built in this module's realm. What still THROWS is an
+ * engine failure with no point, passed through as itself: a source over the
  * size cap (a plain `Error`), a caught panic, a WASM trap (`RuntimeError`) or stack
  * exhaustion (`RangeError`). The facade's own checks leave an engine no argument to refuse.
  *
@@ -287,9 +287,11 @@ function lone_surrogate_offset(source) {
 /** The error kinds a parse export returns: a parse failure, or a depth refusal. */
 export const PARSE_KINDS = new Set(['parse', 'too_deep']);
 
-/** The error kinds a format export returns: a parse export's, or a refusal of a source that
- * parses. */
-const FORMAT_KINDS = new Set(['parse', 'too_deep', 'refused']);
+/** The error kinds `format_svelte` returns: a parse export's, or a refusal of a source that
+ * parses (a lone CR inside an in-tag `//` comment). The other formatters refuse nothing that
+ * parses, so they return a parse export's kinds alone (`PARSE_KINDS`), as their declarations say
+ * (`facade_format.d.ts`). */
+const SVELTE_FORMAT_KINDS = new Set(['parse', 'too_deep', 'refused']);
 
 /**
  * An engine's returned failure, checked: the `{ok: false, error}` the engine built, handed
@@ -367,13 +369,14 @@ export function create_format_api(format) {
 	/** @type {Record<string, (source: unknown, options?: unknown) => any>} */
 	const api = {};
 	for (const [language, format_language] of Object.entries(format)) {
+		const kinds = language === 'svelte' ? SVELTE_FORMAT_KINDS : PARSE_KINDS;
 		Object.assign(api, {
 			[`format_${language}`]: (source, options) => {
 				const text = read_source(source, 'format');
 				const { source_type } = read_options(options, 'format', language);
 				const code = format_language(text, source_type);
 				if (typeof code === 'string') return { ok: true, code };
-				return read_failure(code, FORMAT_KINDS);
+				return read_failure(code, kinds);
 			}
 		});
 	}

@@ -1,17 +1,18 @@
 /**
  * The errors every parse, format, strip and imports export of a tsv npm package returns:
  * their shared shape `TsvError`, and the two failures every export returns — `TsvParseError`
- * for a source that does not parse, `TooDeepError` for one past tsv's depth limits. Types only — the error itself is built by the facade (`api.js`) —
+ * for a source that does not parse, `TooDeepError` for one past tsv's depth limits. Types only —
+ * the error itself is built by the facade (`api.js`) —
  * and its own file so every package ships it, the format-only and parse-only ones alike,
  * beside whichever family's declarations they carry (each imports it from here).
  */
 
 /**
- * What every error a tsv export RETURNS carries, whatever its `kind` — the `error` of a
- * `{ok: false}` result. A plain object (no stack, structured-clone-able, so a worker can post
- * it) whose span is shaped like a wire node's, in the same coordinates as the parse wire's own
- * `start` / `end`. Each kind extends it: `TsvParseError`, `TooDeepError`,
- * `FormatRefusedError`, `StripRefusedError`.
+ * What every error a tsv export RETURNS carries, whatever its `kind` — the `error` of a `{ok:
+ * false}` result. A plain object (no stack, structured-clone-able, so a worker can post it) whose
+ * span is shaped like a wire node's, in the same coordinates as the parse wire's own `start` /
+ * `end`. Each kind extends it: `TsvParseError`, `TooDeepError`, `FormatRefusedError`,
+ * `StripRefusedError`.
  *
  * Every argument refusal — a source that is not a well-formed UTF-16 string, a bad options
  * bag — is a thrown `TypeError` instead, and so is no result at all; nor is an engine

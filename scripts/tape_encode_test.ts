@@ -627,7 +627,7 @@ const { workerData, parentPort } = require('node:worker_threads');
 	const decoded_loc = decode_tape(tape, source, 'svelte');
 	const loc_fast_overflows = (globalThis.fallbacks ?? 0) === 1;
 	const again_loc = decode_tape(tape, source, 'svelte');
-	const reconstructed = reconstruct_locations(decode_tape_iterative(tape, source), source, {
+	const reconstructed = reconstruct_locations(source, decode_tape_iterative(tape, source), {
 		language: 'svelte'
 	});
 	const element = decoded_loc.fragment.nodes[0];
