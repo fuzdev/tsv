@@ -420,6 +420,12 @@ const BEYOND_ACORN_SANCTIONS: BeyondAcornSanction[] = [
 		category: 'declaration_file',
 		reason:
 			'`declare const await` in a `.d.ts` module — tsc’s filename-keyed declaration-file rule; tsv has no declaration mode'
+	},
+	{
+		pattern: 'importHelpersInAmbientContext.ts::a.d.ts',
+		category: 'declaration_file',
+		reason:
+			'a destructuring `export var` with no initializer and no `declare` — ambient, so initializer-free, only by tsc’s filename-keyed declaration-file rule; tsv has no declaration mode'
 	}
 ];
 

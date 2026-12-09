@@ -282,11 +282,14 @@ layering, not a tsv-invented label:
 Some rows still sit on the wrong side of the line — early errors that reject inline
 (e.g. `get`/`set constructor`, duplicate `import`-attribute keys, a repeated or reordered
 parameter-property modifier such as `constructor(readonly public x)`, which tsc's parser
-accepts) and a production rule that still parses (a top-level `return`, excluded by the
-`[Return]` parameter). They are known gaps against the line, not exceptions to it.
+accepts). They are known gaps against the line, not exceptions to it.
 
 The exceptions are stated, each argued where it is cataloged: a cover production
-defers (above); the strict-mode rules — the `with` statement, the leading-zero numeric
+defers (above); a top-level `return` parses though `ScriptBody` and `ModuleBody` are
+`[~Return]` — the CommonJS exception: a CommonJS file (a `.cjs`, a `.js` its host loads as
+CommonJS) is a function body to that host and may return from its top level, tsc's parser
+accepts it (TS1108 is its checker's), and prettier formats it — while a class static block,
+the one other `[~Return]` statement list, rejects one, as tsc does (TS18041); the strict-mode rules — the `with` statement, the leading-zero numeric
 literals, the legacy string escapes — reject, though the spec words each as a Static
 Semantics early error, because tsc reports all of them wherever it reads the file — its
 parser rejects the two literal rules (TS1121 / TS1489, TS1487 / TS1488), and its binder
@@ -299,7 +302,16 @@ and a decorated constructor implementation (`@dec constructor() {}`) rejects tho
 TS1206 is tsc's checker's, as acorn and prettier's parser reject it, while the members
 acorn keeps decorated (a static block, a class index signature, a bodiless constructor
 signature) defer it
-([checklist_typescript.md §TypeScript Class Features](./checklist_typescript.md#typescript-class-features)).
+([checklist_typescript.md §TypeScript Class Features](./checklist_typescript.md#typescript-class-features));
+and a function or class declaration as the body of an `if` arm, a loop or a `with`
+(`if (a) function f() {}`, `while (a) class C {}`, a bodiless `if (a) function f(): void`
+too) rejects though tsc accepts it — its
+checker reports a declaration there only for a lexical one, a type alias and an interface
+(TS1156) — because the position is the spec's own production, a single `Statement`,
+which no declaration is; acorn rejects it too. The TypeScript declarations tsc's parser
+and acorn accept there (a type alias, an interface, an enum, a namespace, an `abstract`
+class, every `declare` form) defer
+([checklist_typescript.md §Strictness](./checklist_typescript.md#strictness-with-an-explicit-goal-axis)).
 
 ## Triage
 

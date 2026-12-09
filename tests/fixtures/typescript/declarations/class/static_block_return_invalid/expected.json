@@ -1,0 +1,311 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 376,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A class static block is `[~Return]`: its statement list derives no `return`.",
+			"start": 20,
+			"end": 99
+		},
+		{
+			"type": "Line",
+			"value": " A function-like scope inside it takes `return` again.",
+			"start": 101,
+			"end": 157
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 375,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 366,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 159,
+					"end": 365,
+					"id": {
+						"type": "Identifier",
+						"start": 165,
+						"end": 166,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 167,
+						"end": 365,
+						"body": [
+							{
+								"type": "StaticBlock",
+								"start": 171,
+								"end": 362,
+								"body": [
+									{
+										"type": "FunctionDeclaration",
+										"start": 183,
+										"end": 216,
+										"id": {
+											"type": "Identifier",
+											"start": 192,
+											"end": 193,
+											"name": "f"
+										},
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 196,
+											"end": 216,
+											"body": [
+												{
+													"type": "ReturnStatement",
+													"start": 202,
+													"end": 211,
+													"argument": {
+														"type": "Literal",
+														"start": 209,
+														"end": 210,
+														"value": 1,
+														"raw": "1"
+													}
+												}
+											]
+										}
+									},
+									{
+										"type": "VariableDeclaration",
+										"start": 220,
+										"end": 257,
+										"declarations": [
+											{
+												"type": "VariableDeclarator",
+												"start": 226,
+												"end": 256,
+												"id": {
+													"type": "Identifier",
+													"start": 226,
+													"end": 227,
+													"name": "g"
+												},
+												"init": {
+													"type": "ArrowFunctionExpression",
+													"start": 230,
+													"end": 256,
+													"id": null,
+													"expression": false,
+													"generator": false,
+													"async": false,
+													"params": [],
+													"body": {
+														"type": "BlockStatement",
+														"start": 236,
+														"end": 256,
+														"body": [
+															{
+																"type": "ReturnStatement",
+																"start": 242,
+																"end": 251,
+																"argument": {
+																	"type": "Literal",
+																	"start": 249,
+																	"end": 250,
+																	"value": 2,
+																	"raw": "2"
+																}
+															}
+														]
+													}
+												}
+											}
+										],
+										"kind": "const"
+									},
+									{
+										"type": "VariableDeclaration",
+										"start": 261,
+										"end": 309,
+										"declarations": [
+											{
+												"type": "VariableDeclarator",
+												"start": 267,
+												"end": 308,
+												"id": {
+													"type": "Identifier",
+													"start": 267,
+													"end": 268,
+													"name": "o"
+												},
+												"init": {
+													"type": "ObjectExpression",
+													"start": 271,
+													"end": 308,
+													"properties": [
+														{
+															"type": "Property",
+															"start": 277,
+															"end": 303,
+															"method": true,
+															"shorthand": false,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 277,
+																"end": 278,
+																"name": "m"
+															},
+															"value": {
+																"type": "FunctionExpression",
+																"start": 278,
+																"end": 303,
+																"id": null,
+																"expression": false,
+																"generator": false,
+																"async": false,
+																"params": [],
+																"body": {
+																	"type": "BlockStatement",
+																	"start": 281,
+																	"end": 303,
+																	"body": [
+																		{
+																			"type": "ReturnStatement",
+																			"start": 288,
+																			"end": 297,
+																			"argument": {
+																				"type": "Literal",
+																				"start": 295,
+																				"end": 296,
+																				"value": 3,
+																				"raw": "3"
+																			}
+																		}
+																	]
+																}
+															},
+															"kind": "init"
+														}
+													]
+												}
+											}
+										],
+										"kind": "const"
+									},
+									{
+										"type": "ClassDeclaration",
+										"start": 313,
+										"end": 358,
+										"id": {
+											"type": "Identifier",
+											"start": 319,
+											"end": 320,
+											"name": "D"
+										},
+										"superClass": null,
+										"body": {
+											"type": "ClassBody",
+											"start": 321,
+											"end": 358,
+											"body": [
+												{
+													"type": "MethodDefinition",
+													"start": 327,
+													"end": 353,
+													"static": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 327,
+														"end": 328,
+														"name": "m"
+													},
+													"kind": "method",
+													"value": {
+														"type": "FunctionExpression",
+														"start": 328,
+														"end": 353,
+														"id": null,
+														"expression": false,
+														"generator": false,
+														"async": false,
+														"params": [],
+														"body": {
+															"type": "BlockStatement",
+															"start": 331,
+															"end": 353,
+															"body": [
+																{
+																	"type": "ReturnStatement",
+																	"start": 338,
+																	"end": 347,
+																	"argument": {
+																		"type": "Literal",
+																		"start": 345,
+																		"end": 346,
+																		"value": 4,
+																		"raw": "4"
+																	}
+																}
+															]
+														}
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A class static block is `[~Return]`: its statement list derives no `return`.",
+							"start": 20,
+							"end": 99
+						},
+						{
+							"type": "Line",
+							"value": " A function-like scope inside it takes `return` again.",
+							"start": 101,
+							"end": 157
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

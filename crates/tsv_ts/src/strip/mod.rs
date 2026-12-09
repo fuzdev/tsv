@@ -31,8 +31,8 @@
 //!   `;` (`let x = y⏎type T = 1⏎(z)`), in ts-blank-space's cases, plus one: a statement
 //!   blanked whole as the lone body of an `if` / loop / label / `with` always becomes `;`,
 //!   so the output stays JS and the statement after it cannot become the body
-//!   (`if (a) g()`). The one such body tsc's grammar allows, as the body of an `if`, a loop
-//!   or a `with`, is an overload signature, which ts-blank-space blanks plain.
+//!   (`if (a) g()`). An overload signature never reaches that position: the parser refuses
+//!   a function declaration, a bodiless one included, as a lone body and as a labelled item.
 //!   A bodiless class member (an overload, an abstract method, an index signature) is a
 //!   statement or class member blanked whole in this sense, its `;` written as
 //!   ts-blank-space writes it: after a `}` too, with the state the class head left for the
@@ -800,18 +800,19 @@ mod tests {
     }
 
     /// A `with` body is a lone statement body like an `if`'s: a statement blanked whole
-    /// there becomes `;`, so the statement after it cannot become the body. ts-blank-space
-    /// blanks the overload plain, which hands `f()` to the `with`.
+    /// there becomes `;`, so the statement after it cannot become the body. An overload
+    /// signature cannot stand there: the parser refuses a function declaration as a lone
+    /// body, so the strip reports the parse error.
     #[test]
     fn a_with_body_blanked_whole_becomes_an_empty_statement() {
         assert_eq!(
             stripped("with (o) type T = 1;\nf();\n"),
             "with (o) ;          \nf();\n"
         );
-        assert_eq!(
-            stripped("with (o) function f(): void;\nf();\n"),
-            "with (o) ;                  \nf();\n"
-        );
+        assert!(matches!(
+            strip("with (o) function f(): void;\nf();\n"),
+            Err(StripError::Parse(_))
+        ));
     }
 
     /// When both grammars reject the source, the error is the one the format path's

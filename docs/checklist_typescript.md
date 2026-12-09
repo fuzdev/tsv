@@ -49,7 +49,7 @@ Foundation for all parsing.
 - Escaped identifiers (`\u0041` = A) — a `UnicodeEscapeSequence` is an identifier character wherever `IdentifierStart` / `IdentifierPart` may appear, in both the `\uXXXX` and `\u{H+}` spellings, so an escaped name heads a construct exactly as its decoded spelling does (`fn<\u0054>(t, u)`, `{ [\u004B in U]: V }`, `\u0078 => 1`). Two consequences the *byte scans* must carry, not just the lexer: an escape does not end a name, so a keyword an escape follows is one longer identifier and no keyword at all (`keyof\u0041` is `keyofA`); and a lookahead resolves the escape through the LEXER's own decoder — so an escape the lexer rejects (a value past `U+10FFFF`, a lone surrogate) ends a name run there too — while leaving the decoded character's `ID_Start` / `ID_Continue` class unjudged, matching how it takes every byte `> 127` without that test. Prettier DECODES an escape it formats, so no plain fixed point holds one — a fixture pins the spelling with `// prettier-ignore` plus an `unformatted_*` variant
 - Private identifiers (`#privateField`) - ES2022. `PrivateIdentifier :: # IdentifierName` is a single lexical token, so every reserved word is a valid name (`#default`, `#class`, `#true`) and nothing may sit between the `#` and the name (`# a` is not a private name). `#constructor` is the one reserved private name, by the `ClassElementName` early error. A private name is a member like any other, including under `new` (`new this.#a()`, `new A.#b()`, and on through the chain — `new this.#a.c()`)
 - Contextual keywords as names — the type keywords (`string`, `number`, `boolean`, `any`, `unknown`, `never`, `object`, `symbol`, `bigint`, `undefined`) plus `async`/`from`/`as`/`satisfies` are ordinary `BindingIdentifier`s, so one names a variable, a `function` declaration OR expression, a `declare function`, a class, a type parameter, a rest parameter, and an import-equals module reference alike (`declare function string(): void`, `const f = function string() {}`, `class C { m<string>() {} }`, `function fn(...string: any[]) {}`, `import x = string`). `await` qualifies only at `Goal::Script`
-- Strict-mode-reserved words as names — all nine of `implements` / `interface` / `let` / `package` / `private` / `protected` / `public` / `static` / `yield` are `BindingIdentifier`s in every position above, and `LabelIdentifier`s and `infer` type-parameter names besides (`var let = 1`, `function f(yield) {}`, `class implements {}`, `function f(private) {}`, `import x = let.y`, `interface A extends yield {}`, `private: for (;;) break private;`, `type T = X extends Y ? infer let : never`). One bullet of §sec-identifiers-static-semantics-early-errors bars the whole list, and it is a Static Semantics early error, not a production — `let` is no `ReservedWord`, and `BindingIdentifier[Yield, Await]` admits `yield` unconditionally — so tsv defers it. acorn rejects them; tsc's parser and prettier accept, and no `expected.json` oracle exists, so the shapes are pinned by [`tests/strict_reserved_word_as_name.rs`](../tests/strict_reserved_word_as_name.rs). Where a word has a competing syntactic role, one token of lookahead settles it exactly as tsc does: `implements` after `class` opens a heritage clause only before an identifier-or-keyword, and an accessibility keyword is a parameter modifier only before a same-line binding. Three grammar boundaries hold, each because the spec wrote a *production* rather than an early error: `IdentifierReference` and `LabelIdentifier` keep their `[~Yield]` / `[~Await]` guards, so `function* g() { o = { yield }; }` and `async function h() { await: ; }` reject while the binding channel admits both words inside those same functions; `ExpressionStatement`'s `[lookahead ∉ { let [ }]` keeps `let[0] = 1` and `for (let[0] of a)` rejected even though `let;` / `x = let` / `let.x = 1` parse — a for-head reads that same lookahead (`for (let in o)`, `for (let; ;)` are expression heads) while a for-of head's own `[lookahead ∉ { let }]` is wider and rejects `for (let of x)` / `for (let.x of y)`; and a labelled item is still never a lexical or function declaration (`label: let x = 1`, `lbl: function f() {}` reject — the `FunctionDeclaration` arm's own early error, whose Annex B relaxation is out of scope). A labelled item is the **only** single-statement position tsv enforces that at; the rest still parse the declaration as one more deferred early error (`if (a) const x = 1;`). What every such position does settle is the reading of `let` — the reference there (`L: let ⏎ x = 1;` is two statements), with `let [` left no reading at all (`if (a) let [a] = b;` rejects). `await` additionally keeps its **goal** bullet in every channel — reserved as a name under `Goal::Module`, ordinary at `Goal::Script`. See [conformance_svelte.md](./conformance_svelte.md#typescript-corrections)
+- Strict-mode-reserved words as names — all nine of `implements` / `interface` / `let` / `package` / `private` / `protected` / `public` / `static` / `yield` are `BindingIdentifier`s in every position above, and `LabelIdentifier`s and `infer` type-parameter names besides (`var let = 1`, `function f(yield) {}`, `class implements {}`, `function f(private) {}`, `import x = let.y`, `interface A extends yield {}`, `private: for (;;) break private;`, `type T = X extends Y ? infer let : never`). One bullet of §sec-identifiers-static-semantics-early-errors bars the whole list, and it is a Static Semantics early error, not a production — `let` is no `ReservedWord`, and `BindingIdentifier[Yield, Await]` admits `yield` unconditionally — so tsv defers it. acorn rejects them; tsc's parser and prettier accept, and no `expected.json` oracle exists, so the shapes are pinned by [`tests/strict_reserved_word_as_name.rs`](../tests/strict_reserved_word_as_name.rs). Where a word has a competing syntactic role, one token of lookahead settles it exactly as tsc does: `implements` after `class` opens a heritage clause only before an identifier-or-keyword, and an accessibility keyword is a parameter modifier only before a same-line binding. Three grammar boundaries hold, each because the spec wrote a *production* rather than an early error: `IdentifierReference` and `LabelIdentifier` keep their `[~Yield]` / `[~Await]` guards, so `function* g() { o = { yield }; }` and `async function h() { await: ; }` reject while the binding channel admits both words inside those same functions; `ExpressionStatement`'s `[lookahead ∉ { let [ }]` keeps `let[0] = 1` and `for (let[0] of a)` rejected even though `let;` / `x = let` / `let.x = 1` parse — a for-head reads that same lookahead (`for (let in o)`, `for (let; ;)` are expression heads) while a for-of head's own `[lookahead ∉ { let }]` is wider and rejects `for (let of x)` / `for (let.x of y)`; and a labelled item is still never a lexical or function declaration (`label: let x = 1`, `lbl: function f() {}`, `lbl: function f(): void` reject — the `FunctionDeclaration` arm's own early error, whose Annex B relaxation is out of scope). Every other single-statement position bars a lexical, function or class declaration too (`if (a) const x = 1;` rejects). What every such position also settles is the reading of `let` — the reference there (`L: let ⏎ x = 1;` is two statements), with `let [` left no reading at all (`if (a) let [a] = b;` rejects). `await` additionally keeps its **goal** bullet in every channel — reserved as a name under `Goal::Module`, ordinary at `Goal::Script`. See [conformance_svelte.md](./conformance_svelte.md#typescript-corrections)
 - Contextual keywords as labels and `infer` names — `async: for (;;) break async;`, `string: while (0) continue string;`, `type A<T> = T extends Array<infer string> ? string : never`; acorn accepts these too, pinned by [labeled/contextual_keyword_name](../tests/fixtures/typescript/statements/labeled/contextual_keyword_name/) and [infer/contextual_keyword_name](../tests/fixtures/typescript/types/infer/contextual_keyword_name/)
 - Reserved word restrictions
 
@@ -303,7 +303,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - `else if` chains
 - `switch` statement
 - `case` clauses
-- `default` clause
+- `default` clause — at most one per `switch` (`CaseBlock` holds one `DefaultClause`); a second is a syntax error, as it is for acorn and tsc (TS1113), while a nested switch keeps its own — [default_duplicate_invalid](../tests/fixtures/typescript/statements/switch/default_duplicate_invalid/)
 - Fall-through handling
 
 ### Loops
@@ -313,7 +313,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - `for` loop — its head is `[~In]` (`LexicalDeclaration[~In]` / `VariableDeclarationList[~In]` / `Expression[~In]`), so a bare `in` ends a declaration's initializer or the expression head rather than extending it (`for (let a = b in c; ;)`, `for (let a = () => b in c; ;)` reject, as for acorn). Any bracketing position under the head restores `[+In]` — including every parameter list, since a parameter default is an `Initializer[+In]` and `ArrowParameters` takes no `[In]` (`for (let a = (x = b in c) => {}; ;)` parses)
 - `for...in` loop — its declaration takes no initializer (`for (var a = 0 in b)` is Annex B, below)
 - `for...of` loop - ES2015; the iterable is an AssignmentExpression, so a bare comma sequence there is a syntax error (a for-in object, a full Expression, takes one) — [of_sequence_invalid](../tests/fixtures/typescript/statements/for/of_sequence_invalid/)
-- `for await...of` loop - ES2018 — `await` heads the of-form alone (`ForInOfStatement`'s `for await ( … of … )`), so `for await (x in o)` and `for await (x; ;)` are syntax errors, as they are for acorn; at `Goal::Script` a top-level `for await` is refused as a goal gate (only a module takes the loop there), while one in a non-async function body is the deferred early error at both goals
+- `for await...of` loop - ES2018 — `await` heads the of-form alone (`ForInOfStatement`'s `for await ( … of … )`), so `for await (x in o)` and `for await (x; ;)` are syntax errors, as they are for acorn; the loop is an `[+Await]` production, so at `Goal::Script` a top-level `for await` is refused as a goal gate (only a module takes the loop there), and one in a non-async function body is refused at both goals, as acorn and tsc (TS1103) refuse it — [await_outside_async_invalid](../tests/fixtures/typescript/statements/for/await_outside_async_invalid/). A class static block is `[+Await]` and takes it, the static-semantics bar on `await` there deferred
 
 ### Jump Statements
 
@@ -362,7 +362,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - `const` declarations - ES2015
 - Multiple declarators (`let a, b, c`)
 - Initializers (`let x = 1`)
-- Destructuring patterns
+- Destructuring patterns — a pattern binds only with an initializer (`BindingPattern Initializer`), so `let {a};`, `const [a]: T;` and a C-style `for (let {a}; ;)` head are syntax errors, as they are for acorn and tsc (TS1182). A for-in/of head's binding takes none, and neither does an ambient declaration (`declare const {a}: T;`, any declaration inside a `declare` namespace, module or global). tsv has no declaration-file mode, so a `.d.ts`'s pattern with neither an initializer nor `declare` rejects — [destructuring_initializer_invalid](../tests/fixtures/typescript/statements/variable_declaration/destructuring_initializer_invalid/)
 
 ### Destructuring Patterns
 
@@ -459,7 +459,7 @@ ES2015 module syntax with ES2025 additions.
 - Static fields
 - Static private fields
 - Private methods
-- Static initialization blocks (`static {}`)
+- Static initialization blocks (`static {}`) — `[+Await, ~Yield, ~Return]`: a `return` in the block itself is a syntax error, as it is for acorn and tsc (TS18041), while a function, method or arrow inside it takes one — [static_block_return_invalid](../tests/fixtures/typescript/declarations/class/static_block_return_invalid/)
 - `#x in obj` (private field check) — the one production where a private name is an operand rather than part of a member access or a declaration, and it is in the grammar unconditionally. ⚠️ What confines it is `AllPrivateIdentifiersValid`, a *whole-Script* early error about **binding, not containment** — so `class C { m(y) { return #nope in y } }` is a syntax error too, and the Script rule even carries a direct-eval carve-out that re-runs it against the caller's private environment. Nothing local decides it, so tsv defers it, as tsc's parser and prettier do; acorn rejects. See [conformance_svelte.md](./conformance_svelte.md#typescript-corrections)
 
 ### TypeScript Class Features
@@ -860,7 +860,7 @@ keeps its `import`/`export`). See
 [conformance_test262.md](./conformance_test262.md#design-decision-module-strict-script-by-directive-annex-b-out).
 
 Rejected by the parser today — the first three only where the code is **strict**,
-Annex B at both goals:
+the rest at both goals:
 
 - `with` statement — SyntaxError in **strict** code; parsed in a sloppy Script. The
   word stays a `ReservedWord` in every mode, so only the statement moves
@@ -876,8 +876,18 @@ Annex B at both goals:
   `"use strict"` directive re-grades the prologue literals ahead of it, so
   `'\7'; 'use strict';` is rejected too
 - Annex B web-compatibility grammar (HTML-like comments, labelled function
-  declarations, `for (var x = 1 in o)`) — out of scope at both goals, ecma262's own
-  non-browser-host carve-out
+  declarations, `if (a) function f() {}`, `for (var x = 1 in o)`) — out of scope at both
+  goals, ecma262's own non-browser-host carve-out
+- A lexical, function or class declaration as the single-statement body of an `if` arm, a
+  loop or a `with` (`if (a) const x = 1;`, `for (;;) async function f() {}`,
+  `while (a) class C {}`, a bodiless overload signature too) — those positions take a
+  `Statement`, which no declaration is, a production rule; acorn rejects each. tsc's
+  checker reports only the lexical case (TS1156) and accepts the function and class ones,
+  a stated exception ([conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line)).
+  The TypeScript declarations acorn accepts there stay accepted: a type alias, an
+  interface, an enum, a namespace or module, an `abstract` class and every `declare` form.
+  A labelled item keeps its own check and message (`label: let x = 1`,
+  `lbl: function f() {}`, a bodiless `lbl: function f(): void` too, reject) — [single_statement_declaration_invalid](../tests/fixtures/typescript/statements/single_statement_declaration_invalid/)
 
 Early errors that still parse (not yet enforced):
 
@@ -906,7 +916,6 @@ Early errors that still parse (not yet enforced):
 - Reserved words as identifiers — the strict-mode-reserved list of ecma262 §sec-identifiers-static-semantics-early-errors (`var public = 1`, `var let = 1`, `function f(yield) {}`)
 - `let` as an `IdentifierReference` (`let = 1`, `for (let in o)`, `L: let ⏎ x = 1;`) — the same bullet; the lookahead that separates it from a `LexicalDeclaration` is a grammar rule and is enforced (`let[0] = 1`, `for (let of x)` reject)
 - `let` as a lexically bound name (`let let = 1`, `const let = 1`) — a rule of its own and *not* the strict-mode bullet above: §sec-let-and-const-declarations makes it a Syntax Error for a `LexicalDeclaration`'s `BoundNames` to contain `let`, unconditionally, so acorn rejects it at either goal — at `sourceType: 'script'` naming this rule (`let is disallowed as a lexically bound name`), at `'module'` the strict-mode bullet firing first — while `var let = 1` is only the strict-mode error
-- A lexical, class or function declaration as the single-statement body of an `if` arm, a loop or a `with` (`if (a) const x = 1;`, `for (;;) const x = 1;`, `while (a) class C {}`) — those positions take a `Statement`, which no declaration is; acorn rejects, tsv parses. A **labelled** item is the one such position tsv does enforce, since its check reads the finished node rather than the token that opens it (`label: let x = 1`, `lbl: function f() {}` reject)
 - A reserved word or string as an export specifier's LOCAL name with no `from` clause
   (`export { class };`, `export { type class };`, `export { 'str' };`) — the `ReferencedBindings` early error. With a
   `from` clause the same specifier is *valid* (`export { class } from 'm'` re-exports another

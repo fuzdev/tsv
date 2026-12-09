@@ -325,19 +325,23 @@ fn the_goal_gate_mark_is_set_by_module_only_constructs_alone() {
     }
 }
 
-/// The `for await` gate's reach: `Script` refuses the loop only where a module would take
-/// it — its top level, blocks included (above). In a non-async function body neither goal
-/// takes it, and there it stays the deferred early error it is at `Module`, so it parses at
-/// both goals.
+/// The `for await` gate's reach: `Script` refuses the loop with a goal gate only where a
+/// module would take it — its top level, blocks included (above). In a non-async function
+/// body neither goal takes it, so both reject it, and neither error is a goal gate: no
+/// goal holds the loop there, so the fallback must not settle the file as a module on it.
 #[test]
-fn a_for_await_in_a_non_async_function_parses_at_either_goal() {
+fn a_for_await_in_a_non_async_function_rejects_at_either_goal_without_a_goal_gate() {
     let source = "function f() {\n\tfor await (const x of y) {}\n}\n";
     for (label, goal) in [
         ("module", tsv_ts::Goal::Module),
         ("script", tsv_ts::Goal::Script),
     ] {
-        if let Err(error) = tsv_ts::__private::parse_with_goal(source, goal) {
-            panic!("{label}: a deferred early error must still parse: {error}");
-        }
+        let Err(error) = tsv_ts::__private::parse_with_goal(source, goal) else {
+            panic!("{label}: a `for await` in a non-async function must reject");
+        };
+        assert!(
+            !error.is_goal_gated(),
+            "{label}: the rejection is no goal gate: {error}"
+        );
     }
 }

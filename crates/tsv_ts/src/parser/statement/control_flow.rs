@@ -25,7 +25,7 @@ impl<'a> Parser<'a> {
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse consequent (can be any statement, including block)
-        let consequent = self.parse_nested_statement()?;
+        let consequent = self.parse_body_statement()?;
         let consequent_end = consequent.span().end;
         let consequent = self.push_stmt(consequent);
 
@@ -33,7 +33,7 @@ impl<'a> Parser<'a> {
         let (alternate, end) =
             if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Else)) {
                 self.advance()?; // consume 'else'
-                let alt = self.parse_nested_statement()?;
+                let alt = self.parse_body_statement()?;
                 let alt_end = alt.span().end;
                 (Some(self.push_stmt(alt)), alt_end)
             } else {
@@ -71,14 +71,23 @@ impl<'a> Parser<'a> {
             None
         };
         if let Some(at) = await_at {
-            // `for await` is an `[+Await]` production. At `Script` goal a position a module
-            // would take it in — the top level, and the blocks under it — refuses it, and the
-            // refusal is a goal gate: only a module holds the loop there, so the format
+            // `for await` is an `[+Await]` production, so an `[~Await]` position rejects it,
+            // read off `in_await` as the `await` expression reads it. At `Script` goal a
+            // position a module would take it in — the top level, and the blocks under it —
+            // refuses it with a goal gate: only a module holds the loop there, so the format
             // fallback reads the file as one (`parse_with_goal_or_fallback`). A non-async
-            // function body takes it at neither goal and stays the deferred early error.
-            if !self.in_await && self.in_await_if_module {
-                return Err(self.error_goal_gate_at(
-                    "'for await' at the top level is only allowed in a module",
+            // function body takes it at neither goal, a plain rejection. A class static
+            // block is `[+Await]` and takes it; the bar there is the static-semantics early
+            // error on any `await` in the block, deferred as `await x` there is.
+            if !self.in_await {
+                if self.in_await_if_module {
+                    return Err(self.error_goal_gate_at(
+                        "'for await' at the top level is only allowed in a module",
+                        at,
+                    ));
+                }
+                return Err(self.error_msg_at(
+                    "'for await' is only allowed inside an async function or at the top level of a module",
                     at,
                 ));
             }
@@ -111,7 +120,12 @@ impl<'a> Parser<'a> {
             let var_decl = self.parse_for_head_declaration(kind)?;
 
             let Some(form) = self.for_in_of_separator() else {
-                // Standard for loop with a declaration as init.
+                // Standard for loop with a declaration as init, whose patterns take an
+                // initializer as a declaration statement's do — checked past the
+                // `for await` bar, which reports on the keyword ahead of anything else
+                // ([`Self::reject_for_await_without_of`]).
+                self.reject_for_await_without_of(await_at)?;
+                self.reject_uninitialized_pattern(var_decl.declarations)?;
                 let init = push_row(
                     &mut self.stores.payloads.for_heads,
                     ForInit::VariableDeclaration(var_decl),
@@ -380,7 +394,7 @@ impl<'a> Parser<'a> {
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse body
-        let body = self.parse_nested_statement()?;
+        let body = self.parse_body_statement()?;
         let end = body.span().end;
         let body = self.push_stmt(body);
 
@@ -409,7 +423,7 @@ impl<'a> Parser<'a> {
         let right = self.parse_expression()?.id();
         self.expect(&TokenKind::ParenClose)?;
 
-        let body = self.parse_nested_statement()?;
+        let body = self.parse_body_statement()?;
         let end = body.span().end;
         let body = self.push_stmt(body);
 
@@ -431,7 +445,7 @@ impl<'a> Parser<'a> {
         let right = self.parse_assignment_expression()?.id();
         self.expect(&TokenKind::ParenClose)?;
 
-        let body = self.parse_nested_statement()?;
+        let body = self.parse_body_statement()?;
         let end = body.span().end;
         let body = self.push_stmt(body);
 
@@ -486,7 +500,7 @@ impl<'a> Parser<'a> {
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse body
-        let body = self.parse_nested_statement()?;
+        let body = self.parse_body_statement()?;
         let end = body.span().end;
         let body = self.push_stmt(body);
 
@@ -505,7 +519,7 @@ impl<'a> Parser<'a> {
         self.advance()?;
 
         // Parse body
-        let body = self.parse_nested_statement()?;
+        let body = self.parse_body_statement()?;
         let body = self.push_stmt(body);
 
         // Expect 'while'
@@ -563,7 +577,21 @@ impl<'a> Parser<'a> {
 
         // the cases are siblings (`ListFrame`)
         let mut frame = self.list_frame();
+        // `CaseBlock` holds at most one `DefaultClause` — a production, so a second one
+        // rejects at its keyword. The count is per `CaseBlock`: a nested switch keeps its own.
+        let mut seen_default = false;
         while !matches!(self.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
+            if matches!(
+                self.current_kind(),
+                TokenKind::Keyword(KeywordKind::Default)
+            ) {
+                if seen_default {
+                    return Err(self.error_msg(
+                        "A 'default' clause cannot appear more than once in a 'switch' statement",
+                    ));
+                }
+                seen_default = true;
+            }
             let len = self.stores.runs.case_scratch.len_since(mark);
             frame.element(self, len);
             // one wire level: the `SwitchCase` (the depth limit's count)
@@ -921,8 +949,10 @@ impl<'a> Parser<'a> {
         // Consume ':'
         self.expect(&TokenKind::Colon)?;
 
-        // Parse the labeled statement
-        let body_stmt = self.parse_nested_statement()?;
+        // Parse the labeled statement. Not `parse_body_statement`: the labelled-item
+        // check below is the label's own rule, its message the one a labelled
+        // declaration reports.
+        let body_stmt = self.parse_single_statement()?;
 
         // `LabelledItem : Statement | FunctionDeclaration`. A lexical declaration
         // (`let`/`const`) and a class declaration are not labelable statements, and
@@ -934,9 +964,12 @@ impl<'a> Parser<'a> {
         // the core early error and in sloppy code for want of the carve-out (acorn
         // reports an unexpected token). A `var` statement and ordinary statements are
         // fine; TS declarations (`enum`/`interface`/`type`/`namespace`)
-        // acorn-typescript accepts, so they pass through.
+        // acorn-typescript accepts, so they pass through. A bodiless overload signature
+        // (async and generator included) is a function declaration too, refused with the
+        // rest; a `declare function` passes.
         let label_target_invalid = match &body_stmt.kind {
             StatementKind::ClassDeclaration(_) | StatementKind::FunctionDeclaration(_) => true,
+            &StatementKind::TSDeclareFunction(id) => !self.stores.view().declare_fn(id).declare,
             StatementKind::VariableDeclaration(decl) => {
                 !matches!(decl.kind, VariableDeclarationKind::Var)
             }

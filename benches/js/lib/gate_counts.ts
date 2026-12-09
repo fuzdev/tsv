@@ -339,14 +339,25 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * sanctions when an unparenthesized `||` / `&&` operand of `??` became a parse error, as
  * acorn's — the `CoalesceExpression` production excludes it (conformance_tsc.md
  * §The reject-vs-defer line); every other bucket unmoved.
+ *
+ * 485 → 477 `over_acceptance_checker`: eight files left it for reject parity when grammar-level
+ * mistakes tsc's checker reports became parse errors, as acorn's — a second `default:`
+ * (`switchStatementsWithMultipleDefaults1.ts`, TS1113), a destructuring declaration with no
+ * initializer (`declarationWithNoInitializer.ts`, `emptyVariableDeclarationBindingPatterns02_{ES5,
+ * ES5iterable,ES6}.ts`, `noImplicitAnyDestructuringVarDeclaration.ts`, TS1182), and a `using`
+ * declaration as a single-statement body (`usingDeclarations.10.ts`, `awaitUsingDeclarations.10.ts`,
+ * TS1156). 7858 → 7857 `units_accept_parity`: `importHelpersInAmbientContext.ts`'s `a.d.ts` unit
+ * (`export var { a, ...x } : Foo;`, ambient only by its `.d.ts` name) left it for the
+ * `declaration_file` sanctions — tsv has no declaration mode (conformance_tsc.md §The
+ * reject-vs-defer line); every other bucket unmoved.
  */
 export const TS_REPO_PINS = {
 	scanned: 13708,
 	accept_parity: 12283,
 	over_acceptance_parser: 14,
-	over_acceptance_checker: 485,
+	over_acceptance_checker: 477,
 	units_scanned: 7874,
-	units_accept_parity: 7858
+	units_accept_parity: 7857
 };
 
 /**

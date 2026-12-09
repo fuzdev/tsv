@@ -16,6 +16,11 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Return)
         ));
+        if self.in_class_static_block {
+            return Err(
+                self.error_msg("A 'return' statement cannot be used inside a class static block")
+            );
+        }
         self.advance()?;
 
         // ASI Rule: If semicolon present or can insert semicolon, return has no argument.

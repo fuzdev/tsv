@@ -184,11 +184,12 @@ parameter and `is` (`x⏎is T`), or a definite-assignment binding and `!`
 a newline). And three **positional grammar** rules: a for-in/of head binds exactly
 one declarator (`for (let a, b of x)` rejected), a labeled statement's body is a
 `Statement` or `FunctionDeclaration` and never a lexical/class declaration
-(`a: class C {}`, `a: let x = 1`, `a: function f(){}` rejected; `a: var x = 1`,
-`a: enum E {}` and ordinary statements accepted) — a labelled item is the one
-single-statement position tsv enforces that at, the others still parsing the
-declaration as a deferred early error (`if (a) const x = 1;`), while what every
-such position does settle is the reading of `let`: the `IdentifierReference`
+(`a: class C {}`, `a: let x = 1`, `a: function f(){}`, `a: function f(): void`
+rejected; `a: var x = 1`, `a: enum E {}` and ordinary statements accepted), as is the single `Statement` of an
+`if` arm, a loop body or a `with` body (`if (a) const x = 1;`, `while (a) class C {}`,
+`if (a) function f() {}` rejected; the TypeScript declarations acorn accepts there,
+`declare` forms and `abstract class` among them, accepted), while what every such position
+also settles is the reading of `let`: the `IdentifierReference`
 (`a: let ⏎ x = 1;` is two statements, as `for (let in o)` is an expression head),
 with `let [` left no reading at all (`if (a) let [a] = b;` rejected), and
 `import`/`export`
@@ -524,11 +525,11 @@ The **untagged template**'s `NotEscapeSequence` rule is mode-independent and not
 
 ### Annex B at both goals, and the one deferral
 
-The web-compatibility grammar (HTML-like comments, labelled function declarations, `if (a) function f(){}` hoisting, `for (var x = 1 in o)`) is "normative but optional if the ECMAScript host is not a web browser" (ecma262 sec-web-compat); tsv, a formatter and parser rather than a browser host, takes that carve-out at both goals. One deferral: `if (a) function f(){}` parses because single-statement body positions don't enforce "a declaration is not a `Statement`" at all (`if (a) const x = 1;` parses too; a **labelled** item is the one position that enforces it) — the deferred-early-error stance below, not an Annex B relaxation; listed in [checklist_typescript.md](./checklist_typescript.md) §Strictness (its "Early errors that still parse" list).
+The web-compatibility grammar (HTML-like comments, labelled function declarations, `if (a) function f(){}` hoisting, `for (var x = 1 in o)`) is "normative but optional if the ECMAScript host is not a web browser" (ecma262 sec-web-compat); tsv, a formatter and parser rather than a browser host, takes that carve-out at both goals. So `if (a) function f(){}` rejects at both goals, as `if (a) const x = 1;` does: a single-statement body takes a `Statement`, which no declaration is, and the Annex B clause that admits a function there is the carve-out.
 
 ### The permissive parser
 
-Strictness is one instance of a broader stance: **the parser is deliberately permissive and defers static-semantic early-errors** (the above, plus the TypeScript ambient-context rules — a `declare` member body, initializer, decorator, etc.) to the diagnostics layer, so the formatter keeps formatting everything well-formed. The **correctness oracle for what's actually an error is tsc**, not acorn-typescript (matched only for AST *shape*), but where ECMAScript defines the construct the **spec's own layering outranks tsc's in both directions** — a production (grammar parameters included) rejects, a Static Semantics early error defers — so `for ((q = a in b) => 1; ;)` parses (a parameter default is an `Initializer[+In]`) though tsc's parser reports `',' expected`. Prettier is the formatting reference only, never by itself an accept/reject signal. A few rejects stand on a floor (representability, faithful reprint); rows on the wrong side are known gaps, not exceptions (`get`/`set constructor` still rejects inline; a top-level `return` still parses). Full rule: [conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line); see also [crates/tsv_ts/CLAUDE.md §Architecture Position ("Sources of truth")](../crates/tsv_ts/CLAUDE.md#architecture-position) and [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections).
+Strictness is one instance of a broader stance: **the parser is deliberately permissive and defers static-semantic early-errors** (the above, plus the TypeScript ambient-context rules — a `declare` member body, initializer, decorator, etc.) to the diagnostics layer, so the formatter keeps formatting everything well-formed. The **correctness oracle for what's actually an error is tsc**, not acorn-typescript (matched only for AST *shape*), but where ECMAScript defines the construct the **spec's own layering outranks tsc's in both directions** — a production (grammar parameters included) rejects, a Static Semantics early error defers — so `for ((q = a in b) => 1; ;)` parses (a parameter default is an `Initializer[+In]`) though tsc's parser reports `',' expected`. Prettier is the formatting reference only, never by itself an accept/reject signal. A few rejects stand on a floor (representability, faithful reprint); rows on the wrong side are known gaps, not exceptions (`get`/`set constructor` still rejects inline), and the exceptions are stated (a top-level `return` parses, the CommonJS exception). Full rule: [conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line); see also [crates/tsv_ts/CLAUDE.md §Architecture Position ("Sources of truth")](../crates/tsv_ts/CLAUDE.md#architecture-position) and [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections).
 
 ### The goal axis in the parser
 

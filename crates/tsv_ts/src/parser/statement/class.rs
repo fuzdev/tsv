@@ -949,8 +949,14 @@ impl<'a> Parser<'a> {
             }
             // Parse the block body. A class static initialization block is a
             // `[+Await]` context (`await` is allowed inside it) but `[~Yield]`
-            // (`yield` is not the enclosing generator's yield here).
-            let block = self.with_fn_context(true, false, Self::parse_block_statement)?;
+            // (`yield` is not the enclosing generator's yield here) and `[~Return]`.
+            let block = self.with_fn_context(true, false, |p| {
+                p.with_context_flag(
+                    |p| &mut p.in_class_static_block,
+                    true,
+                    Self::parse_block_statement,
+                )
+            })?;
             let end = block.span.end;
 
             return Ok(ClassMember::StaticBlock(StaticBlock {

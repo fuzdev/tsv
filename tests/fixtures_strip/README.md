@@ -91,8 +91,8 @@ every declared one must still fire. The accepted ones:
 - **Node writes the `;` of a field named `get`, `set` or `static` one column later**, after
   its blanked `?` / `!` rather than in place of it. The same program; tsv keeps
   ts-blank-space's bytes.
-- **Node refuses an overload signature as the lone body of an `if`**, and a member named `in`
-  after a bodiless member, which it reads as a variance modifier. tsc accepts both.
+- **Node refuses a member named `in` after a bodiless member**, which it reads as a variance
+  modifier. tsc accepts it.
 - **Node leaves `async` alone on its line** before a moved type-parameter `(`, a syntax error.
 - **Node blanks type parameters broken across lines in place**, keeping the parameters' `(`
   where ts-blank-space moves it to the `<`. The same program.
@@ -124,10 +124,7 @@ override. The overrides:
   with `[`, `(`, a template, a generic arrow (its `<T>` blanks to leave the `(` first), or a
   binary operator (`let a = b` then `[1].map(f)` reads `b[1].map(f)`). The `;` goes at the
   signature, as a statement blanked whole takes one, and only there. Node agrees, except
-  before a generic arrow. As the lone body of an `if`, a loop, a label or a script's `with`,
-  the signature always becomes `;` (blanked plain, `if (a)` takes the next statement as its
-  body), as every statement blanked whole there does. The `with` case is a script's alone, so
-  the Rust tests pin it rather than a fixture.
+  before a generic arrow.
 - **ts-blank-space leaves an optional method's `?` and type parameters in place** and inserts
   blanks before them (`m?<T>()` to `m?   <T>()`), which is no JS and moves every later column.
   Node blanks both.

@@ -61,7 +61,7 @@ prettier-plugin-svelte/test svelte compared=328 tsv_errors=0 canonical_errors=4 
 prettier/tests/format/css typescript compared=80 tsv_errors=0 canonical_errors=0 both_errors=0
 prettier/tests/format/css css compared=121 tsv_errors=3 canonical_errors=7 both_errors=23
 prettier/tests/format/html svelte compared=90 tsv_errors=0 canonical_errors=3 both_errors=40
-prettier/tests/format/js typescript compared=881 tsv_errors=9 canonical_errors=74 both_errors=283
+prettier/tests/format/js typescript compared=881 tsv_errors=9 canonical_errors=72 both_errors=285
 prettier/tests/format/typescript typescript compared=758 tsv_errors=0 canonical_errors=70 both_errors=16
 runed typescript compared=105 tsv_errors=0 canonical_errors=0 both_errors=0
 ryanatkn.com svelte compared=31 tsv_errors=0 canonical_errors=0 both_errors=0

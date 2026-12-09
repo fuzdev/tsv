@@ -1,0 +1,764 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 615,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A destructuring `LexicalBinding` / `VariableDeclaration` takes an `Initializer`",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Line",
+			"value": " (tsc TS1182). A for-in/of head binds without one, and an ambient declaration",
+			"start": 104,
+			"end": 183
+		},
+		{
+			"type": "Line",
+			"value": " (`declare`, or anything inside a `declare` namespace, module or global) has none.",
+			"start": 185,
+			"end": 269
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 614,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 605,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 271,
+					"end": 287,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 277,
+							"end": 286,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 277,
+								"end": 282,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 279,
+										"end": 280,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 279,
+											"end": 280,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 279,
+											"end": 280,
+											"name": "a"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 285,
+								"end": 286,
+								"name": "b"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A destructuring `LexicalBinding` / `VariableDeclaration` takes an `Initializer`",
+							"start": 20,
+							"end": 102
+						},
+						{
+							"type": "Line",
+							"value": " (tsc TS1182). A for-in/of head binds without one, and an ambient declaration",
+							"start": 104,
+							"end": 183
+						},
+						{
+							"type": "Line",
+							"value": " (`declare`, or anything inside a `declare` namespace, module or global) has none.",
+							"start": 185,
+							"end": 269
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 289,
+					"end": 314,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 293,
+							"end": 300,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 293,
+								"end": 296,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 294,
+										"end": 295,
+										"name": "c"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 299,
+								"end": 300,
+								"name": "d"
+							}
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 304,
+							"end": 313,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 304,
+								"end": 309,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 306,
+										"end": 307,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 306,
+											"end": 307,
+											"name": "e"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 306,
+											"end": 307,
+											"name": "e"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 312,
+								"end": 313,
+								"name": "f"
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 316,
+					"end": 333,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 320,
+							"end": 332,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 320,
+								"end": 328,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 322,
+										"end": 323,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 322,
+											"end": 323,
+											"name": "g"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 322,
+											"end": 323,
+											"name": "g"
+										},
+										"kind": "init"
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 325,
+									"end": 328,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 327,
+										"end": 328,
+										"typeName": {
+											"type": "Identifier",
+											"start": 327,
+											"end": 328,
+											"name": "H"
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 331,
+								"end": 332,
+								"name": "i"
+							}
+						}
+					],
+					"kind": "var"
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 336,
+					"end": 363,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 341,
+						"end": 352,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 347,
+								"end": 352,
+								"id": {
+									"type": "ObjectPattern",
+									"start": 347,
+									"end": 352,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 349,
+											"end": 350,
+											"method": false,
+											"shorthand": true,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 349,
+												"end": 350,
+												"name": "j"
+											},
+											"value": {
+												"type": "Identifier",
+												"start": 349,
+												"end": 350,
+												"name": "j"
+											},
+											"kind": "init"
+										}
+									]
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 356,
+						"end": 357,
+						"name": "k"
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 359,
+						"end": 363,
+						"body": []
+					}
+				},
+				{
+					"type": "ForInStatement",
+					"start": 365,
+					"end": 388,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 370,
+						"end": 377,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 374,
+								"end": 377,
+								"id": {
+									"type": "ArrayPattern",
+									"start": 374,
+									"end": 377,
+									"elements": [
+										{
+											"type": "Identifier",
+											"start": 375,
+											"end": 376,
+											"name": "l"
+										}
+									]
+								},
+								"init": null
+							}
+						],
+						"kind": "let"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 381,
+						"end": 382,
+						"name": "m"
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 384,
+						"end": 388,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 390,
+					"end": 428,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 395,
+						"end": 410,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 401,
+								"end": 410,
+								"id": {
+									"type": "ObjectPattern",
+									"start": 401,
+									"end": 406,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 403,
+											"end": 404,
+											"method": false,
+											"shorthand": true,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 403,
+												"end": 404,
+												"name": "n"
+											},
+											"value": {
+												"type": "Identifier",
+												"start": 403,
+												"end": 404,
+												"name": "n"
+											},
+											"kind": "init"
+										}
+									]
+								},
+								"init": {
+									"type": "Identifier",
+									"start": 409,
+									"end": 410,
+									"name": "o"
+								}
+							}
+						],
+						"kind": "const"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 415,
+						"end": 428,
+						"body": [
+							{
+								"type": "BreakStatement",
+								"start": 419,
+								"end": 425,
+								"label": null
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 431,
+					"end": 454,
+					"declare": true,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 445,
+							"end": 453,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 445,
+								"end": 453,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 447,
+										"end": 448,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 447,
+											"end": 448,
+											"name": "p"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 447,
+											"end": 448,
+											"name": "p"
+										},
+										"kind": "init"
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 450,
+									"end": 453,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 452,
+										"end": 453,
+										"typeName": {
+											"type": "Identifier",
+											"start": 452,
+											"end": 453,
+											"name": "Q"
+										}
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 456,
+					"end": 475,
+					"declare": true,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 468,
+							"end": 474,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 468,
+								"end": 474,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 469,
+										"end": 470,
+										"name": "r"
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 471,
+									"end": 474,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 473,
+										"end": 474,
+										"typeName": {
+											"type": "Identifier",
+											"start": 473,
+											"end": 474,
+											"name": "S"
+										}
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 477,
+					"end": 519,
+					"id": {
+						"type": "Identifier",
+						"start": 495,
+						"end": 496,
+						"name": "T"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 497,
+						"end": 519,
+						"body": [
+							{
+								"type": "VariableDeclaration",
+								"start": 501,
+								"end": 516,
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"start": 507,
+										"end": 515,
+										"id": {
+											"type": "ObjectPattern",
+											"start": 507,
+											"end": 515,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 509,
+													"end": 510,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 509,
+														"end": 510,
+														"name": "u"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 509,
+														"end": 510,
+														"name": "u"
+													},
+													"kind": "init"
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 512,
+												"end": 515,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 514,
+													"end": 515,
+													"typeName": {
+														"type": "Identifier",
+														"start": 514,
+														"end": 515,
+														"name": "V"
+													}
+												}
+											}
+										},
+										"init": null
+									}
+								],
+								"kind": "const"
+							}
+						]
+					},
+					"declare": true
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 521,
+					"end": 556,
+					"global": true,
+					"id": {
+						"type": "Identifier",
+						"start": 529,
+						"end": 535,
+						"name": "global"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 536,
+						"end": 556,
+						"body": [
+							{
+								"type": "VariableDeclaration",
+								"start": 540,
+								"end": 553,
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"start": 544,
+										"end": 552,
+										"id": {
+											"type": "ObjectPattern",
+											"start": 544,
+											"end": 552,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 546,
+													"end": 547,
+													"method": false,
+													"shorthand": true,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 546,
+														"end": 547,
+														"name": "w"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 546,
+														"end": 547,
+														"name": "w"
+													},
+													"kind": "init"
+												}
+											],
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 549,
+												"end": 552,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 551,
+													"end": 552,
+													"typeName": {
+														"type": "Identifier",
+														"start": 551,
+														"end": 552,
+														"name": "X"
+													}
+												}
+											}
+										},
+										"init": null
+									}
+								],
+								"kind": "var"
+							}
+						]
+					},
+					"declare": true
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 558,
+					"end": 604,
+					"id": {
+						"type": "Literal",
+						"start": 573,
+						"end": 576,
+						"value": "y",
+						"raw": "'y'"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 577,
+						"end": 604,
+						"body": [
+							{
+								"type": "ExportNamedDeclaration",
+								"start": 581,
+								"end": 601,
+								"exportKind": "value",
+								"declaration": {
+									"type": "VariableDeclaration",
+									"start": 588,
+									"end": 601,
+									"declarations": [
+										{
+											"type": "VariableDeclarator",
+											"start": 594,
+											"end": 600,
+											"id": {
+												"type": "ArrayPattern",
+												"start": 594,
+												"end": 600,
+												"elements": [
+													{
+														"type": "Identifier",
+														"start": 595,
+														"end": 596,
+														"name": "z"
+													}
+												],
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 597,
+													"end": 600,
+													"typeAnnotation": {
+														"type": "TSTypeReference",
+														"start": 599,
+														"end": 600,
+														"typeName": {
+															"type": "Identifier",
+															"start": 599,
+															"end": 600,
+															"name": "A"
+														}
+													}
+												}
+											},
+											"init": null
+										}
+									],
+									"kind": "const"
+								},
+								"specifiers": [],
+								"source": null
+							}
+						]
+					},
+					"declare": true
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -875,6 +875,13 @@ pub(crate) struct Parser<'a> {
     /// `[+Yield]`. Outside a generator `yield` is a (deferred) reserved-word
     /// identifier, so the guard must not fire — see the guard in `expression.rs`.
     in_yield: bool,
+    /// Whether the nearest function-like scope is a class static block, whose
+    /// `ClassStaticBlockStatementList` derives no `ReturnStatement` (it is `[~Return]`, as
+    /// ecma262 states the parameter). Set by the static block and cleared by every
+    /// function-like scope ([`Parser::with_fn_context`]), so a function or arrow inside the
+    /// block takes `return` again. Not the `[Return]` parameter itself: tsv accepts a
+    /// top-level `return`, so only the static block refuses one.
+    in_class_static_block: bool,
     /// Whether the type grammar disallows function/constructor types at the
     /// current position: a union/intersection constituent (after `|`/`&`,
     /// including the leading-operator forms) or a type-operator operand
@@ -1217,6 +1224,7 @@ impl<'a> Parser<'a> {
             // Top level is `[~Yield]` in both goals — a generator scope is entered
             // only via `*` on a function/method (see `with_fn_context`).
             in_yield: false,
+            in_class_static_block: false,
             fn_type_disallowed: false, // Top level is a full-type position
             conditional_type_disallowed: false, // Top level allows conditional types
             pending_conditional_extends: None,

@@ -221,7 +221,7 @@ impl<'a> Parser<'a> {
     /// labelled item) does NOT ask this: no declaration is admissible there at all, so
     /// only `let [` — barred from the expression reading by the lookahead above — is a
     /// declaration, and it is a syntax error rather than a second reading. That fork is
-    /// `Parser::parse_nested_statement`.
+    /// `Parser::parse_single_statement`.
     ///
     /// Two of acorn's `isLet` arms are absent here because tokenization already
     /// answers them: `in` / `instanceof` never reach the binding-name set (acorn

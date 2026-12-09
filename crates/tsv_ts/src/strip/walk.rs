@@ -580,6 +580,10 @@ impl<'s, 'b> Walk<'s, 'b> {
     /// ts-blank-space blanks it, through [`Self::blank_statement`].
     fn blank_signature(&mut self, span: Span, position: Position) {
         let hazard = self.open.continued_by(self.src.continuation(span.end));
+        // TODO: the parser refuses an overload signature as a lone body (an `if` arm, a loop
+        // or `with` body) and as a labelled item, so no parsed tree reaches this with
+        // `Position::Nested`. The arm stays while that is the parser's contract rather than
+        // this walk's; drop it, or assert it, once the walk states it.
         self.blank_whole(span, hazard || position == Position::Nested);
     }
 
@@ -724,6 +728,12 @@ impl<'s, 'b> Walk<'s, 'b> {
                     self.blank_statement(outer, position);
                     return false;
                 }
+                // TODO: an `abstract` class as the lone body of an `if`, a loop or a `with`
+                // (`if (a) abstract class C {}`, which the parser accepts as TypeScript)
+                // blanks to a class declaration there, which no JS parse accepts: a
+                // declaration is no `Statement`. ts-blank-space and Node write the same
+                // bytes. No blank or one-character substitution makes it JS, so it wants a
+                // refusal of its own.
                 self.class(ClassView::declaration(self.view, class), outer.start);
                 true
             }

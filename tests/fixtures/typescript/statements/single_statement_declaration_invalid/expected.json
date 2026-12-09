@@ -1,0 +1,383 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 572,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An `if` arm, a loop body and a `with` body take one `Statement`, which no",
+			"start": 20,
+			"end": 96
+		},
+		{
+			"type": "Line",
+			"value": " lexical, function or class declaration is (acorn rejects each). The TypeScript",
+			"start": 98,
+			"end": 179
+		},
+		{
+			"type": "Line",
+			"value": " declarations acorn accepts there stay: a type alias, an interface, a namespace",
+			"start": 181,
+			"end": 262
+		},
+		{
+			"type": "Line",
+			"value": " and every `declare` form. A `var` statement is a statement.",
+			"start": 264,
+			"end": 326
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 571,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 562,
+			"body": [
+				{
+					"type": "IfStatement",
+					"start": 328,
+					"end": 345,
+					"test": {
+						"type": "Identifier",
+						"start": 332,
+						"end": 333,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "VariableDeclaration",
+						"start": 335,
+						"end": 345,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 339,
+								"end": 344,
+								"id": {
+									"type": "Identifier",
+									"start": 339,
+									"end": 340,
+									"name": "b"
+								},
+								"init": {
+									"type": "Literal",
+									"start": 343,
+									"end": 344,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						],
+						"kind": "var"
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An `if` arm, a loop body and a `with` body take one `Statement`, which no",
+							"start": 20,
+							"end": 96
+						},
+						{
+							"type": "Line",
+							"value": " lexical, function or class declaration is (acorn rejects each). The TypeScript",
+							"start": 98,
+							"end": 179
+						},
+						{
+							"type": "Line",
+							"value": " declarations acorn accepts there stay: a type alias, an interface, a namespace",
+							"start": 181,
+							"end": 262
+						},
+						{
+							"type": "Line",
+							"value": " and every `declare` form. A `var` statement is a statement.",
+							"start": 264,
+							"end": 326
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 347,
+					"end": 386,
+					"test": {
+						"type": "Identifier",
+						"start": 351,
+						"end": 352,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "TSTypeAliasDeclaration",
+						"start": 354,
+						"end": 365,
+						"id": {
+							"type": "Identifier",
+							"start": 359,
+							"end": 360,
+							"name": "T"
+						},
+						"typeAnnotation": {
+							"type": "TSLiteralType",
+							"start": 363,
+							"end": 364,
+							"literal": {
+								"type": "Literal",
+								"start": 363,
+								"end": 364,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					},
+					"alternate": {
+						"type": "TSInterfaceDeclaration",
+						"start": 372,
+						"end": 386,
+						"id": {
+							"type": "Identifier",
+							"start": 382,
+							"end": 383,
+							"name": "I"
+						},
+						"body": {
+							"type": "TSInterfaceBody",
+							"start": 384,
+							"end": 386,
+							"body": []
+						}
+					}
+				},
+				{
+					"type": "WhileStatement",
+					"start": 388,
+					"end": 409,
+					"test": {
+						"type": "Identifier",
+						"start": 395,
+						"end": 396,
+						"name": "a"
+					},
+					"body": {
+						"type": "TSTypeAliasDeclaration",
+						"start": 398,
+						"end": 409,
+						"id": {
+							"type": "Identifier",
+							"start": 403,
+							"end": 404,
+							"name": "U"
+						},
+						"typeAnnotation": {
+							"type": "TSLiteralType",
+							"start": 407,
+							"end": 408,
+							"literal": {
+								"type": "Literal",
+								"start": 407,
+								"end": 408,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 411,
+					"end": 434,
+					"init": null,
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "TSInterfaceDeclaration",
+						"start": 420,
+						"end": 434,
+						"id": {
+							"type": "Identifier",
+							"start": 430,
+							"end": 431,
+							"name": "J"
+						},
+						"body": {
+							"type": "TSInterfaceBody",
+							"start": 432,
+							"end": 434,
+							"body": []
+						}
+					}
+				},
+				{
+					"type": "DoWhileStatement",
+					"start": 436,
+					"end": 465,
+					"body": {
+						"type": "TSModuleDeclaration",
+						"start": 439,
+						"end": 453,
+						"id": {
+							"type": "Identifier",
+							"start": 449,
+							"end": 450,
+							"name": "N"
+						},
+						"body": {
+							"type": "TSModuleBlock",
+							"start": 451,
+							"end": 453,
+							"body": []
+						}
+					},
+					"test": {
+						"type": "Identifier",
+						"start": 462,
+						"end": 463,
+						"name": "a"
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 467,
+					"end": 492,
+					"test": {
+						"type": "Identifier",
+						"start": 471,
+						"end": 472,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ClassDeclaration",
+						"start": 474,
+						"end": 492,
+						"declare": true,
+						"id": {
+							"type": "Identifier",
+							"start": 488,
+							"end": 489,
+							"name": "D"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 490,
+							"end": 492,
+							"body": []
+						}
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 494,
+					"end": 525,
+					"test": {
+						"type": "Identifier",
+						"start": 498,
+						"end": 499,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "VariableDeclaration",
+						"start": 501,
+						"end": 525,
+						"declare": true,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 515,
+								"end": 524,
+								"id": {
+									"type": "Identifier",
+									"start": 515,
+									"end": 524,
+									"name": "c",
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 516,
+										"end": 524,
+										"typeAnnotation": {
+											"type": "TSNumberKeyword",
+											"start": 518,
+											"end": 524
+										}
+									}
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 527,
+					"end": 561,
+					"test": {
+						"type": "Identifier",
+						"start": 531,
+						"end": 532,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "TSDeclareFunction",
+						"start": 534,
+						"end": 561,
+						"declare": true,
+						"id": {
+							"type": "Identifier",
+							"start": 551,
+							"end": 552,
+							"name": "g"
+						},
+						"expression": false,
+						"generator": false,
+						"async": false,
+						"params": [],
+						"returnType": {
+							"type": "TSTypeAnnotation",
+							"start": 554,
+							"end": 560,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 556,
+								"end": 560
+							}
+						}
+					},
+					"alternate": null
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

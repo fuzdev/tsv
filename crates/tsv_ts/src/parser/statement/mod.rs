@@ -27,13 +27,11 @@ pub(in crate::parser) use class::DecoratorListKind;
 /// `StatementListItem` (a declaration is admissible) and the single `Statement` an
 /// `if` arm, a loop body, a `with` body or a labelled item takes (it is not).
 ///
-/// It gates the reading of exactly one word: `let`. A **labelled** item bars the other
-/// declarations too, but through a rule that reads the finished node
-/// (`Parser::parse_labeled_statement`'s labelled-item check) rather than the token that
-/// opens it — and that rule reaches labels alone. In any other nested body a `const` /
-/// `class` / `function` declaration is one more deferred early error tsv parses
-/// (`if (a) const x = 1;`, `for (;;) const x = 1;`, `while (a) class C {}`; acorn
-/// rejects all three).
+/// It gates the reading of exactly one word: `let`. The other declarations a single
+/// `Statement` bars are refused by rules that read the finished node rather than the token
+/// that opens it: [`Parser::parse_body_statement`]'s for an `if` arm and a loop or `with`
+/// body (`if (a) const x = 1;`, `while (a) class C {}`), and
+/// `Parser::parse_labeled_statement`'s labelled-item check for a label.
 #[derive(Clone, Copy)]
 enum StatementPosition {
     /// A `StatementList` — a `Program`, a block, a function body, a `switch` case.
@@ -128,14 +126,73 @@ impl<'a> Parser<'a> {
     /// `switch` case).
     ///
     /// A statement is one wire level of the depth limit's nesting count, which a list of
-    /// them counts once ([`Parser::statement_list`]) and [`Parser::parse_nested_statement`]
+    /// them counts once ([`Parser::statement_list`]) and [`Parser::parse_single_statement`]
     /// counts for the one statement it takes.
     pub(crate) fn parse_statement(&mut self) -> Result<Statement, Error> {
         self.parse_statement_at(StatementPosition::List, None)
     }
 
+    /// Parse the single `Statement` an `if` arm, a `while` / `do` / `for` body or a
+    /// `with` body takes, refusing a declaration there.
+    ///
+    /// Each of those productions takes a `Statement`, which no `Declaration` is, so a
+    /// lexical (`let` / `const` / `using` / `await using`), function (async, generator,
+    /// a bodiless overload signature) or class declaration rejects at its start —
+    /// a production rule, not an early error, though tsc's checker reports only the
+    /// lexical one (TS1156). acorn rejects all of them; the TypeScript declarations it
+    /// accepts there stay, as tsc's parser accepts them: a type alias, an interface, an
+    /// enum, a namespace or module, an `abstract` class and every `declare` form. A
+    /// `let` never reaches the check as a declaration: the position reads it as a
+    /// reference ([`StatementPosition`]).
+    pub(super) fn parse_body_statement(&mut self) -> Result<Statement, Error> {
+        let statement = self.parse_single_statement()?;
+        match statement.kind {
+            StatementKind::VariableDeclaration(_)
+            | StatementKind::FunctionDeclaration(_)
+            | StatementKind::TSDeclareFunction(_)
+            | StatementKind::ClassDeclaration(_) => {
+                self.refuse_body_statement_declaration(statement)
+            }
+            _ => Ok(statement),
+        }
+    }
+
+    /// The declaration arm of [`Parser::parse_body_statement`], out of line: a declaration
+    /// as an `if` arm or a loop body is rare in real code, and most that appear (`var`, the
+    /// `declare` forms) pass.
+    #[cold]
+    #[inline(never)]
+    fn refuse_body_statement_declaration(&self, statement: Statement) -> Result<Statement, Error> {
+        let declaration = match &statement.kind {
+            StatementKind::VariableDeclaration(decl)
+                if !matches!(decl.kind, VariableDeclarationKind::Var) && !decl.declare =>
+            {
+                Some("lexical")
+            }
+            StatementKind::FunctionDeclaration(_) => Some("function"),
+            &StatementKind::TSDeclareFunction(id) if !self.stores.view().declare_fn(id).declare => {
+                Some("function")
+            }
+            &StatementKind::ClassDeclaration(id) => {
+                let class = self.stores.view().class_decl(id);
+                (!class.declare && !class.r#abstract).then_some("class")
+            }
+            _ => None,
+        };
+        if let Some(declaration) = declaration {
+            return Err(self.error_msg_at(
+                &format!("A {declaration} declaration cannot appear in a single-statement context"),
+                statement.span().start as usize,
+            ));
+        }
+        Ok(statement)
+    }
+
     /// Parse the single `Statement` a nested position takes — an `if` arm, a `while` /
-    /// `do` / `for` body, a `with` body, a labelled item.
+    /// `do` / `for` body, a `with` body, a labelled item — with no check on what it is:
+    /// [`Parser::parse_body_statement`] refuses a declaration for every position but
+    /// the label, whose labelled-item check states its own rule
+    /// (`Parser::parse_labeled_statement`).
     ///
     /// `IfStatement`, every iteration statement and `WithStatement` take a `Statement`,
     /// and `LabelledItem : Statement | FunctionDeclaration`, so a `LexicalDeclaration`
@@ -143,7 +200,7 @@ impl<'a> Parser<'a> {
     /// with no declaration to compete with, `let` is the `IdentifierReference` its own
     /// production admits, and ASI closes the statement at it. acorn spells the same fork
     /// as the `context` parameter of `parseStatement` / `isLet`.
-    pub(super) fn parse_nested_statement(&mut self) -> Result<Statement, Error> {
+    pub(super) fn parse_single_statement(&mut self) -> Result<Statement, Error> {
         // one wire level: the statement (see `Parser::parse_statement`)
         self.nested(1, |p| p.parse_statement_at(StatementPosition::Single, None))
     }
@@ -183,7 +240,7 @@ impl<'a> Parser<'a> {
         //
         // ⚠️ This widens who may be labelled, never WHAT may be labelled:
         // `LabelledItem : Statement | FunctionDeclaration`, so `label: const x = 1`
-        // still rejects — the body goes through `parse_nested_statement`, which builds
+        // still rejects — the body goes through `parse_single_statement`, which builds
         // the declaration and is then rejected by the labelled-item check. `label: let`
         // never reaches that check at all: a labelled item is a `StatementPosition::Single`
         // position, where `let` reads as an `IdentifierReference` (see

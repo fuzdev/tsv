@@ -76,6 +76,36 @@ impl<'a> Parser<'a> {
         }))
     }
 
+    /// Reject a destructuring declarator with no initializer in a C-style `for` head, at its
+    /// pattern. A `LexicalBinding` / `VariableDeclaration` binds a pattern only as
+    /// `BindingPattern Initializer` — the initializer is part of the production (tsc
+    /// TS1182). A `for` head's declarator cannot ask that as its pattern ends, since a
+    /// for-in/of head's `ForBinding` takes no initializer: the head's separator decides, and
+    /// the C-style arm calls this once it has. A declaration statement's patterns are held to
+    /// the rule in `parse_declarator`, as each pattern ends.
+    pub(super) fn reject_uninitialized_pattern(
+        &self,
+        declarations: Run<VariableDeclarator>,
+    ) -> Result<(), Error> {
+        let view = self.stores.view();
+        for declarator in view.declarators(declarations) {
+            if declarator.init.is_some() {
+                continue;
+            }
+            let id = view.expr(declarator.id);
+            if matches!(
+                id.kind,
+                ExpressionKind::ObjectPattern(_) | ExpressionKind::ArrayPattern(_)
+            ) {
+                return Err(self.error_msg_at(
+                    "A destructuring declaration must have an initializer",
+                    id.span.start as usize,
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Consume `kind`'s keyword token(s) — `await using` is two
     /// ([`VariableDeclarationKind::words`]); the caller has already recognized them.
     fn eat_declaration_keyword(&mut self, kind: VariableDeclarationKind) -> Result<(), Error> {
@@ -131,7 +161,21 @@ impl<'a> Parser<'a> {
         ) {
             // Destructuring patterns don't support definite assignment. No
             // optional `?`: `const []? = x` is invalid (rejected by both parsers).
-            (self.parse_destructured_binding(false)?, false)
+            let pattern = self.parse_destructured_binding(false)?;
+            // `BindingPattern Initializer`: a statement's pattern takes an initializer outside
+            // an ambient context (a `declare` declaration, or anything inside a `declare`
+            // namespace, module or global, has none to give — tsc TS1182 elsewhere). A `for`
+            // head's waits for its separator (`Parser::reject_uninitialized_pattern`).
+            if site == DeclaratorSite::Statement
+                && !self.in_ambient_context
+                && !self.check(&TokenKind::Equals)
+            {
+                return Err(self.error_msg_at(
+                    "A destructuring declaration must have an initializer",
+                    id_start,
+                ));
+            }
+            (pattern, false)
         } else {
             return Err(self.error_expected_found("identifier or destructuring pattern"));
         };

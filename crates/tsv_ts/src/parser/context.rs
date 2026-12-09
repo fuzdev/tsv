@@ -365,7 +365,9 @@ impl<'a> Parser<'a> {
     /// `[+Await, +Yield]`, a plain function or an arrow inside a generator is
     /// `[~Yield]`, etc. Both flags reset together because they share the same
     /// boundary — every function-like scope — so threading them as one call makes
-    /// it impossible to set one and forget the other.
+    /// it impossible to set one and forget the other. The same boundary clears
+    /// `in_class_static_block`: a function-like scope inside a static block takes
+    /// `return`, and the static block sets the flag inside its own call.
     pub(super) fn with_fn_context<T>(
         &mut self,
         is_async: bool,
@@ -375,10 +377,12 @@ impl<'a> Parser<'a> {
         let saved_await = std::mem::replace(&mut self.in_await, is_async);
         let saved_await_if_module = std::mem::replace(&mut self.in_await_if_module, is_async);
         let saved_yield = std::mem::replace(&mut self.in_yield, is_generator);
+        let saved_static_block = std::mem::replace(&mut self.in_class_static_block, false);
         let result = f(self);
         self.in_await = saved_await;
         self.in_await_if_module = saved_await_if_module;
         self.in_yield = saved_yield;
+        self.in_class_static_block = saved_static_block;
         result
     }
 
