@@ -10,8 +10,8 @@ use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::after_operator::fluid_after_operator;
 use tsv_lang::doc::arena::DocId;
 use tsv_lang::source_scan::TriviaProfile;
-use tsv_ts::ast::AstView;
-use tsv_ts::ast::{Expression, ExpressionKind};
+use tsv_ts::__private::AssignmentLayout;
+use tsv_ts::ast::Expression;
 
 // Opening-tag literals whose `.len()` locates the embedded expression past the
 // tag; sharing the literal keeps the emitted text and the scan offset in sync.
@@ -131,7 +131,8 @@ impl<'a> Printer<'a> {
     ///   side (`tsv_ts::__private::build_stacked_curried_chain_rhs_doc`)
     /// - break-after-operator: `{… id =\n\tinit}` (group with line at `=`)
     /// - a chain whose heads force the break: `{… id =\n\tinit}` (mandatory)
-    /// - will_break: `{… id = init}` (init has hardlines, keep together)
+    /// - break-lhs: a complex destructuring target breaks, `= init` stays on its last line
+    /// - never-break-after-operator / will_break: `{… id = init}` (keep together)
     /// - fluid: `{… id = init}` or `{… id =\n\tinit}` (marker group)
     fn build_assignment_tag_doc(
         &self,
@@ -160,7 +161,23 @@ impl<'a> Printer<'a> {
         // left-spine shell (`{@const y = ( // c⏎a).b}`) is hoisted ahead of the init and hangs
         // the value exactly as one written before it does.
         let gap_end = self.head_gap_end(init);
-        let break_after_op = Self::const_should_break_after_op(self.view, init)
+        // The layout is the assignment printer's own choice (prettier's `chooseLayout`,
+        // asked of this target and value), so the tag cannot drift from it. A curried chain
+        // is the exception, answered by the chain arms below as a `<script>` declarator
+        // answers it: the layout question reads a chain whose heads force the break as
+        // break-after-operator, which would take that break ahead of the arm that stacks the
+        // heads under it.
+        let layout = (!tsv_ts::__private::is_curried_arrow_chain(self.view, init)).then(|| {
+            tsv_ts::__private::host_assignment_layout(
+                d,
+                id,
+                init,
+                id_doc,
+                &self.ts_inputs(),
+                self.embed,
+            )
+        });
+        let break_after_op = layout == Some(AssignmentLayout::BreakAfterOperator)
             || self.gap_comment_hangs_value(binding_end, gap_end);
         // An own-line directive anywhere in the binding→value gap freezes the whole value.
         // The window is the whole gap rather than the part past the `=`, because this tag has
@@ -280,10 +297,23 @@ impl<'a> Printer<'a> {
                 d.indent_hardline(init_doc),
                 close,
             ])
-        } else if d.will_break(init_doc) {
-            // Init has forced breaks (object/array/template, etc.) that aren't
-            // break-after-operator — keep "= init" together, init's own breaks
-            // handle formatting.
+        } else if layout == Some(AssignmentLayout::BreakLhs) {
+            // A complex destructuring target breaks and the value stays on the `=` line —
+            // the assignment printer's own shape, the target's group stripped so it breaks
+            // with this one rather than answering its own fit.
+            // Prettier ref: `chooseLayout`'s "break-lhs" (assignment.js)
+            d.concat(&[
+                d.text(prefix),
+                d.group(d.concat(&[d.unwrap_group(id_doc), d.text(" = "), d.group(init_doc)])),
+                close,
+            ])
+        } else if layout == Some(AssignmentLayout::NeverBreakAfterOperator)
+            || d.will_break(init_doc)
+        {
+            // A value the layout never breaks after the `=` for (a template literal), or an
+            // init with forced breaks (object/array/template, etc.) that aren't
+            // break-after-operator — keep "= init" together, init's own breaks handle
+            // formatting.
             d.concat(&[d.text(prefix), id_doc, d.text(" = "), init_doc, close])
         } else {
             // Fluid layout: break at `=` only when the full line exceeds
@@ -337,31 +367,6 @@ impl<'a> Printer<'a> {
                     || tsv_lang::is_indentable_block(self.source, c)
                     || tsv_lang::source_scan::has_newline_after_position(self.source, c.span.end)
             })
-    }
-
-    /// Check if a @const init expression needs break-after-operator layout.
-    ///
-    /// Matches prettier's `shouldBreakAfterOperator` for the expression types
-    /// that appear in @const tags, delegating to tsv_ts's predicates so the
-    /// rules can't drift from our own assignment printer.
-    /// Prettier ref: `shouldBreakAfterOperator` (assignment.js)
-    fn const_should_break_after_op(view: AstView<'_>, expr: &Expression) -> bool {
-        match &expr.kind {
-            // Binary expressions break after `=`, UNLESS it's a logical expression
-            // with an inlinable RHS (non-empty object/array). In that case, the
-            // RHS handles its own expansion: `= item || { ... }` not `=\n  item || {}`
-            // Prettier ref: `shouldBreakAfterOperator`'s
-            // `isBinaryish && !shouldInlineLogicalExpression`
-            ExpressionKind::BinaryExpression(bin) => {
-                !tsv_ts::__private::should_inline_logical_expression(view, bin)
-            }
-            ExpressionKind::SequenceExpression(_) => true,
-            // Conditionals break only when the test is binary (and not inline
-            // logical); simple identifier tests (e.g., `cond ? a : b`) use fluid
-            // layout. False for every other expression type.
-            // Prettier ref: `shouldBreakAfterOperator`'s conditional arm (assignment.js)
-            _ => tsv_ts::__private::conditional_should_break_after_op(view, expr),
-        }
     }
 
     /// Build init expression doc for @const with assignment-appropriate config.

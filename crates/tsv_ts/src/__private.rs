@@ -1449,6 +1449,12 @@ pub fn expression_printed_start(
 /// VariableDeclarator — while `{const}`/`{let}` get the mark for free through
 /// [`build_variable_declaration_doc`]. Without it the two sibling tags disagree on one shape.
 ///
+/// The value is also marked as the operand of prettier's member call-object clause
+/// (`Printer::mark_member_call_tail_operand`), the position an assignment's value holds: a
+/// member read off a call with arguments (`a.b(c).d`) prints that last lookup unbroken, so
+/// the value breaks after the host's operator and inside the call's arguments rather than
+/// before the `.d`.
+///
 /// Three obligations on the caller, none of which the type system states:
 ///
 /// - `expression` must be the value of a real assignment position in the host's syntax, not
@@ -1708,10 +1714,25 @@ pub fn build_program_body_doc(
     has_output.then_some(body)
 }
 
-// Assignment-layout predicates for embedders: tsv_svelte's {@const} tag
-// mirrors Prettier's assignment layout selection and must apply the same
-// break-after-operator rules as our own assignment printer.
-pub use crate::printer::{conditional_should_break_after_op, should_inline_logical_expression};
+pub use crate::printer::AssignmentLayout;
+
+/// How an embedding host lays out its own `target = value` seam: the assignment printer's
+/// layout choice (prettier's `chooseLayout`), asked of the host's target and value so the
+/// host cannot drift from it — tsv_svelte's `{@const}` tag, which prettier-plugin-svelte
+/// formats as an `AssignmentExpression`. `left_doc` is the host's printed target, built in
+/// `arena`.
+pub fn host_assignment_layout(
+    arena: &DocArena,
+    target: &Expression,
+    value: &Expression,
+    left_doc: DocId,
+    inputs: &PrinterInputs<'_>,
+    embed: EmbedContext,
+) -> AssignmentLayout {
+    with_doc_printer(arena, inputs, embed, |printer| {
+        printer.host_assignment_layout(target, value, left_doc)
+    })
+}
 
 /// Whether `expression`, printed at a position that adds no pair of its own, ENDS on the
 /// closing `>` of an instantiation expression's type argument list — `f<T>`, or a node

@@ -261,7 +261,7 @@ pub(crate) fn is_string_literal(expr: &ast::Expression) -> bool {
 /// ```
 ///
 /// Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`)
-pub fn conditional_should_break_after_op(view: AstView<'_>, expr: &ast::Expression) -> bool {
+pub(crate) fn conditional_should_break_after_op(view: AstView<'_>, expr: &ast::Expression) -> bool {
     if let ast::ExpressionKind::ConditionalExpression(cond) = &expr.kind {
         // Check if test is binaryish (BinaryExpression includes logical operators like &&, ||),
         // but exclude logical expressions with inline-able RHS (non-empty object/array).

@@ -49,7 +49,7 @@ pub(crate) const MIN_OVERLAP_FOR_BREAK: usize = 3;
 /// via context passing, not through this unified layout system. Chain formatting requires
 /// parent context tracking which doesn't fit the "key: value" model used here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AssignmentLayout {
+pub enum AssignmentLayout {
     /// Break after operator, then RHS is indented
     /// Structure: group([left, op, indent([line, right])])
     BreakAfterOperator,
@@ -277,7 +277,10 @@ pub(crate) fn choose_layout(
 /// its own output on a second pass (`logical/inline_chain_paren_nested_long`).
 ///
 /// Prettier ref: `shouldInlineLogicalExpression` (`print/binaryish.js`)
-pub fn should_inline_logical_expression(view: AstView<'_>, binary: &ast::BinaryExpression) -> bool {
+pub(crate) fn should_inline_logical_expression(
+    view: AstView<'_>,
+    binary: &ast::BinaryExpression,
+) -> bool {
     if !binary.operator.is_logical() {
         return false;
     }
@@ -1863,6 +1866,27 @@ impl AssignmentOperator {
             AssignmentOperator::LogicalAndAssign => d.text(" &&="),
             AssignmentOperator::NullishAssign => d.text(" ??="),
         }
+    }
+}
+
+impl Printer<'_> {
+    /// [`choose_layout`] for an embedding host's own `target = value` seam — prettier's
+    /// `chooseLayout` for an `AssignmentExpression`, the node prettier-plugin-svelte parses a
+    /// `{@const}` declarator as. `left_doc` is the host's printed target, asked whether it can
+    /// break only where an arm reads the answer, as [`Printer::build_assignment_layout`] asks.
+    pub(crate) fn host_assignment_layout(
+        &self,
+        target: &Expression,
+        value: &Expression,
+        left_doc: DocId,
+    ) -> AssignmentLayout {
+        let left = if self.is_complex_destructuring_target(target) {
+            AssignmentLeft::ComplexPattern
+        } else {
+            AssignmentLeft::Plain
+        };
+        let can_break_left = is_simple_value(self.view, value) && self.d().can_break(left_doc);
+        choose_layout(value, left, can_break_left, self)
     }
 }
 

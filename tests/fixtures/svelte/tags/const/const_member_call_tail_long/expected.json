@@ -1,0 +1,450 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 688,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 0,
+				"end": 687,
+				"test": {
+					"type": "Identifier",
+					"start": 5,
+					"end": 9,
+					"name": "cond"
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 10,
+							"end": 12,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 12,
+							"end": 84,
+							"data": " A member read off a call with arguments: 100 chars stays inline "
+						},
+						{
+							"type": "Text",
+							"start": 84,
+							"end": 86,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 86,
+							"end": 184,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a1",
+											"start": 94,
+											"end": 96
+										},
+										"init": {
+											"type": "MemberExpression",
+											"start": 99,
+											"end": 183,
+											"object": {
+												"type": "CallExpression",
+												"start": 99,
+												"end": 117,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 99,
+													"end": 114,
+													"object": {
+														"type": "Identifier",
+														"start": 99,
+														"end": 106,
+														"name": "aaaaaaa"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 107,
+														"end": 114,
+														"name": "bbbbbbb"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 115,
+														"end": 116,
+														"name": "c"
+													}
+												],
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 118,
+												"end": 183,
+												"name": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"start": 94,
+										"end": 183
+									}
+								],
+								"start": 88,
+								"end": 183
+							}
+						},
+						{
+							"type": "Text",
+							"start": 184,
+							"end": 186,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 186,
+							"end": 227,
+							"data": " 101 chars - breaks after the `=` "
+						},
+						{
+							"type": "Text",
+							"start": 227,
+							"end": 229,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 229,
+							"end": 330,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a2",
+											"start": 237,
+											"end": 239
+										},
+										"init": {
+											"type": "MemberExpression",
+											"start": 244,
+											"end": 329,
+											"object": {
+												"type": "CallExpression",
+												"start": 244,
+												"end": 262,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 244,
+													"end": 259,
+													"object": {
+														"type": "Identifier",
+														"start": 244,
+														"end": 251,
+														"name": "aaaaaaa"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 252,
+														"end": 259,
+														"name": "bbbbbbb"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 260,
+														"end": 261,
+														"name": "c"
+													}
+												],
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 263,
+												"end": 329,
+												"name": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"start": 237,
+										"end": 329
+									}
+								],
+								"start": 231,
+								"end": 329
+							}
+						},
+						{
+							"type": "Text",
+							"start": 330,
+							"end": 332,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 332,
+							"end": 376,
+							"data": " the line after the `=` at 100 chars "
+						},
+						{
+							"type": "Text",
+							"start": 376,
+							"end": 378,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 378,
+							"end": 489,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a3",
+											"start": 386,
+											"end": 388
+										},
+										"init": {
+											"type": "MemberExpression",
+											"start": 393,
+											"end": 488,
+											"object": {
+												"type": "CallExpression",
+												"start": 393,
+												"end": 411,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 393,
+													"end": 408,
+													"object": {
+														"type": "Identifier",
+														"start": 393,
+														"end": 400,
+														"name": "aaaaaaa"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 401,
+														"end": 408,
+														"name": "bbbbbbb"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 409,
+														"end": 410,
+														"name": "c"
+													}
+												],
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 412,
+												"end": 488,
+												"name": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"start": 386,
+										"end": 488
+									}
+								],
+								"start": 380,
+								"end": 488
+							}
+						},
+						{
+							"type": "Text",
+							"start": 489,
+							"end": 491,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 491,
+							"end": 542,
+							"data": " 101 chars - the call's arguments break too "
+						},
+						{
+							"type": "Text",
+							"start": 542,
+							"end": 544,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 544,
+							"end": 663,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a4",
+											"start": 552,
+											"end": 554
+										},
+										"init": {
+											"type": "MemberExpression",
+											"start": 559,
+											"end": 662,
+											"object": {
+												"type": "CallExpression",
+												"start": 559,
+												"end": 584,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 559,
+													"end": 574,
+													"object": {
+														"type": "Identifier",
+														"start": 559,
+														"end": 566,
+														"name": "aaaaaaa"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 567,
+														"end": 574,
+														"name": "bbbbbbb"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 579,
+														"end": 580,
+														"name": "c"
+													}
+												],
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 585,
+												"end": 662,
+												"name": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"start": 552,
+										"end": 662
+									}
+								],
+								"start": 546,
+								"end": 662
+							}
+						},
+						{
+							"type": "Text",
+							"start": 663,
+							"end": 665,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 665,
+							"end": 669,
+							"expression": {
+								"type": "Identifier",
+								"start": 666,
+								"end": 668,
+								"name": "a1"
+							}
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 669,
+							"end": 673,
+							"expression": {
+								"type": "Identifier",
+								"start": 670,
+								"end": 672,
+								"name": "a2"
+							}
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 673,
+							"end": 677,
+							"expression": {
+								"type": "Identifier",
+								"start": 674,
+								"end": 676,
+								"name": "a3"
+							}
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 677,
+							"end": 681,
+							"expression": {
+								"type": "Identifier",
+								"start": 678,
+								"end": 680,
+								"name": "a4"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 681,
+							"end": 682,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

@@ -61,7 +61,7 @@ mod types;
 
 // Layout predicates re-exported from the crate root for embedders (tsv_svelte's
 // {@const} assignment layout reuses Prettier's break-after-operator rules).
-pub use analysis::conditional_should_break_after_op;
+pub(crate) use analysis::conditional_should_break_after_op;
 use analysis::{
     PatternContext, StatementGap, build_entity_name_doc, is_brace_block_multiline,
     is_effectively_empty_body, is_module_path_fluid_call, is_multiline_string_literal,
@@ -78,7 +78,8 @@ use comments::{
 pub(crate) use comments::{leading_regex_start, left_spine_has_no_shell};
 use decorators::class_expr_has_decorators;
 pub(crate) use decorators::decorator_takes_pair;
-pub use expressions::assignment::should_inline_logical_expression;
+pub use expressions::assignment::AssignmentLayout;
+pub(crate) use expressions::assignment::should_inline_logical_expression;
 use expressions::assignment::{
     arrow_chain_should_break, is_simple_value, is_type_assertion_call, should_break_after_operator,
 };

@@ -170,7 +170,7 @@ impl<'a> Printer<'a> {
 
     /// The root doc of an EMBEDDER's assignment value
     /// (`crate::__private::build_assignment_value_expression_doc`, which states the contract): the
-    /// assignment-value mark, then — where the host leaves the break after its operator to
+    /// assignment-value and call-tail marks, then — where the host leaves the break after its operator to
     /// the value, handing it the operator→value gap that opens at `value_gap_start` — a
     /// curried chain's assignment-RHS shape, printing the gap's run itself.
     ///
@@ -185,6 +185,7 @@ impl<'a> Printer<'a> {
         value_gap_start: Option<u32>,
     ) -> DocId {
         self.mark_assignment_value(expression);
+        self.mark_member_call_tail_operand(expression);
         let build = || self.build_root_expression_doc(expression);
         let Some(gap_start) =
             value_gap_start.filter(|_| is_curried_arrow_chain(self.view, expression))

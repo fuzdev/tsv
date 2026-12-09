@@ -39,7 +39,7 @@
 # FAILS (a fix landed, or the fixture that carried it moved — re-pin).
 #
 # Regenerate with `npm run width:audit:update`.
-# shapes: 47
+# shapes: 48
 svelte	'	-	'
 svelte	'	-	*/
 svelte	)	-	;
@@ -83,6 +83,7 @@ svelte	let	-	WORD
 svelte	let	-	{
 svelte	type	-	WORD
 svelte	{	-	WORD
+svelte	{@const	-	}
 svelte	{@debug	-	}
 svelte	|	-	WORD
 svelte	}	-	;
