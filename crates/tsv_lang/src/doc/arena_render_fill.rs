@@ -10,6 +10,7 @@ use super::arena_fits::{arena_fits_multi, arena_fits_with_lookahead};
 use super::arena_render::{
     RenderCtx, line_start_column, render_single_doc, trim_line_end, write_indentation,
 };
+use super::render_config::RenderConfig;
 use super::types::{DocContext, Mode};
 
 /// Render a fill doc using greedy line packing (iterative version).
@@ -232,7 +233,7 @@ pub(super) fn render_fill_iterative(
                 if !is_glued_head(context, offset) {
                     let line_start_pos = line_start_column(indent, render);
                     if *pos != line_start_pos
-                        && !on_shallower_indentation(output, *pos, line_start_pos)
+                        && !on_shallower_indentation(output, *pos, line_start_pos, render)
                     {
                         trim_line_end(output, render);
                         output.push('\n');
@@ -463,7 +464,7 @@ pub(super) fn render_fill_iterative(
                     continue;
                 }
 
-                if !on_shallower_indentation(output, *pos, line_start_pos) {
+                if !on_shallower_indentation(output, *pos, line_start_pos, render) {
                     trim_line_end(output, render);
                     output.push('\n');
                     write_indentation(output, indent, render);
@@ -738,27 +739,38 @@ fn boundary_lookahead(
 /// continuation lines. A drop to a fresh line has nothing to gain there: it trims that
 /// indentation and leaves the line blank, for a line with less room than the one given up.
 ///
-/// The line's start has to be in `output` — a render appending to a buffer that opens
-/// mid-line cannot see what is ahead of it, and answers `false`.
+/// The line's start is in `output`, or — for a render appending to a host buffer whose line
+/// it cannot see — the host's answer for it ([`RenderConfig::opens_on_indentation`]): a CSS
+/// comma-list element the printer opens with its own indentation write is that line.
 ///
 /// It gates the two fresh-line drops (Case 1's and Case 3's) and nothing else: which arm an
 /// unfit item takes is still decided by the column alone, so every in-place arm ahead of
 /// Case 3's drop is reached exactly as it is from any other mid-line column.
 #[inline]
-fn on_shallower_indentation(output: &str, pos: usize, line_start_pos: usize) -> bool {
-    pos < line_start_pos && line_is_indentation(output)
+fn on_shallower_indentation(
+    output: &str,
+    pos: usize,
+    line_start_pos: usize,
+    render: &RenderConfig,
+) -> bool {
+    pos < line_start_pos && line_is_indentation(output, render.opens_on_indentation)
 }
 
-/// Whether `output`'s last line, begun in `output`, holds nothing but indentation.
+/// Whether `output`'s last line holds nothing but indentation. A line begun in `output`
+/// answers for itself; one `output` holds no line break of, begun in the host's buffer,
+/// takes the host's answer, `opens_on_indentation`.
 #[cold]
 #[inline(never)]
-fn line_is_indentation(output: &str) -> bool {
+fn line_is_indentation(output: &str, opens_on_indentation: bool) -> bool {
     let bytes = output.as_bytes();
     let mut end = bytes.len();
     while end > 0 && matches!(bytes[end - 1], b' ' | b'\t') {
         end -= 1;
     }
-    end > 0 && bytes[end - 1] == b'\n'
+    if end == 0 {
+        return opens_on_indentation;
+    }
+    bytes[end - 1] == b'\n'
 }
 
 /// Whether `offset` is the fill's **glued head** — the item whose leading boundary carries no

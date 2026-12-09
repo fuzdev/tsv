@@ -39,7 +39,7 @@
 # FAILS (a fix landed, or the fixture that carried it moved — re-pin).
 #
 # Regenerate with `npm run width:audit:update`.
-# shapes: 45
+# shapes: 46
 svelte	'	-	'
 svelte	'	-	*/
 svelte	)	-	;
@@ -61,6 +61,7 @@ svelte	IDENT	*/	{
 svelte	IDENT	-	"
 svelte	IDENT	-	'
 svelte	IDENT	-	(
+svelte	IDENT	-	)
 svelte	IDENT	-	,
 svelte	IDENT	-	;
 svelte	IDENT	-	=

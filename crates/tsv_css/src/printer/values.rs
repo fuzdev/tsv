@@ -718,6 +718,7 @@ impl<'a> Printer<'a> {
                     self.indent_level,
                     source,
                     &mut rendered,
+                    false,
                 );
                 assert_eq!(
                     rendered,

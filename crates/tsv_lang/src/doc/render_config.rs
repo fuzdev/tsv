@@ -62,6 +62,14 @@ pub(crate) struct RenderConfig {
     /// CSS printer's entry point ([`super::arena_render::arena_print_css_doc_into`])
     /// sets it; every other language's breaks trim as prettier's `trim()` does.
     pub keeps_escaped_whitespace: bool,
+    /// Whether the host's line, ahead of where this render opens, holds nothing but
+    /// indentation — the render appends to a buffer whose line start it cannot see, so the
+    /// host answers for it. Read only by the fill's fresh-line drop
+    /// (`on_shallower_indentation`): a fill whose first item sits on such a line, shallower
+    /// than the fill's own continuation lines, gains nothing by dropping it to a fresh line.
+    /// Only the CSS printer's entry point
+    /// ([`super::arena_render::arena_print_css_doc_into`]) sets it.
+    pub opens_on_indentation: bool,
     /// Read only by the `_internal_comment_check` ledger — see [`RenderPurpose`]. Absent without
     /// the feature, so production builds carry no diagnostic state.
     #[cfg(feature = "_internal_comment_check")]
@@ -74,6 +82,7 @@ impl Default for RenderConfig {
             print_width: PRINT_WIDTH,
             indent: INDENT,
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         }

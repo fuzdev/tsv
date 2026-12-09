@@ -173,6 +173,7 @@ mod arena_tests {
             print_width,
             indent: "  ",
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         };
@@ -185,6 +186,7 @@ mod arena_tests {
             print_width,
             indent: "\t",
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         };
@@ -784,6 +786,7 @@ mod arena_tests {
             print_width: 12,
             indent: "\t",
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         };
@@ -886,6 +889,7 @@ mod arena_tests {
             print_width: 100,
             indent: "\t",
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         };

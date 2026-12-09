@@ -599,6 +599,17 @@ impl<'a> Printer<'a> {
         // Render into the arena-parked scratch: one warm buffer across the
         // file's rules instead of an alloc/free per rule.
         let mut output = self.arena.take_render_scratch();
+        // The render cannot see the buffer's line it opens on, so its fresh-line drop asks us
+        // whether that line holds only indentation — a comma-list element, opened by its own
+        // `write_indent`, gains nothing by dropping an over-wide first member below it.
+        let opens_on_indentation = self
+            .buffer
+            .as_append_target()
+            .as_bytes()
+            .iter()
+            .rev()
+            .take_while(|&&b| b != b'\n')
+            .all(|&b| b == b' ' || b == b'\t');
         doc::arena_print_css_doc_into(
             self.arena,
             d,
@@ -606,6 +617,7 @@ impl<'a> Printer<'a> {
             self.indent_level,
             self.source,
             &mut output,
+            opens_on_indentation,
         );
         self.write(&output);
         self.arena.park_render_scratch(output);

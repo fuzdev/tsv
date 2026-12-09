@@ -715,6 +715,9 @@ pub fn arena_print_doc_with_indent_resolved_preserve_whitespace_into(
 /// leaves `\` before the newline, which is not a valid escape, and the output no
 /// longer parses. The final-line trim is skipped for the same reason (the caller
 /// appends the `;`, `,` or ` {` after the piece).
+///
+/// `opens_on_indentation` is the host's answer to whether its current line, ahead of
+/// `start_column`, holds only indentation ([`RenderConfig::opens_on_indentation`]).
 pub fn arena_print_css_doc_into(
     arena: &DocArena,
     doc: DocId,
@@ -722,12 +725,14 @@ pub fn arena_print_css_doc_into(
     start_indent_level: usize,
     source: &str,
     output: &mut String,
+    opens_on_indentation: bool,
 ) {
     #[cfg(feature = "_internal_phase_timing")]
     let _span = crate::phase_timing::render_span();
     render_untrimmed_into(
         &RenderConfig {
             keeps_escaped_whitespace: true,
+            opens_on_indentation,
             ..RenderConfig::default()
         },
         arena,
@@ -1968,6 +1973,7 @@ mod column_arithmetic_tests {
             print_width: 100,
             indent,
             keeps_escaped_whitespace: false,
+            opens_on_indentation: false,
             #[cfg(feature = "_internal_comment_check")]
             purpose: RenderPurpose::Output,
         }

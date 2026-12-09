@@ -1,0 +1,134 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1115,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 1106,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 102,
+							"end": 233,
+							"property": "transition",
+							"value": "opacity 1s,\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t\t\t\t2s"
+						},
+						{
+							"type": "Declaration",
+							"start": 331,
+							"end": 463,
+							"property": "transition",
+							"value": "opacity 1s,\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t\t\t\t2s"
+						},
+						{
+							"type": "Declaration",
+							"start": 511,
+							"end": 643,
+							"property": "transition",
+							"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t2s,\n\t\t\topacity 1s"
+						},
+						{
+							"type": "Declaration",
+							"start": 647,
+							"end": 792,
+							"property": "transition",
+							"value": "opacity 1s,\n\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t\t2s,\n\t\t\tcolor 1s"
+						},
+						{
+							"type": "Declaration",
+							"start": 845,
+							"end": 971,
+							"property": "mask",
+							"value": "none,\n\t\t\turl(data:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd)\n\t\t\t\tno-repeat"
+						},
+						{
+							"type": "Declaration",
+							"start": 975,
+							"end": 1102,
+							"property": "mask",
+							"value": "none,\n\t\t\turl(data:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)\n\t\t\t\tno-repeat"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1106
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " an element's first member at exactly 100 columns stays on the element's line ",
+				"start": 17,
+				"end": 99
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the member overruns on the element's own line, the rest wraps beneath it ",
+				"start": 237,
+				"end": 328
+			},
+			{
+				"type": "CSSComment",
+				"value": " the first element, and a middle one ",
+				"start": 467,
+				"end": 508
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function member at 100 and 101 columns ",
+				"start": 796,
+				"end": 842
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1107,
+			"styles": "\n\tdiv {\n\t\t/* an element's first member at exactly 100 columns stays on the element's line */\n\t\ttransition:\n\t\t\topacity 1s,\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t\t\t\t2s;\n\t\t/* 101 columns: the member overruns on the element's own line, the rest wraps beneath it */\n\t\ttransition:\n\t\t\topacity 1s,\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t\t\t\t2s;\n\t\t/* the first element, and a middle one */\n\t\ttransition:\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t2s,\n\t\t\topacity 1s;\n\t\ttransition:\n\t\t\topacity 1s,\n\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t\t2s,\n\t\t\tcolor 1s;\n\t\t/* a function member at 100 and 101 columns */\n\t\tmask:\n\t\t\tnone,\n\t\t\turl(data:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd)\n\t\t\t\tno-repeat;\n\t\tmask:\n\t\t\tnone,\n\t\t\turl(data:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)\n\t\t\t\tno-repeat;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1116,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
