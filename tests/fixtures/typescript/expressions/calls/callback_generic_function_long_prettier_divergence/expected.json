@@ -1,0 +1,1628 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2328,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " At 100 the signature fits flat on the call's line, so the callback hugs flat",
+			"start": 20,
+			"end": 99
+		},
+		{
+			"type": "Line",
+			"value": " At 101 it does not: the arguments break out, the signature flat on the broken-out line",
+			"start": 215,
+			"end": 304
+		},
+		{
+			"type": "Line",
+			"value": " two parameters",
+			"start": 430,
+			"end": 447
+		},
+		{
+			"type": "Line",
+			"value": " a return type",
+			"start": 609,
+			"end": 625
+		},
+		{
+			"type": "Line",
+			"value": " async",
+			"start": 753,
+			"end": 761
+		},
+		{
+			"type": "Line",
+			"value": " two type parameters",
+			"start": 898,
+			"end": 920
+		},
+		{
+			"type": "Line",
+			"value": " a signature too wide for the broken-out line breaks its parameters there",
+			"start": 1050,
+			"end": 1125
+		},
+		{
+			"type": "Line",
+			"value": " in a member chain",
+			"start": 1295,
+			"end": 1315
+		},
+		{
+			"type": "Line",
+			"value": " A sole parameter's object type: at 100 the broken-out line holds it flat, so the arguments",
+			"start": 1457,
+			"end": 1550
+		},
+		{
+			"type": "Line",
+			"value": " break out",
+			"start": 1552,
+			"end": 1564
+		},
+		{
+			"type": "Line",
+			"value": " At 101 it does not, so the callback keeps the hug with the object type broken",
+			"start": 1696,
+			"end": 1776
+		},
+		{
+			"type": "Line",
+			"value": " control: without type parameters, both formatters break the arguments out",
+			"start": 1906,
+			"end": 1982
+		},
+		{
+			"type": "Line",
+			"value": " control: as the first argument, both formatters hug and break the parameters",
+			"start": 2108,
+			"end": 2187
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2327,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2318,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 101,
+					"end": 212,
+					"expression": {
+						"type": "CallExpression",
+						"start": 101,
+						"end": 211,
+						"callee": {
+							"type": "Identifier",
+							"start": 101,
+							"end": 103,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 104,
+								"end": 108,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 110,
+								"end": 210,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 119,
+									"end": 122,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 120,
+											"end": 121,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 123,
+										"end": 196,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 153,
+											"end": 196,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 155,
+												"end": 196,
+												"typeName": {
+													"type": "Identifier",
+													"start": 155,
+													"end": 196,
+													"name": "Ttttttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 198,
+									"end": 210,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 202,
+											"end": 207,
+											"expression": {
+												"type": "CallExpression",
+												"start": 202,
+												"end": 206,
+												"callee": {
+													"type": "Identifier",
+													"start": 202,
+													"end": 203,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 204,
+														"end": 205,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 100 the signature fits flat on the call's line, so the callback hugs flat",
+							"start": 20,
+							"end": 99
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 306,
+					"end": 427,
+					"expression": {
+						"type": "CallExpression",
+						"start": 306,
+						"end": 426,
+						"callee": {
+							"type": "Identifier",
+							"start": 306,
+							"end": 308,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 312,
+								"end": 316,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 320,
+								"end": 423,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 329,
+									"end": 332,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 330,
+											"end": 331,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 333,
+										"end": 407,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 363,
+											"end": 407,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 365,
+												"end": 407,
+												"typeName": {
+													"type": "Identifier",
+													"start": 365,
+													"end": 407,
+													"name": "Tttttttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 409,
+									"end": 423,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 414,
+											"end": 419,
+											"expression": {
+												"type": "CallExpression",
+												"start": 414,
+												"end": 418,
+												"callee": {
+													"type": "Identifier",
+													"start": 414,
+													"end": 415,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 416,
+														"end": 417,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101 it does not: the arguments break out, the signature flat on the broken-out line",
+							"start": 215,
+							"end": 304
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 449,
+					"end": 606,
+					"expression": {
+						"type": "CallExpression",
+						"start": 449,
+						"end": 605,
+						"callee": {
+							"type": "Identifier",
+							"start": 449,
+							"end": 451,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 455,
+								"end": 459,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 463,
+								"end": 602,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 472,
+									"end": 475,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 473,
+											"end": 474,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 480,
+										"end": 531,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 507,
+											"end": 531,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 509,
+												"end": 531,
+												"typeName": {
+													"type": "Identifier",
+													"start": 509,
+													"end": 531,
+													"name": "Tttttttttttttttttttttt"
+												}
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 536,
+										"end": 583,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbb",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 560,
+											"end": 583,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 562,
+												"end": 583,
+												"typeName": {
+													"type": "Identifier",
+													"start": 562,
+													"end": 583,
+													"name": "Bbbbbbbbbbbbbbbbbbbbb"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 588,
+									"end": 602,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 593,
+											"end": 598,
+											"expression": {
+												"type": "CallExpression",
+												"start": 593,
+												"end": 597,
+												"callee": {
+													"type": "Identifier",
+													"start": 593,
+													"end": 594,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 595,
+														"end": 596,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " two parameters",
+							"start": 430,
+							"end": 447
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 627,
+					"end": 750,
+					"expression": {
+						"type": "CallExpression",
+						"start": 627,
+						"end": 749,
+						"callee": {
+							"type": "Identifier",
+							"start": 627,
+							"end": 629,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 633,
+								"end": 637,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 641,
+								"end": 746,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 650,
+									"end": 653,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 651,
+											"end": 652,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 654,
+										"end": 724,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 684,
+											"end": 724,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 686,
+												"end": 724,
+												"typeName": {
+													"type": "Identifier",
+													"start": 686,
+													"end": 724,
+													"name": "Tttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"returnType": {
+									"type": "TSTypeAnnotation",
+									"start": 725,
+									"end": 731,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 727,
+										"end": 731
+									}
+								},
+								"body": {
+									"type": "BlockStatement",
+									"start": 732,
+									"end": 746,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 737,
+											"end": 742,
+											"expression": {
+												"type": "CallExpression",
+												"start": 737,
+												"end": 741,
+												"callee": {
+													"type": "Identifier",
+													"start": 737,
+													"end": 738,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 739,
+														"end": 740,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a return type",
+							"start": 609,
+							"end": 625
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 763,
+					"end": 895,
+					"expression": {
+						"type": "CallExpression",
+						"start": 763,
+						"end": 894,
+						"callee": {
+							"type": "Identifier",
+							"start": 763,
+							"end": 765,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 769,
+								"end": 773,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 777,
+								"end": 891,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": true,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 792,
+									"end": 795,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 793,
+											"end": 794,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 796,
+										"end": 869,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 829,
+											"end": 869,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 831,
+												"end": 869,
+												"typeName": {
+													"type": "Identifier",
+													"start": 831,
+													"end": 869,
+													"name": "Tttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 871,
+									"end": 891,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 876,
+											"end": 887,
+											"expression": {
+												"type": "AwaitExpression",
+												"start": 876,
+												"end": 886,
+												"argument": {
+													"type": "CallExpression",
+													"start": 882,
+													"end": 886,
+													"callee": {
+														"type": "Identifier",
+														"start": 882,
+														"end": 883,
+														"name": "g"
+													},
+													"arguments": [
+														{
+															"type": "Identifier",
+															"start": 884,
+															"end": 885,
+															"name": "a"
+														}
+													],
+													"optional": false
+												}
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " async",
+							"start": 753,
+							"end": 761
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 922,
+					"end": 1047,
+					"expression": {
+						"type": "CallExpression",
+						"start": 922,
+						"end": 1046,
+						"callee": {
+							"type": "Identifier",
+							"start": 922,
+							"end": 924,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 928,
+								"end": 932,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 936,
+								"end": 1043,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 945,
+									"end": 951,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 946,
+											"end": 947,
+											"name": "T"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 949,
+											"end": 950,
+											"name": "U"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 952,
+										"end": 1027,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 995,
+											"end": 1027,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 997,
+												"end": 1027,
+												"typeName": {
+													"type": "Identifier",
+													"start": 997,
+													"end": 1027,
+													"name": "Tttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1029,
+									"end": 1043,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1034,
+											"end": 1039,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1034,
+												"end": 1038,
+												"callee": {
+													"type": "Identifier",
+													"start": 1034,
+													"end": 1035,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1036,
+														"end": 1037,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " two type parameters",
+							"start": 898,
+							"end": 920
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1127,
+					"end": 1292,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1127,
+						"end": 1291,
+						"callee": {
+							"type": "Identifier",
+							"start": 1127,
+							"end": 1129,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1133,
+								"end": 1137,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1141,
+								"end": 1288,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1150,
+									"end": 1153,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1151,
+											"end": 1152,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1158,
+										"end": 1269,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1226,
+											"end": 1269,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 1228,
+												"end": 1269,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1228,
+													"end": 1269,
+													"name": "Ttttttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1274,
+									"end": 1288,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1279,
+											"end": 1284,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1279,
+												"end": 1283,
+												"callee": {
+													"type": "Identifier",
+													"start": 1279,
+													"end": 1280,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1281,
+														"end": 1282,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a signature too wide for the broken-out line breaks its parameters there",
+							"start": 1050,
+							"end": 1125
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1317,
+					"end": 1454,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1317,
+						"end": 1453,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1317,
+							"end": 1333,
+							"object": {
+								"type": "CallExpression",
+								"start": 1317,
+								"end": 1327,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1317,
+									"end": 1325,
+									"object": {
+										"type": "Identifier",
+										"start": 1317,
+										"end": 1320,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1324,
+										"end": 1325,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1331,
+								"end": 1333,
+								"name": "fn"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1338,
+								"end": 1342,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1347,
+								"end": 1449,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1356,
+									"end": 1359,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1357,
+											"end": 1358,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1360,
+										"end": 1431,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1396,
+											"end": 1431,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 1398,
+												"end": 1431,
+												"typeName": {
+													"type": "Identifier",
+													"start": 1398,
+													"end": 1431,
+													"name": "Ttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1433,
+									"end": 1449,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1439,
+											"end": 1444,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1439,
+												"end": 1443,
+												"callee": {
+													"type": "Identifier",
+													"start": 1439,
+													"end": 1440,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1441,
+														"end": 1442,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " in a member chain",
+							"start": 1295,
+							"end": 1315
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1566,
+					"end": 1693,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1566,
+						"end": 1692,
+						"callee": {
+							"type": "Identifier",
+							"start": 1566,
+							"end": 1568,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1572,
+								"end": 1576,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1580,
+								"end": 1689,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1589,
+									"end": 1592,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1590,
+											"end": 1591,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1593,
+										"end": 1673,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1594,
+											"end": 1673,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1596,
+												"end": 1673,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1598,
+														"end": 1603,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1598,
+															"end": 1599,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1599,
+															"end": 1602,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1601,
+																"end": 1602,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1601,
+																	"end": 1602,
+																	"name": "C"
+																}
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1604,
+														"end": 1671,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1604,
+															"end": 1605,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1605,
+															"end": 1671,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1607,
+																"end": 1671,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1607,
+																	"end": 1671,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1675,
+									"end": 1689,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1680,
+											"end": 1685,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1680,
+												"end": 1684,
+												"callee": {
+													"type": "Identifier",
+													"start": 1680,
+													"end": 1681,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1682,
+														"end": 1683,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A sole parameter's object type: at 100 the broken-out line holds it flat, so the arguments",
+							"start": 1457,
+							"end": 1550
+						},
+						{
+							"type": "Line",
+							"value": " break out",
+							"start": 1552,
+							"end": 1564
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1778,
+					"end": 1903,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1778,
+						"end": 1902,
+						"callee": {
+							"type": "Identifier",
+							"start": 1778,
+							"end": 1780,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1781,
+								"end": 1785,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1787,
+								"end": 1901,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1796,
+									"end": 1799,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1797,
+											"end": 1798,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1800,
+										"end": 1887,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1801,
+											"end": 1887,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1803,
+												"end": 1887,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1807,
+														"end": 1812,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1807,
+															"end": 1808,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1808,
+															"end": 1811,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1810,
+																"end": 1811,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1810,
+																	"end": 1811,
+																	"name": "C"
+																}
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1815,
+														"end": 1884,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1815,
+															"end": 1816,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1816,
+															"end": 1883,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1818,
+																"end": 1883,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1818,
+																	"end": 1883,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1889,
+									"end": 1901,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1893,
+											"end": 1898,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1893,
+												"end": 1897,
+												"callee": {
+													"type": "Identifier",
+													"start": 1893,
+													"end": 1894,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1895,
+														"end": 1896,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101 it does not, so the callback keeps the hug with the object type broken",
+							"start": 1696,
+							"end": 1776
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1984,
+					"end": 2105,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1984,
+						"end": 2104,
+						"callee": {
+							"type": "Identifier",
+							"start": 1984,
+							"end": 1986,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1990,
+								"end": 1994,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1998,
+								"end": 2101,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 2008,
+										"end": 2085,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2041,
+											"end": 2085,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 2043,
+												"end": 2085,
+												"typeName": {
+													"type": "Identifier",
+													"start": 2043,
+													"end": 2085,
+													"name": "Tttttttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2087,
+									"end": 2101,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2092,
+											"end": 2097,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2092,
+												"end": 2096,
+												"callee": {
+													"type": "Identifier",
+													"start": 2092,
+													"end": 2093,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 2094,
+														"end": 2095,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: without type parameters, both formatters break the arguments out",
+							"start": 1906,
+							"end": 1982
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2189,
+					"end": 2317,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2189,
+						"end": 2316,
+						"callee": {
+							"type": "Identifier",
+							"start": 2189,
+							"end": 2191,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "FunctionExpression",
+								"start": 2192,
+								"end": 2309,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 2201,
+									"end": 2204,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 2202,
+											"end": 2203,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 2208,
+										"end": 2293,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2251,
+											"end": 2293,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 2253,
+												"end": 2293,
+												"typeName": {
+													"type": "Identifier",
+													"start": 2253,
+													"end": 2293,
+													"name": "Tttttttttttttttttttttttttttttttttttttttt"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2297,
+									"end": 2309,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2301,
+											"end": 2306,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2301,
+												"end": 2305,
+												"callee": {
+													"type": "Identifier",
+													"start": 2301,
+													"end": 2302,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 2303,
+														"end": 2304,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 2311,
+								"end": 2315,
+								"name": "lead"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: as the first argument, both formatters hug and break the parameters",
+							"start": 2108,
+							"end": 2187
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

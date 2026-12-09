@@ -194,7 +194,8 @@ the directive from `has_format_ignore` and from the trailing run. Prettier, whic
 text to its own splice, agrees in both places. So the merge changes what tsv freezes only behind a
 statement or a `case`, and there it matches prettier. Pinned by
 `typescript/syntax/comments/prettier_ignore_nestled_block` (above a statement) and
-`typescript/syntax/comments/prettier_ignore_trailing_statement` (behind one); the rule itself by
+`typescript/syntax/comments/prettier_ignore_trailing_statement` (behind one, and behind an empty
+`case`); the rule itself by
 `typescript/syntax/comments/nestled_block_run` (the `<script>` island, with the adjacency and
 indentability controls) and `svelte/syntax/comments/expr_nestled_block_run` (the template
 islands, with the CSS control). The three format seams that build the view (`tsv_ts::format_document_in`,

@@ -24,6 +24,13 @@
 	 *//** c12
 	 */
 
+	// behind an empty case, the same
+	switch(a){
+		case 7: /* prettier-ignore
+		 *//** c13
+		 */
+		default:fn17(a);}
+
 	// two statements on one line - the directive follows the second
 	fn8(a,b);fn9( a,  b );// prettier-ignore
 
