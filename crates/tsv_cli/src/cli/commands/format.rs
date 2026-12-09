@@ -19,53 +19,40 @@ use std::thread;
 
 /// Format source code in place (near-Prettier output).
 ///
-/// Paths are formatted in place (written only when the output differs);
-/// `--content`/`--stdin` print to stdout. Exit codes: 0 clean, 1 would
-/// change (`--check`), 2 errors. Directory discovery is gitignore-aware:
-/// inside a git repo it honors `.gitignore` (hierarchically, like git) plus
-/// hierarchical `.formatignore` / `.prettierignore`; outside one, only
-/// `.formatignore`. A named file or directory is bounded by the ignore files
-/// alone: one they exclude is skipped (quietly for a file a `.formatignore` or
-/// `.prettierignore` excludes, with a warning otherwise), and a named file's
-/// extension must still be one tsv formats. `--list` prints the discovered
-/// in-scope files without formatting (path mode only).
+/// The help `tsv format --help` prints is `help/format.txt` (`cli::help_text`), not these
+/// doc comments: argh requires a description on every field, but never prints one here.
 #[derive(FromArgs, Debug)]
 #[argh(subcommand, name = "format")]
 pub struct FormatCommand {
-    /// content to format, printed to stdout (requires --parser)
+    /// content to format
     #[argh(option)]
     content: Option<String>,
 
-    /// read from stdin, print to stdout (requires --parser)
+    /// read from stdin
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css (--content/--stdin only; paths use the extension)
+    /// parser type
     #[argh(option)]
     parser: Option<ParserType>,
 
-    /// parse goal for TypeScript: script | module. Unset: parsed as a module, retried
-    /// as a script if that fails. `--content`/`--stdin` only; an error with svelte/css.
+    /// parse goal for TypeScript
     #[argh(option)]
     source_type: Option<String>,
 
-    /// check instead of writing/printing: exit 1 if any input would change
+    /// check instead of writing/printing
     #[argh(switch)]
     check: bool,
 
-    /// list the discovered in-scope files (one per line) without formatting; path mode only
+    /// list the discovered in-scope files
     #[argh(switch)]
     list: bool,
 
-    /// worker thread count (default: sized to this machine, at most 1.5x physical cores; explicit values capped at 4x logical)
+    /// worker thread count
     #[argh(option)]
     jobs: Option<usize>,
 
-    /// files and/or directories (directories recurse over .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css)
-    // TODO: the list above is a hand copy of `tsv_discover::FORMATTABLE_EXTENSIONS` — argh
-    // takes help text from the doc comment alone, so it cannot be rendered from the
-    // const the way `exit_if_nothing_in_scope`'s message is; a new formattable extension
-    // must update it by hand (as it must `cli.js`'s help)
+    /// files and/or directories
     #[argh(positional)]
     paths: Vec<String>,
 }

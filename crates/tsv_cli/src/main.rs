@@ -4,21 +4,23 @@
 use argh::FromArgs;
 use tsv_cli::{err_line, out_line};
 
-/// The command name argh prints in usage, help, and error text.
+/// The command name argh prints in its error text (the help printed is tsv's own,
+/// `cli::help_text`, which names `tsv` itself).
 ///
 /// Pinned rather than derived from `argv[0]` (what `argh::from_env` does): the
 /// binary is `tsv.exe` on Windows and is invoked through the npm loader's `tsv`
-/// bin everywhere, so a derived name would print `Usage: tsv.exe format` on one
-/// platform and disagree with the JS mirror's hand-written help, which spells
-/// the same contract as `tsv` on every platform. Running a renamed copy of the
+/// bin everywhere, so a derived name would print `tsv.exe` in an error on one
+/// platform and disagree with the JS mirror, which spells the same contract as
+/// `tsv` on every platform. Running a renamed copy of the
 /// binary is how `tests/cli_tests/` holds this — the property is otherwise
 /// only observable on Windows.
 const CMD_NAME: &str = "tsv";
 
 fn main() {
     // `argh::from_env` with the command name fixed — same early-exit contract:
-    // `--help` to stdout with exit 0, a parse error to stderr with exit 2 — a malformed
-    // command line is a usage error, the code every command gives its own.
+    // help to stdout with exit 0, a parse error to stderr with exit 2 — a malformed
+    // command line is a usage error, the code every command gives its own. argh decides
+    // that help was asked; the text printed is tsv's own (`cli::help_text`), not argh's.
     let args: Vec<String> = std::env::args_os()
         .skip(1)
         .map(std::ffi::OsString::into_string)
@@ -45,7 +47,7 @@ fn main() {
         tsv_cli::cli::TopLevel::from_args(&[CMD_NAME], &arg_strs).unwrap_or_else(|early_exit| {
             std::process::exit(match early_exit.status {
                 Ok(()) => {
-                    out_line!("{}", early_exit.output);
+                    tsv_cli::cli::out::write_stdout(tsv_cli::cli::help_text(&arg_strs).as_bytes());
                     0
                 }
                 Err(()) => {

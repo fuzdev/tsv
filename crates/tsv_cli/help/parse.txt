@@ -1,0 +1,30 @@
+Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--pretty]
+                 [--locations]
+       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                 [--pretty] [--locations]
+
+Parse source code into AST JSON, printed to stdout. One input: a file,
+--content, or --stdin. A file's parser is picked from its extension unless
+--parser names one.
+
+Arguments:
+  <file>            file path (parser auto-detected from the extension)
+
+Options:
+  --content <s>     content to parse (requires --parser)
+  --stdin           read from stdin (requires --parser)
+  --parser <p>      parser type: svelte | typescript (alias: ts) | css
+  --source-type <t> TypeScript parse goal: script | module (default: module).
+                    script parses a standalone script: await is an ordinary
+                    identifier, and import/export declarations, import.meta
+                    and a top-level for await are errors; the script is sloppy
+                    unless a "use strict" directive prologue says otherwise. An
+                    error with svelte/css
+  --pretty          pretty-print JSON output
+  --locations       emit per-node loc (line/column) beside the start/end
+                    offsets (svelte also name_loc). The default wire is
+                    span-only, as on every binding; loc is derivable from the
+                    offsets plus source
+  --help, help      display usage information
+
+Exit codes: 0 parsed, 1 the input does not parse, 2 a usage or read error.

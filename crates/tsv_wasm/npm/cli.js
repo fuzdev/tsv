@@ -276,81 +276,134 @@ function free_ignore_stack(stack) {
 	if (typeof stack.free === 'function') stack.free();
 }
 
+// BEGIN GENERATED HELP - `npm run help:update` writes this region from
+// crates/tsv_cli/help/*.txt, the one source of both tsv bins' help: edit those.
 const HELP = `Usage: tsv <command> [<args>]
+       tsv --version
 
-formatter and parser for Svelte, TypeScript, and CSS, and a TypeScript type stripper
-
-Options:
-  --version         print the tsv version
+tsv: formatter and parser for Svelte, TypeScript, and CSS, and a TypeScript
+type stripper.
 
 Commands:
   format            Format source code in place (near-Prettier output)
   parse             Parse source code into AST JSON
-  strip             Strip the types from TypeScript, keeping every character's line and column
-  help              Print help for a command
+  strip             Strip the types from TypeScript, keeping every character's
+                    line and column
+  help              Print help for a command: tsv help <command>, or
+                    tsv <command> --help
 
-Run \`tsv <command> --help\` for command flags.
+Options:
+  --version         print the tsv version
+  --help, help      display usage information
+
+Exit codes:
+  format            0 clean, 1 would change (--check), 2 errors
+  parse             0 parsed, 1 the input does not parse, 2 a usage or read
+                    error
+  strip             0 stripped, 1 refused, 2 a parse, read or usage error
+  A malformed command line exits 2 for every command.
 `;
 
-const FORMAT_HELP = `Usage: tsv format [<paths...>] [--check] [--list] [--jobs <n>] [--content <s> | --stdin] [--parser <p>] [--source-type <t>]
+const FORMAT_HELP = `Usage: tsv format <paths...> [--check | --list] [--jobs <n>]
+       tsv format (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                  [--check]
 
 Format source code in place (near-Prettier output).
 
-Paths are formatted in place (written only when the output differs) and
-changed paths print to stdout; directories recurse over
-.ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css, honoring .gitignore
-(hierarchically, in a git tree) plus hierarchical .formatignore /
-.prettierignore. A named file or directory is bounded by the ignore
-files alone: one they exclude is skipped (quietly for a file a
-.formatignore or .prettierignore excludes, with a warning otherwise),
-and a named file's extension must still be one tsv formats.
---content/--stdin print formatted source to stdout.
+Paths are formatted in place (written only when the output differs) and the
+changed paths print to stdout; --content/--stdin print the formatted source to
+stdout. One input per run: paths, --content, or --stdin.
+
+Directories recurse over .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css. Discovery
+is gitignore-aware: inside a git repo it honors .gitignore (hierarchically,
+like git) plus hierarchical .formatignore / .prettierignore; outside one, only
+.formatignore. A named file or directory is bounded by the ignore files alone:
+one they exclude is skipped (quietly for a file a .formatignore or
+.prettierignore excludes, with a warning otherwise), and a named file's
+extension must still be one tsv formats.
+
+Arguments:
+  <paths...>        files and/or directories
 
 Options:
   --content <s>     content to format, printed to stdout (requires --parser)
   --stdin           read from stdin, print to stdout (requires --parser)
-  --parser <p>      parser type: svelte | typescript | css (--content/--stdin only)
-  --source-type <t> TypeScript parse goal: script | module (default: module, retried as a script; --content/--stdin only; an error with svelte/css)
-  --check           check instead of writing/printing: exit 1 if any input would change
-  --list            list the discovered in-scope files (one per line) without formatting; path mode only
-  --jobs <n>        worker thread count (default: scaled to this machine and engine; explicit values capped at 4x logical)
+  --parser <p>      parser type: svelte | typescript (alias: ts) | css;
+                    --content/--stdin only, paths use the extension
+  --source-type <t> TypeScript parse goal: script | module. Unset: parsed as a
+                    module, retried as a script if that fails (a .mjs/.mts
+                    path is a module by name). --content/--stdin only; an
+                    error with svelte/css
+  --check           check instead of writing/printing: exit 1 if any input
+                    would change
+  --list            list the discovered in-scope files (one per line) without
+                    formatting; path mode only, not with --check
+  --jobs <n>        worker thread count; path mode only (default: sized to
+                    this machine; explicit values capped at 4x logical CPUs)
+  --help, help      display usage information
 
 Exit codes: 0 clean, 1 would change (--check), 2 errors.
 `;
 
-const PARSE_HELP = `Usage: tsv parse [<file>] [--pretty] [--content <s> | --stdin] [--parser <p>] [--source-type <t>] [--locations]
+const PARSE_HELP = `Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--pretty]
+                 [--locations]
+       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                 [--pretty] [--locations]
 
-Parse source code into AST JSON.
+Parse source code into AST JSON, printed to stdout. One input: a file,
+--content, or --stdin. A file's parser is picked from its extension unless
+--parser names one.
+
+Arguments:
+  <file>            file path (parser auto-detected from the extension)
 
 Options:
-  --pretty          pretty-print JSON output
   --content <s>     content to parse (requires --parser)
   --stdin           read from stdin (requires --parser)
-  --parser <p>      parser type: svelte | typescript | css
-  --source-type <t> TypeScript parse goal: script | module (default: module; an error with svelte/css)
-  --locations       emit per-node loc (line/column) beside the start/end offsets (svelte also name_loc); the default wire is span-only
+  --parser <p>      parser type: svelte | typescript (alias: ts) | css
+  --source-type <t> TypeScript parse goal: script | module (default: module).
+                    script parses a standalone script: await is an ordinary
+                    identifier, and import/export declarations, import.meta
+                    and a top-level for await are errors; the script is sloppy
+                    unless a "use strict" directive prologue says otherwise. An
+                    error with svelte/css
+  --pretty          pretty-print JSON output
+  --locations       emit per-node loc (line/column) beside the start/end
+                    offsets (svelte also name_loc). The default wire is
+                    span-only, as on every binding; loc is derivable from the
+                    offsets plus source
+  --help, help      display usage information
 
 Exit codes: 0 parsed, 1 the input does not parse, 2 a usage or read error.
 `;
 
-const STRIP_HELP = `Usage: tsv strip [<file>] [--content <s> | --stdin] [--source-type <t>] [--check]
+const STRIP_HELP = `Usage: tsv strip (<file> | --content <s> | --stdin) [--source-type <t>]
+                 [--check]
 
 Strip the types from TypeScript, keeping every character's line and column.
 
 Prints the JS to stdout byte for byte: every type-only range blanked to
 whitespace, no trailing newline added, line endings kept. One input: a
-.ts/.mts/.cts file, --content, or --stdin. Read as a module, retried as a script
-if that fails, as format reads it; a .mts file is a module by name.
+.ts/.mts/.cts file, --content, or --stdin. Read as a module, retried as a
+script if that fails, as format reads it; a .mts file is a module by name.
+
+Arguments:
+  <file>            file path (.ts/.mts/.cts)
 
 Options:
   --content <s>     content to strip, printed to stdout
   --stdin           read from stdin, print to stdout
-  --source-type <t> TypeScript parse goal: script | module (default: module, retried as a script; --content/--stdin only)
-  --check           write nothing to stdout: exit 1 on a refusal, 2 on a parse error
+  --source-type <t> TypeScript parse goal: script | module. Unset: parsed as a
+                    module, retried as a script if that fails.
+                    --content/--stdin only
+  --check           write nothing to stdout: exit 1 on a refusal, 2 on a parse
+                    error
+  --help, help      display usage information
 
 Exit codes: 0 stripped, 1 refused (TypeScript that type blanking cannot erase,
-such as an enum), 2 a parse error or a usage error.
+such as an enum), 2 a parse error, a read error or a usage error.
 `;
+// END GENERATED HELP
 
 /**
  * Each command's argh grammar, as `parse_argv` reads it: every flag - a switch, or a
@@ -1567,7 +1620,7 @@ function run_parse({ values, positionals }, PARSERS) {
 	}
 	refuse_source_type_language(parser, source_type);
 
-	// the read, by the precedence the arms above settled the parser under
+	// the read, from the one arm named above (`InputArgs::read`)
 	// (`InputArgs::read`)
 	let input;
 	if (values.content !== undefined) {
@@ -1737,8 +1790,8 @@ function stringify_iteratively(tree, pretty) {
  * `tsv strip` - the type strip on one input, mirroring the native `StripCommand`: every
  * argument graded before anything is read (more than one input, a path beside
  * `--source-type`, a directory, an extension the strip does not take, a `--source-type`
- * naming neither goal), then the one input named, then the facade's `strip_typescript`, whose result
- * object this turns into the native exit codes and lines - the code to stdout verbatim
+ * naming neither goal), then the one input named, then the facade's `strip_typescript`,
+ * whose result object this turns into the native exit codes and lines - the code to stdout verbatim
  * (nothing with `--check`), a parse error as `Parse error:` exit 2, a refusal as
  * `Error: cannot strip ...` exit 1. What the facade throws (the size cap, an engine
  * failure) is `single_input_failure`'s, exit 2. Usage errors exit 2.

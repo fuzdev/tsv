@@ -1,0 +1,39 @@
+Usage: tsv format <paths...> [--check | --list] [--jobs <n>]
+       tsv format (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                  [--check]
+
+Format source code in place (near-Prettier output).
+
+Paths are formatted in place (written only when the output differs) and the
+changed paths print to stdout; --content/--stdin print the formatted source to
+stdout. One input per run: paths, --content, or --stdin.
+
+Directories recurse over .ts/.mts/.cts/.js/.mjs/.cjs/.svelte/.css. Discovery
+is gitignore-aware: inside a git repo it honors .gitignore (hierarchically,
+like git) plus hierarchical .formatignore / .prettierignore; outside one, only
+.formatignore. A named file or directory is bounded by the ignore files alone:
+one they exclude is skipped (quietly for a file a .formatignore or
+.prettierignore excludes, with a warning otherwise), and a named file's
+extension must still be one tsv formats.
+
+Arguments:
+  <paths...>        files and/or directories
+
+Options:
+  --content <s>     content to format, printed to stdout (requires --parser)
+  --stdin           read from stdin, print to stdout (requires --parser)
+  --parser <p>      parser type: svelte | typescript (alias: ts) | css;
+                    --content/--stdin only, paths use the extension
+  --source-type <t> TypeScript parse goal: script | module. Unset: parsed as a
+                    module, retried as a script if that fails (a .mjs/.mts
+                    path is a module by name). --content/--stdin only; an
+                    error with svelte/css
+  --check           check instead of writing/printing: exit 1 if any input
+                    would change
+  --list            list the discovered in-scope files (one per line) without
+                    formatting; path mode only, not with --check
+  --jobs <n>        worker thread count; path mode only (default: sized to
+                    this machine; explicit values capped at 4x logical CPUs)
+  --help, help      display usage information
+
+Exit codes: 0 clean, 1 would change (--check), 2 errors.

@@ -233,8 +233,8 @@ the parse-failure table under Bun):
   and fresh; the unsupported-platform error.
 - **package.json coherence** — pins, selection fields, `files` on both packages, the
   executable bit on the CLI binary, `addon.js`'s `SUPPORTED` vs optionalDependencies.
-- **The `tsv` bin** — `bin.cjs` really dispatches to the binary (argh's help output, a
-  discriminator the JS mirror never prints); it forwards exit codes, stdout/stderr and
+- **The `tsv` bin** — `bin.cjs` really dispatches to the binary (a read error in Rust's
+  words, a discriminator the JS mirror never prints); it forwards exit codes, stdout/stderr and
   stdin; `--version` through the bin matches the staged package version (a binary↔package
   lockstep gate — a stale binary staged into a fresh package fails it); and `npm pack`
   ships the binary in the tarball, executable where a mode exists (the package.json check
@@ -264,8 +264,9 @@ package's **binary directly**, never through `bin.cjs`: the dispatcher falls
 back to `cli.js` when the binary is missing or unrunnable, and a parity suite
 reading "native" through it would compare the mirror to itself and pass every
 row while measuring nothing. A faithful mirror cannot notice that, so an
-anchor test pins it — argh's help prints a `Positional Arguments:` header the
-mirror's hand-written help never does, which separates the two bins in both
+anchor test pins it — both bins print the same help (one source,
+`crates/tsv_cli/help/`), so the probe is a read error each runtime words its own
+way (Rust's `(os error 2)`, Node's `ENOENT`), which separates the two bins in both
 directions and fails the section if either runner is ever repointed.
 
 - **Flag sets** — each side is handed every flag the other advertises and must

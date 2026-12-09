@@ -184,8 +184,8 @@ impl InputArgs {
     /// Resolve to an `Input` + `ParserType`: [`Self::parser_type`], then [`Self::read`].
     ///
     /// Exactly one of `--content`, `--stdin` and the file positional names the input
-    /// ([`refuse_conflicting_inputs`]). `--content` and `--stdin` require `--parser`. On a file path, `--parser` overrides the
-    /// extension-based detection when present; otherwise it's inferred from the
+    /// ([`refuse_conflicting_inputs`]). `--content` and `--stdin` require `--parser`. On a
+    /// file path, `--parser` overrides the extension-based detection when present; otherwise it's inferred from the
     /// extension — which must then be one tsv handles. The dispatch behind a path has
     /// no unknown arm (everything that isn't `.svelte` or `.css` is TypeScript), so
     /// without the check `tsv parse README.md` reports a baffling TypeScript syntax

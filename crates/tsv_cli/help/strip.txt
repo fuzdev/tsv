@@ -1,0 +1,25 @@
+Usage: tsv strip (<file> | --content <s> | --stdin) [--source-type <t>]
+                 [--check]
+
+Strip the types from TypeScript, keeping every character's line and column.
+
+Prints the JS to stdout byte for byte: every type-only range blanked to
+whitespace, no trailing newline added, line endings kept. One input: a
+.ts/.mts/.cts file, --content, or --stdin. Read as a module, retried as a
+script if that fails, as format reads it; a .mts file is a module by name.
+
+Arguments:
+  <file>            file path (.ts/.mts/.cts)
+
+Options:
+  --content <s>     content to strip, printed to stdout
+  --stdin           read from stdin, print to stdout
+  --source-type <t> TypeScript parse goal: script | module. Unset: parsed as a
+                    module, retried as a script if that fails.
+                    --content/--stdin only
+  --check           write nothing to stdout: exit 1 on a refusal, 2 on a parse
+                    error
+  --help, help      display usage information
+
+Exit codes: 0 stripped, 1 refused (TypeScript that type blanking cannot erase,
+such as an enum), 2 a parse error, a read error or a usage error.

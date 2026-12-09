@@ -9,6 +9,9 @@ use argh::FromArgs;
 use commands::{format::FormatCommand, parse::ParseCommand, strip::StripCommand};
 
 /// tsv — formatter and parser for Svelte, TypeScript, and CSS, and a TypeScript type stripper.
+///
+/// The help `tsv --help` prints is `help/top.txt` ([`help_text`]), not argh's rendering of
+/// these doc comments.
 #[derive(FromArgs, Debug)]
 pub struct TopLevel {
     /// print the tsv version
@@ -22,13 +25,42 @@ pub struct TopLevel {
 /// The one argv `tsv` answers without argh: a bare `--version` (repeated or not — argh
 /// counts a repeated switch, and so does the JS mirror's transcription of it).
 ///
-/// The switch is declared on [`TopLevel`] so `--help` lists it, but argh would refuse
+/// The switch is declared on [`TopLevel`] so argh parses it, but argh would refuse
 /// the bare form for its missing subcommand — and making the subcommand optional to admit
 /// it meant restating argh's own required-subcommand error by hand for a bare `tsv`.
 /// `main` answers this shape itself; every other argv, `--version` beside a subcommand
 /// included, goes to argh and then [`TopLevel::run`].
 pub fn is_bare_version(args: &[&str]) -> bool {
     !args.is_empty() && args.iter().all(|arg| *arg == "--version")
+}
+
+/// The help `tsv` prints, one hand-written text per command in the crate's `help/`
+/// directory — the one source of both `tsv` bins' help: the JS mirror
+/// (`crates/tsv_wasm/npm/cli.js`) carries the same bytes in a region generated from these
+/// files, which `tests/cli_tests` holds fresh (`npm run help:update` rewrites it). Written
+/// by hand rather than rendered by argh, so it can say what argh cannot: that the inputs
+/// are exclusive, the `ts` alias, the exit codes in one place per command.
+const TOP_HELP: &str = include_str!("../../help/top.txt");
+const FORMAT_HELP: &str = include_str!("../../help/format.txt");
+const PARSE_HELP: &str = include_str!("../../help/parse.txt");
+const STRIP_HELP: &str = include_str!("../../help/strip.txt");
+
+/// The help text for an argv argh answered with help (its early exit with an `Ok`
+/// status): argh decides WHETHER help was asked — `--help` or `help` anywhere its
+/// grammar reads one, which `cli.js` transcribes word for word — and this decides only
+/// WHICH text, by the subcommand the argv names. At the top level every word that is not
+/// a flag is tried as a subcommand first and no option takes a value, so the first word
+/// naming one is the subcommand argh descended into; an argv naming none asked for the
+/// top-level help.
+pub fn help_text(args: &[&str]) -> &'static str {
+    args.iter()
+        .find_map(|arg| match *arg {
+            "format" => Some(FORMAT_HELP),
+            "parse" => Some(PARSE_HELP),
+            "strip" => Some(STRIP_HELP),
+            _ => None,
+        })
+        .unwrap_or(TOP_HELP)
 }
 
 /// What a bare `--version` prints: `tsv <version>`, the workspace version.

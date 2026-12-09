@@ -60,7 +60,12 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
   way ([Recursion Depth](#recursion-depth)).
 - **`tsv` npm bin, WASM (`@fuzdev/tsv-wasm`)**: `crates/tsv_wasm/npm/cli.js`
   — a hand-written Node mirror of this CLI's contract (subcommands, flags,
-  exit codes, output streams, traversal rules). `--jobs` is real: path mode
+  exit codes, output streams, traversal rules). The help it prints is not a copy: both
+  bins print the hand-written `crates/tsv_cli/help/*.txt` byte for byte, the native one
+  through `include_str!` and `cli.js` from a region generated from the same files
+  (`npm run help:update` rewrites it; a test in `tests/cli_tests`, in `check`, holds it
+  fresh). argh decides whether an argv asks for help (`cli.js`'s `parse_argv` copies argh's rules) (`--help` or `help`,
+  wherever argh's grammar reads one); only the text is tsv's. `--jobs` is real: path mode
   fans onto `node:worker_threads`, spawning `cli.js` as its own worker. Its two
   **defaults** are both smaller than the native CLI's:
   - **When to pool at all.** A pool costs tens of milliseconds to bring up here
@@ -164,9 +169,9 @@ the value the wire's `Program.sourceType` carries — for TypeScript only: namin
 Svelte or CSS input is an error, as on every JS binding, never a silent drop (the C FFI
 alone accepts its module code `0` on every language, the neutral value of a required
 `u32`, while rejecting the script code there — `tsv_ffi`'s `lib.rs` states the
-carve-out). It selects the parse goal: at `script`, `await` is an ordinary identifier
-and top-level `import`/`export`, `for await` and `import.meta` are errors (a TypeScript
-namespace body keeps its `import`/`export`). Unset, `parse` uses `module`, while
+carve-out). It selects the parse goal: at `script`, `await` is an ordinary identifier,
+and `import`/`export` declarations, `import.meta` and a top-level `for await` are errors
+(a TypeScript namespace body keeps its `import`/`export`). Unset, `parse` uses `module`, while
 `format` and `strip` use `module` **retried as `script`** if that parse fails (see
 [§Multi-File Formatting](#multi-file-formatting)). For `format` and `strip` the flag applies to
 `--content`/`--stdin` only — a path argument with `--source-type` is a usage error

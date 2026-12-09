@@ -11,7 +11,7 @@
  * selection fields, the unsupported-platform error, the refusal of a platform
  * package from another release, and the `tsv` bin —
  * `bin.cjs`, the dispatcher that execs the platform package's native
- * `tsv_cli` binary: that it really dispatches (argh's help output), that it
+ * `tsv_cli` binary: that it really dispatches (Rust's own read-error wording), that it
  * forwards exit codes, stdio, and stdin, that `--version` matches the staged
  * package version (binary↔package lockstep), that `npm pack` would ship the
  * binary (executable, where a mode exists), that a child's signal death is
@@ -1277,19 +1277,28 @@ const run_cli = (args: Array<string>, stdin?: string) =>
 const run_native = (args: Array<string>, input: string | Uint8Array = '', cwd?: string) =>
 	spawnSync(native_path, args, { encoding: 'utf-8', input, cwd });
 
+/**
+ * The probe that tells the native binary from the JS mirror: both bins print the same help
+ * (one source, `crates/tsv_cli/help/`) and the same version, so the discriminator is a
+ * message whose words are each runtime's own. Reading a file that is not there, the native
+ * CLI reports Rust's `io::Error` (`... (os error 2)`, an OS code on every platform) and
+ * `cli.js` Node's (`ENOENT: ...`), each after the same `Error reading file` prefix.
+ */
+const DISCRIMINATOR_ARGS = ['parse', join(tmpdir(), `tsv-absent-${process.pid}`, 'x.ts')];
+const NATIVE_READ_ERROR = /^Error: Error reading file .*\(os error \d+\)\n$/;
+
 describe('cli (bin.cjs): the tsv bin dispatching to the native CLI binary', () => {
 	it('is wired as the package bin', () => {
 		const pkg = JSON.parse(readFileSync(join(dirname(bin_path), 'package.json'), 'utf8'));
 		assert.deepEqual(pkg.bin, { tsv: 'bin.cjs' });
 	});
 
-	// The dispatch discriminator: argh's generated help carries a section
-	// header (`Positional Arguments:`) the JS mirror's hand-written help never
-	// prints — so this output can only have come from the native binary.
+	// The dispatch discriminator (`DISCRIMINATOR_ARGS`): a read error in Rust's words can
+	// only have come from the native binary.
 	it('dispatches to the native binary, not the JS loop', () => {
-		const result = run_cli(['help', 'format']);
-		assert.equal(result.status, 0, result.stderr);
-		assert.match(result.stdout, /Positional Arguments:/);
+		const result = run_cli(DISCRIMINATOR_ARGS);
+		assert.equal(result.status, 2, result.stderr);
+		assert.match(result.stderr, NATIVE_READ_ERROR);
 	});
 
 	// A real lockstep gate: the binary's compiled-in version (workspace
@@ -1415,7 +1424,7 @@ describe('cli (bin.cjs): the tsv bin dispatching to the native CLI binary', () =
 		assert.equal(result.status, 2);
 	});
 
-	it('help exits 0 (argh)', () => {
+	it('help exits 0', () => {
 		const result = run_cli(['help', 'format']);
 		assert.equal(result.status, 0);
 		assert.match(result.stdout, /Usage: tsv format/);
@@ -1424,8 +1433,8 @@ describe('cli (bin.cjs): the tsv bin dispatching to the native CLI binary', () =
 
 // With the CLI binary removed from the platform package, bin.cjs must degrade
 // to the shared cli.js — the JS mirror of the same contract over the native
-// engine — rather than fail. The help probe inverts: the JS mirror's
-// hand-written help has no argh section header.
+// engine — rather than fail. The discriminator inverts: the JS mirror reports a read
+// error in Node's words, never Rust's.
 const fallback_bin = join(staged_no_binary, 'node_modules', '@fuzdev', 'tsv', 'bin.cjs');
 const run_fallback = (args: Array<string>, stdin?: string) =>
 	spawnSync(process.execPath, [fallback_bin, ...args], { encoding: 'utf-8', input: stdin });
@@ -1438,10 +1447,10 @@ describe('cli (bin.cjs): fallback to the JS mirror without the binary', () => {
 	});
 
 	it('runs the JS loop, not the binary', () => {
-		const result = run_fallback(['help', 'format']);
-		assert.equal(result.status, 0);
-		assert.match(result.stdout, /Usage: tsv format/);
-		assert.doesNotMatch(result.stdout, /Positional Arguments:/);
+		const result = run_fallback(DISCRIMINATOR_ARGS);
+		assert.equal(result.status, 2, result.stderr);
+		assert.match(result.stderr, /^Error: Error reading file .*ENOENT/);
+		assert.doesNotMatch(result.stderr, NATIVE_READ_ERROR);
 	});
 
 	it('forwards the JS mirror exit codes', () => {
@@ -1531,10 +1540,11 @@ describe('cli (bin.cjs): fallback to the JS mirror without the binary', () => {
 
 // Flag-set parity between the two CLIs that serve the same contract. This is
 // the only place both exist at once (the wasm package ships no binary), and the
-// mirror's flag table and help text are hand-written — so a flag added to argh
-// and not to `cli.js`, or left in the mirror after the native CLI dropped it,
-// drifts silently: every other test here drives flags it names itself, and so
-// only ever covers the intersection both sides already agree on.
+// mirror's flag table is hand-written — so a flag added to argh and not to
+// `cli.js`, or left in the mirror after the native CLI dropped it, drifts
+// silently (the help text both print is one source, but it advertises flags; it
+// does not make either bin recognize them): every other test here drives flags it names
+// itself, and so only ever covers the intersection both sides already agree on.
 //
 // The claim is RECOGNITION, not behavior (each flag's semantics are pinned by
 // the matrix in `scripts/test_npm.ts` and `tests/cli_tests/`): each side is
@@ -1557,8 +1567,8 @@ const advertised_flags = (help: string, source: string, command: string): Array<
 	const options = help.slice(help.indexOf('\nOptions:'));
 	const flags = [...options.matchAll(/^ {2}(--[a-z0-9-]+)/gm)]
 		.map((m) => m[1])
-		// argh generates `--help` for every command; the mirror handles it
-		// without advertising it, so it is the one flag the sets can't share.
+		// `--help` is argh's help trigger, not a command flag: both bins answer it
+		// with the help itself, so it has no recognition to probe.
 		.filter((flag) => flag !== '--help');
 	const { min, anchor } = FLAG_FLOORS[command]!;
 	assert.ok(flags.length >= min, `parsed too few flags from ${source}: ${flags}`);
@@ -1573,24 +1583,23 @@ const run_mirror = (args: Array<string>, input: string | Uint8Array = '', cwd?: 
 // and a faithful mirror compared against ITSELF passes every row — so a runner
 // quietly pointing at the wrong bin would leave 38 green assertions measuring
 // nothing. `run_native` spawns the binary with no dispatcher in between, which
-// removes the way that happens by accident; this pins the rest. argh's
-// generated help prints a `Positional Arguments:` section header that the
-// mirror's hand-written help never does, so one probe separates the two bins
+// removes the way that happens by accident; this pins the rest. A read error is
+// worded by each runtime (`DISCRIMINATOR_ARGS`), so one probe separates the two bins
 // in both directions.
 describe('parity anchor: the two bins under comparison really are the two bins', () => {
-	it('run_native reaches argh, and run_mirror does not', () => {
-		const native = run_native(['help', 'format']);
-		assert.equal(native.status, 0, native.stderr);
+	it('run_native reaches the binary, and run_mirror does not', () => {
+		const native = run_native(DISCRIMINATOR_ARGS);
+		assert.equal(native.status, 2, native.stderr);
 		assert.match(
-			native.stdout,
-			/Positional Arguments:/,
+			native.stderr,
+			NATIVE_READ_ERROR,
 			'the native runner is not reaching the real binary — every parity row below is vacuous'
 		);
-		const mirror = run_mirror(['help', 'format']);
-		assert.equal(mirror.status, 0, mirror.stderr);
+		const mirror = run_mirror(DISCRIMINATOR_ARGS);
+		assert.equal(mirror.status, 2, mirror.stderr);
 		assert.doesNotMatch(
-			mirror.stdout,
-			/Positional Arguments:/,
+			mirror.stderr,
+			NATIVE_READ_ERROR,
 			'the mirror runner is reaching the native binary — every parity row below is vacuous'
 		);
 	});
@@ -1601,7 +1610,7 @@ describe('flag parity: the native CLI and cli.js recognize the same flags', () =
 		it(`${command}: every flag the native CLI advertises, cli.js recognizes`, () => {
 			const help = run_native(['help', command]);
 			assert.equal(help.status, 0, help.stderr);
-			const flags = advertised_flags(help.stdout, `argh's \`${command}\` help`, command);
+			const flags = advertised_flags(help.stdout, `the native \`${command}\` help`, command);
 			for (const flag of flags) {
 				const result = run_mirror([command, flag]);
 				assert.doesNotMatch(
@@ -1845,14 +1854,18 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 
 /** Rows that SUCCEED on both bins with byte-identical stdout: the word `help` in a
  * subcommand's argv prints that subcommand's help (argh's help word, which the
- * mirror once took for a path and formatted a directory named `help`), and a
- * value-taking flag takes the next word verbatim even when it is flag-shaped. */
+ * mirror once took for a path and formatted a directory named `help`) — the same
+ * bytes, from one source — and a value-taking flag takes the next word verbatim even
+ * when it is flag-shaped. */
 const STDOUT_ROWS: Array<{ args: Array<string>; starts: string }> = [
 	{ args: ['format', 'help'], starts: 'Usage: tsv format' },
 	{ args: ['format', '--check', 'help', 'extra'], starts: 'Usage: tsv format' },
 	{ args: ['parse', 'help'], starts: 'Usage: tsv parse' },
 	{ args: ['help', 'help'], starts: 'Usage: tsv' },
 	{ args: ['--help', 'format'], starts: 'Usage: tsv format' },
+	{ args: ['--help'], starts: 'Usage: tsv <command>' },
+	{ args: ['help', 'strip'], starts: 'Usage: tsv strip' },
+	{ args: ['--help', '--', 'parse'], starts: 'Usage: tsv parse' },
 	{ args: ['format', '--content', '--check', '--parser', 'ts'], starts: '--check;\n' }
 ];
 
@@ -1887,7 +1900,7 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 				assert.equal(native.status, 0, `native stderr: ${native.stderr}`);
 				assert.equal(mirror.status, 0, `cli.js stderr: ${mirror.stderr}`);
 				assert.ok(native.stdout.startsWith(starts), `native stdout: ${native.stdout}`);
-				assert.ok(mirror.stdout.startsWith(starts), `cli.js stdout: ${mirror.stdout}`);
+				assert.equal(mirror.stdout, native.stdout, 'the two bins must print the same bytes');
 				assert.equal(readFileSync(join(dir, 'help', 'c.ts'), 'utf-8'), 'const  z=1\n');
 			} finally {
 				rmSync(dir, { recursive: true, force: true });
@@ -2078,10 +2091,10 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 		}
 	});
 
-	// The mirror's `format` help hand-restates the extension list (its help text is a
-	// literal, as argh's is), so it is held against the list the binding renders from
-	// `tsv_discover::FORMATTABLE_EXTENSIONS` — the same const the native help is pinned
-	// to by `tests/cli_tests/`. A ninth language then cannot ship a JS help naming
+	// The `format` help hand-restates the extension list (`crates/tsv_cli/help/format.txt`,
+	// which the mirror carries generated), so it is held against the list the binding
+	// renders from `tsv_discover::FORMATTABLE_EXTENSIONS` — the same const the native help
+	// is pinned to by `tests/cli_tests/`. A ninth language then cannot ship a help naming
 	// eight.
 	it('the mirror help names exactly the extensions the binding formats', () => {
 		const mirror = run_mirror(['help', 'format']);
@@ -2436,8 +2449,6 @@ register_strip_cli_suite('cli.js (the mirror, native engine)', (args, stdin, cwd
 
 describe('strip parity: the native CLI and cli.js answer every strip row alike', () => {
 	for (const row of STRIP_CLI_ROWS) {
-		// help is argh's on one side and hand-written on the other; flag parity covers it
-		if (row.args[0] === 'help') continue;
 		it(row.name, () => {
 			const dir = mkdtempSync(join(tmpdir(), 'tsv-strip-parity-'));
 			try {

@@ -6,6 +6,9 @@ use argh::FromArgs;
 /// Parse source code into AST JSON.
 ///
 /// Exit codes: 0 parsed, 1 the input does not parse, 2 a usage or read error.
+///
+/// The help `tsv parse --help` prints is `help/parse.txt` (`cli::help_text`), not these
+/// doc comments: argh requires a description on every field, but never prints one here.
 #[derive(FromArgs, Debug)]
 #[argh(subcommand, name = "parse")]
 pub struct ParseCommand {
@@ -13,34 +16,27 @@ pub struct ParseCommand {
     #[argh(switch)]
     pretty: bool,
 
-    /// content to parse (requires --parser)
+    /// content to parse
     #[argh(option)]
     content: Option<String>,
 
-    /// read from stdin (requires --parser)
+    /// read from stdin
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css
+    /// parser type
     #[argh(option)]
     parser: Option<ParserType>,
 
-    /// parse goal for TypeScript: script | module (default: module). `script`
-    /// parses a standalone script — `await` is an ordinary identifier and
-    /// top-level `import`/`export`, `for await` and `import.meta` are errors; the
-    /// script is sloppy unless a
-    /// `"use strict"` directive prologue says otherwise. TypeScript only — an error
-    /// with svelte/css.
+    /// parse goal for TypeScript (unset: module)
     #[argh(option)]
     source_type: Option<String>,
 
-    /// emit per-node `loc` (line/column) beside the `start`/`end` offsets
-    /// (Svelte also `name_loc`). The default wire is span-only, as on every
-    /// binding; `loc` is derivable from the offsets plus source.
+    /// emit per-node `loc` beside the offsets (the default wire is span-only)
     #[argh(switch)]
     locations: bool,
 
-    /// file path (parser auto-detected from extension)
+    /// file path
     #[argh(positional)]
     file: Option<String>,
 }

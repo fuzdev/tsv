@@ -127,6 +127,7 @@ npm run test:depth:wasm  # the same shapes through the staged `all` WASM package
 npm run test:audits      # the language crates' tests under `_internal_audits` (audit seams + the store check); in `check`
 npm run lint             # cargo clippy
 npm run entities:update  # regenerate tsv_html's committed entity table from its entities.json (a unit test fails on a stale table)
+npm run help:update      # regenerate cli.js's help region from crates/tsv_cli/help/*.txt (a cli_tests test fails on a stale one)
 cargo fmt                # Rust
 tsv format .             # the repo's own TS/JS — tsv formats itself (`--check` in the gate)
 

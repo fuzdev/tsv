@@ -6,7 +6,9 @@
 //!   guard, the file-mode probe and guard, and the source constants.
 //! - `outside_git_tree` — the outside-a-repo precondition `common::loose_dir` asserts, shared
 //!   with `discovery_parity.rs` (`tests/support/`).
-//! - `top_level` — argv and dispatch: unknown and missing commands, `--version`, the help text.
+//! - `top_level` — argv and dispatch: unknown and missing commands, `--version`, the one-input
+//!   rule every command shares.
+//! - `help` — the help text: one source, every help spelling, the JS mirror's generated copy.
 //! - `parse` — `tsv parse` on every input arm, its flags and its refusals.
 //! - `format_single` — `tsv format --content` / `--stdin`: the single-input routes.
 //! - `format_paths` — `tsv format <path>`: discovery, `--check`, `--list`, `--jobs`, per-file
@@ -18,6 +20,7 @@
 mod common;
 mod format_paths;
 mod format_single;
+mod help;
 mod ignore_files;
 #[path = "../support/outside_git_tree.rs"]
 mod outside_git_tree;

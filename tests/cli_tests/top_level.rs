@@ -23,20 +23,20 @@ fn test_unknown_command() {
     );
 }
 
-/// `--help`'s extension list IS [`tsv_discover::FORMATTABLE_EXTENSIONS`], not a copy.
+/// `--help`'s extension list names [`tsv_discover::FORMATTABLE_EXTENSIONS`], not a stale
+/// copy.
 ///
-/// argh renders `--help` from doc comments, and a doc comment is a string literal — so
-/// `FormatCommand`'s `paths` doc cannot build its list from the const the way
-/// `unsupported_extension_error` and the nothing-in-scope error do
-/// ([`tsv_discover::formattable_extension_list`]). That leaves two spellings of one fact,
-/// and `--help` is the one that drifts silently: nothing else reads it, so a ninth
-/// language would ship with a refusal naming nine and a help text naming eight. This is
-/// what fails instead.
+/// The help is a hand-written text file (`crates/tsv_cli/help/format.txt`), so it cannot
+/// build its list from the const the way `unsupported_extension_error` and the
+/// nothing-in-scope error do ([`tsv_discover::formattable_extension_list`]). That leaves
+/// two spellings of one fact, and `--help` is the one that drifts silently: nothing else
+/// reads it, so a ninth language would ship with a refusal naming nine and a help text
+/// naming eight. This is what fails instead.
 ///
 /// The comparison strips ALL whitespace from the help text rather than matching the line:
-/// argh wraps at word boundaries, so a longer list moves to its own line — a real
-/// rendering, not a drift — and the rendered list holds no whitespace of its own, which
-/// makes the stripped `contains` exact rather than merely lenient.
+/// a longer list may wrap onto a line of its own — a real edit, not a drift — and the
+/// rendered list holds no whitespace of its own, which makes the stripped `contains` exact
+/// rather than merely lenient.
 #[test]
 fn test_format_help_extension_list_is_rendered_from_the_const() {
     let output = tsv(&["format", "--help"]);
@@ -48,8 +48,8 @@ fn test_format_help_extension_list_is_rendered_from_the_const() {
     assert!(
         help.contains(&list),
         "`tsv format --help` must name the formattable extensions as `{list}` (rendered from \
-         tsv_discover::FORMATTABLE_EXTENSIONS); the `paths` doc comment in \
-         crates/tsv_cli/src/cli/commands/format.rs has drifted from the const"
+         tsv_discover::FORMATTABLE_EXTENSIONS); crates/tsv_cli/help/format.txt has drifted \
+         from the const"
     );
 }
 
@@ -95,7 +95,7 @@ fn test_help_lists_the_version_switch_and_a_repeat_still_prints_it() {
     assert_eq!(help.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&help.stdout);
     assert!(
-        stdout.starts_with("Usage: tsv [--version] <command> [<args>]\n"),
+        stdout.starts_with("Usage: tsv <command> [<args>]\n       tsv --version\n"),
         "stdout: {stdout}"
     );
     assert!(
@@ -203,10 +203,10 @@ fn tsv_with_open_stdin(args: &[&str]) -> std::process::Output {
         .expect("spawn tsv");
     let started = std::time::Instant::now();
     while child.try_wait().expect("try_wait").is_none() {
-        assert!(
-            started.elapsed() < std::time::Duration::from_secs(10),
-            "{args:?}: waited on stdin before refusing"
-        );
+        if started.elapsed() >= std::time::Duration::from_secs(10) {
+            child.kill().expect("kill");
+            panic!("{args:?}: waited on stdin before refusing");
+        }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     child.wait_with_output().expect("wait")

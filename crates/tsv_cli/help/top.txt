@@ -1,0 +1,24 @@
+Usage: tsv <command> [<args>]
+       tsv --version
+
+tsv: formatter and parser for Svelte, TypeScript, and CSS, and a TypeScript
+type stripper.
+
+Commands:
+  format            Format source code in place (near-Prettier output)
+  parse             Parse source code into AST JSON
+  strip             Strip the types from TypeScript, keeping every character's
+                    line and column
+  help              Print help for a command: tsv help <command>, or
+                    tsv <command> --help
+
+Options:
+  --version         print the tsv version
+  --help, help      display usage information
+
+Exit codes:
+  format            0 clean, 1 would change (--check), 2 errors
+  parse             0 parsed, 1 the input does not parse, 2 a usage or read
+                    error
+  strip             0 stripped, 1 refused, 2 a parse, read or usage error
+  A malformed command line exits 2 for every command.

@@ -6,28 +6,27 @@ use argh::FromArgs;
 
 /// Strip the types from TypeScript, keeping every character's line and column.
 ///
-/// Prints the JS to stdout byte for byte: every type-only range blanked to whitespace, no
-/// trailing newline added, line endings kept. One input: a .ts/.mts/.cts file, --content,
-/// or --stdin. Read as a module, retried as a script if that fails, as format reads it;
-/// a .mts file is a module by name. Exit codes: 0 stripped, 1 refused (TypeScript that
-/// type blanking cannot erase, such as an enum), 2 a parse error or a usage error.
+/// Exit codes: 0 stripped, 1 refused (TypeScript that type blanking cannot erase, such as
+/// an enum), 2 a parse error, a read error or a usage error.
+///
+/// The help `tsv strip --help` prints is `help/strip.txt` (`cli::help_text`), not these
+/// doc comments: argh requires a description on every field, but never prints one here.
 #[derive(FromArgs, Debug)]
 #[argh(subcommand, name = "strip")]
 pub struct StripCommand {
-    /// content to strip, printed to stdout
+    /// content to strip
     #[argh(option)]
     content: Option<String>,
 
-    /// read from stdin, print to stdout
+    /// read from stdin
     #[argh(switch)]
     stdin: bool,
 
-    /// parse goal: script | module. Unset: parsed as a module, retried as a script if that
-    /// fails. --content/--stdin only.
+    /// parse goal (unset: module, retried as a script)
     #[argh(option)]
     source_type: Option<String>,
 
-    /// write nothing to stdout: exit 1 on a refusal, 2 on a parse error
+    /// write nothing to stdout
     #[argh(switch)]
     check: bool,
 
