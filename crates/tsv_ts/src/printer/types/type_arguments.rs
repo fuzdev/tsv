@@ -241,7 +241,8 @@ impl<'a> Printer<'a> {
     /// the line up to the `<` is already past print width, since the render never prints
     /// the measure-only state and falls back to the broken one. The broken state is a
     /// forced break, so the ladder measures it only up to the `<`. A union that must
-    /// break anyway has no unbreakable form and keeps the ordinary group.
+    /// break anyway (`Array<{⏎…⏎}> | null`) has no unbreakable form: the inline list itself,
+    /// hugging its member as a sole object type argument hugs, the member breaking inside.
     pub(in crate::printer) fn build_nullable_union_type_args_doc(
         &self,
         args: &ast::TSTypeParameterInstantiation,
@@ -251,9 +252,12 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let inline = self.build_single_type_arg_inline(args, has_comments);
         // A union that must break (an authored-expanded object inside its member's type
-        // arguments) has no unbreakable form: the list takes its ordinary group.
+        // arguments) has no unbreakable form, and needs none: the `<…>` hugs the member as
+        // prettier's `shouldInline` prints it, `<` and `>` on the member's first and last
+        // lines, the break the member forces taken inside the member's own list. The inline
+        // list is that form — its hardlines kept, which the atomic state below would flatten.
         if d.will_break(inline) {
-            return self.build_type_arguments_group_doc(args, has_comments, rescan);
+            return inline;
         }
         let atomic = d.remove_lines(inline);
         let broken = d.group_break(self.build_type_arguments_list_doc(args, has_comments, rescan));

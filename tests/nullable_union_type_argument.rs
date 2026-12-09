@@ -44,10 +44,11 @@ const CASES: &[(&str, &str)] = &[
         "class C {\n\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa = new Bbbbbbbbbbbbbbbbbbbbbbbbbbbb<\n\t\tCccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc | null\n\t>();\n}\n",
     ),
     // a member that must break (an authored-expanded object in its type arguments) has no
-    // unbreakable form: the `<>` keeps its ordinary group
+    // unbreakable form: the `<>` hugs the member and the member's own list breaks
+    // (prettier's form)
     (
         "type Aaaaaaaaaaaaaaaaaaaaaaaaaaaa = Promise<Result<{\n\taaaa: string;\n}, Eeee> | null>;\n",
-        "type Aaaaaaaaaaaaaaaaaaaaaaaaaaaa = Promise<\n\tResult<\n\t\t{\n\t\t\taaaa: string;\n\t\t},\n\t\tEeee\n\t> | null\n>;\n",
+        "type Aaaaaaaaaaaaaaaaaaaaaaaaaaaa = Promise<Result<\n\t{\n\t\taaaa: string;\n\t},\n\tEeee\n> | null>;\n",
     ), // an arrow-function variable's annotation takes the ordinary group (prettier's
     // `isArrowFunctionVariable`): its `<>` breaks ahead of the `=` (prettier's form) ...
     (
