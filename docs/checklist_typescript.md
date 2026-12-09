@@ -229,7 +229,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - Equality: `==`, `!=`, `===`, `!==`
 - Bitwise: `&`, `|`, `^`, `<<`, `>>`, `>>>`
 - Logical: `&&`, `||`
-- Nullish coalescing: `??` - ES2020
+- Nullish coalescing: `??` - ES2020; a bare `||` / `&&` operand on either side is a syntax error, parenthesized it parses — [nullish_mix_invalid](../tests/fixtures/typescript/expressions/logical/nullish_mix_invalid/)
 - `in` operator
 - `instanceof` operator
 
@@ -312,7 +312,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - `do...while` loop
 - `for` loop — its head is `[~In]` (`LexicalDeclaration[~In]` / `VariableDeclarationList[~In]` / `Expression[~In]`), so a bare `in` ends a declaration's initializer or the expression head rather than extending it (`for (let a = b in c; ;)`, `for (let a = () => b in c; ;)` reject, as for acorn). Any bracketing position under the head restores `[+In]` — including every parameter list, since a parameter default is an `Initializer[+In]` and `ArrowParameters` takes no `[In]` (`for (let a = (x = b in c) => {}; ;)` parses)
 - `for...in` loop — its declaration takes no initializer (`for (var a = 0 in b)` is Annex B, below)
-- `for...of` loop - ES2015
+- `for...of` loop - ES2015; the iterable is an AssignmentExpression, so a bare comma sequence there is a syntax error (a for-in object, a full Expression, takes one) — [of_sequence_invalid](../tests/fixtures/typescript/statements/for/of_sequence_invalid/)
 - `for await...of` loop - ES2018 — `await` heads the of-form alone (`ForInOfStatement`'s `for await ( … of … )`), so `for await (x in o)` and `for await (x; ;)` are syntax errors, as they are for acorn; at `Goal::Script` a top-level `for await` is refused as a goal gate (only a module takes the loop there), while one in a non-async function body is the deferred early error at both goals
 
 ### Jump Statements
@@ -419,7 +419,7 @@ ES2015 module syntax with ES2025 additions.
 - Named exports (`export {a, b}`)
 - Renamed exports (`export {a as b}`)
 - Declaration exports (`export const x = 1`)
-- Default export (`export default expr`)
+- Default export (`export default expr`); the value is an AssignmentExpression, so a bare comma sequence is a syntax error — [default_sequence_invalid](../tests/fixtures/typescript/modules/exports/default_sequence_invalid/)
 - Default function (`export default function() {}`)
 - Default class (`export default class {}`)
 - Default interface (`export default interface Foo {}`)
@@ -731,7 +731,7 @@ Note: Two class members no decorator grammar reaches still keep a decorator list
   (`import type X = A.B` is a syntax error, tsc TS1392). The `export import`
   re-export form mirrors this: `export import type X = require('mod')` is valid,
   `export import type X = A.B` is rejected.
-- `export = expr`
+- `export = expr`; the value is an AssignmentExpression, as tsc reads it, so a bare comma sequence rejects — an over-rejection against acorn-typescript, cataloged in [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections)
 
 ### Generics
 

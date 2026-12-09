@@ -333,10 +333,16 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * `parserMemberAccessorDeclaration{7,9}.ts`, `parserMemberFunctionDeclaration{1,3}.ts`,
  * `parserMemberVariableDeclaration{1,3}.ts` and `Protected6.ts` (conformance_svelte.md
  * §TypeScript Corrections, the class-member modifier entry); every other bucket unmoved.
+ *
+ * 12284 → 12283 `accept_parity`: `nullishCoalescingOperator5.ts` (`a ?? b || c`, the
+ * checker's TS5076, outside the parser codes this gate reads) left it for the `grammar`
+ * sanctions when an unparenthesized `||` / `&&` operand of `??` became a parse error, as
+ * acorn's — the `CoalesceExpression` production excludes it (conformance_tsc.md
+ * §The reject-vs-defer line); every other bucket unmoved.
  */
 export const TS_REPO_PINS = {
 	scanned: 13708,
-	accept_parity: 12284,
+	accept_parity: 12283,
 	over_acceptance_parser: 14,
 	over_acceptance_checker: 485,
 	units_scanned: 7874,

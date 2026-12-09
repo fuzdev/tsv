@@ -37,8 +37,9 @@ pub(crate) fn get_precedence(op: BinaryOperator) -> PrecedenceLevel {
         // force-parenthesizes them before this precedence is ever consulted — so
         // these three values only need to sit below the non-logical operators.
         // Operator *grouping* lives in the parser's binding-power table
-        // (`infix_operator_info` in `parser/expression.rs`), where `??` shares
-        // `||`'s level.
+        // (`infix_operator_info` in `parser/expression.rs`), where `??` takes
+        // `||`'s left binding power; its right operand binds at `|`'s level, and
+        // a bare mix with `||` / `&&` is a parse error.
         BinaryOperator::QuestionQuestion => 1,
         BinaryOperator::PipePipe => 2,
         BinaryOperator::AmpersandAmpersand => 3,
@@ -187,12 +188,12 @@ mod tests {
 
     #[test]
     fn test_nullish_and_logical_dont_flatten() {
-        // a ?? b || c → (a ?? b) || c
+        // (a ?? b) || c keeps its pair: the mix parses only parenthesized
         assert!(!should_flatten(
             BinaryOperator::PipePipe,
             BinaryOperator::QuestionQuestion
         ));
-        // a ?? b && c → (a ?? b) && c
+        // (a ?? b) && c likewise
         assert!(!should_flatten(
             BinaryOperator::AmpersandAmpersand,
             BinaryOperator::QuestionQuestion

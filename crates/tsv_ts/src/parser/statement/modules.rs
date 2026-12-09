@@ -101,10 +101,12 @@ impl<'a> Parser<'a> {
         self.advance()?;
 
         match self.current_kind() {
-            // export = expr; (TypeScript CommonJS-style export)
+            // export = expr; (TypeScript CommonJS-style export). The value is an
+            // AssignmentExpression, as tsc's `parseExportAssignment` reads it, so a bare comma
+            // ends it and the `;` it expects rejects the rest.
             TokenKind::Equals => {
                 self.advance()?; // consume '='
-                let expression = self.parse_expression()?.id();
+                let expression = self.parse_assignment_expression()?.id();
                 let end = self.semicolon_end()?;
                 Ok(Statement {
                     span: Span::new(start as u32, end),
@@ -515,7 +517,10 @@ impl<'a> Parser<'a> {
                         )),
                     });
                 }
-                let expr = self.parse_expression()?.id();
+                // `export default [lookahead ∉ { function, async function, class }]
+                // AssignmentExpression ;` — a bare comma ends the value, and the `;` it
+                // expects rejects the rest.
+                let expr = self.parse_assignment_expression()?.id();
                 let end = self.semicolon_end()?;
                 return Ok(Statement {
                     span: Span::new(start, end),

@@ -1,0 +1,872 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 729,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 649,
+				"end": 651,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 651,
+				"end": 673,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 654,
+							"end": 669,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 655,
+								"end": 668,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 656,
+									"end": 662,
+									"left": {
+										"type": "Identifier",
+										"start": 656,
+										"end": 657,
+										"name": "x"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 661,
+										"end": 662,
+										"name": "y"
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 667,
+									"end": 668,
+									"name": "z"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 673,
+				"end": 674,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 674,
+				"end": 703,
+				"name": "p",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 677,
+						"end": 698,
+						"name": "title",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 683,
+							"end": 698,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 684,
+								"end": 697,
+								"left": {
+									"type": "Identifier",
+									"start": 684,
+									"end": 685,
+									"name": "x"
+								},
+								"operator": "??",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 690,
+									"end": 696,
+									"left": {
+										"type": "Identifier",
+										"start": 690,
+										"end": 691,
+										"name": "y"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 695,
+										"end": 696,
+										"name": "z"
+									}
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 703,
+				"end": 704,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 704,
+				"end": 728,
+				"test": {
+					"type": "LogicalExpression",
+					"start": 709,
+					"end": 722,
+					"left": {
+						"type": "LogicalExpression",
+						"start": 710,
+						"end": 716,
+						"left": {
+							"type": "Identifier",
+							"start": 710,
+							"end": 711,
+							"name": "x"
+						},
+						"operator": "||",
+						"right": {
+							"type": "Identifier",
+							"start": 715,
+							"end": 716,
+							"name": "y"
+						}
+					},
+					"operator": "??",
+					"right": {
+						"type": "Identifier",
+						"start": 721,
+						"end": 722,
+						"name": "z"
+					}
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": []
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " `??` takes no bare `||` / `&&` operand on either side: a CoalesceExpression joins a",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " CoalesceExpressionHead and a BitwiseORExpression, so each mix is legal only with its",
+			"start": 108,
+			"end": 195
+		},
+		{
+			"type": "Line",
+			"value": " parens (see input_invalid_*). A same-operator chain, a bitwise operand and a",
+			"start": 197,
+			"end": 276
+		},
+		{
+			"type": "Line",
+			"value": " conditional test are no mix.",
+			"start": 278,
+			"end": 309
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 649,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 640,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 311,
+					"end": 336,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 317,
+							"end": 335,
+							"id": {
+								"type": "Identifier",
+								"start": 317,
+								"end": 319,
+								"name": "a1"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 322,
+								"end": 335,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 323,
+									"end": 329,
+									"left": {
+										"type": "Identifier",
+										"start": 323,
+										"end": 324,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 328,
+										"end": 329,
+										"name": "b"
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 334,
+									"end": 335,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `??` takes no bare `||` / `&&` operand on either side: a CoalesceExpression joins a",
+							"start": 20,
+							"end": 106
+						},
+						{
+							"type": "Line",
+							"value": " CoalesceExpressionHead and a BitwiseORExpression, so each mix is legal only with its",
+							"start": 108,
+							"end": 195
+						},
+						{
+							"type": "Line",
+							"value": " parens (see input_invalid_*). A same-operator chain, a bitwise operand and a",
+							"start": 197,
+							"end": 276
+						},
+						{
+							"type": "Line",
+							"value": " conditional test are no mix.",
+							"start": 278,
+							"end": 309
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 338,
+					"end": 363,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 344,
+							"end": 362,
+							"id": {
+								"type": "Identifier",
+								"start": 344,
+								"end": 346,
+								"name": "a2"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 349,
+								"end": 362,
+								"left": {
+									"type": "Identifier",
+									"start": 349,
+									"end": 350,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 355,
+									"end": 361,
+									"left": {
+										"type": "Identifier",
+										"start": 355,
+										"end": 356,
+										"name": "b"
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 360,
+										"end": 361,
+										"name": "c"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 365,
+					"end": 390,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 371,
+							"end": 389,
+							"id": {
+								"type": "Identifier",
+								"start": 371,
+								"end": 373,
+								"name": "a3"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 376,
+								"end": 389,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 377,
+									"end": 383,
+									"left": {
+										"type": "Identifier",
+										"start": 377,
+										"end": 378,
+										"name": "a"
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 382,
+										"end": 383,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 388,
+									"end": 389,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 392,
+					"end": 417,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 398,
+							"end": 416,
+							"id": {
+								"type": "Identifier",
+								"start": 398,
+								"end": 400,
+								"name": "a4"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 403,
+								"end": 416,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 404,
+									"end": 410,
+									"left": {
+										"type": "Identifier",
+										"start": 404,
+										"end": 405,
+										"name": "a"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 409,
+										"end": 410,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 415,
+									"end": 416,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 419,
+					"end": 444,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 425,
+							"end": 443,
+							"id": {
+								"type": "Identifier",
+								"start": 425,
+								"end": 427,
+								"name": "a5"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 430,
+								"end": 443,
+								"left": {
+									"type": "Identifier",
+									"start": 430,
+									"end": 431,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 436,
+									"end": 442,
+									"left": {
+										"type": "Identifier",
+										"start": 436,
+										"end": 437,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 441,
+										"end": 442,
+										"name": "c"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 446,
+					"end": 471,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 452,
+							"end": 470,
+							"id": {
+								"type": "Identifier",
+								"start": 452,
+								"end": 454,
+								"name": "a6"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 457,
+								"end": 470,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 458,
+									"end": 464,
+									"left": {
+										"type": "Identifier",
+										"start": 458,
+										"end": 459,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 463,
+										"end": 464,
+										"name": "b"
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 469,
+									"end": 470,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 473,
+					"end": 496,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 479,
+							"end": 495,
+							"id": {
+								"type": "Identifier",
+								"start": 479,
+								"end": 481,
+								"name": "a7"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 484,
+								"end": 495,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 484,
+									"end": 490,
+									"left": {
+										"type": "Identifier",
+										"start": 484,
+										"end": 485,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 489,
+										"end": 490,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 494,
+									"end": 495,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 498,
+					"end": 520,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 504,
+							"end": 519,
+							"id": {
+								"type": "Identifier",
+								"start": 504,
+								"end": 506,
+								"name": "a8"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 509,
+								"end": 519,
+								"left": {
+									"type": "Identifier",
+									"start": 509,
+									"end": 510,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 514,
+									"end": 519,
+									"left": {
+										"type": "Identifier",
+										"start": 514,
+										"end": 515,
+										"name": "b"
+									},
+									"operator": "|",
+									"right": {
+										"type": "Identifier",
+										"start": 518,
+										"end": 519,
+										"name": "c"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 522,
+					"end": 544,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 528,
+							"end": 543,
+							"id": {
+								"type": "Identifier",
+								"start": 528,
+								"end": 530,
+								"name": "a9"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 533,
+								"end": 543,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 533,
+									"end": 538,
+									"left": {
+										"type": "Identifier",
+										"start": 533,
+										"end": 534,
+										"name": "a"
+									},
+									"operator": "|",
+									"right": {
+										"type": "Identifier",
+										"start": 537,
+										"end": 538,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 542,
+									"end": 543,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 546,
+					"end": 575,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 552,
+							"end": 574,
+							"id": {
+								"type": "Identifier",
+								"start": 552,
+								"end": 555,
+								"name": "a10"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 558,
+								"end": 574,
+								"test": {
+									"type": "LogicalExpression",
+									"start": 559,
+									"end": 565,
+									"left": {
+										"type": "Identifier",
+										"start": 559,
+										"end": 560,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 564,
+										"end": 565,
+										"name": "b"
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 569,
+									"end": 570,
+									"name": "c"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 573,
+									"end": 574,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 577,
+					"end": 604,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 583,
+							"end": 603,
+							"id": {
+								"type": "Identifier",
+								"start": 583,
+								"end": 586,
+								"name": "a11"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 589,
+								"end": 603,
+								"test": {
+									"type": "LogicalExpression",
+									"start": 589,
+									"end": 595,
+									"left": {
+										"type": "Identifier",
+										"start": 589,
+										"end": 590,
+										"name": "a"
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 594,
+										"end": 595,
+										"name": "b"
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 598,
+									"end": 599,
+									"name": "c"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 602,
+									"end": 603,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 606,
+					"end": 639,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 612,
+							"end": 638,
+							"id": {
+								"type": "Identifier",
+								"start": 612,
+								"end": 615,
+								"name": "a12"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 618,
+								"end": 638,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 619,
+									"end": 632,
+									"left": {
+										"type": "Identifier",
+										"start": 619,
+										"end": 620,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "TSAsExpression",
+										"start": 625,
+										"end": 631,
+										"expression": {
+											"type": "Identifier",
+											"start": 625,
+											"end": 626,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 630,
+											"end": 631,
+											"typeName": {
+												"type": "Identifier",
+												"start": 630,
+												"end": 631,
+												"name": "T"
+											}
+										}
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 637,
+									"end": 638,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

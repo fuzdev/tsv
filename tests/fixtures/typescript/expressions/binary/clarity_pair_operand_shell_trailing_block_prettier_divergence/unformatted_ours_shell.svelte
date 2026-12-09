@@ -15,7 +15,9 @@
 
 	o = { k: a >> (b /* c6 */) >> d };
 
-	for (a ?? b && (c /* c7 */); ; ) {}
+	for (a ?? (b && (c /* c7 */)); ; ) {}
+
+	for (a >> (b /* c15 */) >> d; ; ) {}
 
 	// The pair written around the whole operand: the comment already trails it.
 	z = (a - b /* c8 */) >> 1;

@@ -348,6 +348,14 @@ const BEYOND_ACORN_SANCTIONS: BeyondAcornSanction[] = [
 		reason:
 			'a default or named clause behind `import defer` — only the namespace form has a production'
 	})),
+	// A CoalesceExpression's operands are a CoalesceExpressionHead and a BitwiseORExpression,
+	// so a bare `||` / `&&` beside `??` has no production. tsc's parser reads the mix and its
+	// checker reports TS5076, a code outside the `TS1xxx` range the baselines are graded by.
+	{
+		pattern: 'nullishCoalescingOperator5.ts',
+		category: 'grammar',
+		reason: '`a ?? b || c` — `??` takes no bare `||` / `&&` operand'
+	},
 	// --- tsc_recovery ----------------------------------------------------------
 	// An `implements` / interface `extends` heritage element is a type reference
 	// (EntityName + type arguments) by the TS grammar; tsc's parser reads a

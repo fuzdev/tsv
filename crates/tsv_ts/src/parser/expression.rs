@@ -253,12 +253,12 @@ fn infix_operator_offset(bytes: &[u8], left_end: usize, expected: u8) -> Option<
 /// Uses standard JS operator precedence.
 fn infix_operator_info(kind: &TokenKind) -> Option<(u8, u8, BinaryOperator)> {
     match kind {
-        // Nullish coalescing: same precedence as `||` (tsc's `Coalesce = LogicalOR`),
-        // left-associative — so the (ungrammatical) `a ?? b || c` mix groups as
-        // `(a ?? b) || c` like tsc/prettier, not `a ?? (b || c)`. Valid code never
-        // mixes `??` with `||`/`&&` unparenthesized (the grammar forbids it), so this
-        // shared level only decides error-recovery grouping.
-        TokenKind::QuestionQuestion => Some((7, 8, BinaryOperator::QuestionQuestion)),
+        // Nullish coalescing: `||`'s left binding power (tsc's `Coalesce = LogicalOR`), so
+        // a `??` chain is left-associative, but its right operand binds as `|`'s left side
+        // — a `CoalesceExpression`'s right operand is a `BitwiseORExpression`, never a
+        // `&&` — which leaves a bare `&&` after `a ?? b` to meet the `??` as its left
+        // operand, where `Parser::parse_expression_operators` rejects the mix.
+        TokenKind::QuestionQuestion => Some((7, 11, BinaryOperator::QuestionQuestion)),
         // Logical OR
         TokenKind::PipePipe => Some((7, 8, BinaryOperator::PipePipe)),
         // Logical AND
@@ -296,6 +296,19 @@ fn infix_operator_info(kind: &TokenKind) -> Option<(u8, u8, BinaryOperator)> {
         TokenKind::StarStar => Some((28, 27, BinaryOperator::StarStar)),
         _ => None,
     }
+}
+
+/// Whether `outer` taking an `inner` operand joins `??` with `||` or `&&` — a mix the grammar
+/// admits only through parentheses.
+fn mixes_coalesce_with_logical(outer: BinaryOperator, inner: BinaryOperator) -> bool {
+    let logical = |op| {
+        matches!(
+            op,
+            BinaryOperator::PipePipe | BinaryOperator::AmpersandAmpersand
+        )
+    };
+    (outer == BinaryOperator::QuestionQuestion && logical(inner))
+        || (logical(outer) && inner == BinaryOperator::QuestionQuestion)
 }
 
 /// Whether a `{ … }` body opens with a directive prologue (ecma262
@@ -680,6 +693,33 @@ impl<'a> Parser<'a> {
             // Check if operator binds tighter than minimum
             if left_bp < min_bp {
                 break;
+            }
+
+            // `??` and `||` / `&&` never meet bare (ecma262 §13.13): a `CoalesceExpression`'s
+            // operands are a `CoalesceExpressionHead` and a `BitwiseORExpression`, neither of
+            // which derives a `LogicalORExpression` or `LogicalANDExpression`. Every mix
+            // reaches this point as a bare LEFT operand — `??`'s right operand stops before
+            // `&&` and `||` (its binding power above), and `&&` / `||` bind no `??` on their
+            // right — so the left one is the whole question. Bare is a `left` that starts this
+            // parse's own extent: an author's pair starts it inside one. tsc's parser accepts
+            // the mix and its checker rejects it (TS5076), but the rule is a production's, so
+            // it rejects here, on the second operator, as acorn does. The operator pre-check
+            // only spares the store read; the helper asks the operator again.
+            if matches!(
+                operator,
+                BinaryOperator::QuestionQuestion
+                    | BinaryOperator::PipePipe
+                    | BinaryOperator::AmpersandAmpersand
+            ) && let ExpressionKind::BinaryExpression(child) = &self.expr(left).kind
+                && mixes_coalesce_with_logical(operator, child.operator)
+                && expr_start == self.expr(left).span().start as usize
+            {
+                // tsc's TS5076 wording, its two operators in source order
+                return Err(self.error_msg(&format!(
+                    "`{}` and `{}` operations cannot be mixed without parentheses",
+                    child.operator.as_str(),
+                    operator.as_str()
+                )));
             }
 
             // ES2016+: Unary expression as left operand of ** without parens is a syntax error

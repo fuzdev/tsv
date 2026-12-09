@@ -253,7 +253,9 @@ layering, not a tsv-invented label:
 - **Precedence:** for constructs ECMAScript defines, the spec outranks tsc's layering in
   both directions — accessor arity rejects though tsc raises it from the checker, and a
   parameter default is an `Initializer[+In]`, so `for ((q = a in b) => 1; ;)` parses
-  though tsc's parser reports `',' expected`.
+  though tsc's parser reports `',' expected`, while a `CoalesceExpression`'s operands
+  derive no bare `||` or `&&`, so `a ?? b || c` rejects though tsc's parser reads it and
+  only its checker reports TS5076 (the message is TS5076's).
 - **Floors:** deferring requires that the drop-in wire shape can represent the construct
   and that the format output reprints it faithfully; failing either, tsv rejects. A third
   floor is the stack: every walk tsv runs over an accepted tree must fit the stack

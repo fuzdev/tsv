@@ -20,8 +20,7 @@
 //! format-stable (prettier adds clarifying parens) yet acorn *accepts* them, so
 //! they fit neither a plain fixture (input must format to itself) nor an
 //! `input_invalid_*` (acorn accepts). Hence this `.rs` test, pinning both the
-//! acorn-matching parse shape and prettier's canonical format output — the same
-//! vehicle as `tests/nullish_logical_precedence.rs`.
+//! acorn-matching parse shape and prettier's canonical format output.
 
 use serde_json::Value;
 

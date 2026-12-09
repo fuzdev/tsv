@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 3539,
+	"end": 3543,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -126,116 +126,116 @@
 		},
 		{
 			"type": "Line",
-			"value": " Note: ?? has LOWER precedence than || and &&, so a ?? b || c parses as a ?? (b || c)",
+			"value": " ?? never mixes bare with || / &&: a ?? b || c is a syntax error, so the mix needs parens",
 			"start": 1876,
-			"end": 1963
+			"end": 1967
 		},
 		{
 			"type": "Line",
 			"value": " To get (a ?? b) || c, you must use explicit parens (prettier preserves them)",
-			"start": 1965,
-			"end": 2044
+			"start": 1969,
+			"end": 2048
 		},
 		{
 			"type": "Line",
 			"value": " explicit parens - prettier preserves",
-			"start": 2075,
-			"end": 2114
+			"start": 2079,
+			"end": 2118
 		},
 		{
 			"type": "Line",
 			"value": " explicit parens - prettier preserves",
-			"start": 2145,
-			"end": 2184
+			"start": 2149,
+			"end": 2188
 		},
 		{
 			"type": "Line",
 			"value": " same operator - no parens",
-			"start": 2213,
-			"end": 2241
+			"start": 2217,
+			"end": 2245
 		},
 		{
 			"type": "Line",
 			"value": " Multiple levels of same operator (no parens needed)",
-			"start": 2244,
-			"end": 2298
+			"start": 2248,
+			"end": 2302
 		},
 		{
 			"type": "Line",
 			"value": " Complex nested logical (prettier adds parens)",
-			"start": 2390,
-			"end": 2438
+			"start": 2394,
+			"end": 2442
 		},
 		{
 			"type": "Line",
 			"value": " parens required for this grouping",
-			"start": 2557,
-			"end": 2593
+			"start": 2561,
+			"end": 2597
 		},
 		{
 			"type": "Line",
 			"value": " Bitwise operators",
-			"start": 2596,
-			"end": 2616
+			"start": 2600,
+			"end": 2620
 		},
 		{
 			"type": "Line",
 			"value": " Arithmetic precedence chains (no parens needed - precedence is clear)",
-			"start": 2661,
-			"end": 2733
+			"start": 2665,
+			"end": 2737
 		},
 		{
 			"type": "Line",
 			"value": " left-to-right, same precedence",
-			"start": 2850,
-			"end": 2883
+			"start": 2854,
+			"end": 2887
 		},
 		{
 			"type": "Line",
 			"value": " different multiplicative ops - prettier adds parens",
-			"start": 2913,
-			"end": 2967
+			"start": 2917,
+			"end": 2971
 		},
 		{
 			"type": "Line",
 			"value": " Arrow functions with binary expressions",
-			"start": 2970,
-			"end": 3012
+			"start": 2974,
+			"end": 3016
 		},
 		{
 			"type": "Line",
 			"value": " Unary + binary",
-			"start": 3113,
-			"end": 3130
+			"start": 3117,
+			"end": 3134
 		},
 		{
 			"type": "Line",
 			"value": " Unary + parenthesized (parens needed for grouping after unary operator)",
-			"start": 3176,
-			"end": 3250
+			"start": 3180,
+			"end": 3254
 		},
 		{
 			"type": "Line",
 			"value": " Deeply nested parens (prettier removes unnecessary nesting)",
-			"start": 3345,
-			"end": 3407
+			"start": 3349,
+			"end": 3411
 		},
 		{
 			"type": "Line",
 			"value": " Multiple unary operators",
-			"start": 3433,
-			"end": 3460
+			"start": 3437,
+			"end": 3464
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 3538,
+		"end": 3542,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 3529,
+			"end": 3533,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -2200,46 +2200,46 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2046,
-					"end": 2074,
+					"start": 2050,
+					"end": 2078,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2052,
-							"end": 2073,
+							"start": 2056,
+							"end": 2077,
 							"id": {
 								"type": "Identifier",
-								"start": 2052,
-								"end": 2057,
+								"start": 2056,
+								"end": 2061,
 								"name": "null1"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2060,
-								"end": 2073,
+								"start": 2064,
+								"end": 2077,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2061,
-									"end": 2067,
+									"start": 2065,
+									"end": 2071,
 									"left": {
 										"type": "Identifier",
-										"start": 2061,
-										"end": 2062,
+										"start": 2065,
+										"end": 2066,
 										"name": "a"
 									},
 									"operator": "??",
 									"right": {
 										"type": "Identifier",
-										"start": 2066,
-										"end": 2067,
+										"start": 2070,
+										"end": 2071,
 										"name": "b"
 									}
 								},
 								"operator": "||",
 								"right": {
 									"type": "Identifier",
-									"start": 2072,
-									"end": 2073,
+									"start": 2076,
+									"end": 2077,
 									"name": "c"
 								}
 							}
@@ -2255,68 +2255,68 @@
 						},
 						{
 							"type": "Line",
-							"value": " Note: ?? has LOWER precedence than || and &&, so a ?? b || c parses as a ?? (b || c)",
+							"value": " ?? never mixes bare with || / &&: a ?? b || c is a syntax error, so the mix needs parens",
 							"start": 1876,
-							"end": 1963
+							"end": 1967
 						},
 						{
 							"type": "Line",
 							"value": " To get (a ?? b) || c, you must use explicit parens (prettier preserves them)",
-							"start": 1965,
-							"end": 2044
+							"start": 1969,
+							"end": 2048
 						}
 					],
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " explicit parens - prettier preserves",
-							"start": 2075,
-							"end": 2114
+							"start": 2079,
+							"end": 2118
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2116,
-					"end": 2144,
+					"start": 2120,
+					"end": 2148,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2122,
-							"end": 2143,
+							"start": 2126,
+							"end": 2147,
 							"id": {
 								"type": "Identifier",
-								"start": 2122,
-								"end": 2127,
+								"start": 2126,
+								"end": 2131,
 								"name": "null2"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2130,
-								"end": 2143,
+								"start": 2134,
+								"end": 2147,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2131,
-									"end": 2137,
+									"start": 2135,
+									"end": 2141,
 									"left": {
 										"type": "Identifier",
-										"start": 2131,
-										"end": 2132,
+										"start": 2135,
+										"end": 2136,
 										"name": "a"
 									},
 									"operator": "??",
 									"right": {
 										"type": "Identifier",
-										"start": 2136,
-										"end": 2137,
+										"start": 2140,
+										"end": 2141,
 										"name": "b"
 									}
 								},
 								"operator": "&&",
 								"right": {
 									"type": "Identifier",
-									"start": 2142,
-									"end": 2143,
+									"start": 2146,
+									"end": 2147,
 									"name": "c"
 								}
 							}
@@ -2327,53 +2327,53 @@
 						{
 							"type": "Line",
 							"value": " explicit parens - prettier preserves",
-							"start": 2145,
-							"end": 2184
+							"start": 2149,
+							"end": 2188
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2186,
-					"end": 2212,
+					"start": 2190,
+					"end": 2216,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2192,
-							"end": 2211,
+							"start": 2196,
+							"end": 2215,
 							"id": {
 								"type": "Identifier",
-								"start": 2192,
-								"end": 2197,
+								"start": 2196,
+								"end": 2201,
 								"name": "null3"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2200,
-								"end": 2211,
+								"start": 2204,
+								"end": 2215,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2200,
-									"end": 2206,
+									"start": 2204,
+									"end": 2210,
 									"left": {
 										"type": "Identifier",
-										"start": 2200,
-										"end": 2201,
+										"start": 2204,
+										"end": 2205,
 										"name": "a"
 									},
 									"operator": "??",
 									"right": {
 										"type": "Identifier",
-										"start": 2205,
-										"end": 2206,
+										"start": 2209,
+										"end": 2210,
 										"name": "b"
 									}
 								},
 								"operator": "??",
 								"right": {
 									"type": "Identifier",
-									"start": 2210,
-									"end": 2211,
+									"start": 2214,
+									"end": 2215,
 									"name": "c"
 								}
 							}
@@ -2384,53 +2384,53 @@
 						{
 							"type": "Line",
 							"value": " same operator - no parens",
-							"start": 2213,
-							"end": 2241
+							"start": 2217,
+							"end": 2245
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2300,
-					"end": 2327,
+					"start": 2304,
+					"end": 2331,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2306,
-							"end": 2326,
+							"start": 2310,
+							"end": 2330,
 							"id": {
 								"type": "Identifier",
-								"start": 2306,
-								"end": 2312,
+								"start": 2310,
+								"end": 2316,
 								"name": "multi1"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2315,
-								"end": 2326,
+								"start": 2319,
+								"end": 2330,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2315,
-									"end": 2321,
+									"start": 2319,
+									"end": 2325,
 									"left": {
 										"type": "Identifier",
-										"start": 2315,
-										"end": 2316,
+										"start": 2319,
+										"end": 2320,
 										"name": "a"
 									},
 									"operator": "&&",
 									"right": {
 										"type": "Identifier",
-										"start": 2320,
-										"end": 2321,
+										"start": 2324,
+										"end": 2325,
 										"name": "b"
 									}
 								},
 								"operator": "&&",
 								"right": {
 									"type": "Identifier",
-									"start": 2325,
-									"end": 2326,
+									"start": 2329,
+									"end": 2330,
 									"name": "c"
 								}
 							}
@@ -2441,53 +2441,53 @@
 						{
 							"type": "Line",
 							"value": " Multiple levels of same operator (no parens needed)",
-							"start": 2244,
-							"end": 2298
+							"start": 2248,
+							"end": 2302
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2329,
-					"end": 2356,
+					"start": 2333,
+					"end": 2360,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2335,
-							"end": 2355,
+							"start": 2339,
+							"end": 2359,
 							"id": {
 								"type": "Identifier",
-								"start": 2335,
-								"end": 2341,
+								"start": 2339,
+								"end": 2345,
 								"name": "multi2"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2344,
-								"end": 2355,
+								"start": 2348,
+								"end": 2359,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2344,
-									"end": 2350,
+									"start": 2348,
+									"end": 2354,
 									"left": {
 										"type": "Identifier",
-										"start": 2344,
-										"end": 2345,
+										"start": 2348,
+										"end": 2349,
 										"name": "a"
 									},
 									"operator": "||",
 									"right": {
 										"type": "Identifier",
-										"start": 2349,
-										"end": 2350,
+										"start": 2353,
+										"end": 2354,
 										"name": "b"
 									}
 								},
 								"operator": "||",
 								"right": {
 									"type": "Identifier",
-									"start": 2354,
-									"end": 2355,
+									"start": 2358,
+									"end": 2359,
 									"name": "c"
 								}
 							}
@@ -2497,58 +2497,58 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2358,
-					"end": 2387,
+					"start": 2362,
+					"end": 2391,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2364,
-							"end": 2386,
+							"start": 2368,
+							"end": 2390,
 							"id": {
 								"type": "Identifier",
-								"start": 2364,
-								"end": 2370,
+								"start": 2368,
+								"end": 2374,
 								"name": "multi3"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2373,
-								"end": 2386,
+								"start": 2377,
+								"end": 2390,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 2373,
-									"end": 2382,
+									"start": 2377,
+									"end": 2386,
 									"left": {
 										"type": "BinaryExpression",
-										"start": 2373,
-										"end": 2378,
+										"start": 2377,
+										"end": 2382,
 										"left": {
 											"type": "Identifier",
-											"start": 2373,
-											"end": 2374,
+											"start": 2377,
+											"end": 2378,
 											"name": "a"
 										},
 										"operator": "+",
 										"right": {
 											"type": "Identifier",
-											"start": 2377,
-											"end": 2378,
+											"start": 2381,
+											"end": 2382,
 											"name": "b"
 										}
 									},
 									"operator": "+",
 									"right": {
 										"type": "Identifier",
-										"start": 2381,
-										"end": 2382,
+										"start": 2385,
+										"end": 2386,
 										"name": "c"
 									}
 								},
 								"operator": "+",
 								"right": {
 									"type": "Identifier",
-									"start": 2385,
-									"end": 2386,
+									"start": 2389,
+									"end": 2390,
 									"name": "d"
 								}
 							}
@@ -2558,57 +2558,57 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2440,
-					"end": 2478,
+					"start": 2444,
+					"end": 2482,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2446,
-							"end": 2477,
+							"start": 2450,
+							"end": 2481,
 							"id": {
 								"type": "Identifier",
-								"start": 2446,
-								"end": 2454,
+								"start": 2450,
+								"end": 2458,
 								"name": "complex1"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2457,
-								"end": 2477,
+								"start": 2461,
+								"end": 2481,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2458,
-									"end": 2464,
+									"start": 2462,
+									"end": 2468,
 									"left": {
 										"type": "Identifier",
-										"start": 2458,
-										"end": 2459,
+										"start": 2462,
+										"end": 2463,
 										"name": "a"
 									},
 									"operator": "&&",
 									"right": {
 										"type": "Identifier",
-										"start": 2463,
-										"end": 2464,
+										"start": 2467,
+										"end": 2468,
 										"name": "b"
 									}
 								},
 								"operator": "||",
 								"right": {
 									"type": "LogicalExpression",
-									"start": 2470,
-									"end": 2476,
+									"start": 2474,
+									"end": 2480,
 									"left": {
 										"type": "Identifier",
-										"start": 2470,
-										"end": 2471,
+										"start": 2474,
+										"end": 2475,
 										"name": "c"
 									},
 									"operator": "&&",
 									"right": {
 										"type": "Identifier",
-										"start": 2475,
-										"end": 2476,
+										"start": 2479,
+										"end": 2480,
 										"name": "d"
 									}
 								}
@@ -2620,56 +2620,56 @@
 						{
 							"type": "Line",
 							"value": " Complex nested logical (prettier adds parens)",
-							"start": 2390,
-							"end": 2438
+							"start": 2394,
+							"end": 2442
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2480,
-					"end": 2516,
+					"start": 2484,
+					"end": 2520,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2486,
-							"end": 2515,
+							"start": 2490,
+							"end": 2519,
 							"id": {
 								"type": "Identifier",
-								"start": 2486,
-								"end": 2494,
+								"start": 2490,
+								"end": 2498,
 								"name": "complex2"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2497,
-								"end": 2515,
+								"start": 2501,
+								"end": 2519,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2497,
-									"end": 2510,
+									"start": 2501,
+									"end": 2514,
 									"left": {
 										"type": "Identifier",
-										"start": 2497,
-										"end": 2498,
+										"start": 2501,
+										"end": 2502,
 										"name": "a"
 									},
 									"operator": "||",
 									"right": {
 										"type": "LogicalExpression",
-										"start": 2503,
-										"end": 2509,
+										"start": 2507,
+										"end": 2513,
 										"left": {
 											"type": "Identifier",
-											"start": 2503,
-											"end": 2504,
+											"start": 2507,
+											"end": 2508,
 											"name": "b"
 										},
 										"operator": "&&",
 										"right": {
 											"type": "Identifier",
-											"start": 2508,
-											"end": 2509,
+											"start": 2512,
+											"end": 2513,
 											"name": "c"
 										}
 									}
@@ -2677,8 +2677,8 @@
 								"operator": "||",
 								"right": {
 									"type": "Identifier",
-									"start": 2514,
-									"end": 2515,
+									"start": 2518,
+									"end": 2519,
 									"name": "d"
 								}
 							}
@@ -2688,57 +2688,57 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2518,
-					"end": 2556,
+					"start": 2522,
+					"end": 2560,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2524,
-							"end": 2555,
+							"start": 2528,
+							"end": 2559,
 							"id": {
 								"type": "Identifier",
-								"start": 2524,
-								"end": 2532,
+								"start": 2528,
+								"end": 2536,
 								"name": "complex3"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 2535,
-								"end": 2555,
+								"start": 2539,
+								"end": 2559,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 2536,
-									"end": 2542,
+									"start": 2540,
+									"end": 2546,
 									"left": {
 										"type": "Identifier",
-										"start": 2536,
-										"end": 2537,
+										"start": 2540,
+										"end": 2541,
 										"name": "a"
 									},
 									"operator": "||",
 									"right": {
 										"type": "Identifier",
-										"start": 2541,
-										"end": 2542,
+										"start": 2545,
+										"end": 2546,
 										"name": "b"
 									}
 								},
 								"operator": "&&",
 								"right": {
 									"type": "LogicalExpression",
-									"start": 2548,
-									"end": 2554,
+									"start": 2552,
+									"end": 2558,
 									"left": {
 										"type": "Identifier",
-										"start": 2548,
-										"end": 2549,
+										"start": 2552,
+										"end": 2553,
 										"name": "c"
 									},
 									"operator": "||",
 									"right": {
 										"type": "Identifier",
-										"start": 2553,
-										"end": 2554,
+										"start": 2557,
+										"end": 2558,
 										"name": "d"
 									}
 								}
@@ -2750,41 +2750,41 @@
 						{
 							"type": "Line",
 							"value": " parens required for this grouping",
-							"start": 2557,
-							"end": 2593
+							"start": 2561,
+							"end": 2597
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2618,
-					"end": 2637,
+					"start": 2622,
+					"end": 2641,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2624,
-							"end": 2636,
+							"start": 2628,
+							"end": 2640,
 							"id": {
 								"type": "Identifier",
-								"start": 2624,
-								"end": 2628,
+								"start": 2628,
+								"end": 2632,
 								"name": "bit1"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2631,
-								"end": 2636,
+								"start": 2635,
+								"end": 2640,
 								"left": {
 									"type": "Identifier",
-									"start": 2631,
-									"end": 2632,
+									"start": 2635,
+									"end": 2636,
 									"name": "a"
 								},
 								"operator": "&",
 								"right": {
 									"type": "Identifier",
-									"start": 2635,
-									"end": 2636,
+									"start": 2639,
+									"end": 2640,
 									"name": "b"
 								}
 							}
@@ -2795,41 +2795,41 @@
 						{
 							"type": "Line",
 							"value": " Bitwise operators",
-							"start": 2596,
-							"end": 2616
+							"start": 2600,
+							"end": 2620
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2639,
-					"end": 2658,
+					"start": 2643,
+					"end": 2662,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2645,
-							"end": 2657,
+							"start": 2649,
+							"end": 2661,
 							"id": {
 								"type": "Identifier",
-								"start": 2645,
-								"end": 2649,
+								"start": 2649,
+								"end": 2653,
 								"name": "bit2"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2652,
-								"end": 2657,
+								"start": 2656,
+								"end": 2661,
 								"left": {
 									"type": "Identifier",
-									"start": 2652,
-									"end": 2653,
+									"start": 2656,
+									"end": 2657,
 									"name": "a"
 								},
 								"operator": "|",
 								"right": {
 									"type": "Identifier",
-									"start": 2656,
-									"end": 2657,
+									"start": 2660,
+									"end": 2661,
 									"name": "b"
 								}
 							}
@@ -2839,45 +2839,45 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2735,
-					"end": 2760,
+					"start": 2739,
+					"end": 2764,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2741,
-							"end": 2759,
+							"start": 2745,
+							"end": 2763,
 							"id": {
 								"type": "Identifier",
-								"start": 2741,
-								"end": 2747,
+								"start": 2745,
+								"end": 2751,
 								"name": "arith1"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2750,
-								"end": 2759,
+								"start": 2754,
+								"end": 2763,
 								"left": {
 									"type": "Identifier",
-									"start": 2750,
-									"end": 2751,
+									"start": 2754,
+									"end": 2755,
 									"name": "a"
 								},
 								"operator": "+",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 2754,
-									"end": 2759,
+									"start": 2758,
+									"end": 2763,
 									"left": {
 										"type": "Identifier",
-										"start": 2754,
-										"end": 2755,
+										"start": 2758,
+										"end": 2759,
 										"name": "b"
 									},
 									"operator": "*",
 									"right": {
 										"type": "Identifier",
-										"start": 2758,
-										"end": 2759,
+										"start": 2762,
+										"end": 2763,
 										"name": "c"
 									}
 								}
@@ -2889,53 +2889,53 @@
 						{
 							"type": "Line",
 							"value": " Arithmetic precedence chains (no parens needed - precedence is clear)",
-							"start": 2661,
-							"end": 2733
+							"start": 2665,
+							"end": 2737
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2762,
-					"end": 2787,
+					"start": 2766,
+					"end": 2791,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2768,
-							"end": 2786,
+							"start": 2772,
+							"end": 2790,
 							"id": {
 								"type": "Identifier",
-								"start": 2768,
-								"end": 2774,
+								"start": 2772,
+								"end": 2778,
 								"name": "arith2"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2777,
-								"end": 2786,
+								"start": 2781,
+								"end": 2790,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 2777,
-									"end": 2782,
+									"start": 2781,
+									"end": 2786,
 									"left": {
 										"type": "Identifier",
-										"start": 2777,
-										"end": 2778,
+										"start": 2781,
+										"end": 2782,
 										"name": "a"
 									},
 									"operator": "*",
 									"right": {
 										"type": "Identifier",
-										"start": 2781,
-										"end": 2782,
+										"start": 2785,
+										"end": 2786,
 										"name": "b"
 									}
 								},
 								"operator": "+",
 								"right": {
 									"type": "Identifier",
-									"start": 2785,
-									"end": 2786,
+									"start": 2789,
+									"end": 2790,
 									"name": "c"
 								}
 							}
@@ -2945,49 +2945,49 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2789,
-					"end": 2822,
+					"start": 2793,
+					"end": 2826,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2795,
-							"end": 2821,
+							"start": 2799,
+							"end": 2825,
 							"id": {
 								"type": "Identifier",
-								"start": 2795,
-								"end": 2801,
+								"start": 2799,
+								"end": 2805,
 								"name": "arith3"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2804,
-								"end": 2821,
+								"start": 2808,
+								"end": 2825,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 2804,
-									"end": 2813,
+									"start": 2808,
+									"end": 2817,
 									"left": {
 										"type": "Identifier",
-										"start": 2804,
-										"end": 2805,
+										"start": 2808,
+										"end": 2809,
 										"name": "a"
 									},
 									"operator": "+",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 2808,
-										"end": 2813,
+										"start": 2812,
+										"end": 2817,
 										"left": {
 											"type": "Identifier",
-											"start": 2808,
-											"end": 2809,
+											"start": 2812,
+											"end": 2813,
 											"name": "b"
 										},
 										"operator": "*",
 										"right": {
 											"type": "Identifier",
-											"start": 2812,
-											"end": 2813,
+											"start": 2816,
+											"end": 2817,
 											"name": "c"
 										}
 									}
@@ -2995,19 +2995,19 @@
 								"operator": "-",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 2816,
-									"end": 2821,
+									"start": 2820,
+									"end": 2825,
 									"left": {
 										"type": "Identifier",
-										"start": 2816,
-										"end": 2817,
+										"start": 2820,
+										"end": 2821,
 										"name": "d"
 									},
 									"operator": "/",
 									"right": {
 										"type": "Identifier",
-										"start": 2820,
-										"end": 2821,
+										"start": 2824,
+										"end": 2825,
 										"name": "e"
 									}
 								}
@@ -3018,46 +3018,46 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2824,
-					"end": 2849,
+					"start": 2828,
+					"end": 2853,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2830,
-							"end": 2848,
+							"start": 2834,
+							"end": 2852,
 							"id": {
 								"type": "Identifier",
-								"start": 2830,
-								"end": 2836,
+								"start": 2834,
+								"end": 2840,
 								"name": "arith4"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2839,
-								"end": 2848,
+								"start": 2843,
+								"end": 2852,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 2839,
-									"end": 2844,
+									"start": 2843,
+									"end": 2848,
 									"left": {
 										"type": "Identifier",
-										"start": 2839,
-										"end": 2840,
+										"start": 2843,
+										"end": 2844,
 										"name": "a"
 									},
 									"operator": "-",
 									"right": {
 										"type": "Identifier",
-										"start": 2843,
-										"end": 2844,
+										"start": 2847,
+										"end": 2848,
 										"name": "b"
 									}
 								},
 								"operator": "+",
 								"right": {
 									"type": "Identifier",
-									"start": 2847,
-									"end": 2848,
+									"start": 2851,
+									"end": 2852,
 									"name": "c"
 								}
 							}
@@ -3068,53 +3068,53 @@
 						{
 							"type": "Line",
 							"value": " left-to-right, same precedence",
-							"start": 2850,
-							"end": 2883
+							"start": 2854,
+							"end": 2887
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 2885,
-					"end": 2912,
+					"start": 2889,
+					"end": 2916,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 2891,
-							"end": 2911,
+							"start": 2895,
+							"end": 2915,
 							"id": {
 								"type": "Identifier",
-								"start": 2891,
-								"end": 2897,
+								"start": 2895,
+								"end": 2901,
 								"name": "arith5"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 2900,
-								"end": 2911,
+								"start": 2904,
+								"end": 2915,
 								"left": {
 									"type": "BinaryExpression",
-									"start": 2901,
-									"end": 2906,
+									"start": 2905,
+									"end": 2910,
 									"left": {
 										"type": "Identifier",
-										"start": 2901,
-										"end": 2902,
+										"start": 2905,
+										"end": 2906,
 										"name": "a"
 									},
 									"operator": "/",
 									"right": {
 										"type": "Identifier",
-										"start": 2905,
-										"end": 2906,
+										"start": 2909,
+										"end": 2910,
 										"name": "b"
 									}
 								},
 								"operator": "*",
 								"right": {
 									"type": "Identifier",
-									"start": 2910,
-									"end": 2911,
+									"start": 2914,
+									"end": 2915,
 									"name": "c"
 								}
 							}
@@ -3125,30 +3125,30 @@
 						{
 							"type": "Line",
 							"value": " different multiplicative ops - prettier adds parens",
-							"start": 2913,
-							"end": 2967
+							"start": 2917,
+							"end": 2971
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3014,
-					"end": 3039,
+					"start": 3018,
+					"end": 3043,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3020,
-							"end": 3038,
+							"start": 3024,
+							"end": 3042,
 							"id": {
 								"type": "Identifier",
-								"start": 3020,
-								"end": 3023,
+								"start": 3024,
+								"end": 3027,
 								"name": "fn1"
 							},
 							"init": {
 								"type": "ArrowFunctionExpression",
-								"start": 3026,
-								"end": 3038,
+								"start": 3030,
+								"end": 3042,
 								"id": null,
 								"expression": true,
 								"generator": false,
@@ -3156,26 +3156,26 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 3027,
-										"end": 3028,
+										"start": 3031,
+										"end": 3032,
 										"name": "a"
 									}
 								],
 								"body": {
 									"type": "BinaryExpression",
-									"start": 3033,
-									"end": 3038,
+									"start": 3037,
+									"end": 3042,
 									"left": {
 										"type": "Identifier",
-										"start": 3033,
-										"end": 3034,
+										"start": 3037,
+										"end": 3038,
 										"name": "a"
 									},
 									"operator": "+",
 									"right": {
 										"type": "Literal",
-										"start": 3037,
-										"end": 3038,
+										"start": 3041,
+										"end": 3042,
 										"value": 1,
 										"raw": "1"
 									}
@@ -3188,30 +3188,30 @@
 						{
 							"type": "Line",
 							"value": " Arrow functions with binary expressions",
-							"start": 2970,
-							"end": 3012
+							"start": 2974,
+							"end": 3016
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3041,
-					"end": 3073,
+					"start": 3045,
+					"end": 3077,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3047,
-							"end": 3072,
+							"start": 3051,
+							"end": 3076,
 							"id": {
 								"type": "Identifier",
-								"start": 3047,
-								"end": 3050,
+								"start": 3051,
+								"end": 3054,
 								"name": "fn2"
 							},
 							"init": {
 								"type": "ArrowFunctionExpression",
-								"start": 3053,
-								"end": 3072,
+								"start": 3057,
+								"end": 3076,
 								"id": null,
 								"expression": true,
 								"generator": false,
@@ -3219,44 +3219,44 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 3054,
-										"end": 3055,
+										"start": 3058,
+										"end": 3059,
 										"name": "a"
 									},
 									{
 										"type": "Identifier",
-										"start": 3057,
-										"end": 3058,
+										"start": 3061,
+										"end": 3062,
 										"name": "b"
 									}
 								],
 								"body": {
 									"type": "BinaryExpression",
-									"start": 3063,
-									"end": 3072,
+									"start": 3067,
+									"end": 3076,
 									"left": {
 										"type": "BinaryExpression",
-										"start": 3063,
-										"end": 3068,
+										"start": 3067,
+										"end": 3072,
 										"left": {
 											"type": "Identifier",
-											"start": 3063,
-											"end": 3064,
+											"start": 3067,
+											"end": 3068,
 											"name": "a"
 										},
 										"operator": "*",
 										"right": {
 											"type": "Identifier",
-											"start": 3067,
-											"end": 3068,
+											"start": 3071,
+											"end": 3072,
 											"name": "b"
 										}
 									},
 									"operator": "+",
 									"right": {
 										"type": "Literal",
-										"start": 3071,
-										"end": 3072,
+										"start": 3075,
+										"end": 3076,
 										"value": 1,
 										"raw": "1"
 									}
@@ -3268,23 +3268,23 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3075,
-					"end": 3110,
+					"start": 3079,
+					"end": 3114,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3081,
-							"end": 3109,
+							"start": 3085,
+							"end": 3113,
 							"id": {
 								"type": "Identifier",
-								"start": 3081,
-								"end": 3084,
+								"start": 3085,
+								"end": 3088,
 								"name": "fn3"
 							},
 							"init": {
 								"type": "ArrowFunctionExpression",
-								"start": 3087,
-								"end": 3109,
+								"start": 3091,
+								"end": 3113,
 								"id": null,
 								"expression": true,
 								"generator": false,
@@ -3292,30 +3292,30 @@
 								"params": [
 									{
 										"type": "Identifier",
-										"start": 3088,
-										"end": 3089,
+										"start": 3092,
+										"end": 3093,
 										"name": "x"
 									}
 								],
 								"body": {
 									"type": "LogicalExpression",
-									"start": 3094,
-									"end": 3109,
+									"start": 3098,
+									"end": 3113,
 									"left": {
 										"type": "BinaryExpression",
-										"start": 3094,
-										"end": 3099,
+										"start": 3098,
+										"end": 3103,
 										"left": {
 											"type": "Identifier",
-											"start": 3094,
-											"end": 3095,
+											"start": 3098,
+											"end": 3099,
 											"name": "x"
 										},
 										"operator": ">",
 										"right": {
 											"type": "Literal",
-											"start": 3098,
-											"end": 3099,
+											"start": 3102,
+											"end": 3103,
 											"value": 0,
 											"raw": "0"
 										}
@@ -3323,19 +3323,19 @@
 									"operator": "&&",
 									"right": {
 										"type": "BinaryExpression",
-										"start": 3103,
-										"end": 3109,
+										"start": 3107,
+										"end": 3113,
 										"left": {
 											"type": "Identifier",
-											"start": 3103,
-											"end": 3104,
+											"start": 3107,
+											"end": 3108,
 											"name": "x"
 										},
 										"operator": "<",
 										"right": {
 											"type": "Literal",
-											"start": 3107,
-											"end": 3109,
+											"start": 3111,
+											"end": 3113,
 											"value": 10,
 											"raw": "10"
 										}
@@ -3348,41 +3348,41 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3132,
-					"end": 3151,
+					"start": 3136,
+					"end": 3155,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3138,
-							"end": 3150,
+							"start": 3142,
+							"end": 3154,
 							"id": {
 								"type": "Identifier",
-								"start": 3138,
-								"end": 3141,
+								"start": 3142,
+								"end": 3145,
 								"name": "neg"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 3144,
-								"end": 3150,
+								"start": 3148,
+								"end": 3154,
 								"left": {
 									"type": "UnaryExpression",
-									"start": 3144,
-									"end": 3146,
+									"start": 3148,
+									"end": 3150,
 									"operator": "-",
 									"prefix": true,
 									"argument": {
 										"type": "Identifier",
-										"start": 3145,
-										"end": 3146,
+										"start": 3149,
+										"end": 3150,
 										"name": "a"
 									}
 								},
 								"operator": "+",
 								"right": {
 									"type": "Identifier",
-									"start": 3149,
-									"end": 3150,
+									"start": 3153,
+									"end": 3154,
 									"name": "b"
 								}
 							}
@@ -3393,48 +3393,48 @@
 						{
 							"type": "Line",
 							"value": " Unary + binary",
-							"start": 3113,
-							"end": 3130
+							"start": 3117,
+							"end": 3134
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3153,
-					"end": 3173,
+					"start": 3157,
+					"end": 3177,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3159,
-							"end": 3172,
+							"start": 3163,
+							"end": 3176,
 							"id": {
 								"type": "Identifier",
-								"start": 3159,
-								"end": 3162,
+								"start": 3163,
+								"end": 3166,
 								"name": "not"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 3165,
-								"end": 3172,
+								"start": 3169,
+								"end": 3176,
 								"left": {
 									"type": "UnaryExpression",
-									"start": 3165,
-									"end": 3167,
+									"start": 3169,
+									"end": 3171,
 									"operator": "!",
 									"prefix": true,
 									"argument": {
 										"type": "Identifier",
-										"start": 3166,
-										"end": 3167,
+										"start": 3170,
+										"end": 3171,
 										"name": "a"
 									}
 								},
 								"operator": "&&",
 								"right": {
 									"type": "Identifier",
-									"start": 3171,
-									"end": 3172,
+									"start": 3175,
+									"end": 3176,
 									"name": "b"
 								}
 							}
@@ -3444,40 +3444,40 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3252,
-					"end": 3279,
+					"start": 3256,
+					"end": 3283,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3258,
-							"end": 3278,
+							"start": 3262,
+							"end": 3282,
 							"id": {
 								"type": "Identifier",
-								"start": 3258,
-								"end": 3266,
+								"start": 3262,
+								"end": 3270,
 								"name": "notParen"
 							},
 							"init": {
 								"type": "UnaryExpression",
-								"start": 3269,
-								"end": 3278,
+								"start": 3273,
+								"end": 3282,
 								"operator": "!",
 								"prefix": true,
 								"argument": {
 									"type": "LogicalExpression",
-									"start": 3271,
-									"end": 3277,
+									"start": 3275,
+									"end": 3281,
 									"left": {
 										"type": "Identifier",
-										"start": 3271,
-										"end": 3272,
+										"start": 3275,
+										"end": 3276,
 										"name": "a"
 									},
 									"operator": "&&",
 									"right": {
 										"type": "Identifier",
-										"start": 3276,
-										"end": 3277,
+										"start": 3280,
+										"end": 3281,
 										"name": "b"
 									}
 								}
@@ -3489,47 +3489,47 @@
 						{
 							"type": "Line",
 							"value": " Unary + parenthesized (parens needed for grouping after unary operator)",
-							"start": 3176,
-							"end": 3250
+							"start": 3180,
+							"end": 3254
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3281,
-					"end": 3307,
+					"start": 3285,
+					"end": 3311,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3287,
-							"end": 3306,
+							"start": 3291,
+							"end": 3310,
 							"id": {
 								"type": "Identifier",
-								"start": 3287,
-								"end": 3295,
+								"start": 3291,
+								"end": 3299,
 								"name": "negParen"
 							},
 							"init": {
 								"type": "UnaryExpression",
-								"start": 3298,
-								"end": 3306,
+								"start": 3302,
+								"end": 3310,
 								"operator": "-",
 								"prefix": true,
 								"argument": {
 									"type": "BinaryExpression",
-									"start": 3300,
-									"end": 3305,
+									"start": 3304,
+									"end": 3309,
 									"left": {
 										"type": "Identifier",
-										"start": 3300,
-										"end": 3301,
+										"start": 3304,
+										"end": 3305,
 										"name": "a"
 									},
 									"operator": "+",
 									"right": {
 										"type": "Identifier",
-										"start": 3304,
-										"end": 3305,
+										"start": 3308,
+										"end": 3309,
 										"name": "b"
 									}
 								}
@@ -3540,52 +3540,52 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3309,
-					"end": 3342,
+					"start": 3313,
+					"end": 3346,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3315,
-							"end": 3341,
+							"start": 3319,
+							"end": 3345,
 							"id": {
 								"type": "Identifier",
-								"start": 3315,
-								"end": 3324,
+								"start": 3319,
+								"end": 3328,
 								"name": "negNested"
 							},
 							"init": {
 								"type": "UnaryExpression",
-								"start": 3327,
-								"end": 3341,
+								"start": 3331,
+								"end": 3345,
 								"operator": "-",
 								"prefix": true,
 								"argument": {
 									"type": "BinaryExpression",
-									"start": 3329,
-									"end": 3340,
+									"start": 3333,
+									"end": 3344,
 									"left": {
 										"type": "BinaryExpression",
-										"start": 3330,
-										"end": 3335,
+										"start": 3334,
+										"end": 3339,
 										"left": {
 											"type": "Identifier",
-											"start": 3330,
-											"end": 3331,
+											"start": 3334,
+											"end": 3335,
 											"name": "a"
 										},
 										"operator": "+",
 										"right": {
 											"type": "Identifier",
-											"start": 3334,
-											"end": 3335,
+											"start": 3338,
+											"end": 3339,
 											"name": "b"
 										}
 									},
 									"operator": "*",
 									"right": {
 										"type": "Identifier",
-										"start": 3339,
-										"end": 3340,
+										"start": 3343,
+										"end": 3344,
 										"name": "c"
 									}
 								}
@@ -3596,35 +3596,35 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3409,
-					"end": 3430,
+					"start": 3413,
+					"end": 3434,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3415,
-							"end": 3429,
+							"start": 3419,
+							"end": 3433,
 							"id": {
 								"type": "Identifier",
-								"start": 3415,
-								"end": 3421,
+								"start": 3419,
+								"end": 3425,
 								"name": "nested"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 3424,
-								"end": 3429,
+								"start": 3428,
+								"end": 3433,
 								"left": {
 									"type": "Literal",
-									"start": 3424,
-									"end": 3425,
+									"start": 3428,
+									"end": 3429,
 									"value": 1,
 									"raw": "1"
 								},
 								"operator": "+",
 								"right": {
 									"type": "Literal",
-									"start": 3428,
-									"end": 3429,
+									"start": 3432,
+									"end": 3433,
 									"value": 2,
 									"raw": "2"
 								}
@@ -3636,72 +3636,72 @@
 						{
 							"type": "Line",
 							"value": " Deeply nested parens (prettier removes unnecessary nesting)",
-							"start": 3345,
-							"end": 3407
+							"start": 3349,
+							"end": 3411
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3462,
-					"end": 3492,
+					"start": 3466,
+					"end": 3496,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3468,
-							"end": 3491,
+							"start": 3472,
+							"end": 3495,
 							"id": {
 								"type": "Identifier",
-								"start": 3468,
-								"end": 3476,
+								"start": 3472,
+								"end": 3480,
 								"name": "multiNeg"
 							},
 							"init": {
 								"type": "BinaryExpression",
-								"start": 3479,
-								"end": 3491,
+								"start": 3483,
+								"end": 3495,
 								"left": {
 									"type": "UnaryExpression",
-									"start": 3479,
-									"end": 3481,
+									"start": 3483,
+									"end": 3485,
 									"operator": "-",
 									"prefix": true,
 									"argument": {
 										"type": "Identifier",
-										"start": 3480,
-										"end": 3481,
+										"start": 3484,
+										"end": 3485,
 										"name": "a"
 									}
 								},
 								"operator": "+",
 								"right": {
 									"type": "BinaryExpression",
-									"start": 3484,
-									"end": 3491,
+									"start": 3488,
+									"end": 3495,
 									"left": {
 										"type": "UnaryExpression",
-										"start": 3484,
-										"end": 3486,
+										"start": 3488,
+										"end": 3490,
 										"operator": "-",
 										"prefix": true,
 										"argument": {
 											"type": "Identifier",
-											"start": 3485,
-											"end": 3486,
+											"start": 3489,
+											"end": 3490,
 											"name": "b"
 										}
 									},
 									"operator": "*",
 									"right": {
 										"type": "UnaryExpression",
-										"start": 3489,
-										"end": 3491,
+										"start": 3493,
+										"end": 3495,
 										"operator": "-",
 										"prefix": true,
 										"argument": {
 											"type": "Identifier",
-											"start": 3490,
-											"end": 3491,
+											"start": 3494,
+											"end": 3495,
 											"name": "c"
 										}
 									}
@@ -3714,58 +3714,58 @@
 						{
 							"type": "Line",
 							"value": " Multiple unary operators",
-							"start": 3433,
-							"end": 3460
+							"start": 3437,
+							"end": 3464
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 3494,
-					"end": 3528,
+					"start": 3498,
+					"end": 3532,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 3500,
-							"end": 3527,
+							"start": 3504,
+							"end": 3531,
 							"id": {
 								"type": "Identifier",
-								"start": 3500,
-								"end": 3508,
+								"start": 3504,
+								"end": 3512,
 								"name": "multiNot"
 							},
 							"init": {
 								"type": "LogicalExpression",
-								"start": 3511,
-								"end": 3527,
+								"start": 3515,
+								"end": 3531,
 								"left": {
 									"type": "LogicalExpression",
-									"start": 3512,
-									"end": 3520,
+									"start": 3516,
+									"end": 3524,
 									"left": {
 										"type": "UnaryExpression",
-										"start": 3512,
-										"end": 3514,
+										"start": 3516,
+										"end": 3518,
 										"operator": "!",
 										"prefix": true,
 										"argument": {
 											"type": "Identifier",
-											"start": 3513,
-											"end": 3514,
+											"start": 3517,
+											"end": 3518,
 											"name": "a"
 										}
 									},
 									"operator": "&&",
 									"right": {
 										"type": "UnaryExpression",
-										"start": 3518,
-										"end": 3520,
+										"start": 3522,
+										"end": 3524,
 										"operator": "!",
 										"prefix": true,
 										"argument": {
 											"type": "Identifier",
-											"start": 3519,
-											"end": 3520,
+											"start": 3523,
+											"end": 3524,
 											"name": "b"
 										}
 									}
@@ -3773,14 +3773,14 @@
 								"operator": "||",
 								"right": {
 									"type": "UnaryExpression",
-									"start": 3525,
-									"end": 3527,
+									"start": 3529,
+									"end": 3531,
 									"operator": "!",
 									"prefix": true,
 									"argument": {
 										"type": "Identifier",
-										"start": 3526,
-										"end": 3527,
+										"start": 3530,
+										"end": 3531,
 										"name": "c"
 									}
 								}

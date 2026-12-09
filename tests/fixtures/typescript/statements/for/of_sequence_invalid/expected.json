@@ -1,0 +1,370 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 480,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A for-of iterable is an AssignmentExpression, so a comma sequence there is the",
+			"start": 20,
+			"end": 101
+		},
+		{
+			"type": "Line",
+			"value": " iterable only inside parens; bare, the comma is a syntax error (see input_invalid_*).",
+			"start": 103,
+			"end": 191
+		},
+		{
+			"type": "Line",
+			"value": " A for-in object is a full Expression: its bare sequence parses, printed in parens.",
+			"start": 193,
+			"end": 278
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 479,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 470,
+			"body": [
+				{
+					"type": "ForOfStatement",
+					"start": 280,
+					"end": 318,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 285,
+						"end": 292,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 291,
+								"end": 292,
+								"id": {
+									"type": "Identifier",
+									"start": 291,
+									"end": 292,
+									"name": "x"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "SequenceExpression",
+						"start": 297,
+						"end": 301,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 297,
+								"end": 298,
+								"name": "a"
+							},
+							{
+								"type": "Identifier",
+								"start": 300,
+								"end": 301,
+								"name": "b"
+							}
+						]
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 304,
+						"end": 318,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 308,
+								"end": 315,
+								"expression": {
+									"type": "UnaryExpression",
+									"start": 308,
+									"end": 314,
+									"operator": "void",
+									"prefix": true,
+									"argument": {
+										"type": "Identifier",
+										"start": 313,
+										"end": 314,
+										"name": "x"
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A for-of iterable is an AssignmentExpression, so a comma sequence there is the",
+							"start": 20,
+							"end": 101
+						},
+						{
+							"type": "Line",
+							"value": " iterable only inside parens; bare, the comma is a syntax error (see input_invalid_*).",
+							"start": 103,
+							"end": 191
+						},
+						{
+							"type": "Line",
+							"value": " A for-in object is a full Expression: its bare sequence parses, printed in parens.",
+							"start": 193,
+							"end": 278
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 321,
+					"end": 353,
+					"await": false,
+					"left": {
+						"type": "Identifier",
+						"start": 326,
+						"end": 327,
+						"name": "x"
+					},
+					"right": {
+						"type": "SequenceExpression",
+						"start": 332,
+						"end": 336,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 332,
+								"end": 333,
+								"name": "a"
+							},
+							{
+								"type": "Identifier",
+								"start": 335,
+								"end": 336,
+								"name": "b"
+							}
+						]
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 339,
+						"end": 353,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 343,
+								"end": 350,
+								"expression": {
+									"type": "UnaryExpression",
+									"start": 343,
+									"end": 349,
+									"operator": "void",
+									"prefix": true,
+									"argument": {
+										"type": "Identifier",
+										"start": 348,
+										"end": 349,
+										"name": "x"
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 356,
+					"end": 428,
+					"id": {
+						"type": "Identifier",
+						"start": 371,
+						"end": 372,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": true,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 375,
+						"end": 428,
+						"body": [
+							{
+								"type": "ForOfStatement",
+								"start": 379,
+								"end": 425,
+								"await": true,
+								"left": {
+									"type": "VariableDeclaration",
+									"start": 390,
+									"end": 397,
+									"declarations": [
+										{
+											"type": "VariableDeclarator",
+											"start": 396,
+											"end": 397,
+											"id": {
+												"type": "Identifier",
+												"start": 396,
+												"end": 397,
+												"name": "x"
+											},
+											"init": null
+										}
+									],
+									"kind": "const"
+								},
+								"right": {
+									"type": "SequenceExpression",
+									"start": 402,
+									"end": 406,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 402,
+											"end": 403,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 405,
+											"end": 406,
+											"name": "b"
+										}
+									]
+								},
+								"body": {
+									"type": "BlockStatement",
+									"start": 409,
+									"end": 425,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 414,
+											"end": 421,
+											"expression": {
+												"type": "UnaryExpression",
+												"start": 414,
+												"end": 420,
+												"operator": "void",
+												"prefix": true,
+												"argument": {
+													"type": "Identifier",
+													"start": 419,
+													"end": 420,
+													"name": "x"
+												}
+											}
+										}
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForInStatement",
+					"start": 431,
+					"end": 469,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 436,
+						"end": 443,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 442,
+								"end": 443,
+								"id": {
+									"type": "Identifier",
+									"start": 442,
+									"end": 443,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "SequenceExpression",
+						"start": 448,
+						"end": 452,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 448,
+								"end": 449,
+								"name": "a"
+							},
+							{
+								"type": "Identifier",
+								"start": 451,
+								"end": 452,
+								"name": "b"
+							}
+						]
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 455,
+						"end": 469,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 459,
+								"end": 466,
+								"expression": {
+									"type": "UnaryExpression",
+									"start": 459,
+									"end": 465,
+									"operator": "void",
+									"prefix": true,
+									"argument": {
+										"type": "Identifier",
+										"start": 464,
+										"end": 465,
+										"name": "k"
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

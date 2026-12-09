@@ -60,7 +60,7 @@
 	const modAddComplex = (((a * b) % c) + d); // mult, then mod, then add
 
 	// Nullish coalescing with logical
-	// Note: ?? has LOWER precedence than || and &&, so a ?? b || c parses as a ?? (b || c)
+	// ?? never mixes bare with || / &&: a ?? b || c is a syntax error, so the mix needs parens
 	// To get (a ?? b) || c, you must use explicit parens (prettier preserves them)
 	const null1 = (a ?? b) || c; // explicit parens - prettier preserves
 	const null2 = (a ?? b) && c; // explicit parens - prettier preserves

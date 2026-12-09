@@ -2,8 +2,9 @@
 
 A same-line block comment written last inside a redundant grouping pair (`(b /* c */)`) that
 ends an operand, where the operand around it takes a **clarity pair the printer adds** — a
-mixed-precedence binary operand (`a >> (b /* c1 */) >> d` prints `(a >> b) … >> d`), a `??`
-operand over `&&`. The author's pair strips; the comment sat at
+mixed-precedence binary operand (`a >> (b /* c1 */) >> d` prints `(a >> b) … >> d`). The
+`??`-over-`&&` cell (`c7`) keeps a pair the author wrote, since a bare mix does not parse; the
+`for`-init cell `c15` carries the added pair there. The author's pair strips; the comment sat at
 the operand's right edge, which the added pair's `)` now closes, so it trails that `)`.
 
 - **tsv**: one pass, `(a >> b) /* c1 */ >> d` — at a statement, an assignment, a declarator

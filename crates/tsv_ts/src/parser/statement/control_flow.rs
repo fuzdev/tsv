@@ -419,14 +419,16 @@ impl<'a> Parser<'a> {
         })
     }
 
-    /// Parse for-of loop: `for (left of right) body`
+    /// Parse for-of loop: `for (left of right) body`. The iterable is an
+    /// `AssignmentExpression[+In]`, where a for-in object is a full `Expression`, so a bare
+    /// comma ends it and the `)` it expects rejects the rest.
     fn parse_for_of(
         &mut self,
         start: usize,
         left: ForLeftId,
         r#await: bool,
     ) -> Result<Statement, Error> {
-        let right = self.parse_expression()?.id();
+        let right = self.parse_assignment_expression()?.id();
         self.expect(&TokenKind::ParenClose)?;
 
         let body = self.parse_nested_statement()?;
