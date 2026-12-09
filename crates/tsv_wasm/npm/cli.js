@@ -698,19 +698,28 @@ function source_type_from_extension(path) {
 		: undefined;
 }
 
+/** Refuse more than one input - any two of a file path, `--content` and `--stdin` - exit 2:
+ * the native `refuse_conflicting_inputs`, word for word, asked first in every command,
+ * ahead of every other argument check. */
+function refuse_conflicting_inputs(values, positionals) {
+	const named = [values.content !== undefined, values.stdin === true, positionals.length > 0];
+	if (named.filter(Boolean).length > 1) {
+		exit_with_error(2, 'Error: --content, --stdin and a file path are exclusive; give one');
+	}
+}
+
 async function run_format({ values, positionals }) {
+	// the input arms are settled first, so each route below reads only its own
+	refuse_conflicting_inputs(values, positionals);
 	if (values.content !== undefined || values.stdin) {
-		format_single(values, positionals);
+		format_single(values);
 	} else {
 		await format_paths(values, positionals);
 	}
 }
 
 /** `--content`/`--stdin` mode - format one input to stdout (or `--check` it). */
-function format_single(values, positionals) {
-	if (positionals.length > 0) {
-		exit_with_error(2, 'Error: --content/--stdin cannot be combined with file paths');
-	}
+function format_single(values) {
 	if (values.jobs !== undefined) {
 		exit_with_error(
 			2,
@@ -724,7 +733,7 @@ function format_single(values, positionals) {
 		);
 	}
 	// --source-type is content/stdin-only and TypeScript-only; a bad value is a
-	// usage error (exit 2). Checked AFTER the paths/--jobs/--list refusals, in the
+	// usage error (exit 2). Checked AFTER the --jobs/--list refusals, in the
 	// native CLI's order, so a doubly-bad invocation names the same error on both
 	// bins. Path mode rejects --source-type in format_paths.
 	const source_type = resolve_source_type(values.source_type);
@@ -1503,6 +1512,7 @@ function run_format_worker() {
 }
 
 function run_parse({ values, positionals }, PARSERS) {
+	refuse_conflicting_inputs(values, positionals);
 	const flag_parser = values.parser;
 	// --source-type is validated upfront (exit 2) like the native CLI; it only
 	// affects the TypeScript parser (svelte is always a module, css has no goal).
@@ -1510,8 +1520,8 @@ function run_parse({ values, positionals }, PARSERS) {
 	// The parser is settled - and `--source-type` graded against it - before the input
 	// is read, whichever arm picks it, as the native `InputArgs::parser_type` orders it: a
 	// `--stdin` this turns away never waits on its writer, and a file arm's refusal does
-	// not turn on whether the file exists. Precedence mirrors it too: --content > --stdin
-	// > file.
+	// not turn on whether the file exists. One arm at most is named, conflicting inputs
+	// having been refused above.
 	let parser;
 	let path;
 	if (values.content !== undefined) {
@@ -1725,21 +1735,18 @@ function stringify_iteratively(tree, pretty) {
 
 /**
  * `tsv strip` - the type strip on one input, mirroring the native `StripCommand`: every
- * argument graded before anything is read (a path beside `--content` / `--stdin` or
+ * argument graded before anything is read (more than one input, a path beside
  * `--source-type`, a directory, an extension the strip does not take, a `--source-type`
- * naming neither goal), then the input by `--content` >
- * `--stdin` > file precedence, then the facade's `strip_typescript`, whose result
+ * naming neither goal), then the one input named, then the facade's `strip_typescript`, whose result
  * object this turns into the native exit codes and lines - the code to stdout verbatim
  * (nothing with `--check`), a parse error as `Parse error:` exit 2, a refusal as
  * `Error: cannot strip ...` exit 1. What the facade throws (the size cap, an engine
  * failure) is `single_input_failure`'s, exit 2. Usage errors exit 2.
  */
 function run_strip({ values, positionals }) {
+	refuse_conflicting_inputs(values, positionals);
 	const path = positionals[0];
 	if (path !== undefined) {
-		if (values.content !== undefined || values.stdin) {
-			exit_with_error(2, 'Error: --content/--stdin cannot be combined with a file path');
-		}
 		// a path's goal is its extension's, as `format` reads it: refused in `format`'s words
 		if (values.source_type !== undefined) {
 			exit_with_error(

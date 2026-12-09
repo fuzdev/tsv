@@ -1,4 +1,6 @@
-use crate::cli::input::{InputArgs, ParserType, parse_source_type_arg, refuse_directory};
+use crate::cli::input::{
+    InputArgs, ParserType, parse_source_type_arg, refuse_conflicting_inputs, refuse_directory,
+};
 use crate::cli::out::{exit_with_error, exit_with_parse_error, write_stdout};
 use argh::FromArgs;
 
@@ -36,17 +38,16 @@ pub struct StripCommand {
 
 impl StripCommand {
     /// Strip one input. Every argument is graded before anything is read, so a refused
-    /// `--stdin` never waits on its writer: a path beside `--content` / `--stdin` or
+    /// `--stdin` never waits on its writer: more than one input, a path beside
     /// `--source-type`, a directory, an extension the strip does not take, a
     /// `--source-type` naming neither goal.
     pub fn run(self) {
+        if let Err(e) =
+            refuse_conflicting_inputs(self.content.is_some(), self.stdin, self.file.is_some())
+        {
+            exit_with_error(2, format_args!("Error: {e}"));
+        }
         if let Some(path) = &self.file {
-            if self.content.is_some() || self.stdin {
-                exit_with_error(
-                    2,
-                    "Error: --content/--stdin cannot be combined with a file path",
-                );
-            }
             // a path's goal is its extension's, as `format` reads it, so a set
             // `--source-type` beside one is refused in `format`'s words
             if self.source_type.is_some() {

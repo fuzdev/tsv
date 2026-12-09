@@ -1651,7 +1651,7 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 	{
 		args: ['format', '--stdin', '--parser', 'ts', 'x.ts'],
 		exit: 2,
-		says: '--content/--stdin cannot be combined with file paths'
+		says: '--content, --stdin and a file path are exclusive; give one'
 	},
 	{
 		args: ['format', '--content', 'x', '--parser', 'ts', '--jobs', '2'],
@@ -1687,7 +1687,7 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 	{
 		args: ['format', '--content', 'x', '--parser', 'ts', '--jobs', '2', '--list', 'x.ts'],
 		exit: 2,
-		says: '--content/--stdin cannot be combined with file paths'
+		says: '--content, --stdin and a file path are exclusive; give one'
 	},
 	{
 		args: ['format', '--content', 'x', '--parser', 'ts', '--jobs', '2', '--list'],
@@ -1738,6 +1738,55 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 		args: ['parse', '--content', 'x', '--parser', 'css', '--source-type', 'bogus'],
 		exit: 2,
 		says: "invalid --source-type 'bogus'"
+	},
+	// ONE INPUT — any two of a path, --content and --stdin, and all three, on every
+	// command; asked ahead of every other argument check
+	...['parse', 'format', 'strip'].flatMap((command) =>
+		[
+			['--content', 'x', 'x.ts'],
+			['--stdin', 'x.ts'],
+			['--content', 'x', '--stdin'],
+			['--content', 'x', '--stdin', 'x.ts']
+		].map((inputs) => ({
+			args: [command, ...inputs, ...(command === 'strip' ? [] : ['--parser', 'ts'])],
+			exit: 2,
+			says: '--content, --stdin and a file path are exclusive; give one'
+		}))
+	),
+	{
+		args: ['parse', '--content', 'x', 'x.ts'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['parse', '--stdin', '--content', 'x', '--source-type', 'bogus'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['format', '--content', 'x', 'x.ts'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['format', '--content', 'x', '--stdin', '--jobs', '2', '--list'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['format', '--stdin', '--parser', 'ts', '--source-type', 'script', 'x.ts'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['strip', '--content', 'x', '--source-type', 'script', 'x.ts'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
+	},
+	{
+		args: ['strip', '--stdin', '--content', 'x', '--source-type', 'bogus'],
+		exit: 2,
+		says: '--content, --stdin and a file path are exclusive; give one'
 	},
 	// argh's own grammar, transcribed by the mirror (`parse_argv`):
 	// no inline values, no short flags, a value-taking flag with nothing after it,

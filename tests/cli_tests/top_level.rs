@@ -1,5 +1,6 @@
 //! Top-level argv and dispatch: an unknown command, a bare invocation, `--version`'s
-//! placement, the command name's independence from `argv[0]`, and the help text.
+//! placement, the command name's independence from `argv[0]`, the help text, and the
+//! one-input rule every command shares.
 
 use std::fs;
 use std::process::Command;
@@ -182,4 +183,127 @@ fn test_version_is_top_level_only() {
         String::from_utf8_lossy(&output.stderr).contains("Unrecognized argument: --version"),
         "should fail as an unknown subcommand argument, not print a version"
     );
+}
+
+/// The exact refusal every command gives more than one input.
+const CONFLICTING_INPUTS: &str =
+    "Error: --content, --stdin and a file path are exclusive; give one\n";
+
+/// Run `tsv` with a stdin that stays open and empty, where a read would wait forever — so
+/// a refusal that read stdin first fails the deadline instead of passing.
+/// Test helper; panicking on spawn failure or a hang is the desired behavior.
+fn tsv_with_open_stdin(args: &[&str]) -> std::process::Output {
+    use std::process::Stdio;
+    let mut child = Command::new(built_tsv())
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn tsv");
+    let started = std::time::Instant::now();
+    while child.try_wait().expect("try_wait").is_none() {
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(10),
+            "{args:?}: waited on stdin before refusing"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    child.wait_with_output().expect("wait")
+}
+
+/// Any two of a file path, `--content` and `--stdin` — and all three — are one refusal on
+/// every command, exit 2, before anything is read: no input wins silently, and a refused
+/// `--stdin` never waits on its writer. `x.ts` is a name, never a file — the refusal
+/// does not turn on whether it exists.
+#[test]
+fn test_conflicting_inputs_are_refused_on_every_command() {
+    let pairs: [&[&str]; 4] = [
+        &["--content", "let x: T;", "x.ts"],
+        &["--stdin", "x.ts"],
+        &["--content", "let x: T;", "--stdin"],
+        &["--content", "let x: T;", "--stdin", "x.ts"],
+    ];
+    for command in ["parse", "format", "strip"] {
+        for inputs in pairs {
+            let mut args = vec![command];
+            args.extend_from_slice(inputs);
+            if command != "strip" {
+                args.extend_from_slice(&["--parser", "ts"]);
+            }
+            let output = tsv_with_open_stdin(&args);
+            assert_eq!(output.status.code(), Some(2), "{args:?}");
+            assert_eq!(
+                String::from_utf8_lossy(&output.stderr),
+                CONFLICTING_INPUTS,
+                "{args:?}"
+            );
+            assert!(output.stdout.is_empty(), "{args:?}");
+        }
+    }
+}
+
+/// The one-input rule is asked first, ahead of every other argument check — a missing
+/// `--parser`, a bad `--source-type` value, the path-only `--jobs`/`--list`, a path's
+/// `--source-type` — so a doubly-bad command line names the conflict.
+#[test]
+fn test_conflicting_inputs_outrank_every_other_refusal() {
+    let rows: [&[&str]; 8] = [
+        &["parse", "--content", "x", "x.ts"],
+        &[
+            "parse",
+            "--stdin",
+            "--content",
+            "x",
+            "--source-type",
+            "bogus",
+        ],
+        &["format", "--content", "x", "x.ts"],
+        &[
+            "format",
+            "--content",
+            "x",
+            "--stdin",
+            "--jobs",
+            "2",
+            "--list",
+        ],
+        &[
+            "format",
+            "--stdin",
+            "--parser",
+            "ts",
+            "--source-type",
+            "script",
+            "x.ts",
+        ],
+        &[
+            "format",
+            "--content",
+            "x",
+            "--parser",
+            "ts",
+            "--list",
+            "--check",
+            "x.ts",
+        ],
+        &["strip", "--content", "x", "--source-type", "script", "x.ts"],
+        &[
+            "strip",
+            "--stdin",
+            "--content",
+            "x",
+            "--source-type",
+            "bogus",
+        ],
+    ];
+    for args in rows {
+        let output = tsv_with_open_stdin(args);
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr),
+            CONFLICTING_INPUTS,
+            "{args:?}"
+        );
+    }
 }

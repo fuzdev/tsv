@@ -160,11 +160,31 @@ pub struct ResolvedInput {
 /// and [`InputArgs::read`], since both walk the arms.
 const NO_INPUT: &str = "No input provided. Use a file path, --content, or --stdin";
 
+/// Refuse more than one input arm — any two of a file path, `--content` and `--stdin`, on
+/// every command. One input is all a command reads, and naming a second can only mean the
+/// caller lost track of one: silently picking a winner would parse or format text the
+/// caller did not mean. One sentence for every pairing, so the refusal never depends on
+/// which two were given; `cli.js` mirrors it word for word.
+///
+/// Asked first, ahead of every other argument check: the arms a later check reads
+/// (`--content requires --parser`, `--jobs applies to file paths`) are settled only once
+/// one input is.
+pub(crate) fn refuse_conflicting_inputs(
+    content: bool,
+    stdin: bool,
+    path: bool,
+) -> Result<(), String> {
+    if usize::from(content) + usize::from(stdin) + usize::from(path) > 1 {
+        return Err("--content, --stdin and a file path are exclusive; give one".to_string());
+    }
+    Ok(())
+}
+
 impl InputArgs {
     /// Resolve to an `Input` + `ParserType`: [`Self::parser_type`], then [`Self::read`].
     ///
-    /// Precedence: `--content` > `--stdin` > file positional. `--content` and
-    /// `--stdin` require `--parser`. On a file path, `--parser` overrides the
+    /// Exactly one of `--content`, `--stdin` and the file positional names the input
+    /// ([`refuse_conflicting_inputs`]). `--content` and `--stdin` require `--parser`. On a file path, `--parser` overrides the
     /// extension-based detection when present; otherwise it's inferred from the
     /// extension — which must then be one tsv handles. The dispatch behind a path has
     /// no unknown arm (everything that isn't `.svelte` or `.css` is TypeScript), so
@@ -179,9 +199,10 @@ impl InputArgs {
         Ok((input, parser_type))
     }
 
-    /// [`Self::resolve`] for a command that also takes `--source-type`: the flag's value is
-    /// graded first ([`parse_source_type_arg`]), then the parser is settled and the flag
-    /// graded against it ([`check_source_type_language`]), and only then is the input read.
+    /// [`Self::resolve`] for a command that also takes `--source-type`: conflicting inputs
+    /// are refused first ([`refuse_conflicting_inputs`]), then the flag's value is graded
+    /// ([`parse_source_type_arg`]), then the parser is settled and the flag graded against
+    /// it ([`check_source_type_language`]), and only then is the input read.
     /// The order is the point, and it is stated here so neither command restates it: a
     /// `--stdin` this turns away must not first wait on its writer (an open, empty stdin
     /// would hang the refusal), and a file arm's refusal does not turn on whether the file
@@ -190,6 +211,7 @@ impl InputArgs {
         self,
         source_type: Option<&str>,
     ) -> Result<ResolvedInput, String> {
+        refuse_conflicting_inputs(self.content.is_some(), self.stdin, self.file.is_some())?;
         let goal = parse_source_type_arg(source_type)?;
         let parser_type = self.parser_type()?;
         check_source_type_language(source_type, parser_type)?;
@@ -230,8 +252,8 @@ impl InputArgs {
         }
     }
 
-    /// The input itself, by the same precedence [`Self::parser_type`] graded the
-    /// arguments under — called after it, since this reads without re-grading them.
+    /// The input itself, from the one arm [`Self::parser_type`] graded the arguments
+    /// under — called after it, since this reads without re-grading them.
     fn read(self) -> Result<Input, String> {
         if let Some(content) = self.content {
             Ok(Input::from_content(content))

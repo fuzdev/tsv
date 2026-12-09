@@ -2,7 +2,7 @@ use crate::cli::discover::{
     Diagnostics, Discovered, Walk, discover_files, discover_files_on, discover_into,
     path_from_sort_key,
 };
-use crate::cli::input::{InputArgs, ParserType, ResolvedInput};
+use crate::cli::input::{InputArgs, ParserType, ResolvedInput, refuse_conflicting_inputs};
 use crate::cli::out::{
     exit_with_error, exit_with_parse_error, path_bytes, path_text, write_stdout,
 };
@@ -116,6 +116,12 @@ impl FileOutcome {
 
 impl FormatCommand {
     pub fn run(self) {
+        // the input arms are settled first, so each route below reads only its own
+        if let Err(e) =
+            refuse_conflicting_inputs(self.content.is_some(), self.stdin, !self.paths.is_empty())
+        {
+            exit_with_error(2, format_args!("Error: {e}"));
+        }
         if self.content.is_some() || self.stdin {
             self.run_single();
         } else {
@@ -125,12 +131,6 @@ impl FormatCommand {
 
     /// `--content`/`--stdin` mode — format one input to stdout (or `--check` it).
     fn run_single(self) {
-        if !self.paths.is_empty() {
-            exit_with_error(
-                2,
-                "Error: --content/--stdin cannot be combined with file paths",
-            );
-        }
         if self.jobs.is_some() {
             exit_with_error(
                 2,

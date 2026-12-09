@@ -2767,10 +2767,26 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 		}
 	});
 
-	it('format --content combined with a path exits 2', () => {
-		const result = run_cli(['format', '--content', 'const x = 1;', '--parser', 'ts', 'a.ts']);
-		assert.equal(result.status, 2);
-		assert.match(result.stderr, /cannot be combined with file paths/);
+	// any two of a path, --content and --stdin, on every command: one refusal, exit 2
+	it('conflicting inputs exit 2 on every command', () => {
+		for (const command of ['format', 'parse']) {
+			for (const inputs of [
+				['--content', 'const x = 1;', 'a.ts'],
+				['--stdin', 'a.ts'],
+				['--content', 'const x = 1;', '--stdin'],
+				['--content', 'const x = 1;', '--stdin', 'a.ts']
+			]) {
+				const args = [command, ...inputs, '--parser', 'ts'];
+				const result = run_cli(args);
+				assert.equal(result.status, 2, args.join(' '));
+				assert.equal(result.stdout, '', args.join(' '));
+				assert.equal(
+					result.stderr,
+					'Error: --content, --stdin and a file path are exclusive; give one\n',
+					args.join(' ')
+				);
+			}
+		}
 	});
 
 	it('format --parser with paths exits 2 (paths use extension detection)', () => {

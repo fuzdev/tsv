@@ -147,8 +147,17 @@ All content-processing commands support three input methods (`strip`, TypeScript
 takes them without `--parser` — [§Stripping types](#stripping-types-tsv-strip)):
 
 - **File path**: `command <file>` - parser from the extension, which must be one tsv handles (the dispatch has no unknown arm, so a `.md` would otherwise parse as TypeScript); an unsupported one is an argument error (`format <file>`'s message) unless `--parser` names the grammar. A directory is refused by name ahead of either check (`<dir>: is a directory (one file is expected)`): every command resolving a file this way — `tsv_debug`'s too — reads one file, and the read would otherwise fail under a message calling it one
-- **Content**: `command --content <string> --parser <type>` - Requires explicit `--parser svelte|typescript|css`
-- **Stdin**: `command --stdin --parser <type>` - Requires explicit `--parser svelte|typescript|css`
+- **Content**: `command --content <string> --parser <type>` - Requires explicit `--parser svelte|typescript|css` (`ts` is an alias of `typescript`)
+- **Stdin**: `command --stdin --parser <type>` - Requires explicit `--parser svelte|typescript|css` (`ts` is an alias of `typescript`)
+
+A command takes **one** input: any two of a file path, `--content` and `--stdin` — or all
+three — is a usage error (exit 2), `Error: --content, --stdin and a file path are exclusive;
+give one`, the same sentence on every command and both `tsv` bins. No input wins silently:
+the second one named could only mean the caller lost track of the first. The check comes
+ahead of every other argument check (a missing `--parser`, a `--source-type` value,
+`format`'s path-only `--jobs`/`--list`), and before anything is read, so a refused `--stdin`
+never waits on its writer. `tsv_debug`'s single-input commands resolve through the same
+`InputArgs` and refuse alike.
 
 `parse`, `format` and `strip` also take `--source-type script|module` — ESTree's own spelling, and
 the value the wire's `Program.sourceType` carries — for TypeScript only: naming one for a
@@ -309,10 +318,9 @@ script; `--source-type script|module` names it exactly for `--content` / `--stdi
 naming neither is a usage error), and beside a path it is refused in `format`'s words, since
 a path's goal is its extension's — a `.mts` a module with no retry, a `.ts` / `.cts` the
 fallback.
-`--content` and `--stdin` follow `parse`'s precedence between themselves, but either beside
-a path is refused (`--content/--stdin cannot be combined with a file path`), as `format`
-refuses it. Every argument is graded before anything is read, so a refused `--stdin` never
-waits on its writer.
+Naming more than one input is refused as on every command
+([§Input Handling](#input-handling)). Every argument is graded before anything is read, so a
+refused `--stdin` never waits on its writer.
 
 Exit codes — the `format` scheme, with "would change" read as "refused":
 

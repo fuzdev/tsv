@@ -1,7 +1,7 @@
 //! `tsv format` in single-input mode (`--content` / `--stdin`): the per-language
 //! routes, `--check`, the `--source-type` goal axis and its refusals, the flags path
 //! mode owns, and the byte-level input contracts (empty input, CRLF folding, invalid
-//! UTF-8, content outranking stdin).
+//! UTF-8).
 
 use std::fs;
 use std::process::Command;
@@ -270,31 +270,6 @@ fn test_format_check_stdin_dirty_exits_one() {
         UNFORMATTED_TS,
     );
     assert_eq!(output.status.code(), Some(1));
-}
-
-#[test]
-fn test_format_content_with_paths_errors() {
-    // --content and --stdin cannot be combined with file path arguments — refused
-    // before anything is read, so the --stdin arm never waits on its writer.
-    for args in [
-        vec![
-            "format",
-            "--content",
-            "const x=1;",
-            "--parser",
-            "typescript",
-            "somefile.ts",
-        ],
-        vec!["format", "--stdin", "--parser", "typescript", "somefile.ts"],
-    ] {
-        let output = tsv(&args);
-        assert_eq!(output.status.code(), Some(2), "{args:?}");
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        assert!(
-            stderr.contains("--content/--stdin cannot be combined with file paths"),
-            "{args:?}: stderr should explain the conflict: {stderr}"
-        );
-    }
 }
 
 #[test]
@@ -687,45 +662,4 @@ fn test_invalid_utf8_on_stdin_and_a_parsed_file_is_refused() {
         "stderr: {stderr}"
     );
     assert!(parsed.stdout.is_empty());
-}
-
-/// `--content` outranks `--stdin` when both are named: the content is formatted and
-/// stdin is never read. Pinned with a stdin that stays open and empty, where a read
-/// would wait forever.
-#[test]
-fn test_content_outranks_stdin_without_reading_it() {
-    use std::process::Stdio;
-    let mut child = Command::new(built_tsv())
-        .args([
-            "format",
-            "--content",
-            UNFORMATTED_TS,
-            "--parser",
-            "typescript",
-            "--stdin",
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn tsv");
-    let started = std::time::Instant::now();
-    let status = loop {
-        if let Some(status) = child.try_wait().expect("try_wait") {
-            break status;
-        }
-        assert!(
-            started.elapsed() < std::time::Duration::from_secs(5),
-            "waited on stdin although --content was given"
-        );
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    };
-    let output = child.wait_with_output().expect("wait");
-    assert_eq!(
-        status.code(),
-        Some(0),
-        "stderr: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert_eq!(String::from_utf8_lossy(&output.stdout), FORMATTED_TS);
 }

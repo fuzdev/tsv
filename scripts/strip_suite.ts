@@ -634,7 +634,24 @@ export const STRIP_CLI_ROWS: ReadonlyArray<StripCliRow> = [
 		file: 'let y: T;\n',
 		status: 2,
 		stdout: '',
-		stderr: 'Error: --content/--stdin cannot be combined with a file path\n'
+		stderr: 'Error: --content, --stdin and a file path are exclusive; give one\n'
+	},
+	{
+		name: '--stdin beside a file path is refused',
+		args: ['strip', '--stdin', 'FILE'],
+		file: 'let y: T;\n',
+		stdin: 'let x: T;',
+		status: 2,
+		stdout: '',
+		stderr: 'Error: --content, --stdin and a file path are exclusive; give one\n'
+	},
+	{
+		name: '--content beside --stdin is refused, neither read',
+		args: ['strip', '--content', 'let x: T;', '--stdin'],
+		stdin: 'let y: T;',
+		status: 2,
+		stdout: '',
+		stderr: 'Error: --content, --stdin and a file path are exclusive; give one\n'
 	},
 	{
 		name: 'a .svelte file is out of scope',

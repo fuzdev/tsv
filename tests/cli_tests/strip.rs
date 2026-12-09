@@ -386,7 +386,7 @@ fn test_strip_content_beside_a_path_is_refused() {
     assert_refused(
         &tsv(&["strip", "--content", "let x: T;", path.to_str().unwrap()]),
         2,
-        "Error: --content/--stdin cannot be combined with a file path\n",
+        "Error: --content, --stdin and a file path are exclusive; give one\n",
     );
 }
 
