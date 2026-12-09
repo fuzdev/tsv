@@ -15,8 +15,8 @@ use super::arg_comments::{
 };
 use super::arg_predicates::{
     arrow_body_has_leading_own_line_comment, arrow_body_is_call_through_non_null,
-    is_block_function, is_react_hook_call_with_deps_array, is_short_second_arg_for_expand_first,
-    is_ternary_arrow_body,
+    is_block_function, is_cast_wrapped_expandable_function, is_react_hook_call_with_deps_array,
+    is_short_second_arg_for_expand_first, is_ternary_arrow_body,
 };
 use crate::ast;
 use crate::ast::AstView;
@@ -332,6 +332,17 @@ pub(super) fn classify_chain_arg(view: AstView<'_>, arg: &ast::Expression) -> Ch
         // e.g., `{...} as any` hugs, `longExpr as T` soft-wraps. Mirrors prettier's
         // couldExpandArg, which looks through `as`/`satisfies`/`<T>` but NOT a
         // non-null assertion, so `{...}!` / `[...]!` soft-wraps rather than hugging.
+        // A cast-wrapped function `couldExpandArg` expands hugs as one doc, whatever its
+        // body: prettier's `expandLastArg` stops at the cast, so the arrow's body kind —
+        // what the recursion below would read — never reaches its printing
+        // ([`is_cast_wrapped_expandable_function`]).
+        ast::ExpressionKind::TSAsExpression(_)
+        | ast::ExpressionKind::TSSatisfiesExpression(_)
+        | ast::ExpressionKind::TSTypeAssertion(_)
+            if is_cast_wrapped_expandable_function(view, arg) =>
+        {
+            ChainArgKind::HugsNaturally
+        }
         ast::ExpressionKind::TSAsExpression(e) => classify_chain_arg(view, view.expr(e.expression)),
         ast::ExpressionKind::TSSatisfiesExpression(e) => {
             classify_chain_arg(view, view.expr(e.expression))
@@ -414,7 +425,10 @@ pub(super) fn could_expand_arrow_chain(
 /// [`arrow_hug_refused_by_comments`] on top: a comment refusal answers "can THIS arm render
 /// the argument", a different question from "would prettier expand it at all", and the gap
 /// break below needs the second one alone.
-fn could_expand_arrow_arg(view: AstView<'_>, arrow: &ast::ArrowFunctionExpression) -> bool {
+pub(super) fn could_expand_arrow_arg(
+    view: AstView<'_>,
+    arrow: &ast::ArrowFunctionExpression,
+) -> bool {
     could_expand_arrow_chain(view, arrow)
         || match &arrow.body {
             ast::ArrowFunctionBody::Expression(body) => {
@@ -1279,14 +1293,21 @@ fn prebuild_arrow_gap_break_body(
 }
 
 /// The lone **container** argument's hug — an object or array literal, including one behind a
-/// type cast (`callee({ … })`, `callee([ … ])`, `callee({ … } as T)`). Shared by the plain-call
-/// and `new` single-argument printers.
+/// type cast (`callee({ … })`, `callee([ … ])`, `callee({ … } as T)`), or a function behind
+/// one (`callee(function () { … } as T)`, `callee(((e) => { … }) as T)`). Shared by the
+/// plain-call and `new` single-argument printers.
 ///
 /// **The cast is looked through** by the caller's guard
-/// ([`super::arg_predicates::is_array_or_object_unwrapped`], prettier's `couldExpandArg`
-/// reading past `as` / `satisfies` / `<T>x`) — the `new` twin's hand-rolled arm matched the raw
-/// node kind instead, which left `new A({ … } as T)` off the hug entirely, so it broke out
-/// where the plain call expanded the object inside the cast.
+/// ([`super::arg_predicates::hugs_as_container`], prettier's `couldExpandArg` reading past
+/// `as` / `satisfies` / `<T>x`) — the `new` twin's hand-rolled arm matched the raw node kind
+/// instead, which left `new A({ … } as T)` off the hug entirely, so it broke out where the
+/// plain call expanded the object inside the cast.
+///
+/// The argument is printed whole, as prettier prints its `lastArg` — `expandLastArg` set on
+/// the outer node, which for a cast-wrapped function is the cast, whose printer does not pass
+/// it on. So the ladder's middle state breaks whatever the doc can break inside the hug: the
+/// function's parameter list (never flattened here, hence `params_render_flat: false`), or
+/// the cast's type.
 ///
 /// The hug itself is prettier's three-state ladder ([`ArgOpener::lone_hug_ladder`]), which is
 /// the whole of this function. ⚠️ An `is_truly_empty` special case used to stand here, routing

@@ -3,7 +3,8 @@
 
 use super::super::{CommentSpacing, Printer, RunLeadingBlank};
 use super::{
-    AsiOperandShell, ReparsedRun, next_significant_byte, paren_shell_close_after, shell_content_end,
+    AsiOperandShell, AsiShellKind, AsiShellPlan, ReparsedRun, next_significant_byte,
+    paren_shell_close_after, shell_content_end,
 };
 use crate::ast;
 use crate::printer::ParenContext;
@@ -168,6 +169,60 @@ impl<'a> Printer<'a> {
                 .any(|c| c.multiline)
     }
 
+    /// What [`Self::build_asi_operand_shell_doc`] does with an operand's grouping shell,
+    /// decided without building a doc — the one decision the builder and the call-argument
+    /// hug gate ([`Self::cast_shell_run_leads`]) both read, so the gate cannot answer a
+    /// shell the builder keeps as one it strips.
+    pub(crate) fn asi_operand_shell_plan(
+        &self,
+        node_start: u32,
+        expr: &ast::Expression,
+        boundary_end: u32,
+        operand_ctx: ParenContext,
+    ) -> AsiShellPlan {
+        let expr_start = expr.span().start;
+        // The trailing gap opens where the operand's doc stops printing, which for a
+        // sequence is its last operand ([`shell_content_end`]).
+        let expr_end = shell_content_end(self.view, expr);
+        let open = find_char_skipping_comments(
+            self.source.as_bytes(),
+            node_start as usize,
+            expr_start as usize,
+            b'(',
+        )
+        .map(|p| p as u32);
+
+        let leading_start = open.map_or(node_start, |p| p + 1);
+        let has_leading = open.is_some()
+            && (self.has_comments_to_emit_between(leading_start, expr_start)
+                || self.redundant_shell_holds_line_spanning_owned_comment(
+                    leading_start,
+                    expr,
+                    operand_ctx,
+                ));
+        let needs_trailing = self.asi_gap_needs_parens(expr_end, boundary_end);
+        let kind = if !has_leading && !needs_trailing {
+            AsiShellKind::Bare
+        } else if !needs_trailing
+            && self.leading_run_reparses_owned(leading_start, expr_start, ReparsedRun::SingleLine)
+        {
+            if matches!(expr.kind, ast::ExpressionKind::SequenceExpression(_)) {
+                AsiShellKind::SequencePair
+            } else {
+                AsiShellKind::BareRun
+            }
+        } else {
+            AsiShellKind::Shell
+        };
+        AsiShellPlan {
+            kind,
+            leading_start,
+            open,
+            expr_end,
+            has_leading,
+        }
+    }
+
     /// The operand of an ASI-sensitive gap (an `as`/`satisfies` keyword, a postfix
     /// `++`/`--`) rendered inside the grouping-paren shell that holds its comments,
     /// emitting **both** of the shell's gaps — `(`→operand and operand→`)`.
@@ -221,35 +276,32 @@ impl<'a> Printer<'a> {
         boundary_end: u32,
         operand_ctx: ParenContext,
     ) -> AsiOperandShell {
-        let expr_start = expr.span().start;
-        // The trailing gap opens where the operand's doc stops printing, which for a
-        // sequence is its last operand ([`shell_content_end`]).
-        let expr_end = shell_content_end(self.view, expr);
-        let open = find_char_skipping_comments(
-            self.source.as_bytes(),
-            node_start as usize,
-            expr_start as usize,
-            b'(',
-        )
-        .map(|p| p as u32);
+        let plan = self.asi_operand_shell_plan(node_start, expr, boundary_end, operand_ctx);
+        self.build_planned_asi_operand_shell_doc(plan, expr, boundary_end)
+    }
 
-        let leading_start = open.map_or(node_start, |p| p + 1);
-        let has_leading = open.is_some()
-            && (self.has_comments_to_emit_between(leading_start, expr_start)
-                || self.redundant_shell_holds_line_spanning_owned_comment(
-                    leading_start,
-                    expr,
-                    operand_ctx,
-                ));
-        let needs_trailing = self.asi_gap_needs_parens(expr_end, boundary_end);
-        if !has_leading && !needs_trailing {
+    /// [`Self::build_asi_operand_shell_doc`] past its decision, for a caller that has
+    /// already asked [`Self::asi_operand_shell_plan`].
+    pub(crate) fn build_planned_asi_operand_shell_doc(
+        &self,
+        plan: AsiShellPlan,
+        expr: &ast::Expression,
+        boundary_end: u32,
+    ) -> AsiOperandShell {
+        let AsiShellPlan {
+            kind,
+            leading_start,
+            open,
+            expr_end,
+            has_leading,
+        } = plan;
+        let expr_start = expr.span().start;
+        if kind == AsiShellKind::Bare {
             return AsiOperandShell::Bare(None);
         }
         // A shell the TRAILING gap keeps holds this run either way — glued inside it, the
         // comment is owned on the reparse and the same shell prints the same bytes.
-        if !needs_trailing
-            && self.leading_run_reparses_owned(leading_start, expr_start, ReparsedRun::SingleLine)
-        {
+        if matches!(kind, AsiShellKind::BareRun | AsiShellKind::SequencePair) {
             let run = self
                 .build_inline_comments_between_doc_trailing_space_opt(leading_start, expr_start);
             // A SEQUENCE's own pair is the one that survives, and the run is inside it —
@@ -258,7 +310,9 @@ impl<'a> Printer<'a> {
             // the cast takes a pair of its own (`y && (/* c */ (a, b) as T)` hoists the
             // comment out of that pair on the next pass). So this state composes the pair
             // itself, flat, with the operands riding bare — the expanded shell's layering.
-            if let (ast::ExpressionKind::SequenceExpression(seq), Some(run)) = (&expr.kind, run) {
+            if kind == AsiShellKind::SequencePair
+                && let (ast::ExpressionKind::SequenceExpression(seq), Some(run)) = (&expr.kind, run)
+            {
                 let d = self.d();
                 let mut pair: DocBuf = smallvec![
                     d.text("("),

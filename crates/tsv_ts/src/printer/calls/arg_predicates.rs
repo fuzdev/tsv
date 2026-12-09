@@ -1,5 +1,6 @@
 //! Call-argument and arrow shape predicates shared by the call, new, and chain printers.
 
+use super::arg_wrapping::could_expand_arrow_arg;
 use crate::ast::AstView;
 use crate::ast::ExprId;
 use crate::ast::{self, Expression, ExpressionKind, TSType};
@@ -388,12 +389,52 @@ pub(super) fn is_expandable_object(expr: &Expression) -> bool {
     matches!(&expr.kind, ExpressionKind::ObjectExpression(obj) if !obj.properties.is_empty())
 }
 
-/// Check if the last argument is an array or object expression (unwrapping type assertions)
-#[inline]
-pub(super) fn last_arg_is_array_or_object(arguments: &[ExprId], printer: &Printer<'_>) -> bool {
-    arguments
-        .last()
-        .is_some_and(|arg| is_array_or_object_unwrapped(printer.view.expr(*arg), printer))
+/// Whether a lone or last argument hugs as ONE doc, through the container ladder: an
+/// object or array literal, cast or not ([`is_array_or_object_unwrapped`]), or a function
+/// prettier's `couldExpandArg` expands under a cast ([`is_cast_wrapped_expandable_function`]).
+///
+/// Every caller is a routing site that picks a ladder by this answer — the plain call's and
+/// `new`'s single-argument arms, the expand-last tail, and the member chain's multi-argument
+/// arm — so they cannot disagree on which arguments take it.
+///
+/// **A comment the argument prints ahead of its first token refuses**, read on page
+/// ([`Printer::cast_shell_run_leads`]): a run in a stripped grouping shell inside the
+/// argument's span leads it once printed, which is prettier's `hasComment(lastArg, Leading)`
+/// on the reparse. The `(`→argument gap ahead of the span is each caller's own gate.
+pub(super) fn hugs_as_container(arg: &Expression, printer: &Printer<'_>) -> bool {
+    (is_array_or_object_unwrapped(arg, printer)
+        || is_cast_wrapped_expandable_function(printer.view, arg))
+        && !printer.cast_shell_run_leads(arg)
+}
+
+/// A function argument wrapped in a cast (`as` / `satisfies` / `<T>`, any depth) that
+/// prettier's `couldExpandArg` expands: it recurses through the casts (never through `!`)
+/// to a `function`, or to an arrow [`could_expand_arrow_arg`] expands. A class has no arm.
+///
+/// Prettier prints the hugged argument with `expandLastArg` set on the CAST, whose printer
+/// does not pass it on — so the function inside prints as it would anywhere: parameters
+/// never flattened, no `ArgExpansionBailout`, no softline after a broken expression body.
+/// That is the container ladder over the argument's own doc ([`hugs_as_container`]), never
+/// the reassembling arms a BARE arrow or `function` takes.
+///
+/// No emptiness clause, unlike the collection arms: prettier's `FunctionExpression` arm has
+/// none, so `fn(function () {} as Record<…>)` hugs and breaks the type inside the hug.
+pub(super) fn is_cast_wrapped_expandable_function(view: AstView<'_>, arg: &Expression) -> bool {
+    if !matches!(
+        arg.kind,
+        ExpressionKind::TSAsExpression(_)
+            | ExpressionKind::TSSatisfiesExpression(_)
+            | ExpressionKind::TSTypeAssertion(_)
+    ) {
+        return false;
+    }
+    match &unwrap_ts_type_wrappers(view, arg).0.kind {
+        ExpressionKind::FunctionExpression(_) => true,
+        &ExpressionKind::ArrowFunctionExpression(arrow) => {
+            could_expand_arrow_arg(view, view.arrow_fn(arrow))
+        }
+        _ => false,
+    }
 }
 
 /// The container half of prettier's `couldExpandArg`: an object or array literal — read

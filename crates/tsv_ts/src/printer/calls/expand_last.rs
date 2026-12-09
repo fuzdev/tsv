@@ -8,8 +8,8 @@
 
 use super::arg_comments::{any_comment_forces_expansion_slice, last_arg_has_comments};
 use super::arg_predicates::{
-    arrow_body_breaks_after_space, arrow_body_is_call_through_non_null,
-    is_array_or_object_unwrapped, is_ternary_arrow_body,
+    arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, hugs_as_container,
+    is_ternary_arrow_body,
 };
 use super::arg_wrapping::{
     ArgOpener, AssumedParamHug, BrokenBodyClose, arrow_body_expands_internally,
@@ -113,12 +113,15 @@ pub(super) fn try_expand_last_arg(
             ..
         })
     );
-    // Prettier excludes "concise" arrays (all numeric literals) — those use fill layout, whose
-    // break characteristics the hug states can't express.
-    let last_is_collection = last_arg.is_some_and(|arg| {
-        is_array_or_object_unwrapped(arg, printer) && !printer.arg_is_concisely_printed_array(arg)
+    // An object or array, cast or not, or a cast-wrapped function: the argument hugs as one
+    // doc ([`hugs_as_container`]) — a cast is never `last_is_function`, so it skips every
+    // arrow arm below for the container tail. Prettier excludes "concise" arrays (all numeric
+    // literals) — those use fill layout, whose break characteristics the hug states can't
+    // express.
+    let last_is_container = last_arg.is_some_and(|arg| {
+        hugs_as_container(arg, printer) && !printer.arg_is_concisely_printed_array(arg)
     });
-    if !(last_is_function || last_is_collection) {
+    if !(last_is_function || last_is_container) {
         return None;
     }
 
@@ -399,9 +402,10 @@ pub(super) fn try_expand_last_arg(
         ));
     }
 
-    // Array / object last argument. Prettier disables the hug state when the last two arguments
-    // have the same outer type (`penultimateArg.type === lastArg.type`), so a breaking last
-    // argument expands everything instead.
+    // Container last argument (an array / object, or a cast-wrapped function). Prettier
+    // disables the hug state when the last two arguments have the same outer type
+    // (`penultimateArg.type === lastArg.type`), so a breaking last argument expands
+    // everything instead.
     if last_two_args_same_type(printer.view, arguments) {
         if d.will_break(last_arg_doc) {
             return Some(opener.expand_all(d, all_args_broken));

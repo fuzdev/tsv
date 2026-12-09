@@ -36,7 +36,7 @@ pub(in crate::printer) use self::conditional::ChainBaseTernary;
 use self::operators::{ChainOperator, OperatorBuf, SeqLayout};
 use crate::ast::{BinaryExpression, Expression, ExpressionKind, TSType};
 use crate::printer::ShareTag;
-use crate::printer::comments::{AsiOperandShell, CommentFilter, CommentSpacing};
+use crate::printer::comments::{AsiOperandShell, AsiShellPlan, CommentFilter, CommentSpacing};
 use crate::printer::ignore::FrozenOperandPair;
 use crate::printer::needs_parens::instantiation_operand_is_sealed_chain;
 use crate::printer::types::TrailingBlock;
@@ -66,6 +66,16 @@ enum BinaryChainLayout {
     /// A comment-free chain of 2+ operands, flattened into operand docs plus the
     /// operators between them, ready to lay out.
     Operands(DocBuf, OperatorBuf),
+}
+
+/// [`Printer::binary_cast_shell`]'s answer.
+struct BinaryCastShell {
+    /// The `as` / `satisfies` keyword, when found between the operand and the type.
+    keyword_pos: Option<u32>,
+    /// The operand→keyword gap holds a comment to emit.
+    gap_has_comments: bool,
+    /// The operand's grouping-shell decision, where the cast asks one.
+    plan: Option<AsiShellPlan>,
 }
 
 impl<'a> Printer<'a> {
@@ -1235,6 +1245,127 @@ impl<'a> Printer<'a> {
         ))
     }
 
+    /// Whether an `as` / `satisfies` operand printed without its grouping shell takes a pair
+    /// of its own ahead of it.
+    ///
+    /// An `async` operand keeps its pair at every position: bare, `async as T` /
+    /// `async satisfies T` puts a same-line word after `async`, which acorn reads as an async
+    /// arrow head (`async as => …`) and then rejects — tsc and tsv read the cast. A name
+    /// question, so it lives here rather than in `needs_parens`, which sees no source.
+    fn binary_cast_operand_needs_parens(&self, expression: &Expression) -> bool {
+        self.needs_parens(expression, ParenContext::TypeAssertion)
+            || matches!(
+                &expression.kind,
+                ExpressionKind::Identifier(id)
+                    if self.with_ident_name(id, |name| name == "async")
+            )
+    }
+
+    /// [`Self::build_binary_cast_doc`]'s reading of its operand→keyword gap and its operand's
+    /// grouping shell, decided without building — the one reading the builder and the hug
+    /// gate ([`Self::cast_shell_run_leads`]) both take, so neither the keyword search nor the
+    /// shell decision can drift between them.
+    ///
+    /// The operand→keyword gap is ASI-sensitive — `as`/`satisfies` may not start a line — so
+    /// a comment that spans lines keeps the operand's grouping parens rather than being
+    /// inlined (`asi_gap_needs_parens`), and the shell's own `(`→operand gap is emitted with
+    /// it (nothing else emits it). One gap scan serves both arms: a cast is
+    /// ubiquitous, and the shell question and the builder's inline emission would otherwise
+    /// each open with the same binary search over `[expr_end, kw)`. The shell's two triggers
+    /// are each implied by a term of the plan's guard: its trailing trigger needs a comment
+    /// IN that gap, and its leading trigger needs a `(` BEFORE the operand, which needs room
+    /// for one.
+    ///
+    /// `type_annotation` is the cast's type as the builder prints it
+    /// ([`Printer::transparent_value`]).
+    fn binary_cast_shell(
+        &self,
+        cast_start: u32,
+        expression: &Expression,
+        type_annotation: &TSType,
+        keyword: &'static str,
+    ) -> BinaryCastShell {
+        let expr_end = expression.span().end;
+        let keyword_pos =
+            self.find_keyword_in_range(expr_end, type_annotation.span().start, keyword);
+        let gap_has_comments =
+            keyword_pos.is_some_and(|kw| self.has_comments_to_emit_between(expr_end, kw));
+        let plan = keyword_pos
+            .filter(|_| gap_has_comments || cast_start < expression.span().start)
+            .map(|kw| {
+                self.asi_operand_shell_plan(cast_start, expression, kw, ParenContext::TypeAssertion)
+            });
+        BinaryCastShell {
+            keyword_pos,
+            gap_has_comments,
+            plan,
+        }
+    }
+
+    /// Whether a comment prints ahead of a cast's first printed token from INSIDE the cast's
+    /// span: the leading run of a stripped grouping shell around an `as` / `satisfies`
+    /// operand that prints bare, which [`Self::build_binary_cast_doc`] places ahead of the
+    /// operand (`(/* c */ function () {}) as T` prints `/* c */ function () {} as T`), and
+    /// the operand's own leading run under a nested cast the same way.
+    ///
+    /// The **on-page** half of a hug gate's leading-comment question that a gap scan bounded
+    /// at the argument's span start cannot see (`docs/comments.md` hazard 2): prettier's
+    /// `shouldExpandLastArg` refuses an argument with a leading comment, and on the reparse
+    /// the printed run IS one — so a gate that read only the `(`→argument gap would hug on
+    /// the first pass and break out on the second. Nothing prints ahead of the run when the
+    /// operand takes a pair of its own (a required arrow shell — `(/* c */ (e) => {})
+    /// as T`), when the cast keeps the shell or composes a sequence's pair around the run
+    /// ([`AsiShellPlan`]'s `kind`), or ahead of a `<T>` assertion's `<`: each prints a token
+    /// first, and the comment follows it.
+    ///
+    /// Inlined to its kind test, so every argument that is no `as` / `satisfies` — nearly
+    /// all of them, at every hug gate — pays no call.
+    #[inline]
+    pub(crate) fn cast_shell_run_leads(&self, arg: &Expression) -> bool {
+        matches!(
+            arg.kind,
+            ExpressionKind::TSAsExpression(_) | ExpressionKind::TSSatisfiesExpression(_)
+        ) && self.cast_shell_run_leads_walk(arg)
+    }
+
+    /// [`Self::cast_shell_run_leads`] past its kind test: the walk down the cast chain.
+    fn cast_shell_run_leads_walk(&self, arg: &Expression) -> bool {
+        let mut node = arg;
+        loop {
+            let (operand, type_annotation, keyword) = match &node.kind {
+                ExpressionKind::TSAsExpression(cast) => {
+                    (cast.expression, cast.type_annotation, "as")
+                }
+                ExpressionKind::TSSatisfiesExpression(cast) => {
+                    (cast.expression, cast.type_annotation, "satisfies")
+                }
+                _ => return false,
+            };
+            let operand = self.view.expr(operand);
+            let cast_start = node.span().start;
+            if cast_start == operand.span().start {
+                node = operand;
+                continue;
+            }
+            if self.binary_cast_operand_needs_parens(operand) {
+                return false;
+            }
+            let shell = self.binary_cast_shell(
+                cast_start,
+                operand,
+                self.transparent_value(self.view.ty(type_annotation)),
+                keyword,
+            );
+            if shell.plan.is_some_and(|plan| plan.kind.prints_pair()) {
+                return false;
+            }
+            if self.has_comments_on_page_between(cast_start, operand.span().start) {
+                return true;
+            }
+            node = operand;
+        }
+    }
+
     /// Build a Doc for a TypeScript binary cast expression — `expr as Type` or
     /// `expr satisfies Type`. Mirrors Prettier's `printBinaryCastExpression`,
     /// which prints both with one function (`isSatisfiesExpression ? "satisfies" : "as"`).
@@ -1259,50 +1390,26 @@ impl<'a> Printer<'a> {
         // A transparent one-member composite is its member here, the `|` dropped and its
         // head gap folded into the keyword→type gap ([`Printer::transparent_value`]).
         let type_annotation = self.transparent_value(type_annotation);
-        // Find the keyword position
         let expr_end = expression.span().end;
         let type_start = type_annotation.span().start;
-        let keyword_pos = self.find_keyword_in_range(expr_end, type_start, keyword);
-
-        // The operand→keyword gap is ASI-sensitive — `as`/`satisfies` may not start a
-        // line — so a comment that spans lines keeps the operand's grouping parens
-        // rather than being inlined (`asi_gap_needs_parens`), and the shell's own
-        // `(`→operand gap is emitted with it (nothing else does, so it was dropped).
-        // The paren frame supplies whatever parens the cast itself needs, so this arm
+        let BinaryCastShell {
+            keyword_pos,
+            gap_has_comments,
+            plan,
+        } = self.binary_cast_shell(cast_start, expression, type_annotation, keyword);
+        // The paren frame supplies whatever parens the cast itself needs, so a kept shell
         // emits no second pair.
-        //
-        // One gap scan serves both arms. A cast is ubiquitous, and the shell
-        // question and the inline emission below would otherwise each open with the
-        // same binary search over `[expr_end, kw)`. The shell's two triggers are each implied by a
-        // term of the guard: its trailing trigger needs a comment IN that gap, and its
-        // leading trigger needs a `(` BEFORE the operand, which needs room for one.
-        let gap_has_comments =
-            keyword_pos.is_some_and(|kw| self.has_comments_to_emit_between(expr_end, kw));
-        let shell = match keyword_pos {
-            Some(kw) if gap_has_comments || cast_start < expression.span().start => self
-                .build_asi_operand_shell_doc(
-                    cast_start,
-                    expression,
-                    kw,
-                    ParenContext::TypeAssertion,
-                ),
+        let shell = match (keyword_pos, plan) {
+            (Some(kw), Some(plan)) => {
+                self.build_planned_asi_operand_shell_doc(plan, expression, kw)
+            }
             _ => AsiOperandShell::Bare(None),
         };
 
         match shell {
             AsiOperandShell::Shell(shell) => parts.push(shell),
             AsiOperandShell::Bare(shell_run) => {
-                // An `async` operand keeps its pair at every position: bare, `async as T` /
-                // `async satisfies T` puts a same-line word after `async`, which acorn reads
-                // as an async arrow head (`async as => …`) and then rejects — tsc and tsv read
-                // the cast. A name question, so it lives here rather than in `needs_parens`,
-                // which sees no source.
-                let needs_parens = self.needs_parens(expression, ParenContext::TypeAssertion)
-                    || matches!(
-                        &expression.kind,
-                        ExpressionKind::Identifier(id)
-                            if self.with_ident_name(id, |name| name == "async")
-                    );
+                let needs_parens = self.binary_cast_operand_needs_parens(expression);
                 if needs_parens {
                     parts.push(d.text("("));
                 }

@@ -20,8 +20,8 @@ use super::arg_comments::{
     has_inter_argument_comments, has_trailing_comments_on_args, last_arg_has_comments,
 };
 use super::arg_predicates::{
-    arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, is_block_function,
-    is_function_composition_args, is_ternary_arrow_body, last_arg_is_array_or_object,
+    arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, hugs_as_container,
+    is_block_function, is_function_composition_args, is_ternary_arrow_body,
     lone_arg_params_render_flat, mark_boolean_coercion_argument,
 };
 use super::arg_wrapping::{
@@ -1331,7 +1331,13 @@ fn build_chain_args_single(
     // signature's own docs carry.
     let signature_forces_break =
         arrow.is_some_and(|arrow| arrow_signature_refuses_hug(printer, arrow, arg.span));
-    let kind = if has_leading_comment_on_page || signature_forces_break {
+    // A run the argument prints ahead of its first token from inside its own span — a
+    // stripped shell's comment ahead of a cast's bare operand — leads it on the page exactly
+    // as one in the `(`→argument gap does ([`Printer::cast_shell_run_leads`]).
+    let kind = if has_leading_comment_on_page
+        || signature_forces_break
+        || printer.cast_shell_run_leads(arg)
+    {
         ChainArgKind::NeedsSoftWrap
     } else {
         classify_chain_arg(printer.view, arg)
@@ -1720,14 +1726,17 @@ fn build_chain_args_multi(
         );
     }
 
-    // "Expand last arg" pattern for arrays/objects:
-    // Keep preceding args inline, only expand the last array/object arg.
+    // "Expand last arg" pattern for containers — arrays/objects, cast or not, and
+    // cast-wrapped functions ([`hugs_as_container`]):
+    // Keep preceding args inline, only expand the last argument.
     // e.g., `assert.deepEqual(parse('/foo'), [{...}, {...}])` keeps parse('/foo') inline
-    // Matches prettier's shouldExpandLastArg for array/object arguments.
+    // Matches prettier's shouldExpandLastArg for container arguments.
     //
     // Skip when last two args have the same outer type - use expand-all instead.
     if call.arguments.len() >= 2
-        && last_arg_is_array_or_object(arguments, printer)
+        && arguments
+            .last()
+            .is_some_and(|arg| hugs_as_container(printer.view.expr(*arg), printer))
         && !arguments.last()
             .is_some_and(|arg| printer.arg_is_concisely_printed_array(printer.view.expr(*arg)))
         && !comments_force_expansion

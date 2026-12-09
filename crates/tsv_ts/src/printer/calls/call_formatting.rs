@@ -11,9 +11,8 @@ use super::arg_comments::{
     should_force_expansion_for_comments,
 };
 use super::arg_predicates::{
-    arrow_body_is_call_through_non_null, is_array_or_object_unwrapped,
-    is_function_composition_args, is_ternary_arrow_body, lone_arg_params_render_flat,
-    mark_boolean_coercion_argument,
+    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_args,
+    is_ternary_arrow_body, lone_arg_params_render_flat, mark_boolean_coercion_argument,
 };
 use super::arg_wrapping::{
     ArgOpener, append_type_args_with_gap_comments, arg_needs_soft_wrap,
@@ -903,10 +902,10 @@ fn try_single_arg_hug(
             ));
         }
 
-        // Object/array literals, and type assertions wrapping them — the shared arm, so the
-        // `new` twin cannot answer either half differently
+        // Object/array literals, and type assertions wrapping them or an expandable function
+        // — the shared arm, so the `new` twin cannot answer either half differently
         // ([`build_single_container_arg_doc`]).
-        _ if is_array_or_object_unwrapped(arg, printer) => {
+        _ if hugs_as_container(arg, printer) => {
             return Some(build_single_container_arg_doc(printer, callee, arg));
         }
 

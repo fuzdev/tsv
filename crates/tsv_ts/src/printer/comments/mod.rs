@@ -48,7 +48,7 @@ pub(crate) use member_body::{
     MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam,
 };
 pub(crate) use paren::{
-    AsiOperandShell, LeftSpineClaim, ParenLeadingValue, next_significant_byte,
+    AsiOperandShell, AsiShellPlan, LeftSpineClaim, ParenLeadingValue, next_significant_byte,
     paren_pair_keeps_leading_run, paren_shell_close_after,
 };
 pub(crate) use paren::{

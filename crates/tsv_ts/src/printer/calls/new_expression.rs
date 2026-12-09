@@ -8,8 +8,8 @@ use super::arg_comments::{
     has_trailing_line_comments_slice,
 };
 use super::arg_predicates::{
-    arrow_body_is_call_through_non_null, is_array_or_object_unwrapped,
-    is_function_composition_args, is_ternary_arrow_body,
+    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_args,
+    is_ternary_arrow_body,
 };
 use super::arg_wrapping::{
     ArgOpener, ArgsJoin, append_type_args_with_gap_comments, arrow_hug_refused_by_comments,
@@ -395,13 +395,11 @@ impl<'a> Printer<'a> {
             }
 
             match self.view.expr(arguments[0]) {
-                // Object / array container argument, cast or not: the shared hug, which also
-                // owns the truly-empty softline case ([`build_single_container_arg_doc`]). An
-                // on-page leading comment declines it (see the guard's comment above);
-                // prettier expands the same way.
-                arg if is_array_or_object_unwrapped(arg, self)
-                    && !single_arg_leading_on_page_comment =>
-                {
+                // Object / array container argument, cast or not, or a cast-wrapped function:
+                // the shared hug, which also owns the truly-empty softline case
+                // ([`build_single_container_arg_doc`]). An on-page leading comment declines it
+                // (see the guard's comment above); prettier expands the same way.
+                arg if hugs_as_container(arg, self) && !single_arg_leading_on_page_comment => {
                     return build_single_container_arg_doc(self, callee_with_types, arg);
                 }
                 // Function-expression argument: the shared lone-argument ladder

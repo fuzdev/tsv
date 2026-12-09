@@ -577,6 +577,45 @@ impl<'a: 'e, 'e> Iterator for LeftSpineSteps<'_, 'a, 'e> {
     }
 }
 
+/// Which of [`AsiOperandShell`]'s answers [`Printer::asi_operand_shell_plan`] decides on.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum AsiShellKind {
+    /// No shell, and no run in its leading gap to place.
+    Bare,
+    /// No shell: the leading gap's single-line block, glued through the stripped `(`s,
+    /// prints ahead of the operand — the run [`AsiOperandShell::Bare`] carries.
+    BareRun,
+    /// [`Self::BareRun`] for a SEQUENCE operand: the builder composes the sequence's own
+    /// pair around the run, so the pair's `(` prints first.
+    SequencePair,
+    /// The shell is kept, so its `(` prints first.
+    Shell,
+}
+
+impl AsiShellKind {
+    /// Whether the builder prints a pair ahead of the operand — the kept shell, or a
+    /// sequence's own pair around the run — so nothing in the shell's leading gap prints
+    /// ahead of that `(`.
+    pub(crate) fn prints_pair(self) -> bool {
+        matches!(self, Self::Shell | Self::SequencePair)
+    }
+}
+
+/// [`Printer::asi_operand_shell_plan`]'s answer, with the positions the builder goes on
+/// to use.
+#[derive(Clone, Copy)]
+pub(crate) struct AsiShellPlan {
+    pub(crate) kind: AsiShellKind,
+    /// Where the shell's leading gap opens: past its `(`, or the node's own start.
+    pub(crate) leading_start: u32,
+    /// The shell's `(`, when the source has one before the operand.
+    pub(crate) open: Option<u32>,
+    /// Where the operand's doc stops printing ([`shell_content_end`]).
+    pub(crate) expr_end: u32,
+    /// The leading gap holds a run the shell keeps for.
+    pub(crate) has_leading: bool,
+}
+
 /// What an ASI-sensitive operand's grouping-paren shell comes to
 /// ([`Printer::build_asi_operand_shell_doc`]).
 pub(crate) enum AsiOperandShell {
