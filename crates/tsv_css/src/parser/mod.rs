@@ -994,9 +994,9 @@ impl<'a> CssParser<'a> {
     /// CSS has one comment syntax, `/* … */` (css-syntax-3 §4.3.2); `//` is two delim tokens,
     /// and where the grammar expects a rule, a declaration, a selector or a block's `{`, they
     /// are almost always a comment from another language (SCSS, Less, JavaScript). The sites
-    /// that meet one there report [`Self::line_comment_error`] at it, rather than whatever
-    /// the parser meets once it has read past it. Two byte reads, asked only on a path that
-    /// is already failing or skipping.
+    /// that meet one there report [`Self::line_comment_error`] at it
+    /// ([`Self::or_line_comment`]), rather than whatever the parser meets once it has read past
+    /// it. Two byte reads, asked only on a path that is already failing or skipping.
     pub(crate) fn at_line_comment(&self) -> bool {
         self.current.kind == TokenKind::Slash
             && self.source.as_bytes().get(self.current_start() + 1) == Some(&b'/')
@@ -1005,6 +1005,21 @@ impl<'a> CssParser<'a> {
     /// The error for a `//` ([`Self::at_line_comment`]), at its first `/`.
     pub(crate) fn line_comment_error(&self) -> Error {
         self.error_msg("CSS has no '//' comments; use '/* ... */'")
+    }
+
+    /// `err`, the error a failing site would report at the current token, unless that token
+    /// opens a `//` ([`Self::at_line_comment`]): then the error that names the comment.
+    ///
+    /// A site routes its failure through this rather than asking ahead of its own check, so
+    /// the question stays off every path that parses.
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn or_line_comment(&self, err: Error) -> Error {
+        if self.at_line_comment() {
+            self.line_comment_error()
+        } else {
+            err
+        }
     }
 
     /// Create an error with custom message at custom position

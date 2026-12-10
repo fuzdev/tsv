@@ -83,6 +83,8 @@ fn line_comment_in_a_selector_is_named() {
         // after a selector list's comma, and after a compound
         "a, // c\nb { color: red; }",
         "a // c\n{ color: red; }",
+        // glued to the compound: like the spaced one, it stands where the rule's `{` is due
+        "a// c\n{ color: red; }",
     ]);
 }
 

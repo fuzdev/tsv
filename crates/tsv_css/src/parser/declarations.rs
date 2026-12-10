@@ -118,10 +118,9 @@ fn parse_rule_body(parser: &mut CssParser<'_>, nested: bool, sink: RuleSink) -> 
     // Expect { and capture its start
     let block_start = parser.span_pos(parser.current_start());
     // A `//` after the prelude (`a // c⏎{`) is named where it stands.
-    if parser.at_line_comment() {
-        return Err(parser.line_comment_error());
-    }
-    parser.expect(TokenKind::LeftBrace)?;
+    parser
+        .expect(TokenKind::LeftBrace)
+        .map_err(|e| parser.or_line_comment(e))?;
     parser.skip_whitespace()?;
 
     // Parse declarations, comments, and nested rules

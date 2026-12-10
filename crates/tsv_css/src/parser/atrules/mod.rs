@@ -150,12 +150,13 @@ fn atrule_name_before_control(
 }
 
 /// The error for a token no block child starts with, inside the at-rule `name` names: the
-/// name read back from the pool, lowercased as the dispatch reads it.
+/// name read back from the pool, lowercased as the dispatch reads it — or, at a `//`, the
+/// error that names the comment.
 #[cold]
 #[inline(never)]
 fn unexpected_block_token(parser: &CssParser<'_>, name: PoolText<CssText>) -> Error {
     let name = parser.stores.text.get(name).to_ascii_lowercase();
-    parser.error_unexpected(&format!("token in @{name} block"))
+    parser.or_line_comment(parser.error_unexpected(&format!("token in @{name} block")))
 }
 
 /// Check if current token is a CSS boolean operator keyword (and, or, not)
@@ -542,8 +543,6 @@ fn parse_block_child(
         )
     } else if parser.check(TokenKind::Identifier) {
         super::declarations::parse_declaration(parser)
-    } else if parser.at_line_comment() {
-        Err(parser.line_comment_error())
     } else {
         Err(unexpected_block_token(parser, name))
     }
