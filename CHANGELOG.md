@@ -11,7 +11,45 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: patch -->
+<!-- bump: minor -->
+
+- **breaking** feat: in the npm packages, a strip refusal is `kind: 'refused'`, as a format
+  refusal is, typed `StripRefusedError` with `construct: StripRefusedConstruct` (were
+  `'unsupported'`, `StripUnsupportedError`, `StripUnsupportedConstruct`)
+- **breaking** feat: in the npm packages, a source past tsv's depth limits returns
+  `kind: 'too_deep'` (`TooDeepError`) from every parse, format, strip and imports export, where
+  it was `kind: 'parse'`, and `format_typescript` / `format_css` are typed
+  `FormatResult<TsvParseError | TooDeepError>` (only `format_svelte` can return `'refused'`);
+  both CLIs still print a depth refusal as a parse error
+- **breaking** feat: `parse_imports_<lang>` returns its records under `records`
+  (`{ok: true, hasModuleSyntax, records}`), not `imports`
+- **breaking** feat: `reconstruct_locations(source, ast, options?)` takes the source first, as
+  `create_locator` does; a call in the old order throws a `TypeError`
+- **breaking** feat: the CLI refuses more than one of a file path, `--content` and `--stdin` on
+  every command (exit 2); `parse` used to ignore the path and `--content` used to win over
+  `--stdin`
+- feat: `tsv --help` prints one text from the native CLI and the npm `cli.js`, with each
+  command's inputs and exit codes
+- feat: `strip` refuses an `abstract` class as the lone body of an `if`, a loop or a `with`
+  (`abstract_class_body`), which it blanked to a class declaration no JS parser accepts
+- **breaking** fix: code that parsed at 0.10.0 and now rejects, as tsc does —
+  `export default a, b`, `export = a, b`, `for (x of a, b)` and a bare `??` / `||` / `&&` mix
+  (all four printed back with added parentheses), a second `default:`, `for await` outside an
+  async context, a destructuring declaration without an initializer, a lexical / function /
+  class declaration as a single-statement body (Annex B `if (a) function f() {}` included), a
+  labelled bodiless function, and `return` in a class static block
+- **breaking** fix: `f<T> as T` is an `as` over the instantiation, as tsc reads it, where
+  acorn-typescript reads a comparison and rejects it, so `strip` erases it; `f<T> as;` is a
+  parse error
+- **breaking** fix: a `//` in CSS (`.css` and `<style>`) fails with
+  `CSS has no '//' comments; use '/* ... */'`, and a stray token where a style rule's block
+  expects a declaration or a nested rule (`a { / color: red; }`, `a { %top: 1px; }`) with
+  `Unexpected token in rule block` — both were skipped, which turned a line browsers drop into
+  a live declaration; a stray `;` is discarded in an at-rule's block as in a style rule's, and
+  a leading `||` opens a nested rule instead of being dropped
+- fix: the formatter settles in one pass on more callback and type-literal layouts, and keeps
+  more comments where the author wrote them
+- perf: CSS parses and formats faster
 
 ## 0.10.0
 
