@@ -56,6 +56,11 @@ pub(super) struct RenderCtx<'a> {
 /// [`GateAdmit::Never`] state is never admitted (it is a final, measure-only
 /// state — [`fallback_group_state`]).
 ///
+/// The first state (a conditional group's `contents`) is admitted here too, so a gate
+/// means the same at every non-final position. A gated state's contents may itself be
+/// gated: the state is admitted only while every gate admits, outermost first, and the
+/// innermost contents is what the caller measures.
+///
 /// The probe measurement passes `has_line_suffix: false`, unlike the caller's fits
 /// on the returned state. That one measures from the CURRENT column, where a
 /// pending deferred run is still pending; the probe measures a line the fallback
@@ -70,31 +75,35 @@ fn admissible_group_state(
     indent: RenderIndent,
     rest_commands: &[ArenaCommand],
 ) -> Option<DocId> {
-    let DocNode::GatedState {
+    let mut state = state;
+    while let DocNode::GatedState {
         probe,
         contents,
         admit,
     } = &nodes[state.index()]
-    else {
-        return Some(state);
-    };
-    let probe_fits = || {
-        let fresh_pos = line_start_column(indent.indented(), ctx.render);
-        arena_fits_with_lookahead(
-            ctx.arena,
-            *probe,
-            Mode::Flat,
-            rest_commands,
-            remaining_width(fresh_pos, ctx.render),
-            false,
-        )
-    };
-    let admitted = match admit {
-        GateAdmit::ProbeOverflows => !probe_fits(),
-        GateAdmit::ProbeFits => probe_fits(),
-        GateAdmit::Never => false,
-    };
-    admitted.then_some(*contents)
+    {
+        let probe_fits = || {
+            let fresh_pos = line_start_column(indent.indented(), ctx.render);
+            arena_fits_with_lookahead(
+                ctx.arena,
+                *probe,
+                Mode::Flat,
+                rest_commands,
+                remaining_width(fresh_pos, ctx.render),
+                false,
+            )
+        };
+        let admitted = match admit {
+            GateAdmit::ProbeOverflows => !probe_fits(),
+            GateAdmit::ProbeFits => probe_fits(),
+            GateAdmit::Never => false,
+        };
+        if !admitted {
+            return None;
+        }
+        state = *contents;
+    }
+    Some(state)
 }
 
 /// The state a conditional group renders in break mode when no state fits (or its
@@ -1395,14 +1404,21 @@ fn render_doc_core<P: RenderPolicy>(
                         // Fits check regardless of parent mode — matches Prettier
                         let remaining = remaining_width(*pos, render);
 
-                        let contents_fit = arena_fits_with_lookahead(
-                            arena,
-                            contents,
-                            Mode::Flat,
-                            commands,
-                            remaining,
-                            !line_suffix.is_empty(),
-                        );
+                        // The first state passes its gates like every later state
+                        // (`admissible_group_state`); an ungated one is measured as
+                        // itself. Rendered, the chosen gated node is transparent.
+                        let contents_fit =
+                            admissible_group_state(ctx, nodes, contents, cmd.indent(), commands)
+                                .is_some_and(|contents| {
+                                    arena_fits_with_lookahead(
+                                        arena,
+                                        contents,
+                                        Mode::Flat,
+                                        commands,
+                                        remaining,
+                                        !line_suffix.is_empty(),
+                                    )
+                                });
 
                         if contents_fit {
                             *should_remeasure = false;
@@ -1418,7 +1434,7 @@ fn render_doc_core<P: RenderPolicy>(
                             let last = states.len() - 1;
                             let mut chosen = None;
                             for &state in &states[..last] {
-                                // A gated state whose probe fits is inadmissible —
+                                // A gated state its gate refuses is inadmissible —
                                 // see `admissible_group_state`.
                                 let Some(state) = admissible_group_state(
                                     ctx,

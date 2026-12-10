@@ -320,11 +320,11 @@ pub enum DocNode {
 
     /// A conditional-group state guarded by a probe line.
     ///
-    /// Meaningful only as a state of a conditional group — a non-final one,
-    /// except a [`GateAdmit::Never`] state, which is final. At state selection
-    /// the renderer first measures `probe` flat on a hypothetical fresh line one
-    /// indent level deeper than the group, completed by the group's rest
-    /// commands, and `admit` reads that answer:
+    /// Meaningful only as a state of a conditional group — a non-final one, the
+    /// first included, except a [`GateAdmit::Never`] state, which is final (and so
+    /// never the first). At state selection the renderer first measures `probe`
+    /// flat on a hypothetical fresh line one indent level deeper than the group,
+    /// completed by the group's rest commands, and `admit` reads that answer:
     ///
     /// - [`GateAdmit::ProbeOverflows`] — the member-chain flat-object hug window.
     ///   If the probe fits, the state is skipped entirely: the layout the probe
@@ -342,6 +342,9 @@ pub enum DocNode {
     ///   look-ahead form and last-resort form differ (an unbreakable `<…>` to the
     ///   layout around it that still breaks inside past print width).
     ///
+    /// A state's `contents` may itself be a gated state: the state is admitted
+    /// only while every gate admits, and the innermost contents is measured.
+    ///
     /// An admitted state's `contents` is measured and rendered like any other
     /// state. Everywhere else — fits walks, `will_break`, rebuilds — the node is
     /// transparent to `contents`; `probe` is measured only, never rendered. Its
@@ -349,6 +352,10 @@ pub enum DocNode {
     /// hold docs built for it alone (a [`DocArena::line_probe`]'s padding and
     /// hard line, a prefix of the state's line), which no walk but the admission
     /// measure visits; a rebuild carries them along unchanged.
+    ///
+    /// So an enclosing look-ahead, which reads a conditional group's first state
+    /// in flat mode, reads a gated first state as admitted: it can commit to a
+    /// layout whose group then refuses that state at render and takes a later one.
     GatedState {
         probe: DocId,
         contents: DocId,

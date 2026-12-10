@@ -58,12 +58,27 @@ impl DocArena {
     /// Create a conditional group that tries multiple alternative layouts.
     ///
     /// `states[0]` is tried first (stored as `contents`), `states[1..]` stored in `expanded_states`.
+    /// A non-final state may be gated ([`DocNode::GatedState`]), the first included; a
+    /// measure-only one ([`Self::measure_only_state`]) is final.
     pub fn conditional_group(&self, states: &[DocId]) -> DocId {
         assert!(
             !states.is_empty(),
             "conditional_group requires at least one state"
         );
         let first = states[0];
+        // A measure-only state is final, never first: the render would refuse the first
+        // state outright. Checked in debug builds only, off the render path.
+        #[cfg(debug_assertions)]
+        assert!(
+            !matches!(
+                &*self.get(first),
+                DocNode::GatedState {
+                    admit: GateAdmit::Never,
+                    ..
+                }
+            ),
+            "conditional_group: a measure-only state cannot be first"
+        );
         let expanded = self.alloc_children(&states[1..]);
         self.alloc(DocNode::Group {
             contents: first,

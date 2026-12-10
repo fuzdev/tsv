@@ -1472,6 +1472,74 @@ mod arena_tests {
     }
 
     #[test]
+    fn test_gated_first_state_passes_its_gate() {
+        // A first state admitted only while its probe (6 wide) fits a fresh line one level
+        // deeper (tab = 2 → 8 columns): the gate decides, never the contents' own width.
+        fn build(a: &DocArena) -> DocId {
+            a.conditional_group(&[
+                a.gated_state_when_fits(a.text("pppppp"), a.text("AAAA")),
+                a.text("BB"),
+                a.text("C"),
+            ])
+        }
+        let a = DocArena::new();
+        let doc = build(&a);
+        // The probe fits (2 + 6 ≤ 8) and so do the contents → the first state.
+        assert_eq!(render_pw_tab(&a, doc, 8), "AAAA");
+        // The probe overflows (8 > 7): refused though `AAAA` fits → the next state.
+        assert_eq!(render_pw_tab(&a, doc, 7), "BB");
+        // The converse gate: admitted only while the probe overflows.
+        let a = DocArena::new();
+        let doc = a.conditional_group(&[
+            a.gated_state(a.text("pppppp"), a.text("AAAA")),
+            a.text("BB"),
+            a.text("C"),
+        ]);
+        assert_eq!(render_pw_tab(&a, doc, 8), "BB");
+        assert_eq!(render_pw_tab(&a, doc, 7), "AAAA");
+    }
+
+    #[test]
+    fn test_nested_gates_admit_only_when_every_gate_admits() {
+        // A state gated twice, first or later in the ladder, at width 8 (tab = 2): each
+        // probe fits up to 6 wide. The state is admitted only when both fit; either one
+        // refusing alone refuses it.
+        fn build(a: &DocArena, outer: usize, inner: usize, first: bool) -> DocId {
+            const P: &str = "pppppppp";
+            const Q: &str = "qqqqqqqq";
+            let gated = a.gated_state_when_fits(
+                a.text(&P[..outer]),
+                a.gated_state_when_fits(a.text(&Q[..inner]), a.text("GG")),
+            );
+            if first {
+                a.conditional_group(&[gated, a.text("BB"), a.text("C")])
+            } else {
+                a.conditional_group(&[a.text("FIRST-TOO-WIDE"), gated, a.text("C")])
+            }
+        }
+        for (first, refused) in [(true, "BB"), (false, "C")] {
+            for (outer, inner, expected) in [(6, 6, "GG"), (7, 6, refused), (6, 7, refused)] {
+                let a = DocArena::new();
+                let doc = build(&a, outer, inner, first);
+                assert_eq!(
+                    render_pw_tab(&a, doc, 8),
+                    expected,
+                    "first: {first}, outer: {outer}, inner: {inner}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "a measure-only state cannot be first")]
+    fn test_conditional_group_measure_only_first_panics() {
+        let a = DocArena::new();
+        let state = a.measure_only_state(a.text("x"));
+        a.conditional_group(&[state, a.text("y"), a.text("z")]);
+    }
+
+    #[test]
     #[should_panic(expected = "conditional_group requires at least one state")]
     fn test_conditional_group_empty_panics() {
         let a = DocArena::new();
