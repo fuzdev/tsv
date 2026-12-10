@@ -410,10 +410,11 @@ pub(crate) fn has_stripped_paren_gap(source: &str, start: u32, end: u32) -> bool
 
 /// Check if comments between `start` and `next_code_pos` should force expansion.
 ///
-/// Only truly standalone block comments — on a line of their own in SOURCE — force it. A
-/// block comment glued to what follows is an inline leading comment (`arg1,⏎/* c */ arg2`)
-/// and forces nothing: it is part of the next argument's line, and the group/fits mechanism
-/// decides the layout.
+/// Only truly standalone block comments — on a line of their own in SOURCE — force it, and
+/// a block format-ignore directive that ends its line, which answers as its `//` spelling
+/// ([`Printer::block_directive_ends_its_line`]). A block comment glued to what follows is an
+/// inline leading comment (`arg1,⏎/* c */ arg2`) and forces nothing: it is part of the next
+/// argument's line, and the group/fits mechanism decides the layout.
 ///
 /// "Standalone" is the shared classification ([`Printer::block_comment_owns_its_line`],
 /// which carries the argument) — read of the SOURCE on both sides, never of `start` (a
@@ -438,7 +439,10 @@ pub(super) fn should_force_expansion_for_comments(
     // the `(`→first-argument gap or an inter-argument one, and the trailing position past
     // the last argument belongs to `Printer::has_own_line_block_comment_before_closer`.
     for comment in printer.comments_to_emit_between(start, next_code_pos) {
-        if comment.is_block && printer.block_comment_owns_its_line(comment, true) {
+        if comment.is_block
+            && (printer.block_comment_owns_its_line(comment, true)
+                || printer.block_directive_ends_its_line(comment))
+        {
             return true;
         }
     }

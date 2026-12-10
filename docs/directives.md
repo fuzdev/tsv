@@ -67,11 +67,12 @@ where a comment is trivia attached to a line — the rule is line-based:
 - **Trailing a statement** (TypeScript/JS): the directive freezes the statement
   ([On trailing directives](#on-trailing-directives)).
 - **Anywhere else it is inert.** A directive sharing its line with anything
-  else — trailing a rule's `}`, a list member, a separator, an opening `{`
-  (`function f() { // format-ignore`), or a declaration head
+  else — trailing a rule's `}`, a list member, a separator, an opening `{` or `(`
+  (`function f() { // format-ignore`, `f( /* format-ignore */`), or a declaration head
   (`type A = // format-ignore`), or glued directly before a value
   (`let v: /* format-ignore */ {…}`) — is an ordinary comment: the surrounding
-  code formats normally.
+  code formats normally, and the formatter keeps the comment on that line rather than
+  moving it onto one of its own, where it would freeze on the next pass.
 
 A Svelte `<script>` or `<style>` body is its own document to this rule, as it is to
 prettier, which formats the body as its own text: the tag ahead of it on the physical line

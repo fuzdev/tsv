@@ -783,6 +783,22 @@ impl<'a> Printer<'a> {
         comment.is_block && !has_newline_after_position(self.source, comment.span.end)
     }
 
+    /// Whether a **block** format-ignore directive ends its line — nothing after the `*/`
+    /// there — and so answers as its `//` spelling does at a list-expansion gate: it forces
+    /// the list open, and the opening delimiter's pull keeps it on that delimiter's line.
+    ///
+    /// Without it, a block directive trailing a `{` or `(` was relocated onto a line of its
+    /// own (an always-breaking body, a list that broke on width), where the placement floor
+    /// honors it — inert on the pass that moved it, freezing the next item on every pass
+    /// after. `docs/conformance_prettier_ignore.md` §Format-ignore directive (After-open-brace
+    /// or -paren directive is inert).
+    pub(crate) fn block_directive_ends_its_line(&self, comment: &Comment) -> bool {
+        self.has_format_ignore
+            && comment.is_block
+            && !self.comment_hugs_next(comment)
+            && tsv_lang::is_format_ignore_directive(comment.content(self.source))
+    }
+
     /// Whether a **block** comment OWNS its line — the classification every list-EXPANSION
     /// gate applies, stated once. Four families spell the surrounding scan differently
     /// (what bounds the gap, what counts as an item, whether a multi-line block is in

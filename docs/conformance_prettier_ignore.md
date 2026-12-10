@@ -273,18 +273,22 @@ more defensible:
   [type arguments](../tests/fixtures/typescript/types/type_arguments_prettier_ignore_glued_inert_prettier_divergence/),
   [type heads](../tests/fixtures/typescript/types/type_heads_prettier_ignore_glued_inert_prettier_divergence/),
   [annotation](../tests/fixtures/typescript/types/annotation_prettier_ignore_glued_inert_prettier_divergence/)
-- **After-open-brace directive is inert** — ◆design_choice — a directive trailing an
-  opening `{` (`const o = { // prettier-ignore`, `interface A { // prettier-ignore`,
-  `function f() { // prettier-ignore`) shares its line with the brace, so it is inert:
-  the comment stays on the brace line and the first member or statement formats
-  normally. The object and type literal's block spelling answers the same
-  (`type T = { /* prettier-ignore */`, the first member below it): they keep a block
-  on the `{` line of a literal the author expanded. Prettier relocates the directive to
-  its own line and freezes the first member — a form that is stable under **both**
-  tools (own-line is a placement tsv honors; each fixture's `variant_frozen` pins it) —
+- **After-open-brace or -paren directive is inert** — ◆design_choice — a directive trailing an
+  opening `{` or `(` (`const o = { // prettier-ignore`, `interface A { // prettier-ignore`,
+  `function f() { // prettier-ignore`, `f( // prettier-ignore`) shares its line with the
+  delimiter, so it is inert: the comment stays on the delimiter's line and the first member,
+  statement or argument formats normally. A block directive with nothing after it on its line
+  answers as its `//` spelling does (`class K { /* prettier-ignore */`, `f( /* prettier-ignore */`,
+  the first item below it): it forces the list open and keeps its line, where moving it onto a
+  line of its own would arm a freeze on the next pass. Prettier relocates the `{`-line directive
+  and the `(`-line `//` to their own line and freezes the first item — a form that is stable
+  under **both** tools (own-line is a placement tsv honors; each fixture's `variant_frozen`
+  pins it) — and glues a `(`-line block onto the first argument (moving a parameter list's
+  ahead of the `(`) —
   [object](../tests/fixtures/typescript/expressions/objects/prettier_ignore_after_brace_inert_prettier_divergence/),
   [type members](../tests/fixtures/typescript/types/type_members_prettier_ignore_after_brace_inert_prettier_divergence/),
-  [class/enum/block](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_brace_inert_prettier_divergence/)
+  [class/enum/block](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_brace_inert_prettier_divergence/),
+  [call/new/params](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_paren_inert_prettier_divergence/)
 - Union-valued **list member** (`[{ a: 1 } | { b: 2 }, c]`, `Foo<{ a: 1 } | { b: 2 }>`) —
   ◆design_choice — an own-line directive above a tuple element / type argument /
   type parameter that is itself a union freezes the **whole item** in tsv (Rule A: the

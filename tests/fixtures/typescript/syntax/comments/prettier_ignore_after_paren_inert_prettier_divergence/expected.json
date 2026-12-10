@@ -1,0 +1,332 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 396,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive trailing an opening paren is inert in either spelling — the comment stays",
+			"start": 20,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " on the paren line, the list breaks below it and the first item formats normally",
+			"start": 110,
+			"end": 192
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 197,
+			"end": 215
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 237,
+			"end": 258
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 286,
+			"end": 307
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 338,
+			"end": 359
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 395,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 386,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 194,
+					"end": 232,
+					"expression": {
+						"type": "CallExpression",
+						"start": 194,
+						"end": 231,
+						"callee": {
+							"type": "Identifier",
+							"start": 194,
+							"end": 195,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 218,
+								"end": 223,
+								"left": {
+									"type": "Identifier",
+									"start": 218,
+									"end": 219,
+									"name": "x"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 222,
+									"end": 223,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 197,
+										"end": 215
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 227,
+								"end": 228,
+								"name": "b"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive trailing an opening paren is inert in either spelling — the comment stays",
+							"start": 20,
+							"end": 108
+						},
+						{
+							"type": "Line",
+							"value": " on the paren line, the list breaks below it and the first item formats normally",
+							"start": 110,
+							"end": 192
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 234,
+					"end": 275,
+					"expression": {
+						"type": "CallExpression",
+						"start": 234,
+						"end": 274,
+						"callee": {
+							"type": "Identifier",
+							"start": 234,
+							"end": 235,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 261,
+								"end": 266,
+								"left": {
+									"type": "Identifier",
+									"start": 261,
+									"end": 262,
+									"name": "x"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 265,
+									"end": 266,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 237,
+										"end": 258
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 270,
+								"end": 271,
+								"name": "b"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 277,
+					"end": 324,
+					"expression": {
+						"type": "NewExpression",
+						"start": 277,
+						"end": 323,
+						"callee": {
+							"type": "Identifier",
+							"start": 281,
+							"end": 284,
+							"name": "Foo"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 310,
+								"end": 315,
+								"left": {
+									"type": "Identifier",
+									"start": 310,
+									"end": 311,
+									"name": "x"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 314,
+									"end": 315,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 286,
+										"end": 307
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 319,
+								"end": 320,
+								"name": "b"
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 326,
+					"end": 385,
+					"id": {
+						"type": "Identifier",
+						"start": 335,
+						"end": 336,
+						"name": "g"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "AssignmentPattern",
+							"start": 362,
+							"end": 371,
+							"left": {
+								"type": "Identifier",
+								"start": 362,
+								"end": 363,
+								"name": "a"
+							},
+							"right": {
+								"type": "BinaryExpression",
+								"start": 366,
+								"end": 371,
+								"left": {
+									"type": "Identifier",
+									"start": 366,
+									"end": 367,
+									"name": "x"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 370,
+									"end": 371,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 338,
+									"end": 359
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 375,
+							"end": 379,
+							"name": "b",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 376,
+								"end": 379,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 378,
+									"end": 379,
+									"typeName": {
+										"type": "Identifier",
+										"start": 378,
+										"end": 379,
+										"name": "B"
+									}
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 383,
+						"end": 385,
+						"body": []
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

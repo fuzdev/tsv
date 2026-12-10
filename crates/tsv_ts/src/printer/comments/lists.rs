@@ -1361,7 +1361,8 @@ impl<'a> Printer<'a> {
     /// dropping to the element's leading line. Collapsing containers (arrays, arg
     /// lists) and the bodies that always break (interface, class, enum, block,
     /// namespace — where relocating the block is prettier's form and costs no
-    /// layout) keep the base behavior and call the plain form. The caller must treat
+    /// layout, a block format-ignore directive aside, which the base rule keeps) keep
+    /// the base behavior and call the plain form. The caller must treat
     /// a fired pull as forcing must-break (the prefix is only emitted on the break
     /// path).
     pub(in crate::printer) fn delimiter_line_comment_prefix_expanding(

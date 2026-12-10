@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 363,
+	"end": 419,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -45,17 +45,23 @@
 			"value": " prettier-ignore ",
 			"start": 311,
 			"end": 332
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 368,
+			"end": 389
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 362,
+		"end": 418,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 353,
+			"end": 409,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -330,6 +336,90 @@
 							"end": 298
 						}
 					]
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 354,
+					"end": 408,
+					"id": {
+						"type": "Identifier",
+						"start": 364,
+						"end": 365,
+						"name": "B"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 366,
+						"end": 408,
+						"body": [
+							{
+								"type": "TSPropertySignature",
+								"start": 392,
+								"end": 397,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 392,
+									"end": 393,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 393,
+									"end": 396,
+									"typeAnnotation": {
+										"type": "TSLiteralType",
+										"start": 395,
+										"end": 396,
+										"literal": {
+											"type": "Literal",
+											"start": 395,
+											"end": 396,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 368,
+										"end": 389
+									}
+								]
+							},
+							{
+								"type": "TSPropertySignature",
+								"start": 400,
+								"end": 405,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 400,
+									"end": 401,
+									"name": "b"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 401,
+									"end": 404,
+									"typeAnnotation": {
+										"type": "TSLiteralType",
+										"start": 403,
+										"end": 404,
+										"literal": {
+											"type": "Literal",
+											"start": 403,
+											"end": 404,
+											"value": 2,
+											"raw": "2"
+										}
+									}
+								}
+							}
+						]
+					}
 				}
 			],
 			"sourceType": "module"

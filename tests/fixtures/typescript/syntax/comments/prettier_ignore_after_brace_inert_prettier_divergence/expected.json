@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 347,
+	"end": 656,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -39,17 +39,53 @@
 			"value": " prettier-ignore",
 			"start": 297,
 			"end": 315
+		},
+		{
+			"type": "Line",
+			"value": " the block spelling answers the same",
+			"start": 338,
+			"end": 376
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 388,
+			"end": 409
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 441,
+			"end": 462
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 499,
+			"end": 520
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 557,
+			"end": 578
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 603,
+			"end": 624
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 346,
+		"end": 655,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 337,
+			"end": 646,
 			"body": [
 				{
 					"type": "ClassDeclaration",
@@ -254,6 +290,317 @@
 							}
 						]
 					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 378,
+					"end": 430,
+					"id": {
+						"type": "Identifier",
+						"start": 384,
+						"end": 385,
+						"name": "L"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 386,
+						"end": 430,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 412,
+								"end": 418,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 412,
+									"end": 413,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 416,
+									"end": 417,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 388,
+										"end": 409
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 421,
+								"end": 427,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 421,
+									"end": 422,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 425,
+									"end": 426,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the block spelling answers the same",
+							"start": 338,
+							"end": 376
+						}
+					]
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 432,
+					"end": 482,
+					"id": {
+						"type": "Identifier",
+						"start": 437,
+						"end": 438,
+						"name": "F"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 465,
+							"end": 470,
+							"id": {
+								"type": "Identifier",
+								"start": 465,
+								"end": 466,
+								"name": "A"
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 469,
+								"end": 470,
+								"value": 1,
+								"raw": "1"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 441,
+									"end": 462
+								}
+							]
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 474,
+							"end": 479,
+							"id": {
+								"type": "Identifier",
+								"start": 474,
+								"end": 475,
+								"name": "B"
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 478,
+								"end": 479,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 484,
+					"end": 541,
+					"id": {
+						"type": "Identifier",
+						"start": 493,
+						"end": 494,
+						"name": "g"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 497,
+						"end": 541,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 523,
+								"end": 529,
+								"expression": {
+									"type": "CallExpression",
+									"start": 523,
+									"end": 528,
+									"callee": {
+										"type": "Identifier",
+										"start": 523,
+										"end": 526,
+										"name": "fn1"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 499,
+										"end": 520
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 532,
+								"end": 538,
+								"expression": {
+									"type": "CallExpression",
+									"start": 532,
+									"end": 537,
+									"callee": {
+										"type": "Identifier",
+										"start": 532,
+										"end": 535,
+										"name": "fn2"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 543,
+					"end": 599,
+					"id": {
+						"type": "Identifier",
+						"start": 553,
+						"end": 554,
+						"name": "N"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 555,
+						"end": 599,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 581,
+								"end": 587,
+								"expression": {
+									"type": "CallExpression",
+									"start": 581,
+									"end": 586,
+									"callee": {
+										"type": "Identifier",
+										"start": 581,
+										"end": 584,
+										"name": "fn1"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 557,
+										"end": 578
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 590,
+								"end": 596,
+								"expression": {
+									"type": "CallExpression",
+									"start": 590,
+									"end": 595,
+									"callee": {
+										"type": "Identifier",
+										"start": 590,
+										"end": 593,
+										"name": "fn2"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "BlockStatement",
+					"start": 601,
+					"end": 645,
+					"body": [
+						{
+							"type": "ExpressionStatement",
+							"start": 627,
+							"end": 633,
+							"expression": {
+								"type": "CallExpression",
+								"start": 627,
+								"end": 632,
+								"callee": {
+									"type": "Identifier",
+									"start": 627,
+									"end": 630,
+									"name": "fn1"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 603,
+									"end": 624
+								}
+							]
+						},
+						{
+							"type": "ExpressionStatement",
+							"start": 636,
+							"end": 642,
+							"expression": {
+								"type": "CallExpression",
+								"start": 636,
+								"end": 641,
+								"callee": {
+									"type": "Identifier",
+									"start": 636,
+									"end": 639,
+									"name": "fn2"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					]
 				}
 			],
 			"sourceType": "module"

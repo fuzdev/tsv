@@ -14,4 +14,8 @@
 		a:   1;
 		b: 2;
 	};
+	interface B { /* prettier-ignore */
+		a:   1;
+		b: 2;
+	}
 </script>
