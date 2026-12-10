@@ -1,0 +1,291 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 162,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 43,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 15,
+								"end": 19,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 15,
+										"end": 19,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": {
+													"type": "Combinator",
+													"name": "||",
+													"start": 15,
+													"end": 17
+												},
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 18,
+														"end": 19
+													}
+												],
+												"start": 15,
+												"end": 19
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 20,
+								"end": 40,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 25,
+										"end": 35,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 15,
+							"end": 40
+						}
+					]
+				},
+				"start": 9,
+				"end": 43
+			},
+			{
+				"type": "Atrule",
+				"start": 46,
+				"end": 92,
+				"name": "media",
+				"prelude": "screen",
+				"block": {
+					"type": "Block",
+					"start": 60,
+					"end": 92,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 64,
+								"end": 68,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 64,
+										"end": 68,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": {
+													"type": "Combinator",
+													"name": "||",
+													"start": 64,
+													"end": 66
+												},
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 67,
+														"end": 68
+													}
+												],
+												"start": 64,
+												"end": 68
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 69,
+								"end": 89,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 74,
+										"end": 84,
+										"property": "color",
+										"value": "red"
+									}
+								]
+							},
+							"start": 64,
+							"end": 89
+						}
+					]
+				}
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 95,
+					"end": 96,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 95,
+							"end": 96,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "c",
+											"start": 95,
+											"end": 96
+										}
+									],
+									"start": 95,
+									"end": 96
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 97,
+					"end": 153,
+					"children": [
+						{
+							"type": "Atrule",
+							"start": 101,
+							"end": 150,
+							"name": "media",
+							"prelude": "print",
+							"block": {
+								"type": "Block",
+								"start": 114,
+								"end": 150,
+								"children": [
+									{
+										"type": "Rule",
+										"prelude": {
+											"type": "SelectorList",
+											"start": 119,
+											"end": 123,
+											"children": [
+												{
+													"type": "ComplexSelector",
+													"start": 119,
+													"end": 123,
+													"children": [
+														{
+															"type": "RelativeSelector",
+															"combinator": {
+																"type": "Combinator",
+																"name": "||",
+																"start": 119,
+																"end": 121
+															},
+															"selectors": [
+																{
+																	"type": "TypeSelector",
+																	"name": "d",
+																	"start": 122,
+																	"end": 123
+																}
+															],
+															"start": 119,
+															"end": 123
+														}
+													]
+												}
+											]
+										},
+										"block": {
+											"type": "Block",
+											"start": 124,
+											"end": 146,
+											"children": [
+												{
+													"type": "Declaration",
+													"start": 130,
+													"end": 140,
+													"property": "color",
+													"value": "red"
+												}
+											]
+										},
+										"start": 119,
+										"end": 146
+									}
+								]
+							}
+						}
+					]
+				},
+				"start": 95,
+				"end": 153
+			}
+		],
+		"comments": [],
+		"content": {
+			"start": 7,
+			"end": 154,
+			"styles": "\n\ta {\n\t\t|| b {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t@media screen {\n\t\t|| b {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\tc {\n\t\t@media print {\n\t\t\t|| d {\n\t\t\t\tcolor: red;\n\t\t\t}\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 163,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

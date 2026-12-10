@@ -14,7 +14,7 @@ use tsv_lang::{Error, Span};
 /// - `*` (universal selector)
 /// - `:` (pseudo-class/element)
 /// - `[` (attribute selector)
-/// - `>`, `+`, `~` (leading combinator - CSS Nesting relative selectors)
+/// - `>`, `+`, `~`, `||` (leading combinator - CSS Nesting relative selectors)
 /// - Identifier (type selector - but could also be a property name)
 ///
 /// For identifiers, we need to look ahead: if next non-whitespace/comment token is `:`, it's a declaration.
@@ -32,10 +32,12 @@ pub(crate) fn is_nested_rule_start(parser: &CssParser<'_>) -> Result<bool, Error
         // always a keyframe rule, never a declaration (a property name is an
         // identifier or `--custom`), so it starts a rule wherever this is consulted.
         | TokenKind::Percentage
-        // Leading combinators (CSS Nesting relative selectors: `> .child {}`, `+ .sibling {}`)
+        // Leading combinators (CSS Nesting relative selectors: `> .child {}`, `+ .sibling {}`,
+        // the column combinator's `|| td {}`)
         | TokenKind::GreaterThan
         | TokenKind::Plus
-        | TokenKind::Tilde => Ok(true),
+        | TokenKind::Tilde
+        | TokenKind::ColumnCombinator => Ok(true),
 
         // Ambiguous: identifier could be type selector (nested rule) or property name (declaration)
         // Look ahead to check if next non-whitespace/comment token is `:` (declaration) or not (nested rule)
