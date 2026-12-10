@@ -170,13 +170,14 @@ fn parse_rule_body(parser: &mut CssParser<'_>, nested: bool, sink: RuleSink) -> 
         // Otherwise, parse as declaration
         if parser.check(TokenKind::Identifier) {
             parse_declaration(parser)?;
-        } else if parser.at_line_comment() {
-            // Not skipped like the stray tokens below: read past, the comment's text would
-            // parse as whatever follows the `//` (`//x: y;` a live declaration `x: y`).
-            return Err(parser.line_comment_error());
-        } else {
-            // Skip unexpected tokens
+        } else if parser.check(TokenKind::Semicolon) {
+            // An empty declaration: a block's contents discard a `;` (css-syntax-3).
             parser.advance()?;
+        } else {
+            // A stray, rejected at the token: read past, it would leave what follows to parse
+            // as a declaration (`/ color: red;` the live `color: red`, `%top: 1px` the live
+            // `top: 1px`), which a browser drops whole. A `//` is named as the comment it is.
+            return Err(parser.or_line_comment(parser.error_unexpected("token in rule block")));
         }
         parser.skip_whitespace()?;
     }

@@ -310,21 +310,22 @@ Where the two goals conflict on conformant input, Svelte-parity wins for now.
   prettier keeps it verbatim. Rejecting it would make tsv unusable on Tailwind v4 sources,
   so tsv widens exactly one thing: a **custom** property's name is an ident sequence's code
   points plus `*` (`--a-*-b`, `--a**`, `--*-a`, escapes included), anywhere a declaration
-  may appear. The rest of the raw-scan gap below is untouched: a plain property's `*`
+  may appear. The rest of the raw-scan difference below is untouched: a plain property's `*`
   (`*zoom`, the IE star hack — an explicit non-goal below — or `a*b`) and other
   punctuation in a custom name (`--a.b`, `--a+b`) still reject. The wire `property` is the
   raw name, as `parseCss`'s; the internal AST's is decoded like every other property —
   [css/values/variables/name_wildcard](../tests/fixtures/css/values/variables/name_wildcard/).
 - **A declaration's property and value are RAW SCANS in `parseCss`, and identifier TOKENS in
-  tsv — a tracked gap.** `read_declaration` reads a property with `read_until(/[\s:]/)` and a
-  value with `read_value`, so *any* character that is neither JS-`\s` nor the delimiter is
-  content: canonical accepts `%top`, `!top`, `(top`, `1top` and `+top` as property
-  names. tsv reads an identifier token there, so it either **silently truncates** the prefix
-  (`%top`, `!top`, `(top` all reach the wire as `top` — content loss the wire cannot show) or
-  **rejects** (`1top`, `+top`). Closing it means giving the property and value
-  positions their own raw readers rather than the shared identifier token. (The property's
-  *end* is not part of this gap: `read_until`'s JS `\s` is what a boundary run is to the
-  parser's skip, so `color <NBSP>: red` is the property `color` on both sides — the boundary-whitespace rule
+  tsv — a deliberate difference.** `read_declaration` reads a property with
+  `read_until(/[\s:]/)` and a value with `read_value`, so *any* character that is neither
+  JS-`\s` nor the delimiter is content: canonical accepts `%top`, `!top`, `(top`, `1top` and
+  `+top` as property names. tsv reads an identifier token there and **rejects** all five:
+  the prefix is a stray token in front of the name (the stray-token rule below), or `+`
+  opening a nested rule's relative selector. None of them is a property name, and a browser
+  drops each declaration whole, so tsv neither keeps them as `parseCss` does nor reads past
+  the prefix to the live `top`. (The property's *end* is not part of this difference:
+  `read_until`'s JS `\s` is what a boundary run is to the parser's skip, so
+  `color <NBSP>: red` is the property `color` on both sides — the boundary-whitespace rule
   above.)
 
 - **Current behavior is hard-fail; recovery is the target, not the design.**
@@ -349,6 +350,15 @@ Where the two goals conflict on conformant input, Svelte-parity wins for now.
   `color: red; // c: d;`): read past, they would turn an inert line into a live
   declaration —
   [line_comment_declaration](../tests/fixtures/css/comments/line_comment_declaration_svelte_divergence/).
+  Any other stray token where a style rule's block expects a declaration, a nested rule or
+  the `}` — `/`, `)`, `%`, `!`, a number, a string, a `{` — is rejected at the token with
+  `Unexpected token in rule block`, as an at-rule's block rejects one
+  (`Unexpected token in @media block`), including where parseCss reads it as a declaration's
+  property (`/ color: red;`, `%top: 1px`): read past, it would leave what follows to parse as
+  a live declaration (`color: red`, `top: 1px`) that a browser drops whole —
+  [stray_token](../tests/fixtures/css/declarations/stray_token_svelte_divergence/). A `;`
+  there is no stray: it is an empty declaration, which a style rule's block discards
+  (css-syntax-3, as prettier drops it).
 - **A corpus "CSS failure" is usually a deliberate rejection, not a gap.** In the
   benchmark corpus tsv parses a lower share of `.css` than prettier/biome/oxfmt,
   but that gap is **scope, not deficiency**: those tools run the lenient PostCSS /

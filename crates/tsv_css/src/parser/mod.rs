@@ -361,7 +361,7 @@ impl<'a> CssParser<'a> {
     /// a block pushes it as a child, a selector list has its own rule — and it is why the
     /// call belongs at the top of those loops rather than after their comment arm: a run
     /// stepped later lands the cursor on a comment the arm has already been passed, where
-    /// the "skip unexpected token" tail silently eats it.
+    /// the block's stray-token arm rejects it — a valid comment refused.
     ///
     /// ⚠️ `<NEL>` (U+0085) is no member: `White_Space` to Rust and **not** JS `\s`, so it is
     /// identifier content like every other C1 control, which a selector's name refuses
@@ -996,7 +996,7 @@ impl<'a> CssParser<'a> {
     /// are almost always a comment from another language (SCSS, Less, JavaScript). The sites
     /// that meet one there report [`Self::line_comment_error`] at it
     /// ([`Self::or_line_comment`]), rather than whatever the parser meets once it has read past
-    /// it. Two byte reads, asked only on a path that is already failing or skipping.
+    /// it. Two byte reads, asked only on a path that is already failing.
     pub(crate) fn at_line_comment(&self) -> bool {
         self.current.kind == TokenKind::Slash
             && self.source.as_bytes().get(self.current_start() + 1) == Some(&b'/')

@@ -294,12 +294,11 @@ Recurring shapes worth checking before reading the printer end to end. Each name
   (expand-last-arg, single-argument hugging, function composition) firing ahead of the
   general path that would have handled the comment. Bisect by varying the last argument's
   type, the argument count, or the expression context until the path flips.
-- **The parser silently skips tokens.** An `is_*_start()` predicate doesn't recognize a
-  valid token, so the parser falls through to its skip-unexpected-token recovery and the
-  content vanishes — usually with no error, because recovery succeeded. Diagnose by
-  diffing `cargo run -p tsv_cli parse <file> --pretty` against
-  `cargo run -p tsv_debug canonical_parse <file>`: the missing nodes name the dropped
-  region.
+- **The parser rejects a valid token.** An `is_*_start()` predicate doesn't recognize a
+  valid token, so the block falls through to its stray-token arm and reports
+  `Unexpected token in … block` at it. Diagnose with
+  `cargo run -p tsv_debug canonical_parse <file>` on the same input: a node the canonical
+  parser builds at that offset names the shape the predicate is missing.
 - **The parser uses the wrong grammar production.** A strict variant is called where a
   permissive one is needed (nested CSS rules need relative selectors, which admit a
   leading combinator; complex selectors forbid it). The permissive function often already

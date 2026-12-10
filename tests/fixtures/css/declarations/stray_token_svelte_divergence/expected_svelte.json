@@ -1,0 +1,74 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 40,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 31,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 15,
+							"end": 27,
+							"property": "/",
+							"value": "color: red"
+						}
+					]
+				},
+				"start": 9,
+				"end": 31
+			}
+		],
+		"comments": [],
+		"content": {
+			"start": 7,
+			"end": 32,
+			"styles": "\n\ta {\n\t\t/ color: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 41,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
