@@ -4626,8 +4626,11 @@ function strip_member_list(s: string): string {
 	return strip_ws_outside_strings(s).replace(/;(?=\})/g, '');
 }
 
-/** A hugged sole parameter's name and annotation opener, as ours ends the site's first line. */
-const SOLE_PARAM_TYPE_OPENER = /\(([\w$]+)\??\s*:\s*\{$/;
+/**
+ * A hugged sole parameter's name and annotation opener, as ours ends the site's first line —
+ * with any block comments the author wrote on the `{` line, which ours keeps there (group 2).
+ */
+const SOLE_PARAM_TYPE_OPENER = /\(([\w$]+)\??\s*:\s*\{((?:[ \t]*\/\*(?:[^*]|\*(?!\/))*\*\/)*)$/;
 /** A hugged sole object-pattern parameter's opener, as ours ends the site's first line. */
 const SOLE_PARAM_PATTERN_OPENER = /\(\{$/;
 
@@ -4638,10 +4641,15 @@ const SOLE_PARAM_PATTERN_OPENER = /\(\{$/;
  * before it opens the list, the `)` after the annotation closes it, so a second
  * parameter (`(a: { … }, b)`) is never a hug.
  */
-function flat_sole_param_at(removed: string, opener: string, is_pattern: boolean): boolean {
+function flat_sole_param_at(
+	removed: string,
+	opener: string,
+	is_pattern: boolean,
+	brace_comments: string
+): boolean {
 	const head = opener.trimEnd();
 	if (!removed.startsWith(head)) return false;
-	let close = matching_brace(removed, head.length - 1);
+	let close = matching_brace(removed, head.length - 1 - brace_comments.length);
 	if (close === -1) return false;
 	if (is_pattern) {
 		let i = skip_spaces(removed, close + 1);
@@ -4699,7 +4707,7 @@ const sole_param_object_type_hug: DivergencePattern = {
 				const named = SOLE_PARAM_TYPE_OPENER.exec(opener.trimEnd());
 				const is_pattern = !named && SOLE_PARAM_PATTERN_OPENER.test(opener.trimEnd());
 				if (!named && !is_pattern) return false;
-				if (!flat_sole_param_at(flat, opener, is_pattern)) return false;
+				if (!flat_sole_param_at(flat, opener, is_pattern, named?.[2] ?? '')) return false;
 
 				const target = strip_ws_outside_strings(flat);
 				let run = '';
@@ -4715,8 +4723,12 @@ const sole_param_object_type_hug: DivergencePattern = {
 				if (named) {
 					const key = member_key(run_lines[1] ?? '');
 					if (key === null) return false;
+					// the `{`-line comments, each at whatever spacing the source gave it
+					const comments = (named[2].match(/\/\*(?:[^*]|\*(?!\/))*\*\//g) ?? [])
+						.map((c) => `[ \\t]*${escape_regex(c)}`)
+						.join('');
 					site = new RegExp(
-						`(?<![\\w$])${escape_regex(named[1])}\\??\\s*:\\s*\\{[ \\t]*\\r?\\n\\s*${escape_regex(key)}`
+						`(?<![\\w$])${escape_regex(named[1])}\\??\\s*:\\s*\\{${comments}[ \\t]*\\r?\\n\\s*${escape_regex(key)}`
 					);
 				} else {
 					const annotation = run_lines.findIndex((l) => l.trim() === '}: {');

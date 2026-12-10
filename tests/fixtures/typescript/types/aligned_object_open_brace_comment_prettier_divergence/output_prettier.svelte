@@ -40,4 +40,18 @@
 				e: E;
 		  }
 		| F;
+	// a block on the `{` line with the first member below takes the same rule, at both
+	// alignment shapes
+	type Y =
+		| {
+				/* c6 */
+				f: F;
+		  }
+		| G;
+	type Z =
+		| (H & {
+				/* c7 */
+				g: G;
+		  })
+		| I;
 </script>

@@ -1,5 +1,6 @@
 <script lang="ts">
-type A={/** JSDoc comment */
+type A={
+/** JSDoc comment */
 a:A;
 /**
  * Multiline JSDoc

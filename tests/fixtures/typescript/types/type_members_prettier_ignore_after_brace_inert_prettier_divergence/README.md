@@ -3,7 +3,9 @@
 A directive **trailing the opening brace** of a type literal or interface body
 is **inert**: a directive freezes what follows only when it is alone on its line, so the
 comment stays on the brace line as an ordinary comment and the first member
-formats normally.
+formats normally. The block spelling (`type M = { /* prettier-ignore */`, the
+first member below it) answers the same: the type literal keeps a block on its
+`{` line when the author expanded it.
 
 Prettier honors the placement — it relocates the brace-trailing directive to
 its own line and freezes the first member (`output_prettier.svelte`).

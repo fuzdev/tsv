@@ -5,4 +5,9 @@
 		a: 1,
 		b: 2
 	};
+	// the block spelling
+	const p = { /* prettier-ignore */
+		a: 1,
+		b: 2
+	};
 </script>

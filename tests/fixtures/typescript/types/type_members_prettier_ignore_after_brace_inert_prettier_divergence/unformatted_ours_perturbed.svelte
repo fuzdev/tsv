@@ -9,4 +9,9 @@
 		a:   1;
 		b: 2;
 	}
+	// the block spelling, on a type literal the author expanded
+	type M = { /* prettier-ignore */
+		a:   1;
+		b: 2;
+	};
 </script>

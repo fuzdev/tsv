@@ -1,0 +1,477 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 798,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a callback: the `{` line holds the comment at 100, and the hug holds it",
+			"start": 20,
+			"end": 94
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 186,
+			"end": 194
+		},
+		{
+			"type": "Line",
+			"value": " at 101 the comment takes the line past the print width, so the arguments break out",
+			"start": 230,
+			"end": 315
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 413,
+			"end": 421
+		},
+		{
+			"type": "Line",
+			"value": " an alias: the `{` line holds the comment at 100",
+			"start": 463,
+			"end": 513
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 605,
+			"end": 613
+		},
+		{
+			"type": "Line",
+			"value": " at 101 the alias breaks after `=`",
+			"start": 631,
+			"end": 667
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 762,
+			"end": 770
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 797,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 788,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 96,
+					"end": 227,
+					"expression": {
+						"type": "CallExpression",
+						"start": 96,
+						"end": 226,
+						"callee": {
+							"type": "Identifier",
+							"start": 96,
+							"end": 173,
+							"name": "fnNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 174,
+								"end": 178,
+								"name": "lead"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 180,
+								"end": 225,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 181,
+										"end": 208,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 182,
+											"end": 208,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 184,
+												"end": 208,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 197,
+														"end": 205,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 197,
+															"end": 201,
+															"name": "aaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 201,
+															"end": 204,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 203,
+																"end": 204,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 203,
+																	"end": 204,
+																	"name": "A"
+																}
+															}
+														},
+														"leadingComments": [
+															{
+																"type": "Block",
+																"value": " c1 ",
+																"start": 186,
+																"end": 194
+															}
+														]
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 213,
+									"end": 225,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 217,
+											"end": 222,
+											"expression": {
+												"type": "CallExpression",
+												"start": 217,
+												"end": 221,
+												"callee": {
+													"type": "Identifier",
+													"start": 217,
+													"end": 218,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 219,
+														"end": 220,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a callback: the `{` line holds the comment at 100, and the hug holds it",
+							"start": 20,
+							"end": 94
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 317,
+					"end": 460,
+					"expression": {
+						"type": "CallExpression",
+						"start": 317,
+						"end": 459,
+						"callee": {
+							"type": "Identifier",
+							"start": 317,
+							"end": 395,
+							"name": "fnNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 399,
+								"end": 403,
+								"name": "lead"
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 407,
+								"end": 456,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 408,
+										"end": 437,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 409,
+											"end": 437,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 411,
+												"end": 437,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 425,
+														"end": 433,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 425,
+															"end": 429,
+															"name": "aaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 429,
+															"end": 432,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 431,
+																"end": 432,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 431,
+																	"end": 432,
+																	"name": "A"
+																}
+															}
+														},
+														"leadingComments": [
+															{
+																"type": "Block",
+																"value": " c2 ",
+																"start": 413,
+																"end": 421
+															}
+														]
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 442,
+									"end": 456,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 447,
+											"end": 452,
+											"expression": {
+												"type": "CallExpression",
+												"start": 447,
+												"end": 451,
+												"callee": {
+													"type": "Identifier",
+													"start": 447,
+													"end": 448,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 449,
+														"end": 450,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " at 101 the comment takes the line past the print width, so the arguments break out",
+							"start": 230,
+							"end": 315
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 515,
+					"end": 628,
+					"id": {
+						"type": "Identifier",
+						"start": 520,
+						"end": 600,
+						"name": "TNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeLiteral",
+						"start": 603,
+						"end": 627,
+						"members": [
+							{
+								"type": "TSPropertySignature",
+								"start": 616,
+								"end": 624,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 616,
+									"end": 620,
+									"name": "aaaa"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 620,
+									"end": 623,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 622,
+										"end": 623,
+										"typeName": {
+											"type": "Identifier",
+											"start": 622,
+											"end": 623,
+											"name": "A"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 605,
+										"end": 613
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an alias: the `{` line holds the comment at 100",
+							"start": 463,
+							"end": 513
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 669,
+					"end": 787,
+					"id": {
+						"type": "Identifier",
+						"start": 674,
+						"end": 755,
+						"name": "TNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeLiteral",
+						"start": 760,
+						"end": 786,
+						"members": [
+							{
+								"type": "TSPropertySignature",
+								"start": 774,
+								"end": 782,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 774,
+									"end": 778,
+									"name": "aaaa"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 778,
+									"end": 781,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 780,
+										"end": 781,
+										"typeName": {
+											"type": "Identifier",
+											"start": 780,
+											"end": 781,
+											"name": "A"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c4 ",
+										"start": 762,
+										"end": 770
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " at 101 the alias breaks after `=`",
+							"start": 631,
+							"end": 667
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

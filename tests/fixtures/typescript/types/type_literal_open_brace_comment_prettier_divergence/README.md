@@ -23,24 +23,37 @@ that line; relocating it to its own line is a syntactic-position move. tsv
 preserves it in place, which is also idempotent in a single pass (Prettier's
 relocation is its own canonical form). When the author instead writes the
 comment on its own line, both formatters keep it there — the two positions are
-dual-stable. An inline block comment that hugs content in a literal that stays
-inline (`type B = {/* c */ a: number}`) and an own-line block comment are
-unchanged and match Prettier (those formatter-non-divergent block cases live in
-the parser-only sibling
-[type_literal_open_brace_comment](../type_literal_open_brace_comment/));
-only the expanding line-comment cases (a line comment after `{`, or own-line
-content forcing a break) diverge.
+dual-stable.
 
-This is the type-literal member of the open-delimiter family. Type-literal
-members are printed in their own multiline path (`build_type_literal_doc_inner`
-→ `build_multiline_member_prefix_doc`, `types/type_literal.rs`); it routes
-through the shared `Printer::delimiter_line_comment_prefix` helper used by the
-object/array literal, destructuring, block-body, `namespace`/`module`, and
-class/interface/enum body cases. This covers the standard type-literal contexts
-(type aliases, annotations, function-param literals, intersection-trailing
-objects); the specialized union-member / parenthesized-intersection *alignment*
-rendering (`type T = | { // c } | B`) keeps relocating — a rarer sub-case that
-uses a different builder.
+The rule is the object literal's
+([open_brace_comment](../../expressions/objects/open_brace_comment_prettier_divergence/)):
+a line comment after `{` stays on its line, and so does a block comment after
+`{` whose first member is on a later line — the literal keeps its authored
+expansion, so it breaks anyway. The comment counts toward the `{` line's
+width there: past the print width the site breaks where it
+can (an alias after `=`), or the comment overflows
+([callback_sole_param_open_brace_block_comment_long](../../expressions/calls/callback_sole_param_open_brace_block_comment_long_prettier_divergence/)). A block with
+the first member beside it on the `{` line (`type V = { /* c17 */ v: number; w: string }`)
+is unchanged and matches Prettier; the own-line block forms live in the
+non-divergent sibling
+[type_literal_open_brace_comment](../type_literal_open_brace_comment/), also
+a match. Interface, class, enum, block and namespace bodies, and a mapped
+type, keep moving a lone `{`-line block below the `{`, as Prettier does ([body_open_brace_block_comment](../../syntax/comments/body_open_brace_block_comment/)).
+
+The rule holds at every type-literal position: an alias, a variable and a
+return-type annotation, a nested member's type, a type argument, an
+intersection member, and a hugged sole parameter (where Prettier also
+collapses the authored expansion —
+[conformance_prettier_ts.md](../../../../../docs/conformance_prettier_ts.md)
+§Hugged sole-parameter object type). The union-member and parenthesized-intersection
+alignment rendering takes the same rule
+([aligned_object_open_brace_comment](../aligned_object_open_brace_comment_prettier_divergence/)).
+`unformatted_ours_glued_spacing` glues each comment to its `{`; tsv writes the
+one space. `unformatted_ours_multiline_block_glued_member` writes the first
+member behind a multi-line block's `*/`; tsv puts it on a line of its own, as
+the object literal does. `variant_multiline_block_glued_member` is prettier's form of it,
+the comment moved below the `{` with the member still behind its `*/`: stable in
+both.
 
 ## Author blank after the pulled comment
 

@@ -227,9 +227,9 @@ impl<'a> Printer<'a> {
             // first property on a later line (divergence from prettier, which
             // relocates it to its own line as the first property's leading
             // comment). See conformance_prettier_ts_comments.md §Comment relocation (Object
-            // literal `{`).
+            // and type literal `{`).
             let (brace_line_prefix, brace_pull_pos) =
-                self.delimiter_line_comment_prefix_object(obj_span.start, first_prop_start);
+                self.delimiter_line_comment_prefix_expanding(obj_span.start, first_prop_start);
             // The prefix is only emitted on the break path, so a fired pull forces
             // must-break (an expanding object with a block on the `{` line breaks
             // via has_source_newline, not the must_break conditions above).

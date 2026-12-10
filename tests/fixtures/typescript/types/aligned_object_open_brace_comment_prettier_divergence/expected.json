@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 798,
+	"end": 1006,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -87,17 +87,41 @@
 			"value": " c5",
 			"start": 758,
 			"end": 763
+		},
+		{
+			"type": "Line",
+			"value": " a block on the `{` line with the first member below takes the same rule, at both",
+			"start": 789,
+			"end": 872
+		},
+		{
+			"type": "Line",
+			"value": " alignment shapes",
+			"start": 874,
+			"end": 893
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 910,
+			"end": 918
+		},
+		{
+			"type": "Block",
+			"value": " c7 ",
+			"start": 963,
+			"end": 971
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 797,
+		"end": 1005,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 788,
+			"end": 996,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -521,6 +545,187 @@
 							"end": 741
 						}
 					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 895,
+					"end": 941,
+					"id": {
+						"type": "Identifier",
+						"start": 900,
+						"end": 901,
+						"name": "Y"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 906,
+						"end": 940,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 908,
+								"end": 934,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 923,
+										"end": 928,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 923,
+											"end": 924,
+											"name": "f"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 924,
+											"end": 927,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 926,
+												"end": 927,
+												"typeName": {
+													"type": "Identifier",
+													"start": 926,
+													"end": 927,
+													"name": "F"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c6 ",
+												"start": 910,
+												"end": 918
+											}
+										]
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 939,
+								"end": 940,
+								"typeName": {
+									"type": "Identifier",
+									"start": 939,
+									"end": 940,
+									"name": "G"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block on the `{` line with the first member below takes the same rule, at both",
+							"start": 789,
+							"end": 872
+						},
+						{
+							"type": "Line",
+							"value": " alignment shapes",
+							"start": 874,
+							"end": 893
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 943,
+					"end": 995,
+					"id": {
+						"type": "Identifier",
+						"start": 948,
+						"end": 949,
+						"name": "Z"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 954,
+						"end": 994,
+						"types": [
+							{
+								"type": "TSParenthesizedType",
+								"start": 956,
+								"end": 988,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 957,
+									"end": 987,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 957,
+											"end": 958,
+											"typeName": {
+												"type": "Identifier",
+												"start": 957,
+												"end": 958,
+												"name": "H"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 961,
+											"end": 987,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 976,
+													"end": 981,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 976,
+														"end": 977,
+														"name": "g"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 977,
+														"end": 980,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 979,
+															"end": 980,
+															"typeName": {
+																"type": "Identifier",
+																"start": 979,
+																"end": 980,
+																"name": "G"
+															}
+														}
+													},
+													"leadingComments": [
+														{
+															"type": "Block",
+															"value": " c7 ",
+															"start": 963,
+															"end": 971
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 993,
+								"end": 994,
+								"typeName": {
+									"type": "Identifier",
+									"start": 993,
+									"end": 994,
+									"name": "I"
+								}
+							}
+						]
+					}
 				}
 			],
 			"sourceType": "module"

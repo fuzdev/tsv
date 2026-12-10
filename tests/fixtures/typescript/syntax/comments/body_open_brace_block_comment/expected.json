@@ -1,0 +1,413 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 449,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a block comment on the `{` line leads the first member on its own line, in both",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Line",
+			"value": " formatters: interface, class, enum, block and namespace bodies, and a mapped type",
+			"start": 104,
+			"end": 188
+		},
+		{
+			"type": "Line",
+			"value": " written expanded",
+			"start": 190,
+			"end": 209
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 227,
+			"end": 235
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 260,
+			"end": 268
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 293,
+			"end": 301
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 327,
+			"end": 335
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 363,
+			"end": 371
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 411,
+			"end": 419
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 448,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 439,
+			"body": [
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 211,
+					"end": 246,
+					"id": {
+						"type": "Identifier",
+						"start": 221,
+						"end": 222,
+						"name": "I"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 223,
+						"end": 246,
+						"body": [
+							{
+								"type": "TSPropertySignature",
+								"start": 238,
+								"end": 243,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 238,
+									"end": 239,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 239,
+									"end": 242,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 241,
+										"end": 242,
+										"typeName": {
+											"type": "Identifier",
+											"start": 241,
+											"end": 242,
+											"name": "A"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 227,
+										"end": 235
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment on the `{` line leads the first member on its own line, in both",
+							"start": 20,
+							"end": 102
+						},
+						{
+							"type": "Line",
+							"value": " formatters: interface, class, enum, block and namespace bodies, and a mapped type",
+							"start": 104,
+							"end": 188
+						},
+						{
+							"type": "Line",
+							"value": " written expanded",
+							"start": 190,
+							"end": 209
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 248,
+					"end": 280,
+					"id": {
+						"type": "Identifier",
+						"start": 254,
+						"end": 255,
+						"name": "K"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 256,
+						"end": 280,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 271,
+								"end": 277,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 271,
+									"end": 272,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 275,
+									"end": 276,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 260,
+										"end": 268
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 282,
+					"end": 308,
+					"id": {
+						"type": "Identifier",
+						"start": 287,
+						"end": 288,
+						"name": "E"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 304,
+							"end": 305,
+							"id": {
+								"type": "Identifier",
+								"start": 304,
+								"end": 305,
+								"name": "A"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 293,
+									"end": 301
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 310,
+					"end": 345,
+					"id": {
+						"type": "Identifier",
+						"start": 319,
+						"end": 320,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 323,
+						"end": 345,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 338,
+								"end": 342,
+								"expression": {
+									"type": "CallExpression",
+									"start": 338,
+									"end": 341,
+									"callee": {
+										"type": "Identifier",
+										"start": 338,
+										"end": 339,
+										"name": "g"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c4 ",
+										"start": 327,
+										"end": 335
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 347,
+					"end": 396,
+					"id": {
+						"type": "Identifier",
+						"start": 357,
+						"end": 358,
+						"name": "N"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 359,
+						"end": 396,
+						"body": [
+							{
+								"type": "ExportNamedDeclaration",
+								"start": 374,
+								"end": 393,
+								"exportKind": "value",
+								"declaration": {
+									"type": "VariableDeclaration",
+									"start": 381,
+									"end": 393,
+									"declarations": [
+										{
+											"type": "VariableDeclarator",
+											"start": 387,
+											"end": 392,
+											"id": {
+												"type": "Identifier",
+												"start": 387,
+												"end": 388,
+												"name": "a"
+											},
+											"init": {
+												"type": "Literal",
+												"start": 391,
+												"end": 392,
+												"value": 1,
+												"raw": "1"
+											}
+										}
+									],
+									"kind": "const"
+								},
+								"specifiers": [],
+								"source": null,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c5 ",
+										"start": 363,
+										"end": 371
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 398,
+					"end": 438,
+					"id": {
+						"type": "Identifier",
+						"start": 403,
+						"end": 404,
+						"name": "M"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 407,
+						"end": 437,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 423,
+							"end": 429,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeReference",
+								"start": 428,
+								"end": 429,
+								"typeName": {
+									"type": "Identifier",
+									"start": 428,
+									"end": 429,
+									"name": "T"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c6 ",
+									"start": 411,
+									"end": 419
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 432,
+							"end": 433,
+							"typeName": {
+								"type": "Identifier",
+								"start": 432,
+								"end": 433,
+								"name": "V"
+							}
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 247,
+	"end": 363,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -33,17 +33,29 @@
 			"value": " prettier-ignore",
 			"start": 199,
 			"end": 217
+		},
+		{
+			"type": "Line",
+			"value": " the block spelling, on a type literal the author expanded",
+			"start": 238,
+			"end": 298
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 311,
+			"end": 332
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 246,
+		"end": 362,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 237,
+			"end": 353,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -226,6 +238,98 @@
 							}
 						]
 					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 300,
+					"end": 352,
+					"id": {
+						"type": "Identifier",
+						"start": 305,
+						"end": 306,
+						"name": "M"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeLiteral",
+						"start": 309,
+						"end": 351,
+						"members": [
+							{
+								"type": "TSPropertySignature",
+								"start": 335,
+								"end": 340,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 335,
+									"end": 336,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 336,
+									"end": 339,
+									"typeAnnotation": {
+										"type": "TSLiteralType",
+										"start": 338,
+										"end": 339,
+										"literal": {
+											"type": "Literal",
+											"start": 338,
+											"end": 339,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 311,
+										"end": 332
+									}
+								]
+							},
+							{
+								"type": "TSPropertySignature",
+								"start": 343,
+								"end": 348,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 343,
+									"end": 344,
+									"name": "b"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 344,
+									"end": 347,
+									"typeAnnotation": {
+										"type": "TSLiteralType",
+										"start": 346,
+										"end": 347,
+										"literal": {
+											"type": "Literal",
+											"start": 346,
+											"end": 347,
+											"value": 2,
+											"raw": "2"
+										}
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the block spelling, on a type literal the author expanded",
+							"start": 238,
+							"end": 298
+						}
+					]
 				}
 			],
 			"sourceType": "module"

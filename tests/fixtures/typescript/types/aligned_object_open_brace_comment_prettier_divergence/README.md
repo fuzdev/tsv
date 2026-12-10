@@ -1,6 +1,6 @@
 # aligned_object_open_brace_comment_prettier_divergence
 
-A **line** comment the author wrote on an object type's opening `{` line, under the
+A comment the author wrote on an object type's opening `{` line, under the
 **alignment** rendering a union member and a parenthesized-intersection member take. tsv
 keeps it there; **prettier moves it into the body** as the first member's leading comment.
 
@@ -26,13 +26,15 @@ see: whether the object happened to be a union member.
 
 The two paths differ only in *rendering* — the alignment path double-indents its members
 and puts the closing `}` at the union member's `align(2)` offset — and a rendering
-difference is no reason for a comment-position difference. Both now resolve the pull the
-same way (`Printer::delimiter_line_comment_prefix`), so the first member's leading run
+difference is no reason for a comment-position difference. Both resolve the pull the
+same way (`Printer::type_literal_brace_line_pull`), so the first member's leading run
 excludes the pulled comment in both.
 
-Only the **forced-multiline** arm pulls, and it needs no gate of its own: a `//` (or an
-own-line comment) is exactly what forces that arm, and an inline block already hugs the
-first member on the width-aware one.
+Only the **forced-multiline** arm pulls: a `//`, an own-line comment, or the author's
+expansion is what forces that arm, and an inline block hugs the first member on the
+width-aware one. So a **block** on the `{` line with the first member below it stays on the
+`{` line too — the plain type literal's rule
+([type_literal_open_brace_comment](../type_literal_open_brace_comment_prettier_divergence/)).
 
 See
 [conformance_prettier.md §Comment Position Philosophy](../../../../../docs/conformance_prettier.md#comment-position-philosophy)
@@ -48,3 +50,6 @@ and
   already kept the comment on the `{` line. The two paths agreeing is the point.
 - **c4** — the control the other way: written on its own line the comment keeps its own
   line, and **prettier agrees**.
+- **c5** — an author blank below the pulled comment survives.
+- **c6**, **c7** — a block comment, at the union member and the parenthesized-intersection
+  member.

@@ -277,9 +277,11 @@ more defensible:
   opening `{` (`const o = { // prettier-ignore`, `interface A { // prettier-ignore`,
   `function f() { // prettier-ignore`) shares its line with the brace, so it is inert:
   the comment stays on the brace line and the first member or statement formats
-  normally. Prettier relocates the directive to its own line and freezes the first
-  member — a form that is stable under **both** tools (own-line is a placement tsv
-  honors; each fixture's `variant_frozen` pins it) —
+  normally. The object and type literal's block spelling answers the same
+  (`type T = { /* prettier-ignore */`, the first member below it): they keep a block
+  on the `{` line of a literal the author expanded. Prettier relocates the directive to
+  its own line and freezes the first member — a form that is stable under **both**
+  tools (own-line is a placement tsv honors; each fixture's `variant_frozen` pins it) —
   [object](../tests/fixtures/typescript/expressions/objects/prettier_ignore_after_brace_inert_prettier_divergence/),
   [type members](../tests/fixtures/typescript/types/type_members_prettier_ignore_after_brace_inert_prettier_divergence/),
   [class/enum/block](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_brace_inert_prettier_divergence/)

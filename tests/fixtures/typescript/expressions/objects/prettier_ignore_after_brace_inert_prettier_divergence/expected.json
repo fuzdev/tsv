@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 206,
+	"end": 283,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -27,17 +27,29 @@
 			"value": " prettier-ignore",
 			"start": 158,
 			"end": 176
+		},
+		{
+			"type": "Line",
+			"value": " the block spelling",
+			"start": 197,
+			"end": 218
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 232,
+			"end": 253
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 205,
+		"end": 282,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 196,
+			"end": 273,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -128,6 +140,92 @@
 							"value": " brace line and the members format normally",
 							"start": 99,
 							"end": 144
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 220,
+					"end": 272,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 226,
+							"end": 271,
+							"id": {
+								"type": "Identifier",
+								"start": 226,
+								"end": 227,
+								"name": "p"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 230,
+								"end": 271,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 256,
+										"end": 260,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 256,
+											"end": 257,
+											"name": "a"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 259,
+											"end": 260,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 232,
+												"end": 253
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 264,
+										"end": 268,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 264,
+											"end": 265,
+											"name": "b"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 267,
+											"end": 268,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the block spelling",
+							"start": 197,
+							"end": 218
 						}
 					]
 				}

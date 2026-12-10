@@ -1352,16 +1352,19 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Object-literal variant of `delimiter_line_comment_prefix` that *also* pulls
-    /// a block comment sharing the opening `{` line onto that line when the first
-    /// property is on a later line (the object spans multiple lines). An object
-    /// literal preserves its authored multi-line-ness, so a source newline before
-    /// the first property means it will break, and the block trails `{` (like a
-    /// line comment does) instead of dropping to the property's leading line.
-    /// Collapsing containers (arrays, arg lists) keep the base behavior and call
-    /// the plain form. The caller must treat a fired pull as forcing must-break
-    /// (the prefix is only emitted on the break path).
-    pub(in crate::printer) fn delimiter_line_comment_prefix_object(
+    /// The variant of `delimiter_line_comment_prefix` for a container that keeps its
+    /// authored expansion — the object literal and the type literal — which *also*
+    /// pulls a block comment sharing the opening `{` line onto that line when the
+    /// first property or member is on a later line. Such a container preserves its
+    /// authored multi-line-ness, so a source newline before the first element means
+    /// it will break, and the block trails `{` (like a line comment does) instead of
+    /// dropping to the element's leading line. Collapsing containers (arrays, arg
+    /// lists) and the bodies that always break (interface, class, enum, block,
+    /// namespace — where relocating the block is prettier's form and costs no
+    /// layout) keep the base behavior and call the plain form. The caller must treat
+    /// a fired pull as forcing must-break (the prefix is only emitted on the break
+    /// path).
+    pub(in crate::printer) fn delimiter_line_comment_prefix_expanding(
         &self,
         delim_pos: u32,
         first_elem_start: u32,
@@ -1419,9 +1422,9 @@ impl<'a> Printer<'a> {
         let pc = super::calls::PartitionedComments::new(self, delim_pos, first_elem_start);
         // The base rule gates the pull on forced expansion (a line comment, or a
         // block standalone on its own line) — the call family's own predicate, so the
-        // two families cannot drift. `pull_expanding_block` adds the object case: a
-        // block on the delimiter line with the first element on a later line — the
-        // object will break, so the block trails the `{`. (Its `has_trailing_block`
+        // two families cannot drift. `pull_expanding_block` adds the object and type
+        // literal case: a block on the delimiter line with the first element on a later
+        // line — the literal will break, so the block trails the `{`. (Its `has_trailing_block`
         // implies the base rule's `has_trailing_comments`, which is why the added arm
         // sits beside the predicate rather than inside its conjunction.)
         let pull = pc.pulls_to_delimiter_line(self)

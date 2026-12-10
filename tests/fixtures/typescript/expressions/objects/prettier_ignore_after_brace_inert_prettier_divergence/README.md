@@ -2,7 +2,8 @@
 
 A directive **trailing the opening brace** of an object literal is **inert**:
 a directive freezes what follows only when it is alone on its line, so the comment stays
-on the brace line as an ordinary comment and the first member formats normally.
+on the brace line as an ordinary comment and the first member formats normally — in both spellings, `{ // prettier-ignore` and
+`{ /* prettier-ignore */` with the first member below it.
 
 Prettier honors the placement — it relocates the brace-trailing directive to
 its own line and freezes the first member (`output_prettier.svelte`).

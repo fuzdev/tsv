@@ -42,4 +42,68 @@
 		// c4
 		g: boolean;
 	};
+
+	// a block comment trailing the `{` with the first member on a later line stays on the `{`
+	// line too — the literal keeps its authored expansion, so it breaks anyway
+	type G = {
+		/* c5 */
+		h: number;
+	};
+
+	// a doc block, two blocks, and a block running over several lines
+	type H = {
+		/** c6 */
+		i: number;
+	};
+	type I = {
+		/* c7 */ /* c8 */
+		j: number;
+	};
+	type J = {
+		/* c9
+		continued */
+		k: number;
+	};
+
+	// several members
+	type W = {
+		/* c18 */
+		w: number;
+		x: string;
+	};
+
+	// the block spelling of the blank below the pulled comment
+	type K = {
+		/* c10 */
+
+		l: number;
+	};
+
+	// every type-literal position takes the same rule
+	const m: {
+		/* c11 */
+		m: number;
+	} = v;
+	function n(): {
+		/* c12 */
+		n: number;
+	} {}
+	type O = {
+		o: {
+			/* c13 */
+			p: number;
+		};
+	};
+	let q: Array<{
+		/* c14 */
+		q: number;
+	}>;
+	type R = S & {
+		/* c15 */
+		r: number;
+	};
+	function t(a: { /* c16 */ t: number; u: string }) {}
+
+	// control: a block on the `{` line with the first member beside it stays inline
+	type V = { /* c17 */ v: number; w: string };
 </script>

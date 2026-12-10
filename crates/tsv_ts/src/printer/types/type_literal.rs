@@ -81,7 +81,9 @@ impl<'a> Printer<'a> {
 
     /// The `{`-line comment pull a type literal's **forced-multiline** body takes: the
     /// prefix docs to emit right behind the `{`, and the position the member walk excludes
-    /// them at ([`Printer::delimiter_line_comment_prefix`], the open-delimiter family).
+    /// them at ([`Printer::delimiter_line_comment_prefix_expanding`], the open-delimiter
+    /// family's arm for a container that keeps its authored expansion — the object
+    /// literal's).
     ///
     /// Both renderings ask it — the plain literal ([`Self::build_type_literal_doc_inner`])
     /// and the union-member / parenthesized-intersection **alignment** one
@@ -91,9 +93,14 @@ impl<'a> Printer<'a> {
     /// came to answer this gap differently for as long as they did, keyed on nothing the
     /// author can see — whether the object happened to be a union member.
     ///
-    /// Only the forced-multiline arm asks, and it needs no gate of its own: a `//` or an
-    /// own-line comment is exactly what forces that arm, and an inline block already hugs
-    /// the first member on the width-aware one. Empty of both with no members — an empty
+    /// Only the forced-multiline arm asks, and it needs no gate of its own: a `//`, an
+    /// own-line comment or the author's expansion is what forces that arm, and an inline
+    /// block already hugs the first member on the width-aware one. A block on the `{` line
+    /// is pulled only with the first member on a later line — an authored expansion, so the
+    /// literal breaks anyway; the comment counts toward the `{` line's width. Moving it onto a
+    /// line of its own instead would create the break property the hug question reads
+    /// ([`Self::type_literal_force_multiline`]), so a hugged sole parameter's one authoring
+    /// would print two layouts on two passes. Empty of both with no members — an empty
     /// body has no first member to pull ahead of, and its own emitter owns the braces.
     fn type_literal_brace_line_pull(
         &self,
@@ -102,7 +109,7 @@ impl<'a> Printer<'a> {
     ) -> (Option<DocId>, Option<u32>) {
         match self.view.type_members(t.members).first() {
             Some(first) if comments_present => {
-                self.delimiter_line_comment_prefix(t.span.start, first.span().start)
+                self.delimiter_line_comment_prefix_expanding(t.span.start, first.span().start)
             }
             _ => (None, None),
         }
@@ -917,6 +924,13 @@ impl<'a> Printer<'a> {
     /// [`Self::push_width_aware_type_member`] and the opener claim it — for a caller that
     /// measures the line (`nested_member_lines`). The order of the comments around the `;` is
     /// not kept: only the line's width is read.
+    ///
+    /// A literal the author expanded breaks through the forced-multiline arm, which keeps a
+    /// comment on the `{` line there ([`Self::type_literal_brace_line_pull`]), so member 0's
+    /// line does not hold it. The question reads the authored expansion directly, never
+    /// [`Self::type_literal_force_multiline`]: under the hug question that reads the literal
+    /// unexpanded. A canonical reprint erases the expansion, and the comment then prints
+    /// beside member 0.
     pub(in crate::printer) fn type_member_line_doc(&self, t: &TSTypeLiteral, i: usize) -> DocId {
         let d = self.d();
         let members = self.view.type_members(t.members);
@@ -924,7 +938,15 @@ impl<'a> Printer<'a> {
         let comments_present = self.has_comments_on_page_between(t.span.start, t.span.end);
         let mut parts = DocBuf::new();
         if comments_present {
-            if i == 0 {
+            if i == 0 && !self.canonical && self.literal_authored_expanded(t) {
+                for comment in self.comments_to_emit_between(t.span.start + 1, member.span().start)
+                {
+                    if !self.comment_on_delimiter_line(t.span.start, comment) {
+                        parts.push(self.build_comment_doc(comment));
+                        parts.push(d.text(" "));
+                    }
+                }
+            } else if i == 0 {
                 parts.extend(
                     self.build_type_literal_leading_comments_inline(
                         t.span.start,
@@ -1305,9 +1327,11 @@ impl<'a> Printer<'a> {
         if force_multiline {
             // A comment trailing the opening `{` on its own line is kept on the
             // `{` line (divergence from prettier, which relocates it to its own
-            // line as the first member's leading comment). A line/own-line
-            // comment is itself what forces this multiline branch. See
-            // conformance_prettier_ts_comments.md §Comment relocation (Type literal `{`).
+            // line as the first member's leading comment): a line comment, or a
+            // block with the first member on a later line — an authored expansion,
+            // which forces this multiline branch as a line/own-line comment does. See
+            // conformance_prettier_ts_comments.md §Comment relocation (Object and type
+            // literal `{`).
             let (brace_line_prefix, delimiter_pull_pos) =
                 self.type_literal_brace_line_pull(t, comments_present);
             if let Some(prefix) = brace_line_prefix {
