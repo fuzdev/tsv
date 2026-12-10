@@ -21,8 +21,9 @@ use super::arg_predicates::{
 use crate::ast;
 use crate::ast::AstView;
 use crate::printer::expressions::functions::{
-    arrow_signature_has_breaking_comments, arrow_signature_refuses_hug, arrow_token_end,
-    function_return_hug_break, nested_member_lines, prepend_leading, sole_param_literal,
+    SoleParamForm, SoleParamShape, arrow_signature_has_breaking_comments,
+    arrow_signature_refuses_hug, arrow_token_end, function_return_hug_break, nested_member_lines,
+    prepend_leading, sole_param_literal,
 };
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
@@ -1721,15 +1722,9 @@ pub(super) fn build_single_arrow_hug_doc(
 /// callbacks of this shape stay linear.
 pub(in crate::printer) struct AssumedParamHug<'a> {
     arg: &'a ast::Expression,
-    /// The flat sole-parameter literal's position, when the callback has one
-    /// ([`flat_sole_param_literal`](crate::printer::expressions::functions::flat_sole_param_literal)).
-    literal: Option<u32>,
-    /// The expanded sole-parameter literal, when it holds a nested brace type — disjoint
-    /// from [`Self::literal`]
-    /// ([`SoleParamLiteral::nested`](crate::printer::expressions::functions::SoleParamLiteral::nested)).
-    nested: Option<&'a ast::TSTypeLiteral>,
-    /// Whether the callback is an arrow, whose hug flattens its parameters at every site.
-    is_arrow: bool,
+    /// The sole parameter's object type and its classification, when the callback has one
+    /// ([`sole_param_literal`]); the classification decides per site which states apply.
+    sole: Option<(SoleParamShape, &'a ast::TSTypeLiteral)>,
     /// Either literal state's return-type probe break
     /// ([`SoleParamLiteral::return_break`](crate::printer::expressions::functions::SoleParamLiteral::return_break)).
     return_break: Option<AssumedBreak>,
@@ -1761,11 +1756,15 @@ pub(super) struct AssumedHugStates {
     pub(super) return_hug: Option<DocId>,
     /// The nested literal's printings ([`UnforcedHugDocs`]).
     pub(super) nested: Option<UnforcedHugDocs>,
+    /// The lines of the literal's members holding a nested brace type, where the site's hug
+    /// is gated on them
+    /// ([`SoleParamShape::member_gate_applies`]).
+    pub(super) members: SmallVec<[DocId; 2]>,
 }
 
 /// [`AssumedParamHug::build`]'s printings for a callback whose expanded sole-parameter
 /// literal holds a nested brace type
-/// ([`SoleParamLiteral::nested`](crate::printer::expressions::functions::SoleParamLiteral::nested)),
+/// ([`SoleParamForm::Nested`]),
 /// at a site whose hug flattens its parameters (an arrow anywhere; a `function` where
 /// `flattens_params` says so).
 ///
@@ -1823,20 +1822,7 @@ impl UnforcedHugDocs {
         contents: &[DocId],
         break_out: DocId,
     ) -> SmallVec<[DocId; 4]> {
-        let break_out = d.group_break(break_out);
-        let mut states: SmallVec<[DocId; 4]> = self
-            .members
-            .iter()
-            .map(|&line| d.gated_state(d.line_probe(0, line), break_out))
-            .collect();
-        for &state in contents {
-            states.extend(
-                self.members
-                    .iter()
-                    .map(|&line| d.gated_state(d.line_probe(1, line), state)),
-            );
-        }
-        states
+        member_refused(d, &self.members, contents, break_out)
     }
 
     /// The authored hug's state: `contents` (the hug rendering the callback as authored),
@@ -1901,18 +1887,33 @@ impl<'a> AssumedParamHug<'a> {
             }
             _ => return None,
         };
-        let is_arrow = sole.as_ref().is_some_and(|sole| sole.is_arrow);
+        let is_arrow = sole.as_ref().is_some_and(|sole| sole.shape.is_arrow);
         let body_doc = shared_callback_body_doc(printer, arg, body, is_arrow);
-        let shape = |nested: bool| sole.as_ref().filter(|sole| sole.nested == nested);
         Some(Self {
             arg,
-            literal: shape(false).map(|sole| sole.literal),
-            nested: shape(true).map(|sole| sole.node),
-            is_arrow,
+            sole: sole.as_ref().map(|sole| (sole.shape, sole.node)),
             return_break: sole.as_ref().and_then(|sole| sole.return_break),
             return_hug,
             body: (body.span.start, body_doc),
         })
+    }
+
+    /// The literal written flat, of either flat form, at any site — the position its state
+    /// reads as expanded ([`AssumedBreak::TypeLiteral`]).
+    #[inline]
+    fn flat_literal(&self) -> Option<u32> {
+        self.sole
+            .filter(|(shape, _)| shape.form != SoleParamForm::Nested)
+            .map(|(_, node)| node.span.start)
+    }
+
+    /// The nested shape's literal where its states apply at a site whose hug flattens the
+    /// parameters or not ([`SoleParamShape::nested_states_apply`]).
+    #[inline]
+    fn nested(&self, flattens_params: bool) -> Option<&'a ast::TSTypeLiteral> {
+        self.sole
+            .filter(|(shape, _)| shape.nested_states_apply(flattens_params))
+            .map(|(_, node)| node)
     }
 
     /// The body injection every printing of the callback is built under.
@@ -1962,7 +1963,7 @@ impl<'a> AssumedParamHug<'a> {
         );
         // A nested literal's states at a site whose hug flattens the parameters
         // ([`UnforcedHugDocs`]): every hug printing reads the literal's expansion unread.
-        if let Some(literal) = self.nested.filter(|_| self.is_arrow || flattens_params) {
+        if let Some(literal) = self.nested(flattens_params) {
             let nested = literal.span.start;
             let doc = self.print_unforced(printer, ShareTag::UnforcedHugArg, nested, None, &build);
             let return_printed = probe_break.or(hug_break).map(|assumed| {
@@ -1977,6 +1978,7 @@ impl<'a> AssumedParamHug<'a> {
             return AssumedHugStates {
                 literal: None,
                 return_hug: hug_break.and(return_printed),
+                members: SmallVec::new(),
                 nested: Some(UnforcedHugDocs {
                     doc,
                     probe: probe_break.and(return_printed),
@@ -1987,8 +1989,19 @@ impl<'a> AssumedParamHug<'a> {
         let return_printed = probe_break
             .or(hug_break)
             .map(|assumed| self.print(printer, ShareTag::AssumedHugProbe, assumed, &build));
+        let members = match self.sole {
+            Some((shape, node)) if shape.member_gate_applies(flattens_params) => {
+                nested_member_lines(printer, node)
+            }
+            _ => SmallVec::new(),
+        };
+        let literal = self
+            .sole
+            .filter(|(shape, _)| shape.flat_state_applies(flattens_params))
+            .map(|(_, node)| node.span.start);
         AssumedHugStates {
-            literal: self.literal.map(|literal| AssumedHugDoc {
+            members,
+            literal: literal.map(|literal| AssumedHugDoc {
                 doc: self.print(
                     printer,
                     ShareTag::AssumedHugArg,
@@ -2090,14 +2103,14 @@ impl<'a> AssumedParamHug<'a> {
         let (tag, assumed) = match kind {
             AssumedHugKind::ParamLiteral => (
                 ShareTag::AssumedHugArg,
-                AssumedBreak::TypeLiteral(self.literal?),
+                AssumedBreak::TypeLiteral(self.flat_literal()?),
             ),
             AssumedHugKind::ReturnType => (ShareTag::AssumedHugProbe, self.return_hug?),
         };
         printer.force_assumed_param_hug.set(None);
         // A nested literal's return-type hug reads the literal's expansion unread, as the
         // call's own state does ([`Self::build`]).
-        if let (AssumedHugKind::ReturnType, Some(nested)) = (kind, self.nested) {
+        if let (AssumedHugKind::ReturnType, Some(nested)) = (kind, self.nested(true)) {
             return Some(self.print_unforced(
                 printer,
                 ShareTag::UnforcedHugProbe,
@@ -2448,12 +2461,17 @@ impl ArgOpener {
             .nested
             .as_ref()
             .map_or(last_arg_doc, |nested| nested.doc);
-        let mut states: SmallVec<[DocId; 4]> = smallvec![self.inline(d, head_parts, hug_doc)];
-        let authored = self.inline(d, head_parts, last_arg_doc);
         let expand_all = self.expand_all_state(d, all_args_broken);
+        let mut states: SmallVec<[DocId; 4]> = smallvec![member_gated_contents(
+            d,
+            &assumed.members,
+            self.inline(d, head_parts, hug_doc)
+        )];
+        let authored = self.inline(d, head_parts, last_arg_doc);
         if let Some(nested) = &assumed.nested {
             states.extend(nested.refused(d, &[authored], expand_all));
         }
+        states.extend(member_refused(d, &assumed.members, &[], expand_all));
         if let Some(return_hug) = assumed.return_hug {
             states.push(self.inline(d, head_parts, return_hug));
         }
@@ -3754,4 +3772,43 @@ pub(super) fn build_call_args_with_blank_lines(
         &mut paren_line,
     );
     wrap_call_with_hard_breaks_paren_line(printer.d(), callee, &paren_line, args_doc)
+}
+
+/// [`UnforcedHugDocs::refused`] over `members`, the lines of a literal's members holding a
+/// nested brace type: `break_out` admitted while one of them overflows the hug's line, then
+/// each of `contents` while one overflows a level deeper. Empty for no members.
+fn member_refused(
+    d: &DocArena,
+    members: &[DocId],
+    contents: &[DocId],
+    break_out: DocId,
+) -> SmallVec<[DocId; 4]> {
+    if members.is_empty() {
+        return SmallVec::new();
+    }
+    let break_out = d.group_break(break_out);
+    let mut states: SmallVec<[DocId; 4]> = members
+        .iter()
+        .map(|&line| d.gated_state(d.line_probe(0, line), break_out))
+        .collect();
+    for &state in contents {
+        states.extend(
+            members
+                .iter()
+                .map(|&line| d.gated_state(d.line_probe(1, line), state)),
+        );
+    }
+    states
+}
+
+/// A ladder's first state, `contents`, admitted only while every line of `members` fits
+/// the hug's line ([`member_refused`] takes the ladder past it otherwise).
+pub(in crate::printer) fn member_gated_contents(
+    d: &DocArena,
+    members: &[DocId],
+    contents: DocId,
+) -> DocId {
+    members.iter().rev().fold(contents, |contents, &line| {
+        d.gated_state_when_fits(d.line_probe(0, line), contents)
+    })
 }

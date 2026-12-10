@@ -459,7 +459,7 @@ pub(crate) struct Printer<'a> {
     /// its authored expansion — and refuses the hug, as prettier's does.
     pub(crate) unforced_param_type_literal: Cell<Option<u32>>,
     /// The span start of one sole-parameter object type whose nested shape
-    /// (`expressions::functions::SoleParamLiteral::nested`) has no hug states — set only while
+    /// (`expressions::functions::SoleParamForm::Nested`) has no hug states — set only while
     /// a member chain builds the states it takes where its expanded form's broken-out argument
     /// would break the literal's nested type (`chain::builder`,
     /// [`Self::with_nested_hug_refused`]). Those states print the callback as a literal

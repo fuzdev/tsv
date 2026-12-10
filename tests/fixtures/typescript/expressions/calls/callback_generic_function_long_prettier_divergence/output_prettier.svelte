@@ -74,6 +74,14 @@
 		g(a);
 	});
 
+	// An authored expansion of an object type holding a nested object type keeps the hug, where
+	// the same callback without type parameters breaks the arguments out
+	fn(lead, function <
+		T
+	>(a: { b: { c: C; e: E }; d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE }) {
+		g(a);
+	});
+
 	// control: without type parameters, both formatters break the arguments out
 	fn(
 		lead,

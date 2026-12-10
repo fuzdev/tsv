@@ -35,13 +35,14 @@ mod hug;
 mod params;
 mod signature;
 
+pub(in crate::printer) use hug::{SoleParamForm, SoleParamShape};
+// Named only by intra-doc links elsewhere; no code path imports it.
+#[cfg(doc)]
+pub(in crate::printer) use hug::SoleParamLiteral;
 pub(in crate::printer) use hug::{
     arrow_signature_refuses_hug, callback_signature_refuses_hug, flat_sole_param_literal,
     function_return_hug_break, nested_member_lines, sole_param_literal,
 };
-// Named only by intra-doc links elsewhere; no code path imports it.
-#[cfg(doc)]
-pub(in crate::printer) use hug::SoleParamLiteral;
 pub(in crate::printer) use signature::{arrow_signature_has_breaking_comments, arrow_token_end};
 
 /// Whether an arrow body stays on the `=>` line for a reason that a forced chain break

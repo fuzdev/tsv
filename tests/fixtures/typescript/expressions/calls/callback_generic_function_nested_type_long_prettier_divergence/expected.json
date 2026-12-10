@@ -1,0 +1,1879 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2049,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A sole parameter's object type holding a nested object type: at 100 the broken-out line holds",
+			"start": 20,
+			"end": 116
+		},
+		{
+			"type": "Line",
+			"value": " it flat, so the arguments break out",
+			"start": 118,
+			"end": 156
+		},
+		{
+			"type": "Line",
+			"value": " At 101 it does not, so the callback keeps the hug with the object type broken and its nested",
+			"start": 288,
+			"end": 383
+		},
+		{
+			"type": "Line",
+			"value": " type flat",
+			"start": 385,
+			"end": 397
+		},
+		{
+			"type": "Line",
+			"value": " in a member chain, which stays flat",
+			"start": 527,
+			"end": 565
+		},
+		{
+			"type": "Line",
+			"value": " The hug holds the line of the member holding the nested type: at 100 it fits there",
+			"start": 711,
+			"end": 796
+		},
+		{
+			"type": "Line",
+			"value": " At 101 it does not, so the hug would break the nested type: every argument breaks out, the",
+			"start": 953,
+			"end": 1046
+		},
+		{
+			"type": "Line",
+			"value": " nested type broken inside the broken-out argument",
+			"start": 1048,
+			"end": 1100
+		},
+		{
+			"type": "Line",
+			"value": " control: under `new` both formatters keep the hug and break the object type",
+			"start": 1282,
+			"end": 1360
+		},
+		{
+			"type": "Line",
+			"value": " control: under `new`, where the hug cannot hold the nested member's line either, both",
+			"start": 1502,
+			"end": 1590
+		},
+		{
+			"type": "Line",
+			"value": " formatters keep the hug with the nested type broken",
+			"start": 1592,
+			"end": 1646
+		},
+		{
+			"type": "Line",
+			"value": " control: without type parameters, both formatters break every argument out",
+			"start": 1817,
+			"end": 1894
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2048,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2039,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 158,
+					"end": 285,
+					"expression": {
+						"type": "CallExpression",
+						"start": 158,
+						"end": 284,
+						"callee": {
+							"type": "Identifier",
+							"start": 158,
+							"end": 160,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 164,
+								"end": 168,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 172,
+								"end": 281,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 181,
+									"end": 184,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 182,
+											"end": 183,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 185,
+										"end": 265,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 186,
+											"end": 265,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 188,
+												"end": 265,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 190,
+														"end": 208,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 190,
+															"end": 191,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 191,
+															"end": 207,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 193,
+																"end": 207,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 195,
+																		"end": 200,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 195,
+																			"end": 196,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 196,
+																			"end": 199,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 198,
+																				"end": 199,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 198,
+																					"end": 199,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 201,
+																		"end": 205,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 201,
+																			"end": 202,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 202,
+																			"end": 205,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 204,
+																				"end": 205,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 204,
+																					"end": 205,
+																					"name": "E"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 209,
+														"end": 263,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 209,
+															"end": 210,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 210,
+															"end": 263,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 212,
+																"end": 263,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 212,
+																	"end": 263,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 267,
+									"end": 281,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 272,
+											"end": 277,
+											"expression": {
+												"type": "CallExpression",
+												"start": 272,
+												"end": 276,
+												"callee": {
+													"type": "Identifier",
+													"start": 272,
+													"end": 273,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 274,
+														"end": 275,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A sole parameter's object type holding a nested object type: at 100 the broken-out line holds",
+							"start": 20,
+							"end": 116
+						},
+						{
+							"type": "Line",
+							"value": " it flat, so the arguments break out",
+							"start": 118,
+							"end": 156
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 399,
+					"end": 524,
+					"expression": {
+						"type": "CallExpression",
+						"start": 399,
+						"end": 523,
+						"callee": {
+							"type": "Identifier",
+							"start": 399,
+							"end": 401,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 402,
+								"end": 406,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 408,
+								"end": 522,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 417,
+									"end": 420,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 418,
+											"end": 419,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 421,
+										"end": 508,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 422,
+											"end": 508,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 424,
+												"end": 508,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 428,
+														"end": 446,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 428,
+															"end": 429,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 429,
+															"end": 445,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 431,
+																"end": 445,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 433,
+																		"end": 438,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 433,
+																			"end": 434,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 434,
+																			"end": 437,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 436,
+																				"end": 437,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 436,
+																					"end": 437,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 439,
+																		"end": 443,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 439,
+																			"end": 440,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 440,
+																			"end": 443,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 442,
+																				"end": 443,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 442,
+																					"end": 443,
+																					"name": "E"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 449,
+														"end": 505,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 449,
+															"end": 450,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 450,
+															"end": 504,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 452,
+																"end": 504,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 452,
+																	"end": 504,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 510,
+									"end": 522,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 514,
+											"end": 519,
+											"expression": {
+												"type": "CallExpression",
+												"start": 514,
+												"end": 518,
+												"callee": {
+													"type": "Identifier",
+													"start": 514,
+													"end": 515,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 516,
+														"end": 517,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101 it does not, so the callback keeps the hug with the object type broken and its nested",
+							"start": 288,
+							"end": 383
+						},
+						{
+							"type": "Line",
+							"value": " type flat",
+							"start": 385,
+							"end": 397
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 567,
+					"end": 708,
+					"expression": {
+						"type": "CallExpression",
+						"start": 567,
+						"end": 707,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 567,
+							"end": 577,
+							"object": {
+								"type": "CallExpression",
+								"start": 567,
+								"end": 574,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 567,
+									"end": 572,
+									"object": {
+										"type": "Identifier",
+										"start": 567,
+										"end": 570,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 571,
+										"end": 572,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 575,
+								"end": 577,
+								"name": "fn"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 578,
+								"end": 582,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 584,
+								"end": 706,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 593,
+									"end": 596,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 594,
+											"end": 595,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 597,
+										"end": 692,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 598,
+											"end": 692,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 600,
+												"end": 692,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 604,
+														"end": 622,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 604,
+															"end": 605,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 605,
+															"end": 621,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 607,
+																"end": 621,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 609,
+																		"end": 614,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 609,
+																			"end": 610,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 610,
+																			"end": 613,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 612,
+																				"end": 613,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 612,
+																					"end": 613,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 615,
+																		"end": 619,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 615,
+																			"end": 616,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 616,
+																			"end": 619,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 618,
+																				"end": 619,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 618,
+																					"end": 619,
+																					"name": "E"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 625,
+														"end": 689,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 625,
+															"end": 626,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 626,
+															"end": 688,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 628,
+																"end": 688,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 628,
+																	"end": 688,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 694,
+									"end": 706,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 698,
+											"end": 703,
+											"expression": {
+												"type": "CallExpression",
+												"start": 698,
+												"end": 702,
+												"callee": {
+													"type": "Identifier",
+													"start": 698,
+													"end": 699,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 700,
+														"end": 701,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " in a member chain, which stays flat",
+							"start": 527,
+							"end": 565
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 798,
+					"end": 950,
+					"expression": {
+						"type": "CallExpression",
+						"start": 798,
+						"end": 949,
+						"callee": {
+							"type": "Identifier",
+							"start": 798,
+							"end": 800,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 801,
+								"end": 805,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 807,
+								"end": 948,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 816,
+									"end": 819,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 817,
+											"end": 818,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 820,
+										"end": 934,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 821,
+											"end": 934,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 823,
+												"end": 934,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 827,
+														"end": 923,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 827,
+															"end": 828,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 828,
+															"end": 922,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 830,
+																"end": 922,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 832,
+																		"end": 837,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 832,
+																			"end": 833,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 833,
+																			"end": 836,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 835,
+																				"end": 836,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 835,
+																					"end": 836,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 838,
+																		"end": 920,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 838,
+																			"end": 839,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 839,
+																			"end": 920,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 841,
+																				"end": 920,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 841,
+																					"end": 920,
+																					"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 926,
+														"end": 931,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 926,
+															"end": 927,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 927,
+															"end": 930,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 929,
+																"end": 930,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 929,
+																	"end": 930,
+																	"name": "E"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 936,
+									"end": 948,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 940,
+											"end": 945,
+											"expression": {
+												"type": "CallExpression",
+												"start": 940,
+												"end": 944,
+												"callee": {
+													"type": "Identifier",
+													"start": 940,
+													"end": 941,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 942,
+														"end": 943,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The hug holds the line of the member holding the nested type: at 100 it fits there",
+							"start": 711,
+							"end": 796
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1102,
+					"end": 1279,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1102,
+						"end": 1278,
+						"callee": {
+							"type": "Identifier",
+							"start": 1102,
+							"end": 1104,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1108,
+								"end": 1112,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1116,
+								"end": 1275,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1125,
+									"end": 1128,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1126,
+											"end": 1127,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1129,
+										"end": 1259,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1130,
+											"end": 1259,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1132,
+												"end": 1259,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1137,
+														"end": 1246,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1137,
+															"end": 1138,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1138,
+															"end": 1245,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 1140,
+																"end": 1245,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1146,
+																		"end": 1151,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1146,
+																			"end": 1147,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1147,
+																			"end": 1150,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1149,
+																				"end": 1150,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1149,
+																					"end": 1150,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1156,
+																		"end": 1240,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1156,
+																			"end": 1157,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1157,
+																			"end": 1239,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1159,
+																				"end": 1239,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1159,
+																					"end": 1239,
+																					"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1250,
+														"end": 1255,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1250,
+															"end": 1251,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1251,
+															"end": 1254,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1253,
+																"end": 1254,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1253,
+																	"end": 1254,
+																	"name": "E"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1261,
+									"end": 1275,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1266,
+											"end": 1271,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1266,
+												"end": 1270,
+												"callee": {
+													"type": "Identifier",
+													"start": 1266,
+													"end": 1267,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1268,
+														"end": 1269,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101 it does not, so the hug would break the nested type: every argument breaks out, the",
+							"start": 953,
+							"end": 1046
+						},
+						{
+							"type": "Line",
+							"value": " nested type broken inside the broken-out argument",
+							"start": 1048,
+							"end": 1100
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1362,
+					"end": 1499,
+					"expression": {
+						"type": "NewExpression",
+						"start": 1362,
+						"end": 1498,
+						"callee": {
+							"type": "Identifier",
+							"start": 1366,
+							"end": 1368,
+							"name": "Fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1369,
+								"end": 1373,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1375,
+								"end": 1497,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1384,
+									"end": 1387,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1385,
+											"end": 1386,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1388,
+										"end": 1483,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1389,
+											"end": 1483,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1391,
+												"end": 1483,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1395,
+														"end": 1413,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1395,
+															"end": 1396,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1396,
+															"end": 1412,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 1398,
+																"end": 1412,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1400,
+																		"end": 1405,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1400,
+																			"end": 1401,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1401,
+																			"end": 1404,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1403,
+																				"end": 1404,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1403,
+																					"end": 1404,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1406,
+																		"end": 1410,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1406,
+																			"end": 1407,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1407,
+																			"end": 1410,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1409,
+																				"end": 1410,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1409,
+																					"end": 1410,
+																					"name": "E"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1416,
+														"end": 1480,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1416,
+															"end": 1417,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1417,
+															"end": 1479,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1419,
+																"end": 1479,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1419,
+																	"end": 1479,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1485,
+									"end": 1497,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1489,
+											"end": 1494,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1489,
+												"end": 1493,
+												"callee": {
+													"type": "Identifier",
+													"start": 1489,
+													"end": 1490,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1491,
+														"end": 1492,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: under `new` both formatters keep the hug and break the object type",
+							"start": 1282,
+							"end": 1360
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1648,
+					"end": 1814,
+					"expression": {
+						"type": "NewExpression",
+						"start": 1648,
+						"end": 1813,
+						"callee": {
+							"type": "Identifier",
+							"start": 1652,
+							"end": 1654,
+							"name": "Fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1655,
+								"end": 1659,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1661,
+								"end": 1812,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 1670,
+									"end": 1673,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 1671,
+											"end": 1672,
+											"name": "T"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1674,
+										"end": 1798,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1675,
+											"end": 1798,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1677,
+												"end": 1798,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1681,
+														"end": 1787,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1681,
+															"end": 1682,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1682,
+															"end": 1786,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 1684,
+																"end": 1786,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1689,
+																		"end": 1694,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1689,
+																			"end": 1690,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1690,
+																			"end": 1693,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1692,
+																				"end": 1693,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1692,
+																					"end": 1693,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1698,
+																		"end": 1782,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1698,
+																			"end": 1699,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1699,
+																			"end": 1781,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1701,
+																				"end": 1781,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1701,
+																					"end": 1781,
+																					"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1790,
+														"end": 1795,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1790,
+															"end": 1791,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1791,
+															"end": 1794,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1793,
+																"end": 1794,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1793,
+																	"end": 1794,
+																	"name": "E"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1800,
+									"end": 1812,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1804,
+											"end": 1809,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1804,
+												"end": 1808,
+												"callee": {
+													"type": "Identifier",
+													"start": 1804,
+													"end": 1805,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1806,
+														"end": 1807,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: under `new`, where the hug cannot hold the nested member's line either, both",
+							"start": 1502,
+							"end": 1590
+						},
+						{
+							"type": "Line",
+							"value": " formatters keep the hug with the nested type broken",
+							"start": 1592,
+							"end": 1646
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1896,
+					"end": 2038,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1896,
+						"end": 2037,
+						"callee": {
+							"type": "Identifier",
+							"start": 1896,
+							"end": 1898,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1902,
+								"end": 1906,
+								"name": "lead"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1910,
+								"end": 2034,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 1920,
+										"end": 2018,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1921,
+											"end": 2018,
+											"typeAnnotation": {
+												"type": "TSTypeLiteral",
+												"start": 1923,
+												"end": 2018,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 1928,
+														"end": 1946,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1928,
+															"end": 1929,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1929,
+															"end": 1945,
+															"typeAnnotation": {
+																"type": "TSTypeLiteral",
+																"start": 1931,
+																"end": 1945,
+																"members": [
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1933,
+																		"end": 1938,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1933,
+																			"end": 1934,
+																			"name": "c"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1934,
+																			"end": 1937,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1936,
+																				"end": 1937,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1936,
+																					"end": 1937,
+																					"name": "C"
+																				}
+																			}
+																		}
+																	},
+																	{
+																		"type": "TSPropertySignature",
+																		"start": 1939,
+																		"end": 1943,
+																		"computed": false,
+																		"key": {
+																			"type": "Identifier",
+																			"start": 1939,
+																			"end": 1940,
+																			"name": "e"
+																		},
+																		"typeAnnotation": {
+																			"type": "TSTypeAnnotation",
+																			"start": 1940,
+																			"end": 1943,
+																			"typeAnnotation": {
+																				"type": "TSTypeReference",
+																				"start": 1942,
+																				"end": 1943,
+																				"typeName": {
+																					"type": "Identifier",
+																					"start": 1942,
+																					"end": 1943,
+																					"name": "E"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 1950,
+														"end": 2014,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1950,
+															"end": 1951,
+															"name": "d"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 1951,
+															"end": 2013,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 1953,
+																"end": 2013,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 1953,
+																	"end": 2013,
+																	"name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+																}
+															}
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2020,
+									"end": 2034,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2025,
+											"end": 2030,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2025,
+												"end": 2029,
+												"callee": {
+													"type": "Identifier",
+													"start": 2025,
+													"end": 2026,
+													"name": "g"
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 2027,
+														"end": 2028,
+														"name": "a"
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: without type parameters, both formatters break every argument out",
+							"start": 1817,
+							"end": 1894
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

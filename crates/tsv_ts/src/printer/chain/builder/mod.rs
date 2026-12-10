@@ -39,6 +39,7 @@ use super::types::{ChainGroup, ChainNode, ChainNodeVec};
 use crate::ast::{ArrowFunctionBody, CallExpression, Expression, ExpressionKind};
 use crate::printer::calls::{
     AssumedHugKind, AssumedParamHug, arrow_body_hugs_call_parens, is_memberish,
+    member_gated_contents,
 };
 use crate::printer::expressions::functions::{
     flat_sole_param_literal, function_return_hug_break, nested_member_lines, sole_param_literal,
@@ -1044,7 +1045,7 @@ fn build_long_chain_doc<'a>(
 }
 
 /// A last call's callback whose sole parameter's object type takes the nested shape
-/// ([`SoleParamLiteral::nested`]) — `None` for any other — with the line of each member of
+/// ([`SoleParamForm::Nested`]) — `None` for any other — with the line of each member of
 /// that type holding a nested brace type ([`nested_member_lines`]), which the chain probes in
 /// the expanded chain's broken-out argument, three levels below the chain.
 ///
@@ -1058,7 +1059,7 @@ fn build_long_chain_doc<'a>(
 /// where the authored hug breaks the last group and an earlier call takes a function argument
 /// (the fourth force-expand condition, asked again of that hug).
 ///
-/// [`SoleParamLiteral::nested`]: crate::printer::expressions::functions::SoleParamLiteral::nested
+/// [`SoleParamForm::Nested`]: crate::printer::expressions::functions::SoleParamForm::Nested
 fn nested_hug_refusal(
     rest_groups: &[ChainGroup<'_>],
     printer: &Printer<'_>,
@@ -1074,7 +1075,7 @@ fn nested_hug_refusal(
     // of several arguments (`calls::AssumedParamHug::build`).
     let nested = |arg: &crate::ast::ExprId, flattens_params: bool| {
         sole_param_literal(printer, printer.view.expr(*arg))
-            .filter(|sole| sole.nested && (sole.is_arrow || flattens_params))
+            .filter(|sole| sole.shape.nested_states_apply(flattens_params))
     };
     let sole = match args {
         [] => return None,
@@ -1377,12 +1378,13 @@ fn build_assumed_param_hug_state<'a>(
         .iter()
         .rev()
         .find_map(ChainNode::as_call_expression)?;
-    let callback = |arg: &crate::ast::ExprId| {
-        flat_sole_param_literal(printer, printer.view.expr(*arg)).is_some()
+    let callback = |arg: &crate::ast::ExprId, flattens_params: bool| {
+        flat_sole_param_literal(printer, printer.view.expr(*arg), flattens_params).is_some()
     };
-    let (arg, separator) = match printer.view.expr_list(call.arguments) {
-        [.., last] if callback(last) => (*last, None),
-        [first, _] if callback(first) => (*first, Some(d.text(","))),
+    let args = printer.view.expr_list(call.arguments);
+    let (arg, separator) = match args {
+        [.., last] if callback(last, args.len() > 1) => (*last, None),
+        [first, _] if callback(first, false) => (*first, Some(d.text(","))),
         _ => return None,
     };
     let (last, prefix) = rest_groups.split_last()?;
@@ -1395,7 +1397,7 @@ fn build_assumed_param_hug_state<'a>(
     // to its `{`. The body is a chain-share hit.
     let flattens_params = separator.is_none() && call.arguments.len() > 1;
     let ends_at_return_type = flattens_params
-        && flat_sole_param_literal(printer, printer.view.expr(arg))
+        && flat_sole_param_literal(printer, printer.view.expr(arg), true)
             .is_some_and(|flat| flat.return_break.is_some());
     let printed = match ends_at_return_type
         .then(|| AssumedParamHug::new(printer, printer.view.expr(arg)))
@@ -1411,7 +1413,15 @@ fn build_assumed_param_hug_state<'a>(
         None => printed,
     };
     let probe = d.line_probe(1, line);
-    Some(d.gated_state(probe, d.concat(&parts)))
+    // A generic `function` refuses the hug on the next pass where the hug breaks a nested
+    // type for width, so a member line overflowing the hug's line refuses this state.
+    let members = match sole_param_literal(printer, printer.view.expr(arg)) {
+        Some(sole) if sole.shape.member_gate_applies(flattens_params) => {
+            nested_member_lines(printer, sole.node)
+        }
+        _ => SmallVec::new(),
+    };
+    Some(d.gated_state(probe, member_gated_contents(d, &members, d.concat(&parts))))
 }
 
 /// Build the gated state for a last-argument arrow whose `=>` holds one single-line block

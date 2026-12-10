@@ -313,29 +313,35 @@ fn sole_param_object_type<'a>(
 }
 
 /// A block-bodied callback argument whose hugged sole parameter's object type
-/// ([`sole_param_object_type_start`]) is one of the two shapes whose hug a print-width break
-/// moves between passes — so the hug ladders give it a convergence state
-/// (`calls::AssumedParamHug`). [`sole_param_literal`] names both, so every ladder asks one
-/// question:
+/// ([`sole_param_object_type_start`]) takes a form whose hug a print-width break can move
+/// between passes — so the hug ladders give it a convergence state
+/// (`calls::AssumedParamHug`). [`sole_param_literal`] names every form, and its
+/// [`SoleParamShape`] says which states apply at a site, so every ladder asks one question:
 ///
-/// - the literal written FLAT, holding no nested brace type ([`flat_sole_param_literal`]). The
-///   hug keeps an authored expansion of that literal for a block body (the cataloged
-///   divergence), so a literal that breaks only for width on the broken-out argument line
-///   would read back as the hug: prettier's form there is not a tsv fixed point. The hug
-///   ladders admit the hug with the literal assumed expanded instead, through a state gated
-///   on that very line ([`AssumedBreak::TypeLiteral`]).
+/// - the literal written FLAT ([`SoleParamForm::Flat`], [`SoleParamForm::FlatHoldingNested`];
+///   [`flat_sole_param_literal`]). The hug keeps an authored expansion of that literal for a
+///   block body (the cataloged divergence), so a literal that breaks only for width on the
+///   broken-out argument line would read back as the hug: prettier's form there is not a tsv
+///   fixed point. The hug ladders admit the hug with the literal assumed expanded instead,
+///   through a state gated on that very line ([`AssumedBreak::TypeLiteral`]). A flat literal
+///   holding a nested brace type takes that state only where the nested shape's states do
+///   not apply ([`SoleParamShape::flat_state_applies`]).
 /// - the literal written EXPANDED, holding a nested non-empty brace type
-///   ([`type_literal_members_hold_brace_type`]; [`Self::nested`]). Prettier prints the hug
-///   with the literal flat, and where that does not fit it breaks every argument out with the
-///   literal broken for width inside it and the nested type flat — which reads back as an
-///   authored expansion, and the hug keeps it. The hug ladders print their hug states with the
-///   expansion unread ([`Printer::unforced_param_type_literal`]), and admit the authored hug
-///   only through a state gated on the broken-out argument line, printed the same way,
-///   fitting: the expansion survives only where prettier's broken-out form would hold the
-///   literal flat, so its width break never reads back as the hug. A generic `function` is
-///   out: prettier keeps its hug with the literal flat and breaks the type parameters instead
-///   (`function <⏎T⏎>(a: { … }): {`), never the arguments out, so it keeps its prior form,
-///   the authored hug.
+///   ([`type_literal_members_hold_brace_type`]; [`SoleParamForm::Nested`]). Prettier prints
+///   the hug with the literal flat, and where that does not fit it breaks every argument out
+///   with the literal broken for width inside it and the nested type flat — which reads back
+///   as an authored expansion, and the hug keeps it. The hug ladders print their hug states
+///   with the expansion unread ([`Printer::unforced_param_type_literal`]), and admit the
+///   authored hug only through a state gated on the broken-out argument line, printed the
+///   same way, fitting: the expansion survives only where prettier's broken-out form would
+///   hold the literal flat, so its width break never reads back as the hug
+///   ([`SoleParamShape::nested_states_apply`]).
+///
+/// A generic `function` takes none of the nested shape's states: prettier keeps its hug with
+/// the literal flat and breaks the type parameters instead (`function <⏎T⏎>(a: { … }): {`),
+/// never the arguments out, and tsv keeps the hug — the authored one, or the flat literal's
+/// state. Where the hug flattens the parameters, that hug is admitted only while it holds the
+/// line of each member holding a nested brace type ([`SoleParamShape::member_gate_applies`]).
 ///
 /// Comment-free signatures only: a comment there decides the hug through
 /// [`callback_signature_refuses_hug`] alone, and keeps the source's reading. A literal whose
@@ -346,11 +352,8 @@ pub(in crate::printer) struct SoleParamLiteral<'a> {
     pub(in crate::printer) literal: u32,
     /// The callback's block body, which every printing of the callback shares.
     pub(in crate::printer) body: &'a ast::BlockStatement,
-    /// Whether the callback is an arrow (its body builds through
-    /// `Printer::arrow_block_body_doc`) rather than a `function`.
-    pub(in crate::printer) is_arrow: bool,
-    /// Whether the literal is the nested shape, written expanded, rather than the flat one.
-    pub(in crate::printer) nested: bool,
+    /// The literal's classification, which decides per site which state applies.
+    pub(in crate::printer) shape: SoleParamShape,
     /// The literal itself, whose members a member chain measures for the nested shape
     /// (`chain::builder`, the nested hug's refusal).
     pub(in crate::printer) node: &'a ast::TSTypeLiteral,
@@ -362,9 +365,10 @@ pub(in crate::printer) struct SoleParamLiteral<'a> {
     pub(in crate::printer) return_break: Option<AssumedBreak>,
 }
 
-/// Each member of `literal` — the nested shape's ([`SoleParamLiteral::nested`]) — that holds
-/// a nested brace type, printed with the `;` that ends its line where the literal breaks: the
-/// lines whose overflow in a broken-out argument breaks a nested type for width.
+/// Each member of `literal` — a literal written either way ([`SoleParamForm::Nested`],
+/// [`SoleParamForm::FlatHoldingNested`]) — that holds a nested brace type, printed with the `;`
+/// that ends its line where the literal breaks: the lines whose overflow in a broken-out
+/// argument breaks a nested type for width.
 pub(in crate::printer) fn nested_member_lines(
     printer: &Printer<'_>,
     literal: &ast::TSTypeLiteral,
@@ -410,15 +414,82 @@ fn function_return_type_break(
     }
 }
 
-/// [`SoleParamLiteral`] for `arg` when the author wrote the literal flat, or `None`.
+/// [`SoleParamLiteral`] for `arg` when the author wrote the literal flat and its state applies
+/// at the site (`flattens_params`: whether its hug flattens the parameters;
+/// [`SoleParamShape::flat_state_applies`]), or `None`.
 pub(in crate::printer) fn flat_sole_param_literal<'a>(
     printer: &Printer<'a>,
     arg: &'a ast::Expression,
+    flattens_params: bool,
 ) -> Option<SoleParamLiteral<'a>> {
-    sole_param_literal(printer, arg).filter(|sole| !sole.nested)
+    sole_param_literal(printer, arg).filter(|sole| sole.shape.flat_state_applies(flattens_params))
 }
 
-/// [`SoleParamLiteral`] for `arg`, of either shape, or `None`.
+/// How the author wrote a [`SoleParamLiteral`], and what it holds.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::printer) enum SoleParamForm {
+    /// Written flat, holding no nested brace type.
+    Flat,
+    /// Written flat, its members holding a nested non-empty brace type
+    /// ([`type_literal_members_hold_brace_type`]).
+    FlatHoldingNested,
+    /// The nested shape: written expanded, holding a nested non-empty brace type.
+    Nested,
+}
+
+/// A [`SoleParamLiteral`]'s classification: which of the hug ladders' states apply at a
+/// site whose hug flattens the callback's parameters (prettier's `shouldExpandParameters`)
+/// or not.
+#[derive(Clone, Copy)]
+pub(in crate::printer) struct SoleParamShape {
+    /// How the literal was written, and what it holds.
+    pub(in crate::printer) form: SoleParamForm,
+    /// Whether the callback is an arrow (its body builds through
+    /// `Printer::arrow_block_body_doc`) rather than a `function`.
+    pub(in crate::printer) is_arrow: bool,
+    /// Whether the callback is a `function` with type parameters, whose hug prettier keeps by
+    /// breaking them, never the arguments out: the nested shape's states are not its.
+    pub(in crate::printer) generic: bool,
+}
+
+impl SoleParamShape {
+    /// Whether the flat shape's state ([`AssumedBreak::TypeLiteral`]) applies.
+    ///
+    /// A flat literal holding a nested brace type takes it only where the nested shape's
+    /// states do not apply ([`Self::nested_states_apply`]): there the broken-out form, the
+    /// literal broken for width with its nested type flat, reads back as the nested shape,
+    /// whose states keep that form. Elsewhere — a `function` under `new`, as a lone or first
+    /// argument, or with type parameters — that break would read back as an authored
+    /// expansion the hug keeps, so the hug is the settled form, as for a flat literal
+    /// without one.
+    pub(in crate::printer) fn flat_state_applies(self, flattens_params: bool) -> bool {
+        match self.form {
+            SoleParamForm::Flat => true,
+            SoleParamForm::FlatHoldingNested => {
+                !(self.is_arrow || (flattens_params && !self.generic))
+            }
+            SoleParamForm::Nested => false,
+        }
+    }
+
+    /// Whether the nested shape's states apply: an arrow anywhere, a `function` without type
+    /// parameters where its hug flattens the parameters.
+    pub(in crate::printer) fn nested_states_apply(self, flattens_params: bool) -> bool {
+        self.form == SoleParamForm::Nested && !self.generic && (self.is_arrow || flattens_params)
+    }
+
+    /// Whether the site's hug is gated on the lines of the literal's members holding a
+    /// nested brace type ([`nested_member_lines`]): a `function` with type parameters whose
+    /// hug flattens its parameters. There the call refuses a hug whose nested type the
+    /// author expanded ([`callback_signature_refuses_hug`]), so a hug that breaks a nested
+    /// type for width would refuse itself on the next pass; where a member's line overflows
+    /// the hug, every argument breaks out instead.
+    pub(in crate::printer) fn member_gate_applies(self, flattens_params: bool) -> bool {
+        self.form != SoleParamForm::Flat && self.generic && flattens_params
+    }
+}
+
+/// [`SoleParamLiteral`] for `arg`, of any form, or `None`.
 pub(in crate::printer) fn sole_param_literal<'a>(
     printer: &Printer<'a>,
     arg: &'a ast::Expression,
@@ -461,22 +532,21 @@ pub(in crate::printer) fn sole_param_literal<'a>(
         }
         _ => return None,
     };
-    // Written flat, a nested brace type is out: where the flat hug does not fit, prettier
-    // breaks every argument out with the literal broken for width inside it, and the nested
-    // shape's state keeps that form on the next pass. Written expanded, only the nested shape
-    // has a state.
-    let nested = type_literal_members_hold_brace_type(printer.view, literal);
-    if printer.literal_authored_expanded(literal) != nested {
-        return None;
-    }
-    // A generic `function` keeps the nested shape's prior form: prettier keeps its hug with
-    // the literal flat and breaks the type parameters instead, never the arguments out. And a
-    // member chain refuses the shape where its broken-out form would break the nested type
-    // ([`Printer::nested_hug_refused`]).
-    if nested
-        && (printer.nested_hug_refused.get() == Some(literal.span.start)
-            || matches!(arg.kind, ast::ExpressionKind::FunctionExpression(func)
-                if printer.view.fn_expr(func).type_parameters.is_some()))
+    // Written expanded, only a literal holding a nested brace type has a state; written flat,
+    // either does, each where it applies at the site ([`SoleParamShape`]).
+    let holds_nested = type_literal_members_hold_brace_type(printer.view, literal);
+    let form = match (printer.literal_authored_expanded(literal), holds_nested) {
+        (false, false) => SoleParamForm::Flat,
+        (false, true) => SoleParamForm::FlatHoldingNested,
+        (true, true) => SoleParamForm::Nested,
+        (true, false) => return None,
+    };
+    let generic = matches!(arg.kind, ast::ExpressionKind::FunctionExpression(func)
+        if printer.view.fn_expr(func).type_parameters.is_some());
+    // A member chain refuses the nested shape where its broken-out form would break the
+    // nested type ([`Printer::nested_hug_refused`]) — only ever one whose states apply
+    // ([`SoleParamShape::nested_states_apply`]), so never a generic `function`'s.
+    if form == SoleParamForm::Nested && printer.nested_hug_refused.get() == Some(literal.span.start)
     {
         return None;
     }
@@ -491,9 +561,12 @@ pub(in crate::printer) fn sole_param_literal<'a>(
     Some(SoleParamLiteral {
         literal: literal.span.start,
         body,
-        is_arrow,
+        shape: SoleParamShape {
+            form,
+            is_arrow,
+            generic,
+        },
         return_break,
-        nested,
         node: literal,
     })
 }

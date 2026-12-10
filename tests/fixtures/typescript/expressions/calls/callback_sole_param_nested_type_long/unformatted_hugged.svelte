@@ -237,6 +237,15 @@
 		g(a);
 	});
 
+	// control: written flat, one under `new` whose flat object type does not fit on the broken-out
+	// argument line hugs in both formatters, its object type broken inside the hug
+	new Fn(lead, function (a: {
+		b: { c: C; e: E };
+		d: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE;
+	}) {
+		g(a);
+	});
+
 	// control: a blank line between the object type's members breaks the signature, so every
 	// argument breaks out in both formatters
 	fn(lead, (a: {
