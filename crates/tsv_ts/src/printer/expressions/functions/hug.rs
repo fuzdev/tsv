@@ -15,7 +15,6 @@ use crate::printer::types::helpers::{
 use crate::printer::{Printer, unwrap_parenthesized};
 use smallvec::SmallVec;
 use tsv_lang::Span;
-use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 
 /// Whether `arrow`'s signature **will break** as a hugged call argument — the doc half of
@@ -343,9 +342,12 @@ fn sole_param_object_type<'a>(
 /// state. Where the hug flattens the parameters, that hug is admitted only while it holds the
 /// line of each member holding a nested brace type ([`SoleParamShape::member_gate_applies`]).
 ///
-/// Comment-free signatures only: a comment there decides the hug through
-/// [`callback_signature_refuses_hug`] alone, and keeps the source's reading. A literal whose
-/// members hold a blank line is out too: read expanded, it refuses the hug.
+/// A comment in the signature changes nothing: the callback takes the layout of its
+/// comment-free twin. Every state prints the callback through the builders that print it
+/// elsewhere, so the comment rides along wherever the signature puts it, measured like the
+/// text around it, and one that forces a break refuses the hug itself
+/// ([`callback_signature_refuses_hug`]). A literal whose members hold a blank line is out:
+/// read expanded, it refuses the hug.
 pub(in crate::printer) struct SoleParamLiteral<'a> {
     /// The literal's span start — the [`AssumedBreak::TypeLiteral`] position of the flat
     /// shape, the [`Printer::unforced_param_type_literal`] one of the nested shape.
@@ -366,25 +368,21 @@ pub(in crate::printer) struct SoleParamLiteral<'a> {
 }
 
 /// Each member of `literal` — a literal written either way ([`SoleParamForm::Nested`],
-/// [`SoleParamForm::FlatHoldingNested`]) — that holds a nested brace type, printed with the `;`
-/// that ends its line where the literal breaks: the lines whose overflow in a broken-out
-/// argument breaks a nested type for width.
+/// [`SoleParamForm::FlatHoldingNested`]) — that holds a nested brace type, printed as the line
+/// it takes where the literal breaks, its comments and `;` included
+/// ([`Printer::type_member_line_doc`]): the lines whose overflow in a broken-out argument
+/// breaks a nested type for width.
 pub(in crate::printer) fn nested_member_lines(
     printer: &Printer<'_>,
     literal: &ast::TSTypeLiteral,
 ) -> SmallVec<[DocId; 2]> {
-    let d = printer.arena();
     printer
         .view
         .type_members(literal.members)
         .iter()
-        .filter(|member| type_element_holds_brace_type(printer.view, member))
-        .map(|member| {
-            // The classifier admits no comment in the signature, so nothing is deferred.
-            let mut deferred = DocBuf::new();
-            let doc = printer.build_type_member_doc_inner(member, &mut deferred);
-            d.concat(&[doc, d.text(";")])
-        })
+        .enumerate()
+        .filter(|(_, member)| type_element_holds_brace_type(printer.view, member))
+        .map(|(i, _)| printer.type_member_line_doc(literal, i))
         .collect()
 }
 
@@ -553,9 +551,7 @@ pub(in crate::printer) fn sole_param_literal<'a>(
     // A blank line between the literal's members refuses the hug once the literal is read
     // expanded (`type_literal_force_multiline`) — it prints as a `hardline` in both
     // formatters — so for it the broken-out form is the only one: no state applies.
-    if printer.type_literal_members_hold_blank_line(literal)
-        || printer.has_comments_on_page_between(arg.span.start, body.span.start)
-    {
+    if printer.type_literal_members_hold_blank_line(literal) {
         return None;
     }
     Some(SoleParamLiteral {
@@ -596,8 +592,7 @@ pub(in crate::printer) fn sole_param_literal<'a>(
 /// the parameters flat in this measurement, so the state would admit a hug that breaks
 /// them, which prettier never prints. `None` too for a bare object return type the author
 /// expanded (a perf early-out: the assumed break would be the authored one), an empty
-/// object type (no break inside it), and a comment anywhere from the argument to the body —
-/// the refusal [`flat_sole_param_literal`] makes, so no comment rides on the assumed break.
+/// object type (no break inside it).
 pub(in crate::printer) fn function_return_hug_break(
     printer: &Printer<'_>,
     arg: &ast::Expression,
@@ -619,9 +614,7 @@ pub(in crate::printer) fn function_return_hug_break(
     }
     let return_type = printer.view.ty(func.return_type.as_ref()?.type_annotation);
     let brk = return_type_hug_brace(printer, return_type)?;
-    if crate::printer::is_brace_block_multiline(printer.source, return_type.span())
-        || printer.has_comments_on_page_between(arg.span.start, func.body.span.start)
-    {
+    if crate::printer::is_brace_block_multiline(printer.source, return_type.span()) {
         return None;
     }
     Some(brk)

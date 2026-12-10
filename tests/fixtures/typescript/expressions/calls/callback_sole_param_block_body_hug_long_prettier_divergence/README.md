@@ -23,8 +23,9 @@ that expands on its own aside); prettier breaks the arguments out with the neste
 its member chain flat only from its second pass (so prettier's output of that cell is not its own
 fixed point, and `audit_signature.txt` pins prettier's chain). As the first argument of a member
 chain an earlier call's function argument expands, tsv keeps the hug in the expanded chain, and
-prettier's broken-out form is its fixed point in one pass. A comment in the signature keeps the
-authored hug even where the flat hug would fit.
+prettier's broken-out form is its fixed point in one pass. A comment in the signature changes
+nothing: an expanded literal holding one takes the flat hug where its comment-free twin does
+([callback_sole_param_block_body_hug_comment_long](../callback_sole_param_block_body_hug_comment_long_prettier_divergence/)).
 
 The window is exact and the fixture pins its boundary on that line wherever it ends or sits — after
 a preceding argument, at an empty body's `}`, at the first argument's comma, at a `function`

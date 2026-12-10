@@ -912,6 +912,52 @@ impl<'a> Printer<'a> {
         d.concat(&member_parts)
     }
 
+    /// The line member `i` of `t` takes where the literal breaks — the comments leading it on
+    /// that line, the member, its `;`, and the comments trailing it there, each claimed as
+    /// [`Self::push_width_aware_type_member`] and the opener claim it — for a caller that
+    /// measures the line (`nested_member_lines`). The order of the comments around the `;` is
+    /// not kept: only the line's width is read.
+    pub(in crate::printer) fn type_member_line_doc(&self, t: &TSTypeLiteral, i: usize) -> DocId {
+        let d = self.d();
+        let members = self.view.type_members(t.members);
+        let member = &members[i];
+        let comments_present = self.has_comments_on_page_between(t.span.start, t.span.end);
+        let mut parts = DocBuf::new();
+        if comments_present {
+            if i == 0 {
+                parts.extend(
+                    self.build_type_literal_leading_comments_inline(
+                        t.span.start,
+                        member.span().start,
+                    ),
+                );
+            } else {
+                let prev_end = members[i - 1].content_end(self.source);
+                let claim_end = self.type_member_claim_end(prev_end, Some(member.span().start));
+                for comment in self.comments_to_emit_between(claim_end, member.span().start) {
+                    parts.push(self.build_comment_doc(comment));
+                    parts.push(d.text(" "));
+                }
+            }
+        }
+        // Only an own-line comment defers past the `;`, onto a later line than this one.
+        let mut deferred = DocBuf::new();
+        parts.push(self.build_type_member_doc_inner(member, &mut deferred));
+        parts.push(d.text(";"));
+        if comments_present {
+            let content_end = member.content_end(self.source);
+            let next_start = members.get(i + 1).map(|next| next.span().start);
+            let claim_end = self.type_member_claim_end(content_end, next_start);
+            for comment in self
+                .comments_to_emit_between(content_end, next_start.unwrap_or(t.span.end))
+                .filter(|comment| comment.span.start < claim_end)
+            {
+                parts.push(self.build_trailing_comment_doc(comment));
+            }
+        }
+        d.concat(&parts)
+    }
+
     /// Emit the width-aware opening boundary for a type-literal member list:
     /// the `line()` bracketSpacing boundary (a space when flat `{ a }`, a
     /// newline when broken), then the first member's interior leading block

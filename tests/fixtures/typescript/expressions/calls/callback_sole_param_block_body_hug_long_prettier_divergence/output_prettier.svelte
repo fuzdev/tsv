@@ -366,7 +366,8 @@
 			''
 		);
 
-	// A comment in the signature keeps the authored hug even where the flat hug would fit
+	// A comment in the signature changes nothing: written flat or expanded, the literal takes the
+	// flat hug its comment-free twin takes
 	fn((a: { b: { c: C; e: E }; /* c */ d: EEEEEEEEEEEEEEEE }) => {
 		g(a);
 	});
