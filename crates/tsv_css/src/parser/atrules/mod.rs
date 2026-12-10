@@ -468,6 +468,14 @@ fn parse_atrule_block(
             continue;
         }
 
+        // An empty declaration: a block's contents discard a `;` (css-syntax-3), here as in a
+        // style rule's block.
+        if parser.check(TokenKind::Semicolon) {
+            parser.advance()?;
+            parser.skip_boundary_whitespace()?;
+            continue;
+        }
+
         // Handle nested at-rules
         if parser.check(TokenKind::AtSign) {
             // Propagate the nesting context: an at-rule nested inside a conditional

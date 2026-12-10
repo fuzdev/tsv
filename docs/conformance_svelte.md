@@ -79,6 +79,7 @@ catalog entry.
 - Empty-after-comment declarations — Rejected (`css_empty_declaration`) — [comment_empty_value](../tests/fixtures/css/tokens/comments/comment_empty_value_svelte_divergence/)
 - `;` inside a function value (`prop: fn(a; b)`) — Rejected (`css_empty_declaration`); the inner `;` is truncated as a declaration terminator, but per CSS Syntax 3 a `;` inside a `fn(…)` simple block is block content — tsv (and prettier) keep the declaration whole — [function_semicolon](../tests/fixtures/css/values/function_semicolon_svelte_divergence/)
 - `;` inside a simple block or `var()` fallback (`(x;y)`, `[x;y]`, `var(--d, ;)`) — Rejected (`css_empty_declaration`); the same class as the function case, extended to `()` / `[]` simple blocks and the `var()` fallback — all balanced units per CSS Syntax 3, so an inner `;` is content — tsv (and prettier) keep the declaration whole — [balanced_semicolon](../tests/fixtures/css/values/balanced_semicolon_svelte_divergence/)
+- A stray `;` in a block (`a { color: red;; }`, `a { b {}; }`, `@media x { a {}; }`, `@font-face { src: x;; }`) — Rejected (`css_empty_declaration`, or `expected_token` ahead of a rule); per CSS Syntax 3 a block's contents discard a `;` (an empty declaration), and prettier drops it, so tsv skips it in a style rule's block and an at-rule's alike. No input holds it as a format fixed point, so the normalization rides as the `unformatted_stray_semicolon` variant of [block_stray_semicolon](../tests/fixtures/css/at_rules/block_stray_semicolon/) and the acceptance is pinned in [`tests/css_stray_block_token.rs`](../tests/css_stray_block_token.rs)
 - `<general-enclosed>` `@supports` condition with `;` (`@supports (margin: 0;)`, `@supports foo(a; b)`) — Rejected (`css_empty_declaration`); per CSS Conditional 3 a `<general-enclosed>` = `(<any-value>)` / `fn(<any-value>)` admits any balanced token run incl. `;`, so it parses (evaluates false) — tsv (and prettier) keep it stable — [supports_general_enclosed](../tests/fixtures/css/at_rules/supports_general_enclosed_svelte_divergence/)
 - Block-valued custom properties — Rejected (`css_expected_identifier`) — [block_value](../tests/fixtures/css/values/variables/block_value_svelte_prettier_divergence/)
 - Brace block inside a custom property's value (`--a: a{1.5}c(2.5)`) — Rejected (`css_expected_identifier`); tsv accepts, per css-syntax-3 §"Consume a declaration" (a custom property keeps the original text of its tokens; only a non-custom property refuses a top-level `{}`-block beside any other value, and both parsers reject `b: a{1.5}c`), and formats it as prettier does — [brace_block](../tests/fixtures/css/values/operators/brace_block_svelte_divergence/)
@@ -101,7 +102,8 @@ _relation_ between parses (the two spellings agree for tsv and disagree for
   `read_declaration` produces corrupt declarations in two adjacency cases tsv
   parses per spec: a stray semicolon (`border-box;;`) becomes a declaration
   with `property: ";"` that swallows the next declaration into its value
-  (tsv skips the empty declaration, CSS Syntax 3 §5.4.4), and a comment
+  (tsv skips the empty declaration, CSS Syntax 3 §5.4.4, in a style rule's
+  block or an at-rule's), and a comment
   touching the property name (`color/* c */:`) yields `property: "color/*"`
   with the comment tail leaking into the value, because `read_until` scans to
   the first whitespace — which sits _inside_ the comment (tsv tokenizes the
@@ -357,7 +359,7 @@ Where the two goals conflict on conformant input, Svelte-parity wins for now.
   property (`/ color: red;`, `%top: 1px`): read past, it would leave what follows to parse as
   a live declaration (`color: red`, `top: 1px`) that a browser drops whole —
   [stray_token](../tests/fixtures/css/declarations/stray_token_svelte_divergence/). A `;`
-  there is no stray: it is an empty declaration, which a style rule's block discards
+  there is no stray: it is an empty declaration, which both block kinds discard
   (css-syntax-3, as prettier drops it).
 - **A corpus "CSS failure" is usually a deliberate rejection, not a gap.** In the
   benchmark corpus tsv parses a lower share of `.css` than prettier/biome/oxfmt,

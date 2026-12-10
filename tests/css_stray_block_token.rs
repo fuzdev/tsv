@@ -1,6 +1,6 @@
 //! A token that starts nothing a block can hold — a stray — is rejected at the token itself,
 //! in a style rule's block as in an at-rule's, rather than read past; a stray `;` is the one
-//! exception, an empty declaration a style rule's block discards.
+//! exception, an empty declaration both block kinds discard.
 //!
 //! A style rule's block holds declarations, nested rules and at-rules. Read past, a stray
 //! leaves what follows it to parse as a declaration: `/ color: red;` the live `color: red`,
@@ -8,6 +8,11 @@
 //! block's contents), made live by a formatter that prints the tree. Svelte's `parseCss`
 //! reads the stray as a declaration's property instead, which is the sanctioned divergence
 //! `tests/fixtures/css/declarations/stray_token_svelte_divergence/` pins.
+//!
+//! A `;` where a block expects an item is an empty declaration: css-syntax-3 discards it, and
+//! prettier drops it. Both block kinds skip it, so `a {};` inside `@media` parses as it does
+//! inside a style rule — `tests/fixtures/css/at_rules/block_stray_semicolon/` pins the
+//! formatted result.
 //!
 //! Every case is graded as a `.css` file and as the body of a Svelte `<style>`, by its
 //! message and its byte position.
@@ -239,6 +244,46 @@ fn leading_column_combinator_opens_a_nested_rule() {
         "a { @media x { || b {} } }",
         "@scope (.a) { || b {} }",
     ]));
+}
+
+/// A `;` is an empty declaration in an at-rule's block too: a rule-list block, a
+/// declaration block, a block nested in a style rule, and an at-rule nested in another.
+#[test]
+fn semicolon_in_an_at_rule_block_parses() {
+    check(&parses(&[
+        "@media x { ; a { color: red; } }",
+        "@media x { a { color: red; }; }",
+        "@media x { a { color: red; };; b { color: blue; } }",
+        "@media x { a { color: red; } ; }",
+        "@media x { ;; }",
+        "@media x { @media y { a { color: red; }; }; }",
+        "@supports (display: grid) { a { color: red; }; }",
+        "@layer x { a { color: red; }; }",
+        "@scope (.a) { b { color: red; }; }",
+        "@keyframes k { from { color: red; }; to { color: blue; } }",
+        "@font-face { ; font-family: x; }",
+        "@font-face { font-family: x;; }",
+        "@font-face { font-family: x;; src: url(a); ; }",
+        "@page { margin: 0;; }",
+        "a { @media x { ; color: red;; } }",
+        "a { @media x { b { color: red; }; } }",
+        "@media x { /* c */ ; a { color: red; } }",
+        "@page { @top-left { content: x;; } }",
+        "@font-feature-values f { @swash { a: 1;; } }",
+    ]));
+}
+
+/// The run a `;` leaves in an at-rule's block is a boundary run: a JS-`\s` character after
+/// it (`<NBSP>`) is trivia, as after a declaration's own `;`, not the head of the next name.
+#[test]
+fn semicolon_in_an_at_rule_block_steps_a_boundary_run() {
+    for source in [
+        "@font-face { a: b;;\u{a0}src: x; }",
+        "@font-face { ;\u{a0}src: x; }",
+    ] {
+        let json = tsv_css::parse_to_json(source).expect("the block parses");
+        assert!(json.contains(r#""property":"src""#), "{source:?}: {json}");
+    }
 }
 
 /// What the stray rule does not claim: a token inside a declaration's value, a selector's
