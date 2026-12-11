@@ -562,7 +562,7 @@ fn stage_chain_tail(
     ctx: &Ctx<'_>,
 ) -> bool {
     match *tail {
-        ChainTail::Member { member, strip } => {
+        ChainTail::Member { member, optional } => {
             if member.computed {
                 return false;
             }
@@ -575,25 +575,21 @@ fn stage_chain_tail(
             run.spill_unless_room::<MEMBER_TAIL_MAX>();
             run.raw(",\"property\":");
             stage_identifier_plain(run, id.span, name, ctx);
-            if strip {
-                run.raw(",\"computed\":false}");
-            } else if member.optional {
-                run.raw(",\"computed\":false,\"optional\":true}");
-            } else {
-                run.raw(",\"computed\":false,\"optional\":false}");
+            match optional {
+                None => run.raw(",\"computed\":false}"),
+                Some(true) => run.raw(",\"computed\":false,\"optional\":true}"),
+                Some(false) => run.raw(",\"computed\":false,\"optional\":false}"),
             }
         }
-        ChainTail::Call { call, strip, .. } => {
+        ChainTail::Call { call, optional } => {
             if call.type_args.is_some() || !ctx.view.expr_list(call.arguments).is_empty() {
                 return false;
             }
             run.spill_unless_room::<CALL_TAIL_MAX>();
-            if strip {
-                run.raw(",\"arguments\":[]}");
-            } else if call.optional {
-                run.raw(",\"arguments\":[],\"optional\":true}");
-            } else {
-                run.raw(",\"arguments\":[],\"optional\":false}");
+            match optional {
+                None => run.raw(",\"arguments\":[]}"),
+                Some(true) => run.raw(",\"arguments\":[],\"optional\":true}"),
+                Some(false) => run.raw(",\"arguments\":[],\"optional\":false}"),
             }
         }
         ChainTail::NonNull => {

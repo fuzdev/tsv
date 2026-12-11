@@ -334,11 +334,83 @@ macro_rules! phase_keyword {
     }};
 }
 
+/// The tape half of a header written at the open (`node_header!`'s `mask` forms): the record
+/// of entry `$e` opens with its header, its optional fields `$k` present where `$c` holds.
+/// Each key resolves at build time (`tsv_lang::tape::open_bit_list`), which fails the build
+/// for a key the entry lacks, a required or comment field, or a list that leaves out one of
+/// the entry's optional fields — so a mask cannot miss a field its record may hold, and an
+/// empty `mask {}` asserts the entry has none. Up to `HEADER_TABLE_MAX_BITS` conditions index a
+/// build-time table of headers (`tsv_lang::tape::header_table`); more ask `header_of` at run
+/// time. The conditions must state what the site's fields then write: a debug build's sink
+/// checks the header against the fields' bits at the close. Comment fields are never named:
+/// the attach sets them at the close.
+#[cfg_attr(
+    not(feature = "_tape"),
+    expect(unused_macros, reason = "expanded inside `tape!` alone")
+)]
+macro_rules! open_header {
+    ($w:ident, $e:literal; mask { $($k:literal => $c:expr),* $(,)? }) => {{
+        const E: u16 = ::tsv_lang::tape::entry_id($e);
+        const KEYS: &[&str] = &[$($k),*];
+        const N: usize = KEYS.len();
+        const BITS: [u8; N] = ::tsv_lang::tape::open_bit_list::<N>(E, KEYS);
+        let conditions: [bool; N] = [$($c),*];
+        if N <= ::tsv_lang::tape::HEADER_TABLE_MAX_BITS {
+            // Evaluated whichever branch runs, so a wide site's dead table is built empty.
+            const M: usize = if N <= ::tsv_lang::tape::HEADER_TABLE_MAX_BITS { 1 << N } else { 1 };
+            const TABLE: [u32; M] = if N <= ::tsv_lang::tape::HEADER_TABLE_MAX_BITS {
+                ::tsv_lang::tape::header_table::<M>(E, &BITS)
+            } else {
+                [0; M]
+            };
+            // the packing is below `M` already; the mask says so to the bounds check
+            $w.t_open_header(E, TABLE[::tsv_lang::tape::pack_conditions(conditions) & (M - 1)]);
+        } else {
+            $w.t_open_with(E, ::tsv_lang::tape::mask_of(&BITS, conditions));
+        }
+    }};
+}
+
 /// A node's header (`node_header`): the record of entry `$t` opens on the tape (`$t @ $e`: the
 /// wire type `$t`, the tape entry `$e` — a named variant; `@dyn t => e`: a type chosen at run
 /// time, `t` its name on the JSON wire and `e` its entry on the tape, an `Ent` or a `u16` resolved
 /// at build time).
+///
+/// With `; mask { "key" => cond, … }` the tape header is written at the open (`open_header!`):
+/// every optional field of the entry but the comment fields is named, with the condition under
+/// which the site writes it — `mask {}` for an entry with none. `@dyn` takes `mask {}` alone, its
+/// entry's having no such field asserted at run time in a debug build. Without a mask the header
+/// is written at the close, from the bits the fields set (`TapeWriter::t_open`).
 macro_rules! node_header {
+    ($w:ident, $t:literal, $span:expr, $ctx:expr; mask { $($m:tt)* }) => {{
+        tape! { open_header!($w, $t; mask { $($m)* }); }
+        node_header($w, $t, $span, $ctx);
+    }};
+    ($w:ident, $t:literal @ $e:literal, $span:expr, $ctx:expr; mask { $($m:tt)* }) => {{
+        tape! { open_header!($w, $e; mask { $($m)* }); }
+        node_header($w, $t, $span, $ctx);
+    }};
+    ($w:ident, @dyn $t:expr => $e:expr, $span:expr, $ctx:expr; mask {}) => {{
+        let t: &'static str = $t;
+        tape! {
+            let e: u16 = $e;
+            #[cfg(debug_assertions)]
+            {
+                assert_eq!(
+                    ::tsv_lang::tape::shapes::ENTRIES[usize::from(e)].ty,
+                    Some(t),
+                    "a header's tape entry is its JSON type's"
+                );
+                assert_eq!(
+                    ::tsv_lang::tape::open_bits(e),
+                    0,
+                    "a `mask {{}}` header's entry has no optional field but its comments"
+                );
+            }
+            $w.t_open_header(e, ::tsv_lang::tape::header_of(e, 0));
+        }
+        node_header($w, t, $span, $ctx);
+    }};
     ($w:ident, $t:literal, $span:expr, $ctx:expr) => {{
         tape! { $w.t_open(entry!($t)); }
         node_header($w, $t, $span, $ctx);

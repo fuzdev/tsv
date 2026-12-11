@@ -155,18 +155,22 @@ pub fn shape_id(entry: u16, mask: u32) -> Option<u32> {
 
 /// An entry-generic record's header word: `-(2 + (mask << 10 | entry))`.
 #[must_use]
-pub fn generic_header(entry: u16, mask: u32) -> u32 {
-    (2 + mask * MAX_ENTRIES + u32::from(entry)).wrapping_neg()
+pub const fn generic_header(entry: u16, mask: u32) -> u32 {
+    (2 + mask * MAX_ENTRIES + entry as u32).wrapping_neg()
 }
 
 /// The header word of a record of `entry` with presence mask `mask`: its fast shape's id, else
 /// its entry-generic header. Every entry's all-required mask (`0`) is a fast shape, the first of
 /// its entry's run.
+///
+/// A `const fn`, so a site whose record's mask is known at build time writes its header as a
+/// constant (`TapeWriter::t_open_header`, through [`header_table`]); the sink asks it at run
+/// time for a mask a site decides there (`TapeWriter::t_open_with`) and at each record's close.
 #[must_use]
 #[inline]
-pub(crate) fn header_of(entry: u16, mask: u32) -> u32 {
-    let e = usize::from(entry);
-    let lo = usize::from(SHAPE_STARTS[e]);
+pub const fn header_of(entry: u16, mask: u32) -> u32 {
+    let e = entry as usize;
+    let lo = SHAPE_STARTS[e] as usize;
     if mask == 0 {
         return lo as u32 + 1;
     }
@@ -174,14 +178,17 @@ pub(crate) fn header_of(entry: u16, mask: u32) -> u32 {
     // records' masks sit in the run's first few slots, so a forward scan that stops at the first
     // larger mask costs fewer instructions than a binary search over the run; a few hot entries
     // with long runs (`PropertyDefinition`, `TSPropertySignature`) scan further.
-    let hi = usize::from(SHAPE_STARTS[e + 1]);
-    for (i, &(_, m)) in shapes::SHAPES[lo + 1..hi].iter().enumerate() {
+    let hi = SHAPE_STARTS[e + 1] as usize;
+    let mut i = lo + 1;
+    while i < hi {
+        let m = shapes::SHAPES[i].1;
         if m >= mask {
             if m == mask {
-                return (lo + 1 + i) as u32 + 1;
+                return i as u32 + 1;
             }
             break;
         }
+        i += 1;
     }
     generic_header(entry, mask)
 }
@@ -228,6 +235,142 @@ pub const fn field_bit(entry: u16, key: &str) -> u8 {
 #[must_use]
 pub const fn field_aux(entry: u16, key: &str) -> u16 {
     field_of(entry, key).aux
+}
+
+/// Whether `key` names a comment field (`leadingComments` / `trailingComments`): the two
+/// optional fields a record's open never decides, since the comment attach sets them at its
+/// close.
+const fn is_comment_key(key: &str) -> bool {
+    const fn is(key: &str, name: &str) -> bool {
+        let (a, b) = (key.as_bytes(), name.as_bytes());
+        if a.len() != b.len() {
+            return false;
+        }
+        let mut i = 0;
+        while i < a.len() {
+            if a[i] != b[i] {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
+    is(key, "leadingComments") || is(key, "trailingComments")
+}
+
+/// The presence bits a record of entry `entry` decides at its open: every optional field's
+/// bit but the comment fields'.
+#[must_use]
+pub const fn open_bits(entry: u16) -> u32 {
+    let fields = shapes::ENTRIES[entry as usize].fields;
+    let mut bits = 0;
+    let mut i = 0;
+    while i < fields.len() {
+        let f = fields[i];
+        if f.bit != NO_BIT && !is_comment_key(f.key) {
+            bits |= 1 << f.bit;
+        }
+        i += 1;
+    }
+    bits
+}
+
+/// The presence bits of entry `entry`'s optional fields `keys`, in order — what a site that
+/// writes its record's header at the open names (`tsv_ts`'s `node_header!` with a `mask`).
+/// A key the entry lacks, a required field, a comment field, a key named twice, or a list
+/// that leaves out one of the entry's [`open_bits`] fails the build: the site states every
+/// optional field its record may hold, so its mask cannot miss one.
+#[must_use]
+pub const fn open_bit_list<const N: usize>(entry: u16, keys: &[&str]) -> [u8; N] {
+    assert!(keys.len() == N, "one bit per key");
+    let mut bits = [0u8; N];
+    let mut named = 0u32;
+    let mut i = 0;
+    while i < N {
+        let f = field_of(entry, keys[i]);
+        assert!(
+            f.bit != NO_BIT,
+            "a header mask names an optional field, not a required one"
+        );
+        assert!(
+            !is_comment_key(f.key),
+            "a header mask never names a comment field: the attach sets it at the close"
+        );
+        assert!(
+            named & (1 << f.bit) == 0,
+            "a header mask names each field once"
+        );
+        named |= 1 << f.bit;
+        bits[i] = f.bit;
+        i += 1;
+    }
+    assert!(
+        named == open_bits(entry),
+        "a header mask names every optional field of its entry but the comment fields"
+    );
+    bits
+}
+
+/// The most conditions a site's header mask packs into a [`header_table`] index; a site naming
+/// more asks [`header_of`] at run time.
+pub const HEADER_TABLE_MAX_BITS: usize = 4;
+
+/// The header of each packing of a site's conditions, for entry `entry` and the bits its
+/// conditions set (`bits`, from [`open_bit_list`]): index `i`'s condition `j` holds where
+/// `i`'s bit `j` is set ([`pack_conditions`]). `M` is `1 << bits.len()`.
+#[must_use]
+pub const fn header_table<const M: usize>(entry: u16, bits: &[u8]) -> [u32; M] {
+    assert!(
+        M == 1 << bits.len(),
+        "one header per packing of the conditions"
+    );
+    let mut table = [0u32; M];
+    let mut i = 0;
+    while i < M {
+        table[i] = header_of(entry, mask_bits(bits, i));
+        i += 1;
+    }
+    table
+}
+
+/// The mask `bits` set where packing `packed`'s conditions hold.
+const fn mask_bits(bits: &[u8], packed: usize) -> u32 {
+    let mut mask = 0;
+    let mut j = 0;
+    while j < bits.len() {
+        if packed & (1 << j) != 0 {
+            mask |= 1 << bits[j];
+        }
+        j += 1;
+    }
+    mask
+}
+
+/// A site's conditions packed into a [`header_table`] index: condition `j` at bit `j`.
+#[must_use]
+#[inline]
+pub const fn pack_conditions<const N: usize>(conditions: [bool; N]) -> usize {
+    let mut packed = 0;
+    let mut j = 0;
+    while j < N {
+        packed |= (conditions[j] as usize) << j;
+        j += 1;
+    }
+    packed
+}
+
+/// The presence mask a site's conditions set: bit `bits[j]` where condition `j` holds — for a
+/// site past [`HEADER_TABLE_MAX_BITS`], whose header [`header_of`] answers at run time.
+#[must_use]
+#[inline]
+pub const fn mask_of<const N: usize>(bits: &[u8; N], conditions: [bool; N]) -> u32 {
+    let mut mask = 0;
+    let mut j = 0;
+    while j < N {
+        mask |= (conditions[j] as u32) << bits[j];
+        j += 1;
+    }
+    mask
 }
 
 /// The index of the keyword `word` in vocabulary `vocab`.
@@ -397,6 +540,34 @@ mod tests {
                 assert_eq!(read_header(header), Some(Header::Typed { entry, mask }));
             }
         }
+    }
+
+    /// A site's header table holds, at each packing of its conditions, the header of the mask
+    /// those conditions set; the bits it names are the entry's open bits, comment bits aside.
+    #[test]
+    fn header_table_is_header_of_each_packing() {
+        const ID: u16 = entry_id("Identifier");
+        const BITS: [u8; 3] = open_bit_list::<3>(ID, &["typeAnnotation", "optional", "decorators"]);
+        const TABLE: [u32; 8] = header_table::<8>(ID, &BITS);
+        assert_eq!(
+            open_bits(ID),
+            (1 << field_bit(ID, "optional"))
+                | (1 << field_bit(ID, "typeAnnotation"))
+                | (1 << field_bit(ID, "decorators"))
+        );
+        for (packed, &header) in TABLE.iter().enumerate() {
+            let conditions = [packed & 1 != 0, packed & 2 != 0, packed & 4 != 0];
+            assert_eq!(pack_conditions(conditions), packed);
+            let mask = mask_of(&BITS, conditions);
+            assert_eq!(mask & !open_bits(ID), 0);
+            assert_eq!(header, header_of(ID, mask), "packing {packed}");
+        }
+        const THIS: u16 = entry_id("ThisExpression");
+        assert_eq!(open_bits(THIS), 0);
+        assert_eq!(
+            header_table::<1>(THIS, &open_bit_list::<0>(THIS, &[])),
+            [header_of(THIS, 0)]
+        );
     }
 
     /// The generated name lookups answer what a scan of the tables answers, for every name,

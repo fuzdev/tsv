@@ -25,7 +25,10 @@ pub(super) fn write_arrow_function_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "ArrowFunctionExpression", span, ctx);
+    node_header!(w, "ArrowFunctionExpression", span, ctx; mask {
+        "returnType" => arrow.return_type.is_some(),
+        "typeParameters" => arrow.type_parameters.is_some(),
+    });
     write_return_type_field::<{ at!("ArrowFunctionExpression") }>(
         w,
         arrow.return_type.as_ref(),
@@ -74,7 +77,10 @@ pub(super) fn write_function_expression(
     func: &ast::FunctionExpression,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "FunctionExpression", func.span, ctx);
+    node_header!(w, "FunctionExpression", func.span, ctx; mask {
+        "typeParameters" => func.type_parameters.is_some(),
+        "returnType" => func.return_type.is_some(),
+    });
     keyed!(w, "FunctionExpression", ",\"id\":");
     write_or_null(w, func.id.as_ref(), |w, id| {
         write_identifier_with_optional(w, id, ctx);
@@ -102,7 +108,9 @@ pub(super) fn write_new_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "NewExpression", span, ctx);
+    node_header!(w, "NewExpression", span, ctx; mask {
+        "typeArguments" => new_expr.type_args.is_some(),
+    });
     keyed!(w, "NewExpression", ",\"callee\":");
     write_expression(w, ctx.view.expr(new_expr.callee), ctx);
     write_type_arguments_field::<{ at!("NewExpression") }>(
@@ -135,15 +143,14 @@ pub(super) fn call_callee_flags(callee_chain: ChainState, strip_optional: bool) 
 /// written — the expression writer's chain walk writes those down the spine
 /// (`write_chain`). Field order: `callee`, `arguments`, `typeArguments?`, `optional?`.
 ///
-/// `strip_optional` is this node's own `optional` override (see `ExprFlags`): strip
-/// omits `optional` entirely (decorator spine) and wins over the computed value.
+/// `optional` is the `optional` field as the chain walk decided it, ahead of the header
+/// (`call_optional_field`): `None` where it is omitted.
 pub(super) fn write_call_expression_tail(
     w: &mut Sink<'_>,
     call: &ast::CallExpression,
     span: Span,
     ctx: &Ctx<'_>,
-    callee_chain: ChainState,
-    strip_optional: bool,
+    optional: Option<bool>,
 ) {
     keyed!(w, "CallExpression", ",\"arguments\":");
     write_expressions(
@@ -155,77 +162,57 @@ pub(super) fn write_call_expression_tail(
         ctx,
     );
     write_type_arguments_field::<{ at!("CallExpression") }>(w, call.type_arguments(ctx.view), ctx);
-    if strip_optional {
-        // Omitted along an unparenthesized decorator's call/member spine.
-    } else {
-        // acorn-typescript omits `optional` on a typeArguments call unless the
-        // call is part of an optional chain; the chain test is the call's own
-        // left segment (parens seal the segment).
-        //
-        // Ordered so the chain test runs only when a `typeArguments` call makes
-        // it load-bearing: it walks the callee spine, and the overwhelming
-        // majority of calls carry no type arguments and would pay that walk to
-        // discard the answer. `KnownFree` is the caller having already resolved
-        // that spine to optional-free.
-        if call.type_args.is_none()
-            || call.optional
-            || (callee_chain != ChainState::KnownFree
-                && span.start >= ctx.view.expr(call.callee).span().start
-                && ctx.view.expr(call.callee).has_optional_in_chain(ctx.view))
-        {
-            pick!(
-                w,
-                "CallExpression",
-                call.optional,
-                ",\"optional\":true",
-                ",\"optional\":false"
-            );
-        }
+    if let Some(optional) = optional {
+        pick!(
+            w,
+            "CallExpression",
+            optional,
+            ",\"optional\":true",
+            ",\"optional\":false"
+        );
     }
     close_node(w, "CallExpression", span, ctx);
 }
 
 /// Emits the rest of a `MemberExpression` node (chain-aware) once its header and object
 /// are written, as [`write_call_expression_tail`] does a call's. Field order: `object`,
-/// `property`, `computed`, `optional?`. Same strip precedence as a call's; the strip
-/// walks member → object (its object's flags are the chain walk's).
+/// `property`, `computed`, `optional?` — `optional` as the chain walk decided it, `None`
+/// where it is omitted (the strip, which walks member → object).
 pub(super) fn write_member_expression_tail(
     w: &mut Sink<'_>,
     member: &ast::MemberExpression,
     span: Span,
     ctx: &Ctx<'_>,
-    strip_optional: bool,
+    optional: Option<bool>,
 ) {
     keyed!(w, "MemberExpression", ",\"property\":");
     write_expression(w, ctx.view.expr(member.property), ctx);
     // One literal per value, `optional` folded in where it is written: both
     // flags are nearly always `false`, so each branch predicts at its site.
-    if strip_optional {
+    match optional {
         // `optional` is omitted along an unparenthesized decorator's
         // call/member spine.
-        pick!(
+        None => pick!(
             w,
             "MemberExpression",
             member.computed,
             ",\"computed\":true",
             ",\"computed\":false"
-        );
-    } else if member.optional {
-        pick!(
+        ),
+        Some(true) => pick!(
             w,
             "MemberExpression",
             member.computed,
             ",\"computed\":true,\"optional\":true",
             ",\"computed\":false,\"optional\":true"
-        );
-    } else {
-        pick!(
+        ),
+        Some(false) => pick!(
             w,
             "MemberExpression",
             member.computed,
             ",\"computed\":true,\"optional\":false",
             ",\"computed\":false,\"optional\":false"
-        );
+        ),
     }
     close_node(w, "MemberExpression", span, ctx);
 }
@@ -237,7 +224,7 @@ pub(super) fn write_conditional_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "ConditionalExpression", span, ctx);
+    node_header!(w, "ConditionalExpression", span, ctx; mask {});
     keyed!(w, "ConditionalExpression", ",\"test\":");
     write_expression(w, ctx.view.expr(cond.test), ctx);
     keyed!(w, "ConditionalExpression", ",\"consequent\":");
@@ -254,7 +241,7 @@ pub(super) fn write_await_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "AwaitExpression", span, ctx);
+    node_header!(w, "AwaitExpression", span, ctx; mask {});
     keyed!(w, "AwaitExpression", ",\"argument\":");
     write_expression(w, ctx.view.expr(await_expr.argument), ctx);
     close_node(w, "AwaitExpression", span, ctx);
@@ -268,7 +255,7 @@ pub(super) fn write_yield_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "YieldExpression", span, ctx);
+    node_header!(w, "YieldExpression", span, ctx; mask {});
     raw!(w, "YieldExpression", ",\"delegate\":");
     w.bool(yield_expr.delegate);
     keyed!(w, "YieldExpression", ",\"argument\":");

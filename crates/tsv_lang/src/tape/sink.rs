@@ -9,8 +9,12 @@
 //! through the [`WireSink`] methods it calls on the JSON wire, which here write the words the
 //! data carries and nothing for the JSON-only bytes.
 //!
-//! Records are written pre-order, each header slot reserved when the record opens and filled
-//! when it closes (§Records), and each list's count slot patched when it closes. Strings are
+//! Records are written pre-order (§Records), each header slot filled when the record closes,
+//! from the presence bits its fields set, its comment fields' included. A site that knows its
+//! record's mask at the open also writes the header there ([`TapeWriter::t_open_header`],
+//! [`TapeWriter::t_open_with`]), which a debug build checks at the close against the bits the
+//! fields set; any other leaves the slot `0` until the close ([`TapeWriter::t_open`]). Each
+//! list's count slot is patched when it closes. Strings are
 //! **true-offset** refs: a string the writer borrowed from the source is the slice it occupies,
 //! any other is appended to the pool at once, in write order — the relaxed refs the format
 //! accepts (§String refs). Such a tape is graded by printing it back to the JSON wire and by the
@@ -30,7 +34,7 @@ use super::{
     Enc, FOLD_WORDS, Field, LitOp, TAG_FALSE, TAG_NULL, TAG_NUMBER, TAG_OBJECT, TAG_STRING,
     TAG_TRUE,
 };
-use super::{HEADER_WORDS, MAGIC, NO_BIT, NULL_REF, header_of, shapes};
+use super::{HEADER_NULL, HEADER_WORDS, MAGIC, NO_BIT, NULL_REF, header_of, shapes};
 use crate::{LeadingBom, SpanWords, WirePositions, WireSink, leading_bom_len};
 
 /// Why a tape could not be finished.
@@ -87,7 +91,11 @@ const STRINGS_LIST: u32 = 1;
 /// An open record or list.
 #[derive(Clone, Copy)]
 struct Frame {
-    /// The header slot (a record) or the count slot (a list).
+    /// The header slot (a record) or the count slot (a list). A typed record's slot holds
+    /// [`HEADER_NULL`] until its close when [`TapeWriter::t_open`] opened it, and the header
+    /// its site wrote at the open when [`TapeWriter::t_open_header`] or
+    /// [`TapeWriter::t_open_with`] did — never `HEADER_NULL`, which no typed record's header
+    /// is.
     slot: u32,
     /// The record's entry, or [`LIST`], or [`OBJECT`].
     entry: u16,
@@ -323,6 +331,12 @@ impl TapeWriter<'_> {
 
     #[inline]
     fn push_frame(&mut self, entry: u16) {
+        self.push_frame_with(entry, 0);
+    }
+
+    /// Opens a frame whose slot holds `word` until its close.
+    #[inline]
+    fn push_frame_with(&mut self, entry: u16, word: u32) {
         let frame = Frame {
             slot: self.sink.tape.len() as u32,
             entry,
@@ -330,7 +344,7 @@ impl TapeWriter<'_> {
             count: 0,
         };
         self.sink.frames.push(frame);
-        self.sink.tape.push(0);
+        self.sink.tape.push(word);
     }
 
     /// Hands `check` the open record's entry's field `key` (`None` with no record open, or a
@@ -377,13 +391,39 @@ impl TapeWriter<'_> {
         self.push_frame(entry);
     }
 
+    /// A typed record of entry `entry` opens with its header `header` known at the open — a
+    /// site whose mask is a build-time constant, or one of a build-time table its conditions
+    /// index (`tape::header_table`): the header is written now. The fields the site then
+    /// writes must set exactly the bits its header states, its comment fields' aside (the
+    /// attach decides those at the close, which completes the header with them); a debug build
+    /// asserts it at the close.
+    #[inline]
+    pub fn t_open_header(&mut self, entry: u16, header: u32) {
+        debug_assert_ne!(
+            header, HEADER_NULL,
+            "a typed record's header is never `null`'s"
+        );
+        self.enter_record();
+        self.count_item();
+        self.push_frame_with(entry, header);
+    }
+
+    /// A typed record of entry `entry` opens with presence mask `mask` decided at the open:
+    /// [`Self::t_open_header`] with the mask's header, asked at run time (`tape::header_of`).
+    #[inline]
+    pub fn t_open_with(&mut self, entry: u16, mask: u32) {
+        self.t_open_header(entry, header_of(entry, mask));
+    }
+
     /// A `type`-less record of entry `entry` opens.
     #[inline]
     pub fn t_open_object(&mut self, entry: u16) {
         self.t_open(entry);
     }
 
-    /// The open record closes: its header is written.
+    /// The open record closes: its header is written — the presence bits its fields set, its
+    /// comment fields' included. For a record whose header was written at the open, a debug
+    /// build first asserts that header is the one its fields set, comment fields aside.
     #[inline]
     pub fn t_close(&mut self) {
         #[cfg(all(feature = "_tape_literals", debug_assertions))]
@@ -394,10 +434,30 @@ impl TapeWriter<'_> {
         }
         match self.sink.frames.pop() {
             Some(f) if f.entry < OBJECT => {
+                #[cfg(debug_assertions)]
+                Self::verify_open_header(self.sink.tape[f.slot as usize], f);
                 self.sink.tape[f.slot as usize] = header_of(f.entry, f.mask);
             }
             _ => self.fail(SinkError::Unbalanced),
         }
+    }
+
+    /// Debug builds, at a record's close: a header written at its open (`open`, anything but
+    /// [`HEADER_NULL`]) is the header of the bits its fields set, the comment fields' aside.
+    #[cfg(debug_assertions)]
+    fn verify_open_header(open: u32, f: Frame) {
+        if open == HEADER_NULL {
+            return;
+        }
+        let mask = f.mask & super::open_bits(f.entry);
+        let want = header_of(f.entry, mask);
+        assert!(
+            open == want,
+            "a record's header written at its open is not the one its fields set: entry \
+                 {:?}, open header {open} ({:?}), fields' mask {mask:#b} (header {want})",
+            shapes::ENTRIES[usize::from(f.entry)].name,
+            super::read_header(open),
+        );
     }
 
     /// A field with presence-mask bit `bit` is present ([`NO_BIT`]: a required field, nothing
@@ -1411,6 +1471,81 @@ mod tests {
                 mask: 1 << bit
             })
         );
+    }
+
+    /// A header written at the open is the one the close would write: a static open, a mask
+    /// decided at the open, and — completing it at the close — a comment field the attach sets
+    /// there.
+    #[test]
+    fn a_header_written_at_the_open_is_the_closes() {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let id = entry_id("Identifier");
+        let optional = field_bit(id, "optional");
+        let tape_of = |open: &dyn Fn(&mut TapeWriter<'_>)| {
+            let mut sink = TapeSink::new();
+            let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+            open(&mut w);
+            w.t_bit(optional);
+            w.t_close();
+            sink.finish_bytes().expect("finishes")
+        };
+        let at_close = tape_of(&|w| w.t_open(id));
+        assert_eq!(tape_of(&|w| w.t_open_with(id, 1 << optional)), at_close);
+        const HEADER: u32 = header_of(
+            entry_id("Identifier"),
+            1 << field_bit(entry_id("Identifier"), "optional"),
+        );
+        assert_eq!(tape_of(&|w| w.t_open_header(id, HEADER)), at_close);
+        assert_eq!(
+            read_header(words(&at_close)[HEADER_WORDS]),
+            Some(Header::Typed {
+                entry: id,
+                mask: 1 << optional
+            })
+        );
+    }
+
+    /// A comment field the attach sets at the close completes a header written at the open.
+    #[cfg(feature = "_tape_literals")]
+    #[test]
+    fn a_comment_field_completes_an_open_header() {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let id = entry_id("Identifier");
+        let trailing = field_bit(id, "trailingComments");
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+        w.t_open_with(id, 0);
+        w.t_comments_key(true);
+        w.t_list_open();
+        w.t_list_close();
+        w.t_close();
+        let tape = sink.finish_bytes().expect("finishes");
+        assert_eq!(
+            read_header(words(&tape)[HEADER_WORDS]),
+            Some(Header::Typed {
+                entry: id,
+                mask: 1 << trailing
+            })
+        );
+    }
+
+    /// A header written at the open that the fields' bits contradict trips the verifier at the
+    /// close, in a debug build.
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "is not the one its fields set")]
+    fn a_wrong_open_mask_trips_the_verifier() {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let id = entry_id("Identifier");
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+        // the open states no `optional`, the field is written anyway
+        w.t_open_with(id, 0);
+        w.t_bit(field_bit(id, "optional"));
+        w.t_close();
     }
 
     /// A self-describing record's key count and a `strings` list's item count are the sink's own

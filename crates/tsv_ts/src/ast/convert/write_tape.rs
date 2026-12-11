@@ -167,3 +167,92 @@ pub(crate) fn write_expression_island_tape(
     let mut w = sink.writer(env.source, env.positions, crate::WIRE_COORDINATES.bom);
     write::write_expression_embedded(&mut w, expr, env);
 }
+
+#[cfg(test)]
+mod tests {
+    use tsv_lang::tape::{Header, TapeSink, TapeWriter, entry_id, field_bit, read_header};
+    use tsv_lang::{Wire, WireTables};
+
+    /// `PropertyDefinition`'s open fields, in the order the site below names them.
+    const KEYS: [&str; 10] = [
+        "declare",
+        "abstract",
+        "accessor",
+        "accessibility",
+        "readonly",
+        "override",
+        "optional",
+        "definite",
+        "typeAnnotation",
+        "decorators",
+    ];
+
+    /// A site past `HEADER_TABLE_MAX_BITS`: its header is asked at run time
+    /// (`TapeWriter::t_open_with`), not read from a table.
+    fn open_wide(w: &mut TapeWriter<'_>, c: [bool; 10]) {
+        open_header!(w, "PropertyDefinition"; mask {
+            "declare" => c[0],
+            "abstract" => c[1],
+            "accessor" => c[2],
+            "accessibility" => c[3],
+            "readonly" => c[4],
+            "override" => c[5],
+            "optional" => c[6],
+            "definite" => c[7],
+            "typeAnnotation" => c[8],
+            "decorators" => c[9],
+        });
+    }
+
+    /// The header of a `PropertyDefinition` the wide site opens under `open`, whose fields
+    /// then set the bits of `written`.
+    fn header(open: [bool; 10], written: [bool; 10]) -> Option<Header> {
+        let source = "";
+        let tables = WireTables::new(source, crate::WIRE_COORDINATES, Wire::Span);
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), crate::WIRE_COORDINATES.bom);
+        open_wide(&mut w, open);
+        let entry = entry_id("PropertyDefinition");
+        for (key, _) in KEYS.iter().zip(written).filter(|&(_, on)| on) {
+            w.t_bit(field_bit(entry, key));
+        }
+        w.t_close();
+        let tape = sink.finish_bytes().expect("finishes");
+        let word = tape
+            .as_chunks::<4>()
+            .0
+            .get(tsv_lang::tape::HEADER_WORDS)
+            .map(|&b| u32::from_le_bytes(b))?;
+        read_header(word)
+    }
+
+    /// A wide site's run-time header is the one its fields set, under every condition alone,
+    /// none, all, and a mix — checked by the sink's debug verifier at the close, which rewrites
+    /// the header from the fields either way.
+    #[test]
+    fn a_wide_sites_header_is_its_fields() {
+        let entry = entry_id("PropertyDefinition");
+        let mut cases: Vec<[bool; 10]> = vec![[false; 10], [true; 10]];
+        cases.extend((0..10).map(|i| std::array::from_fn(|j| j == i)));
+        cases.push(std::array::from_fn(|j| j % 3 == 0));
+        for c in cases {
+            let mask = KEYS
+                .iter()
+                .zip(c)
+                .filter(|&(_, on)| on)
+                .fold(0, |m, (key, _)| m | 1 << field_bit(entry, key));
+            assert_eq!(header(c, c), Some(Header::Typed { entry, mask }), "{c:?}");
+        }
+    }
+
+    /// A wide site whose condition disagrees with what its fields write trips the verifier at
+    /// the close, in a debug build.
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "is not the one its fields set")]
+    fn a_wide_sites_wrong_condition_trips_the_verifier() {
+        let mut written = [false; 10];
+        written[9] = true;
+        header([false; 10], written);
+    }
+}

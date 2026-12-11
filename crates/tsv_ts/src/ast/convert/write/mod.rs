@@ -229,7 +229,7 @@ pub fn write_pattern_embedded(w: &mut Sink<'_>, expr: &ast::Expression, env: Emb
 
 /// Emit the `Program` node.
 fn write_program(w: &mut Sink<'_>, program: &ast::Program, ctx: &Ctx<'_>) {
-    node_header!(w, "Program", program.span, ctx);
+    node_header!(w, "Program", program.span, ctx; mask {});
     keyed!(w, "Program", ",\"body\":");
     write_body_array(w, ctx.view.stmt_list(program.body), ctx, |w, s| {
         write_statement(w, ctx.view.stmt(*s), ctx);
@@ -365,7 +365,7 @@ pub(super) fn write_bare_node(
     ctx: &Ctx<'_>,
 ) {
     json_only! { let () = entry; }
-    node_header!(w, @dyn node_type => entry, span, ctx);
+    node_header!(w, @dyn node_type => entry, span, ctx; mask {});
     close_node(w, node_type, span, ctx);
 }
 
@@ -655,7 +655,9 @@ pub(super) fn write_export_kind_field<const E: u16>(
 /// literals in one fused write (`write_json.rs`), any other through
 /// [`write_literal_fields`].
 pub(super) fn write_literal(w: &mut Sink<'_>, lit: &ast::Literal, ctx: &Ctx<'_>) {
-    node_header!(w, "Literal", lit.span, ctx);
+    node_header!(w, "Literal", lit.span, ctx; mask {
+        "bigint" => matches!(lit.value, ast::LiteralValue::BigInt),
+    });
     write_literal_fields_any(w, lit, ctx);
     close_node(w, "Literal", lit.span, ctx);
 }
@@ -712,7 +714,13 @@ pub(super) fn write_identifier_parts(
     decorators: Option<&[ast::Decorator]>,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "Identifier", span, ctx);
+    // `decorators` is written only when non-empty: decided here, where the header states it
+    let decorators = decorators.filter(|decs| !decs.is_empty());
+    node_header!(w, "Identifier", span, ctx; mask {
+        "optional" => optional,
+        "typeAnnotation" => type_annotation.is_some(),
+        "decorators" => decorators.is_some(),
+    });
     write_identifier_fields(w, span, name, optional, type_annotation, decorators, ctx);
 }
 
@@ -739,12 +747,21 @@ pub(super) fn write_identifier_parts_with_character(
         type_annotation.map_or(span.end, |ta| ta.span.end),
         ctx,
     );
-    tape! { w.t_open(entry!("Identifier")); }
+    // `decorators` is written only when non-empty: decided here, where the header states it
+    let decorators = decorators.filter(|decs| !decs.is_empty());
+    tape! {
+        open_header!(w, "Identifier"; mask {
+            "optional" => optional,
+            "typeAnnotation" => type_annotation.is_some(),
+            "decorators" => decorators.is_some(),
+        });
+    }
     node_header_impl::<true>(w, "Identifier", span, ctx);
     write_identifier_fields(w, span, name, optional, type_annotation, decorators, ctx);
 }
 
-/// The `Identifier` fields after the node header: `name`, then the tail.
+/// The `Identifier` fields after the node header: `name`, then the tail. `decorators` is
+/// `None` or a non-empty list, the header's own reading of it.
 #[inline]
 fn write_identifier_fields(
     w: &mut Sink<'_>,
@@ -760,7 +777,7 @@ fn write_identifier_fields(
 }
 
 /// The skip-if-empty `Identifier` fields (`optional` / `typeAnnotation` /
-/// `decorators`) and the closing `}`.
+/// `decorators`, `None` or non-empty) and the closing `}`.
 #[inline]
 fn write_identifier_tail(
     w: &mut Sink<'_>,
@@ -774,9 +791,8 @@ fn write_identifier_tail(
         raw!(w, "Identifier", ",\"optional\":true");
     }
     write_type_annotation_field::<{ at!("Identifier") }>(w, type_annotation, ctx);
-    if let Some(decs) = decorators
-        && !decs.is_empty()
-    {
+    if let Some(decs) = decorators {
+        debug_assert!(!decs.is_empty(), "an empty decorator list is `None` here");
         keyed!(w, "Identifier", ",\"decorators\":");
         write_array(w, decs, |w, d| write_decorator(w, d, ctx));
     }
