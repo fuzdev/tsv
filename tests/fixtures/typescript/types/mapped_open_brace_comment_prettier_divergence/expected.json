@@ -1,0 +1,302 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 343,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a `//` on a mapped type's `{` line stays there, as at the type literal, and a",
+			"start": 20,
+			"end": 100
+		},
+		{
+			"type": "Line",
+			"value": " directive there is inert in either spelling — the signature formats normally",
+			"start": 102,
+			"end": 181
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 194,
+			"end": 198
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 234,
+			"end": 252
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 288,
+			"end": 309
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 342,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 333,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 183,
+					"end": 221,
+					"id": {
+						"type": "Identifier",
+						"start": 188,
+						"end": 189,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 192,
+						"end": 220,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 202,
+							"end": 208,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeReference",
+								"start": 207,
+								"end": 208,
+								"typeName": {
+									"type": "Identifier",
+									"start": 207,
+									"end": 208,
+									"name": "T"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 194,
+									"end": 198
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 211,
+							"end": 216,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 211,
+									"end": 212,
+									"typeName": {
+										"type": "Identifier",
+										"start": 211,
+										"end": 212,
+										"name": "V"
+									}
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 215,
+									"end": 216,
+									"typeName": {
+										"type": "Identifier",
+										"start": 215,
+										"end": 216,
+										"name": "W"
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `//` on a mapped type's `{` line stays there, as at the type literal, and a",
+							"start": 20,
+							"end": 100
+						},
+						{
+							"type": "Line",
+							"value": " directive there is inert in either spelling — the signature formats normally",
+							"start": 102,
+							"end": 181
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 223,
+					"end": 275,
+					"id": {
+						"type": "Identifier",
+						"start": 228,
+						"end": 229,
+						"name": "B"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 232,
+						"end": 274,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 256,
+							"end": 262,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeReference",
+								"start": 261,
+								"end": 262,
+								"typeName": {
+									"type": "Identifier",
+									"start": 261,
+									"end": 262,
+									"name": "T"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 234,
+									"end": 252
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 265,
+							"end": 270,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 265,
+									"end": 266,
+									"typeName": {
+										"type": "Identifier",
+										"start": 265,
+										"end": 266,
+										"name": "V"
+									}
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 269,
+									"end": 270,
+									"typeName": {
+										"type": "Identifier",
+										"start": 269,
+										"end": 270,
+										"name": "W"
+									}
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 277,
+					"end": 332,
+					"id": {
+						"type": "Identifier",
+						"start": 282,
+						"end": 283,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSMappedType",
+						"start": 286,
+						"end": 331,
+						"typeParameter": {
+							"type": "TSTypeParameter",
+							"start": 313,
+							"end": 319,
+							"name": "K",
+							"constraint": {
+								"type": "TSTypeReference",
+								"start": 318,
+								"end": 319,
+								"typeName": {
+									"type": "Identifier",
+									"start": 318,
+									"end": 319,
+									"name": "T"
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 288,
+									"end": 309
+								}
+							]
+						},
+						"nameType": null,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 322,
+							"end": 327,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 322,
+									"end": 323,
+									"typeName": {
+										"type": "Identifier",
+										"start": 322,
+										"end": 323,
+										"name": "V"
+									}
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 326,
+									"end": 327,
+									"typeName": {
+										"type": "Identifier",
+										"start": 326,
+										"end": 327,
+										"name": "W"
+									}
+								}
+							]
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

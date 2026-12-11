@@ -76,6 +76,19 @@ impl<'a> Printer<'a> {
         // consequents is independent of comments and is NOT gated.
         let switch_body_end = span.end - 1; // before '}'
         let body_has_comments = self.has_comments_on_page_between(brace_start + 1, switch_body_end);
+        // A comment trailing the body's `{` on its own line stays on the `{` line, as at
+        // every block body (the open-delimiter family's pull) — a directive there keeps the
+        // line its placement makes it inert on, rather than being moved onto one where the
+        // next pass would honor it. The first case's leading run then skips the pulled
+        // comments. See conformance_prettier_ts_comments.md §Comment relocation (Switch
+        // body `{`).
+        let (brace_line_prefix, brace_pull_pos) =
+            match (body_open_brace, self.view.cases(stmt.cases).first()) {
+                (Some(brace), Some(first)) if body_has_comments => {
+                    self.delimiter_line_comment_prefix(brace, first.span.start)
+                }
+                _ => (None, None),
+            };
         for (i, case) in self.view.cases(stmt.cases).iter().enumerate() {
             // Own-line comments between the previous case and this one. Same-line
             // trailing comments on the previous case's last statement — and a
@@ -85,6 +98,11 @@ impl<'a> Printer<'a> {
             // update below), so this range holds only genuine own-line comments.
             let comments: CommentVec<'_> = if body_has_comments {
                 self.comments_to_emit_between(prev_end, case.span.start)
+                    .filter(|c| {
+                        i > 0
+                            || !brace_pull_pos
+                                .is_some_and(|pos| self.comment_on_delimiter_line(pos, c))
+                    })
                     .collect()
             } else {
                 CommentVec::new()
@@ -250,6 +268,9 @@ impl<'a> Printer<'a> {
             _ => switch_parts.push(d.text(") ")),
         }
         switch_parts.push(d.text("{"));
+        if let Some(prefix) = brace_line_prefix {
+            switch_parts.push(prefix);
+        }
         switch_parts.push(body_doc);
         switch_parts.push(d.text("}"));
         d.group(d.concat(&switch_parts))

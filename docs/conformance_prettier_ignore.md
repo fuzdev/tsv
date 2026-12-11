@@ -288,7 +288,9 @@ more defensible:
   [object](../tests/fixtures/typescript/expressions/objects/prettier_ignore_after_brace_inert_prettier_divergence/),
   [type members](../tests/fixtures/typescript/types/type_members_prettier_ignore_after_brace_inert_prettier_divergence/),
   [class/enum/block](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_brace_inert_prettier_divergence/),
-  [call/new/params](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_paren_inert_prettier_divergence/)
+  [call/new/params](../tests/fixtures/typescript/syntax/comments/prettier_ignore_after_paren_inert_prettier_divergence/),
+  [switch](../tests/fixtures/typescript/statements/switch/body_open_brace_comment_prettier_divergence/),
+  [mapped type](../tests/fixtures/typescript/types/mapped_open_brace_comment_prettier_divergence/)
 - Union-valued **list member** (`[{ a: 1 } | { b: 2 }, c]`, `Foo<{ a: 1 } | { b: 2 }>`) —
   ◆design_choice — an own-line directive above a tuple element / type argument /
   type parameter that is itself a union freezes the **whole item** in tsv (Rule A: the

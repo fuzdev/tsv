@@ -1543,11 +1543,6 @@ impl<'a> Printer<'a> {
         // holds (`Printer::assumed_break`), exactly as an authored break.
         let source_is_multiline = super::super::is_brace_block_multiline(self.source, m.span)
             || self.assumed_break.get() == Some(AssumedBreak::MappedType(m.span.start));
-        // The shell's own question — the source test above, OR a trailing run that deferred
-        // and so has to land inside the braces (`TrailingRun::deferred`, at the value
-        // branch's emission below). Only that branch can raise it.
-        let mut shell_is_multiline = source_is_multiline;
-
         // Find the start of the mapping content (after `{`)
         let content_start = m.span.start + 1; // after `{`
         let param_name_start = m.type_parameter.span.start; // start of `K`
@@ -1564,9 +1559,24 @@ impl<'a> Printer<'a> {
             b'[',
         )
         .map_or(param_name_start, |p| p as u32);
+        // A comment sharing the `{` line of a mapped type the author broke stays on it —
+        // the open-delimiter family's pull, as at the type literal — so a directive there
+        // keeps the line its placement makes it inert on rather than being moved onto one
+        // where the next pass would honor it. See conformance_prettier_ts_comments.md
+        // §Comment relocation (Mapped type `{`). A fired pull (a `//`, or a block directive
+        // ending the line) always has a newline between the `{` and the `[`, so it breaks
+        // the shell as an authored break does.
+        let (brace_line_prefix, brace_pull_pos) =
+            self.delimiter_line_comment_prefix(m.span.start, bracket_pos);
+        let source_is_multiline = source_is_multiline || brace_pull_pos.is_some();
         let leading_comments: CommentVec<'_> = self
             .comments_to_emit_between(content_start, bracket_pos)
+            .filter(|c| !brace_pull_pos.is_some_and(|pos| self.comment_on_delimiter_line(pos, c)))
             .collect();
+        // The shell's own question — the source test above, OR a trailing run that deferred
+        // and so has to land inside the braces (`TrailingRun::deferred`, at the value
+        // branch's emission below). Only that branch can raise it.
+        let mut shell_is_multiline = source_is_multiline;
         let bracket_inner_comments: CommentVec<'_> = self
             .comments_to_emit_between(bracket_pos + 1, param_name_start)
             .collect();
@@ -1612,6 +1622,7 @@ impl<'a> Printer<'a> {
             self.push_mapped_trailing_run(&mut body_parts, type_end, m);
             return self.build_mapped_type_shell(
                 source_is_multiline,
+                brace_line_prefix,
                 &leading_comments[..leading_own_line_end],
                 &body_parts,
             );
@@ -1867,6 +1878,7 @@ impl<'a> Printer<'a> {
 
         self.build_mapped_type_shell(
             shell_is_multiline,
+            brace_line_prefix,
             &leading_comments[..leading_own_line_end],
             &body_parts,
         )
@@ -2055,10 +2067,13 @@ impl<'a> Printer<'a> {
     /// The mapped type's brace shell around an already-built member body: own-line
     /// leading comments each take their own line before the body, then the member `;`
     /// and `}` — hardlines in the multi-line-source form, a width-decided group with
-    /// bracketSpacing boundaries and an `if_break` `;` in the one-line form.
+    /// bracketSpacing boundaries and an `if_break` `;` in the one-line form. A
+    /// `brace_line_prefix` (the `{`-line pull, which makes the source multi-line) rides
+    /// behind the `{`.
     fn build_mapped_type_shell(
         &self,
         source_is_multiline: bool,
+        brace_line_prefix: Option<DocId>,
         own_line_leading: &[&Comment],
         body_parts: &[DocId],
     ) -> DocId {
@@ -2076,13 +2091,18 @@ impl<'a> Printer<'a> {
             inner_parts.push(d.concat(body_parts));
             inner_parts.push(d.text(";"));
 
-            d.concat(&[
+            self.build_delimited_doc(
                 d.text("{"),
+                brace_line_prefix,
                 d.indent(d.concat(&inner_parts)),
                 d.hardline(),
                 d.text("}"),
-            ])
+            )
         } else {
+            debug_assert!(
+                brace_line_prefix.is_none(),
+                "a `{{`-line pull needs a multi-line source"
+            );
             // One-line source: width-aware (stays inline if fits, wraps if too long).
             // bracketSpacing boundaries: a space when flat (`{ [K in T]: U }`), a
             // newline when broken. An own-line leading comment (a line comment, or a

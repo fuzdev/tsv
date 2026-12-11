@@ -1,0 +1,248 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 339,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a `//` on the body's `{` line stays there, as at every block body, and a",
+			"start": 20,
+			"end": 95
+		},
+		{
+			"type": "Line",
+			"value": " directive there is inert in either spelling — the first case formats normally",
+			"start": 97,
+			"end": 177
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 192,
+			"end": 196
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 232,
+			"end": 250
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 286,
+			"end": 307
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 338,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 329,
+			"body": [
+				{
+					"type": "SwitchStatement",
+					"start": 179,
+					"end": 217,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 187,
+						"end": 188,
+						"name": "x"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 199,
+							"end": 214,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 210,
+									"end": 214,
+									"expression": {
+										"type": "CallExpression",
+										"start": 210,
+										"end": 213,
+										"callee": {
+											"type": "Identifier",
+											"start": 210,
+											"end": 211,
+											"name": "a"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 204,
+								"end": 205,
+								"value": 1,
+								"raw": "1"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 192,
+									"end": 196
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `//` on the body's `{` line stays there, as at every block body, and a",
+							"start": 20,
+							"end": 95
+						},
+						{
+							"type": "Line",
+							"value": " directive there is inert in either spelling — the first case formats normally",
+							"start": 97,
+							"end": 177
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 219,
+					"end": 271,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 227,
+						"end": 228,
+						"name": "x"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 253,
+							"end": 268,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 264,
+									"end": 268,
+									"expression": {
+										"type": "CallExpression",
+										"start": 264,
+										"end": 267,
+										"callee": {
+											"type": "Identifier",
+											"start": 264,
+											"end": 265,
+											"name": "a"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 258,
+								"end": 259,
+								"value": 1,
+								"raw": "1"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 232,
+									"end": 250
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 273,
+					"end": 328,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 281,
+						"end": 282,
+						"name": "x"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 310,
+							"end": 325,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 321,
+									"end": 325,
+									"expression": {
+										"type": "CallExpression",
+										"start": 321,
+										"end": 324,
+										"callee": {
+											"type": "Identifier",
+											"start": 321,
+											"end": 322,
+											"name": "a"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 315,
+								"end": 316,
+								"value": 1,
+								"raw": "1"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " prettier-ignore ",
+									"start": 286,
+									"end": 307
+								}
+							]
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
