@@ -68,11 +68,25 @@ where a comment is trivia attached to a line — the rule is line-based:
   ([On trailing directives](#on-trailing-directives)).
 - **Anywhere else it is inert.** A directive sharing its line with anything
   else — trailing a rule's `}`, a list member, a separator, an opening `{` or `(`
-  (`function f() { // format-ignore`, `f( /* format-ignore */`), or a declaration head
+  (`function f() { // format-ignore`, `f( /* format-ignore */`; a CSS block's `{` is
+  the carve-out below), or a declaration head
   (`type A = // format-ignore`), or glued directly before a value
   (`let v: /* format-ignore */ {…}`) — is an ordinary comment: the surrounding
   code formats normally, and the formatter keeps the comment on that line rather than
   moving it onto one of its own, where it would freeze on the next pass.
+
+**CSS carve-out: a directive on a block's opening `{` line.** To prettier a CSS comment inside a
+block is a node of that block, so it honors a `prettier-ignore` written right after the `{`
+(`a { /* prettier-ignore */⏎b:   c;`) on its first pass. The formatter does the same, in either
+spelling: it moves the directive onto its own line ahead of the block's first item and freezes
+that item — a rule's, a nested rule's or an at-rule's block alike — so the first pass already
+prints the own-line form and a second changes nothing
+([css/syntax/comments/prettier_ignore_brace_line](../tests/fixtures/css/syntax/comments/prettier_ignore_brace_line/)).
+A CSS directive trailing a declaration's `;` or a rule's `}` stays inert, as the bullet above
+says, though prettier freezes the declaration or rule after it: here a construct precedes the
+directive on its line, and freezing the one below would point the opposite way to a directive
+trailing a TypeScript statement
+([conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive)).
 
 A Svelte `<script>` or `<style>` body is its own document to this rule, as it is to
 prettier, which formats the body as its own text: the tag ahead of it on the physical line
