@@ -263,9 +263,13 @@ record's, a keyword written as its word, a record, list or self-describing recor
 self-describing record's key with no value (before the next key or at the close), a boolean or a
 nested self-describing record written as its value with no key ahead of it, a string outside the
 `strings` list that counts it — in every build, so no such tape is handed out.
-Every count a tape carries (a list's items, a self-describing record's keys, a `strings` field's
-strings) is the sink's count of what the writer wrote through the counted forms (`t_object_key`,
-`t_list_ref`), never a number the writer hands in. What the sink cannot see is a field written
+A self-describing record's key count and a `strings` field's string count are the sink's count of
+what the writer wrote through the counted forms (`t_object_key`, `t_list_ref`), never a number the
+writer hands in, and so is a list's item count where the writer closes the list with
+`t_list_close` (the Svelte and CSS writers). The TypeScript writer counts its own lists and hands
+the count in (`t_list_reserve` / `t_list_patch`): a debug build asserts it equals the sink's
+count, and a release build writes it as given, so a wrong count there is the tape gates' to catch.
+What the sink cannot see is a field written
 positionally (a head's `start` and `end`, an element's `name`) whose place the schema moved, which
 the Svelte writer's tape copy checks against the schema at build time (`cargo check` and clippy
 included, but for the const-generic directive head's check, which only a codegen build

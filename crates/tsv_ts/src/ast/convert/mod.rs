@@ -41,8 +41,8 @@ mod comments;
 mod write;
 mod write_json;
 use write_json::{
-    ChildKey, Ent, header_run, write_chain_any, write_identifier_plain, write_literal_fields_any,
-    write_name_field, write_number_value,
+    ChildKey, Ent, Slot, header_run, write_chain_any, write_identifier_plain,
+    write_literal_fields_any, write_name_field, write_number_value,
 };
 #[cfg(feature = "_tape")]
 mod write_tape;

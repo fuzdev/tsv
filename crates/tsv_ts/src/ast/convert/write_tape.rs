@@ -31,6 +31,10 @@ macro_rules! copy_pick {
 /// A run-time entry argument (`ent!`): the entry's id.
 type Ent = u16;
 
+/// A record's header slot (`node_header!`'s): where the comment attach patches the record's
+/// comment bits into the header written at its open (`TapeWriter::t_comments_patch`).
+type Slot = u32;
+
 /// A spine link's child key (`child_key!`): the link's entry and its stated key's presence bit
 /// (the key's field is a record's).
 type ChildKey = (u16, u8);
@@ -59,18 +63,22 @@ pub use write::{
     write_variable_declaration_embedded as write_variable_declaration_embedded_tape,
 };
 
-/// A list: its count, then its items — `tsv_lang::write_array` on the tape.
+/// A list: its count, then its items — `tsv_lang::write_array` on the tape. Each item writes
+/// one record (or `null` record), so the count is the items', patched into the slot the list
+/// reserved.
 #[inline]
 fn write_array<T>(
     w: &mut TapeWriter<'_>,
     items: impl IntoIterator<Item = T>,
     mut f: impl FnMut(&mut TapeWriter<'_>, T),
 ) {
-    w.t_list_open();
+    let slot = w.t_list_reserve();
+    let mut n = 0;
     for item in items {
         f(w, item);
+        n += 1;
     }
-    w.t_list_close();
+    w.t_list_patch(slot, n);
 }
 
 /// A nullable child: the item through `f`, or the `null` its field holds — `tsv_lang::

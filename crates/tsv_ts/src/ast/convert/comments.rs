@@ -229,6 +229,10 @@ struct Frame {
     /// This node is its parent's last `body` / `elements` / `properties` entry —
     /// acorn's `is_last_in_body`, which widens its trailing window.
     is_last_in_body: bool,
+    /// The node's header slot on the tape, where its close patches the comment bits it emits
+    /// (`WireSink::t_comments_patch`): `None` on the JSON wire, and for a grouping pair, which
+    /// emits nothing.
+    slot: Option<u32>,
 }
 
 /// The mutable half. It holds **indices** into the island's comment slice rather than
@@ -326,7 +330,7 @@ impl<'a> CommentAttach<'a> {
         if !attach.island.root_parens.is_empty() {
             let st = &mut *attach.state.borrow_mut();
             for &span in &attach.island.root_parens {
-                attach.push_frame(st, "ParenthesizedExpression", span, false);
+                attach.push_frame(st, "ParenthesizedExpression", span, false, None);
             }
             st.virtual_roots = st.frames.len();
         }
@@ -368,9 +372,12 @@ impl<'a> CommentAttach<'a> {
     /// `#[inline]` as well, unlike [`close_and_emit`](Self::close_and_emit): its handful
     /// of callers (`node_header_impl` and the hand-written headers) take a skipped open
     /// with no call at all, and the `#[cold]` still marks the branch to it unlikely there.
+    ///
+    /// `slot` is the node's header slot on the tape (`None` on the JSON wire), where its close
+    /// patches the comment bits it emits.
     #[cold]
     #[inline]
-    pub(super) fn open(&self, node_type: &'static str, span: Span) {
+    pub(super) fn open(&self, node_type: &'static str, span: Span, slot: Option<u32>) {
         let depth = self.skip_depth.get();
         if depth > 0 {
             self.skip_depth.set(depth + 1);
@@ -378,14 +385,14 @@ impl<'a> CommentAttach<'a> {
             self.debug_open_skipped(node_type, span);
             return;
         }
-        self.open_attached(node_type, span);
+        self.open_attached(node_type, span, slot);
     }
 
     /// A node opens outside a skipped subtree: shift every comment before the node's
     /// start onto it as leading — or, when nothing in the subtree it roots can take a
     /// comment, start skipping that subtree.
     #[cold]
-    fn open_attached(&self, node_type: &'static str, span: Span) {
+    fn open_attached(&self, node_type: &'static str, span: Span, slot: Option<u32>) {
         let st = &mut *self.state.borrow_mut();
         let is_last_in_body = std::mem::take(&mut st.next_is_last_body);
         #[cfg(debug_assertions)]
@@ -406,7 +413,7 @@ impl<'a> CommentAttach<'a> {
             });
             return;
         }
-        self.push_frame(st, node_type, span, is_last_in_body);
+        self.push_frame(st, node_type, span, is_last_in_body, slot);
     }
 
     /// Open a frame: shift every comment before `span.start` onto it as leading.
@@ -418,6 +425,7 @@ impl<'a> CommentAttach<'a> {
         node_type: &'static str,
         span: Span,
         is_last_in_body: bool,
+        slot: Option<u32>,
     ) {
         let lead_start = st.attached.len() as u32;
         while self.front(st).is_some_and(|c| c.span.start < span.start) {
@@ -432,6 +440,7 @@ impl<'a> CommentAttach<'a> {
             lead_start,
             lead_end,
             is_last_in_body,
+            slot,
         });
     }
 
@@ -547,7 +556,7 @@ impl<'a> CommentAttach<'a> {
         } else {
             None
         };
-        self.emit(w, node_type, leading, trailing, html, positions);
+        self.emit(w, node_type, frame.slot, leading, trailing, html, positions);
         st.attached.truncate(frame.lead_start as usize);
         if st.virtual_roots != 0 {
             self.close_root_parens(st);
@@ -563,7 +572,7 @@ impl<'a> CommentAttach<'a> {
     /// parent.
     #[cold]
     pub(super) fn paren_open(&self, span: Span) {
-        self.open("ParenthesizedExpression", span);
+        self.open("ParenthesizedExpression", span, None);
     }
 
     /// The pair opened by [`paren_open`](Self::paren_open) closes: it claims what the
@@ -881,10 +890,15 @@ impl<'a> CommentAttach<'a> {
     /// `leadingComments` at node entry and `trailingComments` after the children), and
     /// trailing, then leading, on a `<script>` `Program`, whose only `leadingComments` is
     /// the preceding HTML comment Svelte prepends after the walk.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the node's two lists, its slot and its type: one call site, the close"
+    )]
     fn emit<S: WireSink>(
         &self,
         w: &mut S,
         node_type: &'static str,
+        slot: Option<u32>,
         leading: &[u32],
         trailing: &[u32],
         html: Option<&str>,
@@ -894,17 +908,31 @@ impl<'a> CommentAttach<'a> {
             return;
         }
         if node_type == "Program" {
-            self.emit_trailing(w, trailing, positions);
-            self.emit_leading(w, leading, html, positions);
+            self.emit_trailing(w, slot, trailing, positions);
+            self.emit_leading(w, slot, leading, html, positions);
         } else {
-            self.emit_leading(w, leading, html, positions);
-            self.emit_trailing(w, trailing, positions);
+            self.emit_leading(w, slot, leading, html, positions);
+            self.emit_trailing(w, slot, trailing, positions);
         }
+    }
+
+    /// The tape half of one comment list's key: the field's presence bit, set on the open
+    /// record and patched into its header at `slot` (the header written at its open), and the
+    /// list's count slot, for its close (`t_list_patch`).
+    #[cfg(feature = "_tape")]
+    #[inline]
+    fn open_list<S: WireSink>(w: &mut S, slot: Option<u32>, trailing: bool) -> u32 {
+        w.t_comments_key(trailing);
+        if let Some(slot) = slot {
+            w.t_comments_patch(slot, trailing);
+        }
+        w.t_list_reserve()
     }
 
     fn emit_leading<S: WireSink>(
         &self,
         w: &mut S,
+        slot: Option<u32>,
         leading: &[u32],
         html: Option<&str>,
         positions: WirePositions<'_>,
@@ -913,10 +941,10 @@ impl<'a> CommentAttach<'a> {
             return;
         }
         #[cfg(feature = "_tape")]
-        w.t_comments_key(false);
+        let list = Self::open_list(w, slot, false);
+        #[cfg(not(feature = "_tape"))]
+        let _ = slot;
         w.raw(",\"leadingComments\":[");
-        #[cfg(feature = "_tape")]
-        w.t_list_open();
         if let Some(value) = html {
             // Svelte's own `{type: "Line", value}` — no positions.
             #[cfg(feature = "_tape")]
@@ -933,12 +961,13 @@ impl<'a> CommentAttach<'a> {
         self.write_run(w, leading, positions);
         w.raw("]");
         #[cfg(feature = "_tape")]
-        w.t_list_close();
+        w.t_list_patch(list, (leading.len() + usize::from(html.is_some())) as u32);
     }
 
     fn emit_trailing<S: WireSink>(
         &self,
         w: &mut S,
+        slot: Option<u32>,
         trailing: &[u32],
         positions: WirePositions<'_>,
     ) {
@@ -946,14 +975,14 @@ impl<'a> CommentAttach<'a> {
             return;
         }
         #[cfg(feature = "_tape")]
-        w.t_comments_key(true);
+        let list = Self::open_list(w, slot, true);
+        #[cfg(not(feature = "_tape"))]
+        let _ = slot;
         w.raw(",\"trailingComments\":[");
-        #[cfg(feature = "_tape")]
-        w.t_list_open();
         self.write_run(w, trailing, positions);
         w.raw("]");
         #[cfg(feature = "_tape")]
-        w.t_list_close();
+        w.t_list_patch(list, trailing.len() as u32);
     }
 
     /// The comma-separated `{type, value, start, end, loc}` objects of one run (`loc`

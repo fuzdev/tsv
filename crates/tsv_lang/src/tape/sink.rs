@@ -12,9 +12,12 @@
 //! Records are written pre-order (§Records), each header slot filled when the record closes,
 //! from the presence bits its fields set, its comment fields' included. A site that knows its
 //! record's mask at the open also writes the header there ([`TapeWriter::t_open_header`],
-//! [`TapeWriter::t_open_with`]), which a debug build checks at the close against the bits the
-//! fields set; any other leaves the slot `0` until the close ([`TapeWriter::t_open`]). Each
-//! list's count slot is patched when it closes. Strings are
+//! [`TapeWriter::t_open_with`]), the comment attach patching its comment bits in at the close
+//! ([`TapeWriter::t_comments_patch`]), which a debug build checks at the close against the bits
+//! the fields set; any other leaves the slot `0` until the close ([`TapeWriter::t_open`]). Each
+//! list's count slot is patched when it closes: with the frame's own count of its items
+//! ([`TapeWriter::t_list_close`]), or with the writer's ([`TapeWriter::t_list_reserve`] /
+//! [`TapeWriter::t_list_patch`]), which a debug build checks against the frame's. Strings are
 //! **true-offset** refs: a string the writer borrowed from the source is the slice it occupies,
 //! any other is appended to the pool at once, in write order — the relaxed refs the format
 //! accepts (§String refs). Such a tape is graded by printing it back to the JSON wire and by the
@@ -23,11 +26,12 @@
 //!
 //! A writer bug the sink can see — a keyword field's value written as a word, a key of an entry
 //! other than the open record's, a record, list or self-describing record left open or closed
-//! twice (a self-describing record's key count and a list's item count are the frame's own
-//! count of what was written, never a number the writer hands in) — is recorded as
-//! the first [`SinkError`] and refuses
-//! the tape at [`TapeSink::finish_words`] / [`TapeSink::finish_bytes`], in every build: a tape
-//! that would decode to another tree is never handed out.
+//! twice — is recorded as the first [`SinkError`] and refuses the tape at
+//! [`TapeSink::finish_words`] / [`TapeSink::finish_bytes`], in every build: no such tape is
+//! handed out. A self-describing record's key count, and a list's item count where
+//! [`TapeWriter::t_list_close`] closes it, are the frame's own count of what was written; a
+//! writer-counted list's ([`TapeWriter::t_list_patch`]) is the writer's, which only a debug
+//! build checks against the frame's.
 
 #[cfg(feature = "_tape_literals")]
 use super::{
@@ -383,36 +387,40 @@ impl TapeWriter<'_> {
     //
     // A record or a `null` record, opening under a list, counts as one of its items.
 
-    /// A typed record of entry `entry` opens.
+    /// A typed record of entry `entry` opens; its header slot is returned.
     #[inline]
-    pub fn t_open(&mut self, entry: u16) {
+    pub fn t_open(&mut self, entry: u16) -> u32 {
         self.enter_record();
         self.count_item();
+        let slot = self.sink.tape.len() as u32;
         self.push_frame(entry);
+        slot
     }
 
     /// A typed record of entry `entry` opens with its header `header` known at the open — a
     /// site whose mask is a build-time constant, or one of a build-time table its conditions
     /// index (`tape::header_table`): the header is written now. The fields the site then
     /// writes must set exactly the bits its header states, its comment fields' aside (the
-    /// attach decides those at the close, which completes the header with them); a debug build
-    /// asserts it at the close.
+    /// attach decides those at the close and patches them in, [`Self::t_comments_patch`]); a
+    /// debug build asserts it at the close. The header's slot is returned, for that patch.
     #[inline]
-    pub fn t_open_header(&mut self, entry: u16, header: u32) {
+    pub fn t_open_header(&mut self, entry: u16, header: u32) -> u32 {
         debug_assert_ne!(
             header, HEADER_NULL,
             "a typed record's header is never `null`'s"
         );
         self.enter_record();
         self.count_item();
+        let slot = self.sink.tape.len() as u32;
         self.push_frame_with(entry, header);
+        slot
     }
 
     /// A typed record of entry `entry` opens with presence mask `mask` decided at the open:
     /// [`Self::t_open_header`] with the mask's header, asked at run time (`tape::header_of`).
     #[inline]
-    pub fn t_open_with(&mut self, entry: u16, mask: u32) {
-        self.t_open_header(entry, header_of(entry, mask));
+    pub fn t_open_with(&mut self, entry: u16, mask: u32) -> u32 {
+        self.t_open_header(entry, header_of(entry, mask))
     }
 
     /// A `type`-less record of entry `entry` opens.
@@ -443,13 +451,14 @@ impl TapeWriter<'_> {
     }
 
     /// Debug builds, at a record's close: a header written at its open (`open`, anything but
-    /// [`HEADER_NULL`]) is the header of the bits its fields set, the comment fields' aside.
+    /// [`HEADER_NULL`]), with the comment bits the attach patched in since
+    /// ([`Self::t_comments_patch`]), is the header of the bits its fields set.
     #[cfg(debug_assertions)]
     fn verify_open_header(open: u32, f: Frame) {
         if open == HEADER_NULL {
             return;
         }
-        let mask = f.mask & super::open_bits(f.entry);
+        let mask = f.mask;
         let want = header_of(f.entry, mask);
         assert!(
             open == want,
@@ -494,6 +503,37 @@ impl TapeWriter<'_> {
         #[cfg(feature = "_tape_literals")]
         if strings && let Some(f) = self.sink.frames.last_mut() {
             f.mask = STRINGS_LIST;
+        }
+    }
+
+    /// A list's `[` whose writer counts its own items: [`Self::t_list_open`], its count slot
+    /// returned for [`Self::t_list_patch`].
+    #[inline]
+    pub fn t_list_reserve(&mut self) -> u32 {
+        let slot = self.sink.tape.len() as u32;
+        self.t_list_open();
+        slot
+    }
+
+    /// A list's `]`, its count `n` the writer's own — its items, filtered ones left out — written
+    /// into the slot [`Self::t_list_reserve`] returned. A debug build asserts the list's frame
+    /// is that slot's and counted `n` items.
+    #[inline]
+    pub fn t_list_patch(&mut self, slot: u32, n: u32) {
+        #[cfg(all(feature = "_tape_literals", debug_assertions))]
+        self.stated_value(None);
+        match self.sink.frames.pop() {
+            Some(f) if f.entry == LIST => {
+                debug_assert!(
+                    f.slot == slot && f.count == n,
+                    "a list's patched count is not its own: slot {slot} (frame {}), count {n} \
+                     (frame {})",
+                    f.slot,
+                    f.count,
+                );
+                self.sink.tape[slot as usize] = n;
+            }
+            _ => self.fail(SinkError::Unbalanced),
         }
     }
 
@@ -763,6 +803,33 @@ impl TapeWriter<'_> {
         });
     }
 
+    /// The comment attach's patch, at the close of a record whose header was written at its
+    /// open (slot `slot`, [`Self::t_open_header`]'s): its `leadingComments` (`trailing`:
+    /// `trailingComments`) bit ORed into that header. Cold — a record carries comments rarely
+    /// — so it decodes the header, sets the bit and encodes it again. A slot that holds no
+    /// typed header, or an entry with no such field, refuses the tape.
+    #[cfg(feature = "_tape_literals")]
+    #[cold]
+    #[inline(never)]
+    pub fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
+        let header = self
+            .sink
+            .tape
+            .get(slot as usize)
+            .copied()
+            .and_then(super::read_header);
+        let Some(super::Header::Typed { entry, mask }) = header else {
+            self.fail(SinkError::Unbalanced);
+            return;
+        };
+        let bit = super::COMMENT_BITS[usize::from(entry)][usize::from(trailing)];
+        if bit == super::NO_COMMENTS {
+            self.fail(SinkError::Name);
+            return;
+        }
+        self.sink.tape[slot as usize] = header_of(entry, mask | 1 << bit);
+    }
+
     /// [`Self::t_keyword_id`] under a pending field.
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
@@ -925,8 +992,16 @@ impl TapeWriter<'_> {
     pub fn t_lit(&mut self, ops: &[LitOp]) {
         for &op in ops {
             match op {
-                LitOp::Open(entry) | LitOp::OpenObject(entry) => self.t_open(entry),
-                LitOp::OpenHeader { entry, header } => self.t_open_header(entry, header),
+                LitOp::Open(entry) | LitOp::OpenObject(entry) => {
+                    self.t_open(entry);
+                }
+                LitOp::OpenHeader { entry, header } => {
+                    self.t_open_header(entry, header);
+                }
+                LitOp::EmptyList => {
+                    let slot = self.t_list_reserve();
+                    self.t_list_patch(slot, 0);
+                }
                 LitOp::Close => self.t_close(),
                 LitOp::Key { entry, field } => self.t_key(entry, field),
                 LitOp::Keyword { vocab, index } => self.t_keyword_id(vocab, index),
@@ -1284,8 +1359,8 @@ impl WireSink for TapeWriter<'_> {
         TapeWriter::t_open(self, entry);
     }
     #[inline]
-    fn t_open_header(&mut self, entry: u16, header: u32) {
-        TapeWriter::t_open_header(self, entry, header);
+    fn t_open_header(&mut self, entry: u16, header: u32) -> u32 {
+        TapeWriter::t_open_header(self, entry, header)
     }
     #[inline]
     fn t_open_object(&mut self, entry: u16) {
@@ -1304,6 +1379,11 @@ impl WireSink for TapeWriter<'_> {
     fn t_comments_key(&mut self, trailing: bool) {
         TapeWriter::t_comments_key(self, trailing);
     }
+    #[cfg(feature = "_tape_literals")]
+    #[inline]
+    fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
+        TapeWriter::t_comments_patch(self, slot, trailing);
+    }
     #[inline]
     fn t_list_open(&mut self) {
         TapeWriter::t_list_open(self);
@@ -1311,6 +1391,14 @@ impl WireSink for TapeWriter<'_> {
     #[inline]
     fn t_list_close(&mut self) {
         TapeWriter::t_list_close(self);
+    }
+    #[inline]
+    fn t_list_reserve(&mut self) -> u32 {
+        TapeWriter::t_list_reserve(self)
+    }
+    #[inline]
+    fn t_list_patch(&mut self, slot: u32, n: u32) {
+        TapeWriter::t_list_patch(self, slot, n);
     }
     #[inline]
     fn t_null_record(&mut self) {
@@ -1487,7 +1575,7 @@ mod tests {
         let tables = WireTables::new(source, COORDS, Wire::Span);
         let id = entry_id("Identifier");
         let optional = field_bit(id, "optional");
-        let tape_of = |open: &dyn Fn(&mut TapeWriter<'_>)| {
+        let tape_of = |open: &dyn Fn(&mut TapeWriter<'_>) -> u32| {
             let mut sink = TapeSink::new();
             let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
             open(&mut w);
@@ -1511,7 +1599,9 @@ mod tests {
         );
     }
 
-    /// A comment field the attach sets at the close completes a header written at the open.
+    /// A comment field the attach sets at the close, patched into the header written at the
+    /// open (`t_comments_patch`), completes it; its list counted by the writer
+    /// (`t_list_reserve` / `t_list_patch`).
     #[cfg(feature = "_tape_literals")]
     #[test]
     fn a_comment_field_completes_an_open_header() {
@@ -1521,10 +1611,11 @@ mod tests {
         let trailing = field_bit(id, "trailingComments");
         let mut sink = TapeSink::new();
         let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
-        w.t_open_with(id, 0);
+        let slot = w.t_open_with(id, 0);
         w.t_comments_key(true);
-        w.t_list_open();
-        w.t_list_close();
+        w.t_comments_patch(slot, true);
+        let list = w.t_list_reserve();
+        w.t_list_patch(list, 0);
         w.t_close();
         let tape = sink.finish_bytes().expect("finishes");
         assert_eq!(
@@ -1551,6 +1642,40 @@ mod tests {
         w.t_open_with(id, 0);
         w.t_bit(field_bit(id, "optional"));
         w.t_close();
+    }
+
+    /// A comment field set at the close with no patch of the header written at the open trips
+    /// the verifier at the close, in a debug build.
+    #[cfg(all(feature = "_tape_literals", debug_assertions))]
+    #[test]
+    #[should_panic(expected = "is not the one its fields set")]
+    fn an_unpatched_comment_field_trips_the_verifier() {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let id = entry_id("Identifier");
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+        w.t_open_with(id, 0);
+        w.t_comments_key(true);
+        w.t_list_open();
+        w.t_list_close();
+        w.t_close();
+    }
+
+    /// A list whose writer's count is not its own trips the list's frame, in a debug build.
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "patched count is not its own")]
+    fn a_wrong_list_count_trips_the_frame() {
+        let source = "a";
+        let tables = WireTables::new(source, COORDS, Wire::Span);
+        let mut sink = TapeSink::new();
+        let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
+        let id = entry_id("ThisExpression");
+        let list = w.t_list_reserve();
+        w.t_open(id);
+        w.t_close();
+        w.t_list_patch(list, 2);
     }
 
     /// A self-describing record's key count and a `strings` list's item count are the sink's own

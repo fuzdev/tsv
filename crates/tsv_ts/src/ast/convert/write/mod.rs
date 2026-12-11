@@ -43,8 +43,8 @@
 use super::bigint_to_decimal;
 // The functions each mount writes its own way (`write_json.rs`, `write_tape.rs`).
 use super::{
-    ChildKey, Ent, header_run, write_chain_any, write_identifier_plain, write_literal_fields_any,
-    write_name_field, write_number_value,
+    ChildKey, Ent, Slot, header_run, write_chain_any, write_identifier_plain,
+    write_literal_fields_any, write_name_field, write_number_value,
 };
 use crate::ast;
 pub(super) use crate::ast::convert::comments::{CommentAttach, CommentMode, EmbedWriter};
@@ -382,9 +382,19 @@ pub(super) fn write_bare_node(
 /// holds the loc wire's to it, and `tests/loc_definition.rs` holds the span-only wire to
 /// the loc wire stripped, byte for byte, over every fixture input.
 #[inline]
-pub(super) fn attach_open(node_type: &'static str, span: Span, ctx: &Ctx<'_>) {
+pub(super) fn attach_open(node_type: &'static str, span: Span, slot: Slot, ctx: &Ctx<'_>) {
     if let CommentMode::Attach(attach) = ctx.comments {
-        attach.open(node_type, span);
+        attach.open(
+            node_type,
+            span,
+            copy_pick!(
+                {
+                    let () = slot;
+                    None
+                },
+                Some(slot)
+            ),
+        );
     }
 }
 
@@ -471,8 +481,14 @@ pub(super) fn write_body_array_holes<'a, T: 'a>(
 /// `Position.character`, so it is always omitted. Static fragments are
 /// pre-fused into the fewest buffer writes — this runs once per node.
 #[inline]
-pub(super) fn node_header(w: &mut Sink<'_>, node_type: &'static str, span: Span, ctx: &Ctx<'_>) {
-    node_header_impl::<false>(w, node_type, span, ctx);
+pub(super) fn node_header(
+    w: &mut Sink<'_>,
+    node_type: &'static str,
+    span: Span,
+    ctx: &Ctx<'_>,
+    slot: Slot,
+) {
+    node_header_impl::<false>(w, node_type, span, ctx, slot);
 }
 
 /// A header whose wire **`end` is widened past the node's own span** — a Svelte
@@ -498,11 +514,12 @@ pub(super) fn node_header_wide_end(
     span: Span,
     wire_end: u32,
     ctx: &Ctx<'_>,
+    slot: Slot,
 ) {
     let wire_end = wire_end.max(span.end);
     #[cfg(debug_assertions)]
     debug_assert_overhanging_node_is_island_root(node_type, span, wire_end, ctx);
-    attach_open(node_type, span, ctx);
+    attach_open(node_type, span, slot, ctx);
     header_run::<false>(w, node_type, Span::new(span.start, wire_end), ctx);
 }
 
@@ -537,8 +554,9 @@ fn node_header_impl<const CHARACTER: bool>(
     node_type: &'static str,
     span: Span,
     ctx: &Ctx<'_>,
+    slot: Slot,
 ) {
-    attach_open(node_type, span, ctx);
+    attach_open(node_type, span, slot, ctx);
     header_run::<CHARACTER>(w, node_type, span, ctx);
 }
 
@@ -741,14 +759,15 @@ pub(super) fn write_identifier_parts_with_character(
     );
     // `decorators` is written only when non-empty: decided here, where the header states it
     let decorators = decorators.filter(|decs| !decs.is_empty());
-    tape! {
+    let slot = copy_pick!(
+        (),
         open_header!(w, "Identifier"; mask {
             "optional" => optional,
             "typeAnnotation" => type_annotation.is_some(),
             "decorators" => decorators.is_some(),
-        });
-    }
-    node_header_impl::<true>(w, "Identifier", span, ctx);
+        })
+    );
+    node_header_impl::<true>(w, "Identifier", span, ctx, slot);
     write_identifier_fields(w, span, name, optional, type_annotation, decorators, ctx);
 }
 

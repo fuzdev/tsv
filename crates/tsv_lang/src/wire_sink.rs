@@ -83,11 +83,12 @@ pub trait WireSink {
         let _ = entry;
     }
     /// A typed record of entry `entry` opens with its header `header` written at the open
-    /// (`tape::TapeWriter::t_open_header`).
+    /// (`tape::TapeWriter::t_open_header`); its header slot is returned (`0` on the JSON wire).
     #[cfg(feature = "_tape")]
     #[inline]
-    fn t_open_header(&mut self, entry: u16, header: u32) {
+    fn t_open_header(&mut self, entry: u16, header: u32) -> u32 {
         let _ = (entry, header);
+        0
     }
     /// A `type`-less record of entry `entry` opens.
     #[cfg(feature = "_tape")]
@@ -113,6 +114,14 @@ pub trait WireSink {
     fn t_comments_key(&mut self, trailing: bool) {
         let _ = trailing;
     }
+    /// The comment attach's patch of the `leadingComments` (`trailing`: `trailingComments`) bit
+    /// into the header at slot `slot`, written at the record's open
+    /// (`tape::TapeWriter::t_comments_patch`).
+    #[cfg(feature = "_tape")]
+    #[inline]
+    fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
+        let _ = (slot, trailing);
+    }
     /// A list's `[`.
     #[cfg(feature = "_tape")]
     #[inline]
@@ -121,6 +130,20 @@ pub trait WireSink {
     #[cfg(feature = "_tape")]
     #[inline]
     fn t_list_close(&mut self) {}
+    /// A list's `[` whose writer counts its own items: the count slot, for
+    /// [`Self::t_list_patch`] (`0` on the JSON wire).
+    #[cfg(feature = "_tape")]
+    #[inline]
+    fn t_list_reserve(&mut self) -> u32 {
+        0
+    }
+    /// A list's `]`: the writer's own count `n` of its items, into the slot
+    /// [`Self::t_list_reserve`] returned.
+    #[cfg(feature = "_tape")]
+    #[inline]
+    fn t_list_patch(&mut self, slot: u32, n: u32) {
+        let _ = (slot, n);
+    }
     /// A `null` in a record position.
     #[cfg(feature = "_tape")]
     #[inline]

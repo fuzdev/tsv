@@ -57,8 +57,9 @@ macro_rules! ent {
 /// a literal holding no key — one that holds a key fails the build). A literal holding a key is
 /// folded (`tsv_lang::tape::literal_ops_folded`: each key and the constant value after it become
 /// the words they lay down), trimmed to its folded op count where the entry is a literal. Every
-/// record a literal opens writes its header at the open (`tsv_lang::tape::with_open_headers`),
-/// so a literal may open only a record with no optional field but its comments.
+/// record a literal opens writes its header at the open, so a literal may open only a record
+/// with no optional field but its comments, and a `[]` is its count's word, folded with its key
+/// (`tsv_lang::tape::literal_ops_at_open`).
 #[cfg_attr(
     not(feature = "_tape"),
     expect(unused_macros, reason = "expanded inside `tape!` alone")
@@ -68,20 +69,20 @@ macro_rules! lit_ops {
         const S: &str = $s;
         const E: Option<u16> = Some(::tsv_lang::tape::entry_id($e));
         const FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(S) }> =
-            ::tsv_lang::tape::literal_ops_folded(E, S).with_open_headers();
+            ::tsv_lang::tape::literal_ops_at_open(E, S);
         const OPS: [::tsv_lang::tape::LitOp; FOLDED.count()] = FOLDED.trimmed();
         &OPS
     }};
     (@gen $e:ident, $s:expr) => {{
         const S: &str = $s;
         const N: usize = ::tsv_lang::tape::literal_len(S);
-        const { &::tsv_lang::tape::literal_ops_folded::<N>(Some($e), S).with_open_headers() }
-            .ops()
+        const { &::tsv_lang::tape::literal_ops_at_open::<N>(Some($e), S) }.ops()
     }};
     (@none $s:expr) => {{
         const S: &str = $s;
-        const OPS: [::tsv_lang::tape::LitOp; ::tsv_lang::tape::literal_len(S)] =
-            ::tsv_lang::tape::with_open_headers(::tsv_lang::tape::literal_ops(None, S));
+        const FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(S) }> =
+            ::tsv_lang::tape::literal_ops_at_open(None, S);
+        const OPS: [::tsv_lang::tape::LitOp; FOLDED.count()] = FOLDED.trimmed();
         &OPS
     }};
 }
@@ -345,7 +346,8 @@ macro_rules! phase_keyword {
 /// has none. Up to `HEADER_TABLE_MAX_BITS` conditions index a build-time table of headers
 /// (`tsv_lang::tape::header_table`); more ask `header_of` at run time. The conditions must state
 /// what the site's fields then write: a debug build's sink checks the header against the fields'
-/// bits at the close. Comment fields are never named: the attach sets them at the close.
+/// bits at the close. Comment fields are never named: the attach patches them in at the close,
+/// at the header's slot, which the macro evaluates to (`TapeWriter::t_comments_patch`).
 ///
 /// `@in e => "A" mask { … } | "B" mask { … }`: a record whose entry `e` (a `u16`) is one of a few chosen at
 /// run time, each candidate with its own mask, checked and tabled at build time as a literal
@@ -375,18 +377,18 @@ macro_rules! open_header {
                 [0; M]
             };
             // the packing is below `M` already; the mask says so to the bounds check
-            $w.t_open_header(E, TABLE[::tsv_lang::tape::pack_conditions(conditions) & (M - 1)]);
+            $w.t_open_header(E, TABLE[::tsv_lang::tape::pack_conditions(conditions) & (M - 1)])
         } else {
-            $w.t_open_with(E, ::tsv_lang::tape::mask_of(&BITS, conditions));
+            $w.t_open_with(E, ::tsv_lang::tape::mask_of(&BITS, conditions))
         }
     }};
     ($w:ident, @in $x:expr => $($c:literal mask $m:tt)|+) => {{
         let e: u16 = $x;
         $(if e == entry!($c) {
-            open_header!($w, $c; mask $m);
+            open_header!($w, $c; mask $m)
         } else)+ {
             $w.t_wrong_entry();
-            $w.t_open(e);
+            $w.t_open(e)
         }
     }};
     ($w:ident, @in $x:expr => $($c:literal)|+ mask $m:tt) => {
@@ -425,25 +427,25 @@ macro_rules! assert_entry_type {
 /// time.
 macro_rules! node_header {
     ($w:ident, $t:literal, $span:expr, $ctx:expr $(; mask $m:tt)?) => {{
-        tape! { open_header!($w, $t $(; mask $m)?); }
-        node_header($w, $t, $span, $ctx);
+        let slot = copy_pick!((), open_header!($w, $t $(; mask $m)?));
+        node_header($w, $t, $span, $ctx, slot);
     }};
     ($w:ident, $t:literal @ $e:literal, $span:expr, $ctx:expr $(; mask $m:tt)?) => {{
-        tape! { open_header!($w, $e $(; mask $m)?); }
-        node_header($w, $t, $span, $ctx);
+        let slot = copy_pick!((), open_header!($w, $e $(; mask $m)?));
+        node_header($w, $t, $span, $ctx, slot);
     }};
     ($w:ident, @dyn $t:expr => $e:expr, $span:expr, $ctx:expr; @in $($in:tt)+) => {{
         let t: &'static str = $t;
-        tape! {
+        let slot = copy_pick!((), {
             let e: u16 = $e;
             assert_entry_type!(e, t);
-            open_header!($w, @in e => $($in)+);
-        }
-        node_header($w, t, $span, $ctx);
+            open_header!($w, @in e => $($in)+)
+        });
+        node_header($w, t, $span, $ctx, slot);
     }};
     ($w:ident, @dyn $t:expr => $e:expr, $span:expr, $ctx:expr) => {{
         let t: &'static str = $t;
-        tape! {
+        let slot = copy_pick!((), {
             let e: u16 = $e;
             assert_entry_type!(e, t);
             #[cfg(debug_assertions)]
@@ -452,9 +454,9 @@ macro_rules! node_header {
                 0,
                 "a bare `@dyn` header's entry has no optional field but its comments"
             );
-            $w.t_open_header(e, ::tsv_lang::tape::header_of(e, 0));
-        }
-        node_header($w, t, $span, $ctx);
+            $w.t_open_header(e, ::tsv_lang::tape::header_of(e, 0))
+        });
+        node_header($w, t, $span, $ctx, slot);
     }};
 }
 

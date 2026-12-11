@@ -847,7 +847,13 @@ fn open_chain_link(w: &mut Sink<'_>, link: &ChainLink<'_>, span: Span, ctx: &Ctx
         node_header!(w, "ChainExpression", span, ctx);
         keyed!(w, "ChainExpression", ",\"expression\":");
     }
-    tape! {
+    let slot = copy_pick!((), {
+        #[cfg(debug_assertions)]
+        assert_eq!(
+            ::tsv_lang::tape::shapes::ENTRIES[usize::from(link.child_key.0)].ty,
+            Some(link.node_type),
+            "a link's child key is its own entry's"
+        );
         match link.tail {
             ChainTail::Call { call, optional } => open_header!(w, "CallExpression"; mask {
                 "typeArguments" => call.type_args.is_some(),
@@ -858,14 +864,8 @@ fn open_chain_link(w: &mut Sink<'_>, link: &ChainLink<'_>, span: Span, ctx: &Ctx
             }),
             ChainTail::NonNull => open_header!(w, "TSNonNullExpression"),
         }
-        #[cfg(debug_assertions)]
-        assert_eq!(
-            ::tsv_lang::tape::shapes::ENTRIES[usize::from(link.child_key.0)].ty,
-            Some(link.node_type),
-            "a link's child key is its own entry's"
-        );
-    }
-    node_header(w, link.node_type, span, ctx);
+    });
+    node_header(w, link.node_type, span, ctx, slot);
     key_raw!(w, link.child_key);
 }
 

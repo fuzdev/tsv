@@ -29,7 +29,7 @@ pub enum LitOp {
     Open(u16),
     /// `{` under a key whose field names a `type`-less entry: that entry's record opens.
     OpenObject(u16),
-    /// A record of the entry opens with its header written at the open ([`with_open_headers`]:
+    /// A record of the entry opens with its header written at the open ([`literal_ops_at_open`]:
     /// an [`Self::Open`] or [`Self::OpenObject`] of an entry with no optional field but its
     /// comments, its header the all-required one).
     OpenHeader {
@@ -67,6 +67,9 @@ pub enum LitOp {
     Str(&'static str),
     /// An unsigned integer value.
     Int(u32),
+    /// `[]` read by [`literal_ops_at_open`]: an empty list, its count the word `0`, which a
+    /// list field's key before it folds with it ([`literal_ops_folded`]'s folding).
+    EmptyList,
     /// `[`.
     ListOpen,
     /// `]`.
@@ -153,52 +156,56 @@ pub const fn literal_ops_folded<const N: usize>(
     start: Option<u16>,
     lit: &'static str,
 ) -> Folded<N> {
-    fold(literal_ops(start, lit))
+    fold(literal_ops(start, lit), N)
 }
 
-impl<const N: usize> Folded<N> {
-    /// These ops with each record they open writing its header at the open
-    /// ([`with_open_headers`]).
-    #[must_use]
-    pub const fn with_open_headers(self) -> Self {
-        Folded {
-            ops: with_open_headers(self.ops),
-            len: self.len,
-        }
-    }
-}
-
-/// `ops` with each record opening ([`LitOp::Open`], [`LitOp::OpenObject`]) made a
-/// [`LitOp::OpenHeader`]: the literal states the record's whole open, so its entry may hold no
-/// optional field but its comments (`tape::open_bits`), and its header is the all-required one.
-/// A literal opening any other record fails the build — the form of a writer whose every record
-/// writes its header at the open (`tsv_ts`'s tape copy).
+/// [`literal_ops_folded`] for a writer whose every record writes its header at the open and
+/// whose every list its writer counts (`tsv_ts`'s tape copy): each record opening
+/// ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the literal states the
+/// record's whole open, so its entry may hold no optional field but its comments
+/// (`tape::open_bits`), and its header is the all-required one — and each `[]` is a
+/// [`LitOp::EmptyList`], the word `0`, folded with a key before it. A literal opening any other
+/// record fails the build. `N` must be `literal_len(lit)`.
 #[must_use]
-pub const fn with_open_headers<const N: usize>(mut ops: [LitOp; N]) -> [LitOp; N] {
-    let mut i = 0;
-    while i < N {
-        if let LitOp::Open(entry) | LitOp::OpenObject(entry) = ops[i] {
-            assert!(
-                super::open_bits(entry) == 0,
-                "a literal opens only a record with no optional field but its comments"
-            );
-            ops[i] = LitOp::OpenHeader {
-                entry,
-                header: super::header_of(entry, 0),
-            };
-        }
-        i += 1;
-    }
-    ops
-}
-
-/// The folding [`literal_ops_folded`] states, over ops already read.
-const fn fold<const N: usize>(ops: [LitOp; N]) -> Folded<N> {
+pub const fn literal_ops_at_open<const N: usize>(
+    start: Option<u16>,
+    lit: &'static str,
+) -> Folded<N> {
+    let ops = literal_ops::<N>(start, lit);
     let mut out = [LitOp::Close; N];
     let mut m = 0;
     let mut i = 0;
     while i < N {
-        if i + 1 < N
+        out[m] = match ops[i] {
+            LitOp::Open(entry) | LitOp::OpenObject(entry) => {
+                assert!(
+                    super::open_bits(entry) == 0,
+                    "a literal opens only a record with no optional field but its comments"
+                );
+                LitOp::OpenHeader {
+                    entry,
+                    header: super::header_of(entry, 0),
+                }
+            }
+            LitOp::ListOpen if i + 1 < N && matches!(ops[i + 1], LitOp::ListClose) => {
+                i += 1;
+                LitOp::EmptyList
+            }
+            op => op,
+        };
+        m += 1;
+        i += 1;
+    }
+    fold(out, m)
+}
+
+/// The folding [`literal_ops_folded`] states, over the first `len` of ops already read.
+const fn fold<const N: usize>(ops: [LitOp; N], len: usize) -> Folded<N> {
+    let mut out = [LitOp::Close; N];
+    let mut m = 0;
+    let mut i = 0;
+    while i < len {
+        if i + 1 < len
             && let LitOp::Key { entry, field } = ops[i]
             && let Some((n, w)) = fold_value(field, ops[i + 1])
         {
@@ -274,6 +281,8 @@ const fn fold_value(field: Field, value: LitOp) -> Option<(usize, [u32; 2])> {
         (Enc::Null, LitOp::Null) => Some((0, [0, 0])),
         (Enc::RefNullable, LitOp::Null) => Some((2, [NULL_REF, 0])),
         (Enc::Record, LitOp::Null) => Some((1, [0, 0])),
+        // `t_list_reserve` / `t_list_patch`: an empty list's count
+        (Enc::List, LitOp::EmptyList) => Some((1, [0, 0])),
         _ => None,
     }
 }
@@ -701,12 +710,18 @@ mod tests {
     }
 
     /// The values a literal can hold that some field's encoding folds.
-    fn values(field: Field) -> [LitOp; 4] {
+    fn values(field: Field) -> [LitOp; 5] {
         let keyword = LitOp::Keyword {
             vocab: field.aux,
             index: 0,
         };
-        [LitOp::True, LitOp::False, LitOp::Null, keyword]
+        [
+            LitOp::True,
+            LitOp::False,
+            LitOp::Null,
+            keyword,
+            LitOp::EmptyList,
+        ]
     }
 
     /// Every key of every entry, with each value its field folds, writes the tape its replay
@@ -727,7 +742,7 @@ mod tests {
                     }
                     folded_pairs += 1;
                     let pair = [LitOp::Key { entry: e, field }, value];
-                    let folded = fold(pair);
+                    let folded = fold(pair, 2);
                     assert!(matches!(folded.ops(), [LitOp::Words { .. }]));
                     let expect = replay(e, &[], &pair, false);
                     assert!(expect.is_ok(), "{}.{} replays", entry.name, field.key);
@@ -743,7 +758,7 @@ mod tests {
                     );
                     if let Some([k, v]) = prev {
                         let run = [k, v, pair[0], pair[1]];
-                        let folded = fold(run);
+                        let folded = fold(run, 4);
                         assert!(folded.count() <= 2);
                         assert_eq!(
                             replay(e, &[], folded.ops(), true),

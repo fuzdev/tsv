@@ -32,21 +32,21 @@ pub(super) fn pattern_header(
     decorators: bool,
     ctx: &Ctx<'_>,
 ) {
-    tape! {
+    json_only! {
+        // the JSON wire states these through the fields themselves
+        let ((), _, _) = (entry, optional, decorators);
+    }
+    let slot = copy_pick!((), {
         assert_entry_type!(entry, node_type);
         open_header!(w, @in entry => "ArrayPattern" | "ObjectPattern" mask {
             "optional" => optional,
             "typeAnnotation" => type_annotation.is_some(),
             "decorators" => decorators,
-        });
-    }
-    json_only! {
-        // the JSON wire states these through the fields themselves
-        let ((), _, _) = (entry, optional, decorators);
-    }
+        })
+    });
     match type_annotation {
-        Some(ta) => node_header_wide_end(w, node_type, span, ta.span.end, ctx),
-        None => node_header(w, node_type, span, ctx),
+        Some(ta) => node_header_wide_end(w, node_type, span, ta.span.end, ctx, slot),
+        None => node_header(w, node_type, span, ctx, slot),
     }
 }
 

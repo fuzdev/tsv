@@ -19,6 +19,10 @@ use tsv_lang::{JsonWriter, Span, StageRun};
 /// zero-sized argument, which a call passes no register for.
 pub(super) type Ent = ();
 
+/// A record's header slot (`node_header!`'s, which the comment attach patches): nothing on the
+/// JSON wire.
+pub(super) type Slot = ();
+
 /// A spine link's child key (`child_key!`): its literal.
 pub(super) type ChildKey = &'static str;
 
