@@ -1406,19 +1406,32 @@ fn render_doc_core<P: RenderPolicy>(
 
                         // The first state passes its gates like every later state
                         // (`admissible_group_state`); an ungated one is measured as
-                        // itself. Rendered, the chosen gated node is transparent.
+                        // itself, tested here so the common ungated case skips the
+                        // admission walk. Rendered, the chosen gated node is
+                        // transparent.
                         let contents_fit =
-                            admissible_group_state(ctx, nodes, contents, cmd.indent(), commands)
-                                .is_some_and(|contents| {
-                                    arena_fits_with_lookahead(
-                                        arena,
-                                        contents,
-                                        Mode::Flat,
-                                        commands,
-                                        remaining,
-                                        !line_suffix.is_empty(),
-                                    )
-                                });
+                            if matches!(nodes[contents.index()], DocNode::GatedState { .. }) {
+                                admissible_group_state(ctx, nodes, contents, cmd.indent(), commands)
+                                    .is_some_and(|contents| {
+                                        arena_fits_with_lookahead(
+                                            arena,
+                                            contents,
+                                            Mode::Flat,
+                                            commands,
+                                            remaining,
+                                            !line_suffix.is_empty(),
+                                        )
+                                    })
+                            } else {
+                                arena_fits_with_lookahead(
+                                    arena,
+                                    contents,
+                                    Mode::Flat,
+                                    commands,
+                                    remaining,
+                                    !line_suffix.is_empty(),
+                                )
+                            };
 
                         if contents_fit {
                             *should_remeasure = false;
@@ -1683,9 +1696,10 @@ fn render_doc_core<P: RenderPolicy>(
             }
 
             DocNode::GatedState { contents, .. } => {
-                // Transparent outside conditional-group state selection (the
-                // states loop unwraps it before pushing, so this arm is a
-                // defensive pass-through); the probe is measure-only.
+                // Transparent outside conditional-group state selection: the
+                // later-states loop pushes an admitted state's contents, but a
+                // chosen first state or a fallback state that is gated is pushed
+                // as itself and passes through here. The probe is measure-only.
                 let contents = *contents;
                 cmd = cmd.with_doc(contents);
                 continue;
