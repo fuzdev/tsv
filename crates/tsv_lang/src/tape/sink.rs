@@ -678,7 +678,10 @@ impl TapeWriter<'_> {
     // The keyed bodies are out of line: a tape copy's sites are many and its recursion deep, and
     // inlined, each site carried the whole field-encoding match — the tape copy's frames and code
     // grew several-fold over its JSON copy's. Each keyed site is a short run of calls instead;
-    // the plain meaning (no key pending) stays inline, as `tsv_css`'s copy relies on.
+    // the plain meaning (no key pending) stays inline, as `tsv_css`'s copy relies on. The key
+    // calls themselves ([`Self::t_key`], [`Self::t_key_stated`], [`Self::t_comments_key`]) are out
+    // of line only in a debug build, where they check the open record: in a release build each is
+    // a forward to [`Self::t_field`] or one test of the pending field, cheaper inline than a call.
 
     /// A key: field `field` of the open record is present, its value next.
     #[cfg(feature = "_tape_literals")]
@@ -698,7 +701,8 @@ impl TapeWriter<'_> {
     /// ([`SinkError::Name`]): the check a site's naming of its entry leaves to run time, which a
     /// release build leaves to the tape gates.
     #[cfg(feature = "_tape_literals")]
-    #[inline(never)]
+    #[cfg_attr(debug_assertions, inline(never))]
+    #[cfg_attr(not(debug_assertions), inline)]
     pub(crate) fn t_key(&mut self, entry: u16, field: Field) {
         #[cfg(debug_assertions)]
         if self.top_entry() != Some(entry) {
@@ -732,7 +736,8 @@ impl TapeWriter<'_> {
     /// the tape. A debug build sets the bit on the record's frame, which must be `entry`'s (else
     /// the tape is refused, [`SinkError::Name`]).
     #[cfg(feature = "_tape_literals")]
-    #[inline(never)]
+    #[cfg_attr(debug_assertions, inline(never))]
+    #[cfg_attr(not(debug_assertions), inline)]
     pub fn t_key_stated(&mut self, entry: u16, bit: u8) {
         #[cfg(debug_assertions)]
         self.stated_value(None);
@@ -821,7 +826,8 @@ impl TapeWriter<'_> {
     /// record's frame, reading it from the open record's entry in a table built at build time
     /// (the module's `COMMENT_BITS`), and refuses the tape for an entry with no such field.
     #[cfg(feature = "_tape_literals")]
-    #[inline(never)]
+    #[cfg_attr(debug_assertions, inline(never))]
+    #[cfg_attr(not(debug_assertions), inline)]
     pub fn t_comments_key(&mut self, trailing: bool) {
         #[cfg(debug_assertions)]
         let bit = self
