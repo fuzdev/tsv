@@ -12,8 +12,9 @@
 //!   for its JSON-only bytes (literals, separators, quotes). `span_words` answers `None` on the
 //!   tape, so a writer's shared-words arms are the JSON copy's alone.
 //! - **Tape-structure methods** (`t_*`, behind `_tape`) say what a site's literal means on the
-//!   tape: a record opening or closing, a field's mask bit, a list's brackets, a `null` record
-//!   or ref, a keyword, a tag. The JSON impl's are empty. A mounted copy's sites reach them
+//!   tape: a record opening with its header or closing, a comment field's key and its patch
+//!   into that header, a writer-counted list's brackets, a `null` record or ref, a keyword, a
+//!   tag. The JSON impl's are empty. A mounted copy's sites reach them
 //!   through its `tape!` macro, which the JSON mount expands to nothing, so the JSON copy holds
 //!   no call to one; they are on the trait for code shared by both mounts and generic over the
 //!   sink (`tsv_ts`'s comment emitter).
@@ -76,12 +77,6 @@ pub trait WireSink {
     /// [`JsonWriter::span_start_end_field`]: the tape writes the two offsets.
     fn span_start_end_field(&mut self, positions: WirePositions<'_>, start: u32, end: u32);
 
-    /// A typed record of entry `entry` opens (`tape::entry_id`).
-    #[cfg(feature = "_tape")]
-    #[inline]
-    fn t_open(&mut self, entry: u16) {
-        let _ = entry;
-    }
     /// A typed record of entry `entry` opens with its header `header` written at the open
     /// (`tape::TapeWriter::t_open_header`); its header slot is returned (`0` on the JSON wire).
     #[cfg(feature = "_tape")]
@@ -90,22 +85,10 @@ pub trait WireSink {
         let _ = (entry, header);
         0
     }
-    /// A `type`-less record of entry `entry` opens.
-    #[cfg(feature = "_tape")]
-    #[inline]
-    fn t_open_object(&mut self, entry: u16) {
-        let _ = entry;
-    }
     /// The open record closes: its header is written.
     #[cfg(feature = "_tape")]
     #[inline]
     fn t_close(&mut self) {}
-    /// A field with presence-mask bit `bit` is present (`tape::NO_BIT`: a required field).
-    #[cfg(feature = "_tape")]
-    #[inline]
-    fn t_bit(&mut self, bit: u8) {
-        let _ = bit;
-    }
     /// The open record's `leadingComments` (`trailing`: `trailingComments`) key, its value next
     /// (the value's data call writes it as the field lays it down — `tape::TapeWriter`'s keyed
     /// values): the comment attach's, which closes every kind of node.
@@ -122,14 +105,6 @@ pub trait WireSink {
     fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
         let _ = (slot, trailing);
     }
-    /// A list's `[`.
-    #[cfg(feature = "_tape")]
-    #[inline]
-    fn t_list_open(&mut self) {}
-    /// A list's `]`.
-    #[cfg(feature = "_tape")]
-    #[inline]
-    fn t_list_close(&mut self) {}
     /// A list's `[` whose writer counts its own items: the count slot, for
     /// [`Self::t_list_patch`] (`0` on the JSON wire).
     #[cfg(feature = "_tape")]

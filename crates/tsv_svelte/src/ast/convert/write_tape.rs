@@ -64,7 +64,7 @@ mod comment_attachment;
     reason = "a per-copy helper, mounted once per copy of the writer (module doc)"
 )]
 mod special;
-use special::{PropValue, custom_element_props, find_option};
+use special::{CustomElement, PropValue, custom_element_props};
 
 #[path = "write.rs"]
 #[expect(
@@ -74,34 +74,40 @@ use special::{PropValue, custom_element_props, find_option};
 mod write;
 pub(crate) use write::write_root_tape;
 
-/// A list: its count, then its items — `tsv_lang::write_array` on the tape.
+/// A list: its count, then its items — `tsv_lang::write_array` on the tape. The writer counts
+/// the items (`f` writes one each), which a debug build's sink checks against its own count.
 #[inline]
 fn write_array<T>(
     w: &mut TapeWriter<'_>,
     items: impl IntoIterator<Item = T>,
     mut f: impl FnMut(&mut TapeWriter<'_>, T),
 ) {
-    w.t_list_open();
+    let slot = w.t_list_reserve();
+    let mut n = 0;
     for item in items {
         f(w, item);
+        n += 1;
     }
-    w.t_list_close();
+    w.t_list_patch(slot, n);
 }
 
 /// An array of records in a tagged-value field (an attribute's text-and-tag sequence): the
-/// array's tag and count, then each record behind its object tag.
+/// array's tag and count, then each record behind its object tag, counted as
+/// [`write_array`]'s.
 #[inline]
 fn write_value_array<T>(
     w: &mut TapeWriter<'_>,
     items: impl IntoIterator<Item = T>,
     mut f: impl FnMut(&mut TapeWriter<'_>, T),
 ) {
-    w.t_value_list_open();
+    let slot = w.t_value_list_reserve();
+    let mut n = 0;
     for item in items {
         w.t_tag(TAG_OBJECT);
         f(w, item);
+        n += 1;
     }
-    w.t_list_close();
+    w.t_list_patch(slot, n);
 }
 
 /// A nullable child: the item through `f`, or the `null` its field holds — `tsv_lang::
@@ -127,10 +133,15 @@ fn write_element_header(w: &mut TapeWriter<'_>, elem: &ast::Element, ctx: &Ctx<'
         assert_positional_span(entry!("RegularElement"));
     };
     let e = match elem.kind {
-        ast::ElementKind::Component => entry!("Component"),
-        ast::ElementKind::Html => entry!("RegularElement"),
+        ast::ElementKind::Component => {
+            tsv_lang::open_header!(w, "Component");
+            entry!("Component")
+        }
+        ast::ElementKind::Html => {
+            tsv_lang::open_header!(w, "RegularElement");
+            entry!("RegularElement")
+        }
     };
-    w.t_open(e);
     w.span_start_end(ctx.positions, elem.span.start, elem.span.end);
     e
 }
@@ -139,7 +150,7 @@ fn write_element_header(w: &mut TapeWriter<'_>, elem: &ast::Element, ctx: &Ctx<'
 #[inline]
 fn write_attribute_header(w: &mut TapeWriter<'_>, attr: &ast::Attribute, ctx: &Ctx<'_>) {
     const _: () = assert_positional_span(entry!("Attribute"));
-    w.t_open(entry!("Attribute"));
+    tsv_lang::open_header!(w, "Attribute");
     w.span_start_end(ctx.positions, attr.span.start, attr.span.end);
 }
 
@@ -148,7 +159,7 @@ fn write_attribute_header(w: &mut TapeWriter<'_>, attr: &ast::Attribute, ctx: &C
 #[inline]
 fn write_text_header(w: &mut TapeWriter<'_>, text: &ast::Text, ctx: &Ctx<'_>) {
     const _: () = assert_positional_span(entry!("Text"));
-    w.t_open(entry!("Text"));
+    tsv_lang::open_header!(w, "Text");
     w.span_start_end(ctx.positions, text.span.start, text.span.end);
 }
 
@@ -205,11 +216,11 @@ fn write_root_comment(w: &mut TapeWriter<'_>, comment: &Comment, ctx: &Ctx<'_>) 
         assert_positional_span(entry!("Block"));
         assert_positional_span(entry!("Line"));
     };
-    w.t_open(if comment.is_block {
-        entry!("Block")
+    if comment.is_block {
+        tsv_lang::open_header!(w, "Block");
     } else {
-        entry!("Line")
-    });
+        tsv_lang::open_header!(w, "Line");
+    }
     w.t_ref(comment.wire_value(ctx.source).as_bytes());
     w.span_start_end_field(ctx.positions, comment.span.start, comment.span.end);
     w.t_close();
@@ -235,16 +246,18 @@ fn string_member(w: &mut TapeWriter<'_>, key: &str, value: &str) {
 
 /// `customElement.props` as Svelte builds it (`special.rs`'s `custom_element_props`), as
 /// self-describing records — the property names are the author's — each record's key count
-/// made by its own writes.
+/// the writer's own count of the keys it wrote.
 fn write_custom_element_props(
     w: &mut TapeWriter<'_>,
     props_obj: &tsv_ts::ast::ObjectExpression,
     ctx: &Ctx<'_>,
 ) {
-    w.t_object_open();
+    let props = w.t_object_reserve();
+    let mut names = 0;
     for (name, entries) in custom_element_props(ctx.view, props_obj, ctx.source) {
         w.t_object_key(name.as_bytes());
-        w.t_object_open();
+        let record = w.t_object_reserve();
+        let mut keys = 0;
         for (key, value) in entries {
             match value {
                 PropValue::Str(s) => string_member(w, key, s),
@@ -253,39 +266,27 @@ fn write_custom_element_props(
                     w.bool(b);
                 }
             }
+            keys += 1;
         }
-        w.t_object_close();
+        w.t_object_patch(record, keys);
+        names += 1;
     }
-    w.t_object_close();
+    w.t_object_patch(props, names);
 }
 
 /// The skip-if-none `customElement` option — `write_json.rs`'s twin, its selection rules
 /// restated — as a self-describing record in the tagged-value field.
-fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNode], ctx: &Ctx<'_>) {
+fn write_custom_element_field(w: &mut TapeWriter<'_>, value: CustomElement<'_>, ctx: &Ctx<'_>) {
     use tsv_ts::ast::{Expression, ExpressionKind, ObjectProperty};
-    let Some(values) = find_option(attrs, "customElement", ctx.source)
-        .and_then(|attr| ctx.svelte.opt_attribute_values(attr.value))
-    else {
-        return;
-    };
-    // Only the value's first part is read, as Svelte's `read_options` reads it: a text part
-    // is the tag name (`customElement="tag-name"` → `{tag}`), and an `{expr}` part is the
-    // object literal or the `null` opt-out, the only two the parser admits there.
-    let Some(v) = values.first() else {
-        return;
-    };
-    let obj = match v {
-        ast::AttributeValue::Text(text) => {
+    let obj = match value {
+        CustomElement::Tag(text) => {
             raw!(w, "~SvelteOptions", ",\"customElement\":");
-            w.t_object_open();
+            let record = w.t_object_reserve();
             string_member(w, "tag", &text.data(ctx.source));
-            w.t_object_close();
+            w.t_object_patch(record, 1);
             return;
         }
-        ast::AttributeValue::ExpressionTag(expr) => match &ctx.view.expr(expr.expression).kind {
-            ExpressionKind::ObjectExpression(obj) => obj,
-            _ => return,
-        },
+        CustomElement::Object(obj) => obj,
     };
     let mut tag: Option<&Expression> = None;
     let mut props: Option<&Expression> = None;
@@ -308,10 +309,12 @@ fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNod
         }
     }
     raw!(w, "~SvelteOptions", ",\"customElement\":");
-    w.t_object_open();
+    let record = w.t_object_reserve();
+    let mut keys = 0;
     // `tag`: the string-literal value.
     if let Some(tag) = string_literal(tag, ctx) {
         string_member(w, "tag", tag);
+        keys += 1;
     }
     // `props`: statically-evaluated plain object.
     if let Some(Expression {
@@ -321,6 +324,7 @@ fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNod
     {
         w.t_object_key(b"props");
         write_custom_element_props(w, props_obj, ctx);
+        keys += 1;
     }
     // `shadow`: the string `'open'`/`'none'`, or the raw `ObjectExpression` AST.
     match shadow {
@@ -330,6 +334,7 @@ fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNod
         }) => {
             if let Some(shadow) = string_literal(shadow, ctx) {
                 string_member(w, "shadow", shadow);
+                keys += 1;
             }
         }
         Some(
@@ -340,6 +345,7 @@ fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNod
         ) => {
             w.t_object_key(b"shadow");
             write_expression_embedded(w, shadow_expr, ctx.embed(CommentMode::Off));
+            keys += 1;
         }
         _ => {}
     }
@@ -347,6 +353,7 @@ fn write_custom_element_field(w: &mut TapeWriter<'_>, attrs: &[ast::AttributeNod
     if let Some(extend_expr) = extend {
         w.t_object_key(b"extend");
         write_expression_embedded(w, extend_expr, ctx.embed(CommentMode::Off));
+        keys += 1;
     }
-    w.t_object_close();
+    w.t_object_patch(record, keys);
 }

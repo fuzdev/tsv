@@ -8,7 +8,7 @@
 
 use super::write::{Ctx, name_bytes};
 use crate::ast;
-use crate::ast::convert::special::{PropValue, custom_element_props, find_option};
+use crate::ast::convert::special::{CustomElement, PropValue, custom_element_props};
 use tsv_lang::{Comment, JsonWriter, LocationMapper, Span};
 use tsv_ts::__private::{CommentMode, write_expression_embedded};
 
@@ -249,7 +249,8 @@ fn write_custom_element_props(
 /// Emit the skip-if-none `customElement` option, mirroring Svelte's `read_options`
 /// (`1-parse/read/options.js`) over a value the parser's checks admitted — so the arms that
 /// skip a shape are unreachable, kept so a writer never trusts its input to stay in bounds.
-/// The value's first part decides: a text part is the tag name, an object expression
+/// The value's first part decides (`special.rs`'s `custom_element`, which the caller asks
+/// ahead of the record's open): a text part is the tag name, an object expression
 /// (`{ tag, props, shadow, extend }`) the record, `null` no field. Only those four
 /// recognized keys are extracted (first-wins on a duplicate, like Svelte's `properties.find`),
 /// emitted in the fixed order `tag, props, shadow, extend` regardless of source order —
@@ -259,32 +260,18 @@ fn write_custom_element_props(
 /// offsets translate like any template `{expr}`).
 pub(super) fn write_custom_element_field(
     w: &mut JsonWriter,
-    attrs: &[ast::AttributeNode],
+    value: CustomElement<'_>,
     ctx: &Ctx<'_>,
 ) {
     use tsv_ts::ast::{Expression, ExpressionKind, LiteralValue, ObjectProperty};
-    let Some(values) = find_option(attrs, "customElement", ctx.source)
-        .and_then(|attr| ctx.svelte.opt_attribute_values(attr.value))
-    else {
-        return;
-    };
-    // Only the value's first part is read, as Svelte's `read_options` reads it: a text part
-    // is the tag name (`customElement="tag-name"` → `{tag}`), and an `{expr}` part is the
-    // object literal or the `null` opt-out, the only two the parser admits there.
-    let Some(v) = values.first() else {
-        return;
-    };
-    let obj = match v {
-        ast::AttributeValue::Text(text) => {
+    let obj = match value {
+        CustomElement::Tag(text) => {
             w.raw(",\"customElement\":{\"tag\":");
             w.string(&text.data(ctx.source));
             w.raw("}");
             return;
         }
-        ast::AttributeValue::ExpressionTag(expr) => match &ctx.view.expr(expr.expression).kind {
-            ExpressionKind::ObjectExpression(obj) => obj,
-            _ => return,
-        },
+        CustomElement::Object(obj) => obj,
     };
     let mut tag: Option<&Expression> = None;
     let mut props: Option<&Expression> = None;

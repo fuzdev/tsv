@@ -198,7 +198,7 @@ mod tests {
     /// A site past `HEADER_TABLE_MAX_BITS`: its header is asked at run time
     /// (`TapeWriter::t_open_with`), not read from a table.
     fn open_wide(w: &mut TapeWriter<'_>, c: [bool; 10]) {
-        open_header!(w, "PropertyDefinition"; mask {
+        ::tsv_lang::open_header!(w, "PropertyDefinition"; mask {
             "declare" => c[0],
             "abstract" => c[1],
             "accessor" => c[2],

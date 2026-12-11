@@ -855,14 +855,18 @@ fn open_chain_link(w: &mut Sink<'_>, link: &ChainLink<'_>, span: Span, ctx: &Ctx
             "a link's child key is its own entry's"
         );
         match link.tail {
-            ChainTail::Call { call, optional } => open_header!(w, "CallExpression"; mask {
-                "typeArguments" => call.type_args.is_some(),
-                "optional" => optional.is_some(),
-            }),
-            ChainTail::Member { optional, .. } => open_header!(w, "MemberExpression"; mask {
-                "optional" => optional.is_some(),
-            }),
-            ChainTail::NonNull => open_header!(w, "TSNonNullExpression"),
+            ChainTail::Call { call, optional } => {
+                ::tsv_lang::open_header!(w, "CallExpression"; mask {
+                    "typeArguments" => call.type_args.is_some(),
+                    "optional" => optional.is_some(),
+                })
+            }
+            ChainTail::Member { optional, .. } => {
+                ::tsv_lang::open_header!(w, "MemberExpression"; mask {
+                    "optional" => optional.is_some(),
+                })
+            }
+            ChainTail::NonNull => ::tsv_lang::open_header!(w, "TSNonNullExpression"),
         }
     });
     node_header(w, link.node_type, span, ctx, slot);

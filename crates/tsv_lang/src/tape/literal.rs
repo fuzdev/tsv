@@ -160,13 +160,19 @@ pub const fn literal_ops_folded<const N: usize>(
 }
 
 /// [`literal_ops_folded`] for a writer whose every record writes its header at the open and
-/// whose every list its writer counts (`tsv_ts`'s tape copy): each record opening
-/// ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the literal states the
-/// record's whole open, so its entry may hold no optional field but its comments
+/// whose every list its writer counts (`tsv_ts`'s and `tsv_svelte`'s tape copies): each record
+/// opening ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the literal
+/// states the record's whole open, so its entry may hold no optional field but its comments
 /// (`tape::open_bits`), and its header is the all-required one — and each `[]` is a
 /// [`LitOp::EmptyList`], the word `0`, folded with a key before it. A literal opening any other
-/// record fails the build. `N` must be `literal_len(lit)`.
+/// record, or holding a list bracket that is not one of a `[]` (a list with items, which its
+/// writer opens and closes itself, `TapeWriter::t_list_reserve` / `t_list_patch`), fails the
+/// build. `N` must be `literal_len(lit)`.
 #[must_use]
+#[expect(
+    clippy::panic,
+    reason = "a compile-time reader: evaluated in a `const`, the panic is a build error"
+)]
 pub const fn literal_ops_at_open<const N: usize>(
     start: Option<u16>,
     lit: &'static str,
@@ -190,6 +196,9 @@ pub const fn literal_ops_at_open<const N: usize>(
             LitOp::ListOpen if i + 1 < N && matches!(ops[i + 1], LitOp::ListClose) => {
                 i += 1;
                 LitOp::EmptyList
+            }
+            LitOp::ListOpen | LitOp::ListClose => {
+                panic!("a literal holds no list bracket but a `[]`: its writer counts each list")
             }
             op => op,
         };

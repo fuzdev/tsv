@@ -38,7 +38,7 @@ pub(super) fn pattern_header(
     }
     let slot = copy_pick!((), {
         assert_entry_type!(entry, node_type);
-        open_header!(w, @in entry => "ArrayPattern" | "ObjectPattern" mask {
+        ::tsv_lang::open_header!(w, @in entry => "ArrayPattern" | "ObjectPattern" mask {
             "optional" => optional,
             "typeAnnotation" => type_annotation.is_some(),
             "decorators" => decorators,

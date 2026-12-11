@@ -28,10 +28,10 @@
 //! other than the open record's, a record, list or self-describing record left open or closed
 //! twice — is recorded as the first [`SinkError`] and refuses the tape at
 //! [`TapeSink::finish_words`] / [`TapeSink::finish_bytes`], in every build: no such tape is
-//! handed out. A self-describing record's key count, and a list's item count where
-//! [`TapeWriter::t_list_close`] closes it, are the frame's own count of what was written; a
-//! writer-counted list's ([`TapeWriter::t_list_patch`]) is the writer's, which only a debug
-//! build checks against the frame's.
+//! handed out. A list's item count where [`TapeWriter::t_list_close`] closes it is the frame's
+//! own count of what was written; a writer-counted list's ([`TapeWriter::t_list_patch`]) and a
+//! self-describing record's key count ([`TapeWriter::t_object_patch`]) are the writer's, which
+//! only a debug build checks against the frame's.
 
 #[cfg(feature = "_tape_literals")]
 use super::{
@@ -82,7 +82,7 @@ impl std::error::Error for SinkError {}
 /// [`Frame::entry`] of a list frame.
 const LIST: u16 = u16::MAX;
 
-/// [`Frame::entry`] of a self-describing record's frame (`TapeWriter::t_object_open`). Every
+/// [`Frame::entry`] of a self-describing record's frame (`TapeWriter::t_object_reserve`). Every
 /// entry id is below it, so `entry < OBJECT` is "a typed record".
 const OBJECT: u16 = u16::MAX - 1;
 const _: () = assert!(shapes::ENTRIES.len() < OBJECT as usize);
@@ -812,6 +812,10 @@ impl TapeWriter<'_> {
     #[cold]
     #[inline(never)]
     pub fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
+        debug_assert!(
+            self.sink.frames.last().is_some_and(|f| f.slot == slot),
+            "a comment patch's slot is the open record's header"
+        );
         let header = self
             .sink
             .tape
@@ -841,20 +845,21 @@ impl TapeWriter<'_> {
     }
 
     /// An array in a tagged-value field (a Svelte attribute's text-and-tag sequence): the
-    /// declared field must be a tagged value, whose array tag and count slot open here. Each
-    /// item is a tagged value the writer leads with its own tag word ([`Self::t_tag`]); a
-    /// record or `null` record item is counted as it opens, and [`Self::t_list_close`] writes
-    /// the count.
+    /// declared field must be a tagged value, whose array tag and count slot open here, the
+    /// slot returned. Each item is a tagged value the writer leads with its own tag word
+    /// ([`Self::t_tag`]), and the writer counts its items: [`Self::t_list_patch`] writes that
+    /// count into the slot, which a debug build asserts is the frame's (a record or `null`
+    /// record item counted as it opens).
     #[cfg(feature = "_tape_literals")]
     #[inline]
-    pub fn t_value_list_open(&mut self) {
+    pub fn t_value_list_reserve(&mut self) -> u32 {
         match self.pending.take() {
-            Some((Enc::Value, _)) => {
-                self.t_tag(super::TAG_ARRAY);
-                self.push_frame(LIST);
-            }
+            Some((Enc::Value, _)) => self.t_tag(super::TAG_ARRAY),
             _ => self.fail(SinkError::Unbalanced),
         }
+        let slot = self.sink.tape.len() as u32;
+        self.push_frame(LIST);
+        slot
     }
 
     /// One string of a `strings` field (a Svelte directive's modifiers), inside the list
@@ -875,23 +880,25 @@ impl TapeWriter<'_> {
     }
 
     /// A self-describing record opens (`docs/tape_format.md` §Records — an object no entry
-    /// holds, `<svelte:options>`'s `customElement` data): its header and its key-count slot,
-    /// under a frame of its own. The writer then writes each key through
+    /// holds, `<svelte:options>`' `customElement` data): its header and its key-count slot,
+    /// the slot returned, under a frame of its own. The writer then writes each key through
     /// [`Self::t_object_key`] and its tagged value after it, and closes it with
-    /// [`Self::t_object_close`], which writes the count — so a count the writes do not make is
-    /// unrepresentable, and an object left open refuses the tape. Under a declared
-    /// tagged-value field its object tag comes first; as a value of an open self-describing
-    /// record with no key ahead of it, it refuses the tape.
+    /// [`Self::t_object_patch`], handing in the keys it wrote, which a debug build asserts is
+    /// the frame's count; an object left open refuses the tape. Under a declared tagged-value
+    /// field its object tag comes first; as a value of an open self-describing record with no
+    /// key ahead of it, it refuses the tape.
     #[cfg(feature = "_tape_literals")]
     #[inline]
-    pub fn t_object_open(&mut self) {
+    pub fn t_object_reserve(&mut self) -> u32 {
         if self.pending.is_none() && self.sink.frames.last().is_some_and(|f| f.entry == OBJECT) {
             self.fail(SinkError::Unbalanced);
         }
         self.enter_record();
         self.count_item();
         self.sink.tape.push(super::HEADER_ESCAPE);
+        let slot = self.sink.tape.len() as u32;
         self.push_frame(OBJECT);
+        slot
     }
 
     /// One key of the open self-describing record: counted, then its text's ref, and a
@@ -915,23 +922,34 @@ impl TapeWriter<'_> {
         self.pending = Some((Enc::Value, super::NO_AUX));
     }
 
-    /// The open self-describing record closes: its key count is written.
+    /// The open self-describing record closes, its key count `n` the writer's own, written
+    /// into the slot [`Self::t_object_reserve`] returned. A debug build asserts the record's
+    /// frame is that slot's and counted `n` keys.
     #[cfg(feature = "_tape_literals")]
     #[inline]
-    pub fn t_object_close(&mut self) {
+    pub fn t_object_patch(&mut self, slot: u32, n: u32) {
         #[cfg(all(feature = "_tape_literals", debug_assertions))]
         self.stated_value(None);
         if self.pending.is_some() {
             self.fail(SinkError::Unbalanced);
         }
         match self.sink.frames.pop() {
-            Some(f) if f.entry == OBJECT => self.sink.tape[f.slot as usize] = f.count,
+            Some(f) if f.entry == OBJECT => {
+                debug_assert!(
+                    f.slot == slot && f.count == n,
+                    "a self-describing record's patched key count is not its own: slot {slot} \
+                     (frame {}), count {n} (frame {})",
+                    f.slot,
+                    f.count,
+                );
+                self.sink.tape[slot as usize] = n;
+            }
             _ => self.fail(SinkError::Unbalanced),
         }
     }
 
-    /// A literal site's ops (`tape::literal_ops_folded`, or `tape::literal_ops` for a literal
-    /// holding no key): a site whose ops are one key, or one folded run of keys and their
+    /// A literal site's ops (`tape::literal_ops_at_open`, the one form a writer's site replays):
+    /// a site whose ops are one key, or one folded run of keys and their
     /// values, calls that op's body ([`Self::t_key`], [`Self::t_words`]) directly; any other
     /// site calls the interpreter ([`Self::t_lit`]). The ops are the site's constant, so the
     /// test and the match fold away and each site is one call either way.
@@ -1355,24 +1373,12 @@ impl WireSink for TapeWriter<'_> {
     }
 
     #[inline]
-    fn t_open(&mut self, entry: u16) {
-        TapeWriter::t_open(self, entry);
-    }
-    #[inline]
     fn t_open_header(&mut self, entry: u16, header: u32) -> u32 {
         TapeWriter::t_open_header(self, entry, header)
     }
     #[inline]
-    fn t_open_object(&mut self, entry: u16) {
-        TapeWriter::t_open_object(self, entry);
-    }
-    #[inline]
     fn t_close(&mut self) {
         TapeWriter::t_close(self);
-    }
-    #[inline]
-    fn t_bit(&mut self, bit: u8) {
-        TapeWriter::t_bit(self, bit);
     }
     #[cfg(feature = "_tape_literals")]
     #[inline]
@@ -1383,14 +1389,6 @@ impl WireSink for TapeWriter<'_> {
     #[inline]
     fn t_comments_patch(&mut self, slot: u32, trailing: bool) {
         TapeWriter::t_comments_patch(self, slot, trailing);
-    }
-    #[inline]
-    fn t_list_open(&mut self) {
-        TapeWriter::t_list_open(self);
-    }
-    #[inline]
-    fn t_list_close(&mut self) {
-        TapeWriter::t_list_close(self);
     }
     #[inline]
     fn t_list_reserve(&mut self) -> u32 {
@@ -1678,8 +1676,8 @@ mod tests {
         w.t_list_patch(list, 2);
     }
 
-    /// A self-describing record's key count and a `strings` list's item count are the sink's own
-    /// counts of what was written.
+    /// A self-describing record's key count and a `strings` list's item count are the writer's
+    /// counts, written where the record and the list closed.
     #[cfg(feature = "_tape_literals")]
     #[test]
     fn object_keys_and_strings_are_counted() {
@@ -1687,20 +1685,20 @@ mod tests {
         let tables = WireTables::new(source, COORDS, Wire::Span);
         let mut sink = TapeSink::new();
         let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
-        w.t_object_open();
+        let outer = w.t_object_reserve();
         w.t_object_key(b"k");
         w.bool(true);
         w.t_object_key(b"l");
-        w.t_object_open();
-        w.t_object_close();
-        w.t_object_close();
+        let inner = w.t_object_reserve();
+        w.t_object_patch(inner, 0);
+        w.t_object_patch(outer, 2);
         let on = entry_id("OnDirective");
         w.t_open(on);
         w.t_key(on, field_of(on, "modifiers"));
-        w.t_list_open();
+        let list = w.t_list_reserve();
         w.t_list_ref(b"m");
         w.t_list_ref(b"n");
-        w.t_list_close();
+        w.t_list_patch(list, 2);
         w.t_close();
         let tape = sink.finish_bytes().expect("finishes");
         let body = &words(&tape)[HEADER_WORDS..];
@@ -1822,45 +1820,48 @@ mod tests {
         cases.extend::<[Case; 10]>([
             (
                 "a self-describing record left open",
-                |w| w.t_object_open(),
+                |w| {
+                    w.t_object_reserve();
+                },
                 SinkError::Unbalanced,
             ),
             (
                 "an object key with no value before the next key",
                 |w| {
-                    w.t_object_open();
+                    let slot = w.t_object_reserve();
                     w.t_object_key(b"k");
                     w.t_object_key(b"l");
                     w.bool(true);
-                    w.t_object_close();
+                    // the refused key is not counted
+                    w.t_object_patch(slot, 1);
                 },
                 SinkError::Unbalanced,
             ),
             (
                 "an object key with no value at the close",
                 |w| {
-                    w.t_object_open();
+                    let slot = w.t_object_reserve();
                     w.t_object_key(b"k");
-                    w.t_object_close();
+                    w.t_object_patch(slot, 1);
                 },
                 SinkError::Unbalanced,
             ),
             (
                 "an object boolean with no key",
                 |w| {
-                    w.t_object_open();
+                    let slot = w.t_object_reserve();
                     w.bool(true);
-                    w.t_object_close();
+                    w.t_object_patch(slot, 0);
                 },
                 SinkError::Unbalanced,
             ),
             (
                 "an object's self-describing record value with no key",
                 |w| {
-                    w.t_object_open();
-                    w.t_object_open();
-                    w.t_object_close();
-                    w.t_object_close();
+                    let outer = w.t_object_reserve();
+                    let inner = w.t_object_reserve();
+                    w.t_object_patch(inner, 0);
+                    w.t_object_patch(outer, 0);
                 },
                 SinkError::Unbalanced,
             ),
@@ -1876,7 +1877,7 @@ mod tests {
             (
                 "a self-describing record closed as a record",
                 |w| {
-                    w.t_object_open();
+                    w.t_object_reserve();
                     w.t_close();
                 },
                 SinkError::Unbalanced,
@@ -1884,8 +1885,8 @@ mod tests {
             (
                 "a record closed as a self-describing one",
                 |w| {
-                    w.t_open(entry_id("css:Combinator"));
-                    w.t_object_close();
+                    let slot = w.t_open(entry_id("css:Combinator"));
+                    w.t_object_patch(slot, 0);
                 },
                 SinkError::Unbalanced,
             ),

@@ -123,14 +123,16 @@
 //! states its JSON literal once, through a site macro (`write_macros.rs`), naming the entry its
 //! keys belong to; the JSON copy writes the literal, the tape copy replays the ops a
 //! compile-time reader made of it (`tsv_lang::tape::literal_ops`, folded by
-//! `literal_ops_folded`), and nothing is looked up by
-//! name at run time. What a Svelte head adds is the macros' module doc's: a record whose keys
-//! lead its `type` (`Root`, the directives, `<svelte:options>`) opens at its `{`, and a head's
-//! `start` / `end` are written as they lie. Each mount provides by name what it writes its own
-//! way (`write_json.rs`, `write_tape.rs`): the staged heads, the name fields, a text's `raw` /
-//! `data`, a root comment, `customElement`'s data, and its sink's list helpers and embedded
-//! writers. `cargo test --test tape_roundtrip` grades the tape copy against the JSON copy over
-//! every Svelte fixture document.
+//! `literal_ops_at_open`), and nothing is looked up by name at run time. Every record opens
+//! with its header written (`tsv_lang::open_header!`, a site's `mask` naming its optional
+//! fields' presence), and every list is counted by its writer. What a Svelte head adds is the
+//! macros' module doc's: a record whose keys lead its `type` (`Root`, the directives,
+//! `<svelte:options>`) opens at its `{`, and a head's `start` / `end` are written as they lie.
+//! Each mount provides by name what it writes its own way (`write_json.rs`, `write_tape.rs`):
+//! the staged heads, the name fields, a text's `raw` / `data`, a root comment,
+//! `customElement`'s data, and its sink's list helpers and embedded writers.
+//! `cargo test --test tape_roundtrip` grades the tape copy against the JSON copy over every
+//! Svelte fixture document.
 
 // The functions each mount writes its own way, and the embedded `tsv_ts` / `tsv_css` writers of
 // its sink (`write_json.rs`, `write_tape.rs`).
@@ -139,7 +141,7 @@ use super::comment_attachment::{
     attach_expression_list, attach_script, attach_statement, grouping_parens_around,
     is_template_comment, pattern_comment_window,
 };
-use super::special::find_option;
+use super::special::{custom_element, find_option};
 use super::{
     write_array, write_attribute_header, write_css_children, write_css_comments,
     write_custom_element_field, write_element_header, write_element_name_field,
@@ -437,7 +439,10 @@ fn write_root(w: &mut Sink<'_>, root: &ast::Root, ctx: &Ctx<'_>) {
         |tag_start: u32| preceding_comment(ctx.svelte, root, tag_start, source);
 
     // `Root`'s keys lead its `type`: the record opens at its `{`
-    open_keys!(w, "Root", "{\"css\":");
+    open_keys!(w, "Root", "{\"css\":"; mask {
+        "module" => root.module.is_some(),
+        "instance" => root.instance.is_some(),
+    });
     write_or_null(w, root.css.as_ref(), |w, style| {
         let style_comment = find_preceding_comment(style.span.start);
         write_style_sheet(w, style, style_comment, ctx);
@@ -582,27 +587,33 @@ fn write_element(w: &mut Sink<'_>, elem: &ast::Element, ctx: &Ctx<'_>) {
         write_name_loc_field(w, elem.name_span, lines);
     }
     // The constant stretch between two of the element's dynamic parts is one append,
-    // and an empty attribute list rides the one that opens the fragment.
+    // and an empty attribute list rides the one that opens the fragment. On the tape each
+    // list with items is counted here (`raw_list!`): one record per attribute and per node.
     let attributes = ctx.svelte.attributes(elem.attributes);
-    if attributes.is_empty() {
-        raw!(
+    let nodes_slot = if attributes.is_empty() {
+        raw_list!(
             w,
-            @in e => "Component" | "RegularElement",
-            ",\"attributes\":[],\"fragment\":{\"type\":\"Fragment\",\"nodes\":["
-        );
+            [@in e => "Component" | "RegularElement"],
+            ",\"attributes\":[],\"fragment\":{\"type\":\"Fragment\",\"nodes\":[" => open
+        )
     } else {
-        raw!(w, @in e => "Component" | "RegularElement", ",\"attributes\":[");
-        write_items(w, attributes, |w, a| write_attribute_node(w, a, ctx));
-        raw!(
+        let attributes_slot = raw_list!(
             w,
-            @in e => "Component" | "RegularElement",
-            "],\"fragment\":{\"type\":\"Fragment\",\"nodes\":["
+            [@in e => "Component" | "RegularElement"],
+            ",\"attributes\":[" => open
         );
-    }
+        write_items(w, attributes, |w, a| write_attribute_node(w, a, ctx));
+        raw_list!(
+            w,
+            [@in e => "Component" | "RegularElement"],
+            close attributes_slot, attributes.len() as u32,
+            "],\"fragment\":{\"type\":\"Fragment\",\"nodes\":[" => open
+        )
+    };
     let nodes = ctx.svelte.nodes(elem.fragment.nodes);
     write_items(w, nodes, |w, n| write_fragment_node(w, n, ctx));
     // The node array, the fragment, the element.
-    raw!(w, "]}}");
+    raw_list!(w, [], close nodes_slot, nodes.len() as u32, "]}}");
 }
 
 /// The items of a JSON array, comma-separated, without its brackets — for a caller
@@ -643,14 +654,14 @@ fn write_special_element(w: &mut Sink<'_>, elem: &ast::SpecialElement, ctx: &Ctx
         w.raw("\",\"start\":");
     }
     tape! {
-        let e = special_element_entry(&elem.kind);
+        let (e, header) = special_element_entry(&elem.kind);
         #[cfg(debug_assertions)]
         assert_eq!(
             ::tsv_lang::tape::shapes::ENTRIES[usize::from(e)].ty,
             Some(elem.kind.node_type()),
             "a header's tape entry is its JSON type's"
         );
-        w.t_open(e);
+        w.t_open_header(e, header);
     }
     w.span_start_end(ctx.positions, elem.span.start, elem.span.end);
     special_raw!(w, e, ",\"name\":");
@@ -683,21 +694,32 @@ fn write_special_element(w: &mut Sink<'_>, elem: &ast::SpecialElement, ctx: &Ctx
 }
 
 tape! {
-    /// A special element's tape entry, resolved at build time per kind.
-    fn special_element_entry(kind: &ast::SpecialElementKind) -> u16 {
+    /// A special element's tape entry and its header at the open, resolved at build time per
+    /// kind: every special element's entry has no optional field, asserted at build time.
+    fn special_element_entry(kind: &ast::SpecialElementKind) -> (u16, u32) {
         use ast::SpecialElementKind as K;
+        macro_rules! bare {
+            ($e:literal) => {{
+                const E: u16 = entry!($e);
+                const _: () = assert!(
+                    ::tsv_lang::tape::open_bits(E) == 0,
+                    "a special element's entry has no optional field"
+                );
+                (E, const { ::tsv_lang::tape::header_of(E, 0) })
+            }};
+        }
         match kind {
-            K::SvelteHead => entry!("SvelteHead"),
-            K::SvelteWindow => entry!("SvelteWindow"),
-            K::SvelteBody => entry!("SvelteBody"),
-            K::SvelteDocument => entry!("SvelteDocument"),
-            K::SvelteElement { .. } => entry!("SvelteElement"),
-            K::SvelteComponent { .. } => entry!("SvelteComponent"),
-            K::SvelteSelf => entry!("SvelteSelf"),
-            K::SlotElement => entry!("SlotElement"),
-            K::SvelteFragment => entry!("SvelteFragment"),
-            K::SvelteBoundary => entry!("SvelteBoundary"),
-            K::TitleElement => entry!("TitleElement"),
+            K::SvelteHead => bare!("SvelteHead"),
+            K::SvelteWindow => bare!("SvelteWindow"),
+            K::SvelteBody => bare!("SvelteBody"),
+            K::SvelteDocument => bare!("SvelteDocument"),
+            K::SvelteElement { .. } => bare!("SvelteElement"),
+            K::SvelteComponent { .. } => bare!("SvelteComponent"),
+            K::SvelteSelf => bare!("SvelteSelf"),
+            K::SlotElement => bare!("SlotElement"),
+            K::SvelteFragment => bare!("SvelteFragment"),
+            K::SvelteBoundary => bare!("SvelteBoundary"),
+            K::TitleElement => bare!("TitleElement"),
         }
     }
 }
@@ -855,7 +877,12 @@ fn write_each_block(w: &mut Sink<'_>, block: &ast::EachBlock, ctx: &Ctx<'_>) {
         "{\"type\":\"EachBlock\",\"start\":",
         block.span.start,
         block.span.end,
-        ctx
+        ctx;
+        mask {
+            "index" => block.index.is_some(),
+            "key" => block.key.is_some(),
+            "fallback" => block.fallback.is_some(),
+        }
     );
     let range_end = fragment_first_start(ctx.svelte, block.body).unwrap_or(block.span.end);
     keyed!(w, "EachBlock", ",\"expression\":");
@@ -988,7 +1015,8 @@ fn write_snippet_block(w: &mut Sink<'_>, block: &ast::SnippetBlock, ctx: &Ctx<'_
         "{\"type\":\"SnippetBlock\",\"start\":",
         block.span.start,
         block.span.end,
-        ctx
+        ctx;
+        mask { "typeParams" => block.type_params_raw.is_some() }
     );
     let range_end = fragment_first_start(ctx.svelte, block.body).unwrap_or(block.span.end);
     keyed!(w, "SnippetBlock", ",\"expression\":");
@@ -1332,15 +1360,18 @@ fn write_const_declaration(
         "{\"type\":\"VariableDeclaration\",\"start\":",
         tag.span.start + 2,
         decl_end,
-        ctx
+        ctx;
+        mask { "declare" => false }
     );
-    keys_span!(
+    let declarations = raw_list!(w, ["VariableDeclaration"], ",\"declarations\":[" => open);
+    head!(
         w,
-        "VariableDeclaration",
-        ",\"declarations\":[{\"type\":\"VariableDeclarator\",\"start\":",
+        "VariableDeclarator",
+        "{\"type\":\"VariableDeclarator\",\"start\":",
         ctx.view.expr(tag.id).span().start,
         declarator_end,
-        ctx
+        ctx;
+        mask { "definite" => false }
     );
     keyed!(w, "VariableDeclarator", ",\"id\":");
     write_pattern_embedded(
@@ -1350,7 +1381,13 @@ fn write_const_declaration(
     );
     keyed!(w, "VariableDeclarator", ",\"init\":");
     write_expression_embedded(w, ctx.view.expr(tag.init), ctx.embed(init_mode));
-    raw!(w, "VariableDeclaration", "}],\"kind\":\"const\"}");
+    close!(w);
+    raw_list!(
+        w,
+        ["VariableDeclaration"],
+        close declarations, 1,
+        "],\"kind\":\"const\"}"
+    );
 }
 
 /// Emits a `DeclarationTag` node (`{const …}` / `{let …}`).
@@ -1633,7 +1670,8 @@ fn write_directive_value_expression(
             "{\"type\":\"Identifier\",\"start\":",
             id.span.start,
             id.span.end,
-            ctx
+            ctx;
+            mask { "optional" => false, "typeAnnotation" => false, "decorators" => false }
         );
         keyed!(w, "Identifier", ",\"name\":");
         w.string(id.name(ctx.source, ctx.view));
@@ -1706,12 +1744,12 @@ fn write_style_directive(w: &mut Sink<'_>, d: &ast::StyleDirective, ctx: &Ctx<'_
             if preceded_by_quote(ctx.source, tag.span.start) {
                 // a one-item array in the tagged-value field
                 tape! {
-                    w.t_value_list_open();
+                    let slot = w.t_value_list_reserve();
                     w.t_tag(tsv_lang::tape::TAG_OBJECT);
                 }
                 json_only! { w.raw("["); }
                 write_expression_tag(w, tag, ctx);
-                tape! { w.t_list_close(); }
+                tape! { w.t_list_patch(slot, 1); }
                 json_only! { w.raw("]"); }
             } else {
                 write_expression_tag(w, tag, ctx);
@@ -1833,15 +1871,6 @@ fn write_script(
 /// preserveWhitespace, namespace, customElement` (no `type`).
 fn write_svelte_options(w: &mut Sink<'_>, options: &ast::SvelteOptions, ctx: &Ctx<'_>) {
     let attrs = ctx.svelte.attributes(options.attributes);
-    head_object!(
-        w,
-        "~SvelteOptions",
-        options.span.start,
-        options.span.end,
-        ctx
-    );
-    keyed!(w, "~SvelteOptions", ",\"attributes\":");
-    write_value_attributes(w, attrs, ctx);
     let option = |name: &str| {
         find_option(attrs, name, ctx.source).map(|attr| {
             static_value(
@@ -1851,34 +1880,61 @@ fn write_svelte_options(w: &mut Sink<'_>, options: &ast::SvelteOptions, ctx: &Ct
             )
         })
     };
-    if let Some(runes) = option("runes").as_ref().and_then(boolean_option) {
+    // Every option is read ahead of the record's open, whose header names which it holds.
+    let runes = option("runes").as_ref().and_then(boolean_option);
+    let immutable = option("immutable").as_ref().and_then(boolean_option);
+    let css = option("css").as_ref().and_then(css_option);
+    let accessors = option("accessors").as_ref().and_then(boolean_option);
+    let preserve_whitespace = option("preserveWhitespace")
+        .as_ref()
+        .and_then(boolean_option);
+    let namespace = option("namespace").as_ref().and_then(namespace_option);
+    let custom_element = custom_element(attrs, ctx.svelte, ctx.view, ctx.source);
+    head_object!(
+        w,
+        "~SvelteOptions",
+        options.span.start,
+        options.span.end,
+        ctx;
+        mask {
+            "runes" => runes.is_some(),
+            "immutable" => immutable.is_some(),
+            "css" => css.is_some(),
+            "accessors" => accessors.is_some(),
+            "preserveWhitespace" => preserve_whitespace.is_some(),
+            "namespace" => namespace.is_some(),
+            "customElement" => custom_element.is_some(),
+        }
+    );
+    keyed!(w, "~SvelteOptions", ",\"attributes\":");
+    write_value_attributes(w, attrs, ctx);
+    if let Some(runes) = runes {
         raw!(w, "~SvelteOptions", ",\"runes\":");
         w.bool(runes);
     }
-    if let Some(immutable) = option("immutable").as_ref().and_then(boolean_option) {
+    if let Some(immutable) = immutable {
         raw!(w, "~SvelteOptions", ",\"immutable\":");
         w.bool(immutable);
     }
-    if let Some(css) = option("css").as_ref().and_then(css_option) {
+    if let Some(css) = css {
         keyed!(w, "~SvelteOptions", ",\"css\":");
         w.string(css);
     }
-    if let Some(accessors) = option("accessors").as_ref().and_then(boolean_option) {
+    if let Some(accessors) = accessors {
         raw!(w, "~SvelteOptions", ",\"accessors\":");
         w.bool(accessors);
     }
-    if let Some(preserve_whitespace) = option("preserveWhitespace")
-        .as_ref()
-        .and_then(boolean_option)
-    {
+    if let Some(preserve_whitespace) = preserve_whitespace {
         raw!(w, "~SvelteOptions", ",\"preserveWhitespace\":");
         w.bool(preserve_whitespace);
     }
-    if let Some(namespace) = option("namespace").as_ref().and_then(namespace_option) {
+    if let Some(namespace) = namespace {
         keyed!(w, "~SvelteOptions", ",\"namespace\":");
         w.string(namespace);
     }
-    write_custom_element_field(w, attrs, ctx);
+    if let Some(value) = custom_element {
+        write_custom_element_field(w, value, ctx);
+    }
     close!(w);
 }
 

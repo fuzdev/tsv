@@ -371,9 +371,10 @@ pub(super) fn write_bare_node(
 
 /// Report a node open to the online comment attach (`CommentMode::Attach` only
 /// — one never-taken compare for every ordinary emission), which shifts this
-/// node's leading comments off the queue. `node_header` calls this; the
-/// hand-written header sites (the name-first `Identifier`, the widened-`end`
-/// pattern header) call it directly so every wire node reaches the attach.
+/// node's leading comments off the queue. `node_header_impl` calls this (under
+/// `node_header` and the `character`-bearing `Identifier`), and the widened-`end`
+/// pattern header (`node_header_wide_end`) calls it directly, so every wire node
+/// reaches the attach.
 ///
 /// ⚠️ **Never gate this on whether the wire carries `loc`.** The attach is driven by node
 /// opens and knows nothing about line/column, so a node skipped here on one wire re-binds
@@ -761,7 +762,7 @@ pub(super) fn write_identifier_parts_with_character(
     let decorators = decorators.filter(|decs| !decs.is_empty());
     let slot = copy_pick!(
         (),
-        open_header!(w, "Identifier"; mask {
+        ::tsv_lang::open_header!(w, "Identifier"; mask {
             "optional" => optional,
             "typeAnnotation" => type_annotation.is_some(),
             "decorators" => decorators.is_some(),

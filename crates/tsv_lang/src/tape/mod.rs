@@ -373,6 +373,66 @@ pub const fn mask_of<const N: usize>(bits: &[u8; N], conditions: [bool; N]) -> u
     mask
 }
 
+/// A record of entry `$e` (a literal entry name, `"Literal/RegexLiteral"`) opens with its header
+/// written — the form every writer whose records write their header at the open shares
+/// (`tsv_ts`'s and `tsv_svelte`'s tape copies); it evaluates to the header's slot, for
+/// `TapeWriter::t_comments_patch`.
+///
+/// `; mask { "key" => cond, … }` names every optional field of the entry but the comment
+/// fields, each with the condition under which the site writes it; the bare form is an entry
+/// with none. Each key resolves at build time ([`open_bit_list`]), which fails the build for a
+/// key the entry lacks, a required or comment field, or a list that leaves out one of the
+/// entry's optional fields — so a mask cannot miss a field its record may hold. Up to
+/// [`HEADER_TABLE_MAX_BITS`] conditions index a build-time table of headers ([`header_table`]);
+/// more ask [`header_of`] at run time. The conditions must state what the site's fields then
+/// write: a debug build's sink checks the header against the fields' bits at the close.
+/// Comment fields are never named: the comment attach patches them in at the close.
+///
+/// `@in e => "A" mask { … } | "B" mask { … }`: a record whose entry `e` (a `u16`) is one of a
+/// few chosen at run time, each candidate with its own mask, checked and tabled at build time;
+/// `e` picks the candidate (a constant `e` — a const generic — folds the choice). An `e` that
+/// is none of them refuses the tape (`t_wrong_entry`). `@in e => "A" | "B" mask { … }`: the
+/// candidates share one mask.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! open_header {
+    ($w:ident, $e:literal) => {
+        $crate::open_header!($w, $e; mask {})
+    };
+    ($w:ident, $e:literal; mask { $($k:literal => $c:expr),* $(,)? }) => {{
+        const E: u16 = $crate::tape::entry_id($e);
+        const KEYS: &[&str] = &[$($k),*];
+        const N: usize = KEYS.len();
+        const BITS: [u8; N] = $crate::tape::open_bit_list::<N>(E, KEYS);
+        let conditions: [bool; N] = [$($c),*];
+        if N <= $crate::tape::HEADER_TABLE_MAX_BITS {
+            // Evaluated whichever branch runs, so a wide site's dead table is built empty.
+            const M: usize = if N <= $crate::tape::HEADER_TABLE_MAX_BITS { 1 << N } else { 1 };
+            const TABLE: [u32; M] = if N <= $crate::tape::HEADER_TABLE_MAX_BITS {
+                $crate::tape::header_table::<M>(E, &BITS)
+            } else {
+                [0; M]
+            };
+            // the packing is below `M` already; the mask says so to the bounds check
+            $w.t_open_header(E, TABLE[$crate::tape::pack_conditions(conditions) & (M - 1)])
+        } else {
+            $w.t_open_with(E, $crate::tape::mask_of(&BITS, conditions))
+        }
+    }};
+    ($w:ident, @in $x:expr => $($c:literal mask $m:tt)|+) => {{
+        let e: u16 = $x;
+        $(if e == const { $crate::tape::entry_id($c) } {
+            $crate::open_header!($w, $c; mask $m)
+        } else)+ {
+            $w.t_wrong_entry();
+            $w.t_open(e)
+        }
+    }};
+    ($w:ident, @in $x:expr => $($c:literal)|+ mask $m:tt) => {
+        $crate::open_header!($w, @in $x => $($c mask $m)|+)
+    };
+}
+
 /// The index of the keyword `word` in vocabulary `vocab`.
 #[must_use]
 #[expect(

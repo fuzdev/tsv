@@ -22,6 +22,38 @@ pub(super) fn find_option<'a>(
     })
 }
 
+/// The `customElement` option's value as the wire writes it — the field is written exactly when
+/// this is `Some`, so a record's header can name its presence at its open. Svelte's
+/// `read_options` reads the value's first part alone: a text part is the tag name
+/// (`customElement="tag-name"` → `{tag}`), and an `{expr}` part is the object literal or the
+/// `null` opt-out, the only two the parser admits there (the `null`, and any shape it does not
+/// admit, writes no field).
+#[derive(Clone, Copy)]
+pub(super) enum CustomElement<'a> {
+    /// `customElement="tag-name"`: the tag name's text.
+    Tag(&'a ast::Text),
+    /// `customElement={{ … }}`: the object literal.
+    Object(&'a tsv_ts::ast::ObjectExpression),
+}
+
+/// The `customElement` option among a `<svelte:options>`' attributes, as [`CustomElement`]
+/// reads it.
+pub(super) fn custom_element<'a>(
+    attrs: &'a [ast::AttributeNode],
+    svelte: ast::SvelteView<'a>,
+    view: tsv_ts::ast::AstView<'a>,
+    source: &str,
+) -> Option<CustomElement<'a>> {
+    let values = svelte.opt_attribute_values(find_option(attrs, "customElement", source)?.value)?;
+    match values.first()? {
+        ast::AttributeValue::Text(text) => Some(CustomElement::Tag(text)),
+        ast::AttributeValue::ExpressionTag(expr) => match &view.expr(expr.expression).kind {
+            tsv_ts::ast::ExpressionKind::ObjectExpression(obj) => Some(CustomElement::Object(obj)),
+            _ => None,
+        },
+    }
+}
+
 /// One declared value in a `customElement` prop's record: `type` and `attribute` are strings,
 /// `reflect` a boolean.
 pub(super) enum PropValue<'a> {

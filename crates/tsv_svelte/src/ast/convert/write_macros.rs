@@ -50,9 +50,12 @@ macro_rules! at {
 /// A literal's tape ops, in a `const`: its keys entry `$e`'s (`@gen E`: a const generic's;
 /// `@none`: a literal holding no key — one that holds a key fails the build). The text read is
 /// [`tape_text`]'s: a leading `,"type":"T"` of the named entry is checked and dropped. A literal
-/// holding a key is folded (`tsv_lang::tape::literal_ops_folded`: each key and the constant value
-/// after it become the words they lay down), trimmed to its folded op count where the entry is a
-/// literal.
+/// holding a key is folded (each key and the constant value after it become the words they lay
+/// down), trimmed to its folded op count where the entry is a literal. Every record a literal
+/// opens writes its header at the open, so a literal may open only a record with no optional
+/// field but its comments, and a `[]` is its count's word, folded with its key; a list with
+/// items is opened and closed by its writer, which counts them (`raw_list!`), so a literal
+/// holding any other bracket fails the build (`tsv_lang::tape::literal_ops_at_open`).
 #[cfg_attr(
     not(feature = "_tape"),
     expect(unused_macros, reason = "expanded inside `tape!` alone")
@@ -62,19 +65,20 @@ macro_rules! lit_ops {
         const LIT_ENTRY: u16 = ::tsv_lang::tape::entry_id($e);
         const LIT_TEXT: &str = $crate::ast::convert::write_macros::tape_text(LIT_ENTRY, $s);
         const LIT_FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(LIT_TEXT) }> =
-            ::tsv_lang::tape::literal_ops_folded(Some(LIT_ENTRY), LIT_TEXT);
+            ::tsv_lang::tape::literal_ops_at_open(Some(LIT_ENTRY), LIT_TEXT);
         const LIT_OPS: [::tsv_lang::tape::LitOp; LIT_FOLDED.count()] = LIT_FOLDED.trimmed();
         &LIT_OPS
     }};
     (@gen $e:ident, $s:expr) => {{
         const S: &str = $s;
         const N: usize = ::tsv_lang::tape::literal_len(S);
-        const { &::tsv_lang::tape::literal_ops_folded::<N>(Some($e), S) }.ops()
+        const { &::tsv_lang::tape::literal_ops_at_open::<N>(Some($e), S) }.ops()
     }};
     (@none $s:expr) => {{
         const S: &str = $s;
-        const OPS: [::tsv_lang::tape::LitOp; ::tsv_lang::tape::literal_len(S)] =
-            ::tsv_lang::tape::literal_ops(None, S);
+        const FOLDED: ::tsv_lang::tape::Folded<{ ::tsv_lang::tape::literal_len(S) }> =
+            ::tsv_lang::tape::literal_ops_at_open(None, S);
+        const OPS: [::tsv_lang::tape::LitOp; FOLDED.count()] = FOLDED.trimmed();
         &OPS
     }};
 }
@@ -188,15 +192,17 @@ macro_rules! keyed {
 }
 
 /// A node's head: the literal `$s` — `{"type":"T"`, any constant keys, `,"start":` — then the
-/// node's `start` and `end` (`span_start_end`). On the tape the record of entry `$e` opens, the
-/// literal's keys between its `type` and its `start` replay ([`tape_head`]), and the two offsets
-/// are written as they lie (`pick $b, $t, $f`: one literal per value of the condition, through
-/// `JsonWriter::raw_pick`).
+/// node's `start` and `end` (`span_start_end`). On the tape the record of entry `$e` opens with
+/// its header written (`tsv_lang::open_header!`: `; mask { "key" => cond, … }` names every
+/// optional field of the entry but its comments, with the condition under which the site
+/// writes it, and the bare form is an entry with none), the literal's keys between its `type`
+/// and its `start` replay ([`tape_head`]), and the two offsets are written as they lie (`pick
+/// $b, $t, $f`: one literal per value of the condition, through `JsonWriter::raw_pick`).
 macro_rules! head {
-    ($w:ident, $e:literal, $s:literal, $start:expr, $end:expr, $ctx:expr) => {{
+    ($w:ident, $e:literal, $s:literal, $start:expr, $end:expr, $ctx:expr $(; mask $m:tt)?) => {{
         tape! {
             const _: () = $crate::ast::convert::write_macros::assert_positional_span(entry!($e));
-            $w.t_open(entry!($e));
+            ::tsv_lang::open_header!($w, $e $(; mask $m)?);
             head!(@keys $w, $e, $crate::ast::convert::write_macros::tape_head(entry!($e), $s));
         }
         json_only! { $w.raw($s); }
@@ -207,7 +213,7 @@ macro_rules! head {
         let b: bool = $b;
         tape! {
             const _: () = $crate::ast::convert::write_macros::assert_positional_span(entry!($e));
-            $w.t_open(entry!($e));
+            ::tsv_lang::open_header!($w, $e);
             if b {
                 head!(@keys $w, $e, $crate::ast::convert::write_macros::tape_head(entry!($e), $t));
             } else {
@@ -247,11 +253,12 @@ macro_rules! keys_span {
 }
 
 /// A record whose keys lead its `type` opens (`{"css":`): on the tape the record of entry `$e`
-/// opens and the literal's keys after its `{` replay ([`tape_open`]).
+/// opens with its header written (`head!`'s `mask`) and the literal's keys after its `{` replay
+/// ([`tape_open`]).
 macro_rules! open_keys {
-    ($w:ident, $e:literal, $s:literal) => {{
+    ($w:ident, $e:literal, $s:literal $(; mask $m:tt)?) => {{
         tape! {
-            $w.t_open(entry!($e));
+            ::tsv_lang::open_header!($w, $e $(; mask $m)?);
             $w.t_lit_site(lit_ops!($e, $crate::ast::convert::write_macros::tape_open($s)));
         }
         json_only! { $w.raw($s); }
@@ -259,22 +266,29 @@ macro_rules! open_keys {
 }
 
 /// A `type`-less or `type`-after-offsets node's head (`JsonWriter::span_start_end_object`:
-/// `{"start":N,"end":M`): on the tape the record of entry `$e` (or `@E`, a const
-/// generic's) opens, then its two offsets.
+/// `{"start":N,"end":M`): on the tape the record of entry `$e` opens with its header written
+/// (`head!`'s `mask`), or of `@E`, a const generic's, an entry with no optional field but its
+/// comments; then its two offsets.
 macro_rules! head_object {
-    ($w:ident, $e:literal, $start:expr, $end:expr, $ctx:expr) => {{
+    ($w:ident, $e:literal, $start:expr, $end:expr, $ctx:expr $(; mask $m:tt)?) => {{
         tape! {
             const _: () = $crate::ast::convert::write_macros::assert_positional_span(entry!($e));
-            $w.t_open(entry!($e));
+            ::tsv_lang::open_header!($w, $e $(; mask $m)?);
         }
         head_object!(@span $w, $start, $end, $ctx);
     }};
     ($w:ident, @ $g:ident, $start:expr, $end:expr, $ctx:expr) => {{
         tape! {
-            // `$g` is a const generic, so this assert is evaluated where the generic is
+            // `$g` is a const generic, so these asserts are evaluated where the generic is
             // instantiated for codegen (any build or test), not under `cargo check` or clippy
             const { $crate::ast::convert::write_macros::assert_positional_span($g) };
-            $w.t_open($g);
+            const {
+                assert!(
+                    ::tsv_lang::tape::open_bits($g) == 0,
+                    "a const-generic head's entry has no optional field but its comments"
+                );
+            };
+            $w.t_open_header($g, const { ::tsv_lang::tape::header_of($g, 0) });
         }
         head_object!(@span $w, $start, $end, $ctx);
     }};
@@ -290,6 +304,51 @@ macro_rules! close {
     ($w:ident) => {{
         tape! { $w.t_close(); }
         json_only! { $w.raw("}"); }
+    }};
+}
+
+/// A literal site holding a list's bracket, of a list with items: the list's writer counts them,
+/// so the tape opens it by its count slot (`TapeWriter::t_list_reserve`) and closes it by the
+/// writer's count (`TapeWriter::t_list_patch`), the rest of the literal replaying as `raw!`'s
+/// (its entry `[…]`, `raw!`'s forms in brackets: `["T"]`, `[@in e => "A" | "B"]`, `[]` for a
+/// literal with no key). `=> open`: the literal ends in the list's `[`, and the site evaluates
+/// to its count slot (`0` in the JSON copy, which reads none); `close slot, n`: it begins with
+/// the `]` of the list `slot` names, whose items number `n` (evaluated in the tape copy alone)
+/// — and both, for a literal that closes one list and opens the next.
+macro_rules! raw_list {
+    ($w:ident, [$($e:tt)*], $s:literal => open) => {{
+        json_only! { $w.raw($s); }
+        copy_pick!(0, {
+            t_lit!($w, [$($e)*], $crate::ast::convert::write_macros::tape_list_open($s));
+            $w.t_list_reserve()
+        })
+    }};
+    ($w:ident, [$($e:tt)*], close $slot:expr, $n:expr, $s:literal) => {{
+        tape! {
+            $w.t_list_patch($slot, $n);
+            t_lit!($w, [$($e)*], $crate::ast::convert::write_macros::tape_list_close($s));
+        }
+        json_only! {
+            let _: u32 = $slot;
+            $w.raw($s);
+        }
+    }};
+    ($w:ident, [$($e:tt)*], close $slot:expr, $n:expr, $s:literal => open) => {{
+        json_only! {
+            let _: u32 = $slot;
+            $w.raw($s);
+        }
+        copy_pick!(0, {
+            $w.t_list_patch($slot, $n);
+            t_lit!(
+                $w,
+                [$($e)*],
+                $crate::ast::convert::write_macros::tape_list_open(
+                    $crate::ast::convert::write_macros::tape_list_close($s)
+                )
+            );
+            $w.t_list_reserve()
+        })
     }};
 }
 
@@ -428,7 +487,7 @@ pub(super) const fn open_entry(named: u16, ops: &[::tsv_lang::tape::LitOp]) -> u
     let mut i = 0;
     while i < ops.len() {
         match ops[i] {
-            LitOp::Open(e) | LitOp::OpenObject(e) => open = e,
+            LitOp::Open(e) | LitOp::OpenObject(e) | LitOp::OpenHeader { entry: e, .. } => open = e,
             LitOp::Close => panic!("a span's literal closes no record"),
             _ => {}
         }
@@ -549,4 +608,28 @@ pub(super) const fn tape_head(entry: u16, s: &'static str) -> &'static str {
     let n = type_pair_len(entry, b, 1);
     assert!(n != 0, "a head's literal names its `type`");
     sub(keys, 1 + n, b.len())
+}
+
+/// A literal ending in a list's `[` without it: the tape opens that list by its count slot
+/// (`raw_list!`).
+#[cfg(feature = "_tape")]
+pub(super) const fn tape_list_open(s: &'static str) -> &'static str {
+    let b = s.as_bytes();
+    assert!(
+        !b.is_empty() && b[b.len() - 1] == b'[',
+        "a list-opening literal ends in its `[`"
+    );
+    sub(s, 0, b.len() - 1)
+}
+
+/// A literal beginning with a list's `]` without it: the tape closes that list by the writer's
+/// count (`raw_list!`).
+#[cfg(feature = "_tape")]
+pub(super) const fn tape_list_close(s: &'static str) -> &'static str {
+    let b = s.as_bytes();
+    assert!(
+        !b.is_empty() && b[0] == b']',
+        "a list-closing literal begins with its `]`"
+    );
+    sub(s, 1, b.len())
 }

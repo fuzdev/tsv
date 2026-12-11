@@ -229,7 +229,8 @@ literal is one key whose value the next data call writes in its own encoding (a 
 opens, a ref), which the site states instead (`keyed!`): the key's presence bit, resolved at
 build time, with nothing left pending. A value the literal itself holds whose words its field
 fixes (a boolean, a tag, a keyword index, a `null`) is folded with its key at build time into the
-bits and words they lay down (`literal_ops_folded`). A keyword key is stated only through `keyword!`
+bits and words they lay down (`literal_ops_at_open`, the TypeScript and Svelte writers' reader,
+below; the CSS writer replays no literal). A keyword key is stated only through `keyword!`
 (`tsv_ts`'s `keyword_key!` for a hand-written site), beside the index whose vocabulary it reads
 from the key literal; a `keyed!` on one fails the build
 (crates/tsv_css/CLAUDE.md,
@@ -239,7 +240,11 @@ copies, into the one document. This is the producer every binding ships (§Where
 knows what the transcoder has to search for, so it writes:
 
 - **records** pre-order, each header slot reserved when the record opens and written when it
-  closes, from the presence bits its fields set; each list's count slot patched at its close;
+  closes, from the presence bits its fields set; each list's count slot patched at its close.
+  The TypeScript and Svelte writers also write each header at the record's open, from the
+  presence its site decides there (`tsv_lang::open_header!`), the comment attach patching a
+  record's comment bits in at its close — a debug build asserts at the close that the open's
+  header, patched, is the fields' own; the CSS writer's headers are written at the close alone;
 - **a string the writer borrowed from the source** as the slice it occupies — its **true
   offset** — whatever the record's scope, and **any other string** appended to the pool at once,
   in write order;
@@ -252,9 +257,9 @@ knows what the transcoder has to search for, so it writes:
 - the encodings only a Svelte wire carries — a tagged-value field holding an array (an
   attribute's text-and-tag sequence: the array tag, a count, each record behind its object tag),
   a `strings` field (a directive's modifiers), and a self-describing record (`customElement`'s
-  data) — through the sink's `t_value_list_open`, `t_list_ref` and `t_object_open` /
-  `t_object_key` / `t_object_close`, a frame like a list's, so the sink counts the keys the
-  writer writes, each key leaving a tagged value pending that the next data call writes.
+  data) — through the sink's `t_value_list_reserve`, `t_list_ref` and `t_object_reserve` /
+  `t_object_key` / `t_object_patch`, a frame like a list's, each key leaving a tagged value
+  pending that the next data call writes.
 
 Where the canonical rule finds a text's first occurrence in scope, the direct writer has the
 occurrence it read, so the two tapes differ only in refs and pool, and decode to one tree. The
@@ -263,12 +268,13 @@ record's, a keyword written as its word, a record, list or self-describing recor
 self-describing record's key with no value (before the next key or at the close), a boolean or a
 nested self-describing record written as its value with no key ahead of it, a string outside the
 `strings` list that counts it — in every build, so no such tape is handed out.
-A self-describing record's key count and a `strings` field's string count are the sink's count of
-what the writer wrote through the counted forms (`t_object_key`, `t_list_ref`), never a number the
-writer hands in, and so is a list's item count where the writer closes the list with
-`t_list_close` (the Svelte and CSS writers). The TypeScript writer counts its own lists and hands
-the count in (`t_list_reserve` / `t_list_patch`): a debug build asserts it equals the sink's
-count, and a release build writes it as given, so a wrong count there is the tape gates' to catch.
+A list's item count is the sink's own count of what the writer wrote where the writer closes the
+list with `t_list_close` (the CSS writer). The TypeScript and Svelte writers count their own
+lists — a `strings` field's strings and a tagged-value array's items included — and their
+self-describing records' keys, and hand the count in (`t_list_reserve` / `t_list_patch`,
+`t_object_reserve` / `t_object_patch`): a debug build asserts it equals the sink's count of what
+was written through the counted forms (an item opening, `t_list_ref`, `t_object_key`), and a
+release build writes it as given, so a wrong count there is the tape gates' to catch.
 What the sink cannot see is a field written
 positionally (a head's `start` and `end`, an element's `name`) whose place the schema moved, which
 the Svelte writer's tape copy checks against the schema at build time (`cargo check` and clippy
