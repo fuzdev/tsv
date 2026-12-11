@@ -235,8 +235,8 @@ mod tests {
     }
 
     /// A wide site's run-time header is the one its fields set, under every condition alone,
-    /// none, all, and a mix — checked by the sink's debug verifier at the close, which rewrites
-    /// the header from the fields either way.
+    /// none, all, and a mix: the open's header is the tape's in every build, and a debug build's
+    /// verifier checks it against the fields' bits at the close.
     #[test]
     fn a_wide_sites_header_is_its_fields() {
         let entry = entry_id("PropertyDefinition");

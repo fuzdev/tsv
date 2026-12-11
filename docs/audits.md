@@ -1556,6 +1556,12 @@ islands written under a comment attach outside any Svelte host.
   integer-like key; a wire with any of them still decodes right, but the two tapes may differ.
 - **The boundary a tape crosses** (a WASM view, an N-API buffer) is the package suites' and
   `engines:audit`'s to grade, not this gate's.
+- **The sink checks nothing here**: the gate runs in the corpus world, assertions off, whose
+  sink keeps no frame — a direct tape's header masks and list counts are written as the writer
+  states them, unchecked, so this grade (and `tape:corpus`'s) is what sees a wrong one. The
+  sink's verifier (each open header against the bits its fields set, each count against the
+  items written, each key's entry) is a debug build's: `cargo test`'s `tests/tape_roundtrip.rs`
+  and `fuzz:audit:debug`.
 - **The direct tape is graded through the writers, not the bindings**: each binding's tape export
   is its language's writer's tape by the bindings' in-crate tests, and what a package hands over
   decodes to the native CLI's wire by the package suites.

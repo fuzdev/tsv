@@ -25,13 +25,9 @@ use super::{Enc, Field, NO_AUX, shapes};
 /// One step of a literal on the tape. Module doc.
 #[derive(Clone, Copy)]
 pub enum LitOp {
-    /// `{"type":"T"`: a typed record of the entry opens.
-    Open(u16),
-    /// `{` under a key whose field names a `type`-less entry: that entry's record opens.
-    OpenObject(u16),
     /// A record of the entry opens with its header written at the open ([`literal_ops_at_open`]:
-    /// an [`Self::Open`] or [`Self::OpenObject`] of an entry with no optional field but its
-    /// comments, its header the all-required one).
+    /// a `{"type":"T"`, or a `{` under a key whose field names a `type`-less entry, of an entry
+    /// with no optional field but its comments, its header the all-required one).
     OpenHeader {
         /// The record's entry.
         entry: u16,
@@ -43,7 +39,7 @@ pub enum LitOp {
     /// `"k":`: the field `k` of the entry the site names.
     Key {
         /// The entry the site names (the open record must be its record — checked as the
-        /// tape is written, in every build).
+        /// tape is written, in a debug build).
         entry: u16,
         /// Its field `k`.
         field: Field,
@@ -70,16 +66,12 @@ pub enum LitOp {
     /// `[]` read by [`literal_ops_at_open`]: an empty list, its count the word `0`, which a
     /// list field's key before it folds with it (the reader's folding).
     EmptyList,
-    /// `[`.
-    ListOpen,
-    /// `]`.
-    ListClose,
     /// A run of keys of entry `entry`, each followed by a value whose words its field fixes at
     /// build time, folded by [`literal_ops_at_open`]: the keys' presence bits `bits`, then the
-    /// values' words `words[..n]`. The unfolded read never yields one.
+    /// values' words `words[..n]`. The unfolded read (the reader's `Read`) never yields one.
     Words {
         /// The entry the keys belong to (the open record must be its record — checked as the
-        /// tape is written, in every build, as for [`LitOp::Key`]).
+        /// tape is written, in a debug build, as for [`LitOp::Key`]).
         entry: u16,
         /// How many of `words` the values lay down.
         n: u8,
@@ -88,6 +80,23 @@ pub enum LitOp {
         /// The values' words, in order.
         words: [u32; FOLD_WORDS],
     },
+}
+
+/// One step of a literal as the reader reads it, before [`literal_ops_at_open`] turns its record
+/// openings into [`LitOp::OpenHeader`] and its `[]` into [`LitOp::EmptyList`] — the steps no
+/// [`LitOp`] can be, so a site's ops hold none of them.
+#[derive(Clone, Copy)]
+enum Read {
+    /// A step `literal_ops_at_open` keeps as it is.
+    Lit(LitOp),
+    /// `{"type":"T"`: a typed record of the entry opens.
+    Open(u16),
+    /// `{` under a key whose field names a `type`-less entry: that entry's record opens.
+    OpenObject(u16),
+    /// `[`.
+    ListOpen,
+    /// `]`.
+    ListClose,
 }
 
 /// The most words one [`LitOp::Words`] holds: two values of the widest folded encoding (a
@@ -141,13 +150,13 @@ impl<const N: usize> Folded<N> {
 /// A literal's ops, read and folded (each key and the constant value after it become the words
 /// they lay down), for a writer whose every record writes its header at the open and whose every
 /// list its writer counts (`tsv_ts`'s and `tsv_svelte`'s tape copies, the literal-reading ones):
-/// each record opening ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the
-/// literal states the record's whole open, so its entry may hold no optional field but its
-/// comments (`tape::open_bits`), and its header is the all-required one — and each `[]` is a
-/// [`LitOp::EmptyList`], the word `0`, folded with a key before it. A literal opening any other
-/// record, or holding a list bracket that is not one of a `[]` (a list with items, which its
-/// writer opens and closes itself, `TapeWriter::t_list_reserve` / `t_list_patch`), fails the
-/// build. `N` must be `literal_len(lit)`.
+/// each record opening (the reader's `Read::Open`, `Read::OpenObject`) is a
+/// [`LitOp::OpenHeader`] — the literal states the record's whole open, so its entry may hold no
+/// optional field but its comments (`tape::open_bits`), and its header is the all-required one —
+/// and each `[]` is a [`LitOp::EmptyList`], the word `0`, folded with a key before it. A literal
+/// opening any other record, or holding a list bracket that is not one of a `[]` (a list with
+/// items, which its writer opens and closes itself, `TapeWriter::t_list_reserve` /
+/// `t_list_patch`), fails the build. `N` must be `literal_len(lit)`.
 #[must_use]
 #[expect(
     clippy::panic,
@@ -163,7 +172,7 @@ pub const fn literal_ops_at_open<const N: usize>(
     let mut i = 0;
     while i < N {
         out[m] = match ops[i] {
-            LitOp::Open(entry) | LitOp::OpenObject(entry) => {
+            Read::Open(entry) | Read::OpenObject(entry) => {
                 assert!(
                     super::open_bits(entry) == 0,
                     "a literal opens only a record with no optional field but its comments"
@@ -173,14 +182,14 @@ pub const fn literal_ops_at_open<const N: usize>(
                     header: super::header_of(entry, 0),
                 }
             }
-            LitOp::ListOpen if i + 1 < N && matches!(ops[i + 1], LitOp::ListClose) => {
+            Read::ListOpen if i + 1 < N && matches!(ops[i + 1], Read::ListClose) => {
                 i += 1;
                 LitOp::EmptyList
             }
-            LitOp::ListOpen | LitOp::ListClose => {
+            Read::ListOpen | Read::ListClose => {
                 panic!("a literal holds no list bracket but a `[]`: its writer counts each list")
             }
-            op => op,
+            Read::Lit(op) => op,
         };
         m += 1;
         i += 1;
@@ -303,8 +312,8 @@ const MAX_DEPTH: usize = 16;
 /// The ops of literal `lit`, its keys belonging to entry `start` (`None`: a literal that holds
 /// no key — one that does fails the build). `N` must be `literal_len(lit)`.
 #[must_use]
-const fn literal_ops<const N: usize>(start: Option<u16>, lit: &'static str) -> [LitOp; N] {
-    let mut out = [LitOp::Close; N];
+const fn literal_ops<const N: usize>(start: Option<u16>, lit: &'static str) -> [Read; N] {
+    let mut out = [Read::ListOpen; N];
     assert!(
         scan(start, lit, &mut out, true) == N,
         "a literal's op count must be its `literal_len`"
@@ -382,9 +391,9 @@ pub const fn stated_vocab(entry: u16, lit: &'static str) -> u16 {
 )]
 const fn one_key(entry: u16, lit: &'static str) -> Field {
     assert!(literal_len(lit) == 1, "a stated key's literal is one key");
-    let ops: [LitOp; 1] = literal_ops(Some(entry), lit);
+    let ops: [Read; 1] = literal_ops(Some(entry), lit);
     match ops[0] {
-        LitOp::Key { field, .. } => field,
+        Read::Lit(LitOp::Key { field, .. }) => field,
         _ => panic!("a stated key's literal is one key"),
     }
 }
@@ -418,7 +427,7 @@ const fn push(levels: &mut [Level; MAX_DEPTH], depth: &mut usize, level: Level) 
     reason = "a compile-time reader: evaluated in a `const`, the panic is a build error; one \
               match over the literal's bytes"
 )]
-const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve: bool) -> usize {
+const fn scan(start: Option<u16>, lit: &'static str, out: &mut [Read], resolve: bool) -> usize {
     let bytes = lit.as_bytes();
     let mut levels = [Level::List; MAX_DEPTH];
     levels[0] = Level::Record(None);
@@ -438,7 +447,7 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
             }
             b'{' => {
                 if at + 1 < bytes.len() && bytes[at + 1] == b'}' {
-                    op = LitOp::EmptyObject;
+                    op = Read::Lit(LitOp::EmptyObject);
                     at += 2;
                 } else if starts_with_at(bytes, at + 1, b"\"type\":\"") {
                     let from = at + 9;
@@ -451,7 +460,7 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                     } else {
                         0
                     };
-                    op = LitOp::Open(entry);
+                    op = Read::Open(entry);
                     push(&mut levels, &mut depth, Level::Record(Some(entry)));
                     at = to + 1;
                 } else {
@@ -460,23 +469,23 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                         _ if !resolve => 0,
                         _ => panic!("a type-less object opens under a key that names no entry"),
                     };
-                    op = LitOp::OpenObject(entry);
+                    op = Read::OpenObject(entry);
                     push(&mut levels, &mut depth, Level::Record(Some(entry)));
                     at += 1;
                 }
             }
             b'}' => {
-                op = LitOp::Close;
+                op = Read::Lit(LitOp::Close);
                 pop(&mut levels, &mut depth);
                 at += 1;
             }
             b'[' => {
-                op = LitOp::ListOpen;
+                op = Read::ListOpen;
                 push(&mut levels, &mut depth, Level::List);
                 at += 1;
             }
             b']' => {
-                op = LitOp::ListClose;
+                op = Read::ListClose;
                 pop(&mut levels, &mut depth);
                 at += 1;
             }
@@ -526,7 +535,7 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                         }
                     };
                     last = Some(field);
-                    op = LitOp::Key { entry, field };
+                    op = Read::Lit(LitOp::Key { entry, field });
                     at = to + 2;
                     if count < out.len() {
                         out[count] = op;
@@ -534,7 +543,7 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                     count += 1;
                     continue;
                 }
-                op = match last {
+                op = Read::Lit(match last {
                     Some(Field {
                         enc: Enc::Keyword,
                         aux,
@@ -544,19 +553,19 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                         None => panic!("the keyword is outside its field's vocabulary"),
                     },
                     _ => LitOp::Str(text),
-                };
+                });
                 at = to + 1;
             }
             b't' if starts_with_at(bytes, at, b"true") => {
-                op = LitOp::True;
+                op = Read::Lit(LitOp::True);
                 at += 4;
             }
             b'f' if starts_with_at(bytes, at, b"false") => {
-                op = LitOp::False;
+                op = Read::Lit(LitOp::False);
                 at += 5;
             }
             b'n' if starts_with_at(bytes, at, b"null") => {
-                op = LitOp::Null;
+                op = Read::Lit(LitOp::Null);
                 at += 4;
             }
             b'0'..=b'9' => {
@@ -565,7 +574,7 @@ const fn scan(start: Option<u16>, lit: &'static str, out: &mut [LitOp], resolve:
                     value = value * 10 + (bytes[at] - b'0') as u32;
                     at += 1;
                 }
-                op = LitOp::Int(value);
+                op = Read::Lit(LitOp::Int(value));
             }
             _ => panic!("a byte the literal reader does not take"),
         }
@@ -634,38 +643,44 @@ mod tests {
     fn literal_reads_keys_values_and_records() {
         const E: Option<u16> = Some(entry_id("Identifier"));
         const S: &str = ",\"optional\":false,\"typeAnnotation\":";
-        const OPS: [LitOp; literal_len(S)] = literal_ops(E, S);
+        const OPS: [Read; literal_len(S)] = literal_ops(E, S);
         assert_eq!(OPS.len(), 3);
         assert!(
-            matches!(OPS[0], LitOp::Key { field, .. } if field.key == "optional"
+            matches!(OPS[0], Read::Lit(LitOp::Key { field, .. }) if field.key == "optional"
             && field.enc == Enc::Boolean)
         );
-        assert!(matches!(OPS[1], LitOp::False));
-        assert!(matches!(OPS[2], LitOp::Key { field, .. } if field.key == "typeAnnotation"));
+        assert!(matches!(OPS[1], Read::Lit(LitOp::False)));
+        assert!(
+            matches!(OPS[2], Read::Lit(LitOp::Key { field, .. }) if field.key == "typeAnnotation")
+        );
 
         // a literal that closes a record it did not open: its key is the named entry's
         const TE: Option<u16> = Some(entry_id("TemplateElement"));
         const D: &str = "},\"tail\":true";
-        const DOPS: [LitOp; literal_len(D)] = literal_ops(TE, D);
+        const DOPS: [Read; literal_len(D)] = literal_ops(TE, D);
         assert!(matches!(
             DOPS,
-            [LitOp::Close, LitOp::Key { entry, field }, LitOp::True]
-                if Some(entry) == TE && field.key == "tail"
+            [
+                Read::Lit(LitOp::Close),
+                Read::Lit(LitOp::Key { entry, field }),
+                Read::Lit(LitOp::True),
+            ] if Some(entry) == TE && field.key == "tail"
         ));
 
         const T: &str = "{\"type\":\"Literal\",\"value\":{}";
-        const TOPS: [LitOp; literal_len(T)] = literal_ops(None, T);
-        assert!(matches!(TOPS[0], LitOp::Open(e) if e == entry_id("Literal")));
-        assert!(matches!(TOPS[2], LitOp::EmptyObject));
+        const TOPS: [Read; literal_len(T)] = literal_ops(None, T);
+        assert!(matches!(TOPS[0], Read::Open(e) if e == entry_id("Literal")));
+        assert!(matches!(TOPS[2], Read::Lit(LitOp::EmptyObject)));
 
         // a keyword field's value resolves to its index
         const V: Option<u16> = Some(entry_id("VariableDeclaration"));
         const K: &str = ",\"kind\":\"let\"";
-        const KOPS: [LitOp; literal_len(K)] = literal_ops(V, K);
+        const KOPS: [Read; literal_len(K)] = literal_ops(V, K);
         const VOCAB: u16 = field_aux(entry_id("VariableDeclaration"), "kind");
         assert!(matches!(
             KOPS[1],
-            LitOp::Keyword { vocab, index } if vocab == VOCAB && index == keyword_id(VOCAB, "let")
+            Read::Lit(LitOp::Keyword { vocab, index })
+                if vocab == VOCAB && index == keyword_id(VOCAB, "let")
         ));
 
         // the count reads no name
@@ -688,7 +703,21 @@ mod tests {
         assert_eq!(FOLDED.ops().len(), 2);
     }
 
-    /// What `ops` writes on a fresh tape, into a record of entry `open`, after `before`.
+    /// The presence bits `ops` set on a record of entry `entry` (a key or a folded run of
+    /// another entry sets none).
+    fn bits(entry: u16, ops: &[LitOp]) -> u32 {
+        ops.iter().fold(0, |mask, op| match *op {
+            LitOp::Key { entry: e, field } if e == entry && field.bit != super::super::NO_BIT => {
+                mask | 1 << field.bit
+            }
+            LitOp::Words { entry: e, bits, .. } if e == entry => mask | bits,
+            _ => mask,
+        })
+    }
+
+    /// What `ops` writes on a fresh tape, into a record of entry `open`, after `before`: the
+    /// record opens with the header of the bits they set, which is the tape's (a debug build
+    /// checks it at the close), so the replay and the fold are compared on the words they write.
     fn replay(
         open: u16,
         before: &[LitOp],
@@ -699,7 +728,7 @@ mod tests {
         let tables = WireTables::new(source, COORDS, Wire::Span);
         let mut sink = TapeSink::new();
         let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
-        w.t_open(open);
+        w.t_open_with(open, bits(open, before) | bits(open, ops));
         w.t_lit(before);
         if site {
             w.t_lit_site(ops);
@@ -727,8 +756,9 @@ mod tests {
 
     /// Every key of every entry, with each value its field folds, writes the tape its replay
     /// writes — alone, after another folded key of its entry, and under the two writer bugs
-    /// the replay refuses it for (the open record another entry's, a key still pending), each
-    /// with the replay's first error.
+    /// the replay refuses it for, each with the replay's first error: a key still pending, in
+    /// every build, and the open record another entry's, in a debug build (a release build
+    /// checks no key's entry, and writes the same words for both).
     #[test]
     fn a_folded_pair_writes_what_its_replay_writes() {
         let mut folded_pairs = 0;

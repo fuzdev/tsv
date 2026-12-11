@@ -16,11 +16,12 @@
 //! - `raw!(w, @in e => "A" | "B", …)`: a site whose record is one of a few entries chosen at run
 //!   time resolves its keys against each, and the run-time entry `e` picks one.
 //!
-//! The open record must be the named entry's, which the sink checks as it writes the key, in
-//! every build. A key's value is written as its field lays it down (`tsv_lang::tape::
-//! TapeWriter`'s keyed values), whether the literal holds it or a data call after it writes it;
-//! a keyword field's value is its index, resolved at build time — the literal's own word by the
-//! reader, a word chosen at run time by `keyword!`, an exhaustive match over its enum's variants.
+//! The open record must be the named entry's, which a debug build's sink checks as it writes the
+//! key (a release build leaves it to the tape gates). A key's value is written as its field lays
+//! it down (`tsv_lang::tape::TapeWriter`'s keyed values), whether the literal holds it or a data
+//! call after it writes it; a keyword field's value is its index, resolved at build time — the
+//! literal's own word by the reader, a word chosen at run time by `keyword!`, an exhaustive match
+//! over its enum's variants.
 //!
 //! The JSON-only half of each macro is inside `json_only!`: the tape copy's sink has no `raw`, so
 //! a literal written past these macros fails its build rather than vanishing from the tape.

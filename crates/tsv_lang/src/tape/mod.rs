@@ -165,7 +165,8 @@ pub const fn generic_header(entry: u16, mask: u32) -> u32 {
 ///
 /// A `const fn`, so a site whose record's mask is known at build time writes its header as a
 /// constant (`TapeWriter::t_open_header`, through [`header_table`]); the sink asks it at run
-/// time for a mask a site decides there (`TapeWriter::t_open_with`) and at each record's close.
+/// time for a mask a site decides there (`TapeWriter::t_open_with`), and a debug build's sink at
+/// each record's close, for its check.
 #[must_use]
 #[inline]
 pub const fn header_of(entry: u16, mask: u32) -> u32 {
@@ -385,15 +386,16 @@ pub const fn mask_of<const N: usize>(bits: &[u8; N], conditions: [bool; N]) -> u
 /// entry's optional fields — so a mask cannot miss a field its record may hold. Up to
 /// [`HEADER_TABLE_MAX_BITS`] conditions index a build-time table of headers ([`header_table`]);
 /// more ask [`header_of`] at run time. The conditions must state what the site's fields then
-/// write: a debug build's sink checks the header against the fields' bits at the close.
-/// Comment fields are never named: the comment attach patches them in at the close.
+/// write: the header is the one the tape carries, and a debug build's sink checks it against
+/// the fields' bits at the close. Comment fields are never named: the comment attach patches
+/// them in at the close.
 ///
 /// `@in e => "A" mask { … } | "B" mask { … }`: a record whose entry `e` (a `u16`) is one of a
 /// few chosen at run time, each candidate with its own mask, checked and tabled at build time;
 /// `e` picks the candidate (a constant `e` — a const generic — folds the choice). An `e` that
-/// is none of them refuses the tape and opens its record with no header, so the frames stay
-/// balanced (`t_wrong_entry_open`). `@in e => "A" | "B" mask { … }`: the candidates share one
-/// mask.
+/// is none of them refuses the tape and opens its record with no header, so a debug build's
+/// frames stay balanced (`t_wrong_entry_open`). `@in e => "A" | "B" mask { … }`: the candidates
+/// share one mask.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! open_header {

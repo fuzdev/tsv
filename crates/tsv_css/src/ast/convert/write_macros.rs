@@ -49,10 +49,11 @@ macro_rules! bit {
 /// written, `tsv_lang::open_header!`; the bare form is an entry with no optional field),
 /// `open T mask { "f" => cond, … }` (the same, naming every optional field of the entry with the
 /// condition under which the site writes it — resolved and checked at build time, the header a
-/// build-time table the conditions index; a debug build's sink checks it at the close against
-/// the bits the keys set), `obj T` (`{` — the `type`-less entry `~T`, none of which has an
-/// optional field), `key T.f` (`,"f":` — entry `css:T`'s field `f`; its mask bit when it has
-/// one), `okey T.f` / `okey0 T.f` (a `type`-less entry's key, with / without its comma),
+/// build-time table the conditions index, and the header the tape carries; a debug build's sink
+/// checks it at the close against the bits the keys set), `obj T` (`{` — the `type`-less entry
+/// `~T`, none of which has an optional field), `key T.f` (`,"f":` — entry `css:T`'s field `f`;
+/// its mask bit when it has one, which only a debug build's sink records, for that check),
+/// `okey T.f` / `okey0 T.f` (a `type`-less entry's key, with / without its comma),
 /// `lopen(s)` (`[` — a list the writer counts opens, its count slot assigned to `s`, which the
 /// tape copy alone declares: `list!`) / `lclose(s, n)` (`]` — the list `s` closes, its count `n`
 /// evaluated in the tape copy alone), `close` (`}`), `sep` (`,`), `nul_rec` / `nul_ref` / `nul`

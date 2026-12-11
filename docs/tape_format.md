@@ -110,7 +110,9 @@ wire, which the decoder reads and replaces ([§The JS values](#the-js-values-jso
 which is why it carries key TEXT, not key indices.
 
 Records are pre-order: a record's header, then its fields, a nested record's whole body inside
-its parent's at the field's position. A producer writes the header when the object closes.
+its parent's at the field's position. A producer writes the header at the record's open when it
+knows the mask there (the direct writers, [§A direct writer](#a-direct-writer-true-offset-refs)),
+or once the object closes (the transcoder, which learns the mask from the keys it reads).
 
 ## Field encodings
 
@@ -240,9 +242,10 @@ knows what the transcoder has to search for, so it writes:
 
 - **records** pre-order, each header written at the record's open, from the presence its site
   decides there (`tsv_lang::open_header!`, every writer's), the comment attach patching a
-  record's comment bits in at its close, and written again at the close from the presence bits
-  its fields set — a debug build asserts at the close that the open's header, patched, is the
-  fields' own; each list's count slot reserved at its open and patched at its close;
+  record's comment bits in at its close — the header the tape carries, the close writing
+  nothing; a debug build sets the presence bits its fields write on a frame of its own and
+  asserts at the close that the open's header, patched, is theirs, and a release build keeps no
+  frame; each list's count slot reserved at its open and patched at its close;
 - **a string the writer borrowed from the source** as the slice it occupies — its **true
   offset** — whatever the record's scope, and **any other string** appended to the pool at once,
   in write order;
@@ -256,23 +259,31 @@ knows what the transcoder has to search for, so it writes:
   attribute's text-and-tag sequence: the array tag, a count, each record behind its object tag),
   a `strings` field (a directive's modifiers), and a self-describing record (`customElement`'s
   data) — through the sink's `t_value_list_reserve`, `t_list_ref` and `t_object_reserve` /
-  `t_object_key` / `t_object_patch`, a frame like a list's, each key leaving a tagged value
+  `t_object_key` / `t_object_patch`, a count slot like a list's, each key leaving a tagged value
   pending that the next data call writes.
 
 Where the canonical rule finds a text's first occurrence in scope, the direct writer has the
 occurrence it read, so the two tapes differ only in refs and pool, and decode to one tree. The
-sink refuses a tape the writer left inconsistent — a key of an entry other than the open
-record's, a keyword written as its word, a record, list or self-describing record left open, a
-self-describing record's key with no value (before the next key or at the close), a boolean or a
-nested self-describing record written as its value with no key ahead of it, a string outside the
-`strings` list that counts it — in every build, so no such tape is handed out.
+sink refuses a tape the writer left inconsistent, so no such tape is handed out; what it can see
+differs by build. Every build refuses a keyword written as its word, a key whose value never
+came (before the next key, or a record or self-describing record closed with it pending), a
+boolean written with no key ahead of it, a value its field cannot hold, and a run-time entry none
+of its site's. A debug build also keeps a frame per open record, list and self-describing record,
+and refuses from them a key of an entry other than the open record's, a record, list or
+self-describing record left open or closed out of order, a nested self-describing record written
+as a value with no key ahead of it, and a string outside the `strings` list that counts it. A
+release build keeps no frame: a tape with one of those bugs, a wrong mask or a wrong count is
+written as the writer wrote it, and the tape gates, which grade every tape against the JSON wire
+([§Grading a direct tape](#grading-a-direct-tape)), are what catch it.
 Every writer counts its own lists — a filtered list's (a CSS block's children without its
 comments, a forgiving selector list without its invalid selectors) as it writes them, a
 `strings` field's strings and a tagged-value array's items included — and its self-describing
 records' keys, and hands the count in (`t_list_reserve` / `t_list_patch`,
 `t_object_reserve` / `t_object_patch`): a debug build asserts it equals the sink's count of what
 was written through the counted forms (an item opening, `t_list_ref`, `t_object_key`), and a
-release build writes it as given, so a wrong count there is the tape gates' to catch.
+release build writes it as given, so a wrong count there is the tape gates' to catch. A
+header's mask is the same: the open writes it as the site states it, which a debug build checks
+against the fields and a release build does not.
 What the sink cannot see is a field written
 positionally (a head's `start` and `end`, an element's `name`) whose place the schema moved, which
 the Svelte writer's tape copy checks against the schema at build time (`cargo check` and clippy

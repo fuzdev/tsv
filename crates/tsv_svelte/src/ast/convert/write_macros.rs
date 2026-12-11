@@ -487,7 +487,7 @@ pub(super) const fn open_entry(named: u16, ops: &[::tsv_lang::tape::LitOp]) -> u
     let mut i = 0;
     while i < ops.len() {
         match ops[i] {
-            LitOp::Open(e) | LitOp::OpenObject(e) | LitOp::OpenHeader { entry: e, .. } => open = e,
+            LitOp::OpenHeader { entry: e, .. } => open = e,
             LitOp::Close => panic!("a span's literal closes no record"),
             _ => {}
         }

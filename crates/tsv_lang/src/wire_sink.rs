@@ -85,7 +85,8 @@ pub trait WireSink {
         let _ = (entry, header);
         0
     }
-    /// The open record closes: its header is written.
+    /// The open record closes (its header stands as written at the open; a debug build checks
+    /// it there).
     #[cfg(feature = "_tape")]
     #[inline]
     fn t_close(&mut self) {}
