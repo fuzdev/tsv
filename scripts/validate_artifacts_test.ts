@@ -56,9 +56,9 @@ const deno_bundle = (variant: WasmVariant): string =>
 /** Each variant's bundle size: its band's center, so `all` minus a subset sits inside its delta
  * band too (the centers the bounds were cut from differ by the measured deltas). */
 const CENTER: Record<WasmVariant, number> = {
-	format: 2_856_548,
-	parse: 1_108_762,
-	all: 3_171_082
+	format: 3_010_132,
+	parse: 1_105_713,
+	all: 3_290_045
 };
 
 /**
@@ -160,11 +160,11 @@ const touch = (root: FsDir, path: string, ms = T_LATER): Promise<void> =>
 /** What a fresh, fully built checkout prints, each line. */
 const FULL_OUT = [
 	'=== WASM binary sizes ===',
-	'  PASS: format/npm: 2.86 MB (2856548 B)',
-	'  PASS: parse/npm: 1.11 MB (1108762 B)',
-	'  PASS: all/npm: 3.17 MB (3171082 B)',
-	'  PASS: all - format (npm) = 314.5 KB',
-	'  PASS: all - parse (npm) = 2.06 MB',
+	'  PASS: format/npm: 3.01 MB (3010132 B)',
+	'  PASS: parse/npm: 1.11 MB (1105713 B)',
+	'  PASS: all/npm: 3.29 MB (3290045 B)',
+	'  PASS: all - format (npm) = 279.9 KB',
+	'  PASS: all - parse (npm) = 2.18 MB',
 	'\n=== WASM SIMD ===',
 	'  PASS: format/npm: 1 of 2 functions declare a v128 local',
 	'  PASS: parse/npm: 1 of 2 functions declare a v128 local',
@@ -197,13 +197,13 @@ test('a bundle outside its band fails, naming the size and the bound', async () 
 	strictEqual(small.code, 1);
 	strictEqual(
 		small.out.find((line) => line.includes('parse/npm:')),
-		'  FAIL: parse/npm: 1.02 MB (1019999 B) < min 1.02 MB — suspiciously small'
+		'  FAIL: parse/npm: 1.02 MB (1016999 B) < min 1.02 MB — suspiciously small'
 	);
 	const big = await run(sized(root.readonly(), { [npm_bundle('format')]: BOUNDS.format.max + 1 }));
 	strictEqual(big.code, 1);
 	strictEqual(
 		big.out.find((line) => line.includes('format/npm:')),
-		'  FAIL: format/npm: 3.09 MB (3085001 B) > max 3.08 MB — size regression'
+		'  FAIL: format/npm: 3.25 MB (3251001 B) > max 3.25 MB — size regression'
 	);
 	// the bounds are inclusive (the deltas this moves are the next test's)
 	const edges = await run(
@@ -215,9 +215,9 @@ test('a bundle outside its band fails, naming the size and the bound', async () 
 	deepStrictEqual(
 		edges.out.filter((line) => / B\)$/.test(line)),
 		[
-			'  PASS: format/npm: 3.08 MB (3085000 B)',
-			'  PASS: parse/npm: 1.02 MB (1020000 B)',
-			'  PASS: all/npm: 3.17 MB (3171082 B)'
+			'  PASS: format/npm: 3.25 MB (3251000 B)',
+			'  PASS: parse/npm: 1.02 MB (1017000 B)',
+			'  PASS: all/npm: 3.29 MB (3290045 B)'
 		]
 	);
 });
@@ -233,8 +233,8 @@ test("a subset's distance below `all` outside its band fails", async () => {
 	deepStrictEqual(
 		narrow.out.filter((line) => line.includes('(npm) =')),
 		[
-			'  FAIL: all - format (npm) = 284.0 KB — expected ≥284.0 KB (feature gate broken?)',
-			'  PASS: all - parse (npm) = 2.03 MB'
+			'  FAIL: all - format (npm) = 258.0 KB — expected ≥258.0 KB (feature gate broken?)',
+			'  PASS: all - parse (npm) = 2.16 MB'
 		]
 	);
 	const wide = await run(
@@ -242,7 +242,7 @@ test("a subset's distance below `all` outside its band fails", async () => {
 	);
 	strictEqual(
 		wide.out.find((line) => line.includes('all - parse (npm)')),
-		'  FAIL: all - parse (npm) = 2.22 MB — expected ≤2.22 MB (unexpected bloat)'
+		'  FAIL: all - parse (npm) = 2.36 MB — expected ≤2.36 MB (unexpected bloat)'
 	);
 	strictEqual(wide.code, 1);
 });

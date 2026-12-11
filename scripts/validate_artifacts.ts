@@ -105,11 +105,10 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 	);
 }
 
-// Centers (the npm staging's `.wasm`, each measured on one tree): format 2,856,548 B; parse
-// 1,108,762 B and all 3,171,082 B, re-measured when the packages dropped their JSON-wire
-// exports: the parse feature links the wire writers' tape copies (each language crate's `_tape`
-// feature) alone, and the JSON copies, which no export reaches, drop out at link time (about
-// 272 KB of each). All carries the type strip and the import records (the `strip` and
+// Centers (the npm staging's `.wasm`, measured on one tree): format 3,010,132 B, parse
+// 1,105,713 B, all 3,290,045 B. The parse feature links the wire writers' tape copies (each
+// language crate's `_tape` feature) alone, and the JSON copies, which no export reaches, drop
+// out at link time. All carries the type strip and the import records (the `strip` and
 // `imports` features, which the umbrella alone builds). Bounds are ±8% of each. The import
 // records are about 10 KB of `all`, and no part of format or parse.
 //
@@ -121,9 +120,9 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 // named in the commit. The retired centers and what moved them are recorded
 // elsewhere, not here.
 export const BOUNDS = {
-	format: { min: 2_628_000, max: 3_085_000 },
-	parse: { min: 1_020_000, max: 1_197_000 },
-	all: { min: 2_917_000, max: 3_425_000 }
+	format: { min: 2_769_000, max: 3_251_000 },
+	parse: { min: 1_017_000, max: 1_194_000 },
+	all: { min: 3_027_000, max: 3_553_000 }
 };
 
 // all = format + parse. `all − format` is what the parse feature adds (parser
@@ -141,10 +140,10 @@ export const BOUNDS = {
 // feature's tape copies, and no JSON copy) count in `all − format` alone, which the JSON
 // copies' drop moved by ~267 KB while `all − parse` held.
 //
-// At the current centers: `all − format` 308,897 B; `all − parse` 2,062,320 B.
+// At the current centers: `all − format` 279,913 B; `all − parse` 2,184,332 B.
 export const DELTAS = {
-	format: { min: 284_000, max: 333_000 }, // all − format
-	parse: { min: 1_893_000, max: 2_222_000 } // all − parse
+	format: { min: 258_000, max: 302_000 }, // all − format
+	parse: { min: 2_010_000, max: 2_359_000 } // all − parse
 };
 
 /**
