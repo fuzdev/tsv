@@ -1594,8 +1594,8 @@ impl<'a> Printer<'a> {
                     d.concat(&[id_doc, d.text(" ="), hang_after_operator(d, value_doc)])
                 } else if let Some(run) = hoisted_run {
                     // ⚠️ The hoisted run goes OUTSIDE the value's group, which is the whole
-                    // point of hoisting it: inside, its `MultilineText` body answers the
-                    // layout memo `LAYOUT_BREAKS_FORCED` and breaks the group it was meant
+                    // point of hoisting it: inside, its `MultilineText` body's layout
+                    // cell is `LAYOUT_BREAKS_FORCED` and breaks the group it was meant
                     // to leave alone. Prettier's `printComments` shape, `concat([comments,
                     // group(value)])`.
                     d.concat(&[id_doc, d.text(" = "), run, d.group(init_doc)])

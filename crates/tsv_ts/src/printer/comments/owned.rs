@@ -289,7 +289,7 @@ impl<'a> Printer<'a> {
     /// **Why hoist at all.** tsv's ownership is INNERMOST-wins
     /// ([`Self::prepend_owned_leading_comment`]'s `left_spine_child` check), so on
     /// `= /**⏎ * c⏎ */ b + c + d` the comment is claimed by `b` and travels *inside* the
-    /// binary group; its reprinted body is a `MultilineText`, which the layout memo answers
+    /// binary group; its reprinted body is a `MultilineText`, whose layout cell is
     /// `LAYOUT_BREAKS_FORCED`, so the group breaks and a value prettier keeps flat explodes.
     /// A *preserved* multi-line block does the same through a `literalline` interior, which
     /// is why the licence below is the multi-line reading rather than the hang's.
@@ -428,7 +428,7 @@ impl<'a> Printer<'a> {
         // fourth disjunct.** The disjunct (an INDENTABLE block, which hangs the value) was
         // the first spelling, and it named the seams the bug was first seen at rather than
         // the thing that breaks the group: a *preserved* multi-line block reprints through
-        // the same `MultilineText` body, answers the layout memo the same
+        // the same `MultilineText` body, gets the same layout cell,
         // `LAYOUT_BREAKS_FORCED`, and explodes the same values — at the same four seams the
         // disjunct already covered, plus every seam that declines the hang. Indentability is
         // a two-or-more-line property (`is_indentable_block_comment`), so this reading

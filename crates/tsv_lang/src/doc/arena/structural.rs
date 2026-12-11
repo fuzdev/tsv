@@ -334,7 +334,7 @@ impl DocArena {
     #[inline(never)]
     fn concat_pair(&self, a: DocId, b: DocId) -> DocId {
         let range = self.alloc_children(&[a, b]);
-        self.alloc(DocNode::Concat(range))
+        self.alloc_ranged(DocNode::Concat(range), &[a, b])
     }
 
     /// [`Self::concat`]'s remaining arms — the empty short-circuit and three or
@@ -345,7 +345,7 @@ impl DocArena {
             return self.empty();
         }
         let range = self.alloc_children(docs);
-        self.alloc(DocNode::Concat(range))
+        self.alloc_ranged(DocNode::Concat(range), docs)
     }
 
     /// Create a fill doc for greedy line packing.
@@ -354,7 +354,7 @@ impl DocArena {
         #[cfg(feature = "_internal_census")]
         crate::census::site(core::panic::Location::caller(), parts.len());
         let range = self.alloc_children(parts);
-        self.alloc(DocNode::Fill(range))
+        self.alloc_ranged(DocNode::Fill(range), parts)
     }
 
     /// Wrap a doc with rendering context.

@@ -1254,9 +1254,9 @@ fn render_doc_core<P: RenderPolicy>(
         // lever; the two together measure cycles −2.09% / wall −1.82% /
         // `instructions:u` −0.291% against a −0.04% / +0.06% null.)
         //
-        // ⚠️ The same peel measured **+0.19% instructions / +0.95% cycles** in
-        // `DocArena::subtree_layout_fill` and was reverted: the kind it wants to
-        // answer first there is the container, whose tag sits *above* the fold,
+        // ⚠️ The same peel measured **+0.19% instructions / +0.95% cycles** in a
+        // layout walk and was reverted: the kind it wants to answer first there is
+        // the container, whose tag sits *above* the fold,
         // so LLVM computes the fold anyway and tests the folded index. The win
         // is available only where the peeled kind is `Text` itself — the peel
         // has to BE the fold, not precede it.

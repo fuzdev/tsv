@@ -491,7 +491,7 @@ impl<'a> Printer<'a> {
     /// ([`Printer::hoist_owned_value_gap_run`]) — but by a WIDER licence than this
     /// predicate, and the two must not be re-fused. A comment the value OWNS travels
     /// *inside* its node's doc — tsv's ownership is innermost-wins — and its reprinted body
-    /// is a `MultilineText`, which the layout memo answers `LAYOUT_BREAKS_FORCED`, so the
+    /// is a `MultilineText`, whose layout cell is `LAYOUT_BREAKS_FORCED`, so the
     /// value's own group broke and a value prettier keeps flat exploded
     /// (`= /**⏎ * c⏎ */ b + c + d` broke the binary chain, `… */ f ? g : h` the ternary, and
     /// the type alias's union gained a fabricated leading `|`). That is a property of the

@@ -773,7 +773,7 @@ impl<'a> Printer<'a> {
             // The RUN's break counts too: a multi-line block comment in the gap is a hard
             // break prettier's `propagateBreaks` carries to the enclosing group, but tsv's
             // `if_break` deliberately softens a forced break in its flat arm
-            // (`DocArena::subtree_layout_memo`), so asked of the arms alone the group stayed
+            // (the doc arena's layout cell), so asked of the arms alone the group stayed
             // flat around a comment that cannot print flat — parens kept, the comment's
             // closing line at the wrong indent.
             if d.will_break(nested_doc) || run.is_some_and(|run| d.will_break(run)) {

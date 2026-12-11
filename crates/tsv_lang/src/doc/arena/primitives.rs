@@ -1,6 +1,6 @@
 //! Primitive doc builders (text, lines, and the pooled-text writer).
 
-use super::measure::{clamp_text_width, pooled_text_width, source_span_width};
+use super::measure::{clamp_text_width, pooled_text_width, source_span_width, text_subtree_layout};
 use super::prelude::{PRELUDE_EMPTY, PRELUDE_LINE, prelude_index};
 use super::{DocArena, DocId, DocNode, WeldedEntry};
 use crate::Span;
@@ -303,18 +303,26 @@ impl DocArena {
     /// The push is spelled here rather than through [`Self::alloc`] so a push onto a full
     /// node list can leave by a tail call to [`Self::source_span_plain_growing`]: the common
     /// push is then a store with no call behind it, and a caller whose own path calls nothing
-    /// else (the TypeScript identifier leaf) saves no register for one. It counts its node
-    /// itself, once, on either path, as `alloc` would.
+    /// else (the TypeScript identifier leaf) saves no register for one. The node's layout
+    /// cell is its width ([`text_subtree_layout`]), pushed beside it; the cells grow in step
+    /// with the nodes (one push each, from the same capacity), so the room test on the
+    /// nodes stands for both. It counts its node itself, once, on either path, as `alloc`
+    /// would.
     pub fn source_span_plain(&self, span: Span) -> DocId {
         let w = clamp_text_width((span.end - span.start) as usize);
         crate::fanout_probe::node();
-        let mut nodes = self.nodes.borrow_mut();
-        let len = nodes.len();
-        if len == nodes.capacity() {
-            drop(nodes);
+        let mut store = self.nodes.borrow_mut();
+        let len = store.len();
+        if len == store.capacity() {
+            drop(store);
             return self.source_span_plain_growing(span, w);
         }
-        nodes.push(DocNode::Text(DocText::SourceSpan(span, w)));
+        let text = DocText::SourceSpan(span, w);
+        let cell = text_subtree_layout(&text);
+        store.push(DocNode::Text(text), cell);
+        drop(store);
+        #[cfg(debug_assertions)]
+        self.debug_assert_layout_cell(DocId(len as u32));
         DocId(len as u32)
     }
 
@@ -324,9 +332,11 @@ impl DocArena {
     #[cold]
     #[inline(never)]
     fn source_span_plain_growing(&self, span: Span, w: u16) -> DocId {
-        let mut nodes = self.nodes.borrow_mut();
-        let id = DocId(nodes.len() as u32);
-        nodes.push(DocNode::Text(DocText::SourceSpan(span, w)));
+        let text = DocText::SourceSpan(span, w);
+        let cell = text_subtree_layout(&text);
+        let id = self.nodes.borrow_mut().push(DocNode::Text(text), cell);
+        #[cfg(debug_assertions)]
+        self.debug_assert_layout_cell(id);
         id
     }
 

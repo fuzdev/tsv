@@ -62,6 +62,12 @@ impl DocArena {
     /// Borrow the full nodes vec for rendering.
     #[inline]
     pub fn borrow_nodes(&self) -> std::cell::Ref<'_, Vec<DocNode>> {
+        std::cell::Ref::map(self.nodes.borrow(), |store| &**store)
+    }
+
+    /// Borrow the nodes with their layout cells, for a walk that reads both.
+    #[inline]
+    pub(in crate::doc) fn borrow_node_store(&self) -> std::cell::Ref<'_, super::NodeStore> {
         self.nodes.borrow()
     }
 
@@ -223,12 +229,6 @@ impl DocArena {
     pub fn park_line_breaks_scratch(&self, mut breaks: Vec<u32>) {
         breaks.clear();
         self.line_breaks_scratch.set(breaks);
-    }
-
-    /// Mutably borrow the subtree-layout cache for the `arena_fits` fast-path.
-    #[inline]
-    pub(in crate::doc) fn borrow_layout_cache(&self) -> std::cell::RefMut<'_, Vec<u32>> {
-        self.layout_cache.borrow_mut()
     }
 
     /// Estimate output buffer capacity (bytes) for a rendered string.

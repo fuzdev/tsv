@@ -44,11 +44,13 @@
 //!
 //! - The doc-arena reset and the stores' take and park sit outside the timed regions (as in
 //!   `profile`, whose wall numbers this matches), but inside the process an `instructions:u`
-//!   count covers — so the instruction column carries them (the `DocArena` reset lands in
-//!   format = full − parse-only, the take and park in parse = parse-only − fixed) and the
-//!   wall column does not. Excluding them from a process-level count is not possible, and timing
-//!   them would part the wall column from `profile`'s; a change that moves work into or out of a
-//!   reset shows in the instruction column alone.
+//!   count covers — so the instruction column carries them and the wall column does not. The
+//!   take and park land in parse = parse-only − fixed. The `DocArena` reset runs after every
+//!   iteration, `--parse-only` included, so its own fixed cost (the clears, the prelude's
+//!   re-seed) lands in parse too, and format = full − parse-only carries only what a
+//!   format's doc leaves it to clear. Excluding them from a process-level count is not
+//!   possible, and timing them would part the wall column from `profile`'s; a change that moves
+//!   work into or out of a reset shows in the instruction column alone.
 //! - Formatting has no error channel; a formatter panic aborts this process (the release
 //!   profile's `panic = "abort"`), which the task reports as a harness failure. The output is
 //!   kept (`black_box`) and its length summed, so a run whose formatted output changes between

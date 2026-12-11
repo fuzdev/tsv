@@ -1,5 +1,52 @@
-//! Text and subtree width measurement, and the subtree-layout cache's cell values.
+//! Text and subtree width measurement, and the layout cell's values.
+//!
+//! # Layout cells
+//!
+//! Every node carries a **layout cell** beside it in the node store
+//! ([`NodeStore`](super::NodeStore)): one `u32` answering both layout questions a doc
+//! subtree is asked — *does it force a break*
+//! ([`DocArena::will_break`](super::DocArena::will_break), asked by the printers and the
+//! render's group arm) and *how wide is it flat* (the
+//! `arena_fits` fast path, and the flat write-out's refusal). One `u32` carries both
+//! because the two answers are not independent: **a forced break implies no flat width**,
+//! by structural induction over the node kinds — each arm of [`node_cell`] and
+//! [`fold_cells`] either reports no forced break, or reports one together with an absent
+//! flat width. So a cell is exactly one of
+//!
+//! - [`LAYOUT_BREAKS_FORCED`] — no flat width, and `will_break` is **true**;
+//! - [`LAYOUT_BREAKS_SOFT`] — no flat width, `will_break` **false**: a line suffix, a
+//!   suffix boundary, a flush-scoped break, an `if_break` whose flat arm breaks, a
+//!   format-ignored verbatim slice. Nodes the fits walk must *visit* rather than
+//!   summarize, and that force no break on their group;
+//! - anything `<=` [`LAYOUT_WIDTH_MAX`] — a break-free flat width, `will_break` false.
+//!
+//! The ordering is load-bearing: `FORCED > SOFT >` every width, so the fits fast path's
+//! test is one unsigned compare (`v <= LAYOUT_WIDTH_MAX`), the flat write-out refuses a
+//! doc that is too wide and a doc that breaks with one compare against its budget, and
+//! [`fold_cells`] combines children without a branch per child: the greatest child is a
+//! sentinel whenever any child is, and is then the answer (`FORCED` outranks `SOFT`, as a
+//! forced break anywhere forces the whole); otherwise the answer is the sum.
+//!
+//! A cell is computed when its node is pushed, from the cells of the children it names
+//! (every child exists before its parent and no node is rewritten), so a cell is final
+//! from the start and no cell is ever "not computed". Debug builds keep the lazy fill
+//! that computed cells by walking a subtree on first ask, as an oracle, and assert the two
+//! agree at every push and every read (`DocArena::debug_assert_layout_cell`).
+//!
+//! Packing as `u32` (vs an 8-byte enum) halves the footprint to one `u32` per doc node,
+//! which matters most for the memory-constrained WASM target. A further `u16` narrowing
+//! was considered and rejected: it cost instructions on the fits path and raised the WASM
+//! high-water, the halved realloc-size sequence fragmenting under talc's binning.
+//!
+//! ⚠️ **A summed width is clamped to [`LAYOUT_WIDTH_MAX`], and that is a CORRECTNESS
+//! requirement, not a nicety.** A width aliasing [`LAYOUT_BREAKS_FORCED`] would make
+//! `will_break` answer **true** for a subtree that does not break, which is wrong output.
+//! Reaching it needs a ~4 GB-wide break-free flat subtree, so the clamp costs nothing in
+//! practice: one `min` per *summing* node, never per child (`saturating_add` is monotone,
+//! so clamping the finished sum gives the same answer as clamping every addend). Leaf
+//! widths cannot reach it at all — they come from the `u16` text-width slot.
 
+use super::{DocId, DocNode};
 use crate::Span;
 use crate::config::TAB_WIDTH;
 use crate::doc::types::{
@@ -7,61 +54,21 @@ use crate::doc::types::{
 };
 use crate::printing::{next_lf, next_width_relevant, next_width_relevant_in, visual_width_mixed};
 
-/// Cell values for the per-node **subtree-layout cache** — the one memo behind
-/// both layout questions a doc subtree answers: *does it force a break*
-/// ([`DocArena::will_break`](super::DocArena::will_break), asked at BUILD from the printers) and *how wide is
-/// it flat* (`arena_fits`'s fast path, asked at RENDER). One `u32` carries both,
-/// because the two answers are not independent: **a forced break implies no flat
-/// width**, by structural induction over every node kind — each arm of
-/// [`DocArena::subtree_layout_fill`](super::DocArena::subtree_layout_fill) either reports no forced break, or reports
-/// one together with an absent flat width. So a cell is exactly one of
-///
-/// - [`LAYOUT_UNKNOWN`] — not computed yet;
-/// - [`LAYOUT_BREAKS_FORCED`] — no flat width, and `will_break` is **true**;
-/// - [`LAYOUT_BREAKS_SOFT`] — no flat width, `will_break` **false**: a line
-///   suffix, a suffix boundary, a flush-scoped break, an `if_break` whose flat
-///   arm breaks, a format-ignored verbatim slice. Nodes the fits walk must
-///   *visit* rather than summarize, and that force no break on their group;
-/// - anything `<=` [`LAYOUT_WIDTH_MAX`] — a break-free flat width, `will_break`
-///   false.
-///
-/// The ordering is load-bearing: the fits fast path's common case is one
-/// unsigned compare (`v <= LAYOUT_WIDTH_MAX`), and `will_break`'s is
-/// `v == LAYOUT_BREAKS_FORCED` once "computed" is established.
-///
-/// Packing as `u32` (vs an 8-byte enum) halves the footprint — one `u32` per doc
-/// node, ~4 nodes per source byte — which matters most for the memory-constrained
-/// WASM target. (A further `u16` narrowing was measured and rejected:
-/// instructions +0.26% on the fits-memo path, and WASM steady high-water +2 pages
-/// — the halved realloc-size sequence fragments under talc's binning.)
-///
-/// ⚠️ **A summed width is clamped to [`LAYOUT_WIDTH_MAX`], and here that is a
-/// CORRECTNESS requirement, not a nicety.** In the two-sentinel flat-width cache
-/// this replaces, a width aliasing a sentinel merely deferred the node to the
-/// walk or recomputed it — both benign. Now an alias of [`LAYOUT_BREAKS_FORCED`]
-/// would make `will_break` answer **true** for a subtree that does not break,
-/// which is wrong output. Reaching it needs a ~4 GB-wide break-free flat subtree,
-/// so the clamp costs nothing in practice: one `min` per *summing* node, never
-/// per child (`saturating_add` is monotone, so clamping the finished sum gives
-/// the same answer as clamping every addend). Leaf widths cannot reach it at all
-/// — they come from the `u16` text-width slot.
+/// The debug oracle's "not computed yet" (see the module doc): an unfilled slot of
+/// `DocArena::layout_oracle`. Never a cell.
+#[cfg(debug_assertions)]
 pub(in crate::doc) const LAYOUT_UNKNOWN: u32 = u32::MAX;
+/// A layout cell: the subtree forces a break (and has no flat width).
 pub(in crate::doc) const LAYOUT_BREAKS_FORCED: u32 = u32::MAX - 1;
+/// A layout cell: no flat width, no forced break — the fits walk must visit it.
 pub(in crate::doc) const LAYOUT_BREAKS_SOFT: u32 = u32::MAX - 2;
+/// The widest flat width a layout cell holds; every sum is clamped to it.
 pub(in crate::doc) const LAYOUT_WIDTH_MAX: u32 = u32::MAX - 3;
 
-/// The packed layout cell of a leaf `Text`, read straight off the node.
-///
-/// The one node kind whose layout answer needs no traversal, no children and no
-/// cache lookup beyond its own slot — which is why
-/// [`DocArena::subtree_layout_memo`](super::DocArena::subtree_layout_memo) answers it inline rather than calling into
-/// [`DocArena::subtree_layout_fill`](super::DocArena::subtree_layout_fill) for it.
-///
-/// ⚠️ **Only that probe does.** `arena_fits`'s `flat_width_memo` still calls in,
-/// which is why the fill keeps a `Text` arm of its own; both route through here
-/// so the rule below is stated once. Whether the fits probe should answer it too
-/// is unmeasured — 98.9% of its probes are already warm, so its miss path is
-/// thin.
+/// The layout cell of a leaf `Text`, read straight off the node: [`node_cell`]'s `Text`
+/// arm, and the one spelling of it — the `source_span_plain` builders, which push a
+/// text node without going through `alloc`, call it too, so the rule below is stated
+/// once.
 ///
 /// ⚠️ **A format-ignored JavaScript-level verbatim slice is layout-opaque, and
 /// that is the opposite verdict from every other newline-bearing text.**
@@ -83,7 +90,7 @@ pub(in crate::doc) const LAYOUT_WIDTH_MAX: u32 = u32::MAX - 3;
 /// | this case routed through `cached_width()` too | +0.070% | 2,895,445 |
 ///
 /// The single-seam shapes are the tidier ones and both cost instructions on the
-/// hottest fill on the board, so the duplicate decode stays — it is one test
+/// layout walk they were measured in, so the duplicate decode stays — it is one test
 /// of the ONE flag this type has, and the policy that keeps it at one is on
 /// [`pooled_text_width`].
 #[inline]
@@ -108,12 +115,109 @@ pub(super) fn text_subtree_layout(t: &DocText) -> u32 {
     }
 }
 
-/// The layout answer for a `Line`, as both halves of the fused walk read it.
+/// The layout cell of a `Concat` or `Fill` over `ids`, from the children's cells: a
+/// forced break in any child forces the node; otherwise a child with no flat width
+/// leaves it none; otherwise the children's widths summed, clamped to
+/// [`LAYOUT_WIDTH_MAX`].
 ///
-/// Companion to [`text_subtree_layout`]: one emitter for a kind
-/// [`DocArena::subtree_layout_memo`](super::DocArena::subtree_layout_memo) answers inline and
-/// [`DocArena::subtree_layout_fill`](super::DocArena::subtree_layout_fill) still reaches from the fits walk's own
-/// probe.
+/// Branch-free over the children — a running max and a saturating sum, the choice made
+/// once at the end — which is exact because of the cell ordering (the module doc): the
+/// max is a sentinel iff some child is, `FORCED` if any child is, and every cell is a
+/// final value (none means "not computed"). The sum is wasted work when the max wins, and
+/// cheaper than a data-dependent branch per child. `saturating_add` cannot wrap a width
+/// into a sentinel, and the final `min` clamps the sum below them.
+#[inline]
+pub(super) fn fold_cells(ids: &[DocId], cells: &[u32]) -> u32 {
+    let mut max: u32 = 0;
+    let mut sum: u32 = 0;
+    for &kid in ids {
+        let v = cells[kid.index()];
+        max = max.max(v);
+        sum = sum.saturating_add(v);
+    }
+    if max >= LAYOUT_BREAKS_SOFT {
+        max
+    } else {
+        sum.min(LAYOUT_WIDTH_MAX)
+    }
+}
+
+/// The layout cell of any node but a `Concat` or `Fill` ([`fold_cells`] answers those),
+/// from the cells of the children it names. A kind reads at most one child, so no arm
+/// loops. `inline(always)` because its callers pass a node whose kind is known at the
+/// call site, and only inlined does the match fold to that kind's arm (see
+/// `DocArena::alloc`).
+///
+/// - `Text` — [`text_subtree_layout`]; `Line` — [`line_subtree_layout`].
+/// - `MultilineText` and `BreakParent` force a break (a `MultilineText` holds hard or
+///   literal lines, like the `concat([…, hardline, …])` it replaces).
+/// - The forwarders take their contents' cell: `Indent`, `Dedent`, `Align`, `AlignRoot`,
+///   `IndentIfBreak`, and `GatedState` (measure-only, transparent to its contents).
+/// - `Group` forces a break when pre-broken, without consulting its contents; otherwise
+///   its contents' cell. A conditional group's later states never enter: a group's
+///   `will_break` reads `contents` (state 0) alone.
+/// - `IfBreak` — its flat arm's width, but never a forced break: an `if_break` is the
+///   *consequence* of a break decision, not its cause (prettier's `willBreak` does not
+///   descend into either arm), so a forced break in the flat arm is softened
+///   ([`soften_forced_break`]). The one kind where the two answers part.
+/// - `WithContext` — its doc's width plus the context's trailing reserve (clamped); a
+///   sentinel passes through.
+/// - `LineSuffix`, `LineSuffixBoundary`, `EmbedEnd`, `FlushBreak` are `SOFT`: none
+///   occupies a column, but each carries state the fits walk needs (a pending suffix, a
+///   pending flush), which a width would hide from it. `SOFT` means "walk it", never "it
+///   breaks"; a `FlushBreak` forces only the group its deferred run flushes in, which the
+///   fits walk decides.
+/// - `FlowProbeEnd` is a render-only sentinel: zero columns.
+#[expect(clippy::unreachable)]
+#[expect(
+    clippy::inline_always,
+    reason = "the kind match folds per constructor only when inlined"
+)]
+#[inline(always)]
+pub(super) fn node_cell(node: &DocNode, cells: &[u32]) -> u32 {
+    match node {
+        DocNode::Text(t) => text_subtree_layout(t),
+        DocNode::MultilineText { .. } | DocNode::BreakParent => LAYOUT_BREAKS_FORCED,
+        DocNode::Line(kind) => line_subtree_layout(*kind),
+        DocNode::Indent(inner) | DocNode::Dedent(inner) => cells[inner.index()],
+        DocNode::AlignRoot { contents, .. }
+        | DocNode::Align { contents, .. }
+        | DocNode::IndentIfBreak { contents, .. }
+        | DocNode::GatedState { contents, .. } => cells[contents.index()],
+        DocNode::Group {
+            contents,
+            should_break,
+            ..
+        } => {
+            if *should_break {
+                LAYOUT_BREAKS_FORCED
+            } else {
+                cells[contents.index()]
+            }
+        }
+        DocNode::IfBreak { flat_doc, .. } => soften_forced_break(cells[flat_doc.index()]),
+        DocNode::WithContext { doc, context } => {
+            let v = cells[doc.index()];
+            if v > LAYOUT_WIDTH_MAX {
+                v
+            } else {
+                v.saturating_add(u32::from(context.trailing_reserve()))
+                    .min(LAYOUT_WIDTH_MAX)
+            }
+        }
+        DocNode::LineSuffix(_)
+        | DocNode::LineSuffixBoundary
+        | DocNode::EmbedEnd { .. }
+        | DocNode::FlushBreak => LAYOUT_BREAKS_SOFT,
+        DocNode::FlowProbeEnd => 0,
+        DocNode::Concat(_) | DocNode::Fill(_) => {
+            unreachable!("a `Concat` or `Fill` cell is `fold_cells` over its ids")
+        }
+    }
+}
+
+/// The layout cell of a `Line`: a hard or literal line forces a break; a flat `Normal`
+/// line is one column (a space), a flat `Soft` line none.
 #[inline]
 pub(super) fn line_subtree_layout(kind: LineKind) -> u32 {
     match kind {
@@ -125,7 +229,7 @@ pub(super) fn line_subtree_layout(kind: LineKind) -> u32 {
 
 /// Downgrade a forced break to a soft one, keeping every other cell value.
 ///
-/// The one place the two fused questions diverge: an `if_break`'s flat width is
+/// The one place the two packed questions diverge: an `if_break`'s flat width is
 /// its flat arm's, but its forced-break verdict is `false` whatever that arm
 /// holds — so a [`LAYOUT_BREAKS_FORCED`] coming up from `flat_doc` must lose the
 /// break half and keep the "no flat width" half.
@@ -142,8 +246,8 @@ pub(super) fn soften_forced_break(v: u32) -> u32 {
 /// of the clamp every width producer goes through, for a single-line width and
 /// for the first-line width a newline-bearing text carries under the flag alike.
 ///
-/// Unlike the `u32` flat-width cache above (where aliasing needs a ~4 GB subtree
-/// and is benign anyway), a `u16` alias is **reachable** — a single-line
+/// Unlike the `u32` layout cell (where aliasing needs a ~4 GB subtree, and the
+/// sum is clamped), a `u16` alias is **reachable** — a single-line
 /// non-ASCII text of 32,768 columns — and `as u16` alone would be wrong twice
 /// over: 32,768 sets [`TEXT_WIDTH_NEWLINE_FLAG`] (fits would treat the line as
 /// ending inside the text, after charging a first line of zero) and 65,536 or
@@ -773,5 +877,153 @@ mod source_span_width_tests {
     #[should_panic(expected = "out of bounds")]
     fn a_span_past_the_documents_end_still_panics() {
         source_span_width(Span::new(1, 99), "short");
+    }
+}
+
+#[cfg(test)]
+mod layout_cell_tests {
+    //! The layout cell's fold, kind by kind, over hand-written child cells — including
+    //! the values no buildable doc reaches, a sum at the clamp above all. Beside these,
+    //! debug builds grade every cell of every doc any test builds against the lazy fill
+    //! (`DocArena::debug_assert_layout_cell`); these name the sentinel paths one by one,
+    //! so a wrong arm fails here by name and not only as an oracle mismatch.
+    use super::super::{ChildRange, DocArena, DocId, DocNode};
+    use super::{
+        LAYOUT_BREAKS_FORCED, LAYOUT_BREAKS_SOFT, LAYOUT_WIDTH_MAX, fold_cells, node_cell,
+    };
+    use crate::Span;
+    use crate::doc::types::{DocContext, LineKind};
+
+    const FORCED: u32 = LAYOUT_BREAKS_FORCED;
+    const SOFT: u32 = LAYOUT_BREAKS_SOFT;
+    const MAX: u32 = LAYOUT_WIDTH_MAX;
+
+    /// [`fold_cells`] over children whose cells are `cells`, in order.
+    fn fold(cells: &[u32]) -> u32 {
+        let ids: Vec<DocId> = (0..cells.len() as u32).map(DocId).collect();
+        fold_cells(&ids, cells)
+    }
+
+    #[test]
+    fn a_forced_child_absorbs_every_other() {
+        assert_eq!(fold(&[3, FORCED, 4]), FORCED);
+        assert_eq!(fold(&[FORCED, SOFT]), FORCED);
+        assert_eq!(fold(&[SOFT, FORCED]), FORCED);
+        assert_eq!(fold(&[MAX, FORCED, MAX]), FORCED);
+        assert_eq!(fold(&[FORCED]), FORCED);
+    }
+
+    #[test]
+    fn a_soft_child_leaves_no_width_and_forces_nothing() {
+        assert_eq!(fold(&[3, SOFT, 4]), SOFT);
+        assert_eq!(fold(&[SOFT]), SOFT);
+        assert_eq!(fold(&[MAX, SOFT]), SOFT);
+        assert_eq!(fold(&[SOFT, SOFT, 0]), SOFT);
+    }
+
+    #[test]
+    fn widths_sum_and_the_sum_clamps_below_the_sentinels() {
+        assert_eq!(fold(&[]), 0);
+        assert_eq!(fold(&[0]), 0);
+        assert_eq!(fold(&[2, 0, 5]), 7);
+        assert_eq!(fold(&[MAX - 7, 7]), MAX);
+        // One past the clamp would be `SOFT` itself, and three past it `u32::MAX`: a
+        // width must never read as a sentinel.
+        assert_eq!(fold(&[MAX - 1, 2]), MAX);
+        assert_eq!(fold(&[MAX, 1]), MAX);
+        assert_eq!(fold(&[MAX, 5]), MAX);
+        // Past `u32::MAX`, where an unsaturated add wraps to a small width.
+        assert_eq!(fold(&[MAX, MAX, MAX]), MAX);
+        assert_eq!(fold(&[MAX, 10]), MAX);
+    }
+
+    #[test]
+    fn an_if_break_softens_a_forced_flat_arm_and_ignores_its_break_arm() {
+        let if_break = DocNode::IfBreak {
+            break_doc: DocId(0),
+            flat_doc: DocId(1),
+            group_id: None,
+        };
+        assert_eq!(node_cell(&if_break, &[7, FORCED]), SOFT);
+        assert_eq!(node_cell(&if_break, &[FORCED, 7]), 7);
+        assert_eq!(node_cell(&if_break, &[0, SOFT]), SOFT);
+        assert_eq!(node_cell(&if_break, &[FORCED, MAX]), MAX);
+    }
+
+    #[test]
+    fn a_context_adds_its_reserve_to_a_width_and_passes_a_sentinel() {
+        let with = |reserve| DocNode::WithContext {
+            doc: DocId(0),
+            context: DocContext::reserving(reserve),
+        };
+        assert_eq!(node_cell(&with(3), &[10]), 13);
+        assert_eq!(node_cell(&with(0), &[10]), 10);
+        assert_eq!(node_cell(&with(3), &[MAX]), MAX);
+        assert_eq!(node_cell(&with(3), &[MAX - 1]), MAX);
+        assert_eq!(node_cell(&with(3), &[FORCED]), FORCED);
+        assert_eq!(node_cell(&with(3), &[SOFT]), SOFT);
+    }
+
+    #[test]
+    fn a_group_forwards_its_contents_unless_pre_broken() {
+        let group = |should_break| DocNode::Group {
+            contents: DocId(0),
+            expanded_states: ChildRange::EMPTY,
+            keyed: false,
+            should_break,
+        };
+        assert_eq!(node_cell(&group(false), &[5]), 5);
+        assert_eq!(node_cell(&group(false), &[SOFT]), SOFT);
+        assert_eq!(node_cell(&group(false), &[FORCED]), FORCED);
+        assert_eq!(node_cell(&group(true), &[5]), FORCED);
+        assert_eq!(node_cell(&group(true), &[SOFT]), FORCED);
+    }
+
+    /// The cells the builders write, read back through both readers — `will_break` and
+    /// the node store — on docs that take each path, the oracle checking each push.
+    #[test]
+    fn built_docs_carry_their_cells() {
+        let a = DocArena::new();
+        let cell = |id: DocId| a.borrow_node_store().cells[id.index()];
+        let flat = a.concat(&[a.text("ab"), a.line(), a.text("c")]);
+        assert_eq!(cell(flat), 4);
+        assert!(!a.will_break(flat));
+        let forced = a.concat(&[a.text("ab"), a.hardline(), a.text("c")]);
+        assert_eq!(cell(forced), FORCED);
+        assert!(a.will_break(forced));
+        assert!(a.will_break(a.group(forced)));
+        let suffixed = a.concat(&[a.text("ab"), a.line_suffix(a.text("// c"))]);
+        assert_eq!(cell(suffixed), SOFT);
+        assert!(!a.will_break(suffixed));
+        let softened = a.if_break(a.text("x"), forced);
+        assert_eq!(cell(softened), SOFT);
+        assert!(!a.will_break(softened));
+        assert_eq!(cell(a.group_break(a.text("ab"))), FORCED);
+        let reserving = a.with_context(flat, DocContext::reserving(2));
+        assert_eq!(cell(reserving), 6);
+        assert_eq!(cell(a.fill(&[a.text("a"), a.line(), a.text("b")])), 3);
+        // A pair, built through the ranged push's two-child path.
+        assert_eq!(cell(a.concat(&[a.text("ab"), a.text("cd")])), 4);
+        // The leaf rules the oracle shares with the eager path (`text_subtree_layout`,
+        // `line_subtree_layout`), so only a stated value can catch a wrong one: a text
+        // holding a newline forces a break, a format-ignored verbatim one does not.
+        let source = "a\nb";
+        assert_eq!(cell(a.text_pooled("c\nd")), FORCED);
+        assert_eq!(cell(a.source_span(Span::new(0, 3), source)), FORCED);
+        assert_eq!(cell(a.verbatim_source_span(Span::new(0, 3), source)), SOFT);
+        assert_eq!(cell(a.verbatim_source_span(Span::new(0, 1), source)), 1);
+        assert_eq!(node_cell(&DocNode::Line(LineKind::Normal), &[]), 1);
+        assert_eq!(node_cell(&DocNode::Line(LineKind::Soft), &[]), 0);
+        assert_eq!(node_cell(&DocNode::Line(LineKind::Hard), &[]), FORCED);
+        assert_eq!(node_cell(&DocNode::Line(LineKind::Literal), &[]), FORCED);
+        // The prelude's seeded cells.
+        assert_eq!(cell(a.literalline()), FORCED);
+        assert_eq!(cell(a.empty()), 0);
+        assert_eq!(cell(a.line()), 1);
+        assert_eq!(cell(a.softline()), 0);
+        assert_eq!(cell(a.hardline()), FORCED);
+        assert_eq!(cell(a.break_parent()), FORCED);
+        assert_eq!(cell(a.line_suffix_boundary()), SOFT);
+        assert_eq!(cell(a.flush_break()), SOFT);
     }
 }

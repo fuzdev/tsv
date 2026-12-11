@@ -267,7 +267,7 @@ perf record --call-graph=dwarf -- target/profiling/tsv_debug profile ../corpora/
 perf report --stdio
 
 # Line-level hotspots within a specific function (its exact name as perf report prints it)
-perf annotate --stdio -s '_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill'
+perf annotate --stdio -s '<the symbol, exactly as perf report prints it>'
 
 # Collapsed stacks (greppable text, one line per unique stack; cargo install inferno)
 perf script | inferno-collapse-perf > stacks.txt
@@ -309,13 +309,11 @@ addresses, needs no multi-megabyte dump and no slicing, and does not crash:
 
 ```bash
 perf report --stdio -q -g none \
-  --symbols='_RNvMsf_NtNtCskODYJEjvAez_8tsv_lang3doc5arenaNtB5_8DocArena19subtree_layout_fill' --sort=srcline
-#   7.67%  arena.rs:2502   <- the Concat/Fill child loop's recursive call
-#   3.42%  arena.rs:2427   <- the `match &nodes[id.index()]` dispatch
-#   1.70%  arena.rs:2559
+  --symbols='<the symbol, exactly as perf report prints it>' --sort=srcline
+#   one row per source line: children%, self%, file:line
 ```
 
-⚠️ The line numbers in that sample are from one build and go stale on the next edit — read the
+⚠️ The line numbers are from one build and go stale on the next edit — read the
 *shape* (which source construct dominates), not the digits, and re-take it against your own
 binary. The two columns are children% and self%.
 
@@ -1410,10 +1408,10 @@ cleared both in `DocArena::reset`, so a loop over the pair there answered "do
 these two passes walk the same tree?" to the node. It measured 97–99% overlap,
 and — by comparing the two *values* rather than just their presence — showed that
 `will_break == true` implies a `BREAKS` flat width over 910K co-visited nodes.
-That census is why there is now **one** cache and one walk (`layout_cache` /
-`DocArena::subtree_layout_fill`): the implication turned out to be provable by
-induction over the node kinds, so the two answers pack into one `u32` and the
-second traversal became a cache read. The same trick reads off an arena's node
+That census is why the two answers are now **one** value per node (the layout
+cell, `NodeStore`'s `cells`): the implication turned out to be provable by
+induction over the node kinds, so the two answers pack into one `u32` — today
+computed for every node when it is built, from its children's cells. The same trick reads off an arena's node
 population (§7) and any dedup set or interning table.
 
 ⚠️ **Check the ordering assumption before a bottom-up pass.** Deriving a
@@ -2025,8 +2023,8 @@ The two sections above are about a callee LLVM declined to inline in the first
 place. The nastier version is a callee it *was* inlining, until your edit
 changed it — because the sign flips and nothing announces it.
 
-The fused layout walk's memo probe (`DocArena::subtree_layout_memo`) is a cache
-load, a compare, and a peel for the kinds it can answer itself. Adding a second
+The layout walk's memo probe, when the layout cells were filled lazily, was a
+cache load, a compare, and a peel for the kinds it could answer itself. Adding a second
 peel to its miss path pushed it past the cost model's threshold: the probe was
 emitted out of line, appeared on the next board as **its own 4.29% symbol**, and
 every one of its ~1.6 M calls — the warm ones, which are the whole reason the
@@ -3494,8 +3492,8 @@ kind's static slice; a buffer is assembled only under `declare`.
 - ⭐⭐⭐ **An `empty()` child is not free — it is the price of every walk that follows.** The
   deletion rung (the plain arrow's early return alone removed) read −0.850% against −1.176%:
   0.326 points for ~25 K `Concat(empty, tail)` nodes a pass, ~280 instructions each, against a
-  paper ~0.08 for the buffer and the pair. The rest is the extra node's visit in
-  `subtree_layout_fill`, in every `fits` that reaches the signature, and in the render loop. A
+  paper ~0.08 for the buffer and the pair. The rest is the extra node's visit in the layout
+  walk, in every `fits` that reaches the signature, and in the render loop. A
   separator that may be nothing is an `Option<DocId>`, never a pushed `d.empty()`.
 - ⭐⭐⭐ **Census the extend SITES, not the extend symbol.** `Extend::extend` names a library;
   only `#[track_caller]` on the patched crate's own method — which resolves the tsv site through

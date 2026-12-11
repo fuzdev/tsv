@@ -1562,24 +1562,23 @@ mod arena_tests {
 
     // --- arena_fits flat-width fast-path guards ---
     //
-    // `flat_width_memo` (arena_fits.rs) shortcuts break-free Flat subtrees with a
-    // memoized width instead of walking them. The fast path and the slow walk are
-    // two hand-maintained code paths that must stay byte-identical, so these tests
-    // pin each per-variant arm: a future desync (a miscounted width, or a Some/None
-    // that shortcuts a subtree that actually breaks) flips one of these assertions
-    // rather than silently producing wrong layout.
+    // `flat_width` (arena_fits.rs) shortcuts break-free Flat subtrees with their
+    // layout cell's width instead of walking them. The fast path and the slow walk
+    // are two hand-maintained code paths that must stay byte-identical, so these
+    // tests pin each per-variant arm: a future desync (a miscounted width, or a
+    // Some/None that shortcuts a subtree that actually breaks) flips one of these
+    // assertions rather than silently producing wrong layout.
     //
-    // ⚠️ The memo is shared with `DocArena::will_break` (`subtree_layout_fill`),
-    // so each arm below pins BOTH answers: a break verdict that leaked into a
-    // width cell, or a width arm that softened a genuine forced break, shows up
-    // here as a flipped fit.
+    // ⚠️ The cell is shared with `DocArena::will_break`, so each arm below pins
+    // BOTH answers: a break verdict that leaked into a width cell, or a width arm
+    // that softened a genuine forced break, shows up here as a flipped fit.
 
     /// Fit `doc` in `width` columns in Flat mode.
     fn fits_flat(a: &DocArena, doc: DocId, width: usize) -> bool {
         arena_fits(a, doc, width, Mode::Flat)
     }
 
-    /// Assert the memoized flat width of `doc` is exactly `w`: it fits in `w` but
+    /// Assert the cell's flat width of `doc` is exactly `w`: it fits in `w` but
     /// not in `w - 1`. Any off-by-N in a fast-path arm flips one of these.
     fn assert_flat_width(a: &DocArena, doc: DocId, w: usize) {
         assert!(fits_flat(a, doc, w), "expected width {w} to fit");
@@ -1908,8 +1907,8 @@ mod arena_tests {
 
     #[test]
     fn test_if_break_flat_arm_break_is_not_a_forced_break() {
-        // The ONE place the two fused layout answers diverge, and the only arm
-        // of `subtree_layout_fill` that has to actively separate them.
+        // The ONE place the two packed layout answers diverge, and the only arm
+        // of `node_cell` that has to actively separate them.
         //
         // An `if_break`'s flat width is its FLAT arm's, so a hardline inside that
         // arm leaves the node with no flat width — but it must NOT make the node

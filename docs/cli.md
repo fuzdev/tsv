@@ -448,8 +448,8 @@ counter bounds both shapes a walk recurses through:
   link, so the doc walks pay for it: the
   renderer and its fits walk run on explicit stacks, the flattening walk (`remove_lines` /
   `atomize`, which the template printer runs over an interpolation) recurses a few dozen
-  doc levels and walks the rest on one too, and the build-time layout walk behind
-  `will_break` recurses a small frame per level, which the stack gate below grades.
+  doc levels and walks the rest on one too, and `will_break` walks nothing: each node's
+  layout cell is computed from its children's when it is built.
 
 **The spine count bounds every root-to-leaf path, not one chain.** A path can pass
 several chains (a chain whose leaf holds another, `(a + … + a) + a + …`), and the leaf is

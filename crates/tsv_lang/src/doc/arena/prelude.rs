@@ -1,6 +1,9 @@
 //! The statics pre-interned at fixed ids ahead of every document.
 
-use super::DocNode;
+#[cfg(debug_assertions)]
+use super::measure::node_cell;
+use super::measure::{LAYOUT_BREAKS_FORCED, LAYOUT_BREAKS_SOFT};
+use super::{DocNode, NodeStore};
 use crate::doc::types::{DocText, LineKind};
 
 /// The statics pre-interned at FIXED ids — the prelude every document opens with.
@@ -159,10 +162,10 @@ pub(super) fn prelude_index(s: &str) -> Option<u32> {
 }
 
 /// Seed the singletons and [`PRELUDE`] into a freshly cleared node store, so their ids
-/// are fixed.
-pub(super) fn seed_prelude(nodes: &mut Vec<DocNode>) {
-    debug_assert!(nodes.is_empty());
-    nodes.extend([
+/// are fixed, each with its layout cell.
+pub(super) fn seed_prelude(store: &mut NodeStore) {
+    debug_assert!(store.is_empty());
+    let singletons = [
         DocNode::Text(DocText::Static("", 0)),
         DocNode::Line(LineKind::Normal),
         DocNode::Line(LineKind::Soft),
@@ -172,13 +175,40 @@ pub(super) fn seed_prelude(nodes: &mut Vec<DocNode>) {
         DocNode::BreakParent,
         DocNode::FlushBreak,
         DocNode::FlowProbeEnd,
+    ];
+    // Every prelude node is a leaf, so its cell reads no other cell and is a constant:
+    // the nodes go in as one bulk extend and their cells as another, rather than a push
+    // per node. Debug builds check each cell against `node_cell` below.
+    store.nodes.extend(singletons);
+    store.cells.extend([
+        0,
+        1,
+        0,
+        LAYOUT_BREAKS_FORCED,
+        LAYOUT_BREAKS_FORCED,
+        LAYOUT_BREAKS_SOFT,
+        LAYOUT_BREAKS_FORCED,
+        LAYOUT_BREAKS_SOFT,
+        0,
     ]);
-    debug_assert_eq!(nodes.len(), PRELUDE_STATICS as usize);
-    nodes.extend(
+    debug_assert_eq!(store.len(), PRELUDE_STATICS as usize);
+    store.nodes.extend(
         PRELUDE
             .iter()
             .map(|&(s, width)| DocNode::Text(DocText::Static(s, width))),
     );
+    store
+        .cells
+        .extend(PRELUDE.iter().map(|&(_, width)| u32::from(width)));
+    debug_assert_eq!(store.nodes.len(), store.cells.len());
+    #[cfg(debug_assertions)]
+    for (node, &cell) in store.nodes.iter().zip(&store.cells) {
+        debug_assert_eq!(
+            node_cell(node, &[]),
+            cell,
+            "a prelude cell is wrong: {node:?}"
+        );
+    }
 }
 
 #[cfg(test)]

@@ -15,10 +15,10 @@
 //!
 //! `DocArena`'s impl blocks and the walks beneath them are split by concern: node
 //! kinds and the arena itself live here; render commands in `command`, width
-//! measurement in `measure`, the seeded statics in `prelude`, the builders in
-//! `primitives` and `structural`, tree inspection in `inspect`, line flattening in
-//! `flatten`, node access in `access`, and the leading-edge and pending-run walks
-//! in `edge`, `suffix` and `memo`.
+//! measurement and the layout cells in `measure`, the seeded statics in `prelude`,
+//! the builders in `primitives` and `structural`, tree inspection in `inspect`, line
+//! flattening in `flatten`, node access in `access`, and the leading-edge and
+//! pending-run walks in `edge`, `suffix` and `memo`.
 
 mod access;
 mod command;
@@ -36,7 +36,8 @@ pub use access::PooledDocBuf;
 pub use command::{ArenaCommand, RenderIndent};
 pub(in crate::doc) use command::{CmdStack, LineSuffixBuf};
 pub use edge::{GapCommentLine, LeadingBreak, LeadingEdge};
-pub(in crate::doc) use measure::{LAYOUT_UNKNOWN, LAYOUT_WIDTH_MAX};
+pub(in crate::doc) use measure::LAYOUT_WIDTH_MAX;
+use measure::{fold_cells, node_cell};
 pub use primitives::PoolTextWriter;
 pub use suffix::PendingRun;
 
@@ -136,21 +137,12 @@ impl ChildRange {
 ///
 /// Stores children as `DocId` indices and child lists as `ChildRange` ranges.
 ///
-/// ⚠️ **VARIANT ORDER IS LOAD-BEARING, and no test can pin it.** Two separate
-/// mechanisms read the discriminants as a range:
-///
-/// - [`DocText`]'s four sub-tags own tags 0..=3 (the niche that holds a
-///   `DocNode` at 24 B), so `Text` is the fold every `match` here computes —
-///   which is why probing `Text` ahead of a dispatch is free and probing a kind
-///   above the fold is not (see `docs/architecture.md`).
-/// - [`DocArena::subtree_layout_memo`] peels the run **immediately above** that
-///   niche — `MultilineText` through `Group` — so its second test is one
-///   unsigned compare and a `Concat` falls through on a direct branch. A set
-///   with a hole in it lowers to a jump table and charges that fall-through an
-///   indirect jump: measured, the same lever is −0.173% instead of −0.377%.
-///
-/// So moving a variant is a performance change with no other signal. Re-measure
-/// all three doc walks (render, fits, layout) before reordering.
+/// ⚠️ **VARIANT ORDER IS LOAD-BEARING, and no test can pin it.** [`DocText`]'s
+/// four sub-tags own tags 0..=3 (the niche that holds a `DocNode` at 24 B), so
+/// `Text` is the fold every `match` here computes — which is why probing `Text`
+/// ahead of a dispatch is free and probing a kind above the fold is not (see
+/// `docs/architecture.md`). So moving a variant is a performance change with no
+/// other signal. Re-measure both doc walks (render, fits) before reordering.
 #[derive(Debug, Clone)]
 pub enum DocNode {
     /// Text content to output (static, pooled, or source-span)
@@ -414,10 +406,62 @@ const _: () = assert!(!std::mem::needs_drop::<DocNode>());
 // attributes to "the dispatch", so only a disassembly shows it. `render_doc_iterative` and
 // `arena_fits_with_lookahead` both peel it off with an `if let` ahead of the dispatch, where the
 // `Text` test IS the fold; see the comments there for the measurements, and for why the same
-// peel is a REGRESSION in `subtree_layout_fill`, whose commonest kind sits ABOVE the fold. The
-// rule is that a peel pays only where the peeled kind is the fold's own range.
+// peel was a REGRESSION in a layout walk whose commonest kind sits ABOVE the fold. The rule is
+// that a peel pays only where the peeled kind is the fold's own range.
 #[cfg(all(test, target_pointer_width = "64"))]
 const _: () = assert!(size_of::<DocNode>() == 24);
+
+/// The arena's nodes and, beside them, each node's **layout cell**: one `u32` packing the
+/// two layout answers a subtree gives — whether it forces a break, and its flat width if it
+/// has one (the encoding is on [`measure`]'s module doc). A cell is computed when its node is
+/// pushed, from the cells of the children it names, and never written again: nodes are
+/// append-only and every child is allocated before its parent, so it is final from the
+/// start. That makes [`DocArena::will_break`] one load and the fits walk's flat-width fast
+/// path a load and a compare, with no walk and no cache to fill behind either.
+///
+/// Both vectors sit under the arena's one `nodes` borrow. Every node a builder adds goes
+/// through [`Self::push`], which writes a node and its cell together; the one exception is
+/// the prelude's seed (`seed_prelude`), which extends both vectors in bulk with constant
+/// leaf cells, checked against [`node_cell`] in debug builds. `Deref`s (read-only) to the
+/// node `Vec`, so a reader that wants the nodes alone is unchanged.
+#[derive(Debug, Default)]
+pub(in crate::doc) struct NodeStore {
+    nodes: Vec<DocNode>,
+    /// The layout cell of each node, by `DocId` — written at the push, never after.
+    pub(in crate::doc) cells: Vec<u32>,
+}
+
+impl NodeStore {
+    fn with_capacity(n: usize) -> Self {
+        Self {
+            nodes: Vec::with_capacity(n),
+            cells: Vec::with_capacity(n),
+        }
+    }
+
+    /// Append `node` with its layout cell — the caller's, computed from the children's
+    /// cells — and return its id.
+    #[inline]
+    fn push(&mut self, node: DocNode, cell: u32) -> DocId {
+        let id = DocId(self.nodes.len() as u32);
+        self.nodes.push(node);
+        self.cells.push(cell);
+        id
+    }
+
+    fn clear(&mut self) {
+        self.nodes.clear();
+        self.cells.clear();
+    }
+}
+
+impl std::ops::Deref for NodeStore {
+    type Target = Vec<DocNode>;
+    #[inline]
+    fn deref(&self) -> &Vec<DocNode> {
+        &self.nodes
+    }
+}
 
 /// Arena allocator for document nodes.
 ///
@@ -428,7 +472,8 @@ const _: () = assert!(size_of::<DocNode>() == 24);
 /// Uses `RefCell` for interior mutability - builder methods take `&self`
 /// to match the existing printer pattern where methods are `&self`.
 pub struct DocArena {
-    nodes: RefCell<Vec<DocNode>>,
+    /// The nodes and their layout cells, under one borrow ([`NodeStore`]).
+    nodes: RefCell<NodeStore>,
     children: RefCell<Vec<DocId>>,
     /// Backing store for dynamically-built text ([`DocText::Pooled`] and
     /// [`DocNode::MultilineText`] bodies), referenced by [`PoolSpan`]. Keeping
@@ -519,21 +564,12 @@ pub struct DocArena {
     /// construction of the consumer's key); the hashed tier's `FxHasher` is
     /// unobservable for the same reason (see `hash`'s module docs).
     chain_share_store: RefCell<ChainShareStore>,
-    /// Memoized per-subtree layout facts, indexed by `DocId` — the forced-break
-    /// verdict [`Self::will_break`] answers at BUILD and the flat width
-    /// `arena_fits` answers at RENDER, packed into one `u32` per node (the cell
-    /// encoding is on [`LAYOUT_UNKNOWN`]). Lazily extended to match `nodes`;
-    /// sound because nodes are append-only and the arena is per-format, so a
-    /// node's layout facts never change once it exists.
-    ///
-    /// ⭐ **One cache because one walk.** The two questions used to have a memo
-    /// and a recursive fill each, and the two fills traversed the same tree
-    /// twice — 144.9% of node-visits against a 75.9% union, with 98.9% of the
-    /// flat-width fills landing on a node the build-time break walk had already
-    /// visited. [`Self::subtree_layout_fill`] answers both in one pass, so the
-    /// second walk is a cache read; the caches merge because they now have
-    /// identical populations by construction.
-    layout_cache: RefCell<Vec<u32>>,
+    /// Debug builds' oracle for the layout cells: the memo of a lazy, recursive fill
+    /// that computes each cell by walking the subtree on first ask, independently of the
+    /// fold the push runs. Every push and every read of a cell asserts the two agree
+    /// (`Self::debug_assert_layout_cell`). Lazily extended to match `nodes`.
+    #[cfg(debug_assertions)]
+    layout_oracle: RefCell<Vec<u32>>,
     /// One bit per `DocId`, set on every doc an [`Self::atomize`] call returned. Such a doc
     /// is a fixed point of `atomize` — it holds no line of any kind, no multi-line text, no
     /// `if_break` and no conditional state, and every node kind it can still hold atomizes to
@@ -784,7 +820,7 @@ impl DocArena {
     /// Create a new empty arena.
     pub fn new() -> Self {
         let mut arena = Self {
-            nodes: RefCell::new(Vec::new()),
+            nodes: RefCell::new(NodeStore::default()),
             children: RefCell::new(Vec::new()),
             text_pool: RefCell::new(String::new()),
             pool_scratch: Cell::new(String::new()),
@@ -796,7 +832,8 @@ impl DocArena {
             line_breaks_scratch: Cell::new(Vec::new()),
             docbuf_pool: RefCell::new(Vec::new()),
             chain_share_store: RefCell::new(ChainShareStore::default()),
-            layout_cache: RefCell::new(Vec::new()),
+            #[cfg(debug_assertions)]
+            layout_oracle: RefCell::new(Vec::new()),
             atomized: RefCell::new(Vec::new()),
             static_cache: empty_static_cache(),
             format_gen: Cell::new(1),
@@ -833,7 +870,7 @@ impl DocArena {
         let estimated_nodes = source_len * 2;
         let estimated_children = estimated_nodes / 2;
         let mut arena = Self {
-            nodes: RefCell::new(Vec::with_capacity(estimated_nodes)),
+            nodes: RefCell::new(NodeStore::with_capacity(estimated_nodes)),
             children: RefCell::new(Vec::with_capacity(estimated_children)),
             // Pooled text is rare (~1.4% of Text nodes) but its bytes are not
             // negligible: measured per-file pool demand is p50 ≈ 0.17× source /
@@ -851,10 +888,8 @@ impl DocArena {
             line_breaks_scratch: Cell::new(Vec::new()),
             docbuf_pool: RefCell::new(Vec::new()),
             chain_share_store: RefCell::new(ChainShareStore::default()),
-            // The fitting memos top out at `nodes.len()` (~= `estimated_nodes`),
-            // growing from 0 via repeated `resize(nodes.len(), …)`; pre-reserve
-            // to absorb those reallocs. Only capacity changes — never values.
-            layout_cache: RefCell::new(Vec::with_capacity(estimated_nodes)),
+            #[cfg(debug_assertions)]
+            layout_oracle: RefCell::new(Vec::new()),
             atomized: RefCell::new(Vec::new()),
             static_cache: empty_static_cache(),
             format_gen: Cell::new(1),
@@ -901,7 +936,8 @@ impl DocArena {
         } else {
             0
         };
-        bytes(self.nodes.get_mut())
+        bytes(&self.nodes.get_mut().nodes)
+            + bytes(&self.nodes.get_mut().cells)
             + bytes(self.children.get_mut())
             + self.text_pool.get_mut().capacity()
             + self.pool_scratch.get_mut().capacity()
@@ -914,7 +950,6 @@ impl DocArena {
             + bytes(docbufs)
             + docbuf_spills
             + self.chain_share_store.get_mut().capacity_bytes()
-            + bytes(self.layout_cache.get_mut())
             + bytes(self.atomized.get_mut())
             + bytes(self.keyed_group_modes.get_mut())
             + size_of_val(&*self.static_cache)
@@ -922,12 +957,12 @@ impl DocArena {
 
     /// Reset the arena for reuse on the next document, retaining capacity.
     ///
-    /// Clears every backing store (nodes, children, and the fitting memos) but
-    /// keeps each `Vec`'s allocated capacity, so a driver that formats many
-    /// files allocates the buffers once and rewinds between files — the doc-IR
-    /// analogue of the stores' reuse in the FFI/CLI
-    /// bindings. Only the first file (and any that grow past the high-water
-    /// mark) pays a (re)allocation; the rest reuse the retained buffers.
+    /// Clears every backing store (nodes with their layout cells, children, the text
+    /// pool and the atomize marks) but keeps each `Vec`'s allocated capacity, so a
+    /// driver that formats many files allocates the buffers once and rewinds between
+    /// files — the doc-IR analogue of the stores' reuse in the FFI/CLI bindings. Only
+    /// the first file (and any that grow past the high-water mark) pays a
+    /// (re)allocation; the rest reuse the retained buffers.
     ///
     /// Sound to call only between documents: every `DocId` handed out for the
     /// previous document is invalidated (ids restart at 0), so no `DocId` from a
@@ -958,7 +993,8 @@ impl DocArena {
         seed_prelude(self.nodes.get_mut());
         self.children.get_mut().clear();
         self.text_pool.get_mut().clear();
-        self.layout_cache.get_mut().clear();
+        #[cfg(debug_assertions)]
+        self.layout_oracle.get_mut().clear();
         self.atomized.get_mut().clear();
         #[cfg(feature = "_internal_swallow_check")]
         self.line_comment_ids.get_mut().clear();
@@ -970,15 +1006,55 @@ impl DocArena {
     // Internal helpers
     //
 
-    /// Allocate a node and return its DocId.
-    #[inline]
+    /// Allocate a node and return its DocId, with its layout cell computed from the
+    /// cells of the children it names.
+    ///
+    /// `inline(always)` because the cell's kind `match` is resolved per constructor only
+    /// where this body is inlined into it: each builder passes a node whose kind it
+    /// spells, so the match folds to that kind's arm. Outlined, which plain `#[inline]`
+    /// lets LLVM choose, every builder calls one copy that dispatches on the kind at run
+    /// time through a jump table.
+    #[expect(
+        clippy::inline_always,
+        reason = "the layout cell's kind match folds per constructor only when inlined"
+    )]
+    #[inline(always)]
     fn alloc(&self, node: DocNode) -> DocId {
         // the allocation site every builder but `source_span_plain` (which counts its own
         // node) goes through, so the fanout budget bounds every printer's doc
         crate::fanout_probe::node();
-        let mut nodes = self.nodes.borrow_mut();
-        let id = DocId(nodes.len() as u32);
-        nodes.push(node);
+        let mut store = self.nodes.borrow_mut();
+        let cell = match &node {
+            DocNode::Concat(range) | DocNode::Fill(range) => {
+                fold_cells(range.resolve(&self.children.borrow()), &store.cells)
+            }
+            other => node_cell(other, &store.cells),
+        };
+        let id = store.push(node, cell);
+        drop(store);
+        #[cfg(debug_assertions)]
+        self.debug_assert_layout_cell(id);
+        id
+    }
+
+    /// [`Self::alloc`] for a `Concat` or `Fill` whose child ids the caller already holds:
+    /// the cell folds over `ids`, with no `children` borrow to read them back. `ids` must
+    /// be the ids `node`'s range names (debug builds check the cell against the oracle,
+    /// which reads the range). `inline(always)` for the same reason as [`Self::alloc`],
+    /// and so a fixed-length `ids` (`concat_pair`'s two) folds unrolled.
+    #[expect(
+        clippy::inline_always,
+        reason = "folds a fixed-length `ids` unrolled at its few outlined callers"
+    )]
+    #[inline(always)]
+    fn alloc_ranged(&self, node: DocNode, ids: &[DocId]) -> DocId {
+        crate::fanout_probe::node();
+        let mut store = self.nodes.borrow_mut();
+        let cell = fold_cells(ids, &store.cells);
+        let id = store.push(node, cell);
+        drop(store);
+        #[cfg(debug_assertions)]
+        self.debug_assert_layout_cell(id);
         id
     }
 

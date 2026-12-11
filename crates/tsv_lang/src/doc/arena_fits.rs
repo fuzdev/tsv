@@ -2,43 +2,24 @@
 
 use smallvec::SmallVec;
 
-use super::arena::{
-    ArenaCommand, DocArena, DocId, DocNode, LAYOUT_UNKNOWN, LAYOUT_WIDTH_MAX, RenderIndent,
-};
+use super::arena::{ArenaCommand, DocArena, DocId, DocNode, LAYOUT_WIDTH_MAX, RenderIndent};
 use super::types::{CachedWidth, LineKind, Mode};
 
-/// Flat-mode width of a subtree for the `arena_fits` fast-path, read out of the
-/// arena's subtree-layout memo. `Some(w)` = break-free subtree occupying `w`
-/// columns flat; `None` = the walk must visit it (it forces a break, or it
-/// carries state the walk needs). Mirrors the flat-mode arm of the fits loop
-/// exactly, so substituting `remaining -= w` for the walk is byte-identical.
+/// Flat-mode width of a subtree for the `arena_fits` fast path, read off its layout cell.
+/// `Some(w)` = break-free subtree occupying `w` columns flat; `None` = the walk must visit
+/// it (it forces a break, or it carries state the walk needs). Mirrors the flat-mode arm of
+/// the fits loop exactly, so substituting `remaining -= w` for the walk is byte-identical.
 ///
-/// An inline probe over [`DocArena::subtree_layout_fill`]: the fits walk reads an
-/// already-warm slot far more often than it fills one — 98.9% of the fills are
-/// already done by the build-time `will_break` walk that shares this memo — so
-/// the warm path is a load and **one unsigned compare** at the call site
-/// (`LAYOUT_WIDTH_MAX` sits below both break sentinels and the unknown one
-/// precisely so that the common case is that single test).
+/// The cell was written when the node was built, so this is a load and **one unsigned
+/// compare** (`LAYOUT_WIDTH_MAX` sits below both break sentinels precisely so that the
+/// test is one compare).
 #[inline]
-fn flat_width_memo(
-    id: DocId,
-    nodes: &[DocNode],
-    children: &[DocId],
-    cache: &mut [u32],
-) -> Option<u32> {
-    let v = cache[id.index()];
-    if v <= LAYOUT_WIDTH_MAX {
-        Some(v)
-    } else if v == LAYOUT_UNKNOWN {
-        layout_to_width(DocArena::subtree_layout_fill(id, nodes, children, cache))
-    } else {
-        None
-    }
-}
-
-/// A packed layout cell as the fits walk reads it: a width, or "walk it".
-#[inline]
-fn layout_to_width(v: u32) -> Option<u32> {
+fn flat_width(arena: &DocArena, id: DocId, cells: &[u32]) -> Option<u32> {
+    let v = cells[id.index()];
+    #[cfg(debug_assertions)]
+    arena.debug_assert_layout_cell(id);
+    #[cfg(not(debug_assertions))]
+    let _ = arena;
     if v <= LAYOUT_WIDTH_MAX { Some(v) } else { None }
 }
 
@@ -68,12 +49,10 @@ pub(super) fn arena_fits_with_lookahead(
         return true;
     }
 
-    let nodes = arena.borrow_nodes();
+    let store = arena.borrow_node_store();
+    let nodes: &[DocNode] = &store;
+    let cells: &[u32] = &store.cells;
     let children_vec = arena.borrow_children();
-    let mut layout_cache = arena.borrow_layout_cache();
-    if layout_cache.len() < nodes.len() {
-        layout_cache.resize(nodes.len(), LAYOUT_UNKNOWN);
-    }
     let mut remaining = remaining_width;
     if remaining < 0 {
         return false;
@@ -90,7 +69,7 @@ pub(super) fn arena_fits_with_lookahead(
     // unaffected and stays flat (the whole point — an unscoped `BreakParent`
     // here forced intermediate groups into breaks the reparse cannot
     // reproduce). Discovered by walking, never seeded: the group whose verdict
-    // must flip always contains the node (the memo returns `None` on any
+    // must flip always contains the node (the layout cell is no width on any
     // subtree holding one, so the walk always sees it).
     let mut pending_flush = false;
 
@@ -107,17 +86,16 @@ pub(super) fn arena_fits_with_lookahead(
     loop {
         let node = &nodes[current_id.index()];
 
-        // A leaf `Text` is answered from the node, ahead of both the memo and the
+        // A leaf `Text` is answered from the node, ahead of both the cell and the
         // kind dispatch, and the two reasons are independent.
         //
         // The width is IN the node (the eager policy on `pooled_text_width` has no
-        // exception), so there is no resolve and no measure left for a memo to
-        // cache: `flat_width_memo` would load a second cache line, compare, and
-        // possibly store, to reproduce a `u16` sitting in the `DocNode` already
-        // loaded here. The answer is also mode-independent — a flat width and "the
-        // line ends inside this text" are the same two outcomes the memo path
-        // produced in either mode, so this arm replaces BOTH the Flat fast path's
-        // and the Break arm's handling of a text.
+        // exception), so there is no resolve and no measure behind its cell:
+        // `flat_width` would load a second cache line and compare, to reproduce a
+        // `u16` sitting in the `DocNode` already loaded here. The answer is also
+        // mode-independent — a flat width and "the line ends inside this text" are
+        // the same two outcomes the cell path produces in either mode, so this arm
+        // replaces BOTH the Flat fast path's and the Break arm's handling of a text.
         //
         // And `Text` is the [`DocText`] niche: its four sub-tags own `DocNode`
         // discriminant values 0..=3, so testing it first is exactly the `tag < 4`
@@ -130,9 +108,9 @@ pub(super) fn arena_fits_with_lookahead(
         // real corpora, per-side spread 0.001–0.010%, min ≈ mean ≈ max.
         //
         // ⚠️ The peel pays here and in the render loop because in BOTH the peeled
-        // kind is the fold's own range. It is a measured **regression** in
-        // `DocArena::subtree_layout_fill`, whose commonest kind is the container,
-        // whose tag sits above the fold — so do not treat this as a pattern to roll
+        // kind is the fold's own range. It was a measured **regression** in a
+        // layout walk whose commonest kind is the container, whose tag sits above
+        // the fold — so do not treat this as a pattern to roll
         // out to every `match` over a `DocNode`.
         if let DocNode::Text(t) = node {
             match t.cached_width() {
@@ -148,17 +126,12 @@ pub(super) fn arena_fits_with_lookahead(
             }
         } else if current_mode == Mode::Flat
             && !pending_flush
-            && let Some(w) = flat_width_memo(
-                current_id,
-                &nodes,
-                &children_vec,
-                layout_cache.as_mut_slice(),
-            )
+            && let Some(w) = flat_width(arena, current_id, cells)
         {
-            // Fast path: a break-free subtree in flat mode contributes a fixed,
-            // memoized width — identical to walking it (the walk would only sum
-            // the same width with no early return). Bypassed while a flush-scoped
-            // break is pending: the memo summarizes a `Line(Normal)` as width 1,
+            // Fast path: a break-free subtree in flat mode contributes a fixed
+            // width, its layout cell — identical to walking it (the walk would only
+            // sum the same width with no early return). Bypassed while a flush-scoped
+            // break is pending: the cell summarizes a `Line(Normal)` as width 1,
             // hiding exactly the node the pending state must veto on.
             remaining -= w as isize;
         } else {
@@ -188,7 +161,7 @@ pub(super) fn arena_fits_with_lookahead(
                 // everything measured so far fits. `Hard`/`Literal` break in
                 // either mode; a `Soft`/`Normal` reaches here only in `Break`
                 // mode — where the break likewise ends the line — or in Flat
-                // mode with a flush-scoped break pending (the memo fast path
+                // mode with a flush-scoped break pending (the cell fast path
                 // answers them `Some(0)`/`Some(1)` otherwise). A flat
                 // `Soft`/`Normal` renders no line end, so while pending it is
                 // the veto point: the group must break here to flush the run.
@@ -278,7 +251,7 @@ pub(super) fn arena_fits_with_lookahead(
                         // `break_doc` above — so no explicit mode check is needed.
                         if pending_flush
                             && group_id.is_none()
-                            && DocArena::can_break_inner(*break_doc, &nodes, &children_vec)
+                            && DocArena::can_break_inner(*break_doc, nodes, &children_vec)
                         {
                             return false;
                         }
@@ -392,7 +365,7 @@ pub(crate) fn arena_fits(arena: &DocArena, doc: DocId, width: usize, mode: Mode)
 /// doc, the rest ride as look-ahead rest commands (consumed back-to-front by
 /// the walk, hence the reversed collect; their `indent` is unread there).
 /// Replaces what was a full copy of the fits walk that had drifted — it
-/// lacked the `flat_width_memo` fast path and its `Group` arm ignored
+/// lacked the `flat_width` fast path and its `Group` arm ignored
 /// `should_break`/`expanded_states`.
 pub(super) fn arena_fits_multi(
     arena: &DocArena,
@@ -426,7 +399,7 @@ pub(super) fn arena_fits_multi(
 mod break_mode_fits_tests {
     //! Boundary contract for the `arena_fits_with_lookahead` **Break-mode slow
     //! walk**. The `fits_flat` / `assert_flat_width` guards in `doc::mod.rs` cover
-    //! only Flat mode, where the `flat_width_memo` fast path answers before the
+    //! only Flat mode, where the `flat_width` fast path answers before the
     //! walk runs — so the Break-mode width-accounting arms (a `Text`, a
     //! `MultilineText` first line, an `IfBreak`, a `WithContext` trailing reserve)
     //! had no assertion, and `cargo mutants` flagged their arithmetic as surviving.

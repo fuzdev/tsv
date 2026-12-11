@@ -444,7 +444,7 @@ impl<'a> Printer<'a> {
         // glued tail and the in-span part after.
         //
         // ⚠️ It is emitted OUTSIDE the members' group below, and that placement is the rule,
-        // not a detail. A multi-line block reprints to a body the layout memo answers
+        // not a detail. A multi-line block reprints to a body whose layout cell is
         // `LAYOUT_BREAKS_FORCED`, so inside the group it FABRICATED the leading-`|` layout
         // for every union that would otherwise fit flat — at every seam that hands its gap
         // run in (`union_leading_multiline_block_comment_flat`). Prettier prints a leading

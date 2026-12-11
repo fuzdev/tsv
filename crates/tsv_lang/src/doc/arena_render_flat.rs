@@ -23,6 +23,20 @@
 //! on the walk's *future charge*. The walk accepts only if `left` never goes negative, so
 //! at every point the future charge is at most `left`.
 //!
+//! **The whole charge is known before the walk starts: it is the root's layout cell.** On
+//! any doc the walk accepts, the cell is exactly the sum of what the walk gives up — text
+//! widths, one column per flat `Normal` line, context reserves — since the cell sums the
+//! same three things over the same nodes (the kinds the walk descends are the ones the cell
+//! sums or forwards). And every node the cell cannot sum — a forced break, a newline text,
+//! a line suffix — makes it a sentinel, which exceeds any budget. So the walk refuses up
+//! front when the cell exceeds `left`'s starting value, which is exactly the docs it would
+//! refuse on width or on a newline text; past that test `left` never goes negative, and a
+//! release build charges nothing as it walks. What the walk still refuses on its own are
+//! the kinds the cell does not see: a conditional, pre-broken or keyed group, `if_break`,
+//! a line outside a group, a flagged context, and the rest listed below. Debug builds
+//! charge as the argument above does and assert that `left` never runs out, that no
+//! newline text is reached, and that an accepted walk ends at exactly `budget − cell`.
+//!
 //! The renderer's `pos` at the same point is `start_column` plus the text and line
 //! columns alone (a reserve moves no column), and the width its group checks measure
 //! against is `print_width − pos`. A fill measures against `print_width − pos`, less its
@@ -106,7 +120,8 @@
 //!   walk refuses every writer and every node those readers start from (the classifier
 //!   runs only on a pending line suffix), so a map left uncleared is never read. Flow
 //!   probes are opened and read only under context flags, all refused.
-//! - **The layout memo** the fits walks fill is a cache of pure functions of the doc.
+//! - **The layout cells** the walk and the fits calls read were written when the doc was
+//!   built; reading them changes nothing.
 //! - **The audit seams** (`_internal_swallow_check`, `_internal_comment_check`): the renderer
 //!   notes a line-comment text and what follows it on the line, and records a tagged comment
 //!   node as emitted. The walk makes no such note, so it refuses a doc holding either
@@ -125,7 +140,7 @@
 //! binaries, which are release builds), render every accepted doc through the renderer
 //! as well and assert the bytes and the final column agree.
 
-use super::arena::{DocArena, DocId, DocNode};
+use super::arena::{DocArena, DocId, DocNode, LAYOUT_WIDTH_MAX};
 #[cfg(any(
     debug_assertions,
     feature = "_internal_swallow_check",
@@ -141,6 +156,18 @@ use super::types::DocContext;
 use super::types::{CachedWidth, DocText, LineKind, resolve_text};
 #[cfg(feature = "_internal_comment_check")]
 use crate::comment_ledger;
+
+/// Whether the walk charges widths as it goes. The root's layout cell already proved the
+/// doc fits (the module doc), so a release walk charges nothing; debug builds charge, and
+/// assert the walk never runs out and lands on the cell's width.
+const CHARGE: bool = cfg!(debug_assertions);
+
+// The walk refuses up front when the root's layout cell exceeds the budget, which is sound
+// only while every cell sentinel exceeds every budget. The budget is at most the print width,
+// and the one production entry (`arena_try_print_flat_into`) renders at the default
+// `RenderConfig`, whose print width is `PRINT_WIDTH`: proved here. The test seam
+// (`try_print_flat` at an explicit config) is covered by the `debug_assert!` at its use.
+const _: () = assert!(crate::config::PRINT_WIDTH as u64 <= LAYOUT_WIDTH_MAX as u64);
 
 /// How deep the walk recurses before it refuses. A doc nested past this is rare and
 /// wide; the bound keeps the walk's stack use a constant.
@@ -207,6 +234,17 @@ pub(super) fn try_print_flat(
         .saturating_sub(reserve)
         .saturating_sub(start_column);
     let mark = output.len();
+    // The root's layout cell is the walk's whole charge on any doc it accepts, or a
+    // sentinel above every width on a doc it refuses for a breaking node (the module
+    // doc): one compare refuses what the walk would refuse on width. Sound while every
+    // sentinel exceeds the budget: a compile-time assert covers the default print width,
+    // this one the explicit widths the tests pass.
+    debug_assert!(budget <= LAYOUT_WIDTH_MAX as usize);
+    let store = arena.borrow_node_store();
+    let cell = store.cells[doc.index()];
+    if cell as usize > budget {
+        return false;
+    }
     let mut left = budget as isize;
     #[cfg(any(
         debug_assertions,
@@ -215,11 +253,11 @@ pub(super) fn try_print_flat(
     ))]
     let reserved;
     let wrote = {
-        let nodes = arena.borrow_nodes();
+        let nodes: &[DocNode] = &store;
         let children = arena.borrow_children();
         let pool = arena.borrow_text_pool();
         let walk = FlatWalk {
-            nodes: &nodes,
+            nodes,
             children: &children,
             pool: &pool,
             source,
@@ -253,9 +291,17 @@ pub(super) fn try_print_flat(
         }
         wrote
     };
+    drop(store);
     if !wrote {
         output.truncate(mark);
         return false;
+    }
+    if CHARGE {
+        assert_eq!(
+            left,
+            (budget - cell as usize) as isize,
+            "the walk's charge disagrees with the root's layout cell"
+        );
     }
 
     #[cfg(any(
@@ -282,10 +328,10 @@ pub(super) fn try_print_flat(
             rendered,
             "a doc written flat rendered as something else"
         );
-        // `budget − left` is everything the walk gave up; less the reserves, it is the
-        // columns the written text occupies.
+        // The cell is everything the walk gave up; less the reserves, it is the columns
+        // the written text occupies.
         assert_eq!(
-            start_column + (budget - left.unsigned_abs()) - reserved,
+            start_column + cell as usize - reserved,
             pos,
             "a doc written flat left the renderer at another column"
         );
@@ -346,18 +392,23 @@ impl FlatWalk<'_> {
         false
     }
 
-    /// Append a text and give up its width; `false` if it holds a newline or no longer
-    /// fits. The copy is the length switch `render_text` keeps for statics: short lengths
+    /// Append a text, giving up its width where the walk charges (debug builds; the root's
+    /// layout cell has already proved it fits, and that it holds no newline). Always
+    /// `true`. The copy is the length switch `render_text` keeps for statics: short lengths
     /// as constants.
     #[expect(clippy::inline_always)]
     #[inline(always)]
+    #[expect(clippy::unreachable)]
     fn text(&self, text: &DocText, out: &mut String, left: &mut isize) -> bool {
-        let CachedWidth::Width(w) = text.cached_width() else {
-            refuse!("newline text");
-        };
-        *left -= w as isize;
-        if *left < 0 {
-            refuse!("width");
+        if CHARGE {
+            let w = match text.cached_width() {
+                CachedWidth::Width(w) => w,
+                CachedWidth::HasNewline { .. } => {
+                    unreachable!("a newline text under a root whose layout cell is a width")
+                }
+            };
+            *left -= w as isize;
+            assert!(*left >= 0, "the root's layout cell said the doc fits");
         }
         let s = resolve_text(text, Some(self.source), self.pool);
         specialize_short_len!(s.len(), [0, 1, 2, 3, 4, 5, 6, 7, 8], out.push_str(s));
@@ -397,7 +448,9 @@ impl FlatWalk<'_> {
                                 }
                             }
                             DocNode::Line(LineKind::Normal) if flat => {
-                                *left -= 1;
+                                if CHARGE {
+                                    *left -= 1;
+                                }
                                 out.push(' ');
                             }
                             DocNode::Line(LineKind::Soft) if flat => {}
@@ -411,23 +464,19 @@ impl FlatWalk<'_> {
                             }
                         }
                     }
-                    if *left < 0 {
-                        refuse!("width");
+                    if CHARGE {
+                        assert!(*left >= 0, "the root's layout cell said the doc fits");
                     }
                     return true;
                 }
                 DocNode::Line(kind) => {
                     return match kind {
-                        #[expect(
-                            clippy::needless_bool,
-                            reason = "every refusal goes through `refuse!`, which names its reason"
-                        )]
                         LineKind::Normal if flat => {
-                            *left -= 1;
-                            out.push(' ');
-                            if *left < 0 {
-                                refuse!("width");
+                            if CHARGE {
+                                *left -= 1;
+                                assert!(*left >= 0, "the root's layout cell said the doc fits");
                             }
+                            out.push(' ');
                             true
                         }
                         LineKind::Soft if flat => true,
@@ -462,9 +511,9 @@ impl FlatWalk<'_> {
                         refuse!("context flag");
                     }
                     let reserve = context.trailing_reserve();
-                    *left -= reserve as isize;
-                    if *left < 0 {
-                        refuse!("width");
+                    if CHARGE {
+                        *left -= reserve as isize;
+                        assert!(*left >= 0, "the root's layout cell said the doc fits");
                     }
                     #[cfg(any(
                         debug_assertions,
@@ -501,7 +550,7 @@ mod tests {
     use super::super::arena_render::{RenderCtx, render_doc_iterative};
     use super::super::render_config::RenderConfig;
     use super::super::types::DocContext;
-    use super::{MAX_DEPTH, try_print_flat};
+    use super::{LAYOUT_WIDTH_MAX, MAX_DEPTH, try_print_flat};
     use crate::Span;
 
     /// What sits in the buffer ahead of the doc: it ends in the bytes a trim would eat.
@@ -659,6 +708,32 @@ mod tests {
         // A reserve inside a fill part, and after the text it follows.
         let inner = a.fill(&[a.text("a"), a.line(), reserving(a.text("b"))]);
         assert_charges(&a, inner, 6, "a b");
+    }
+
+    /// The root's layout cell is the walk's whole charge, so it alone decides a refusal on
+    /// width or on a breaking node, before the walk starts — a debug walk that got that far
+    /// would instead trip its own assertions. A width cell one over the budget, and a
+    /// sentinel cell (a newline text, a forced break deep in a concat, a line suffix) at
+    /// any budget.
+    #[test]
+    fn the_root_cell_refuses_before_the_walk() {
+        let a = DocArena::new();
+        let cell = |id: DocId| a.borrow_node_store().cells[id.index()];
+        let doc = a.group(a.concat(&[a.text("abc"), a.line(), a.text("de")]));
+        assert_eq!(cell(doc), 6);
+        assert_eq!(
+            flat(&a, doc, &width(6), 0, 0, "").as_deref(),
+            Some("abc de")
+        );
+        assert_eq!(flat(&a, doc, &width(5), 0, 0, ""), None);
+        assert_eq!(flat(&a, doc, &width(7), 1, 1, ""), None);
+        let newline = a.group(a.concat(&[a.text("ab"), a.text_pooled("c\nd")]));
+        let forced = a.group(a.concat(&[a.text("ab"), a.concat(&[a.text("c"), a.break_parent()])]));
+        let suffixed = a.concat(&[a.text("ab"), a.line_suffix(a.text("x"))]);
+        for refused in [newline, forced, suffixed] {
+            assert!(cell(refused) > LAYOUT_WIDTH_MAX);
+            assert_eq!(flat(&a, refused, &width(1000), 0, 0, ""), None);
+        }
     }
 
     #[test]
