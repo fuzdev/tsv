@@ -45,10 +45,17 @@ macro_rules! bit {
 /// - `spec!(@json [] …)` — the JSON bytes, one `concat!`'d `&'static str`;
 /// - `spec!(@tape (w) …)` — the tape-structure calls on `w`, each inside `tape!`.
 ///
-/// The tokens: `open T` (`{"type":"T"` — a typed record of entry `css:T` opens), `obj T` (`{` —
-/// the `type`-less entry `~T`), `key T.f` (`,"f":` — entry `css:T`'s field `f`; its mask bit when
-/// it has one), `okey T.f` / `okey0 T.f` (a `type`-less entry's key, with / without its comma),
-/// `lopen` / `lclose` (`[` / `]`), `close` (`}`), `sep` (`,`), `nul_rec` / `nul_ref` / `nul`
+/// The tokens: `open T` (`{"type":"T"` — a typed record of entry `css:T` opens with its header
+/// written, `tsv_lang::open_header!`; the bare form is an entry with no optional field),
+/// `open T mask { "f" => cond, … }` (the same, naming every optional field of the entry with the
+/// condition under which the site writes it — resolved and checked at build time, the header a
+/// build-time table the conditions index; a debug build's sink checks it at the close against
+/// the bits the keys set), `obj T` (`{` — the `type`-less entry `~T`, none of which has an
+/// optional field), `key T.f` (`,"f":` — entry `css:T`'s field `f`; its mask bit when it has
+/// one), `okey T.f` / `okey0 T.f` (a `type`-less entry's key, with / without its comma),
+/// `lopen(s)` (`[` — a list the writer counts opens, its count slot assigned to `s`, which the
+/// tape copy alone declares: `list!`) / `lclose(s, n)` (`]` — the list `s` closes, its count `n`
+/// evaluated in the tape copy alone), `close` (`}`), `sep` (`,`), `nul_rec` / `nul_ref` / `nul`
 /// (`null` as a record, a ref, a `null`-encoded field), `false` / `true`, and the three metadata
 /// payloads `rule_meta`, `complex_meta`, `relative_meta` (the key and the object).
 macro_rules! spec {
@@ -74,6 +81,9 @@ macro_rules! spec {
 
     // JSON bytes
     (@json [$($a:expr),*]) => { concat!("" $(, $a)*) };
+    (@json [$($a:expr),*] open $t:ident mask $m:tt $($r:tt)*) => {
+        spec!(@json [$($a,)* "{\"type\":\"", stringify!($t), "\""] $($r)*)
+    };
     (@json [$($a:expr),*] open $t:ident $($r:tt)*) => {
         spec!(@json [$($a,)* "{\"type\":\"", stringify!($t), "\""] $($r)*)
     };
@@ -87,8 +97,10 @@ macro_rules! spec {
     (@json [$($a:expr),*] okey0 $t:ident . $f:ident $($r:tt)*) => {
         spec!(@json [$($a,)* "\"", stringify!($f), "\":"] $($r)*)
     };
-    (@json [$($a:expr),*] lopen $($r:tt)*) => { spec!(@json [$($a,)* "["] $($r)*) };
-    (@json [$($a:expr),*] lclose $($r:tt)*) => { spec!(@json [$($a,)* "]"] $($r)*) };
+    (@json [$($a:expr),*] lopen($s:ident) $($r:tt)*) => { spec!(@json [$($a,)* "["] $($r)*) };
+    (@json [$($a:expr),*] lclose($s:ident, $n:expr) $($r:tt)*) => {
+        spec!(@json [$($a,)* "]"] $($r)*)
+    };
     (@json [$($a:expr),*] close $($r:tt)*) => { spec!(@json [$($a,)* "}"] $($r)*) };
     (@json [$($a:expr),*] sep $($r:tt)*) => { spec!(@json [$($a,)* ","] $($r)*) };
     (@json [$($a:expr),*] nul_rec $($r:tt)*) => { spec!(@json [$($a,)* "null"] $($r)*) };
@@ -97,14 +109,22 @@ macro_rules! spec {
     (@json [$($a:expr),*] false $($r:tt)*) => { spec!(@json [$($a,)* "false"] $($r)*) };
     (@json [$($a:expr),*] true $($r:tt)*) => { spec!(@json [$($a,)* "true"] $($r)*) };
 
-    // tape-structure calls
+    // tape-structure calls. A record's open is a `let` (its slot unread: no comment patches a
+    // CSS record), so a function that opens with one is still code to clippy's
+    // `inline_always`, which skips a body whose first statement is an item — what
+    // `open_header!`'s block, read alone, leads with — and so leaves a site's
+    // `#[expect(clippy::inline_always)]` unfulfilled in the tape copy.
     (@tape ($w:ident)) => {};
+    (@tape ($w:ident) open $t:ident mask $m:tt $($r:tt)*) => {
+        tape! { let _ = ::tsv_lang::open_header!($w, concat!("css:", stringify!($t)); mask $m); }
+        spec!(@tape ($w) $($r)*);
+    };
     (@tape ($w:ident) open $t:ident $($r:tt)*) => {
-        tape! { $w.t_open(entry!($t)); }
+        tape! { let _ = ::tsv_lang::open_header!($w, concat!("css:", stringify!($t))); }
         spec!(@tape ($w) $($r)*);
     };
     (@tape ($w:ident) obj $t:ident $($r:tt)*) => {
-        tape! { $w.t_open_object(object_entry!($t)); }
+        tape! { let _ = ::tsv_lang::open_header!($w, concat!("~", stringify!($t))); }
         spec!(@tape ($w) $($r)*);
     };
     (@tape ($w:ident) key $t:ident . $f:ident $($r:tt)*) => {
@@ -119,12 +139,12 @@ macro_rules! spec {
         tape! { $w.t_bit(bit!(object_entry!($t), $f)); }
         spec!(@tape ($w) $($r)*);
     };
-    (@tape ($w:ident) lopen $($r:tt)*) => {
-        tape! { $w.t_list_open(); }
+    (@tape ($w:ident) lopen($s:ident) $($r:tt)*) => {
+        tape! { $s = $w.t_list_reserve(); }
         spec!(@tape ($w) $($r)*);
     };
-    (@tape ($w:ident) lclose $($r:tt)*) => {
-        tape! { $w.t_list_close(); }
+    (@tape ($w:ident) lclose($s:ident, $n:expr) $($r:tt)*) => {
+        tape! { $w.t_list_patch($s, $n); }
         spec!(@tape ($w) $($r)*);
     };
     (@tape ($w:ident) close $($r:tt)*) => {
@@ -148,6 +168,22 @@ macro_rules! spec {
     (@tape ($w:ident) true $($r:tt)*) => {
         tape! { $w.t_bool(true); }
         spec!(@tape ($w) $($r)*);
+    };
+}
+
+/// A list's count slot and its item count, which the tape copy alone holds (the JSON copy writes
+/// no count, so it declares neither): `list!(s)` declares the slot a spec's `lopen(s)` assigns,
+/// `list!(s, n)` also a count `n` from zero, and `list!(n += 1)` counts an item — for a list whose
+/// items the writer filters, whose count it cannot read off a slice.
+macro_rules! list {
+    ($s:ident) => {
+        tape! { let $s: u32; }
+    };
+    ($s:ident, $n:ident) => {
+        tape! { let $s: u32; let mut $n: u32 = 0; }
+    };
+    ($n:ident += 1) => {
+        tape! { $n += 1; }
     };
 }
 

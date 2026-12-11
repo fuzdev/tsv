@@ -4,12 +4,12 @@
 //!
 //! A site states its bytes ONCE, as the JSON literal it writes. The JSON copy writes it; the tape
 //! copy replays what the literal means on the tape — read from it at compile time by
-//! `tsv_lang::tape::literal_ops`, in a `const` — inside the mount's `tape!`, which the JSON mount
-//! expands to nothing, so the JSON copy holds no tape call. A site whose literal holds a key
+//! `tsv_lang::tape::literal_ops_at_open`, in a `const` — inside the mount's `tape!`, which the JSON
+//! mount expands to nothing, so the JSON copy holds no tape call. A site whose literal holds a key
 //! names the entry its keys belong to (`raw!(w, "EachBlock", ",\"body\":")`; `@E` for a const
 //! generic's; `@in e => "A" | "B"` for one of a few entries chosen at run time), so each key's
-//! field is resolved at build time and a key the entry lacks fails the tape copy's build —
-//! nothing is looked up by name at run time.
+//! field is resolved at build time and a key the entry lacks fails the tape copy's build — nothing
+//! is looked up by name at run time.
 //!
 //! A Svelte node's head carries what the reader does not take as written, so its forms state it:
 //!

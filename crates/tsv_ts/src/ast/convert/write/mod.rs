@@ -27,9 +27,9 @@
 //! as `convert::write_tape::write`, the tape copy (`docs/tape_format.md` §A direct writer). A
 //! site states its JSON literal once, through a site macro (`write_macros.rs`): the JSON copy
 //! writes it, the tape copy replays the ops a compile-time reader made of it
-//! (`tsv_lang::tape::literal_ops`, its constant key–value pairs folded by `literal_ops_folded`)
-//! — records, presence bits, list brackets, and each value as the field its key declared lays
-//! it down. Each mount defines `tape!` / `json_only!` before
+//! (`tsv_lang::tape::literal_ops_at_open`, its constant key–value pairs folded) — record opens
+//! with their headers, presence bits, empty lists, and each value as the field its key declared
+//! lays it down. Each mount defines `tape!` / `json_only!` before
 //! mounting, and provides by name the functions it writes its own way (`write_json.rs`,
 //! `write_tape.rs`): the staged runs, the name window, a literal's fused fields, a number's
 //! spelling. crates/tsv_ts/CLAUDE.md §Distinctives says how to edit a site.

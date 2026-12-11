@@ -83,18 +83,21 @@ fn put_selector_name(w: &mut TapeWriter<'_>, source: &str, span: Span, prefix_le
     w.t_ref(raw_selector_name(source, span, prefix_len).as_bytes());
 }
 
-/// A list: its count, then its items — `tsv_lang::write_array` on the tape.
+/// A list: its count, then its items — `tsv_lang::write_array` on the tape. The writer counts
+/// the items (`f` writes one each), which a debug build's sink checks against its own count.
 #[inline]
 fn put_list<T>(
     w: &mut TapeWriter<'_>,
     items: impl IntoIterator<Item = T>,
     mut f: impl FnMut(&mut TapeWriter<'_>, T),
 ) {
-    w.t_list_open();
+    let slot = w.t_list_reserve();
+    let mut n = 0;
     for item in items {
         f(w, item);
+        n += 1;
     }
-    w.t_list_close();
+    w.t_list_patch(slot, n);
 }
 
 /// A nullable record: the item through `f`, or the `null` record — `tsv_lang::write_or_null`

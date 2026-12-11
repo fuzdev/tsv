@@ -9,15 +9,14 @@
 //! through the [`WireSink`] methods it calls on the JSON wire, which here write the words the
 //! data carries and nothing for the JSON-only bytes.
 //!
-//! Records are written pre-order (§Records), each header slot filled when the record closes,
-//! from the presence bits its fields set, its comment fields' included. A site that knows its
-//! record's mask at the open also writes the header there ([`TapeWriter::t_open_header`],
-//! [`TapeWriter::t_open_with`]), the comment attach patching its comment bits in at the close
-//! ([`TapeWriter::t_comments_patch`]), which a debug build checks at the close against the bits
-//! the fields set; any other leaves the slot `0` until the close ([`TapeWriter::t_open`]). Each
-//! list's count slot is patched when it closes: with the frame's own count of its items
-//! ([`TapeWriter::t_list_close`]), or with the writer's ([`TapeWriter::t_list_reserve`] /
-//! [`TapeWriter::t_list_patch`]), which a debug build checks against the frame's. Strings are
+//! Records are written pre-order (§Records). Every writer's site knows its record's mask at the
+//! open and writes the header there ([`TapeWriter::t_open_header`], [`TapeWriter::t_open_with`]),
+//! the comment attach patching its comment bits in at the close
+//! ([`TapeWriter::t_comments_patch`]); the close writes the header again, from the presence bits
+//! its fields set, its comment fields' included, which a debug build first checks against the
+//! header the open wrote. Each list's count is the writer's own, its slot reserved at the open
+//! ([`TapeWriter::t_list_reserve`]) and patched at the close ([`TapeWriter::t_list_patch`]),
+//! which a debug build checks against the frame's count of the items written. Strings are
 //! **true-offset** refs: a string the writer borrowed from the source is the slice it occupies,
 //! any other is appended to the pool at once, in write order — the relaxed refs the format
 //! accepts (§String refs). Such a tape is graded by printing it back to the JSON wire and by the
@@ -28,10 +27,9 @@
 //! other than the open record's, a record, list or self-describing record left open or closed
 //! twice — is recorded as the first [`SinkError`] and refuses the tape at
 //! [`TapeSink::finish_words`] / [`TapeSink::finish_bytes`], in every build: no such tape is
-//! handed out. A list's item count where [`TapeWriter::t_list_close`] closes it is the frame's
-//! own count of what was written; a writer-counted list's ([`TapeWriter::t_list_patch`]) and a
-//! self-describing record's key count ([`TapeWriter::t_object_patch`]) are the writer's, which
-//! only a debug build checks against the frame's.
+//! handed out. A list's item count ([`TapeWriter::t_list_patch`]) and a self-describing record's
+//! key count ([`TapeWriter::t_object_patch`]) are the writer's, which only a debug build checks
+//! against the frame's.
 
 #[cfg(feature = "_tape_literals")]
 use super::{
@@ -95,11 +93,11 @@ const STRINGS_LIST: u32 = 1;
 /// An open record or list.
 #[derive(Clone, Copy)]
 struct Frame {
-    /// The header slot (a record) or the count slot (a list). A typed record's slot holds
-    /// [`HEADER_NULL`] until its close when [`TapeWriter::t_open`] opened it, and the header
-    /// its site wrote at the open when [`TapeWriter::t_open_header`] or
-    /// [`TapeWriter::t_open_with`] did — never `HEADER_NULL`, which no typed record's header
-    /// is.
+    /// The header slot (a record) or the count slot (a list). A typed record's slot holds the
+    /// header its site wrote at the open ([`TapeWriter::t_open_header`],
+    /// [`TapeWriter::t_open_with`]) — never [`HEADER_NULL`], which no typed record's header is
+    /// — or `HEADER_NULL` until its close for a record a refused site opened
+    /// (`TapeWriter::t_wrong_entry_open`) and a test's header-at-close open (`t_open`).
     slot: u32,
     /// The record's entry, or [`LIST`], or [`OBJECT`].
     entry: u16,
@@ -387,9 +385,11 @@ impl TapeWriter<'_> {
     //
     // A record or a `null` record, opening under a list, counts as one of its items.
 
-    /// A typed record of entry `entry` opens; its header slot is returned.
-    #[inline]
-    pub fn t_open(&mut self, entry: u16) -> u32 {
+    /// A typed record of entry `entry` opens with no header until its close, which writes the
+    /// one its fields' bits make; its header slot is returned. The tests' open alone: every
+    /// writer's site writes its header at the open ([`Self::t_open_header`]).
+    #[cfg(test)]
+    pub(crate) fn t_open(&mut self, entry: u16) -> u32 {
         self.enter_record();
         self.count_item();
         let slot = self.sink.tape.len() as u32;
@@ -423,12 +423,6 @@ impl TapeWriter<'_> {
         self.t_open_header(entry, header_of(entry, mask))
     }
 
-    /// A `type`-less record of entry `entry` opens.
-    #[inline]
-    pub fn t_open_object(&mut self, entry: u16) {
-        self.t_open(entry);
-    }
-
     /// The open record closes: its header is written — the presence bits its fields set, its
     /// comment fields' included. For a record whose header was written at the open, a debug
     /// build first asserts that header is the one its fields set, comment fields aside.
@@ -451,8 +445,8 @@ impl TapeWriter<'_> {
     }
 
     /// Debug builds, at a record's close: a header written at its open (`open`, anything but
-    /// [`HEADER_NULL`]), with the comment bits the attach patched in since
-    /// ([`Self::t_comments_patch`]), is the header of the bits its fields set.
+    /// [`HEADER_NULL`], which a refused site's open leaves), with the comment bits the attach
+    /// patched in since ([`Self::t_comments_patch`]), is the header of the bits its fields set.
     #[cfg(debug_assertions)]
     fn verify_open_header(open: u32, f: Frame) {
         if open == HEADER_NULL {
@@ -485,9 +479,11 @@ impl TapeWriter<'_> {
         self.fail(SinkError::Unbalanced);
     }
 
-    /// A list's `[`: its count slot.
+    /// A list's `[` whose writer counts its own items: its count slot, returned for
+    /// [`Self::t_list_patch`]. Under a declared `strings` field it is that field's list, whose
+    /// items are counted refs ([`Self::t_list_ref`]).
     #[inline]
-    pub fn t_list_open(&mut self) {
+    pub fn t_list_reserve(&mut self) -> u32 {
         #[cfg(all(feature = "_tape_literals", debug_assertions))]
         self.stated_value(Some(Enc::List));
         #[cfg(feature = "_tape_literals")]
@@ -499,19 +495,12 @@ impl TapeWriter<'_> {
                 false
             }
         };
+        let slot = self.sink.tape.len() as u32;
         self.push_frame(LIST);
         #[cfg(feature = "_tape_literals")]
         if strings && let Some(f) = self.sink.frames.last_mut() {
             f.mask = STRINGS_LIST;
         }
-    }
-
-    /// A list's `[` whose writer counts its own items: [`Self::t_list_open`], its count slot
-    /// returned for [`Self::t_list_patch`].
-    #[inline]
-    pub fn t_list_reserve(&mut self) -> u32 {
-        let slot = self.sink.tape.len() as u32;
-        self.t_list_open();
         slot
     }
 
@@ -533,17 +522,6 @@ impl TapeWriter<'_> {
                 );
                 self.sink.tape[slot as usize] = n;
             }
-            _ => self.fail(SinkError::Unbalanced),
-        }
-    }
-
-    /// A list's `]`: its count.
-    #[inline]
-    pub fn t_list_close(&mut self) {
-        #[cfg(all(feature = "_tape_literals", debug_assertions))]
-        self.stated_value(None);
-        match self.sink.frames.pop() {
-            Some(f) if f.entry == LIST => self.sink.tape[f.slot as usize] = f.count,
             _ => self.fail(SinkError::Unbalanced),
         }
     }
@@ -780,6 +758,21 @@ impl TapeWriter<'_> {
         self.fail(SinkError::Name);
     }
 
+    /// [`Self::t_wrong_entry`] at a record's open (`tape::open_header!`'s `@in` form, its run-time
+    /// entry `entry` none of the site's): the tape is refused, and a record of `entry` opens with
+    /// no header, so the site's close still finds its frame. Its header slot is returned.
+    #[cfg(feature = "_tape_literals")]
+    #[cold]
+    #[inline(never)]
+    pub fn t_wrong_entry_open(&mut self, entry: u16) -> u32 {
+        self.fail(SinkError::Name);
+        self.enter_record();
+        self.count_item();
+        let slot = self.sink.tape.len() as u32;
+        self.push_frame(entry);
+        slot
+    }
+
     /// The open record's `leadingComments` (`trailing`: `trailingComments`) key, its value next
     /// — the comment attach's, which closes every kind of node: the field's presence bit is
     /// the open record's entry's, read from a table built at build time (the module's
@@ -863,7 +856,7 @@ impl TapeWriter<'_> {
     }
 
     /// One string of a `strings` field (a Svelte directive's modifiers), inside the list
-    /// [`Self::t_list_open`] opened for that field: counted, then its ref. Anywhere else —
+    /// [`Self::t_list_reserve`] opened for that field: counted, then its ref. Anywhere else —
     /// another list, a record — it refuses the tape.
     #[cfg(feature = "_tape_literals")]
     #[inline]
@@ -976,7 +969,7 @@ impl TapeWriter<'_> {
     }
 
     /// A folded run of keys of entry `entry` and their constant values (`LitOp::Words`,
-    /// `tape::literal_ops_folded`): presence bits `bits` on the open record, then
+    /// `tape::literal_ops_at_open`): presence bits `bits` on the open record, then
     /// `words[..n]`. What the replay of each key and its value writes — the fold took each
     /// value's words from its field, as the keyed value call would under that pending field —
     /// with the replay's checks kept, in every build: the open record must be `entry`'s
@@ -1002,16 +995,18 @@ impl TapeWriter<'_> {
         self.sink.tape.extend_from_slice(&words[..usize::from(n)]);
     }
 
-    /// A literal's ops (`tape::literal_ops`, folded or not), in order. One shared interpreter,
-    /// out of line: a site hands it its constant ops, so a tape copy's site is one call (inlined
-    /// per site, the loop and its match were not folded away and every site carried them).
+    /// A literal's ops (`tape::literal_ops_at_open`), in order. One shared interpreter, out of
+    /// line: a site hands it its constant ops, so a tape copy's site is one call (inlined per
+    /// site, the loop and its match were not folded away and every site carried them).
     #[cfg(feature = "_tape_literals")]
     #[inline(never)]
     pub fn t_lit(&mut self, ops: &[LitOp]) {
         for &op in ops {
             match op {
-                LitOp::Open(entry) | LitOp::OpenObject(entry) => {
-                    self.t_open(entry);
+                // `literal_ops_at_open` yields none of these: a literal's record opens with its
+                // header and a list with items is its writer's, so one here is a writer bug
+                LitOp::Open(_) | LitOp::OpenObject(_) | LitOp::ListOpen | LitOp::ListClose => {
+                    self.fail(SinkError::Unbalanced);
                 }
                 LitOp::OpenHeader { entry, header } => {
                     self.t_open_header(entry, header);
@@ -1029,8 +1024,6 @@ impl TapeWriter<'_> {
                 LitOp::EmptyObject => self.t_empty_object(),
                 LitOp::Str(text) => self.string(text),
                 LitOp::Int(n) => self.u32(n),
-                LitOp::ListOpen => self.t_list_open(),
-                LitOp::ListClose => self.t_list_close(),
                 LitOp::Words {
                     entry,
                     n,
@@ -1463,13 +1456,13 @@ mod tests {
         let mut sink = TapeSink::new();
         let combinator = entry_id("css:Combinator");
         let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
-        w.t_list_open();
+        let list = w.t_list_reserve();
         w.t_open(combinator);
         let vocab = field_aux(combinator, "name");
         w.t_keyword_id(vocab, keyword_id(vocab, ">"));
         w.span_start_end_field(tables.positions(), 6, 7);
         w.t_close();
-        w.t_list_close();
+        w.t_list_patch(list, 1);
         w.t_ref(&source.as_bytes()[3..5]); // `é`, borrowed
         w.t_ref(b"pooled");
         w.t_ref(&source.as_bytes()[..3]); // the elided BOM itself: never a source slice
@@ -1655,8 +1648,8 @@ mod tests {
         let mut w = sink.writer(source, tables.positions(), LeadingBom::Elided);
         w.t_open_with(id, 0);
         w.t_comments_key(true);
-        w.t_list_open();
-        w.t_list_close();
+        let list = w.t_list_reserve();
+        w.t_list_patch(list, 0);
         w.t_close();
     }
 
@@ -1734,15 +1727,17 @@ mod tests {
             (
                 "a bit on a list",
                 |w| {
-                    w.t_list_open();
+                    let list = w.t_list_reserve();
                     w.t_bit(0);
-                    w.t_list_close();
+                    w.t_list_patch(list, 0);
                 },
                 SinkError::Unbalanced,
             ),
             (
                 "open at the finish",
-                |w| w.t_list_open(),
+                |w| {
+                    w.t_list_reserve();
+                },
                 SinkError::Unbalanced,
             ),
             (
@@ -1753,7 +1748,7 @@ mod tests {
             (
                 "a list closed as a record",
                 |w| {
-                    w.t_list_open();
+                    w.t_list_reserve();
                     w.t_close();
                 },
                 SinkError::Unbalanced,
@@ -1778,9 +1773,9 @@ mod tests {
             (
                 "a key asked of a list",
                 |w| {
-                    w.t_list_open();
+                    let list = w.t_list_reserve();
                     w.t_comments_key(false);
-                    w.t_list_close();
+                    w.t_list_patch(list, 0);
                 },
                 SinkError::Name,
             ),
@@ -1868,9 +1863,9 @@ mod tests {
             (
                 "an object key with no self-describing record open",
                 |w| {
-                    w.t_list_open();
+                    let list = w.t_list_reserve();
                     w.t_object_key(b"k");
-                    w.t_list_close();
+                    w.t_list_patch(list, 0);
                 },
                 SinkError::Unbalanced,
             ),
@@ -1893,9 +1888,9 @@ mod tests {
             (
                 "a strings ref in a list of records",
                 |w| {
-                    w.t_list_open();
+                    let list = w.t_list_reserve();
                     w.t_list_ref(b"m");
-                    w.t_list_close();
+                    w.t_list_patch(list, 0);
                 },
                 SinkError::Unbalanced,
             ),
@@ -1905,9 +1900,9 @@ mod tests {
                     let on = entry_id("OnDirective");
                     w.t_open(on);
                     w.t_key(on, field_of(on, "modifiers"));
-                    w.t_list_open();
+                    let list = w.t_list_reserve();
                     w.t_null_record();
-                    w.t_list_close();
+                    w.t_list_patch(list, 1);
                     w.t_close();
                 },
                 SinkError::Unbalanced,

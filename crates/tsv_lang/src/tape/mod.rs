@@ -23,8 +23,8 @@ mod literal;
 mod sink;
 #[cfg(feature = "_tape_literals")]
 pub use literal::{
-    FOLD_WORDS, Folded, LitOp, literal_len, literal_ops, literal_ops_at_open, literal_ops_folded,
-    stated_key, stated_keyword, stated_vocab,
+    FOLD_WORDS, Folded, LitOp, literal_len, literal_ops_at_open, stated_key, stated_keyword,
+    stated_vocab,
 };
 #[cfg(feature = "_json")]
 pub use sink::{SinkError, TapeSink, TapeWriter};
@@ -373,9 +373,9 @@ pub const fn mask_of<const N: usize>(bits: &[u8; N], conditions: [bool; N]) -> u
     mask
 }
 
-/// A record of entry `$e` (a literal entry name, `"Literal/RegexLiteral"`) opens with its header
-/// written — the form every writer whose records write their header at the open shares
-/// (`tsv_ts`'s and `tsv_svelte`'s tape copies); it evaluates to the header's slot, for
+/// A record of entry `$e` (a constant entry name: a literal, `"Literal/RegexLiteral"`, or a
+/// `concat!` of one) opens with its header written — the form every writer shares (`tsv_ts`'s,
+/// `tsv_svelte`'s and `tsv_css`'s tape copies); it evaluates to the header's slot, for
 /// `TapeWriter::t_comments_patch`.
 ///
 /// `; mask { "key" => cond, … }` names every optional field of the entry but the comment
@@ -391,15 +391,28 @@ pub const fn mask_of<const N: usize>(bits: &[u8; N], conditions: [bool; N]) -> u
 /// `@in e => "A" mask { … } | "B" mask { … }`: a record whose entry `e` (a `u16`) is one of a
 /// few chosen at run time, each candidate with its own mask, checked and tabled at build time;
 /// `e` picks the candidate (a constant `e` — a const generic — folds the choice). An `e` that
-/// is none of them refuses the tape (`t_wrong_entry`). `@in e => "A" | "B" mask { … }`: the
-/// candidates share one mask.
+/// is none of them refuses the tape and opens its record with no header, so the frames stay
+/// balanced (`t_wrong_entry_open`). `@in e => "A" | "B" mask { … }`: the candidates share one
+/// mask.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! open_header {
-    ($w:ident, $e:literal) => {
+    // the `@in` forms first: an entry `expr` below would not give way to one
+    ($w:ident, @in $x:expr => $($c:literal mask $m:tt)|+) => {{
+        let e: u16 = $x;
+        $(if e == const { $crate::tape::entry_id($c) } {
+            $crate::open_header!($w, $c; mask $m)
+        } else)+ {
+            $w.t_wrong_entry_open(e)
+        }
+    }};
+    ($w:ident, @in $x:expr => $($c:literal)|+ mask $m:tt) => {
+        $crate::open_header!($w, @in $x => $($c mask $m)|+)
+    };
+    ($w:ident, $e:expr) => {
         $crate::open_header!($w, $e; mask {})
     };
-    ($w:ident, $e:literal; mask { $($k:literal => $c:expr),* $(,)? }) => {{
+    ($w:ident, $e:expr; mask { $($k:literal => $c:expr),* $(,)? }) => {{
         const E: u16 = $crate::tape::entry_id($e);
         const KEYS: &[&str] = &[$($k),*];
         const N: usize = KEYS.len();
@@ -419,18 +432,6 @@ macro_rules! open_header {
             $w.t_open_with(E, $crate::tape::mask_of(&BITS, conditions))
         }
     }};
-    ($w:ident, @in $x:expr => $($c:literal mask $m:tt)|+) => {{
-        let e: u16 = $x;
-        $(if e == const { $crate::tape::entry_id($c) } {
-            $crate::open_header!($w, $c; mask $m)
-        } else)+ {
-            $w.t_wrong_entry();
-            $w.t_open(e)
-        }
-    }};
-    ($w:ident, @in $x:expr => $($c:literal)|+ mask $m:tt) => {
-        $crate::open_header!($w, @in $x => $($c mask $m)|+)
-    };
 }
 
 /// The index of the keyword `word` in vocabulary `vocab`.

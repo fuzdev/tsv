@@ -3,10 +3,10 @@
 //!
 //! A site states its bytes ONCE, as the JSON literal it writes. The JSON copy writes it; the tape
 //! copy replays what the literal means on the tape — read from it at compile time by
-//! `tsv_lang::tape::literal_ops`, in a `const` — inside the mount's `tape!`, which the JSON mount
-//! expands to nothing, so the JSON copy holds no tape call. A site whose literal holds a key
-//! names the entry its keys belong to, so each key's field is resolved at build time and a key
-//! the entry lacks fails the tape copy's build — nothing is looked up by name at run time:
+//! `tsv_lang::tape::literal_ops_at_open`, in a `const` — inside the mount's `tape!`, which the JSON
+//! mount expands to nothing, so the JSON copy holds no tape call. A site whose literal holds a key
+//! names the entry its keys belong to, so each key's field is resolved at build time and a key the
+//! entry lacks fails the tape copy's build — nothing is looked up by name at run time:
 //!
 //! - `raw!(w, "CallExpression", ",\"optional\":false")`: the entry by name;
 //! - `raw!(w, @E, …)`: a helper shared by several entries takes its caller's entry as a const
@@ -55,10 +55,10 @@ macro_rules! ent {
 
 /// A literal's tape ops, in a `const`: its keys entry `$e`'s (`@gen E`: a const generic's; `@none`:
 /// a literal holding no key — one that holds a key fails the build). A literal holding a key is
-/// folded (`tsv_lang::tape::literal_ops_folded`: each key and the constant value after it become
-/// the words they lay down), trimmed to its folded op count where the entry is a literal. Every
-/// record a literal opens writes its header at the open, so a literal may open only a record
-/// with no optional field but its comments, and a `[]` is its count's word, folded with its key
+/// folded (each key and the constant value after it become the words they lay down), trimmed to
+/// its folded op count where the entry is a literal. Every record a literal opens writes its
+/// header at the open, so a literal may open only a record with no optional field but its
+/// comments, and a `[]` is its count's word, folded with its key
 /// (`tsv_lang::tape::literal_ops_at_open`).
 #[cfg_attr(
     not(feature = "_tape"),

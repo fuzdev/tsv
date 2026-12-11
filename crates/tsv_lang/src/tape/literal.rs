@@ -2,11 +2,11 @@
 //! (`,"optional":false,"typeAnnotation":`) says on the tape — a record opening, a field present,
 //! a boolean, a list's brackets — as a short list of [`LitOp`]s.
 //!
-//! A tape copy's site hands its JSON literal to [`literal_ops`] in a `const` (through its site
-//! macro), so the literal is the site's one statement of its bytes: the JSON copy writes it, the
-//! tape copy replays its ops with [`super::TapeWriter::t_lit_site`] — folded first
-//! ([`literal_ops_folded`]: a key and the constant value after it become the words they lay
-//! down, with no field left pending at run time). A literal holding a key names
+//! A tape copy's site hands its JSON literal to [`literal_ops_at_open`] in a `const` (through
+//! its site macro), so the literal is the site's one statement of its bytes: the JSON copy writes
+//! it, the tape copy replays its ops with [`super::TapeWriter::t_lit_site`] — read
+//! ([`literal_ops`]), then folded ([`fold`]: a key and the constant value after it become the
+//! words they lay down, with no field left pending at run time). A literal holding a key names
 //! the entry its keys belong to, and every key is resolved here: a key the entry lacks, or a key
 //! in a literal that names no entry, fails the build — nothing about a literal is looked up by
 //! name at run time. A keyword field's value the literal holds is resolved here too, to its
@@ -68,15 +68,15 @@ pub enum LitOp {
     /// An unsigned integer value.
     Int(u32),
     /// `[]` read by [`literal_ops_at_open`]: an empty list, its count the word `0`, which a
-    /// list field's key before it folds with it ([`literal_ops_folded`]'s folding).
+    /// list field's key before it folds with it (the reader's folding).
     EmptyList,
     /// `[`.
     ListOpen,
     /// `]`.
     ListClose,
     /// A run of keys of entry `entry`, each followed by a value whose words its field fixes at
-    /// build time, folded by [`literal_ops_folded`]: the keys' presence bits `bits`, then the
-    /// values' words `words[..n]`. [`literal_ops`] never yields one.
+    /// build time, folded by [`literal_ops_at_open`]: the keys' presence bits `bits`, then the
+    /// values' words `words[..n]`. The unfolded read never yields one.
     Words {
         /// The entry the keys belong to (the open record must be its record — checked as the
         /// tape is written, in every build, as for [`LitOp::Key`]).
@@ -94,7 +94,7 @@ pub enum LitOp {
 /// nullable ref's `null`, two words), so a run of two keys folds into one op wherever both fit.
 pub const FOLD_WORDS: usize = 4;
 
-/// A literal's ops with its constant key–value pairs folded ([`literal_ops_folded`]): `N` slots,
+/// A literal's ops with its constant key–value pairs folded ([`literal_ops_at_open`]): `N` slots,
 /// the first [`Self::count`] in use. A site whose entry is a literal trims it to that count in a
 /// `const` ([`Self::trimmed`]), so the build keeps only the ops it replays; a site whose entry is
 /// a const generic cannot (an array's length may not depend on a generic parameter on stable
@@ -138,32 +138,12 @@ impl<const N: usize> Folded<N> {
     }
 }
 
-/// [`literal_ops`] with each key whose value lays down constant words folded with that value
-/// into a [`LitOp::Words`], and a run of such keys of one entry folded into one op while the
-/// words fit — the form a tape copy's site replays (`TapeWriter::t_lit_site`).
-///
-/// A key leaves its field pending, and the value's data call writes it as the field lays it
-/// down (`TapeWriter`'s keyed values). When the value is in the literal and the field's
-/// encoding fixes what that call writes — a boolean's word, a tagged value's `true` / `false` /
-/// `null` tag, a keyword's index in the field's own vocabulary, a `null` field's nothing, a
-/// nullable ref's `null`, a nullable record's `null` record ([`fold_value`]) — the words are
-/// known here, from the field the key resolved to, so the pair needs no pending field at run
-/// time: the sink sets the presence bits and appends the words. Every other pair (a value the
-/// field could not hold, which the replay refuses; a value the next data call writes) stays a
-/// [`LitOp::Key`] and its value, replayed as before. `N` must be `literal_len(lit)`.
-#[must_use]
-pub const fn literal_ops_folded<const N: usize>(
-    start: Option<u16>,
-    lit: &'static str,
-) -> Folded<N> {
-    fold(literal_ops(start, lit), N)
-}
-
-/// [`literal_ops_folded`] for a writer whose every record writes its header at the open and
-/// whose every list its writer counts (`tsv_ts`'s and `tsv_svelte`'s tape copies): each record
-/// opening ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the literal
-/// states the record's whole open, so its entry may hold no optional field but its comments
-/// (`tape::open_bits`), and its header is the all-required one — and each `[]` is a
+/// A literal's ops, read and folded (each key and the constant value after it become the words
+/// they lay down), for a writer whose every record writes its header at the open and whose every
+/// list its writer counts (`tsv_ts`'s and `tsv_svelte`'s tape copies, the literal-reading ones):
+/// each record opening ([`LitOp::Open`], [`LitOp::OpenObject`]) is a [`LitOp::OpenHeader`] — the
+/// literal states the record's whole open, so its entry may hold no optional field but its
+/// comments (`tape::open_bits`), and its header is the all-required one — and each `[]` is a
 /// [`LitOp::EmptyList`], the word `0`, folded with a key before it. A literal opening any other
 /// record, or holding a list bracket that is not one of a `[]` (a list with items, which its
 /// writer opens and closes itself, `TapeWriter::t_list_reserve` / `t_list_patch`), fails the
@@ -208,7 +188,19 @@ pub const fn literal_ops_at_open<const N: usize>(
     fold(out, m)
 }
 
-/// The folding [`literal_ops_folded`] states, over the first `len` of ops already read.
+/// The first `len` of `ops` with each key whose value lays down constant words folded with that
+/// value into a [`LitOp::Words`], and a run of such keys of one entry folded into one op while
+/// the words fit — the form a tape copy's site replays (`TapeWriter::t_lit_site`).
+///
+/// A key leaves its field pending, and the value's data call writes it as the field lays it
+/// down (`TapeWriter`'s keyed values). When the value is in the literal and the field's
+/// encoding fixes what that call writes — a boolean's word, a tagged value's `true` / `false` /
+/// `null` tag, a keyword's index in the field's own vocabulary, a `null` field's nothing, a
+/// nullable ref's `null`, a nullable record's `null` record ([`fold_value`]) — the words are
+/// known here, from the field the key resolved to, so the pair needs no pending field at run
+/// time: the sink sets the presence bits and appends the words. Every other pair (a value the
+/// field could not hold, which the replay refuses; a value the next data call writes) stays a
+/// [`LitOp::Key`] and its value, replayed as before.
 const fn fold<const N: usize>(ops: [LitOp; N], len: usize) -> Folded<N> {
     let mut out = [LitOp::Close; N];
     let mut m = 0;
@@ -311,7 +303,7 @@ const MAX_DEPTH: usize = 16;
 /// The ops of literal `lit`, its keys belonging to entry `start` (`None`: a literal that holds
 /// no key — one that does fails the build). `N` must be `literal_len(lit)`.
 #[must_use]
-pub const fn literal_ops<const N: usize>(start: Option<u16>, lit: &'static str) -> [LitOp; N] {
+const fn literal_ops<const N: usize>(start: Option<u16>, lit: &'static str) -> [LitOp; N] {
     let mut out = [LitOp::Close; N];
     assert!(
         scan(start, lit, &mut out, true) == N,
@@ -320,9 +312,9 @@ pub const fn literal_ops<const N: usize>(start: Option<u16>, lit: &'static str) 
     out
 }
 
-/// How many ops literal `lit` has ([`literal_ops`]) — a count of its tokens alone, whatever
-/// entry its keys belong to, so a site whose entry is a const generic sizes its ops without
-/// naming it.
+/// How many ops literal `lit` has (the reader's, before folding) — a count of its tokens alone,
+/// whatever entry its keys belong to, so a site whose entry is a const generic sizes its ops
+/// without naming it.
 ///
 /// `#[inline]`, as every reader here is in effect: a writer evaluates it in a `const`, so no
 /// build carries it as code — the attribute keeps the crate from emitting it (and the reader
@@ -684,7 +676,7 @@ mod tests {
     fn folding_merges_a_run_of_one_entry() {
         const E: Option<u16> = Some(entry_id("Property"));
         const S: &str = ",\"method\":false,\"shorthand\":true,\"computed\":false,\"key\":";
-        const FOLDED: Folded<{ literal_len(S) }> = literal_ops_folded(E, S);
+        const FOLDED: Folded<{ literal_len(S) }> = literal_ops_at_open(E, S);
         const OPS: [LitOp; FOLDED.count()] = FOLDED.trimmed();
         assert!(matches!(
             OPS,

@@ -223,28 +223,26 @@ A language crate's wire writer can write the tape itself, from the walk that wri
 wire, into `tsv_lang::tape::TapeSink` (crates/tsv_lang/CLAUDE.md §Modules, `tape`): the writer's
 body is mounted a second time with the tape as its sink, each site naming what its JSON literal
 means on the tape — `tsv_css` as a token spec per site, `tsv_ts` and `tsv_svelte` by handing the
-literal itself to a compile-time reader (`tsv_lang::tape::literal_ops`) that resolves its keys
-against the schema and leaves each value to the field its key declared, except where the
+literal itself to a compile-time reader (`tsv_lang::tape::literal_ops_at_open`) that resolves its
+keys against the schema and leaves each value to the field its key declared, except where the
 literal is one key whose value the next data call writes in its own encoding (a record or list it
 opens, a ref), which the site states instead (`keyed!`): the key's presence bit, resolved at
 build time, with nothing left pending. A value the literal itself holds whose words its field
 fixes (a boolean, a tag, a keyword index, a `null`) is folded with its key at build time into the
-bits and words they lay down (`literal_ops_at_open`, the TypeScript and Svelte writers' reader,
-below; the CSS writer replays no literal). A keyword key is stated only through `keyword!`
-(`tsv_ts`'s `keyword_key!` for a hand-written site), beside the index whose vocabulary it reads
-from the key literal; a `keyed!` on one fails the build
-(crates/tsv_css/CLAUDE.md,
-crates/tsv_ts/CLAUDE.md and crates/tsv_svelte/CLAUDE.md §Distinctives, the twin-mounted writer).
+bits and words they lay down (the same reader; the CSS writer replays no literal). A keyword key
+is stated only through `keyword!` (`tsv_ts`'s `keyword_key!` for a hand-written site), beside
+the index whose vocabulary it reads from the key literal; a `keyed!` on one fails the build
+(crates/tsv_css/CLAUDE.md, crates/tsv_ts/CLAUDE.md and crates/tsv_svelte/CLAUDE.md
+§Distinctives, the twin-mounted writer).
 The Svelte writer's tape copy writes the embedded TypeScript and CSS through those writers' tape
 copies, into the one document. This is the producer every binding ships (§Where it ships). It
 knows what the transcoder has to search for, so it writes:
 
-- **records** pre-order, each header slot reserved when the record opens and written when it
-  closes, from the presence bits its fields set; each list's count slot patched at its close.
-  The TypeScript and Svelte writers also write each header at the record's open, from the
-  presence its site decides there (`tsv_lang::open_header!`), the comment attach patching a
-  record's comment bits in at its close — a debug build asserts at the close that the open's
-  header, patched, is the fields' own; the CSS writer's headers are written at the close alone;
+- **records** pre-order, each header written at the record's open, from the presence its site
+  decides there (`tsv_lang::open_header!`, every writer's), the comment attach patching a
+  record's comment bits in at its close, and written again at the close from the presence bits
+  its fields set — a debug build asserts at the close that the open's header, patched, is the
+  fields' own; each list's count slot reserved at its open and patched at its close;
 - **a string the writer borrowed from the source** as the slice it occupies — its **true
   offset** — whatever the record's scope, and **any other string** appended to the pool at once,
   in write order;
@@ -268,10 +266,10 @@ record's, a keyword written as its word, a record, list or self-describing recor
 self-describing record's key with no value (before the next key or at the close), a boolean or a
 nested self-describing record written as its value with no key ahead of it, a string outside the
 `strings` list that counts it — in every build, so no such tape is handed out.
-A list's item count is the sink's own count of what the writer wrote where the writer closes the
-list with `t_list_close` (the CSS writer). The TypeScript and Svelte writers count their own
-lists — a `strings` field's strings and a tagged-value array's items included — and their
-self-describing records' keys, and hand the count in (`t_list_reserve` / `t_list_patch`,
+Every writer counts its own lists — a filtered list's (a CSS block's children without its
+comments, a forgiving selector list without its invalid selectors) as it writes them, a
+`strings` field's strings and a tagged-value array's items included — and its self-describing
+records' keys, and hands the count in (`t_list_reserve` / `t_list_patch`,
 `t_object_reserve` / `t_object_patch`): a debug build asserts it equals the sink's count of what
 was written through the counted forms (an item opening, `t_list_ref`, `t_object_key`), and a
 release build writes it as given, so a wrong count there is the tape gates' to catch.

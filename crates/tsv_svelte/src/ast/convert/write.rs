@@ -122,8 +122,8 @@
 //! leading byte-order mark, as the wire's offsets are. `tsv_ts`'s convention, unchanged: a site
 //! states its JSON literal once, through a site macro (`write_macros.rs`), naming the entry its
 //! keys belong to; the JSON copy writes the literal, the tape copy replays the ops a
-//! compile-time reader made of it (`tsv_lang::tape::literal_ops`, folded by
-//! `literal_ops_at_open`), and nothing is looked up by name at run time. Every record opens
+//! compile-time reader made of it (`tsv_lang::tape::literal_ops_at_open`, which reads and folds
+//! it), and nothing is looked up by name at run time. Every record opens
 //! with its header written (`tsv_lang::open_header!`, a site's `mask` naming its optional
 //! fields' presence), and every list is counted by its writer. What a Svelte head adds is the
 //! macros' module doc's: a record whose keys lead its `type` (`Root`, the directives,

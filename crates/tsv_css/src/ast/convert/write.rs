@@ -127,14 +127,17 @@
 //! rustfmt (a brace macro's body is left as written), so keep those blocks to aliases and entry
 //! points, and their lines within the width by hand.
 //!
-//! A site states its bytes ONCE, as a token spec (`raw!(w; open Rule key Rule.prelude)`): the
-//! JSON copy writes the `concat!`'d literal, the tape copy the record's open and the field's
-//! mask bit, from the same tokens, so the two cannot drift. Every entry, key and keyword a spec
-//! names is looked up in the tape's tables in a `const` — a name the tables lack fails the
-//! tape copy's build. A data call (`w.span_start_end(…)`, `put_string(w, …)`) is the same call
-//! in both copies: `tsv_lang::WireSink` is the contract the two sinks keep, and the tape writes
-//! the data's words. The span-words chain is the JSON copy's alone — the tape sink makes no
-//! words, so its explicit-offset arms are the tape's path.
+//! A site states its bytes ONCE, as a token spec (`raw!(w; open Rule mask { "metadata" =>
+//! ctx.has_metadata } key Rule.prelude)`): the JSON copy writes the `concat!`'d literal, the tape
+//! copy the record's open with its header — its `mask` the condition under which the site writes
+//! each optional field — and the field's mask bit, from the same tokens, so the two cannot drift.
+//! Every entry, key and keyword a spec names is looked up in the tape's tables in a `const` — a
+//! name the tables lack, or a mask that leaves out an optional field of its entry, fails the tape
+//! copy's build. Every list is counted by its writer (`lopen(s)` / `lclose(s, n)`, `list!`). A data
+//! call (`w.span_start_end(…)`, `put_string(w, …)`) is the same call in both copies:
+//! `tsv_lang::WireSink` is the contract the two sinks keep, and the tape writes the data's words.
+//! The span-words chain is the JSON copy's alone — the tape sink makes no words, so its
+//! explicit-offset arms are the tape's path.
 //!
 //! ⚠️ **To edit a site, edit its spec, never one half.** A literal written straight to
 //! `w.raw` with no spec is a JSON byte the tape cannot see; a new helper both copies call
@@ -445,7 +448,8 @@ fn write_comments(
         // `value` is the comment's interior — Svelte's `read_comment` reads it
         // between the delimiters it has already eaten.
         let interior = Span::new(c.span.start + 2, c.span.end - 2);
-        raw!(w; open CSSComment key CSSComment.value);
+        raw!(w; open CSSComment mask { "position" => c.position.is_some() }
+            key CSSComment.value);
         put_string(w, interior.text(source));
         w.span_start_end_field(positions, c.span.start, c.span.end);
         if let Some(position) = c.position {
@@ -484,7 +488,7 @@ fn write_rule(
     ctx: &Ctx<'_>,
     comments: &mut Vec<WireComment>,
 ) {
-    raw!(w; open Rule key Rule.prelude);
+    raw!(w; open Rule mask { "metadata" => ctx.has_metadata } key Rule.prelude);
     let prelude_start = write_selector_list(w, &rule.selector, ctx);
     raw!(w; key Rule.block);
     let block_end = write_block(
@@ -600,12 +604,14 @@ fn write_block(
     } else {
         Sink::span_words(ctx.pos(block_span.start), ctx.pos(block_span.end))
     };
+    // The comment children are left out of the list, so the writer counts what it writes.
+    list!(slot, n);
     match words {
         Some(words) => head_words!(w;
-            [open Block key Block.start] words; [key Block.children lopen]),
+            [open Block key Block.start] words; [key Block.children lopen(slot)]),
         None => head!(ctx, w;
             [open Block key Block.start] block_span.start, block_span.end;
-            [key Block.children lopen]),
+            [key Block.children lopen(slot)]),
     }
     let mut first = true;
     for child in children {
@@ -621,8 +627,9 @@ fn write_block(
         }
         first = false;
         write_block_child(w, child, ctx, comments);
+        list!(n += 1);
     }
-    raw!(w; lclose close);
+    raw!(w; lclose(slot, n) close);
     words.map_or(SpanHalf::NONE, SpanWords::end_half)
 }
 
@@ -781,13 +788,15 @@ fn write_selector_list_inner(
     } else {
         Sink::span_words(ctx.pos(sl.span.start), ctx.pos(sl.span.end))
     };
+    // A filtered list's count is the items written, which the item closure counts.
+    list!(slot, n);
     match words {
         Some(words) => head_words!(w;
             [open SelectorList key SelectorList.start] words;
-            [key SelectorList.children lopen]),
+            [key SelectorList.children lopen(slot)]),
         None => head!(ctx, w;
             [open SelectorList key SelectorList.start] sl.span.start, sl.span.end;
-            [key SelectorList.children lopen]),
+            [key SelectorList.children lopen(slot)]),
     }
     let shared = match selectors {
         [c] if c.span == sl.span => words,
@@ -799,9 +808,12 @@ fn write_selector_list_inner(
         selectors
             .iter()
             .filter(|c| !filter_invalid || !selector_contains_invalid(c, ctx.view)),
-        |w, c| write_complex_selector(w, c, ctx, shared),
+        |w, c| {
+            write_complex_selector(w, c, ctx, shared);
+            list!(n += 1);
+        },
     );
-    raw!(w; lclose close);
+    raw!(w; lclose(slot, n) close);
     words.map_or(SpanHalf::NONE, SpanWords::start_half)
 }
 
@@ -829,13 +841,16 @@ fn write_complex_selector(
         None if ctx.positions.has_locations() => None,
         None => Sink::span_words(ctx.pos(c.span.start), ctx.pos(c.span.end)),
     };
+    list!(slot);
     match words {
         Some(words) => head_words!(w;
-            [open ComplexSelector key ComplexSelector.start] words;
-            [key ComplexSelector.children lopen]),
+            [open ComplexSelector mask { "metadata" => ctx.has_metadata }
+                key ComplexSelector.start] words;
+            [key ComplexSelector.children lopen(slot)]),
         None => head!(ctx, w;
-            [open ComplexSelector key ComplexSelector.start] c.span.start, c.span.end;
-            [key ComplexSelector.children lopen]),
+            [open ComplexSelector mask { "metadata" => ctx.has_metadata }
+                key ComplexSelector.start] c.span.start, c.span.end;
+            [key ComplexSelector.children lopen(slot)]),
     }
     let children = ctx.view.relative_selectors(c.children);
     let shared = match children {
@@ -854,9 +869,9 @@ fn write_complex_selector(
         write_relative_selector(w, r, ctx, shared);
     }
     if ctx.has_metadata {
-        raw!(w; lclose complex_meta close);
+        raw!(w; lclose(slot, children.len() as u32) complex_meta close);
     } else {
-        raw!(w; lclose close);
+        raw!(w; lclose(slot, children.len() as u32) close);
     }
 }
 
@@ -882,19 +897,21 @@ fn write_relative_selector(
     }
     // The combinator-less head — the first compound of every selector — is one literal
     // through the `selectors` array's `[`.
+    list!(slot);
     match (&r.combinator, &r.combinator_span) {
         (Some(comb), Some(span)) => {
-            raw!(w; open RelativeSelector key RelativeSelector.combinator);
+            raw!(w; open RelativeSelector mask { "metadata" => ctx.has_metadata }
+                key RelativeSelector.combinator);
             let index = keyword_index!(
                 Combinator.name,
                 *comb,
                 ast::Combinator => [Descendant, Child, NextSibling, SubsequentSibling, Column]
             );
             write_combinator(w, comb.as_str(), index, *span, ctx);
-            raw!(w; key RelativeSelector.selectors lopen);
+            raw!(w; key RelativeSelector.selectors lopen(slot));
         }
-        _ => raw!(w; open RelativeSelector key RelativeSelector.combinator nul_rec
-            key RelativeSelector.selectors lopen),
+        _ => raw!(w; open RelativeSelector mask { "metadata" => ctx.has_metadata }
+            key RelativeSelector.combinator nul_rec key RelativeSelector.selectors lopen(slot)),
     }
     // A compound of one class or one unprefixed type selector — `.a`, `div`, the
     // commonest compounds — that spans the whole relative selector closes on the same
@@ -920,13 +937,19 @@ fn write_relative_selector(
             write_type_selector_head(w, *span, ctx);
             tail_words!(w; [sep] words; [close]);
         }
-        (_, simples) => write_array_open(w, b"", simples, |w, s| {
-            write_simple_selector(w, s, ctx);
-        }),
+        (_, simples) => {
+            write_array_open(w, b"", simples, |w, s| {
+                write_simple_selector(w, s, ctx);
+            });
+        }
     }
+    // Every arm above writes the compound's whole run (a lone compound's is its one selector).
     match shared {
-        Some(words) => tail_words!(w; [lclose sep] words; []),
-        None => tail!(ctx, w; [lclose sep] r.span.start, r.span.end; []),
+        Some(words) => tail_words!(w;
+            [lclose(slot, ctx.view.simple_selectors(r.selectors).len() as u32) sep] words; []),
+        None => tail!(ctx, w;
+            [lclose(slot, ctx.view.simple_selectors(r.selectors).len() as u32) sep]
+            r.span.start, r.span.end; []),
     }
     if ctx.has_metadata {
         raw!(w; relative_meta close);
@@ -965,7 +988,7 @@ fn write_class_selector_head(w: &mut Sink<'_>, span: Span, ctx: &Ctx<'_>) {
 #[expect(clippy::inline_always)]
 #[inline(always)]
 fn write_type_selector_head(w: &mut Sink<'_>, span: Span, ctx: &Ctx<'_>) {
-    raw!(w; open TypeSelector key TypeSelector.name);
+    raw!(w; open TypeSelector mask { "namespace" => false } key TypeSelector.name);
     put_selector_name(w, ctx.source, span, 0);
 }
 
@@ -1060,7 +1083,8 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
             // Half-decoded from the prefix's own span, like every other selector name —
             // `*` and the empty prefix fall out of the same slice.
             let namespace = namespace_span.map(|ns| raw_selector_name(ctx.source, ns, 0));
-            raw!(w; open AttributeSelector key AttributeSelector.start);
+            raw!(w; open AttributeSelector mask { "namespace" => namespace.is_some() }
+                key AttributeSelector.start);
             w.span_start_end(ctx.positions, span.start, span.end);
             raw!(w; key AttributeSelector.name);
             put_string(w, &name);
@@ -1108,7 +1132,9 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
                 start: crate::comments::pseudo_name_start(ctx.source.as_bytes(), span.start),
                 end: name_end,
             };
-            raw!(w; open PseudoElementSelector key PseudoElementSelector.name);
+            raw!(w; open PseudoElementSelector
+                mask { "args" => pseudo_element_args(args.as_ref()).is_some() }
+                key PseudoElementSelector.name);
             put_selector_name(w, ctx.source, name_span, 0);
             w.span_start_end_field(ctx.positions, span.start, span.end);
             // `args` is emitted only when present — Svelte spreads the key in
@@ -1116,10 +1142,7 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
             // `::before` carries no `args` at all, unlike a pseudo-CLASS (which
             // always emits `args`, `null` when absent).
             // A kept `<any-value>` has no wire node, so it carries no key either.
-            let args = args
-                .as_ref()
-                .filter(|a| !matches!(a, ast::PseudoClassArgs::AnyValue { .. }));
-            if let Some(args) = args {
+            if let Some(args) = pseudo_element_args(args.as_ref()) {
                 raw!(w; key PseudoElementSelector.args);
                 write_pseudo_args(w, args, ctx);
             }
@@ -1145,7 +1168,7 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
             // selectors rather than a nested list — so no `selector` is emitted
             // here (only the dedicated `:nth-*()` path nests `S` under
             // `Nth.selector`).
-            raw!(w; open Nth key Nth.value);
+            raw!(w; open Nth mask { "selector" => false } key Nth.value);
             put_string(w, span.text(ctx.source));
             w.span_start_end_field(ctx.positions, span.start, span.end);
             raw!(w; close);
@@ -1158,6 +1181,13 @@ fn write_simple_selector(w: &mut Sink<'_>, simple: &ast::SimpleSelector, ctx: &C
             unreachable!("Invalid selectors should be filtered in write_selector_list_filtered")
         }
     }
+}
+
+/// A pseudo-element's `args` as the wire carries them: a kept `<any-value>` has no wire node, so
+/// it carries no key either.
+#[inline]
+fn pseudo_element_args(args: Option<&ast::PseudoClassArgs>) -> Option<&ast::PseudoClassArgs> {
+    args.filter(|a| !matches!(a, ast::PseudoClassArgs::AnyValue { .. }))
 }
 
 /// Where a `<wq-name>`'s element name begins, given its `<ns-prefix>`'s leading-token
@@ -1186,7 +1216,8 @@ fn write_type_selector(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    raw!(w; open TypeSelector key TypeSelector.name);
+    raw!(w; open TypeSelector mask { "namespace" => namespace_span.is_some() }
+        key TypeSelector.name);
     let Some(prefix) = namespace_span else {
         write_named_selector(w, name, span, ctx);
         return;
@@ -1244,7 +1275,7 @@ fn write_pseudo_args(w: &mut Sink<'_>, args: &ast::PseudoClassArgs, ctx: &Ctx<'_
                 .map_or(value_span.end, |sel| sel.span.end);
             let public_span = Span::new(value_span.start, content_end);
             write_wrap_single_selector(w, public_span, ctx, |w, ctx| {
-                raw!(w; open Nth key Nth.value);
+                raw!(w; open Nth mask { "selector" => of_selector.is_some() } key Nth.value);
                 put_string(w, ctx.view.text(*value));
                 w.span_start_end_field(ctx.positions, public_span.start, public_span.end);
                 if let Some(sel) = of_selector {
@@ -1304,7 +1335,8 @@ fn write_part_args(w: &mut Sink<'_>, names: &[ast::PartName], ctx: &Ctx<'_>) {
                         Span::new(rel_start, span.end),
                         ctx,
                         |w, ctx| {
-                            raw!(w; open TypeSelector key TypeSelector.name);
+                            raw!(w; open TypeSelector mask { "namespace" => false }
+                                key TypeSelector.name);
                             put_selector_name(w, ctx.source, *span, 0);
                             tail!(ctx, w; [sep] span.start, span.end; [close]);
                         },
@@ -1325,9 +1357,10 @@ fn write_wrap_single_selector(
     emit_simple: impl FnOnce(&mut Sink<'_>, &Ctx<'_>),
 ) {
     write_synth_selector_list(w, span, ctx, |w, ctx| {
-        raw!(w; lopen);
+        list!(slot);
+        raw!(w; lopen(slot));
         write_synth_relative_selector(w, None, span, ctx, emit_simple);
-        raw!(w; lclose);
+        raw!(w; lclose(slot, 1));
     });
 }
 
@@ -1343,16 +1376,19 @@ fn write_synth_selector_list(
     ctx: &Ctx<'_>,
     emit_relatives: impl FnOnce(&mut Sink<'_>, &Ctx<'_>),
 ) {
+    list!(slot);
     raw!(w; open SelectorList key SelectorList.start);
     w.span_start_end(ctx.positions, span.start, span.end);
-    raw!(w; key SelectorList.children lopen open ComplexSelector key ComplexSelector.start);
+    raw!(w; key SelectorList.children lopen(slot)
+        open ComplexSelector mask { "metadata" => ctx.has_metadata } key ComplexSelector.start);
     w.span_start_end(ctx.positions, span.start, span.end);
     raw!(w; key ComplexSelector.children);
     emit_relatives(w, ctx);
     if ctx.has_metadata {
         raw!(w; complex_meta);
     }
-    raw!(w; close lclose close); // close ComplexSelector, SelectorList.children, SelectorList
+    // close ComplexSelector, SelectorList.children (its one complex selector), SelectorList
+    raw!(w; close lclose(slot, 1) close);
 }
 
 /// One synthesized `RelativeSelector` holding the single simple selector
@@ -1366,7 +1402,8 @@ fn write_synth_relative_selector(
     ctx: &Ctx<'_>,
     emit_simple: impl FnOnce(&mut Sink<'_>, &Ctx<'_>),
 ) {
-    raw!(w; open RelativeSelector key RelativeSelector.combinator);
+    raw!(w; open RelativeSelector mask { "metadata" => ctx.has_metadata }
+        key RelativeSelector.combinator);
     match combinator {
         // Descendant is the only combinator a synthesized argument produces —
         // Svelte's `read_combinator` hands back exactly the whitespace run it ate.
@@ -1381,9 +1418,10 @@ fn write_synth_relative_selector(
         }
         None => null_record!(w),
     }
-    raw!(w; key RelativeSelector.selectors lopen);
+    list!(slot);
+    raw!(w; key RelativeSelector.selectors lopen(slot));
     emit_simple(w, ctx);
-    raw!(w; lclose key RelativeSelector.start);
+    raw!(w; lclose(slot, 1) key RelativeSelector.start);
     w.span_start_end(ctx.positions, span.start, span.end);
     if ctx.has_metadata {
         raw!(w; relative_meta);
