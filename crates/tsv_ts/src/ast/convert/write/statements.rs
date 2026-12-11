@@ -68,7 +68,9 @@ fn write_attributes_field<const E: u16>(
 pub(super) fn write_statement(w: &mut Sink<'_>, stmt: &ast::Statement, ctx: &Ctx<'_>) {
     match &stmt.kind {
         ast::StatementKind::ExpressionStatement(expr_stmt) => {
-            node_header!(w, "ExpressionStatement", stmt.span, ctx);
+            node_header!(w, "ExpressionStatement", stmt.span, ctx; mask {
+                "directive" => expr_stmt.is_directive,
+            });
             keyed!(w, "ExpressionStatement", ",\"expression\":");
             write_expression(w, ctx.view.expr(expr_stmt.expression), ctx);
             if expr_stmt.is_directive {
@@ -336,7 +338,11 @@ pub(super) fn write_module_declaration(
     decl: &ast::TSModuleDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSModuleDeclaration", decl.span, ctx);
+    node_header!(w, "TSModuleDeclaration", decl.span, ctx; mask {
+        "global" => decl.global,
+        "body" => decl.body.is_some(),
+        "declare" => decl.declare,
+    });
     if decl.global {
         raw!(w, "TSModuleDeclaration", ",\"global\":true");
     }
@@ -388,13 +394,15 @@ pub(super) fn write_variable_declaration(
     var_decl: &ast::VariableDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "VariableDeclaration", var_decl.span, ctx);
+    node_header!(w, "VariableDeclaration", var_decl.span, ctx; mask {
+        "declare" => var_decl.declare,
+    });
     if var_decl.declare {
         raw!(w, "VariableDeclaration", ",\"declare\":true");
     }
     keyed!(w, "VariableDeclaration", ",\"declarations\":");
     write_array(w, ctx.view.declarators(var_decl.declarations), |w, d| {
-        node_header!(w, "VariableDeclarator", d.span, ctx);
+        node_header!(w, "VariableDeclarator", d.span, ctx; mask { "definite" => d.definite });
         keyed!(w, "VariableDeclarator", ",\"id\":");
         write_expression(w, ctx.view.expr(d.id), ctx);
         if d.definite {

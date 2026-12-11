@@ -24,7 +24,7 @@ mod sink;
 #[cfg(feature = "_tape_literals")]
 pub use literal::{
     FOLD_WORDS, Folded, LitOp, literal_len, literal_ops, literal_ops_folded, stated_key,
-    stated_keyword, stated_vocab,
+    stated_keyword, stated_vocab, with_open_headers,
 };
 #[cfg(feature = "_json")]
 pub use sink::{SinkError, TapeSink, TapeWriter};

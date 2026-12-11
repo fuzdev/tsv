@@ -197,7 +197,7 @@ fn write_binary_chain(w: &mut Sink<'_>, binary: &ast::BinaryExpression, span: Sp
     let (mut node, mut node_span) = (binary, span);
     loop {
         tape! { let entry = entry_of(node.operator); }
-        node_header!(w, @dyn node_type(node.operator) => entry, node_span, ctx; mask {});
+        node_header!(w, @dyn node_type(node.operator) => entry, node_span, ctx);
         keyed!(w, @in entry => "LogicalExpression" | "BinaryExpression", ",\"left\":");
         spine.push((node, node_span));
         match &ctx.view.expr(node.left).kind {
@@ -280,7 +280,7 @@ fn write_expression_full_dispatch(
         // its paren-covering span, then the inner expression. Only produced under
         // the parser's `preserve_parens` mode, so it never appears elsewhere.
         ast::ExpressionKind::ParenthesizedExpression(paren) => {
-            node_header!(w, "ParenthesizedExpression", expr.span, ctx; mask {});
+            node_header!(w, "ParenthesizedExpression", expr.span, ctx);
             keyed!(w, "ParenthesizedExpression", ",\"expression\":");
             write_expression(w, ctx.view.expr(paren.expression), ctx);
             close_node(w, "ParenthesizedExpression", expr.span, ctx);
@@ -291,14 +291,14 @@ fn write_expression_full_dispatch(
         ast::ExpressionKind::Literal(lit) => write_literal(w, lit, ctx),
         ast::ExpressionKind::Identifier(id) => write_expression_identifier(w, id, ctx),
         ast::ExpressionKind::PrivateIdentifier(pid) => {
-            node_header!(w, "PrivateIdentifier", expr.span, ctx; mask {});
+            node_header!(w, "PrivateIdentifier", expr.span, ctx);
             // The name excludes the leading `#` (the public shape): the
             // trailing `raw_len` bytes of the span.
             write_name_field(w, pid.name, expr.span.end - pid.name.raw_len, ctx);
             close_node(w, "PrivateIdentifier", expr.span, ctx);
         }
         ast::ExpressionKind::ObjectExpression(obj) => {
-            node_header!(w, "ObjectExpression", expr.span, ctx; mask {});
+            node_header!(w, "ObjectExpression", expr.span, ctx);
             keyed!(w, "ObjectExpression", ",\"properties\":");
             super::write_body_array(w, ctx.view.obj_props(obj.properties), ctx, |w, p| {
                 write_object_property(w, p, ctx);
@@ -306,7 +306,7 @@ fn write_expression_full_dispatch(
             close_node(w, "ObjectExpression", expr.span, ctx);
         }
         ast::ExpressionKind::ArrayExpression(arr) => {
-            node_header!(w, "ArrayExpression", expr.span, ctx; mask {});
+            node_header!(w, "ArrayExpression", expr.span, ctx);
             keyed!(w, "ArrayExpression", ",\"elements\":");
             super::write_body_array_holes(w, ctx.view.expr_opt_list(arr.elements), ctx, |w, e| {
                 write_expression(w, ctx.view.expr(*e), ctx);
@@ -314,7 +314,7 @@ fn write_expression_full_dispatch(
             close_node(w, "ArrayExpression", expr.span, ctx);
         }
         ast::ExpressionKind::UnaryExpression(unary) => {
-            node_header!(w, "UnaryExpression", unary.span, ctx; mask {});
+            node_header!(w, "UnaryExpression", unary.span, ctx);
             keyword!(
                 w,
                 "UnaryExpression",
@@ -330,7 +330,7 @@ fn write_expression_full_dispatch(
             close_node(w, "UnaryExpression", unary.span, ctx);
         }
         ast::ExpressionKind::UpdateExpression(update) => {
-            node_header!(w, "UpdateExpression", expr.span, ctx; mask {});
+            node_header!(w, "UpdateExpression", expr.span, ctx);
             keyword!(
                 w,
                 "UpdateExpression",
@@ -362,7 +362,7 @@ fn write_expression_full_dispatch(
             write_class_expression(w, ctx.view.class_expr(class_expr), expr.span, ctx);
         }
         ast::ExpressionKind::SpreadElement(spread) => {
-            node_header!(w, "SpreadElement", spread.span, ctx; mask {});
+            node_header!(w, "SpreadElement", spread.span, ctx);
             keyed!(w, "SpreadElement", ",\"argument\":");
             write_expression(w, ctx.view.expr(spread.argument), ctx);
             close_node(w, "SpreadElement", spread.span, ctx);
@@ -402,7 +402,7 @@ fn write_expression_full_dispatch(
             write_yield_expression(w, *yield_expr, expr.span, ctx);
         }
         ast::ExpressionKind::SequenceExpression(seq) => {
-            node_header!(w, "SequenceExpression", expr.span, ctx; mask {});
+            node_header!(w, "SequenceExpression", expr.span, ctx);
             keyed!(w, "SequenceExpression", ",\"expressions\":");
             write_expressions(
                 w,
@@ -417,7 +417,7 @@ fn write_expression_full_dispatch(
         ast::ExpressionKind::RegexLiteral(regex) => {
             // Regex uses "Literal" type in acorn/Svelte AST; `value` is `{}`.
             // the tape's `Literal/RegexLiteral` variant: a `regex` record, no `bigint`
-            node_header!(w, "Literal" @ "Literal/RegexLiteral", expr.span, ctx; mask {});
+            node_header!(w, "Literal" @ "Literal/RegexLiteral", expr.span, ctx);
             raw!(w, "Literal/RegexLiteral", ",\"value\":{},\"raw\":");
             w.string(expr.span.text(ctx.source));
             raw!(w, "Literal/RegexLiteral", ",\"regex\":{\"pattern\":");
@@ -439,7 +439,7 @@ fn write_expression_full_dispatch(
             // `TSAsExpression`): acorn-typescript's `toAssignable` validates through the
             // assertion but preserves the node. A JSDoc cast is not an assertion node at
             // all in the public AST, and `write_expression` already peels it.
-            node_header!(w, "AssignmentExpression", expr.span, ctx; mask {});
+            node_header!(w, "AssignmentExpression", expr.span, ctx);
             keyword!(
                 w,
                 "AssignmentExpression",
@@ -468,7 +468,9 @@ fn write_expression_full_dispatch(
                 "ArrayPattern",
                 ent!("ArrayPattern"),
                 expr.span,
+                arr.optional,
                 arr.type_annotation(ctx.view),
+                arr.decorators(ctx.view).is_some(),
                 ctx,
             );
             keyed!(w, "ArrayPattern", ",\"elements\":");
@@ -495,7 +497,7 @@ fn write_expression_full_dispatch(
             write_rest_element(w, rest, ctx);
         }
         ast::ExpressionKind::TSTypeAssertion(type_assert) => {
-            node_header!(w, "TSTypeAssertion", expr.span, ctx; mask {});
+            node_header!(w, "TSTypeAssertion", expr.span, ctx);
             keyed!(w, "TSTypeAssertion", ",\"typeAnnotation\":");
             write_type(w, ctx.view.ty(type_assert.type_annotation), ctx);
             keyed!(w, "TSTypeAssertion", ",\"expression\":");
@@ -503,7 +505,7 @@ fn write_expression_full_dispatch(
             close_node(w, "TSTypeAssertion", expr.span, ctx);
         }
         ast::ExpressionKind::TSAsExpression(as_expr) => {
-            node_header!(w, "TSAsExpression", expr.span, ctx; mask {});
+            node_header!(w, "TSAsExpression", expr.span, ctx);
             keyed!(w, "TSAsExpression", ",\"expression\":");
             write_expression(w, ctx.view.expr(as_expr.expression), ctx);
             keyed!(w, "TSAsExpression", ",\"typeAnnotation\":");
@@ -511,7 +513,7 @@ fn write_expression_full_dispatch(
             close_node(w, "TSAsExpression", expr.span, ctx);
         }
         ast::ExpressionKind::TSSatisfiesExpression(sat_expr) => {
-            node_header!(w, "TSSatisfiesExpression", expr.span, ctx; mask {});
+            node_header!(w, "TSSatisfiesExpression", expr.span, ctx);
             keyed!(w, "TSSatisfiesExpression", ",\"expression\":");
             write_expression(w, ctx.view.expr(sat_expr.expression), ctx);
             keyed!(w, "TSSatisfiesExpression", ",\"typeAnnotation\":");
@@ -519,7 +521,7 @@ fn write_expression_full_dispatch(
             close_node(w, "TSSatisfiesExpression", expr.span, ctx);
         }
         ast::ExpressionKind::TSInstantiationExpression(inst_expr) => {
-            node_header!(w, "TSInstantiationExpression", expr.span, ctx; mask {});
+            node_header!(w, "TSInstantiationExpression", expr.span, ctx);
             keyed!(w, "TSInstantiationExpression", ",\"expression\":");
             write_expression_inner(
                 w,
@@ -537,7 +539,7 @@ fn write_expression_full_dispatch(
             close_node(w, "TSInstantiationExpression", expr.span, ctx);
         }
         ast::ExpressionKind::ImportExpression(import_expr) => {
-            node_header!(w, "ImportExpression", expr.span, ctx; mask {});
+            node_header!(w, "ImportExpression", expr.span, ctx);
             keyed!(w, "ImportExpression", ",\"source\":");
             write_expression(w, ctx.view.expr(import_expr.source), ctx);
             phase_keyword!(w, import_expr.phase, "ImportExpression", ",\"phase\":");
@@ -552,7 +554,7 @@ fn write_expression_full_dispatch(
         }
         &ast::ExpressionKind::MetaProperty(meta) => {
             let meta = ctx.view.meta_prop(meta);
-            node_header!(w, "MetaProperty", expr.span, ctx; mask {});
+            node_header!(w, "MetaProperty", expr.span, ctx);
             keyed!(w, "MetaProperty", ",\"meta\":");
             write_identifier_plain(w, &meta.meta, ctx);
             keyed!(w, "MetaProperty", ",\"property\":");
@@ -842,7 +844,7 @@ fn call_optional_field(
 /// walk continues into.
 fn open_chain_link(w: &mut Sink<'_>, link: &ChainLink<'_>, span: Span, ctx: &Ctx<'_>) {
     if link.needs_chain {
-        node_header!(w, "ChainExpression", span, ctx; mask {});
+        node_header!(w, "ChainExpression", span, ctx);
         keyed!(w, "ChainExpression", ",\"expression\":");
     }
     tape! {
@@ -854,7 +856,7 @@ fn open_chain_link(w: &mut Sink<'_>, link: &ChainLink<'_>, span: Span, ctx: &Ctx
             ChainTail::Member { optional, .. } => open_header!(w, "MemberExpression"; mask {
                 "optional" => optional.is_some(),
             }),
-            ChainTail::NonNull => open_header!(w, "TSNonNullExpression"; mask {}),
+            ChainTail::NonNull => open_header!(w, "TSNonNullExpression"),
         }
         #[cfg(debug_assertions)]
         assert_eq!(
@@ -911,7 +913,7 @@ fn write_object_property(w: &mut Sink<'_>, prop: &ast::ObjectProperty, ctx: &Ctx
     match prop {
         ast::ObjectProperty::Property(p) => write_property(w, p, ctx),
         ast::ObjectProperty::SpreadElement(s) => {
-            node_header!(w, "SpreadElement", s.span, ctx; mask {});
+            node_header!(w, "SpreadElement", s.span, ctx);
             keyed!(w, "SpreadElement", ",\"argument\":");
             write_expression(w, ctx.view.expr(s.argument), ctx);
             close_node(w, "SpreadElement", s.span, ctx);

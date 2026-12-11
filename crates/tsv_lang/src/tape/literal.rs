@@ -29,6 +29,15 @@ pub enum LitOp {
     Open(u16),
     /// `{` under a key whose field names a `type`-less entry: that entry's record opens.
     OpenObject(u16),
+    /// A record of the entry opens with its header written at the open ([`with_open_headers`]:
+    /// an [`Self::Open`] or [`Self::OpenObject`] of an entry with no optional field but its
+    /// comments, its header the all-required one).
+    OpenHeader {
+        /// The record's entry.
+        entry: u16,
+        /// Its header word (`tape::header_of(entry, 0)`).
+        header: u32,
+    },
     /// `}`: the open record closes.
     Close,
     /// `"k":`: the field `k` of the entry the site names.
@@ -145,6 +154,42 @@ pub const fn literal_ops_folded<const N: usize>(
     lit: &'static str,
 ) -> Folded<N> {
     fold(literal_ops(start, lit))
+}
+
+impl<const N: usize> Folded<N> {
+    /// These ops with each record they open writing its header at the open
+    /// ([`with_open_headers`]).
+    #[must_use]
+    pub const fn with_open_headers(self) -> Self {
+        Folded {
+            ops: with_open_headers(self.ops),
+            len: self.len,
+        }
+    }
+}
+
+/// `ops` with each record opening ([`LitOp::Open`], [`LitOp::OpenObject`]) made a
+/// [`LitOp::OpenHeader`]: the literal states the record's whole open, so its entry may hold no
+/// optional field but its comments (`tape::open_bits`), and its header is the all-required one.
+/// A literal opening any other record fails the build — the form of a writer whose every record
+/// writes its header at the open (`tsv_ts`'s tape copy).
+#[must_use]
+pub const fn with_open_headers<const N: usize>(mut ops: [LitOp; N]) -> [LitOp; N] {
+    let mut i = 0;
+    while i < N {
+        if let LitOp::Open(entry) | LitOp::OpenObject(entry) = ops[i] {
+            assert!(
+                super::open_bits(entry) == 0,
+                "a literal opens only a record with no optional field but its comments"
+            );
+            ops[i] = LitOp::OpenHeader {
+                entry,
+                header: super::header_of(entry, 0),
+            };
+        }
+        i += 1;
+    }
+    ops
 }
 
 /// The folding [`literal_ops_folded`] states, over ops already read.

@@ -224,7 +224,7 @@ pub(super) fn write_conditional_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "ConditionalExpression", span, ctx; mask {});
+    node_header!(w, "ConditionalExpression", span, ctx);
     keyed!(w, "ConditionalExpression", ",\"test\":");
     write_expression(w, ctx.view.expr(cond.test), ctx);
     keyed!(w, "ConditionalExpression", ",\"consequent\":");
@@ -241,7 +241,7 @@ pub(super) fn write_await_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "AwaitExpression", span, ctx; mask {});
+    node_header!(w, "AwaitExpression", span, ctx);
     keyed!(w, "AwaitExpression", ",\"argument\":");
     write_expression(w, ctx.view.expr(await_expr.argument), ctx);
     close_node(w, "AwaitExpression", span, ctx);
@@ -255,7 +255,7 @@ pub(super) fn write_yield_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "YieldExpression", span, ctx; mask {});
+    node_header!(w, "YieldExpression", span, ctx);
     raw!(w, "YieldExpression", ",\"delegate\":");
     w.bool(yield_expr.delegate);
     keyed!(w, "YieldExpression", ",\"argument\":");

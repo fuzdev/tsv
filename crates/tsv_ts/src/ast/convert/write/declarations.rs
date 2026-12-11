@@ -59,7 +59,10 @@ pub(super) fn write_type_alias_declaration(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSTypeAliasDeclaration", span, ctx);
+    node_header!(w, "TSTypeAliasDeclaration", span, ctx; mask {
+        "typeParameters" => type_alias.type_parameters.is_some(),
+        "declare" => type_alias.declare,
+    });
     keyed!(w, "TSTypeAliasDeclaration", ",\"id\":");
     write_identifier_plain(w, &type_alias.id, ctx);
     write_type_parameters_field::<{ at!("TSTypeAliasDeclaration") }>(
@@ -83,7 +86,10 @@ pub(super) fn write_function_declaration(
     func_decl: &ast::FunctionDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "FunctionDeclaration", func_decl.span, ctx);
+    node_header!(w, "FunctionDeclaration", func_decl.span, ctx; mask {
+        "typeParameters" => func_decl.type_parameters.is_some(),
+        "returnType" => func_decl.return_type.is_some(),
+    });
     keyed!(w, "FunctionDeclaration", ",\"id\":");
     write_or_null(w, func_decl.id.as_ref(), |w, id| {
         write_identifier_plain(w, id, ctx);
@@ -134,22 +140,33 @@ fn super_class_wrap_span(
     Some(Span::new(sc_start, stp_end))
 }
 
+/// A class's super-class wrap decision ([`super_class_wrap_span`]) over its own fields — asked
+/// ahead of the class's header, whose `superTypeParameters` bit it decides.
+fn class_super_wrap_span(
+    super_class: Option<&ast::Expression>,
+    super_type_parameters: Option<&ast::TSTypeParameterInstantiation>,
+    type_parameters: Option<&ast::TSTypeParameterDeclaration>,
+    ctx: &Ctx<'_>,
+) -> Option<Span> {
+    super_class_wrap_span(
+        ctx.view,
+        type_parameters.map(|tp| tp.span),
+        super_class,
+        super_type_parameters.map(|tp| tp.span.end),
+        ctx.source,
+    )
+}
+
 /// Emit the `superClass` (nullable) and `superTypeParameters?` fields, applying
-/// the wrap decision. Shared by class declarations and expressions.
+/// the wrap decision `wrap_span` ([`class_super_wrap_span`]): `superTypeParameters`
+/// is written when present and not wrapped. Shared by class declarations and expressions.
 fn write_super_class_fields<const E: u16>(
     w: &mut Sink<'_>,
     super_class: Option<&ast::Expression>,
     super_type_parameters: Option<&ast::TSTypeParameterInstantiation>,
-    type_params_span: Option<Span>,
+    wrap_span: Option<Span>,
     ctx: &Ctx<'_>,
 ) {
-    let wrap_span = super_class_wrap_span(
-        ctx.view,
-        type_params_span,
-        super_class,
-        super_type_parameters.map(|tp| tp.span.end),
-        ctx.source,
-    );
     keyed!(w, @E, ",\"superClass\":");
     if let (Some(e), Some(stp), Some(ws)) = (super_class, super_type_parameters, wrap_span) {
         // Wrapped: `superTypeParameters` is consumed into the wrapper.
@@ -179,7 +196,21 @@ pub(super) fn write_class_declaration(
     class_decl: &ast::ClassDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "ClassDeclaration", class_decl.span, ctx);
+    let super_class = ctx.view.opt_expr(class_decl.super_class);
+    let wrap_span = class_super_wrap_span(
+        super_class,
+        class_decl.super_type_parameters.as_ref(),
+        class_decl.type_parameters.as_ref(),
+        ctx,
+    );
+    node_header!(w, "ClassDeclaration", class_decl.span, ctx; mask {
+        "declare" => class_decl.declare,
+        "abstract" => class_decl.r#abstract,
+        "decorators" => class_decl.decorators.is_some(),
+        "typeParameters" => class_decl.type_parameters.is_some(),
+        "superTypeParameters" => class_decl.super_type_parameters.is_some() && wrap_span.is_none(),
+        "implements" => !ctx.view.heritages(class_decl.implements).is_empty(),
+    });
     if class_decl.declare {
         raw!(w, "ClassDeclaration", ",\"declare\":true");
     }
@@ -202,9 +233,9 @@ pub(super) fn write_class_declaration(
     );
     write_super_class_fields::<{ at!("ClassDeclaration") }>(
         w,
-        ctx.view.opt_expr(class_decl.super_class),
+        super_class,
         class_decl.super_type_parameters.as_ref(),
-        class_decl.type_parameters.as_ref().map(|tp| tp.span),
+        wrap_span,
         ctx,
     );
     write_implements_field::<{ at!("ClassDeclaration") }>(
@@ -224,7 +255,20 @@ pub(super) fn write_class_expression(
     span: Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "ClassExpression", span, ctx);
+    let super_class = ctx.view.opt_expr(class_expr.super_class);
+    let wrap_span = class_super_wrap_span(
+        super_class,
+        class_expr.super_type_parameters.as_ref(),
+        class_expr.type_parameters.as_ref(),
+        ctx,
+    );
+    node_header!(w, "ClassExpression", span, ctx; mask {
+        "decorators" => class_expr.decorators.is_some(),
+        "abstract" => class_expr.r#abstract,
+        "typeParameters" => class_expr.type_parameters.is_some(),
+        "superTypeParameters" => class_expr.super_type_parameters.is_some() && wrap_span.is_none(),
+        "implements" => !ctx.view.heritages(class_expr.implements).is_empty(),
+    });
     write_decorators_field::<{ at!("ClassExpression") }>(
         w,
         ctx.view.opt_decorators(class_expr.decorators),
@@ -244,9 +288,9 @@ pub(super) fn write_class_expression(
     );
     write_super_class_fields::<{ at!("ClassExpression") }>(
         w,
-        ctx.view.opt_expr(class_expr.super_class),
+        super_class,
         class_expr.super_type_parameters.as_ref(),
-        class_expr.type_parameters.as_ref().map(|tp| tp.span),
+        wrap_span,
         ctx,
     );
     write_implements_field::<{ at!("ClassExpression") }>(
@@ -287,7 +331,9 @@ fn write_class_body(w: &mut Sink<'_>, body: &ast::ClassBody, ctx: &Ctx<'_>) {
             write_property_definition(w, prop, ctx);
         }
         ast::ClassMember::StaticBlock(block) => {
-            node_header!(w, "StaticBlock", block.span, ctx);
+            node_header!(w, "StaticBlock", block.span, ctx; mask {
+                "decorators" => block.decorators.is_some(),
+            });
             keyed!(w, "StaticBlock", ",\"body\":");
             write_array(w, ctx.view.stmt_list(block.body), |w, s| {
                 write_statement(w, ctx.view.stmt(*s), ctx);
@@ -333,7 +379,14 @@ fn write_accessibility_field<const E: u16>(
 /// convention), `value`, `decorators?` (attached to the finished member, so
 /// they serialize last).
 fn write_method_definition(w: &mut Sink<'_>, method: &ast::MethodDefinition, ctx: &Ctx<'_>) {
-    node_header!(w, "MethodDefinition", method.span, ctx);
+    node_header!(w, "MethodDefinition", method.span, ctx; mask {
+        "abstract" => method.r#abstract,
+        "accessibility" => method.accessibility.is_some(),
+        "override" => method.r#override,
+        "optional" => method.optional,
+        "typeParameters" => method.value.type_parameters.is_some(),
+        "decorators" => method.decorators.is_some(),
+    });
     if method.r#abstract {
         raw!(w, "MethodDefinition", ",\"abstract\":true");
     }
@@ -386,7 +439,13 @@ fn write_method_definition(w: &mut Sink<'_>, method: &ast::MethodDefinition, ctx
             entry!("FunctionExpression")
         };
     }
-    node_header!(w, @dyn value_type => entry, value_span, ctx);
+    // `typeParameters` stays on the `MethodDefinition`, never on its value
+    node_header!(w, @dyn value_type => entry, value_span, ctx; @in
+    "TSDeclareMethod" mask { "returnType" => func.return_type.is_some() }
+    | "FunctionExpression" mask {
+        "typeParameters" => false,
+        "returnType" => func.return_type.is_some(),
+    });
     raw!(w, @in entry => "TSDeclareMethod" | "FunctionExpression", ",\"id\":");
     write_or_null(w, func.id.as_ref(), |w, id| {
         write_identifier_with_optional(w, id, ctx);
@@ -430,7 +489,18 @@ fn write_method_definition(w: &mut Sink<'_>, method: &ast::MethodDefinition, ctx
 /// `key`, `optional?`, `definite?`, `typeAnnotation?`, `value` (nullable),
 /// `decorators?` (attached to the finished member, so they serialize last).
 fn write_property_definition(w: &mut Sink<'_>, prop: &ast::PropertyDefinition, ctx: &Ctx<'_>) {
-    node_header!(w, "PropertyDefinition", prop.span, ctx);
+    node_header!(w, "PropertyDefinition", prop.span, ctx; mask {
+        "declare" => prop.declare,
+        "abstract" => prop.r#abstract,
+        "accessor" => prop.accessor,
+        "accessibility" => prop.accessibility.is_some(),
+        "readonly" => prop.readonly,
+        "override" => prop.r#override,
+        "optional" => matches!(prop.modifier, ast::PropertyModifier::Optional),
+        "definite" => matches!(prop.modifier, ast::PropertyModifier::Definite),
+        "typeAnnotation" => prop.type_annotation.is_some(),
+        "decorators" => prop.decorators.is_some(),
+    });
     if prop.declare {
         raw!(w, "PropertyDefinition", ",\"declare\":true");
     }
@@ -484,7 +554,9 @@ pub(super) fn write_type_parameter_declaration(
     params: &ast::TSTypeParameterDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSTypeParameterDeclaration", params.span, ctx);
+    node_header!(w, "TSTypeParameterDeclaration", params.span, ctx; mask {
+        "extra" => params.trailing_comma.is_some(),
+    });
     keyed!(w, "TSTypeParameterDeclaration", ",\"params\":");
     write_array(w, ctx.view.type_params(params.params), |w, p| {
         write_type_parameter(w, p, ctx);
@@ -506,7 +578,13 @@ pub(super) fn write_type_parameter_declaration(
 /// (acorn-typescript's `tsParseModifiers` stamps each flag as it consumes the keyword, so
 /// its wire follows the source's spelling; tsv's keeps the one order.)
 pub(super) fn write_type_parameter(w: &mut Sink<'_>, param: &ast::TSTypeParameter, ctx: &Ctx<'_>) {
-    node_header!(w, "TSTypeParameter", param.span, ctx);
+    node_header!(w, "TSTypeParameter", param.span, ctx; mask {
+        "const" => param.modifiers.contains(ast::TSTypeParameterModifier::Const),
+        "in" => param.modifiers.contains(ast::TSTypeParameterModifier::In),
+        "out" => param.modifiers.contains(ast::TSTypeParameterModifier::Out),
+        "constraint" => param.constraint.is_some(),
+        "default" => param.default.is_some(),
+    });
     if param
         .modifiers
         .contains(ast::TSTypeParameterModifier::Const)
@@ -539,7 +617,9 @@ fn write_expression_with_type_arguments(
     heritage: &ast::TSInterfaceHeritage,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSExpressionWithTypeArguments", heritage.span, ctx);
+    node_header!(w, "TSExpressionWithTypeArguments", heritage.span, ctx; mask {
+        "typeParameters" => heritage.type_arguments.is_some(),
+    });
     keyed!(w, "TSExpressionWithTypeArguments", ",\"expression\":");
     write_entity_name(w, &heritage.expression, ctx);
     if let Some(ta) = &heritage.type_arguments {

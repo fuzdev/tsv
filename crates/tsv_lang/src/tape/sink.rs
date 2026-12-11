@@ -926,6 +926,7 @@ impl TapeWriter<'_> {
         for &op in ops {
             match op {
                 LitOp::Open(entry) | LitOp::OpenObject(entry) => self.t_open(entry),
+                LitOp::OpenHeader { entry, header } => self.t_open_header(entry, header),
                 LitOp::Close => self.t_close(),
                 LitOp::Key { entry, field } => self.t_key(entry, field),
                 LitOp::Keyword { vocab, index } => self.t_keyword_id(vocab, index),
@@ -1281,6 +1282,10 @@ impl WireSink for TapeWriter<'_> {
     #[inline]
     fn t_open(&mut self, entry: u16) {
         TapeWriter::t_open(self, entry);
+    }
+    #[inline]
+    fn t_open_header(&mut self, entry: u16, header: u32) {
+        TapeWriter::t_open_header(self, entry, header);
     }
     #[inline]
     fn t_open_object(&mut self, entry: u16) {

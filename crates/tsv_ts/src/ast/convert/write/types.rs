@@ -61,7 +61,9 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
             close_node(w, "TSIntersectionType", i.span, ctx);
         }
         ast::TSType::TypeReference(r) => {
-            node_header!(w, "TSTypeReference", r.span, ctx);
+            node_header!(w, "TSTypeReference", r.span, ctx; mask {
+                "typeArguments" => r.type_arguments.is_some(),
+            });
             keyed!(w, "TSTypeReference", ",\"typeName\":");
             write_entity_name(w, &r.type_name, ctx);
             write_type_arguments_field::<{ at!("TSTypeReference") }>(
@@ -81,7 +83,9 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
         }
         &ast::TSType::Function(_, f) => {
             let f = ctx.view.fn_type(f);
-            node_header!(w, "TSFunctionType", f.span, ctx);
+            node_header!(w, "TSFunctionType", f.span, ctx; mask {
+                "typeParameters" => f.type_parameters.is_some(),
+            });
             write_type_parameters_field::<{ at!("TSFunctionType") }>(
                 w,
                 f.type_parameters.as_ref(),
@@ -95,7 +99,9 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
         }
         &ast::TSType::Constructor(_, c) => {
             let c = ctx.view.ctor_type(c);
-            node_header!(w, "TSConstructorType", c.span, ctx);
+            node_header!(w, "TSConstructorType", c.span, ctx; mask {
+                "typeParameters" => c.type_parameters.is_some(),
+            });
             raw!(w, "TSConstructorType", ",\"abstract\":");
             w.bool(c.abstract_);
             write_type_parameters_field::<{ at!("TSConstructorType") }>(
@@ -169,7 +175,11 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
             close_node(w, "TSConditionalType", c.span, ctx);
         }
         ast::TSType::Mapped(m) => {
-            node_header!(w, "TSMappedType", m.span, ctx);
+            node_header!(w, "TSMappedType", m.span, ctx; mask {
+                "readonly" => m.readonly.is_some(),
+                "optional" => m.optional.is_some(),
+                "typeAnnotation" => m.type_annotation.is_some(),
+            });
             if let Some(modifier) = m.readonly {
                 raw!(w, "TSMappedType", ",\"readonly\":");
                 write_mapped_type_modifier(w, modifier);
@@ -178,7 +188,14 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
             // channel; the name token is the leading `raw_len` bytes of the
             // struct span (which covers `K in C`).
             keyed!(w, "TSMappedType", ",\"typeParameter\":");
-            node_header!(w, "TSTypeParameter", m.type_parameter.span, ctx);
+            // a mapped type's parameter: a name and its constraint, never a modifier or default
+            node_header!(w, "TSTypeParameter", m.type_parameter.span, ctx; mask {
+                "const" => false,
+                "in" => false,
+                "out" => false,
+                "constraint" => true,
+                "default" => false,
+            });
             write_name_field(w, m.type_parameter.name, m.type_parameter.span.start, ctx);
             keyed!(w, "TSTypeParameter", ",\"constraint\":");
             write_type(w, ctx.view.ty(m.type_parameter.constraint), ctx);
@@ -213,7 +230,9 @@ pub(super) fn write_type(w: &mut Sink<'_>, ts_type: &ast::TSType, ctx: &Ctx<'_>)
         }
         &ast::TSType::Import(_, i) => write_import_type(w, ctx.view.import_type(i), ctx),
         ast::TSType::TypeQuery(q) => {
-            node_header!(w, "TSTypeQuery", q.span, ctx);
+            node_header!(w, "TSTypeQuery", q.span, ctx; mask {
+                "typeArguments" => q.type_arguments.is_some(),
+            });
             keyed!(w, "TSTypeQuery", ",\"exprName\":");
             match &q.expr_name {
                 ast::TSTypeQueryExprName::EntityName(entity) => match entity {
@@ -280,7 +299,11 @@ fn write_mapped_type_modifier(w: &mut Sink<'_>, m: ast::TSMappedTypeModifier) {
 /// `typeof import(...)`). Field order: `argument`, `options?`, `qualifier?`,
 /// `typeArguments?`.
 fn write_import_type(w: &mut Sink<'_>, i: &ast::TSImportType, ctx: &Ctx<'_>) {
-    node_header!(w, "TSImportType", i.span, ctx);
+    node_header!(w, "TSImportType", i.span, ctx; mask {
+        "options" => i.options.is_some(),
+        "qualifier" => i.qualifier.is_some(),
+        "typeArguments" => i.type_arguments.is_some(),
+    });
     keyed!(w, "TSImportType", ",\"argument\":");
     write_literal(w, &i.argument, ctx);
     if let Some(o) = ctx.view.opt_expr(i.options) {
@@ -363,7 +386,7 @@ fn write_keyword_type(w: &mut Sink<'_>, kw: &ast::TSKeywordType, ctx: &Ctx<'_>) 
             let is_true = matches!(kw.kind, TSKeywordKind::True);
             node_header!(w, "TSLiteralType", kw.span, ctx);
             keyed!(w, "TSLiteralType", ",\"literal\":");
-            node_header!(w, "Literal", kw.span, ctx);
+            node_header!(w, "Literal", kw.span, ctx; mask { "bigint" => false });
             raw!(w, "Literal", ",\"value\":");
             w.bool(is_true);
             raw!(w, "Literal", ",\"raw\":");
@@ -497,17 +520,23 @@ fn write_type_element(w: &mut Sink<'_>, elem: &ast::TSTypeElement, ctx: &Ctx<'_>
         ast::TSTypeElement::PropertySignature(p) => {
             // Field order: `readonly` (only when true), `computed?`, `key`,
             // `optional` (only when true), `typeAnnotation?`.
-            node_header!(w, "TSPropertySignature", p.span, ctx);
-            if p.readonly {
-                raw!(w, "TSPropertySignature", ",\"readonly\":true");
-            }
             // acorn quirk: omits `computed` when the key is the `new` keyword
             // and the signature is neither computed nor readonly.
             let is_new_key = matches!(
                 &ctx.view.expr(p.key).kind,
                 ast::ExpressionKind::Identifier(id) if id.name(ctx.source, ctx.view) == "new"
             );
-            if !p.computed && !p.readonly && is_new_key {
+            let omits_computed = !p.computed && !p.readonly && is_new_key;
+            node_header!(w, "TSPropertySignature", p.span, ctx; mask {
+                "readonly" => p.readonly,
+                "computed" => !omits_computed,
+                "optional" => p.optional,
+                "typeAnnotation" => p.type_annotation.is_some(),
+            });
+            if p.readonly {
+                raw!(w, "TSPropertySignature", ",\"readonly\":true");
+            }
+            if omits_computed {
                 keyed!(w, "TSPropertySignature", ",\"key\":");
             } else {
                 pick!(
@@ -539,7 +568,12 @@ fn write_type_element(w: &mut Sink<'_>, elem: &ast::TSTypeElement, ctx: &Ctx<'_>
             // `readonly` has no acorn counterpart — acorn-typescript rejects the
             // modifier on a method signature — so it is placed as on
             // `TSPropertySignature`, and an acorn-valid input's wire never holds it.
-            node_header!(w, "TSMethodSignature", m.span, ctx);
+            node_header!(w, "TSMethodSignature", m.span, ctx; mask {
+                "readonly" => m.readonly,
+                "optional" => m.optional,
+                "typeParameters" => m.type_parameters.is_some(),
+                "typeAnnotation" => m.return_type.is_some(),
+            });
             if m.readonly {
                 raw!(w, "TSMethodSignature", ",\"readonly\":true");
             }
@@ -616,7 +650,11 @@ fn write_signature_declaration<const E: u16>(
     return_type: Option<&ast::TSTypeAnnotation>,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, @dyn node_type => E, span, ctx);
+    node_header!(w, @dyn node_type => E, span, ctx; @in
+    "TSCallSignatureDeclaration" | "TSConstructSignatureDeclaration" mask {
+        "typeParameters" => type_parameters.is_some(),
+        "typeAnnotation" => return_type.is_some(),
+    });
     write_type_parameters_field::<E>(w, type_parameters, ctx);
     keyed!(w, @E, ",\"parameters\":");
     write_expressions(w, params, ctx);
@@ -628,7 +666,12 @@ fn write_signature_declaration<const E: u16>(
 /// element). Field order: `static` (only when true), `readonly` (only when
 /// true), `parameters`, `typeAnnotation`, `decorators` (a class member's, only when present).
 pub(super) fn write_index_signature(w: &mut Sink<'_>, sig: &ast::TSIndexSignature, ctx: &Ctx<'_>) {
-    node_header!(w, "TSIndexSignature", sig.span, ctx);
+    node_header!(w, "TSIndexSignature", sig.span, ctx; mask {
+        "static" => sig.is_static,
+        "readonly" => sig.readonly,
+        "typeAnnotation" => sig.type_annotation.is_some(),
+        "decorators" => sig.decorators.is_some(),
+    });
     if sig.is_static {
         raw!(w, "TSIndexSignature", ",\"static\":true");
     }
@@ -677,7 +720,11 @@ pub(super) fn write_interface_declaration(
     iface: &ast::TSInterfaceDeclaration,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSInterfaceDeclaration", iface.span, ctx);
+    node_header!(w, "TSInterfaceDeclaration", iface.span, ctx; mask {
+        "declare" => iface.declare,
+        "typeParameters" => iface.type_parameters.is_some(),
+        "extends" => !iface.extends.is_empty(),
+    });
     if iface.declare {
         raw!(w, "TSInterfaceDeclaration", ",\"declare\":true");
     }
@@ -693,7 +740,9 @@ pub(super) fn write_interface_declaration(
         write_array(w, ctx.view.heritages(iface.extends), |w, h| {
             // Node type "TSExpressionWithTypeArguments"; the expression is an
             // entity name.
-            node_header!(w, "TSExpressionWithTypeArguments", h.span, ctx);
+            node_header!(w, "TSExpressionWithTypeArguments", h.span, ctx; mask {
+                "typeParameters" => h.type_arguments.is_some(),
+            });
             keyed!(w, "TSExpressionWithTypeArguments", ",\"expression\":");
             write_entity_name(w, &h.expression, ctx);
             if let Some(ta) = &h.type_arguments {
@@ -723,7 +772,11 @@ pub(super) fn write_declare_function(
     func: &ast::TSDeclareFunction,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSDeclareFunction", func.span, ctx);
+    node_header!(w, "TSDeclareFunction", func.span, ctx; mask {
+        "declare" => func.declare,
+        "typeParameters" => func.type_parameters.is_some(),
+        "returnType" => func.return_type.is_some(),
+    });
     if func.declare {
         raw!(w, "TSDeclareFunction", ",\"declare\":true");
     }
@@ -754,7 +807,10 @@ pub(super) fn write_enum_declaration(
     span: tsv_lang::Span,
     ctx: &Ctx<'_>,
 ) {
-    node_header!(w, "TSEnumDeclaration", span, ctx);
+    node_header!(w, "TSEnumDeclaration", span, ctx; mask {
+        "const" => enum_decl.r#const,
+        "declare" => enum_decl.declare,
+    });
     if enum_decl.r#const {
         raw!(w, "TSEnumDeclaration", ",\"const\":true");
     }
@@ -765,7 +821,9 @@ pub(super) fn write_enum_declaration(
     write_identifier_plain(w, &enum_decl.id, ctx);
     keyed!(w, "TSEnumDeclaration", ",\"members\":");
     write_array(w, ctx.view.enum_members(enum_decl.members), |w, member| {
-        node_header!(w, "TSEnumMember", member.span, ctx);
+        node_header!(w, "TSEnumMember", member.span, ctx; mask {
+            "initializer" => member.initializer.is_some(),
+        });
         keyed!(w, "TSEnumMember", ",\"id\":");
         match &member.id {
             ast::TSEnumMemberId::Identifier(id) => write_identifier_plain(w, id, ctx),

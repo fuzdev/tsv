@@ -74,6 +74,26 @@ use std::cell::{Cell, RefCell};
 use crate::ast;
 use tsv_lang::{Comment, Span, WirePositions, WireSink};
 
+/// The comment records' tape entries, each written with its header at the open: a comment
+/// record has no optional field (asserted at build time), so its header is the all-required one.
+#[cfg(feature = "_tape")]
+const BLOCK: u16 = comment_entry("Block");
+#[cfg(feature = "_tape")]
+const LINE: u16 = comment_entry("Line");
+#[cfg(feature = "_tape")]
+const HTML_LINE: u16 = comment_entry("Line/HtmlLeadingComment");
+
+/// The tape entry `name`, checked to have no optional field — no presence bit to decide.
+#[cfg(feature = "_tape")]
+const fn comment_entry(name: &str) -> u16 {
+    let entry = tsv_lang::tape::entry_id(name);
+    assert!(
+        tsv_lang::tape::open_bits(entry) == 0,
+        "a comment record has no optional field"
+    );
+    entry
+}
+
 /// The comment role of an emission (the Svelte comment-attach paths).
 ///
 /// `Off` for every ordinary emission — the hot path pays one never-taken
@@ -900,7 +920,7 @@ impl<'a> CommentAttach<'a> {
         if let Some(value) = html {
             // Svelte's own `{type: "Line", value}` — no positions.
             #[cfg(feature = "_tape")]
-            w.t_open(const { tsv_lang::tape::entry_id("Line/HtmlLeadingComment") });
+            w.t_open_header(HTML_LINE, const { tsv_lang::tape::header_of(HTML_LINE, 0) });
             w.raw("{\"type\":\"Line\",\"value\":");
             w.string(value);
             w.raw("}");
@@ -946,11 +966,14 @@ impl<'a> CommentAttach<'a> {
             let comment = self.island.queue[idx as usize];
             // the tape's record: its `value` a ref, then the two offsets — no field has a bit
             #[cfg(feature = "_tape")]
-            w.t_open(if comment.is_block {
-                const { tsv_lang::tape::entry_id("Block") }
-            } else {
-                const { tsv_lang::tape::entry_id("Line") }
-            });
+            w.t_open_header(
+                if comment.is_block { BLOCK } else { LINE },
+                if comment.is_block {
+                    const { tsv_lang::tape::header_of(BLOCK, 0) }
+                } else {
+                    const { tsv_lang::tape::header_of(LINE, 0) }
+                },
+            );
             w.raw("{\"type\":\"");
             w.raw(if comment.is_block { "Block" } else { "Line" });
             w.raw("\",\"value\":");

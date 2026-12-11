@@ -229,7 +229,7 @@ pub fn write_pattern_embedded(w: &mut Sink<'_>, expr: &ast::Expression, env: Emb
 
 /// Emit the `Program` node.
 fn write_program(w: &mut Sink<'_>, program: &ast::Program, ctx: &Ctx<'_>) {
-    node_header!(w, "Program", program.span, ctx; mask {});
+    node_header!(w, "Program", program.span, ctx);
     keyed!(w, "Program", ",\"body\":");
     write_body_array(w, ctx.view.stmt_list(program.body), ctx, |w, s| {
         write_statement(w, ctx.view.stmt(*s), ctx);
@@ -365,7 +365,7 @@ pub(super) fn write_bare_node(
     ctx: &Ctx<'_>,
 ) {
     json_only! { let () = entry; }
-    node_header!(w, @dyn node_type => entry, span, ctx; mask {});
+    node_header!(w, @dyn node_type => entry, span, ctx);
     close_node(w, node_type, span, ctx);
 }
 
@@ -489,10 +489,12 @@ pub(super) fn node_header(w: &mut Sink<'_>, node_type: &'static str, span: Span,
 /// Cold by construction: only reached by a destructuring pattern that actually
 /// carries an annotation, so the hot per-node path keeps its branch-free
 /// monomorphized header.
+///
+/// Like `node_header`, it opens no tape record — the caller has opened it with its header
+/// (`patterns::pattern_header`) — and writes the record's offsets.
 pub(super) fn node_header_wide_end(
     w: &mut Sink<'_>,
     node_type: &'static str,
-    entry: Ent,
     span: Span,
     wire_end: u32,
     ctx: &Ctx<'_>,
@@ -500,16 +502,6 @@ pub(super) fn node_header_wide_end(
     let wire_end = wire_end.max(span.end);
     #[cfg(debug_assertions)]
     debug_assert_overhanging_node_is_island_root(node_type, span, wire_end, ctx);
-    tape! {
-        #[cfg(debug_assertions)]
-        assert_eq!(
-            ::tsv_lang::tape::shapes::ENTRIES[usize::from(entry)].ty,
-            Some(node_type),
-            "a header's tape entry is its JSON type's"
-        );
-        w.t_open(entry);
-    }
-    json_only! { let () = entry; }
     attach_open(node_type, span, ctx);
     header_run::<false>(w, node_type, Span::new(span.start, wire_end), ctx);
 }

@@ -82,6 +82,13 @@ pub trait WireSink {
     fn t_open(&mut self, entry: u16) {
         let _ = entry;
     }
+    /// A typed record of entry `entry` opens with its header `header` written at the open
+    /// (`tape::TapeWriter::t_open_header`).
+    #[cfg(feature = "_tape")]
+    #[inline]
+    fn t_open_header(&mut self, entry: u16, header: u32) {
+        let _ = (entry, header);
+    }
     /// A `type`-less record of entry `entry` opens.
     #[cfg(feature = "_tape")]
     #[inline]

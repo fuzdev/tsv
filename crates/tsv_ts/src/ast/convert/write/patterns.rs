@@ -16,18 +16,37 @@ use tsv_lang::Span;
 /// parameter's span already covers its annotation, so the widening is a no-op there,
 /// but a Svelte **block** binding pattern's span stops at the bare pattern, and Svelte's
 /// `read_pattern` patches `end` to the annotation's. Shared so the two pattern writers
-/// can't drift.
+/// can't drift. The tape header is written at the open, from the fields the pattern then
+/// writes: `optional` when true, `typeAnnotation` and `decorators` when present.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the header's three presence facts beside `node_header`'s own"
+)]
 pub(super) fn pattern_header(
     w: &mut Sink<'_>,
     node_type: &'static str,
     entry: Ent,
     span: Span,
+    optional: bool,
     type_annotation: Option<&ast::TSTypeAnnotation>,
+    decorators: bool,
     ctx: &Ctx<'_>,
 ) {
+    tape! {
+        assert_entry_type!(entry, node_type);
+        open_header!(w, @in entry => "ArrayPattern" | "ObjectPattern" mask {
+            "optional" => optional,
+            "typeAnnotation" => type_annotation.is_some(),
+            "decorators" => decorators,
+        });
+    }
+    json_only! {
+        // the JSON wire states these through the fields themselves
+        let ((), _, _) = (entry, optional, decorators);
+    }
     match type_annotation {
-        Some(ta) => node_header_wide_end(w, node_type, entry, span, ta.span.end, ctx),
-        None => node_header!(w, @dyn node_type => entry, span, ctx),
+        Some(ta) => node_header_wide_end(w, node_type, span, ta.span.end, ctx),
+        None => node_header(w, node_type, span, ctx),
     }
 }
 
@@ -106,7 +125,9 @@ pub(super) fn write_object_pattern(
         "ObjectPattern",
         ent!("ObjectPattern"),
         span,
+        obj.optional,
         obj.type_annotation(ctx.view),
+        obj.decorators(ctx.view).is_some(),
         ctx,
     );
     keyed!(w, "ObjectPattern", ",\"properties\":");
@@ -124,7 +145,10 @@ pub(super) fn write_object_pattern(
 
 /// Emits a `RestElement` node.
 pub(super) fn write_rest_element(w: &mut Sink<'_>, rest: &ast::RestElement, ctx: &Ctx<'_>) {
-    node_header!(w, "RestElement", rest.span, ctx);
+    node_header!(w, "RestElement", rest.span, ctx; mask {
+        "optional" => rest.optional,
+        "typeAnnotation" => rest.type_annotation(ctx.view).is_some(),
+    });
     keyed!(w, "RestElement", ",\"argument\":");
     write_expression(w, ctx.view.expr(rest.argument), ctx);
     // acorn carries a rest parameter's `?` on the rest element (never on
@@ -225,7 +249,7 @@ fn write_property_value(w: &mut Sink<'_>, prop: &ast::Property, ctx: &Ctx<'_>) {
             false,
         ) if prop.shorthand => {
             debug_assert_eq!(assign.operator, ast::AssignmentOperator::Assign);
-            node_header!(w, "AssignmentPattern", *span, ctx);
+            node_header!(w, "AssignmentPattern", *span, ctx; mask { "decorators" => false });
             keyed!(w, "AssignmentPattern", ",\"left\":");
             write_expression(w, ctx.view.expr(assign.left), ctx);
             keyed!(w, "AssignmentPattern", ",\"right\":");
@@ -245,7 +269,9 @@ pub(super) fn write_assignment_pattern(
     ctx: &Ctx<'_>,
     span: Span,
 ) {
-    node_header!(w, "AssignmentPattern", span, ctx);
+    node_header!(w, "AssignmentPattern", span, ctx; mask {
+        "decorators" => pattern.decorators.is_some(),
+    });
     keyed!(w, "AssignmentPattern", ",\"left\":");
     // A default's target keeps its type-assertion wrapper (`{ a: (b as T) = 1 }` →
     // `TSAsExpression`): acorn-typescript's `toAssignable` validates through the
