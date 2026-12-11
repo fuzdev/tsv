@@ -50,6 +50,7 @@ Each `## Unreleased` section must be non-empty and carry a
 - fix: the formatter settles in one pass on more callback and type-literal layouts, and keeps
   more comments where the author wrote them
 - perf: CSS parses and formats faster
+- perf: `parse` in the npm packages is faster
 
 ## 0.10.0
 
