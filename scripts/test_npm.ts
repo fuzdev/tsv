@@ -128,10 +128,11 @@ const repo_root = dirname(dirname(fileURLToPath(import.meta.url)));
 const deep_equal_json = (a: unknown, b: unknown): boolean =>
 	JSON.stringify(a) === JSON.stringify(b);
 
-/** The shadow stack a staged small-stack package runs on: a quarter of the shipped 1 MiB,
+/** The shadow stack a staged small-stack package runs on: an eighth of the shipped 1 MiB,
  * which an ordinary file fits and the depth-limit-accepted deep file of the trap tests
- * does not. */
-const SMALL_SHADOW_STACK = 256 << 10;
+ * does not. The margin moves with frame sizes: when frames shrink enough that the deep
+ * file formats here, the trap tests fail, and the cut goes deeper. */
+const SMALL_SHADOW_STACK = 128 << 10;
 
 /**
  * `wasm` with its shadow stack cut to `size` bytes: the initial value of
@@ -2927,7 +2928,7 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 
 	// The poisoning-trap recovery gate, both paths. The depth limits keep every accepted
 	// input inside the module's shadow stack, so the trap is staged on a smaller one: a
-	// copy of the package whose shadow stack is cut to a quarter (`stage_small_stack_package`),
+	// copy of the package whose shadow stack is cut to an eighth (`stage_small_stack_package`),
 	// where the accepted deep file traps every time — on the main thread and in a pool
 	// worker alike, since the shadow stack is the module's own, whatever thread runs it —
 	// and an ordinary file still formats. Before `reinstantiate`, the sequential path (the
