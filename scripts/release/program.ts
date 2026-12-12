@@ -10,8 +10,6 @@
 import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram, SpawnResult } from '@fuzdev/gro/spawn.ts';
 
-import { signal_exit_code } from '../exit_code.ts';
-
 /** How a call ended: its outcome and exit code, `128 + N` for a child signal `N` ended, `127`
  * for a program that isn't there. */
 export interface Ended {
@@ -22,10 +20,10 @@ export interface Ended {
 /** A finished call's `Ended`. */
 export const to_ended = (result: SpawnResult): Ended => {
 	if (result.kind === 'exited') return { success: result.code === 0, code: result.code };
-	if (result.kind === 'signaled') return { success: false, code: signal_exit_code(result.signal) };
+	if (result.kind === 'signaled') return { success: false, code: 128 + result.signal_number };
 	return {
 		success: false,
-		code: result.code ?? (result.signal === null ? 1 : signal_exit_code(result.signal))
+		code: result.code ?? (result.signal_number === null ? 1 : 128 + result.signal_number)
 	};
 };
 

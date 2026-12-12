@@ -1783,8 +1783,9 @@ benches/js/
     ├── corpus.ts          # CorpusLoader + DirectoryLoader (load/stream; node: builtins) + the
     │                      # missing-entry policy every caller picks (`MissingEntryPolicy`) and the
     │                      # pinned-count front door that picks it for you (`load_pinned_language_corpus`)
-    ├── corpora.ts         # The ../corpora snapshot: its paths (one spelling), collection-path
-    │                      # splitting, and the manifest reader (node: builtins only)
+    ├── corpora.ts         # The ../corpora snapshot: its paths (one spelling) and collection-path
+    │                      # splitting (import-free)
+    ├── corpora_manifest.ts # The snapshot's manifest reader (node: builtins only)
     ├── corpus_repos.ts    # Per-source repo origin + commit — the manifest's upstream for a snapshot
     │                      # collection, git-detected for any other checkout — so the report's
     │                      # source links pin to the measured code

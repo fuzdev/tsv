@@ -1,6 +1,9 @@
 /**
- * The exit code for a child a signal ended, as a shell reports it: `128 + N` for signal `N`.
- * `node:os` only, so `build:stamped`'s closure can import it (`scripts/roots/cargo_build.ts`).
+ * The exit code for a child a signal ended, as a shell reports it: `128 + N` for signal `N`,
+ * for the Node-native closures that know a signal only by name (`build:stamped`'s
+ * `scripts/roots/cargo_build.ts` and the release's `scripts/release/node_host.ts`). A gro-hosted
+ * script reads the number from its `SpawnResult`'s `signal_number` instead. `node:os` only, so
+ * `build:stamped`'s closure can import it.
  *
  * @module
  */

@@ -50,8 +50,6 @@
  * checkout (`DiscoveryAuditDeps`, built by `scripts/roots/discovery_audit.ts`).
  */
 
-import { relative, resolve } from 'node:path';
-
 import type { FsReadDir } from '@fuzdev/gro/fs.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 
@@ -61,6 +59,7 @@ import {
 	CORPORA_TREE,
 	CORPORA_URL
 } from '../benches/js/lib/corpora.ts';
+import { relative_path, resolve_path } from './posix_path.ts';
 import { BROKEN_CHECKOUT } from './sibling_text.ts';
 
 /**
@@ -201,12 +200,12 @@ export async function run_discovery_audit(deps: DiscoveryAuditDeps): Promise<num
 		log(`Error: tsv format --list exited ${list_status}.`);
 		return list_status ?? 1;
 	}
-	const root = resolve(deps.checkout.path, CORPORA_ROOT);
+	const root = resolve_path(deps.checkout.path, CORPORA_ROOT);
 	const actual = new Set(
 		list.stdout
 			.split('\n')
 			.filter((line) => line !== '')
-			.map((line) => relative(root, resolve(deps.checkout.path, line)))
+			.map((line) => relative_path(root, resolve_path(deps.checkout.path, line)))
 	);
 
 	const not_listed = [...expected].filter((p) => !actual.has(p)).sort();

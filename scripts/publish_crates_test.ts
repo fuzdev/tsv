@@ -44,7 +44,7 @@ const METADATA = {
 
 interface Reply {
 	code?: number;
-	signal?: string;
+	signal?: { name: string; number: number };
 	stdout?: string;
 	stderr?: string;
 	/** Whether the capture was cut short. */
@@ -65,7 +65,12 @@ const fake_program = (to: 'cargo' | 'git', calls: Array<Call>, replies: Replies)
 		const reply = replies(args) ?? {};
 		return reply.signal === undefined
 			? { kind: 'exited' as const, code: reply.code ?? 0, reply }
-			: { kind: 'signaled' as const, signal: reply.signal, reply };
+			: {
+					kind: 'signaled' as const,
+					signal: reply.signal.name,
+					signal_number: reply.signal.number,
+					reply
+				};
 	};
 	return {
 		name: to,
@@ -294,7 +299,7 @@ test('a crate failing the gate fails the run, after the dry run still packages',
 test('cargo publish --dry-run failing, or ended by a signal, fails the run with its code', async () => {
 	for (const [reply, code] of [
 		[{ code: 101 }, 101],
-		[{ signal: 'SIGTERM' }, 143]
+		[{ signal: { name: 'SIGTERM', number: 15 } }, 143]
 	] as const) {
 		const setup = make_deps({ cargo: (args) => (args[0] === 'publish' ? reply : undefined) });
 		strictEqual(await run_publish_crates(setup.deps, ['--no-semver-checks']), 1);

@@ -7,7 +7,7 @@ import { strictEqual, throws } from 'node:assert';
 import { posix } from 'node:path';
 import { test } from 'vitest';
 
-import { join_path, normalize_path, resolve_path } from './posix_path.ts';
+import { join_path, normalize_path, relative_path, resolve_path } from './posix_path.ts';
 
 const PATHS: ReadonlyArray<string> = [
 	'',
@@ -78,4 +78,24 @@ test('resolve_path resolves against an absolute base as posix.resolve does', () 
 test('resolve_path refuses a relative base, which posix.resolve reads against the cwd', () => {
 	throws(() => resolve_path('r/tsv', 'a'), TypeError);
 	throws(() => resolve_path('', 'a'), TypeError);
+});
+
+test('relative_path reads two absolute paths as posix.relative does', () => {
+	const absolute = [
+		'/',
+		...PATHS.filter((path) => path.startsWith('/')),
+		'/r/corpora',
+		'/r/corpora/a/b.ts',
+		'/r/tsv/../corpora/x'
+	];
+	for (const from of absolute) {
+		for (const to of absolute) {
+			strictEqual(relative_path(from, to), posix.relative(from, to), `${from} ${to}`);
+		}
+	}
+});
+
+test('relative_path refuses a relative path, which posix.relative reads against the cwd', () => {
+	throws(() => relative_path('r/tsv', '/a'), TypeError);
+	throws(() => relative_path('/a', ''), TypeError);
 });

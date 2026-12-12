@@ -13,11 +13,11 @@
  * type-only import's file included, so `tsc`, which finds a package by walking up to any
  * `node_modules`, can't let one through. And each bench root that loads no package beyond the
  * root install's is one `typecheck:scripts`' gated program names. And the gro-hosted roots
- * `HOST_MODULE_ROOTS` lists load no `node:*` module but the named exception for signal numbers,
- * so each runs wherever gro's host modules do. And the gro-hosted roots `NO_SPAWN_ROOTS` lists,
- * which read the checkout but run no program beneath it, load no `spawn`, so each runs without a
- * spawn grant. Read from the source text through
- * `scripts/import_closure.ts`, since `tsc` resolves a package from any `node_modules` above.
+ * `HOST_MODULE_ROOTS` lists load no `node:*` module, so each runs wherever gro's host modules
+ * do. And the gro-hosted roots `NO_SPAWN_ROOTS` lists, which read the checkout but run no
+ * program beneath it, load no `spawn`, so each runs without a spawn grant. Read from the source
+ * text through `scripts/import_closure.ts`, since `tsc` resolves a package from any
+ * `node_modules` above.
  */
 
 import { strictEqual } from 'node:assert';
@@ -217,22 +217,19 @@ for (const [suite, reaches] of FAKES_ONLY_SUITES) {
 
 // `run_if_stale`'s library, which the `build:wasm:*` tasks run on every bench build, reads the
 // crate lists from an import-free module, not from the bench's artifact table, whose closure
-// loads `node:fs`, `node:crypto`, and `node:os`; `node:os` comes in only through
-// `scripts/exit_code.ts`, for the platform's signal numbers; a bare `fs`, `crypto`, or `os`
-// (the walk's package, Node's builtin) is the same module
-test("scripts/run_if_stale.ts's closure loads no node:fs or node:crypto, and node:os only for signal numbers", () => {
+// loads `node:fs`, `node:crypto`, and `node:os`; a bare `fs`, `crypto`, or `os` (the walk's
+// package, Node's builtin) is the same module
+test("scripts/run_if_stale.ts's closure loads no node:fs, node:crypto, or node:os", () => {
 	const closure = loads_of('scripts/run_if_stale.ts');
 	strictEqual(closure.files.includes('benches/js/lib/crate_lists.ts'), true);
 	const loaded = [...closure.builtins, ...closure.packages]
 		.filter((found) => /^(node:)?(fs|crypto|os)(\/|$)/.test(found.specifier))
-		.filter((found) => !(found.specifier === 'node:os' && found.from === 'scripts/exit_code.ts'))
 		.map((found) => `${found.from}: ${found.specifier}`);
 	strictEqual(loaded.join('\n'), '');
 });
 
 // `perf:ab`'s library reaches the system only through the handles its root builds: no host
-// module or `node:*` module that spawns, writes, or reads the environment loads in its closure,
-// but the corpus table's `node:fs`, which `CORPORA_COLLECTIONS` brings in and nothing here calls
+// module or `node:*` module that spawns, writes, or reads the environment loads in its closure;
 // the two-tree harnesses' libraries take every program and directory from their roots
 for (const library of [
 	'scripts/perf_ab.ts',
@@ -252,10 +249,6 @@ for (const library of [
 					found.specifier
 				)
 			)
-			.filter(
-				(found) =>
-					!(found.specifier === 'node:fs/promises' && found.from === 'benches/js/lib/corpora.ts')
-			)
 			.map((found) => `${found.from}: ${found.specifier}`);
 		strictEqual(loaded.join('\n'), '');
 		strictEqual(
@@ -270,25 +263,27 @@ for (const library of [
 const HOST_MODULE_ROOTS: Array<[root: string, reaches: string]> = [
 	['scripts/roots/ast_schema.ts', 'scripts/ast_types_gen.ts'],
 	['scripts/roots/check_ast_types.ts', 'scripts/roots/checkout.ts'],
+	['scripts/roots/check_canonical_pins.ts', 'scripts/check_canonical_pins.ts'],
 	['scripts/roots/check_loc.ts', 'scripts/check_loc.ts'],
+	['scripts/roots/check_tape.ts', 'scripts/check_tape.ts'],
 	['scripts/roots/deps_audit.ts', 'scripts/deps_audit.ts'],
+	['scripts/roots/discovery_audit.ts', 'scripts/discovery_audit.ts'],
 	['scripts/roots/docsrs_audit.ts', 'scripts/docsrs_audit.ts'],
 	['scripts/roots/package_audit.ts', 'scripts/package_audit.ts'],
 	['scripts/roots/patch_npm_package.ts', 'scripts/patch_npm_package.ts'],
 	['scripts/roots/regen_sidecar_lock.ts', 'scripts/regen_sidecar_lock.ts'],
 	['scripts/roots/roundtrip_audit_prettier.ts', 'scripts/roundtrip_audit_prettier.ts'],
-	['scripts/roots/run_if_stale.ts', 'scripts/run_if_stale.ts']
+	['scripts/roots/run_if_stale.ts', 'scripts/run_if_stale.ts'],
+	['scripts/roots/type_niches.ts', 'scripts/type_niches.ts']
 ];
 
-// the named exception is `scripts/exit_code.ts`'s `node:os` (docs/tasks.md); path text is
-// `scripts/posix_path.ts`'s, never `node:path`'s
+// path text is `scripts/posix_path.ts`'s, never `node:path`'s
 for (const [root, reaches] of HOST_MODULE_ROOTS) {
-	test(`${root}'s closure loads no node:* module but the signal numbers`, () => {
+	test(`${root}'s closure loads no node:* module`, () => {
 		const closure = loads_of(root);
 		strictEqual(closure.files.includes(reaches), true);
 		const loaded = closure.builtins
 			.filter((found) => !found.type_only)
-			.filter((found) => !(found.specifier === 'node:os' && found.from === 'scripts/exit_code.ts'))
 			.map((found) => `${found.from}:${found.line}: ${found.specifier}`);
 		strictEqual(loaded.join('\n'), '');
 	});

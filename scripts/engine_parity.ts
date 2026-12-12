@@ -97,7 +97,6 @@ import {
 	wasm_package_checks,
 	wasm_package_dir
 } from './check_staged_freshness.ts';
-import { signal_exit_code } from './exit_code.ts';
 import { copy_between } from './handle_copy.ts';
 import { handle_source_tree } from './handle_source_tree.ts';
 import { cli_binary_name } from './napi_host.ts';
@@ -210,7 +209,7 @@ async function run(
 	}
 	if (result.kind === 'signaled') {
 		return {
-			status: signal_exit_code(result.signal),
+			status: 128 + result.signal_number,
 			signal: result.signal,
 			stdout: result.stdout,
 			stderr: result.stderr

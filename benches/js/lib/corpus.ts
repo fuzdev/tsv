@@ -56,9 +56,9 @@ import {
 	type CorporaCollection,
 	type CorporaOrigin,
 	is_under,
-	load_corpora_manifest,
 	split_collection_path
 } from './corpora.ts';
+import { load_corpora_manifest } from './corpora_manifest.ts';
 import { clone_hint } from './corpus_repos.ts';
 import { PRETTIER_JSX_PIN, SVELTE_REJECTS_PIN } from './gate_counts.ts';
 import {

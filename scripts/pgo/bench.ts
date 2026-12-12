@@ -53,7 +53,6 @@ import {
 	type PgoBenchWorld,
 	pgo_bench_library_name
 } from '../../benches/js/lib/pgo_bench.ts';
-import { signal_exit_code } from '../exit_code.ts';
 import { sha256_hex } from '../git_snapshot.ts';
 import { cargo_artifacts, pgo_paths } from './layout.ts';
 
@@ -103,8 +102,8 @@ export const pgo_bench_pipeline_args = (force: boolean): string[] => [
  * pipeline runs with no timeout or abort signal, so it never ends any other way. */
 const exit_code_of = (result: SpawnResult): number => {
 	if (result.kind === 'exited') return result.code;
-	if (result.kind === 'signaled') return signal_exit_code(result.signal);
-	return result.signal === null ? (result.code ?? 1) : signal_exit_code(result.signal);
+	if (result.kind === 'signaled') return 128 + result.signal_number;
+	return result.signal_number === null ? (result.code ?? 1) : 128 + result.signal_number;
 };
 
 /**

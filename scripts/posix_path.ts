@@ -47,3 +47,31 @@ export const resolve_path = (base: string, path: string): string => {
 	const resolved = normalize_path(path.startsWith('/') ? path : `${base}/${path}`);
 	return resolved.length > 1 && resolved.endsWith('/') ? resolved.slice(0, -1) : resolved;
 };
+
+/**
+ * The path from the absolute directory `from` to the absolute `to`, as `node:path`'s
+ * `posix.relative`: `''` when both name the same path, else `..` segments up to their common
+ * ancestor and then down to `to`.
+ * @throws `TypeError` - when either is not absolute, which `posix.relative` would read against
+ *   the working directory
+ */
+export const relative_path = (from: string, to: string): string => {
+	if (!from.startsWith('/') || !to.startsWith('/')) {
+		throw new TypeError(`relative_path takes absolute paths: ${from}, ${to}`);
+	}
+	const segments = (path: string): Array<string> => {
+		const resolved = resolve_path('/', path);
+		return resolved === '/' ? [] : resolved.slice(1).split('/');
+	};
+	const from_segments = segments(from);
+	const to_segments = segments(to);
+	let common = 0;
+	while (
+		common < from_segments.length &&
+		common < to_segments.length &&
+		from_segments[common] === to_segments[common]
+	) {
+		common++;
+	}
+	return [...from_segments.slice(common).map(() => '..'), ...to_segments.slice(common)].join('/');
+};

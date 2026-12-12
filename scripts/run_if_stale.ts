@@ -57,7 +57,6 @@ import {
 	type SourceMtime
 } from '../benches/js/lib/source_mtime.ts';
 import { CORE_CRATES, WASM_CRATES } from '../benches/js/lib/crate_lists.ts';
-import { signal_exit_code } from './exit_code.ts';
 import { handle_source_tree } from './handle_source_tree.ts';
 
 /** The file the wrapped commands are written in, so editing a build task re-runs it. */
@@ -141,6 +140,6 @@ export async function run_if_stale(
 	// no timeout and no abort signal, so the command ends by itself: `exited` or `signaled`
 	const result = await program.run(command.slice(1), { cwd: deps.checkout });
 	if (result.kind === 'exited') return result.code;
-	if (result.kind === 'signaled') return signal_exit_code(result.signal);
+	if (result.kind === 'signaled') return 128 + result.signal_number;
 	throw new Error(`run_if_stale.ts: \`${name}\` was stopped (${result.kind})`);
 }

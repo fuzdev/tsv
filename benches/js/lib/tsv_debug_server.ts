@@ -20,7 +20,6 @@
 
 import { fileURLToPath } from 'node:url';
 
-import { signal_exit_code } from '../../../scripts/exit_code.ts';
 import { check_artifact_freshness } from './check_artifact_freshness.ts';
 import { lines_of } from './text_lines.ts';
 
@@ -45,11 +44,12 @@ export const TSV_DEBUG_PASS_ENV: ReadonlyArray<string> = ['RUST_BACKTRACE', 'RUS
 /** How a started process ended — a gro `SpawnResult` is one. */
 export type TsvDebugEnd =
 	| { readonly kind: 'exited'; readonly code: number }
-	| { readonly kind: 'signaled'; readonly signal: string }
+	| { readonly kind: 'signaled'; readonly signal: string; readonly signal_number: number }
 	| {
 			readonly kind: 'timed_out' | 'aborted';
 			readonly code: number | null;
 			readonly signal: string | null;
+			readonly signal_number: number | null;
 	  };
 
 /** A started `tsv_debug <command> --stdin` — a gro `SpawnChild` is one. */
@@ -161,6 +161,6 @@ export class TsvDebugServer<Request, Reply> {
 /** The code a process ended with: its exit code, `128 + N` for signal `N`. */
 const to_end_code = (end: TsvDebugEnd): number => {
 	if (end.kind === 'exited') return end.code;
-	if (end.kind === 'signaled') return signal_exit_code(end.signal);
-	return end.signal === null ? (end.code ?? 1) : signal_exit_code(end.signal);
+	if (end.kind === 'signaled') return 128 + end.signal_number;
+	return end.signal_number === null ? (end.code ?? 1) : 128 + end.signal_number;
 };

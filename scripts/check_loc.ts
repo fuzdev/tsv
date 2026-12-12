@@ -41,7 +41,6 @@ import type { SpawnProgram, SpawnResult } from '@fuzdev/gro/spawn.ts';
 import { loc_definition_violation } from '../benches/js/lib/loc_cross_grade.ts';
 import type { Language } from '../benches/js/lib/types.ts';
 import { lines_of } from '../benches/js/lib/text_lines.ts';
-import { signal_exit_code } from './exit_code.ts';
 
 /** The `tsv_debug` binary of the shared `--profile corpus` build world. */
 export const CHECK_LOC_TSV_DEBUG = 'target/corpus/tsv_debug';
@@ -116,8 +115,8 @@ function ledger_entry_under(path: string, root: string): boolean {
  */
 export function to_ended_code(status: SpawnResult): number {
 	if (status.kind === 'exited') return status.code;
-	if (status.kind === 'signaled') return signal_exit_code(status.signal);
-	return status.signal === null ? (status.code ?? 1) : signal_exit_code(status.signal);
+	if (status.kind === 'signaled') return 128 + status.signal_number;
+	return status.signal_number === null ? (status.code ?? 1) : 128 + status.signal_number;
 }
 
 /**

@@ -8,7 +8,7 @@
  *
  * - A **snapshot collection** (`../corpora/collections/<name>/…`) links to its
  *   UPSTREAM at the commit the snapshot vendored — read from the snapshot's own
- *   `manifest.json` (`lib/corpora.ts`), so the link names the code that was
+ *   `manifest.json` (`lib/corpora_manifest.ts`), so the link names the code that was
  *   measured, not the vendoring repo. The snapshot itself is reported once, as the
  *   report's `corpus_snapshot` ({@link detect_corpus_snapshot}): one roll-up commit
  *   for every real-code source.
@@ -30,13 +30,8 @@ import { readFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
-import {
-	CORPORA_ROOT,
-	CORPORA_URL,
-	is_collection_path,
-	load_corpora_manifest,
-	split_collection_path
-} from './corpora.ts';
+import { CORPORA_ROOT, CORPORA_URL, is_collection_path, split_collection_path } from './corpora.ts';
+import { load_corpora_manifest } from './corpora_manifest.ts';
 import type { CorpusRepoRef, CorpusSource } from './corpus.ts';
 import { HARVEST_STAMPS } from './harvest_stamp_table.ts';
 

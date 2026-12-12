@@ -165,7 +165,7 @@ export interface PublishDeps {
 	 * failure throws. */
 	exists: (path: string) => Promise<boolean>;
 	/** The real-code snapshot's paths, `CORPORA_ROOT` and `CORPORA_COLLECTIONS`
-	 * (`benches/js/lib/corpora.ts`), handed in because that module reads files itself. */
+	 * (`benches/js/lib/corpora.ts`). */
 	corpora: { root: string; collections: string };
 	programs: PublishPrograms;
 	/** Writes a line to stdout. */
