@@ -29,7 +29,7 @@ Each `## Unreleased` section must be non-empty and carry a
   every command (exit 2); `parse` used to ignore the path and `--content` used to win over
   `--stdin`
 - feat: `tsv --help` prints one text from the native CLI and the npm `cli.js`, with each
-  command's inputs and exit codes
+  command's inputs and exit codes, and `cli.js` takes `--parser ts` as the native CLI does
 - feat: `strip` refuses an `abstract` class as the lone body of an `if`, a loop or a `with`
   (`abstract_class_body`), which it blanked to a class declaration no JS parser accepts
 - **breaking** fix: code that parsed at 0.10.0 and now rejects, as tsc does —
@@ -38,9 +38,10 @@ Each `## Unreleased` section must be non-empty and carry a
   async context, a destructuring declaration without an initializer, a lexical / function /
   class declaration as a single-statement body (Annex B `if (a) function f() {}` included), a
   labelled bodiless function, and `return` in a class static block
-- **breaking** fix: `f<T> as T` is an `as` over the instantiation, as tsc reads it, where
-  acorn-typescript reads a comparison and rejects it, so `strip` erases it; `f<T> as;` is a
-  parse error
+- **breaking** fix: `f<T> as T` / `f<T> satisfies T` parse as tsc reads them, an assertion
+  over the instantiation `f<T>` (acorn-typescript, which tsv followed, reads a comparison and
+  rejects them), so `strip` erases them; `f<T> as [T]` and `f<T> as -1` change from a
+  comparison to an assertion, and `f<T> as;` is a parse error
 - **breaking** fix: a `//` in CSS (`.css` and `<style>`) fails with
   `CSS has no '//' comments; use '/* ... */'`, and a stray token where a style rule's block
   expects a declaration or a nested rule (`a { / color: red; }`, `a { %top: 1px; }`) with
@@ -49,7 +50,7 @@ Each `## Unreleased` section must be non-empty and carry a
   a leading `||` opens a nested rule instead of being dropped
 - fix: the formatter settles in one pass on more callback and type-literal layouts, and keeps
   more comments where the author wrote them
-- perf: CSS parses and formats faster
+- perf: parsing and formatting are faster in every language
 - perf: `parse` in the npm packages is faster
 
 ## 0.10.0
