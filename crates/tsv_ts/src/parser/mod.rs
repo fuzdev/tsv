@@ -521,6 +521,7 @@ pub(super) struct Checkpoint {
     current_decoded: Option<PoolText<Text>>,
     peek: PeekSlot,
     peek_decoded: Option<PoolText<Text>>,
+    lex_failed: bool,
     had_line_terminator: bool,
     peek_had_line_terminator: bool,
     prev_end: usize,
@@ -572,9 +573,18 @@ pub(crate) struct Parser<'a> {
     /// decoded value out-of-band in `peek_decoded` (mirroring the `current` /
     /// `current_decoded` split). Consuming the peek is then a direct `Token` copy
     /// into `current` with no intermediate lookahead struct to reassemble. A lexer
-    /// error the peek hit waits here too, for the next `advance` to return.
+    /// error the peek hit waits here too, for the next `advance` to park.
     peek: PeekSlot,
     peek_decoded: Option<PoolText<Text>>,
+    /// The first lexer error the token pump met, parked: `advance` cannot fail, so
+    /// the error waits for the next judgment point ([`Parser::settle`]) and the
+    /// current token reads `Eof` from then on.
+    pub(super) lex_error: Option<Error>,
+    /// Whether a judgment point has raised the parked lexer error
+    /// ([`Parser::settle`]); `rewind` asserts it, so a speculation that judges a
+    /// result without settling it fails under debug.
+    #[cfg(debug_assertions)]
+    pub(super) lex_error_settled: std::cell::Cell<bool>,
     base_offset: usize, // Offset in full source (for embedded expressions)
     /// Where this parser's comment ledger starts on the stores' comment scratch: the
     /// comments it has drained, in source order, are the frame above it
@@ -1194,6 +1204,9 @@ impl<'a> Parser<'a> {
             current_decoded: None,
             peek: PeekSlot::Empty,
             peek_decoded: None,
+            lex_error: None,
+            #[cfg(debug_assertions)]
+            lex_error_settled: std::cell::Cell::new(false),
             base_offset,
             comment_mark,
             had_line_terminator: false, // No line terminator before first token
@@ -1256,15 +1269,59 @@ impl<'a> Parser<'a> {
     /// The comment drain records a line terminator it crosses, as it does between two
     /// tokens; ahead of the first token there is no previous token for one to separate
     /// it from, so the flag is cleared again.
-    pub(crate) fn prime(&mut self) -> Result<(), Error> {
-        self.lexer.next_token_into(&mut self.current)?;
+    pub(crate) fn prime(&mut self) {
+        if let Err(err) = self.lexer.next_token_into(&mut self.current) {
+            self.park_lex_error(err);
+            return;
+        }
         self.current_decoded = self.decoded_to_pool();
-        self.collect_comments()?;
+        self.collect_comments();
         self.had_line_terminator = false;
-        Ok(())
     }
 
-    pub(super) fn advance(&mut self) -> Result<(), Error> {
+    /// Park a lexer error (the first one wins) and pin the cursor at end of input, so
+    /// every later token reads `Eof` and every loop over tokens ends. Raised at the next
+    /// judgment point by [`Parser::settle`].
+    #[cold]
+    #[inline(never)]
+    pub(super) fn park_lex_error(&mut self, err: Error) {
+        if self.lex_error.is_none() {
+            self.lex_error = Some(err);
+            #[cfg(debug_assertions)]
+            self.lex_error_settled.set(false);
+        }
+        let end = self.source.len();
+        self.peek = PeekSlot::Empty;
+        self.peek_decoded = None;
+        self.current_decoded = None;
+        self.current = match self.lexer.seek_and_next_token(end) {
+            Ok(token) => token,
+            Err(_) => Token {
+                kind: TokenKind::Eof,
+                start: end as u32,
+                end: end as u32,
+            },
+        };
+    }
+
+    /// The judgment point for a parked lexer error: a result read while one is parked
+    /// is that error. A parse that only propagates needs none — the error surfaces
+    /// when the parse returns — but a speculation that decides by its result (rewind
+    /// or keep) must settle it first, or it decides on a parse that ran into a
+    /// fabricated `Eof`; `rewind` asserts that under debug.
+    #[inline]
+    pub(super) fn settle<T>(&self, result: Result<T, Error>) -> Result<T, Error> {
+        match &self.lex_error {
+            None => result,
+            Some(err) => {
+                #[cfg(debug_assertions)]
+                self.lex_error_settled.set(true);
+                Err(err.clone())
+            }
+        }
+    }
+
+    pub(super) fn advance(&mut self) {
         // One question of the lookahead slot: a lexer error a peek held back is returned
         // now, a cached token becomes current, and an empty slot lexes the next token.
         match std::mem::replace(&mut self.peek, PeekSlot::Empty) {
@@ -1275,7 +1332,10 @@ impl<'a> Parser<'a> {
                 // writes through `&mut self.current` (disjoint from `&mut self.lexer`), so no
                 // intermediate `Token` is returned through a stack slot, reloaded and
                 // re-scattered here.
-                self.lexer.next_token_into(&mut self.current)?;
+                if let Err(err) = self.lexer.next_token_into(&mut self.current) {
+                    self.park_lex_error(err);
+                    return;
+                }
                 self.current_decoded = self.decoded_to_pool();
                 self.had_line_terminator = self.lexer.had_line_terminator();
             }
@@ -1289,10 +1349,13 @@ impl<'a> Parser<'a> {
                 // terminators before/inside comments drained during the peek.
                 self.had_line_terminator = self.peek_had_line_terminator;
             }
-            PeekSlot::Error(err) => return Err(err),
+            PeekSlot::Error(err) => {
+                self.park_lex_error(err);
+                return;
+            }
         }
 
-        self.collect_comments()
+        self.collect_comments();
     }
 
     /// Drain any `Comment` tokens at the current position into the ledger, leaving the current
@@ -1304,11 +1367,9 @@ impl<'a> Parser<'a> {
     /// inlines into the hot `advance` pump; the drain loop itself is cold-outlined into
     /// `drain_comments` so it never bloats the inlined fast path.
     #[inline]
-    pub(super) fn collect_comments(&mut self) -> Result<(), Error> {
+    pub(super) fn collect_comments(&mut self) {
         if matches!(self.current.kind, TokenKind::Comment { .. }) {
-            self.drain_comments()
-        } else {
-            Ok(())
+            self.drain_comments();
         }
     }
 
@@ -1316,7 +1377,7 @@ impl<'a> Parser<'a> {
     /// drain it and any consecutive comments. `#[cold]` + `#[inline(never)]` keep it off the hot pump.
     #[cold]
     #[inline(never)]
-    fn drain_comments(&mut self) -> Result<(), Error> {
+    fn drain_comments(&mut self) {
         while let TokenKind::Comment {
             is_block,
             content_start,
@@ -1338,7 +1399,13 @@ impl<'a> Parser<'a> {
             }
             let is_block = *is_block;
             self.stores.comment_scratch.push(comment);
-            let token = self.lexer.next_token()?;
+            let token = match self.lexer.next_token() {
+                Ok(token) => token,
+                Err(err) => {
+                    self.park_lex_error(err);
+                    return;
+                }
+            };
             self.update_current(token);
             // Also check line terminator in whitespace after comment
             if self.lexer.had_line_terminator() {
@@ -1347,8 +1414,6 @@ impl<'a> Parser<'a> {
                 self.glued_block_seen = true;
             }
         }
-
-        Ok(())
     }
 
     // Helper methods for extract-then-advance pattern

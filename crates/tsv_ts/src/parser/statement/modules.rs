@@ -98,14 +98,14 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Export)
         ));
-        self.advance()?;
+        self.advance();
 
         match self.current_kind() {
             // export = expr; (TypeScript CommonJS-style export). The value is an
             // AssignmentExpression, as tsc's `parseExportAssignment` reads it, so a bare comma
             // ends it and the `;` it expects rejects the rest.
             TokenKind::Equals => {
-                self.advance()?; // consume '='
+                self.advance(); // consume '='
                 let expression = self.parse_assignment_expression()?.id();
                 let end = self.semicolon_end()?;
                 Ok(Statement {
@@ -124,7 +124,7 @@ impl<'a> Parser<'a> {
             // A.B`) is rejected in `parse_import_equals_declaration`, exactly as for
             // a plain `import type X = …`.
             TokenKind::Keyword(KeywordKind::Import) => {
-                self.advance()?; // consume 'import'
+                self.advance(); // consume 'import'
 
                 // Optional `type` modifier: `type` is the modifier only when a
                 // binding name follows (the alias); a bare `export import type =
@@ -134,7 +134,7 @@ impl<'a> Parser<'a> {
                     && self.current_is("type")
                     && self.peek_kind().is_binding_name_word()
                 {
-                    self.advance()?; // consume `type`
+                    self.advance(); // consume `type`
                     ImportKind::Type
                 } else {
                     ImportKind::Value
@@ -147,7 +147,7 @@ impl<'a> Parser<'a> {
                     return Err(self.error_expected_after("an identifier", "export import"));
                 };
                 let (id_start, id_end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 if !matches!(self.current_kind(), TokenKind::Equals) {
                     return Err(self.error_expected("'=' in import-equals declaration"));
                 }
@@ -162,19 +162,19 @@ impl<'a> Parser<'a> {
             }
             // export as namespace Foo; (TypeScript UMD global export declaration)
             TokenKind::Keyword(KeywordKind::As) => {
-                self.advance()?; // consume 'as'
+                self.advance(); // consume 'as'
                 if !matches!(self.current_kind(), TokenKind::Identifier)
                     || !self.current_is("namespace")
                 {
                     return Err(self.error_expected_after("'namespace'", "export as"));
                 }
-                self.advance()?; // consume 'namespace'
+                self.advance(); // consume 'namespace'
                 if !matches!(self.current_kind(), TokenKind::Identifier) {
                     return Err(self.error_expected_after("an identifier", "export as namespace"));
                 }
                 let (id_start, id_end) = self.current_pos();
                 let name = self.current_ident_name();
-                self.advance()?;
+                self.advance();
                 let id = Identifier::simple(name, Span::new(id_start as u32, id_end as u32));
                 let end = self.semicolon_end()?;
                 Ok(Statement {
@@ -239,7 +239,7 @@ impl<'a> Parser<'a> {
                 if self.peek_kind() != TokenKind::Keyword(KeywordKind::Function)
                     || self.peek_preceded_by_line_terminator()
                 {
-                    self.advance()?;
+                    self.advance();
                     if !matches!(
                         self.current_kind(),
                         TokenKind::Keyword(KeywordKind::Function)
@@ -297,7 +297,7 @@ impl<'a> Parser<'a> {
                         // Asked BEFORE `type` is consumed — the predicate reads the token
                         // after `current`, and only the alias arm below consults it.
                         let name_on_same_line = self.peek_is_same_line_declaration_name();
-                        self.advance()?; // consume 'type'
+                        self.advance(); // consume 'type'
 
                         if matches!(self.current_kind(), TokenKind::BraceOpen) {
                             // export type { Name } from "..." - type-only re-export
@@ -375,7 +375,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Default)
         ));
-        self.advance()?;
+        self.advance();
 
         // `export default interface Foo {}` — detected before the match so the
         // same-line peek (a `&mut self` borrow) doesn't conflict with the match
@@ -414,7 +414,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::Async) if is_default_async_function => {
                 // export default async function() {}
                 let async_start = self.current_pos().0 as u32;
-                self.advance()?; // consume 'async'
+                self.advance(); // consume 'async'
 
                 if !matches!(
                     self.current_kind(),
@@ -461,7 +461,7 @@ impl<'a> Parser<'a> {
             TokenKind::Identifier if is_default_abstract_class => {
                 // export default abstract class {}
                 let abstract_start = self.current_pos().0 as u32;
-                self.advance()?; // consume 'abstract'
+                self.advance(); // consume 'abstract'
 
                 debug_assert!(matches!(
                     self.current_kind(),
@@ -562,7 +562,7 @@ impl<'a> Parser<'a> {
             let Some(name) = self.try_identifier_name() else {
                 return Err(self.error_expected_found(what));
             };
-            self.advance()?;
+            self.advance();
             Ok(ModuleExportName::Identifier(Identifier::simple(
                 name,
                 Span::new(start as u32, end as u32),
@@ -602,7 +602,7 @@ impl<'a> Parser<'a> {
         let Some(name) = self.try_identifier_name() else {
             return Err(self.error_expected("identifier in specifier"));
         };
-        self.advance()?;
+        self.advance();
         Ok(Identifier::simple(
             name,
             Span::new(start as u32, end as u32),
@@ -621,7 +621,7 @@ impl<'a> Parser<'a> {
             let Some(name) = self.try_binding_name() else {
                 return Err(self.error_expected_after("identifier", "as"));
             };
-            self.advance()?;
+            self.advance();
             Ok((
                 ModuleExportName::Identifier(Identifier::simple(
                     name,
@@ -652,7 +652,7 @@ impl<'a> Parser<'a> {
         let Some(name) = name else {
             return Err(self.error_expected("identifier in specifier"));
         };
-        self.advance()?;
+        self.advance();
         Ok((
             Identifier::simple(name, Span::new(start as u32, end as u32)),
             end,
@@ -685,7 +685,7 @@ impl<'a> Parser<'a> {
             self.current_ident_name(),
             Span::new(type_start as u32, type_end as u32),
         );
-        self.advance()?; // consume `type`
+        self.advance(); // consume `type`
 
         let mut right: Option<ModuleExportName> = None;
         let mut has_type_specifier = false;
@@ -733,7 +733,7 @@ impl<'a> Parser<'a> {
         }
 
         if can_parse_as && self.at_as_keyword() {
-            self.advance()?; // consume `as`
+            self.advance(); // consume `as`
             let (r, r_end) = self.parse_specifier_rename_target(is_import)?;
             right = Some(r);
             end = r_end;
@@ -759,11 +759,11 @@ impl<'a> Parser<'a> {
     ) -> Result<Statement, Error> {
         // Consume '*'
         debug_assert!(matches!(self.current_kind(), TokenKind::Star));
-        self.advance()?;
+        self.advance();
 
         // Check for `as ns` — a `ModuleExportName` (identifier or string).
         let exported = if self.at_as_keyword() {
-            self.advance()?; // consume 'as'
+            self.advance(); // consume 'as'
             Some(self.parse_module_export_name("identifier after 'as'")?)
         } else {
             None
@@ -773,7 +773,7 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::From)) {
             return Err(self.error_expected("'from' in export all declaration"));
         }
-        self.advance()?;
+        self.advance();
 
         // Parse source string
         let source = self.parse_string_literal()?;
@@ -807,7 +807,7 @@ impl<'a> Parser<'a> {
     ) -> Result<Statement, Error> {
         // Consume '{'
         debug_assert!(matches!(self.current_kind(), TokenKind::BraceOpen));
-        self.advance()?;
+        self.advance();
 
         let mark = self.stores.runs.export_spec_scratch.mark();
 
@@ -853,7 +853,7 @@ impl<'a> Parser<'a> {
 
             // Check for comma
             if matches!(self.current_kind(), TokenKind::Comma) {
-                self.advance()?;
+                self.advance();
             } else {
                 break;
             }
@@ -863,14 +863,14 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::BraceClose) {
             return Err(self.error_expected("'}' to close export specifiers"));
         }
-        self.advance()?;
+        self.advance();
 
         // Check for 'from "source"', then optional import attributes. Per the
         // spec a `with` clause attaches only to a re-export (`export … from …`),
         // so attributes stay empty for a local `export { x }`.
         let (source, attributes) =
             if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::From)) {
-                self.advance()?;
+                self.advance();
                 let source = self.parse_string_literal()?;
                 let attributes = self.parse_import_attributes()?;
                 (Some(source), attributes)
@@ -916,7 +916,7 @@ impl<'a> Parser<'a> {
     ) -> Result<(ModuleExportName, ModuleExportName, u32), Error> {
         let local = self.parse_module_export_name("identifier in export specifier")?;
         let exported = if self.at_as_keyword() {
-            self.advance()?; // consume 'as'
+            self.advance(); // consume 'as'
             self.parse_module_export_name("identifier after 'as'")?
         } else {
             local
@@ -957,7 +957,7 @@ impl<'a> Parser<'a> {
             let Some(imported_name) = imported_name else {
                 return Err(self.error_expected("identifier in import specifier"));
             };
-            self.advance()?;
+            self.advance();
             ModuleExportName::Identifier(Identifier::simple(
                 imported_name,
                 Span::new(imp_start as u32, imp_end as u32),
@@ -966,13 +966,13 @@ impl<'a> Parser<'a> {
 
         // Check for 'as' rename → local binding (always an identifier)
         let (local, spec_end) = if self.at_as_keyword() {
-            self.advance()?;
+            self.advance();
 
             let (local_start, local_end) = self.current_pos();
             let Some(local_name) = self.try_binding_name() else {
                 return Err(self.error_expected_after("identifier", "as"));
             };
-            self.advance()?;
+            self.advance();
 
             (
                 Identifier::simple(local_name, Span::new(local_start as u32, local_end as u32)),
@@ -1048,7 +1048,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Import)
         ));
-        self.advance()?;
+        self.advance();
 
         // The import-phase proposals: `import source <binding> from …` and
         // `import defer * as ns from …`. `source`/`defer` are contextual — a phase
@@ -1061,10 +1061,10 @@ impl<'a> Parser<'a> {
             let is_defer = value == "defer";
             let is_source = value == "source";
             if is_defer && matches!(self.peek_kind(), TokenKind::Star) {
-                self.advance()?; // consume `defer`
+                self.advance(); // consume `defer`
                 ImportPhase::Defer
             } else if is_source && matches!(self.peek_kind(), TokenKind::Identifier) {
-                self.advance()?; // consume `source`
+                self.advance(); // consume `source`
                 ImportPhase::Source
             } else {
                 ImportPhase::None
@@ -1117,7 +1117,7 @@ impl<'a> Parser<'a> {
                 if next_starts_type_import
                     && !matches!(next_kind, TokenKind::Keyword(KeywordKind::From))
                 {
-                    self.advance()?; // consume 'type'
+                    self.advance(); // consume 'type'
                     ImportKind::Type
                 } else {
                     ImportKind::Value
@@ -1139,7 +1139,7 @@ impl<'a> Parser<'a> {
         // (`import any from "y"`, `import string = N.M`).
         if let Some(name) = self.try_binding_name() {
             let (id_start, id_end) = self.current_pos();
-            self.advance()?;
+            self.advance();
 
             // Check for `import x = ...` (TSImportEqualsDeclaration)
             if matches!(self.current_kind(), TokenKind::Equals) {
@@ -1173,7 +1173,7 @@ impl<'a> Parser<'a> {
             // error (`import x * as ns`, `import x { a }`), matching acorn. Tracked so
             // the namespace/named blocks below can reject the missing-comma form.
             if matches!(self.current_kind(), TokenKind::Comma) {
-                self.advance()?;
+                self.advance();
             } else {
                 default_needs_comma = true;
             }
@@ -1195,13 +1195,13 @@ impl<'a> Parser<'a> {
                 return Err(self.error_expected_after("','", "default import"));
             }
             let ns_start = self.current_pos().0;
-            self.advance()?;
+            self.advance();
 
             // Expect 'as' keyword
             if !self.at_as_keyword() {
                 return Err(self.error_expected_after("'as'", "*"));
             }
-            self.advance()?;
+            self.advance();
 
             // Parse local name — a `BindingIdentifier`, so a contextual type keyword
             // is a valid namespace-import binding (`import * as any from "y"`).
@@ -1224,7 +1224,7 @@ impl<'a> Parser<'a> {
             if default_needs_comma {
                 return Err(self.error_expected_after("','", "default import"));
             }
-            self.advance()?;
+            self.advance();
 
             while !matches!(self.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
                 let (spec_start, _) = self.current_pos();
@@ -1285,7 +1285,7 @@ impl<'a> Parser<'a> {
 
                 // Comma separator
                 if matches!(self.current_kind(), TokenKind::Comma) {
-                    self.advance()?;
+                    self.advance();
                 } else {
                     break;
                 }
@@ -1314,7 +1314,7 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::From)) {
             return Err(self.error_expected_after("'from'", "import specifiers"));
         }
-        self.advance()?;
+        self.advance();
 
         // Parse module source
         if !matches!(self.current_kind(), TokenKind::String) {
@@ -1359,13 +1359,13 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::With)) {
             return Ok(None);
         }
-        self.advance()?; // consume 'with'
+        self.advance(); // consume 'with'
 
         // Expect opening brace
         if !matches!(self.current_kind(), TokenKind::BraceOpen) {
             return Err(self.error_expected_after("'{'", "with"));
         }
-        self.advance()?;
+        self.advance();
 
         let mark = self.stores.runs.import_attr_scratch.mark();
         // Decoded `[[Key]]` StringValues seen so far, for the duplicate-key early
@@ -1382,7 +1382,7 @@ impl<'a> Parser<'a> {
                 ImportAttributeKey::Literal(self.parse_string_literal()?)
             } else if let Some(key_name) = self.try_identifier_name() {
                 let (key_start, key_end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 ImportAttributeKey::Identifier(Identifier::simple(
                     key_name,
                     Span::new(key_start as u32, key_end as u32),
@@ -1405,7 +1405,7 @@ impl<'a> Parser<'a> {
             if !matches!(self.current_kind(), TokenKind::Colon) {
                 return Err(self.error_expected_after("':'", "import attribute key"));
             }
-            self.advance()?;
+            self.advance();
 
             // Parse attribute value (string literal)
             if !matches!(self.current_kind(), TokenKind::String) {
@@ -1422,7 +1422,7 @@ impl<'a> Parser<'a> {
 
             // Comma separator
             if matches!(self.current_kind(), TokenKind::Comma) {
-                self.advance()?;
+                self.advance();
             } else {
                 break;
             }
@@ -1472,7 +1472,7 @@ impl<'a> Parser<'a> {
     ) -> Result<Statement, Error> {
         // Already have: import <identifier>
         // Current token is `=`
-        self.advance()?; // consume `=`
+        self.advance(); // consume `=`
 
         let id = Identifier::simple(name, Span::new(id_start as u32, id_end as u32));
 
@@ -1482,8 +1482,8 @@ impl<'a> Parser<'a> {
         {
             // `require("module")`
             let ref_start = self.current_pos().0;
-            self.advance()?; // consume `require`
-            self.advance()?; // consume `(`
+            self.advance(); // consume `require`
+            self.advance(); // consume `(`
 
             // Parse string literal
             if !matches!(self.current_kind(), TokenKind::String) {
@@ -1493,7 +1493,7 @@ impl<'a> Parser<'a> {
 
             // Handle optional trailing comma before closing paren
             if matches!(self.current_kind(), TokenKind::Comma) {
-                self.advance()?;
+                self.advance();
             }
 
             let (_, ref_end) = self.current_pos();

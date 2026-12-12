@@ -185,6 +185,7 @@ impl<'a> Parser<'a> {
             current_decoded: self.current_decoded,
             peek: self.peek.clone(),
             peek_decoded: self.peek_decoded,
+            lex_failed: self.lex_error.is_some(),
             had_line_terminator: self.had_line_terminator,
             peek_had_line_terminator: self.peek_had_line_terminator,
             prev_end: self.prev_end,
@@ -214,6 +215,7 @@ impl<'a> Parser<'a> {
             current_decoded,
             peek,
             peek_decoded,
+            lex_failed,
             had_line_terminator,
             peek_had_line_terminator,
             prev_end,
@@ -234,6 +236,16 @@ impl<'a> Parser<'a> {
         self.current_decoded = current_decoded;
         self.peek = peek;
         self.peek_decoded = peek_decoded;
+        if !lex_failed {
+            // The field the guard reads exists only under debug, so the whole
+            // assertion is compiled out rather than type-checked in release.
+            #[cfg(debug_assertions)]
+            debug_assert!(
+                self.lex_error.is_none() || self.lex_error_settled.get(),
+                "a lexer error parked inside a speculation was rewound unsettled"
+            );
+            self.lex_error = None;
+        }
         self.had_line_terminator = had_line_terminator;
         self.peek_had_line_terminator = peek_had_line_terminator;
         self.prev_end = prev_end;
@@ -477,5 +489,85 @@ impl<'a> Parser<'a> {
 fn insert_sorted(set: &mut Vec<(u32, u8)>, key: (u32, u8)) {
     if let Err(at) = set.binary_search(&key) {
         set.insert(at, key);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Every speculation that judges a parse by its result, with a lexer error raised
+    /// inside it. `advance` parks a lexer error and the parse runs on into a
+    /// fabricated `Eof`, so a speculation that rewinds without settling first decides
+    /// on that parse; under debug `rewind` asserts the error was settled. The random
+    /// fuzzers rarely reach these shapes, so they are listed here, one per
+    /// speculation, each written with `{X}` where the error goes.
+    const SPECULATIONS: &[&str] = &[
+        // an arrow in a conditional's consequent, read with its return type
+        "const r = c ? (x): T => {X} : d;",
+        "const r = c ? (x: A = {X}): T => y : d;",
+        "const r = c ? (a, b = {X}) => y : d;",
+        "const r = c ? (x) : {X};",
+        "const r = c ? (x): {X} => y : d;",
+        "const r = c ? async (x): T => {X} : d;",
+        // a parameter's decorators, re-read once a modifier follows them
+        "class A { constructor(@d({X}) public x) {} }",
+        "class A { constructor(@d({X}) x) {} }",
+        "class A { constructor(@d @e({X}) readonly x: T) {} }",
+        "class A { m(@d({X}) private x) {} }",
+        "class A { constructor(@d.{X} public x) {} }",
+        // type arguments: the list tried past its first separator, and its follower
+        "f<A, {X}>(x);",
+        "f<A, B>({X});",
+        "f<A, B>{X};",
+        "f<A>({X});",
+        "f<A, B[{X}]>(x);",
+        "new f<A, {X}>();",
+        "f<A, B> + {X};",
+        "f<A, B><C>({X});",
+        "a < b, c > ({X});",
+        "g(f<T, U><V>({X}));",
+        "const a = f<T, U><V>({X});",
+        "f<A, B>`${{X}}`;",
+        "f?.<A, {X}>(x);",
+        "x = f<A, (b: {X}) => C>(y);",
+        "f<A, typeof {X}>(x);",
+        "f<A, import({X})>(x);",
+        "if (a < b && c > {X}) {}",
+        "f<string[], {X}>(x);",
+        "f<void><U>({X});",
+        "for (let i = 0; i < n, j > {X}; i++) {}",
+    ];
+
+    /// Source the lexer rejects, each a different lexer error.
+    const LEXER_ERRORS: &[&str] = &[
+        "\\u{zz}",
+        "0b12",
+        "1_",
+        "\"\\u{110000}\"",
+        "0x",
+        "09e",
+        "\\",
+        "#",
+        "·",
+        "`${",
+        "/*",
+        "1n2",
+        "'a\n",
+    ];
+
+    #[test]
+    fn a_lexer_error_inside_a_speculation_is_settled_before_its_rewind() {
+        for speculation in SPECULATIONS {
+            for error in LEXER_ERRORS {
+                let statement = speculation.replace("{X}", error);
+                for source in [
+                    format!("{statement}\n"),
+                    format!("function g() {{\n\t{statement}\n}}\n"),
+                ] {
+                    // the debug guard in `rewind` panics on an unsettled error
+                    let parsed = crate::__private::parse(&source);
+                    assert!(parsed.is_err(), "{source:?} parsed");
+                }
+            }
+        }
     }
 }

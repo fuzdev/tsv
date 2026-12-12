@@ -18,7 +18,7 @@ impl<'a> Parser<'a> {
         let name = self
             .try_param_name()
             .ok_or_else(|| self.error_expected("parameter name or destructuring pattern"))?;
-        self.advance()?;
+        self.advance();
 
         // Check for optional marker: param? — a bare `?` extends the span.
         let (optional, param_end) = self.eat_optional_marker(param_end)?;
@@ -281,7 +281,7 @@ impl<'a> Parser<'a> {
             && self.peek_starts_parameter_binding()
             && !self.peek_preceded_by_line_terminator()
         {
-            self.advance()?; // consume the modifier keyword
+            self.advance(); // consume the modifier keyword
             Ok(true)
         } else {
             Ok(false)
@@ -388,7 +388,7 @@ impl<'a> Parser<'a> {
                                 self.error_msg("A rest parameter must be last in a parameter list")
                             );
                         }
-                        self.advance()?;
+                        self.advance();
                     }
                     break;
                 }
@@ -559,7 +559,7 @@ impl<'a> Parser<'a> {
                 // `BindingRestElement : ... BindingPattern`, the rest
                 // argument may itself be an array/object pattern.
                 let rest_start = self.current_pos().0;
-                self.advance()?; // consume '...'
+                self.advance(); // consume '...'
 
                 if matches!(
                     self.current_kind(),
@@ -601,7 +601,7 @@ impl<'a> Parser<'a> {
                     let Some(name) = self.try_binding_name() else {
                         return Err(self.error_expected("parameter name"));
                     };
-                    self.advance()?;
+                    self.advance();
                     let argument = Expression::from_identifier(Identifier::simple(
                         name,
                         Span::new(id_start as u32, id_end as u32),

@@ -343,7 +343,7 @@ impl<'a> Parser<'a> {
             return Ok(None);
         };
         let (id_start, id_end) = self.current_pos();
-        self.advance()?;
+        self.advance();
         Ok(Some(Identifier::simple(
             name,
             Span::new(id_start as u32, id_end as u32),

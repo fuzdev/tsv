@@ -105,7 +105,7 @@ impl<'a> Parser<'a> {
         // Capture position of 'abstract' before consuming it
         let abstract_start = self.current_pos().0;
         debug_assert_eq!(self.current_value(), "abstract");
-        self.advance()?;
+        self.advance();
 
         if self.had_line_terminator {
             // `abstract [no LineTerminator here] class`. The statement path decides this
@@ -151,9 +151,9 @@ impl<'a> Parser<'a> {
             self.check_module_item_goal(context, "export", self.current_pos().0)?;
         }
         let is_default = if is_export {
-            self.advance()?; // consume 'export'
+            self.advance(); // consume 'export'
             if *self.current_kind() == TokenKind::Keyword(KeywordKind::Default) {
-                self.advance()?; // consume 'default'
+                self.advance(); // consume 'default'
                 true
             } else {
                 false
@@ -258,7 +258,7 @@ impl<'a> Parser<'a> {
                 || (matches!(self.peek_kind(), TokenKind::Identifier)
                     && self.peek_value() == "abstract"));
         if is_declare {
-            self.advance()?; // consume 'declare'
+            self.advance(); // consume 'declare'
         }
 
         // `abstract` takes the same `[no LineTerminator here]` gate, for the same
@@ -269,7 +269,7 @@ impl<'a> Parser<'a> {
             && !self.peek_preceded_by_line_terminator()
             && self.peek_kind() == TokenKind::Keyword(KeywordKind::Class);
         if is_abstract {
-            self.advance()?; // consume 'abstract'
+            self.advance(); // consume 'abstract'
         }
 
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Class)) {
@@ -365,7 +365,7 @@ impl<'a> Parser<'a> {
         r#abstract: bool,
     ) -> Result<ExprRet, Error> {
         if r#abstract {
-            self.advance()?; // consume 'abstract'
+            self.advance(); // consume 'abstract'
         }
 
         if *self.current_kind() != TokenKind::Keyword(KeywordKind::Class) {
@@ -430,7 +430,7 @@ impl<'a> Parser<'a> {
 
         // Consume '@'
         debug_assert_eq!(*self.current_kind(), TokenKind::At);
-        self.advance()?;
+        self.advance();
 
         // Parse the decorator expression under the restricted ES decorators
         // grammar (identifier / `.`-member chain / single call, or a
@@ -484,7 +484,7 @@ impl<'a> Parser<'a> {
         ) {
             return Ok((None, None));
         }
-        self.advance()?; // consume 'extends'
+        self.advance(); // consume 'extends'
         let heritage_start = self.current_pos().0;
         // no level of its own: the superclass is a node of its own wherever it holds one
         // (`class extends class extends …` counts each class, `class extends f(…)` the
@@ -569,7 +569,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Class)
         ));
-        self.advance()?;
+        self.advance();
 
         // The name is always optional on an expression (`implements` excluded — it
         // begins the heritage clause of an anonymous class; see `take_class_name`).
@@ -681,7 +681,7 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Class)) {
             return Err(self.error_expected("'class'"));
         }
-        self.advance()?;
+        self.advance();
 
         // Class name required for declarations, optional for export default (see
         // `take_class_name`). `export default class implements Foo {}` (spec-valid, name
@@ -815,7 +815,7 @@ impl<'a> Parser<'a> {
             && (self.peek_is_class_member_name() || self.peek_is(&TokenKind::Star))
             && !self.peek_preceded_by_line_terminator()
         {
-            self.advance().ok();
+            self.advance();
             true
         } else {
             false
@@ -888,7 +888,7 @@ impl<'a> Parser<'a> {
                 // (acorn's parser quirkily ASI-splits it into two fields; here tsv follows
                 // the spec/tsc over that acorn shape quirk). A `{` after it opens a static
                 // block, which ends the run.
-                self.advance().ok();
+                self.advance();
                 is_static = true;
                 if matches!(self.current_kind(), TokenKind::BraceOpen) {
                     break;
@@ -908,7 +908,7 @@ impl<'a> Parser<'a> {
                 // omits the `*` follow. A line break makes `accessor` a bodiless field via
                 // ASI (acorn parses it as a class-accessor modifier, subject to the same
                 // `!hasPrecedingLineBreak()` rule).
-                self.advance().ok();
+                self.advance();
                 accessor = true;
             } else if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Async))
                 && (self.peek_is_class_member_name() || self.peek_is(&TokenKind::Star))
@@ -917,7 +917,7 @@ impl<'a> Parser<'a> {
                 // ECMAScript `async [no LineTerminator here] MethodDefinition` — a line
                 // break makes `async` a bodiless field via ASI (`async⏎x = 1` → two
                 // members). `async` is a reserved Keyword token, not an Identifier.
-                self.advance().ok();
+                self.advance();
                 is_async = true;
             } else {
                 break;
@@ -983,7 +983,7 @@ impl<'a> Parser<'a> {
             // Peek ahead to see if next token is a class member name (identifier, bracket, or #)
             // vs `(` or `=` (property named 'get'/'set')
             if kind.is_some() && self.peek_is_class_member_name() {
-                self.advance().ok();
+                self.advance();
                 kind
             } else {
                 None
@@ -1044,7 +1044,7 @@ impl<'a> Parser<'a> {
             if matches!(self.current_kind(), TokenKind::BracketOpen) {
                 // Computed key: [expr] — never the constructor (`['constructor']` is a
                 // normal computed method, unlike the bare/string `constructor`).
-                self.advance()?;
+                self.advance();
                 (true, self.parse_computed_member_key()?.id(), false)
             } else if matches!(self.current_kind(), TokenKind::Hash) {
                 // Private identifier key: #name
@@ -1093,7 +1093,7 @@ impl<'a> Parser<'a> {
                 let (key_start, key_end) = self.current_pos();
                 let span = Span::new(key_start as u32, key_end as u32);
                 let cooked = self.extract_string_cooked()?;
-                self.advance()?;
+                self.advance();
                 let name_is_constructor = self.resolve_cooked(&cooked, span) == "constructor";
                 (
                     false,
@@ -1107,7 +1107,7 @@ impl<'a> Parser<'a> {
                 // Numeric key: `0() {}`, `0xb_b = 1;`, `1n;` — shares the full
                 // numeric decode (radix, separators, bigint)
                 let literal = self.parse_number_or_bigint_literal()?;
-                self.advance()?;
+                self.advance();
                 (
                     false,
                     self.push_expr(Expression::from_literal(literal)),
@@ -1512,7 +1512,7 @@ impl<'a> Parser<'a> {
             return Err(self.error_expected("index signature parameter name"));
         }
         let param_name = self.current_ident_name();
-        self.advance()?;
+        self.advance();
 
         // Parse type annotation on parameter: `: KeyType`
         // one wire level: the parameter's `Identifier`, above the annotation's own (the

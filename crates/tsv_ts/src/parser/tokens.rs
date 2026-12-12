@@ -133,7 +133,8 @@ impl<'a> Parser<'a> {
 
     pub(super) fn expect(&mut self, kind: &TokenKind) -> Result<(), Error> {
         if self.check(kind) {
-            self.advance()
+            self.advance();
+            Ok(())
         } else {
             Err(self.unexpected_token_err(kind))
         }
@@ -176,7 +177,8 @@ impl<'a> Parser<'a> {
         match self.current.kind {
             TokenKind::GreaterThan => {
                 // Normal case: single `>`
-                self.advance()
+                self.advance();
+                Ok(())
             }
             TokenKind::RightShift => {
                 // `>>` - split into `>` + `>`
@@ -260,7 +262,10 @@ impl<'a> Parser<'a> {
     /// — the opening mirror of `expect_greater_than_in_type`.
     pub(super) fn expect_less_than_in_type(&mut self) -> Result<(), Error> {
         match self.current.kind {
-            TokenKind::LessThan => self.advance(),
+            TokenKind::LessThan => {
+                self.advance();
+                Ok(())
+            }
             TokenKind::LeftShift => {
                 // Consume the first `<` by advancing the token start; the
                 // remainder is the inner `<`. The cached peek stays valid
@@ -314,7 +319,7 @@ impl<'a> Parser<'a> {
     /// ```
     pub(super) fn eat(&mut self, kind: TokenKind) -> Result<bool, Error> {
         if self.check(&kind) {
-            self.advance()?;
+            self.advance();
             Ok(true)
         } else {
             Ok(false)
@@ -327,7 +332,7 @@ impl<'a> Parser<'a> {
     #[inline]
     pub(super) fn eat_contextual_keyword(&mut self, keyword: &str) -> Result<bool, Error> {
         if matches!(self.current_kind(), TokenKind::Identifier) && self.current_is(keyword) {
-            self.advance()?;
+            self.advance();
             Ok(true)
         } else {
             Ok(false)
@@ -377,7 +382,7 @@ impl<'a> Parser<'a> {
             && self.peek_is_identifier_or_keyword()
             && !self.peek_preceded_by_line_terminator()
         {
-            self.advance()?;
+            self.advance();
             Ok(true)
         } else {
             Ok(false)
@@ -454,7 +459,7 @@ impl<'a> Parser<'a> {
         terminator: &TokenKind,
     ) -> Result<bool, Error> {
         if self.check(separator) {
-            self.advance()?;
+            self.advance();
             if self.check(terminator) {
                 Ok(false) // Trailing separator, end of list
             } else {

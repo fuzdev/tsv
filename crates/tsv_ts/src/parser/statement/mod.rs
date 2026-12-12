@@ -495,7 +495,7 @@ impl<'a> Parser<'a> {
             TokenKind::Semicolon => {
                 // Empty statement: `;`
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(Statement {
                     span: Span::new(start as u32, end as u32),
                     kind: StatementKind::EmptyStatement(EmptyStatement),

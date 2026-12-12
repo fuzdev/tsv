@@ -124,7 +124,8 @@ impl<'a> Parser<'a> {
             return self.with_arrow_return_type_allowed(parse).map(Some);
         }
         let checkpoint = self.checkpoint();
-        match parse(self) {
+        let parsed = parse(self);
+        match self.settle(parsed) {
             Ok(arrow) if self.check(&TokenKind::Colon) => Ok(Some(arrow)),
             // a goal gate fires on a module-only token the parenthesized reading has to
             // consume too, so rewinding would only trade it for whatever error that
@@ -339,7 +340,7 @@ impl<'a> Parser<'a> {
         // (`(a) => …`): its `Identifier` and the pair's grouping — a step that returns before
         // the body (the depth limit's count, `Parser::nested`)
         self.nested(2, |_| Ok(()))?;
-        self.advance()?;
+        self.advance();
 
         let params = self.single_param_run(Expression::from_identifier(Identifier::simple(
             name,
@@ -402,7 +403,7 @@ impl<'a> Parser<'a> {
                 let name = self.current_ident_name();
                 // its levels in the format's output, `async (x) => …` (the depth limit's count)
                 self.nested(2, |_| Ok(()))?;
-                self.advance()?;
+                self.advance();
                 let params = self.single_param_run(Expression::from_identifier(
                     Identifier::simple(name, Span::new(id_start as u32, id_end as u32)),
                 ));

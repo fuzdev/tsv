@@ -259,7 +259,7 @@ impl<'a> Parser<'a> {
 
         let (start, end) = self.current_pos();
         let cooked = self.extract_string_cooked()?;
-        self.advance()?;
+        self.advance();
 
         Ok(Literal {
             value: LiteralValue::String(cooked),
@@ -415,10 +415,13 @@ fn parse_in_tier<T>(
     }
     // priming drains the comments ahead of the first token, so a lexer error there leaves
     // them on the ledger
-    if let Err(error) = parser.prime() {
+    parser.prime();
+    if let Some(error) = parser.lex_error.clone() {
         return (finish_driver_parse(stores, Err(error)), false);
     }
-    let first = f(&mut parser)
+    let first = f(&mut parser);
+    let first = parser
+        .settle(first)
         .map_err(|error| (parser.prefer_abandoned_type_arguments_error(error), false))
         .and_then(|parsed| checked(parser.stores.view(), parsed));
     let first_refused = parser.refused_cheap_depth();
@@ -444,9 +447,14 @@ fn parse_in_tier<T>(
         retry.count_depth_exactly();
     }
     retry.tsc_followers = false;
-    let second = retry
-        .prime()
-        .and_then(|()| f(&mut retry))
+    retry.prime();
+    let second = if let Some(error) = retry.lex_error.clone() {
+        Err(error)
+    } else {
+        let parsed = f(&mut retry);
+        retry.settle(parsed)
+    };
+    let second = second
         .map_err(|error| (error, false))
         .and_then(|parsed| checked(retry.stores.view(), parsed));
     let refused = first_refused || retry.refused_cheap_depth();

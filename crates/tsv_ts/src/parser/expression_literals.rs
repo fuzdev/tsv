@@ -38,7 +38,7 @@ impl<'a> Parser<'a> {
         // Handle empty object: `{}`
         if self.check(&TokenKind::BraceClose) {
             let (_, end) = self.current_pos();
-            self.advance()?; // consume '}'
+            self.advance(); // consume '}'
             self.exit_grouping();
             return Ok((
                 ObjectExpression {
@@ -106,7 +106,7 @@ impl<'a> Parser<'a> {
                     && (self.peek_is_property_name() || self.peek_is(&TokenKind::Star))
                     && !self.peek_preceded_by_line_terminator()
                 {
-                    self.advance()?; // consume 'async'
+                    self.advance(); // consume 'async'
                     true
                 } else {
                     false
@@ -130,7 +130,7 @@ impl<'a> Parser<'a> {
                     } else {
                         PropertyKind::Set
                     };
-                    self.advance()?; // consume 'get' or 'set'
+                    self.advance(); // consume 'get' or 'set'
                     Some(kind)
                 } else {
                     None
@@ -151,14 +151,14 @@ impl<'a> Parser<'a> {
                 // Computed property: { [expr]: value } — a computed key is never a
                 // valid bare shorthand (`{ [e] }` requires `: value`).
                 TokenKind::BracketOpen => {
-                    self.advance()?; // consume '['
+                    self.advance(); // consume '['
                     (self.parse_computed_member_key()?.id(), true, true)
                 }
                 // Both identifiers and keywords can be property keys: { foo: 1, object: 2, in: 3 }
                 TokenKind::Identifier => {
                     let (key_start, key_end) = self.current_pos();
                     let name = self.current_ident_name();
-                    self.advance()?;
+                    self.advance();
                     (
                         self.push_expr(Expression::from_identifier(Identifier::simple(
                             name,
@@ -186,7 +186,7 @@ impl<'a> Parser<'a> {
                         KeywordKind::Await => !self.await_is_identifier(),
                         _ => !self.keyword_is_expression_identifier(kw),
                     };
-                    self.advance()?;
+                    self.advance();
                     (
                         self.push_expr(Expression::from_identifier(Identifier::simple(
                             name,
@@ -211,7 +211,7 @@ impl<'a> Parser<'a> {
                     // Number literal key: {0: value, 0xb_b: value, 1n: value} —
                     // shares the full numeric decode (radix, separators, bigint)
                     let literal = self.parse_number_or_bigint_literal()?;
-                    self.advance()?;
+                    self.advance();
                     (
                         self.push_expr(Expression::from_literal(literal)),
                         false,
@@ -400,7 +400,7 @@ impl<'a> Parser<'a> {
         // Handle empty array: `[]`
         if self.check(&TokenKind::BracketClose) {
             let (_, end) = self.current_pos();
-            self.advance()?; // consume ']'
+            self.advance(); // consume ']'
             self.exit_grouping();
             return Ok((
                 ArrayExpression {

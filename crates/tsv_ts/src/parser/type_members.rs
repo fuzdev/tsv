@@ -136,7 +136,7 @@ impl<'a> Parser<'a> {
             && self.peek_is_property_name()
             && !self.peek_preceded_by_line_terminator();
         if readonly {
-            self.advance().ok(); // consume the `readonly` modifier
+            self.advance(); // consume the `readonly` modifier
         }
 
         // Check for call signature: `(): T` or `<T>(): T`
@@ -164,7 +164,7 @@ impl<'a> Parser<'a> {
             // `new /* c */ (): T` stays a construct signature
             // Property: new: or new?
             if matches!(self.peek_kind(), TokenKind::ParenOpen | TokenKind::LessThan) {
-                self.advance()?;
+                self.advance();
                 // Parse optional type parameters: <T>
                 let type_parameters = self.parse_optional_type_parameters()?;
                 let params = self.parse_signature_parameter_list()?;
@@ -189,11 +189,11 @@ impl<'a> Parser<'a> {
             // Index signature: [id: type]: T
             // Computed property: [expr]: T
             if self.is_index_signature_start() {
-                self.advance()?; // consume '['
+                self.advance(); // consume '['
 
                 let (param_start, _) = self.current_pos();
                 let param_name = self.current_ident_name();
-                self.advance()?;
+                self.advance();
 
                 return self.parse_index_signature_body(start, param_name, param_start, readonly);
             }
@@ -211,7 +211,7 @@ impl<'a> Parser<'a> {
                 } else {
                     MethodKind::Set
                 };
-                self.advance()?; // consume 'get' or 'set'
+                self.advance(); // consume 'get' or 'set'
                 Some(kind)
             } else {
                 None
@@ -246,7 +246,7 @@ impl<'a> Parser<'a> {
             // and BigInt suffix like every other position — and is graded by the same
             // strict-mode leading-zero gate.
             let literal = self.parse_number_or_bigint_literal()?;
-            self.advance()?;
+            self.advance();
             (false, self.push_expr(Expression::from_literal(literal)))
         } else {
             return Err(self.error_expected("property name"));

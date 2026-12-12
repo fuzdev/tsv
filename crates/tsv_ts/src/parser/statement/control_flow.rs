@@ -17,7 +17,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::If)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse condition: (test)
         self.expect(&TokenKind::ParenOpen)?;
@@ -32,7 +32,7 @@ impl<'a> Parser<'a> {
         // Check for optional else clause
         let (alternate, end) =
             if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Else)) {
-                self.advance()?; // consume 'else'
+                self.advance(); // consume 'else'
                 let alt = self.parse_body_statement()?;
                 let alt_end = alt.span().end;
                 (Some(self.push_stmt(alt)), alt_end)
@@ -60,7 +60,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::For)
         ));
-        self.advance()?;
+        self.advance();
 
         // Check for 'await' keyword: `for await (...)`
         let is_await = matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Await));
@@ -91,7 +91,7 @@ impl<'a> Parser<'a> {
                     at,
                 ));
             }
-            self.advance()?;
+            self.advance();
         }
 
         self.expect(&TokenKind::ParenOpen)?;
@@ -108,7 +108,7 @@ impl<'a> Parser<'a> {
             // non-of grammar exits, always before the exit's own `;` — see
             // `reject_for_await_without_of`.
             self.reject_for_await_without_of(await_at)?;
-            self.advance()?;
+            self.advance();
             return self.parse_for_standard(start, None);
         }
 
@@ -174,7 +174,7 @@ impl<'a> Parser<'a> {
                 )));
             }
 
-            self.advance()?;
+            self.advance();
             let left = push_row(
                 &mut self.stores.payloads.for_lefts,
                 ForInOfLeft::VariableDeclaration(var_decl),
@@ -199,12 +199,12 @@ impl<'a> Parser<'a> {
         {
             let (id_start, id_end) = self.current_pos();
             let name = self.current_ident_name();
-            self.advance()?; // consume 'async'
+            self.advance(); // consume 'async'
             let async_ident = Expression::from_identifier(Identifier::simple(
                 name,
                 Span::new(id_start as u32, id_end as u32),
             ));
-            self.advance()?; // consume 'of'
+            self.advance(); // consume 'of'
             let async_ident = self.push_expr(async_ident);
             let left = push_row(
                 &mut self.stores.payloads.for_lefts,
@@ -254,7 +254,7 @@ impl<'a> Parser<'a> {
         if starts_with_let {
             self.printer_pair()?;
         }
-        self.advance()?;
+        self.advance();
         let left = self.refine_for_head_target(expr)?.id();
         let left = push_row(
             &mut self.stores.payloads.for_lefts,
@@ -492,7 +492,7 @@ impl<'a> Parser<'a> {
         let (start, _) = self.current_pos();
 
         debug_assert_eq!(self.current_kind(), &TokenKind::Keyword(keyword));
-        self.advance()?;
+        self.advance();
 
         // Parse the head: (expression)
         self.expect(&TokenKind::ParenOpen)?;
@@ -516,7 +516,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Do)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse body
         let body = self.parse_body_statement()?;
@@ -526,7 +526,7 @@ impl<'a> Parser<'a> {
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::While)) {
             return Err(self.error_expected_after("'while'", "do statement body"));
         }
-        self.advance()?;
+        self.advance();
 
         // The test stands past the body, which is a statement of its own: its `<` regions
         // do not reach it (`Parser::lt_regions_statement_base`).
@@ -561,7 +561,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Switch)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse discriminant: (expr)
         self.expect(&TokenKind::ParenOpen)?;
@@ -623,13 +623,13 @@ impl<'a> Parser<'a> {
 
         // Check for 'case' or 'default'
         let test = if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Case)) {
-            self.advance()?;
+            self.advance();
             Some(self.parse_expression()?.id())
         } else if matches!(
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Default)
         ) {
-            self.advance()?;
+            self.advance();
             None
         } else {
             return Err(self.error_expected("'case' or 'default'"));
@@ -682,7 +682,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Try)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse try block
         let block = self.parse_block_statement()?;
@@ -702,7 +702,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Finally)
         ) {
-            self.advance()?;
+            self.advance();
             Some(self.parse_block_statement()?)
         } else {
             None
@@ -741,7 +741,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Catch)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse optional parameter: (param) or (param: type) or ({destructuring}) or ({destructuring}: Type)
         let param = if self.eat(TokenKind::ParenOpen)? {
@@ -751,7 +751,7 @@ impl<'a> Parser<'a> {
             // `: type` annotation; or a destructuring pattern.
             let param = if let Some(name) = self.try_binding_name() {
                 let (id_start, id_end) = self.current_pos();
-                self.advance()?;
+                self.advance();
 
                 // Check for type annotation: param: type
                 let (extra, param_end) = if self.check(&TokenKind::Colon) {
@@ -815,7 +815,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Throw)
         ));
-        self.advance()?;
+        self.advance();
 
         // throw must have an argument (no line terminator allowed between throw and expr)
         // ASI: `throw\nexpr` is a syntax error, not `throw; expr;`
@@ -855,7 +855,7 @@ impl<'a> Parser<'a> {
         }
         let (label_start, label_end) = self.current_pos();
         let name = self.current_ident_name_or_await();
-        self.advance()?;
+        self.advance();
         Ok(Some(Identifier::simple(
             name,
             Span::new(label_start as u32, label_end as u32),
@@ -870,7 +870,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Break)
         ));
-        self.advance()?;
+        self.advance();
 
         let label = self.take_optional_label_reference()?;
 
@@ -891,7 +891,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Continue)
         ));
-        self.advance()?;
+        self.advance();
 
         let label = self.take_optional_label_reference()?;
 
@@ -911,7 +911,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Debugger)
         ));
-        self.advance()?;
+        self.advance();
 
         let end = self.semicolon_end()?;
 
@@ -942,7 +942,7 @@ impl<'a> Parser<'a> {
         let name = self
             .try_ident_or_contextual_name()
             .ok_or_else(|| self.error_expected("label"))?;
-        self.advance()?;
+        self.advance();
 
         let label = Identifier::simple(name, Span::new(start as u32, label_end as u32));
 

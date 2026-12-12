@@ -118,7 +118,7 @@ impl<'a> Parser<'a> {
                 debug_assert!(p.check(&TokenKind::Question));
                 Some(rebound)
             } else if p.check(&TokenKind::Keyword(KeywordKind::Extends)) && !p.had_line_terminator {
-                p.advance()?; // consume 'extends'
+                p.advance(); // consume 'extends'
 
                 // The extends clause cannot itself be a conditional — a nested
                 // `? T : F` binds to this conditional; parens re-enable it.
@@ -178,7 +178,7 @@ impl<'a> Parser<'a> {
         // Handle leading pipe: `| A | B`
         let has_leading_pipe = self.check(&TokenKind::Pipe);
         if has_leading_pipe {
-            self.advance()?; // consume leading '|'
+            self.advance(); // consume leading '|'
         }
 
         // A union constituent is not a full-type position: function/constructor
@@ -234,7 +234,7 @@ impl<'a> Parser<'a> {
         // Handle leading ampersand: `& A & B`
         let has_leading_amp = self.check(&TokenKind::Ampersand);
         if has_leading_amp {
-            self.advance()?; // consume leading '&'
+            self.advance(); // consume leading '&'
         }
 
         // An intersection constituent is not a full-type position — see the
@@ -310,7 +310,7 @@ impl<'a> Parser<'a> {
             }
             if matches!(self.peek_kind(), TokenKind::BracketClose) {
                 // Array type: T[]
-                self.advance()?; // consume '['
+                self.advance(); // consume '['
                 let (_, arr_end) = self.current_pos();
                 self.expect(&TokenKind::BracketClose)?;
 
@@ -320,7 +320,7 @@ impl<'a> Parser<'a> {
                 }));
             } else {
                 // Indexed access type: T[K]
-                self.advance()?; // consume '['
+                self.advance(); // consume '['
                 // one wire level: the index (the depth limit's count)
                 let index_type = self.nested(1, Self::parse_type)?.id();
                 let (_, end) = self.current_pos();
@@ -357,7 +357,7 @@ impl<'a> Parser<'a> {
             if kw.can_be_binding_name() && matches!(self.peek_kind(), TokenKind::Dot) {
                 return self.parse_type_reference();
             }
-            self.advance()?;
+            self.advance();
             return Ok(self.push_ty_ret(TSType::Keyword(TSKeywordType::new(ts_kind, span))));
         }
 
@@ -372,8 +372,8 @@ impl<'a> Parser<'a> {
                 let (start, end) = self.current_pos();
                 if self.peek_predicate_is_ahead() {
                     let this_name = self.current_raw_ident_name();
-                    self.advance()?; // past `this`
-                    self.advance()?; // past `is`
+                    self.advance(); // past `this`
+                    self.advance(); // past `is`
                     let type_node = self.nested(1, Self::parse_type)?.id();
                     let type_end = self.ty(type_node).span().end;
                     let predicate = TSTypePredicate {
@@ -387,7 +387,7 @@ impl<'a> Parser<'a> {
                     };
                     return Ok(self.push_ty_ret(TSType::TypePredicate(predicate)));
                 }
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ty_ret(TSType::ThisType(TSThisType {
                     span: Span::new(start as u32, end as u32),
                 })))
@@ -397,7 +397,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::Const) => {
                 let (start, end) = self.current_pos();
                 let name = self.current_raw_ident_name();
-                self.advance()?;
+                self.advance();
 
                 Ok(self.push_ty_ret(TSType::TypeReference(TSTypeReference {
                     type_name: TSEntityName::Identifier(Identifier::simple(
@@ -412,7 +412,7 @@ impl<'a> Parser<'a> {
             TokenKind::Number => {
                 let literal = self.parse_number_or_bigint_literal()?;
                 let is_bigint = matches!(literal.value, LiteralValue::BigInt);
-                self.advance()?;
+                self.advance();
 
                 if is_bigint {
                     Ok(self.push_ty_ret(TSType::Literal(TSLiteralType::BigInt(literal))))
@@ -428,7 +428,7 @@ impl<'a> Parser<'a> {
             // Negative number literal types: `-1`, `-42n`
             TokenKind::Minus => {
                 let start = self.current_pos().0;
-                self.advance()?; // consume '-'
+                self.advance(); // consume '-'
 
                 if !matches!(self.current_kind(), TokenKind::Number) {
                     return Err(self.error_expected("number after '-' in type context"));
@@ -436,7 +436,7 @@ impl<'a> Parser<'a> {
 
                 let argument = self.parse_number_or_bigint_literal()?;
                 let num_end = self.current_pos().1;
-                self.advance()?;
+                self.advance();
 
                 let unary = UnaryExpression {
                     operator: UnaryOperator::Minus,
@@ -510,7 +510,7 @@ impl<'a> Parser<'a> {
     /// - `readonly A[B][]` parses as `readonly ((A[B])[])`
     fn parse_type_operator(&mut self, operator: TSTypeOperatorKind) -> Result<TyRet, Error> {
         let start = self.current_pos().0;
-        self.advance()?; // consume the operator keyword (keyof, unique, readonly)
+        self.advance(); // consume the operator keyword (keyof, unique, readonly)
 
         // Parse the type being operated on (including array/indexed access suffixes).
         // A type-operator operand is not a full-type position: function/constructor
@@ -540,7 +540,7 @@ impl<'a> Parser<'a> {
     /// Parse infer type: `infer U` (in conditional type extends clause)
     fn parse_infer_type(&mut self) -> Result<TyRet, Error> {
         let start = self.current_pos().0;
-        self.advance()?; // consume 'infer'
+        self.advance(); // consume 'infer'
 
         // Parse the type parameter name. `InferType : infer TypeParameter`, and a type
         // parameter's name is a `BindingIdentifier` — so a contextual keyword names one
@@ -578,7 +578,7 @@ impl<'a> Parser<'a> {
         let mut constraint = None;
         if self.check(&TokenKind::Keyword(KeywordKind::Extends)) {
             let extends_preceded_by_lt = self.had_line_terminator;
-            self.advance()?; // consume 'extends'
+            self.advance(); // consume 'extends'
             let constraint_type = self
                 .with_conditional_type_disallowed(true, |p| {
                     p.with_fn_type_disallowed(false, Self::parse_union_type)
@@ -707,7 +707,7 @@ impl<'a> Parser<'a> {
     /// Parse import type: `import('module')` or `import('module', {with: {...}}).Foo<T>`
     fn parse_import_type(&mut self) -> Result<TyRet, Error> {
         let start = self.current_pos().0;
-        self.advance()?; // consume 'import'
+        self.advance(); // consume 'import'
         let import = self.parse_import_type_body(start)?;
         let span = import.span;
         let import = push_row(&mut self.stores.payloads.import_types, import);
@@ -774,12 +774,12 @@ impl<'a> Parser<'a> {
     /// Parse type query: `typeof x`, `typeof Foo.bar`, `typeof import("module")`
     fn parse_type_query(&mut self) -> Result<TyRet, Error> {
         let start = self.current_pos().0;
-        self.advance()?; // consume 'typeof'
+        self.advance(); // consume 'typeof'
 
         // Check for import type: typeof import("module")
         let expr_name = if self.check(&TokenKind::Keyword(KeywordKind::Import)) {
             let import_start = self.current_pos().0;
-            self.advance()?; // consume 'import'
+            self.advance(); // consume 'import'
             let import = self.parse_import_type_body(import_start)?;
             TSTypeQueryExprName::Import(
                 import.span,
@@ -873,7 +873,7 @@ impl<'a> Parser<'a> {
 
         let (id_start, id_end) = self.current_pos();
         let name = self.current_ident_name();
-        self.advance()?;
+        self.advance();
 
         let mut result = TSEntityName::Identifier(Identifier::simple(
             name,
@@ -882,7 +882,7 @@ impl<'a> Parser<'a> {
 
         while self.check(&TokenKind::Dot) {
             self.spine_link(LINK_OPERATOR)?;
-            self.advance()?; // consume '.'
+            self.advance(); // consume '.'
             let right_name = if allow_reserved_words {
                 self.try_identifier_name()
             } else {
@@ -891,7 +891,7 @@ impl<'a> Parser<'a> {
             .ok_or_else(|| self.error_expected_after("identifier", "."))?;
 
             let (right_start, right_end) = self.current_pos();
-            self.advance()?;
+            self.advance();
 
             let right =
                 Identifier::simple(right_name, Span::new(right_start as u32, right_end as u32));
@@ -1107,7 +1107,7 @@ impl<'a> Parser<'a> {
 
         // If abstract, consume 'abstract' keyword
         if is_abstract {
-            self.advance()?; // consume 'abstract'
+            self.advance(); // consume 'abstract'
         }
 
         // Expect 'new' keyword
@@ -1193,7 +1193,7 @@ impl<'a> Parser<'a> {
         // Rest parameter: `...a`, `...[a]`, `...{ a }` (with an optional annotation).
         if self.check(&TokenKind::DotDotDot) {
             let (start, _) = self.current_pos();
-            self.advance()?;
+            self.advance();
             // A rest argument is a bare binding — an identifier or a destructuring
             // pattern. Its optional `?` and `: T` bind to the `RestElement` (acorn's
             // shape), never to the inner binding, so parse them here rather than
@@ -1213,7 +1213,7 @@ impl<'a> Parser<'a> {
                 let name = self
                     .try_param_name()
                     .ok_or_else(|| self.error_expected("parameter name"))?;
-                self.advance()?;
+                self.advance();
                 Expression::from_identifier(Identifier::simple(
                     name,
                     Span::new(id_start as u32, id_end as u32),
@@ -1247,7 +1247,7 @@ impl<'a> Parser<'a> {
         let name = self
             .try_param_name()
             .ok_or_else(|| self.error_expected("parameter name"))?;
-        self.advance()?;
+        self.advance();
 
         // Check for optional: param? — a bare `?` extends the span.
         let (optional, id_end) = self.eat_optional_marker(id_end)?;
@@ -1318,13 +1318,13 @@ impl<'a> Parser<'a> {
         let param_name = self
             .try_ident_or_contextual_name()
             .ok_or_else(|| self.error_expected("type parameter name in mapped type"))?;
-        self.advance()?;
+        self.advance();
 
         // Expect `in`
         if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::In)) {
             return Err(self.error_expected("'in' in mapped type"));
         }
-        self.advance()?; // consume 'in'
+        self.advance(); // consume 'in'
 
         self.finish_mapped_type(start, param_start, param_name, readonly)
     }
@@ -1605,7 +1605,7 @@ impl<'a> Parser<'a> {
             && matches!(self.peek_kind(), TokenKind::Colon | TokenKind::Question)
         {
             let (label_start, label_end) = self.current_pos();
-            self.advance()?; // consume the label token
+            self.advance(); // consume the label token
 
             // A `?` here is either the named-member marker (`label?: T`) or the postfix
             // optional one (`TypeRef?`), and only the token AFTER it tells them apart —
@@ -1618,7 +1618,7 @@ impl<'a> Parser<'a> {
                 // which moves both the flag and the position onto the next token.
                 let after_line_break = self.had_line_terminator;
                 let marker_pos = self.current_pos().0;
-                self.advance()?; // consume `?`
+                self.advance(); // consume `?`
                 if self.check(&TokenKind::Colon) {
                     true
                 } else if after_line_break {
@@ -1672,7 +1672,7 @@ impl<'a> Parser<'a> {
             if self.had_line_terminator {
                 return Err(self.error_optional_marker_after_line_break(self.current_pos().0));
             }
-            self.advance()?; // consume `?`
+            self.advance(); // consume `?`
             // the postfix `?` wraps the type before it, as a `[]` does: a spine link
             // (`[[A?]?]` nests an optional type per tuple)
             self.spine_link(LINK_TYPE_SUFFIX)?;
@@ -1709,7 +1709,7 @@ impl<'a> Parser<'a> {
                 let token = Span::new(elem_start as u32, elem_end as u32);
                 let element = self.template_element(token, true, false)?;
 
-                self.advance()?;
+                self.advance();
 
                 self.stores.runs.quasi_scratch.push(element);
 
@@ -1729,7 +1729,7 @@ impl<'a> Parser<'a> {
                 let token = Span::new(elem_start as u32, elem_end as u32);
                 let element = self.template_element(token, false, false)?;
 
-                self.advance()?;
+                self.advance();
 
                 self.stores.runs.quasi_scratch.push(element);
 
@@ -1765,7 +1765,7 @@ impl<'a> Parser<'a> {
                                 false,
                             )?;
 
-                            self.advance()?;
+                            self.advance();
 
                             self.stores.runs.quasi_scratch.push(element);
                             frame.close(self);
@@ -1789,7 +1789,7 @@ impl<'a> Parser<'a> {
                                 false,
                             )?;
 
-                            self.advance()?;
+                            self.advance();
 
                             self.stores.runs.quasi_scratch.push(element);
                             // Continue loop for next interpolation
@@ -1917,7 +1917,7 @@ impl<'a> Parser<'a> {
             // never reaches this: `<out out>` is variance `out` on a parameter named
             // `out`, which every oracle accepts.
             modifiers.insert(modifier);
-            self.advance()?;
+            self.advance();
         }
 
         let (id_start, id_end) = self.current_pos();
@@ -1928,7 +1928,7 @@ impl<'a> Parser<'a> {
         let Some(ident_name) = self.try_binding_name() else {
             return Err(self.error_expected_found_at("type parameter name", id_start));
         };
-        self.advance()?;
+        self.advance();
         let name = Identifier::simple(ident_name, Span::new(id_start as u32, id_end as u32));
 
         // Track the end position as we parse optional parts
@@ -1936,7 +1936,7 @@ impl<'a> Parser<'a> {
 
         // Parse optional constraint: `extends U`
         let constraint = if self.check(&TokenKind::Keyword(KeywordKind::Extends)) {
-            self.advance()?;
+            self.advance();
             let constraint_type = self.parse_type()?.id();
             let constraint_row = self.ty(constraint_type);
             let conditional = matches!(constraint_row, TSType::Conditional(_));

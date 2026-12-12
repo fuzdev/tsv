@@ -224,7 +224,7 @@ impl<'a> Parser<'a> {
                 let token = Span::new(elem_start as u32, elem_end as u32);
                 let element = self.template_element(token, true, tagged)?;
 
-                self.advance()?;
+                self.advance();
 
                 self.stores.runs.quasi_scratch.push(element);
 
@@ -244,7 +244,7 @@ impl<'a> Parser<'a> {
                 let token = Span::new(elem_start as u32, elem_end as u32);
                 let element = self.template_element(token, false, tagged)?;
 
-                self.advance()?;
+                self.advance();
 
                 self.stores.runs.quasi_scratch.push(element);
 
@@ -292,7 +292,7 @@ impl<'a> Parser<'a> {
                             let token = Span::new(elem_start as u32, elem_end as u32);
                             let element = self.template_element(token, false, tagged)?;
 
-                            self.advance()?;
+                            self.advance();
 
                             self.stores.runs.quasi_scratch.push(element);
                         }
@@ -301,7 +301,7 @@ impl<'a> Parser<'a> {
                             let token = Span::new(elem_start as u32, elem_end as u32);
                             let element = self.template_element(token, true, tagged)?;
 
-                            self.advance()?;
+                            self.advance();
 
                             self.stores.runs.quasi_scratch.push(element);
 

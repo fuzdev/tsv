@@ -111,7 +111,7 @@ impl<'a> Parser<'a> {
     fn eat_declaration_keyword(&mut self, kind: VariableDeclarationKind) -> Result<(), Error> {
         for word in kind.words() {
             debug_assert_eq!(self.current_value(), *word);
-            self.advance()?;
+            self.advance();
         }
         Ok(())
     }
@@ -255,7 +255,7 @@ impl<'a> Parser<'a> {
         site: DeclaratorSite,
     ) -> Result<(Expression, bool), Error> {
         let (start, end) = self.current_pos();
-        self.advance()?;
+        self.advance();
 
         // Check for definite assignment assertion: `let x!: Type`. The `!` must not
         // be preceded by a line terminator (TS `BindingIdentifier [no LineTerminator

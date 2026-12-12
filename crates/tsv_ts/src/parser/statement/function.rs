@@ -21,7 +21,7 @@ impl<'a> Parser<'a> {
                 self.error_msg("A 'return' statement cannot be used inside a class static block")
             );
         }
-        self.advance()?;
+        self.advance();
 
         // ASI Rule: If semicolon present or can insert semicolon, return has no argument.
         // This handles: `return\n1+2` → `return;` (then `1+2;` as separate statement)
@@ -77,7 +77,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Function)
         ));
-        self.advance()?;
+        self.advance();
 
         // Check for generator: function*
         let is_generator = self.eat(TokenKind::Star)?;
@@ -89,7 +89,7 @@ impl<'a> Parser<'a> {
         let Some(name) = self.try_function_name() else {
             return Err(self.error_expected_after("function name", "function"));
         };
-        self.advance()?;
+        self.advance();
 
         let id = Identifier::simple(name, Span::new(id_start as u32, id_end as u32));
 
@@ -161,7 +161,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Async)
         ));
-        self.advance()?;
+        self.advance();
 
         // Parse the function (which may be an overload signature or implementation),
         // handing it the `async` keyword's position so its span covers it.
@@ -182,7 +182,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Function)
         ));
-        self.advance()?;
+        self.advance();
 
         // Check for generator: function*
         let is_generator = self.eat(TokenKind::Star)?;
@@ -192,7 +192,7 @@ impl<'a> Parser<'a> {
         // valid name only at Script `[~Await]` (reserved at Module / `[+Await]`).
         let id = if let Some(name) = self.try_function_name() {
             let (id_start, id_end) = self.current_pos();
-            self.advance()?;
+            self.advance();
 
             Some(Identifier::simple(
                 name,
@@ -293,7 +293,7 @@ impl<'a> Parser<'a> {
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Function)
         ));
-        self.advance()?;
+        self.advance();
 
         // Check for generator: function*
         let is_generator = self.eat(TokenKind::Star)?;
@@ -319,7 +319,7 @@ impl<'a> Parser<'a> {
         let id = self.with_fn_context(is_async, is_generator, |p| {
             if let Some(name) = p.try_function_name() {
                 let (id_start, id_end) = p.current_pos();
-                p.advance()?;
+                p.advance();
                 Ok(Some(Identifier::simple(
                     name,
                     Span::new(id_start as u32, id_end as u32),

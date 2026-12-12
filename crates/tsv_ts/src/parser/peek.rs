@@ -496,7 +496,7 @@ impl<'a> Parser<'a> {
         debug_assert!(self.current_is_identifier_or_keyword());
         let (start, end) = self.current_pos();
         let name = self.current_ident_name();
-        self.advance()?;
+        self.advance();
         Ok(Identifier::simple(
             name,
             Span::new(start as u32, end as u32),
@@ -539,7 +539,7 @@ impl<'a> Parser<'a> {
     pub(super) fn parse_private_identifier(&mut self) -> Result<(PrivateIdentifier, Span), Error> {
         debug_assert!(matches!(self.current_kind(), TokenKind::Hash));
         let (start, hash_end) = self.current_pos();
-        self.advance()?; // consume '#'
+        self.advance(); // consume '#'
 
         // The `IdentifierName` name channel decodes `\u` escapes, so an escaped
         // spelling names the same private name (`#\u0061` is `#a`) — acorn parity.
@@ -550,7 +550,7 @@ impl<'a> Parser<'a> {
         if name_start != hash_end {
             return Err(self.error_msg_at("A private name must follow '#' immediately", hash_end));
         }
-        self.advance()?;
+        self.advance();
 
         Ok((
             PrivateIdentifier { name },

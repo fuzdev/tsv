@@ -566,7 +566,7 @@ impl<'a> Parser<'a> {
                 self.printer_pair()?;
             }
         }
-        self.advance()?; // consume `as` / `satisfies`
+        self.advance(); // consume `as` / `satisfies`
         let type_annotation = self.parse_type()?.id();
         let span = Span::new(expr_start as u32, self.ty(type_annotation).span().end);
         let expr = if is_as {
@@ -963,7 +963,7 @@ impl<'a> Parser<'a> {
                 } else if peek == TokenKind::Keyword(KeywordKind::Function) {
                     // Async function expression: `async function() {}`.
                     let (start, _) = self.current_pos();
-                    self.advance()?; // consume 'async'
+                    self.advance(); // consume 'async'
                     self.parse_async_function_expression(start)?
                 } else if peek == TokenKind::ParenOpen {
                     // `async(...)` — could be async arrow or call to function named `async`
@@ -972,7 +972,7 @@ impl<'a> Parser<'a> {
                     if let Some(head) = ArrowHead::at_paren(self.source.as_bytes(), paren_start)
                         && let Some(arrow) = self.parse_arrow_or_rewind(head, |p| {
                             let (start, _) = p.current_pos();
-                            p.advance()?; // consume 'async'
+                            p.advance(); // consume 'async'
                             p.parse_async_arrow_function_after_async(start)
                         })?
                     {
@@ -986,7 +986,7 @@ impl<'a> Parser<'a> {
                 } else if matches!(peek, TokenKind::Identifier | TokenKind::LessThan) {
                     // Async arrow function: `async x => ...` or `async <T>() => ...`
                     let (start, _) = self.current_pos();
-                    self.advance()?; // consume 'async'
+                    self.advance(); // consume 'async'
                     self.parse_async_arrow_function_after_async(start)?
                 } else {
                     // `async` used as identifier (e.g., `[async]`, `async = 1`)
@@ -1174,7 +1174,7 @@ impl<'a> Parser<'a> {
                 match self.current_kind() {
                     TokenKind::Dot => {
                         self.spine_link(LINK_SUBSCRIPT)?;
-                        self.advance()?; // consume '.'
+                        self.advance(); // consume '.'
                         let (property, prop_end) = self.parse_dot_property()?;
                         let span = Span::new(head_start as u32, prop_end as u32);
                         let property = self.push_expr(property);
@@ -1218,7 +1218,7 @@ impl<'a> Parser<'a> {
         // Only one: `parseMaybeDecoratorArguments` runs once, so `@foo()()` and
         // `@foo().bar` are not decorators — a parenthesized form covers them.
         if *self.current_kind() == TokenKind::ParenOpen {
-            self.advance()?; // consume '('
+            self.advance(); // consume '('
             let (arguments, paren_end) = self.parse_call_arguments()?;
             // The call node starts at the callee's own start (acorn's
             // `startNodeAtNode(expr)`), not at any stripped wrapping paren.
@@ -1280,7 +1280,7 @@ impl<'a> Parser<'a> {
     /// prefix `!` on the next statement instead).
     fn wrap_non_null_assertion(&mut self, expr: ExprId, start: u32) -> Result<ExprRet, Error> {
         let (_, op_end) = self.current_pos();
-        self.advance()?; // consume '!'
+        self.advance(); // consume '!'
         let span = Span::new(start, op_end as u32);
         Ok(self.push_ret(Expression {
             span,
@@ -1331,7 +1331,7 @@ impl<'a> Parser<'a> {
         // the deepest nesting the frame has reached by the end of the target, the target's
         // own among it, which the assignment's level sits above
         let target_peak = self.depth.peak();
-        self.advance()?; // consume assignment operator
+        self.advance(); // consume assignment operator
 
         // Parse right-hand side (assignment is right-associative, so same precedence):
         // one wire level (the depth limit's count)
@@ -1544,7 +1544,7 @@ impl<'a> Parser<'a> {
 
         // one link of the operator chain, which nests to the left
         self.spine_link(self.binary_link_units(operator, left))?;
-        self.advance()?; // consume operator
+        self.advance(); // consume operator
 
         // A `<<` opens regions as a `<` does — tsc re-scans it to one where it looks
         // for type arguments (`reScanLessThanToken`), and the `<` left behind is the
@@ -1602,7 +1602,7 @@ impl<'a> Parser<'a> {
     #[inline(never)]
     fn parse_optional_link(&mut self, mut left: ExprId, start: u32) -> Result<ExprRet, Error> {
         self.chain_base_pair(left, start)?;
-        self.advance()?; // consume '?.'
+        self.advance(); // consume '?.'
         // counted once the token past the `?.` tells a call from a member
         let call = matches!(
             self.current_kind(),
@@ -1634,7 +1634,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::BracketOpen => {
                 // obj?.[expr] - optional computed access
-                self.advance()?; // consume '['
+                self.advance(); // consume '['
                 self.enter_grouping()?;
 
                 let index = self.parse_expression()?.id();
@@ -1656,7 +1656,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::ParenOpen => {
                 // obj?.() - optional call
-                self.advance()?; // consume '('
+                self.advance(); // consume '('
                 let (arguments, paren_end) = self.parse_call_arguments()?;
 
                 let span = Span::new(start, paren_end as u32);
@@ -1677,7 +1677,7 @@ impl<'a> Parser<'a> {
                 // obj?.<T>(args) - optional call with explicit type arguments;
                 // only a call may follow (`a?.<T>` without `(` is a syntax error)
                 let type_args = self.parse_type_arguments_before_call()?;
-                self.advance()?; // consume '('
+                self.advance(); // consume '('
                 let (arguments, paren_end) = self.parse_call_arguments()?;
 
                 let span = Span::new(start, paren_end as u32);
@@ -1753,7 +1753,7 @@ impl<'a> Parser<'a> {
                     let units = self.member_link_units(left);
                     self.spine_link(units)?;
                     self.chain_base_pair(left, start)?;
-                    self.advance()?; // consume '.'
+                    self.advance(); // consume '.'
                     let (property, prop_end) = self.parse_dot_property()?;
 
                     let span = Span::new(start, prop_end as u32);
@@ -1777,7 +1777,7 @@ impl<'a> Parser<'a> {
                     // Computed member access: arr[0]
                     let units = self.member_link_units(left);
                     self.spine_link(units)?;
-                    self.advance()?; // consume '['
+                    self.advance(); // consume '['
                     self.enter_grouping()?;
 
                     let index = self.parse_expression()?.id();
@@ -1808,7 +1808,7 @@ impl<'a> Parser<'a> {
                             shape: CallShape::PLAIN,
                         },
                     )?;
-                    self.advance()?; // consume '('
+                    self.advance(); // consume '('
                     let (arguments, paren_end) = self.parse_call_arguments()?;
 
                     let span = Span::new(start, paren_end as u32);
@@ -1846,7 +1846,7 @@ impl<'a> Parser<'a> {
 
                     let (_, op_end) = self.current_pos();
                     self.spine_link(LINK_OPERATOR)?;
-                    self.advance()?;
+                    self.advance();
 
                     let span = Span::new(start, op_end as u32);
                     left = self.push_expr(Expression {
@@ -1959,7 +1959,7 @@ impl<'a> Parser<'a> {
         // primary path, where `async` parses as a plain identifier. Peeking needs
         // `&mut self`, so this can't be a match guard over the borrowing `current_kind`.
         if self.at_async_function_expression() {
-            self.advance()?; // consume 'async'
+            self.advance(); // consume 'async'
             return self.parse_async_function_expression(start);
         }
         match self.current_kind() {
@@ -2072,7 +2072,7 @@ impl<'a> Parser<'a> {
         match self.current_kind() {
             TokenKind::Number => {
                 let literal = self.parse_number_or_bigint_literal()?;
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_literal(literal)))
             }
             TokenKind::String => {
@@ -2082,7 +2082,7 @@ impl<'a> Parser<'a> {
             TokenKind::Identifier => {
                 let (start, end) = self.current_pos();
                 let name = self.current_ident_name();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_identifier(Identifier::simple(
                         name,
                         Span::new(start as u32, end as u32),
@@ -2119,7 +2119,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(KeywordKind::True) => {
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_literal(Literal {
                         value: LiteralValue::Boolean(true),
                         span: Span::new(start as u32, end as u32),
@@ -2128,7 +2128,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(KeywordKind::False) => {
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_literal(Literal {
                         value: LiteralValue::Boolean(false),
                         span: Span::new(start as u32, end as u32),
@@ -2137,7 +2137,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(KeywordKind::Null) => {
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_literal(Literal {
                         value: LiteralValue::Null,
                         span: Span::new(start as u32, end as u32),
@@ -2146,7 +2146,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(KeywordKind::This) => {
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression {
                     span: Span::new(start as u32, end as u32),
                     kind: ExpressionKind::ThisExpression(ThisExpression {}),
@@ -2154,7 +2154,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(KeywordKind::Super) => {
                 let (start, end) = self.current_pos();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression {
                     span: Span::new(start as u32, end as u32),
                     kind: ExpressionKind::Super(Super {}),
@@ -2222,7 +2222,7 @@ impl<'a> Parser<'a> {
                 self.update_current(next_token);
                 // Update ASI state - line terminators after regex enable semicolon insertion
                 self.had_line_terminator = self.lexer.had_line_terminator();
-                self.collect_comments()?;
+                self.collect_comments();
 
                 Ok(self.push_ret(Expression { kind: ExpressionKind::RegexLiteral(RegexLiteral {
                         pattern_span,
@@ -2274,7 +2274,7 @@ impl<'a> Parser<'a> {
             | TokenKind::Keyword(KeywordKind::Satisfies) => {
                 let (start, end) = self.current_pos();
                 let name = self.current_raw_ident_name();
-                self.advance()?;
+                self.advance();
                 Ok(self.push_ret(Expression::from_identifier(Identifier::simple(
                         name,
                         Span::new(start as u32, end as u32),
@@ -2790,7 +2790,8 @@ impl<'a> Parser<'a> {
             // no separator: the lookahead graded everything this list holds
             return self.parse_type_argument_list_tail(start, first).map(Some);
         }
-        match self.parse_type_argument_list_tail(start, first) {
+        let tail = self.parse_type_argument_list_tail(start, first);
+        match self.settle(tail) {
             Ok(type_arguments) => Ok(Some(type_arguments)),
             Err(error)
                 if error.is_goal_gated()
@@ -2845,10 +2846,8 @@ impl<'a> Parser<'a> {
             .filter(|&i| !comments[i].owned_by_node)
             .collect();
         let checkpoint = self.checkpoint();
-        let reads = self
-            .parse_expression_operators(BP_COMMA, start as usize, left)
-            .is_ok()
-            && self.prev_end >= close_end;
+        let read = self.parse_expression_operators(BP_COMMA, start as usize, left);
+        let reads = self.settle(read).is_ok() && self.prev_end >= close_end;
         self.rewind(checkpoint);
         let ledger = self.comments_mut();
         for i in unclaimed {
@@ -3003,7 +3002,7 @@ impl<'a> Parser<'a> {
             #[expect(clippy::unreachable)] // caller dispatches on the same token set
             _ => unreachable!("parse_unary_expression called with non-unary operator"),
         };
-        self.advance()?;
+        self.advance();
         let (operator_end, operand_token) = (self.prev_token_end(), self.current_pos().0);
 
         // Parse the operand with high binding power (unary is right-associative)
@@ -3051,7 +3050,7 @@ impl<'a> Parser<'a> {
             #[expect(clippy::unreachable)] // caller dispatches on the same token set
             _ => unreachable!("parse_unary_keyword_expression called with non-keyword operator"),
         };
-        self.advance()?;
+        self.advance();
         let (operator_end, operand_token) = (self.prev_token_end(), self.current_pos().0);
 
         // Parse the operand with high binding power (unary is right-associative)
@@ -3085,7 +3084,7 @@ impl<'a> Parser<'a> {
     /// Await expressions have high precedence like unary operators.
     fn parse_await_expression(&mut self) -> Result<ExprRet, Error> {
         let (start, _) = self.current_pos();
-        self.advance()?; // consume 'await'
+        self.advance(); // consume 'await'
         let operand_token = self.current_pos().0;
 
         // Parse the operand with high binding power (same as unary)
@@ -3121,7 +3120,7 @@ impl<'a> Parser<'a> {
     fn parse_keyword_identifier_reference(&mut self) -> Result<ExprRet, Error> {
         let (start, end) = self.current_pos();
         let name = self.current_raw_ident_name();
-        self.advance()?;
+        self.advance();
         Ok(
             self.push_ret(Expression::from_identifier(Identifier::simple(
                 name,
@@ -3154,7 +3153,7 @@ impl<'a> Parser<'a> {
     /// - `yield* iterable` delegates to another generator/iterable
     fn parse_yield_expression(&mut self) -> Result<ExprRet, Error> {
         let (start, yield_end) = self.current_pos();
-        self.advance()?; // consume 'yield'
+        self.advance(); // consume 'yield'
 
         // Check for delegate: `yield*`. The `*` binds only on `yield`'s own line —
         // `YieldExpression : yield [no LineTerminator here] * AssignmentExpression`
@@ -3172,7 +3171,7 @@ impl<'a> Parser<'a> {
         // one, so `yield /*⏎*/ * x` rejects on the same rule.
         let delegate =
             if matches!(self.current_kind(), TokenKind::Star) && !self.had_line_terminator {
-                self.advance()?; // consume '*'
+                self.advance(); // consume '*'
                 true
             } else {
                 false
@@ -3275,7 +3274,7 @@ impl<'a> Parser<'a> {
             #[expect(clippy::unreachable)] // caller dispatches on the same token set
             _ => unreachable!("parse_prefix_update_expression called with non-update operator"),
         };
-        self.advance()?;
+        self.advance();
         let operand_token = self.current_pos().0;
 
         // Parse the operand - update expressions apply to member expressions or identifiers
@@ -3346,7 +3345,7 @@ impl<'a> Parser<'a> {
                 TokenKind::Dot => {
                     let units = self.member_link_units(callee);
                     self.spine_link(units)?;
-                    self.advance()?; // consume '.'
+                    self.advance(); // consume '.'
                     // The same seam the ordinary `.` / `?.` chains use, so a `new`
                     // callee takes every property name they do — keywords
                     // (`new Foo.class()`) and PRIVATE names (`new this.#f()`),
@@ -3368,7 +3367,7 @@ impl<'a> Parser<'a> {
                 TokenKind::BracketOpen => {
                     let units = self.member_link_units(callee);
                     self.spine_link(units)?;
-                    self.advance()?; // consume '['
+                    self.advance(); // consume '['
                     self.enter_grouping()?;
                     let index = self.parse_expression()?.id();
                     let (_, bracket_end) = self.current_pos();
@@ -3472,7 +3471,7 @@ impl<'a> Parser<'a> {
         if is_async_function {
             // Async function expression: `new async function() {}`
             let (start, _) = self.current_pos();
-            self.advance()?; // consume 'async'
+            self.advance(); // consume 'async'
             return self.parse_async_function_expression(start);
         }
         match self.current_kind() {
@@ -3511,14 +3510,14 @@ impl<'a> Parser<'a> {
     /// reading to fall back to ([`Parser::parse_type_arguments_or_rewind`]).
     fn parse_new_expression_in(&mut self, heritage: bool) -> Result<ExprRet, Error> {
         let (start, new_end) = self.current_pos();
-        self.advance()?; // consume 'new'
+        self.advance(); // consume 'new'
 
         // Check for new.target meta property
         if *self.current_kind() == TokenKind::Dot {
-            self.advance()?; // consume '.'
+            self.advance(); // consume '.'
             if *self.current_kind() == TokenKind::Identifier && self.current_is("target") {
                 let (prop_start, prop_end) = self.current_pos();
-                self.advance()?; // consume 'target'
+                self.advance(); // consume 'target'
                 // Both tokens are already consumed; their spans cover exactly
                 // `new` / `target`, so the names are the verbatim spans.
                 let meta_span = Span::new(start as u32, new_end as u32);
@@ -3721,12 +3720,12 @@ impl<'a> Parser<'a> {
     /// - `import.meta` - meta property
     fn parse_import_or_meta_property(&mut self) -> Result<ExprRet, Error> {
         let (start, import_end) = self.current_pos();
-        self.advance()?; // consume 'import'
+        self.advance(); // consume 'import'
 
         // Check for `import.meta` / `import.source(…)` / `import.defer(…)`.
         let mut phase = ImportPhase::None;
         if *self.current_kind() == TokenKind::Dot {
-            self.advance()?; // consume '.'
+            self.advance(); // consume '.'
             if *self.current_kind() == TokenKind::Identifier && self.current_is("meta") {
                 // `import.meta` is a Module-goal-only construct (early error:
                 // "Syntax Error if the syntactic goal symbol is not Module").
@@ -3734,7 +3733,7 @@ impl<'a> Parser<'a> {
                     return Err(self.error_goal_gate("'import.meta' is only allowed in a module"));
                 }
                 let (prop_start, prop_end) = self.current_pos();
-                self.advance()?; // consume 'meta'
+                self.advance(); // consume 'meta'
                 // Both tokens are already consumed; their spans cover exactly
                 // `import` / `meta`, so the names are the verbatim spans.
                 let meta_span = Span::new(start as u32, import_end as u32);
@@ -3761,7 +3760,7 @@ impl<'a> Parser<'a> {
                     "defer" => phase = ImportPhase::Defer,
                     _ => return Err(self.error_expected_after("'meta'", "import.")),
                 }
-                self.advance()?; // consume 'source' / 'defer'
+                self.advance(); // consume 'source' / 'defer'
             } else {
                 return Err(self.error_expected_after("'meta'", "import."));
             }

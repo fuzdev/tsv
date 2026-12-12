@@ -25,7 +25,7 @@ impl<'a> Parser<'a> {
 
         // Consume 'type' contextual keyword
         debug_assert_eq!(self.current_value(), "type");
-        self.advance()?;
+        self.advance();
 
         self.parse_type_alias_declaration_body(start, false)
     }
@@ -37,7 +37,7 @@ impl<'a> Parser<'a> {
     ) -> Result<Statement, Error> {
         // Consume 'type' contextual keyword
         debug_assert_eq!(self.current_value(), "type");
-        self.advance()?;
+        self.advance();
 
         self.parse_type_alias_declaration_body(start, true)
     }
@@ -125,7 +125,7 @@ impl<'a> Parser<'a> {
     ) -> Result<TSInterfaceDeclaration, Error> {
         // Consume 'interface' contextual keyword
         debug_assert_eq!(self.current_value(), "interface");
-        self.advance()?;
+        self.advance();
 
         // Parse interface name — a `BindingIdentifier`, so contextual type keywords
         // (`interface string {}`) are valid names, matching acorn/tsc.
@@ -139,7 +139,7 @@ impl<'a> Parser<'a> {
         // Parse optional extends clause
         let extends: Run<TSInterfaceHeritage> =
             if self.check(&TokenKind::Keyword(KeywordKind::Extends)) {
-                self.advance()?;
+                self.advance();
                 self.parse_interface_heritage_list()?
             } else {
                 Run::EMPTY
@@ -261,7 +261,7 @@ impl<'a> Parser<'a> {
 
         // Consume 'declare' contextual keyword
         debug_assert_eq!(self.current_value(), "declare");
-        self.advance()?;
+        self.advance();
 
         // Everything under `declare` parses in ambient context (acorn/babel
         // `inAmbientContext`) — notably a single trailing comma after a rest
@@ -299,7 +299,7 @@ impl<'a> Parser<'a> {
                 // checker grammar error of the ambient-context family tsv defers.
                 // acorn accepts this only behind `export` and rejects it bare — an
                 // inconsistency, not a judgement — so tsc's verdict wins here.
-                self.advance()?;
+                self.advance();
                 if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Function)) {
                     return Err(self.error_expected_after("'function'", "declare async"));
                 }
@@ -318,7 +318,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::Class) => self.parse_declare_class(start, false),
             TokenKind::Identifier if self.current_is("abstract") => {
                 // declare abstract class
-                self.advance()?;
+                self.advance();
                 if !matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Class)) {
                     return Err(self.error_expected_after("'class'", "declare abstract"));
                 }
@@ -432,7 +432,7 @@ impl<'a> Parser<'a> {
     /// `declare global` and an overload set.
     fn parse_declare_function(&mut self, start: usize, is_async: bool) -> Result<Statement, Error> {
         // Consume 'function' keyword
-        self.advance()?;
+        self.advance();
 
         // Check for generator: `declare function* g(): Iterator<T>;`
         let is_generator = self.eat(TokenKind::Star)?;
@@ -447,7 +447,7 @@ impl<'a> Parser<'a> {
         };
 
         let (id_start, id_end) = self.current_pos();
-        self.advance()?;
+        self.advance();
 
         let id = Identifier::simple(name, Span::new(id_start as u32, id_end as u32));
 
@@ -549,13 +549,13 @@ impl<'a> Parser<'a> {
             // `peek_predicate_is_ahead`.
             if self.peek_predicate_is_ahead() {
                 let (id_start, id_end) = self.current_pos();
-                self.advance()?;
+                self.advance();
 
                 let parameter_name =
                     Identifier::simple(param_name, Span::new(id_start as u32, id_end as u32));
 
                 // Consume 'is' keyword
-                self.advance()?;
+                self.advance();
 
                 // Parse the type; two wire levels: the `TSTypePredicate` and the
                 // `TSTypeAnnotation` its type sits in
@@ -578,7 +578,7 @@ impl<'a> Parser<'a> {
             // Asserts predicate: `asserts identifier`
             if asserts {
                 let (id_start, id_end) = self.current_pos();
-                self.advance()?;
+                self.advance();
 
                 let parameter_name =
                     Identifier::simple(param_name, Span::new(id_start as u32, id_end as u32));
@@ -720,7 +720,7 @@ impl<'a> Parser<'a> {
             TokenKind::Identifier => {
                 let (id_start, id_end) = self.current_pos();
                 let name = self.current_ident_name();
-                self.advance()?;
+                self.advance();
                 TSEnumMemberId::Identifier(Identifier::simple(
                     name,
                     Span::new(id_start as u32, id_end as u32),
@@ -729,7 +729,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(_) => {
                 let (id_start, id_end) = self.current_pos();
                 let name = self.current_raw_ident_name();
-                self.advance()?;
+                self.advance();
                 TSEnumMemberId::Identifier(Identifier::simple(
                     name,
                     Span::new(id_start as u32, id_end as u32),
@@ -797,7 +797,7 @@ impl<'a> Parser<'a> {
         } else {
             TSModuleDeclarationKind::Namespace
         };
-        self.advance()?;
+        self.advance();
 
         // Parse module name — an identifier, or (module keyword only) a string
         // literal: `module 'name' { }` / `declare module 'name';`. acorn rejects
@@ -895,7 +895,7 @@ impl<'a> Parser<'a> {
         debug_assert_eq!(self.current_value(), "global");
         let (global_start, global_end) = self.current_pos();
         let name = self.current_ident_name();
-        self.advance()?;
+        self.advance();
 
         let id = TSModuleName::Identifier(Identifier::simple(
             name,
@@ -935,7 +935,7 @@ impl<'a> Parser<'a> {
         declare: bool,
         kind: TSModuleDeclarationKind,
     ) -> Result<Statement, Error> {
-        self.advance()?; // consume '.'
+        self.advance(); // consume '.'
 
         // Parse the inner declaration recursively
         let nested_start = self.current_pos().0;
@@ -978,7 +978,7 @@ impl<'a> Parser<'a> {
 
         // Check for nested namespace: `namespace Outer.Inner { }`
         let body = if matches!(self.current_kind(), TokenKind::Dot) {
-            self.advance()?; // consume '.'
+            self.advance(); // consume '.'
 
             // Parse nested declaration (recursively)
             // Nested parts inherit the same kind (namespace vs module)
@@ -1024,7 +1024,7 @@ impl<'a> Parser<'a> {
             return Err(self.error_expected("'{' to open namespace body"));
         }
         let (block_start, _) = self.current_pos();
-        self.advance()?; // consume '{'
+        self.advance(); // consume '{'
 
         // Parse module items until '}' with the ambient context a `declare`
         // namespace establishes (a non-ambient block inherits, never clears). The
@@ -1060,7 +1060,7 @@ impl<'a> Parser<'a> {
             return Err(self.error_expected("'}' to close namespace body"));
         }
         let (_, block_end) = self.current_pos();
-        self.advance()?; // consume '}'
+        self.advance(); // consume '}'
 
         Ok(TSModuleDeclarationBody::TSModuleBlock(TSModuleBlock {
             body,
