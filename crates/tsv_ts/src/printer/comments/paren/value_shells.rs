@@ -415,6 +415,17 @@ impl<'a> Printer<'a> {
         position_parens: bool,
         frozen: Option<Span>,
     ) -> DocId {
+        // No comment of any kind from the value's start to the shell's close: the
+        // statement-tail hand-over finds no region (`statement_tail_region_walk` asks this
+        // range's to-emit subset) and the trailing gap holds no paren comment, so the value
+        // is the shell's inner doc — answered before the gap start is located.
+        if frozen.is_none() && self.gap_known_comment_free(expr.span().start, boundary_end) {
+            let doc = self.build_shell_inner_doc(expr, None);
+            return match tail {
+                ShellTail::ForClauseSeparator => self.wrap_for_init_in(expr, doc),
+                ShellTail::StatementTerminator => doc,
+            };
+        }
         let expr_end = self.shell_trailing_gap_start(expr, boundary_end, frozen, false);
         // The for-header's `[~In]` parens are applied HERE rather than by the caller,
         // because only the paths below know where they belong relative to the shell's

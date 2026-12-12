@@ -2219,8 +2219,28 @@ impl<'a> Printer<'a> {
     /// The swallowed form parses and is a fixed point, so idempotency, round-trip, and the
     /// print-once ledger are all blind to it; `swallow_audit` sees only shapes some fixture
     /// already carries.
+    #[inline]
     #[cfg_attr(feature = "_internal_comment_check", track_caller)]
     pub(crate) fn build_comments_between_filtered_opt(
+        &self,
+        start: u32,
+        end: u32,
+        spacing: CommentSpacing,
+        filter: CommentFilter,
+    ) -> Option<DocId> {
+        // A gap the window or its width already answers holds no comment of any kind, so
+        // no filter passes one and there is nothing to build — answered at the site, ahead
+        // of the outlined body's frame.
+        if self.gap_known_comment_free(start, end) {
+            return None;
+        }
+        self.build_comments_between_filtered_opt_body(start, end, spacing, filter)
+    }
+
+    /// The body of [`Self::build_comments_between_filtered_opt`], behind its inline gate.
+    #[inline(never)]
+    #[cfg_attr(feature = "_internal_comment_check", track_caller)]
+    fn build_comments_between_filtered_opt_body(
         &self,
         start: u32,
         end: u32,
@@ -2730,6 +2750,7 @@ impl<'a> Printer<'a> {
     ///
     /// Each calls [`comment_hugs_next`](Self::comment_hugs_next) rather than re-deriving
     /// the rule, so what differs there is the loop, never the decision.
+    #[inline]
     pub(crate) fn push_leading_comment_run<'c>(
         &self,
         parts: &mut DocBuf,
@@ -2737,10 +2758,27 @@ impl<'a> Printer<'a> {
         terminal_pos: u32,
         glue: LeadingGlue,
     ) -> bool {
+        // An empty run pushes nothing and forces nothing: answered at the site, so the
+        // common empty gap never enters the outlined loop.
+        let mut comments = comments.peekable();
+        if comments.peek().is_none() {
+            return false;
+        }
+        self.push_leading_comment_run_body(parts, comments, terminal_pos, glue)
+    }
+
+    /// The loop of [`Self::push_leading_comment_run`], for a run holding a comment.
+    #[inline(never)]
+    fn push_leading_comment_run_body<'c>(
+        &self,
+        parts: &mut DocBuf,
+        mut comments: std::iter::Peekable<impl Iterator<Item = &'c Comment>>,
+        terminal_pos: u32,
+        glue: LeadingGlue,
+    ) -> bool {
         let d = self.d();
         let mut forces_break = false;
         let mut is_first = true;
-        let mut comments = comments.peekable();
         while let Some(comment) = comments.next() {
             parts.push(self.build_comment_doc(comment));
             let (separator, next) = self.leading_comment_separator(

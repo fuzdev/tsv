@@ -1420,6 +1420,10 @@ impl<'a> Printer<'a> {
         first_elem_start: u32,
         pull_expanding_block: bool,
     ) -> (Option<DocId>, Option<u32>) {
+        // A comment-free gap has no run to pull: answered before the partition is built.
+        if self.gap_known_comment_free(delim_pos, first_elem_start) {
+            return (None, None);
+        }
         let pc = super::calls::PartitionedComments::new(self, delim_pos, first_elem_start);
         // The base rule gates the pull on forced expansion (a line comment, or a
         // block standalone on its own line) — the call family's own predicate, so the
