@@ -1,0 +1,257 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 286,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 120,
+					"end": 127,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 120,
+							"end": 127,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 120,
+											"end": 121
+										}
+									],
+									"start": 120,
+									"end": 121
+								},
+								{
+									"type": "RelativeSelector",
+									"combinator": {
+										"type": "Combinator",
+										"name": ">",
+										"start": 123,
+										"end": 124
+									},
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "b",
+											"start": 126,
+											"end": 127
+										}
+									],
+									"start": 123,
+									"end": 127
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 128,
+					"end": 138,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 130,
+							"end": 135,
+							"property": "c",
+							"value": "d"
+						}
+					]
+				},
+				"start": 120,
+				"end": 138
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 141,
+					"end": 142,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 141,
+							"end": 142,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "e",
+											"start": 141,
+											"end": 142
+										}
+									],
+									"start": 141,
+									"end": 142
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 143,
+					"end": 234,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 147,
+							"end": 151,
+							"property": "f",
+							"value": "g"
+						},
+						{
+							"type": "Declaration",
+							"start": 179,
+							"end": 185,
+							"property": "h",
+							"value": "i"
+						},
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 213,
+								"end": 220,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 213,
+										"end": 220,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "j",
+														"start": 213,
+														"end": 214
+													}
+												],
+												"start": 213,
+												"end": 214
+											},
+											{
+												"type": "RelativeSelector",
+												"combinator": {
+													"type": "Combinator",
+													"name": ">",
+													"start": 216,
+													"end": 217
+												},
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "k",
+														"start": 219,
+														"end": 220
+													}
+												],
+												"start": 216,
+												"end": 220
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 221,
+								"end": 231,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 223,
+										"end": 228,
+										"property": "l",
+										"value": "m"
+									}
+								]
+							},
+							"start": 213,
+							"end": 231
+						}
+					]
+				},
+				"start": 141,
+				"end": 234
+			},
+			{
+				"type": "Atrule",
+				"start": 260,
+				"end": 277,
+				"name": "media",
+				"prelude": "(n)",
+				"block": {
+					"type": "Block",
+					"start": 275,
+					"end": 277,
+					"children": []
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " A directive glued before a construct freezes it and moves onto a line of its own ",
+				"start": 9,
+				"end": 95
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 97,
+				"end": 118
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 155,
+				"end": 176
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 189,
+				"end": 210
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 237,
+				"end": 258
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 278,
+			"styles": "\n\t/* A directive glued before a construct freezes it and moves onto a line of its own */\n\t/* prettier-ignore */\n\ta  >  b { c : d; }\n\n\te {\n\t\tf: g;\n\t\t/* prettier-ignore */\n\t\th:   i;\n\t\t/* prettier-ignore */\n\t\tj  >  k { l : m; }\n\t}\n\n\t/* prettier-ignore */\n\t@media   (n)   {}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 287,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

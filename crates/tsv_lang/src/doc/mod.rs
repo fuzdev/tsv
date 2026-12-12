@@ -1912,9 +1912,9 @@ mod arena_tests {
         //
         // An `if_break`'s flat width is its FLAT arm's, so a hardline inside that
         // arm leaves the node with no flat width — but it must NOT make the node
-        // force a break: an `if_break` is the *consequence* of a break decision,
-        // never its cause (prettier's `willBreak` does not descend into either
-        // arm). Since the two answers share one packed cell, the forced-break
+        // force a break: tsv reads an `if_break` as the *consequence* of a break
+        // decision, never its cause (prettier's `willBreak` walks both arms; see
+        // `node_cell`'s doc). Since the two answers share one packed cell, the forced-break
         // half has to be softened on the way up. Drop that softening and this
         // test's `will_break` flips to true while every width assertion stays
         // green — which is exactly why it is pinned here and not left to the

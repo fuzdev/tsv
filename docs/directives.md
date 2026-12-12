@@ -90,6 +90,11 @@ Where in the run the directive sits does not matter — the comments after it ar
 the same intent, the reading
 [conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive) catalogs
 for a directive with comments between it and its construct.
+A CSS directive glued before the construct on its line (`/* prettier-ignore */ a > b {…}`, or
+before a declaration or at-rule in a block body) is likewise not the inert glued case of the bullet
+above: there is nothing ahead of it on the line, so it freezes that construct, as prettier does,
+and both formatters move the directive onto a line of its own, so a second pass changes nothing
+([css/syntax/comments/prettier_ignore_glued](../tests/fixtures/css/syntax/comments/prettier_ignore_glued/)).
 A CSS directive trailing a declaration's `;` or a rule's `}` stays inert, as the bullet above
 says, though prettier freezes the declaration or rule after it: here a construct precedes the
 directive on its line, and freezing the one below would point the opposite way to a directive

@@ -1836,7 +1836,7 @@ fn build_chain_args_multi(
     let list = if ungroup_args {
         opener.soft_list(d, args)
     } else {
-        opener.wrap_soft_guarded(d, args)
+        opener.wrap_soft(d, args)
     };
     with_chain_head(d, head, list)
 }

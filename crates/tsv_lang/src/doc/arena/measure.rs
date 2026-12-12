@@ -156,10 +156,13 @@ pub(super) fn fold_cells(ids: &[DocId], cells: &[u32]) -> u32 {
 /// - `Group` forces a break when pre-broken, without consulting its contents; otherwise
 ///   its contents' cell. A conditional group's later states never enter: a group's
 ///   `will_break` reads `contents` (state 0) alone.
-/// - `IfBreak` — its flat arm's width, but never a forced break: an `if_break` is the
-///   *consequence* of a break decision, not its cause (prettier's `willBreak` does not
-///   descend into either arm), so a forced break in the flat arm is softened
-///   ([`soften_forced_break`]). The one kind where the two answers part.
+/// - `IfBreak` — its flat arm's width, but never a forced break: tsv reads an `if_break` as
+///   the *consequence* of a break decision, not its cause, so a forced break in the flat
+///   arm is softened ([`soften_forced_break`]). The one kind where the two answers part.
+///   ⚠️ This is tsv's reading, not prettier's: prettier's `willBreak` and `propagateBreaks`
+///   walk both arms (`traverseDoc`). A printer that puts content prettier keeps outside an
+///   `ifBreak` into both arms answers that content's break itself, with `will_break` on the
+///   content (the `return`/`throw` and `await` parens do).
 /// - `WithContext` — its doc's width plus the context's trailing reserve (clamped); a
 ///   sentinel passes through.
 /// - `LineSuffix`, `LineSuffixBoundary`, `EmbedEnd`, `FlushBreak` are `SOFT`: none

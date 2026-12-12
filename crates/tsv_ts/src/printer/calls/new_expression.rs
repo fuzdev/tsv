@@ -21,7 +21,7 @@ use super::arg_wrapping::{
     first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
     prebuild_expand_last_break_body, should_expand_first_arg, takes_hook_deps_layout,
     try_hug_multiline_template_arg, wrap_call_with_hard_breaks_paren_line,
-    wrap_call_with_soft_breaks, wrap_call_with_will_break_guard,
+    wrap_call_with_soft_breaks,
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
 use crate::ast;
@@ -465,7 +465,7 @@ impl<'a> Printer<'a> {
                             glued,
                             build_printed_argument_doc(self, self.view.expr(*arg0), build),
                         );
-                        return wrap_call_with_will_break_guard(d, callee_with_types, printed);
+                        return wrap_call_with_soft_breaks(d, callee_with_types, printed);
                     }
 
                     // The same two printings and state ladder the plain call's and the member
@@ -835,7 +835,7 @@ impl<'a> Printer<'a> {
                     arg_parts,
                 );
             }
-            return wrap_call_with_will_break_guard(d, callee_with_types, arg_parts);
+            return wrap_call_with_soft_breaks(d, callee_with_types, arg_parts);
         }
 
         // Build args with line separators (one per line when broken). Prettier shares one
@@ -852,7 +852,7 @@ impl<'a> Printer<'a> {
         );
 
         // Wrap in group with parens, forcing break when args contain hardlines
-        wrap_call_with_will_break_guard(d, callee_with_types, arg_parts)
+        wrap_call_with_soft_breaks(d, callee_with_types, arg_parts)
     }
 
     /// Build a Doc for a new expression (for nested contexts)

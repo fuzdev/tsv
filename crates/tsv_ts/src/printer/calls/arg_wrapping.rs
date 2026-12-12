@@ -261,28 +261,6 @@ pub(super) fn wrap_call_with_hard_breaks_paren_line(
     ArgOpener::callee(d, callee).wrap_hard_broken(d, paren_line, args)
 }
 
-/// Wrap arguments with a `will_break` guard: if any arg contains hardlines
-/// (e.g., multi-line arrow bodies, block functions), force the group to break
-/// so args expand onto separate lines. Otherwise use soft breaks.
-///
-/// Matches Prettier's `group(contents, { shouldBreak: printedArguments.some(willBreak) })`.
-#[inline]
-pub(super) fn wrap_call_with_will_break_guard(d: &DocArena, callee: DocId, args: DocId) -> DocId {
-    if d.will_break(args) {
-        d.concat(&[
-            callee,
-            d.group_break(d.concat(&[
-                d.text("("),
-                d.indent_softline(args),
-                d.softline(),
-                d.text(")"),
-            ])),
-        ])
-    } else {
-        wrap_call_with_soft_breaks(d, callee, args)
-    }
-}
-
 /// Check if a single argument needs soft-break wrapping (not huggable)
 ///
 /// Call expressions, member expressions, new expressions, identifiers, and conditionals
@@ -2374,31 +2352,29 @@ impl ArgOpener {
     }
 
     /// Soft-break wrapping: `callee(args)` collapses to one line when it fits and breaks its
-    /// own parens when it does not. The default argument-list layout in every printer.
+    /// own parens when it does not. The default argument-list layout in every printer, and
+    /// prettier's default tail: `group(contents, { shouldBreak: printedArguments.some(willBreak) })`.
+    ///
+    /// The `shouldBreak` is not redundant, though it looks it. Render alone cannot tell the
+    /// two groups apart (the plain-group arm breaks a group whose contents will break), but
+    /// `arena_fits`' Group arm keys only on `should_break` — tsv has no `propagateBreaks` —
+    /// so an outer flat fits walk measures a plain group to its first hardline, where
+    /// prettier's stops at the list's first softline. Every outer walk observes it: a member
+    /// chain's `oneLine` state (a callback too wide for the line as a non-last argument,
+    /// `obj.a().b(lead, function (…) {…}, tail)`, or inside a sole argument's operand,
+    /// `obj.a().b(x && function () {…})`, read as not fitting and expanded the chain), and the
+    /// angle-bracket cast ladder (`<A>fn(a, (y) => { … }, c)` selected the parenthesized
+    /// state, `expressions/type_assertion_call_block_arg_long`). The flag lives here rather
+    /// than at each caller so no default argument list can be built without it.
     #[inline]
     pub(super) fn wrap_soft(self, d: &DocArena, args: DocId) -> DocId {
-        self.after_callee(d, d.group(self.soft_list_contents(d, args)))
-    }
-
-    /// [`Self::wrap_soft`] with prettier's default-tail `shouldBreak`:
-    /// `group(contents, { shouldBreak: printedArguments.some(willBreak) })`.
-    ///
-    /// Render alone cannot tell the two apart (the plain-group arm breaks a group whose
-    /// contents will break), but `arena_fits`' Group arm keys only on `should_break` —
-    /// tsv has no `propagateBreaks` — so an outer flat fits walk measures a plain group to
-    /// its first hardline, where prettier's stops at the list's first softline. A member
-    /// chain's `oneLine` state is such a walk: with a plain group, a callback too wide for
-    /// the line as a non-last argument (`obj.a().b(lead, function (…) {…}, tail)`) read as
-    /// not fitting, expanded the chain, and the next pass — the callback's parameters now
-    /// broken — settled on the flat chain prettier prints in one pass
-    /// (`wrap_call_with_will_break_guard` is the plain call's spelling of the same guard).
-    #[inline]
-    pub(super) fn wrap_soft_guarded(self, d: &DocArena, args: DocId) -> DocId {
-        if d.will_break(args) {
-            self.after_callee(d, d.group_break(self.soft_list_contents(d, args)))
+        let contents = self.soft_list_contents(d, args);
+        let list = if d.will_break(args) {
+            d.group_break(contents)
         } else {
-            self.wrap_soft(d, args)
-        }
+            d.group(contents)
+        };
+        self.after_callee(d, list)
     }
 
     /// [`Self::wrap_soft`] without its group — prettier's default tail for a long-curried

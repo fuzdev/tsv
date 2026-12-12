@@ -23,7 +23,7 @@ use super::arg_wrapping::{
     build_single_arrow_hug_doc, build_single_container_arg_doc, build_ternary_arrow_hug_ladder,
     could_expand_arrow_chain, first_arg_signature_refuses_expand_first, last_arg_arrow_gap_break,
     prebuild_expand_last_break_body, should_expand_first_arg, takes_hook_deps_layout,
-    try_hug_multiline_template_arg, wrap_call_with_soft_breaks, wrap_call_with_will_break_guard,
+    try_hug_multiline_template_arg, wrap_call_with_soft_breaks,
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
 use super::module_paths::{get_module_path_chain_break, is_module_path_no_break};
@@ -558,7 +558,7 @@ fn build_call_args_doc(
     // `breakParent`, and the expansion is `propagateBreaks` alone. tsv's counterparts are
     // the `will_break` guards each layout below already asks — `expand_all_if_head_breaks`
     // in the expand-last ladder, `build_expand_first_arg_doc`'s tail scan, and
-    // `wrap_call_with_will_break_guard` on the default path — which is why a source-scanning
+    // `ArgOpener::wrap_soft` on the default path — which is why a source-scanning
     // twin ahead of them could only pre-empt the hug prettier keeps.
 
     // Function composition pattern: when any argument is a call containing a callback
@@ -649,21 +649,8 @@ fn build_call_args_doc(
         d.comma_line(),
     );
 
-    // Prettier: group(contents, { shouldBreak: printedArguments.some(willBreak) }).
-    //
-    // The explicit shouldBreak is NOT redundant, though it looks it: a forced break in
-    // `arg_parts` does break this group at *render* (the plain-group arm keys on
-    // `should_break || will_break(contents)`), but `arena_fits`' Group arm keys only on
-    // `should_break` — tsv has no propagateBreaks. So inside an outer FLAT fits walk a
-    // plain group is measured flat to its first hardline, where a `group_break` is
-    // entered in Break mode and ends the line at its first softline. Prettier's
-    // propagateBreaks makes its own fits see such a group broken, i.e. like the
-    // `group_break` side. The two shapes therefore differ wherever an outer flat fits
-    // measures this call — a `conditional_group` state, a fill part — and the angle-bracket
-    // cast ladder is a live observer: without the guard, `<A>fn(a, (y) => { … }, c)` is
-    // measured short enough to select the parenthesized state, printing `<A>(⏎fn(…)⏎)`
-    // where prettier keeps the cast attached. See
-    // `expressions/type_assertion_call_block_arg_long`.
+    // Prettier: group(contents, { shouldBreak: printedArguments.some(willBreak) }) —
+    // `ArgOpener::wrap_soft` carries the flag, and its doc says why it is not redundant.
     //
     // This still handles block functions before the last arg (`fn((x) => { body }, aaa)`)
     // without the old has_block_function_before_last check, which was too aggressive — it
@@ -675,7 +662,7 @@ fn build_call_args_doc(
     if ungroup_args {
         return ArgOpener::callee(d, callee).soft_list(d, arg_parts);
     }
-    wrap_call_with_will_break_guard(d, callee, arg_parts)
+    wrap_call_with_soft_breaks(d, callee, arg_parts)
 }
 
 /// Close the lone argument's `argument`→`)` gap.

@@ -1,0 +1,503 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 977,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A logical operand holding a block-bodied function, as a member-chain call's sole argument: the",
+			"start": 20,
+			"end": 117
+		},
+		{
+			"type": "Line",
+			"value": " argument breaks out of the parens, and at 100 its flat line up to the body's `{` fits",
+			"start": 119,
+			"end": 207
+		},
+		{
+			"type": "Line",
+			"value": " At 101 that line does not fit; the argument still breaks out and the chain stays on one line,",
+			"start": 339,
+			"end": 435
+		},
+		{
+			"type": "Line",
+			"value": " since the broken argument list ends the chain's line at its `(`",
+			"start": 437,
+			"end": 503
+		},
+		{
+			"type": "Line",
+			"value": " The function as a conditional's branch, at 100",
+			"start": 636,
+			"end": 685
+		},
+		{
+			"type": "Line",
+			"value": " At 101",
+			"start": 822,
+			"end": 831
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 976,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 967,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 209,
+					"end": 336,
+					"expression": {
+						"type": "CallExpression",
+						"start": 209,
+						"end": 335,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 209,
+							"end": 218,
+							"object": {
+								"type": "CallExpression",
+								"start": 209,
+								"end": 216,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 209,
+									"end": 214,
+									"object": {
+										"type": "Identifier",
+										"start": 209,
+										"end": 212,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 213,
+										"end": 214,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 217,
+								"end": 218,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 222,
+								"end": 332,
+								"left": {
+									"type": "Identifier",
+									"start": 222,
+									"end": 293,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "FunctionExpression",
+									"start": 300,
+									"end": 332,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 312,
+										"end": 332,
+										"body": [
+											{
+												"type": "ReturnStatement",
+												"start": 318,
+												"end": 327,
+												"argument": {
+													"type": "Identifier",
+													"start": 325,
+													"end": 326,
+													"name": "b"
+												}
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A logical operand holding a block-bodied function, as a member-chain call's sole argument: the",
+							"start": 20,
+							"end": 117
+						},
+						{
+							"type": "Line",
+							"value": " argument breaks out of the parens, and at 100 its flat line up to the body's `{` fits",
+							"start": 119,
+							"end": 207
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 505,
+					"end": 633,
+					"expression": {
+						"type": "CallExpression",
+						"start": 505,
+						"end": 632,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 505,
+							"end": 514,
+							"object": {
+								"type": "CallExpression",
+								"start": 505,
+								"end": 512,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 505,
+									"end": 510,
+									"object": {
+										"type": "Identifier",
+										"start": 505,
+										"end": 508,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 509,
+										"end": 510,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 513,
+								"end": 514,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 518,
+								"end": 629,
+								"left": {
+									"type": "Identifier",
+									"start": 518,
+									"end": 590,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "FunctionExpression",
+									"start": 597,
+									"end": 629,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 609,
+										"end": 629,
+										"body": [
+											{
+												"type": "ReturnStatement",
+												"start": 615,
+												"end": 624,
+												"argument": {
+													"type": "Identifier",
+													"start": 622,
+													"end": 623,
+													"name": "b"
+												}
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101 that line does not fit; the argument still breaks out and the chain stays on one line,",
+							"start": 339,
+							"end": 435
+						},
+						{
+							"type": "Line",
+							"value": " since the broken argument list ends the chain's line at its `(`",
+							"start": 437,
+							"end": 503
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 687,
+					"end": 819,
+					"expression": {
+						"type": "CallExpression",
+						"start": 687,
+						"end": 818,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 687,
+							"end": 696,
+							"object": {
+								"type": "CallExpression",
+								"start": 687,
+								"end": 694,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 687,
+									"end": 692,
+									"object": {
+										"type": "Identifier",
+										"start": 687,
+										"end": 690,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 691,
+										"end": 692,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 695,
+								"end": 696,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ConditionalExpression",
+								"start": 700,
+								"end": 815,
+								"test": {
+									"type": "Identifier",
+									"start": 700,
+									"end": 704,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 710,
+									"end": 775,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"alternate": {
+									"type": "FunctionExpression",
+									"start": 781,
+									"end": 815,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 793,
+										"end": 815,
+										"body": [
+											{
+												"type": "ReturnStatement",
+												"start": 800,
+												"end": 809,
+												"argument": {
+													"type": "Identifier",
+													"start": 807,
+													"end": 808,
+													"name": "b"
+												}
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The function as a conditional's branch, at 100",
+							"start": 636,
+							"end": 685
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 833,
+					"end": 966,
+					"expression": {
+						"type": "CallExpression",
+						"start": 833,
+						"end": 965,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 833,
+							"end": 842,
+							"object": {
+								"type": "CallExpression",
+								"start": 833,
+								"end": 840,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 833,
+									"end": 838,
+									"object": {
+										"type": "Identifier",
+										"start": 833,
+										"end": 836,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 837,
+										"end": 838,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 841,
+								"end": 842,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ConditionalExpression",
+								"start": 846,
+								"end": 962,
+								"test": {
+									"type": "Identifier",
+									"start": 846,
+									"end": 850,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 856,
+									"end": 922,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"alternate": {
+									"type": "FunctionExpression",
+									"start": 928,
+									"end": 962,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 940,
+										"end": 962,
+										"body": [
+											{
+												"type": "ReturnStatement",
+												"start": 947,
+												"end": 956,
+												"argument": {
+													"type": "Identifier",
+													"start": 954,
+													"end": 955,
+													"name": "b"
+												}
+											}
+										]
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At 101",
+							"start": 822,
+							"end": 831
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
