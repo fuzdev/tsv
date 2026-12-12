@@ -1172,6 +1172,11 @@ impl<'a> Printer<'a> {
         claims_trailing: bool,
         separator: DocId,
     ) -> bool {
+        // No comment in the gap: nothing is emitted, and the shell-end scan below only
+        // positions a blank scan that runs between two comments.
+        if self.gap_known_comment_free(prev_end, body_end) {
+            return false;
+        }
         let d = self.d();
         let mut emitted = false;
         // The blank scan measures a DISTANCE, so it opens past the closers of a stripped

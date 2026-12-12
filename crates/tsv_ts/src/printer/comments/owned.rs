@@ -418,7 +418,23 @@ impl<'a> Printer<'a> {
     /// `expressions/sequence/own_pair_multiline_leading_comment_prettier_divergence` and
     /// the value-seam cases of
     /// `syntax/comments/required_pair_multiline_leading_comment_prettier_divergence`.
+    #[inline]
     pub(in crate::printer) fn hoisted_owned_value_gap_run_opt(
+        &self,
+        gap_start: u32,
+        value: &Expression,
+        seam_prints_pair: bool,
+    ) -> Option<DocId> {
+        // The document flag answers at the site: with no owned comment there is no hoist.
+        if !self.has_owned_comments {
+            return None;
+        }
+        self.hoisted_owned_value_gap_run_body(gap_start, value, seam_prints_pair)
+    }
+
+    /// The body of [`Self::hoisted_owned_value_gap_run_opt`], behind its document-flag head.
+    #[inline(never)]
+    fn hoisted_owned_value_gap_run_body(
         &self,
         gap_start: u32,
         value: &Expression,
@@ -805,7 +821,17 @@ impl<'a> Printer<'a> {
 
     /// [`Self::owned_leading_comment_prefix`] keyed on a span start, as
     /// [`Self::prepend_owned_leading_comment_at`] is.
+    #[inline]
     fn owned_leading_comment_prefix_at(&self, start: u32) -> Option<[DocId; 2]> {
+        if !self.has_owned_comments {
+            return None;
+        }
+        self.owned_leading_comment_prefix_at_body(start)
+    }
+
+    /// The body of [`Self::owned_leading_comment_prefix_at`], behind its document-flag head.
+    #[inline(never)]
+    fn owned_leading_comment_prefix_at_body(&self, start: u32) -> Option<[DocId; 2]> {
         // Document-level short-circuit (also covers the arrow-reassembly callers, which
         // reach here without going through `prepend_owned_leading_comment`).
         if !self.has_owned_comments {
@@ -885,7 +911,17 @@ impl<'a> Printer<'a> {
     /// The left-spine walk [`Self::prepend_owned_leading_comment`] makes is irrelevant here:
     /// whichever node on the spine ends up printing the comment, they all start where `expr`
     /// does, so the position is the same.
+    #[inline]
     pub(crate) fn owned_leading_comment_start(&self, expr: &Expression) -> Option<u32> {
+        if !self.has_owned_comments {
+            return None;
+        }
+        self.owned_leading_comment_start_body(expr)
+    }
+
+    /// The body of [`Self::owned_leading_comment_start`], behind its document-flag head.
+    #[inline(never)]
+    fn owned_leading_comment_start_body(&self, expr: &Expression) -> Option<u32> {
         // Document-level short-circuit: no owned comment anywhere ⇒ no owned start
         // (and no `CommentBoundPair` exists, since a pair's comment is always owned).
         if !self.has_owned_comments {

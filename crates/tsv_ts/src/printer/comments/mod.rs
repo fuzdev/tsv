@@ -1577,7 +1577,29 @@ impl<'a> Printer<'a> {
     /// returned ([`TrailingRun`]). Every other spelling answers `Inline`, the collapse a
     /// gap inside a construct wants; only the mapped member's terminator-spanning gap asks
     /// for `Defer`.
+    #[inline]
     pub(in crate::printer) fn push_trailing_comments_in_range_with(
+        &self,
+        parts: &mut DocBuf,
+        start: u32,
+        end: u32,
+        blank: TrailingBlank,
+        own_line_block: OwnLineBlock,
+    ) -> TrailingRun {
+        // An empty run pushes nothing and defers nothing: answered at the site.
+        if self.gap_known_comment_free(start, end) {
+            return TrailingRun {
+                has_line_comment: false,
+                deferred: false,
+            };
+        }
+        self.push_trailing_comments_in_range_body(parts, start, end, blank, own_line_block)
+    }
+
+    /// The loop of [`Self::push_trailing_comments_in_range_with`], for a gap the window
+    /// does not answer.
+    #[inline(never)]
+    fn push_trailing_comments_in_range_body(
         &self,
         parts: &mut DocBuf,
         start: u32,
@@ -2638,7 +2660,11 @@ impl<'a> Printer<'a> {
     /// in the plain [`LeadingGlue::Adjacent`] mode, whose `line` breaks with the hardline
     /// beside it in the same concat. Welding it instead merged the pair on one pass
     /// (`= /* c1 */ /* c2 */⏎v`) and collapsed the value onto it on the next.
+    #[inline]
     pub(crate) fn build_rhs_comments_glued_opt(&self, start: u32, end: u32) -> Option<DocId> {
+        if self.gap_known_comment_free(start, end) {
+            return None;
+        }
         let glue = self.rhs_comments_glued_mode(start, end)?;
         self.build_leading_comment_run_opt(start, end, glue)
     }
@@ -2668,6 +2694,9 @@ impl<'a> Printer<'a> {
         start: u32,
         end: u32,
     ) -> Option<LeadingSeparator> {
+        if self.gap_known_comment_free(start, end) {
+            return None;
+        }
         let glue = self.rhs_comments_glued_mode(start, end)?;
         self.leading_run_tail_separator(self.comments_to_emit_between(start, end), end, glue)
             .map(|(separator, _)| separator)
@@ -3412,6 +3441,9 @@ impl<'a> Printer<'a> {
         glue: LeadingGlue,
         skip_delim: Option<u32>,
     ) -> Option<(DocId, bool)> {
+        if self.gap_known_comment_free(start, end) {
+            return None;
+        }
         let mut parts = DocBuf::new();
         let forces_break = self.push_leading_comment_run(
             &mut parts,
