@@ -662,12 +662,27 @@ impl<'a> Parser<'a> {
         // `(a + b) as T`. (A second phase below every binary operator would
         // mis-group it as `(x === y) as T`.)
         loop {
+            let kind = self.current_kind();
+            // Most entries here end at once, on a token that closes the expression. None of
+            // them is an infix operator, `as` / `satisfies`, an assignment operator or `?`,
+            // and a `,` extends the expression only at `BP_COMMA`, so every test below and
+            // after the loop would decline it: return before asking them.
+            if matches!(
+                kind,
+                TokenKind::ParenClose
+                    | TokenKind::Semicolon
+                    | TokenKind::BraceClose
+                    | TokenKind::BracketClose
+                    | TokenKind::Colon
+            ) || (min_bp != BP_COMMA && matches!(kind, TokenKind::Comma))
+            {
+                return Ok(ExprRet::wrap(left));
+            }
             // A leading bare arrow / bare yield takes no infix operator or `as` /
             // `satisfies` assertion — it is already a complete assignment expression.
             if leading_bare_head {
                 break;
             }
-            let kind = self.current_kind();
 
             let Some((left_bp, right_bp, operator)) = infix_operator_info(kind) else {
                 // Not a binary operator — the only remaining infix forms are the
@@ -850,32 +865,36 @@ impl<'a> Parser<'a> {
         // so a subscript token still standing behind one is one the operand refused: the
         // one its postfix `++` / `--` ends on (`!b++` before `(z)`, `[0]`, `` `t` `` or
         // `.c`), which the operator does not take either.
-        let prefix_operator_head = match self.current_kind() {
-            TokenKind::Minus
-            | TokenKind::Plus
-            | TokenKind::Bang
-            | TokenKind::Tilde
-            | TokenKind::PlusPlus
-            | TokenKind::MinusMinus
-            | TokenKind::LessThan
-            | TokenKind::LeftShift
-            | TokenKind::Keyword(KeywordKind::Typeof | KeywordKind::Void | KeywordKind::Delete) => {
-                true
-            }
-            TokenKind::Keyword(KeywordKind::Await) => self.in_await,
-            _ => false,
-        };
+        //
+        // Set by the arms of the one dispatch below that take a prefix operator, so the
+        // head token is matched once.
+        let mut prefix_operator_head = false;
         let parsed: ExprRet = match self.current_kind() {
+            // The commonest head: a plain identifier reference, built here rather than
+            // re-dispatched through `parse_primary_expression`'s match.
+            TokenKind::Identifier => {
+                // Check for single-param arrow function: `x => expr`
+                if self.is_single_param_arrow_start() {
+                    self.parse_single_param_arrow_function()?
+                } else {
+                    self.parse_identifier_reference()
+                }
+            }
             TokenKind::Minus | TokenKind::Plus | TokenKind::Bang | TokenKind::Tilde => {
+                prefix_operator_head = true;
                 self.parse_unary_expression()?
             }
-            TokenKind::PlusPlus | TokenKind::MinusMinus => self.parse_prefix_update_expression()?,
+            TokenKind::PlusPlus | TokenKind::MinusMinus => {
+                prefix_operator_head = true;
+                self.parse_prefix_update_expression()?
+            }
             TokenKind::Keyword(KeywordKind::New) => self.parse_new_expression()?,
             TokenKind::Keyword(KeywordKind::Import) => {
                 // Could be: import('module') or import.meta
                 self.parse_import_or_meta_property()?
             }
             TokenKind::Keyword(KeywordKind::Typeof | KeywordKind::Void | KeywordKind::Delete) => {
+                prefix_operator_head = true;
                 self.parse_unary_keyword_expression()?
             }
             // A single unparenthesized arrow parameter may be a contextual keyword
@@ -897,6 +916,7 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::Await) => {
                 if self.in_await {
                     // `[+Await]` context: a real await expression.
+                    prefix_operator_head = true;
                     self.parse_await_expression()?
                 } else if self.await_is_identifier() {
                     if self.is_single_param_arrow_start() {
@@ -1008,6 +1028,7 @@ impl<'a> Parser<'a> {
                 self.parse_function_expression()?
             }
             TokenKind::LessThan | TokenKind::LeftShift => {
+                prefix_operator_head = true;
                 // Generic arrow function: `<T>() => ...` — never begins with a
                 // `<<` shift token (its type-parameter list opens with a single
                 // `<`), so a shift here can only open a type assertion whose
@@ -1023,15 +1044,6 @@ impl<'a> Parser<'a> {
                     // arrow handed back in a conditional's consequent takes too
                     // (`a ? <T>(b): c => d` asserts `<T>` on the consequent `(b)`)
                     self.parse_type_assertion()?
-                }
-            }
-            TokenKind::Identifier => {
-                // Check for single-param arrow function: `x => expr`
-                if self.is_single_param_arrow_start() {
-                    self.parse_single_param_arrow_function()?
-                } else {
-                    // Regular identifier
-                    self.parse_primary_expression()?
                 }
             }
             _ => self.parse_primary_expression()?,
@@ -2067,6 +2079,18 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// An `Identifier` token as an identifier reference. The caller has matched the token.
+    #[inline]
+    fn parse_identifier_reference(&mut self) -> ExprRet {
+        let (start, end) = self.current_pos();
+        let name = self.current_ident_name();
+        self.advance();
+        self.push_ret(Expression::from_identifier(Identifier::simple(
+            name,
+            Span::new(start as u32, end as u32),
+        )))
+    }
+
     /// Parse a primary expression
     fn parse_primary_expression(&mut self) -> Result<ExprRet, Error> {
         match self.current_kind() {
@@ -2079,16 +2103,7 @@ impl<'a> Parser<'a> {
                 let literal = self.parse_string_literal()?;
                 Ok(self.push_ret(Expression::from_literal(literal)))
             }
-            TokenKind::Identifier => {
-                let (start, end) = self.current_pos();
-                let name = self.current_ident_name();
-                self.advance();
-                Ok(self.push_ret(Expression::from_identifier(Identifier::simple(
-                        name,
-                        Span::new(start as u32, end as u32),
-                    )),
-                ))
-            }
+            TokenKind::Identifier => Ok(self.parse_identifier_reference()),
             // `await` / `yield` as an ordinary `IdentifierReference` (Script
             // `[~Await]` / `[~Yield]`) — e.g. a `new` callee (`new await()`,
             // `new yield()`) or any primary reference.
