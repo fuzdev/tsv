@@ -19,6 +19,7 @@
 mod arrays;
 pub(in crate::printer) mod assignment;
 pub(in crate::printer) mod blocks;
+mod compact_span;
 pub(in crate::printer) mod conditional;
 pub(in crate::printer) mod functions;
 pub(crate) mod literals;
@@ -407,17 +408,25 @@ impl<'a> Printer<'a> {
                 self.maybe_wrap_expr_stmt_paren(expr.span, doc)
             }
             ExpressionKind::ArrayExpression(arr) => self.build_array_doc(arr, expr.span),
-            ExpressionKind::UnaryExpression(unary) => self.build_unary_doc(unary),
+            ExpressionKind::UnaryExpression(unary) => self
+                .compact_rigid_doc(expr, was_expr_stmt)
+                .unwrap_or_else(|| self.build_unary_doc(unary)),
             ExpressionKind::UpdateExpression(update) => self.build_update_doc(*update, expr.span),
             ExpressionKind::BinaryExpression(binary) => {
                 self.build_binary_chain_doc(binary, expr.span)
             }
             ExpressionKind::CallExpression(call) => {
+                if let Some(doc) = self.compact_rigid_doc(expr, was_expr_stmt) {
+                    return doc;
+                }
                 self.is_expression_statement.set(was_expr_stmt);
                 self.build_call_doc(call, expr.span)
             }
             ExpressionKind::NewExpression(new_expr) => self.build_new_doc(new_expr, expr.span),
             ExpressionKind::MemberExpression(member) => {
+                if let Some(doc) = self.compact_rigid_doc(expr, was_expr_stmt) {
+                    return doc;
+                }
                 self.is_expression_statement.set(was_expr_stmt);
                 self.build_member_doc(member, expr.span)
             }
@@ -473,9 +482,9 @@ impl<'a> Printer<'a> {
             &ExpressionKind::TaggedTemplateExpression(tagged) => {
                 self.build_tagged_template_doc(self.view.tagged_tpl(tagged), expr.span)
             }
-            ExpressionKind::AwaitExpression(await_expr) => {
-                self.build_await_doc(*await_expr, expr.span)
-            }
+            ExpressionKind::AwaitExpression(await_expr) => self
+                .compact_rigid_doc(expr, was_expr_stmt)
+                .unwrap_or_else(|| self.build_await_doc(*await_expr, expr.span)),
             ExpressionKind::YieldExpression(yield_expr) => {
                 self.build_yield_doc(*yield_expr, expr.span)
             }
