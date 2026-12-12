@@ -2380,6 +2380,27 @@ impl ArgOpener {
         self.after_callee(d, d.group(self.soft_list_contents(d, args)))
     }
 
+    /// [`Self::wrap_soft`] with prettier's default-tail `shouldBreak`:
+    /// `group(contents, { shouldBreak: printedArguments.some(willBreak) })`.
+    ///
+    /// Render alone cannot tell the two apart (the plain-group arm breaks a group whose
+    /// contents will break), but `arena_fits`' Group arm keys only on `should_break` —
+    /// tsv has no `propagateBreaks` — so an outer flat fits walk measures a plain group to
+    /// its first hardline, where prettier's stops at the list's first softline. A member
+    /// chain's `oneLine` state is such a walk: with a plain group, a callback too wide for
+    /// the line as a non-last argument (`obj.a().b(lead, function (…) {…}, tail)`) read as
+    /// not fitting, expanded the chain, and the next pass — the callback's parameters now
+    /// broken — settled on the flat chain prettier prints in one pass
+    /// (`wrap_call_with_will_break_guard` is the plain call's spelling of the same guard).
+    #[inline]
+    pub(super) fn wrap_soft_guarded(self, d: &DocArena, args: DocId) -> DocId {
+        if d.will_break(args) {
+            self.after_callee(d, d.group_break(self.soft_list_contents(d, args)))
+        } else {
+            self.wrap_soft(d, args)
+        }
+    }
+
     /// [`Self::wrap_soft`] without its group — prettier's default tail for a long-curried
     /// call (`isLongCurriedCallExpression`), whose list then breaks with the nearest group
     /// around it, ahead of the outer call's own list.
@@ -2456,17 +2477,22 @@ impl ArgOpener {
         last_arg_doc: DocId,
         assumed: AssumedHugStates,
         all_args_broken: DocId,
+        params_break_in_hug: bool,
     ) -> DocId {
         let hug_doc = assumed
             .nested
             .as_ref()
             .map_or(last_arg_doc, |nested| nested.doc);
         let expand_all = self.expand_all_state(d, all_args_broken);
-        let mut states: SmallVec<[DocId; 4]> = smallvec![member_gated_contents(
-            d,
-            &assumed.members,
+        // A callback whose parameter list stays breakable in prettier's `lastArg` takes
+        // prettier's hug as its first state, measured to the list's `(` (see the caller).
+        let first = if params_break_in_hug {
+            self.hug(d, head_parts, hug_doc)
+        } else {
             self.inline(d, head_parts, hug_doc)
-        )];
+        };
+        let mut states: SmallVec<[DocId; 4]> =
+            smallvec![member_gated_contents(d, &assumed.members, first)];
         let authored = self.inline(d, head_parts, last_arg_doc);
         if let Some(nested) = &assumed.nested {
             states.extend(nested.refused(d, &[authored], expand_all));

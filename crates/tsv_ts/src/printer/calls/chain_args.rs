@@ -1566,7 +1566,14 @@ fn build_chain_args_multi(
         return with_chain_head(
             d,
             head,
-            opener.inline_assumed_or_expand_all(d, &head_parts, hugged, assumed, all_args_broken),
+            opener.inline_assumed_or_expand_all(
+                d,
+                &head_parts,
+                hugged,
+                assumed,
+                all_args_broken,
+                false,
+            ),
         );
     }
 
@@ -1829,7 +1836,7 @@ fn build_chain_args_multi(
     let list = if ungroup_args {
         opener.soft_list(d, args)
     } else {
-        opener.wrap_soft(d, args)
+        opener.wrap_soft_guarded(d, args)
     };
     with_chain_head(d, head, list)
 }

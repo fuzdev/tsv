@@ -1104,6 +1104,7 @@ impl<'a> Printer<'a> {
                         last_arg_doc,
                         assumed,
                         all_args_broken,
+                        false,
                     );
             }
         }

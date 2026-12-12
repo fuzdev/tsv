@@ -9,7 +9,7 @@
 use super::arg_comments::{any_comment_forces_expansion_slice, last_arg_has_comments};
 use super::arg_predicates::{
     arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, hugs_as_container,
-    is_ternary_arrow_body,
+    is_ternary_arrow_body, lone_arg_params_render_flat,
 };
 use super::arg_wrapping::{
     ArgOpener, AssumedParamHug, BrokenBodyClose, arrow_body_expands_internally,
@@ -393,12 +393,24 @@ pub(super) fn try_expand_last_arg(
         } else {
             last_arg_doc
         };
+        // Prettier's `shouldExpandParameters` (`printFunction`) is false for a `function`
+        // under `new`, or a lone one under a plain call whose parameters are not all bare
+        // identifiers: its `lastArg` keeps a breakable parameter list, so the hug state's
+        // `group(lastArg, { shouldBreak: true })` is measured to that list's `(` and the hug
+        // holds with the parameters broken inside it. An arrow always takes the flattened
+        // list (`arrow-function.js` reads `expandLastArg` alone).
+        let params_break_in_hug = last_arg.is_some_and(|arg| {
+            matches!(arg.kind, ast::ExpressionKind::FunctionExpression(_))
+                && !(owner == ArgOwner::Call
+                    && (arguments.len() > 1 || lone_arg_params_render_flat(printer.view, arg)))
+        });
         return Some(opener.inline_assumed_or_expand_all(
             d,
             &head_parts,
             hugged,
             assumed,
             all_args_broken,
+            params_break_in_hug,
         ));
     }
 
