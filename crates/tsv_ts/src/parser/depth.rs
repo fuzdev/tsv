@@ -569,6 +569,9 @@ impl<'a> Parser<'a> {
     #[expect(clippy::inline_always)]
     #[inline(always)]
     pub(super) fn call_link_units(&mut self, operand: ExprId) -> u32 {
+        if !self.depth_exact {
+            return LINK_REENTRY;
+        }
         let view = self.stores.view();
         let mut inner = operand;
         let mut links = SPINE_WALK_LINKS;
@@ -620,6 +623,9 @@ impl<'a> Parser<'a> {
     #[expect(clippy::inline_always)]
     #[inline(always)]
     pub(super) fn member_link_units(&mut self, object: ExprId) -> u32 {
+        if !self.depth_exact {
+            return LINK_REENTRY;
+        }
         let view = self.stores.view();
         let whole =
             matches!(
@@ -705,6 +711,10 @@ impl<'a> Parser<'a> {
     #[expect(clippy::inline_always)]
     #[inline(always)]
     pub(super) fn settle_call_link(&mut self, call: ExprId) -> Result<(), Error> {
+        // the cheap tier charged the call [`LINK_REENTRY`] already
+        if !self.depth_exact {
+            return Ok(());
+        }
         let view = self.stores.view();
         if Self::call_prints_whole(view, call)
             && let ExpressionKind::CallExpression(c) = &view.expr(call).kind
@@ -735,17 +745,51 @@ impl<'a> Parser<'a> {
         ) {
             return LINK_OPERATOR;
         }
-        if crate::printer::binary_left_operand_reenters(view, operator, left, self.in_for_header) {
+        if !self.depth_exact
+            || crate::printer::binary_left_operand_reenters(
+                view,
+                operator,
+                left,
+                self.in_for_header,
+            )
+        {
             LINK_REENTRY
         } else {
             LINK_OPERATOR
         }
     }
 
-    /// The depth-limit error at the current token.
+    /// Whether the open frame's spine count has run long ([`SpineCount::runs_long`]), which
+    /// opens a frame for the siblings that follow — in the exact tier only: the cheap tier's
+    /// count, every link at its most, would open frames the exact tier does not, and a frame
+    /// lowers a count, so it opens none of them and its count stays at or above the exact
+    /// tier's ([`Parser::depth_exact`]). The frames a list's length opens are both tiers'.
+    #[inline]
+    pub(super) fn spine_runs_long(&self) -> bool {
+        self.depth_exact && self.spine.runs_long()
+    }
+
+    /// Whether the parse refused a depth in the cheap tier ([`Parser::depth_exact`]), which
+    /// the driver answers by running the parse again in the exact tier.
+    #[inline]
+    pub(super) fn refused_cheap_depth(&self) -> bool {
+        self.depth_refused.get()
+    }
+
+    /// Run the parse in the exact tier of the spine count ([`Parser::depth_exact`]).
+    #[inline]
+    pub(super) fn count_depth_exactly(&mut self) {
+        self.depth_exact = true;
+    }
+
+    /// The depth-limit error at the current token. In the cheap tier it also marks the parse
+    /// for the exact tier's re-run ([`Parser::depth_refused`]), whatever becomes of the error.
     #[cold]
     #[inline(never)]
     pub(super) fn too_deep(&self, limit: DepthLimit) -> Error {
+        if !self.depth_exact {
+            self.depth_refused.set(true);
+        }
         Error::too_deep(limit, self.current_pos().0)
     }
 }

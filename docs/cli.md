@@ -472,6 +472,16 @@ The deepest nesting is framed as the count is — per statement, and per element
 list — so a chain is charged the nesting of its own paths, never a sibling's, and whether
 a document parses does not depend on the order of its statements.
 
+**Two tiers, one verdict.** Pricing a link as its walks do means asking the printer's own
+predicates and walking down the chain, which real code never needs: it sits far below
+both limits. So a TypeScript parse first counts in a cheap tier that charges every link
+the printer may price at the most that link can cost and opens no frame a count's length
+decides — a count never below the exact one, so whatever it accepts, the exact count
+accepts too, built the same. Any depth refusal in the cheap tier, even one a speculative
+parse rewound past, runs the whole parse again with the exact count, and that parse's
+verdict, tree and error position are the ones reported. Only input near a limit pays for
+the second parse.
+
 **The count runs document-wide.** A Svelte template expression, a `<script>` or a
 `<style>` starts its own count at the depth of the markup around it (the embedded entry
 points take that depth, `host_nesting`), so an expression deep in the markup has what the

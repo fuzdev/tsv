@@ -326,6 +326,13 @@ pub(crate) fn parse_typescript(source: &str, stores: &mut AstStores) -> Result<P
 /// `host_nesting` is the nesting the host document has spent where the text sits (`0`
 /// standalone): both parses start their depth count there ([`DepthBudget::at`]), so an
 /// island deep in Svelte markup has only what the markup left of the document's budget.
+///
+/// **The depth count's two tiers.** Every parse counts its spine in the cheap tier
+/// (`Parser::depth_exact`), which never counts below the exact one, so a parse that
+/// refuses no depth there is the exact tier's parse; one that does — anywhere, a
+/// refusal a speculation rewound past included — is run again, the whole driver, in the
+/// exact tier, whose verdict, tree and error are the ones reported. The cheap run's rows
+/// stay behind in `stores`, as a failed first reading's do.
 // Every argument is a distinct input of the one driver both parses share; bundling two of
 // them into a struct would only move the count.
 #[expect(clippy::too_many_arguments)]
@@ -339,6 +346,52 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     f: impl Fn(&mut Parser<'_>) -> Result<T, Error>,
     host_check: impl Fn(AstView<'_>, &T) -> Result<(), Error>,
 ) -> Result<T, Error> {
+    #[cfg(feature = "_internal_ast_census")]
+    let ast_census_mark = tsv_lang::ast_census_probe::mark();
+    let (outcome, refused) = parse_in_tier(
+        source,
+        base_offset,
+        host_nesting,
+        goal,
+        stores,
+        embedded,
+        false,
+        &f,
+        &host_check,
+    );
+    if !refused {
+        return outcome;
+    }
+    #[cfg(feature = "_internal_ast_census")]
+    tsv_lang::ast_census_probe::abandon_range(ast_census_mark, tsv_lang::ast_census_probe::mark());
+    parse_in_tier(
+        source,
+        base_offset,
+        host_nesting,
+        goal,
+        stores,
+        embedded,
+        true,
+        &f,
+        &host_check,
+    )
+    .0
+}
+
+/// [`parse_retrying_acorn_followers`] in one tier of the depth count (`exact`), with
+/// whether either parse refused a depth in the cheap tier.
+#[expect(clippy::too_many_arguments)]
+fn parse_in_tier<T>(
+    source: &str,
+    base_offset: usize,
+    host_nesting: u32,
+    goal: Goal,
+    stores: &mut AstStores,
+    embedded: bool,
+    exact: bool,
+    f: &impl Fn(&mut Parser<'_>) -> Result<T, Error>,
+    host_check: &impl Fn(AstView<'_>, &T) -> Result<(), Error>,
+) -> (Result<T, Error>, bool) {
     // Each failure carries whether the host refused it (`true`) or the parse itself did.
     let checked = |view: AstView<'_>, parsed: T| {
         host_check(view, &parsed)
@@ -357,18 +410,25 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     let ast_census_mark = tsv_lang::ast_census_probe::mark();
     let mut parser = Parser::new(source, base_offset, goal, stores);
     parser.depth = DepthBudget::at(host_nesting);
+    if exact {
+        parser.count_depth_exactly();
+    }
     // priming drains the comments ahead of the first token, so a lexer error there leaves
     // them on the ledger
     if let Err(error) = parser.prime() {
-        return finish_driver_parse(stores, Err(error));
+        return (finish_driver_parse(stores, Err(error)), false);
     }
     let first = f(&mut parser)
         .map_err(|error| (parser.prefer_abandoned_type_arguments_error(error), false))
         .and_then(|parsed| checked(parser.stores.view(), parsed));
+    let first_refused = parser.refused_cheap_depth();
     if !parser.gave_up_list_to_tsc_follower
         || (first.is_ok() && !parser.kept_list_past_tsc_follower)
     {
-        return finish_driver_parse(stores, first.map_err(|(error, _)| error));
+        return (
+            finish_driver_parse(stores, first.map_err(|(error, _)| error)),
+            first_refused,
+        );
     }
     // a failed first reading leaves its open frames behind the re-read
     if first.is_err() {
@@ -380,12 +440,16 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     // its result is kept when the second one fails.
     let mut retry = Parser::new(source, base_offset, goal, stores);
     retry.depth = DepthBudget::at(host_nesting);
+    if exact {
+        retry.count_depth_exactly();
+    }
     retry.tsc_followers = false;
     let second = retry
         .prime()
         .and_then(|()| f(&mut retry))
         .map_err(|error| (error, false))
         .and_then(|parsed| checked(retry.stores.view(), parsed));
+    let refused = first_refused || retry.refused_cheap_depth();
     // A failed re-read leaves its open frames behind whichever parse is kept.
     if second.is_err() {
         stores.clear_scratch();
@@ -405,7 +469,7 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
         (Err((_, false)), Err((error, false))) if !embedded => Err(error),
         (Err((error, _)), Err(_)) => Err(error),
     };
-    finish_driver_parse(stores, outcome)
+    (finish_driver_parse(stores, outcome), refused)
 }
 
 /// The driver's exit, which leaves every scratch stack empty, as its entry found them: a

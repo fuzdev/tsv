@@ -292,7 +292,7 @@ impl StatementFrame {
     #[inline]
     pub(super) fn next(&mut self, parser: &mut Parser<'_>) {
         self.closed += 1;
-        if self.closed > ListFrame::SUMMED || parser.spine.runs_long() {
+        if self.closed > ListFrame::SUMMED || parser.spine_runs_long() {
             self.statements = self.statements.max(parser.spine.take());
         }
         if parser.depth.is_deep() {
@@ -632,6 +632,20 @@ pub(crate) struct Parser<'a> {
     /// What the link pricing's spine walks found past their bound, carried from link to link
     /// ([`SpineMemo`]).
     spine_memo: SpineMemo,
+    /// Which tier of the spine count the parse runs ([`Parser::spine_runs_long`]): `false`,
+    /// the cheap tier every parse starts in, charges each link the printer's walks may price
+    /// at [`LINK_REENTRY`] the most that link can cost, without asking the printer's predicate
+    /// or walking the spine, and opens no frame a count's length decides — so its count is
+    /// never below the exact tier's, and a parse it accepts is one the exact tier accepts,
+    /// built the same. `true` prices every link as its walks do. Any depth refusal in the cheap
+    /// tier ([`Parser::too_deep`]) sets [`Parser::depth_refused`], and the driver runs the
+    /// whole parse again in the exact tier, whose verdict, tree and error are reported.
+    depth_exact: bool,
+    /// Whether the parse has refused a depth in the cheap tier ([`Parser::depth_exact`]),
+    /// even where a speculation rewound past the refusal and the parse went on: the refusal
+    /// may be one the exact tier would not make, so the parse is run again in it. Not part
+    /// of a [`Checkpoint`].
+    depth_refused: std::cell::Cell<bool>,
     /// When `true`, grouping parens `(expr)` are preserved as an internal
     /// `ParenthesizedExpression` node instead of being discarded. Off by default
     /// (matching acorn/Svelte, whose public AST is paren-free); enabled only for
@@ -1190,6 +1204,8 @@ impl<'a> Parser<'a> {
             depth: DepthBudget::at(0),       // An embedded parse seeds the host's nesting
             spine: SpineCount::default(),    // No link counted yet
             spine_memo: SpineMemo::default(), // No long walk taken yet
+            depth_exact: false,              // The cheap tier; the driver re-runs exact
+            depth_refused: std::cell::Cell::new(false), // Nothing refused yet
             preserve_parens: false,          // Discard grouping parens (paren-free public AST)
             preserved_a_paren: false,        // No pair wrapped yet
             record_grouping_parens: false,   // Only while a binding pattern is read

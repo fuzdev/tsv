@@ -1555,7 +1555,7 @@ impl<'a> Parser<'a> {
         // Parse right-hand side with right binding power: one wire level. Once the
         // frame's count runs long, each operand takes a spine frame of its own, the
         // chain's operands being siblings; the chain's own links stay in this frame.
-        let chain = self.spine.runs_long().then(|| self.spine.take());
+        let chain = self.spine_runs_long().then(|| self.spine.take());
         let right = self.nested(1, |p| p.parse_expression_bp(right_bp))?.id();
         if let Some(chain) = chain {
             self.spine.fold(chain);
