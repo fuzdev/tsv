@@ -11,7 +11,9 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: minor -->
+<!-- bump: patch -->
+
+## 0.11.0
 
 - **breaking** feat: in the npm packages, a strip refusal is `kind: 'refused'`, as a format
   refusal is, typed `StripRefusedError` with `construct: StripRefusedConstruct` (were
