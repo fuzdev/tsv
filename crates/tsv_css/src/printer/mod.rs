@@ -1122,6 +1122,18 @@ impl<'a> Printer<'a> {
                     self.write_indent();
                     self.write_head_boundary_ws(comment.span.start);
                     self.print_css_comment(comment);
+                    // A run of comments sharing this line stays on it, as at the top level
+                    // (`print_leading_comments`) and as prettier keeps it. A directive in the
+                    // run arms the next child exactly as it would on a line of its own.
+                    let consumed = self.try_print_inline_comments(children, i, comment.span.end);
+                    for joined in &children[i + 1..=i + consumed] {
+                        if let CssBlockChild::Comment(c) = joined
+                            && is_format_ignore_directive(c.content(self.source))
+                        {
+                            format_ignore_next = true;
+                        }
+                    }
+                    i += consumed;
                     self.write("\n");
                 }
                 CssBlockChild::Rule(rule) => {

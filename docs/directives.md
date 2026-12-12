@@ -82,6 +82,14 @@ spelling: it moves the directive onto its own line ahead of the block's first it
 that item — a rule's, a nested rule's or an at-rule's block alike — so the first pass already
 prints the own-line form and a second changes nothing
 ([css/syntax/comments/prettier_ignore_brace_line](../tests/fixtures/css/syntax/comments/prettier_ignore_brace_line/)).
+A line holding only comments counts as the directive's own line in CSS: a run like
+`/* x */ /* prettier-ignore */` stays on one line, as prettier keeps it, and freezes the
+construct after it, at the top level and in a block body alike
+([css/tokens/comments/same_line_run_in_block](../tests/fixtures/css/tokens/comments/same_line_run_in_block/)).
+Where in the run the directive sits does not matter — the comments after it are notes under
+the same intent, the reading
+[conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive) catalogs
+for a directive with comments between it and its construct.
 A CSS directive trailing a declaration's `;` or a rule's `}` stays inert, as the bullet above
 says, though prettier freezes the declaration or rule after it: here a construct precedes the
 directive on its line, and freezing the one below would point the opposite way to a directive
