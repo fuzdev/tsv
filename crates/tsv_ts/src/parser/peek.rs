@@ -26,19 +26,20 @@ impl<'a> Parser<'a> {
                         if self.lexer.had_line_terminator() {
                             self.peek_had_line_terminator = true;
                         }
-                        if let TokenKind::Comment {
-                            is_block,
-                            content_start,
-                        } = &token.kind
-                        {
+                        if token.kind.is_comment() {
+                            let is_block = matches!(token.kind, TokenKind::BlockComment);
+                            let content_start = crate::lexer::comment_content_start(
+                                self.source,
+                                token.start as usize,
+                            );
                             // ECMAScript spec: a MultiLineComment containing a line
                             // terminator counts as one for ASI purposes.
                             let (comment, has_line_terminator) = comment_from_token(
                                 self.source,
                                 token.start as usize,
                                 token.end as usize,
-                                *content_start as usize,
-                                *is_block,
+                                content_start,
+                                is_block,
                                 self.base_offset,
                             );
                             if has_line_terminator {
@@ -46,7 +47,7 @@ impl<'a> Parser<'a> {
                             }
                             // Set for every block comment here: the token after it is not
                             // lexed yet, so whether a line terminator follows is unknown.
-                            if *is_block {
+                            if is_block {
                                 self.glued_block_seen = true;
                             }
                             self.stores.comment_scratch.push(comment);

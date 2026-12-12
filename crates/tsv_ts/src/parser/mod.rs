@@ -554,7 +554,7 @@ pub(crate) struct Parser<'a> {
     /// This parser's entry in the type-argument close scan's memo, for `source`'s bytes.
     _angle_close_memo: expression_lookahead::AngleCloseMemoGuard,
     lexer: Lexer<'a>,
-    /// The current token's classification + span as the lexer's 16-byte POD,
+    /// The current token's classification + span as the lexer's 12-byte POD,
     /// stored in place so `advance()` has the lexer write it directly
     /// (`self.lexer.next_token_into(&mut self.current)`) with no intermediate
     /// `Token` scattered into separate scalar fields. Every other writer assigns a
@@ -569,7 +569,7 @@ pub(crate) struct Parser<'a> {
     /// copies it out immediately, so no per-literal `String` survives. A rewind restores
     /// it as a value; the text an abandoned token pushed stays in the pool, unnamed.
     current_decoded: Option<PoolText<Text>>,
-    /// Single-token lookahead slot, stored as the 16-byte `Token` POD with its
+    /// Single-token lookahead slot, stored as the 12-byte `Token` POD with its
     /// decoded value out-of-band in `peek_decoded` (mirroring the `current` /
     /// `current_decoded` split). Consuming the peek is then a direct `Token` copy
     /// into `current` with no intermediate lookahead struct to reassemble. A lexer
@@ -1341,7 +1341,7 @@ impl<'a> Parser<'a> {
             }
             PeekSlot::Token(peek) => {
                 self.prev_end = self.current.end as usize;
-                // Direct 16-byte copy of the cached token POD — no field-by-field
+                // Direct 12-byte copy of the cached token POD — no field-by-field
                 // reassembly or `usize`→`u32` conversion.
                 self.current = peek;
                 self.current_decoded = self.peek_decoded.take();
@@ -1368,7 +1368,7 @@ impl<'a> Parser<'a> {
     /// `drain_comments` so it never bloats the inlined fast path.
     #[inline]
     pub(super) fn collect_comments(&mut self) {
-        if matches!(self.current.kind, TokenKind::Comment { .. }) {
+        if self.current.kind.is_comment() {
             self.drain_comments();
         }
     }
@@ -1378,11 +1378,10 @@ impl<'a> Parser<'a> {
     #[cold]
     #[inline(never)]
     fn drain_comments(&mut self) {
-        while let TokenKind::Comment {
-            is_block,
-            content_start,
-        } = &self.current.kind
-        {
+        while self.current.kind.is_comment() {
+            let is_block = matches!(self.current.kind, TokenKind::BlockComment);
+            let content_start =
+                crate::lexer::comment_content_start(self.source, self.current.start as usize);
             // ECMAScript spec: if a MultiLineComment contains one or more line terminators,
             // then it is replaced by a single line terminator for ASI purposes.
             // So block comments with newlines should set had_line_terminator.
@@ -1390,14 +1389,13 @@ impl<'a> Parser<'a> {
                 self.source,
                 self.current.start as usize,
                 self.current.end as usize,
-                *content_start as usize,
-                *is_block,
+                content_start,
+                is_block,
                 self.base_offset,
             );
             if has_line_terminator {
                 self.had_line_terminator = true;
             }
-            let is_block = *is_block;
             self.stores.comment_scratch.push(comment);
             let token = match self.lexer.next_token() {
                 Ok(token) => token,

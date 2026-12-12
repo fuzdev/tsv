@@ -227,7 +227,7 @@ pub(crate) struct Lexer<'a> {
     had_line_terminator: bool,
     /// Out-of-band decoded value for the token just produced — populated only on the
     /// rare escape path (strings/templates with escapes, escaped identifiers). Kept
-    /// off `Token` so the hot per-token value stays a 16-byte POD.
+    /// off `Token` so the hot per-token value stays a 12-byte POD.
     ///
     /// The decoded bytes live in `decode_scratch`, a buffer parked on the lexer and
     /// **reused across the file** (cleared per escape, capacity retained), so no
@@ -1737,9 +1737,10 @@ impl<'a> Lexer<'a> {
     fn comment_into(&mut self, start: usize, end: usize, is_block: bool, dst: &mut Token) {
         self.position = end;
         *dst = Token {
-            kind: TokenKind::Comment {
-                is_block,
-                content_start: (start + 2) as u32,
+            kind: if is_block {
+                TokenKind::BlockComment
+            } else {
+                TokenKind::LineComment
             },
             start: start as u32,
             end: end as u32,
@@ -2111,10 +2112,7 @@ impl<'a> Lexer<'a> {
         }
 
         *dst = Token {
-            kind: TokenKind::Comment {
-                is_block: false,
-                content_start: start as u32,
-            },
+            kind: TokenKind::LineComment,
             start: start as u32,
             end: self.position as u32,
         };
@@ -2518,10 +2516,7 @@ mod tests {
         };
         let mut items = Vec::new();
         if pos == 0 && src.starts_with("#!") {
-            let kind = TokenKind::Comment {
-                is_block: false,
-                content_start: 0,
-            };
+            let kind = TokenKind::LineComment;
             pos = line_end(0);
             items.push(Ok((kind, 0, pos as u32, false)));
         }
@@ -2546,9 +2541,10 @@ mod tests {
             } else {
                 return (items, pos, crossed);
             };
-            let kind = TokenKind::Comment {
-                is_block,
-                content_start: (pos + 2) as u32,
+            let kind = if is_block {
+                TokenKind::BlockComment
+            } else {
+                TokenKind::LineComment
             };
             items.push(Ok((kind, pos as u32, end as u32, crossed)));
             pos = end;

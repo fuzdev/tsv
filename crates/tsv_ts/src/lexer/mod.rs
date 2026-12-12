@@ -15,5 +15,5 @@ pub(crate) use core::{
     is_es_line_terminator_at, is_es_whitespace, unicode_escape_len_at,
 };
 pub(crate) use core::{Lexer, LexerCheckpoint};
-pub(crate) use token::keyword_at;
 pub(crate) use token::{KeywordKind, Token, TokenKind};
+pub(crate) use token::{comment_content_start, keyword_at};

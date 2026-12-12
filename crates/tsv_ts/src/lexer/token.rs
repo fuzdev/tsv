@@ -305,7 +305,11 @@ impl fmt::Display for KeywordKind {
     }
 }
 
+// `repr(u8)` gives the kind a tag byte of its own. Left to rustc, the one-byte kind
+// niche-encodes `Keyword(KeywordKind)` into the same byte, and every match on the
+// kind — the parser's hottest dispatch — decodes the niche first.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[repr(u8)]
 pub(crate) enum TokenKind {
     Number,
     String,
@@ -369,15 +373,12 @@ pub(crate) enum TokenKind {
     AmpersandAmpersandEquals, // &&=
     PipePipeEquals,           // ||=
     QuestionQuestionEquals,   // ??=
-    /// `content_start` is the byte offset where the comment's content begins
-    /// (delimiters excluded): `start + 2` for `//` and `/* */`, `start` for a
-    /// `#!` hashbang (whose content includes the `#!`). The end is derived by
-    /// the parser (`end - 2` for block comments, `end` otherwise). Carrying the
-    /// content start here keeps the lexer the single owner of delimiter widths.
-    Comment {
-        is_block: bool,
-        content_start: u32,
-    },
+    /// A `//` comment, or a `#!` hashbang. Fieldless, like every comment kind: the
+    /// content's bounds are read off the source ([`comment_content_start`]), so no
+    /// kind carries a payload wider than `KeywordKind`'s byte.
+    LineComment,
+    /// A `/* */` comment.
+    BlockComment,
     // Template literal tokens
     // NoSubstitutionTemplate: `content` (no ${} interpolation)
     NoSubstitutionTemplate,
@@ -424,6 +425,25 @@ impl TokenKind {
 // - "string literal" instead of "string"
 // Trade-off: Current is concise, alternative is more descriptive
 // Usage in errors: "Expected property key, found {token_kind}"
+impl TokenKind {
+    /// Whether the token is a comment (`//`, `/* */`, or a hashbang).
+    #[inline]
+    pub(crate) fn is_comment(&self) -> bool {
+        matches!(self, Self::LineComment | Self::BlockComment)
+    }
+}
+
+/// Where a comment token's content begins (delimiters excluded): `start + 2` for `//` and
+/// `/* */`, `start` for a `#!` hashbang, whose content includes the `#!`.
+#[inline]
+pub(crate) fn comment_content_start(source: &str, start: usize) -> usize {
+    if source.as_bytes()[start] == b'#' {
+        start
+    } else {
+        start + 2
+    }
+}
+
 impl fmt::Display for TokenKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -488,13 +508,8 @@ impl fmt::Display for TokenKind {
             TokenKind::AmpersandAmpersandEquals => write!(f, "'&&='"),
             TokenKind::PipePipeEquals => write!(f, "'||='"),
             TokenKind::QuestionQuestionEquals => write!(f, "'??='"),
-            TokenKind::Comment { is_block, .. } => {
-                if *is_block {
-                    write!(f, "block comment")
-                } else {
-                    write!(f, "line comment")
-                }
-            }
+            TokenKind::BlockComment => write!(f, "block comment"),
+            TokenKind::LineComment => write!(f, "line comment"),
             TokenKind::NoSubstitutionTemplate => write!(f, "template literal"),
             TokenKind::TemplateHead => write!(f, "template head"),
             TokenKind::TemplateMiddle => write!(f, "template middle"),
@@ -515,26 +530,27 @@ impl fmt::Display for TokenKind {
 //
 // This follows the "single source of truth" principle from docs/architecture.md:
 // "Raw strings are NEVER duplicated in the AST" - applies to tokens too (pre-AST).
-// A 16-byte POD with no heap-owning field, lexed in place on the parser's hot advance
+// A 12-byte POD with no heap-owning field, lexed in place on the parser's hot advance
 // path (`Lexer::next_token_into`) and by value everywhere else (`Lexer::next_token`).
 // Left non-`Copy` so `TokenKind` can stay non-`Copy` and avoid a
-// `trivially_copy_pass_by_ref` cascade on the many `&TokenKind` params; moving an
-// 8-byte `TokenKind` field is just as cheap.
+// `trivially_copy_pass_by_ref` cascade on the many `&TokenKind` params; moving a
+// 2-byte `TokenKind` field is just as cheap.
 #[derive(Debug, Clone)]
 pub(crate) struct Token {
     pub kind: TokenKind,
     /// Byte offsets into the lexer's source. `u32` (not `usize`) keeps `Token`
-    /// 16 bytes; source length is capped < 4 GiB upstream (`ErrorKind::TooLarge`).
+    /// 12 bytes; source length is capped < 4 GiB upstream (`ErrorKind::TooLarge`).
     pub start: u32,
     pub end: u32,
 }
 
-// Guards the hot-path invariant: `Token` is a 16-byte POD with no heap-owning field,
-// so the parser's in-place write of it stays one 16-byte store. Anything that re-bloats
+// Guards the hot-path invariant: `Token` is a 12-byte POD with no heap-owning field
+// and a 2-byte kind (a tag byte plus `KeywordKind`'s), so the parser's in-place write
+// of it stays small. Anything that re-bloats
 // it — re-adding a `String`/`Box` field, widening `start`/`end` to `usize` — fails the
 // test build here (an exact rustc layout, so never a consumer's build).
 #[cfg(test)]
-const _: () = assert!(size_of::<Token>() == 16);
+const _: () = assert!(size_of::<Token>() == 12 && size_of::<TokenKind>() == 2);
 
 /// The reserved-word set — the independent oracle the SWAR matcher is validated
 /// against, **test-only**. Production recognition is the per-length compare arms
