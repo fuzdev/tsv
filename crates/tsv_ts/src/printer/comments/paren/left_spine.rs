@@ -319,10 +319,17 @@ impl<'a> Printer<'a> {
     /// comment breaks its line there at all. The member object→property gap is not this
     /// walk's: a comment there is the chain's own business
     /// (`Printer::has_line_comments_in_member_chain`).
+    #[inline]
     pub(crate) fn left_spine_shell_has_own_line_comment(&self, expr: &ast::Expression) -> bool {
         if left_spine_shell_is_comment_free(self.source, expr.span().start) {
             return false;
         }
+        self.left_spine_shell_has_own_line_comment_walk(expr)
+    }
+
+    /// The walk of [`Self::left_spine_shell_has_own_line_comment`], behind its one-byte gate.
+    #[inline(never)]
+    fn left_spine_shell_has_own_line_comment_walk(&self, expr: &ast::Expression) -> bool {
         let mut group_start = None;
         self.left_spine_steps(expr).any(
             |LeftSpineStep {

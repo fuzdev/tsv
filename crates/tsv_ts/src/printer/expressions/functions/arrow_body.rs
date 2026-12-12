@@ -181,6 +181,11 @@ impl<'a> Printer<'a> {
         arrow_span_end: u32,
         frozen: Option<Span>,
     ) -> bool {
+        // No comment from the body's start to the arrow's end: the trailing gap, which opens
+        // inside that range when nothing is frozen, holds none.
+        if frozen.is_none() && self.gap_known_comment_free(expr.span().start, arrow_span_end) {
+            return false;
+        }
         let gap_start = self.shell_trailing_gap_start(expr, arrow_span_end, frozen, false);
         self.has_trailing_paren_comments(gap_start, arrow_span_end)
     }

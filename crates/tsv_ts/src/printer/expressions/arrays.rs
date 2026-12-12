@@ -612,6 +612,10 @@ impl<'a> Printer<'a> {
     /// out of every gap scan the other triggers make. A frozen slot has no share
     /// ([`Self::slot_paren_interior`]): its verbatim slice printed the interior.
     fn spread_has_share(&self, arr: &ast::ArrayExpression, span: Span) -> bool {
+        // A share is a comment inside the array: none in its span, none to find.
+        if self.gap_known_comment_free(span.start, span.end) {
+            return false;
+        }
         (0..arr.elements.len()).any(|idx| {
             !self
                 .paren_interior_own_line_comments(self.slot_paren_interior(arr, span, idx))

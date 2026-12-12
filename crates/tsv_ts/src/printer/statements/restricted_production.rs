@@ -416,6 +416,11 @@ impl<'a> Printer<'a> {
         keyword_start: u32,
         arg: &Expression,
     ) -> ArgumentHang {
+        // Every arm below reads a comment between the keyword and the argument's end; a
+        // comment-free range leaves the argument bare.
+        if self.gap_known_comment_free(keyword_start, arg.span().end) {
+            return ArgumentHang::Bare;
+        }
         // Own-line comment before the argument itself (`return (\n// c\nexpr)`).
         if self.has_leading_own_line_comment_in_range(
             GapStart::Keyword(keyword_start),
@@ -925,8 +930,12 @@ impl<'a> Printer<'a> {
         // ([`Printer::shell_trailing_gap_start`], which also carries the FROZEN answer);
         // the hanging parens are the printer's own and always emitted, so this caller
         // states that rather than scanning the gap for an author's `)`.
-        let trailing_start = self.shell_trailing_gap_start(arg, boundary, frozen, true);
-        if self.has_comments_to_emit_between(trailing_start, boundary) {
+        // The gap opens inside the argument when nothing is frozen, so a comment-free
+        // argument-to-boundary range answers it before the gap start is located.
+        if !(frozen.is_none() && self.gap_known_comment_free(arg.span().start, boundary))
+            && let trailing_start = self.shell_trailing_gap_start(arg, boundary, frozen, true)
+            && self.has_comments_to_emit_between(trailing_start, boundary)
+        {
             self.append_trailing_paren_comments(&mut body, trailing_start, boundary);
         }
 
