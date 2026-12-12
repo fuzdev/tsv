@@ -717,6 +717,10 @@ fn try_single_arg_comment_paths(
     let arg_start = first_arg.span().start;
     let arg_end = first_arg.span().end;
     let paren_close = span.end;
+    // Both paths below need a comment between the `(` and the argument.
+    if printer.gap_known_comment_free(paren_open, arg_start) {
+        return None;
+    }
 
     // Own-line trailing comments after the arg (any line comment, or a block
     // comment on a line below the arg) aren't handled by the single-arg

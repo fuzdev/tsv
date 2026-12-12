@@ -274,7 +274,17 @@ impl<'a> Printer<'a> {
     /// *after* a comment run rather than before it (array element boundaries, the
     /// inter-argument gap). Same rule, same reason: the scan must not span comment bytes.
     /// Clamped to `[start, end]`.
+    #[inline]
     pub(in crate::printer) fn blank_scan_start(&self, start: u32, end: u32) -> u32 {
+        if self.gap_known_comment_free(start, end) {
+            return start;
+        }
+        self.blank_scan_start_walk(start, end)
+    }
+
+    /// The walk of [`Self::blank_scan_start`], for a range the window does not answer.
+    #[inline(never)]
+    fn blank_scan_start_walk(&self, start: u32, end: u32) -> u32 {
         self.comments_in_source_between(start, end)
             .map(|c| c.span.end)
             .max()
@@ -296,6 +306,7 @@ impl<'a> Printer<'a> {
     /// walk stops once its cursor reaches it, so only `result.min(bound)` is exact. Without
     /// it a line of siblings each holding a block comment (`a = /* c */ f(); b = …`) walks
     /// the rest of the line from every sibling — quadratic in the line's comments.
+    #[inline]
     pub(in crate::printer) fn find_end_with_trailing_comments(
         &self,
         after_pos: u32,
@@ -318,6 +329,17 @@ impl<'a> Printer<'a> {
         {
             return after_pos;
         }
+        self.find_end_with_trailing_comments_walk(after_pos, printed_tail, bound)
+    }
+
+    /// The walk of [`Self::find_end_with_trailing_comments`], behind its window head.
+    #[inline(never)]
+    fn find_end_with_trailing_comments_walk(
+        &self,
+        after_pos: u32,
+        printed_tail: u32,
+        bound: u32,
+    ) -> u32 {
         let mut end = after_pos;
         let mut line = TrailingLineRef::new(after_pos, printed_tail);
         for comment in self.comments_in_source_after(after_pos) {

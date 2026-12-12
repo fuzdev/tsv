@@ -2032,6 +2032,12 @@ impl<'a> Printer<'a> {
         span_end: u32,
         gap: TerminatorGap,
     ) {
+        // The claim ends inside `[content_end, span_end]`, so a comment-free span leaves the
+        // bare `;` the bounded gap would push — answered before the claim is located.
+        if self.gap_known_comment_free(content_end, span_end) {
+            parts.push(self.d().text(";"));
+            return;
+        }
         let claim_end = self.node_terminator_claim_end(content_end, span_end, gap);
         self.push_semicolon_gap_bounded(parts, content_end, claim_end, true, gap.clause_tail());
     }
@@ -2102,6 +2108,9 @@ impl<'a> Printer<'a> {
         start: u32,
         sep_pos: u32,
     ) {
+        if self.gap_known_comment_free(start, sep_pos) {
+            return;
+        }
         self.push_gap_comments(
             parts,
             deferred,

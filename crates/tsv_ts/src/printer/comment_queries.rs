@@ -563,6 +563,7 @@ impl<'a> Printer<'a> {
     /// declarator's cascade, and [`Self::build_assignment_layout`] overriding `BreakLhs` /
     /// `Fluid`, each after the chain-line-comment override), and a value-shape arm prettier
     /// answers `fluid` by default belongs ahead of it in neither.
+    #[inline]
     pub(crate) fn value_hangs_under_operator(
         &self,
         indentable_leads_value: bool,
