@@ -1536,6 +1536,9 @@ impl<'a> Parser<'a> {
         };
         let may_close_type_arguments =
             lists_closed > 0 && self.lt_regions_open_before(expr_start) >= lists_closed;
+        if may_close_type_arguments {
+            self.stores.holds_type_argument_closer = true;
+        }
         // Span coordinates, as `expr_start` is — the two are only ever compared.
         let operator_pos = self.current_pos().0;
 

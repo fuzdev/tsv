@@ -328,7 +328,8 @@ impl<'a> Printer<'a> {
         let view = self.view;
         let elements = elements.map(move |element| view.opt_expr(element));
         let len = elements.len();
-        if len < 2 {
+        // A region needs a closer, and a document whose parse flagged none holds none.
+        if len < 2 || !view.holds_type_argument_closer() {
             return;
         }
         // The source the elements ahead of the last one cover. A tree built for printing
@@ -397,7 +398,8 @@ impl<'a> Printer<'a> {
     /// covered link's marks are the ones this call would set; and a deeper link of the same
     /// spine lies inside a covered link's left operand. Each binary is walked once.
     pub(in crate::printer) fn mark_relational_chain_region(&self, node: &BinaryExpression) -> bool {
-        if node.operator != BinaryOperator::LessThan {
+        // A region needs a closer, and a document whose parse flagged none holds none.
+        if node.operator != BinaryOperator::LessThan || !self.view.holds_type_argument_closer() {
             return false;
         }
         if self.has_relational_chain_walks.get()

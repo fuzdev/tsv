@@ -322,6 +322,13 @@ pub struct AstStores {
     /// The comments a parser has drained and not yet handed over: one frame per parser,
     /// opened when it is built and flushed into [`AstStores::comments`] when it takes them.
     pub(crate) comment_scratch: ListBuf<Comment>,
+    /// Whether a parse into these stores flagged a binary `may_close_type_arguments`
+    /// (`BinaryExpression::may_close_type_arguments`), read through
+    /// [`AstView::holds_type_argument_closer`]. A document without one holds no
+    /// type-argument region for the printer's region rules to find, so they skip their walks.
+    /// One-sided: an abandoned speculation's flagged row leaves it set, which only costs the
+    /// walks it would have skipped.
+    pub(crate) holds_type_argument_closer: bool,
 }
 
 impl AstStores {
@@ -439,6 +446,7 @@ impl AstStores {
             text: _,
             comments: _,
             comment_scratch,
+            holds_type_argument_closer: _,
         } = self;
         expr_scratch.reset();
         expr_list_scratch.reset();
@@ -478,6 +486,7 @@ impl AstStores {
             text: _,
             comments: _,
             comment_scratch,
+            holds_type_argument_closer: _,
         } = self;
         expr_scratch.is_empty()
             && expr_list_scratch.is_empty()
@@ -509,6 +518,7 @@ impl AstStores {
             text: TextPool::new(),
             comments: Store::new(),
             comment_scratch: ListBuf::new(),
+            holds_type_argument_closer: false,
         }
     }
 
@@ -572,6 +582,7 @@ impl AstStores {
             text,
             comments,
             comment_scratch,
+            holds_type_argument_closer,
         } = self;
         exprs.reset();
         expr_lists.reset();
@@ -590,6 +601,7 @@ impl AstStores {
         text.reset();
         comments.reset();
         comment_scratch.reset();
+        *holds_type_argument_closer = false;
     }
 
     /// The bytes every store's, scratch stack's and the pool's allocation holds: what parking
@@ -615,6 +627,7 @@ impl AstStores {
             text,
             comments,
             comment_scratch,
+            holds_type_argument_closer: _,
         } = self;
         exprs.capacity_bytes()
             + expr_lists.capacity_bytes()
@@ -660,6 +673,7 @@ impl AstStores {
             text: _,
             comments,
             comment_scratch: _,
+            holds_type_argument_closer: _,
         } = self;
         exprs.holds_address(address)
             || expr_lists.holds_address(address)
@@ -695,6 +709,7 @@ impl AstStores {
             text,
             comments,
             comment_scratch,
+            holds_type_argument_closer: _,
         } = self;
         let mut out = vec![
             FieldShape::store("exprs", exprs),
@@ -903,6 +918,26 @@ mod tests {
             1,
             "the optional id lists rewind"
         );
+    }
+
+    #[test]
+    fn a_flagged_closer_sets_the_document_bit_and_a_reset_clears_it() {
+        let mut stores = AstStores::new();
+        crate::__private::parse_with_goal_into("a > b; f(a, b > c);", Goal::Module, &mut stores)
+            .unwrap();
+        assert!(
+            !stores.holds_type_argument_closer,
+            "a `>` behind no `<` closes nothing"
+        );
+        stores.reset();
+        crate::__private::parse_with_goal_into("f(a < b, c > d);", Goal::Module, &mut stores)
+            .unwrap();
+        assert!(
+            stores.holds_type_argument_closer,
+            "a `>` behind an open `<` may close it"
+        );
+        stores.reset();
+        assert!(!stores.holds_type_argument_closer, "the reset clears it");
     }
 
     #[test]
