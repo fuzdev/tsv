@@ -2,20 +2,25 @@
 //! printed as one source-span node instead of the doc its builders would assemble.
 //!
 //! The shapes, read from the outside in: an `await` or none, any run of unary prefixes, then a
-//! zero-argument call or none, then a single non-computed lookup or none, over a plain base
-//! (`!a.b()`, `await f()`, `typeof x`, `a.b`). Every part sits flush against the next, which
-//! the span arithmetic proves — so no paren, gap or comment lies inside the span — and every
-//! name is plain ASCII, one column a byte. Each such shape's doc is flat text with no break
-//! point: a lone lookup off a bare identifier is one flat run (`lone_lookup_off_bare_base`),
-//! an empty argument list has nothing in it to break, and a prefix is glued to its operand.
-//! The debug build checks that claim against the full doc at every accept.
+//! core — a lone lookup off a plain reference (`a.b`, `a?.b`, `a[0]`), a zero-argument call on
+//! a flush path (`f()`, `a.b.c()`, `this.f()`), a zero-argument `new` on one (`new A.B()`), or
+//! a `!` over any of those or a plain reference — or, under a prefix, a plain reference,
+//! `this` or a digits literal (`!x`, `-1`, `void 0`). Every part sits flush against the next,
+//! which the span arithmetic proves — so no paren, gap or comment lies inside the span — and
+//! every name is plain ASCII, one column a byte. Each such shape's doc is flat text with no
+//! break point: a lone lookup off a bare identifier is one flat run
+//! (`lone_lookup_off_bare_base`), a member chain with one call and no argument stays on one
+//! line (prettier's `printMemberChain` returns `oneLine` at or under its group cutoff), an
+//! empty argument list has nothing in it to break, and a prefix is glued to its operand. The
+//! debug build checks that claim against the full doc at every accept.
 //!
 //! What this declines, and why:
-//! - a `this` base under a lookup, a second lookup, a computed or private lookup: the member
-//!   builder gives those a group that can break before the lookup;
-//! - a call on anything but a bare name or a lone lookup, and any argument or type argument:
-//!   the chain and argument layouts own those;
+//! - a lookup with no call over a `this` base or a second lookup, and a computed lookup off
+//!   anything but a digits literal: the member builder gives those a group that can break
+//!   before the lookup, or inside the brackets;
+//! - any argument or type argument: the argument layouts own those;
 //! - an `await` under a prefix: the unary printer parenthesizes it (`!(await f())`);
+//! - a number spelled any way but plain decimal digits: the printer may normalize it;
 //! - a span whose start a statement-level or arrow-body paren targets
 //!   (`expr_stmt_paren_target`, `leftmost_pair_target`): the builders add that pair;
 //! - a document holding a format-ignore directive, and a span with a block comment glued
@@ -25,7 +30,7 @@
 //! `build_expression_doc`, prepends it around whatever doc comes back.
 
 use super::super::Printer;
-use crate::ast::{Expression, ExpressionKind, Identifier, UnaryOperator};
+use crate::ast::{Expression, ExpressionKind, Identifier, Literal, LiteralValue, UnaryOperator};
 use tsv_lang::Span;
 use tsv_lang::doc::arena::DocId;
 use tsv_lang::source_scan;
@@ -46,47 +51,117 @@ fn len(span: Span) -> u32 {
     span.end - span.start
 }
 
-/// Whether `expr` is a plain lookup off a plain reference, `a.b` or `a?.b`, its parts flush.
-fn is_plain_lookup(printer: &Printer<'_>, expr: &Expression) -> bool {
-    let ExpressionKind::MemberExpression(member) = &expr.kind else {
-        return false;
-    };
-    if member.computed {
-        return false;
+/// Whether `expr` is a number literal spelled in decimal digits alone with no leading zero
+/// (`0`, `42`), a spelling the number normalization leaves as written.
+fn is_digits_literal(printer: &Printer<'_>, expr: &Expression) -> bool {
+    matches!(
+        &expr.kind,
+        ExpressionKind::Literal(Literal {
+            value: LiteralValue::Number(_),
+            ..
+        })
+    ) && {
+        let text = expr.span.text(printer.source).as_bytes();
+        !text.is_empty()
+            && text.iter().all(u8::is_ascii_digit)
+            && (text.len() == 1 || text[0] != b'0')
     }
-    let view = printer.view;
-    let (ExpressionKind::Identifier(object), ExpressionKind::Identifier(property)) = (
-        &view.expr(member.object).kind,
-        &view.expr(member.property).kind,
-    ) else {
-        return false;
-    };
-    let dot = if member.optional { 2 } else { 1 };
-    is_plain_reference(object)
-        && is_plain_reference(property)
-        && object.span.start == expr.span.start
-        && len(expr.span) == len(object.span) + dot + len(property.span)
 }
 
-/// Whether `expr` is the core of a compact-rigid expression: a plain lookup
-/// ([`is_plain_lookup`]), or a zero-argument call on a plain reference or a plain lookup with
-/// its empty list flush (`f()`, `a.b()`, `f?.()`). A bare reference is a core only under a
-/// prefix, where `compact_rigid_span` admits it — on its own it is already one node.
+/// What a flush path ([`flush_path`]) stands on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PathBase {
+    /// A plain reference ([`is_plain_reference`]).
+    Name,
+    /// `this`.
+    This,
+}
+
+/// The base and the lookup count of `expr` when it is a flush path: a plain reference or
+/// `this`, then any run of lookups — `.name` / `?.name` with a plain name, or `[0]` / `?.[0]`
+/// over a digits literal ([`is_digits_literal`]) — each flush against the last, so the span
+/// arithmetic leaves no room for a paren, a gap or a comment.
+fn flush_path(printer: &Printer<'_>, expr: &Expression) -> Option<(PathBase, u32)> {
+    let view = printer.view;
+    let mut links = 0;
+    let mut node = expr;
+    loop {
+        match &node.kind {
+            ExpressionKind::Identifier(id) => {
+                return is_plain_reference(id).then_some((PathBase::Name, links));
+            }
+            ExpressionKind::ThisExpression(_) => {
+                return (len(node.span) == 4).then_some((PathBase::This, links));
+            }
+            ExpressionKind::MemberExpression(member) => {
+                let object = view.expr(member.object);
+                let property = view.expr(member.property);
+                let between = if member.computed {
+                    if !is_digits_literal(printer, property) {
+                        return None;
+                    }
+                    if member.optional { 4 } else { 2 }
+                } else {
+                    let ExpressionKind::Identifier(name) = &property.kind else {
+                        return None;
+                    };
+                    if !is_plain_reference(name) {
+                        return None;
+                    }
+                    if member.optional { 2 } else { 1 }
+                };
+                if object.span.start != node.span.start
+                    || len(node.span) != len(object.span) + between + len(property.span)
+                {
+                    return None;
+                }
+                links += 1;
+                node = object;
+            }
+            _ => return None,
+        }
+    }
+}
+
+/// Whether `expr` is the core of a compact-rigid expression: a lone lookup off a plain
+/// reference (`a.b`, `a?.b`, `a[0]`); a zero-argument call or `new` on a flush path with its
+/// empty list flush (`f()`, `a.b.c()`, `this.f()`, `f?.()`, `new A()`); or a `!` over one of
+/// those or over a plain reference. A bare reference is a core only under a prefix, where
+/// `compact_rigid_span` admits it — on its own it is already one node.
 fn is_rigid_core(printer: &Printer<'_>, expr: &Expression) -> bool {
+    let view = printer.view;
     match &expr.kind {
-        ExpressionKind::MemberExpression(_) => is_plain_lookup(printer, expr),
+        ExpressionKind::MemberExpression(_) => {
+            flush_path(printer, expr) == Some((PathBase::Name, 1))
+        }
         ExpressionKind::CallExpression(call) => {
             if call.type_args.is_some() || !call.arguments.is_empty() {
                 return false;
             }
-            let callee = printer.view.expr(call.callee);
+            let callee = view.expr(call.callee);
             let list = if call.optional { 4 } else { 2 };
             callee.span.start == expr.span.start
                 && len(expr.span) == len(callee.span) + list
-                && match &callee.kind {
+                && flush_path(printer, callee)
+                    .is_some_and(|(base, links)| !(base == PathBase::This && links == 0))
+        }
+        ExpressionKind::NewExpression(new) => {
+            if new.type_args.is_some() || !new.arguments.is_empty() {
+                return false;
+            }
+            let callee = view.expr(new.callee);
+            callee.span.start == expr.span.start + 4
+                && printer.source.as_bytes().get(expr.span.start as usize + 3) == Some(&b' ')
+                && len(expr.span) == 4 + len(callee.span) + 2
+                && flush_path(printer, callee).is_some_and(|(base, _)| base == PathBase::Name)
+        }
+        ExpressionKind::TSNonNullExpression(non_null) => {
+            let inner = view.expr(non_null.expression);
+            inner.span.start == expr.span.start
+                && len(expr.span) == len(inner.span) + 1
+                && match &inner.kind {
                     ExpressionKind::Identifier(id) => is_plain_reference(id),
-                    ExpressionKind::MemberExpression(_) => is_plain_lookup(printer, callee),
-                    _ => false,
+                    _ => is_rigid_core(printer, inner),
                 }
         }
         _ => false,
@@ -95,7 +170,7 @@ fn is_rigid_core(printer: &Printer<'_>, expr: &Expression) -> bool {
 
 impl Printer<'_> {
     /// The span of `expr` when it is compact-rigid (the module doc): its doc is its own
-    /// source bytes. Asked by the full dispatch's member, call, unary and `await` arms.
+    /// source bytes. Asked by the full dispatch's member, call, `new`, `!`, unary and `await` arms.
     fn compact_rigid_span(&self, expr: &Expression) -> Option<Span> {
         let source = self.source.as_bytes();
         // Peel the prefixes, each glued to its operand: `!x`, `-x`, `typeof x`, `await x`.
@@ -149,6 +224,7 @@ impl Printer<'_> {
             match &core.kind {
                 ExpressionKind::Identifier(id) => is_plain_reference(id),
                 ExpressionKind::ThisExpression(_) => len(core.span) == 4,
+                ExpressionKind::Literal(_) => is_digits_literal(self, core),
                 _ => is_rigid_core(self, core),
             }
         };
@@ -221,7 +297,12 @@ impl Printer<'_> {
             ExpressionKind::AwaitExpression(await_expr) => {
                 self.build_await_doc(*await_expr, expr.span)
             }
-            // Only the four arms ask.
+            ExpressionKind::NewExpression(new) => self.build_new_doc(new, expr.span),
+            ExpressionKind::TSNonNullExpression(non_null) => {
+                self.is_expression_statement.set(was_expr_stmt);
+                self.build_ts_non_null_doc(*non_null, expr.span)
+            }
+            // Only the dispatch arms above ask.
             _ => return,
         };
         self.is_expression_statement.set(false);

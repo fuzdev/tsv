@@ -422,7 +422,9 @@ impl<'a> Printer<'a> {
                 self.is_expression_statement.set(was_expr_stmt);
                 self.build_call_doc(call, expr.span)
             }
-            ExpressionKind::NewExpression(new_expr) => self.build_new_doc(new_expr, expr.span),
+            ExpressionKind::NewExpression(new_expr) => self
+                .compact_rigid_doc(expr, was_expr_stmt)
+                .unwrap_or_else(|| self.build_new_doc(new_expr, expr.span)),
             ExpressionKind::MemberExpression(member) => {
                 if let Some(doc) = self.compact_rigid_doc(expr, was_expr_stmt) {
                     return doc;
@@ -536,6 +538,9 @@ impl<'a> Printer<'a> {
                 self.build_ts_instantiation_doc(inst_expr, expr.span)
             }
             ExpressionKind::TSNonNullExpression(non_null_expr) => {
+                if let Some(doc) = self.compact_rigid_doc(expr, was_expr_stmt) {
+                    return doc;
+                }
                 self.is_expression_statement.set(was_expr_stmt);
                 self.build_ts_non_null_doc(*non_null_expr, expr.span)
             }
