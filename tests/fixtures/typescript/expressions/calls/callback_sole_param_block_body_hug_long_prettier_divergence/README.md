@@ -43,9 +43,11 @@ Prettier prints the hug's parameters only when the flat signature fits on the ca
 here it breaks every argument out and the object type, inside the broken-out argument, breaks for
 width. Read back by tsv, that break is an authored expansion and takes the hug — so prettier's
 form is not a tsv fixed point, and printing it from the flat authoring would give one document
-two tsv forms. tsv prints the hug in one pass instead. `unformatted_ours_flat_literal` is the
-flat authoring (its expanded object type gains a `;` per member, so it is not a whitespace-only
-variant); prettier's output of it is `output_prettier`.
+two tsv forms. tsv prints the hug in one pass instead. `unformatted_ours_flat_literal` writes
+flat each object type whose width break the fixture pins (the cells pinning an authored expansion
+keep it, among them the comment cell, whose expansion normalizes to the flat hug; its expanded
+object types gain a `;` per member, so it is not a whitespace-only variant); prettier's output of
+it is `output_prettier`.
 
 - **tsv**: `fn(lead, (a: {⏎\tb: C;⏎\td: E…;⏎}) => {⏎\tg(a);⏎});`
 - **Prettier**: `fn(⏎\tlead,⏎\t(a: {⏎\t\tb: C;⏎\t\td: E…;⏎\t}) => {⏎\t\tg(a);⏎\t}⏎);`
