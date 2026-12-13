@@ -160,6 +160,19 @@ impl<'a> Parser<'a> {
         scan_arrow_after_identifier(self.source.as_bytes(), self.current.end as usize)
     }
 
+    /// Whether the peeked token, after an `async` on its line, is a keyword-lexed word that
+    /// is the single unparenthesized parameter of an async arrow: `async from => …`. The
+    /// peeked twin of [`Parser::is_single_param_arrow_start`].
+    ///
+    /// The `=>` is required, where a plain identifier needs none: `async as T` and
+    /// `async satisfies T` are assertions on a name `async`. `await` is not taken, though
+    /// the parenthesized `async (await) => …` is at Script goal
+    /// ([`Parser::await_is_binding_name`]): the bare spelling is a syntax error at either goal.
+    pub(super) fn peek_is_keyword_arrow_param(&self, peek: &TokenKind) -> bool {
+        matches!(peek, TokenKind::Keyword(kw) if self.keyword_is_expression_identifier(*kw))
+            && scan_arrow_after_identifier(self.source.as_bytes(), self.peek_end())
+    }
+
     /// Check if current position starts a generic arrow function: `<T>() =>`
     ///
     /// Scans ahead looking for pattern: `<` ... `>` `(` ... `)` `=>`
@@ -394,9 +407,7 @@ impl<'a> Parser<'a> {
                     self.with_fn_context(true, false, Self::parse_parameter_list_no_decorators)?,
                     Some(paren_pos as u32),
                 )
-            } else if type_parameters.is_none()
-                && matches!(self.current_kind(), TokenKind::Identifier)
-            {
+            } else if type_parameters.is_none() && self.at_reference_name() {
                 // Single parameter without parens: `async x => ...`
                 // (Not allowed with type parameters)
                 let (id_start, id_end) = self.current_pos();

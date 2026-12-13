@@ -107,6 +107,11 @@ impl<'a> Parser<'a> {
         self.peek.token().map_or(0, |t| t.start as usize)
     }
 
+    /// Get the end position of the peek token (cache must be populated via peek_kind() first)
+    pub(super) fn peek_end(&self) -> usize {
+        self.peek.token().map_or(0, |t| t.end as usize)
+    }
+
     /// Whether a line terminator separates the current token from the peeked one.
     ///
     /// Scans the raw inter-token slice, so a comment containing a newline counts
@@ -311,7 +316,7 @@ impl<'a> Parser<'a> {
     /// predicate needs. A comment spanning a line counts as one (per ASI rules).
     fn scan_past_peek(&mut self) -> (usize, bool) {
         self.peek_kind(); // populate the cache
-        let after_peek = self.peek.token().map_or(0, |t| t.end as usize);
+        let after_peek = self.peek_end();
         let pos = scan::skip_whitespace_and_comments(self.source.as_bytes(), after_peek);
         (
             pos,

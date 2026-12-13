@@ -427,7 +427,8 @@ impl<'a> Parser<'a> {
     ///
     /// `await` is outside this set entirely: its callers ask
     /// [`Parser::await_is_identifier`] on arms of their own, ordered after the arm
-    /// that calls this.
+    /// that calls this. The bare parameter of an async arrow
+    /// ([`Parser::peek_is_keyword_arrow_param`]) has no such arm: `await` is never one.
     pub(super) fn keyword_is_expression_identifier(&self, kw: KeywordKind) -> bool {
         kw.can_be_binding_name()
             && (!matches!(kw, KeywordKind::Yield) || self.yield_is_identifier())
@@ -452,14 +453,16 @@ impl<'a> Parser<'a> {
     /// context the word is the **operator**, so the name reading is unreachable, not
     /// merely invalid.
     ///
-    /// The two non-label callers are the `IdentifierReference` heads tsv checks
+    /// Two of the non-label callers are the `IdentifierReference` heads tsv checks
     /// before committing — a heritage element's `TypeName` (`interface A extends X`,
     /// `class C implements X`) and an import-equals module reference (`import x =
     /// A.B`). tsc draws the same line by parsing heritage with its *expression*
     /// parser, so `function* g() { interface A extends yield {} }` and `async
     /// function h() { interface A extends await {} }` are TS1109 there — while a
     /// plain type annotation (`function* g() { let x: yield; }`) is fine, since that
-    /// one never reaches an expression parser in either implementation.
+    /// one never reaches an expression parser in either implementation. The third, the bare
+    /// parameter of an async arrow, is a binding, with the guards applied because
+    /// `async yield => …` in a generator is no arrow.
     pub(super) fn at_reference_name(&self) -> bool {
         self.at_binding_name()
             && match self.current_kind() {

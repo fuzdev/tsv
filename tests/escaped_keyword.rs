@@ -75,6 +75,9 @@ fn escaped_keyword_read_as_the_keyword_rejects_at_the_word() {
             escaped("this"),
         ),
         (format!("let x: {} is T;", escaped("this")), escaped("this")),
+        // the arrow lookahead peeks `as` and declines it for want of an `=>`, so it is read
+        // as the assertion operator
+        (format!("x = async {} T;", escaped("as")), escaped("as")),
         // the statement head peeks `in` while the noted `as` is current: read as a name,
         // `as` hands its note on to the peek
         (
@@ -112,6 +115,14 @@ fn escaped_contextual_word_read_as_a_name_parses() {
         (format!("let {} = 1;", escaped("any")), "let any = 1;\n"),
         (format!("x = {}(y);", escaped("async")), "x = async(y);\n"),
         (format!("let z: {}.C;", escaped("any")), "let z: any.C;\n"),
+        (
+            format!("x = async {} => 1;", escaped("from")),
+            "x = async (from) => 1;\n",
+        ),
+        (
+            format!("x = async {} => 1;", escaped("as")),
+            "x = async (as) => 1;\n",
+        ),
         (
             format!("function f({}: A) {{}}", escaped("this")),
             "function f(this: A) {}\n",

@@ -236,8 +236,9 @@ impl KeywordKind {
     /// is load-bearing: `await`'s bar is *goal-dependent* (reserved under
     /// `Goal::Module`, an ordinary identifier at `Goal::Script` `[~Await]`), so
     /// every caller answers it with its own `Parser::await_is_identifier` arm
-    /// ordered **after** the arm that consults this predicate. Folding `await` in
-    /// here would make it a binding name at Module goal.
+    /// ordered **after** the arm that consults this predicate (the bare parameter of an
+    /// async arrow has none, and never takes `await`). Folding `await` in here would make
+    /// it a binding name at Module goal.
     ///
     /// `let` and `yield` ARE binding names. Neither is excluded by a *production*:
     /// `let` is not a `ReservedWord` at all, and `BindingIdentifier[Yield, Await] :
@@ -255,9 +256,9 @@ impl KeywordKind {
     /// ⚠️ `void` is NOT here: it is a genuine `ReservedWord`, so `Identifier :
     /// IdentifierName but not ReservedWord` excludes it in a production.
     ///
-    /// ⚠️ Two callers read this set in an *expression* context, where `yield` may be
-    /// the operator instead — the single-param arrow start and object-literal
-    /// shorthand both re-gate it on the parser's `in_yield`. See
+    /// ⚠️ Where this set is read in an *expression* context, `yield` may be the operator
+    /// instead, so the bare arrow parameter (plain or async) and object-literal shorthand
+    /// re-gate it on the parser's `in_yield`. See
     /// `Parser::parse_primary_expression`.
     ///
     /// Examples:

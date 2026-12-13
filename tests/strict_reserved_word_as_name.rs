@@ -460,7 +460,7 @@ fn let_is_a_reference_in_a_for_head_and_a_statement_position() {
     );
 }
 
-/// Inside a generator `yield` is the operator, so the two *expression*-context
+/// Inside a generator `yield` is the operator, so the *expression*-context
 /// readers of the binding-name set must not take it: `yield =>` is not an arrow
 /// and `{ yield }` is not a shorthand there. Real tsc rejects both (TS1005).
 #[test]
@@ -475,6 +475,61 @@ fn yield_in_a_generator_is_still_the_operator() {
     // accepts.
     for src in ["var f = yield => 1;", "o = { yield };", "o = { let };"] {
         assert!(accepts(src), "`{src}` must parse");
+    }
+}
+
+/// The single unparenthesized parameter of an **async** arrow reads the same words as a
+/// plain arrow's: `x = async yield => 1` and `x = async let => 1` parse as their
+/// parenthesized forms do, as in tsc. At a statement head tsc reads `async let` as a
+/// modified declaration and rejects; `ExpressionStatement` bars only `let [`, so the arrow
+/// reading stands. acorn rejects both words, so no plain fixture can carry them; the other
+/// contextual words are in
+/// `typescript/expressions/arrow/async_single_param_contextual_keyword`.
+#[test]
+fn async_arrow_bare_param_takes_the_widened_words() {
+    for word in ["let", "yield"] {
+        for (bare, paren) in [
+            ("x = async $ => 1;", "x = async ($) => 1;\n"),
+            ("async $ => 1;", "async ($) => 1;\n"),
+            ("f(async $ => $);", "f(async ($) => $);\n"),
+            (
+                "export default async $ => 1;",
+                "export default async ($) => 1;\n",
+            ),
+        ] {
+            let (src, expected) = (bare.replace('$', word), paren.replace('$', word));
+            assert_eq!(tsv_ts::format(&src).expect(&src), expected, "`{src}`");
+        }
+        let src = format!("x = async {word} => 1;");
+        assert_eq!(
+            node_type_at(&src, "/body/0/expression/right/params/0").as_deref(),
+            Some("Identifier"),
+            "`{src}`"
+        );
+    }
+    // Inside a generator `yield` is the operator; a bare `await` is refused at either goal.
+    assert!(!accepts("function* g() { x = async yield => 1; }"));
+    for src in ["x = async await => 1;", "x = async void => 1;"] {
+        assert!(!accepts(src) && !accepts_script(src), "`{src}` must reject");
+    }
+}
+
+/// Only an `=>` makes `as` / `satisfies` the parameter of an `async` arrow: without one,
+/// `async` is a name and the word is the assertion operator.
+#[test]
+fn async_asserted_is_not_an_arrow() {
+    for (src, node) in [
+        ("x = async as T;", "TSAsExpression"),
+        ("x = async satisfies T;", "TSSatisfiesExpression"),
+        ("x = async as as;", "TSAsExpression"),
+        ("x = async as => 1;", "ArrowFunctionExpression"),
+        ("x = async satisfies => 1;", "ArrowFunctionExpression"),
+    ] {
+        assert_eq!(
+            node_type_at(src, "/body/0/expression/right").as_deref(),
+            Some(node),
+            "`{src}`"
+        );
     }
 }
 

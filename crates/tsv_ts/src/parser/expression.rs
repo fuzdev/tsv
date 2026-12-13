@@ -1003,8 +1003,11 @@ impl<'a> Parser<'a> {
                         // consequent takes (`a ? async (b): c => d` calls `async`)
                         self.parse_primary_expression()?
                     }
-                } else if matches!(peek, TokenKind::Identifier | TokenKind::LessThan) {
-                    // Async arrow function: `async x => ...` or `async <T>() => ...`
+                } else if matches!(peek, TokenKind::Identifier | TokenKind::LessThan)
+                    || self.peek_is_keyword_arrow_param(&peek)
+                {
+                    // Async arrow function: `async x => ...`, `async from => ...` or
+                    // `async <T>() => ...`
                     let (start, _) = self.current_pos();
                     self.advance(); // consume 'async'
                     self.parse_async_arrow_function_after_async(start)?
