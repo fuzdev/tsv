@@ -44,7 +44,7 @@ import { type Language, LANGUAGE_EXTENSIONS } from '../lib/types.ts';
 
 const Args = s.strip_object({
 	_: s.with_default_fn(s.array(s.string), () => []),
-	parser: s.with_default(s.one_of(['typescript', 'svelte', 'css']), 'typescript'),
+	parser: s.with_default(s.literals(['typescript', 'svelte', 'css']), 'typescript'),
 	content: s.optional(s.string),
 	file: s.optional(s.string),
 	// one path (`--files a.ts`, the rest positionals), or one per repeated `--files`
