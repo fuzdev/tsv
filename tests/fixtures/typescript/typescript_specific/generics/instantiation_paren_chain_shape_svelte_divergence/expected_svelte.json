@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 265,
+	"end": 280,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -26,12 +26,12 @@
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 264,
+		"end": 279,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 255,
+			"end": 270,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -373,6 +373,72 @@
 								}
 							]
 						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 256,
+					"end": 269,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 256,
+						"end": 268,
+						"object": {
+							"type": "ChainExpression",
+							"start": 257,
+							"end": 264,
+							"expression": {
+								"type": "TSInstantiationExpression",
+								"start": 257,
+								"end": 264,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 257,
+									"end": 261,
+									"object": {
+										"type": "Identifier",
+										"start": 257,
+										"end": 258,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 260,
+										"end": 261,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": true
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 261,
+									"end": 264,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 262,
+											"end": 263,
+											"typeName": {
+												"type": "Identifier",
+												"start": 262,
+												"end": 263,
+												"name": "c"
+											}
+										}
+									]
+								}
+							}
+						},
+						"property": {
+							"type": "Literal",
+							"start": 266,
+							"end": 267,
+							"value": 0,
+							"raw": "0"
+						},
+						"computed": true,
+						"optional": false
 					}
 				}
 			],
