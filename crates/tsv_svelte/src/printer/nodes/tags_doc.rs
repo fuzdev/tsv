@@ -448,7 +448,7 @@ impl<'a> Printer<'a> {
     /// Comments are looked up from `Root.comments` by span and interleaved with
     /// the identifiers, matching the (former) buffer printer's placement.
     ///
-    /// This uses the **in-source** axis (`comments_in_source_range`), not the
+    /// This uses the **in-source** axis (`comments_in_source_between`), not the
     /// to-emit one: the identifiers are emitted as raw source spans
     /// (`d.source_span`), not through the ownership-aware expression printer, so
     /// this builder is the sole positional emitter of *every* comment in its

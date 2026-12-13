@@ -191,8 +191,8 @@ impl<'a> Printer<'a> {
         // Counting the owned comment here is what keeps the wrap, and it is the ONLY thing
         // that does — `needs_parens` deliberately doesn't (it would double-wrap).
         //
-        // This is the `has_comments_on_page_in_range` / `has_comments_to_emit_in_range` split: an
-        // emit-decision skips owned comments, a layout/semantic gate counts them.
+        // This is the **on page** / **to emit** axis split: an emit-decision skips owned
+        // comments, a layout/semantic gate counts them.
         //
         // An operand that already prints its own value-position pair is the exception:
         // that pair encloses the owned comment on the plain needs-parens path below

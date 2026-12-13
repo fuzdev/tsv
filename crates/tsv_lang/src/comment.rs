@@ -834,9 +834,12 @@ impl<'a> ClassifiedComments<'a> {
 // Comment Lookup: three questions, three names
 //
 // Comments are collected in order during lexing, so they are sorted by `span.start`.
-// Every lookup below finds its range start through `find_first_comment_from` (a hinted
-// bracket, else a binary search) — none at all for a range too narrow to hold a comment —
-// and walks the comments in range.
+// Every range lookup below walks from the first comment at or after its range start. The
+// `*_from` forms take that index from their caller (a printer finds it through its
+// `CommentFreeWindow` ahead of `find_first_comment_from`); the two `*_in_range` forms find
+// it themselves (`first_index_in_range`: no search at all for a range too narrow to hold a
+// comment, else `find_first_comment_from`'s hinted bracket or binary search); and
+// `comments_in_source_after_comment` reads it off the comment it is handed.
 //
 // [`Comment::owned_by_node`] takes a comment out of the *positional* model — the node
 // its token begins prints it, from its own reference. **Ownership is a fact about who
@@ -1077,9 +1080,9 @@ impl<'a> CommentFreeWindow<'a> {
 /// **to emit**: the comments in `[start, end)` that *this* caller must print.
 ///
 /// [`Comment::owned_by_node`] comments are **skipped** — the node their token begins
-/// prints them. Use this only to decide what to *emit*; for a layout decision use
-/// [`has_comments_on_page_in_range`], and for a source cursor use
-/// [`comments_in_source_range`].
+/// prints them. Use this only to decide what to *emit*; for a layout decision ask the
+/// **on page** axis ([`has_comments_on_page_from`]), and for a source cursor the
+/// **in source** one ([`comments_in_source_from`]).
 #[inline]
 pub fn comments_to_emit_in_range(
     comments: &[Comment],
@@ -1102,16 +1105,10 @@ pub fn comments_to_emit_from(
     comments_in_source_from(comments, first_idx, end).filter(|c| !c.owned_by_node)
 }
 
-/// **to emit**: whether this caller has any comment to print in `[start, end)`.
-#[inline]
-pub fn has_comments_to_emit_in_range(comments: &[Comment], start: u32, end: u32) -> bool {
-    has_comments_to_emit_from(comments, first_index_in_range(comments, start, end), end)
-}
-
 /// **to emit**, from an index the caller already found: whether any comment from
 /// `first_idx` on that ends by `end` is one *this* caller must print —
-/// [`Comment::owned_by_node`] comments **skipped**. The index form of
-/// [`has_comments_to_emit_in_range`]; see [`comments_in_source_from`] for who holds one.
+/// [`Comment::owned_by_node`] comments **skipped**. The existence form of
+/// [`comments_to_emit_from`]; see [`comments_in_source_from`] for who holds an index.
 #[inline]
 pub fn has_comments_to_emit_from(comments: &[Comment], first_idx: usize, end: u32) -> bool {
     comments_to_emit_from(comments, first_idx, end)
@@ -1119,51 +1116,31 @@ pub fn has_comments_to_emit_from(comments: &[Comment], first_idx: usize, end: u3
         .is_some()
 }
 
-/// **on page**: whether any comment occupies the page in `[start, end)` —
-/// [`Comment::owned_by_node`] comments **counted**.
+/// **on page**, from an index the caller already found: whether the comment at
+/// `first_idx` (the first one starting at or after the asked position) ends by `end` —
+/// [`Comment::owned_by_node`] comments **counted**. See [`comments_in_source_from`] for
+/// who holds an index.
 ///
 /// The existence check for a *layout* gate. An owned comment is printed by its own node
 /// rather than by this gap, but it is still in the output and still occupies width, so a
 /// decision about break / expand / hug / paren / fast-path must see it. Use
-/// [`has_comments_to_emit_in_range`] for anything that decides who *prints*.
-#[inline]
-pub fn has_comments_on_page_in_range(comments: &[Comment], start: u32, end: u32) -> bool {
-    has_comments_on_page_from(comments, first_index_in_range(comments, start, end), end)
-}
-
-/// **on page**, from an index the caller already found: whether the comment at
-/// `first_idx` (the first one starting at or after the asked position) ends by `end` —
-/// [`Comment::owned_by_node`] comments **counted**. The index form of
-/// [`has_comments_on_page_in_range`]; see [`comments_in_source_from`] for who holds one.
+/// [`has_comments_to_emit_from`] for anything that decides who *prints*.
 #[inline]
 pub fn has_comments_on_page_from(comments: &[Comment], first_idx: usize, end: u32) -> bool {
     comments.get(first_idx).is_some_and(|c| c.span.end <= end)
 }
 
-/// **on page**: every comment occupying the page in `[start, end)` —
-/// [`Comment::owned_by_node`] comments **counted**.
+/// **on page**, from an index the caller already found: every comment from `first_idx`
+/// on that ends by `end` — [`Comment::owned_by_node`] comments **counted**.
 ///
-/// The iterator form of [`has_comments_on_page_in_range`], for a layout gate whose rule is
+/// The iterator form of [`has_comments_on_page_from`], for a layout gate whose rule is
 /// per-comment (`.any(|c| …)`) rather than a bare existence check.
 ///
 /// Note the shape of the model: there are **three questions but only two membership sets** —
 /// *on page* and *in source* both count an owned comment (it is in the output and its bytes
-/// are in the file), and only *to emit* skips it. So this is [`comments_in_source_range`] by
+/// are in the file), and only *to emit* skips it. So this is [`comments_in_source_from`] by
 /// construction; the two names exist because the *question* differs, and a call site that
 /// names the wrong one is the bug this API is shaped to prevent.
-#[inline]
-pub fn comments_on_page_in_range(
-    comments: &[Comment],
-    start: u32,
-    end: u32,
-) -> impl Iterator<Item = &Comment> {
-    comments_on_page_from(comments, first_index_in_range(comments, start, end), end)
-}
-
-/// **on page**, from an index the caller already found: every comment from `first_idx`
-/// on that ends by `end` — [`Comment::owned_by_node`] comments **counted**. The index
-/// form of [`comments_on_page_in_range`], and [`comments_in_source_from`] by construction
-/// for the same reason (two questions, one membership set).
 #[inline]
 pub fn comments_on_page_from(
     comments: &[Comment],
@@ -1173,28 +1150,12 @@ pub fn comments_on_page_from(
     comments_in_source_from(comments, first_idx, end)
 }
 
-/// **on page**: whether a multi-line block comment occupies the page in `[start, end)` —
+/// **on page**, from an index the caller already found: whether any comment from
+/// `first_idx` on that ends by `end` is a multi-line block comment —
 /// [`Comment::owned_by_node`] comments **counted**.
 ///
 /// A multi-line block comment forces the containing construct (array, object, conditional
 /// type) to expand — a pure layout question, and an owned one forces it just the same.
-#[inline]
-pub fn has_multiline_block_comments_on_page_in_range(
-    comments: &[Comment],
-    start: u32,
-    end: u32,
-) -> bool {
-    has_multiline_block_comments_on_page_from(
-        comments,
-        first_index_in_range(comments, start, end),
-        end,
-    )
-}
-
-/// **on page**, from an index the caller already found: whether any comment from
-/// `first_idx` on that ends by `end` is a multi-line block comment —
-/// [`Comment::owned_by_node`] comments **counted**. The index form of
-/// [`has_multiline_block_comments_on_page_in_range`].
 #[inline]
 pub fn has_multiline_block_comments_on_page_from(
     comments: &[Comment],
@@ -1204,20 +1165,13 @@ pub fn has_multiline_block_comments_on_page_from(
     comments_in_source_from(comments, first_idx, end).any(|c| c.is_block && c.multiline)
 }
 
-/// Whether any **line** comment lies in `[start, end)`.
+/// Whether any **line** comment lies from index `first_idx` on, ending by `end`.
 ///
 /// Carries no axis in its name because it provably has none: a comment is owned only via
 /// `bind_leading_comment` / the JSDoc cast, both of which take a **block** comment
 /// (`glued_block_comment_index`), so `owned ⇒ is_block` and no line comment is ever
 /// owned. Skipping and counting therefore agree here, on every axis, by construction.
 /// (If a line comment ever becomes ownable, this function must grow an axis.)
-#[inline]
-pub fn has_line_comments_in_range(comments: &[Comment], start: u32, end: u32) -> bool {
-    has_line_comments_from(comments, first_index_in_range(comments, start, end), end)
-}
-
-/// Whether any **line** comment lies from index `first_idx` on, ending by `end` — the
-/// index form of [`has_line_comments_in_range`], axis-free for the same reason.
 #[inline]
 pub fn has_line_comments_from(comments: &[Comment], first_idx: usize, end: u32) -> bool {
     comments_in_source_from(comments, first_idx, end).any(|c| !c.is_block)
@@ -1231,7 +1185,7 @@ pub fn has_line_comments_from(comments: &[Comment], first_idx: usize, end: u32) 
 /// before a `[no LineTerminator here]` token (a postfix `++`, a non-null `!`, a cast's
 /// `as`, a type's `[]` / tuple `?` / conditional `extends` / arrow `=>`), so the grouping
 /// shell that held it is load-bearing and must be kept. A single-line block inlines
-/// there like anywhere else. The `//` half is axis-free ([`has_line_comments_in_range`]);
+/// there like anywhere else. The `//` half is axis-free ([`has_line_comments_from`]);
 /// the block half is not — a glued multi-line block can be owned — so the pair carries
 /// the emit axis its callers are on.
 #[inline]
@@ -1258,22 +1212,6 @@ pub fn has_line_spanning_comments_to_emit_from(
     comments_to_emit_from(comments, first_idx, end).any(|c| !c.is_block || c.multiline)
 }
 
-/// **in source**: every comment physically inside `[start, end)` —
-/// [`Comment::owned_by_node`] comments **counted**.
-///
-/// The lookup for a cursor stepping over comment *bytes*: a blank-line scan, an offset
-/// computation, a `prev_end`. The bytes sit in the file regardless of who prints them, so
-/// a scan that skipped an owned comment would read its own newlines as an author's blank
-/// line.
-#[inline]
-pub fn comments_in_source_range(
-    comments: &[Comment],
-    start: u32,
-    end: u32,
-) -> impl Iterator<Item = &Comment> {
-    comments_in_source_from(comments, first_index_in_range(comments, start, end), end)
-}
-
 /// The index every range lookup starts its walk at: the first comment starting at or
 /// after `start`, or `comments.len()` when `[start, end)` is too narrow to hold one
 /// ([`range_too_narrow_for_a_comment`]) — so the sorted array is never probed for a
@@ -1288,13 +1226,18 @@ fn first_index_in_range(comments: &[Comment], start: u32, end: u32) -> usize {
     }
 }
 
-/// **in source**: every comment from index `first_idx` on that ends by `end` — the tail
-/// of [`comments_in_source_range`] for a caller that already holds the range's first
-/// index from [`find_first_comment_from`] (and reads something else off it, such as the
-/// comment-free gap around it) rather than searching twice. The `*_from` twins beside
-/// each axis's range lookup — [`comments_to_emit_from`] / [`comments_on_page_from`] and
-/// the `has_*_from` existence checks — each keep that axis's one spelling of which
-/// comments count.
+/// **in source**: every comment from index `first_idx` on that ends by `end` —
+/// [`Comment::owned_by_node`] comments **counted** — for a caller that already holds the
+/// range's first index from [`find_first_comment_from`] (and reads something else off it,
+/// such as the comment-free gap around it) rather than searching twice. The other
+/// `*_from` lookups — [`comments_to_emit_from`] / [`comments_on_page_from`] and the
+/// `has_*_from` existence checks — each keep their axis's one spelling of which comments
+/// count.
+///
+/// The lookup for a cursor stepping over comment *bytes*: a blank-line scan, an offset
+/// computation, a `prev_end`. The bytes sit in the file regardless of who prints them, so
+/// a scan that skipped an owned comment would read its own newlines as an author's blank
+/// line.
 #[inline]
 pub fn comments_in_source_from(
     comments: &[Comment],
@@ -1615,11 +1558,15 @@ mod tests {
     }
 
     #[test]
-    fn has_comments_to_emit_in_range_agrees_with_iterator() {
+    fn has_comments_to_emit_from_agrees_with_iterator() {
         let comments = vec![comment(0, 2, false, "a"), comment(5, 7, false, "b")];
         for (start, end) in [(0, 2), (0, 7), (3, 7), (3, 6), (6, 7), (0, 1)] {
             assert_eq!(
-                has_comments_to_emit_in_range(&comments, start, end),
+                has_comments_to_emit_from(
+                    &comments,
+                    first_index_in_range(&comments, start, end),
+                    end
+                ),
                 comments_to_emit_in_range(&comments, start, end)
                     .next()
                     .is_some(),
@@ -1629,12 +1576,16 @@ mod tests {
     }
 
     #[test]
-    fn has_comments_to_emit_in_range_shortcut_only_inspects_first_comment() {
-        // A multi-line block comment whose end overruns the query window: the
-        // O(log n) shortcut returns false because the first comment at/after
-        // `start` ends past `end`, and the iterator agrees (take_while stops there).
+    fn has_comments_to_emit_from_shortcut_only_inspects_first_comment() {
+        // A multi-line block comment whose end overruns the query window: the walk stops
+        // at the first comment at/after `start` because it ends past `end` (take_while),
+        // so the existence check and the iterator both report none.
         let comments = vec![comment(5, 40, true, "*\n big\n ")];
-        assert!(!has_comments_to_emit_in_range(&comments, 5, 10));
+        assert!(!has_comments_to_emit_from(
+            &comments,
+            first_index_in_range(&comments, 5, 10),
+            10
+        ));
         assert!(comments_to_emit_in_range(&comments, 5, 10).next().is_none());
     }
 
@@ -1644,28 +1595,24 @@ mod tests {
         let block_sl = comment(0, 6, true, "a");
         let line = comment(0, 4, false, " x");
 
-        assert!(has_multiline_block_comments_on_page_in_range(
+        assert!(has_multiline_block_comments_on_page_from(
             std::slice::from_ref(&block_ml),
             0,
             10
         ));
-        assert!(!has_multiline_block_comments_on_page_in_range(
+        assert!(!has_multiline_block_comments_on_page_from(
             std::slice::from_ref(&block_sl),
             0,
             6
         ));
-        assert!(!has_multiline_block_comments_on_page_in_range(
+        assert!(!has_multiline_block_comments_on_page_from(
             std::slice::from_ref(&line),
             0,
             4
         ));
 
-        assert!(has_line_comments_in_range(
-            std::slice::from_ref(&line),
-            0,
-            4
-        ));
-        assert!(!has_line_comments_in_range(
+        assert!(has_line_comments_from(std::slice::from_ref(&line), 0, 4));
+        assert!(!has_line_comments_from(
             std::slice::from_ref(&block_sl),
             0,
             6

@@ -177,26 +177,25 @@ as a category error at the call site rather than as plausible code.
 
 **to emit** — "which comments must *I* print here?" — **skips** owned:
 
-- `comments_to_emit_in_range()` / `has_comments_to_emit_in_range()` / `has_line_spanning_comments_to_emit_in_range()`
-  (index twins `comments_to_emit_from()` / `has_comments_to_emit_from()` / `has_line_spanning_comments_to_emit_from()`)
+- `comments_to_emit_in_range()` / `has_line_spanning_comments_to_emit_in_range()`
+  (index twins `comments_to_emit_from()` / `has_line_spanning_comments_to_emit_from()`), and the index-keyed `has_comments_to_emit_from()`
 
 **on page** — "does any comment occupy the page here?" — **counts** owned. Every layout gate
 (break / expand / hug / paren / fast-path / force-multiline):
 
-- `comments_on_page_in_range()` / `has_comments_on_page_in_range()` / `has_multiline_block_comments_on_page_in_range()`
-  (index twins `comments_on_page_from()` / `has_comments_on_page_from()` / `has_multiline_block_comments_on_page_from()`)
+- `comments_on_page_from()` / `has_comments_on_page_from()` / `has_multiline_block_comments_on_page_from()` (index-keyed)
 
 **in source** — "what comment bytes are physically here?" — **counts** owned. Every cursor
 (blank-line scan, offset, `prev_end`):
 
-- `comments_in_source_range()` (index twin `comments_in_source_from()`) / `comments_in_source_after_comment()` — the last from a
+- `comments_in_source_from()` (index-keyed) / `comments_in_source_after_comment()` — the last from a
   comment the caller holds rather than from a position: its successors by INDEX (recovered from
   the reference's address in the slice, `ptr::eq`-verified, the search as fallback). A blank
   scan or a glue test asked from a comment's own end is a guaranteed hint miss the other way —
   the hint sits at that comment — so every such walk goes through this one and never moves the
   hint
 
-Axis-free (provably): `has_line_comments_in_range()` (index twin `has_line_comments_from()`) — ownership only ever binds a **block**
+Axis-free (provably): `has_line_comments_from()` (index-keyed) — ownership only ever binds a **block**
 comment, so skip ≡ count. If a line comment ever becomes ownable, it must grow an axis.
 
 **The ownership lookup itself** — `owned_leading_comment_at(source, comments, start)` returns the

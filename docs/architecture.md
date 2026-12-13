@@ -850,13 +850,13 @@ range lookup names the axis it answers on** — there is deliberately no axis-le
 comment counts, and a caller that doesn't say which it means is the bug. The axis
 table (which caller asks which) is in [comments.md](./comments.md); the functions are:
 
-| axis | range | after a comment | existence |
+| axis | walk | after a comment | existence |
 | --- | --- | --- | --- |
-| **to emit** — "which must *I* print here?" (owned skipped) | `comments_to_emit_in_range()` | — | `has_comments_to_emit_in_range()` |
-| **on page** — "does any comment occupy the page here?" (owned counted) | `comments_on_page_in_range()` | — | `has_comments_on_page_in_range()`, `has_multiline_block_comments_on_page_in_range()` |
-| **in source** — "what bytes are physically here?" (owned counted) | `comments_in_source_range()` | `comments_in_source_after_comment()`: the comment's successors, by index, never through the hint | — |
+| **to emit** — "which must *I* print here?" (owned skipped) | `comments_to_emit_from()` | — | `has_comments_to_emit_from()`, `has_line_spanning_comments_to_emit_from()` |
+| **on page** — "does any comment occupy the page here?" (owned counted) | `comments_on_page_from()` | — | `has_comments_on_page_from()`, `has_multiline_block_comments_on_page_from()` |
+| **in source** — "what bytes are physically here?" (owned counted) | `comments_in_source_from()` | `comments_in_source_after_comment()`: the comment's successors, by index, never through the hint | — |
 
-Each range walk and existence check has an index-keyed `*_from` twin (`comments_to_emit_from()`, `comments_on_page_from()`, `comments_in_source_from()`, `has_*_from()`) for a caller that already holds the range's first index. The TS printer wraps them all (`Printer::comments_to_emit_between()` and siblings), reading its comment-free window ahead of the search.
+Each walk and existence check is keyed on the range's first index, which the caller has already found; `comments_to_emit_in_range()` and `has_line_spanning_comments_to_emit_in_range()` also take a range and search first. The TS printer wraps them all (`Printer::comments_to_emit_between()` and siblings), reading its comment-free window ahead of the search.
 
 Plus the axis-independent primitives:
 
@@ -873,7 +873,7 @@ between two siblings:
 
 ```rust
 // Between two sibling nodes
-// The printer's wrapper over `comments_to_emit_in_range` — it reads the
+// The printer's wrapper over `comments_to_emit_from` — it reads the
 // comment-free window ahead of the search.
 let comments = self.comments_to_emit_between(prev_end, node_start);
 
@@ -887,7 +887,7 @@ for comment in comments {
 }
 ```
 
-A layout gate over the same range asks `has_comments_on_page_in_range` instead —
+A layout gate over the same range asks the **on-page** axis instead (`Printer::has_comments_on_page_between`) —
 an emit-keyed gate is blind to every owned comment it guards
 ([comments.md](./comments.md) names this as a standing corollary).
 

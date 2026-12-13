@@ -2416,7 +2416,7 @@ impl<'a> Printer<'a> {
             // physically next comment, not the next one *this* builder emits, so an
             // owned comment sitting between two emitted ones can't desync them — and it
             // is the same anchor the selecting gate uses
-            // (`comments_force_own_line_between` walks `comments_in_source_range`), so
+            // (`comments_force_own_line_between` walks every comment physically in the gap), so
             // gate and emitter answer the one question identically.
             let next = self.blank_scan_end_after(comment, emit_next);
             // An honored directive owns its line on BOTH sides. The after-side is

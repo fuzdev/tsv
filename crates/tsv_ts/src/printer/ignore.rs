@@ -343,7 +343,7 @@ impl<'a> Printer<'a> {
     /// (≈ every document) pays one predicted branch instead of the range scan and the
     /// directive match — the gate every entry in this module shares.
     ///
-    /// **In-source axis** (`comments_in_source_range`) — the one deliberate axis every
+    /// **In-source axis** (`comments_in_source_between`) — the one deliberate axis every
     /// directive-recognition seam in this module uses (`leading_run_directive` walks
     /// physical comment spans; `frozen_paren_shell_has_comment` counts physical presence).
     /// Directive recognition is a physical-presence question. A glued block directive
@@ -1817,7 +1817,7 @@ impl<'a> Printer<'a> {
     /// Whether a parenthesized member's shell — the bytes between `(` and the inner type,
     /// or between the inner and `)` — physically holds a comment, in which case the
     /// paren-transparent freeze must keep the WHOLE member span (slicing the inner drops
-    /// that comment). **In-source axis** (`comments_in_source_range`), not to-emit: a
+    /// that comment). **In-source axis** (`comments_in_source_between`), not to-emit: a
     /// glued shell comment (`(/* c */ a1)`) is owned, so the to-emit axis would miss it,
     /// yet the frozen raw slice never routes it through `build_comment_doc` — it would be
     /// dropped either way, so the physical-presence question is the correct one.

@@ -197,7 +197,7 @@ impl<'a> Printer<'a> {
     ///
     /// The one lookup in the family that names no axis, because it provably has none:
     /// `owned ⇒ is_block`, so skipping and counting agree here by construction — the
-    /// rationale is on [`tsv_lang::has_line_comments_in_range`], and it is what a
+    /// rationale is on [`tsv_lang::has_line_comments_from`], and it is what a
     /// caller may rely on when the run it is asking about is one it emits.
     ///
     /// A gap too narrow to hold a comment, or one inside the comment-free window, answers
