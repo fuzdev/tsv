@@ -51,6 +51,16 @@
 # that exists). The packages accept no token: npm publishing by token is
 # disabled on each, so this is the only way they publish.
 #
+# Approval: every job a real publish hands a credential (`publish`, `release`,
+# `publish_crates`) runs in the `release` environment, which must be configured
+# in the repo settings with the maintainer as its required reviewer and
+# deployments limited to `v*` tags; without it GitHub creates the environment on
+# first use, unprotected. Each job waits for its own approval. A rehearsal takes
+# no environment, so the weekly run and a dry-run dispatch wait for nobody. The
+# environment guards the workflow as the tag holds it, and an edited workflow
+# could drop it, so each Trusted Publisher entry (npm's and crates.io's) must
+# name the environment too: the registry then refuses a run outside it.
+#
 # After a real publish, the `release` job creates the GitHub Release for the
 # tag: body = CHANGELOG.md's stamped `## <version>` section
 # (scripts/release_notes.ts); assets = each platform package's native `tsv`
@@ -560,6 +570,10 @@ jobs:
     needs: [build, wasm]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # On a real publish alone (the `if` of `release` below); the empty name is no
+    # environment, since a rehearsal publishes nothing and may run off a branch,
+    # which the environment's tag rule refuses.
+    environment: ${{ github.ref_type == 'tag' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && 'release' || '' }}
     permissions:
       contents: read
       id-token: write # npm trusted publishing + --provenance
@@ -684,6 +698,7 @@ jobs:
     runs-on: ubuntu-24.04
     # Above scripts/release_assets.ts's ~10 min registry retry window.
     timeout-minutes: 20
+    environment: release
     permissions:
       contents: write # gh release create + asset upload
       id-token: write # attest-build-provenance (Sigstore cert)
@@ -835,6 +850,7 @@ jobs:
     runs-on: ubuntu-24.04
     # A cold verification build of every crate as cargo publishes it.
     timeout-minutes: 45
+    environment: release
     permissions:
       contents: read
       id-token: write # crates.io trusted publishing

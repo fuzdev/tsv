@@ -413,6 +413,10 @@ is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   credential. No npm token exists, and each package refuses publishing by token. A new
   package needs its Trusted Publisher configured after a first publish by hand, since
   trusted publishing is configurable only on a package that exists.
+- **Approval**: on a real publish the three jobs holding a credential (`publish`, `release`,
+  `publish_crates`) run in the GitHub environment `release`, each waiting for the maintainer's
+  approval; a rehearsal takes no environment. The protection is repo and registry settings, not
+  the workflow's (its header comment lists them).
 - **GitHub Release** (the `release` job, after a real publish only — the tag push or a
   `dry_run=false` dispatch on the tag, never the cron or a dry run). Body: `CHANGELOG.md`'s
   stamped `## <version>` section (`scripts/release_notes.ts`; preview with

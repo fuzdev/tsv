@@ -952,6 +952,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 				: `\n  The pushed v${version} tag triggers release.yml —`
 		);
 		print('  every npm package (the WASM packages and the N-API set) publishes there.');
+		print('  Each publishing job waits for approval in the `release` environment.');
 		print(
 			no_git
 				? '  Finish the finalize above, then watch that run.'

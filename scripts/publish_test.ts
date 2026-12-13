@@ -988,7 +988,8 @@ describe('the wetrun', () => {
 		ok(
 			run.out.includes(
 				'\n  The pushed v0.8.2 tag triggers release.yml —\n' +
-					'  every npm package (the WASM packages and the N-API set) publishes there.'
+					'  every npm package (the WASM packages and the N-API set) publishes there.\n' +
+					'  Each publishing job waits for approval in the `release` environment.'
 			)
 		);
 		ok(run.out.endsWith('  (its `publish_crates` job).\n'), run.out);
