@@ -729,7 +729,7 @@ impl<'a> Parser<'a> {
 
         // Optional options object: `import('module', {with: {type: 'json'}})`
         let options: Option<ExprId> = if self.eat(TokenKind::Comma)? {
-            Some(self.parse_expression()?.id())
+            Some(self.parse_import_type_options()?)
         } else {
             None
         };
@@ -769,6 +769,77 @@ impl<'a> Parser<'a> {
             type_arguments,
             span: Span::new(start as u32, end),
         })
+    }
+
+    /// Parses an import type's options slot, the object after the specifier's `,`.
+    ///
+    /// tsc's `parseImportType` reads no expression there: a `{`, the `with` or `assert`
+    /// keyword token, a `:`, an attributes object (`parseImportAttributes`: each
+    /// attribute an IdentifierName or string key, a `:` and an AssignmentExpression), an
+    /// optional `,`, and the `}`. The slot is parsed as an object literal, which keeps the
+    /// wire typescript-eslint's `TSImportType.options` (an `ObjectExpression`), and its
+    /// shape is checked here. Any other expression would print as a different input: a
+    /// sequence takes a pair (`import('m', a, b)` reads `import('m', (a, b))`), and a
+    /// quoted or escaped `with` key prints as the bare keyword tsc accepts.
+    ///
+    /// The `with` / `assert` key is compared by its RAW source text, so an escaped spelling
+    /// (tsc's TS1260) is refused. An attribute value stays any expression: tsc's parser
+    /// takes an AssignmentExpression there, and its checker asks for a string.
+    fn parse_import_type_options(&mut self) -> Result<ExprId, Error> {
+        const MESSAGE: &str = "Expected import type options `{ with: { … } }`";
+        let start = self.current_pos().0;
+        if !self.check(&TokenKind::BraceOpen) {
+            return Err(self.error_msg_at(MESSAGE, start));
+        }
+        // Starting at `{`, an `ObjectExpression` result is the literal itself, never a
+        // parenthesized or composed one (`{…}.a`, `{…} = b` are other kinds).
+        let options = self.parse_assignment_expression()?.id();
+        let view = self.stores.view();
+        let refuse = |at: u32| Err(self.error_msg_at(MESSAGE, at as usize));
+        let ExpressionKind::ObjectExpression(object) = &view.expr(options).kind else {
+            return refuse(start as u32);
+        };
+        let [ObjectProperty::Property(slot)] = view.obj_props(object.properties) else {
+            return refuse(start as u32);
+        };
+        if !import_type_plain_property(slot) {
+            return refuse(slot.span.start);
+        }
+        let key = view.expr(slot.key);
+        let raw_key = self
+            .source
+            .get(self.local_pos(key.span().start)..self.local_pos(key.span().end));
+        if !matches!(key.kind, ExpressionKind::Identifier(_))
+            || !matches!(raw_key, Some("with" | "assert"))
+        {
+            return refuse(key.span().start);
+        }
+        // The attributes object follows the `:` bare: a parenthesized one (`with: ({})`) is
+        // refused, and its pair is visible only as the property running past the value.
+        let value = view.expr(slot.value);
+        let ExpressionKind::ObjectExpression(attributes) = &value.kind else {
+            return refuse(value.span().start);
+        };
+        if value.span().end != slot.span.end {
+            return refuse(value.span().start);
+        }
+        for attribute in view.obj_props(attributes.properties) {
+            let ObjectProperty::Property(attribute) = attribute else {
+                return refuse(attribute.span().start);
+            };
+            let key = view.expr(attribute.key);
+            let named = match &key.kind {
+                ExpressionKind::Identifier(_) => true,
+                ExpressionKind::Literal(literal) => {
+                    matches!(literal.value, LiteralValue::String(_))
+                }
+                _ => false,
+            };
+            if !import_type_plain_property(attribute) || !named {
+                return refuse(attribute.span.start);
+            }
+        }
+        Ok(options)
     }
 
     /// Parse type query: `typeof x`, `typeof Foo.bar`, `typeof import("module")`
@@ -2136,4 +2207,13 @@ impl Parser<'_> {
             Ok(())
         }
     }
+}
+
+/// Whether an object-literal property is the plain `key: value` form: not computed,
+/// shorthand, a method or an accessor.
+fn import_type_plain_property(property: &Property) -> bool {
+    property.kind == PropertyKind::Init
+        && !property.computed
+        && !property.shorthand
+        && !property.method
 }

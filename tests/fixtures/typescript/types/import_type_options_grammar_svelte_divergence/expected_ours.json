@@ -1,0 +1,522 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 494,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An import type's options are tsc's import-attributes object: one `with` (or `assert`)",
+			"start": 20,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " key whose value is an object of attributes",
+			"start": 110,
+			"end": 155
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 493,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 484,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 157,
+					"end": 208,
+					"id": {
+						"type": "Identifier",
+						"start": 162,
+						"end": 163,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSImportType",
+						"start": 166,
+						"end": 207,
+						"argument": {
+							"type": "Literal",
+							"start": 173,
+							"end": 178,
+							"value": "./a",
+							"raw": "'./a'"
+						},
+						"options": {
+							"type": "ObjectExpression",
+							"start": 180,
+							"end": 206,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 182,
+									"end": 204,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 182,
+										"end": 186,
+										"name": "with"
+									},
+									"value": {
+										"type": "ObjectExpression",
+										"start": 188,
+										"end": 204,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 190,
+												"end": 202,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 190,
+													"end": 194,
+													"name": "type"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 196,
+													"end": 202,
+													"value": "json",
+													"raw": "'json'"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"kind": "init"
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An import type's options are tsc's import-attributes object: one `with` (or `assert`)",
+							"start": 20,
+							"end": 108
+						},
+						{
+							"type": "Line",
+							"value": " key whose value is an object of attributes",
+							"start": 110,
+							"end": 155
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 210,
+					"end": 263,
+					"id": {
+						"type": "Identifier",
+						"start": 215,
+						"end": 216,
+						"name": "B"
+					},
+					"typeAnnotation": {
+						"type": "TSImportType",
+						"start": 219,
+						"end": 262,
+						"argument": {
+							"type": "Literal",
+							"start": 226,
+							"end": 231,
+							"value": "./b",
+							"raw": "'./b'"
+						},
+						"options": {
+							"type": "ObjectExpression",
+							"start": 233,
+							"end": 261,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 235,
+									"end": 259,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 235,
+										"end": 241,
+										"name": "assert"
+									},
+									"value": {
+										"type": "ObjectExpression",
+										"start": 243,
+										"end": 259,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 245,
+												"end": 257,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 245,
+													"end": 249,
+													"name": "type"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 251,
+													"end": 257,
+													"value": "json",
+													"raw": "'json'"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"kind": "init"
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 265,
+					"end": 323,
+					"id": {
+						"type": "Identifier",
+						"start": 270,
+						"end": 271,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeQuery",
+						"start": 274,
+						"end": 322,
+						"exprName": {
+							"type": "TSImportType",
+							"start": 281,
+							"end": 322,
+							"argument": {
+								"type": "Literal",
+								"start": 288,
+								"end": 293,
+								"value": "./c",
+								"raw": "'./c'"
+							},
+							"options": {
+								"type": "ObjectExpression",
+								"start": 295,
+								"end": 321,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 297,
+										"end": 319,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 297,
+											"end": 301,
+											"name": "with"
+										},
+										"value": {
+											"type": "ObjectExpression",
+											"start": 303,
+											"end": 319,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 305,
+													"end": 317,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 305,
+														"end": 309,
+														"name": "type"
+													},
+													"value": {
+														"type": "Literal",
+														"start": 311,
+														"end": 317,
+														"value": "json",
+														"raw": "'json'"
+													},
+													"kind": "init"
+												}
+											]
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 325,
+					"end": 396,
+					"id": {
+						"type": "Identifier",
+						"start": 330,
+						"end": 331,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSImportType",
+						"start": 334,
+						"end": 395,
+						"argument": {
+							"type": "Literal",
+							"start": 341,
+							"end": 346,
+							"value": "./d",
+							"raw": "'./d'"
+						},
+						"options": {
+							"type": "ObjectExpression",
+							"start": 348,
+							"end": 389,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 350,
+									"end": 387,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 350,
+										"end": 354,
+										"name": "with"
+									},
+									"value": {
+										"type": "ObjectExpression",
+										"start": 356,
+										"end": 387,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 358,
+												"end": 385,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Literal",
+													"start": 358,
+													"end": 375,
+													"value": "resolution-mode",
+													"raw": "'resolution-mode'"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 377,
+													"end": 385,
+													"value": "import",
+													"raw": "'import'"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"qualifier": {
+							"type": "Identifier",
+							"start": 391,
+							"end": 392,
+							"name": "E"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 392,
+							"end": 395,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 393,
+									"end": 394,
+									"typeName": {
+										"type": "Identifier",
+										"start": 393,
+										"end": 394,
+										"name": "F"
+									}
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 398,
+					"end": 435,
+					"id": {
+						"type": "Identifier",
+						"start": 403,
+						"end": 404,
+						"name": "G"
+					},
+					"typeAnnotation": {
+						"type": "TSImportType",
+						"start": 407,
+						"end": 434,
+						"argument": {
+							"type": "Literal",
+							"start": 414,
+							"end": 419,
+							"value": "./g",
+							"raw": "'./g'"
+						},
+						"options": {
+							"type": "ObjectExpression",
+							"start": 421,
+							"end": 433,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 423,
+									"end": 431,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 423,
+										"end": 427,
+										"name": "with"
+									},
+									"value": {
+										"type": "ObjectExpression",
+										"start": 429,
+										"end": 431,
+										"properties": []
+									},
+									"kind": "init"
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 437,
+					"end": 483,
+					"id": {
+						"type": "Identifier",
+						"start": 442,
+						"end": 443,
+						"name": "H"
+					},
+					"typeAnnotation": {
+						"type": "TSImportType",
+						"start": 446,
+						"end": 482,
+						"argument": {
+							"type": "Literal",
+							"start": 453,
+							"end": 458,
+							"value": "./h",
+							"raw": "'./h'"
+						},
+						"options": {
+							"type": "ObjectExpression",
+							"start": 460,
+							"end": 481,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 462,
+									"end": 479,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 462,
+										"end": 466,
+										"name": "with"
+									},
+									"value": {
+										"type": "ObjectExpression",
+										"start": 468,
+										"end": 479,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 470,
+												"end": 477,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 470,
+													"end": 472,
+													"name": "if"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 474,
+													"end": 477,
+													"value": "a",
+													"raw": "'a'"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"kind": "init"
+								}
+							]
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
