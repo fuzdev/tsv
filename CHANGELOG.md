@@ -11,7 +11,7 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: patch -->
+<!-- bump: minor -->
 
 - **breaking** fix: code that parsed at 0.11.0 and now rejects, as tsc or Svelte does — a
   parenthesized pattern in a destructuring assignment (`({ a }) = x`), a keyword spelled with
