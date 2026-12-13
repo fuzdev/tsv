@@ -1200,12 +1200,6 @@ fn render_doc_core<P: RenderPolicy>(
     debug_assert!(commands.is_empty());
     let mut cmd = ArenaCommand::new(indent, mode, doc);
 
-    // Pre-intern the flow-probe sentinel BEFORE taking the loop-long node borrow below —
-    // interning allocates into the node store, which must not happen mid-render (the
-    // whole-render immutable borrow would panic). One generation-gated cell hit after the
-    // first call, so an unprobed document pays a single node once.
-    let flow_probe_end = arena.flow_probe_end_node();
-
     // Hoist arena borrows out of the loop: the arena is read-only during
     // rendering, so a single immutable borrow held for the whole render
     // avoids the per-iteration dynamic borrow-check cost.
@@ -1566,7 +1560,7 @@ fn render_doc_core<P: RenderPolicy>(
                     // `hold_line_after_broken_flow` fill reads. Suffix-flush renders skip
                     // probes entirely (no flagged doc renders there, and state written
                     // out of order would go stale).
-                    commands.push(cmd.with_doc(flow_probe_end));
+                    commands.push(cmd.with_doc(arena.flow_probe_end_node()));
                     arena.flow_probe_begin(output.len());
                 }
 

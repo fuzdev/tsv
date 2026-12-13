@@ -452,8 +452,8 @@ impl<'a> Printer<'a> {
         // ([`Self::value_hangs_under_operator`]), which is why the two cannot be folded.
         //
         // Asked here rather than passed in, so the five seams cannot spell it five ways.
-        // The document-level flag pays for it: the hoist exists only for a comment the value
-        // OWNS, and a document with none has an emit-axis run identical to this on-page one
+        // The head's document-level flag pays for it: the hoist exists only for a comment the
+        // value OWNS, and a document with none has an emit-axis run identical to this on-page one
         // — the caller's `hoisted.or(its_own)` then prints the same bytes either way.
         //
         // A CURRIED CHAIN that owns its break-after-operator is the second licence, and for
@@ -462,9 +462,8 @@ impl<'a> Printer<'a> {
         // that hand-in and the head's own claim would leave its owned tail outside the break
         // the rest of it rode in on. Hoisted, the run is whole. Everywhere the run is simply
         // printed ahead of the value the bytes are the ones the claim printed.
-        if !self.has_owned_comments
-            || !(self.has_multiline_block_comments_on_page_between(gap_start, value.span().start)
-                || is_curried_arrow_chain_owning_break(self.view, value))
+        if !(self.has_multiline_block_comments_on_page_between(gap_start, value.span().start)
+            || is_curried_arrow_chain_owning_break(self.view, value))
         {
             return None;
         }
@@ -823,6 +822,8 @@ impl<'a> Printer<'a> {
     /// [`Self::prepend_owned_leading_comment_at`] is.
     #[inline]
     fn owned_leading_comment_prefix_at(&self, start: u32) -> Option<[DocId; 2]> {
+        // Document-level short-circuit, for the node-keyed seam and the reassembly callers
+        // of `prepend_owned_leading_comment_at` alike.
         if !self.has_owned_comments {
             return None;
         }
@@ -832,11 +833,6 @@ impl<'a> Printer<'a> {
     /// The body of [`Self::owned_leading_comment_prefix_at`], behind its document-flag head.
     #[inline(never)]
     fn owned_leading_comment_prefix_at_body(&self, start: u32) -> Option<[DocId; 2]> {
-        // Document-level short-circuit (also covers the arrow-reassembly callers, which
-        // reach here without going through `prepend_owned_leading_comment`).
-        if !self.has_owned_comments {
-            return None;
-        }
         // An ENCLOSING node already claims this comment and prints text ahead of us — the
         // synthesized `(` of a paren-less arrow, whose span starts at this very parameter, or
         // the operator→value hoist ([`Self::hoist_owned_value_gap_run`]), which prints the
@@ -913,6 +909,8 @@ impl<'a> Printer<'a> {
     /// does, so the position is the same.
     #[inline]
     pub(crate) fn owned_leading_comment_start(&self, expr: &Expression) -> Option<u32> {
+        // Document-level short-circuit: no owned comment anywhere ⇒ no owned start (and no
+        // `CommentBoundPair` exists, since a pair's comment is always owned).
         if !self.has_owned_comments {
             return None;
         }
@@ -922,11 +920,6 @@ impl<'a> Printer<'a> {
     /// The body of [`Self::owned_leading_comment_start`], behind its document-flag head.
     #[inline(never)]
     fn owned_leading_comment_start_body(&self, expr: &Expression) -> Option<u32> {
-        // Document-level short-circuit: no owned comment anywhere ⇒ no owned start
-        // (and no `CommentBoundPair` exists, since a pair's comment is always owned).
-        if !self.has_owned_comments {
-            return None;
-        }
         // A JSDoc cast carries its own copy and always prints it
         // (`build_comment_bound_pair_lead_doc`), so
         // it is the one node that answers from the node rather than the position lookup.

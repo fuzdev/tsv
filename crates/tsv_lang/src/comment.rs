@@ -834,7 +834,9 @@ impl<'a> ClassifiedComments<'a> {
 // Comment Lookup: three questions, three names
 //
 // Comments are collected in order during lexing, so they are sorted by `span.start`.
-// Every lookup below binary-searches to the range start: O(log n + k).
+// Every lookup below finds its range start through `find_first_comment_from` (a hinted
+// bracket, else a binary search) — none at all for a range too narrow to hold a comment —
+// and walks the comments in range.
 //
 // [`Comment::owned_by_node`] takes a comment out of the *positional* model — the node
 // its token begins prints it, from its own reference. **Ownership is a fact about who
@@ -896,19 +898,16 @@ thread_local! {
 /// previous search landed in (a [`CommentFreeWindow`]), a fact about the array that a
 /// caller holding the array can keep without the verification the hint needs.
 ///
-/// Left to the inliner deliberately, and measured: on a 1,666-file TypeScript corpus this
-/// beats `#[inline(never)]` by 0.24 and an explicit inlined-bracket / `#[inline(never)]`-
-/// search split by 0.20 points of the program's instructions, at 36 KB less `.text` than
-/// the split. Both hand-pinned shapes force the search to a call the hit path does not
-/// need; left alone, the bracket compares landing ahead of it let **369** printer symbols
-/// shrink (`build_statement_doc` by 5,124 B), for `.text` 42 KB *below* the plain search's.
-/// That verdict belongs to the population that reaches this function ungated. Behind the
-/// TS printer's window gate, which answers four range walks in five before they get here,
-/// the same corpus read the opposite by the same margin: one outlined search body
-/// (`Printer::first_index_between_wide`, behind a gate reading a [`CommentFreeWindow`]) beat the
-/// search inlined at its 185 sites by 0.24
-/// points and 27 KB of `.text`. An attribute here is re-measured whenever a gate changes who
-/// reaches the body.
+/// `#[inline]`, left to the inliner rather than pinned either way: the bracket compares are
+/// the hit path, and a hand-pinned shape (`#[inline(never)]`, or an inlined bracket over an
+/// outlined search) forces the search to a call the hit path does not need. Which shape
+/// wins is a property of the population that reaches the function, and the printers do not
+/// reach it ungated: each asks its [`CommentFreeWindow`] first and searches only from
+/// outlined bodies behind that gate (`Printer::first_index_between_wide`, and in the TS
+/// printer the `*_wide` halves of its existence wrappers), through
+/// [`CommentFreeWindow::search_from`]. The rest of what reaches it is this module's own
+/// range lookups and a few direct asks. An attribute here is re-measured whenever a gate
+/// changes who reaches the body.
 #[inline]
 pub fn find_first_comment_from(comments: &[Comment], pos: u32) -> usize {
     FIRST_COMMENT_HINT.with(|hint| {

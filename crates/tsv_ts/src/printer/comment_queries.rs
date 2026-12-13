@@ -200,7 +200,10 @@ impl<'a> Printer<'a> {
     /// rationale is on [`tsv_lang::has_line_comments_in_range`], and it is what a
     /// caller may rely on when the run it is asking about is one it emits.
     ///
-    /// Uses binary search: O(log n + k) where k is comments in range
+    /// A gap too narrow to hold a comment, or one inside the comment-free window, answers
+    /// in two compares with no search; any other range searches to its start
+    /// ([`tsv_lang::find_first_comment_from`]: a hinted bracket, else a binary search) and
+    /// walks the comments in range.
     #[inline]
     pub(crate) fn has_line_comments_between(&self, start: u32, end: u32) -> bool {
         !range_too_narrow_for_a_comment(start, end)
