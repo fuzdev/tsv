@@ -457,7 +457,14 @@ impl<'a> SvelteParser<'a> {
     fn read_opening_tag_end(&mut self) -> Result<OpeningTagEnd, Error> {
         let self_closing = self.check(TokenKind::Slash);
         if self_closing {
+            let slash_end = self.current_end();
             self.advance()?; // consume /
+            // Svelte eats the `/` and then requires the `>` at the very next byte, so
+            // `<div/ >` is no self-closing tag; repaired to one, it would print as a tag
+            // Svelte reads (`<div></div>`), so it rejects as Svelte does.
+            if self.current_start() != slash_end {
+                return Err(slash_gap_error(slash_end));
+            }
         }
 
         if !self.check(TokenKind::RightAngle) {
@@ -1080,6 +1087,15 @@ impl<'a> SvelteParser<'a> {
             self.push_node(FragmentNode::Text(text));
         }
     }
+}
+
+/// The refusal of a space between a self-closing tag's `/` and its `>` (`<div/ >`), at
+/// the byte after the `/`. Cold and out of line so the error's construction stays off
+/// `SvelteParser::read_opening_tag_end`'s path.
+#[cold]
+#[inline(never)]
+fn slash_gap_error(slash_end: usize) -> Error {
+    Error::invalid_syntax("Expected '>' right after '/'".to_string(), slash_end)
 }
 
 #[cfg(test)]
