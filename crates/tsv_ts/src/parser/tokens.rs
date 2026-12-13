@@ -233,8 +233,14 @@ impl<'a> Parser<'a> {
                 }
                 let token = self.lexer.seek_and_next_token(new_start)?;
                 self.current = token;
-                self.current_decoded = self.decoded_to_pool();
-                // Clear peek cache since token changed
+                self.current_decoded = self.current_decoded_to_pool();
+                // Clear peek cache since token changed; a note on the dropped peek goes with
+                // it, to be taken again as the token is lexed anew
+                if let PeekSlot::Token(peek) = &self.peek
+                    && self.escaped_keyword == Some(peek.start)
+                {
+                    self.escaped_keyword = None;
+                }
                 self.peek = PeekSlot::Empty;
                 self.peek_decoded = None;
                 Ok(())

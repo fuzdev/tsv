@@ -27,7 +27,7 @@ discovered tests (48,274 graded after skips).
 
 The remaining negative failures are early-error *under-enforcement* (programs that
 parse under the syntactic grammar but the spec rejects semantically — duplicate
-params, escaped reserved words, etc.), deferred to a future diagnostics layer by
+params, strict-mode-only restrictions, etc.), deferred to a future diagnostics layer by
 design, not parser bugs.
 
 **Read the negative number against what the parser DEFERS, not against its last
@@ -148,7 +148,7 @@ itself outside of (`f() = g()`, `for (var a = x in b)`, HTML-like comments — t
 and **plugin-gated syntax** not in the oracle config (some decorator forms).
 
 Most negative failures are the early-error under-enforcement noted above (duplicate
-parameter names, escaped reserved words, strict-mode-only restrictions — the largest
+parameter names, strict-mode-only restrictions, their escaped spellings included — the largest
 single family being `let` / `yield` / `await` as names) — tsv enforces the
 syntactic grammar; early-error enforcement is future diagnostics-layer work.
 

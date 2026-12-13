@@ -371,7 +371,10 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(KeywordKind::This) => {
                 let (start, end) = self.current_pos();
                 if self.peek_predicate_is_ahead() {
-                    let this_name = self.current_raw_ident_name();
+                    // the `this` type, read as the keyword (see
+                    // `take_type_predicate_subject`)
+                    self.refuse_escaped_current_keyword()?;
+                    let this_name = self.current_ident_name();
                     self.advance(); // past `this`
                     self.advance(); // past `is`
                     let type_node = self.nested(1, Self::parse_type)?.id();
@@ -396,7 +399,7 @@ impl<'a> Parser<'a> {
             // Treated as a type reference with name "const"
             TokenKind::Keyword(KeywordKind::Const) => {
                 let (start, end) = self.current_pos();
-                let name = self.current_raw_ident_name();
+                let name = self.current_ident_name();
                 self.advance();
 
                 Ok(self.push_ty_ret(TSType::TypeReference(TSTypeReference {
@@ -495,8 +498,8 @@ impl<'a> Parser<'a> {
             // The primitive keywords, `this`/`const`/`import`/`typeof`/`new`, and
             // the contextual type operators (which lex as `Identifier`) all match
             // above, so only the reserved keywords reach this arm — the entity-name
-            // head reads a keyword token via `current_raw_ident_name` (keywords are
-            // never escaped), mirroring the `Const` arm.
+            // head reads a keyword token via `current_ident_name`, mirroring the
+            // `Const` arm.
             TokenKind::Keyword(_) => self.parse_type_reference(),
             _ => Err(self.error_expected_found("type")),
         }
@@ -1607,18 +1610,21 @@ impl<'a> Parser<'a> {
     }
 
     /// The current token read as a tuple element's LABEL, with the keyword it was
-    /// spelled as (`None` for a plain identifier) — the head of `label: T` / `label?: T`.
+    /// spelled as (`None` for a plain identifier) and whether that keyword was escaped —
+    /// the head of `label: T` / `label?: T`.
     ///
     /// A label is an `IdentifierName`, so a reserved or contextual keyword spells one
     /// too (`[function: string]`, `[string?: number]`) — tsc, prettier and
-    /// acorn-typescript all read it that way. A keyword token is never `\u`-escaped (the
-    /// lexer re-classifies an escaped one as an `Identifier`), so its name reads raw.
-    /// The caller keeps the keyword because the head may turn out to be a standalone
-    /// type instead — see [`Parser::tuple_label_head_as_type`].
-    fn tuple_label_head(&mut self) -> Option<(IdentName, Option<KeywordKind>)> {
+    /// acorn-typescript all read it that way. The caller keeps the keyword because the
+    /// head may turn out to be a standalone type instead — see
+    /// [`Parser::tuple_label_head_as_type`].
+    fn tuple_label_head(&mut self) -> Option<(IdentName, Option<(KeywordKind, bool)>)> {
         match self.current_kind() {
             TokenKind::Identifier => Some((self.current_ident_name(), None)),
-            &TokenKind::Keyword(kw) => Some((self.current_raw_ident_name(), Some(kw))),
+            &TokenKind::Keyword(kw) => {
+                let escaped = self.current_decoded.is_some();
+                Some((self.current_ident_name(), Some((kw, escaped))))
+            }
             _ => None,
         }
     }
@@ -1638,13 +1644,33 @@ impl<'a> Parser<'a> {
     /// `typeof T`, `new () => T`, `import('m')` — where the `?` we consumed already made
     /// this a syntax error (`[typeof?]` rejects in tsc and acorn-typescript alike). The
     /// caret points at the keyword, which is the construct that lost its operand.
+    ///
+    /// A head spelled with a unicode escape was read as a label NAME, and the type it
+    /// turned out to be reads it as the keyword wherever the keyword is its own type
+    /// (`[\u0061ny?]` is the `any` type), which tsc refuses ("Keywords cannot contain
+    /// escape characters"); as a type-reference name it stays a name.
     fn tuple_label_head_as_type(
         &mut self,
-        keyword: Option<KeywordKind>,
+        keyword: Option<(KeywordKind, bool)>,
         name: IdentName,
         span: Span,
     ) -> Result<TyRet, Error> {
-        if let Some(kw) = keyword {
+        if let Some((kw, escaped)) = keyword {
+            if escaped
+                && (TSKeywordKind::from_lexer_keyword(kw).is_some()
+                    || matches!(
+                        kw,
+                        KeywordKind::This
+                            | KeywordKind::Typeof
+                            | KeywordKind::New
+                            | KeywordKind::Import
+                    ))
+            {
+                return Err(self.error_msg_at(
+                    "Keywords cannot contain escape characters",
+                    span.start as usize,
+                ));
+            }
             if let Some(ts_kind) = TSKeywordKind::from_lexer_keyword(kw) {
                 return Ok(self.push_ty_ret(TSType::Keyword(TSKeywordType::new(ts_kind, span))));
             }
@@ -1672,8 +1698,10 @@ impl<'a> Parser<'a> {
         // Check for named tuple member: `label: T` or `label?: T`
         // A label head followed by `:` indicates a named tuple member
         // A label head followed by `?:` indicates an optional named tuple member
-        if let Some((label_name, label_keyword)) = self.tuple_label_head()
-            && matches!(self.peek_kind(), TokenKind::Colon | TokenKind::Question)
+        // The peek is asked first: reading the head's name consumes an escaped keyword as
+        // a name, which a head that is a type after all (`[...\u0061ny]`) must not.
+        if matches!(self.peek_kind(), TokenKind::Colon | TokenKind::Question)
+            && let Some((label_name, label_keyword)) = self.tuple_label_head()
         {
             let (label_start, label_end) = self.current_pos();
             self.advance(); // consume the label token

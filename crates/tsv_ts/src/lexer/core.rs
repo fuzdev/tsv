@@ -3,7 +3,9 @@
 use super::comments;
 use super::escapes;
 use super::ident::{is_id_continue, is_id_start};
-use super::token::{Token, TokenKind, WordLookup, keyword_at, keyword_at_in_word, long_keyword};
+use super::token::{
+    KeywordKind, Token, TokenKind, WordLookup, keyword_at, keyword_at_in_word, long_keyword,
+};
 use tsv_lang::Error;
 
 /// The one message for a `NumericLiteralSeparator` inside a leading-zero literal —
@@ -852,13 +854,22 @@ impl<'a> Lexer<'a> {
     }
 
     /// Write the identifier `start..self.position` read by the general reader into
-    /// `*dst`, parking a decoded name in the lexer's scratch. Always an
-    /// `Identifier`, never a keyword: an escaped spelling of a reserved word is an
-    /// identifier (`\u0063lass` is the identifier `class`), and an unescaped name that
-    /// reached the general reader holds a non-ASCII char, which no reserved word does.
-    /// (The one general-reader name that CAN be a keyword — an ASCII run whose `\` or
-    /// non-ASCII stop byte does not continue it — is finished by
-    /// [`Lexer::scan_ascii_identifier_into`].)
+    /// `*dst`, parking a decoded name in the lexer's scratch.
+    ///
+    /// An escaped spelling of a keyword-lexed word is that word's `Keyword` token, carrying
+    /// its decoded name (`\u0063lass` lexes as `class`): tsc's scanner reads it the same
+    /// way, and what the escape forbids is decided by how the parser consumes the token —
+    /// as a name it is the identifier `class`, as the keyword it is an error ("Keywords
+    /// cannot contain escape characters", `Parser::escaped_keyword`). Two words stay an
+    /// `Identifier` escaped: `let` and `async`, contextual keywords ecma262 recognizes only
+    /// as written (its terminals "are to appear in a script exactly as written"), whose
+    /// escaped spelling is always the plain identifier — so `l\u0065t⏎a;` is two statements
+    /// and `for (\u0061sync of xs);` a for-of over the identifier `async` (test262), where
+    /// the keyword token would read a declaration and a refused async head. An unescaped
+    /// name that reached the general reader holds a non-ASCII char, which no reserved word
+    /// does, so only a decoded name is looked up. (The one unescaped general-reader name
+    /// that CAN be a keyword — an ASCII run whose `\` or non-ASCII stop byte does not
+    /// continue it — is finished by [`Lexer::scan_ascii_identifier_into`].)
     fn finish_general_identifier_into(
         &mut self,
         start: usize,
@@ -868,13 +879,19 @@ impl<'a> Lexer<'a> {
         // Escaped identifiers are near-zero in real code; funnel the rare local
         // buffer into the parked scratch so `decoded_str` reads it uniformly.
         // `next_token_into` cleared `has_decoded` for the escape-free name.
+        let mut kind = TokenKind::Identifier;
         if let Some(s) = decoded {
+            if let Some(kw) = keyword_at(s.as_bytes(), 0, s.len())
+                .filter(|kw| !matches!(kw, KeywordKind::Let | KeywordKind::Async))
+            {
+                kind = TokenKind::Keyword(kw);
+            }
             self.decode_scratch.clear();
             self.decode_scratch.push_str(&s);
             self.has_decoded = true;
         }
         *dst = Token {
-            kind: TokenKind::Identifier,
+            kind,
             start: start as u32,
             end: self.position as u32,
         };
@@ -2217,13 +2234,16 @@ mod tests {
                 }
             }
         }
-        let kind = match decoded {
-            Some(_) => TokenKind::Identifier,
-            None => KEYWORDS
-                .iter()
-                .find(|(kw, _)| *kw == &src[..end])
-                .map_or(TokenKind::Identifier, |&(_, kw)| TokenKind::Keyword(kw)),
-        };
+        // An escaped name is looked up by its decoded spelling (`\u0069f` is `if`), except
+        // the two contextual words an escape always leaves an identifier.
+        let name = decoded.as_deref().unwrap_or(&src[..end]);
+        let kind = KEYWORDS
+            .iter()
+            .find(|(kw, kind)| {
+                *kw == name
+                    && !(decoded.is_some() && matches!(kind, KeywordKind::Let | KeywordKind::Async))
+            })
+            .map_or(TokenKind::Identifier, |&(_, kw)| TokenKind::Keyword(kw));
         (kind, end, decoded, src[..end].is_ascii())
     }
 

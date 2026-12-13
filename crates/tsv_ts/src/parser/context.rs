@@ -186,6 +186,7 @@ impl<'a> Parser<'a> {
             peek: self.peek.clone(),
             peek_decoded: self.peek_decoded,
             lex_failed: self.lex_error.is_some(),
+            escaped_keyword: self.escaped_keyword,
             had_line_terminator: self.had_line_terminator,
             peek_had_line_terminator: self.peek_had_line_terminator,
             prev_end: self.prev_end,
@@ -216,6 +217,7 @@ impl<'a> Parser<'a> {
             peek,
             peek_decoded,
             lex_failed,
+            escaped_keyword,
             had_line_terminator,
             peek_had_line_terminator,
             prev_end,
@@ -236,6 +238,7 @@ impl<'a> Parser<'a> {
         self.current_decoded = current_decoded;
         self.peek = peek;
         self.peek_decoded = peek_decoded;
+        self.escaped_keyword = escaped_keyword;
         if !lex_failed {
             // The field the guard reads exists only under debug, so the whole
             // assertion is compiled out rather than type-checked in release.

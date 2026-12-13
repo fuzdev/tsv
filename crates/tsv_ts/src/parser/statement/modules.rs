@@ -596,7 +596,7 @@ impl<'a> Parser<'a> {
 
     /// Consume the current identifier-or-keyword token as an `Identifier`. Used
     /// for the `as` word(s) in the type-only specifier state machine (a keyword
-    /// token, never escaped). Assumes [`Parser::at_keyword_or_ident`].
+    /// token). Assumes [`Parser::at_keyword_or_ident`].
     fn take_keyword_or_ident(&mut self) -> Result<Identifier, Error> {
         let (start, end) = self.current_pos();
         let Some(name) = self.try_identifier_name() else {

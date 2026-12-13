@@ -480,14 +480,33 @@ impl<'a> Parser<'a> {
         Ok(Statement::from_ts_declare_function(span, func))
     }
 
-    /// The current token read as a type predicate's SUBJECT — an identifier or
-    /// contextual keyword name, or `this` (`x is T`, `this is T`, `asserts x`).
-    /// Asked twice per return type, once to decide whether an ordinary predicate
-    /// outranks a leading `asserts` and once to take the name, so the set they agree on
-    /// is spelled here rather than at each.
-    fn try_type_predicate_subject(&mut self) -> Option<IdentName> {
+    /// Whether the current token may be a type predicate's SUBJECT — an identifier or
+    /// contextual keyword name, or `this` (`x is T`, `this is T`, `asserts x`): the set
+    /// [`Parser::take_type_predicate_subject`] takes. Asked ahead of the commit, without
+    /// reading the name: reading an escaped keyword's name consumes it as a name
+    /// (`Parser::escaped_name`), which a subject that turns out to be a type
+    /// (`(): \u0061ny`) must not.
+    fn at_type_predicate_subject(&self) -> bool {
+        match self.current_kind() {
+            TokenKind::Identifier => true,
+            TokenKind::Keyword(kw) => kw.can_be_identifier() || *kw == KeywordKind::This,
+            _ => false,
+        }
+    }
+
+    /// The current token read as a type predicate's subject, once the predicate is
+    /// committed ([`Parser::at_type_predicate_subject`]).
+    ///
+    /// A `this` subject is tsc's `this` TYPE (`parseThisTypeNode`), the keyword read as
+    /// the keyword, so its escaped spelling is refused (TS1260), where an escaped
+    /// contextual word stays the parameter name it spells.
+    fn take_type_predicate_subject(&mut self) -> Result<IdentName, Error> {
+        if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::This)) {
+            self.refuse_escaped_current_keyword()?;
+        }
         self.try_ident_or_contextual_name()
             .or_else(|| self.this_as_name())
+            .ok_or_else(|| self.error_expected("a type predicate's parameter name"))
     }
 
     /// Parse a `: ReturnType` annotation when the next token is a `:`, else
@@ -530,8 +549,7 @@ impl<'a> Parser<'a> {
         // the token after the name tells `asserts x` from `<name> is T`. Read that first,
         // so the modifier is never eaten out from under a predicate subject of the same
         // spelling.
-        let plain_predicate =
-            self.peek_predicate_is_ahead() && self.try_type_predicate_subject().is_some();
+        let plain_predicate = self.peek_predicate_is_ahead() && self.at_type_predicate_subject();
 
         // Check for a leading `asserts` assertion-predicate keyword. Eaten only
         // when an identifier or keyword follows (see `eat_type_predicate_asserts`);
@@ -542,12 +560,13 @@ impl<'a> Parser<'a> {
 
         // The predicate subject is an identifier/keyword name or `this`
         // (`x is T`, `this is T`, `asserts x`, `asserts this`).
-        if let Some(param_name) = self.try_type_predicate_subject() {
+        if self.at_type_predicate_subject() {
             // Type predicate: `identifier is Type` or `asserts identifier is Type`.
             // The `is` must not be preceded by a line terminator
             // (`parameterName [no LineTerminator here] is Type`); see
             // `peek_predicate_is_ahead`.
             if self.peek_predicate_is_ahead() {
+                let param_name = self.take_type_predicate_subject()?;
                 let (id_start, id_end) = self.current_pos();
                 self.advance();
 
@@ -577,6 +596,7 @@ impl<'a> Parser<'a> {
 
             // Asserts predicate: `asserts identifier`
             if asserts {
+                let param_name = self.take_type_predicate_subject()?;
                 let (id_start, id_end) = self.current_pos();
                 self.advance();
 
@@ -714,8 +734,8 @@ impl<'a> Parser<'a> {
         // Parse member id: a `PropertyName` — identifier, keyword, or string
         // literal. Reserved words (`class`, `enum`, `function`, `default`, …) are
         // valid member names, same as object property keys (see
-        // `expression_literals.rs`); the keyword token is never escaped, so its
-        // name comes from the raw source (`current_raw_ident_name`).
+        // `expression_literals.rs`); its name decodes an escape as an identifier's
+        // does (`current_ident_name`).
         let id = match self.current_kind() {
             TokenKind::Identifier => {
                 let (id_start, id_end) = self.current_pos();
@@ -728,7 +748,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Keyword(_) => {
                 let (id_start, id_end) = self.current_pos();
-                let name = self.current_raw_ident_name();
+                let name = self.current_ident_name();
                 self.advance();
                 TSEnumMemberId::Identifier(Identifier::simple(
                     name,

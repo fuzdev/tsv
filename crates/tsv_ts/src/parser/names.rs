@@ -1,6 +1,6 @@
 // Names: position and token-text readers, identifier-name and legacy-escape checks
 
-use super::Parser;
+use super::{Parser, PeekSlot};
 use crate::Goal;
 use crate::ast::*;
 use crate::lexer::escapes::{LegacyEscape, find_legacy_escape};
@@ -131,34 +131,21 @@ impl<'a> Parser<'a> {
         self.lexer.ident_is_plain_ascii(self.current.start)
     }
 
-    /// The current identifier token's name channel — the canonical identifier
-    /// name constructor. Span-identity (`escaped: None`, name = the raw token
-    /// bytes) unless the token carries a decoded unicode escape
-    /// (`\u0066oo` → `foo`) or is longer than an `Identifier`'s `u16` name length — only those rare
-    /// cases carry an escaped-name row.
-    pub(super) fn current_ident_name(&mut self) -> IdentName {
-        if let Some(decoded) = self.current_decoded {
-            IdentName {
-                escaped: Some(self.escaped_name_row(decoded)),
-                raw_len: 0,
-                plain_ascii: false,
-            }
-        } else {
-            self.current_raw_ident_name()
-        }
-    }
-
-    /// The current token's name channel from its RAW source text, ignoring any
-    /// decoded escape value. For keyword tokens, which are never escaped — the
-    /// lexer re-classifies an escaped keyword as an `Identifier`, so its decoded
-    /// value flows through `current_ident_name` instead (property/member and
-    /// class/interface/type-member keys decode via that path — acorn parity).
+    /// The current word token's name channel — the one name constructor, for an
+    /// identifier and for a keyword token read as a name alike. Span-identity
+    /// (`escaped: None`, name = the raw token bytes) unless the token carries a decoded
+    /// unicode escape (`\u0066oo` → `foo`; an escaped keyword such as `\u0069f`, which
+    /// the lexer reads as `if`, decodes the same) or is longer than an `Identifier`'s
+    /// `u16` name length — only those rare cases carry an escaped-name row.
     ///
     /// The oversized-name arm's pool copy is out of line
     /// ([`Parser::oversized_raw_name`]): inline, every call here would save and
     /// restore the registers the copy needs, on a path no real identifier
     /// takes. The copy is why every name constructor takes `&mut self`.
-    pub(super) fn current_raw_ident_name(&mut self) -> IdentName {
+    pub(super) fn current_ident_name(&mut self) -> IdentName {
+        if let Some(decoded) = self.current_decoded {
+            return self.escaped_name(decoded);
+        }
         let len = self.current.end - self.current.start;
         if len > u16::MAX as u32 {
             return IdentName {
@@ -175,7 +162,7 @@ impl<'a> Parser<'a> {
     }
 
     /// The current token's raw text, copied into the text pool — the escape hatch
-    /// [`Parser::current_raw_ident_name`] carries for an absurdly long name
+    /// [`Parser::current_ident_name`] carries for an absurdly long name
     /// (> 64 KiB), which an `Identifier`'s `u16` `name_len` can't hold (essentially
     /// unreachable — no real identifier is this long).
     ///
@@ -191,27 +178,37 @@ impl<'a> Parser<'a> {
         self.stores.push_escaped_name(text)
     }
 
-    /// The escaped-name row for a decoded name already in the pool — the id
-    /// [`Parser::current_ident_name`] carries for a `\u`-escaped name. Cold and out of line
-    /// for the reason [`Parser::oversized_raw_name`] is.
+    /// The name of the current `\u`-escaped word, its decoded text already in the pool —
+    /// [`Parser::current_ident_name`]'s escaped arm. Reading the name is what consumes an
+    /// escaped KEYWORD token as a name, so the token turns `Identifier` here and its note
+    /// clears ([`Parser::escaped_keyword`]): an escaped keyword token that leaves still
+    /// noted is one the parse read as the keyword. Cold and out of line for the reason
+    /// [`Parser::oversized_raw_name`] is.
     #[cold]
     #[inline(never)]
-    fn escaped_name_row(&mut self, decoded: PoolText<Text>) -> EscapedNameId {
-        self.stores.push_escaped_name(decoded)
+    fn escaped_name(&mut self, decoded: PoolText<Text>) -> IdentName {
+        self.current.kind = TokenKind::Identifier;
+        if self.escaped_keyword == Some(self.current.start) {
+            self.escaped_keyword = self.noted_peek_keyword();
+        }
+        IdentName {
+            escaped: Some(self.stores.push_escaped_name(decoded)),
+            raw_len: 0,
+            plain_ascii: false,
+        }
     }
 
-    /// Name channel for the current token, which the caller has already verified
-    /// is a plain `Identifier` or a keyword-lexed word valid as a name here — the
-    /// [`Parser::at_binding_name`] set, so a contextual keyword or `await` at Script
-    /// `[~Await]` (e.g. a class name, single-param arrow param, or `break`/`continue`
-    /// label). A plain identifier decodes unicode escapes; a keyword token is never
-    /// escaped (the lexer re-classifies an escaped keyword as an `Identifier`), so it
-    /// is taken verbatim.
-    pub(super) fn current_ident_name_or_await(&mut self) -> IdentName {
-        if matches!(self.current_kind(), TokenKind::Identifier) {
-            self.current_ident_name()
-        } else {
-            self.current_raw_ident_name()
+    /// The peek token's start when it is an escaped keyword — the note that a name read
+    /// of the current token hands on, since a peek lexed while the current token held
+    /// the note could not take it ([`Parser::escaped_keyword`]).
+    fn noted_peek_keyword(&self) -> Option<u32> {
+        match &self.peek {
+            PeekSlot::Token(peek)
+                if self.peek_decoded.is_some() && matches!(peek.kind, TokenKind::Keyword(_)) =>
+            {
+                Some(peek.start)
+            }
+            _ => None,
         }
     }
 
@@ -236,6 +233,20 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// Refuse the current keyword token where the parse reads it as the keyword but
+    /// builds a name for it all the same (a `this` type predicate's subject), when it is
+    /// spelled with a unicode escape (tsc TS1260; [`Parser::escaped_keyword`] is the
+    /// general refusal, which the name read here would clear).
+    pub(super) fn refuse_escaped_current_keyword(&self) -> Result<(), Error> {
+        if self.current_decoded.is_some() && matches!(self.current_kind(), TokenKind::Keyword(_)) {
+            return Err(self.error_msg_at(
+                "Keywords cannot contain escape characters",
+                self.current_pos().0,
+            ));
+        }
+        Ok(())
+    }
+
     /// Name channel for the current token as an identifier — the set
     /// `KeywordKind::can_be_identifier` admits (`from`, `as`, `satisfies`, the type
     /// keywords, … plus `let` / `yield` / `await`). Used at positions where an
@@ -257,7 +268,7 @@ impl<'a> Parser<'a> {
     pub(super) fn try_ident_or_contextual_name(&mut self) -> Option<IdentName> {
         match self.current_kind() {
             TokenKind::Identifier => Some(self.current_ident_name()),
-            TokenKind::Keyword(kw) if kw.can_be_identifier() => Some(self.current_raw_ident_name()),
+            TokenKind::Keyword(kw) if kw.can_be_identifier() => Some(self.current_ident_name()),
             _ => None,
         }
     }
@@ -316,14 +327,12 @@ impl<'a> Parser<'a> {
     pub(super) fn try_binding_name(&mut self) -> Option<IdentName> {
         match self.current_kind() {
             TokenKind::Identifier => Some(self.current_ident_name()),
-            TokenKind::Keyword(kw) if kw.can_be_binding_name() => {
-                Some(self.current_raw_ident_name())
-            }
+            TokenKind::Keyword(kw) if kw.can_be_binding_name() => Some(self.current_ident_name()),
             // `await` is a valid `BindingIdentifier` at Script goal, whatever the
             // `[Await]` context: the goal bullet is enforced, the `[Await]` one is a
             // deferred early error like the `[Yield]` twin (`await_is_binding_name`).
             TokenKind::Keyword(KeywordKind::Await) if self.await_is_binding_name() => {
-                Some(self.current_raw_ident_name())
+                Some(self.current_ident_name())
             }
             _ => None,
         }
@@ -476,10 +485,10 @@ impl<'a> Parser<'a> {
     /// The `this` keyword used as a name channel — the TypeScript `this`
     /// parameter (`function f(this: T)`) and the subject of a `this` type
     /// predicate (`this is T`, `asserts this`). `None` when the current token is
-    /// not `this`; its raw text is verbatim (`this` is never escaped).
+    /// not `this`.
     pub(super) fn this_as_name(&mut self) -> Option<IdentName> {
         if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::This)) {
-            Some(self.current_raw_ident_name())
+            Some(self.current_ident_name())
         } else {
             None
         }
@@ -505,7 +514,7 @@ impl<'a> Parser<'a> {
     pub(super) fn try_identifier_name(&mut self) -> Option<IdentName> {
         match self.current_kind() {
             TokenKind::Identifier => Some(self.current_ident_name()),
-            TokenKind::Keyword(_) => Some(self.current_raw_ident_name()),
+            TokenKind::Keyword(_) => Some(self.current_ident_name()),
             _ => None,
         }
     }

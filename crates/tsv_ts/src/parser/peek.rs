@@ -54,7 +54,7 @@ impl<'a> Parser<'a> {
                             continue;
                         }
                         self.peek = PeekSlot::Token(token);
-                        self.peek_decoded = self.decoded_to_pool();
+                        self.peek_decoded = self.peek_decoded_to_pool();
                     }
                     Err(err) => {
                         // Store error to be returned on next advance().

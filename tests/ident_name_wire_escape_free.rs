@@ -233,10 +233,10 @@ fn an_escaped_name_is_written_decoded() {
         (r"\u{1D54F}", "𝕏"),
         (r"a\u200Cb", "a\u{200c}b"),
         (r"\u00e9t\u00e9", "été"),
-        // A reserved word spelled with an escape is an early error the parser defers
-        // (it reads the identifier `class`), so if the parser ever rejects it this
-        // case fails on purpose — drop it then.
-        (r"\u0063lass", "class"),
+        // A keyword-lexed word spelled with an escape lexes as its keyword token, which
+        // every one of these positions reads as a name (a contextual word, not a reserved
+        // one, so each position admits it): the name is the decoded word.
+        (r"\u0066rom", "from"),
     ] {
         all_positions(spelled, decoded);
     }

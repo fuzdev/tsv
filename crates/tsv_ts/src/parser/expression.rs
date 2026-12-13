@@ -2288,7 +2288,7 @@ impl<'a> Parser<'a> {
             | TokenKind::Keyword(KeywordKind::As)
             | TokenKind::Keyword(KeywordKind::Satisfies) => {
                 let (start, end) = self.current_pos();
-                let name = self.current_raw_ident_name();
+                let name = self.current_ident_name();
                 self.advance();
                 Ok(self.push_ret(Expression::from_identifier(Identifier::simple(
                         name,
@@ -3136,7 +3136,7 @@ impl<'a> Parser<'a> {
 
     /// Consume the current keyword token as an ordinary `IdentifierReference`.
     ///
-    /// Word-agnostic — the name comes from `current_raw_ident_name` — and shared by
+    /// Word-agnostic — the name comes from `current_ident_name` — and shared by
     /// the two words whose reserved-ness is contextual: `await` at Script
     /// `[~Await]` and `yield` at `[~Yield]`. The caller must have verified the
     /// matching predicate (`await_is_identifier` / `yield_is_identifier`); reaching
@@ -3145,7 +3145,7 @@ impl<'a> Parser<'a> {
     /// `new yield()`).
     fn parse_keyword_identifier_reference(&mut self) -> Result<ExprRet, Error> {
         let (start, end) = self.current_pos();
-        let name = self.current_raw_ident_name();
+        let name = self.current_ident_name();
         self.advance();
         Ok(
             self.push_ret(Expression::from_identifier(Identifier::simple(

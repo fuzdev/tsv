@@ -170,7 +170,7 @@ impl<'a> Parser<'a> {
                 }
                 &TokenKind::Keyword(kw) => {
                     let (key_start, key_end) = self.current_pos();
-                    let name = self.current_raw_ident_name();
+                    let name = self.current_ident_name();
                     // A keyword is a valid bare shorthand only when it is a valid
                     // `IdentifierReference`. `await` is allowed at Script `[~Await]`;
                     // otherwise the reference set is

@@ -854,7 +854,7 @@ impl<'a> Parser<'a> {
             return Ok(None);
         }
         let (label_start, label_end) = self.current_pos();
-        let name = self.current_ident_name_or_await();
+        let name = self.current_ident_name();
         self.advance();
         Ok(Some(Identifier::simple(
             name,

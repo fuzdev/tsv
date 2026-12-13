@@ -335,7 +335,7 @@ impl<'a> Parser<'a> {
         // `try_binding_name` binding-name predicate.
         debug_assert!(self.at_binding_name());
         let (id_start, id_end) = self.current_pos();
-        let name = self.current_ident_name_or_await();
+        let name = self.current_ident_name();
         // the parameter's levels in the format's output, which writes it in a pair
         // (`(a) => …`): its `Identifier` and the pair's grouping — a step that returns before
         // the body (the depth limit's count, `Parser::nested`)

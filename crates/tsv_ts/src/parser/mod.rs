@@ -528,6 +528,7 @@ pub(super) struct Checkpoint {
     peek: PeekSlot,
     peek_decoded: Option<PoolText<Text>>,
     lex_failed: bool,
+    escaped_keyword: Option<u32>,
     had_line_terminator: bool,
     peek_had_line_terminator: bool,
     prev_end: usize,
@@ -586,6 +587,18 @@ pub(crate) struct Parser<'a> {
     /// the error waits for the next judgment point ([`Parser::settle`]) and the
     /// current token reads `Eof` from then on.
     pub(super) lex_error: Option<Error>,
+    /// The start of the earliest keyword token spelled with a unicode escape that no
+    /// reading has taken as a name yet (`\u0069f`). tsc's scanner reads such a word as the
+    /// keyword with an escape flag, and its parser errs exactly where the token is
+    /// consumed as the keyword, never where it is read as a name — the positions where a
+    /// printer's decoded reprint would read as the keyword (TS1260). The token is noted as
+    /// it is lexed, off the hot pump ([`Parser::current_decoded_to_pool`]); reading it as
+    /// a name clears the note ([`Parser::escaped_name`]); a note whose token has left the
+    /// token window was read as the keyword, an error [`Parser::settle`] raises.
+    /// A checkpoint carries it, so a speculation that read the word one way and rewinds
+    /// to read it the other leaves no trace. The earliest note wins: one whose token has
+    /// left is an error no later reading undoes.
+    pub(super) escaped_keyword: Option<u32>,
     /// Whether a judgment point has raised the parked lexer error
     /// ([`Parser::settle`]); `rewind` asserts it, so a speculation that judges a
     /// result without settling it fails under debug.
@@ -1121,24 +1134,74 @@ impl<'a> Parser<'a> {
     }
 
     /// Copy the lexer's just-produced decoded value (escape paths only) into the
-    /// text pool, yielding a `Copy` `PoolText<Text>`. The lexer decodes into a reused
-    /// scratch that the next lex overwrites, so this runs immediately after each
-    /// lex; `None` for the common escape-free token. One copy into the pool, the only
-    /// one on the escape path.
+    /// text pool, yielding a `Copy` `PoolText<Text>`, for the token just lexed into the
+    /// current slot. The lexer decodes into a reused scratch that the next lex
+    /// overwrites, so this runs immediately after each lex; `None` for the common
+    /// escape-free token. One copy into the pool, the only one on the escape path. The
+    /// cold arm also notes an escaped keyword ([`Parser::escaped_keyword`]), so the hot
+    /// pump asks nothing more of a plain token.
     ///
     /// Only the test inlines; the copy is [`Parser::copy_decoded_to_pool`]'s. Inlined,
     /// the pool push and its `memcpy` call kept two callee-saved registers live in
     /// [`Parser::advance`], which then saved and restored them on every token.
     #[inline]
-    fn decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
+    fn current_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
         if self.lexer.decoded_str().is_some() {
-            self.copy_decoded_to_pool()
+            let decoded = self.copy_decoded_to_pool();
+            self.note_escaped_current_keyword();
+            decoded
         } else {
             None
         }
     }
 
-    /// [`Parser::decoded_to_pool`]'s copy, for the rare token that decoded an escape.
+    /// [`Parser::current_decoded_to_pool`] for the token being lexed into the peek slot.
+    /// The note is taken here rather than as the peek becomes current, which keeps the
+    /// peek's consumption a plain copy; [`Parser::settle`] reads a noted token still in
+    /// the peek slot as not yet read.
+    #[inline]
+    pub(super) fn peek_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
+        if self.lexer.decoded_str().is_some() {
+            let decoded = self.copy_decoded_to_pool();
+            self.note_escaped_peek_keyword();
+            decoded
+        } else {
+            None
+        }
+    }
+
+    /// Note the current token, which decoded an escape, if it is a keyword and no
+    /// earlier note stands ([`Parser::escaped_keyword`]).
+    #[cold]
+    #[inline(never)]
+    fn note_escaped_current_keyword(&mut self) {
+        if self.escaped_keyword.is_none() && matches!(self.current.kind, TokenKind::Keyword(_)) {
+            self.escaped_keyword = Some(self.current.start);
+        }
+    }
+
+    /// [`Parser::note_escaped_current_keyword`] for the token just lexed into the peek slot.
+    #[cold]
+    #[inline(never)]
+    fn note_escaped_peek_keyword(&mut self) {
+        if self.escaped_keyword.is_none()
+            && let PeekSlot::Token(peek) = &self.peek
+            && matches!(peek.kind, TokenKind::Keyword(_))
+        {
+            self.escaped_keyword = Some(peek.start);
+        }
+    }
+
+    /// Whether the noted escaped keyword at `start` has left the token window — read
+    /// as the keyword, since reading it as a name clears the note. A noted token in the
+    /// current or the peek slot is not read yet.
+    #[cold]
+    #[inline(never)]
+    fn escaped_keyword_left(&self, start: u32) -> bool {
+        start != self.current.start && !matches!(&self.peek, PeekSlot::Token(t) if t.start == start)
+    }
+
+    /// [`Parser::current_decoded_to_pool`]'s copy, for the rare token that decoded an escape.
     #[cold]
     #[inline(never)]
     fn copy_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
@@ -1224,6 +1287,7 @@ impl<'a> Parser<'a> {
             peek: PeekSlot::Empty,
             peek_decoded: None,
             lex_error: None,
+            escaped_keyword: None,
             #[cfg(debug_assertions)]
             lex_error_settled: std::cell::Cell::new(false),
             base_offset,
@@ -1295,7 +1359,7 @@ impl<'a> Parser<'a> {
             self.park_lex_error(err);
             return;
         }
-        self.current_decoded = self.decoded_to_pool();
+        self.current_decoded = self.current_decoded_to_pool();
         self.collect_comments();
         self.had_line_terminator = false;
     }
@@ -1330,16 +1394,35 @@ impl<'a> Parser<'a> {
     /// when the parse returns — but a speculation that decides by its result (rewind
     /// or keep) must settle it first, or it decides on a parse that ran into a
     /// fabricated `Eof`; `rewind` asserts that under debug.
+    ///
+    /// An escaped keyword the parse read as the keyword is judged here too: once its
+    /// token is no longer current, nothing can read it as a name any more
+    /// ([`Parser::escaped_keyword`]).
     #[inline]
     pub(super) fn settle<T>(&self, result: Result<T, Error>) -> Result<T, Error> {
         match &self.lex_error {
-            None => result,
+            None => match self.escaped_keyword {
+                Some(start) if self.escaped_keyword_left(start) => {
+                    Err(self.escaped_keyword_error(start))
+                }
+                _ => result,
+            },
             Some(err) => {
                 #[cfg(debug_assertions)]
                 self.lex_error_settled.set(true);
                 Err(err.clone())
             }
         }
+    }
+
+    /// The refusal of an escaped keyword read as the keyword (tsc's TS1260).
+    #[cold]
+    #[inline(never)]
+    fn escaped_keyword_error(&self, start: u32) -> Error {
+        Error::invalid_syntax(
+            "Keywords cannot contain escape characters".to_string(),
+            start as usize + self.base_offset,
+        )
     }
 
     pub(super) fn advance(&mut self) {
@@ -1357,7 +1440,7 @@ impl<'a> Parser<'a> {
                     self.park_lex_error(err);
                     return;
                 }
-                self.current_decoded = self.decoded_to_pool();
+                self.current_decoded = self.current_decoded_to_pool();
                 self.had_line_terminator = self.lexer.had_line_terminator();
             }
             PeekSlot::Token(peek) => {
@@ -1451,7 +1534,7 @@ impl<'a> Parser<'a> {
         self.current = token;
         // `decoded` rides out-of-band on the lexer; the caller lexed `token` from
         // `self.lexer` immediately before this call, so drain it here.
-        self.current_decoded = self.decoded_to_pool();
+        self.current_decoded = self.current_decoded_to_pool();
     }
 
     #[inline]

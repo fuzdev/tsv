@@ -413,8 +413,8 @@ impl Literal {
 /// `"`, no `\` and no control byte, so the wire writer emits it without a JSON
 /// escape scan (`write_name_field`). A lexed `IdentifierName` satisfies it by the
 /// grammar — its characters are `ID_Start` / `ID_Continue`, `$`, ZWNJ and ZWJ,
-/// an escaped spelling always carries its decoded form, and a keyword token is
-/// never escaped. A constructor over a slice the grammar does not vouch for (a
+/// and an escaped spelling, a keyword's included, always carries its decoded form. A
+/// constructor over a slice the grammar does not vouch for (a
 /// Svelte directive name, which may hold `\`) must check the bytes and fall back
 /// to `escaped: Some`; debug builds assert the claim at the write.
 #[derive(Debug, Clone, Copy)]
@@ -447,7 +447,7 @@ impl IdentName {
     /// (`new.target`, `import.meta`) and `__private::parse_bare_name_expression`,
     /// which checks its island's bytes first. Any other caller whose span is an arbitrary
     /// name must build the channel from the token instead
-    /// (`Parser::current_raw_ident_name`); the printer's name seam asserts the property
+    /// (`Parser::current_ident_name`); the printer's name seam asserts the property
     /// in debug builds, so a violation fails the suite rather than shifting a width.
     #[inline]
     pub fn from_span(span: Span) -> Self {

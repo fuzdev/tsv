@@ -141,7 +141,6 @@ Pass rate: 42400/46500 (91.2%)
 
 - Duplicate parameters
 - Rest parameter with initializer `[...x = y]`
-- Escaped reserved words `\u0061wait`
 - Strict-mode early errors other than the three the parser enforces (`with`, leading-zero literals, legacy string escapes)
 
 ### Tracking Template

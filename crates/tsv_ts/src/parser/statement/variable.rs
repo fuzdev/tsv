@@ -110,7 +110,13 @@ impl<'a> Parser<'a> {
     /// ([`VariableDeclarationKind::words`]); the caller has already recognized them.
     fn eat_declaration_keyword(&mut self, kind: VariableDeclarationKind) -> Result<(), Error> {
         for word in kind.words() {
-            debug_assert_eq!(self.current_value(), *word);
+            // an escaped spelling is the keyword token too, refused once it is read as the
+            // keyword (`Parser::escaped_keyword`)
+            debug_assert_eq!(
+                self.current_decoded()
+                    .unwrap_or_else(|| self.current_value()),
+                *word
+            );
             self.advance();
         }
         Ok(())
