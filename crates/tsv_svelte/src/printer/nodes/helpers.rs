@@ -1119,8 +1119,22 @@ impl<'a> Printer<'a> {
             self.cannot_hang_embed()
         };
 
+        // A head with no `as` binding is read up to an `as` assertion that ENDS it, which
+        // Svelte takes for the binding's `as` (`{#each () => xs as A}` binds `A`): the value
+        // keeps a pair so it does not end on one, and the head reads as written. Only the
+        // kinds that print a child bare at their right edge can end on one; a frozen head
+        // prints the author's bytes, pair and all.
+        let keeps_trailing_as_pair = tail == HeadTail::CommentlessDelimiter
+            && !frozen
+            && matches!(
+                expr.kind,
+                ExpressionKind::AssignmentExpression(_)
+                    | ExpressionKind::ArrowFunctionExpression(_)
+                    | ExpressionKind::ConditionalExpression(_)
+            );
         // Build expression doc tree
-        let mut inner_doc = self.build_head_value_doc(expr, frozen, embed);
+        let mut inner_doc =
+            self.build_head_value_doc_keeping_pair(expr, frozen, embed, keeps_trailing_as_pair);
         // A head that takes no comment at its end, built so it ends on one — a run the
         // value defers to its end, or a comment it prints there inline — is built again with
         // the author's grouping pairs kept around those comments
@@ -1138,7 +1152,8 @@ impl<'a> Printer<'a> {
                 value_end_takes_no_comment: true,
                 ..embed
             };
-            inner_doc = self.build_head_value_doc(expr, frozen, embed);
+            inner_doc =
+                self.build_head_value_doc_keeping_pair(expr, frozen, embed, keeps_trailing_as_pair);
         }
         // The instantiation pair and the assignment clarity pair are exclusive: the walk
         // never descends into an assignment, so at most one of the two wraps the head.

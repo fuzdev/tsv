@@ -1368,6 +1368,23 @@ pub fn build_expression_doc_with_paren_target(
     })
 }
 
+/// [`build_expression_doc`] for a value its host reads up to an `as` assertion that ENDS it
+/// — a Svelte `{#each}` head with no `as` binding, which Svelte reads by rewinding to such an
+/// assertion, so `{#each () => xs as A}` binds `A`. The value keeps a pair around the
+/// assertion it would print last, or around the frozen node whose verbatim bytes would end
+/// on one (`Printer::mark_trailing_as_assertion_pair`), so the host reads it as written.
+pub fn build_expression_doc_keeping_trailing_as_pair(
+    arena: &DocArena,
+    expression: &Expression,
+    inputs: &PrinterInputs<'_>,
+    embed: EmbedContext,
+) -> DocId {
+    with_doc_printer(arena, inputs, embed, |printer| {
+        printer.mark_trailing_as_assertion_pair(expression);
+        printer.build_root_expression_doc(expression)
+    })
+}
+
 /// The span of the identifier `let` when it is the first token `expression` prints — its
 /// leftmost leaf through members, calls, operators and casts (`let`, `let.a`, `let[0]`,
 /// `` let`t` ``, `let as A`, `let!`, `let + 1`), the walk the printer's own statement-head

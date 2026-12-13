@@ -173,3 +173,73 @@ fn a_head_past_the_depth_limit_is_refused_as_too_deep() {
         assert_eq!(kind, Some(tsv_svelte::ErrorKind::TooDeep));
     }
 }
+
+/// A head with no `as` binding whose arrow body is an `as` assertion, a `//` leading the
+/// body: the pair the assertion keeps (`svelte/blocks/each/no_as_trailing_assertion`) follows
+/// the comment, so the head stays binding-less. Bare, the assertion would end the head and
+/// Svelte would bind its type. Held here, not in that fixture, because Svelte attaches a
+/// comment ahead of a bare grouping pair inside a template expression nowhere, where tsv's
+/// wire attaches it to the node inside (`docs/conformance_svelte.md` §Comment Attachment
+/// Differences) — a known wire difference the fixture's `expected.json` would carry.
+#[test]
+fn a_comment_leading_a_trailing_assertion_keeps_the_head_binding_less() {
+    let src =
+        "<script lang=\"ts\"></script>\n\n{#each () =>\n\t// c\n\t(xs as A)\n}\n\tx\n{/each}\n";
+    let (iterable, context, _) = each_head("() =>\n\t// c\n\t(xs as A)");
+    assert_eq!(
+        (iterable.as_str(), context),
+        ("() =>\n\t// c\n\t(xs as A)", None)
+    );
+    assert_eq!(format(src), src);
+    assert_eq!(
+        format("<script lang=\"ts\"></script>\n{#each () => (\n// c\nxs as A)}x{/each}\n"),
+        src
+    );
+}
+
+/// A head with no `as` binding whose last printed node an honored `// prettier-ignore`
+/// freezes — an arrow's body (an `async` one included), a conditional's alternate — where the
+/// frozen bytes end on an `as` assertion: the assertion itself, or one the printer would
+/// close with a pair of its own unfrozen (a binary's right operand, a conditional's
+/// alternate, an arrow's body). The pair holds around the verbatim slice, so the head stays
+/// binding-less and prints as itself. Held here for the reason the test above states: a
+/// comment ahead of a bare grouping pair is a known wire difference.
+#[test]
+fn a_frozen_trailing_assertion_keeps_its_pair() {
+    for head in [
+        "() =>\n\t// prettier-ignore\n\t(xs  as  A)",
+        "async () =>\n\t// prettier-ignore\n\t(xs  as  A)",
+        // The frozen bytes end on an `as` the printer would close unfrozen — a binary's
+        // right operand, a conditional's alternate, an arrow's body — so the pair goes
+        // around the frozen node.
+        "() =>\n\t// prettier-ignore\n\t(c ?? xs as A)",
+        "() =>\n\t// prettier-ignore\n\t(c ? d : xs as A)",
+        "c\n\t? d\n\t:\n\t\t// prettier-ignore\n\t\t(() => xs as A)",
+        "c\n\t? d\n\t:\n\t\t// prettier-ignore\n\t\t(e ? f : xs as A)",
+        // A directive between two heads of a curried chain freezes neither: the chain prints
+        // by the printer's own rules, so the pair goes around the assertion.
+        "() =>\n\t// prettier-ignore\n\t(b) =>\n\t\t(xs as A)",
+    ] {
+        let (iterable, context, _) = each_head(head);
+        assert_eq!((iterable.as_str(), context), (head, None), "{head:?}");
+        let src = format!("<script lang=\"ts\"></script>\n\n{{#each {head}\n}}\n\tx\n{{/each}}\n");
+        assert_eq!(format(&src), src, "{head:?}");
+    }
+}
+
+/// `() => (f<T> as A)` is a head Svelte rejects (acorn-typescript reads `f < T > as`, a
+/// comparison, inside the pair), which tsv accepts (`docs/conformance_svelte.md`, the `as` /
+/// `satisfies` after a would-be type-argument close). Its printed form keeps both pairs — the
+/// one ahead of `as` and the one around the assertion — so it reads back binding-less and
+/// prints as itself.
+#[test]
+fn an_accepted_instantiation_assertion_keeps_both_pairs() {
+    let printed = "<script lang=\"ts\"></script>\n\n{#each () => ((f<T>) as A)}x{/each}\n";
+    assert_eq!(
+        format("<script lang=\"ts\"></script>\n\n{#each () => (f<T> as A)}x{/each}\n"),
+        printed
+    );
+    assert_eq!(format(printed), printed);
+    let (iterable, context, _) = each_head("() => ((f<T>) as A)");
+    assert_eq!((iterable.as_str(), context), ("() => ((f<T>) as A)", None));
+}

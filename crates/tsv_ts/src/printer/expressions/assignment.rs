@@ -1301,7 +1301,7 @@ impl<'a> Printer<'a> {
         let build_right = |hoisted_run: Option<DocId>| {
             let build = || {
                 if let Some(boundary) = rhs_info.boundary {
-                    self.build_value_doc_keeping_relational_sibling_pair(right_expr, boundary)
+                    self.build_value_doc_keeping_pair(right_expr, boundary)
                 } else {
                     self.wrap_relational_sibling_pair(
                         right_expr,
@@ -1574,9 +1574,12 @@ impl<'a> Printer<'a> {
         boundary: Option<u32>,
     ) -> DocId {
         let d = self.d();
+        // A pair kept around the value holds around the verbatim slice too: the position
+        // prints it, not the frozen bytes. Only an authored pair is kept, so a value with
+        // no shell has none to keep.
         let frozen_doc = match boundary {
             Some(boundary) => {
-                self.build_frozen_value_shell_doc(right_expr, frozen, boundary, false)
+                self.build_frozen_value_doc_keeping_pair(right_expr, frozen, boundary)
             }
             None => self.build_frozen_expression_doc(right_expr, frozen),
         };

@@ -187,6 +187,30 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// [`Self::build_head_value_doc`] for a head Svelte reads up to an `as` assertion that
+    /// ENDS it — an `{#each}` with no `as` binding — when `keeps_trailing_as_pair`: the value
+    /// keeps a pair so it does not end on one
+    /// (`tsv_ts::__private::build_expression_doc_keeping_trailing_as_pair`). A frozen value
+    /// prints the author's bytes, so it never asks.
+    pub(in crate::printer) fn build_head_value_doc_keeping_pair(
+        &self,
+        expr: &Expression,
+        frozen: bool,
+        embed: EmbedContext,
+        keeps_trailing_as_pair: bool,
+    ) -> DocId {
+        if keeps_trailing_as_pair && !frozen {
+            tsv_ts::__private::build_expression_doc_keeping_trailing_as_pair(
+                self.d(),
+                expr,
+                &self.ts_inputs(),
+                embed,
+            )
+        } else {
+            self.build_head_value_doc(expr, frozen, embed)
+        }
+    }
+
     /// The span of `expr` when it is a plain path ([`plain_path_span`]) that owns no comment
     /// and may print as its own bytes ([`fuses_source_spans`]) — the fast arm of
     /// [`Self::build_head_value_doc`].

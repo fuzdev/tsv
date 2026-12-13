@@ -829,7 +829,14 @@ impl<'a> Printer<'a> {
         // when reached. Keyed by span (not a bool) so it survives a chain base being
         // rebuilt across conditional-group variants, and never matches a same-shaped node
         // nested deeper (e.g. a call argument). Saved/restored for nested arrows.
-        if let Some(doc) = self.build_leftmost_parens_arrow_body_doc(expr) {
+        //
+        // A body whose own pair is kept ([`Printer::relational_sibling_pair_is_kept`]) skips
+        // the arm: that pair already opens the body on a `(`, so the leftmost node needs none,
+        // and the arm, which never asks, would drop it (`() => ({} as A)` printing
+        // `() => ({}) as A`). It takes the `needs_parens` arm below, which asks.
+        if !self.relational_sibling_pair_is_kept(expr)
+            && let Some(doc) = self.build_leftmost_parens_arrow_body_doc(expr)
+        {
             return prepend(doc);
         }
 

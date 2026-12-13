@@ -57,6 +57,7 @@ mod source;
 mod spine;
 mod statement_tail;
 mod statements;
+mod trailing_as_pair;
 mod types;
 
 // Layout predicates re-exported from the crate root for embedders (tsv_svelte's

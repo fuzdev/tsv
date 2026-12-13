@@ -439,7 +439,7 @@ impl<'a> Printer<'a> {
         true
     }
 
-    fn mark_relational_sibling_pair(&self, span: Span) {
+    pub(crate) fn mark_relational_sibling_pair(&self, span: Span) {
         self.relational_sibling_pair_targets.mark(span);
         self.has_relational_sibling_pairs.set(true);
     }
@@ -771,18 +771,36 @@ impl<'a> Printer<'a> {
     }
 
     /// An assignment's value through the value shell
-    /// ([`Self::build_expression_doc_with_paren_comments`]), inside the authored pair the
-    /// list owner kept around it ([`Self::relational_sibling_pair_is_kept`]): the kept pair
-    /// is the position's pair, so a comment in its gap stays inside it and the shell is
-    /// never wrapped twice.
-    pub(in crate::printer) fn build_value_doc_keeping_relational_sibling_pair(
+    /// ([`Self::build_expression_doc_with_paren_comments`]), inside the authored pair kept
+    /// around it ([`Self::value_pair_is_kept`]): the kept pair is the position's pair, so a
+    /// comment in its gap stays inside it and the shell is never wrapped twice.
+    pub(in crate::printer) fn build_value_doc_keeping_pair(
         &self,
         expr: &Expression,
         boundary_end: u32,
     ) -> DocId {
-        let kept = self.relational_sibling_pair_is_kept(expr);
+        let kept = self.value_pair_is_kept(expr);
         let inner = self.build_expression_doc_with_paren_comments(expr, boundary_end, kept);
         self.wrap_value_position_parens(expr, boundary_end, kept, inner)
+    }
+
+    /// [`Self::build_value_doc_keeping_pair`] for a value an honored directive freezes: the
+    /// kept pair is the position's, so it holds around the verbatim slice too.
+    pub(in crate::printer) fn build_frozen_value_doc_keeping_pair(
+        &self,
+        expr: &Expression,
+        frozen: Span,
+        boundary_end: u32,
+    ) -> DocId {
+        let kept = self.value_pair_is_kept(expr);
+        let inner = self.build_frozen_value_shell_doc(expr, frozen, boundary_end, kept);
+        self.wrap_value_position_parens(expr, boundary_end, kept, inner)
+    }
+
+    /// Whether an assignment's value keeps the author's pair: the one a comma-list owner
+    /// recorded ([`Self::relational_sibling_pair_is_kept`]).
+    fn value_pair_is_kept(&self, expr: &Expression) -> bool {
+        self.relational_sibling_pair_is_kept(expr)
     }
 
     /// The pair recorded by the list owner, with a document-level fast gate so an ordinary

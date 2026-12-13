@@ -1,0 +1,390 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 875,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 110,
+				"end": 112,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 112,
+				"end": 250,
+				"data": " the head at exactly 100 characters stays on one line, the pair around the assertion\n\tincluded, and the body drops to its own line "
+			},
+			{
+				"type": "Text",
+				"start": 250,
+				"end": 251,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 251,
+				"end": 369,
+				"expression": {
+					"type": "ArrowFunctionExpression",
+					"start": 258,
+					"end": 350,
+					"id": null,
+					"expression": true,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "TSAsExpression",
+						"start": 265,
+						"end": 349,
+						"expression": {
+							"type": "Identifier",
+							"start": 265,
+							"end": 330,
+							"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+						},
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 334,
+							"end": 349,
+							"typeName": {
+								"type": "Identifier",
+								"start": 334,
+								"end": 349,
+								"name": "Aaaaaaaaaaaaaaa"
+							}
+						}
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 351,
+							"end": 353,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 353,
+							"end": 361,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 356,
+										"end": 357,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 361,
+							"end": 362,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			},
+			{
+				"type": "Text",
+				"start": 369,
+				"end": 371,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 371,
+				"end": 468,
+				"data": " at 101 the head breaks after the arrow, and the assertion keeps its pair on its own line "
+			},
+			{
+				"type": "Text",
+				"start": 468,
+				"end": 469,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 469,
+				"end": 590,
+				"expression": {
+					"type": "ArrowFunctionExpression",
+					"start": 476,
+					"end": 570,
+					"id": null,
+					"expression": true,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "TSAsExpression",
+						"start": 484,
+						"end": 569,
+						"expression": {
+							"type": "Identifier",
+							"start": 484,
+							"end": 550,
+							"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+						},
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 554,
+							"end": 569,
+							"typeName": {
+								"type": "Identifier",
+								"start": 554,
+								"end": 569,
+								"name": "Aaaaaaaaaaaaaaa"
+							}
+						}
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 572,
+							"end": 574,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 574,
+							"end": 582,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 577,
+										"end": 578,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 582,
+							"end": 583,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			},
+			{
+				"type": "Text",
+				"start": 590,
+				"end": 592,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 592,
+				"end": 729,
+				"data": " an arrow body's conditional broken across lines prints bare, and the arrow in its alternate\n\tkeeps the pair around the assertion "
+			},
+			{
+				"type": "Text",
+				"start": 729,
+				"end": 730,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 730,
+				"end": 874,
+				"expression": {
+					"type": "ArrowFunctionExpression",
+					"start": 737,
+					"end": 854,
+					"id": null,
+					"expression": true,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "ConditionalExpression",
+						"start": 744,
+						"end": 854,
+						"test": {
+							"type": "Identifier",
+							"start": 744,
+							"end": 774,
+							"name": "cccccccccccccccccccccccccccccc"
+						},
+						"consequent": {
+							"type": "Identifier",
+							"start": 779,
+							"end": 809,
+							"name": "dddddddddddddddddddddddddddddd"
+						},
+						"alternate": {
+							"type": "ArrowFunctionExpression",
+							"start": 814,
+							"end": 854,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "TSAsExpression",
+								"start": 821,
+								"end": 853,
+								"expression": {
+									"type": "Identifier",
+									"start": 821,
+									"end": 845,
+									"name": "xxxxxxxxxxxxxxxxxxxxxxxx"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 849,
+									"end": 853,
+									"typeName": {
+										"type": "Identifier",
+										"start": 849,
+										"end": 853,
+										"name": "Aaaa"
+									}
+								}
+							}
+						}
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 856,
+							"end": 858,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 858,
+							"end": 866,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 861,
+										"end": 862,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 866,
+							"end": 867,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 110,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 101,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 20,
+					"end": 100,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 24,
+							"end": 99,
+							"id": {
+								"type": "Identifier",
+								"start": 24,
+								"end": 99,
+								"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 90,
+									"end": 99,
+									"typeAnnotation": {
+										"type": "TSUnknownKeyword",
+										"start": 92,
+										"end": 99
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -880,6 +880,31 @@ does ahead of a shorthand `{#await … catch}` head's `catch`, a word that start
 
 - `{#each}` and shorthand `{#await}` heads — [head_instantiation_paren](../tests/fixtures/svelte/blocks/head_instantiation_paren_prettier_divergence/)
 
+## Svelte: binding-less `{#each}` head ending on an assertion or an assignment
+
+**◆prettier_bug.** An `{#each}` head with no `as` binding is read by Svelte in a way no other
+head is: it parses the expression, sets its position to the expression's own end, and then
+walks the expression for an `as` assertion that ends where the expression ends — whose operand
+it takes as the iterable and whose type as the context binding. prettier-plugin-svelte's
+spellings of such a head can therefore change it.
+
+- **A head that ends on an `as` assertion keeps a pair around the assertion.** Bare,
+  `{#each () => xs as A}` is the head `() => xs` bound to `A`, a different component that
+  compiles to different code; prettier strips the pair the author wrote and prints exactly
+  that, a meaning change its next pass keeps (and `{#each () => xs as const}`, which does not
+  parse). tsv prints the pair around the outermost assertion the head prints last — through an
+  arrow's expression body, an assignment's value and a conditional's alternate, the three
+  positions that print a node bare at the head's end — ahead of an index and a key alike,
+  wherever the author wrote the pair (`{#each c ? d : (() => xs as A)}` →
+  `{#each c ? d : () => (xs as A)}`). A `satisfies` ends no binding, and an assertion that is
+  itself a conditional's alternate, a binary's right operand, an `await` argument or a
+  non-null `!` is already closed by a pair or a token of the printer's own, so those print as
+  anywhere else — unless a `// prettier-ignore` freezes the node holding it: the author's
+  bytes then print with no pair of the printer's, so when they end on an `as` assertion the
+  pair goes around the frozen node (`{#each a =⏎// prettier-ignore⏎(c ?? xs as A)}`) —
+  [no_as_trailing_assertion](../tests/fixtures/svelte/blocks/each/no_as_trailing_assertion_prettier_divergence/),
+  [no_as_trailing_assertion_long](../tests/fixtures/svelte/blocks/each/no_as_trailing_assertion_long_prettier_divergence/)
+
 ## Svelte: Regex-led expression tag
 
 **◆parser_compat ◆prettier_bug.** An expression tag in text position whose expression prints

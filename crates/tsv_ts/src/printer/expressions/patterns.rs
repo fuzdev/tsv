@@ -247,13 +247,12 @@ impl<'a> Printer<'a> {
                     let value_doc = match self
                         .value_head_frozen_span(gap_start, self.view.expr(assign.right).span())
                     {
-                        Some(frozen) => self.build_frozen_value_shell_doc(
+                        Some(frozen) => self.build_frozen_value_doc_keeping_pair(
                             self.view.expr(assign.right),
                             frozen,
                             assign_span.end,
-                            false,
                         ),
-                        None => self.build_value_doc_keeping_relational_sibling_pair(
+                        None => self.build_value_doc_keeping_pair(
                             self.view.expr(assign.right),
                             assign_span.end,
                         ),
@@ -379,7 +378,7 @@ impl<'a> Printer<'a> {
                     self.build_value_with_outermost_owned_comment(
                         self.view.expr(assign.right),
                         || {
-                            self.build_value_doc_keeping_relational_sibling_pair(
+                            self.build_value_doc_keeping_pair(
                                 self.view.expr(assign.right),
                                 assign_span.end,
                             )
@@ -437,11 +436,10 @@ impl<'a> Printer<'a> {
             // The same shell the unfrozen arm two lines down builds, over the slice — the
             // RHS's grouping `)` sits past the slice's end, so its interior comment has no
             // other emitter (`Printer::build_frozen_value_shell_doc`).
-            self.build_frozen_value_shell_doc(
+            self.build_frozen_value_doc_keeping_pair(
                 self.view.expr(assign.right),
                 frozen,
                 assign_span.end,
-                false,
             )
         } else if let ExpressionKind::AssignmentExpression(rhs_assign) =
             &self.view.expr(assign.right).kind
@@ -461,10 +459,7 @@ impl<'a> Printer<'a> {
                 )
             })
         } else {
-            self.build_value_doc_keeping_relational_sibling_pair(
-                self.view.expr(assign.right),
-                assign_span.end,
-            )
+            self.build_value_doc_keeping_pair(self.view.expr(assign.right), assign_span.end)
         };
 
         // Prepend inline comments to right doc if present
