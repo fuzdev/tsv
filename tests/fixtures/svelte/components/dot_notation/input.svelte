@@ -14,3 +14,16 @@
 <ns.Comp>
 	<span>text</span>
 </ns.Comp>
+
+<!-- Edges of a component name: dots after an uppercase initial, nonempty dotted segments -->
+<A. />
+
+<A..b />
+
+<a.1 />
+
+<a.$ />
+
+<A$ />
+
+<a.b$c />

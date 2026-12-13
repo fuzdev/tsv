@@ -35,10 +35,11 @@ pub(super) fn tag_name_end(source: &str, start: usize) -> usize {
 
 /// Whether `name` is an acceptable Svelte element or component tag name, mirroring Svelte's
 /// accept gate (`1-parse/state/element.js`): `is_valid_element_name(name) ||
-/// regex_valid_component_name.test(name)`. The component half reuses the shared
-/// [`is_component_name`] predicate — `char::is_uppercase`, a superset of Svelte's `\p{Lu}`
-/// over the *valid* set — so a non-ASCII-initial name is admissible only when it is a
-/// component (`<Δfoo>`, `<ns.Comp>`), never a plain non-ASCII element (`<élan>`, `<你好>`).
+/// regex_valid_component_name.test(name)`. The component half is the shared
+/// [`is_component_name`] predicate, Svelte's regex (its uppercase test `char::is_uppercase`, a
+/// superset of `\p{Lu}`), so a non-ASCII-initial name is admissible only when it is a
+/// component (`<Δfoo>`, `<ns.Comp>`), never a plain non-ASCII element (`<élan>`, `<你好>`), and
+/// a dotted name only with no empty segment and no hyphen (`<a.>`, `<a..b>`, `<a.b-c>` reject).
 /// tsv's tag lexer reads a raw name run, so without this whole-name check it over-accepts
 /// names the HTML tokenizer (start tag only on `<` + ASCII alpha) and Svelte both reject.
 fn is_valid_tag_name(name: &str) -> bool {
@@ -1146,29 +1147,71 @@ mod tests {
         }
     }
 
-    /// [`is_component_name`] agrees with its two-search spelling at every arrangement of the
-    /// characters it keys on — the refusing `:`, the admitting `.`, an ASCII and a non-ASCII
-    /// uppercase initial, their lowercase twins, and a character neither reads.
+    /// [`is_component_name`] agrees with a direct spelling of Svelte's
+    /// `regex_valid_component_name` at every arrangement of the characters it keys on — the
+    /// refusing `:` and `-`, the dot, an ASCII and a non-ASCII uppercase initial, their
+    /// lowercase twins, a digit (an identifier character that starts no name), `$` and `_`
+    /// (ECMAScript identifier starts that are not `\p{ID_Start}`), and a character no class
+    /// holds.
     #[test]
     fn component_name_matches_its_reference() {
-        const PIECES: [&str; 8] = [":", ".", "A", "a", "\u{394}", "\u{e9}", "-", "\u{1f600}"];
+        const PIECES: [&str; 11] = [
+            ":",
+            ".",
+            "A",
+            "a",
+            "\u{394}",
+            "\u{e9}",
+            "-",
+            "\u{1f600}",
+            "1",
+            "$",
+            "_",
+        ];
+        // `[$\u200c\u200d\p{ID_Continue}]` over the pieces: every letter, the digit, `$`, `_`
+        let part = |c: char| c.is_alphanumeric() || matches!(c, '$' | '_');
+        let reference = |name: &str| {
+            let Some(first) = name.chars().next() else {
+                return false;
+            };
+            let rest = &name[first.len_utf8()..];
+            let upper = first.is_uppercase() && rest.chars().all(|c| c == '.' || part(c));
+            let segments: Vec<&str> = name.split('.').collect();
+            let dotted = first.is_alphabetic()
+                && segments.len() > 1
+                && segments
+                    .iter()
+                    .all(|segment| !segment.is_empty() && segment.chars().all(part));
+            upper || dotted
+        };
         crate::test_support::for_every_arrangement(&PIECES, 5, |name| {
-            let reference = !name.contains(':')
-                && (name.contains('.') || name.chars().next().is_some_and(char::is_uppercase));
-            assert_eq!(is_component_name(name), reference, "{name:?}");
+            assert_eq!(is_component_name(name), reference(name), "{name:?}");
         });
     }
 
     #[test]
     fn component_classification() {
-        // Uppercase first char ⇒ component.
+        // Uppercase first char ⇒ component, dots anywhere after it.
         assert!(is_component_name("Comp"));
         assert!(is_component_name("ns.Comp"));
         assert!(is_component_name("deep.nested.Comp"));
-        // Any dotted tag is member access ⇒ component, regardless of segment casing.
+        assert!(is_component_name("A."));
+        assert!(is_component_name("A..b"));
+        assert!(is_component_name("A$"));
+        // A dotted tag is member access ⇒ component, regardless of segment casing, when no
+        // segment is empty.
         assert!(is_component_name("Object.component"));
         assert!(is_component_name("object.property"));
         assert!(is_component_name("ns.lower"));
+        assert!(is_component_name("a.1"));
+        assert!(is_component_name("a.$"));
+        assert!(!is_component_name("a."));
+        assert!(!is_component_name(".a"));
+        assert!(!is_component_name("a..b"));
+        // A hyphen is in neither alternative: a custom element, whatever its case.
+        assert!(!is_component_name("Foo-bar"));
+        assert!(!is_component_name("a-b.c"));
+        assert!(!is_component_name("A.b-c"));
         // No dot + lowercase first char ⇒ regular HTML element.
         assert!(!is_component_name("div"));
         // Empty name has no first char.

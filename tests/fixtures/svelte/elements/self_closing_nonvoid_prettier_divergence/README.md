@@ -29,7 +29,9 @@ compiler's own `print()` never emits it for a non-void element.
 This is also why the normalization is not an arbitrary allowlist: tsv permits self-closing exactly
 where the `/` carries meaning — foreign content (SVG/MathML) and namespaced elements, where the
 spec says it specifies a self-closing tag; void elements, where the spec allows it as a no-op; and
-components, which are not HTML elements at all.
+components, which are not HTML elements at all. A custom element is an HTML element like any other, so it normalizes
+too, whatever the case of its first letter: `<Foo-bar />` is no component, since Svelte's component
+name admits no hyphen, and reads as the element `Foo-bar`.
 
 The `input_invalid_slash_*` cells pin the edge of the self-closing spelling: Svelte requires the
 `>` at the byte right after the `/`, so `<div/ >`, a line break or a tab between the two, and the

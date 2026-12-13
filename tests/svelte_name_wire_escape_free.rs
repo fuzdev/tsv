@@ -193,9 +193,11 @@ fn attribute_names_are_written_canonically() {
     );
 }
 
-/// Element and component names: a component name runs to `\s`, `/` or `>`, so it may hold
-/// a `"`, a `\` or a control byte; an element name — plain, custom, namespaced or a
-/// declaration — may not, whatever the character offered.
+/// Element and component names: whatever the character offered, no accepted name holds a
+/// `"`, a `\` or a control byte — a component name is Svelte's `regex_valid_component_name`,
+/// identifier characters and dots, and an element name — plain, custom, namespaced or a
+/// declaration — admits none of them either. The tag-name RUN reaches to `\s`, `/` or `>`,
+/// so the name gate is what keeps such a byte out of the wire; every name is still graded.
 #[test]
 fn element_names_are_written_canonically() {
     let (mut parsed, mut escaping) = (0usize, 0usize);
@@ -222,9 +224,9 @@ fn element_names_are_written_canonically() {
         }
     }
     assert!(parsed > 3_000, "the element alphabet parsed ({parsed})");
-    assert!(
-        escaping > 100,
-        "names that need an escape were parsed ({escaping})"
+    assert_eq!(
+        escaping, 0,
+        "a tag name that needs a JSON escape was accepted ({escaping})"
     );
 }
 

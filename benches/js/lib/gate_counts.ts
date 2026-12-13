@@ -224,9 +224,12 @@ export const SVELTE_FIXTURES_PINS: GatePins = {
 	// 13 → 8 over-acceptance: `<svelte:options>`' value checks (Svelte's `read_options`) are
 	// parse errors in tsv as they are in the oracle, so `validator/samples/{namespace-invalid,
 	// namespace-non-literal,tag-invalid,tag-non-string,tag-reserved}` are parity rejects.
+	//
+	// 8 → 7 over-acceptance: component names follow Svelte's component-name regex, so
+	// `compiler-errors/samples/component-invalid-name` (`<Components[1] />`) is a parity reject.
 	scanned: 3514,
 	both_accept: 3416,
-	over_acceptance: 8
+	over_acceptance: 7
 };
 
 /** conformance:ts-fixtures — provenance in `GATE_CHECKOUT_IDS` (../acorn-typescript, oracle @sveltejs/acorn-typescript). */

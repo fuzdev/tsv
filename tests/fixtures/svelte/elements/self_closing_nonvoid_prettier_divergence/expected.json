@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 116,
+	"end": 158,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -132,6 +132,42 @@
 						]
 					}
 				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 115,
+				"end": 117,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 117,
+				"end": 136,
+				"name": "my-elem",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 136,
+				"end": 138,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 138,
+				"end": 157,
+				"name": "Foo-bar",
+				"attributes": [],
 				"fragment": {
 					"type": "Fragment",
 					"nodes": []

@@ -44,6 +44,7 @@ use tsv_ts::ast::{
 pub use view::SvelteView;
 
 use crate::whitespace::is_collapsible_ws;
+use tsv_ts::__private::{is_id_continue, is_id_start};
 
 /// A parsed Svelte document and the stores its handles index.
 ///
@@ -1155,15 +1156,21 @@ pub enum ElementKind {
     Component,
 }
 
-/// Whether a tag `name` is a Svelte **component** rather than an HTML element.
+/// Whether a tag `name` is a Svelte **component** rather than an HTML element — Svelte's
+/// `regex_valid_component_name` (`1-parse/state/element.js`), whose test is both its accept gate's
+/// component half and its node-type decision:
 ///
-/// A `:`-namespaced tag (`foo:bar`, `Foo:bar`) is never a component — Svelte's
-/// `regex_valid_component_name` excludes `:`, so a namespaced name is a `RegularElement` even
-/// with an uppercase prefix. Otherwise: a dotted tag (member access, e.g. `ns.Comp`,
-/// `Object.component`) is a component, as is any name whose first character is uppercase
-/// (Unicode, so `\p{Lu}` such as `Δ` / `Я` counts, not just ASCII). Mirrors Svelte's
-/// `regex_valid_component_name` (`1-parse/state/element.js`): uppercase-first with optional dots,
-/// or any `ID_Start`-first name with one or more dotted segments.
+/// ```text
+/// ^(?:\p{Lu}[$\u200c\u200d\p{ID_Continue}.]*|\p{ID_Start}[$\u200c\u200d\p{ID_Continue}]*(?:\.[$\u200c\u200d\p{ID_Continue}]+)+)$
+/// ```
+///
+/// An uppercase initial followed by identifier characters and dots in any arrangement
+/// (`Comp`, `A.`, `A..b`), or an identifier with one or more dotted segments, none empty
+/// (`ns.Comp`, `object.property`, `a.1`). A hyphen is in neither class, so a custom element's
+/// name is no component whatever its case (`<Foo-bar>`, `<a-b.c>` — both `RegularElement`s,
+/// read by the element half of the gate), and neither is a `:`-namespaced tag (`foo:bar`,
+/// `Foo:bar`). The uppercase test is `char::is_uppercase`, a superset of `\p{Lu}` (it admits
+/// `Other_Uppercase`, e.g. `Ⓐ`), which no general-category table here can narrow.
 ///
 /// The single source for component-ness: the parser reads it to set [`ElementKind::Component`],
 /// and the printer's tag classification reads it too (the printer's separate `NAMESPACED` bit
@@ -1172,7 +1179,7 @@ pub enum ElementKind {
 /// its self-close.
 ///
 /// Examples: `Comp` → true, `ns.Comp` → true, `Object.component` → true, `div` → false,
-/// `foo:bar` → false, `Foo:bar` → false.
+/// `foo:bar` → false, `Foo-bar` → false, `a.` → false, `a..b` → false.
 pub(crate) fn is_component_name(name: &str) -> bool {
     name_shape(name) == NameShape::Component
 }
@@ -1199,9 +1206,11 @@ enum NameShape {
 }
 
 /// The name's [`NameShape`], from one walk that answers every byte question — any `:`
-/// namespaces (and so refuses component-ness), any `.` admits — where `contains(':')` then
-/// `contains('.')` read the name twice, and [`TagFacts::compute`]'s namespaced bit a third
-/// time; both are ASCII, so a byte match is the `char` match exactly.
+/// namespaces (and so refuses component-ness), any `.` opens the dotted alternative — where
+/// `contains(':')` then `contains('.')` read the name twice, and [`TagFacts::compute`]'s
+/// namespaced bit a third time; both are ASCII, so a byte match is the `char` match exactly.
+/// A dotted or uppercase-initial name is then held to the whole regex
+/// ([`is_component_name_shape`]); every other name is plain without it.
 fn name_shape(name: &str) -> NameShape {
     let mut dotted = false;
     for &b in name.as_bytes() {
@@ -1211,11 +1220,45 @@ fn name_shape(name: &str) -> NameShape {
             _ => {}
         }
     }
-    if dotted || name.chars().next().is_some_and(char::is_uppercase) {
+    if (dotted || name.chars().next().is_some_and(char::is_uppercase))
+        && is_component_name_shape(name)
+    {
         NameShape::Component
     } else {
         NameShape::Plain
     }
+}
+
+/// [`is_component_name`]'s regex over a name with no `:`, past the cheap test
+/// ([`name_shape`]) that it is dotted or uppercase-initial — the two shapes the regex's
+/// alternatives open with.
+fn is_component_name_shape(name: &str) -> bool {
+    let mut chars = name.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    let rest = chars.as_str();
+    // `\p{Lu}[$\u200c\u200d\p{ID_Continue}.]*`
+    if first.is_uppercase() && rest.chars().all(|c| c == '.' || is_id_continue(c)) {
+        return true;
+    }
+    // `\p{ID_Start}[…]*(?:\.[…]+)+` — the head and every dotted segment a nonempty run of
+    // identifier characters, at least one dot. `$` and `_` are identifier STARTS to
+    // ECMAScript (`is_id_start`) but not `\p{ID_Start}`, so the head excludes them.
+    if !(is_id_start(first) && first != '$' && first != '_') {
+        return false;
+    }
+    let mut segments = rest.split('.');
+    let head_ok = segments
+        .next()
+        .is_some_and(|head| head.chars().all(is_id_continue));
+    let mut tail_segments = 0;
+    head_ok
+        && segments.all(|segment| {
+            tail_segments += 1;
+            !segment.is_empty() && segment.chars().all(is_id_continue)
+        })
+        && tail_segments > 0
 }
 
 /// Every classification fact derivable from a tag *name* alone, packed into a `u16` and computed
