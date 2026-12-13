@@ -8,6 +8,7 @@ use crate::ast::{
     ParsedTs, ParsedTsRef, Program, Run, Statement, StatementKind, TSTypeAnnotation,
     TSTypeParameterDeclaration, VariableDeclaration, extra_with_type_annotation,
 };
+use std::cell::Cell;
 use tsv_lang::Span;
 
 /// The write surface: rows pushed, lists built and strings pooled by a host that builds
@@ -84,6 +85,19 @@ pub struct PrinterInputs<'a> {
     /// corpus an island's first search was 45% of every search the islands made, and nine
     /// in ten of those lay inside a window already drawn.
     pub comment_free_window: Option<&'a CommentFreeWindow<'a>>,
+    /// The embedding printer's answer to whether any comment in `comments` is followed,
+    /// past whitespace, by a `)` — the one shape a statement tail can take over
+    /// (`Printer::has_paren_closing_comment`) — when there is an embedding printer: `None`
+    /// until some printer over the array first asks. Lazy rather than a presence flag like
+    /// the two above, because most documents never arm a statement tail; shared rather
+    /// than asked per printer, because the scan reads every comment, so an island printer
+    /// asking it afresh is the per-`{expr}` O(islands × comments) trap `has_owned_comments`
+    /// documents. An island printer seeds its own answer from this cell at construction and
+    /// writes its answer back when it finishes (`with_doc_printer`), so the host and its
+    /// islands scan at most once between them. The array rule is
+    /// [`Self::comment_free_window`]'s: the answer is a fact about (`source`, `comments`),
+    /// so a printer over a different array passes `None`, as [`Self::for_document`] does.
+    pub has_paren_closing_comment: Option<&'a Cell<Option<bool>>>,
 }
 
 impl<'a> PrinterInputs<'a> {
@@ -107,6 +121,7 @@ impl<'a> PrinterInputs<'a> {
                 .iter()
                 .any(|c| is_format_ignore_directive(c.content(source))),
             comment_free_window: None,
+            has_paren_closing_comment: None,
         }
     }
 }

@@ -248,7 +248,9 @@ fn make_doc_printer<'a>(
 /// Run `build` on a doc-only printer over `inputs` ([`make_doc_printer`]), then hand the
 /// comment-free window its searches drew back to the embedding printer
 /// (`PrinterInputs::comment_free_window`), so the next island that printer constructs —
-/// and its own next ask — start from where this one left off.
+/// and its own next ask — start from where this one left off; likewise its answer to the
+/// statement tail's comment question (`PrinterInputs::has_paren_closing_comment`), so no
+/// later island scans the array again.
 fn with_doc_printer<'a, R>(
     arena: &'a DocArena,
     inputs: &PrinterInputs<'a>,
@@ -259,6 +261,11 @@ fn with_doc_printer<'a, R>(
     let out = build(&printer);
     if let Some(window) = inputs.comment_free_window {
         window.take_from(&printer.comment_free_gap);
+    }
+    if let Some(answer) = inputs.has_paren_closing_comment
+        && let Some(asked) = printer.has_paren_closing_comment.get()
+    {
+        answer.set(Some(asked));
     }
     out
 }

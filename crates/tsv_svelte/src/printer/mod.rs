@@ -437,6 +437,13 @@ pub(crate) struct Printer<'a> {
     /// asks in four, and nine of the islands' first searches in ten, lay inside a window
     /// already drawn.
     comment_free_gap: CommentFreeWindow<'a>,
+    /// Whether any of `comments` is followed, past whitespace, by a `)` — the statement
+    /// tail's comment question (`tsv_ts`'s `PrinterInputs::has_paren_closing_comment`);
+    /// `None` until an island first asks. This printer never asks it itself: it holds the
+    /// one answer its islands share ([`Self::ts_inputs`]), each seeding from it and handing
+    /// its own back, so the array is scanned at most once per document rather than once per
+    /// island that arms a statement tail.
+    has_paren_closing_comment: Cell<Option<bool>>,
     /// Each fragment's extent and content-edge answer (`nodes::IndexedFragment`), keyed by the
     /// address of its first node — indexed once per document, top down, by
     /// [`Printer::index_fragment_edges`], since a block tag's body reads its edges from where the
@@ -661,6 +668,7 @@ impl<'a> Printer<'a> {
             css_host_scan_cache: Cell::new(None),
             root_inline_run_block_starts: RefCell::new(FxHashSet::default()),
             comment_free_gap: CommentFreeWindow::new(comments),
+            has_paren_closing_comment: Cell::new(None),
             fragment_edges: RefCell::new(std::collections::BTreeMap::new()),
             fragment_glue_cache: RefCell::default(),
             glue_scratch: Cell::default(),
@@ -860,10 +868,13 @@ impl<'a> Printer<'a> {
 
     /// Standard `tsv_ts::__private::PrinterInputs` for embedding TypeScript: this
     /// document's source, comments, and line breaks — and this printer's comment-free
-    /// window, which the island takes at construction and hands back when it finishes.
+    /// window and statement-tail comment answer, which the island takes at construction
+    /// and hands back when it finishes.
     /// A call site that overrides `comments` (`PrinterInputs { comments: &[], .. }`) is
-    /// handing the island a different array and must clear `comment_free_window` too: a
-    /// window is a fact about one array, and `take_from` asserts as much in a debug build.
+    /// handing the island a different array and must clear `comment_free_window` and
+    /// `has_paren_closing_comment` too: each is a fact about one array, and `take_from`
+    /// asserts as much for the window in a debug build, `Printer::with_context` for the
+    /// answer.
     pub(crate) fn ts_inputs(&self) -> tsv_ts::__private::PrinterInputs<'_> {
         tsv_ts::__private::PrinterInputs {
             source: self.source,
@@ -878,6 +889,8 @@ impl<'a> Printer<'a> {
             // The island reads this printer's window and hands its own back: one array, one
             // window (see the field).
             comment_free_window: Some(&self.comment_free_gap),
+            // Likewise the statement tail's comment question: one array, one answer.
+            has_paren_closing_comment: Some(&self.has_paren_closing_comment),
         }
     }
 

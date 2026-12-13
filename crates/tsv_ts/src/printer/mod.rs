@@ -740,8 +740,11 @@ pub(crate) struct Printer<'a> {
     pub(in crate::printer) statement_tail: Cell<Option<statement_tail::StatementTail>>,
     /// Whether any comment in the document is followed, past whitespace, by a `)` — the one
     /// shape a statement tail can take over ([`Printer::with_statement_tail`]); `None` until a
-    /// statement first asks. A document without one arms no tail at all.
-    pub(in crate::printer) has_paren_closing_comment: Cell<Option<bool>>,
+    /// statement first asks. A document without one arms no tail at all. A fact about
+    /// `comments`, so it is handed between printers over the same array the way
+    /// [`Self::comment_free_gap`] is: an island printer starts from its embedding printer's
+    /// (`PrinterInputs::has_paren_closing_comment`) and hands its own back.
+    pub(crate) has_paren_closing_comment: Cell<Option<bool>>,
     /// The end of the last statement whose terminator printed a handed-over run ending in a
     /// `//`, which ends its output line ([`Printer::handed_tail_closes_line`]).
     pub(in crate::printer) handed_tail_closed: Cell<Option<u32>>,
@@ -1031,6 +1034,13 @@ impl<'a> Printer<'a> {
         if let Some(window) = inputs.comment_free_window {
             comment_free_gap.take_from(window);
         }
+        debug_assert!(
+            inputs.has_paren_closing_comment.is_none()
+                || inputs
+                    .comment_free_window
+                    .is_some_and(|window| core::ptr::eq(window.comments(), inputs.comments)),
+            "a statement-tail comment answer handed in without the comment-free window over its array"
+        );
         Self {
             buffer: OutputBuffer::with_capacity(buffer_capacity),
             indent_level: 0,
@@ -1080,7 +1090,11 @@ impl<'a> Printer<'a> {
             claimed_type_trailing_run: Cell::new(None),
             tight_follower_operand: Cell::new(None),
             statement_tail: Cell::new(None),
-            has_paren_closing_comment: Cell::new(None),
+            // An island printer starts from the embedding printer's answer
+            // (`PrinterInputs::has_paren_closing_comment`); a document's own asks afresh.
+            has_paren_closing_comment: Cell::new(
+                inputs.has_paren_closing_comment.and_then(Cell::get),
+            ),
             handed_tail_closed: Cell::new(None),
             position_pair_close: Cell::new(None),
             open_frozen_end: Cell::new(None),

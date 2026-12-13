@@ -1965,6 +1965,7 @@ mod tests {
             has_owned_comments: false,
             has_format_ignore: false,
             comment_free_window: None,
+            has_paren_closing_comment: None,
         };
         // A test printer stands in for a whole document, so it owns its lines.
         Printer::with_context(arena, &inputs, EmbedContext::line_owning(), 0)
@@ -2374,6 +2375,7 @@ mod tests {
                 has_owned_comments: false,
                 has_format_ignore: false,
                 comment_free_window: None,
+                has_paren_closing_comment: None,
             };
             let printer = Printer::with_context(&docs, &inputs, EmbedContext::line_owning(), 0);
             for marks in [None, Some(&every), Some(&alternate)] {

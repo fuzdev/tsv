@@ -392,6 +392,7 @@ mod tests {
             has_owned_comments: false,
             has_format_ignore: false,
             comment_free_window: None,
+            has_paren_closing_comment: None,
         };
         let printer = Printer::with_context(&arena, &inputs, EmbedContext::line_owning(), 0);
         assert_eq!(
