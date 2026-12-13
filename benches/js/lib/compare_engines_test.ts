@@ -54,6 +54,7 @@ vi.mock('./canonical.ts', () => ({
 
 vi.mock('./napi.ts', () => ({
 	NapiImplementation: class {
+		has_parse_internal = true;
 		constructor(path: string) {
 			world.calls.push(`native load ${path}`);
 		}

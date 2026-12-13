@@ -141,7 +141,7 @@ export function require_tool(host: ReportHost, name: ToolName): SpawnProgram {
 export async function open_dir_path(fs_paths: FsPaths, path: string): Promise<FsDir> {
 	const opened = await fs_paths.open_dir_path(path);
 	if (opened === null) throw new HarnessError(`no directory at ${path}`);
-	return opened.path === '' ? opened.dir : opened.dir.dir(opened.path);
+	return opened;
 }
 
 /** Whether something is at `path`, absolute, its symlinks followed. */
