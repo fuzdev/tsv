@@ -396,6 +396,11 @@ pub(crate) struct Printer<'a> {
     /// block. Read by [`Printer::build_text_expression_tag_doc`]; set (and restored) by the
     /// whitespace-sensitive element builder around a `<textarea>`.
     in_textarea_content: Cell<bool>,
+    /// The `let` identifier the text-position tag being built opens on, which keeps a pair
+    /// (`{(let).a}`): bare, a tag opening on the word is a declaration tag. Set by
+    /// [`Printer::build_text_expression_tag_doc`]'s builder around the tag's value and taken
+    /// by the value's doc builder ([`Printer::build_head_value_doc`]).
+    tag_let_pair: Cell<Option<Span>>,
     /// How many fragments' children are being built right now — the root fragment counts
     /// one, each container body inside it one more. A container's body is indented one level
     /// past the container (the uniform "each container adds a level" model — element and
@@ -664,6 +669,7 @@ impl<'a> Printer<'a> {
             block_dangle_allowed: Cell::new(true),
             nested_raw_text_nesting: Cell::new(0),
             in_textarea_content: Cell::new(false),
+            tag_let_pair: Cell::new(None),
             fragment_depth: Cell::new(0),
             css_host_scan_cache: Cell::new(None),
             root_inline_run_block_starts: RefCell::new(FxHashSet::default()),

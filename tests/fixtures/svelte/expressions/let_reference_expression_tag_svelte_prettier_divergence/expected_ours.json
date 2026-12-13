@@ -1,0 +1,1006 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 637,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 28,
+				"end": 30,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 30,
+				"end": 129,
+				"data": "\n\tA `let` that leads an expression tag keeps its pair: bare, `{let` opens a declaration tag\n"
+			},
+			{
+				"type": "Text",
+				"start": 129,
+				"end": 130,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 130,
+				"end": 144,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 133,
+							"end": 140,
+							"expression": {
+								"type": "Identifier",
+								"start": 135,
+								"end": 138,
+								"name": "let"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 144,
+				"end": 145,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 145,
+				"end": 163,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 148,
+							"end": 159,
+							"expression": {
+								"type": "BinaryExpression",
+								"start": 149,
+								"end": 158,
+								"left": {
+									"type": "Identifier",
+									"start": 150,
+									"end": 153,
+									"name": "let"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 157,
+									"end": 158,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 163,
+				"end": 164,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 164,
+				"end": 181,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 167,
+							"end": 177,
+							"expression": {
+								"type": "CallExpression",
+								"start": 168,
+								"end": 176,
+								"callee": {
+									"type": "Identifier",
+									"start": 169,
+									"end": 172,
+									"name": "let"
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 174,
+										"end": 175,
+										"value": 1,
+										"raw": "1"
+									}
+								],
+								"optional": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 181,
+				"end": 182,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 182,
+				"end": 198,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 185,
+							"end": 194,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 186,
+								"end": 193,
+								"object": {
+									"type": "Identifier",
+									"start": 187,
+									"end": 190,
+									"name": "let"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 192,
+									"end": 193,
+									"name": "a"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 198,
+				"end": 199,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 199,
+				"end": 216,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 202,
+							"end": 212,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 203,
+								"end": 211,
+								"object": {
+									"type": "Identifier",
+									"start": 204,
+									"end": 207,
+									"name": "let"
+								},
+								"property": {
+									"type": "Literal",
+									"start": 209,
+									"end": 210,
+									"value": 0,
+									"raw": "0"
+								},
+								"computed": true,
+								"optional": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 216,
+				"end": 217,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 217,
+				"end": 239,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 220,
+							"end": 235,
+							"expression": {
+								"type": "ConditionalExpression",
+								"start": 221,
+								"end": 234,
+								"test": {
+									"type": "Identifier",
+									"start": 222,
+									"end": 225,
+									"name": "let"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 229,
+									"end": 230,
+									"name": "a"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 233,
+									"end": 234,
+									"name": "b"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 239,
+				"end": 240,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 240,
+				"end": 260,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 243,
+							"end": 256,
+							"expression": {
+								"type": "TaggedTemplateExpression",
+								"start": 244,
+								"end": 255,
+								"tag": {
+									"type": "Identifier",
+									"start": 245,
+									"end": 248,
+									"name": "let"
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 249,
+									"end": 255,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 250,
+											"end": 254,
+											"value": {
+												"raw": "text",
+												"cooked": "text"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 260,
+				"end": 261,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 261,
+				"end": 280,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 264,
+							"end": 276,
+							"expression": {
+								"type": "TSAsExpression",
+								"start": 265,
+								"end": 275,
+								"expression": {
+									"type": "Identifier",
+									"start": 266,
+									"end": 269,
+									"name": "let"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 274,
+									"end": 275,
+									"typeName": {
+										"type": "Identifier",
+										"start": 274,
+										"end": 275,
+										"name": "A"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 280,
+				"end": 281,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 281,
+				"end": 296,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 284,
+							"end": 292,
+							"expression": {
+								"type": "TSNonNullExpression",
+								"start": 285,
+								"end": 291,
+								"expression": {
+									"type": "Identifier",
+									"start": 286,
+									"end": 289,
+									"name": "let"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 296,
+				"end": 297,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 297,
+				"end": 319,
+				"name": "title",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 304,
+							"end": 311,
+							"expression": {
+								"type": "Identifier",
+								"start": 306,
+								"end": 309,
+								"name": "let"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 319,
+				"end": 320,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 320,
+				"end": 336,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 323,
+							"end": 332,
+							"expression": {
+								"type": "UpdateExpression",
+								"start": 324,
+								"end": 331,
+								"operator": "++",
+								"prefix": false,
+								"argument": {
+									"type": "Identifier",
+									"start": 325,
+									"end": 328,
+									"name": "let"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 336,
+				"end": 337,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 337,
+				"end": 354,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 340,
+							"end": 350,
+							"expression": {
+								"type": "ChainExpression",
+								"start": 341,
+								"end": 349,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 341,
+									"end": 349,
+									"object": {
+										"type": "Identifier",
+										"start": 342,
+										"end": 345,
+										"name": "let"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 348,
+										"end": 349,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": true
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 354,
+				"end": 355,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 355,
+				"end": 381,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 358,
+							"end": 377,
+							"expression": {
+								"type": "TSSatisfiesExpression",
+								"start": 359,
+								"end": 376,
+								"expression": {
+									"type": "Identifier",
+									"start": 360,
+									"end": 363,
+									"name": "let"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 375,
+									"end": 376,
+									"typeName": {
+										"type": "Identifier",
+										"start": 375,
+										"end": 376,
+										"name": "A"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 381,
+				"end": 382,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 382,
+				"end": 404,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 385,
+							"end": 400,
+							"expression": {
+								"type": "Identifier",
+								"start": 387,
+								"end": 390,
+								"name": "let",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 392,
+										"end": 399
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 404,
+				"end": 405,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 405,
+				"end": 423,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 410,
+							"end": 417,
+							"expression": {
+								"type": "Identifier",
+								"start": 412,
+								"end": 415,
+								"name": "let"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 423,
+				"end": 425,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 425,
+				"end": 474,
+				"data": " not leading the tag, `let` needs no pair "
+			},
+			{
+				"type": "Text",
+				"start": 474,
+				"end": 475,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 475,
+				"end": 491,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 478,
+							"end": 487,
+							"expression": {
+								"type": "BinaryExpression",
+								"start": 479,
+								"end": 486,
+								"left": {
+									"type": "Identifier",
+									"start": 479,
+									"end": 480,
+									"name": "a"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Identifier",
+									"start": 483,
+									"end": 486,
+									"name": "let"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 491,
+				"end": 492,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 492,
+				"end": 508,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 495,
+							"end": 504,
+							"expression": {
+								"type": "CallExpression",
+								"start": 496,
+								"end": 503,
+								"callee": {
+									"type": "Identifier",
+									"start": 496,
+									"end": 498,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 499,
+										"end": 502,
+										"name": "let"
+									}
+								],
+								"optional": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 508,
+				"end": 509,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 509,
+				"end": 529,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 512,
+							"end": 525,
+							"expression": {
+								"type": "Identifier",
+								"start": 521,
+								"end": 524,
+								"name": "let",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 513,
+										"end": 520
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 529,
+				"end": 530,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 530,
+				"end": 553,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 535,
+						"end": 546,
+						"name": "title",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 541,
+							"end": 546,
+							"expression": {
+								"type": "Identifier",
+								"start": 542,
+								"end": 545,
+								"name": "let"
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 553,
+				"end": 554,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 554,
+				"end": 580,
+				"name": "textarea",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 564,
+							"end": 569,
+							"expression": {
+								"type": "Identifier",
+								"start": 565,
+								"end": 568,
+								"name": "let"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 580,
+				"end": 581,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 581,
+				"end": 599,
+				"test": {
+					"type": "Identifier",
+					"start": 586,
+					"end": 589,
+					"name": "let"
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 590,
+							"end": 594,
+							"raw": "text",
+							"data": "text"
+						}
+					]
+				},
+				"alternate": null
+			},
+			{
+				"type": "Text",
+				"start": 599,
+				"end": 600,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 600,
+				"end": 618,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 603,
+							"end": 614,
+							"expression": {
+								"type": "AssignmentExpression",
+								"start": 605,
+								"end": 612,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 605,
+									"end": 608,
+									"name": "let"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 611,
+									"end": 612,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 618,
+				"end": 619,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 619,
+				"end": 636,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 622,
+							"end": 632,
+							"expression": {
+								"type": "SequenceExpression",
+								"start": 624,
+								"end": 630,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 624,
+										"end": 627,
+										"name": "let"
+									},
+									{
+										"type": "Identifier",
+										"start": 629,
+										"end": 630,
+										"name": "a"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 392,
+			"end": 399
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 513,
+			"end": 520
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 28,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 19,
+			"body": [],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

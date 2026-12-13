@@ -1733,6 +1733,22 @@ impl<'a> Printer<'a> {
             );
             return self.plain_source_span_doc(tag.span);
         }
+        // A text-position tag whose value opens on the identifier `let` keeps a pair around
+        // it: Svelte reads a tag opening on the word as a declaration tag (`{let a = 1}`), so
+        // `{let.a}` is no expression tag, and the parser strips the author's own pair. A value
+        // that opens on a pair of its own — the clarity pair of an assignment, a sequence's —
+        // or on a comment keeps the `{` off the word already. See
+        // `docs/conformance_prettier_svelte.md` §Svelte: prettier inherits Svelte's parse
+        // verdict.
+        if site == TagSite::Text
+            && !Self::value_takes_clarity_parens(expression)
+            && !matches!(expression.kind, ExpressionKind::SequenceExpression(_))
+            && let Some(target) =
+                tsv_ts::__private::leading_let_span(self.view, self.source, expression)
+            && !self.has_comments_on_page_between(tag.span.start + 1, target.start)
+        {
+            self.tag_let_pair.set(Some(target));
+        }
         // The same value-head content every unprefixed `{…}` builds — the tag always has its
         // braces, so the span is never absent. Only the assembly below is the tag's own: it
         // hugs its braces where an attribute value chooses between hug and block — which is
@@ -1741,6 +1757,10 @@ impl<'a> Printer<'a> {
             expression,
             Some(tag.span),
             UnprefixedHost::Tag,
+        );
+        debug_assert!(
+            self.tag_let_pair.get().is_none(),
+            "the tag's value doc took its `let` pair"
         );
         // A value that takes the host's clarity pair already opens on its `(`.
         if site == TagSite::Text

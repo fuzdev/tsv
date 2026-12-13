@@ -1350,6 +1350,41 @@ pub fn build_expression_doc(
     })
 }
 
+/// [`build_expression_doc`] with a pair the printer keeps around the node at `paren_target` —
+/// the identifier a host's own syntax would misread bare ([`leading_let_span`]). The pair is
+/// the one a statement head keeps around a leading `let` (`(let)[0];`), placed by the same
+/// builder seam, so a node the printer rebuilds (a member chain's base) still takes it.
+pub fn build_expression_doc_with_paren_target(
+    arena: &DocArena,
+    expression: &Expression,
+    inputs: &PrinterInputs<'_>,
+    embed: EmbedContext,
+    paren_target: Span,
+) -> DocId {
+    with_doc_printer(arena, inputs, embed, |printer| {
+        printer.with_expr_stmt_paren_target(Some(paren_target), || {
+            printer.build_root_expression_doc(expression)
+        })
+    })
+}
+
+/// The span of the identifier `let` when it is the first token `expression` prints — its
+/// leftmost leaf through members, calls, operators and casts (`let`, `let.a`, `let[0]`,
+/// `` let`t` ``, `let as A`, `let!`, `let + 1`), the walk the printer's own statement-head
+/// rule reads — and `None` otherwise.
+///
+/// An embedder asks it where its own syntax reads a leading `let` another way: a Svelte
+/// expression tag that opens on the word is a declaration tag (`{let a = 1}`), so the tag
+/// `{(let).a}` keeps a pair, which [`build_expression_doc_with_paren_target`] prints. An
+/// escaped spelling (`\u006cet`) is the name `let` too, and prints decoded.
+#[must_use]
+pub fn leading_let_span(view: AstView<'_>, source: &str, expression: &Expression) -> Option<Span> {
+    match &printer::leftmost_no_lookahead(view, expression).kind {
+        ExpressionKind::Identifier(id) if id.name(source, view) == "let" => Some(id.span),
+        _ => None,
+    }
+}
+
 /// Build the docs of a **bare** comma list's operands — a Svelte function binding's
 /// `bind:value={get, set}`, which the host prints without the sequence's pair and with
 /// its own separators — in the caller's arena.

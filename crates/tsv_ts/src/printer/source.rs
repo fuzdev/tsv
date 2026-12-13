@@ -477,7 +477,7 @@ impl<'a> Printer<'a> {
     /// so clearing would strand the outer wrap. Scoped rather than open-coded because the
     /// callers have early returns above them, and a restore skipped by one leaks a paren
     /// onto the next sibling — a shape the fixtures don't reach.
-    pub(in crate::printer) fn with_expr_stmt_paren_target<R>(
+    pub(crate) fn with_expr_stmt_paren_target<R>(
         &self,
         target: Option<Span>,
         f: impl FnOnce() -> R,

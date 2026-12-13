@@ -164,8 +164,18 @@ impl<'a> Printer<'a> {
         frozen: bool,
         embed: EmbedContext,
     ) -> DocId {
+        let let_pair = self.tag_let_pair.take();
         if frozen {
             self.build_frozen_node_doc(expr.span())
+        } else if let Some(target) = let_pair {
+            // a leading `let` keeps its pair, which the printer places — so no source span
+            tsv_ts::__private::build_expression_doc_with_paren_target(
+                self.d(),
+                expr,
+                &self.ts_inputs(),
+                embed,
+                target,
+            )
         } else if let Some(path) = self.fused_plain_path(expr) {
             // A plain path that owns no comment prints as its own bytes under every embed —
             // a name has one printed form, and so does a lone lookup off one. Every value
