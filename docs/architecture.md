@@ -856,7 +856,7 @@ table (which caller asks which) is in [comments.md](./comments.md); the function
 | **on page** — "does any comment occupy the page here?" (owned counted) | `comments_on_page_from()` | — | `has_comments_on_page_from()`, `has_multiline_block_comments_on_page_from()` |
 | **in source** — "what bytes are physically here?" (owned counted) | `comments_in_source_from()` | `comments_in_source_after_comment()`: the comment's successors, by index, never through the hint | — |
 
-Each walk and existence check is keyed on the range's first index, which the caller has already found; `comments_to_emit_in_range()` and `has_line_spanning_comments_to_emit_in_range()` also take a range and search first. The TS printer wraps them all (`Printer::comments_to_emit_between()` and siblings), reading its comment-free window ahead of the search.
+Each walk and existence check is keyed on the range's first index, which the caller has already found; `comments_to_emit_in_range()` and `has_line_spanning_comments_to_emit_in_range()` also take a range and search first, for a caller with no printer and so no window (`tsv_ts`'s chain analysis asks the second). Each printer reaches them through `*_between()` wrappers that read its comment-free window ahead of the search: the TS printer wraps them all (`Printer::comments_to_emit_between()` and siblings), the Svelte printer the three walks and the to-emit and on-page existence checks, and the CSS printer the to-emit walk and existence check.
 
 Plus the axis-independent primitives:
 

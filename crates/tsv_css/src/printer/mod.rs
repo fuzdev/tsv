@@ -765,7 +765,7 @@ impl<'a> Printer<'a> {
             }
 
             // Skip comments that are inside previous node's span (e.g., prelude comments in at-rules)
-            // These are handled by the node's own printing logic via comments_to_emit_in_range()
+            // These are handled by the node's own printing logic via comments_to_emit_between()
             if comment.span.end <= prev_end {
                 *comment_idx += 1;
                 continue;
@@ -839,7 +839,7 @@ impl<'a> Printer<'a> {
 
             // Skip comments inside the node's span (e.g. at-rule prelude comments,
             // block-interior comments). These are emitted by the node's own printing
-            // logic via comments_to_emit_in_range(); without this guard the loop would break on
+            // logic via comments_to_emit_between(); without this guard the loop would break on
             // an interior comment (its start precedes node_end, so is_same_line reverses
             // to false) and the genuine trailing comment after `;`/`}` would be dropped.
             if comment.span.end <= node_end {
@@ -874,7 +874,7 @@ impl<'a> Printer<'a> {
             let comment = &self.comments[*comment_idx];
 
             // Skip comments that are inside previous node's span (e.g., prelude comments in at-rules)
-            // These are handled by the node's own printing logic via comments_to_emit_in_range()
+            // These are handled by the node's own printing logic via comments_to_emit_between()
             if comment.span.end <= prev_end {
                 *comment_idx += 1;
                 continue;

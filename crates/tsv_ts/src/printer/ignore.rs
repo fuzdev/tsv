@@ -343,9 +343,14 @@ impl<'a> Printer<'a> {
     /// (≈ every document) pays one predicted branch instead of the range scan and the
     /// directive match — the gate every entry in this module shares.
     ///
-    /// **In-source axis** (`comments_in_source_between`) — the one deliberate axis every
-    /// directive-recognition seam in this module uses (`leading_run_directive` walks
-    /// physical comment spans; `frozen_paren_shell_has_comment` counts physical presence).
+    /// **In-source axis** (`comments_in_source_between`) — the deliberate axis of every
+    /// seam in this module that asks whether a directive is physically in a gap
+    /// (`leading_run_directive` walks physical comment spans;
+    /// `frozen_paren_shell_has_comment` counts physical presence). Two seams read the
+    /// to-emit axis instead, because each asks about a run this printer EMITS:
+    /// [`Self::trailing_directive`], the same-line run a statement list prints behind a
+    /// statement (its trailing freeze), and [`Self::leading_comment_is_honored_directive`],
+    /// the first comment a run emits, to place that run's opening separator.
     /// Directive recognition is a physical-presence question. A glued block directive
     /// (`/* prettier-ignore */ fn2()`) can be owned by the node it is glued to, but an
     /// HONORED one never is: ownership takes a comment glued on the token's line, or a JSDoc

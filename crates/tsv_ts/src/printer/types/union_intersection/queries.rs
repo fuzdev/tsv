@@ -246,7 +246,7 @@ impl<'a> Printer<'a> {
     pub(super) fn union_has_own_line_member_comment(&self, union: &TSUnionType) -> bool {
         // Zero-comment window gate (see `union_has_comments_between_members`): every
         // pairwise range lies within the union span, so no comment inside the union
-        // means every `comments_to_emit_in_range` below is empty — skip the N-1 scans on the
+        // means every member-gap lookup below is empty — skip the N-1 scans on the
         // common comment-free union.
         if !self.has_comments_to_emit_between(union.span.start, union.span.end) {
             return false;
@@ -287,7 +287,7 @@ impl<'a> Printer<'a> {
     fn intersection_has_isolated_member_comment(&self, intersection: &TSIntersectionType) -> bool {
         // Zero-comment window gate (see `union_has_comments_between_members`): every
         // pairwise range lies within the intersection span, so no comment inside it
-        // means every `comments_to_emit_in_range` below is empty — skip the N-1 scans.
+        // means every member-gap lookup below is empty — skip the N-1 scans.
         if !self.has_comments_to_emit_between(intersection.span.start, intersection.span.end) {
             return false;
         }
