@@ -1141,15 +1141,15 @@ impl<'a> Parser<'a> {
     /// cold arm also notes an escaped keyword ([`Parser::escaped_keyword`]), so the hot
     /// pump asks nothing more of a plain token.
     ///
-    /// Only the test inlines; the copy is [`Parser::copy_decoded_to_pool`]'s. Inlined,
-    /// the pool push and its `memcpy` call kept two callee-saved registers live in
-    /// [`Parser::advance`], which then saved and restored them on every token.
+    /// Only the test inlines; the copy and the note are ONE out-of-line call
+    /// ([`Parser::copy_current_decoded_to_pool`]), whose answer returns in a register.
+    /// Inlined, the pool push and its `memcpy` call kept two callee-saved registers live
+    /// in [`Parser::advance`], which then saved and restored them on every token; two
+    /// calls, the copy's answer held across the note's, do the same.
     #[inline]
     fn current_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
         if self.lexer.decoded_str().is_some() {
-            let decoded = self.copy_decoded_to_pool();
-            self.note_escaped_current_keyword();
-            decoded
+            self.copy_current_decoded_to_pool()
         } else {
             None
         }
@@ -1162,34 +1162,39 @@ impl<'a> Parser<'a> {
     #[inline]
     pub(super) fn peek_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
         if self.lexer.decoded_str().is_some() {
-            let decoded = self.copy_decoded_to_pool();
-            self.note_escaped_peek_keyword();
-            decoded
+            self.copy_peek_decoded_to_pool()
         } else {
             None
         }
     }
 
-    /// Note the current token, which decoded an escape, if it is a keyword and no
-    /// earlier note stands ([`Parser::escaped_keyword`]).
+    /// [`Parser::current_decoded_to_pool`]'s cold arm, for the rare token that decoded an
+    /// escape: the copy into the pool, and the note of the current token when it is a
+    /// keyword and no earlier note stands ([`Parser::escaped_keyword`]).
     #[cold]
     #[inline(never)]
-    fn note_escaped_current_keyword(&mut self) {
+    fn copy_current_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
+        let decoded = self.lexer.decoded_str()?;
+        let text = self.stores.text.push(decoded);
         if self.escaped_keyword.is_none() && matches!(self.current.kind, TokenKind::Keyword(_)) {
             self.escaped_keyword = Some(self.current.start);
         }
+        Some(text)
     }
 
-    /// [`Parser::note_escaped_current_keyword`] for the token just lexed into the peek slot.
+    /// [`Parser::copy_current_decoded_to_pool`] for the token just lexed into the peek slot.
     #[cold]
     #[inline(never)]
-    fn note_escaped_peek_keyword(&mut self) {
+    fn copy_peek_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
+        let decoded = self.lexer.decoded_str()?;
+        let text = self.stores.text.push(decoded);
         if self.escaped_keyword.is_none()
             && let PeekSlot::Token(peek) = &self.peek
             && matches!(peek.kind, TokenKind::Keyword(_))
         {
             self.escaped_keyword = Some(peek.start);
         }
+        Some(text)
     }
 
     /// Whether the noted escaped keyword at `start` has left the token window — read
@@ -1199,14 +1204,6 @@ impl<'a> Parser<'a> {
     #[inline(never)]
     fn escaped_keyword_left(&self, start: u32) -> bool {
         start != self.current.start && !matches!(&self.peek, PeekSlot::Token(t) if t.start == start)
-    }
-
-    /// [`Parser::current_decoded_to_pool`]'s copy, for the rare token that decoded an escape.
-    #[cold]
-    #[inline(never)]
-    fn copy_decoded_to_pool(&mut self) -> Option<PoolText<Text>> {
-        let decoded = self.lexer.decoded_str()?;
-        Some(self.stores.text.push(decoded))
     }
 
     /// The comments this parser has drained so far, in source order: its ledger.

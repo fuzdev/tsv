@@ -266,11 +266,12 @@ impl<'a> Parser<'a> {
     /// ⚠️ For a position the grammar spells `IdentifierName` — where every reserved
     /// word is valid — use [`Parser::try_identifier_name`] instead.
     pub(super) fn try_ident_or_contextual_name(&mut self) -> Option<IdentName> {
-        match self.current_kind() {
-            TokenKind::Identifier => Some(self.current_ident_name()),
-            TokenKind::Keyword(kw) if kw.can_be_identifier() => Some(self.current_ident_name()),
-            _ => None,
-        }
+        let is_name = match self.current_kind() {
+            TokenKind::Identifier => true,
+            TokenKind::Keyword(kw) => kw.can_be_identifier(),
+            _ => false,
+        };
+        is_name.then(|| self.current_ident_name())
     }
 
     /// Name channel for the current token as a function declaration name — a
@@ -324,18 +325,13 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// The current token's name channel when it is a binding name
+    /// ([`Parser::at_binding_name`]). `await` is one at Script goal, whatever the
+    /// `[Await]` context: the goal bullet is enforced, the `[Await]` one is a deferred
+    /// early error like the `[Yield]` twin (`await_is_binding_name`). One call reads the
+    /// name, so the escape-decoding read is inlined once.
     pub(super) fn try_binding_name(&mut self) -> Option<IdentName> {
-        match self.current_kind() {
-            TokenKind::Identifier => Some(self.current_ident_name()),
-            TokenKind::Keyword(kw) if kw.can_be_binding_name() => Some(self.current_ident_name()),
-            // `await` is a valid `BindingIdentifier` at Script goal, whatever the
-            // `[Await]` context: the goal bullet is enforced, the `[Await]` one is a
-            // deferred early error like the `[Yield]` twin (`await_is_binding_name`).
-            TokenKind::Keyword(KeywordKind::Await) if self.await_is_binding_name() => {
-                Some(self.current_ident_name())
-            }
-            _ => None,
-        }
+        self.at_binding_name().then(|| self.current_ident_name())
     }
 
     /// Take the current token as a declaration-name `BindingIdentifier` — an
