@@ -486,8 +486,12 @@ impl<'a> Printer<'a> {
                 // shell IS the required pair (the same one-shell-for-both-gaps layering the
                 // ASI-sensitive operands take, [`Self::build_asi_operand_shell_doc`]). A
                 // statement position keeps the `Aligned` pair: there the `;` is a terminator
-                // and the comment deferring past it is prettier's answer and tsv's own.
-                None if tail == ShellTail::ForClauseSeparator
+                // and the comment deferring past it is prettier's answer and tsv's own. A
+                // host that takes no comment at the value's end
+                // (`EmbedContext::value_end_takes_no_comment`) has no terminator for it to
+                // defer past, so its value takes the expanded shell too.
+                None if (tail == ShellTail::ForClauseSeparator
+                    || self.embed.value_end_takes_no_comment)
                     && self.shell_gap_holds_unplaceable_comment(expr_end, boundary_end) =>
                 {
                     let inner = self.build_sequence_doc_bare(*seq, expr.span, expr_end);

@@ -798,9 +798,16 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether an assignment's value keeps the author's pair: the one a comma-list owner
-    /// recorded ([`Self::relational_sibling_pair_is_kept`]).
+    /// recorded ([`Self::relational_sibling_pair_is_kept`]), or the one a host that takes no
+    /// comment at the value's end keeps around a comment before its `)`
+    /// ([`Printer::value_end_kept_pair`]) — stripped there, the comment could end the value
+    /// (`{#each a = (b /* c */)}` printing `{#each a = b /* c */}`, which Svelte rejects).
+    /// A sequence prints a pair of its own, which holds such a comment itself
+    /// (`Printer::build_shell_value_doc`).
     fn value_pair_is_kept(&self, expr: &Expression) -> bool {
         self.relational_sibling_pair_is_kept(expr)
+            || (!matches!(expr.kind, ExpressionKind::SequenceExpression(_))
+                && self.value_end_kept_pair(expr).is_some())
     }
 
     /// The pair recorded by the list owner, with a document-level fast gate so an ordinary

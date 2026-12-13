@@ -1156,8 +1156,13 @@ impl<'a> Printer<'a> {
                 self.build_head_value_doc_keeping_pair(expr, frozen, embed, keeps_trailing_as_pair);
         }
         // The instantiation pair and the assignment clarity pair are exclusive: the walk
-        // never descends into an assignment, so at most one of the two wraps the head.
-        let expr_doc = if tail == HeadTail::Keyword
+        // never descends into an assignment, so at most one of the two wraps the head. A
+        // head with no `as` binding takes neither: Svelte rejects a pair around the whole
+        // head there (`{#each (x = y)}`), and with no `as` to read the assignment's `=` no
+        // differently from anywhere else, the head needs none.
+        let expr_doc = if tail == HeadTail::CommentlessDelimiter {
+            inner_doc
+        } else if tail == HeadTail::Keyword
             && tsv_ts::__private::prints_ending_on_instantiation_close(self.view, expr)
         {
             d.parens(inner_doc)

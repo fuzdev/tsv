@@ -441,6 +441,16 @@ impl<'a> Printer<'a> {
                 frozen,
                 assign_span.end,
             )
+        } else if let ExpressionKind::AssignmentExpression(_) = &self.view.expr(assign.right).kind
+            && self
+                .value_end_kept_pair(self.view.expr(assign.right))
+                .is_some()
+        {
+            // A host that takes no comment at the value's end keeps the author's pair around
+            // a nested assignment holding one before its `)` (`Printer::value_end_kept_pair`):
+            // stripped, the comment would end the value (`a = b = (c = d /* c */)` printing
+            // `a = b = c = d /* c */`). Inside the pair the assignment is a chain of its own.
+            self.build_value_doc_keeping_pair(self.view.expr(assign.right), assign_span.end)
         } else if let ExpressionKind::AssignmentExpression(rhs_assign) =
             &self.view.expr(assign.right).kind
         {

@@ -1,0 +1,197 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 435,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 123,
+				"data": " the head at exactly 100 characters stays on one line with the assignment bare, and the body\n\tdrops to its own line "
+			},
+			{
+				"type": "Text",
+				"start": 123,
+				"end": 124,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 124,
+				"end": 242,
+				"expression": {
+					"type": "AssignmentExpression",
+					"start": 131,
+					"end": 223,
+					"operator": "=",
+					"left": {
+						"type": "Identifier",
+						"start": 131,
+						"end": 171,
+						"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+					},
+					"right": {
+						"type": "MemberExpression",
+						"start": 174,
+						"end": 223,
+						"object": {
+							"type": "Identifier",
+							"start": 174,
+							"end": 209,
+							"name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 210,
+							"end": 223,
+							"name": "zzzzzzzzzzzzz"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 224,
+							"end": 226,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 226,
+							"end": 234,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 229,
+										"end": 230,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 234,
+							"end": 235,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			},
+			{
+				"type": "Text",
+				"start": 242,
+				"end": 244,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 244,
+				"end": 312,
+				"data": " at 101 the assignment breaks after its operator, still bare "
+			},
+			{
+				"type": "Text",
+				"start": 312,
+				"end": 313,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 313,
+				"end": 434,
+				"expression": {
+					"type": "AssignmentExpression",
+					"start": 320,
+					"end": 414,
+					"operator": "=",
+					"left": {
+						"type": "Identifier",
+						"start": 320,
+						"end": 360,
+						"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+					},
+					"right": {
+						"type": "MemberExpression",
+						"start": 364,
+						"end": 414,
+						"object": {
+							"type": "Identifier",
+							"start": 364,
+							"end": 400,
+							"name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 401,
+							"end": 414,
+							"name": "zzzzzzzzzzzzz"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 416,
+							"end": 418,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 418,
+							"end": 426,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 421,
+										"end": 422,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 426,
+							"end": 427,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

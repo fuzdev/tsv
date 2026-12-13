@@ -198,20 +198,33 @@ fn a_comment_leading_a_trailing_assertion_keeps_the_head_binding_less() {
 }
 
 /// A head with no `as` binding whose last printed node an honored `// prettier-ignore`
-/// freezes — an arrow's body (an `async` one included), a conditional's alternate — where the
-/// frozen bytes end on an `as` assertion: the assertion itself, or one the printer would
-/// close with a pair of its own unfrozen (a binary's right operand, a conditional's
-/// alternate, an arrow's body). The pair holds around the verbatim slice, so the head stays
+/// freezes — an assignment's value (a chain's last included, and one whose operator a `//`
+/// moves to a line of its own), an arrow's body (an `async` one included), the body of an
+/// arrow that is an assignment's value, a conditional's alternate — where the frozen bytes
+/// end on an `as` assertion: the assertion itself, or one the printer would close with a pair
+/// of its own unfrozen (a binary's right operand, a conditional's alternate, an arrow's body,
+/// an assignment's value). The pair holds around the verbatim slice, so the head stays
 /// binding-less and prints as itself. Held here for the reason the test above states: a
 /// comment ahead of a bare grouping pair is a known wire difference.
 #[test]
 fn a_frozen_trailing_assertion_keeps_its_pair() {
     for head in [
+        "a =\n\t// prettier-ignore\n\t(b  as  A)",
         "() =>\n\t// prettier-ignore\n\t(xs  as  A)",
         "async () =>\n\t// prettier-ignore\n\t(xs  as  A)",
+        "a = () =>\n\t// prettier-ignore\n\t(xs  as  A)",
+        "a // c\n\t=\n\t// prettier-ignore\n\t(xs  as  A)",
+        "a =\n\tb =\n\tc =\n\t\t// prettier-ignore\n\t\t(xs  as  A)",
         // The frozen bytes end on an `as` the printer would close unfrozen — a binary's
-        // right operand, a conditional's alternate, an arrow's body — so the pair goes
-        // around the frozen node.
+        // right operand, a conditional's alternate, an arrow's body, an assignment's value
+        // — so the pair goes around the frozen node.
+        "a =\n\t// prettier-ignore\n\t(c ?? xs as A)",
+        "a =\n\t// prettier-ignore\n\t(c || xs as A)",
+        "a =\n\t// prettier-ignore\n\t(c ? d : xs as A)",
+        "a =\n\t// prettier-ignore\n\t(() => xs as A)",
+        "a =\n\t// prettier-ignore\n\t(b = xs as A)",
+        "a = b =\n\t// prettier-ignore\n\t(c ?? xs as A)",
+        "a // c\n\t=\n\t// prettier-ignore\n\t(c ?? xs as A)",
         "() =>\n\t// prettier-ignore\n\t(c ?? xs as A)",
         "() =>\n\t// prettier-ignore\n\t(c ? d : xs as A)",
         "c\n\t? d\n\t:\n\t\t// prettier-ignore\n\t\t(() => xs as A)",
@@ -219,12 +232,40 @@ fn a_frozen_trailing_assertion_keeps_its_pair() {
         // A directive between two heads of a curried chain freezes neither: the chain prints
         // by the printer's own rules, so the pair goes around the assertion.
         "() =>\n\t// prettier-ignore\n\t(b) =>\n\t\t(xs as A)",
+        "a =\n\t() =>\n\t// prettier-ignore\n\t(b) =>\n\t\t(xs as A)",
+        // Controls: frozen bytes that end on a pair of the author's take none, and a
+        // directive ahead of the operator is the target's, which freezes no value.
+        "a =\n\t// prettier-ignore\n\tc ?? (xs as A)",
+        "a\n\t// prettier-ignore\n\t= c ?? (xs as A)",
     ] {
         let (iterable, context, _) = each_head(head);
         assert_eq!((iterable.as_str(), context), (head, None), "{head:?}");
         let src = format!("<script lang=\"ts\"></script>\n\n{{#each {head}\n}}\n\tx\n{{/each}}\n");
         assert_eq!(format(&src), src, "{head:?}");
     }
+    // Ahead of the index, and a directive the author put inside the pair, which the frozen
+    // node's own gap reads the same.
+    let head = "a =\n\t// prettier-ignore\n\t(c ?? xs as A)";
+    assert_eq!(
+        each_head(&format!("{head}, i")),
+        (head.to_owned(), None, Some("i".to_owned()))
+    );
+    let src = format!("<script lang=\"ts\"></script>\n\n{{#each {head}, i\n}}\n\tx\n{{/each}}\n");
+    assert_eq!(format(&src), src);
+    // A directive ahead of the operator freezes nothing, so the value prints by the
+    // printer's own rules, its pair around the assertion.
+    assert_eq!(
+        format(
+            "<script lang=\"ts\"></script>\n\n{#each a\n// prettier-ignore\n= (c ?? xs as A)}x{/each}\n"
+        ),
+        "<script lang=\"ts\"></script>\n\n{#each a\n\t// prettier-ignore\n\t= c ?? (xs as A)\n}\n\tx\n{/each}\n"
+    );
+    assert_eq!(
+        format(
+            "<script lang=\"ts\"></script>\n\n{#each a = (\n// prettier-ignore\nc ?? xs  as  A)}x{/each}\n"
+        ),
+        "<script lang=\"ts\"></script>\n\n{#each a =\n\t// prettier-ignore\n\t(c ?? xs  as  A)\n}\n\tx\n{/each}\n"
+    );
 }
 
 /// `() => (f<T> as A)` is a head Svelte rejects (acorn-typescript reads `f < T > as`, a

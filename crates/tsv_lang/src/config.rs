@@ -137,9 +137,12 @@ pub struct EmbedContext {
     /// `//` behind the value reads back as the comment that opens them. The fifth build-time
     /// field.
     ///
-    /// Its reader is the binary chain's last operand (`tsv_ts`'s `build_chain_end_operand`):
-    /// the outermost grouping pair the author wrote around it is KEPT when a comment sits
-    /// before its `)`, even where the pair is redundant. Stripped, the comment could end the
+    /// Its readers are the positions that can end the value — a binary chain's last operand
+    /// (`tsv_ts`'s `build_chain_end_operand`), a conditional's alternate and an assignment's
+    /// value, each through `tsv_ts`'s `value_end_kept_pair`: the outermost grouping pair the
+    /// author wrote around it is KEPT when a comment sits before its `)`, even where the pair
+    /// is redundant. A sequence value prints a pair of its own, which opens around such a
+    /// `//` instead of deferring it past the `)`. Stripped, the comment could end the
     /// value — inline, or flushed there as a deferred run — and the output would not parse, or
     /// not read back as itself; kept, the pair is the one place the comment can stand. The host
     /// builds a value under it only when the ordinary build ends on a comment, so a run the

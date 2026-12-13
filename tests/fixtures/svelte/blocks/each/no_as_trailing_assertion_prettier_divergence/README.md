@@ -19,7 +19,8 @@ ends, so the assertion is no longer the head's last node and the head stays bind
   pair included; a frozen node inside the head whose text ends on an assertion keeps a pair
   around the node (pinned in `tests/each_head_expression_past_assertion.rs`, since a comment
   ahead of a bare pair is a known wire difference). The pair sits on the assertion whichever
-  pair the author wrote around it, the same one canonical form.
+  pair the author wrote around it, the same one canonical form — the assignment twin
+  (`{#each a = (b as A)}`) is [no_as_assignment](../no_as_assignment_prettier_divergence/).
 - **prettier**: strips the pair (`output_prettier.svelte`), so the type becomes the binding.
   The meaning change parses and is stable from there on, so its next pass does not reveal it;
   the `as const` cell and a same-line block at the value's end (`c2`) do not parse.
