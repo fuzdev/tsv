@@ -30,7 +30,9 @@
  * outside the timed regions. The candidate
  * defaults to the WORKING TREE — `HEAD` plus every uncommitted change, untracked non-ignored
  * files included — snapshotted through a throwaway
- * copy of the index (`git add -A` + `git write-tree` under `GIT_INDEX_FILE`), so neither the
+ * copy of the index (`git add -A` + `git write-tree` under `GIT_INDEX_FILE`; the copy takes the
+ * index's mtime, floored to the second, so git's racy-clean check still rehashes a same-size
+ * edit), so neither the
  * real index nor any ref moves (the snapshot's blobs land in the object store as unreachable
  * loose objects, which `git gc` prunes); naming a second ref measures that ref instead. A
  * snapshot is keyed by its BUILD INPUTS — the sha256 of `git ls-tree -r -z <tree> --
@@ -530,7 +532,15 @@ async function resolve_worktree(deps: PerfAbDeps, cache: FsDir): Promise<Side> {
 	const index = resolve(deps.checkout.path, await git(['rev-parse', '--git-path', 'index']));
 	const opened = await deps.fs_paths.open_path(index);
 	const scratch = `index.${deps.pid}`;
+	// Git rehashes an entry whose stat matches only when it is RACILY clean — its recorded mtime
+	// not older than the index file's own — so a same-size edit in the second the index was
+	// written passes as clean against a copy timestamped now. The copy takes the index's mtime,
+	// floored to the second (stat before read: an index rewritten between them is copied under
+	// the older mtime), which can only widen the set git rehashes, never narrow it.
+	const info = await opened.dir.stat(opened.path);
+	if (info === null) throw new HarnessError(`no git index at ${index}`);
 	await cache.write(scratch, await opened.dir.read(opened.path));
+	await cache.set_times(scratch, { mtime_ms: Math.floor(info.mtime_ms / 1000) * 1000 });
 	try {
 		const scratch_git = deps.git_with_index(`${cache.path}/${scratch}`);
 		await git_out(scratch_git, deps.checkout, ['add', '-A']);

@@ -731,6 +731,29 @@ test('a run without perf grades the wall alone, and the working tree is the defa
 	strictEqual(await run_git(workspace, ['status', '--porcelain']), '?? notes.md');
 });
 
+test('a same-size edit in the second the index was written reaches the working-tree snapshot', async () => {
+	clear_git_repo_env();
+	await using workspace = await make_workspace();
+	await using tools = await make_tools();
+	await using cache = await fs.temp_dir('perf_ab_test_cache-');
+	// git compares the mtime's seconds and the size alone, so the edit below needs no inode or
+	// ctime to stay put
+	await run_git(workspace, ['config', 'core.checkStat', 'minimal']);
+	const second = { mtime_ms: Math.floor(Date.now() / 1000) * 1000 - 60_000 };
+	// the index records `src/lib.rs` at `second`, written in that same second: racily clean
+	await workspace.write('src/lib.rs', '// a\n');
+	await workspace.set_times('src/lib.rs', second);
+	await commit_all(workspace);
+	await workspace.set_times('.git/index', second);
+	// a same-size edit in that second: only a rehash tells it from the recorded entry
+	await workspace.write('src/lib.rs', '// b\n');
+	await workspace.set_times('src/lib.rs', second);
+
+	const run = await run_over_fakes(workspace, tools, cache, ['HEAD'], false);
+	strictEqual(run.code, 0, run.err);
+	ok(run.out.includes(' + changes)'), run.out);
+});
+
 test('usage errors exit 2 with the usage, --help exits 0, before anything is opened', async () => {
 	// the drivers' sources, and nothing else
 	await using checkout = await fs.temp_dir('perf_ab_test_checkout-');
