@@ -414,6 +414,9 @@ Source code of projects similar to tsv was not used by agents
 or consulted by the author unless listed above.
 The author learned Rust in 2015 but wrote only simple learning programs and small abandoned toys before tsv.
 
+tsv is part of the [Fuz stack](https://www.fuz.dev/stack)
+([intro post](https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency), [@fuzdev](https://github.com/fuzdev)).
+
 ## Contributing
 
 [fuz.dev/contributing](https://www.fuz.dev/contributing)
