@@ -33,11 +33,14 @@
 # host's glibc Node, so its npm-shape test runs in a node:alpine container
 # instead — which is also the real deployment environment it exists for.
 #
-# Auth: NPM_TOKEN secret (granular, publish-only) for the bootstrap releases —
-# npm trusted publishing is only configurable on packages that already exist.
-# Once the packages are live, configure Trusted Publishers and switch this
-# to OIDC, dropping the token. `id-token: write` is already scoped on the
-# publish job for `npm --provenance`.
+# Auth: npm trusted publishing (OIDC). Each of the seven packages (the
+# `@fuzdev/tsv` loader and every `@fuzdev/tsv-<triple>`) names this workflow
+# file as its Trusted Publisher on npmjs.com, and the publish job's
+# `id-token: write` lets npm exchange the run's OIDC token for a short-lived
+# publish credential, so the workflow holds no npm token. A package added to
+# the set needs its Trusted Publisher configured after its first publish,
+# which trusted publishing cannot do (it is configurable only on a package
+# that exists).
 #
 # After a real publish, the `release` job creates the GitHub Release for the
 # tag: body = CHANGELOG.md's stamped `## <version>` section
@@ -478,7 +481,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # npm --provenance
+      id-token: write # npm trusted publishing + --provenance
 
     steps:
       # persist-credentials: false keeps the GITHUB_TOKEN out of .git/config (no step here pushes via git).
@@ -486,12 +489,26 @@ jobs:
         with:
           persist-credentials: false
 
-      # registry-url writes the .npmrc that reads NODE_AUTH_TOKEN at publish.
+      # No registry-url: it writes an .npmrc reading NODE_AUTH_TOKEN, and this job
+      # authenticates by OIDC alone (npm's default registry is npmjs.org).
       - name: Install Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.14.1'
-          registry-url: 'https://registry.npmjs.org'
+
+      # Trusted publishing needs npm 11.5.1 or later; an older npm finds no
+      # credential and fails at the first publish, after the matrix has built.
+      # The Node pin above bundles one; this holds a future pin to it.
+      - name: Require an npm that does trusted publishing
+        run: |
+          npm_version=$(npm --version)
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error(`::error::npm ${process.argv[1]} predates trusted publishing (11.5.1)`);
+              process.exit(1);
+            }
+          ' "$npm_version"
 
       # Each artifact extracts to pkg/napi-<triple>/; rename to the pkg/<triple>
       # layout the staging/publish scripts share.
@@ -516,9 +533,8 @@ jobs:
       # tag↔version agreement, platforms-then-loader order, and
       # skip-if-already-published idempotency all live in the script; a dry run
       # skips nothing, packing every package with `npm publish --dry-run` even
-      # at a version already live. A missing NPM_TOKEN secret yields
-      # an EMPTY token, which `npm view` (public) and `npm publish --dry-run`
-      # both tolerate — so the dry-run rehearsal works before the secret exists.
+      # at a version already live; `npm view` (public) and `npm publish
+      # --dry-run` need no credential, so a rehearsal authenticates nothing.
       # On Node's own modules alone, like the staging above (docs/tasks.md
       # §`publish:napi`); npm inherits the step's whole environment.
       #
@@ -531,7 +547,6 @@ jobs:
       # the rule itself), so the only tagless path is a rehearsal.
       - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           flags=()

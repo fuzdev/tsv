@@ -4,7 +4,7 @@
  *
  * A named exception to the host-module rule: this entry and everything it imports use Node's
  * own `node:*` modules and no package, because the release workflow's `publish` job runs it
- * holding the npm token and `id-token: write`, and so installs nothing (docs/tasks.md
+ * holding `id-token: write`, npm's trusted-publishing credential, and so installs nothing (docs/tasks.md
  * §`publish:napi`). `scripts/no_package_closure_test.ts` (in `test:node`) holds this module and
  * everything beneath it to no package import.
  *

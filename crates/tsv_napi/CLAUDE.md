@@ -395,7 +395,7 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   test over the real artifacts (node:alpine for musl).
 - **Publish job**: gathers all six, stages the loader (`--loader-only`), and runs
   `scripts/publish_napi.ts` (from `scripts/roots/publish_napi.ts`, on Node's own modules: the
-  job holds the npm token, so it installs nothing,
+  job can publish to npm, so it installs nothing,
   [docs/tasks.md §`publish:napi`](../../docs/tasks.md#publishnapi)) — completeness (addon + CLI binary per platform) and
   version-lockstep checks, re-arming the CLI binaries' executable bit (artifact transport
   drops file modes — without it every posix `npx tsv` would EACCES), platforms-then-loader
@@ -406,9 +406,11 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   `npm run publish:napi` proves staging + the refusal logic, then **stops at
   the partial-set refusal by design** — local staging holds only the host platform; the
   full-set rehearsal is the `workflow_dispatch` dry run.
-- **Auth**: a granular `NPM_TOKEN` secret from the bootstrap releases (trusted publishing
-  is configurable only on packages that already exist on the registry); switching to npm
-  trusted publishing (OIDC) is the pending follow-up.
+- **Auth**: npm trusted publishing (OIDC) — each of the seven packages names
+  `.github/workflows/release.yml` as its Trusted Publisher on npmjs.com, and the publish job's
+  `id-token: write` is exchanged for a short-lived publish credential; no npm token exists. A
+  new package needs its Trusted Publisher configured after a first publish by hand, since
+  trusted publishing is configurable only on a package that exists.
 - **GitHub Release** (the `release` job, after a real publish only — the tag push or a
   `dry_run=false` dispatch on the tag, never the cron or a dry run). Body: `CHANGELOG.md`'s
   stamped `## <version>` section (`scripts/release_notes.ts`; preview with

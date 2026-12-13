@@ -7,8 +7,8 @@
  * the entry (`scripts/release/node_host_test.ts`); an entry is left finding its checkout, one
  * call, and setting the exit code.
  *
- * Node's own modules alone and no package: the jobs that run these entries hold the npm token or
- * the repository's write permission, so they install nothing (docs/tasks.md §`publish:napi`).
+ * Node's own modules alone and no package: the jobs that run these entries can publish to npm or
+ * hold the repository's write permission, so they install nothing (docs/tasks.md §`publish:napi`).
  *
  * @module
  */
