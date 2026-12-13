@@ -44,8 +44,8 @@ export interface PublishCratesCiDeps {
 	read_text_sync: (path: string) => string;
 	/** One `git` run in the checkout, its output captured. */
 	git: (args: Array<string>) => Promise<CapturedRun>;
-	/** One `cargo` run in the checkout, its output captured, with the whole environment (the
-	 * publish reads `CARGO_REGISTRY_TOKEN` from it). */
+	/** One `cargo` run in the checkout, its output shown as it runs and its stderr returned, with
+	 * the whole environment (the publish reads `CARGO_REGISTRY_TOKEN` from it). */
 	cargo: (args: Array<string>) => Promise<CapturedRun>;
 	/** The crates.io API. */
 	registry: CratesIoDeps;
@@ -157,8 +157,6 @@ const publish = async (
 		return;
 	}
 	const run = await deps.cargo(publish_args);
-	if (run.stdout.trim() !== '') deps.print(run.stdout.trimEnd());
-	if (run.stderr.trim() !== '') deps.print_error(run.stderr.trimEnd());
 	if (run.code === 0) {
 		deps.print(`published ${missing.join(', ')} at v${version}`);
 		return;

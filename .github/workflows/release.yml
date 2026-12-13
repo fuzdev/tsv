@@ -41,8 +41,8 @@
 # host's glibc Node, so its npm-shape test runs in a node:alpine container
 # instead — which is also the real deployment environment it exists for.
 #
-# Auth: npm trusted publishing (OIDC). Each of the seven packages (the
-# `@fuzdev/tsv` loader and every `@fuzdev/tsv-<triple>`) names this workflow
+# Auth: npm trusted publishing (OIDC). Each of the ten packages (the three
+# WASM packages, the `@fuzdev/tsv` loader and every `@fuzdev/tsv-<triple>`) names this workflow
 # file as its Trusted Publisher on npmjs.com, and the publish job's
 # `id-token: write` lets npm exchange the run's OIDC token for a short-lived
 # publish credential, so the workflow holds no npm token. A package added to
@@ -86,14 +86,16 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Build and gate everything; npm publish --dry-run (the crates job always dry-runs)'
+        description: 'Build and gate everything; npm publish --dry-run. False publishes for real, crates included (dispatch on the tag)'
         type: boolean
         default: true
       # The first trusted-publishing release's fallback, deleted after one green
       # real publish: a recovery dispatch runs this file as the TAG holds it, so a
       # failed OIDC exchange could not otherwise be recovered without a new
       # version, and `npm publish --dry-run` never authenticates, so no rehearsal
-      # proves the exchange. Needs the NPM_TOKEN secret (granular, 2FA bypass).
+      # proves the exchange. Needs the NPM_TOKEN secret: granular, with "Bypass
+      # two-factor authentication" ticked (one without it fails with EOTP), as
+      # the token that published 0.11.0 was.
       use_token:
         description: 'Publish with the NPM_TOKEN secret instead of trusted publishing (recovery only; dispatch on the tag)'
         type: boolean
@@ -818,8 +820,8 @@ jobs:
           node-version: '24.14.1'
 
       # The root package-lock.json's tree, install scripts off by the root .npmrc.
-      # Installed here because this job holds no token, unlike `publish` and
-      # `release`, which install nothing.
+      # Installed here because this job holds no token, unlike `publish`,
+      # `release` and `publish_crates`, which install nothing.
       - name: Install npm dependencies
         run: npm ci
 

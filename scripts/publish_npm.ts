@@ -26,8 +26,8 @@
  * the only write, and it lands beneath `crates/tsv_napi/pkg/` or not at all.
  *
  * Publish order is the WASM packages, then the platform packages, the loader LAST, so the loader
- * never goes live before the binaries it resolves. Idempotent like
- * `scripts/publish.ts`: a version already on the registry is skipped
+ * never goes live before the binaries it resolves. Idempotent: a version already on the
+ * registry is skipped
  * (re-running a partially-failed workflow publishes only what's missing).
  * `npm view` errors other than E404 (auth, network) fail loudly rather than
  * being read as "not published". A dry run skips that check and runs

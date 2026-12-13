@@ -3,8 +3,8 @@
  *
  * It publishes nothing. The tag it pushes triggers `.github/workflows/release.yml`, which builds
  * and publishes every npm package — the three WASM packages and the N-API set — by npm trusted
- * publishing (`scripts/publish_npm.ts`); the crates publish from `scripts/publish_crates.ts`,
- * after that workflow's GitHub Release. The bump here writes every version all three read (the
+ * publishing (`scripts/publish_npm.ts`), and then, after its GitHub Release, the crates by
+ * crates.io trusted publishing (`scripts/publish_crates_ci.ts`). The bump here writes every version all three read (the
  * workspace version and its `=x.y.z` sibling pins).
  *
  * Dry-run by default — runs all validation but does not mutate the workspace.
@@ -143,7 +143,7 @@ export interface PublishPrograms {
 	wasm_pack: SpawnProgram | null;
 	bun: SpawnProgram | null;
 	/** `gzip`, for the summary's gzipped sizes; a missing one fails the summary, after the
-	 * publish, as it always has. */
+	 * push. */
 	gzip: SpawnProgram | null;
 }
 
@@ -352,7 +352,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	if (head === null) refuse_or_warn('git rev-parse HEAD failed');
 
 	// Origin sync — the published source must be the public source, and the final `git push`
-	// runs after npm publish, when a diverged main is no longer recoverable by re-running.
+	// runs after every gate, so a main that diverged meanwhile fails the release at its end.
 	// A resume may sit one commit ahead, when that commit is its own release commit and only
 	// the push failed.
 	const compared = await git_fetch_and_compare_origin_main(git);
@@ -373,9 +373,9 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 
 	// Git cleanliness. A retry legitimately carries the bump's own edits
 	// (`RELEASE_PATHS`) but nothing else: a source fix made between attempts would
-	// publish without landing in the release commit — and since the pushed tag
-	// builds the native set, the wasm and napi artifacts would be built from
-	// different source. Commit the fix, then re-run `--wetrun` to resume.
+	// be graded here without landing in the release commit — and since the pushed tag
+	// is what the workflow builds and publishes, the gates would have graded source the
+	// tag does not hold. Commit the fix, then re-run `--wetrun` to resume.
 	const status = await git_status_lines(git);
 	if (!status.ok) refuse_or_warn(status.error);
 	else {
@@ -392,8 +392,8 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 
 	// The tag Step 8 pushes triggers release.yml, so it must land on the release commit:
 	// a fresh release's tag must not exist yet (a stale local one would be pushed in its
-	// place, building the native set from the wrong commit; one on origin would fail the push
-	// after npm publish), and a resume's may exist only on HEAD.
+	// place, publishing from the wrong commit; one on origin would fail the push after every
+	// gate), and a resume's may exist only on HEAD.
 	if (release_tag !== null) {
 		const local = await git_local_tag_commit(git, release_tag);
 		const remote = await git_remote_tag_commit(git, release_tag);
@@ -907,12 +907,17 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		if (res.err) print(res.err);
 		if (res.success) {
 			print(`  PASS: ${name} packs cleanly`);
-		} else if (!wetrun && plan.kind === 'fresh' && npm_error_is_republish(res.err)) {
+		} else if (plan.kind === 'fresh' && !wetrun && npm_error_is_republish(res.err)) {
 			// Dry-run never bumps, so it packs the CURRENT (already-published) version. The real
 			// wetrun bumps first, so this isn't a real failure.
 			const target = plan.target === null ? 'the bumped version' : `v${plan.target}`;
 			print(
 				`  PASS: ${name} packs cleanly (v${version} already published — a real run releases ${target})`
+			);
+		} else if (plan.kind === 'resume' && npm_error_is_republish(res.err)) {
+			// A resume whose push landed before the sentinel went: the workflow published this one.
+			print(
+				`  PASS: ${name} packs cleanly (v${version} already published by the release workflow)`
 			);
 		} else {
 			if (res.out) print_error(res.out);

@@ -14,7 +14,7 @@ Build/usage commands live in [../../CLAUDE.md §JS Bindings](../../CLAUDE.md#js-
 
 ## Local build & CI
 
-A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is the local addon; `npm run test:napi` builds and loads the same profile with the panic probe compiled in (`npm run build:napi:probe`, `--features panic_probe`); the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.cjs`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), decoupled from the WASM releases — never bolted onto the single-machine `npm run release`. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
+A single-platform local build (`npm run build:napi` → `cargo build -p tsv_napi --profile napi`, into `target/napi/`) is the local addon; `npm run test:napi` builds and loads the same profile with the panic probe compiled in (`npm run build:napi:probe`, `--features panic_probe`); the **Node and Bun** benchmark runners load the profile-guided build of the same profile instead (`npm run build:bench:pgo`; `benches/js/lib/napi.ts` opens it from `.pgo/bench/` directly via `process.dlopen` — no `.node` rename). CI builds and boundary-tests the addon per OS (the `platforms` job runs `npm run test:napi` + `npm run test:napi:npm` on macOS + Windows; the `artifacts` job runs `npm run test:napi:npm` on Linux — the only PR runner that reaches `platform.cjs`'s `is_musl()` branch). The cross-platform publish is the tag-triggered matrix workflow (see §Release), which publishes the WASM packages beside it; the single-machine `npm run release` only gates and tags. The native set is expected to eventually **subsume** the WASM path as tsv's primary native distribution.
 
 ## Features
 
@@ -407,11 +407,13 @@ is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   `npm run publish:npm` proves staging + the refusal logic, then **stops at
   the partial-set refusal by design** — local staging holds only the host platform; the
   full-set rehearsal is the `workflow_dispatch` dry run.
-- **Auth**: npm trusted publishing (OIDC) — each of the seven packages names
-  `.github/workflows/release.yml` as its Trusted Publisher on npmjs.com, and the publish job's
-  `id-token: write` is exchanged for a short-lived publish credential; no npm token exists. A
-  new package needs its Trusted Publisher configured after a first publish by hand, since
-  trusted publishing is configurable only on a package that exists.
+- **Auth**: npm trusted publishing (OIDC) — every package the job publishes (the seven here and
+  the three WASM packages) names `.github/workflows/release.yml` as its Trusted Publisher on
+  npmjs.com, and the publish job's `id-token: write` is exchanged for a short-lived publish
+  credential. The `NPM_TOKEN` secret remains only behind the workflow's `use_token` dispatch
+  input, a fallback until one release has gone through by OIDC. A new package needs its
+  Trusted Publisher configured after a first publish by hand, since trusted publishing is
+  configurable only on a package that exists.
 - **GitHub Release** (the `release` job, after a real publish only — the tag push or a
   `dry_run=false` dispatch on the tag, never the cron or a dry run). Body: `CHANGELOG.md`'s
   stamped `## <version>` section (`scripts/release_notes.ts`; preview with
@@ -436,8 +438,9 @@ is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
 - **`crates` job** (last, after `publish` and the Release, `release` skipped on a
   rehearsal): the crates.io rehearsal, `npm run publish:crates` as a **dry run on every
   trigger** — packaging + the per-crate isolated build, and the `cargo semver-checks`
-  public-API gate (`--expect-tag` on a tag ref). Not part of the N-API set: the crates
-  publish from a maintainer's machine (root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing)).
+  public-API gate (`--expect-tag` on a tag ref). Not part of the N-API set: on a real publish
+  the `publish_crates` job then publishes them by crates.io trusted publishing
+  (`publish:crates:ci`; root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing)).
   It follows the Release because tsv_cli's binstall metadata points at its assets
   (`release_asset_name` in `scripts/napi_host.ts` spells both; `package:audit` grades the
   table against this workflow's matrix).

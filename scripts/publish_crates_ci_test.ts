@@ -145,11 +145,10 @@ describe('a real publish', () => {
 		strictEqual(world.out.at(-1), `every crate is live at v${VERSION} — nothing to publish`);
 	});
 
-	test("a failed publish fails, printing cargo's output", async () => {
-		const world = fake_world({ cargo: { code: 101, stdout: 'out\n', stderr: 'error: boom\n' } });
+	test('a failed publish fails, naming its exit code', async () => {
+		const world = fake_world({ cargo: { code: 101, stderr: 'error: boom\n' } });
 		strictEqual(await run_publish_crates_ci(world.deps, ['--wetrun', '--expect-tag', TAG]), 1);
-		strictEqual(world.out.includes('out'), true);
-		deepStrictEqual(world.err, ['error: boom', 'FAIL: cargo publish exited 101']);
+		deepStrictEqual(world.err, ['FAIL: cargo publish exited 101']);
 	});
 
 	test('a rate-limited publish stops, naming when to re-run', async () => {

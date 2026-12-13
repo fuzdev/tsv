@@ -547,14 +547,37 @@ describe('the dry run', () => {
 		);
 	});
 
-	test('a republish refusal fails a dry run of a resume', async () => {
-		const world = make_world('0.8.2');
-		world.files.set('.publish-in-progress', '0.8.2\n');
-		world.published = new Set([`${WASM_PACKAGES[0]!.name}@0.8.2`]);
-		const run = await publish(world, []);
+	test('a republish refusal passes a resume, whose push may have landed', async () => {
+		for (const argv of [[], ['--wetrun']]) {
+			const world = make_world('0.8.2');
+			world.files.set('.publish-in-progress', '0.8.2\n');
+			world.committed.set('Cargo.toml', cargo_toml('0.8.1'));
+			world.published = new Set([`${WASM_PACKAGES[0]!.name}@0.8.2`]);
+			const run = await publish(world, argv);
+			strictEqual(run.code, 0, run.err);
+			ok(run.out.includes('  Sentinel found at v0.8.2 — resuming that release'));
+			ok(
+				run.out.includes(
+					'  PASS: @fuzdev/tsv-format-wasm packs cleanly (v0.8.2 already published by the release workflow)'
+				),
+				run.out
+			);
+		}
+	});
+
+	test('a republish refusal fails a wetrun of a fresh release', async () => {
+		const world = make_world();
+		// the preflight's registry read says absent; the pack check finds it live by then
+		world.overrides.set('npm publish --dry-run --access public', {
+			answer: {
+				code: 1,
+				stderr: 'npm error You cannot publish over the previously published versions: 0.8.2'
+			},
+			sticky: false
+		});
+		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(run.code, 1);
-		ok(run.out.includes('  Sentinel found at v0.8.2 — resuming that release'));
-		ok(run.err.includes('  FAIL: npm publish --dry-run @fuzdev/tsv-format-wasm'));
+		ok(run.err.includes('  FAIL: npm publish --dry-run @fuzdev/tsv-format-wasm'), run.err);
 	});
 
 	test('the refusals a wetrun makes are warnings, and the run says a wetrun would fail', async () => {

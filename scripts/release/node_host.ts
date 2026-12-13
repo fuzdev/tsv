@@ -96,6 +96,44 @@ export const node_capture = (
 		});
 	});
 
+/**
+ * Run `program` once as `node_capture` does, but in view: its stdout goes to this process's, and
+ * its stderr is written to this process's as it arrives and kept — for a long run whose log
+ * should show as it goes and whose stderr is read after (a registry's refusal).
+ * @returns how it ended and its stderr; `stdout` is always empty
+ * @throws `Error` - for any failure to start it other than `ENOENT`
+ */
+export const node_tee = (
+	program: string,
+	args: ReadonlyArray<string>,
+	options: CaptureOptions = {}
+): Promise<CapturedRun> =>
+	new Promise((resolve, reject) => {
+		const child = spawn(program, [...args], {
+			cwd: options.cwd,
+			stdio: ['ignore', 'inherit', 'pipe']
+		});
+		const stderr: Array<Buffer> = [];
+		child.stderr.on('data', (chunk: Buffer) => {
+			process.stderr.write(chunk);
+			stderr.push(chunk);
+		});
+		child.on('error', (error: Error & { code?: string }) => {
+			if (error.code === 'ENOENT') {
+				resolve({ code: 127, stdout: '', stderr: `${program}: command not found` });
+			} else {
+				reject(error);
+			}
+		});
+		child.on('close', (code, signal) => {
+			resolve({
+				code: code ?? signal_exit_code(signal ?? ''),
+				stdout: '',
+				stderr: decode(stderr)
+			});
+		});
+	});
+
 /** The file operations the release libraries take, over `node:fs`, each by path. */
 export const node_release_fs = {
 	read_text: (path: string): Promise<string> => readFile(path, 'utf8'),
@@ -188,8 +226,8 @@ export const create_publish_npm_deps = (
 });
 
 /**
- * `run_publish_crates_ci`'s deps for `checkout`: a synchronous text read, `git` and `cargo` run
- * in the checkout with the whole environment, Node's `fetch` for the crates.io API, and the two
+ * `run_publish_crates_ci`'s deps for `checkout`: a synchronous text read, `git` (captured) and
+ * `cargo` (in view, `node_tee`) run in the checkout with the whole environment, Node's `fetch` for the crates.io API, and the two
  * print streams.
  */
 export const create_publish_crates_ci_deps = (
@@ -199,7 +237,7 @@ export const create_publish_crates_ci_deps = (
 	checkout,
 	read_text_sync: (path) => readFileSync(path, 'utf8'),
 	git: (args) => node_capture(programs.git, args, { cwd: checkout }),
-	cargo: (args) => node_capture(programs.cargo, args, { cwd: checkout }),
+	cargo: (args) => node_tee(programs.cargo, args, { cwd: checkout }),
 	registry: { fetch: (url, init) => fetch(url, init) },
 	print,
 	print_error

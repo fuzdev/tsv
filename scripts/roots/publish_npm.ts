@@ -1,6 +1,6 @@
 /**
- * `publish:npm`'s entry: the staged N-API npm packages checked and published, platforms then
- * loader (`scripts/publish_npm.ts`).
+ * `publish:npm`'s entry: every staged npm package checked and published — the WASM packages,
+ * the platforms, then the loader (`scripts/publish_npm.ts`).
  *
  * A named exception to the host-module rule: this entry and everything it imports use Node's
  * own `node:*` modules and no package, because the release workflow's `publish` job runs it

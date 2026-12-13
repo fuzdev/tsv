@@ -322,10 +322,16 @@ describe('the deps each entry hands its library', () => {
 		strictEqual(deps.checkout, dir);
 		await writeFile(join(dir, 'manifest.txt'), 'text');
 		strictEqual(deps.read_text_sync(join(dir, 'manifest.txt')), 'text');
-		for (const program of [deps.git, deps.cargo]) {
-			const run = await program(['-c', 'pwd -P; printf "[%s]" "$@"', 'sh', 'a b']);
-			deepStrictEqual(run, { code: 0, stdout: `${await realpath(dir)}\n[a b]`, stderr: '' });
-		}
+		const git = await deps.git(['-c', 'pwd -P; printf "[%s]" "$@"', 'sh', 'a b']);
+		deepStrictEqual(git, { code: 0, stdout: `${await realpath(dir)}\n[a b]`, stderr: '' });
+		// cargo runs in view: its stdout passes through, its stderr is shown and kept
+		const cargo = await deps.cargo([
+			'-c',
+			'pwd -P >&2; printf "[%s]" "$@" >&2; exit 3',
+			'sh',
+			'a b'
+		]);
+		deepStrictEqual(cargo, { code: 3, stdout: '', stderr: `${await realpath(dir)}\n[a b]` });
 	});
 
 	test("publish_npm's: Node's platform, the file operations, npm in the checkout", async () => {
