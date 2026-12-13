@@ -410,10 +410,9 @@ is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
 - **Auth**: npm trusted publishing (OIDC) — every package the job publishes (the seven here and
   the three WASM packages) names `.github/workflows/release.yml` as its Trusted Publisher on
   npmjs.com, and the publish job's `id-token: write` is exchanged for a short-lived publish
-  credential. The `NPM_TOKEN` secret remains only behind the workflow's `use_token` dispatch
-  input, a fallback until one release has gone through by OIDC. A new package needs its
-  Trusted Publisher configured after a first publish by hand, since trusted publishing is
-  configurable only on a package that exists.
+  credential. No npm token exists, and each package refuses publishing by token. A new
+  package needs its Trusted Publisher configured after a first publish by hand, since
+  trusted publishing is configurable only on a package that exists.
 - **GitHub Release** (the `release` job, after a real publish only — the tag push or a
   `dry_run=false` dispatch on the tag, never the cron or a dry run). Body: `CHANGELOG.md`'s
   stamped `## <version>` section (`scripts/release_notes.ts`; preview with
