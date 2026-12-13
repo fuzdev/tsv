@@ -1,0 +1,3 @@
+<script>
+	[...({ a })] = x;
+</script>

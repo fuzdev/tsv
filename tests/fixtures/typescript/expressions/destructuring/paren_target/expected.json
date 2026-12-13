@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 658,
+	"end": 829,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -33,17 +33,23 @@
 			"value": " an assignment pattern INSIDE a binding default is still an assignment",
 			"start": 479,
 			"end": 551
+		},
+		{
+			"type": "Line",
+			"value": " a pair around a whole simple target, or inside a member target, is grouping too",
+			"start": 650,
+			"end": 732
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 657,
+		"end": 828,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 648,
+			"end": 819,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -747,6 +753,274 @@
 						}
 					],
 					"kind": "let"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 734,
+					"end": 742,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 734,
+						"end": 741,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 734,
+							"end": 737,
+							"name": "a16"
+						},
+						"right": {
+							"type": "Literal",
+							"start": 740,
+							"end": 741,
+							"value": 1,
+							"raw": "1"
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a pair around a whole simple target, or inside a member target, is grouping too",
+							"start": 650,
+							"end": 732
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 744,
+					"end": 754,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 744,
+						"end": 753,
+						"operator": "=",
+						"left": {
+							"type": "MemberExpression",
+							"start": 744,
+							"end": 749,
+							"object": {
+								"type": "Identifier",
+								"start": 744,
+								"end": 747,
+								"name": "a17"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 748,
+								"end": 749,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"right": {
+							"type": "Literal",
+							"start": 752,
+							"end": 753,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 756,
+					"end": 772,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 756,
+						"end": 771,
+						"operator": "=",
+						"left": {
+							"type": "ArrayPattern",
+							"start": 756,
+							"end": 767,
+							"elements": [
+								{
+									"type": "MemberExpression",
+									"start": 757,
+									"end": 766,
+									"object": {
+										"type": "ObjectExpression",
+										"start": 757,
+										"end": 764,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 759,
+												"end": 762,
+												"method": false,
+												"shorthand": true,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 759,
+													"end": 762,
+													"name": "a18"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 759,
+													"end": 762,
+													"name": "a18"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 765,
+										"end": 766,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 770,
+							"end": 771,
+							"name": "x"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 774,
+					"end": 792,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 774,
+						"end": 791,
+						"operator": "=",
+						"left": {
+							"type": "ArrayPattern",
+							"start": 774,
+							"end": 787,
+							"elements": [
+								{
+									"type": "MemberExpression",
+									"start": 775,
+									"end": 786,
+									"object": {
+										"type": "AssignmentExpression",
+										"start": 776,
+										"end": 783,
+										"operator": "=",
+										"left": {
+											"type": "Identifier",
+											"start": 776,
+											"end": 779,
+											"name": "a19"
+										},
+										"right": {
+											"type": "Identifier",
+											"start": 782,
+											"end": 783,
+											"name": "b"
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 785,
+										"end": 786,
+										"name": "c"
+									},
+									"computed": false,
+									"optional": false
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 790,
+							"end": 791,
+							"name": "x"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 794,
+					"end": 818,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 795,
+						"end": 816,
+						"operator": "=",
+						"left": {
+							"type": "ObjectPattern",
+							"start": 795,
+							"end": 802,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 797,
+									"end": 800,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 797,
+										"end": 800,
+										"name": "a20"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 797,
+										"end": 800,
+										"name": "a20"
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 805,
+							"end": 816,
+							"operator": "=",
+							"left": {
+								"type": "ObjectPattern",
+								"start": 805,
+								"end": 812,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 807,
+										"end": 810,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 807,
+											"end": 810,
+											"name": "b20"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 807,
+											"end": 810,
+											"name": "b20"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"right": {
+								"type": "Identifier",
+								"start": 815,
+								"end": 816,
+								"name": "c"
+							}
+						}
+					}
 				}
 			],
 			"sourceType": "module"

@@ -241,9 +241,9 @@ impl LtRegions {
     }
 }
 
-/// One discarded grouping paren pair, recorded while a binding pattern is read
-/// ([`Parser::record_grouping_parens`]): the span of the expression it wrapped, and
-/// where its `(` stands, which is where the binding-pattern error points.
+/// One discarded grouping paren pair ([`Parser::grouping_parens`]): the span of the
+/// expression it wrapped, and where its `(` stands, which is where a refinement's error
+/// points.
 #[derive(Clone, Copy)]
 pub(super) struct GroupingParen {
     pub(super) inner: Span,
@@ -271,6 +271,11 @@ pub(super) enum RootEnd {
 }
 
 pub(super) struct StatementFrame {
+    /// [`Parser::grouping_parens`]' length when the list opened, which each statement cuts
+    /// the record back to: no pair inside a closed statement can wrap a target refined
+    /// after it, and an enclosing pattern's own entries stand below the mark
+    /// (`[({ b }), a = function () { s; }] = x`).
+    grouping_mark: usize,
     outer: SpineCount,
     statements: SpineCount,
     /// The statements closed so far.
@@ -291,6 +296,7 @@ impl StatementFrame {
     /// statement's, whatever came before it.
     #[inline]
     pub(super) fn next(&mut self, parser: &mut Parser<'_>) {
+        parser.grouping_parens.truncate(self.grouping_mark);
         self.closed += 1;
         if self.closed > ListFrame::SUMMED || parser.spine_runs_long() {
             self.statements = self.statements.max(parser.spine.take());
@@ -670,20 +676,33 @@ pub(crate) struct Parser<'a> {
     /// caller one redundant parse and is never a wrong answer.
     pub(crate) preserved_a_paren: bool,
     /// When `true`, every discarded grouping paren is recorded in
-    /// [`Parser::grouping_parens`]. Set only while [`Parser::parse_binding_pattern`] reads
-    /// its pattern as an array/object literal, the one place a paren the internal AST
-    /// drops still decides the verdict: a binding pattern admits no parenthesized target.
+    /// [`Parser::grouping_parens`], not only one around a literal or an assignment. Set
+    /// only while [`Parser::parse_binding_pattern`] reads its pattern as an array/object
+    /// literal: a binding pattern admits no parenthesized target at all.
     /// A function, class or arrow block body inside the pattern clears it
     /// ([`Parser::with_body_frame`]), since no paren there can wrap one of the pattern's
     /// targets; the rest of the pattern's nesting records too — an arrow's concise body,
     /// a default's own grouping — harmlessly, as an entry matches only a target whose own
     /// span it wraps.
     record_grouping_parens: bool,
-    /// The grouping parens discarded while [`Parser::record_grouping_parens`] was set,
-    /// in parse order — acorn's `parenthesizedBind`, kept as a list because tsv refines
-    /// the literal after the parse instead of threading a record through it. Read and
-    /// truncated by [`Parser::parse_binding_pattern`]; never reaches the wire.
+    /// The grouping parens the parse discarded where a paren the internal AST drops still
+    /// decides a verdict, in parse order: every pair while
+    /// [`Parser::record_grouping_parens`] is set (acorn's `parenthesizedBind`), and
+    /// otherwise a pair around an object or array literal or an assignment (acorn's
+    /// `parenthesizedAssign`: none of the three may be a parenthesized assignment target,
+    /// `({ a }) = x`). A list because tsv refines the literal after the parse instead of
+    /// threading a record through it. Read by the cover-grammar refinement
+    /// (`grouping_paren_around`), cut back by [`Parser::parse_binding_pattern`] and at
+    /// each statement ([`StatementFrame`]); never reaches the wire.
     grouping_parens: Vec<GroupingParen>,
+    /// Where the binding pattern being refined began its entries in
+    /// [`Parser::grouping_parens`]: a binding target's paren lookup reads only those, since
+    /// a pair recorded before the pattern opened wraps none of its targets.
+    binding_paren_mark: usize,
+    /// The span of the object rest target being refined (`{ ...TARGET }`), which the
+    /// parenthesized-literal target rule exempts: an object rest admits no pattern target
+    /// at all, an early error tsv defers with or without a pair.
+    object_rest_argument: Option<Span>,
     /// True when parsing inside `declare namespace`/`declare module` (acorn/babel
     /// `inAmbientContext`). Relaxes a few ambient-only grammar rules — notably a
     /// single trailing comma after a rest parameter is tolerated throughout the
@@ -1222,7 +1241,9 @@ impl<'a> Parser<'a> {
             preserve_parens: false,          // Discard grouping parens (paren-free public AST)
             preserved_a_paren: false,        // No pair wrapped yet
             record_grouping_parens: false,   // Only while a binding pattern is read
-            grouping_parens: Vec::new(),     // Filled only while that flag is set
+            grouping_parens: Vec::new(),     // Pairs a pattern's refinement may read
+            binding_paren_mark: 0,           // Set by each binding pattern
+            object_rest_argument: None,      // Set while an object rest's target is refined
             in_ambient_context: false,       // Not in declare namespace/module
             peek_had_line_terminator: false, // No peek cached yet
             allow_in: true,                  // Allow `in` binary operator by default

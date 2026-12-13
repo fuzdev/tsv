@@ -197,12 +197,39 @@ impl<'a> Parser<'a> {
         // default's right side is never converted, so `[a = (1)]` stays an expression's
         // own grouping.
         if matches!(context, AssignableContext::Binding)
-            && let Some(open) = self.grouping_paren_around(span)
+            && let Some(open) = self.grouping_paren_around(span, self.binding_paren_mark)
         {
             return Err(self.error_msg_at(
                 "A binding pattern cannot contain a parenthesized target",
                 open as usize,
             ));
+        }
+
+        // A parenthesized object or array literal or assignment is no assignment target
+        // either: `DestructuringAssignmentTarget` re-reads a literal as a pattern only when
+        // it is not parenthesized (ecma262's `AssignmentTargetType` of a
+        // `ParenthesizedExpression` over one is invalid; acorn "Assigning to rvalue"). The
+        // paren-free reprint would be a different, valid program (`[(a = b)] = xs` prints
+        // as the default `[a = b] = xs`, `({ a }) = x` as `({ a } = x)`), so it rejects,
+        // where a parenthesized simple target (`[(a)] = xs`) stays a target and a
+        // parenthesized non-simple one (`(f()) = 1`) defers with the rest of its class.
+        // The record holds a pair around these three inners outside a binding pattern too
+        // ([`Parser::grouping_parens`]). An object rest's own target is exempt
+        // ([`Parser::object_rest_argument`]): no pattern is one there, parenthesized or not,
+        // so the paren-free reprint `({ ...{ a } } = x)` is no valid program either, and tsc's
+        // parser accepts both.
+        if !matches!(context, AssignableContext::Binding)
+            && self.object_rest_argument != Some(span)
+            && matches!(
+                head.shape,
+                CoverShape::Object { .. }
+                    | CoverShape::Array { .. }
+                    | CoverShape::Assignment { .. }
+                    | CoverShape::AlreadyPattern
+            )
+            && let Some(open) = self.grouping_paren_around(span, 0)
+        {
+            return Err(self.error_msg_at("Invalid assignment target", open as usize));
         }
 
         // A target on an optional chain (`a?.b`, `a?.b!`, `a?.[i].c`) rejects in a
@@ -519,7 +546,9 @@ impl<'a> Parser<'a> {
         let unchanged = match node.kind {
             ExpressionKind::Identifier(_) => {
                 !matches!(context, AssignableContext::Binding)
-                    || self.grouping_paren_around(node.span()).is_none()
+                    || self
+                        .grouping_paren_around(node.span(), self.binding_paren_mark)
+                        .is_none()
             }
             ExpressionKind::MemberExpression(_) => matches!(
                 context,
@@ -668,12 +697,23 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    /// The `(` of the grouping paren pair wrapping exactly `span`, if one was recorded
-    /// while the enclosing binding pattern was read (the outermost pair, for `((a))`).
-    fn grouping_paren_around(&self, span: Span) -> Option<u32> {
+    /// The `(` of a recorded grouping paren pair wrapping exactly `span`, read from the
+    /// entries at or past `from` ([`Parser::grouping_parens`]; the outermost pair, for
+    /// `((a))`).
+    ///
+    /// The scan runs back from the newest entry and stops at the first that ends before
+    /// `span` starts. Entries push at their `)`, so ends rise along the list, and every one
+    /// pushed between the pair around `span` and this refinement — the rest of the
+    /// pattern, the right side — ends past it. A speculation the parse rewound may leave
+    /// an entry out of order, but it was pushed before the real parse of the same text,
+    /// which pushes its own nearer the end; and an entry wraps the very source it names in
+    /// any reading, so a stale one never answers wrong.
+    fn grouping_paren_around(&self, span: Span, from: usize) -> Option<u32> {
         self.grouping_parens
+            .get(from..)?
             .iter()
             .rev()
+            .take_while(|paren| paren.inner.end >= span.start)
             .find(|paren| paren.inner == span)
             .map(|paren| paren.open)
     }
@@ -753,9 +793,17 @@ impl<'a> Parser<'a> {
                     span: p.span,
                 }))
             }
-            ObjectProperty::SpreadElement(spread) => Ok(ObjectPatternProperty::RestElement(
-                self.spread_to_rest_element(spread.argument, spread.span, context)?,
-            )),
+            ObjectProperty::SpreadElement(spread) => {
+                // An object rest's target admits no pattern at all (the deferred
+                // `DestructuringAssignmentTarget` early error), so a parenthesized literal
+                // there reprints as a target no parser takes either, and the pair rule
+                // leaves it to that deferral (`object_rest_argument`).
+                let argument_span = self.expr(spread.argument).span();
+                let outer = self.object_rest_argument.replace(argument_span);
+                let rest = self.spread_to_rest_element(spread.argument, spread.span, context);
+                self.object_rest_argument = outer;
+                Ok(ObjectPatternProperty::RestElement(rest?))
+            }
         }
     }
 }

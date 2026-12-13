@@ -1,0 +1,82 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 40,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 39,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 30,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 10,
+					"end": 29,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 10,
+						"end": 28,
+						"operator": "=",
+						"left": {
+							"type": "ArrayPattern",
+							"start": 10,
+							"end": 24,
+							"elements": [
+								{
+									"type": "ArrayPattern",
+									"start": 12,
+									"end": 15,
+									"elements": [
+										{
+											"type": "Identifier",
+											"start": 13,
+											"end": 14,
+											"name": "a"
+										}
+									]
+								},
+								{
+									"type": "AssignmentPattern",
+									"start": 18,
+									"end": 23,
+									"left": {
+										"type": "Identifier",
+										"start": 18,
+										"end": 19,
+										"name": "b"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 22,
+										"end": 23,
+										"name": "c"
+									}
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 27,
+							"end": 28,
+							"name": "x"
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

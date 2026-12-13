@@ -135,6 +135,7 @@ impl<'a> Parser<'a> {
     /// refinement has read it.
     pub(super) fn parse_binding_pattern(&mut self) -> Result<Expression, Error> {
         let mark = self.grouping_parens.len();
+        let outer_mark = std::mem::replace(&mut self.binding_paren_mark, mark);
         let literal = self.with_context_flag(
             |p| &mut p.record_grouping_parens,
             true,
@@ -160,6 +161,7 @@ impl<'a> Parser<'a> {
         let pattern =
             literal.and_then(|expr| self.refine_owned_assignable(expr, AssignableContext::Binding));
         self.grouping_parens.truncate(mark);
+        self.binding_paren_mark = outer_mark;
         pattern
     }
 

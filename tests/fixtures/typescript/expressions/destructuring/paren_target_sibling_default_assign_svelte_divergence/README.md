@@ -1,0 +1,14 @@
+# Parenthesized assignment target beside a later default — Svelte Divergence
+
+`[(a = 1), b = c] = x` parenthesizes an assignment inside an assignment target, beside a
+later element or value that is itself an `=` assignment. tsv rejects it, as ecma262 does
+(a `ParenthesizedExpression` over a literal or an assignment is no
+`DestructuringAssignmentTarget`, and the paren-free reprint is a different, valid
+program); acorn accepts it because the later assignment clears its record of the pair. The
+quirk, and why tsv keeps the spec's side, is in
+[paren_target_sibling_default](../paren_target_sibling_default_svelte_divergence/).
+
+**Upstream candidate**: acorn — a later `=` element clears `parenthesizedAssign`.
+
+See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+(non-simple assignment target).

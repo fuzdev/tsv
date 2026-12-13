@@ -68,6 +68,7 @@ impl<'a> Parser<'a> {
     ) -> Result<T, Error> {
         self.nested(levels, |p| {
             let mut frame = StatementFrame {
+                grouping_mark: p.grouping_parens.len(),
                 outer: p.spine.take(),
                 statements: SpineCount::default(),
                 closed: 0,

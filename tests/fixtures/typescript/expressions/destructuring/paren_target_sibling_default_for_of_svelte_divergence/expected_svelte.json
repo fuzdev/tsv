@@ -1,0 +1,98 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 50,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 49,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 40,
+			"body": [
+				{
+					"type": "ForOfStatement",
+					"start": 10,
+					"end": 39,
+					"await": false,
+					"left": {
+						"type": "ArrayPattern",
+						"start": 15,
+						"end": 31,
+						"elements": [
+							{
+								"type": "ObjectPattern",
+								"start": 17,
+								"end": 22,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 19,
+										"end": 20,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							{
+								"type": "AssignmentPattern",
+								"start": 25,
+								"end": 30,
+								"left": {
+									"type": "Identifier",
+									"start": 25,
+									"end": 26,
+									"name": "a"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 29,
+									"end": 30,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						]
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 35,
+						"end": 37,
+						"name": "xs"
+					},
+					"body": {
+						"type": "EmptyStatement",
+						"start": 38,
+						"end": 39
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

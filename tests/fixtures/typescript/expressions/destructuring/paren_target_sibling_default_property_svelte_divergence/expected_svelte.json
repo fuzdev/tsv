@@ -1,0 +1,128 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 52,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 51,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 42,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 10,
+					"end": 41,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 11,
+						"end": 39,
+						"operator": "=",
+						"left": {
+							"type": "ObjectPattern",
+							"start": 11,
+							"end": 35,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 13,
+									"end": 23,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 13,
+										"end": 14,
+										"name": "a"
+									},
+									"value": {
+										"type": "ObjectPattern",
+										"start": 17,
+										"end": 22,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 19,
+												"end": 20,
+												"method": false,
+												"shorthand": true,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 19,
+													"end": 20,
+													"name": "b"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 19,
+													"end": 20,
+													"name": "b"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									"kind": "init"
+								},
+								{
+									"type": "Property",
+									"start": 25,
+									"end": 33,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 25,
+										"end": 26,
+										"name": "c"
+									},
+									"value": {
+										"type": "AssignmentPattern",
+										"start": 28,
+										"end": 33,
+										"left": {
+											"type": "Identifier",
+											"start": 28,
+											"end": 29,
+											"name": "d"
+										},
+										"right": {
+											"type": "Literal",
+											"start": 32,
+											"end": 33,
+											"value": 1,
+											"raw": "1"
+										}
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 38,
+							"end": 39,
+							"name": "x"
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

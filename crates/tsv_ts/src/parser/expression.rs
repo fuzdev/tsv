@@ -2356,11 +2356,22 @@ impl<'a> Parser<'a> {
             parsed,
             parsed,
         );
-        // A binding pattern is read as a literal and refined after the parse, so the
-        // pair it would reject has to outlive the discard (`let [(a)] = x`).
-        if self.record_grouping_parens {
+        // A pattern is read as a literal and refined after the parse, so the pair it would
+        // reject has to outlive the discard: every pair while a binding pattern is read
+        // (`let [(a)] = x`), and elsewhere a pair around an object or array literal or an
+        // assignment, the inners no assignment target may be parenthesized as
+        // (`[(a = b)] = xs`, `({ a }) = x`; [`Parser::grouping_parens`]).
+        let inner = self.expr(parsed);
+        if self.record_grouping_parens
+            || matches!(
+                inner.kind,
+                ExpressionKind::ObjectExpression(_)
+                    | ExpressionKind::ArrayExpression(_)
+                    | ExpressionKind::AssignmentExpression(_)
+            )
+        {
             self.grouping_parens.push(GroupingParen {
-                inner: self.expr(parsed).span(),
+                inner: inner.span(),
                 open: paren_start as u32,
             });
         }

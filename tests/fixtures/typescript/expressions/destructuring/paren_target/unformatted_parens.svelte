@@ -22,4 +22,11 @@
 	function f2(a13 = ([(b13)] = x)) {}
 	([a14 = ([(b14)] = x)]) => 1;
 	let { a15 = [(b15)] = x } = y;
+
+	// a pair around a whole simple target, or inside a member target, is grouping too
+	(a16) = 1;
+	(a17.b) = 1;
+	[({ a18 }).b] = x;
+	[(a19 = b).c] = x;
+	({ a20 } = ({ b20 } = c));
 </script>
