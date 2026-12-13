@@ -10,7 +10,8 @@ import {
 	release_checkout_refusals,
 	run_publish_crates
 } from './publish_crates.ts';
-import { CRATES_IO_USER_AGENT, type PackageStateDeps } from './release/crates.ts';
+import type { PackageStateDeps } from './release/crates.ts';
+import { CRATES_IO_USER_AGENT } from './release/crates_io.ts';
 
 const API = 'https://crates.io/api/v1/crates';
 const SRC = '/home/u/.cargo/registry/src';

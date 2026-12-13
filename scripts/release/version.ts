@@ -69,20 +69,22 @@ export const cargo_workspace_version_set = (
 		};
 	}
 	const unpinned: Array<string> = [];
-	const text = cargo_toml.replace(WORKSPACE_VERSION, `$1"${version}"`).replace(
-		WORKSPACE_DEPENDENCIES,
-		(_, heading: string, body: string) =>
-			heading +
-			body
-				.split('\n')
-				.map((line) => {
-					if (!is_path_entry(line)) return line;
-					if (EXACT_VERSION.test(line)) return line.replace(EXACT_VERSION, `$1=${version}$2`);
-					if (ANY_VERSION.test(line.split('#')[0]!)) unpinned.push(line.trim());
-					return line;
-				})
-				.join('\n')
-	);
+	const text = cargo_toml
+		.replace(WORKSPACE_VERSION, `$1"${version}"`)
+		.replace(
+			WORKSPACE_DEPENDENCIES,
+			(_, heading: string, body: string) =>
+				heading +
+				body
+					.split('\n')
+					.map((line) => {
+						if (!is_path_entry(line)) return line;
+						if (EXACT_VERSION.test(line)) return line.replace(EXACT_VERSION, `$1=${version}$2`);
+						if (ANY_VERSION.test(line.split('#')[0]!)) unpinned.push(line.trim());
+						return line;
+					})
+					.join('\n')
+		);
 	if (unpinned.length > 0) {
 		return {
 			ok: false,

@@ -234,7 +234,7 @@ npm run validate:artifacts               # wasm size bounds + SIMD + each packag
 
 #### crates.io
 
-The members with a `[package.metadata.docs.rs]` table — `tsv_lang`, `tsv_html`, `tsv_ignore`, `tsv_discover`, `tsv_ts`, `tsv_css`, `tsv_svelte`, `tsv_cli` (`scripts/docsrs_crates.ts`, the set every crate gate shares; each other member is `publish = false`) — publish to crates.io at the workspace version, siblings pinned `=x.y.z`. `npm run publish:crates` is **dry-run by default**; `--wetrun` is a maintainer's, by token, from a clean checkout of the `v<version>` tag — never CI's. The flow, the public-API gate (`cargo semver-checks` against each crate's published baseline), `cargo binstall tsv_cli`, and recovery (a broken release is yanked as a whole set and fixed forward): ./docs/tasks.md §`publish:crates`.
+The members with a `[package.metadata.docs.rs]` table — `tsv_lang`, `tsv_html`, `tsv_ignore`, `tsv_discover`, `tsv_ts`, `tsv_css`, `tsv_svelte`, `tsv_cli` (`scripts/docsrs_crates.ts`, the set every crate gate shares; each other member is `publish = false`) — publish to crates.io at the workspace version, siblings pinned `=x.y.z`. The tag-triggered `.github/workflows/release.yml` publishes them by crates.io trusted publishing (its `publish_crates` job, `npm run publish:crates:ci`), after its `crates` job's dry run of `npm run publish:crates` (**dry-run by default**); a maintainer's `--wetrun`, by token, from a clean checkout of the `v<version>` tag, is the fallback. The flow, the public-API gate (`cargo semver-checks` against each crate's published baseline), `cargo binstall tsv_cli`, and recovery (a broken release is yanked as a whole set and fixed forward): ./docs/tasks.md §`publish:crates`.
 
 ### Corpus Comparison
 

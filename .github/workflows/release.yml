@@ -60,13 +60,13 @@
 # Sigstore provenance attestation
 # (actions/attest-build-provenance; `gh attestation verify <file> -R fuzdev/tsv`).
 #
-# Last, the `crates` job rehearses the crates.io release of the workspace's
-# publishable crates (scripts/publish_crates.ts): every crate packaged and
-# built from its own tarball, and the public-API gate (cargo semver-checks)
-# against each crate's published baseline. It is a DRY RUN on every trigger —
-# the first publish is by token from a maintainer's machine, and a publishing
-# leg waits on crates.io trusted publishing (configured per crate once it
-# exists, naming this workflow file).
+# Last, the crates.io release of the workspace's publishable crates: the
+# `crates` job dry-runs it (scripts/publish_crates.ts, no token): every crate
+# packaged and built from its own tarball, and the public-API gate (cargo
+# semver-checks) against each crate's published baseline. On a real publish,
+# `publish_crates` then publishes them by crates.io trusted publishing (OIDC,
+# each crate naming this workflow file as its Trusted Publisher), through
+# scripts/publish_crates_ci.ts.
 #
 # workflow_dispatch runs the whole matrix and gates with `npm publish
 # --dry-run` by default — the pre-tag rehearsal; set dry_run=false for a real
@@ -782,7 +782,7 @@ jobs:
   # publish last, once the version's npm packages and GitHub Release exist:
   # tsv_cli's binstall metadata points at that Release's assets.
   # Nothing here publishes: the step never passes --wetrun, and the job holds
-  # no token.
+  # no token. On a real publish, `publish_crates` (below) publishes after it.
   crates:
     needs: [publish, release]
     if: always() && needs.publish.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'skipped')
@@ -832,3 +832,52 @@ jobs:
             flags+=(--expect-tag "$GITHUB_REF_NAME")
           fi
           npm run publish:crates -- "${flags[@]}"
+
+  # The crates.io publish, by trusted publishing: each publishable crate names
+  # this workflow file as its Trusted Publisher on crates.io, and
+  # rust-lang/crates-io-auth-action exchanges the run's OIDC token for a
+  # short-lived crates.io token, revoked when the job ends. Only on a real
+  # publish (the tag push, or a dry_run=false dispatch on the tag), and only
+  # once `crates` has graded the same source (packaging + the public-API gate).
+  # scripts/publish_crates_ci.ts checks the tag and the checkout, reads which
+  # crates are already live, and runs `cargo publish --workspace --locked`
+  # leaving those out, so a re-run after a partial publish resumes. It holds a
+  # token, so it installs nothing: Node's own modules only
+  # (docs/tasks.md §`publish:crates:ci`). The maintainer's
+  # `npm run publish:crates -- --wetrun` (by `cargo login` token) stays the
+  # fallback.
+  publish_crates:
+    needs: [crates]
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
+    runs-on: ubuntu-24.04
+    # A cold verification build of every crate as cargo publishes it.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # crates.io trusted publishing
+
+    steps:
+      # persist-credentials: false keeps the GITHUB_TOKEN out of .git/config (no step here pushes via git).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The toolchain pinned in rust-toolchain.toml (see the build job).
+      - name: Install Rust
+        run: |
+          rustup toolchain install --no-self-update
+          rustup show active-toolchain
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.1'
+
+      - name: Authenticate to crates.io
+        id: crates_io_auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish crates
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates_io_auth.outputs.token }}
+        run: node scripts/roots/publish_crates_ci.ts --wetrun --expect-tag "$GITHUB_REF_NAME"

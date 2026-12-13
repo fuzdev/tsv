@@ -125,6 +125,7 @@
 		"package:audit": "node scripts/roots/package_audit.ts",
 		"release": "node scripts/roots/publish.ts",
 		"publish:crates": "node scripts/roots/publish_crates.ts",
+		"publish:crates:ci": "node scripts/roots/publish_crates_ci.ts",
 		"publish:crates:package": "node scripts/roots/publish_crates.ts --no-semver-checks",
 		"publish:npm": "node scripts/roots/publish_npm.ts",
 		"release:notes": "node scripts/roots/release_notes.ts",

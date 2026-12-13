@@ -1,20 +1,21 @@
 /**
  * The `node:*` bindings the credentialed release jobs' entries give their libraries
- * (`scripts/roots/publish_npm.ts`, `scripts/roots/release_notes.ts`,
- * `scripts/roots/release_assets.ts`): one run of a program with its output captured, the file
+ * (`scripts/roots/publish_npm.ts`, `scripts/roots/publish_crates_ci.ts`,
+ * `scripts/roots/release_notes.ts`, `scripts/roots/release_assets.ts`): one run of a program with its output captured, the file
  * operations those libraries take as deps, and each library's whole deps built from them for a
  * checkout. Its own module so a suite reaches every binding an entry hands over without running
  * the entry (`scripts/release/node_host_test.ts`); an entry is left finding its checkout, one
  * call, and setting the exit code.
  *
  * Node's own modules alone and no package: the jobs that run these entries can publish to npm or
- * hold the repository's write permission, so they install nothing (docs/tasks.md §`publish:npm`).
+ * crates.io or hold the repository's write permission, so they install nothing (docs/tasks.md §`publish:npm`).
  *
  * @module
  */
 
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import {
 	chmod,
 	copyFile,
@@ -33,6 +34,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 import { signal_exit_code } from '../exit_code.ts';
+import type { PublishCratesCiDeps } from '../publish_crates_ci.ts';
 import type { PublishNpmDeps } from '../publish_npm.ts';
 import type { ReleaseAssetsDeps } from '../release_assets.ts';
 import type { ReleaseNotesDeps } from '../release_notes.ts';
@@ -148,10 +150,17 @@ export const entry_checkout = (entry_url: string): string =>
 export interface ReleasePrograms {
 	npm: string;
 	tar: string;
+	git: string;
+	cargo: string;
 }
 
-/** `npm` and `tar`, by name. */
-export const RELEASE_PROGRAMS: ReleasePrograms = { npm: 'npm', tar: 'tar' };
+/** `npm`, `tar`, `git` and `cargo`, by name. */
+export const RELEASE_PROGRAMS: ReleasePrograms = {
+	npm: 'npm',
+	tar: 'tar',
+	git: 'git',
+	cargo: 'cargo'
+};
 
 /** A line and a newline to stdout. */
 const print = (line: string): void => console.log(line);
@@ -178,6 +187,24 @@ export const create_publish_npm_deps = (
 	print_error
 });
 
+/**
+ * `run_publish_crates_ci`'s deps for `checkout`: a synchronous text read, `git` and `cargo` run
+ * in the checkout with the whole environment, Node's `fetch` for the crates.io API, and the two
+ * print streams.
+ */
+export const create_publish_crates_ci_deps = (
+	checkout: string,
+	programs: Pick<ReleasePrograms, 'git' | 'cargo'> = RELEASE_PROGRAMS
+): PublishCratesCiDeps => ({
+	checkout,
+	read_text_sync: (path) => readFileSync(path, 'utf8'),
+	git: (args) => node_capture(programs.git, args, { cwd: checkout }),
+	cargo: (args) => node_capture(programs.cargo, args, { cwd: checkout }),
+	registry: { fetch: (url, init) => fetch(url, init) },
+	print,
+	print_error
+});
+
 /** `run_release_notes`' deps for `checkout`: the text read and the two print streams. */
 export const create_release_notes_deps = (checkout: string): ReleaseNotesDeps => ({
 	checkout,
@@ -193,7 +220,7 @@ export const create_release_notes_deps = (checkout: string): ReleaseNotesDeps =>
  */
 export const create_release_assets_deps = (
 	checkout: string,
-	programs: ReleasePrograms = RELEASE_PROGRAMS
+	programs: Pick<ReleasePrograms, 'npm' | 'tar'> = RELEASE_PROGRAMS
 ): ReleaseAssetsDeps => ({
 	checkout,
 	cwd: process.cwd(),

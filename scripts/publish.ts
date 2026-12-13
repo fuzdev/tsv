@@ -953,12 +953,11 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 				: '  The release is complete only once that run is green; if the matrix fails, re-run it\n' +
 						'  from the Actions tab — dispatching ON THE TAG, so the version assertion still holds.'
 		);
-		// The crates.io half is separate again (scripts/publish_crates.ts): that workflow's
-		// `crates` job only rehearses it, and the crates publish last, after the GitHub Release.
+		// The crates publish from the same workflow, last: its `crates` job dry-runs them and its
+		// `publish_crates` job publishes them, after the GitHub Release.
 		print(
-			'  The crates publish last, once that run has made the GitHub Release:\n' +
-				`  \`npm run publish:crates -- --wetrun\` from a clean checkout of v${version}, which it\n` +
-				'  requires (its `crates` job is a dry run).'
+			'  The crates publish last, from the same run, once it has made the GitHub Release\n' +
+				'  (its `publish_crates` job; `npm run publish:crates -- --wetrun` is the fallback).'
 		);
 	}
 	if (conformance_skip_reason !== null) {

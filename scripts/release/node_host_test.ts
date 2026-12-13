@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, test } from 'vitest';
 
 import { tar_extract_args } from '../release_assets.ts';
 import {
+	create_publish_crates_ci_deps,
 	create_publish_npm_deps,
 	create_release_assets_deps,
 	create_release_notes_deps,
@@ -290,21 +291,41 @@ describe('the deps each entry hands its library', () => {
 		);
 	});
 
-	test('the programs are npm and tar, found on PATH', async () => {
-		deepStrictEqual(RELEASE_PROGRAMS, { npm: 'npm', tar: 'tar' });
+	test('the programs are npm, tar, git and cargo, found on PATH', async () => {
+		deepStrictEqual(RELEASE_PROGRAMS, { npm: 'npm', tar: 'tar', git: 'git', cargo: 'cargo' });
 		const publish = create_publish_npm_deps(dir);
 		const assets = create_release_assets_deps(dir);
+		const crates = create_publish_crates_ci_deps(dir);
 		const runs = await with_empty_path(() =>
-			Promise.all([publish.npm(['x']), assets.npm(['x']), assets.tar(['x'])])
+			Promise.all([
+				publish.npm(['x']),
+				assets.npm(['x']),
+				assets.tar(['x']),
+				crates.git(['x']),
+				crates.cargo(['x'])
+			])
 		);
 		deepStrictEqual(
 			runs.map((run) => [run.code, run.stderr]),
 			[
 				[127, 'npm: command not found'],
 				[127, 'npm: command not found'],
-				[127, 'tar: command not found']
+				[127, 'tar: command not found'],
+				[127, 'git: command not found'],
+				[127, 'cargo: command not found']
 			]
 		);
+	});
+
+	test("publish_crates_ci's: the checkout, its sync read, git and cargo in it", async () => {
+		const deps = create_publish_crates_ci_deps(dir, { git: 'sh', cargo: 'sh' });
+		strictEqual(deps.checkout, dir);
+		await writeFile(join(dir, 'manifest.txt'), 'text');
+		strictEqual(deps.read_text_sync(join(dir, 'manifest.txt')), 'text');
+		for (const program of [deps.git, deps.cargo]) {
+			const run = await program(['-c', 'pwd -P; printf "[%s]" "$@"', 'sh', 'a b']);
+			deepStrictEqual(run, { code: 0, stdout: `${await realpath(dir)}\n[a b]`, stderr: '' });
+		}
 	});
 
 	test("publish_npm's: Node's platform, the file operations, npm in the checkout", async () => {
@@ -364,7 +385,7 @@ describe('the deps each entry hands its library', () => {
 			'--input-type=module',
 			'-e',
 			`import * as host from ${JSON.stringify(host)};
-for (const create of [host.create_publish_npm_deps, host.create_release_notes_deps, host.create_release_assets_deps]) {
+for (const create of [host.create_publish_npm_deps, host.create_publish_crates_ci_deps, host.create_release_notes_deps, host.create_release_assets_deps]) {
 	const deps = create('/');
 	deps.print('out %s');
 	deps.print_error('err %s');
@@ -372,8 +393,8 @@ for (const create of [host.create_publish_npm_deps, host.create_release_notes_de
 		]);
 		deepStrictEqual(run, {
 			code: 0,
-			stdout: 'out %s\n'.repeat(3),
-			stderr: 'err %s\n'.repeat(3)
+			stdout: 'out %s\n'.repeat(4),
+			stderr: 'err %s\n'.repeat(4)
 		});
 	});
 });
@@ -391,6 +412,7 @@ describe('each entry', () => {
 	// entry's own checkout and its arguments
 	const entries: Array<[entry: string, run: string, create: string]> = [
 		['publish_npm.ts', 'run_publish_npm', 'create_publish_npm_deps'],
+		['publish_crates_ci.ts', 'run_publish_crates_ci', 'create_publish_crates_ci_deps'],
 		['release_notes.ts', 'run_release_notes', 'create_release_notes_deps'],
 		['release_assets.ts', 'run_release_assets', 'create_release_assets_deps']
 	];

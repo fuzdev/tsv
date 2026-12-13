@@ -14,7 +14,7 @@
  *    included) — a publish from any other commit would put source the release never had on
  *    crates.io under its version, for good. That subsumes `--expect-tag`. It is asked again
  *    before every `cargo publish`, so a `--wait` sleep cannot publish a checkout moved since.
- * 2. **Registry**: every crate's versions, from the crates.io API (`scripts/release/crates.ts`)
+ * 2. **Registry**: every crate's versions, from the crates.io API (`scripts/release/crates_io.ts`)
  *    — a lookup that fails is fatal, never read as "not published". Skipped, and said so,
  *    by the one run that reads none of it: a dry run with `--no-semver-checks`.
  * 3. **Public-API gate**: `cargo semver-checks` per crate, at the crate's docs.rs feature set
@@ -44,7 +44,7 @@
  * Usage:
  *   npm run publish:crates                         # dry run
  *   npm run publish:crates -- --bump minor         # dry run, grading this tree as the next minor
- *   npm run publish:crates -- --wetrun [--wait]    # publish (the user's, by token, at the tag)
+ *   npm run publish:crates -- --wetrun [--wait]    # publish (the user's, by token, at the tag; the fallback to CI's)
  *
  * Flags (after npm's `--`, `npm run publish:crates -- <flags>`, which npm takes: a `--` that
  * reaches the script makes parseArgs reject what follows it):
@@ -80,24 +80,26 @@ import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 
 import { docs_rs_crates } from './docsrs_crates.ts';
 import {
-	cargo_publish_args,
-	cargo_publish_rate_limit,
 	clear_package_state,
-	crate_version_state,
-	type CratesIoDeps,
-	crates_io_versions,
 	crates_publish_order,
 	crates_semver_plan,
 	is_overlay_parent,
 	type MetadataPackage,
+	type PackageStateDeps,
+	semver_checks_args
+} from './release/crates.ts';
+import {
+	cargo_publish_args,
+	cargo_publish_rate_limit,
+	crate_version_state,
+	type CratesIoDeps,
+	crates_io_versions,
 	NEW_CRATE_BURST,
 	NEW_CRATE_INTERVAL_MINUTES,
-	type PackageStateDeps,
 	type PublishedVersions,
-	semver_checks_args,
 	type VersionState,
 	wetrun_checkout_refusals
-} from './release/crates.ts';
+} from './release/crates_io.ts';
 import { type Ended, program_capture, to_ended } from './release/program.ts';
 import type { Result } from './release/result.ts';
 import {
