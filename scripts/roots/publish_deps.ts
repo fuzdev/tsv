@@ -32,7 +32,7 @@ import type { PublishDeps, PublishPrograms } from '../publish.ts';
  *   `NODE_OPTIONS`).
  * - `npm`: the whole environment. An `npm run` gate or build is an arbitrary subtree (cargo,
  *   rustup, node, bun, wasm-pack, the sidecar, and `deno` where one still runs it) that needs the
- *   owner's whole development setup, and npm's config, auth, and registry come from it and from
+ *   owner's whole development setup, and npm's config and registry come from it and from
  *   the user's npm config.
  * - `git_user`: the whole environment: `fetch`, `ls-remote`, and `push` reach `origin` through
  *   the owner's credentials, SSH agent, askpass, and proxies, and `commit` and `tag` run their
@@ -118,7 +118,6 @@ export const create_publish_deps = (
 		corpora: { root: CORPORA_ROOT, collections: CORPORA_COLLECTIONS },
 		programs,
 		print: (line) => console.log(line),
-		print_error: (line) => console.error(line),
-		sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+		print_error: (line) => console.error(line)
 	};
 };

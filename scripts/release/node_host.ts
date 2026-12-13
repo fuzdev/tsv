@@ -1,6 +1,6 @@
 /**
  * The `node:*` bindings the credentialed release jobs' entries give their libraries
- * (`scripts/roots/publish_napi.ts`, `scripts/roots/release_notes.ts`,
+ * (`scripts/roots/publish_npm.ts`, `scripts/roots/release_notes.ts`,
  * `scripts/roots/release_assets.ts`): one run of a program with its output captured, the file
  * operations those libraries take as deps, and each library's whole deps built from them for a
  * checkout. Its own module so a suite reaches every binding an entry hands over without running
@@ -8,7 +8,7 @@
  * call, and setting the exit code.
  *
  * Node's own modules alone and no package: the jobs that run these entries can publish to npm or
- * hold the repository's write permission, so they install nothing (docs/tasks.md §`publish:napi`).
+ * hold the repository's write permission, so they install nothing (docs/tasks.md §`publish:npm`).
  *
  * @module
  */
@@ -33,7 +33,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 import { signal_exit_code } from '../exit_code.ts';
-import type { PublishNapiDeps } from '../publish_napi.ts';
+import type { PublishNpmDeps } from '../publish_npm.ts';
 import type { ReleaseAssetsDeps } from '../release_assets.ts';
 import type { ReleaseNotesDeps } from '../release_notes.ts';
 
@@ -159,14 +159,14 @@ const print = (line: string): void => console.log(line);
 const print_error = (line: string): void => console.error(line);
 
 /**
- * `run_publish_napi`'s deps for `checkout`: Node's platform, the file operations above
+ * `run_publish_npm`'s deps for `checkout`: Node's platform, the file operations above
  * (`is_file` and `mode` following symlinks), `npm` run in the checkout, and the two print
  * streams.
  */
-export const create_publish_napi_deps = (
+export const create_publish_npm_deps = (
 	checkout: string,
 	programs: Pick<ReleasePrograms, 'npm'> = RELEASE_PROGRAMS
-): PublishNapiDeps => ({
+): PublishNpmDeps => ({
 	checkout,
 	platform: process.platform,
 	read_text: node_release_fs.read_text,

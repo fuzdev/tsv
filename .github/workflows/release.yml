@@ -1,11 +1,18 @@
-# The release workflow: the N-API npm packages — the @fuzdev/tsv loader + the
-# six @fuzdev/tsv-<triple> platform packages — and the tag's GitHub Release.
-# This is the per-platform matrix the single-machine scripts/publish.ts
-# deliberately does NOT own:
-# publish.ts releases the WASM set and pushes the annotated v* tag, and that tag
-# triggers this workflow. The tag is also the assertion that the local
-# external-oracle conformance gates (publish Step 3b) ran — they read sibling
-# checkouts this runner has no reason to clone, so they are NOT re-run here.
+# The release workflow: every npm package — the three WASM packages, the
+# @fuzdev/tsv loader and the six @fuzdev/tsv-<triple> platform packages — and
+# the tag's GitHub Release. scripts/publish.ts (`npm run release`) bumps, runs
+# every gate that needs the maintainer's machine, and pushes the annotated v*
+# tag, and that tag triggers this workflow, which builds and publishes: npm
+# trusted publishing works only from a CI run, so no npm package publishes from
+# a machine. The tag is also the assertion that the local external-oracle
+# conformance gates (publish Step 3b) ran — they read sibling checkouts this
+# runner has no reason to clone, so they are NOT re-run here.
+#
+# The `wasm` job builds the three WASM packages from the tag (`build:packages`,
+# as CI's `artifacts` job does) and gates what it built — the size bounds, the
+# Node package suites, the depth contract in the WASM engine — then uploads
+# them; publish.ts built and graded the same source before it tagged (with Bun
+# and the declaration check besides), but the bytes that ship are these.
 #
 # Per target: build the napi-profile cdylib (release + panic=unwind — the
 # shipped panic contract) AND the tsv_cli binary (release: abort + LTO — a
@@ -17,10 +24,11 @@
 # stage the platform package (addon + CLI binary), gate it (glibc floor / musl
 # purity over BOTH binaries, the depth limits' stack contract in the staged
 # addon, the PGO size bounds, the npm-shape test over the real artifacts),
-# upload. The publish job downloads all six, stages the
+# upload. The publish job downloads all six and the WASM packages, stages the
 # loader, re-arms the CLI binaries' executable bit (artifact transport drops
-# file modes), and publishes platforms-then-loader idempotently
-# (scripts/publish_napi.ts) — a partial matrix never publishes anything.
+# file modes), and publishes the WASM packages, the platforms, then the loader,
+# idempotently (scripts/publish_npm.ts) — a partial set never publishes
+# anything.
 #
 # Linux builds run inside containers via explicit `docker run` steps, not
 # job-level `container:`: the gnu rows build in almalinux:8 so the artifact's
@@ -40,7 +48,8 @@
 # publish credential, so the workflow holds no npm token. A package added to
 # the set needs its Trusted Publisher configured after its first publish,
 # which trusted publishing cannot do (it is configurable only on a package
-# that exists).
+# that exists). Until one real publish has gone through by OIDC, a dispatch on
+# the tag can fall back to the NPM_TOKEN secret (the `use_token` input).
 #
 # After a real publish, the `release` job creates the GitHub Release for the
 # tag: body = CHANGELOG.md's stamped `## <version>` section
@@ -80,6 +89,15 @@ on:
         description: 'Build and gate everything; npm publish --dry-run (the crates job always dry-runs)'
         type: boolean
         default: true
+      # The first trusted-publishing release's fallback, deleted after one green
+      # real publish: a recovery dispatch runs this file as the TAG holds it, so a
+      # failed OIDC exchange could not otherwise be recovered without a new
+      # version, and `npm publish --dry-run` never authenticates, so no rehearsal
+      # proves the exchange. Needs the NPM_TOKEN secret (granular, 2FA bypass).
+      use_token:
+        description: 'Publish with the NPM_TOKEN secret instead of trusted publishing (recovery only; dispatch on the tag)'
+        type: boolean
+        default: false
   schedule:
     # Weekly rot-watch: the full matrix — musl + the almalinux gnu containers
     # + the mac/win release legs, each with its PGO training and gates — builds
@@ -89,7 +107,7 @@ on:
     # platforms job covers glibc/mac/win via the dev build path), and a per-PR
     # musl job would duplicate this for breakage classes PRs don't cause.
     # Scheduled runs are FORCED dry-run in the publish step — a scheduled real
-    # publish could ship the current version's napi set unintentionally.
+    # publish could ship the current version's packages unintentionally.
     - cron: '17 6 * * 1'
 
 permissions:
@@ -475,8 +493,80 @@ jobs:
           path: crates/tsv_napi/pkg/${{ matrix.triple }}
           if-no-files-found: error
 
+  # The three WASM packages, built and gated from the tag, with no credential:
+  # the publish job downloads them. The same steps as CI's `artifacts` job
+  # (.github/workflows/check.yml), whose pins this follows.
+  wasm:
+    runs-on: ubuntu-24.04
+    # A wasm-pack release build + wasm-opt per package, the package suites and
+    # the WASM depth sweep: well short of the default, so a hang fails fast.
+    timeout-minutes: 60
+
+    steps:
+      # persist-credentials: false keeps the GITHUB_TOKEN out of .git/config (no step here pushes via git).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The toolchain pinned in rust-toolchain.toml, the wasm target with it.
+      - name: Install Rust
+        run: |
+          rustup toolchain install --no-self-update
+          rustup show active-toolchain
+
+      # Pinned to check.yml's: wasm-pack bundles wasm-opt, whose output size the
+      # validate:artifacts bounds are calibrated against.
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        with:
+          tool: wasm-pack@0.15.1
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.1'
+
+      # The root install, scripts off by the root .npmrc: the build skip, the
+      # artifact validation and the depth sweep run on @fuzdev/gro's host modules.
+      # This job holds no credential.
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Validate artifacts
+        run: npm run validate:artifacts
+
+      - name: Node package tests
+        run: |
+          npm run test:npm:run
+          npm run test:npm:parse:run
+          npm run test:npm:all:run
+
+      # The depth limits' stack contract in the WASM engine, over the `all`
+      # package just built (docs/tasks.md §`test:depth:wasm`).
+      - name: Depth contract (WASM)
+        run: npm run test:depth:wasm
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wasm-format
+          path: crates/tsv_wasm/pkg/format/npm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wasm-parse
+          path: crates/tsv_wasm/pkg/parse/npm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wasm-all
+          path: crates/tsv_wasm/pkg/all/npm
+          if-no-files-found: error
+
   publish:
-    needs: build
+    needs: [build, wasm]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -497,7 +587,7 @@ jobs:
           node-version: '24.14.1'
 
       # Trusted publishing needs npm 11.5.1 or later; an older npm finds no
-      # credential and fails at the first publish, after the matrix has built.
+      # credential and fails at the first publish, after every package has built.
       # The Node pin above bundles one; this holds a future pin to it.
       - name: Require an npm that does trusted publishing
         run: |
@@ -524,19 +614,36 @@ jobs:
           done
           ls crates/tsv_napi/pkg
 
+      # Each extracts to pkg/wasm-<variant>/; move it to the pkg/<variant>/npm
+      # layout build:packages stages and scripts/publish_npm.ts reads.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wasm-*
+          path: crates/tsv_wasm/pkg
+
+      - name: Arrange WASM packages
+        run: |
+          for d in crates/tsv_wasm/pkg/wasm-*; do
+            variant="${d##*/wasm-}"
+            mkdir -p "crates/tsv_wasm/pkg/$variant"
+            mv "$d" "crates/tsv_wasm/pkg/$variant/npm"
+          done
+          ls crates/tsv_wasm/pkg/*/npm
+
       # On Node's own modules alone: this job holds the npm credentials, so it
       # installs no npm dependencies (docs/tasks.md §`build:napi:packages`).
       - name: Stage loader package
         run: node scripts/roots/build_napi_packages.ts --loader-only
 
-      # Completeness (every platform the loader pins, versions in lockstep),
-      # tag↔version agreement, platforms-then-loader order, and
+      # Completeness (each WASM package and every platform the loader pins,
+      # versions in lockstep), tag↔version agreement, the WASM packages then
+      # platforms-then-loader order, and
       # skip-if-already-published idempotency all live in the script; a dry run
       # skips nothing, packing every package with `npm publish --dry-run` even
       # at a version already live; `npm view` (public) and `npm publish
       # --dry-run` need no credential, so a rehearsal authenticates nothing.
       # On Node's own modules alone, like the staging above (docs/tasks.md
-      # §`publish:napi`); npm inherits the step's whole environment.
+      # §`publish:npm`); npm inherits the step's whole environment.
       #
       # The two flags answer independent questions, so they key on different
       # things. `--expect-tag` follows the REF: any run whose ref is a tag must
@@ -548,7 +655,14 @@ jobs:
       - name: Publish
         env:
           DRY_RUN: ${{ inputs.dry_run }}
+          USE_TOKEN: ${{ inputs.use_token }}
+          # Empty unless the token fallback was asked for (the `use_token` input).
+          NODE_AUTH_TOKEN: ${{ inputs.use_token && secrets.NPM_TOKEN || '' }}
         run: |
+          if [ "$USE_TOKEN" = "true" ]; then
+            # npm expands the variable when it reads the file, so no token is written.
+            echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
+          fi
           flags=()
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             flags+=(--expect-tag "$GITHUB_REF_NAME")
@@ -563,7 +677,7 @@ jobs:
           else
             flags+=(--wetrun --provenance)
           fi
-          node scripts/roots/publish_napi.ts "${flags[@]}"
+          node scripts/roots/publish_npm.ts "${flags[@]}"
 
   # The GitHub Release for the tag: the CHANGELOG's stamped `## <version>`
   # section as the body (scripts/release_notes.ts) and, as assets, the native

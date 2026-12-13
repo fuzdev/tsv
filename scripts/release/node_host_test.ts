@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, test } from 'vitest';
 
 import { tar_extract_args } from '../release_assets.ts';
 import {
-	create_publish_napi_deps,
+	create_publish_npm_deps,
 	create_release_assets_deps,
 	create_release_notes_deps,
 	entry_checkout,
@@ -285,14 +285,14 @@ describe('the deps each entry hands its library', () => {
 	test('entry_checkout is two directories above the entry', () => {
 		strictEqual(entry_checkout(pathToFileURL(join(dir, 'scripts', 'roots', 'x.ts')).href), dir);
 		strictEqual(
-			entry_checkout(pathToFileURL(join(CHECKOUT, 'scripts', 'roots', 'publish_napi.ts')).href),
+			entry_checkout(pathToFileURL(join(CHECKOUT, 'scripts', 'roots', 'publish_npm.ts')).href),
 			CHECKOUT
 		);
 	});
 
 	test('the programs are npm and tar, found on PATH', async () => {
 		deepStrictEqual(RELEASE_PROGRAMS, { npm: 'npm', tar: 'tar' });
-		const publish = create_publish_napi_deps(dir);
+		const publish = create_publish_npm_deps(dir);
 		const assets = create_release_assets_deps(dir);
 		const runs = await with_empty_path(() =>
 			Promise.all([publish.npm(['x']), assets.npm(['x']), assets.tar(['x'])])
@@ -307,8 +307,8 @@ describe('the deps each entry hands its library', () => {
 		);
 	});
 
-	test("publish_napi's: Node's platform, the file operations, npm in the checkout", async () => {
-		const deps = create_publish_napi_deps(dir, { npm: 'sh' });
+	test("publish_npm's: Node's platform, the file operations, npm in the checkout", async () => {
+		const deps = create_publish_npm_deps(dir, { npm: 'sh' });
 		strictEqual(deps.checkout, dir);
 		strictEqual(deps.platform, process.platform);
 		strictEqual(deps.read_text, node_release_fs.read_text);
@@ -364,7 +364,7 @@ describe('the deps each entry hands its library', () => {
 			'--input-type=module',
 			'-e',
 			`import * as host from ${JSON.stringify(host)};
-for (const create of [host.create_publish_napi_deps, host.create_release_notes_deps, host.create_release_assets_deps]) {
+for (const create of [host.create_publish_npm_deps, host.create_release_notes_deps, host.create_release_assets_deps]) {
 	const deps = create('/');
 	deps.print('out %s');
 	deps.print_error('err %s');
@@ -390,7 +390,7 @@ describe('each entry', () => {
 	// what neither `tsc` nor a closure row sees: the exit code set from the one call, over the
 	// entry's own checkout and its arguments
 	const entries: Array<[entry: string, run: string, create: string]> = [
-		['publish_napi.ts', 'run_publish_napi', 'create_publish_napi_deps'],
+		['publish_npm.ts', 'run_publish_npm', 'create_publish_npm_deps'],
 		['release_notes.ts', 'run_release_notes', 'create_release_notes_deps'],
 		['release_assets.ts', 'run_release_assets', 'create_release_assets_deps']
 	];

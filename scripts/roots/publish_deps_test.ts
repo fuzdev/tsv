@@ -206,14 +206,11 @@ describe('the existence probe', () => {
 });
 
 describe('the rest of the deps', () => {
-	test('the checkout, the snapshot paths, the pause, and the print streams', async () => {
+	test('the checkout, the snapshot paths, and the print streams', async () => {
 		await using dir = await fs.temp_dir('tsv_publish_deps_test_');
 		const deps = create_publish_deps(dir, SH);
 		strictEqual(deps.checkout, dir);
 		deepStrictEqual(deps.corpora, { root: CORPORA_ROOT, collections: CORPORA_COLLECTIONS });
-		const start = performance.now();
-		await deps.sleep(50);
-		ok(performance.now() - start >= 45, 'the pause waits its milliseconds');
 		const module = new URL('./publish_deps.ts', import.meta.url).href;
 		const run = spawnSync(
 			process.execPath,

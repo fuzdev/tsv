@@ -1,15 +1,17 @@
 /**
- * Publish script for the tsv npm packages.
+ * The release script: the bump, every gate that needs this machine, and the tag.
  *
- * The WASM packages only: the N-API set publishes from `.github/workflows/release.yml`
- * (triggered by the tag this script pushes), and the crates from
- * `scripts/publish_crates.ts`, run after that workflow's GitHub Release. The bump here
- * writes every version all three read (the workspace version and its `=x.y.z` sibling pins).
+ * It publishes nothing. The tag it pushes triggers `.github/workflows/release.yml`, which builds
+ * and publishes every npm package — the three WASM packages and the N-API set — by npm trusted
+ * publishing (`scripts/publish_npm.ts`); the crates publish from `scripts/publish_crates.ts`,
+ * after that workflow's GitHub Release. The bump here writes every version all three read (the
+ * workspace version and its `=x.y.z` sibling pins).
  *
  * Dry-run by default — runs all validation but does not mutate the workspace.
- * Pass `--wetrun` to bump, build, validate, publish to npm, and finalize git
- * (commit + tag + push). The build step builds the npm packages, every one rebuilt so
- * nothing gates on a stale artifact.
+ * Pass `--wetrun` to bump, gate, build and test the WASM packages, pack-check them, and finalize
+ * git (commit + tag + push). The packages built here are graded, not shipped: the release
+ * workflow rebuilds them from the tag, so the gates that need this machine (the oracle
+ * checkouts, the corpus, Bun, the declaration check's install) grade the same source.
  *
  * Version source of truth: `Cargo.toml [workspace.package] version` (read
  * directly by wasm-pack). The root package.json is private and carries no version;
@@ -22,11 +24,11 @@
  *
  * Usage (`npm run release`, a name no npm command runs on its own; the flags follow a `--`):
  *   npm run release -- --bump patch          # dry-run (validate everything, preview the bump)
- *   npm run release -- --wetrun --bump patch # bump + check + conformance:all + audit:corpus + build + validate + publish + git
+ *   npm run release -- --wetrun --bump patch # bump + check + conformance:all + audit:corpus + build + validate + pack check + git
  *   npm run release -- --wetrun              # resume a failed wetrun (sentinel retry only)
  *
  * Flags:
- *   --wetrun         actually mutate: bump, publish, commit, tag, push
+ *   --wetrun         actually mutate: bump, commit, tag, push (the push starts the publish)
  *   --bump <level>   patch | minor | major — how to bump the version. Required,
  *                    and must match the CHANGELOG `## Unreleased` `<!-- bump:
  *                    <level> -->` marker (also required). A fresh wetrun needs
@@ -44,15 +46,9 @@
  *
  * Preflight (Step 1), before anything is mutated or built: the release-state checks —
  * the plan's problems, a dirty tree, a branch other than main, a HEAD that is not
- * exactly origin/main, a `v<version>` tag that already exists locally or on origin,
- * a failing `npm whoami`, and npm's `dry-run` setting anything but `false` — refuse a wetrun
- * and warn a dry run; a missing tool, a failed registry lookup, and a fresh release whose
- * version is already on npm refuse both.
- *
- * A wetrun counts a package as published only once the registry lists its version
- * (`PUBLISH_CONFIRM_READS`), since an `npm publish` that exits 0 may have published nothing.
- * It publishes every package first and then reads the registry for all of them in one shared
- * wait; one never listed stops the run before git, resumable.
+ * exactly origin/main, and a `v<version>` tag that already exists locally or on origin —
+ * refuse a wetrun and warn a dry run; a missing tool, a failed registry lookup, and a fresh
+ * release whose version is already on npm refuse both.
  *
  * The checkout is fingerprinted (`git_checkout_fingerprint`: HEAD, status, and the
  * tracked diff's content) after the bump and again after Step 6: a checkout that moved
@@ -63,10 +59,10 @@
  * from the bumped version (skipping the bump; a passed `--bump` is ignored with a
  * warning). A resume accepts a tree dirty with only the release files, one release
  * commit ahead of origin/main, and a tag on HEAD. Every mutating step is idempotent —
- * already-published packages are skipped, and the git finalize no-ops on an existing
- * commit/tag — so the sentinel covers the run through Step 8 and is removed only once
- * the push lands. A resume whose packages are all already on npm skips straight to
- * the git finalize.
+ * the git finalize no-ops on an existing commit/tag — so the sentinel covers the run
+ * through Step 8 and is removed only once the push lands. A resume whose packages are all
+ * already on npm (its push landed and the workflow published them) skips straight to the
+ * git finalize.
  *
  * Its reach (`PublishDeps`, built by `scripts/roots/publish_deps.ts` for the entry
  * `scripts/roots/publish.ts`): the checkout, read and written (the bump's files and the
@@ -104,13 +100,7 @@ import {
 	git_tag_annotated,
 	type ReleaseGit
 } from './release/git.ts';
-import {
-	npm_dry_run_setting,
-	npm_error_is_republish,
-	npm_is_published,
-	npm_whoami,
-	type ReleaseNpm
-} from './release/npm.ts';
+import { npm_error_is_republish, npm_is_published, type ReleaseNpm } from './release/npm.ts';
 import { release_plan } from './release/plan.ts';
 import { program_capture, program_stream } from './release/program.ts';
 import { sentinel_read, sentinel_remove, sentinel_write } from './release/sentinel.ts';
@@ -122,6 +112,7 @@ import {
 	is_bump_level,
 	version_tag
 } from './release/version.ts';
+import { WASM_PACKAGES } from './release/wasm_packages.ts';
 import {
 	SIDECAR_DIR,
 	SIDECAR_INSTALL_COMMAND,
@@ -141,8 +132,8 @@ export interface PublishPrograms {
 	/** `node` for Step 6's artifact tests of the package staged at `pkg_dir`, with the owner's
 	 * whole environment and `PKG_DIR` set to it. */
 	node_test: (pkg_dir: string) => SpawnProgram | null;
-	/** `npm`, with the owner's whole environment: the `npm run` gates and builds, and npm's
-	 * config, auth, and registry. */
+	/** `npm`, with the owner's whole environment: the `npm run` gates and builds, the registry
+	 * reads, and the pack check. */
 	npm: SpawnProgram | null;
 	/** `git`, reading the checkout and reaching `origin` (`ReleaseGit`). */
 	git: Omit<ReleaseGit, 'cwd'>;
@@ -172,8 +163,6 @@ export interface PublishDeps {
 	print: (line: string) => void;
 	/** Writes a line to stderr. */
 	print_error: (line: string) => void;
-	/** Waits `ms` milliseconds: the pause between the registry reads that confirm a publish. */
-	sleep: (ms: number) => Promise<void>;
 }
 
 const USAGE =
@@ -182,33 +171,6 @@ const USAGE =
 /** The oldest node Step 6 runs on — the first with native TypeScript type stripping
  * unflagged, which `node --test` needs to execute the `.ts` test files directly. */
 const NODE_MIN = [22, 18] as const;
-
-/** The published packages, in publish order. */
-export const PUBLISH_PACKAGES: ReadonlyArray<{ label: string; dir: string }> = [
-	{
-		label: '@fuzdev/tsv-format-wasm',
-		dir: 'crates/tsv_wasm/pkg/format/npm'
-	},
-	{
-		label: '@fuzdev/tsv-parse-wasm',
-		dir: 'crates/tsv_wasm/pkg/parse/npm'
-	},
-	{
-		label: '@fuzdev/tsv-wasm',
-		dir: 'crates/tsv_wasm/pkg/all/npm'
-	}
-];
-
-/**
- * How long a `--wetrun` waits for the registry to list a version its `npm publish` just
- * published: `PUBLISH_CONFIRM_READS` reads of `npm view`, the first at once and the rest
- * `PUBLISH_CONFIRM_RETRY_MS` apart, five minutes in all. A version the registry never lists is
- * a publish that didn't happen (npm's dry-run setting turns it into a dry run that exits 0) or
- * a registry that is behind; either way the run stops before git, and a resume publishes the
- * version if it is still absent and skips it once it is listed.
- */
-export const PUBLISH_CONFIRM_READS = 31;
-export const PUBLISH_CONFIRM_RETRY_MS = 10_000;
 
 /** Thrown by `exit` to end the run with `code`, which `run_publish` returns. */
 class PublishExit extends Error {
@@ -220,7 +182,7 @@ class PublishExit extends Error {
 }
 
 /**
- * Publish the wasm packages, or dry-run it (module doc).
+ * Release, or dry-run it (module doc).
  * @param argv - the flags
  * @returns the exit code: `1` for a bad flag, a refusal, or a failed step, else `0`
  */
@@ -238,7 +200,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	const { checkout, exists, programs, print, print_error } = deps;
 	const git: ReleaseGit = { ...programs.git, cwd: checkout };
 	const npm: ReleaseNpm = { program: programs.npm, cwd: checkout };
-	const packages = PUBLISH_PACKAGES;
+	const packages = WASM_PACKAGES;
 	// annotated, so a call narrows like a `throw` (control flow reads only annotated `never`s)
 	const exit: (code: number) => never = (code) => {
 		throw new PublishExit(code);
@@ -448,21 +410,6 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		}
 	}
 
-	const who = await npm_whoami(npm);
-	if (who.ok) print(`  npm authenticated as: ${who.user}`);
-	else refuse_or_warn(`not logged in to npm (run \`npm login\` first): ${who.error}`);
-	// npm's dry-run setting turns a wetrun's `npm publish` into a dry run that exits 0, so the
-	// release would go on to tag a version it never published; Step 7's confirmation catches any
-	// such no-op, and this names the known cause before anything is bumped
-	const dry_run_setting = await npm_dry_run_setting(npm);
-	if (!dry_run_setting.ok) refuse_or_warn(dry_run_setting.error);
-	else if (dry_run_setting.value !== 'false') {
-		refuse_or_warn(
-			`npm's dry-run setting is ${JSON.stringify(dry_run_setting.value)} (\`npm config get dry-run\`), ` +
-				'so each `npm publish` would only pretend — unset `npm_config_dry_run` (npm reads it in any case, with `-` or `_`; `npm run … --dry-run` sets it) or remove `dry-run` from the npmrc that sets it'
-		);
-	}
-
 	// node runs Step 6's artifact tests, which `node --test` executes as .ts by native type
 	// stripping — so a node older than that fails there, after the bump, as plainly as a
 	// missing one
@@ -554,24 +501,24 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		print('  sidecar: installed as its lock says');
 	}
 
-	// The N-API half of the release is a different machine's: the tag Step 8 pushes triggers
-	// release.yml, AFTER this script has published the wasm packages — so a matrix that
-	// fails then leaves a half-released version. Its dispatch dry run on this commit is the
+	// The publish is a different machine's: the tag Step 8 pushes triggers release.yml, which
+	// builds and publishes every npm package — so a workflow that fails then leaves a tag with
+	// nothing (or not everything) published. Its dispatch dry run on this commit is the
 	// rehearsal that answers that ahead of time, and nothing here can ask GitHub for it.
 	print(
 		'  REMINDER: the release.yml workflow_dispatch dry run must be green on this commit ' +
-			'before a --wetrun (the wasm packages publish before the tag starts the N-API matrix)'
+			'before a --wetrun (the pushed tag publishes every npm package from that workflow)'
 	);
 
 	// Registry. A fresh release's version must be unpublished everywhere; a resume skips what
 	// is already out, and one whose packages are all out only has git left to finish.
 	let published_count = 0;
 	if (release_version !== null) {
-		for (const { label } of packages) {
-			const published = await npm_is_published(npm, label, release_version);
+		for (const { name } of packages) {
+			const published = await npm_is_published(npm, name, release_version);
 			if (!published.ok) failures.push(published.error);
 			else if (published.published) {
-				if (plan.kind === 'fresh') failures.push(`${label}@${release_version} is already on npm`);
+				if (plan.kind === 'fresh') failures.push(`${name}@${release_version} is already on npm`);
 				else published_count++;
 			}
 		}
@@ -581,7 +528,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	if (failures.length > 0 || refusals.length > 0) {
 		for (const message of [...failures, ...refusals]) print_error(`  FAIL: ${message}`);
 		print_error(
-			`  Refusing to ${wetrun ? 'publish' : 'run'} — nothing was changed, built, or published.`
+			`  Refusing to ${wetrun ? 'release' : 'run'} — nothing was changed, built, or published.`
 		);
 		exit(1);
 	}
@@ -634,9 +581,9 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	}
 
 	/** Step 8: commit exactly the release files, tag the commit, push both, then remove the
-	 * sentinel — or, under `--no-git`, print those steps. Past Step 7 the packages are public,
-	 * so a failure here is the one place a bare exit code is not enough: it names the exact
-	 * recovery. Every step no-ops when already done, so a resume repeats it safely. */
+	 * sentinel — or, under `--no-git`, print those steps. The push is what publishes (the tag
+	 * starts the release workflow), so a failure here names the exact recovery. Every step
+	 * no-ops when already done, so a resume repeats it safely. */
 	const finalize_git = async (): Promise<void> => {
 		// every dry-run path exits before this; it guards a future edit that falls through
 		if (!wetrun) {
@@ -654,9 +601,9 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		const git_fail: (error: string) => never = (error) => {
 			print_error(`\n  FAIL: ${error}`);
 			print_error(
-				'  The packages are PUBLISHED — only the release commit + tag + push is missing.\n' +
-					'  The sentinel survives this step, so `npm run release -- --wetrun` resumes from here\n' +
-					'  (it skips straight to this step once every package is on npm). Or finalize by hand:\n' +
+				'  Every gate passed — only the release commit + tag + push is missing, and nothing\n' +
+					'  publishes until the tag is pushed. The sentinel survives this step, so\n' +
+					'  `npm run release -- --wetrun` resumes (re-running the gates). Or finalize by hand:\n' +
 					manual_finalize
 			);
 			return exit(1);
@@ -677,8 +624,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 				if (!tagged.ok) git_fail(tagged.error);
 				print(`  Tagged ${tag}`);
 			} else print(`  Tag ${tag} already exists`);
-			// this push is what triggers release.yml — until it lands, the wasm packages
-			// are public with no tag, so the N-API set never builds
+			// this push is what triggers release.yml, which publishes every npm package
 			if (!(await git_push_main_with_tags(git, print_error))) {
 				git_fail('git push --follow-tags origin main failed');
 			}
@@ -845,28 +791,29 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	// Step 5: Verify built packages
 
 	print('\n=== Step 5: Verify built package name + version ===');
-	for (const { label, dir } of packages) {
+	for (const { name, dir } of packages) {
 		const built_pkg = JSON.parse(await checkout.read_text(`${dir}/package.json`));
-		if (built_pkg.name !== label) {
-			fail_resumable(`${dir} built as ${built_pkg.name}, expected ${label}`);
+		if (built_pkg.name !== name) {
+			fail_resumable(`${dir} built as ${built_pkg.name}, expected ${name}`);
 		}
 		if (built_pkg.version !== version) {
-			fail_resumable(`${label} built at v${built_pkg.version}, expected v${version}`);
+			fail_resumable(`${name} built at v${built_pkg.version}, expected v${version}`);
 		}
-		// `npm publish` runs in the staged directory, beyond the root `.npmrc`'s `ignore-scripts`,
-		// so a staged manifest's own `prepublishOnly`, `prepack`, `prepare`, `postpack`, `publish`,
-		// or `postpublish` would run with the owner's credentials
+		// Step 7's pack check runs `npm publish --dry-run` in the staged directory, beyond the root
+		// `.npmrc`'s `ignore-scripts`, so a staged manifest's own `prepack`, `prepare` or `postpack`
+		// would run on this machine, and the release workflow refuses one (`publish:npm`) — so
+		// it is refused here first
 		if (built_pkg.scripts !== undefined) {
 			const keys =
 				typeof built_pkg.scripts === 'object' && built_pkg.scripts !== null
 					? Object.keys(built_pkg.scripts)
 					: [];
 			fail_resumable(
-				`${label} (${dir}/package.json) has a \`scripts\` key${keys.length > 0 ? ` (${keys.join(', ')})` : ''}, ` +
-					"which `npm publish` would run with the owner's credentials — a staged package carries none"
+				`${name} (${dir}/package.json) has a \`scripts\` key${keys.length > 0 ? ` (${keys.join(', ')})` : ''}, ` +
+					'which `npm publish` would run — a staged package carries none'
 			);
 		}
-		print(`  PASS: ${label} = v${version}`);
+		print(`  PASS: ${name} = v${version}`);
 	}
 
 	// Step 6: Test the built artifacts
@@ -875,8 +822,8 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	await run('npm run validate:artifacts', programs.npm, 'npm', ['run', 'validate:artifacts']);
 	// A second spelling of the `test:npm*:run` scripts (docs/tasks.md §`test:npm:run`): a leg
 	// added there must be added here too, or a publish silently skips it.
-	for (const { label, dir } of packages) {
-		await run(`artifact tests for ${label}`, programs.node_test(dir), 'node', [
+	for (const { name, dir } of packages) {
+		await run(`artifact tests for ${name}`, programs.node_test(dir), 'node', [
 			'--test',
 			'scripts/test_npm.ts'
 		]);
@@ -927,7 +874,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	]);
 
 	// The packages hold what the checkout held while Step 4 built them: a checkout that moved
-	// since the bump refuses a wetrun rather than publish packages no commit describes.
+	// since the bump refuses a wetrun rather than tag a commit the gates never graded.
 	const checkout_after = await git_checkout_fingerprint(git);
 	if (
 		!checkout_before.ok ||
@@ -936,123 +883,42 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	) {
 		const moved =
 			'the checkout changed while the gates ran — the built packages may match no commit';
-		if (wetrun) fail_resumable(`${moved}; refusing to publish`);
+		if (wetrun) fail_resumable(`${moved}; refusing to tag`);
 		warnings++;
 		print_error(`  WARN: ${moved}`);
 	}
 
-	// Step 7: Publish
+	// Step 7: Pack check
+	//
+	// `npm publish --dry-run` over each package: what the release workflow's publish will pack,
+	// checked before the tag starts it. Neither run publishes; a dry run's version is usually
+	// already live, which npm's refusal says and a fresh release reads as a pass.
 
-	print('\n=== Step 7: Publish to npm ===');
-
-	// Publish loop is idempotent: already-published packages are skipped, so retry after
-	// partial publish works automatically.
-
-	/** Count each of `labels` as published only once the registry lists it at `version`: an
-	 * `npm publish` that exits 0 may have published nothing (`PUBLISH_CONFIRM_READS`), and git must
-	 * never tag a version that isn't out. Called once, after every publish, so the packages share
-	 * one wait instead of each waiting before the next publishes. Gives up resumable, before any git
-	 * call. */
-	const confirm_published = async (labels: ReadonlyArray<string>): Promise<void> => {
-		const wait_s = PUBLISH_CONFIRM_RETRY_MS / 1000;
-		let pending = [...labels];
-		/** The last failed read's error per label still pending; absent when its last read answered. */
-		const failed_reads = new Map<string, string>();
-		for (let read = 1; read <= PUBLISH_CONFIRM_READS; read++) {
-			const unlisted: Array<string> = [];
-			for (const label of pending) {
-				const listed = await npm_is_published(npm, label, version);
-				if (listed.ok && listed.published) {
-					print(`  Published ${label}@${version}`);
-					failed_reads.delete(label);
-					continue;
-				}
-				if (listed.ok) failed_reads.delete(label);
-				else failed_reads.set(label, listed.error);
-				unlisted.push(label);
-			}
-			pending = unlisted;
-			if (pending.length === 0) return;
-			if (read === PUBLISH_CONFIRM_READS) break;
-			for (const label of pending) {
-				print(
-					`  ${failed_reads.has(label) ? `npm view ${label}@${version} failed` : `${label}@${version} is not on the registry yet`}` +
-						` — reading again in ${wait_s}s (${read}/${PUBLISH_CONFIRM_READS})`
-				);
-			}
-			await deps.sleep(PUBLISH_CONFIRM_RETRY_MS);
-		}
-		const waited_min = ((PUBLISH_CONFIRM_READS - 1) * PUBLISH_CONFIRM_RETRY_MS) / 60_000;
-		const missing = pending.map((label) => `${label}@${version}`).join(', ');
-		const errors = pending
-			.flatMap((label) => {
-				const error = failed_reads.get(label);
-				return error === undefined ? [] : [`\n${error}`];
-			})
-			.join('');
-		print_error(
-			`  FAIL: npm publish exited 0, but the registry does not list ${missing} ` +
-				`after ${waited_min} minutes${errors}`
+	print('\n=== Step 7: Pack check (npm publish --dry-run) ===');
+	for (const { name, dir } of packages) {
+		print(`  ${name}:`);
+		const res = await program_capture(
+			programs.npm,
+			'npm',
+			['publish', '--dry-run', '--access', 'public'],
+			{ cwd: checkout.dir(dir), stdin: 'inherit' }
 		);
-		print_error(
-			'  Either the publish did not happen (npm ran it as a dry run) or the registry is behind.\n' +
-				'  Nothing was committed, tagged, or pushed. A resume skips each once the registry lists it\n' +
-				'  and publishes it while it is absent (a registry still behind then refuses that second\n' +
-				'  publish, and the run stops here again).'
-		);
-		exit_resumable();
-	};
-
-	/** Published by this run and not yet confirmed: `confirm_published` reads them after the loop. */
-	const awaiting_registry: Array<string> = [];
-
-	for (let i = 0; i < packages.length; i++) {
-		const { label, dir } = packages[i]!;
-		if (wetrun) {
-			const published = await npm_is_published(npm, label, version);
-			if (!published.ok) fail_resumable(published.error);
-			if (published.published) {
-				print(`  SKIP: ${label}@${version} already published`);
-				continue;
-			}
-			print(`  Publishing ${label}...`);
-			const not_published = packages.slice(i);
-			const fail_hint = `  Packages not yet published (a resume retries them, or publish by hand):\n${not_published
-				.map((p) => `    cd ${p.dir} && npm publish --access public`)
-				.join('\n')}`;
-			await run(`npm publish ${label}`, programs.npm, 'npm', ['publish', '--access', 'public'], {
-				cwd: checkout.dir(dir),
-				fail_hint
-			});
-			awaiting_registry.push(label);
-		} else {
-			print(`  [dry-run] ${label}:`);
-			const res = await program_capture(
-				programs.npm,
-				'npm',
-				['publish', '--dry-run', '--access', 'public'],
-				{ cwd: checkout.dir(dir), stdin: 'inherit' }
+		// npm prints the tarball notice to stderr — surface it regardless.
+		if (res.err) print(res.err);
+		if (res.success) {
+			print(`  PASS: ${name} packs cleanly`);
+		} else if (!wetrun && plan.kind === 'fresh' && npm_error_is_republish(res.err)) {
+			// Dry-run never bumps, so it packs the CURRENT (already-published) version. The real
+			// wetrun bumps first, so this isn't a real failure.
+			const target = plan.target === null ? 'the bumped version' : `v${plan.target}`;
+			print(
+				`  PASS: ${name} packs cleanly (v${version} already published — a real run releases ${target})`
 			);
-			// npm prints the tarball notice to stderr — surface it regardless.
-			if (res.err) print(res.err);
-			if (res.success) {
-				print(`  PASS: ${label} packs cleanly`);
-			} else if (plan.kind === 'fresh' && npm_error_is_republish(res.err)) {
-				// Dry-run never bumps, so it dry-publishes the CURRENT (already-published)
-				// version. The real wetrun bumps first, so this isn't a real failure.
-				const target = plan.target === null ? 'the bumped version' : `v${plan.target}`;
-				print(
-					`  PASS: ${label} packs cleanly (v${version} already published — a real run publishes ${target})`
-				);
-			} else {
-				if (res.out) print_error(res.out);
-				print_error(`  FAIL: npm publish --dry-run ${label}`);
-				exit(1);
-			}
+		} else {
+			if (res.out) print_error(res.out);
+			fail_resumable(`npm publish --dry-run ${name}`);
 		}
 	}
-
-	if (awaiting_registry.length > 0) await confirm_published(awaiting_registry);
 
 	// Step 8: Git finalize
 
@@ -1061,30 +927,26 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 	// Summary
 
 	print('\n=== Done ===');
-	for (const { label, dir } of packages) {
+	for (const { name, dir } of packages) {
 		const wasm_path = `${dir}/tsv_wasm_bg.wasm`;
 		const info = await checkout.stat(wasm_path);
 		if (info === null) throw new Error(`${checkout.path}/${wasm_path} does not exist`);
 		if (programs.gzip === null) throw new Error('gzip is not on PATH');
 		const gzipped = await gzip_size(programs.gzip, `${checkout.path}/${wasm_path}`);
 		const size_note = `wasm ${format_size(info.size)} (${format_size(gzipped)} gzipped wire)`;
-		print(
-			wetrun
-				? `  Published ${label}@${version} — ${size_note}`
-				: `  ${label}@${version} — ${size_note}`
-		);
+		print(`  ${name}@${version} — ${size_note}, as built here (the workflow rebuilds it)`);
 	}
 	if (wetrun) {
-		// This script releases the WASM half only. The N-API set publishes from
-		// release.yml, triggered by the tag Step 8 pushes — so a green run here
-		// is not a finished release, and saying so beats leaving it to the runbook.
-		// (Before the skip warnings below: those keep the last word.)
+		// This script publishes nothing. Every npm package publishes from release.yml,
+		// triggered by the tag Step 8 pushes — so a green run here is not a finished
+		// release, and saying so beats leaving it to the runbook. (Before the skip
+		// warnings below: those keep the last word.)
 		print(
 			no_git
-				? `\n  The N-API set does NOT publish until the v${version} tag is pushed —`
+				? `\n  Nothing publishes until the v${version} tag is pushed —`
 				: `\n  The pushed v${version} tag triggers release.yml —`
 		);
-		print('  the N-API set (@fuzdev/tsv + its platform packages) publishes there.');
+		print('  every npm package (the WASM packages and the N-API set) publishes there.');
 		print(
 			no_git
 				? '  Finish the finalize above, then watch that run.'

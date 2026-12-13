@@ -311,9 +311,9 @@ run and the native `tests/discovery_parity.rs`). Runs per OS in CI (the
 
 ### Release
 
-The set publishes **only** through `.github/workflows/release.yml`, **never**
-`scripts/publish.ts` (whose single machine can build only its own triple); the WASM
-release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
+The set publishes **only** through `.github/workflows/release.yml`, as every npm package
+does (`scripts/publish.ts` bumps, gates and tags, and publishes nothing); the WASM side
+is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
 
 - **Triggers.** The v\* tag `scripts/publish.ts` pushes; `workflow_dispatch`, a dry-run
   rehearsal by default whose `dry_run=false` is the recovery path for a failed tag run —
@@ -393,17 +393,18 @@ release side is the root [CLAUDE.md §Publishing](../../CLAUDE.md#publishing).
   one tight anchored band per binary, a PGO set for what ships and a plain set graded on
   every PR over the Linux host build by `check.yml`'s `artifacts` job) and the npm-shape
   test over the real artifacts (node:alpine for musl).
-- **Publish job**: gathers all six, stages the loader (`--loader-only`), and runs
-  `scripts/publish_napi.ts` (from `scripts/roots/publish_napi.ts`, on Node's own modules: the
+- **Publish job**: gathers all six and the `wasm` job's three WASM packages, stages the
+  loader (`--loader-only`), and runs
+  `scripts/publish_npm.ts` (from `scripts/roots/publish_npm.ts`, on Node's own modules: the
   job can publish to npm, so it installs nothing,
-  [docs/tasks.md §`publish:napi`](../../docs/tasks.md#publishnapi)) — completeness (addon + CLI binary per platform) and
+  [docs/tasks.md §`publish:npm`](../../docs/tasks.md#publishnpm)) — completeness (addon + CLI binary per platform) and
   version-lockstep checks, re-arming the CLI binaries' executable bit (artifact transport
-  drops file modes — without it every posix `npx tsv` would EACCES), platforms-then-loader
-  order, idempotent skip-if-published. It is a **dry run unless `--wetrun`** (which the job
+  drops file modes — without it every posix `npx tsv` would EACCES), the WASM packages
+  then platforms-then-loader order, idempotent skip-if-published. It is a **dry run unless `--wetrun`** (which the job
   passes only on a real publish): a dry run skips nothing and runs
   `npm publish --dry-run` over every package, reading npm's already-published refusal as a
   pass, so the dispatch and cron rehearsals really pack the set between releases. Locally,
-  `npm run publish:napi` proves staging + the refusal logic, then **stops at
+  `npm run publish:npm` proves staging + the refusal logic, then **stops at
   the partial-set refusal by design** — local staging holds only the host platform; the
   full-set rehearsal is the `workflow_dispatch` dry run.
 - **Auth**: npm trusted publishing (OIDC) — each of the seven packages names

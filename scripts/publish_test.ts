@@ -2,9 +2,9 @@
  * `run_publish` over in-process fakes only: a checkout held in memory, fake program handles
  * that record each call's handle, argv, working directory, and stdin and answer from a small
  * model of git, npm, and the build, and recorded output. The whole dry run and the whole
- * `--wetrun` end to end, each refusal of the preflight, `--no-check` and `--no-git`, the order
- * of the publishes and what a republish error does, and the sentinel's life across a failure
- * at each step with the resume from each. Nothing here imports a host module, so nothing can
+ * `--wetrun` end to end, each refusal of the preflight, `--no-check` and `--no-git`, the pack
+ * check and what a republish error does there, that no run publishes, and the sentinel's life
+ * across a failure at each step with the resume from each. Nothing here imports a host module, so nothing can
  * spawn, write, or reach the network; the entry is never run.
  *
  * @module
@@ -17,7 +17,8 @@ import { FsError } from '@fuzdev/gro/fs_error.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 import { describe, test } from 'vitest';
 
-import { PUBLISH_PACKAGES, type PublishDeps, run_publish } from './publish.ts';
+import { type PublishDeps, run_publish } from './publish.ts';
+import { WASM_PACKAGES } from './release/wasm_packages.ts';
 
 const ROOT = '/w';
 const HEAD_SHA = 'a'.repeat(40);
@@ -91,21 +92,9 @@ interface World {
 	pushes: number;
 	/** The version `build:packages` stamps its packages at, else Cargo.toml's. */
 	build_version: string | null;
-	/** The index of the `npm publish` npm refuses, counting from 0 across the world's life. */
-	refuse_publish: number | null;
-	publishes: number;
-	/** What `npm config get dry-run` prints. */
-	npm_dry_run: string;
 	/** Whether npm's `json` setting is on (an npmrc, `npm_config_json`), which a call's
-	 * `--json=false` overrides: `whoami` and `view` then print JSON. */
+	 * `--json=false` overrides: `view` then prints JSON. */
 	npm_json: boolean;
-	/** Whether a real `npm publish` exits 0 having published nothing, as one under npm's
-	 * dry-run setting does. */
-	noop_publish: boolean;
-	/** How many `npm view` reads miss a version after its publish before the registry lists
-	 * it, counted per version in `lag_left`. */
-	lag: number;
-	lag_left: Map<string, number>;
 	/** The `scripts` `build:packages` stamps into the first package's manifest. */
 	staged_scripts: unknown;
 }
@@ -143,13 +132,7 @@ const make_world = (version = '0.8.1'): World => {
 		commits: 0,
 		pushes: 0,
 		build_version: null,
-		refuse_publish: null,
-		publishes: 0,
-		npm_dry_run: 'false',
 		npm_json: false,
-		noop_publish: false,
-		lag: 0,
-		lag_left: new Map(),
 		staged_scripts: undefined
 	};
 };
@@ -236,16 +219,12 @@ const npm_answer = (world: World, args: ReadonlyArray<string>, cwd: string): Ans
 		if (args[1] === 'build:packages') build_packages(world);
 		return {};
 	}
-	// as npm 11 prints them; `config get` prints its value raw whatever `json` says
+	// as npm 11 prints them
 	const json = world.npm_json && !args.includes('--json=false');
-	if (args[0] === 'whoami') return { stdout: json ? '"owner"\n' : 'owner\n' };
-	if (args.join(' ') === 'config get dry-run') return { stdout: `${world.npm_dry_run}\n` };
 	if (args[0] === 'view') {
 		const spec = args[1]!;
 		const version = spec.slice(spec.lastIndexOf('@') + 1);
-		const lag = world.lag_left.get(spec) ?? 0;
-		if (lag > 0) world.lag_left.set(spec, lag - 1);
-		if (lag === 0 && world.published.has(spec)) {
+		if (world.published.has(spec)) {
 			return { stdout: json ? `"${version}"\n` : `${version}\n` };
 		}
 		return {
@@ -254,24 +233,18 @@ const npm_answer = (world: World, args: ReadonlyArray<string>, cwd: string): Ans
 			stderr: `npm error code E404\nnpm error 404 No match found for version ${version}\n`
 		};
 	}
-	if (args[0] === 'publish') {
+	// only the pack check: the release publishes nothing, so a real publish has no answer
+	if (args[0] === 'publish' && args[1] === '--dry-run') {
 		const dir = cwd.slice(ROOT.length + 1);
 		const { name, version } = JSON.parse(world.files.get(`${dir}/package.json`)!);
-		if (args[1] === '--dry-run') {
-			return world.published.has(`${name}@${version}`)
-				? {
-						code: 1,
-						stderr:
-							'npm notice tarball\nnpm error You cannot publish over the previously published versions: ' +
-							version
-					}
-				: { stderr: 'npm notice tarball' };
-		}
-		if (world.publishes++ === world.refuse_publish) return { code: 1 };
-		if (world.noop_publish) return {};
-		world.published.add(`${name}@${version}`);
-		world.lag_left.set(`${name}@${version}`, world.lag);
-		return {};
+		return world.published.has(`${name}@${version}`)
+			? {
+					code: 1,
+					stderr:
+						'npm notice tarball\nnpm error You cannot publish over the previously published versions: ' +
+						version
+				}
+			: { stderr: 'npm notice tarball' };
 	}
 	throw new Error(`npm: a call the model does not answer: ${args.join(' ')}`);
 };
@@ -279,9 +252,9 @@ const npm_answer = (world: World, args: ReadonlyArray<string>, cwd: string): Ans
 /** `build:packages`: every package staged at the checkout's version, its wasm sized. */
 const build_packages = (world: World): void => {
 	const version = world.build_version ?? cargo_version(world);
-	for (const [i, { label, dir }] of PUBLISH_PACKAGES.entries()) {
+	for (const [i, { name, dir }] of WASM_PACKAGES.entries()) {
 		const scripts = i === 0 ? world.staged_scripts : undefined;
-		world.files.set(`${dir}/package.json`, JSON.stringify({ name: label, version, scripts }));
+		world.files.set(`${dir}/package.json`, JSON.stringify({ name, version, scripts }));
 		world.files.set(`${dir}/tsv_wasm_bg.wasm`, 'w'.repeat(1000 * (i + 1)));
 	}
 };
@@ -433,9 +406,6 @@ const deps_of = (world: World): PublishDeps => ({
 	print_error: (line) => {
 		world.err.push(line);
 		world.events.push(`err ${line}`);
-	},
-	sleep: async (ms) => {
-		world.events.push(`sleep ${ms}`);
 	}
 });
 
@@ -467,7 +437,9 @@ const nothing_mutated = (calls: Array<string>): boolean =>
 	);
 
 const W = `@${ROOT}`;
-const DIRS = PUBLISH_PACKAGES.map((p) => p.dir);
+const DIRS = WASM_PACKAGES.map((p) => p.dir);
+/** Step 7's pack check, one `npm publish --dry-run` per package. */
+const PACK = DIRS.map((dir) => `npm out publish --dry-run --access public @${ROOT}/${dir} inherit`);
 
 /** The preflight's calls on a clean checkout releasing `version` (fresh). */
 const preflight_calls = (version: string): Array<string> => [
@@ -478,13 +450,11 @@ const preflight_calls = (version: string): Array<string> => [
 	`git_local out status --porcelain ${W}`,
 	`git_local out rev-parse -q --verify refs/tags/v${version}^{commit} ${W}`,
 	`git_user out ls-remote --tags origin refs/tags/v${version} refs/tags/v${version}^{} ${W} inherit`,
-	`npm out whoami --json=false ${W} inherit`,
-	`npm out config get dry-run ${W} inherit`,
 	`node out --version ${W}`,
 	`wasm_pack out --version ${W}`,
 	`bun out --version ${W}`,
-	...PUBLISH_PACKAGES.map(
-		({ label }) => `npm out view ${label}@${version} version --json=false ${W} inherit`
+	...WASM_PACKAGES.map(
+		({ name }) => `npm out view ${name}@${version} version --json=false ${W} inherit`
 	)
 ];
 
@@ -525,7 +495,7 @@ describe('the dry run', () => {
 			...FINGERPRINT,
 			...gate_calls(),
 			...FINGERPRINT,
-			...DIRS.map((dir) => `npm out publish --dry-run --access public @${ROOT}/${dir} inherit`),
+			...PACK,
 			...GZIP
 		]);
 		ok(nothing_mutated(run.calls.filter((c) => !c.startsWith('npm run run '))));
@@ -536,23 +506,26 @@ describe('the dry run', () => {
 		ok(run.out.includes('=== tsv publish (dry-run) ==='));
 		ok(run.out.includes('  Version: 0.8.1 -> 0.8.2 (patch)'));
 		ok(run.out.includes('  A wetrun bumps to v0.8.2'));
-		ok(run.out.includes('  npm authenticated as: owner'));
 		ok(run.out.includes('  PASS: @fuzdev/tsv-format-wasm = v0.8.1'));
 		ok(run.out.includes('  PASS: @fuzdev/tsv-wasm packs cleanly'));
 		ok(run.out.includes('npm notice tarball'));
-		ok(run.out.includes('  @fuzdev/tsv-format-wasm@0.8.1 — wasm 1.0 KB (100 B gzipped wire)'));
+		ok(
+			run.out.includes(
+				'  @fuzdev/tsv-format-wasm@0.8.1 — wasm 1.0 KB (100 B gzipped wire), as built here (the workflow rebuilds it)'
+			)
+		);
 		ok(run.out.endsWith('  Run with --wetrun --bump patch to publish v0.8.2.\n'), run.out);
 		strictEqual(run.err, '');
 	});
 
 	test('a republish refusal from the dry-run publish passes a fresh release', async () => {
 		const world = make_world();
-		world.published = new Set(PUBLISH_PACKAGES.map(({ label }) => `${label}@0.8.1`));
+		world.published = new Set(WASM_PACKAGES.map(({ name }) => `${name}@0.8.1`));
 		const run = await publish(world, ['--bump', 'patch']);
 		strictEqual(run.code, 0, run.err);
 		ok(
 			run.out.includes(
-				'  PASS: @fuzdev/tsv-parse-wasm packs cleanly (v0.8.1 already published — a real run publishes v0.8.2)'
+				'  PASS: @fuzdev/tsv-parse-wasm packs cleanly (v0.8.1 already published — a real run releases v0.8.2)'
 			)
 		);
 	});
@@ -577,7 +550,7 @@ describe('the dry run', () => {
 	test('a republish refusal fails a dry run of a resume', async () => {
 		const world = make_world('0.8.2');
 		world.files.set('.publish-in-progress', '0.8.2\n');
-		world.published = new Set([`${PUBLISH_PACKAGES[0]!.label}@0.8.2`]);
+		world.published = new Set([`${WASM_PACKAGES[0]!.name}@0.8.2`]);
 		const run = await publish(world, []);
 		strictEqual(run.code, 1);
 		ok(run.out.includes('  Sentinel found at v0.8.2 — resuming that release'));
@@ -604,7 +577,7 @@ describe('the dry run', () => {
 		const world = make_world('0.8.2');
 		world.files.set('.publish-in-progress', '0.8.2\n');
 		world.committed.set('Cargo.toml', cargo_toml('0.8.1'));
-		world.published = new Set(PUBLISH_PACKAGES.map(({ label }) => `${label}@0.8.2`));
+		world.published = new Set(WASM_PACKAGES.map(({ name }) => `${name}@0.8.2`));
 		const run = await publish(world, []);
 		strictEqual(run.code, 0, run.err);
 		ok(run.out.includes('\n  Every package is already on npm at v0.8.2 — only git remains.'));
@@ -708,11 +681,7 @@ describe('the preflight', () => {
 		world.extra_status = [' M src/x.rs'];
 		world.local_tags.set('v0.8.2', 'b'.repeat(40));
 		world.remote_tags.set('v0.8.2', 'b'.repeat(40));
-		world.overrides.set('npm whoami --json=false', {
-			answer: { code: 1, stderr: 'npm error code ENEEDAUTH\nmore' },
-			sticky: false
-		});
-		const run = await refuses(world, 'Refusing to publish');
+		const run = await refuses(world, 'Refusing to release');
 		deepStrictEqual(run.err.split('\n'), [
 			'  FAIL: HEAD is detached — publish from main',
 			'  FAIL: HEAD is 0 ahead / 2 behind origin/main — release from exactly origin/main',
@@ -720,8 +689,7 @@ describe('the preflight', () => {
 			'     M src/x.rs',
 			'  FAIL: tag v0.8.2 already exists locally',
 			'  FAIL: tag v0.8.2 already exists on origin',
-			'  FAIL: not logged in to npm (run `npm login` first): npm error code ENEEDAUTH',
-			'  Refusing to publish — nothing was changed, built, or published.'
+			'  Refusing to release — nothing was changed, built, or published.'
 		]);
 	});
 
@@ -948,13 +916,7 @@ const wetrun_tail = (version: string): Array<string> => [
 	...FINGERPRINT,
 	...gate_calls(),
 	...FINGERPRINT,
-	...PUBLISH_PACKAGES.flatMap(({ label, dir }) => [
-		`npm out view ${label}@${version} version --json=false ${W} inherit`,
-		`npm run publish --access public @${ROOT}/${dir}`
-	]),
-	...PUBLISH_PACKAGES.map(
-		({ label }) => `npm out view ${label}@${version} version --json=false ${W} inherit`
-	),
+	...PACK,
 	`git_local out status --porcelain -- Cargo.toml Cargo.lock CHANGELOG.md ${W}`,
 	`git_user out commit -m chore: publish v${version} -- Cargo.toml Cargo.lock CHANGELOG.md ${W} inherit`,
 	`git_local out rev-parse -q --verify refs/tags/v${version}^{commit} ${W}`,
@@ -965,7 +927,7 @@ const wetrun_tail = (version: string): Array<string> => [
 ];
 
 describe('the wetrun', () => {
-	test('bumps, gates, builds, publishes in order, commits, tags, pushes, and clears the sentinel', async () => {
+	test('bumps, gates, builds, pack-checks, commits, tags, pushes, clears the sentinel, publishes nothing', async () => {
 		const world = make_world();
 		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(run.code, 0, run.err);
@@ -976,9 +938,10 @@ describe('the wetrun', () => {
 			world.files.get('CHANGELOG.md'),
 			'# tsv changelog\n\n## Unreleased\n<!-- bump: patch -->\n\n## 0.8.2\n\n- fix: a thing\n\n## 0.8.1\n\n- old\n'
 		);
-		deepStrictEqual(
-			[...world.published],
-			PUBLISH_PACKAGES.map(({ label }) => `${label}@0.8.2`)
+		strictEqual(world.published.size, 0);
+		strictEqual(
+			run.calls.some((c) => /^npm \w+ publish /.test(c) && !c.includes('publish --dry-run')),
+			false
 		);
 		strictEqual(world.head_subject, 'chore: publish v0.8.2');
 		strictEqual(world.local_tags.get('v0.8.2'), world.head);
@@ -994,10 +957,17 @@ describe('the wetrun', () => {
 		ok(run.out.includes('  Committed "chore: publish v0.8.2"'));
 		ok(run.out.includes('  Tagged v0.8.2'));
 		ok(
-			run.out.includes('  Published @fuzdev/tsv-wasm@0.8.2 — wasm 3.0 KB (300 B gzipped wire)'),
+			run.out.includes(
+				'  @fuzdev/tsv-wasm@0.8.2 — wasm 3.0 KB (300 B gzipped wire), as built here (the workflow rebuilds it)'
+			),
 			run.out
 		);
-		ok(run.out.includes('\n  The pushed v0.8.2 tag triggers release.yml —'));
+		ok(
+			run.out.includes(
+				'\n  The pushed v0.8.2 tag triggers release.yml —\n' +
+					'  every npm package (the WASM packages and the N-API set) publishes there.'
+			)
+		);
 		ok(run.out.endsWith('  requires (its `crates` job is a dry run).\n'), run.out);
 		strictEqual(run.err, '');
 	});
@@ -1031,7 +1001,7 @@ describe('the wetrun', () => {
 					'    git push --follow-tags origin main'
 			)
 		);
-		ok(run.out.includes('\n  The N-API set does NOT publish until the v0.8.2 tag is pushed —'));
+		ok(run.out.includes('\n  Nothing publishes until the v0.8.2 tag is pushed —'));
 		ok(run.calls.includes('remove .publish-in-progress'));
 		strictEqual(world.files.has('.publish-in-progress'), false);
 	});
@@ -1043,12 +1013,12 @@ describe('the wetrun', () => {
 		strictEqual(run.code, 1);
 		ok(
 			run.err.includes(
-				'  FAIL: not logged in to npm (run `npm login` first): npm: command not found'
+				'  FAIL: npm view @fuzdev/tsv-format-wasm@0.8.2 failed:\nnpm: command not found'
 			),
 			run.err
 		);
 		ok(
-			run.err.endsWith('  Refusing to publish — nothing was changed, built, or published.'),
+			run.err.endsWith('  Refusing to release — nothing was changed, built, or published.'),
 			run.err
 		);
 		ok(nothing_mutated(run.calls));
@@ -1072,7 +1042,8 @@ describe('a failure at each step, and the resume', () => {
 		at: string;
 		fail: (world: World) => void;
 		message: string;
-		published_before?: number;
+		/** Whether the run failed in Step 8, after every gate. */
+		git_step?: boolean;
 		committed_before?: boolean;
 	}> = [
 		{
@@ -1122,7 +1093,7 @@ describe('a failure at each step, and the resume', () => {
 					answer: { code: 1 },
 					sticky: false
 				}),
-			message: `  FAIL: artifact tests for ${PUBLISH_PACKAGES[i]!.label} (exit code 1)`
+			message: `  FAIL: artifact tests for ${WASM_PACKAGES[i]!.name} (exit code 1)`
 		})),
 		{
 			at: 'the loader staging',
@@ -1142,32 +1113,17 @@ describe('a failure at each step, and the resume', () => {
 					then: (world) => world.extra_status.push('?? new.txt')
 				}),
 			message:
-				'  FAIL: the checkout changed while the gates ran — the built packages may match no commit; refusing to publish'
+				'  FAIL: the checkout changed while the gates ran — the built packages may match no commit; refusing to tag'
 		},
 		{
-			at: "Step 7's registry read",
+			at: 'the pack check',
 			fail: (w) =>
-				w.overrides.set('npm view @fuzdev/tsv-format-wasm@0.8.2 version --json=false', {
-					answer: {},
-					sticky: false,
-					// the preflight's read of it passes; Step 7's is the one that fails
-					then: (world) =>
-						world.overrides.set('npm view @fuzdev/tsv-format-wasm@0.8.2 version --json=false', {
-							answer: { code: 1, stderr: 'npm error ECONNRESET' },
-							sticky: false
-						})
+				w.overrides.set('npm publish --dry-run --access public', {
+					answer: { code: 1, stderr: 'npm error E403 forbidden' },
+					sticky: false
 				}),
-			message: '  FAIL: npm view @fuzdev/tsv-format-wasm@0.8.2 failed:\nnpm error ECONNRESET'
+			message: '  FAIL: npm publish --dry-run @fuzdev/tsv-format-wasm'
 		},
-		...PUBLISH_PACKAGES.map(({ label }, i) => ({
-			at: `the publish of ${label}`,
-			// the publishes before this one land; this one is refused
-			fail: (w: World) => {
-				w.refuse_publish = i;
-			},
-			message: `  FAIL: npm publish ${label} (exit code 1)`,
-			published_before: i
-		})),
 		{
 			at: 'the commit',
 			fail: (w) =>
@@ -1179,7 +1135,7 @@ describe('a failure at each step, and the resume', () => {
 					}
 				),
 			message: '  FAIL: git commit failed: gpg failed to sign the data',
-			published_before: 3
+			git_step: true
 		},
 		{
 			at: 'the tag',
@@ -1189,7 +1145,7 @@ describe('a failure at each step, and the resume', () => {
 					sticky: false
 				}),
 			message: '  FAIL: git tag failed: no pinentry',
-			published_before: 3,
+			git_step: true,
 			committed_before: true
 		},
 		{
@@ -1200,7 +1156,7 @@ describe('a failure at each step, and the resume', () => {
 					sticky: false
 				}),
 			message: '  FAIL: git push --follow-tags origin main failed',
-			published_before: 3,
+			git_step: true,
 			committed_before: true
 		}
 	];
@@ -1212,11 +1168,10 @@ describe('a failure at each step, and the resume', () => {
 			const failed = await publish(world, ['--wetrun', '--bump', 'patch']);
 			strictEqual(failed.code, 1, failed.out);
 			ok(failed.err.includes(point.message), `${point.message}\nnot in\n${failed.err}`);
-			const git_step = point.published_before === 3;
 			ok(
 				failed.err.includes(
-					git_step
-						? 'The sentinel survives this step, so `npm run release -- --wetrun` resumes from here'
+					point.git_step
+						? 'The sentinel survives this step, so\n  `npm run release -- --wetrun` resumes (re-running the gates).'
 						: 'The bump is in place — fix the cause and run `npm run release -- --wetrun` to resume.'
 				),
 				failed.err
@@ -1228,22 +1183,18 @@ describe('a failure at each step, and the resume', () => {
 				world.files.get('CHANGELOG.md')!.includes('## 0.8.2\n'),
 				point.at !== 'the lockfile update'
 			);
-			strictEqual(world.published.size, point.published_before ?? 0);
 			strictEqual(world.commits, point.committed_before ? 1 : 0);
 			strictEqual(world.pushes, 0);
 
 			world.extra_status = [];
 			world.build_version = null;
 			world.overrides = new Map();
-			world.refuse_publish = null;
 			const resumed = await publish(world, ['--wetrun', '--bump', 'minor']);
 			strictEqual(resumed.code, 0, resumed.err);
 			ok(resumed.out.includes('  Sentinel found at v0.8.2 — resuming that release'));
 			ok(resumed.err.startsWith('  WARN: '), resumed.err);
-			deepStrictEqual(
-				[...world.published].sort(),
-				PUBLISH_PACKAGES.map(({ label }) => `${label}@0.8.2`).sort()
-			);
+			// the resume re-runs every gate, then the finalize
+			ok(resumed.calls.includes(`npm run run check ${W}`), resumed.calls.join('\n'));
 			strictEqual(
 				resumed.calls.some((c) => c.startsWith('write Cargo.toml')),
 				false
@@ -1255,23 +1206,7 @@ describe('a failure at each step, and the resume', () => {
 			strictEqual(world.files.has('.publish-in-progress'), false);
 			strictEqual(world.files.get('Cargo.toml'), cargo_toml('0.8.2'));
 			strictEqual(world.committed.get('CHANGELOG.md'), world.files.get('CHANGELOG.md'));
-			// nothing published twice: each package's publish ran once across both runs
-			const publishes = [...failed.calls, ...resumed.calls].filter((c) =>
-				c.startsWith('npm run publish')
-			);
-			strictEqual(
-				publishes.length -
-					(point.published_before !== undefined && point.published_before < 3 ? 1 : 0),
-				3
-			);
-			if (git_step) {
-				// every package was on npm, so the resume went straight to the finalize
-				ok(resumed.out.includes('  Every package is already on npm at v0.8.2 — only git remains.'));
-				strictEqual(
-					resumed.calls.some((c) => c.startsWith('npm run run ')),
-					false
-				);
-			}
+			strictEqual(world.published.size, 0);
 		});
 	}
 
@@ -1368,233 +1303,12 @@ describe('a resume whose changelog lost its section', () => {
 	});
 });
 
-describe("npm's dry-run setting", () => {
-	test('anything but false refuses a wetrun before the bump and warns a dry run', async () => {
-		for (const value of ['true', '1', 'yes', 'FALSE', '0']) {
-			const world = make_world();
-			world.npm_dry_run = value;
-			const run = await publish(world, ['--wetrun', '--bump', 'patch']);
-			strictEqual(run.code, 1, value);
-			ok(
-				run.err.includes(
-					`  FAIL: npm's dry-run setting is ${JSON.stringify(value)} (\`npm config get dry-run\`), ` +
-						'so each `npm publish` would only pretend — unset `npm_config_dry_run`'
-				),
-				run.err
-			);
-			ok(run.err.endsWith('  Refusing to publish — nothing was changed, built, or published.'));
-			ok(nothing_mutated(run.calls), run.calls.join('\n'));
-		}
-		const world = make_world();
-		world.npm_dry_run = 'true';
-		const dry = await publish(world, ['--bump', 'patch']);
-		strictEqual(dry.code, 0, dry.err);
-		ok(dry.err.includes(`  WARN: npm's dry-run setting is "true"`), dry.err);
-		ok(dry.out.includes('a wetrun would FAIL on the warnings above'), dry.out);
-	});
-
-	test('a failed read of it refuses a wetrun', async () => {
-		const world = make_world();
-		world.overrides.set('npm config get dry-run', {
-			answer: { code: 1, stderr: 'npm error config broken\nmore' },
-			sticky: false
-		});
-		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(run.code, 1);
-		ok(
-			run.err.includes('  FAIL: npm config get dry-run failed: npm error config broken\n'),
-			run.err
-		);
-		ok(nothing_mutated(run.calls));
-	});
-});
-
-describe('the registry confirms the publishes, all in one wait', () => {
-	const labels = PUBLISH_PACKAGES.map(({ label }) => label);
-	/** `rounds` rounds of one read per label in `pending`, a sleep between rounds. */
-	const confirm_reads = (pending: ReadonlyArray<string>, rounds: number): Array<string> =>
-		Array.from({ length: rounds }, (_, i) => [
-			...(i > 0 ? ['sleep 10000'] : []),
-			...pending.map((label) => `npm out view ${label}@0.8.2 version --json=false ${W} inherit`)
-		]).flat();
-	const last_publish = `npm run publish --access public @${ROOT}/${DIRS[DIRS.length - 1]}`;
-
-	test('a publish that exits 0 with the version absent stops before git, resumably', async () => {
-		const world = make_world();
-		world.noop_publish = true;
-		const failed = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(failed.code, 1);
-		// every package publishes before any read
-		strictEqual(failed.calls.filter((c) => c.startsWith('npm run publish')).length, 3);
-		const at = failed.calls.indexOf(last_publish);
-		// the reads, then nothing: no git, no sentinel removal
-		deepStrictEqual(failed.calls.slice(at + 1), confirm_reads(labels, 31));
-		ok(
-			failed.out.includes(
-				labels
-					.map(
-						(label) => `  ${label}@0.8.2 is not on the registry yet — reading again in 10s (1/31)\n`
-					)
-					.join('') +
-					`  ${labels[0]}@0.8.2 is not on the registry yet — reading again in 10s (2/31)`
-			),
-			failed.out
-		);
-		ok(failed.out.includes('reading again in 10s (30/31)'));
-		ok(!failed.out.includes('(31/31)'));
-		ok(!failed.out.includes('  Published '), failed.out);
-		ok(
-			failed.err.endsWith(
-				`  FAIL: npm publish exited 0, but the registry does not list ${labels.map((l) => `${l}@0.8.2`).join(', ')} after 5 minutes\n` +
-					'  Either the publish did not happen (npm ran it as a dry run) or the registry is behind.\n' +
-					'  Nothing was committed, tagged, or pushed. A resume skips each once the registry lists it\n' +
-					'  and publishes it while it is absent (a registry still behind then refuses that second\n' +
-					'  publish, and the run stops here again).\n' +
-					'  The bump is in place — fix the cause and run `npm run release -- --wetrun` to resume.'
-			),
-			failed.err
-		);
-		strictEqual(world.files.get('.publish-in-progress'), '0.8.2\n');
-		strictEqual(world.commits, 0);
-		strictEqual(world.local_tags.size, 0);
-		strictEqual(world.pushes, 0);
-
-		world.noop_publish = false;
-		const resumed = await publish(world, ['--wetrun']);
-		strictEqual(resumed.code, 0, resumed.err);
-		deepStrictEqual(
-			[...world.published].sort(),
-			PUBLISH_PACKAGES.map((p) => `${p.label}@0.8.2`).sort()
-		);
-		strictEqual(world.commits, 1);
-		strictEqual(world.pushes, 1);
-		strictEqual(world.files.has('.publish-in-progress'), false);
-	});
-
-	test('a resume whose publish is still a no-op stops before git again', async () => {
-		const world = make_world();
-		world.noop_publish = true;
-		strictEqual((await publish(world, ['--wetrun', '--bump', 'patch'])).code, 1);
-		// the cause is one the preflight cannot see (an npmrc only the staged directory reads)
-		const resumed = await publish(world, ['--wetrun']);
-		strictEqual(resumed.code, 1);
-		ok(
-			resumed.err.includes('  FAIL: npm publish exited 0, but the registry does not list'),
-			resumed.err
-		);
-		strictEqual(world.commits, 0);
-		strictEqual(world.local_tags.size, 0);
-		strictEqual(world.pushes, 0);
-		strictEqual(world.files.get('.publish-in-progress'), '0.8.2\n');
-	});
-
-	test('lag that clears within the wait proceeds, printing each wait', async () => {
-		const world = make_world();
-		world.lag = 3;
-		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(run.code, 0, run.err);
-		const at = run.calls.indexOf(last_publish);
-		deepStrictEqual(run.calls.slice(at + 1, at + 1 + 4 * 3 + 3), confirm_reads(labels, 4));
-		ok(
-			run.out.includes(
-				`${labels[2]}@0.8.2 is not on the registry yet — reading again in 10s (3/31)\n` +
-					labels.map((label) => `  Published ${label}@0.8.2\n`).join('')
-			),
-			run.out
-		);
-		// one shared wait: three sleeps in all, not three per package
-		strictEqual(run.calls.filter((c) => c === 'sleep 10000').length, 3);
-		strictEqual(world.pushes, 1);
-		strictEqual(run.err, '');
-	});
-
-	test('a failed read while confirming is retried', async () => {
-		const world = make_world();
-		const label = PUBLISH_PACKAGES[0]!.label;
-		const view = `npm view ${label}@0.8.2 version --json=false`;
-		// the publish lands, and the confirmation's first read fails
-		world.overrides.set(`npm publish --access public`, {
-			answer: {},
-			sticky: false,
-			then: (w) => {
-				w.published.add(`${label}@0.8.2`);
-				w.overrides.set(view, {
-					answer: { code: 1, stderr: 'npm error ECONNRESET' },
-					sticky: false
-				});
-			}
-		});
-		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(run.code, 0, run.err);
-		ok(
-			run.out.includes(
-				`  npm view ${label}@0.8.2 failed — reading again in 10s (1/31)\n  Published ${label}@0.8.2`
-			),
-			run.out
-		);
-		strictEqual(world.pushes, 1);
-	});
-
-	test('a read that fails to the end names its error', async () => {
-		const world = make_world();
-		const label = PUBLISH_PACKAGES[0]!.label;
-		world.overrides.set(`npm publish --access public`, {
-			answer: {},
-			sticky: false,
-			then: (w) =>
-				w.overrides.set(`npm view ${label}@0.8.2 version --json=false`, {
-					answer: { code: 1, stderr: 'npm error ECONNRESET' },
-					sticky: true
-				})
-		});
-		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(run.code, 1);
-		ok(run.out.includes(`  npm view ${label}@0.8.2 failed — reading again in 10s (30/31)`));
-		ok(
-			run.err.includes(
-				`after 5 minutes\nnpm view ${label}@0.8.2 failed:\nnpm error ECONNRESET\n  Either`
-			),
-			run.err
-		);
-		strictEqual(world.commits, 0);
-		strictEqual(world.files.get('.publish-in-progress'), '0.8.2\n');
-	});
-
-	test('a version that goes live after the wait gave up is skipped on resume, not republished', async () => {
-		const world = make_world();
-		world.lag = 31;
-		const failed = await publish(world, ['--wetrun', '--bump', 'patch']);
-		strictEqual(failed.code, 1);
-		ok(failed.err.includes('  FAIL: npm publish exited 0, but the registry does not list'));
-		// the registry was behind: every version landed, and lists it now
-		deepStrictEqual(
-			[...world.published],
-			labels.map((label) => `${label}@0.8.2`)
-		);
-		for (const label of labels) strictEqual(world.lag_left.get(`${label}@0.8.2`), 0);
-		world.lag = 0;
-		const resumed = await publish(world, ['--wetrun']);
-		strictEqual(resumed.code, 0, resumed.err);
-		ok(resumed.out.includes('  Every package is already on npm at v0.8.2 — only git remains.'));
-		strictEqual(
-			resumed.calls.some((c) => c.startsWith('npm run publish')),
-			false
-		);
-		strictEqual(world.publishes, 3);
-		strictEqual(world.pushes, 1);
-		strictEqual(world.files.has('.publish-in-progress'), false);
-	});
-
-	test("npm's json setting changes no reading: each question asks npm for text", async () => {
+describe("npm's json setting", () => {
+	test('changes no reading: the registry question asks npm for text', async () => {
 		const world = make_world();
 		world.npm_json = true;
 		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(run.code, 0, run.err);
-		ok(run.out.includes('  npm authenticated as: owner\n'), run.out);
-		deepStrictEqual(
-			[...world.published],
-			PUBLISH_PACKAGES.map(({ label }) => `${label}@0.8.2`)
-		);
 		strictEqual(world.pushes, 1);
 		// a version already out reads as out
 		const live = make_world();
@@ -1607,7 +1321,7 @@ describe('the registry confirms the publishes, all in one wait', () => {
 });
 
 describe('the staged manifests', () => {
-	test('a staged package with a scripts key is refused at Step 5, before any publish', async () => {
+	test('a staged package with a scripts key is refused at Step 5, before the pack check', async () => {
 		for (const [scripts, named] of [
 			[{ prepack: 'x', postpublish: 'y' }, ' (prepack, postpublish)'],
 			[{}, ''],
@@ -1620,13 +1334,13 @@ describe('the staged manifests', () => {
 			ok(
 				run.err.includes(
 					`  FAIL: @fuzdev/tsv-format-wasm (${DIRS[0]}/package.json) has a \`scripts\` key${named}, ` +
-						"which `npm publish` would run with the owner's credentials — a staged package carries none"
+						'which `npm publish` would run — a staged package carries none'
 				),
 				run.err
 			);
 			strictEqual(
 				run.calls.some(
-					(c) => c.startsWith('npm run publish') || c.startsWith('npm run run validate')
+					(c) => c.startsWith('npm out publish') || c.startsWith('npm run run validate')
 				),
 				false
 			);

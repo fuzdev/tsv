@@ -2,10 +2,10 @@
  * The scripts CI runs with no `node_modules` — on Windows, `build:stamped`'s entry, the N-API
  * staging's, `validate:napi`'s, `test:bun`'s launcher, the N-API suites `test:napi:run` and
  * `test:napi:npm:run` run, and the PGO pipeline with the drivers it spawns; in the
- * credentialed release jobs, `publish:napi`'s, `release:notes`', and `release:assets`' — and
+ * credentialed release jobs, `publish:npm`'s, `release:notes`', and `release:assets`' — and
  * everything each loads name only `node:*` modules and relative files, never a package
  * (docs/tasks.md §`build:stamped`, §`build:napi:packages`, §`validate:napi`, §`test:bun`,
- * §`typecheck:scripts`, §`build:pgo`, §`publish:napi`, §`release:notes`, §`release:assets`). And the
+ * §`typecheck:scripts`, §`build:pgo`, §`publish:npm`, §`release:notes`, §`release:assets`). And the
  * publish and release suites, which drive their libraries over in-process fakes, load nothing
  * that can spawn, write, or reach the network: no host module, no capability-bearing `node:*`
  * module, no ambient global. And the bench modules `typecheck:bench-core` typechecks
@@ -51,7 +51,7 @@ const ENTRIES: Array<[entry: string, reaches: string]> = [
 	['scripts/roots/cargo_build.ts', 'scripts/cargo_build.ts'],
 	['scripts/roots/build_napi_packages.ts', 'scripts/stage_file.ts'],
 	['scripts/roots/validate_napi_artifact.ts', 'scripts/size.ts'],
-	['scripts/roots/publish_napi.ts', 'scripts/napi_host.ts'],
+	['scripts/roots/publish_npm.ts', 'scripts/napi_host.ts'],
 	['scripts/roots/release_notes.ts', 'scripts/release/changelog.ts'],
 	['scripts/roots/release_assets.ts', 'scripts/release/node_host.ts'],
 	['scripts/test_bun.ts', 'scripts/check_staged_freshness.ts'],
@@ -164,7 +164,7 @@ test('each computed import allowed is still there', () => {
 	}
 });
 
-/** The suites of `publish`, `publish:crates`, `publish:napi`, `release:notes`, and
+/** The suites of `publish`, `publish:crates`, `publish:npm`, `release:notes`, and
  * `release:assets`, and of the release driver's program calls, each with a module its closure
  * must reach. Those scripts are never run; these drive their libraries over fakes, the real
  * publish paths included, and their closures must not be able to do more. */
@@ -172,7 +172,7 @@ const FAKES_ONLY_SUITES: Array<[suite: string, reaches: string]> = [
 	['scripts/publish_crates_test.ts', 'scripts/release/crates.ts'],
 	['scripts/publish_crates_wetrun_test.ts', 'scripts/release/version.ts'],
 	['scripts/release/crates_test.ts', 'scripts/release/crates.ts'],
-	['scripts/publish_napi_test.ts', 'scripts/publish_napi.ts'],
+	['scripts/publish_npm_test.ts', 'scripts/publish_npm.ts'],
 	['scripts/release_notes_test.ts', 'scripts/release/changelog.ts'],
 	['scripts/release_assets_test.ts', 'scripts/release/version.ts'],
 	['scripts/publish_test.ts', 'scripts/release/git.ts'],

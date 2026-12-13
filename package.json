@@ -126,7 +126,7 @@
 		"release": "node scripts/roots/publish.ts",
 		"publish:crates": "node scripts/roots/publish_crates.ts",
 		"publish:crates:package": "node scripts/roots/publish_crates.ts --no-semver-checks",
-		"publish:napi": "node scripts/roots/publish_napi.ts",
+		"publish:npm": "node scripts/roots/publish_npm.ts",
 		"release:notes": "node scripts/roots/release_notes.ts",
 		"release:assets": "node scripts/roots/release_assets.ts",
 		"roundtrip:audit:prettier": "node scripts/roots/roundtrip_audit_prettier.ts",

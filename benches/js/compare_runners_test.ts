@@ -203,7 +203,7 @@ test("each runner word in the docs and the scripts' and the harness's sources ru
 
 /** The flags the docs pass with no `--` on purpose, to show what npm does with one. */
 const SWALLOWED_KEPT: Record<string, string[]> = {
-	'docs/tasks.md': ['npm run release --wetrun', 'npm run release --dry-run']
+	'docs/tasks.md': ['npm run release --wetrun']
 };
 
 test('each `npm run` in the docs and sources that passes a flag passes it after a `--`', () => {

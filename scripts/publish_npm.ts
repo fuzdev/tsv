@@ -1,9 +1,14 @@
 /**
- * Publish the staged N-API npm packages — the release workflow's publish step. A dry run
- * unless `--wetrun`, like `release` and `publish:crates`, so a local `npm run publish:napi`
- * publishes nothing. A local run stages only the HOST platform package, so it deliberately
- * ends at the partial-set refusal below: staging + the refusal logic proven, nothing
- * published. The full-set rehearsal is the release workflow's dispatch dry run.
+ * Publish every staged npm package — the three WASM packages and the N-API set — the release
+ * workflow's publish step, by npm trusted publishing. A dry run unless `--wetrun`, like
+ * `release` and `publish:crates`, so a local `npm run publish:npm` publishes nothing. A local
+ * run stages only the HOST platform package, so it deliberately ends at the partial-set refusal
+ * below: staging + the refusal logic proven, nothing published. The full-set rehearsal is the
+ * release workflow's dispatch dry run.
+ *
+ * The WASM packages (`WASM_PACKAGES`, built by the workflow's `wasm` job) are each checked
+ * for their name, the loader's version, the `.wasm` itself, and no `scripts` key — a staged
+ * manifest's lifecycle script would run in the job that can publish.
  *
  * Reads `crates/tsv_napi/pkg/`: the loader (`pkg/napi/`) plus every platform
  * package its generated `optionalDependencies` name (the loader package.json
@@ -20,7 +25,7 @@
  * chmod every published posix platform would EACCES on `npx tsv`. That mode is
  * the only write, and it lands beneath `crates/tsv_napi/pkg/` or not at all.
  *
- * Publish order is platform packages FIRST, the loader LAST, so the loader
+ * Publish order is the WASM packages, then the platform packages, the loader LAST, so the loader
  * never goes live before the binaries it resolves. Idempotent like
  * `scripts/publish.ts`: a version already on the registry is skipped
  * (re-running a partially-failed workflow publishes only what's missing).
@@ -30,13 +35,13 @@
  * refusal as a pass — the rehearsal must pack each package even when its
  * version is live, which a dispatch or cron dry run between releases always is.
  *
- * Its entry is `scripts/roots/publish_napi.ts`, whose module doc says why this module and
+ * Its entry is `scripts/roots/publish_npm.ts`, whose module doc says why this module and
  * everything it imports stay on `node:*` and relative modules, never a package. Every path it
  * reads or sets a mode on is the checkout's, never the working directory's, and `npm` runs in
  * the checkout, so the package directories it names (`crates/tsv_napi/pkg/<triple>`) are the
  * ones checked.
  *
- * Usage: node scripts/roots/publish_napi.ts [--wetrun] [--provenance] [--expect-tag v<version>]
+ * Usage: node scripts/roots/publish_npm.ts [--wetrun] [--provenance] [--expect-tag v<version>]
  *
  * `--wetrun` publishes for real; without it every package is packed with
  * `npm publish --dry-run`. A flag `parseArgs` doesn't know, a misspelled `--wetrun` among
@@ -52,6 +57,7 @@ import { parseArgs } from 'node:util';
 
 import { cli_binary_name } from './napi_host.ts';
 import type { CapturedRun } from './release/node_host.ts';
+import { WASM_PACKAGES } from './release/wasm_packages.ts';
 
 /** Where the staged packages sit, relative to the checkout: the loader in `napi/`, each
  * platform package in `<triple>/`. */
@@ -64,8 +70,8 @@ export const NAPI_PKG_ROOT = 'crates/tsv_napi/pkg';
 // version", and is a real failure.
 export const ALREADY_PUBLISHED = /cannot publish over the previously published versions/i;
 
-/** What `run_publish_napi` reaches. */
-export interface PublishNapiDeps {
+/** What `run_publish_npm` reaches. */
+export interface PublishNpmDeps {
 	/** The checkout's path: the staged packages beneath it, and where `npm` runs. */
 	checkout: string;
 	/** The host as Node names it: the CLI binary's mode is set everywhere but `win32`. */
@@ -87,23 +93,21 @@ export interface PublishNapiDeps {
 type StagedPackage = { name: string; version: string; [k: string]: unknown };
 
 /** A refusal that ends the run with exit 1, its lines already printed. */
-class PublishNapiExit extends Error {}
+class PublishNpmExit extends Error {}
 
 /**
- * Check the staged set, re-arm the CLI binaries' mode, and publish platforms then loader
- * (module doc).
+ * Check the staged set, re-arm the CLI binaries' mode, and publish the WASM packages, the
+ * platforms, then the loader (module doc).
  * @returns the exit code: 0 once every package is published, skipped, or (in a dry run)
  *   packed; 1 for an unreadable package.json, a loader with no platforms, a tag the staged
- *   version disagrees with, a partial or mismatched set, a binary whose mode didn't take, an
+ *   version disagrees with, a partial or mismatched set, a staged `scripts` key, a binary
+ *   whose mode didn't take, an
  *   `npm view` error other than E404, or a failed `npm publish`
  * @throws `TypeError` - for a flag `parseArgs` refuses
  * @throws `Error` - for a platform package name that would put its binary outside
  *   `crates/tsv_napi/pkg/`, before its mode is set
  */
-export async function run_publish_napi(
-	deps: PublishNapiDeps,
-	argv: Array<string>
-): Promise<number> {
+export async function run_publish_npm(deps: PublishNpmDeps, argv: Array<string>): Promise<number> {
 	const { values: args } = parseArgs({
 		args: argv,
 		options: {
@@ -116,20 +120,23 @@ export async function run_publish_napi(
 		await publish(deps, args);
 		return 0;
 	} catch (error) {
-		if (error instanceof PublishNapiExit) return 1;
+		if (error instanceof PublishNpmExit) return 1;
 		throw error;
 	}
 }
 
+/** The bundle every staged WASM package carries. */
+const WASM_BUNDLE = 'tsv_wasm_bg.wasm';
+
 const publish = async (
-	deps: PublishNapiDeps,
+	deps: PublishNpmDeps,
 	args: { wetrun?: boolean; provenance?: boolean; 'expect-tag'?: string }
 ): Promise<void> => {
 	const dry_run = args.wetrun !== true;
 	const at = (path: string): string => join(deps.checkout, path);
 	const fail = (...lines: Array<string>): never => {
 		for (const line of lines) deps.print_error(line);
-		throw new PublishNapiExit();
+		throw new PublishNpmExit();
 	};
 
 	const read_pkg = async (dir: string): Promise<StagedPackage> => {
@@ -154,11 +161,40 @@ const publish = async (
 		);
 	}
 
+	let incomplete = false;
+
+	// The WASM packages, built by another job: each staged under its own name, at the loader's
+	// version (the whole release moves in lockstep), with its bundle, and no lifecycle script.
+	const wasm_dirs: Array<{ name: string; dir: string }> = [];
+	for (const { name, dir } of WASM_PACKAGES) {
+		if (!(await deps.is_file(at(`${dir}/${WASM_BUNDLE}`)))) {
+			deps.print_error(`MISSING: ${dir}/${WASM_BUNDLE} (${name}) — did the wasm job fail?`);
+			incomplete = true;
+			continue;
+		}
+		const pkg = await read_pkg(dir);
+		if (pkg.name !== name || pkg.version !== version) {
+			deps.print_error(
+				`MISMATCH: ${dir} stages ${pkg.name}@${pkg.version}, expected ${name}@${version}`
+			);
+			incomplete = true;
+			continue;
+		}
+		if (pkg.scripts !== undefined) {
+			deps.print_error(
+				`SCRIPTS: ${dir}/package.json has a \`scripts\` key, which \`npm publish\` would run ` +
+					'in the job that can publish — a staged package carries none'
+			);
+			incomplete = true;
+			continue;
+		}
+		wasm_dirs.push({ name, dir });
+	}
+
 	// Completeness: every platform package the loader pins must be staged, at the
 	// loader's own version, with both its binaries present. Partial sets never
 	// publish.
 	const platform_dirs: Array<{ name: string; dir: string }> = [];
-	let incomplete = false;
 	for (const [name, pin] of Object.entries(optional!)) {
 		const triple = name.replace('@fuzdev/tsv-', '');
 		const dir = `${NAPI_PKG_ROOT}/${triple}`;
@@ -226,8 +262,12 @@ const publish = async (
 		return fail(`FAIL: npm view ${name}@${version} errored (not E404):`, res.stderr || res.stdout);
 	};
 
-	// Platforms first, loader last — the loader must never precede its binaries.
-	const to_publish = [...platform_dirs, { name: loader.name, dir: `${NAPI_PKG_ROOT}/napi` }];
+	// The WASM packages, then platforms, loader last — the loader must never precede its binaries.
+	const to_publish = [
+		...wasm_dirs,
+		...platform_dirs,
+		{ name: loader.name, dir: `${NAPI_PKG_ROOT}/napi` }
+	];
 	let published = 0;
 	let skipped = 0;
 	for (const { name, dir } of to_publish) {
