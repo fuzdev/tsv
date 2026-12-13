@@ -827,9 +827,8 @@ jobs:
   # crates are already live, and runs `cargo publish --workspace --locked`
   # leaving those out, so a re-run after a partial publish resumes. It holds a
   # token, so it installs nothing: Node's own modules only
-  # (docs/tasks.md §`publish:crates:ci`). The maintainer's
-  # `npm run publish:crates -- --wetrun` (by `cargo login` token) stays the
-  # fallback.
+  # (docs/tasks.md §`publish:crates:ci`). This is the only way the crates
+  # publish: each refuses a token.
   publish_crates:
     needs: [crates]
     if: github.ref_type == 'tag' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))

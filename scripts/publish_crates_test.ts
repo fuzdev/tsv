@@ -5,11 +5,7 @@ import { FsError } from '@fuzdev/gro/fs_error.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 import { test } from 'vitest';
 
-import {
-	type PublishCratesDeps,
-	release_checkout_refusals,
-	run_publish_crates
-} from './publish_crates.ts';
+import { type PublishCratesDeps, run_publish_crates } from './publish_crates.ts';
 import type { PackageStateDeps } from './release/crates.ts';
 import { CRATES_IO_USER_AGENT } from './release/crates_io.ts';
 
@@ -90,7 +86,7 @@ const fake_program = (to: 'cargo' | 'git', calls: Array<Call>, replies: Replies)
 			return result;
 		},
 		out_bytes: () => Promise.reject(new Error('out_bytes is not a call publish:crates makes')),
-		start: () => Promise.reject(new Error('start is a --wetrun call, which no test makes'))
+		start: () => Promise.reject(new Error('start is no call the dry run makes'))
 	} as unknown as SpawnProgram;
 };
 
@@ -120,7 +116,6 @@ const make_deps = (
 	options: {
 		files?: Record<string, string>;
 		cargo?: Replies | null;
-		git?: Replies | null;
 		registry?: Record<string, () => Response>;
 		state?: () => Promise<PackageStateDeps>;
 	} = {}
@@ -152,7 +147,6 @@ const make_deps = (
 			options.cargo === null
 				? null
 				: fake_program('cargo', calls, (args) => options.cargo?.(args) ?? cargo_replies(args)),
-		git: options.git === null ? null : fake_program('git', calls, options.git ?? (() => undefined)),
 		registry: {
 			fetch: (url, init) => {
 				calls.push({ to: 'fetch', url, agent: new Headers(init.headers).get('User-Agent') });
@@ -168,10 +162,7 @@ const make_deps = (
 			return options.state?.() ?? Promise.resolve(NOTHING_STALE);
 		},
 		print: (line) => out.push(line),
-		print_error: (line) => err.push(line),
-		write_error: () => Promise.reject(new Error('write_error is a --wetrun call')),
-		sleep: () => Promise.reject(new Error('sleep is a --wetrun call')),
-		now: () => 0
+		print_error: (line) => err.push(line)
 	};
 	return { deps, calls, out, err, checkout };
 };
@@ -227,11 +218,11 @@ test('a dry run: metadata, the registry, the gate, the cleanup, then cargo publi
 		'\n=== Public-API gate (cargo semver-checks, docs.rs feature sets) ===',
 		'  cargo-semver-checks 0.51.0',
 		`\n  cargo ${SEMVER_A.join(' ')}`,
-		'\n=== Publish — dry run (cargo publish --workspace --dry-run) ===',
+		'\n=== Packaging (cargo publish --workspace --dry-run) ===',
 		'  no stale packaging state to clear',
 		`  cargo ${PUBLISH_DRY.join(' ')}`,
 		'\n=== Summary ===',
-		'  publish: dry run OK (v0.8.0, 2 crates)',
+		'  packaging: dry run OK (v0.8.0, 2 crates)',
 		'  semver-checks: 1 graded, 0 failed'
 	]);
 	deepStrictEqual(setup.err, [
@@ -251,12 +242,12 @@ test('--no-semver-checks reads nothing from the registry and runs no gate', asyn
 	deepStrictEqual(setup.out, [
 		'=== publish:crates (dry run) ===',
 		'  version 0.8.0; 2 crates, in dependency order (cargo orders its own uploads): tsv_a → tsv_b',
-		'\n=== Registry (crates.io API) — SKIPPED: a dry run with --no-semver-checks reads nothing from it ===',
-		'\n=== Publish — dry run (cargo publish --workspace --dry-run) ===',
+		'\n=== Registry (crates.io API) — SKIPPED: --no-semver-checks reads nothing from it ===',
+		'\n=== Packaging (cargo publish --workspace --dry-run) ===',
 		'  no stale packaging state to clear',
 		`  cargo ${PUBLISH_DRY.join(' ')}`,
 		'\n=== Summary ===',
-		'  publish: dry run OK (v0.8.0, 2 crates)',
+		'  packaging: dry run OK (v0.8.0, 2 crates)',
 		'  semver-checks: 0 graded, 0 failed'
 	]);
 	deepStrictEqual(setup.err, [
@@ -292,7 +283,7 @@ test('a crate failing the gate fails the run, after the dry run still packages',
 	ok(calls_of(setup).includes(`cargo run ${PUBLISH_DRY.join(' ')}`));
 	deepStrictEqual(setup.out.slice(-3), [
 		'\n=== Summary ===',
-		'  publish: dry run OK (v0.8.0, 2 crates)',
+		'  packaging: dry run OK (v0.8.0, 2 crates)',
 		'  semver-checks: 1 graded, 1 failed (tsv_a)'
 	]);
 });
@@ -309,7 +300,7 @@ test('cargo publish --dry-run failing, or ended by a signal, fails the run with 
 			"  ⚠ cargo semver-checks did NOT run: no crate's public API was graded",
 			`  FAIL: cargo publish --dry-run exited ${code}`
 		]);
-		ok(setup.out.includes('  publish: FAILED (v0.8.0, 2 crates)'));
+		ok(setup.out.includes('  packaging: FAILED (v0.8.0, 2 crates)'));
 	}
 });
 
@@ -324,7 +315,6 @@ test('a missing cargo fails at the first call that needs it', async () => {
 test('the preflight refusals each exit 1 before anything publishes', async () => {
 	const cases: Array<[Parameters<typeof make_deps>[0], Array<string>, string, number]> = [
 		[{}, ['--bump', 'huge'], 'FAIL: --bump must be patch, minor or major, not "huge"', 0],
-		[{}, ['--wait'], 'FAIL: --wait is for a --wetrun; a dry run hits no rate limit', 0],
 		[
 			{
 				cargo: (args) =>
@@ -456,51 +446,10 @@ test('the cleanup reports what it removed, and a cleanup that fails stops the ru
 	ok(unopened.err.at(-1)!.startsWith('FAIL: could not clear the stale packaging state'));
 });
 
-test('release_checkout_refusals reads HEAD, the tag, and git status in the checkout', async () => {
-	const at = 'a'.repeat(40);
-	const clean = make_deps({
-		git: (args) => (args[0] === 'rev-parse' ? { stdout: `${at}\n` } : { stdout: '' })
-	});
-	deepStrictEqual(await release_checkout_refusals(clean.deps, '0.8.0'), { ok: true, refusals: [] });
-	deepStrictEqual(calls_of(clean), [
-		'git out rev-parse HEAD',
-		'git out rev-parse --verify --quiet v0.8.0^{commit}',
-		'git out status --porcelain'
-	]);
-	const moved = make_deps({
-		git: (args) =>
-			args[1] === 'HEAD'
-				? { stdout: 'b'.repeat(40) }
-				: args[0] === 'rev-parse'
-					? { code: 1 }
-					: { stdout: ' M Cargo.toml\n?? stray.rs\n' }
-	});
-	const answer = await release_checkout_refusals(moved.deps, '0.8.0');
-	ok(answer.ok);
-	strictEqual(answer.refusals.length, 2);
-	ok(answer.refusals[0]!.includes('no local tag v0.8.0'), answer.refusals[0]);
-	ok(answer.refusals[1]!.endsWith(':\n     M Cargo.toml\n    ?? stray.rs'), answer.refusals[1]);
-	const failed = make_deps({
-		git: (args) => (args[0] === 'status' ? { code: 128, stderr: 'fatal: no repo\n' } : undefined)
-	});
-	deepStrictEqual(await release_checkout_refusals(failed.deps, '0.8.0'), {
-		ok: false,
-		error: 'git status failed:\nfatal: no repo'
-	});
-	const missing = make_deps({ git: null });
-	deepStrictEqual(await release_checkout_refusals(missing.deps, '0.8.0'), {
-		ok: false,
-		error: 'git status failed:\ngit: command not found'
-	});
-	// a status cut short is no answer: read as it stands, it could miss the dirty lines
-	const truncated = make_deps({
-		git: (args) =>
-			args[0] === 'rev-parse'
-				? { stdout: `${at}\n` }
-				: { stdout: '', stderr: 'cut', truncated: true }
-	});
-	deepStrictEqual(await release_checkout_refusals(truncated.deps, '0.8.0'), {
-		ok: false,
-		error: 'git status failed:\ncut'
-	});
+test('a publish flag, --wetrun or --wait, is unknown and throws before anything runs', async () => {
+	for (const flag of ['--wetrun', '--wait']) {
+		const setup = make_deps();
+		await rejects(run_publish_crates(setup.deps, [flag]), TypeError);
+		deepStrictEqual(setup.calls, []);
+	}
 });

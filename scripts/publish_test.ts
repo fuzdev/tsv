@@ -991,12 +991,7 @@ describe('the wetrun', () => {
 					'  every npm package (the WASM packages and the N-API set) publishes there.'
 			)
 		);
-		ok(
-			run.out.endsWith(
-				'  (its `publish_crates` job; `npm run publish:crates -- --wetrun` is the fallback).\n'
-			),
-			run.out
-		);
+		ok(run.out.endsWith('  (its `publish_crates` job).\n'), run.out);
 		strictEqual(run.err, '');
 	});
 

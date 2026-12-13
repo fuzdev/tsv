@@ -1,73 +1,59 @@
 /**
- * Publish the workspace's crates to crates.io — dry-run by default.
+ * The crates.io publish's dry run: what the release workflow's `crates` job runs before its
+ * `publish_crates` job publishes (`scripts/publish_crates_ci.ts`). The crates publish only from
+ * that workflow, by crates.io trusted publishing — each crate refuses a token — so nothing here
+ * publishes.
  *
  * The publishable set is `docsrs_crates.ts`'s (the members with a `[package.metadata.docs.rs]`
  * table), cross-checked against cargo's own reading of `publish`, and its order comes from
  * `cargo metadata`'s dependency edges, never a list kept here. All of them share the
  * workspace version.
  *
- * Each run, dry or not:
+ * Each run:
  *
  * 1. **Preflight**: the set, the version, the order; `--expect-tag v<version>` asserts the
- *    checkout's version is the tag's. A `--wetrun` also requires the checkout to BE the
- *    release: HEAD at the commit `v<version>` names and a clean tree (untracked files
- *    included) — a publish from any other commit would put source the release never had on
- *    crates.io under its version, for good. That subsumes `--expect-tag`. It is asked again
- *    before every `cargo publish`, so a `--wait` sleep cannot publish a checkout moved since.
+ *    checkout's version is the tag's.
  * 2. **Registry**: every crate's versions, from the crates.io API (`scripts/release/crates_io.ts`)
  *    — a lookup that fails is fatal, never read as "not published". Skipped, and said so,
- *    by the one run that reads none of it: a dry run with `--no-semver-checks`.
+ *    by the one run that reads none of it: one with `--no-semver-checks`.
  * 3. **Public-API gate**: `cargo semver-checks` per crate, at the crate's docs.rs feature set
  *    named explicitly, against its published baseline. A crate with no published release has
  *    no baseline and is SKIPPED — said loudly, per crate and again in the summary, never
  *    counted as a pass. A version already live grades only with `--bump <level>` (the level
  *    the next release would take); `--no-semver-checks` skips the gate, as loudly.
- * 4. **Publish**: `cargo publish --workspace --locked`, which skips the `publish = false`
- *    members and orders the rest itself. First the overlay unpacks an earlier run left and
- *    the target directory's `package/` (`cargo metadata`'s `target_directory`, so
- *    `CARGO_TARGET_DIR` and `build.target-dir` count) are removed: at an unchanged version
- *    cargo reuses both, so a verification would build the sources of that earlier run, not
- *    this tree. The writes are granted beneath `target/package` and
- *    `$HOME/.cargo/registry/src` alone (`scripts/roots/package_state.ts`), so a target
- *    directory or cargo home elsewhere FAILS the run, naming the variable that moved it,
- *    rather than going uncleared.
- *    - A dry run (the default) adds `--dry-run`: every crate is packaged and built alone
- *      from its tarball, in dependency order, against its siblings' tarballs.
- *    - `--wetrun` excludes every crate already live (a yanked version still holds its
- *      number), so a re-run publishes only what is missing, and with all of them live it is
- *      a no-op. crates.io rate-limits new crates (`NEW_CRATE_BURST`, then one per
- *      `NEW_CRATE_INTERVAL_MINUTES`), so a first publish of more crates stops part-way: the
- *      run names the time crates.io gives and exits 1, and re-running then goes on from the
- *      live set — or `--wait` sleeps until that time and goes on by itself. The registry is
- *      the resume state, so there is no sentinel file.
+ * 4. **Packaging**: `cargo publish --workspace --locked --dry-run`, which skips the
+ *    `publish = false` members, orders the rest itself, and packages and builds every crate
+ *    alone from its tarball, in dependency order, against its siblings' tarballs. First the
+ *    overlay unpacks an earlier run left and the target directory's `package/`
+ *    (`cargo metadata`'s `target_directory`, so `CARGO_TARGET_DIR` and `build.target-dir`
+ *    count) are removed: at an unchanged version cargo reuses both, so a verification would
+ *    build the sources of that earlier run, not this tree. The writes are granted beneath
+ *    `target/package` and `$HOME/.cargo/registry/src` alone (`scripts/roots/package_state.ts`),
+ *    so a target directory or cargo home elsewhere FAILS the run, naming the variable that
+ *    moved it, rather than going uncleared.
  *
  * Usage:
- *   npm run publish:crates                         # dry run
- *   npm run publish:crates -- --bump minor         # dry run, grading this tree as the next minor
- *   npm run publish:crates -- --wetrun [--wait]    # publish (the user's, by token, at the tag; the fallback to CI's)
+ *   npm run publish:crates                         # the dry run
+ *   npm run publish:crates -- --bump minor         # grading this tree as the next minor
  *
  * Flags (after npm's `--`, `npm run publish:crates -- <flags>`, which npm takes: a `--` that
  * reaches the script makes parseArgs reject what follows it):
- *   --wetrun             publish for real, from a clean checkout of the `v<version>` tag
  *   --expect-tag <tag>   fail unless the workspace version is the tag's (`v<version>`)
  *   --bump <level>       patch | minor | major — the level the next release takes, which
  *                        semver-checks grades an already-live version at, read as cargo
  *                        reads it before 1.0 (a `minor` bump of `0.y.z` may break)
  *   --no-semver-checks   skip the public-API gate (said loudly)
- *   --allow-dirty        package a dirty tree (dry run only)
- *   --wait               on a rate limit, sleep until crates.io's retry time and go on
+ *   --allow-dirty        package a dirty tree
  *
  * Recovery: crates.io never takes a version twice, so a broken release is yanked as a whole set
  * (the siblings pin each other `=x.y.z`) and fixed forward by the next version.
  *
  * Not its job: the version bump and its `=x.y.z` sibling pins (`scripts/publish.ts`), the
- * changelog, tagging. The release workflow's `crates` job runs it as a dry run.
+ * changelog, tagging, publishing.
  *
  * Its reach (`PublishCratesDeps`, built by `scripts/roots/publish_crates.ts`): the checkout
- * read-only, and cargo's and git's working directory; `cargo`; `git`, reading the checkout;
- * the crates.io API; and the cleanup's two directories. Cargo's semver-checks and publish
- * runs keep the terminal (the publish of a `--wetrun` shows stderr as it runs and keeps a copy
- * to read a rate limit from).
+ * read-only, and cargo's working directory; `cargo`; the crates.io API; and the cleanup's two
+ * directories. Cargo's semver-checks and packaging runs keep the terminal.
  *
  * @module
  */
@@ -90,18 +76,12 @@ import {
 } from './release/crates.ts';
 import {
 	cargo_publish_args,
-	cargo_publish_rate_limit,
 	crate_version_state,
 	type CratesIoDeps,
 	crates_io_versions,
-	NEW_CRATE_BURST,
-	NEW_CRATE_INTERVAL_MINUTES,
-	type PublishedVersions,
-	type VersionState,
-	wetrun_checkout_refusals
+	type PublishedVersions
 } from './release/crates_io.ts';
 import { type Ended, program_capture, to_ended } from './release/program.ts';
-import type { Result } from './release/result.ts';
 import {
 	CARGO_PATH,
 	cargo_workspace_version,
@@ -111,12 +91,10 @@ import {
 
 /** What `run_publish_crates` reaches. */
 export interface PublishCratesDeps {
-	/** The checkout, read for its manifests, and cargo's and git's working directory. */
+	/** The checkout, read for its manifests, and cargo's working directory. */
 	checkout: FsReadDir;
 	/** `cargo`, or `null` when there's none, which each call reports as not found. */
 	cargo: SpawnProgram | null;
-	/** `git`, reading the checkout, or `null` when there's none. */
-	git: SpawnProgram | null;
 	/** The crates.io API. */
 	registry: CratesIoDeps;
 	/** `$CARGO_HOME/registry/src`, as the output names it. */
@@ -128,64 +106,24 @@ export interface PublishCratesDeps {
 	print: (line: string) => void;
 	/** Writes a line to stderr. */
 	print_error: (line: string) => void;
-	/** Writes a child's stderr bytes to stderr, as it wrote them. */
-	write_error: (bytes: Uint8Array) => Promise<unknown>;
-	sleep: (ms: number) => Promise<void>;
-	/** Milliseconds since the epoch. */
-	now: () => number;
 }
-
-/**
- * Why a `--wetrun` may not publish from this checkout (`wetrun_checkout_refusals`), from
- * `git rev-parse HEAD`, `git rev-parse --verify --quiet v<version>^{commit}`, and
- * `git status --porcelain`, each read in the checkout.
- * @returns the refusals, empty when the checkout is the release; an error when `git status`
- *   fails
- */
-export const release_checkout_refusals = async (
-	deps: Pick<PublishCratesDeps, 'checkout' | 'git'>,
-	version: string
-): Promise<Result<{ refusals: Array<string> }>> => {
-	const git = (args: Array<string>) =>
-		program_capture(deps.git, 'git', args, { cwd: deps.checkout });
-	const head = await git(['rev-parse', 'HEAD']);
-	const tag_commit = await git([
-		'rev-parse',
-		'--verify',
-		'--quiet',
-		`${version_tag(version)}^{commit}`
-	]);
-	const status = await git(['status', '--porcelain']);
-	if (!status.success) return { ok: false, error: `git status failed:\n${status.err}` };
-	return {
-		ok: true,
-		refusals: wetrun_checkout_refusals({
-			version,
-			head: head.success ? head.out : null,
-			tag_commit: tag_commit.success ? tag_commit.out : null,
-			status_lines: status.out.split('\n').filter((line) => line !== '')
-		})
-	};
-};
 
 /** Thrown by `fail` once it has printed, so `run_publish_crates` exits 1. */
 class PublishCratesFailure extends Error {}
 
 /** The flags `run_publish_crates` takes (module doc). */
 interface PublishCratesArgs {
-	wetrun?: boolean;
 	'expect-tag'?: string;
 	bump?: string;
 	'no-semver-checks'?: boolean;
 	'allow-dirty'?: boolean;
-	wait?: boolean;
 }
 
 /**
- * Publish the crates, or dry-run it (module doc).
+ * Dry-run the crates publish (module doc).
  * @param argv - the flags
- * @returns the exit code: `1` when a preflight refuses, the publish or its dry run fails, or a
- *   crate fails the public-API gate, else `0`
+ * @returns the exit code: `1` when a preflight refuses, the packaging fails, or a crate fails
+ *   the public-API gate, else `0`
  * @throws `TypeError` - for a flag `parseArgs` refuses
  */
 export async function run_publish_crates(
@@ -195,12 +133,10 @@ export async function run_publish_crates(
 	const { values: args } = parseArgs({
 		args: [...argv],
 		options: {
-			wetrun: { type: 'boolean' },
 			'expect-tag': { type: 'string' },
 			bump: { type: 'string' },
 			'no-semver-checks': { type: 'boolean' },
-			'allow-dirty': { type: 'boolean' },
-			wait: { type: 'boolean' }
+			'allow-dirty': { type: 'boolean' }
 		}
 	});
 	try {
@@ -213,7 +149,6 @@ export async function run_publish_crates(
 
 async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs): Promise<number> {
 	const { checkout, print, print_error } = deps;
-	const wetrun = args.wetrun === true;
 	// annotated, so a call narrows like a `throw` (control flow reads only annotated `never`s)
 	const fail: (message: string) => never = (message) => {
 		print_error(`FAIL: ${message}`);
@@ -228,38 +163,14 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		}
 		return to_ended(await deps.cargo.run(cargo_args, { cwd: checkout }));
 	};
-	/** Runs cargo with its stdout attached and its stderr shown as it runs, keeping a copy of
-	 * stderr to read a registry's refusal from. No stdin: nothing here prompts. */
-	const cargo_tee = async (cargo_args: Array<string>): Promise<Ended & { err: string }> => {
-		if (deps.cargo === null) {
-			print_error('cargo: command not found');
-			return { success: false, code: 127, err: 'cargo: command not found' };
-		}
-		const child = await deps.cargo.start(cargo_args, {
-			cwd: checkout,
-			stdio: ['ignore', 'inherit', 'pipe']
-		});
-		const chunks: Array<string> = [];
-		const decoder = new TextDecoder();
-		for await (const chunk of child.stderr!) {
-			await deps.write_error(chunk);
-			chunks.push(decoder.decode(chunk, { stream: true }));
-		}
-		chunks.push(decoder.decode());
-		return { ...to_ended(await child.closed), err: chunks.join('') };
-	};
-
 	if (args.bump !== undefined && !is_bump_level(args.bump)) {
 		fail(`--bump must be patch, minor or major, not "${args.bump}"`);
 	}
 	const bump = is_bump_level(args.bump) ? args.bump : null;
-	if (wetrun && args['allow-dirty'])
-		fail('--allow-dirty is for a dry run; a publish packages a clean tree');
-	if (!wetrun && args.wait) fail('--wait is for a --wetrun; a dry run hits no rate limit');
 
 	// Step 1: preflight
 
-	print(`=== publish:crates (${wetrun ? 'WETRUN — publishes to crates.io' : 'dry run'}) ===`);
+	print('=== publish:crates (dry run) ===');
 
 	const crates = docs_rs_crates((path) => checkout.read_text_sync(path));
 	if (crates.length === 0) fail('no workspace crate carries a [package.metadata.docs.rs] table');
@@ -304,20 +215,6 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		);
 	}
 
-	/** Fail unless the checkout IS the release: HEAD at the commit `v<version>` names, and a
-	 * clean tree (see the module doc). Asked up front, to fail fast, and again immediately before
-	 * every `cargo publish` — a `--wait` sleep or the semver-checks run is time in which the
-	 * checkout can move. */
-	const assert_release_checkout = async (): Promise<void> => {
-		const checked = await release_checkout_refusals(deps, version);
-		if (!checked.ok) fail(checked.error);
-		if (checked.refusals.length > 0) {
-			fail(`refusing to publish:\n  ${checked.refusals.join('\n  ')}`);
-		}
-		print(`  checkout is ${version_tag(version)}, clean`);
-	};
-	if (wetrun) await assert_release_checkout();
-
 	const ordered = crates_publish_order(packages, names);
 	if (!ordered.ok) fail(ordered.error);
 	const { order } = ordered;
@@ -328,8 +225,8 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 
 	// Step 2: registry
 
-	// the one run that reads nothing from the registry: neither a gate nor a publish decision
-	const registry_needed = wetrun || !args['no-semver-checks'];
+	// the one run that reads nothing from the registry: no gate decision to make
+	const registry_needed = !args['no-semver-checks'];
 
 	/** Every crate's published versions; fails the run on any lookup error. */
 	const read_registry = async (): Promise<Map<string, PublishedVersions>> => {
@@ -342,14 +239,9 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		return answers;
 	};
 
-	const states_of = (answers: Map<string, PublishedVersions>): Map<string, VersionState> =>
-		new Map(order.map((name) => [name, crate_version_state(answers.get(name)!, version)]));
-
 	let published = new Map<string, PublishedVersions>();
 	if (!registry_needed) {
-		print(
-			'\n=== Registry (crates.io API) — SKIPPED: a dry run with --no-semver-checks reads nothing from it ==='
-		);
+		print('\n=== Registry (crates.io API) — SKIPPED: --no-semver-checks reads nothing from it ===');
 	} else {
 		print('\n=== Registry (crates.io API) ===');
 		published = await read_registry();
@@ -437,79 +329,23 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		);
 	};
 
-	let publish_ok = false;
-	if (!wetrun) {
-		print('\n=== Publish — dry run (cargo publish --workspace --dry-run) ===');
-		await clear_stale_packaging();
-		const publish_args = cargo_publish_args({
-			dry_run: true,
-			allow_dirty: args['allow-dirty'] === true,
-			exclude: []
-		});
-		print(`  cargo ${publish_args.join(' ')}`);
-		const run = await cargo_stream(publish_args);
-		publish_ok = run.success;
-		if (!run.success) print_error(`  FAIL: cargo publish --dry-run exited ${run.code}`);
-	} else if (semver_failed.length > 0) {
-		print_error('\n=== Publish — REFUSED: the public-API gate failed ===');
-	} else {
-		print('\n=== Publish (cargo publish --workspace) ===');
-		let answers = published;
-		for (;;) {
-			const states = states_of(answers);
-			const live = order.filter((n) => states.get(n) !== 'missing');
-			const missing = order.filter((n) => states.get(n) === 'missing');
-			if (missing.length === 0) {
-				print(`  every crate is live at v${version} — nothing to publish`);
-				publish_ok = true;
-				break;
-			}
-			const new_crates = missing.filter((n) => answers.get(n) === null);
-			if (new_crates.length > NEW_CRATE_BURST) {
-				print(
-					`  ${new_crates.length} new crate(s): crates.io admits ${NEW_CRATE_BURST}, then one per ` +
-						`${NEW_CRATE_INTERVAL_MINUTES} minutes, so this publish stops part-way and resumes`
-				);
-			}
-			await clear_stale_packaging();
-			const publish_args = cargo_publish_args({
-				dry_run: false,
-				allow_dirty: false,
-				exclude: live
-			});
-			await assert_release_checkout();
-			print(`  cargo ${publish_args.join(' ')}`);
-			const run = await cargo_tee(publish_args);
-			if (run.success) {
-				publish_ok = true;
-				print(`  published ${missing.join(', ')} at v${version}`);
-				break;
-			}
-			const limit = cargo_publish_rate_limit(run.err);
-			if (!limit.limited) {
-				print_error(`  FAIL: cargo publish exited ${run.code}`);
-				break;
-			}
-			const at = limit.retry_at?.toUTCString() ?? 'the time crates.io names above';
-			if (!args.wait || limit.retry_at === null) {
-				print_error(
-					`  STOPPED at crates.io's rate limit. Re-run \`npm run publish:crates -- --wetrun\` after ${at}: ` +
-						'it publishes only the crates not yet live (or pass --wait to sleep through it).'
-				);
-				break;
-			}
-			const ms = Math.max(0, limit.retry_at.getTime() - deps.now()) + 30_000;
-			print(`  rate limited — waiting until ${at} (+30 s), then going on from the live set`);
-			await deps.sleep(ms);
-			answers = await read_registry();
-		}
-	}
+	print('\n=== Packaging (cargo publish --workspace --dry-run) ===');
+	await clear_stale_packaging();
+	const publish_args = cargo_publish_args({
+		dry_run: true,
+		allow_dirty: args['allow-dirty'] === true,
+		exclude: []
+	});
+	print(`  cargo ${publish_args.join(' ')}`);
+	const run = await cargo_stream(publish_args);
+	const publish_ok = run.success;
+	if (!run.success) print_error(`  FAIL: cargo publish --dry-run exited ${run.code}`);
 
 	// Summary: the skips get the last word, so a gate that graded nothing is never a quiet pass
 
 	print('\n=== Summary ===');
 	print(
-		`  publish: ${publish_ok ? (wetrun ? 'done' : 'dry run OK') : 'FAILED'}` +
+		`  packaging: ${publish_ok ? 'dry run OK' : 'FAILED'}` +
 			` (v${version}, ${order.length} crates)`
 	);
 	const graded = order.length - semver_skipped.length;

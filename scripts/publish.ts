@@ -962,7 +962,7 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		// `publish_crates` job publishes them, after the GitHub Release.
 		print(
 			'  The crates publish last, from the same run, once it has made the GitHub Release\n' +
-				'  (its `publish_crates` job; `npm run publish:crates -- --wetrun` is the fallback).'
+				'  (its `publish_crates` job).'
 		);
 	}
 	if (conformance_skip_reason !== null) {

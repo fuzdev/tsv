@@ -171,7 +171,6 @@ test('each computed import allowed is still there', () => {
  * publish paths included, and their closures must not be able to do more. */
 const FAKES_ONLY_SUITES: Array<[suite: string, reaches: string]> = [
 	['scripts/publish_crates_test.ts', 'scripts/release/crates.ts'],
-	['scripts/publish_crates_wetrun_test.ts', 'scripts/release/version.ts'],
 	['scripts/release/crates_test.ts', 'scripts/release/crates.ts'],
 	['scripts/release/crates_io_test.ts', 'scripts/release/crates_io.ts'],
 	['scripts/publish_crates_ci_test.ts', 'scripts/publish_crates_ci.ts'],

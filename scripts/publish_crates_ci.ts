@@ -1,6 +1,6 @@
 /**
- * Publish the crates from the release workflow, by crates.io trusted publishing — the
- * credentialed half of `publish:crates`. The workflow's `crates` job runs
+ * Publish the crates from the release workflow, by crates.io trusted publishing — the only way
+ * they publish, since each refuses a token. The workflow's `crates` job runs
  * `scripts/publish_crates.ts` first, a dry run with no token (packaging, the public-API gate);
  * this runs after it, in the `publish_crates` job, holding the short-lived token
  * `rust-lang/crates-io-auth-action` mints, so it loads no package
@@ -12,7 +12,7 @@
  * leaving those out — so a re-run of the job after a partial publish publishes only what is
  * missing. A rate-limited publish stops, naming when to re-run; it never sleeps in a job.
  *
- * A dry run unless `--wetrun`, like `release`, `publish:npm` and `publish:crates`: a dry run
+ * A dry run unless `--wetrun`, like `release` and `publish:npm`: a dry run
  * reads the registry and prints the `cargo publish` it would run, running none. A `--wetrun`
  * needs `--expect-tag v<version>`, the tag the run is for.
  *

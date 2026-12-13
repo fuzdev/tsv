@@ -115,7 +115,6 @@
 		"scripts/posix_path_test.ts",
 		"scripts/publish_crates_ci_test.ts",
 		"scripts/publish_crates_test.ts",
-		"scripts/publish_crates_wetrun_test.ts",
 		"scripts/publish_npm_test.ts",
 		"scripts/publish_test.ts",
 		"scripts/release/binstall_test.ts",

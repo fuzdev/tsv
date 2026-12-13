@@ -19,12 +19,6 @@ export const CRATES_IO_API = 'https://crates.io/api/v1/crates';
 /** crates.io refuses API requests that carry no identifying `User-Agent`. */
 export const CRATES_IO_USER_AGENT = 'tsv-release (https://github.com/fuzdev/tsv)';
 
-/** crates.io's per-account limit on publishing NEW crates: a burst, then one per interval.
- * A first publish of more crates than the burst stops part-way and resumes later. New
- * VERSIONS of existing crates have a far larger burst that a release stays inside. */
-export const NEW_CRATE_BURST = 5;
-export const NEW_CRATE_INTERVAL_MINUTES = 10;
-
 /** The capability the registry questions need: `fetch`, injected so tests answer offline. */
 export interface CratesIoDeps {
 	fetch: (url: string, init: RequestInit) => Promise<Response>;
