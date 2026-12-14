@@ -1015,6 +1015,8 @@ const COMPARISON_EXCLUSIONS: Readonly<Record<string, string>> = {
 	'markup-fmt-wasm': 'coverage-only — never timed, so there is no ratio to take',
 	'rsvelte-fmt': 'coverage-only — never timed, so there is no ratio to take',
 	tsc: 'conformance surface only — a verdict row, never timed',
+	'oxc-parser+semantic': 'conformance surface only — a verdict row, never timed',
+	'yuku+semantic': 'conformance surface only — a verdict row, never timed',
 	'rsvelte-parse-skip-expr-loc':
 		'its reduction is not tsv’s span-only wire, so it is not payload-matched to any tsv row; the plain `rsvelte-parse` row carries the engine'
 };
