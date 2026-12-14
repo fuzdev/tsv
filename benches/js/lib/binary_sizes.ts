@@ -581,7 +581,7 @@ export async function collect_binary_sizes(
 	}
 
 	// swc — the same disclosure, more so: this `.node` is an entire compiler
-	// (transforms, minifier, bundler entry points) where the row measures `parseSync`
+	// (transforms, minifier) where the row measures `parseSync`
 	// alone, so it is the least scope-matched native entry in the table. Listed
 	// because a table that sizes every other alternative would read as hiding it.
 	if (impls.swc) {

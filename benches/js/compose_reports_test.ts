@@ -201,6 +201,31 @@ describe('run_compose_reports', () => {
 		]);
 	});
 
+	test('another commit is no stale vintage while the build and tool versions are the same', async () => {
+		const at = (runtime: string, commit: string, sha: string, oxc: string) => ({
+			...JSON.parse(sibling(runtime, commit)),
+			versions: { tsv: '0.1.0', oxc_parser: oxc },
+			native_build: {
+				build: 'pgo',
+				loaded: { binding: 'napi', path: 'x', sha256: sha },
+				bindings: { ffi: { sha256: sha }, napi: { sha256: sha } },
+				training: { origin: 'own', collections: ['a'] },
+				disjoint_from_timed_corpus: null
+			}
+		});
+		const stale_with = async (sha: string, oxc: string): Promise<boolean> => {
+			const results = results_of({
+				'report.node.json': JSON.stringify(at('node', 'abc12345', 'one', '1.0.0')),
+				'report.conformance.node.json': JSON.stringify(at('node', 'def67890', sha, oxc))
+			});
+			strictEqual(await run_compose_reports({ results }), 0);
+			return JSON.parse(results.writes.get('report.json')!).conformance_vintage.stale;
+		};
+		strictEqual(await stale_with('one', '1.0.0'), false);
+		strictEqual(await stale_with('two', '1.0.0'), true);
+		strictEqual(await stale_with('one', '1.1.0'), true);
+	});
+
 	test('a conformance report that is not JSON drops the vintage, with a warning naming its path', async () => {
 		const results = results_of({
 			'report.deno.json': sibling('deno'),

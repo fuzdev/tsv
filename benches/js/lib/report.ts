@@ -126,6 +126,7 @@ const DISPLAY_ORDER = [
 	'malva-wasm',
 	'markup-fmt-wasm',
 	'oxc-parser',
+	'oxc-parser+semantic',
 	'oxc-parser-raw',
 	'oxc-parser-wasm',
 	'oxfmt',
@@ -140,6 +141,7 @@ const DISPLAY_ORDER = [
 	// COMPLETE rather than kept to what today's surfaces happen to render.
 	'tsc',
 	'yuku',
+	'yuku+semantic',
 	'yuku-wasm'
 ];
 
@@ -231,10 +233,12 @@ const PARSE_PAYLOAD_TIERS: Readonly<Record<string, RowPayloadTier>> = {
 	'tsv+locations': LOCATIONS_TIERS,
 	'tsv-wasm+locations': LOCATIONS_TIERS,
 	'oxc-parser': 'span_only',
+	'oxc-parser+semantic': 'span_only',
 	// The same tree as `oxc-parser` — byte parity graded per file in pre-flight.
 	'oxc-parser-raw': 'span_only',
 	'oxc-parser-wasm': 'span_only',
 	yuku: 'span_only',
+	'yuku+semantic': 'span_only',
 	'yuku-wasm': 'span_only',
 	'rsvelte-parse-skip-expr-loc': 'own_shape',
 	swc: 'own_shape',

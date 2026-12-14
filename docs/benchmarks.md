@@ -225,7 +225,9 @@ Things the published numbers measure that aren't quite what they look like.
   chosen by metadata rather than by any row's verdict: **test262's parse negatives**, read at
   their declared goal and behind `"use strict";` where the test is strict-only, which mix
   early errors in with grammar errors without saying which is which — a parser that
-  defers early errors, tsv by design, refuses only part of the set — and **the tsc-corpus
+  defers early errors, tsv by design, refuses only part of the set, as oxc and yuku do at
+  their defaults; the conformance-only `oxc-parser+semantic` and `yuku+semantic` rows turn on
+  their opt-in semantic passes (`showSemanticErrors`, `semanticErrors`) — and **the tsc-corpus
   rejects**, the test cases tsc's own parser refuses, where the `tsc` cell is 100% by
   construction. Both are pinned (`docs/gate_counts.md`), and neither is ever loaded as
   corpus: a must-reject file there would score every parser that rightly refuses it.
@@ -1146,7 +1148,7 @@ row's size is its binary alone.
   unscope-matched for the same reason — it carries the whole compiler plus
   `svelte2tsx`, HMR diffing and a resolver, where the rows measure only its parser.
 - **swc**: N-API binding, and the **least** scope-matched native entry in the table:
-  the `.node` is an entire compiler (transforms, minifier, bundler entry points)
+  the `.node` is an entire compiler (transforms, minifier)
   where the row measures `parseSync` alone. Listed because a table that sizes every
   other alternative would read as hiding it.
 

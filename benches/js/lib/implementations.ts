@@ -885,6 +885,25 @@ export function get_benchmark_tasks(
 			(source, _language, goal) => impls.yuku_wasm!.parse(source, language, goal)
 		);
 
+		// oxc and yuku with their opt-in semantic pass on. Both leave many early errors to it
+		// and ship it off, so their default rows' reject counts understate what each can refuse;
+		// tsv has no such pass. CONFORMANCE-ONLY for `tsc`'s reason: the value is the verdict,
+		// and the second AST walk is work no timed opponent pays for.
+		add(
+			'oxc',
+			impls.oxc?.supports_parse_language(language) && options.corpus_kind === 'conformance',
+			'oxc-parser+semantic',
+			'oxc-semantic',
+			(source, _language, goal) => impls.oxc!.parse_semantic(source, language, goal)
+		);
+		add(
+			'yuku',
+			impls.yuku?.supports_parse_language(language) && options.corpus_kind === 'conformance',
+			'yuku+semantic',
+			'yuku-semantic',
+			(source, _language, goal) => impls.yuku!.parse_semantic(source, language, goal)
+		);
+
 		// rsvelte's parser (Svelte only) — the ONLY third-party engine on this surface;
 		// the rest of the group is `svelte/compiler` (the oracle) and tsv's own
 		// variants. `parse()` returns JSON the caller parses — the whole tree, eagerly,

@@ -98,8 +98,9 @@ delta on the same row is the detector.
   - **`mixed_vintage`** — siblings from different commits/versions. It folds whatever exists, so a
     fresh `report.deno.*` beside a stale `report.node.*` would otherwise read as a runtime effect.
   - **`conformance_vintage`** — the same question of the one report it does NOT fold,
-    `report.conformance.node.json`, with a `stale` flag when its commit is behind any perf
-    sibling's (the site publishes both from this directory).
+    `report.conformance.node.json`, with a `stale` flag when it is at another commit than any perf
+    sibling and measured another build or other tool versions (the site publishes both from this
+    directory). A harness- or docs-only commit leaves it fresh.
   - **`mixed_machine`** — the siblings' hardware identity disagrees; cross-runtime ratios are only
     meaningful on same-box siblings.
   - **`mixed_native_build`** — the siblings measured different profile-guided builds (two
@@ -927,6 +928,10 @@ each writes its own sibling and `bench:compose` folds whatever exists.
 - **`tsc` is a row here and only here** (`lib/tsc.ts`): the language's own parser is a verdict,
   not a speed, so the published throughput tables would misread it (flipping it on for perf is a
   one-word change at its registration site).
+- **`oxc-parser+semantic` and `yuku+semantic` are rows here and only here**: the two tools with
+  their opt-in semantic pass on (`showSemanticErrors`, `semanticErrors`). Both ship it off and leave
+  many early errors to it, so a default row alone understates what they refuse in the must-reject
+  tables. `assert_semantic_pass_swings` proves at init that the option lands and the default stays off.
 - A **per-source coverage table** sits under each group's aggregate line, because the aggregate
   blends corpora answering different questions: on the tsc corpus `tsc` is the ORACLE (100% by
   construction — the harvest keeps exactly what it accepts), as `svelte/compiler` is on the Svelte

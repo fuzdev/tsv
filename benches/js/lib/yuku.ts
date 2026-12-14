@@ -42,7 +42,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
 import { BaseImplementation, type Language, type ParseGoal } from './types.ts';
-import { assert_parser_rejects_invalid } from './reject_probe.ts';
+import { assert_parser_rejects_invalid, assert_semantic_pass_swings } from './reject_probe.ts';
 import type { YukuVersions } from './versions.ts';
 
 /** A yuku diagnostic (the subset the bench reads). */
@@ -122,7 +122,8 @@ export type YukuBinding = 'yuku' | 'yuku-wasm';
  *   to oxc's value so the two span-only rows stay like-for-like rather than
  *   re-baselining oxc's committed numbers over a rounding error.
  * - `semanticErrors: false` — oxc's default too. Enabling it buys a second AST
- *   pass no opponent pays for.
+ *   pass no opponent pays for; `parse_semantic` turns it on for the conformance-only
+ *   `yuku+semantic` row.
  * - `attachComments: false` — payload match: neither oxc's `.program` nor tsv's
  *   wire AST carries comments (verified — tsv's wire `Program` has no `comments`
  *   key), so hanging them on nodes would be work the other rows never do.
@@ -196,9 +197,10 @@ function parse_yuku(
  * yuku has no diagnostic channel for an unrecognized option key, so the check is
  * behavioral instead.
  *
- * Only the two options whose loss would be SILENT are probed. `preserveParens`,
+ * Only the two options whose loss would be SILENT are probed here. `preserveParens`,
  * `semanticErrors`, and `attachComments` are pinned to values that match yuku's
- * own defaults, so a rename there is a no-op by construction:
+ * own defaults, so a rename there is a no-op by construction (`semanticErrors` is also
+ * probed both ways in `init`, for the `yuku+semantic` row):
  *
  * - `lang` — a lost `'ts'` falls back to `'js'`, which would reject the TypeScript
  *   corpus. Loud on its own, but probed anyway so the failure names its cause
@@ -362,6 +364,11 @@ export class YukuImplementation extends BaseImplementation {
 		assert_parser_rejects_invalid(this.name, this.parse_languages, (s, l, goal) =>
 			this.parse(s, l, goal)
 		);
+		assert_semantic_pass_swings(
+			this.name,
+			(s) => this.parse(s, 'typescript'),
+			(s) => this.parse_semantic(s, 'typescript')
+		);
 	}
 
 	parse(source: string, language: Language, goal?: ParseGoal): unknown {
@@ -370,6 +377,18 @@ export class YukuImplementation extends BaseImplementation {
 			throw new Error(`${this.name} does not support ${language}`);
 		}
 		return parse_yuku(this._parser, this._options, source, goal);
+	}
+
+	/**
+	 * `parse` with yuku's opt-in semantic pass on (`semanticErrors`), which refuses the early
+	 * errors the parser alone leaves — the conformance-only `yuku+semantic` row.
+	 */
+	parse_semantic(source: string, language: Language, goal?: ParseGoal): unknown {
+		if (!this._parser) throw new Error(`${this.name} not initialized`);
+		if (!this.supports_parse_language(language)) {
+			throw new Error(`${this.name} does not support ${language}`);
+		}
+		return parse_yuku(this._parser, { ...this._options, semanticErrors: true }, source, goal);
 	}
 
 	format(_source: string, _language: Language): string {

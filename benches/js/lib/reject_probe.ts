@@ -355,3 +355,42 @@ export function assert_binding_reports_rejection(
 		}
 	}
 }
+
+/** A static-semantic error no grammar production catches: a lexical name declared twice. */
+const EARLY_ERROR_SOURCE = 'let a;\nlet a;\n';
+
+/**
+ * Assert that a tool's optional semantic pass is the only difference between its default row
+ * and its `+semantic` one: the default call accepts an early error, the other refuses it.
+ *
+ * Both halves are silent failures otherwise. An option key upstream renames is ignored, which
+ * would publish the default's verdicts under the `+semantic` label; a default that flips on
+ * would do the reverse to the default row.
+ *
+ * @param row - the default row's name, so the throw names which tool moved
+ * @param parse - the default row's call
+ * @param parse_semantic - the `+semantic` row's call
+ */
+export function assert_semantic_pass_swings(
+	row: string,
+	parse: (source: string) => unknown,
+	parse_semantic: (source: string) => unknown
+): void {
+	const refuses = (call: (source: string) => unknown): boolean => {
+		try {
+			call(EARLY_ERROR_SOURCE);
+			return false;
+		} catch {
+			return true;
+		}
+	};
+	if (refuses(parse)) {
+		throw new Error(`${row}: the default parse refused an early error — its semantic pass is on`);
+	}
+	if (!refuses(parse_semantic)) {
+		throw new Error(
+			`${row}+semantic: an early error parsed cleanly — the semantic option did not land ` +
+				`(upstream rename?)`
+		);
+	}
+}

@@ -347,6 +347,23 @@ const SURFACE_DISCLOSURES: ReadonlyArray<SurfaceDisclosure> = [
 			'svelte/compiler on the Svelte set — and an independent parser on every other source, ' +
 			'which is what the per-source tables below are for. Coverage counts accepts and so ' +
 			'cannot show over-acceptance; that axis is `npm run ts-repo:over-acceptance`.\n'
+	},
+	{
+		row: 'oxc-parser+semantic',
+		direction: 'added',
+		initialized: () => impls.oxc !== undefined,
+		prose:
+			'**Added here:** oxc-parser+semantic — oxc-parser with `showSemanticErrors`, the opt-in pass ' +
+			'that reports early errors its parser leaves. It costs a second walk, so it carries no row ' +
+			'on the throughput surface.\n'
+	},
+	{
+		row: 'yuku+semantic',
+		direction: 'added',
+		initialized: () => impls.yuku !== undefined,
+		prose:
+			'**Added here:** yuku+semantic — yuku with `semanticErrors`, the same kind of opt-in pass. ' +
+			'tsv has no counterpart to either.\n'
 	}
 ];
 
