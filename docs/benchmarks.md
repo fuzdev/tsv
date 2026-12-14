@@ -227,10 +227,12 @@ Things the published numbers measure that aren't quite what they look like.
   early errors in with grammar errors without saying which is which — a parser that
   defers early errors, tsv by design, refuses only part of the set, as oxc and yuku do at
   their defaults; the conformance-only `oxc-parser+semantic` and `yuku+semantic` rows turn on
-  their opt-in semantic passes (`showSemanticErrors`, `semanticErrors`). Those rows also
-  accept fewer valid files: every file is handed over as TypeScript, so on test262 the
-  passes refuse JS that breaks TypeScript's own rules (a `with` statement, a redeclared
-  `var`), and neither refuses a further file there in JS mode — and **the tsc-corpus
+  their opt-in semantic passes (`showSemanticErrors`, `semanticErrors`). Those rows
+  accept fewer files too, for two reasons apart from grammar: the TypeScript sources aren't
+  filtered by type-checking, so some of their files hold the errors the passes report, and
+  every file is handed over as TypeScript, so on test262 the passes refuse JS that breaks
+  TypeScript's own rules (a `var` sharing a function's name and, for oxc, a `with`
+  statement), where in JS mode neither refuses a further file — and **the tsc-corpus
   rejects**, the test cases tsc's own parser refuses, where the `tsc` cell is 100% by
   construction. Both are pinned (`docs/gate_counts.md`), and neither is ever loaded as
   corpus: a must-reject file there would score every parser that rightly refuses it.
@@ -522,8 +524,7 @@ Things the published numbers measure that aren't quite what they look like.
   on has a narrower internal-vs-default-parse spread, so don't diff numbers across the two
   configurations line-for-line.
 - **tsv's default parse rows and `oxc-parser` match in kind of payload and in tier
-  (the whole tree, eagerly), not in transfer; the `oxc-parser` "lazy" story is a myth
-  for the path we benchmark.** In oxc-parser's _default_ mode (what we call), the AST
+  (the whole tree, eagerly), not in transfer; `oxc-parser`'s default path is not lazy.** In oxc-parser's _default_ mode (what we call), the AST
   is serialized to a JSON string in Rust and deserialized in JS — the native package's
   `index.js` `wrap()` runs `JSON.parse` on `.program` access (verified: `typeof program
   === 'object'`). tsv's rows take the packages' tape route instead: Rust writes the
@@ -551,18 +552,15 @@ Things the published numbers measure that aren't quite what they look like.
     does (and a BigInt literal's to a `bigint` — [tape_format.md §The JS values JSON cannot
     hold](tape_format.md#the-js-values-json-cannot-hold)), so the rows do the same work per
     literal.
-  - **There is intentionally no `oxc-parser-lazy` row.** oxc's genuine lazy mode
-    (`experimentalLazy` raw transfer, native-only — `rawTransferSupported()` is
-    `false` on WASI) is _not_ a fast parse-only path: it eagerly copies the whole
-    AST transfer buffer, so it's setup-dominated. Measured per-call on a 7.6 KB
-    file: ~1.7 ms Node / ~2.1 ms Deno, vs ~0.7 ms eager-materialize and ~0.16 ms
-    parse-only — lazy is _slower_ than the eager JSON path. Not a Deno artifact:
-    the eager paths are byte-identical across Node and Deno (0.706/0.705 ms
-    materialize, 0.165 ms parse-only), and only the lazy path is ~20% worse under
-    Deno on top of an already-slow Node baseline. So `tsv-internal` /
-    `tsv-wasm-internal` (parse-only, no JS materialization) have **no fair oxc
-    counterpart** — oxc's JS API always serializes to cross into JS — and that
-    asymmetry is left honest rather than papered over with a misleading row.
+  - **There is intentionally no `oxc-parser-lazy` row.** oxc's lazy mode (`experimentalLazy`
+    raw transfer, native-only — `rawTransferSupported()` is `false` on WASI) returns getters
+    over the transfer buffer and builds a node's object when it is read. A caller that calls
+    the result's `dispose()` gets the buffer back for the next parse, and the call is then far
+    cheaper than either eager path; one that doesn't waits on the garbage collector and pays
+    for a fresh buffer each time. Either way it hands over no tree, so it belongs beside no
+    materializing row, and what it costs in use depends on how many nodes a visitor reads.
+    Nor is it a counterpart to `tsv-internal` / `tsv-wasm-internal`, which parse and hand
+    JS nothing: it parses into the shared buffer and prepares it for JS to read.
   - **`oxc-parser-raw` times oxc's eager raw transfer, the faster of its two full-tree
     transfers.** `experimentalRawTransfer` (native-only, and undocumented: absent from
     oxc-parser's README and from `ParserOptions` in its `.d.ts`, present only in its JS
@@ -668,8 +666,7 @@ Things the published numbers measure that aren't quite what they look like.
   one, which would matter if the conformance surface ever graded negatives.
 
   **There is deliberately no `yuku-internal` row.** yuku's unforced `parse()` *is*
-  a genuinely cheaper non-materializing mode — unlike oxc's `experimentalLazy`,
-  which is setup-dominated — but it is not `tsv-internal`'s tier either: it has
+  a genuinely cheaper non-materializing mode, as oxc's `experimentalLazy` is, but it is not `tsv-internal`'s tier either: it has
   already serialized the AST into a binary buffer (and, in wasm, copied it out of
   linear memory) by the time it returns, where `tsv-internal` does no
   serialization at all. Publishing it beside `tsv-internal` would invite exactly

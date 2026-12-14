@@ -13,9 +13,8 @@
  * default path, `BigInt` / `RegExp` literal values included, and graded on every file
  * by the pre-flight's byte parity (`sibling_outputs_must_match`).
  *
- * Not to be confused with `experimentalLazy`, which defers deserialization behind a
- * visitor and is setup-dominated (docs/benchmarks.md §Fairness caveats) — that mode
- * has no row.
+ * Not to be confused with `experimentalLazy`, which defers deserialization until a
+ * node is read (docs/benchmarks.md §Fairness caveats) — that mode has no row.
  *
  * Native only, and not on every runtime: `rawTransferSupported()` is false on 32-bit
  * and big-endian hosts, Node < 22, Deno < 2, the WASI binding, and Bun (oxc's own

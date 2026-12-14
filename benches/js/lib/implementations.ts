@@ -813,8 +813,8 @@ export function get_benchmark_tasks(
 		// then JSON.parses in JS, eagerly materializing the full AST (the like-for-like
 		// opponent to tsv's default parse rows; `oxc-parser-raw` below is the same parse
 		// over oxc's faster raw transfer). There is intentionally no `oxc-parser-lazy`
-		// row: oxc's `experimentalLazy` raw transfer is setup-dominated in every runtime
-		// (measures buffer copy, not parse speed) — see `lib/oxc.ts` and
+		// row: oxc's `experimentalLazy` raw transfer builds no tree until it is read, so
+		// it is no match for a materializing row — see `lib/oxc.ts` and
 		// docs/benchmarks.md §Fairness caveats.
 		add(
 			'oxc',
