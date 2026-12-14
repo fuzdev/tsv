@@ -14,7 +14,6 @@
 		"types": ["node"]
 	},
 	"files": [
-		"deno_global.d.ts",
 		"vitest.config.ts",
 		"benches/js/compare_runners_test.ts",
 		"benches/js/compose_reports_test.ts",
