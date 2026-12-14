@@ -2,8 +2,8 @@
 	"version": 27,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-12-14T15:09:59.447Z",
-	"git_commit": "5d661fb7",
+	"timestamp": "2026-12-14T21:00:25.376Z",
+	"git_commit": "615f4a32",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
@@ -285,6 +285,16 @@
 					"total": 630,
 					"script_only": 1
 				},
+				"oxc-parser+semantic": {
+					"processed": 551,
+					"total": 630,
+					"script_only": 2
+				},
+				"yuku+semantic": {
+					"processed": 580,
+					"total": 630,
+					"script_only": 1
+				},
 				"swc": {
 					"processed": 602,
 					"total": 630,
@@ -341,6 +351,16 @@
 					"total": 780,
 					"script_only": 3
 				},
+				"oxc-parser+semantic": {
+					"processed": 749,
+					"total": 780,
+					"script_only": 21
+				},
+				"yuku+semantic": {
+					"processed": 759,
+					"total": 780,
+					"script_only": 27
+				},
 				"swc": {
 					"processed": 756,
 					"total": 780,
@@ -385,6 +405,14 @@
 					"total": 140
 				},
 				"yuku-wasm": {
+					"processed": 140,
+					"total": 140
+				},
+				"oxc-parser+semantic": {
+					"processed": 140,
+					"total": 140
+				},
+				"yuku+semantic": {
 					"processed": 140,
 					"total": 140
 				},
@@ -434,6 +462,14 @@
 					"processed": 43716,
 					"total": 43739
 				},
+				"oxc-parser+semantic": {
+					"processed": 43354,
+					"total": 43739
+				},
+				"yuku+semantic": {
+					"processed": 43647,
+					"total": 43739
+				},
 				"swc": {
 					"processed": 43425,
 					"total": 43739
@@ -478,6 +514,14 @@
 				},
 				"yuku-wasm": {
 					"processed": 7992,
+					"total": 8097
+				},
+				"oxc-parser+semantic": {
+					"processed": 7768,
+					"total": 8097
+				},
+				"yuku+semantic": {
+					"processed": 7839,
 					"total": 8097
 				},
 				"swc": {
@@ -598,6 +642,14 @@
 					"rejected": 2800,
 					"total": 4535
 				},
+				"oxc-parser+semantic": {
+					"rejected": 4006,
+					"total": 4535
+				},
+				"yuku+semantic": {
+					"rejected": 4143,
+					"total": 4535
+				},
 				"swc": {
 					"rejected": 3063,
 					"total": 4535
@@ -642,6 +694,14 @@
 				},
 				"yuku-wasm": {
 					"rejected": 502,
+					"total": 519
+				},
+				"oxc-parser+semantic": {
+					"rejected": 516,
+					"total": 519
+				},
+				"yuku+semantic": {
+					"rejected": 512,
 					"total": 519
 				},
 				"swc": {
@@ -1391,6 +1451,70 @@
 			"pass_spread": null,
 			"settled_heap_bytes": null,
 			"files_processed": 53239,
+			"files_total": 53386,
+			"files_iterated": null,
+			"files_iterated_digest": null,
+			"payload": "span_only",
+			"runtime": "node"
+		},
+		{
+			"name": "oxc-parser+semantic",
+			"group": "parse/typescript",
+			"mean_ns": null,
+			"p50_ns": null,
+			"p75_ns": null,
+			"p90_ns": null,
+			"p95_ns": null,
+			"p99_ns": null,
+			"min_ns": null,
+			"max_ns": null,
+			"std_dev_ns": null,
+			"cv": null,
+			"ops_per_second": null,
+			"sample_size": null,
+			"cv_raw": null,
+			"drift": null,
+			"raw_sample_size": null,
+			"outlier_ratio": null,
+			"warmup_iterations": null,
+			"min_iterations": null,
+			"passes": null,
+			"pass_mean_ns": null,
+			"pass_spread": null,
+			"settled_heap_bytes": null,
+			"files_processed": 52562,
+			"files_total": 53386,
+			"files_iterated": null,
+			"files_iterated_digest": null,
+			"payload": "span_only",
+			"runtime": "node"
+		},
+		{
+			"name": "yuku+semantic",
+			"group": "parse/typescript",
+			"mean_ns": null,
+			"p50_ns": null,
+			"p75_ns": null,
+			"p90_ns": null,
+			"p95_ns": null,
+			"p99_ns": null,
+			"min_ns": null,
+			"max_ns": null,
+			"std_dev_ns": null,
+			"cv": null,
+			"ops_per_second": null,
+			"sample_size": null,
+			"cv_raw": null,
+			"drift": null,
+			"raw_sample_size": null,
+			"outlier_ratio": null,
+			"warmup_iterations": null,
+			"min_iterations": null,
+			"passes": null,
+			"pass_mean_ns": null,
+			"pass_spread": null,
+			"settled_heap_bytes": null,
+			"files_processed": 52965,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,

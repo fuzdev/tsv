@@ -1,13 +1,13 @@
 # tsv benchmark results — cross-runtime
 
-**Generated:** 2026-12-14T15:11:00.223Z
+**Generated:** 2026-12-14T21:01:28.976Z
 
 **Runtimes:** deno, node, bun — each runtime’s full report is its `report.<runtime>.{json,md}` sibling.
 
 - `deno` 2.9.8: 5d661fb7 @ 2026-12-14T12:32:14.031Z (tsv 0.12.0) — corpora 6400a41c7
 - `node` 26.13.0: 5d661fb7 @ 2026-12-14T13:26:34.110Z (tsv 0.12.0) — corpora 6400a41c7
 - `bun` 1.4.5: 5d661fb7 @ 2026-12-14T14:21:19.280Z (tsv 0.12.0) — corpora 6400a41c7
-- `conformance` (node, coverage-only): 5d661fb7 @ 2026-12-14T15:09:59.447Z (tsv 0.12.0)
+- `conformance` (node, coverage-only): 615f4a32 @ 2026-12-14T21:00:25.376Z (tsv 0.12.0)
 
 **Machine:** AMD Ryzen 5 PRO 7530U with Radeon Graphics · linux/x86_64
 
