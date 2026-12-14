@@ -73,8 +73,7 @@
  * (`diagnostics/prettier_jsx_harvest.ts`): the `.js` fixtures Prettier's own
  * babel parser reads as JSX ({@link ast_has_jsx}). Prettier's spec parsers all
  * take JSX in a `.js` file, so the verdicts above keep them; the coverage
- * surface runs every parser in TypeScript mode, where JSX is rejected by
- * all of them alike, so those files carried no signal and are dropped the way
+ * surface runs every parser with JSX off, where it is rejected by all of them alike, so those files carried no signal and are dropped the way
  * the `jsx/` suite and the compiler's `.tsx` cases already are.
  *
  * The spec files are evaluated, not pattern-matched: they are small ES modules

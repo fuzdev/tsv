@@ -35,15 +35,13 @@
  * a module-goal failure (the same trap documented for the other parsers in
  * docs/benchmarks.md §Fairness caveats).
  *
- * **The `with` statement is refused at every `isModule` setting.** swc is always
- * driven at `syntax: 'typescript'` (see `_options`), and its TypeScript grammar
- * rejects `with` outright — "The 'with' statement is not supported" — including at
- * the sloppy script goal, where the statement is legal ECMAScript. That is a
- * property of swc's grammar, not a misconfiguration: no `isModule` setting reaches
- * it. Nothing on the perf corpus writes one, but the conformance surface's
- * harvested `script` entries are sloppy scripts, so the `with` tests there are a
- * real coverage cost for this row rather than a harness artifact; the coverage
- * report carries the count.
+ * **JS files are read at `syntax: 'ecmascript'` on the conformance surface**
+ * (`SourceFile.js`). swc's TypeScript grammar rejects the `with` statement outright at
+ * every `isModule` setting, where a sloppy script may hold one, so reading test262 as
+ * TypeScript charged this row for valid JS. That syntax has opt-ins of its own for what
+ * the TypeScript one always reads (`using`, auto-accessors, a decorator ahead of
+ * `export`); all are on, so the mode takes nothing away. The perf corpus is read as
+ * TypeScript throughout.
  *
  * The real-corpus files it rejects are catalogued in `lib/perf_omit.ts`; all are
  * `.d.ts` files already tolerated there for other tools.
@@ -51,13 +49,17 @@
 
 import { createRequire } from 'node:module';
 import { BaseImplementation, type Language, type ParseGoal } from './types.ts';
-import { assert_parser_rejects_invalid } from './reject_probe.ts';
+import { assert_js_mode_swings, assert_parser_rejects_invalid } from './reject_probe.ts';
 import type { SwcVersions } from './versions.ts';
 
 interface SwcParseOptions {
 	syntax: 'typescript' | 'ecmascript';
 	target: string;
 	decorators: boolean;
+	/** The `ecmascript` syntax's opt-ins for what its `typescript` one always reads. */
+	decoratorsBeforeExport?: boolean;
+	autoAccessors?: boolean;
+	explicitResourceManagement?: boolean;
 	isModule: boolean;
 }
 
@@ -127,6 +129,19 @@ export class SwcImplementation extends BaseImplementation {
 		}
 
 		this._swc = swc;
+		assert_js_mode_swings('swc', (s, js) => this.parse(s, 'typescript', undefined, js));
+		// the JS syntax's own opt-ins, silently ignored if renamed
+		for (const [option, source] of [
+			['explicitResourceManagement', '{ using a = b; }'],
+			['autoAccessors', 'class C { accessor a = 1; }'],
+			['decoratorsBeforeExport', '@dec export class C {}']
+		]) {
+			try {
+				this.parse(source, 'typescript', 'module', true);
+			} catch {
+				throw new Error(`swc's \`${option}\` did not land in its \`ecmascript\` syntax`);
+			}
+		}
 		// The goal probe above shows swc can throw; this shows a plain SYNTAX error
 		// still does, at every goal, through the call the timed row makes — a throw is
 		// this row's only rejection signal (`lib/reject_probe.ts`).
@@ -135,14 +150,13 @@ export class SwcImplementation extends BaseImplementation {
 		);
 	}
 
-	/**
-	 * `syntax` is always `typescript` — the superset for everything in scope, and
-	 * what every call site here wants (see `parse`). The option exists on swc's
-	 * side; pinning it in one place keeps the two call sites from drifting.
-	 */
-	private _options(goal: ParseGoal): SwcParseOptions {
+	/** The options per goal and mode — see the module doc for the JS half. */
+	private _options(goal: ParseGoal, js = false): SwcParseOptions {
 		return {
-			syntax: 'typescript',
+			syntax: js ? 'ecmascript' : 'typescript',
+			...(js
+				? { decoratorsBeforeExport: true, autoAccessors: true, explicitResourceManagement: true }
+				: {}),
 			target: 'esnext',
 			decorators: true,
 			// `isModule` is the goal switch (`script: true` is NOT it — verified
@@ -151,17 +165,15 @@ export class SwcImplementation extends BaseImplementation {
 		};
 	}
 
-	parse(source: string, language: Language, goal: ParseGoal = 'module'): unknown {
+	parse(source: string, language: Language, goal: ParseGoal = 'module', js?: boolean): unknown {
 		if (!this._swc) throw new Error('swc not initialized');
 		if (!this.supports_parse_language(language)) {
 			throw new Error(`swc does not support ${language}`);
 		}
-		// The corpus folds `.js` into the `typescript` Language and the impl call
-		// carries no real path, so every file is parsed as TypeScript — the same
-		// synthetic treatment lib/dprint.ts and lib/biome.ts give the language. TS is
-		// the superset for everything in scope here (no JSX: tsv rejects it by
-		// design, so the corpus carries none).
-		return this._swc.parseSync(source, this._options(goal));
+		// The corpus folds `.js` into the `typescript` Language, so a file is parsed as
+		// TypeScript — the same synthetic treatment lib/dprint.ts and lib/biome.ts give the
+		// language — unless the conformance surface marks it JS.
+		return this._swc.parseSync(source, this._options(goal, js));
 	}
 
 	dispose(): void {

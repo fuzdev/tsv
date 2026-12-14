@@ -194,6 +194,23 @@ describe('sweep_preflight_task', () => {
 			});
 		});
 
+		test('a JS file is run as JS at both goals', async () => {
+			const runs: Array<[ParseGoal | undefined, boolean | undefined]> = [];
+			const task: PreflightTask = {
+				...row('oxc-parser', 'oxc'),
+				run: (_source, _language, goal, js) => {
+					runs.push([goal, js]);
+					throw new Error('no');
+				}
+			};
+			const js_file = file('a.js', { goal_fallback: true, js: true });
+			await sweep_preflight_task(task, [js_file], 'typescript', null);
+			deepStrictEqual(runs, [
+				[undefined, true],
+				['script', true]
+			]);
+		});
+
 		test('a crash on the script-goal retry is a crash, labeled with the goal', async () => {
 			const sweep = await sweep_preflight_task(
 				row('tsv-wasm', 'wasm', {

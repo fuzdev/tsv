@@ -6,9 +6,9 @@
  *
  * Scope, not validity. Prettier's spec verdicts (`lib/prettier_fixtures.ts`)
  * KEEP these files — every parser Prettier verifies a `.js` fixture against takes
- * JSX — but the coverage surface runs every parser in TypeScript mode, where JSX
- * is a syntax error for all of them alike (tsv by design; yuku under `lang: 'ts'`,
- * tsc under `ScriptKind.TS`, acorn-typescript without its JSX plugin). A file
+ * JSX — but the coverage surface runs every parser with JSX off, where it
+ * is a syntax error for all of them alike (tsv by design; yuku under `lang: 'js'`, oxc under
+ * a `.js` name, tsc under `ScriptKind.TS`, acorn-typescript without its JSX plugin). A file
  * every row rejects for the same reason carries no signal and takes the same
  * points off every rate, so it leaves the way the `jsx/` suite and the compiler's
  * `.tsx` cases already have. The oracle is Prettier's babel parser rather than a

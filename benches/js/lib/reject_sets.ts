@@ -26,7 +26,7 @@ import { resolve } from 'node:path';
 
 import { detect_language } from './corpus.ts';
 import { TEST262_NEGATIVES_PIN, TS_REPO_REJECTS_PIN } from './gate_counts.ts';
-import type { ParseGoal, SourceFile } from './types.ts';
+import { is_js_path, type ParseGoal, type SourceFile } from './types.ts';
 
 /** One reject set: where its harvest writes it, and what the report says about it. */
 export interface RejectSet {
@@ -107,7 +107,8 @@ export async function load_reject_set(set: RejectSet): Promise<SourceFile[] | nu
 			language,
 			bytes: Buffer.byteLength(content, 'utf8'),
 			source: set.source,
-			goal: entry.goal
+			goal: entry.goal,
+			...(is_js_path(path) ? { js: true } : {})
 		});
 	}
 	return files;

@@ -66,7 +66,13 @@ import {
 	prettier_fixture_content_skip,
 	prettier_fixture_has_markers
 } from './prettier_fixtures.ts';
-import type { Language, Logger, ParseGoal, SourceFile } from './types.ts';
+import {
+	is_js_path,
+	type Language,
+	type Logger,
+	type ParseGoal,
+	type SourceFile
+} from './types.ts';
 
 const exec_file = promisify(execFile);
 
@@ -1600,6 +1606,7 @@ export class CorpusLoader {
 				by_language[file.language]++;
 				file.source = entry_path;
 				if (reading?.runner_goal) read_at_runner_goal(file);
+				if (this.view === 'conformance' && is_js_path(file.path)) file.js = true;
 				yield file;
 			}
 

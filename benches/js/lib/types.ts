@@ -119,6 +119,14 @@ export interface SourceFile {
 	 */
 	goal?: ParseGoal;
 	/**
+	 * The file is JavaScript by its extension, so a parser with a JS mode reads it in that
+	 * mode. Set on the conformance surface alone (`is_js_path`), where JS read as TypeScript
+	 * is a wrong verdict: a TypeScript mode refuses valid JS (`with`, a `var` sharing a
+	 * function's name under a semantic pass). The perf surface reads every file as TypeScript,
+	 * so each timed row does one kind of work.
+	 */
+	js?: boolean;
+	/**
 	 * The file's suite declares no goal and its own runner tries both: parse at
 	 * `module`, and on a rejection retry at `script`, counting the file accepted if
 	 * either parse is. Set on the TypeScript files of Prettier's JS and TypeScript
@@ -263,3 +271,6 @@ export abstract class BaseImplementation implements TsvImplementation {
 
 	abstract dispose(): void;
 }
+
+/** Whether a path names JavaScript rather than TypeScript (`SourceFile.js`). */
+export const is_js_path = (path: string): boolean => /\.[cm]?js$/i.test(path);

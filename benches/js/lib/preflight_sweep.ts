@@ -26,7 +26,7 @@ export interface PreflightTask {
 	impl: string;
 	tracking_key: string;
 	is_async: boolean;
-	run: (source: string, language: Language, goal?: ParseGoal) => unknown;
+	run: (source: string, language: Language, goal?: ParseGoal, js?: boolean) => unknown;
 	run_async?: (source: string, language: Language, goal?: ParseGoal) => Promise<unknown>;
 }
 
@@ -110,7 +110,7 @@ export async function sweep_preflight_task(
 			// undefined, the default module parse
 			result = task.is_async
 				? await task.run_async!(file.content, language, file.goal)
-				: task.run(file.content, language, file.goal);
+				: task.run(file.content, language, file.goal, file.js);
 		} catch (e) {
 			if (tsv && is_tsv_crash(e)) {
 				crash(file, e, false);
@@ -123,7 +123,7 @@ export async function sweep_preflight_task(
 			try {
 				result = task.is_async
 					? await task.run_async!(file.content, language, 'script')
-					: task.run(file.content, language, 'script');
+					: task.run(file.content, language, 'script', file.js);
 			} catch (retry_error) {
 				if (tsv && is_tsv_crash(retry_error)) crash(file, retry_error, true);
 				else skip(file, error_message(e));

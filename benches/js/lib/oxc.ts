@@ -16,6 +16,7 @@ import {
 import type { OxcVersions } from './versions.ts';
 import { assert_format_config_landed, FORMAT_CONFIG_PROBES } from './format_config_probe.ts';
 import {
+	assert_js_mode_swings,
 	assert_parse_goal_swings,
 	assert_parser_rejects_invalid,
 	assert_semantic_pass_swings,
@@ -93,6 +94,10 @@ export const OXC_GOAL_OPTIONS: Readonly<Record<ParseGoal, { sourceType: ParseGoa
 	module: { sourceType: 'module' },
 	script: { sourceType: 'script' }
 };
+
+/** The file name that selects oxc's grammar: it reads the extension, so a JS file needs its own. */
+export const oxc_filename = (language: Language, js = false): string =>
+	`file${js ? '.js' : LANGUAGE_EXTENSIONS[language]}`;
 
 /** `OXC_GOAL_OPTIONS` with oxc's opt-in semantic pass on, for the `oxc-parser+semantic` row. */
 const OXC_SEMANTIC_GOAL_OPTIONS: Readonly<Record<ParseGoal, OxcParseOptions>> = {
@@ -250,6 +255,7 @@ export class OxcImplementation extends BaseImplementation {
 			);
 			// oxc ignores an unknown `sourceType` silently, and infers a goal when none lands.
 			assert_parse_goal_swings('oxc-parser', (s, goal) => this.parse(s, 'typescript', goal));
+			assert_js_mode_swings('oxc-parser', (s, js) => this.parse(s, 'typescript', undefined, js));
 			assert_semantic_pass_swings(
 				'oxc-parser',
 				(s) => this.parse(s, 'typescript'),
@@ -284,19 +290,24 @@ export class OxcImplementation extends BaseImplementation {
 	readonly parse_languages: ReadonlyArray<Language> = ['typescript'];
 	readonly format_languages = LANGUAGES;
 
-	parse(source: string, language: Language, goal?: ParseGoal): unknown {
-		return this.parse_with(source, language, OXC_GOAL_OPTIONS[goal ?? 'module']);
+	parse(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
+		return this.parse_with(source, language, OXC_GOAL_OPTIONS[goal ?? 'module'], js);
 	}
 
 	/**
 	 * `parse` with oxc's opt-in semantic pass on (`showSemanticErrors`), which refuses the early
 	 * errors the parser alone leaves — the conformance-only `oxc-parser+semantic` row.
 	 */
-	parse_semantic(source: string, language: Language, goal?: ParseGoal): unknown {
-		return this.parse_with(source, language, OXC_SEMANTIC_GOAL_OPTIONS[goal ?? 'module']);
+	parse_semantic(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
+		return this.parse_with(source, language, OXC_SEMANTIC_GOAL_OPTIONS[goal ?? 'module'], js);
 	}
 
-	private parse_with(source: string, language: Language, options: OxcParseOptions): unknown {
+	private parse_with(
+		source: string,
+		language: Language,
+		options: OxcParseOptions,
+		js?: boolean
+	): unknown {
 		if (!this._parser) throw new Error('OXC parser not initialized');
 		if (!this.supports_parse_language(language)) {
 			throw new Error(`OXC parser does not support ${language}`);
@@ -305,7 +316,7 @@ export class OxcImplementation extends BaseImplementation {
 		// `options` ALWAYS carries a goal: left unset, oxc infers it from the file name and reads an
 		// import-free `file.ts` as a SCRIPT, where every other row parses an untagged
 		// file as a module (`assert_parse_goal_swings`).
-		const result = this._parser.parseSync(`file${LANGUAGE_EXTENSIONS[language]}`, source, options);
+		const result = this._parser.parseSync(oxc_filename(language, js), source, options);
 
 		// Read `errors` once into a local: the WASI sibling's getter is consume-once
 		// (see oxc_wasm.ts / benches/js/CLAUDE.md §Known Issues); the native package

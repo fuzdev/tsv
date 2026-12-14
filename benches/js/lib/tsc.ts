@@ -28,11 +28,10 @@
  * goal *from* tsc), and on test262 it is tsc applying its own rule, which is the
  * behavior a tsc row is supposed to show.
  *
- * **`.js` corpus files are parsed as TS**, matching the `oxc` row (which likewise
- * hands its parser a fixed `file.ts`): the `typescript` bench group is one group,
- * and per-file script-kind routing would make two rows measure different parsers on
- * the same file set. TypeScript is a superset for everything in scope here; the
- * one place it isn't is Annex B (HTML-like comments), which tsv excludes from the
+ * **`.js` corpus files are parsed as TS**, where the rows with a JS mode of their own
+ * take one (`SourceFile.js`): tsc's parser is one grammar whose JS script kind defers the
+ * same checks, so it reaches the same verdict on every JS file of the conformance surface.
+ * TypeScript is a superset for everything in scope here; the one place it isn't is Annex B (HTML-like comments), which tsv excludes from the
  * graded set as a non-browser host. Legacy octal literals ARE graded — sloppy
  * scripts among test262's positives — and tsc's scanner refuses them under every
  * mode, so a tsc row shows that refusal as the reference behavior it is.

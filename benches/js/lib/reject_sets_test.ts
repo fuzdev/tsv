@@ -47,6 +47,18 @@ test('a strict-prefix entry is read behind the prefix, sorted by path, goal kept
 	strictEqual(files?.[1].bytes, Buffer.byteLength(STRICT_PREFIX + 'with (x) {}'));
 });
 
+test('a JavaScript entry is marked for the parsers with a JS mode, a TypeScript one is not', async () => {
+	for (const name of ['a.js', 'b.mjs', 'c.ts', 'd.mts']) writeFileSync(join(dir, name), 'x');
+	const list = join(dir, 'list.json');
+	const names = ['a.js', 'b.mjs', 'c.ts', 'd.mts'];
+	writeFileSync(list, JSON.stringify(names.map((name) => join(dir, name))));
+	const files = await load_reject_set(set_at(list));
+	deepStrictEqual(
+		files?.map((f) => f.js),
+		[true, true, undefined, undefined]
+	);
+});
+
 test('an absent list reads as null, not an empty set', async () => {
 	strictEqual(await load_reject_set(set_at(join(dir, 'absent.json'))), null);
 });

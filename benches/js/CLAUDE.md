@@ -932,6 +932,12 @@ each writes its own sibling and `bench:compose` folds whatever exists.
   their opt-in semantic pass on (`showSemanticErrors`, `semanticErrors`). Both ship it off and leave
   many early errors to it, so a default row alone understates what they refuse in the must-reject
   tables. `assert_semantic_pass_swings` proves at init that the option lands and the default stays off.
+- **JS files are read as JS here and only here** (`SourceFile.js`): oxc, yuku and swc take their JS
+  mode on a `.js` / `.mjs` / `.cjs` file, coverage and must-reject sets alike, because a TypeScript
+  mode refuses valid JS (`with`, a `var` sharing a function's name under a semantic pass). tsv and
+  acorn-typescript have the one grammar, and tsc's JS kind reaches the same verdicts.
+  `assert_js_mode_swings` proves at init that each mode lands. The perf corpus stays TypeScript
+  throughout, so a timed row does one kind of work.
 - A **per-source coverage table** sits under each group's aggregate line, because the aggregate
   blends corpora answering different questions: on the tsc corpus `tsc` is the ORACLE (100% by
   construction — the harvest keeps exactly what it accepts), as `svelte/compiler` is on the Svelte
@@ -1622,8 +1628,8 @@ gates over every file.**
   Prettier's own rather than any parser's:
 
   - **JSX in a `.js` fixture is out of SCOPE**, not invalid: Prettier's parsers all take it, but
-    every parser on the coverage surface runs in TypeScript mode, where all of them reject it
-    alike, so the files Prettier's babel parser reads as JSX carry no signal and leave the way the
+    every parser on the coverage surface runs with JSX off, where all of them reject it alike, so
+    the files Prettier's babel parser reads as JSX carry no signal and leave the way the
     `jsx/` suite and the compiler's `.tsx` cases do (`bench:harvest:prettier-jsx` →
     `.cache/prettier_jsx_files.json`, an exclusion cache consumed like the svelte-rejects one,
     pinned by `PRETTIER_JSX_PIN`).

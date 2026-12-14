@@ -138,7 +138,11 @@ const sweep: () => void | Promise<void> = task.is_async
 		}
 	: () => {
 			for (const file of files) {
-				assert_output_present(task.name, file, task.run(file.content, language, file.goal));
+				assert_output_present(
+					task.name,
+					file,
+					task.run(file.content, language, file.goal, file.js)
+				);
 			}
 		};
 

@@ -42,7 +42,11 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
 import { BaseImplementation, type Language, type ParseGoal } from './types.ts';
-import { assert_parser_rejects_invalid, assert_semantic_pass_swings } from './reject_probe.ts';
+import {
+	assert_js_mode_swings,
+	assert_parser_rejects_invalid,
+	assert_semantic_pass_swings
+} from './reject_probe.ts';
 import type { YukuVersions } from './versions.ts';
 
 /** A yuku diagnostic (the subset the bench reads). */
@@ -115,7 +119,8 @@ export type YukuBinding = 'yuku' | 'yuku-wasm';
  *   test262 goal; pinning it here is what makes that override the only variable.
  * - `lang: 'ts'` — the corpus collapses `.js` and `.ts` into one `typescript`
  *   Language because tsv parses both through its TS path, and the bench hands oxc
- *   a synthetic `file.ts`. Parsing everything as TS matches both.
+ *   a synthetic `file.ts`. Parsing everything as TS matches both. The conformance surface's
+ *   JS files override it with `'js'` (`SourceFile.js`).
  * - `preserveParens: true` — yuku's and oxc's shared default (acorn, and so tsv,
  *   effectively parses with it off). Measured on this corpus it is immaterial:
  *   7–14 extra nodes out of ~5,600, a timing delta inside the noise floor. Pinned
@@ -137,6 +142,10 @@ const PARSE_OPTIONS: YukuParseOptions = {
 	attachComments: false,
 	tokens: false
 };
+
+/** The row's pinned options, in yuku's JS mode for a JS file. The timed path allocates nothing. */
+const with_lang = (options: YukuParseOptions, js: boolean | undefined): YukuParseOptions =>
+	js ? { ...options, lang: 'js' } : options;
 
 /**
  * Drive `yuku` on one core for one file, applying the two corrections that
@@ -364,6 +373,7 @@ export class YukuImplementation extends BaseImplementation {
 		assert_parser_rejects_invalid(this.name, this.parse_languages, (s, l, goal) =>
 			this.parse(s, l, goal)
 		);
+		assert_js_mode_swings(this.name, (s, js) => this.parse(s, 'typescript', undefined, js));
 		assert_semantic_pass_swings(
 			this.name,
 			(s) => this.parse(s, 'typescript'),
@@ -371,24 +381,25 @@ export class YukuImplementation extends BaseImplementation {
 		);
 	}
 
-	parse(source: string, language: Language, goal?: ParseGoal): unknown {
+	parse(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
 		if (!this._parser) throw new Error(`${this.name} not initialized`);
 		if (!this.supports_parse_language(language)) {
 			throw new Error(`${this.name} does not support ${language}`);
 		}
-		return parse_yuku(this._parser, this._options, source, goal);
+		return parse_yuku(this._parser, with_lang(this._options, js), source, goal);
 	}
 
 	/**
 	 * `parse` with yuku's opt-in semantic pass on (`semanticErrors`), which refuses the early
 	 * errors the parser alone leaves — the conformance-only `yuku+semantic` row.
 	 */
-	parse_semantic(source: string, language: Language, goal?: ParseGoal): unknown {
+	parse_semantic(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
 		if (!this._parser) throw new Error(`${this.name} not initialized`);
 		if (!this.supports_parse_language(language)) {
 			throw new Error(`${this.name} does not support ${language}`);
 		}
-		return parse_yuku(this._parser, { ...this._options, semanticErrors: true }, source, goal);
+		const options = { ...with_lang(this._options, js), semanticErrors: true };
+		return parse_yuku(this._parser, options, source, goal);
 	}
 
 	format(_source: string, _language: Language): string {

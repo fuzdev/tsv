@@ -29,10 +29,19 @@
  * Supports: Parse only (TypeScript, JS).
  */
 
-import { BaseImplementation, type Language, LANGUAGE_EXTENSIONS, type ParseGoal } from './types.ts';
+import { BaseImplementation, type Language, type ParseGoal } from './types.ts';
 import type { OxcVersions } from './versions.ts';
-import { assert_oxc_rejects_invalid, type OxcDiagnostic, oxc_fatal_errors } from './oxc.ts';
-import { assert_parse_goal_swings, assert_parser_rejects_invalid } from './reject_probe.ts';
+import {
+	assert_oxc_rejects_invalid,
+	type OxcDiagnostic,
+	oxc_fatal_errors,
+	oxc_filename
+} from './oxc.ts';
+import {
+	assert_js_mode_swings,
+	assert_parse_goal_swings,
+	assert_parser_rejects_invalid
+} from './reject_probe.ts';
 
 interface OxcRawParseOptions {
 	sourceType: ParseGoal;
@@ -103,6 +112,7 @@ export class OxcRawImplementation extends BaseImplementation {
 			this.parse(s, l, goal)
 		);
 		assert_parse_goal_swings('oxc-parser-raw', (s, goal) => this.parse(s, 'typescript', goal));
+		assert_js_mode_swings('oxc-parser-raw', (s, js) => this.parse(s, 'typescript', undefined, js));
 
 		// And that the option LANDED. It is undocumented and an unknown key is ignored
 		// silently, so a rename would leave this row timing the JSON path under the raw
@@ -140,13 +150,13 @@ export class OxcRawImplementation extends BaseImplementation {
 		}
 	}
 
-	parse(source: string, language: Language, goal?: ParseGoal): unknown {
+	parse(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
 		if (!this._parser) throw new Error('OXC raw parser not initialized');
 		if (!this.supports_parse_language(language)) {
 			throw new Error(`OXC raw parser does not support ${language}`);
 		}
 		const result = this._parser.parseSync(
-			`file${LANGUAGE_EXTENSIONS[language]}`,
+			oxc_filename(language, js),
 			source,
 			OXC_RAW_OPTIONS[goal ?? 'module']
 		);

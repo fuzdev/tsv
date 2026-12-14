@@ -616,8 +616,9 @@ export interface BenchmarkTask {
 	binding_call?: BindingCall;
 	/** The benchmark function - processes all files once. `goal` (TS-only, from
 	 * the conformance surface's test262 files) selects the parse goal; parse tasks
-	 * forward it, format tasks ignore it. */
-	run: (source: string, language: Language, goal?: ParseGoal) => unknown;
+	 * forward it, format tasks ignore it. `js` (`SourceFile.js`) is forwarded to the tools
+	 * with a JS mode. */
+	run: (source: string, language: Language, goal?: ParseGoal, js?: boolean) => unknown;
 	/** Async version if is_async is true */
 	run_async?: (source: string, language: Language, goal?: ParseGoal) => Promise<unknown>;
 }
@@ -821,14 +822,14 @@ export function get_benchmark_tasks(
 			impls.oxc?.supports_parse_language(language),
 			'oxc-parser',
 			'oxc',
-			(source, _language, goal) => impls.oxc!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.oxc!.parse(source, language, goal, js)
 		);
 		add(
 			'oxc_wasm',
 			impls.oxc_wasm?.supports_parse_language(language),
 			'oxc-parser-wasm',
 			'oxc-wasm',
-			(source, _language, goal) => impls.oxc_wasm!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.oxc_wasm!.parse(source, language, goal, js)
 		);
 		// The same native parse in raw-transfer mode: the AST crosses as a shared buffer
 		// that a generated JS deserializer turns into objects, eagerly and in full, so it
@@ -839,7 +840,7 @@ export function get_benchmark_tasks(
 			impls.oxc_raw?.supports_parse_language(language),
 			'oxc-parser-raw',
 			'oxc-raw',
-			(source, _language, goal) => impls.oxc_raw!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.oxc_raw!.parse(source, language, goal, js)
 		);
 
 		// tsc (TypeScript/JS only) — the language's own parser, so this row is the
@@ -875,14 +876,14 @@ export function get_benchmark_tasks(
 			impls.yuku?.supports_parse_language(language),
 			'yuku',
 			'yuku',
-			(source, _language, goal) => impls.yuku!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.yuku!.parse(source, language, goal, js)
 		);
 		add(
 			'yuku_wasm',
 			impls.yuku_wasm?.supports_parse_language(language),
 			'yuku-wasm',
 			'yuku-wasm',
-			(source, _language, goal) => impls.yuku_wasm!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.yuku_wasm!.parse(source, language, goal, js)
 		);
 
 		// oxc and yuku with their opt-in semantic pass on. Both leave many early errors to it
@@ -894,14 +895,14 @@ export function get_benchmark_tasks(
 			impls.oxc?.supports_parse_language(language) && options.corpus_kind === 'conformance',
 			'oxc-parser+semantic',
 			'oxc-semantic',
-			(source, _language, goal) => impls.oxc!.parse_semantic(source, language, goal)
+			(source, _language, goal, js) => impls.oxc!.parse_semantic(source, language, goal, js)
 		);
 		add(
 			'yuku',
 			impls.yuku?.supports_parse_language(language) && options.corpus_kind === 'conformance',
 			'yuku+semantic',
 			'yuku-semantic',
-			(source, _language, goal) => impls.yuku!.parse_semantic(source, language, goal)
+			(source, _language, goal, js) => impls.yuku!.parse_semantic(source, language, goal, js)
 		);
 
 		// rsvelte's parser (Svelte only) — the ONLY third-party engine on this surface;
@@ -946,7 +947,7 @@ export function get_benchmark_tasks(
 			impls.swc?.supports_parse_language(language),
 			'swc',
 			'swc',
-			(source, _language, goal) => impls.swc!.parse(source, language, goal)
+			(source, _language, goal, js) => impls.swc!.parse(source, language, goal, js)
 		);
 
 		// postcss (CSS only) — the first third-party engine on `parse/css`, and the

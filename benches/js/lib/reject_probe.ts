@@ -356,6 +356,31 @@ export function assert_binding_reports_rejection(
 	}
 }
 
+/**
+ * Assert that a row's JS mode lands: a type annotation parses as TypeScript and is refused
+ * as JavaScript. A mode that stops landing is silent otherwise, since most JS parses either
+ * way, and would score the conformance surface's JS files under TypeScript's rules again.
+ */
+export function assert_js_mode_swings(
+	row: string,
+	parse: (source: string, js: boolean) => unknown
+): void {
+	for (const js of [false, true]) {
+		let accepted = true;
+		try {
+			parse('let a: b;', js);
+		} catch {
+			accepted = false;
+		}
+		if (accepted === js) {
+			throw new Error(
+				`${row}: a type annotation was ${accepted ? 'accepted' : 'refused'} in ` +
+					`${js ? 'JS' : 'TypeScript'} mode — the language option did not land`
+			);
+		}
+	}
+}
+
 /** A static-semantic error no grammar production catches: a lexical name declared twice. */
 const EARLY_ERROR_SOURCE = 'let a;\nlet a;\n';
 

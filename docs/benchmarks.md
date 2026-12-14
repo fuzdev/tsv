@@ -228,11 +228,8 @@ Things the published numbers measure that aren't quite what they look like.
   defers early errors, tsv by design, refuses only part of the set, as oxc and yuku do at
   their defaults; the conformance-only `oxc-parser+semantic` and `yuku+semantic` rows turn on
   their opt-in semantic passes (`showSemanticErrors`, `semanticErrors`). Those rows
-  accept fewer files too, for two reasons apart from grammar: the TypeScript sources aren't
-  filtered by type-checking, so some of their files hold the errors the passes report, and
-  every file is handed over as TypeScript, so on test262 the passes refuse JS that breaks
-  TypeScript's own rules (a `var` sharing a function's name and, for oxc, a `with`
-  statement), where in JS mode neither refuses a further file — and **the tsc-corpus
+  accept fewer files too, mostly because the TypeScript sources aren't filtered by
+  type-checking, so some of their files hold the errors the passes report — and **the tsc-corpus
   rejects**, the test cases tsc's own parser refuses, where the `tsc` cell is 100% by
   construction. Both are pinned (`docs/gate_counts.md`), and neither is ever loaded as
   corpus: a must-reject file there would score every parser that rightly refuses it.
@@ -248,8 +245,13 @@ Things the published numbers measure that aren't quite what they look like.
   explicit `sourceType` (passed on EVERY call, `module` when the file declares none:
   left unset, oxc infers the goal and reads an import-free `file.ts` as a script, where
   every other row parses an untagged file as a module) — so a script-goal `await`-identifier test is scored valid
-  against every tool rather than counted as a module-goal failure. Only the
-  conformance-coverage preflight is goal-aware — the perf surface has no test262. The tsc corpus deliberately
+  against every tool rather than counted as a module-goal failure.   Only the
+  conformance-coverage preflight is goal-aware — the perf surface has no test262. This surface also
+  hands a `.js` / `.mjs` / `.cjs` file to the parsers with a JS mode (oxc, yuku, swc) **as JS**, in
+  the coverage and must-reject sets alike: read as TypeScript, valid sloppy JS is refused for
+  TypeScript's own rules (swc's and oxc's semantic pass on `with`, a `var` sharing a function's
+  name). tsv and acorn-typescript have one grammar for both, and tsc's JS kind reaches the same
+  verdicts. The perf surface reads every file as TypeScript. The tsc corpus deliberately
   carries NO goal: tsc's module-vs-script reading is a semantic classification,
   not the ES `sourceType` switch, and mapping one onto the other scores a parser
   for syntax tsc itself accepts either way (`benches/js/harvest_ts_repo.ts`
