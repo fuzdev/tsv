@@ -1,7 +1,7 @@
 {
 	"version": 22,
 	"kind": "combined",
-	"generated": "2026-12-14T21:01:28.976Z",
+	"generated": "2026-12-14T21:38:18.034Z",
 	"runtimes": [
 		"deno",
 		"node",
@@ -9,8 +9,8 @@
 	],
 	"mixed_vintage": false,
 	"conformance_vintage": {
-		"git_commit": "615f4a32",
-		"timestamp": "2026-12-14T21:00:25.376Z",
+		"git_commit": "cca61949",
+		"timestamp": "2026-12-14T21:37:16.434Z",
 		"tsv": "0.12.0",
 		"stale": false
 	},

@@ -6,7 +6,7 @@
 
 **Corpus kind:** conformance — fixtures-only corpus (disjoint from perf; a suite with a validity oracle or harness filtered to what it calls valid), parse groups only; per-tool Coverage lines only (coverage-only run — timed throughput skipped)
 
-**Date:** 2026-12-14T21:00:25.376Z — tsv 0.12.0 (615f4a32)
+**Date:** 2026-12-14T21:37:16.434Z — tsv 0.12.0 (cca61949)
 
 **Corpus:** 4705 Svelte (1.1 MB), 53386 TypeScript (70.8 MB), 22454 CSS (7.7 MB) — 80545 files, 79.6 MB total
 
@@ -36,7 +36,7 @@
 
 ## parse/typescript
 
-**Coverage:** acorn-typescript 52671/53386 (98%), tsv 53276/53386 (99%), tsv-wasm 53276/53386 (99%), tsv-wasm-internal 53276/53386 (99%), oxc-parser 53227/53386 (99%), oxc-parser-wasm 53227/53386 (99%), oxc-parser-raw 53226/53386 (99%), tsc 53306/53386 (99%), yuku 53239/53386 (99%), yuku-wasm 53239/53386 (99%), oxc-parser+semantic 52562/53386 (98%), yuku+semantic 52965/53386 (99%), swc 52857/53386 (99%)
+**Coverage:** acorn-typescript 52671/53386 (98%), tsv 53276/53386 (99%), tsv-wasm 53276/53386 (99%), tsv-wasm-internal 53276/53386 (99%), oxc-parser 53239/53386 (99%), oxc-parser-wasm 53239/53386 (99%), oxc-parser-raw 53239/53386 (99%), tsc 53306/53386 (99%), yuku 53238/53386 (99%), yuku-wasm 53238/53386 (99%), oxc-parser+semantic 52959/53386 (99%), yuku+semantic 53033/53386 (99%), swc 53176/53386 (99%)
 
 ## parse/css
 
@@ -55,10 +55,10 @@
 | Source | Files | acorn-typescript | tsv | tsv-wasm | tsv-wasm-internal | oxc-parser | oxc-parser-wasm | oxc-parser-raw | tsc | yuku | yuku-wasm | oxc-parser+semantic | yuku+semantic | swc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `../prettier/tests/format/typescript` | 630 | 554 (87%), 1 at script | 624 (99%), 1 at script | 624 (99%), 1 at script | 624 (99%), 1 at script | 604 (95%) | 604 (95%) | 604 (95%) | 629 (99%) | 618 (98%), 1 at script | 618 (98%), 1 at script | 551 (87%), 2 at script | 580 (92%), 1 at script | 602 (95%), 1 at script |
-| `../prettier/tests/format/js` | 780 | 727 (93%), 36 at script | 757 (97%), 12 at script | 757 (97%), 12 at script | 757 (97%), 12 at script | 775 (99%), 2 at script | 775 (99%), 2 at script | 775 (99%), 2 at script | 763 (97%) | 773 (99%), 3 at script | 773 (99%), 3 at script | 749 (96%), 21 at script | 759 (97%), 27 at script | 756 (96%), 16 at script |
+| `../prettier/tests/format/js` | 780 | 727 (93%), 36 at script | 757 (97%), 12 at script | 757 (97%), 12 at script | 757 (97%), 12 at script | 773 (99%), 2 at script | 773 (99%), 2 at script | 773 (99%), 2 at script | 763 (97%) | 772 (98%), 4 at script | 772 (98%), 4 at script | 761 (97%), 37 at script | 758 (97%), 37 at script | 767 (98%), 26 at script |
 | `../svelte/packages/svelte/tests` | 140 | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) | 140 (100%) |
-| `benches/js/.cache/test262_files.json` | 43739 | 43478 (99%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43725 (99%) | 43725 (99%) | 43725 (99%) | 43677 (99%) | 43716 (99%) | 43716 (99%) | 43354 (99%) | 43647 (99%) | 43425 (99%) |
-| `benches/js/.cache/ts_repo_files.json` | 8097 | 7772 (95%) | 8016 (98%) | 8016 (98%) | 8016 (98%) | 7983 (98%) | 7983 (98%) | 7982 (98%) | 8097 (100%) | 7992 (98%) | 7992 (98%) | 7768 (95%) | 7839 (96%) | 7934 (97%) |
+| `benches/js/.cache/test262_files.json` | 43739 | 43478 (99%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43739 (100%) | 43677 (99%) | 43716 (99%) | 43716 (99%) | 43739 (100%) | 43716 (99%) | 43733 (99%) |
+| `benches/js/.cache/ts_repo_files.json` | 8097 | 7772 (95%) | 8016 (98%) | 8016 (98%) | 8016 (98%) | 7983 (98%) | 7983 (98%) | 7983 (98%) | 8097 (100%) | 7992 (98%) | 7992 (98%) | 7768 (95%) | 7839 (96%) | 7934 (97%) |
 
 ### parse/css by corpus source
 
@@ -72,7 +72,7 @@
 
 | Reject set | Inputs | acorn-typescript | tsv | tsv-wasm | tsv-wasm-internal | oxc-parser | oxc-parser-wasm | oxc-parser-raw | tsc | yuku | yuku-wasm | oxc-parser+semantic | yuku+semantic | swc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `benches/js/.cache/test262_negatives.json` | 4535 | 4503 (99%) | 2446 (53%) | 2446 (53%) | 2446 (53%) | 2698 (59%) | 2698 (59%) | 2698 (59%) | 1183 (26%) | 2800 (61%) | 2800 (61%) | 4006 (88%) | 4143 (91%) | 3063 (67%) |
+| `benches/js/.cache/test262_negatives.json` | 4535 | 4503 (99%) | 2446 (53%) | 2446 (53%) | 2446 (53%) | 2791 (61%) | 2791 (61%) | 2791 (61%) | 1183 (26%) | 2796 (61%) | 2796 (61%) | 4179 (92%) | 4179 (92%) | 3061 (67%) |
 | `benches/js/.cache/ts_repo_rejects.json` | 519 | 510 (98%) | 498 (95%) | 498 (95%) | 498 (95%) | 506 (97%) | 506 (97%) | 506 (97%) | 519 (100%) | 502 (96%) | 502 (96%) | 516 (99%) | 512 (98%) | 499 (96%) |
 
 `benches/js/.cache/test262_negatives.json` mixes early errors (static semantics) in with grammar errors, and test262 does not say which is which: a parser that defers early errors refuses only part of it by design. Like the positive set, it is cut to the tests tsv’s runner grades (Annex B and the other out-of-scope tests dropped).
@@ -113,22 +113,22 @@ _`vs tsv` divides native rows by `tsv (napi)` — the binding this runtime bench
 
 ## Skipped Files
 
-1603 files skipped, 3152 unique file+error combinations — Svelte 0, TypeScript 1380, CSS 223 files.
+1222 files skipped, 2367 unique file+error combinations — Svelte 0, TypeScript 999, CSS 223 files.
 
 **Per-benchmark skip counts:**
-- parse/typescript: oxc-parser+semantic: 824
 - parse/typescript: acorn-typescript: 715
-- parse/typescript: swc: 529
-- parse/typescript: yuku+semantic: 421
+- parse/typescript: oxc-parser+semantic: 427
+- parse/typescript: yuku+semantic: 353
+- parse/typescript: swc: 210
 - parse/css: svelte/compiler: 207
-- parse/typescript: oxc-parser-raw: 160
-- parse/typescript: oxc-parser: 159
-- parse/typescript: oxc-parser-wasm: 159
 - parse/css: tsv: 150
 - parse/css: tsv-wasm: 150
 - parse/css: tsv-wasm-internal: 150
-- parse/typescript: yuku: 147
-- parse/typescript: yuku-wasm: 147
+- parse/typescript: yuku: 148
+- parse/typescript: yuku-wasm: 148
+- parse/typescript: oxc-parser: 147
+- parse/typescript: oxc-parser-wasm: 147
+- parse/typescript: oxc-parser-raw: 147
 - parse/typescript: tsv: 110
 - parse/typescript: tsv-wasm: 110
 - parse/typescript: tsv-wasm-internal: 110

@@ -2,8 +2,8 @@
 	"version": 27,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-12-14T21:00:25.376Z",
-	"git_commit": "615f4a32",
+	"timestamp": "2026-12-14T21:37:16.434Z",
+	"git_commit": "cca61949",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
@@ -323,17 +323,17 @@
 					"script_only": 12
 				},
 				"oxc-parser": {
-					"processed": 775,
+					"processed": 773,
 					"total": 780,
 					"script_only": 2
 				},
 				"oxc-parser-wasm": {
-					"processed": 775,
+					"processed": 773,
 					"total": 780,
 					"script_only": 2
 				},
 				"oxc-parser-raw": {
-					"processed": 775,
+					"processed": 773,
 					"total": 780,
 					"script_only": 2
 				},
@@ -342,29 +342,29 @@
 					"total": 780
 				},
 				"yuku": {
-					"processed": 773,
+					"processed": 772,
 					"total": 780,
-					"script_only": 3
+					"script_only": 4
 				},
 				"yuku-wasm": {
-					"processed": 773,
+					"processed": 772,
 					"total": 780,
-					"script_only": 3
+					"script_only": 4
 				},
 				"oxc-parser+semantic": {
-					"processed": 749,
+					"processed": 761,
 					"total": 780,
-					"script_only": 21
+					"script_only": 37
 				},
 				"yuku+semantic": {
-					"processed": 759,
+					"processed": 758,
 					"total": 780,
-					"script_only": 27
+					"script_only": 37
 				},
 				"swc": {
-					"processed": 756,
+					"processed": 767,
 					"total": 780,
-					"script_only": 16
+					"script_only": 26
 				}
 			},
 			"../svelte/packages/svelte/tests": {
@@ -439,15 +439,15 @@
 					"total": 43739
 				},
 				"oxc-parser": {
-					"processed": 43725,
+					"processed": 43739,
 					"total": 43739
 				},
 				"oxc-parser-wasm": {
-					"processed": 43725,
+					"processed": 43739,
 					"total": 43739
 				},
 				"oxc-parser-raw": {
-					"processed": 43725,
+					"processed": 43739,
 					"total": 43739
 				},
 				"tsc": {
@@ -463,15 +463,15 @@
 					"total": 43739
 				},
 				"oxc-parser+semantic": {
-					"processed": 43354,
+					"processed": 43739,
 					"total": 43739
 				},
 				"yuku+semantic": {
-					"processed": 43647,
+					"processed": 43716,
 					"total": 43739
 				},
 				"swc": {
-					"processed": 43425,
+					"processed": 43733,
 					"total": 43739
 				}
 			},
@@ -501,7 +501,7 @@
 					"total": 8097
 				},
 				"oxc-parser-raw": {
-					"processed": 7982,
+					"processed": 7983,
 					"total": 8097
 				},
 				"tsc": {
@@ -619,15 +619,15 @@
 					"total": 4535
 				},
 				"oxc-parser": {
-					"rejected": 2698,
+					"rejected": 2791,
 					"total": 4535
 				},
 				"oxc-parser-wasm": {
-					"rejected": 2698,
+					"rejected": 2791,
 					"total": 4535
 				},
 				"oxc-parser-raw": {
-					"rejected": 2698,
+					"rejected": 2791,
 					"total": 4535
 				},
 				"tsc": {
@@ -635,23 +635,23 @@
 					"total": 4535
 				},
 				"yuku": {
-					"rejected": 2800,
+					"rejected": 2796,
 					"total": 4535
 				},
 				"yuku-wasm": {
-					"rejected": 2800,
+					"rejected": 2796,
 					"total": 4535
 				},
 				"oxc-parser+semantic": {
-					"rejected": 4006,
+					"rejected": 4179,
 					"total": 4535
 				},
 				"yuku+semantic": {
-					"rejected": 4143,
+					"rejected": 4179,
 					"total": 4535
 				},
 				"swc": {
-					"rejected": 3063,
+					"rejected": 3061,
 					"total": 4535
 				}
 			},
@@ -1290,7 +1290,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53227,
+			"files_processed": 53239,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1322,7 +1322,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53227,
+			"files_processed": 53239,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1354,7 +1354,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53226,
+			"files_processed": 53239,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1418,7 +1418,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53239,
+			"files_processed": 53238,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1450,7 +1450,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53239,
+			"files_processed": 53238,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1482,7 +1482,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52562,
+			"files_processed": 52959,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1514,7 +1514,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52965,
+			"files_processed": 53033,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1546,7 +1546,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52857,
+			"files_processed": 53176,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1716,17 +1716,7 @@
 	],
 	"suppressed_noise": {},
 	"output_digest_ungraded": {},
-	"variant_parity": [
-		{
-			"group": "parse/typescript",
-			"impl": "oxc-parser-raw",
-			"sibling": "oxc-parser",
-			"impl_only": 0,
-			"sibling_only": 1,
-			"output_mismatch": 0,
-			"output_mismatch_examples": []
-		}
-	],
+	"variant_parity": [],
 	"unavailable": [],
 	"process_noise": null,
 	"exit_hangs": []
