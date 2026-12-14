@@ -3504,12 +3504,12 @@ kind's static slice; a buffer is assembled only under `declare`.
 
 ## WASM bundle size
 
-The `tsv_wasm` crate produces three WASM binaries via the `format` +
-`parse` cargo features, each published as a separate npm package:
+The `tsv_wasm` crate produces three WASM binaries via its `format`, `parse`,
+`strip` and `imports` cargo features, each published as a separate npm package:
 
 - `--no-default-features --features format` → `@fuzdev/tsv-format-wasm` (format only)
 - `--no-default-features --features parse` → `@fuzdev/tsv-parse-wasm` (parse only)
-- default build (both) → `@fuzdev/tsv-wasm` (full tool + `tsv` bin)
+- the default features (all four) → `@fuzdev/tsv-wasm` (full tool + `tsv` bin)
 
 `binary_sizes.ts` in the bench runner reads the three
 `pkg/<variant>/deno/tsv_wasm_bg.wasm` files and reports them side-by-side, with

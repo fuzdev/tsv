@@ -10,7 +10,7 @@ expand-last-arg heuristic (mirroring acorn's `ParenthesizedExpression`), so both
 tsv and prettier-plugin-svelte fall back to **standard arg breaking**
 (`map(⏎ (x) => /** @type */ (fn(x))⏎)`), not expand-last. No divergence.
 
-In TS contexts (`.ts`, `<script lang="ts">`) prettier's oxc-ts backend strips the
+In TS contexts (`.ts`, `<script lang="ts">`) prettier's typescript parser strips the
 parens (and would then use expand-last on the bare call) — that is the JS-vs-TS
 divergence documented for the cast family. See
 [conformance_prettier_ts_comments.md §JSDoc / paren semantics](../../../../../docs/conformance_prettier_ts_comments.md#jsdoc--paren-semantics)

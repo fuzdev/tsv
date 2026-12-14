@@ -355,7 +355,7 @@ swap free and work normally. (A module-level "has any reinstantiation happened" 
 wrong shape: a one-way fuse that leaks every handle after the first recovery, fresh ones
 included.) Gated by `scripts/test_npm.ts` (the poison-then-recover API contract, staged on a
 child process with V8's stack cut to a sliver; and both CLI paths, staged on a copy of the
-package whose shadow stack is cut to a quarter — no input the depth limits accept traps the
+package whose shadow stack is cut to an eighth — no input the depth limits accept traps the
 shipped stack).
 
 ## Memory Residency

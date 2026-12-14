@@ -1113,11 +1113,12 @@ async function retry_overflowed_files(files, outcomes, check) {
  * The process's cgroup CPU quota in whole cores, rounded down - `Infinity` when none
  * is set or none can be read. A transcription of the quota Rust's
  * `available_parallelism` applies on Linux (std's `cgroups::quota`), which the native
- * CLI's `--jobs` ceiling and default width both read, while Node's and Bun's
- * `availableParallelism()` count the affinity mask alone: under a `--cpus` or
- * `CPUQuota=` limit the two bins would otherwise name different ceilings, and this one
- * would size its pool past the quota. (Deno's count already applies it, and a second
- * `min` changes nothing.)
+ * CLI's `--jobs` ceiling and default width both read. A runtime's
+ * `availableParallelism()` may count the affinity mask alone (Node's does where
+ * `/proc/self/cgroup` lists a v1 controller first): under a `--cpus` or `CPUQuota=`
+ * limit the two bins would then name different ceilings, and this one would size its
+ * pool past the quota. Where the count already applies it, a second `min` changes
+ * nothing.
  *
  * The process's place in the hierarchy comes from `/proc/self/cgroup`, where a v1
  * entry naming the `cpu` controller wins over the v2 one. The quota is the smallest

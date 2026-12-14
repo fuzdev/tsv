@@ -7,8 +7,8 @@ does *not* (TypeScript requires the parentheses). Stripping them silently drops 
 assertion, so preserving is the semantically faithful behavior.
 
 This is a **`_prettier_divergence` in TS contexts** (`.ts`, `.js`, and
-`<script lang="ts">`): prettier's TypeScript parser (oxc-ts) is cast-unaware and
-**strips** the parens (see `output_prettier.ts`). In **JS contexts** (plain
+`<script lang="ts">`): prettier's typescript parser drops paren nodes before the
+cast check can see them, so it **strips** the parens (see `output_prettier.ts`). In **JS contexts** (plain
 `<script>`, babel) prettier-plugin-svelte *preserves* them and tsv **matches** —
 see the sibling [`jsdoc_type_cast_svelte`](../jsdoc_type_cast_svelte/) fixture.
 

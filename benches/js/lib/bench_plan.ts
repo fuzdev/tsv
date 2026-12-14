@@ -290,16 +290,13 @@ export const summarize_process_noise = (
  * definition.
  *
  * Ratios are the reports' product and each divides two means, so an unstable row
- * silently widens every comparison it appears in. 10% is about three times the p90 of
- * the cleaned cv across the reports it was set against — so ordinary variation sits
+ * silently widens every comparison it appears in. 10% is at least three times the p90
+ * of the cleaned cv in a full run on each runtime — so ordinary variation sits
  * nowhere near it, and a row that trips it is doing something other than varying.
  * Deliberately tighter than `benchmark_baseline_compare`'s 30% noise gate, which
  * answers another question (is a REGRESSION real) on a run a plain `npm run bench`
  * never makes.
  */
-// TODO: re-derive the calibration from the pass-pooled reports — a row's cv now
-// includes the variation between its processes, which the reports it was set against
-// (one shared process) did not.
 export const UNSTABLE_CV_THRESHOLD = 0.1;
 
 /**
@@ -316,10 +313,9 @@ export const UNSTABLE_DRIFT_THRESHOLD = 0.05;
  * passes — fresh processes of the same thing — sat further apart than this, so its
  * level depends on the process it was drawn in. The same 5% as the drift's, for the
  * same kind of reason: both are a level shift, one inside a process (read from
- * medians) and one between two (read from the passes' cleaned means).
+ * medians) and one between two (read from the passes' cleaned means). It sits about
+ * twice past the `process_noise` p95 of a full run on each of the three runtimes.
  */
-// TODO: calibrate against `process_noise` once full runs under all three runtimes
-// exist — the threshold wants to sit well clear of the run's own p95.
 export const UNSTABLE_PASS_SPREAD_THRESHOLD = 0.05;
 
 /**

@@ -3176,12 +3176,12 @@ try {
 
 	/** The logical CPU count both bins size `--jobs` by — Rust's `available_parallelism`, the
 	 * affinity mask capped by the cgroup CPU quota in whole cores, floored at one. Node's
-	 * `availableParallelism()` is libuv's count, which applies the same quota (measured on
-	 * Node 24.14 and 26), so it stands for the native count with no second runtime. Where the
-	 * two differ, under a quota below one core on Node 24 (libuv then counts the mask; Node 26
-	 * floors at one, as std does) or on a Node whose libuv ignores the quota, a row graded
-	 * against this fails, its warning naming another ceiling than the one expected; nothing
-	 * falls back. */
+	 * `availableParallelism()` is libuv's count, which applies the same quota on a host whose
+	 * `/proc/self/cgroup` opens with the v2 entry, so it stands for the native count with no
+	 * second runtime. Where the two differ, under a quota below one core on Node 24 (libuv then
+	 * counts the mask; Node 26 floors at one, as std does) or under any quota on a host that
+	 * lists a v1 controller first (libuv then reads no quota), a row graded against this
+	 * fails, its warning naming another ceiling than the one expected; nothing falls back. */
 	const logical_cpus = (): number => availableParallelism();
 
 	/** `MAX_WORKERS_PER_LOGICAL_CPU` as cli.js spells it (the row below gates it
@@ -3305,11 +3305,11 @@ try {
 	});
 
 	// Under a cgroup CPU quota the ceiling follows the quota, as the native CLI's
-	// `available_parallelism` does: a 200% quota is two cores. On the Nodes measured,
-	// `availableParallelism()` applies the quota too, so cli.js's own read
-	// (`cgroup_cpu_quota`) is what a runtime whose count ignores it relies on; this row
-	// grades the ceiling under the quota either way. Imposing a quota takes a user systemd instance,
-	// which CI runners lack — the row skips there and runs on a developer machine.
+	// `available_parallelism` does: a 200% quota is two cores. A runtime's
+	// `availableParallelism()` may or may not apply the quota, so cli.js reads it itself
+	// (`cgroup_cpu_quota`), and this row grades the ceiling under the quota either way.
+	// Imposing a quota takes a user systemd instance, which CI runners lack — the row skips
+	// there and runs on a developer machine.
 	it(
 		'format --jobs ceiling follows a cgroup CPU quota',
 		{

@@ -87,9 +87,10 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
   restates the native `clamp_worker_count` by hand — same constant, same
   message, so both surfaces refuse the same numbers). The logical count under
   that ceiling, and under both default widths, is Rust's `available_parallelism`
-  on either side: the affinity mask capped by the cgroup CPU quota. Node's and
-  Bun's `availableParallelism()` leave the quota out (Deno's applies it), so
-  `cli.js` reads it itself (`cgroup_cpu_quota`, a transcription of std's) —
+  on either side: the affinity mask capped by the cgroup CPU quota. A JS
+  runtime's `availableParallelism()` can leave the quota out (Node's does on a
+  host that still mounts a cgroup v1 controller), so `cli.js` reads it itself
+  (`cgroup_cpu_quota`, a transcription of std's) —
   under a `--cpus` or `CPUQuota=` limit every runtime names the native CLI's
   ceiling rather than one sized past the quota.
 

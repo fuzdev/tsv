@@ -93,7 +93,7 @@ mkdir -p tests/fixtures/typescript/[category]/[name]
 
 ⚠️ **Prefer `.svelte`** — the only path with an external canonical source for CSS ([fixture_overview.md](./fixture_overview.md#why-svelte-is-the-default-canonical-source)).
 
-⚠️ **Prefer plain block comments over JSDoc** — when testing comment-related formatting (placement, blank-line detection), use `/* comment */`, not `/** @type {T} */`, unless the fixture tests JSDoc cast behavior. A JSDoc cast triggers paren *preservation* — a dedicated code path whose prettier-oracle behavior differs by parser backend (oxc-ts strips, babel keeps) — which can obscure the issue under test; a plain block comment exercises the same placement paths without it.
+⚠️ **Prefer plain block comments over JSDoc** — when testing comment-related formatting (placement, blank-line detection), use `/* comment */`, not `/** @type {T} */`, unless the fixture tests JSDoc cast behavior. A JSDoc cast triggers paren *preservation* — a dedicated code path whose prettier-oracle behavior differs by parser backend (typescript strips, babel keeps) — which can obscure the issue under test; a plain block comment exercises the same placement paths without it.
 
 Write input content with:
 
@@ -297,7 +297,7 @@ npm run fixtures:validate -- <pattern>
 - The failing diff
 - Your proposed fix approach
 
-Wait for explicit approval ("lgtm" or feedback) before writing ANY implementation code. This is a hard stop — not a suggestion.
+Wait for explicit approval ("lgtm" or feedback) before writing ANY implementation code. This is a hard stop in an interactive session; an arc, or a run the user explicitly made autonomous, proceeds and shows the failing diff in its report instead.
 
 **The gate resets on rework.** Feedback that changes the fixture (naming, structure, cases, etc.) means redo steps 1-3 and return here — every version of the fixture passes this gate before implementation begins. Variants (step 6) need no separate approval unless complex (divergence fixtures).
 

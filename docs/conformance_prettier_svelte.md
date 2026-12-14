@@ -205,7 +205,7 @@ rule that decides which side a value lands on:
   name is the case where prettier's fallthrough is least defensible — it hands a body it
   knows nothing about to a JS printer on the strength of having no entry in a
   hand-maintained list — and the JSON one is where prettier's own answer is a hard
-  **error** on a body that is not JSON, landing on its degraded error-swallow path. A body
+  **error** on a body that is not JSON (which the plugin then echoes or rethrows, below). A body
   prettier freezes too agrees and is the plain
   [script/foreign_lang](../tests/fixtures/svelte/script/foreign_lang/).
 - **Frozen `<style>` body** (both positions) — prettier formats scss/less with real parsers
@@ -266,17 +266,16 @@ absent — [lang_priority](../tests/fixtures/svelte/attributes/lang_priority/); 
 the *decoded* text — [lang_entity](../tests/fixtures/svelte/attributes/lang_entity/).
 
 One rough edge stays open by choice, and the fallback arm it lives in catches two cases: a
-nested body in a *formattable* language whose content **fails its parse**
-(`<div><style>$c: red;</style></div>`), and one that parses but **formats to empty**
+nested body in a *formattable* language whose content **fails tsv's parse**
+(`<div><style>}}}</style></div>`), and one that parses but **formats to empty**
 (`<div><script>;</script></div>`) — both keep the glued raw fallback rather than a
-freeze shape. The no-oracle argument covers only the first: prettier's behavior on a parse
-failure is its degraded error-swallow path (the plugin logs the embedded parse error and
-resolves with the body verbatim), which is no oracle to pin against. The formats-to-empty
-half *does* have one — prettier opens the tag pair around a blank line — so that half is
-fixturable; neither case is reached by any real corpus file. Where prettier's embedded
-parser refuses the body it does not swallow the error but throws — its JavaScript parser on a
-`<script>` body (`Unexpected token`), postcss on a `<style>` one (`CssSyntaxError`) — and the
-fixture carries a `prettier_rejects.txt` instead —
+freeze shape. The first has no oracle where prettier's embedded parser refuses the body too:
+the plugin logs the error and echoes the body verbatim, or rethrows it under
+`PRETTIER_DEBUG`, which tsv's own tooling sets. The formats-to-empty half *does* have one —
+prettier opens the tag pair around a blank line — so that half is fixturable; neither case is
+reached by any real corpus file. A fixture holding a body both refuse therefore sees the throw
+— prettier's JavaScript parser on a `<script>` body (`Unexpected token`), postcss on a
+`<style>` one (`CssSyntaxError`) — and carries a `prettier_rejects.txt` —
 [nested_script_style_comment_opener](../tests/fixtures/svelte/elements/nested_script_style_comment_opener_prettier_divergence/)
 (a body opening on a `<!--` that never closes: raw text to Svelte's parser, so the document
 parses and both bodies stay as written; prettier's JavaScript parser reads the `<script>` one
@@ -726,15 +725,6 @@ before it moves out of the template) and
 (one the parse kept, before a `<style>` that ended the document, stays). Prettier parts from them in these
 ways:
 
-- **A comment glued to a hoisted `<script>` or `<style>`** (`<!-- c --><script>`, anywhere in the
-  document, its start included) makes prettier drop nodes from the **end** of the template,
-  whatever and wherever they are — a `<b>y</b>` lines below the section, or the `<style>`'s own
-  leading comment when that comment ends the template — and more trailing nodes with each such
-  section. The output is prettier's own fixed point, so nothing reveals the loss; the `variant_*`
-  files pin it. A glued `prettier-ignore` drops the last node like any glued comment; where the
-  template ends in the `<style>`'s own leading comment it loses no content but opens a blank line
-  between that comment and the tag instead (`variant_style_comment_blank`).
-  ◆content_preservation.
 - **Whitespace written only in front of the section**, with the section glued to what follows —
   `x <script>…</script>y`, `<b>x</b> <script>…</script>y` — or only inside the run, between a
   travelling comment and its section (`x<!-- c -->⏎<script>…</script>y`), is deleted (`xy`), and

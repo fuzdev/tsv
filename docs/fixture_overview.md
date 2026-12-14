@@ -27,7 +27,7 @@
 **Use `input.ts` only when a feature genuinely can't be tested in `.svelte`** — two cases:
 
 - **Byte-0 file-level features** — hashbang (`#!/usr/bin/env node`), BOM — must be the first byte, before any `<script>` tag
-- **Context-dependent formatting** — constructs prettier formats _differently_ standalone vs. embedded (tsv itself is context-free). Known case: arrow/standalone type parameters (`<T>` in TS, `<T,>` in Svelte — the trailing comma disambiguates from JSX/template syntax). Test the pure-TS form in `.ts`. JSDoc casts are **not** a member: they format identically in `.ts` and `<script lang="ts">` (tsv preserves; prettier's oxc-ts strips), so a cast fixture is kept `.ts` *intentionally* (see the `INTENTIONAL_TS` note below), not out of necessity.
+- **Context-dependent formatting** — constructs prettier formats _differently_ standalone vs. embedded (tsv itself is context-free). Known case: arrow/standalone type parameters (`<T>` in TS, `<T,>` in Svelte — the trailing comma disambiguates from JSX/template syntax). Test the pure-TS form in `.ts`. JSDoc casts are **not** a member: they format identically in `.ts` and `<script lang="ts">` (tsv preserves; prettier's typescript parser strips), so a cast fixture is kept `.ts` *intentionally* (see the `INTENTIONAL_TS` note below), not out of necessity.
 
 > **TS-only _syntax_ is NOT one of these.** `import x = require(...)`, `export = value`, type
 > annotations, decorators, `declare`, etc. parse and format **identically** inside `<script lang="ts">`
