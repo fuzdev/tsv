@@ -15,12 +15,14 @@ Each `## Unreleased` section must be non-empty and carry a
 
 - **breaking** fix: code that parsed at 0.11.0 and now rejects, as tsc or Svelte does — a
   parenthesized pattern in a destructuring assignment (`({ a }) = x`), a keyword spelled with
-  an escape, malformed import-type options (`import('m', a, b)`), and in Svelte a space
-  between `/` and `>` (`<div/ >`) and an invalid component name (`<A.b-c />`)
-- **breaking** fix: a hyphenated Svelte tag with a capital or a dot (`<Foo-bar>`) parses as a
-  `RegularElement`, as in Svelte, not a `Component`
+  an escape where it acts as the keyword (`x = \u0074his`), malformed import-type options
+  (`import('m', a, b)`), and in Svelte a space between `/` and `>` (`<div/ >`) and an invalid
+  component name (`<A.b-c />`)
+- **breaking** fix: a Svelte tag with a hyphen and either a leading capital or a dot after the
+  hyphen (`<Foo-bar>`, `<a-b.c>`) parses as a `RegularElement`, as in Svelte, not a `Component`
 - fix: formatting an `{#each}` with no `as` no longer changes its meaning or breaks it when
   the expression ends in a type assertion or is an assignment
+- fix: the parser accepts more valid TypeScript arrow functions
 
 ## 0.11.0
 
