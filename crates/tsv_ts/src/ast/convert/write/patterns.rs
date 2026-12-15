@@ -148,6 +148,7 @@ pub(super) fn write_rest_element(w: &mut Sink<'_>, rest: &ast::RestElement, ctx:
     node_header!(w, "RestElement", rest.span, ctx; mask {
         "optional" => rest.optional,
         "typeAnnotation" => rest.type_annotation(ctx.view).is_some(),
+        "decorators" => rest.decorators(ctx.view).is_some(),
     });
     keyed!(w, "RestElement", ",\"argument\":");
     write_expression(w, ctx.view.expr(rest.argument), ctx);
@@ -157,6 +158,7 @@ pub(super) fn write_rest_element(w: &mut Sink<'_>, rest: &ast::RestElement, ctx:
         raw!(w, "RestElement", ",\"optional\":true");
     }
     write_type_annotation_field::<{ at!("RestElement") }>(w, rest.type_annotation(ctx.view), ctx);
+    write_decorators_field::<{ at!("RestElement") }>(w, rest.decorators(ctx.view), ctx);
     close_node(w, "RestElement", rest.span, ctx);
 }
 

@@ -812,6 +812,16 @@ mod tests {
         );
     }
 
+    /// A parameter decorator stays, as Node's `module.stripTypeScriptTypes` keeps it, and
+    /// its type arguments blank — on a rest parameter as on any other.
+    #[test]
+    fn a_parameter_decorator_blanks_its_type_arguments() {
+        assert_eq!(
+            stripped("class A { m(@d<T>() a: T, @d<T>() ...b: T[]) {} }\n"),
+            "class A { m(@d   () a   , @d   () ...b     ) {} }\n"
+        );
+    }
+
     /// A `with` body is a lone statement body like an `if`'s: a statement blanked whole
     /// there becomes `;`, so the statement after it cannot become the body. An overload
     /// signature cannot stand there: the parser refuses a function declaration as a lone

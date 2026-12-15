@@ -530,9 +530,9 @@ pub struct Identifier {
 
 /// The binding-only extras — the type annotation and parameter decorators a binding
 /// carries. A row of its own store, named by the `extra` of an [`Identifier`], an
-/// [`ObjectPattern`], an [`ArrayPattern`] or a [`RestElement`] (whose row never holds
-/// decorators) at the binding sites that set them; absent (`None`, folded into the id's
-/// niche) for every reference and every unannotated pattern.
+/// [`ObjectPattern`], an [`ArrayPattern`] or a [`RestElement`] at the binding sites that
+/// set them; absent (`None`, folded into the id's niche) for every reference and every
+/// unannotated pattern.
 #[derive(Debug, Clone, Copy)]
 pub struct BindingExtra {
     pub type_annotation: Option<TSTypeAnnotation>,

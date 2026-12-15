@@ -474,6 +474,9 @@ impl<'a> SoaWalk<'a> {
         self.close(id);
     }
 
+    // TODO: visit a rest parameter's decorators (`@d(x) ...a`) as the sibling patterns'
+    // are, here and in the flow builders and the checker together — the flow pass
+    // `require`s the nodes this pass creates.
     fn visit_rest_element(&mut self, r: &'a RestElement, parent: NodeId) {
         let id = self.add(NodeKind::RestElement, r.span, parent, addr_of(r));
         self.visit_type_annotation_opt(r.type_annotation(self.view), id);

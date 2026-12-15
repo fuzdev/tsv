@@ -1,5 +1,5 @@
 <script lang="ts">
 	class A {
-		fn(@dec ...args: number[]) {}
+		constructor(@dec private ...a: T[]) {}
 	}
 </script>

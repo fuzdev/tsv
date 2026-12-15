@@ -363,6 +363,16 @@ fn compile_refuses_runtime_typescript_features() {
             "decorator",
         );
     }
+    // And one on a parameter, a rest parameter included: erasing it would leave the
+    // decorator out of the JS silently.
+    for params in ["@dec a: number", "@dec ...a: number[]", "@dec ...[a]"] {
+        assert_unsupported(
+            &format!(
+                "<script lang=\"ts\">\n\tclass C {{\n\t\tm({params}) {{}}\n\t}}\n</script>\n<p>text</p>"
+            ),
+            "decorator",
+        );
+    }
     // A bodiless, non-abstract class method (an overload signature).
     assert_unsupported(
         "<script lang=\"ts\">\n\tclass C {\n\t\tm(x: number): void;\n\t\tm(x: any) {}\n\t}\n</script>\n<p>text</p>",

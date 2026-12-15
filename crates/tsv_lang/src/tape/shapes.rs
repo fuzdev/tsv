@@ -22,7 +22,7 @@ pub const TAPE_FORMAT_VERSION: u32 = 2;
 pub const PRE_TYPE_MAX: usize = 4;
 
 /// The hash of the schema and shape list these tables were generated from.
-pub const SHAPES_HASH: u32 = 0x26181efa;
+pub const SHAPES_HASH: u32 = 0xe6b1d8fa;
 
 /// The keyword vocabularies a `keyword` field names by its `aux`.
 pub static KEYWORDS: [&[&str]; 17] = [
@@ -1136,8 +1136,9 @@ pub static ENTRIES: [Entry; 219] = [
             Field { key: "argument", enc: Enc::Record, bit: NO_BIT, aux: NO_AUX },
             Field { key: "optional", enc: Enc::Boolean, bit: 0, aux: NO_AUX },
             Field { key: "typeAnnotation", enc: Enc::Record, bit: 1, aux: NO_AUX },
-            Field { key: "leadingComments", enc: Enc::List, bit: 2, aux: NO_AUX },
-            Field { key: "trailingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
+            Field { key: "decorators", enc: Enc::List, bit: 2, aux: NO_AUX },
+            Field { key: "leadingComments", enc: Enc::List, bit: 3, aux: NO_AUX },
+            Field { key: "trailingComments", enc: Enc::List, bit: 4, aux: NO_AUX },
         ],
     },
     Entry {
@@ -2823,7 +2824,7 @@ pub static ENTRIES: [Entry; 219] = [
 ];
 
 /// The fast shapes as `(entry, mask)`, sorted; a shape's id is its index plus one.
-pub static SHAPES: [(u16, u32); 865] = [
+pub static SHAPES: [(u16, u32); 869] = [
     (0, 0),
     (1, 0),
     (2, 0),
@@ -3272,7 +3273,11 @@ pub static SHAPES: [(u16, u32); 865] = [
     (80, 3),
     (80, 4),
     (80, 6),
+    (80, 7),
     (80, 8),
+    (80, 10),
+    (80, 12),
+    (80, 16),
     (81, 0),
     (81, 1),
     (81, 2),
@@ -4782,8 +4787,9 @@ pub(crate) const fn field_named(entry: u16, key: &[u8]) -> Option<u8> {
             b"argument" => Some(3),
             b"optional" => Some(4),
             b"typeAnnotation" => Some(5),
-            b"leadingComments" => Some(6),
-            b"trailingComments" => Some(7),
+            b"decorators" => Some(6),
+            b"leadingComments" => Some(7),
+            b"trailingComments" => Some(8),
             _ => None,
         },
         81 => match key {

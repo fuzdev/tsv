@@ -353,12 +353,16 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * (`export var { a, ...x } : Foo;`, ambient only by its `.d.ts` name) left it for the
  * `declaration_file` sanctions — tsv has no declaration mode (conformance_tsc.md §The
  * reject-vs-defer line); every other bucket unmoved.
+ *
+ * 477 → 478 `over_acceptance_checker`: `sourceMapValidationDecorators.ts` left reject parity
+ * when a decorated rest parameter became accepted, as tsc's parser accepts it (its baselines
+ * hold only the checker's TS1239 and TS2564); every other bucket unmoved.
  */
 export const TS_REPO_PINS = {
 	scanned: 13708,
 	accept_parity: 12283,
 	over_acceptance_parser: 14,
-	over_acceptance_checker: 477,
+	over_acceptance_checker: 478,
 	units_scanned: 7874,
 	units_accept_parity: 7857
 };

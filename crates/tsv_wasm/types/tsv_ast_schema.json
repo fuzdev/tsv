@@ -2034,6 +2034,14 @@
 							"vanilla_acorn": "absent",
 							"ts_only": true
 						},
+						{
+							"key": "decorators",
+							"kind": "list",
+							"ts": "Decorator[]",
+							"presence": "optional",
+							"vanilla_acorn": "absent",
+							"doc": ["Parameter decorators (`@dec ...a: T[]`) — only in a parameter position."]
+						},
 						{"key": "leadingComments", "kind": "comments", "presence": "optional"},
 						{"key": "trailingComments", "kind": "comments", "presence": "optional"}
 					]

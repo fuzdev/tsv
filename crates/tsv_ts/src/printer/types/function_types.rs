@@ -1168,8 +1168,9 @@ impl<'a> Printer<'a> {
     /// Shared by all three type-side loops — the signature path, the
     /// function/constructor-type path, and their common multiline layout — so the
     /// placement question is asked once per position. The value-side twin is
-    /// `build_function_parameter_item_doc` (type-side parameters carry no decorators,
-    /// so they have only the one freeze position).
+    /// `build_function_parameter_item_doc` (a type-side list meets parameter
+    /// decorators only in a bodyless signature — an ambient `declare function`, an
+    /// overload, an abstract method — and honors only the outer freeze position there).
     fn build_function_type_param_item_doc(
         &self,
         paren_pos: Option<u32>,
@@ -1207,7 +1208,11 @@ impl<'a> Printer<'a> {
                 // at print width. See `push_rest_element_tail_doc`, shared with the
                 // value-side `build_rest_element_doc`.
                 self.push_rest_element_tail_doc(&mut parts, rest, true);
-                d.concat(&parts)
+                self.with_param_decorators(
+                    rest.decorators(self.view),
+                    d.concat(&parts),
+                    expr.span.start,
+                )
             }
             _ => self.build_expression_doc(expr),
         }

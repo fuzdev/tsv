@@ -176,7 +176,8 @@ fn param_is_flat(view: AstView<'_>, param: &ast::Expression) -> bool {
                 })
         }
         ast::ExpressionKind::RestElement(rest) => {
-            is_bare_identifier(view, view.expr(rest.argument))
+            rest.decorators(view).unwrap_or_default().is_empty()
+                && is_bare_identifier(view, view.expr(rest.argument))
                 && annotation_is_flat(view, rest.type_annotation(view))
         }
         ast::ExpressionKind::AssignmentPattern(default) => {

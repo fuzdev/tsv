@@ -1,0 +1,892 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 752,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A rest parameter outside a class method with a body: tsc's checker reports TS1206",
+			"start": 20,
+			"end": 104
+		},
+		{
+			"type": "Line",
+			"value": " for each decorator, as for any other parameter here",
+			"start": 106,
+			"end": 160
+		},
+		{
+			"type": "Line",
+			"value": " A decorator argument that breaks forces the callback's parameter list open",
+			"start": 485,
+			"end": 562
+		},
+		{
+			"type": "Line",
+			"value": " An optional rest (TS1047, also deferred) keeps its `?`",
+			"start": 644,
+			"end": 701
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 751,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 742,
+			"body": [
+				{
+					"type": "FunctionDeclaration",
+					"start": 162,
+					"end": 188,
+					"id": {
+						"type": "Identifier",
+						"start": 171,
+						"end": 174,
+						"name": "fn1"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "RestElement",
+							"start": 180,
+							"end": 184,
+							"argument": {
+								"type": "Identifier",
+								"start": 183,
+								"end": 184,
+								"name": "a"
+							},
+							"decorators": [
+								{
+									"type": "Decorator",
+									"start": 175,
+									"end": 179,
+									"expression": {
+										"type": "Identifier",
+										"start": 176,
+										"end": 179,
+										"name": "dec"
+									}
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 186,
+						"end": 188,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A rest parameter outside a class method with a body: tsc's checker reports TS1206",
+							"start": 20,
+							"end": 104
+						},
+						{
+							"type": "Line",
+							"value": " for each decorator, as for any other parameter here",
+							"start": 106,
+							"end": 160
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 191,
+					"end": 232,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 197,
+							"end": 231,
+							"id": {
+								"type": "Identifier",
+								"start": 197,
+								"end": 200,
+								"name": "fn2"
+							},
+							"init": {
+								"type": "FunctionExpression",
+								"start": 203,
+								"end": 231,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "RestElement",
+										"start": 218,
+										"end": 227,
+										"argument": {
+											"type": "Identifier",
+											"start": 221,
+											"end": 222,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 222,
+											"end": 227,
+											"typeAnnotation": {
+												"type": "TSArrayType",
+												"start": 224,
+												"end": 227,
+												"elementType": {
+													"type": "TSTypeReference",
+													"start": 224,
+													"end": 225,
+													"typeName": {
+														"type": "Identifier",
+														"start": 224,
+														"end": 225,
+														"name": "T"
+													}
+												}
+											}
+										},
+										"decorators": [
+											{
+												"type": "Decorator",
+												"start": 213,
+												"end": 217,
+												"expression": {
+													"type": "Identifier",
+													"start": 214,
+													"end": 217,
+													"name": "dec"
+												}
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 229,
+									"end": 231,
+									"body": []
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 235,
+					"end": 269,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 241,
+							"end": 268,
+							"id": {
+								"type": "Identifier",
+								"start": 241,
+								"end": 244,
+								"name": "obj"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 247,
+								"end": 268,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 249,
+										"end": 266,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 249,
+											"end": 252,
+											"name": "fn3"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 252,
+											"end": 266,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "RestElement",
+													"start": 258,
+													"end": 262,
+													"argument": {
+														"type": "Identifier",
+														"start": 261,
+														"end": 262,
+														"name": "c"
+													},
+													"decorators": [
+														{
+															"type": "Decorator",
+															"start": 253,
+															"end": 257,
+															"expression": {
+																"type": "Identifier",
+																"start": 254,
+																"end": 257,
+																"name": "dec"
+															}
+														}
+													]
+												}
+											],
+											"body": {
+												"type": "BlockStatement",
+												"start": 264,
+												"end": 266,
+												"body": []
+											}
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "TSDeclareFunction",
+					"start": 272,
+					"end": 315,
+					"declare": true,
+					"id": {
+						"type": "Identifier",
+						"start": 289,
+						"end": 292,
+						"name": "fn4"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "RestElement",
+							"start": 298,
+							"end": 307,
+							"argument": {
+								"type": "Identifier",
+								"start": 301,
+								"end": 302,
+								"name": "d"
+							},
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 302,
+								"end": 307,
+								"typeAnnotation": {
+									"type": "TSArrayType",
+									"start": 304,
+									"end": 307,
+									"elementType": {
+										"type": "TSTypeReference",
+										"start": 304,
+										"end": 305,
+										"typeName": {
+											"type": "Identifier",
+											"start": 304,
+											"end": 305,
+											"name": "T"
+										}
+									}
+								}
+							},
+							"decorators": [
+								{
+									"type": "Decorator",
+									"start": 293,
+									"end": 297,
+									"expression": {
+										"type": "Identifier",
+										"start": 294,
+										"end": 297,
+										"name": "dec"
+									}
+								}
+							]
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 308,
+						"end": 314,
+						"typeAnnotation": {
+							"type": "TSVoidKeyword",
+							"start": 310,
+							"end": 314
+						}
+					}
+				},
+				{
+					"type": "TSDeclareFunction",
+					"start": 318,
+					"end": 353,
+					"id": {
+						"type": "Identifier",
+						"start": 327,
+						"end": 330,
+						"name": "fn5"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "RestElement",
+							"start": 336,
+							"end": 345,
+							"argument": {
+								"type": "Identifier",
+								"start": 339,
+								"end": 340,
+								"name": "e"
+							},
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 340,
+								"end": 345,
+								"typeAnnotation": {
+									"type": "TSArrayType",
+									"start": 342,
+									"end": 345,
+									"elementType": {
+										"type": "TSTypeReference",
+										"start": 342,
+										"end": 343,
+										"typeName": {
+											"type": "Identifier",
+											"start": 342,
+											"end": 343,
+											"name": "T"
+										}
+									}
+								}
+							},
+							"decorators": [
+								{
+									"type": "Decorator",
+									"start": 331,
+									"end": 335,
+									"expression": {
+										"type": "Identifier",
+										"start": 332,
+										"end": 335,
+										"name": "dec"
+									}
+								}
+							]
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 346,
+						"end": 352,
+						"typeAnnotation": {
+							"type": "TSVoidKeyword",
+							"start": 348,
+							"end": 352
+						}
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 355,
+					"end": 372,
+					"id": {
+						"type": "Identifier",
+						"start": 364,
+						"end": 367,
+						"name": "fn5"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 370,
+						"end": 372,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 375,
+					"end": 482,
+					"abstract": true,
+					"id": {
+						"type": "Identifier",
+						"start": 390,
+						"end": 391,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 392,
+						"end": 482,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 396,
+								"end": 422,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 396,
+									"end": 399,
+									"name": "fn6"
+								},
+								"kind": "method",
+								"value": {
+									"type": "TSDeclareMethod",
+									"start": 399,
+									"end": 422,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 405,
+											"end": 414,
+											"argument": {
+												"type": "Identifier",
+												"start": 408,
+												"end": 409,
+												"name": "f"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 409,
+												"end": 414,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 411,
+													"end": 414,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 411,
+														"end": 412,
+														"typeName": {
+															"type": "Identifier",
+															"start": 411,
+															"end": 412,
+															"name": "T"
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 400,
+													"end": 404,
+													"expression": {
+														"type": "Identifier",
+														"start": 401,
+														"end": 404,
+														"name": "dec"
+													}
+												}
+											]
+										}
+									],
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 415,
+										"end": 421,
+										"typeAnnotation": {
+											"type": "TSVoidKeyword",
+											"start": 417,
+											"end": 421
+										}
+									}
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 425,
+								"end": 433,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 425,
+									"end": 428,
+									"name": "fn6"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 428,
+									"end": 433,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 431,
+										"end": 433,
+										"body": []
+									}
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 437,
+								"end": 479,
+								"abstract": true,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 446,
+									"end": 449,
+									"name": "fn7"
+								},
+								"kind": "method",
+								"value": {
+									"type": "TSDeclareMethod",
+									"start": 449,
+									"end": 479,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 462,
+											"end": 471,
+											"argument": {
+												"type": "Identifier",
+												"start": 465,
+												"end": 466,
+												"name": "g"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 466,
+												"end": 471,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 468,
+													"end": 471,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 468,
+														"end": 469,
+														"typeName": {
+															"type": "Identifier",
+															"start": 468,
+															"end": 469,
+															"name": "T"
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 450,
+													"end": 455,
+													"expression": {
+														"type": "Identifier",
+														"start": 451,
+														"end": 455,
+														"name": "dec1"
+													}
+												},
+												{
+													"type": "Decorator",
+													"start": 456,
+													"end": 461,
+													"expression": {
+														"type": "Identifier",
+														"start": 457,
+														"end": 461,
+														"name": "dec2"
+													}
+												}
+											]
+										}
+									],
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 472,
+										"end": 478,
+										"typeAnnotation": {
+											"type": "TSVoidKeyword",
+											"start": 474,
+											"end": 478
+										}
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 564,
+					"end": 641,
+					"expression": {
+						"type": "CallExpression",
+						"start": 564,
+						"end": 640,
+						"callee": {
+							"type": "Identifier",
+							"start": 564,
+							"end": 567,
+							"name": "foo"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 571,
+								"end": 572,
+								"name": "x"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 576,
+								"end": 637,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "RestElement",
+										"start": 626,
+										"end": 630,
+										"argument": {
+											"type": "Identifier",
+											"start": 629,
+											"end": 630,
+											"name": "i"
+										},
+										"decorators": [
+											{
+												"type": "Decorator",
+												"start": 590,
+												"end": 622,
+												"expression": {
+													"type": "CallExpression",
+													"start": 591,
+													"end": 622,
+													"callee": {
+														"type": "Identifier",
+														"start": 591,
+														"end": 594,
+														"name": "dec"
+													},
+													"arguments": [
+														{
+															"type": "ArrowFunctionExpression",
+															"start": 595,
+															"end": 621,
+															"id": null,
+															"expression": false,
+															"generator": false,
+															"async": false,
+															"params": [],
+															"body": {
+																"type": "BlockStatement",
+																"start": 601,
+																"end": 621,
+																"body": [
+																	{
+																		"type": "ReturnStatement",
+																		"start": 607,
+																		"end": 616,
+																		"argument": {
+																			"type": "Literal",
+																			"start": 614,
+																			"end": 615,
+																			"value": 1,
+																			"raw": "1"
+																		}
+																	}
+																]
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 635,
+									"end": 637,
+									"body": []
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A decorator argument that breaks forces the callback's parameter list open",
+							"start": 485,
+							"end": 562
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 703,
+					"end": 741,
+					"id": {
+						"type": "Identifier",
+						"start": 709,
+						"end": 710,
+						"name": "B"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 711,
+						"end": 741,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 715,
+								"end": 738,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 715,
+									"end": 718,
+									"name": "fn8"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 718,
+									"end": 738,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 724,
+											"end": 734,
+											"argument": {
+												"type": "Identifier",
+												"start": 727,
+												"end": 728,
+												"name": "h"
+											},
+											"optional": true,
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 729,
+												"end": 734,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 731,
+													"end": 734,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 731,
+														"end": 732,
+														"typeName": {
+															"type": "Identifier",
+															"start": 731,
+															"end": 732,
+															"name": "T"
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 719,
+													"end": 723,
+													"expression": {
+														"type": "Identifier",
+														"start": 720,
+														"end": 723,
+														"name": "dec"
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 736,
+										"end": 738,
+										"body": []
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An optional rest (TS1047, also deferred) keeps its `?`",
+							"start": 644,
+							"end": 701
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

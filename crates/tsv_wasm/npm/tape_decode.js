@@ -45,7 +45,7 @@ import {
 export const TAPE_FORMAT_VERSION = 2;
 
 /** The hash of the schema and shape list this decoder was generated from. */
-export const SHAPES_HASH = 0x26181efa;
+export const SHAPES_HASH = 0xe6b1d8fa;
 
 /** The tape's magic, the header's first word: what says the bytes are a tape at all. */
 export const TAPE_MAGIC = 0x54565354;
@@ -116,27 +116,27 @@ const ENTRY_TYPE = JSON.parse(
 );
 /** Per tape entry: its keys, in wire order. */
 const ENTRY_KEYS = JSON.parse(
-	'[["line","column","character"],["start","end"],["type","value","start","end"],["type","value","start","end"],["type","value"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","bigint","leadingComments","trailingComments"],["type","start","end","name","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","name","leadingComments","trailingComments"],["type","start","end","body","sourceType","trailingComments","leadingComments"],["type","start","end","expression","directive","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","init","test","update","body","leadingComments","trailingComments"],["type","start","end","left","right","body","leadingComments","trailingComments"],["type","start","end","await","left","right","body","leadingComments","trailingComments"],["type","start","end","test","body","leadingComments","trailingComments"],["type","start","end","body","test","leadingComments","trailingComments"],["type","start","end","object","body","leadingComments","trailingComments"],["type","start","end","discriminant","cases","leadingComments","trailingComments"],["type","start","end","consequent","test","leadingComments","trailingComments"],["type","start","end","block","handler","finalizer","leadingComments","trailingComments"],["type","start","end","param","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","body","label","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","declare","declarations","kind","leadingComments","trailingComments"],["type","start","end","id","definite","init","leadingComments","trailingComments"],["type","start","end","properties","leadingComments","trailingComments"],["type","start","end","elements","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","callee","arguments","typeArguments","optional","leadingComments","trailingComments"],["type","start","end","callee","typeArguments","arguments","leadingComments","trailingComments"],["type","start","end","source","phase","options","leadingComments","trailingComments"],["type","start","end","meta","property","leadingComments","trailingComments"],["type","start","end","object","property","computed","optional","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","returnType","id","expression","generator","async","params","body","typeParameters","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","expressions","quasis","leadingComments","trailingComments"],["type","start","end","value","tail","leadingComments","trailingComments"],["raw","cooked"],["type","start","end","tag","quasi","typeArguments","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","delegate","argument","leadingComments","trailingComments"],["type","start","end","expressions","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","regex","leadingComments","trailingComments"],["pattern","flags"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","operator","left","right","leadingComments","trailingComments"],["type","start","end","method","shorthand","computed","key","value","kind","leadingComments","trailingComments"],["type","start","end","typeAnnotation","expression","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeArguments","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","declare","abstract","decorators","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","decorators","abstract","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","body","decorators","leadingComments","trailingComments"],["type","start","end","abstract","accessibility","override","static","computed","key","optional","kind","typeParameters","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","params","returnType","leadingComments","trailingComments"],["type","start","end","declare","abstract","accessor","accessibility","readonly","override","static","computed","key","optional","definite","typeAnnotation","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","expression","typeParameters","leadingComments","trailingComments"],["type","start","end","accessibility","readonly","override","parameter","leadingComments","trailingComments"],["type","start","end","properties","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","elements","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","left","right","decorators","leadingComments","trailingComments"],["type","start","end","argument","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","declare","id","typeParameters","extends","body","leadingComments","trailingComments"],["type","start","end","declare","id","expression","generator","async","typeParameters","params","returnType","leadingComments","trailingComments"],["type","start","end","const","declare","id","members","leadingComments","trailingComments"],["type","start","end","id","initializer","leadingComments","trailingComments"],["type","start","end","global","id","body","declare","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","leadingComments","trailingComments"],["type","start","end","exportKind","exported","source","attributes","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","id","leadingComments","trailingComments"],["type","start","end","local","exported","exportKind","leadingComments","trailingComments"],["type","start","end","importKind","phase","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","imported","local","importKind","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","key","value","leadingComments","trailingComments"],["type","start","end","importKind","isExport","id","moduleReference","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","typeAnnotation"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementType","leadingComments","trailingComments"],["type","start","end","objectType","indexType","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","id","typeParameters","typeAnnotation","declare","leadingComments","trailingComments"],["type","start","end","literal","leadingComments","trailingComments"],["type","start","end","left","right","leadingComments","trailingComments"],["type","start","end","params","leadingComments","trailingComments"],["type","start","end","params","extra","leadingComments","trailingComments"],["trailingComma"],["type","start","end","const","in","out","name","constraint","default","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeParameters","parameters","typeAnnotation","kind","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","static","readonly","parameters","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","typeName","typeArguments","leadingComments","trailingComments"],["type","start","end","members","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","abstract","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementTypes","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","label","optional","elementType","leadingComments","trailingComments"],["type","start","end","typeParameter","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","parameterName","typeAnnotation","asserts","leadingComments","trailingComments"],["type","start","end","checkType","extendsType","trueType","falseType","leadingComments","trailingComments"],["type","start","end","readonly","typeParameter","nameType","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","operator","typeAnnotation","leadingComments","trailingComments"],["type","start","end","argument","options","qualifier","typeArguments","leadingComments","trailingComments"],["type","start","end","exprName","typeArguments","leadingComments","trailingComments"],["type","start","end","attributes","children","comments","content"],["type","start","end","children","comments"],["type","value","start","end","position"],["start","end","styles","comment"],["type","start","end","name","prelude","block"],["type","start","end","name","matcher","value","flags","namespace"],["type","start","end","children"],["type","name","start","end"],["type","name","start","end"],["type","start","end","children","metadata"],["type","start","end","property","value"],["type","name","start","end"],["type","name","start","end"],["type","value","start","end","selector"],["type","value","start","end"],["type","name","args","start","end"],["type","name","start","end","args"],["type","combinator","selectors","start","end","metadata"],["type","prelude","block","start","end","metadata"],["type","start","end","children"],["type","name","namespace","start","end"],["parent_rule","has_local_selectors","has_global_selectors","is_global_block"],["rule","is_global","used"],["is_global","is_global_like","scoped"],["start","end"],["line","column","character"],["css","js","start","end","type","fragment","options","comments","module","instance"],["type","nodes"],["type","start","end","data"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment","tag"],["type","start","end","name","attributes","fragment","expression"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","value","raw"],["start","end","attributes","runes","immutable","css","accessors","preserveWhitespace","namespace","customElement"],["type","start","end","name","value"],["type","start","end","expression"],["type","start","end","expression"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","name"],["start","end","type","name","modifiers","value"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers","intro","outro"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","raw","data"],["type","start","end","expression"],["type","start","end","context","content","attributes"],["type","elseif","start","end","test","consequent","alternate"],["type","start","end","expression","body","context","index","key","fallback"],["type","start","end","expression","value","error","pending","then","catch"],["type","start","end","expression","fragment"],["type","start","end","expression","typeParams","parameters","body"],["type","start","end","expression"],["type","start","end","declaration"],["type","start","end","declarations","kind"],["type","start","end","id","init"],["type","start","end","declaration"],["type","start","end","identifiers"],["type","start","end","expression"]]'
+	'[["line","column","character"],["start","end"],["type","value","start","end"],["type","value","start","end"],["type","value"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","bigint","leadingComments","trailingComments"],["type","start","end","name","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","name","leadingComments","trailingComments"],["type","start","end","body","sourceType","trailingComments","leadingComments"],["type","start","end","expression","directive","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","init","test","update","body","leadingComments","trailingComments"],["type","start","end","left","right","body","leadingComments","trailingComments"],["type","start","end","await","left","right","body","leadingComments","trailingComments"],["type","start","end","test","body","leadingComments","trailingComments"],["type","start","end","body","test","leadingComments","trailingComments"],["type","start","end","object","body","leadingComments","trailingComments"],["type","start","end","discriminant","cases","leadingComments","trailingComments"],["type","start","end","consequent","test","leadingComments","trailingComments"],["type","start","end","block","handler","finalizer","leadingComments","trailingComments"],["type","start","end","param","body","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","label","leadingComments","trailingComments"],["type","start","end","body","label","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","declare","declarations","kind","leadingComments","trailingComments"],["type","start","end","id","definite","init","leadingComments","trailingComments"],["type","start","end","properties","leadingComments","trailingComments"],["type","start","end","elements","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","operator","prefix","argument","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","left","operator","right","leadingComments","trailingComments"],["type","start","end","callee","arguments","typeArguments","optional","leadingComments","trailingComments"],["type","start","end","callee","typeArguments","arguments","leadingComments","trailingComments"],["type","start","end","source","phase","options","leadingComments","trailingComments"],["type","start","end","meta","property","leadingComments","trailingComments"],["type","start","end","object","property","computed","optional","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","test","consequent","alternate","leadingComments","trailingComments"],["type","start","end","returnType","id","expression","generator","async","params","body","typeParameters","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","expressions","quasis","leadingComments","trailingComments"],["type","start","end","value","tail","leadingComments","trailingComments"],["raw","cooked"],["type","start","end","tag","quasi","typeArguments","leadingComments","trailingComments"],["type","start","end","argument","leadingComments","trailingComments"],["type","start","end","delegate","argument","leadingComments","trailingComments"],["type","start","end","expressions","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","value","raw","regex","leadingComments","trailingComments"],["pattern","flags"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","operator","left","right","leadingComments","trailingComments"],["type","start","end","method","shorthand","computed","key","value","kind","leadingComments","trailingComments"],["type","start","end","typeAnnotation","expression","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeAnnotation","leadingComments","trailingComments"],["type","start","end","expression","typeArguments","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","declare","abstract","decorators","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","decorators","abstract","id","typeParameters","superClass","superTypeParameters","implements","body","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","body","decorators","leadingComments","trailingComments"],["type","start","end","abstract","accessibility","override","static","computed","key","optional","kind","typeParameters","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","params","returnType","leadingComments","trailingComments"],["type","start","end","declare","abstract","accessor","accessibility","readonly","override","static","computed","key","optional","definite","typeAnnotation","value","decorators","leadingComments","trailingComments"],["type","start","end","id","expression","generator","async","typeParameters","params","returnType","body","leadingComments","trailingComments"],["type","start","end","expression","typeParameters","leadingComments","trailingComments"],["type","start","end","accessibility","readonly","override","parameter","leadingComments","trailingComments"],["type","start","end","properties","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","elements","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","left","right","decorators","leadingComments","trailingComments"],["type","start","end","argument","optional","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","declare","id","typeParameters","extends","body","leadingComments","trailingComments"],["type","start","end","declare","id","expression","generator","async","typeParameters","params","returnType","leadingComments","trailingComments"],["type","start","end","const","declare","id","members","leadingComments","trailingComments"],["type","start","end","id","initializer","leadingComments","trailingComments"],["type","start","end","global","id","body","declare","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","exportKind","declaration","leadingComments","trailingComments"],["type","start","end","exportKind","exported","source","attributes","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","id","leadingComments","trailingComments"],["type","start","end","local","exported","exportKind","leadingComments","trailingComments"],["type","start","end","importKind","phase","specifiers","source","attributes","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","imported","local","importKind","leadingComments","trailingComments"],["type","start","end","local","leadingComments","trailingComments"],["type","start","end","key","value","leadingComments","trailingComments"],["type","start","end","importKind","isExport","id","moduleReference","leadingComments","trailingComments"],["type","start","end","expression","leadingComments","trailingComments"],["type","start","end","typeAnnotation"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementType","leadingComments","trailingComments"],["type","start","end","objectType","indexType","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","id","typeParameters","typeAnnotation","declare","leadingComments","trailingComments"],["type","start","end","literal","leadingComments","trailingComments"],["type","start","end","left","right","leadingComments","trailingComments"],["type","start","end","params","leadingComments","trailingComments"],["type","start","end","params","extra","leadingComments","trailingComments"],["trailingComma"],["type","start","end","const","in","out","name","constraint","default","leadingComments","trailingComments"],["type","start","end","body","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","readonly","computed","key","optional","typeParameters","parameters","typeAnnotation","kind","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","static","readonly","parameters","typeAnnotation","decorators","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","types","leadingComments","trailingComments"],["type","start","end","typeName","typeArguments","leadingComments","trailingComments"],["type","start","end","members","leadingComments","trailingComments"],["type","start","end","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","abstract","typeParameters","parameters","typeAnnotation","leadingComments","trailingComments"],["type","start","end","elementTypes","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","label","optional","elementType","leadingComments","trailingComments"],["type","start","end","typeParameter","leadingComments","trailingComments"],["type","start","end","leadingComments","trailingComments"],["type","start","end","typeAnnotation","leadingComments","trailingComments"],["type","start","end","parameterName","typeAnnotation","asserts","leadingComments","trailingComments"],["type","start","end","checkType","extendsType","trueType","falseType","leadingComments","trailingComments"],["type","start","end","readonly","typeParameter","nameType","optional","typeAnnotation","leadingComments","trailingComments"],["type","start","end","operator","typeAnnotation","leadingComments","trailingComments"],["type","start","end","argument","options","qualifier","typeArguments","leadingComments","trailingComments"],["type","start","end","exprName","typeArguments","leadingComments","trailingComments"],["type","start","end","attributes","children","comments","content"],["type","start","end","children","comments"],["type","value","start","end","position"],["start","end","styles","comment"],["type","start","end","name","prelude","block"],["type","start","end","name","matcher","value","flags","namespace"],["type","start","end","children"],["type","name","start","end"],["type","name","start","end"],["type","start","end","children","metadata"],["type","start","end","property","value"],["type","name","start","end"],["type","name","start","end"],["type","value","start","end","selector"],["type","value","start","end"],["type","name","args","start","end"],["type","name","start","end","args"],["type","combinator","selectors","start","end","metadata"],["type","prelude","block","start","end","metadata"],["type","start","end","children"],["type","name","namespace","start","end"],["parent_rule","has_local_selectors","has_global_selectors","is_global_block"],["rule","is_global","used"],["is_global","is_global_like","scoped"],["start","end"],["line","column","character"],["css","js","start","end","type","fragment","options","comments","module","instance"],["type","nodes"],["type","start","end","data"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment","tag"],["type","start","end","name","attributes","fragment","expression"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","name","attributes","fragment"],["type","start","end","value","raw"],["start","end","attributes","runes","immutable","css","accessors","preserveWhitespace","namespace","customElement"],["type","start","end","name","value"],["type","start","end","expression"],["type","start","end","expression"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","name"],["start","end","type","name","modifiers","value"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers","intro","outro"],["start","end","type","name","expression","modifiers"],["start","end","type","name","expression","modifiers"],["type","start","end","raw","data"],["type","start","end","expression"],["type","start","end","context","content","attributes"],["type","elseif","start","end","test","consequent","alternate"],["type","start","end","expression","body","context","index","key","fallback"],["type","start","end","expression","value","error","pending","then","catch"],["type","start","end","expression","fragment"],["type","start","end","expression","typeParams","parameters","body"],["type","start","end","expression"],["type","start","end","declaration"],["type","start","end","declarations","kind"],["type","start","end","id","init"],["type","start","end","declaration"],["type","start","end","identifiers"],["type","start","end","expression"]]'
 );
 /** Per tape entry: each field's encoding (0 type, 1 offset, 2 boolean, 3 number, 4 null, 5 own, 6 keyword, 7 ref, 8 ref_nullable, 9 strings, 10 record, 11 list, 12 value). */
 const ENTRY_ENCODINGS = JSON.parse(
-	'[[3,3,3],[10,10],[0,7,1,1],[0,7,1,1],[0,7],[0,1,1,10,11,11],[0,1,1,12,5,7,11,11],[0,1,1,7,2,10,11,11,11],[0,1,1,7,11,11],[0,1,1,11,6,11,11],[0,1,1,10,7,11,11],[0,1,1,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,2,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11,11],[0,1,1,11,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,2,11,6,11,11],[0,1,1,10,2,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,6,2,10,11,11],[0,1,1,6,2,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,11,10,2,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,12,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,2,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,4,2,2,2,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11,11,11],[0,1,1,10,2,11,11],[7,8],[0,1,1,10,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,12,5,10,11,11],[7,7],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,6,10,10,11,11],[0,1,1,2,2,2,10,10,6,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,2,11,10,10,10,10,11,10,11,11],[0,1,1,11,2,10,10,10,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11,11],[0,1,1,2,6,2,2,2,10,2,6,10,10,11,11,11],[0,1,1,4,2,2,2,11,10,11,11],[0,1,1,2,2,2,6,2,2,2,2,10,2,2,10,10,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,2,10,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,2,10,11,11],[0,1,1,2,10,10,11,10,11,11],[0,1,1,2,10,2,2,2,10,11,10,11,11],[0,1,1,2,2,10,11,11,11],[0,1,1,10,10,11,11],[0,1,1,2,10,10,2,11,11],[0,1,1,11,11,11],[0,1,1,6,10,11,10,11,11,11],[0,1,1,6,10,11,11],[0,1,1,6,10,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,6,12,11,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,10,10,10,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,11,10,11,11],[3],[0,1,1,2,2,2,7,10,10,11,11],[0,1,1,11,11,11],[0,1,1,2,2,10,2,10,11,11],[0,1,1,2,2,10,2,10,11,10,6,11,11],[0,1,1,10,11,10,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,2,11,10,11,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,2,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11],[0,1,1,10,11,11],[0,1,1,10,10,2,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,12,10,10,12,10,11,11],[0,1,1,6,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11,10],[0,1,1,11,11],[0,7,1,1,3],[1,1,5,10],[0,1,1,7,7,10],[0,1,1,7,8,8,8,7],[0,1,1,11],[0,7,1,1],[0,6,1,1],[0,1,1,11,10],[0,1,1,7,7],[0,7,1,1],[0,7,1,1],[0,7,1,1,10],[0,7,1,1],[0,7,10,1,1],[0,7,1,1,10],[0,10,11,1,1,10],[0,10,10,1,1,10],[0,1,1,11],[0,7,7,1,1],[4,2,2,2],[4,2,2],[2,2,2],[10,10],[3,3,3],[10,11,1,1,0,10,10,11,10,10],[0,11],[0,1,1,7],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,7],[1,1,11,2,2,7,2,2,7,12],[0,1,1,7,12],[0,1,1,10],[0,1,1,10],[1,1,0,7,10,9],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,7],[1,1,0,7,9,12],[1,1,0,7,10,9],[1,1,0,7,10,9,2,2],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,5,7],[0,1,1,10],[0,1,1,6,10,11],[0,2,1,1,10,10,10],[0,1,1,10,10,10,7,10,10],[0,1,1,10,10,10,10,10,10],[0,1,1,10,10],[0,1,1,10,7,11,10],[0,1,1,10],[0,1,1,10],[0,1,1,11,6],[0,1,1,10,10],[0,1,1,10],[0,1,1,11],[0,1,1,10]]'
+	'[[3,3,3],[10,10],[0,7,1,1],[0,7,1,1],[0,7],[0,1,1,10,11,11],[0,1,1,12,5,7,11,11],[0,1,1,7,2,10,11,11,11],[0,1,1,7,11,11],[0,1,1,11,6,11,11],[0,1,1,10,7,11,11],[0,1,1,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,2,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11,11],[0,1,1,11,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,2,11,6,11,11],[0,1,1,10,2,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,6,2,10,11,11],[0,1,1,6,2,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,6,10,11,11],[0,1,1,10,11,10,2,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,12,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,2,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,10,11,11],[0,1,1,10,4,2,2,2,11,10,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11,11,11],[0,1,1,10,2,11,11],[7,8],[0,1,1,10,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,12,5,10,11,11],[7,7],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,6,10,10,11,11],[0,1,1,2,2,2,10,10,6,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,10,11,11],[0,1,1,2,2,11,10,10,10,10,11,10,11,11],[0,1,1,11,2,10,10,10,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11,11],[0,1,1,2,6,2,2,2,10,2,6,10,10,11,11,11],[0,1,1,4,2,2,2,11,10,11,11],[0,1,1,2,2,2,6,2,2,2,2,10,2,2,10,10,11,11,11],[0,1,1,10,2,2,2,10,11,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,2,10,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,11,2,10,11,11,11],[0,1,1,10,10,11,11,11],[0,1,1,10,2,10,11,11,11],[0,1,1,2,10,10,11,10,11,11],[0,1,1,2,10,2,2,2,10,11,10,11,11],[0,1,1,2,2,10,11,11,11],[0,1,1,10,10,11,11],[0,1,1,2,10,10,2,11,11],[0,1,1,11,11,11],[0,1,1,6,10,11,10,11,11,11],[0,1,1,6,10,11,11],[0,1,1,6,10,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,6,12,11,10,11,11,11],[0,1,1,10,11,11],[0,1,1,10,10,6,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,6,2,10,10,11,11],[0,1,1,10,11,11],[0,1,1,10],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,11,11],[0,1,1,10,10,10,2,11,11],[0,1,1,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,11,10,11,11],[3],[0,1,1,2,2,2,7,10,10,11,11],[0,1,1,11,11,11],[0,1,1,2,2,10,2,10,11,11],[0,1,1,2,2,10,2,10,11,10,6,11,11],[0,1,1,10,11,10,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,2,11,10,11,11,11],[0,1,1,11,11,11],[0,1,1,11,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,10,11,11],[0,1,1,2,10,11,10,11,11],[0,1,1,11,11,11],[0,1,1,10,11,11],[0,1,1,10,11,11],[0,1,1,10,2,10,11,11],[0,1,1,10,11,11],[0,1,1,11,11],[0,1,1,10,11,11],[0,1,1,10,10,2,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,12,10,10,12,10,11,11],[0,1,1,6,10,11,11],[0,1,1,10,10,10,10,11,11],[0,1,1,10,10,11,11],[0,1,1,11,11,11,10],[0,1,1,11,11],[0,7,1,1,3],[1,1,5,10],[0,1,1,7,7,10],[0,1,1,7,8,8,8,7],[0,1,1,11],[0,7,1,1],[0,6,1,1],[0,1,1,11,10],[0,1,1,7,7],[0,7,1,1],[0,7,1,1],[0,7,1,1,10],[0,7,1,1],[0,7,10,1,1],[0,7,1,1,10],[0,10,11,1,1,10],[0,10,10,1,1,10],[0,1,1,11],[0,7,7,1,1],[4,2,2,2],[4,2,2],[2,2,2],[10,10],[3,3,3],[10,11,1,1,0,10,10,11,10,10],[0,11],[0,1,1,7],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,11,10],[0,1,1,7,7],[1,1,11,2,2,7,2,2,7,12],[0,1,1,7,12],[0,1,1,10],[0,1,1,10],[1,1,0,7,10,9],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,7],[1,1,0,7,9,12],[1,1,0,7,10,9],[1,1,0,7,10,9,2,2],[1,1,0,7,10,9],[1,1,0,7,10,9],[0,1,1,5,7],[0,1,1,10],[0,1,1,6,10,11],[0,2,1,1,10,10,10],[0,1,1,10,10,10,7,10,10],[0,1,1,10,10,10,10,10,10],[0,1,1,10,10],[0,1,1,10,7,11,10],[0,1,1,10],[0,1,1,10],[0,1,1,11,6],[0,1,1,10,10],[0,1,1,10],[0,1,1,11],[0,1,1,10]]'
 );
 /** Per tape entry: each field's mask bit, -1 when every record carries it. */
 const ENTRY_BITS = JSON.parse(
-	'[[-1,-1,0],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,-1,-1,-1,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,2,-1,3,-1,4,5,-1,6,7],[-1,-1,-1,0,1,-1,2,-1,3,4,-1,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,-1,-1,3,-1,4,-1,5,6,7],[-1,-1,-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,3,4,5,-1,-1,-1,6,7,8,-1,9,10,11],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,0,-1,1,2,-1,3,4],[-1,-1,-1,0,-1,-1,-1,-1,1,-1,2,3,4],[-1,-1,-1,0,1,-1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,-1,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1],[-1,-1,-1,0,1,2,-1,3,4,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,0,-1,-1,1,2,-1,3,-1,4,5],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2,3,4],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,0,1,2,3,4,5,6],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
+	'[[-1,-1,0],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1,2,3],[-1,-1,-1,-1,0,-1,1,2],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,-1,-1,-1,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,2,-1,3,-1,4,5,-1,6,7],[-1,-1,-1,0,1,-1,2,-1,3,4,-1,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,-1,-1,3,-1,4,-1,5,6,7],[-1,-1,-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,3,4,5,-1,-1,-1,6,7,8,-1,9,10,11],[-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,1,2,-1,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,0,-1,1,2,-1,3,4],[-1,-1,-1,0,-1,-1,-1,-1,1,-1,2,3,4],[-1,-1,-1,0,1,-1,-1,2,3],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,0,-1,1,2,3,4],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1],[-1,-1,-1,0,1,2,-1,3,4,5,6],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,0,-1,-1,1,2,-1,3,-1,4,5],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,-1,1,2,3],[-1,-1,-1,0,1,-1,2,3,4,5],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,-1,-1,1,2],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1,-1,0,-1,-1,1,2,3,4],[-1,-1,-1,-1,-1,0,1],[-1,-1,-1,-1,0,1,2,3,4],[-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1,-1,0],[-1,-1,-1,-1],[-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,0,1,2,3,4,5,6],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,0,1,2],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
 );
 /** Per tape entry: each keyword field's vocabulary in KW, -1 for any other field. */
 const ENTRY_KEYWORDS = JSON.parse(
-	'[[-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,2,-1,-1,-1,-1],[-1,-1,-1,3,-1,-1,-1,-1],[-1,-1,-1,-1,4,-1,-1,-1],[-1,-1,-1,-1,5,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,6,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,7,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,8,-1,-1,-1,-1,-1,9,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,8,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,8,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,12,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,13,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,14,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,15,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,16],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
+	'[[-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,2,-1,-1,-1,-1],[-1,-1,-1,3,-1,-1,-1,-1],[-1,-1,-1,-1,4,-1,-1,-1],[-1,-1,-1,-1,5,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,6,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,7,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,8,-1,-1,-1,-1,-1,9,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,8,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,8,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,11,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,10,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,10,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,12,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,13,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,14,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1],[-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,15,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1,16],[-1,-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]'
 );
 /** Per fast shape id: its entry. */
 const SHAPE_ENTRY = JSON.parse(
-	'[0,0,1,2,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,9,9,9,9,10,10,10,10,10,10,10,10,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,14,14,14,14,15,15,15,16,16,16,17,17,17,17,18,18,18,19,19,19,19,20,21,21,21,21,22,22,22,22,23,23,23,23,24,24,24,25,25,25,25,26,26,26,27,27,27,27,28,28,28,28,29,29,29,30,30,30,30,31,31,31,31,31,31,31,32,32,32,32,32,33,33,33,33,34,34,34,34,35,35,35,36,36,36,36,37,37,37,37,38,38,38,38,39,39,39,39,39,39,39,39,40,40,40,40,41,42,42,43,43,43,43,43,44,44,44,44,45,45,45,45,46,46,46,46,46,46,46,46,46,47,47,47,47,48,48,48,48,49,49,50,51,51,51,51,51,52,52,53,53,53,54,54,54,54,55,55,56,56,57,58,58,59,60,60,60,60,61,61,61,61,62,62,63,63,63,63,64,64,64,65,65,65,66,66,66,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,69,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,72,72,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,74,74,74,74,74,74,74,74,75,75,75,75,75,76,76,76,76,76,76,76,76,76,77,77,77,77,77,77,77,77,77,77,78,78,78,78,78,78,78,79,79,79,79,79,79,80,80,80,80,80,80,80,81,81,81,81,81,81,81,81,81,81,81,81,81,81,82,82,82,82,82,82,82,82,82,82,82,82,82,83,83,83,83,83,83,83,83,84,84,84,84,84,84,84,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,86,86,87,87,87,87,88,88,88,88,89,89,89,89,90,90,90,90,91,91,92,92,92,93,93,93,93,94,94,94,95,95,95,95,96,96,96,97,97,97,98,98,98,98,99,99,100,101,101,101,102,102,102,102,103,103,103,103,104,104,104,104,105,105,105,105,106,106,107,108,109,110,110,110,111,112,113,114,114,115,116,116,116,116,116,116,116,116,116,117,117,117,118,118,118,119,119,119,120,120,120,120,121,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,123,123,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,126,126,126,126,126,126,127,127,127,127,127,127,128,128,128,128,128,128,128,128,128,128,128,128,128,129,129,129,129,130,130,130,130,131,131,131,131,131,131,131,132,132,132,132,133,133,133,133,133,133,133,134,134,134,134,134,135,135,135,136,136,137,137,137,138,138,138,139,139,140,140,141,141,141,142,142,142,143,143,143,143,144,144,144,144,144,144,144,145,145,145,146,146,146,146,146,146,147,147,147,148,149,150,150,151,152,153,153,154,155,156,157,157,158,159,160,161,161,162,163,164,164,165,165,166,166,167,168,168,169,170,171,172,173,174,174,174,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,191,191,191,191,191,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,208,208,208,208,208,209,210,211,211,212,213,214,215,216,217,218]'
+	'[0,0,1,2,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,9,9,9,9,10,10,10,10,10,10,10,10,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,14,14,14,14,15,15,15,16,16,16,17,17,17,17,18,18,18,19,19,19,19,20,21,21,21,21,22,22,22,22,23,23,23,23,24,24,24,25,25,25,25,26,26,26,27,27,27,27,28,28,28,28,29,29,29,30,30,30,30,31,31,31,31,31,31,31,32,32,32,32,32,33,33,33,33,34,34,34,34,35,35,35,36,36,36,36,37,37,37,37,38,38,38,38,39,39,39,39,39,39,39,39,40,40,40,40,41,42,42,43,43,43,43,43,44,44,44,44,45,45,45,45,46,46,46,46,46,46,46,46,46,47,47,47,47,48,48,48,48,49,49,50,51,51,51,51,51,52,52,53,53,53,54,54,54,54,55,55,56,56,57,58,58,59,60,60,60,60,61,61,61,61,62,62,63,63,63,63,64,64,64,65,65,65,66,66,66,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,69,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,72,72,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,74,74,74,74,74,74,74,74,75,75,75,75,75,76,76,76,76,76,76,76,76,76,77,77,77,77,77,77,77,77,77,77,78,78,78,78,78,78,78,79,79,79,79,79,79,80,80,80,80,80,80,80,80,80,80,80,81,81,81,81,81,81,81,81,81,81,81,81,81,81,82,82,82,82,82,82,82,82,82,82,82,82,82,83,83,83,83,83,83,83,83,84,84,84,84,84,84,84,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,86,86,87,87,87,87,88,88,88,88,89,89,89,89,90,90,90,90,91,91,92,92,92,93,93,93,93,94,94,94,95,95,95,95,96,96,96,97,97,97,98,98,98,98,99,99,100,101,101,101,102,102,102,102,103,103,103,103,104,104,104,104,105,105,105,105,106,106,107,108,109,110,110,110,111,112,113,114,114,115,116,116,116,116,116,116,116,116,116,117,117,117,118,118,118,119,119,119,120,120,120,120,121,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,122,123,123,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,124,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,126,126,126,126,126,126,127,127,127,127,127,127,128,128,128,128,128,128,128,128,128,128,128,128,128,129,129,129,129,130,130,130,130,131,131,131,131,131,131,131,132,132,132,132,133,133,133,133,133,133,133,134,134,134,134,134,135,135,135,136,136,137,137,137,138,138,138,139,139,140,140,141,141,141,142,142,142,143,143,143,143,144,144,144,144,144,144,144,145,145,145,146,146,146,146,146,146,147,147,147,148,149,150,150,151,152,153,153,154,155,156,157,157,158,159,160,161,161,162,163,164,164,165,165,166,166,167,168,168,169,170,171,172,173,174,174,174,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,191,191,191,191,191,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,208,208,208,208,208,209,210,211,211,212,213,214,215,216,217,218]'
 );
 /** Per fast shape id: its mask. */
 const SHAPE_MASK = JSON.parse(
-	'[0,0,0,0,0,0,0,1,2,0,1,2,3,4,6,0,1,2,3,4,6,8,10,11,12,14,16,18,24,0,1,0,1,2,3,0,1,2,3,4,5,6,7,0,1,2,3,0,1,2,3,4,5,6,7,8,10,12,13,0,1,2,3,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,5,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,5,6,10,14,0,1,2,3,0,0,2,0,1,3,5,7,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,8,12,0,1,2,3,0,1,2,3,0,1,0,0,1,2,3,4,0,2,0,1,2,0,1,2,3,0,1,0,2,0,0,2,0,0,1,2,3,0,1,2,3,0,1,0,1,2,3,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,8,9,16,17,25,32,33,41,48,57,64,65,66,68,69,71,72,73,74,76,77,80,88,89,90,96,104,105,106,120,121,122,128,130,132,192,193,200,208,0,1,3,4,8,12,16,20,32,33,35,64,65,96,0,1,0,1,0,1,2,4,5,6,7,8,9,16,17,21,32,64,72,80,96,128,129,144,0,1,0,4,8,16,24,32,40,48,56,64,128,256,257,258,260,262,264,265,266,272,273,274,280,288,290,298,314,320,322,328,336,352,384,392,400,408,416,512,520,768,772,1024,1028,1040,1088,1152,1280,1296,1344,1408,1536,1540,1544,1552,1792,2048,2056,2304,2306,2368,3072,3328,0,1,2,3,4,5,6,8,0,1,2,4,6,0,1,2,3,4,5,7,9,10,0,1,2,3,6,8,10,14,16,18,0,1,2,3,6,8,16,0,1,2,3,4,6,0,1,2,3,4,6,8,0,1,2,4,6,8,9,10,12,14,16,24,26,28,0,4,5,6,7,12,13,14,15,20,21,24,25,0,1,2,3,4,5,8,12,0,1,2,3,4,5,7,0,2,3,4,6,7,10,11,12,13,14,15,18,26,28,31,0,1,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,0,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,0,0,0,1,2,0,0,0,0,1,0,0,1,2,4,5,6,8,12,13,0,1,2,0,1,2,0,1,2,0,1,2,4,0,0,1,2,3,4,5,6,7,8,9,16,24,32,40,56,64,72,80,96,104,0,1,0,2,3,6,7,8,10,11,12,14,15,24,26,27,30,42,43,46,47,58,62,0,2,8,9,10,11,12,13,14,16,24,26,28,30,40,42,44,60,0,2,3,6,7,10,0,2,3,6,7,10,0,2,4,5,6,7,12,16,17,18,20,22,36,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,6,0,1,2,0,2,0,1,2,0,1,2,0,2,0,2,0,1,2,0,1,2,0,1,2,3,0,1,2,4,5,6,7,0,1,2,0,1,2,3,6,7,0,1,4,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,1,0,0,0,0,0,0,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,30,32,33,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,0,0,0,1,0,0,0,0,0,0,0]'
+	'[0,0,0,0,0,0,0,1,2,0,1,2,3,4,6,0,1,2,3,4,6,8,10,11,12,14,16,18,24,0,1,0,1,2,3,0,1,2,3,4,5,6,7,0,1,2,3,0,1,2,3,4,5,6,7,8,10,12,13,0,1,2,3,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,5,0,1,2,3,0,1,2,3,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,5,6,10,14,0,1,2,3,0,0,2,0,1,3,5,7,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,8,12,0,1,2,3,0,1,2,3,0,1,0,0,1,2,3,4,0,2,0,1,2,0,1,2,3,0,1,0,2,0,0,2,0,0,1,2,3,0,1,2,3,0,1,0,1,2,3,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,8,9,16,17,25,32,33,41,48,57,64,65,66,68,69,71,72,73,74,76,77,80,88,89,90,96,104,105,106,120,121,122,128,130,132,192,193,200,208,0,1,3,4,8,12,16,20,32,33,35,64,65,96,0,1,0,1,0,1,2,4,5,6,7,8,9,16,17,21,32,64,72,80,96,128,129,144,0,1,0,4,8,16,24,32,40,48,56,64,128,256,257,258,260,262,264,265,266,272,273,274,280,288,290,298,314,320,322,328,336,352,384,392,400,408,416,512,520,768,772,1024,1028,1040,1088,1152,1280,1296,1344,1408,1536,1540,1544,1552,1792,2048,2056,2304,2306,2368,3072,3328,0,1,2,3,4,5,6,8,0,1,2,4,6,0,1,2,3,4,5,7,9,10,0,1,2,3,6,8,10,14,16,18,0,1,2,3,6,8,16,0,1,2,3,4,6,0,1,2,3,4,6,7,8,10,12,16,0,1,2,4,6,8,9,10,12,14,16,24,26,28,0,4,5,6,7,12,13,14,15,20,21,24,25,0,1,2,3,4,5,8,12,0,1,2,3,4,5,7,0,2,3,4,6,7,10,11,12,13,14,15,18,26,28,31,0,1,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,1,2,0,1,2,3,0,1,2,0,1,2,3,0,1,2,0,1,2,0,1,2,3,0,1,0,0,1,2,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,0,0,0,0,1,2,0,0,0,0,1,0,0,1,2,4,5,6,8,12,13,0,1,2,0,1,2,0,1,2,0,1,2,4,0,0,1,2,3,4,5,6,7,8,9,16,24,32,40,56,64,72,80,96,104,0,1,0,2,3,6,7,8,10,11,12,14,15,24,26,27,30,42,43,46,47,58,62,0,2,8,9,10,11,12,13,14,16,24,26,28,30,40,42,44,60,0,2,3,6,7,10,0,2,3,6,7,10,0,2,4,5,6,7,12,16,17,18,20,22,36,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,0,1,2,3,0,1,2,3,4,5,6,0,1,2,4,6,0,1,2,0,2,0,1,2,0,1,2,0,2,0,2,0,1,2,0,1,2,0,1,2,3,0,1,2,4,5,6,7,0,1,2,0,1,2,3,6,7,0,1,4,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,1,0,0,0,0,0,0,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,30,32,33,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,0,0,0,1,0,0,0,0,0,0,0]'
 );
 
 /**
@@ -6409,7 +6409,7 @@ function s447() {
 		start: u[p++],
 		end: u[p++],
 		argument: R(),
-		leadingComments: A()
+		decorators: A()
 	};
 }
 
@@ -6421,12 +6421,60 @@ function s448() {
 		end: u[p++],
 		argument: R(),
 		typeAnnotation: R(),
-		leadingComments: A()
+		decorators: A()
+	};
+}
+
+/** RestElement, mask 7 */
+function s449() {
+	return {
+		type: 'RestElement',
+		start: u[p++],
+		end: u[p++],
+		argument: R(),
+		optional: u[p++] !== 0,
+		typeAnnotation: R(),
+		decorators: A()
 	};
 }
 
 /** RestElement, mask 8 */
-function s449() {
+function s450() {
+	return {
+		type: 'RestElement',
+		start: u[p++],
+		end: u[p++],
+		argument: R(),
+		leadingComments: A()
+	};
+}
+
+/** RestElement, mask 10 */
+function s451() {
+	return {
+		type: 'RestElement',
+		start: u[p++],
+		end: u[p++],
+		argument: R(),
+		typeAnnotation: R(),
+		leadingComments: A()
+	};
+}
+
+/** RestElement, mask 12 */
+function s452() {
+	return {
+		type: 'RestElement',
+		start: u[p++],
+		end: u[p++],
+		argument: R(),
+		decorators: A(),
+		leadingComments: A()
+	};
+}
+
+/** RestElement, mask 16 */
+function s453() {
 	return {
 		type: 'RestElement',
 		start: u[p++],
@@ -6437,7 +6485,7 @@ function s449() {
 }
 
 /** TSInterfaceDeclaration, mask 0 */
-function s450() {
+function s454() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6448,7 +6496,7 @@ function s450() {
 }
 
 /** TSInterfaceDeclaration, mask 1 */
-function s451() {
+function s455() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6460,7 +6508,7 @@ function s451() {
 }
 
 /** TSInterfaceDeclaration, mask 2 */
-function s452() {
+function s456() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6472,7 +6520,7 @@ function s452() {
 }
 
 /** TSInterfaceDeclaration, mask 4 */
-function s453() {
+function s457() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6484,7 +6532,7 @@ function s453() {
 }
 
 /** TSInterfaceDeclaration, mask 6 */
-function s454() {
+function s458() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6497,7 +6545,7 @@ function s454() {
 }
 
 /** TSInterfaceDeclaration, mask 8 */
-function s455() {
+function s459() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6509,7 +6557,7 @@ function s455() {
 }
 
 /** TSInterfaceDeclaration, mask 9 */
-function s456() {
+function s460() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6522,7 +6570,7 @@ function s456() {
 }
 
 /** TSInterfaceDeclaration, mask 10 */
-function s457() {
+function s461() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6535,7 +6583,7 @@ function s457() {
 }
 
 /** TSInterfaceDeclaration, mask 12 */
-function s458() {
+function s462() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6548,7 +6596,7 @@ function s458() {
 }
 
 /** TSInterfaceDeclaration, mask 14 */
-function s459() {
+function s463() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6562,7 +6610,7 @@ function s459() {
 }
 
 /** TSInterfaceDeclaration, mask 16 */
-function s460() {
+function s464() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6574,7 +6622,7 @@ function s460() {
 }
 
 /** TSInterfaceDeclaration, mask 24 */
-function s461() {
+function s465() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6587,7 +6635,7 @@ function s461() {
 }
 
 /** TSInterfaceDeclaration, mask 26 */
-function s462() {
+function s466() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6601,7 +6649,7 @@ function s462() {
 }
 
 /** TSInterfaceDeclaration, mask 28 */
-function s463() {
+function s467() {
 	return {
 		type: 'TSInterfaceDeclaration',
 		start: u[p++],
@@ -6615,7 +6663,7 @@ function s463() {
 }
 
 /** TSDeclareFunction, mask 0 */
-function s464() {
+function s468() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6629,7 +6677,7 @@ function s464() {
 }
 
 /** TSDeclareFunction, mask 4 */
-function s465() {
+function s469() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6644,7 +6692,7 @@ function s465() {
 }
 
 /** TSDeclareFunction, mask 5 */
-function s466() {
+function s470() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6660,7 +6708,7 @@ function s466() {
 }
 
 /** TSDeclareFunction, mask 6 */
-function s467() {
+function s471() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6676,7 +6724,7 @@ function s467() {
 }
 
 /** TSDeclareFunction, mask 7 */
-function s468() {
+function s472() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6693,7 +6741,7 @@ function s468() {
 }
 
 /** TSDeclareFunction, mask 12 */
-function s469() {
+function s473() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6709,7 +6757,7 @@ function s469() {
 }
 
 /** TSDeclareFunction, mask 13 */
-function s470() {
+function s474() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6726,7 +6774,7 @@ function s470() {
 }
 
 /** TSDeclareFunction, mask 14 */
-function s471() {
+function s475() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6743,7 +6791,7 @@ function s471() {
 }
 
 /** TSDeclareFunction, mask 15 */
-function s472() {
+function s476() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6761,7 +6809,7 @@ function s472() {
 }
 
 /** TSDeclareFunction, mask 20 */
-function s473() {
+function s477() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6777,7 +6825,7 @@ function s473() {
 }
 
 /** TSDeclareFunction, mask 21 */
-function s474() {
+function s478() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6794,7 +6842,7 @@ function s474() {
 }
 
 /** TSDeclareFunction, mask 24 */
-function s475() {
+function s479() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6810,7 +6858,7 @@ function s475() {
 }
 
 /** TSDeclareFunction, mask 25 */
-function s476() {
+function s480() {
 	return {
 		type: 'TSDeclareFunction',
 		start: u[p++],
@@ -6827,7 +6875,7 @@ function s476() {
 }
 
 /** TSEnumDeclaration, mask 0 */
-function s477() {
+function s481() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6838,7 +6886,7 @@ function s477() {
 }
 
 /** TSEnumDeclaration, mask 1 */
-function s478() {
+function s482() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6850,7 +6898,7 @@ function s478() {
 }
 
 /** TSEnumDeclaration, mask 2 */
-function s479() {
+function s483() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6862,7 +6910,7 @@ function s479() {
 }
 
 /** TSEnumDeclaration, mask 3 */
-function s480() {
+function s484() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6875,7 +6923,7 @@ function s480() {
 }
 
 /** TSEnumDeclaration, mask 4 */
-function s481() {
+function s485() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6887,7 +6935,7 @@ function s481() {
 }
 
 /** TSEnumDeclaration, mask 5 */
-function s482() {
+function s486() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6900,7 +6948,7 @@ function s482() {
 }
 
 /** TSEnumDeclaration, mask 8 */
-function s483() {
+function s487() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6912,7 +6960,7 @@ function s483() {
 }
 
 /** TSEnumDeclaration, mask 12 */
-function s484() {
+function s488() {
 	return {
 		type: 'TSEnumDeclaration',
 		start: u[p++],
@@ -6925,7 +6973,7 @@ function s484() {
 }
 
 /** TSEnumMember, mask 0 */
-function s485() {
+function s489() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6935,7 +6983,7 @@ function s485() {
 }
 
 /** TSEnumMember, mask 1 */
-function s486() {
+function s490() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6946,7 +6994,7 @@ function s486() {
 }
 
 /** TSEnumMember, mask 2 */
-function s487() {
+function s491() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6957,7 +7005,7 @@ function s487() {
 }
 
 /** TSEnumMember, mask 3 */
-function s488() {
+function s492() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6969,7 +7017,7 @@ function s488() {
 }
 
 /** TSEnumMember, mask 4 */
-function s489() {
+function s493() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6980,7 +7028,7 @@ function s489() {
 }
 
 /** TSEnumMember, mask 5 */
-function s490() {
+function s494() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -6992,7 +7040,7 @@ function s490() {
 }
 
 /** TSEnumMember, mask 7 */
-function s491() {
+function s495() {
 	return {
 		type: 'TSEnumMember',
 		start: u[p++],
@@ -7005,7 +7053,7 @@ function s491() {
 }
 
 /** TSModuleDeclaration, mask 0 */
-function s492() {
+function s496() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7015,7 +7063,7 @@ function s492() {
 }
 
 /** TSModuleDeclaration, mask 2 */
-function s493() {
+function s497() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7026,7 +7074,7 @@ function s493() {
 }
 
 /** TSModuleDeclaration, mask 3 */
-function s494() {
+function s498() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7038,7 +7086,7 @@ function s494() {
 }
 
 /** TSModuleDeclaration, mask 4 */
-function s495() {
+function s499() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7049,7 +7097,7 @@ function s495() {
 }
 
 /** TSModuleDeclaration, mask 6 */
-function s496() {
+function s500() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7061,7 +7109,7 @@ function s496() {
 }
 
 /** TSModuleDeclaration, mask 7 */
-function s497() {
+function s501() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7074,7 +7122,7 @@ function s497() {
 }
 
 /** TSModuleDeclaration, mask 10 */
-function s498() {
+function s502() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7086,7 +7134,7 @@ function s498() {
 }
 
 /** TSModuleDeclaration, mask 11 */
-function s499() {
+function s503() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7099,7 +7147,7 @@ function s499() {
 }
 
 /** TSModuleDeclaration, mask 12 */
-function s500() {
+function s504() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7111,7 +7159,7 @@ function s500() {
 }
 
 /** TSModuleDeclaration, mask 13 */
-function s501() {
+function s505() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7124,7 +7172,7 @@ function s501() {
 }
 
 /** TSModuleDeclaration, mask 14 */
-function s502() {
+function s506() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7137,7 +7185,7 @@ function s502() {
 }
 
 /** TSModuleDeclaration, mask 15 */
-function s503() {
+function s507() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7151,7 +7199,7 @@ function s503() {
 }
 
 /** TSModuleDeclaration, mask 18 */
-function s504() {
+function s508() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7163,7 +7211,7 @@ function s504() {
 }
 
 /** TSModuleDeclaration, mask 26 */
-function s505() {
+function s509() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7176,7 +7224,7 @@ function s505() {
 }
 
 /** TSModuleDeclaration, mask 28 */
-function s506() {
+function s510() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7189,7 +7237,7 @@ function s506() {
 }
 
 /** TSModuleDeclaration, mask 31 */
-function s507() {
+function s511() {
 	return {
 		type: 'TSModuleDeclaration',
 		start: u[p++],
@@ -7204,7 +7252,7 @@ function s507() {
 }
 
 /** TSModuleBlock, mask 0 */
-function s508() {
+function s512() {
 	return {
 		type: 'TSModuleBlock',
 		start: u[p++],
@@ -7214,7 +7262,7 @@ function s508() {
 }
 
 /** TSModuleBlock, mask 1 */
-function s509() {
+function s513() {
 	return {
 		type: 'TSModuleBlock',
 		start: u[p++],
@@ -7225,7 +7273,7 @@ function s509() {
 }
 
 /** ExportNamedDeclaration, mask 0 */
-function s510() {
+function s514() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
@@ -7239,7 +7287,7 @@ function s510() {
 }
 
 /** ExportNamedDeclaration, mask 1 */
-function s511() {
+function s515() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
@@ -7254,7 +7302,7 @@ function s511() {
 }
 
 /** ExportNamedDeclaration, mask 2 */
-function s512() {
+function s516() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
@@ -7269,7 +7317,7 @@ function s512() {
 }
 
 /** ExportNamedDeclaration, mask 3 */
-function s513() {
+function s517() {
 	return {
 		type: 'ExportNamedDeclaration',
 		start: u[p++],
@@ -7285,7 +7333,7 @@ function s513() {
 }
 
 /** ExportDefaultDeclaration, mask 0 */
-function s514() {
+function s518() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
@@ -7296,7 +7344,7 @@ function s514() {
 }
 
 /** ExportDefaultDeclaration, mask 1 */
-function s515() {
+function s519() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
@@ -7308,7 +7356,7 @@ function s515() {
 }
 
 /** ExportDefaultDeclaration, mask 2 */
-function s516() {
+function s520() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
@@ -7320,7 +7368,7 @@ function s516() {
 }
 
 /** ExportDefaultDeclaration, mask 3 */
-function s517() {
+function s521() {
 	return {
 		type: 'ExportDefaultDeclaration',
 		start: u[p++],
@@ -7333,7 +7381,7 @@ function s517() {
 }
 
 /** ExportAllDeclaration, mask 0 */
-function s518() {
+function s522() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
@@ -7346,7 +7394,7 @@ function s518() {
 }
 
 /** ExportAllDeclaration, mask 1 */
-function s519() {
+function s523() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
@@ -7360,7 +7408,7 @@ function s519() {
 }
 
 /** ExportAllDeclaration, mask 2 */
-function s520() {
+function s524() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
@@ -7374,7 +7422,7 @@ function s520() {
 }
 
 /** ExportAllDeclaration, mask 3 */
-function s521() {
+function s525() {
 	return {
 		type: 'ExportAllDeclaration',
 		start: u[p++],
@@ -7389,7 +7437,7 @@ function s521() {
 }
 
 /** TSExportAssignment, mask 0 */
-function s522() {
+function s526() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7399,7 +7447,7 @@ function s522() {
 }
 
 /** TSExportAssignment, mask 1 */
-function s523() {
+function s527() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7410,7 +7458,7 @@ function s523() {
 }
 
 /** TSExportAssignment, mask 2 */
-function s524() {
+function s528() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7421,7 +7469,7 @@ function s524() {
 }
 
 /** TSExportAssignment, mask 3 */
-function s525() {
+function s529() {
 	return {
 		type: 'TSExportAssignment',
 		start: u[p++],
@@ -7433,7 +7481,7 @@ function s525() {
 }
 
 /** TSNamespaceExportDeclaration, mask 0 */
-function s526() {
+function s530() {
 	return {
 		type: 'TSNamespaceExportDeclaration',
 		start: u[p++],
@@ -7443,7 +7491,7 @@ function s526() {
 }
 
 /** TSNamespaceExportDeclaration, mask 1 */
-function s527() {
+function s531() {
 	return {
 		type: 'TSNamespaceExportDeclaration',
 		start: u[p++],
@@ -7454,7 +7502,7 @@ function s527() {
 }
 
 /** ExportSpecifier, mask 0 */
-function s528() {
+function s532() {
 	return {
 		type: 'ExportSpecifier',
 		start: u[p++],
@@ -7466,7 +7514,7 @@ function s528() {
 }
 
 /** ExportSpecifier, mask 1 */
-function s529() {
+function s533() {
 	return {
 		type: 'ExportSpecifier',
 		start: u[p++],
@@ -7479,7 +7527,7 @@ function s529() {
 }
 
 /** ExportSpecifier, mask 2 */
-function s530() {
+function s534() {
 	return {
 		type: 'ExportSpecifier',
 		start: u[p++],
@@ -7492,7 +7540,7 @@ function s530() {
 }
 
 /** ImportDeclaration, mask 0 */
-function s531() {
+function s535() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
@@ -7506,7 +7554,7 @@ function s531() {
 }
 
 /** ImportDeclaration, mask 1 */
-function s532() {
+function s536() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
@@ -7521,7 +7569,7 @@ function s532() {
 }
 
 /** ImportDeclaration, mask 2 */
-function s533() {
+function s537() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
@@ -7536,7 +7584,7 @@ function s533() {
 }
 
 /** ImportDeclaration, mask 3 */
-function s534() {
+function s538() {
 	return {
 		type: 'ImportDeclaration',
 		start: u[p++],
@@ -7552,7 +7600,7 @@ function s534() {
 }
 
 /** ImportDefaultSpecifier, mask 0 */
-function s535() {
+function s539() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7562,7 +7610,7 @@ function s535() {
 }
 
 /** ImportDefaultSpecifier, mask 1 */
-function s536() {
+function s540() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7573,7 +7621,7 @@ function s536() {
 }
 
 /** ImportDefaultSpecifier, mask 2 */
-function s537() {
+function s541() {
 	return {
 		type: 'ImportDefaultSpecifier',
 		start: u[p++],
@@ -7584,7 +7632,7 @@ function s537() {
 }
 
 /** ImportSpecifier, mask 0 */
-function s538() {
+function s542() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
@@ -7596,7 +7644,7 @@ function s538() {
 }
 
 /** ImportSpecifier, mask 1 */
-function s539() {
+function s543() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
@@ -7609,7 +7657,7 @@ function s539() {
 }
 
 /** ImportSpecifier, mask 2 */
-function s540() {
+function s544() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
@@ -7622,7 +7670,7 @@ function s540() {
 }
 
 /** ImportSpecifier, mask 3 */
-function s541() {
+function s545() {
 	return {
 		type: 'ImportSpecifier',
 		start: u[p++],
@@ -7636,7 +7684,7 @@ function s541() {
 }
 
 /** ImportNamespaceSpecifier, mask 0 */
-function s542() {
+function s546() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7646,7 +7694,7 @@ function s542() {
 }
 
 /** ImportNamespaceSpecifier, mask 1 */
-function s543() {
+function s547() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7657,7 +7705,7 @@ function s543() {
 }
 
 /** ImportNamespaceSpecifier, mask 2 */
-function s544() {
+function s548() {
 	return {
 		type: 'ImportNamespaceSpecifier',
 		start: u[p++],
@@ -7668,7 +7716,7 @@ function s544() {
 }
 
 /** ImportAttribute, mask 0 */
-function s545() {
+function s549() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7679,7 +7727,7 @@ function s545() {
 }
 
 /** ImportAttribute, mask 1 */
-function s546() {
+function s550() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7691,7 +7739,7 @@ function s546() {
 }
 
 /** ImportAttribute, mask 2 */
-function s547() {
+function s551() {
 	return {
 		type: 'ImportAttribute',
 		start: u[p++],
@@ -7703,7 +7751,7 @@ function s547() {
 }
 
 /** TSImportEqualsDeclaration, mask 0 */
-function s548() {
+function s552() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
@@ -7716,7 +7764,7 @@ function s548() {
 }
 
 /** TSImportEqualsDeclaration, mask 1 */
-function s549() {
+function s553() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
@@ -7730,7 +7778,7 @@ function s549() {
 }
 
 /** TSImportEqualsDeclaration, mask 2 */
-function s550() {
+function s554() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
@@ -7744,7 +7792,7 @@ function s550() {
 }
 
 /** TSImportEqualsDeclaration, mask 3 */
-function s551() {
+function s555() {
 	return {
 		type: 'TSImportEqualsDeclaration',
 		start: u[p++],
@@ -7759,7 +7807,7 @@ function s551() {
 }
 
 /** TSExternalModuleReference, mask 0 */
-function s552() {
+function s556() {
 	return {
 		type: 'TSExternalModuleReference',
 		start: u[p++],
@@ -7769,7 +7817,7 @@ function s552() {
 }
 
 /** TSExternalModuleReference, mask 1 */
-function s553() {
+function s557() {
 	return {
 		type: 'TSExternalModuleReference',
 		start: u[p++],
@@ -7780,7 +7828,7 @@ function s553() {
 }
 
 /** TSTypeAnnotation/SvelteBlockTypeAnnotation, mask 0 */
-function s554() {
+function s558() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7790,7 +7838,7 @@ function s554() {
 }
 
 /** TSTypeAnnotation, mask 0 */
-function s555() {
+function s559() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7800,7 +7848,7 @@ function s555() {
 }
 
 /** TSTypeAnnotation, mask 1 */
-function s556() {
+function s560() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7811,7 +7859,7 @@ function s556() {
 }
 
 /** TSTypeAnnotation, mask 2 */
-function s557() {
+function s561() {
 	return {
 		type: 'TSTypeAnnotation',
 		start: u[p++],
@@ -7822,7 +7870,7 @@ function s557() {
 }
 
 /** TSArrayType, mask 0 */
-function s558() {
+function s562() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7832,7 +7880,7 @@ function s558() {
 }
 
 /** TSArrayType, mask 1 */
-function s559() {
+function s563() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7843,7 +7891,7 @@ function s559() {
 }
 
 /** TSArrayType, mask 2 */
-function s560() {
+function s564() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7854,7 +7902,7 @@ function s560() {
 }
 
 /** TSArrayType, mask 3 */
-function s561() {
+function s565() {
 	return {
 		type: 'TSArrayType',
 		start: u[p++],
@@ -7866,7 +7914,7 @@ function s561() {
 }
 
 /** TSIndexedAccessType, mask 0 */
-function s562() {
+function s566() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7877,7 +7925,7 @@ function s562() {
 }
 
 /** TSIndexedAccessType, mask 1 */
-function s563() {
+function s567() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7889,7 +7937,7 @@ function s563() {
 }
 
 /** TSIndexedAccessType, mask 2 */
-function s564() {
+function s568() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7901,7 +7949,7 @@ function s564() {
 }
 
 /** TSIndexedAccessType, mask 3 */
-function s565() {
+function s569() {
 	return {
 		type: 'TSIndexedAccessType',
 		start: u[p++],
@@ -7914,7 +7962,7 @@ function s565() {
 }
 
 /** TSNumberKeyword, mask 0 */
-function s566() {
+function s570() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -7923,7 +7971,7 @@ function s566() {
 }
 
 /** TSNumberKeyword, mask 1 */
-function s567() {
+function s571() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -7933,7 +7981,7 @@ function s567() {
 }
 
 /** TSNumberKeyword, mask 2 */
-function s568() {
+function s572() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -7943,7 +7991,7 @@ function s568() {
 }
 
 /** TSNumberKeyword, mask 3 */
-function s569() {
+function s573() {
 	return {
 		type: 'TSNumberKeyword',
 		start: u[p++],
@@ -7954,7 +8002,7 @@ function s569() {
 }
 
 /** TSStringKeyword, mask 0 */
-function s570() {
+function s574() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -7963,7 +8011,7 @@ function s570() {
 }
 
 /** TSStringKeyword, mask 1 */
-function s571() {
+function s575() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -7973,7 +8021,7 @@ function s571() {
 }
 
 /** TSStringKeyword, mask 2 */
-function s572() {
+function s576() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -7983,7 +8031,7 @@ function s572() {
 }
 
 /** TSStringKeyword, mask 3 */
-function s573() {
+function s577() {
 	return {
 		type: 'TSStringKeyword',
 		start: u[p++],
@@ -7994,7 +8042,7 @@ function s573() {
 }
 
 /** TSBooleanKeyword, mask 0 */
-function s574() {
+function s578() {
 	return {
 		type: 'TSBooleanKeyword',
 		start: u[p++],
@@ -8003,7 +8051,7 @@ function s574() {
 }
 
 /** TSBooleanKeyword, mask 1 */
-function s575() {
+function s579() {
 	return {
 		type: 'TSBooleanKeyword',
 		start: u[p++],
@@ -8013,7 +8061,7 @@ function s575() {
 }
 
 /** TSAnyKeyword, mask 0 */
-function s576() {
+function s580() {
 	return {
 		type: 'TSAnyKeyword',
 		start: u[p++],
@@ -8022,7 +8070,7 @@ function s576() {
 }
 
 /** TSVoidKeyword, mask 0 */
-function s577() {
+function s581() {
 	return {
 		type: 'TSVoidKeyword',
 		start: u[p++],
@@ -8031,7 +8079,7 @@ function s577() {
 }
 
 /** TSUndefinedKeyword, mask 0 */
-function s578() {
+function s582() {
 	return {
 		type: 'TSUndefinedKeyword',
 		start: u[p++],
@@ -8040,7 +8088,7 @@ function s578() {
 }
 
 /** TSNullKeyword, mask 0 */
-function s579() {
+function s583() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8049,7 +8097,7 @@ function s579() {
 }
 
 /** TSNullKeyword, mask 1 */
-function s580() {
+function s584() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8059,7 +8107,7 @@ function s580() {
 }
 
 /** TSNullKeyword, mask 2 */
-function s581() {
+function s585() {
 	return {
 		type: 'TSNullKeyword',
 		start: u[p++],
@@ -8069,7 +8117,7 @@ function s581() {
 }
 
 /** TSNeverKeyword, mask 0 */
-function s582() {
+function s586() {
 	return {
 		type: 'TSNeverKeyword',
 		start: u[p++],
@@ -8078,7 +8126,7 @@ function s582() {
 }
 
 /** TSUnknownKeyword, mask 0 */
-function s583() {
+function s587() {
 	return {
 		type: 'TSUnknownKeyword',
 		start: u[p++],
@@ -8087,7 +8135,7 @@ function s583() {
 }
 
 /** TSObjectKeyword, mask 0 */
-function s584() {
+function s588() {
 	return {
 		type: 'TSObjectKeyword',
 		start: u[p++],
@@ -8096,7 +8144,7 @@ function s584() {
 }
 
 /** TSSymbolKeyword, mask 0 */
-function s585() {
+function s589() {
 	return {
 		type: 'TSSymbolKeyword',
 		start: u[p++],
@@ -8105,7 +8153,7 @@ function s585() {
 }
 
 /** TSSymbolKeyword, mask 1 */
-function s586() {
+function s590() {
 	return {
 		type: 'TSSymbolKeyword',
 		start: u[p++],
@@ -8115,7 +8163,7 @@ function s586() {
 }
 
 /** TSBigIntKeyword, mask 0 */
-function s587() {
+function s591() {
 	return {
 		type: 'TSBigIntKeyword',
 		start: u[p++],
@@ -8124,7 +8172,7 @@ function s587() {
 }
 
 /** TSTypeAliasDeclaration, mask 0 */
-function s588() {
+function s592() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8135,7 +8183,7 @@ function s588() {
 }
 
 /** TSTypeAliasDeclaration, mask 1 */
-function s589() {
+function s593() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8147,7 +8195,7 @@ function s589() {
 }
 
 /** TSTypeAliasDeclaration, mask 2 */
-function s590() {
+function s594() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8159,7 +8207,7 @@ function s590() {
 }
 
 /** TSTypeAliasDeclaration, mask 4 */
-function s591() {
+function s595() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8171,7 +8219,7 @@ function s591() {
 }
 
 /** TSTypeAliasDeclaration, mask 5 */
-function s592() {
+function s596() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8184,7 +8232,7 @@ function s592() {
 }
 
 /** TSTypeAliasDeclaration, mask 6 */
-function s593() {
+function s597() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8197,7 +8245,7 @@ function s593() {
 }
 
 /** TSTypeAliasDeclaration, mask 8 */
-function s594() {
+function s598() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8209,7 +8257,7 @@ function s594() {
 }
 
 /** TSTypeAliasDeclaration, mask 12 */
-function s595() {
+function s599() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8222,7 +8270,7 @@ function s595() {
 }
 
 /** TSTypeAliasDeclaration, mask 13 */
-function s596() {
+function s600() {
 	return {
 		type: 'TSTypeAliasDeclaration',
 		start: u[p++],
@@ -8236,7 +8284,7 @@ function s596() {
 }
 
 /** TSLiteralType, mask 0 */
-function s597() {
+function s601() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8246,7 +8294,7 @@ function s597() {
 }
 
 /** TSLiteralType, mask 1 */
-function s598() {
+function s602() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8257,7 +8305,7 @@ function s598() {
 }
 
 /** TSLiteralType, mask 2 */
-function s599() {
+function s603() {
 	return {
 		type: 'TSLiteralType',
 		start: u[p++],
@@ -8268,7 +8316,7 @@ function s599() {
 }
 
 /** TSQualifiedName, mask 0 */
-function s600() {
+function s604() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8279,7 +8327,7 @@ function s600() {
 }
 
 /** TSQualifiedName, mask 1 */
-function s601() {
+function s605() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8291,7 +8339,7 @@ function s601() {
 }
 
 /** TSQualifiedName, mask 2 */
-function s602() {
+function s606() {
 	return {
 		type: 'TSQualifiedName',
 		start: u[p++],
@@ -8303,7 +8351,7 @@ function s602() {
 }
 
 /** TSTypeParameterInstantiation, mask 0 */
-function s603() {
+function s607() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8313,7 +8361,7 @@ function s603() {
 }
 
 /** TSTypeParameterInstantiation, mask 1 */
-function s604() {
+function s608() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8324,7 +8372,7 @@ function s604() {
 }
 
 /** TSTypeParameterInstantiation, mask 2 */
-function s605() {
+function s609() {
 	return {
 		type: 'TSTypeParameterInstantiation',
 		start: u[p++],
@@ -8335,7 +8383,7 @@ function s605() {
 }
 
 /** TSTypeParameterDeclaration, mask 0 */
-function s606() {
+function s610() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8345,7 +8393,7 @@ function s606() {
 }
 
 /** TSTypeParameterDeclaration, mask 1 */
-function s607() {
+function s611() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8356,7 +8404,7 @@ function s607() {
 }
 
 /** TSTypeParameterDeclaration, mask 2 */
-function s608() {
+function s612() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8367,7 +8415,7 @@ function s608() {
 }
 
 /** TSTypeParameterDeclaration, mask 4 */
-function s609() {
+function s613() {
 	return {
 		type: 'TSTypeParameterDeclaration',
 		start: u[p++],
@@ -8378,14 +8426,14 @@ function s609() {
 }
 
 /** ~TSTypeParameterExtra, mask 0 */
-function s610() {
+function s614() {
 	return {
 		trailingComma: N()
 	};
 }
 
 /** TSTypeParameter, mask 0 */
-function s611() {
+function s615() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8395,7 +8443,7 @@ function s611() {
 }
 
 /** TSTypeParameter, mask 1 */
-function s612() {
+function s616() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8406,7 +8454,7 @@ function s612() {
 }
 
 /** TSTypeParameter, mask 2 */
-function s613() {
+function s617() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8417,7 +8465,7 @@ function s613() {
 }
 
 /** TSTypeParameter, mask 3 */
-function s614() {
+function s618() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8429,7 +8477,7 @@ function s614() {
 }
 
 /** TSTypeParameter, mask 4 */
-function s615() {
+function s619() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8440,7 +8488,7 @@ function s615() {
 }
 
 /** TSTypeParameter, mask 5 */
-function s616() {
+function s620() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8452,7 +8500,7 @@ function s616() {
 }
 
 /** TSTypeParameter, mask 6 */
-function s617() {
+function s621() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8464,7 +8512,7 @@ function s617() {
 }
 
 /** TSTypeParameter, mask 7 */
-function s618() {
+function s622() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8477,7 +8525,7 @@ function s618() {
 }
 
 /** TSTypeParameter, mask 8 */
-function s619() {
+function s623() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8488,7 +8536,7 @@ function s619() {
 }
 
 /** TSTypeParameter, mask 9 */
-function s620() {
+function s624() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8500,7 +8548,7 @@ function s620() {
 }
 
 /** TSTypeParameter, mask 16 */
-function s621() {
+function s625() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8511,7 +8559,7 @@ function s621() {
 }
 
 /** TSTypeParameter, mask 24 */
-function s622() {
+function s626() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8523,7 +8571,7 @@ function s622() {
 }
 
 /** TSTypeParameter, mask 32 */
-function s623() {
+function s627() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8534,7 +8582,7 @@ function s623() {
 }
 
 /** TSTypeParameter, mask 40 */
-function s624() {
+function s628() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8546,7 +8594,7 @@ function s624() {
 }
 
 /** TSTypeParameter, mask 56 */
-function s625() {
+function s629() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8559,7 +8607,7 @@ function s625() {
 }
 
 /** TSTypeParameter, mask 64 */
-function s626() {
+function s630() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8570,7 +8618,7 @@ function s626() {
 }
 
 /** TSTypeParameter, mask 72 */
-function s627() {
+function s631() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8582,7 +8630,7 @@ function s627() {
 }
 
 /** TSTypeParameter, mask 80 */
-function s628() {
+function s632() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8594,7 +8642,7 @@ function s628() {
 }
 
 /** TSTypeParameter, mask 96 */
-function s629() {
+function s633() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8606,7 +8654,7 @@ function s629() {
 }
 
 /** TSTypeParameter, mask 104 */
-function s630() {
+function s634() {
 	return {
 		type: 'TSTypeParameter',
 		start: u[p++],
@@ -8619,7 +8667,7 @@ function s630() {
 }
 
 /** TSInterfaceBody, mask 0 */
-function s631() {
+function s635() {
 	return {
 		type: 'TSInterfaceBody',
 		start: u[p++],
@@ -8629,7 +8677,7 @@ function s631() {
 }
 
 /** TSInterfaceBody, mask 1 */
-function s632() {
+function s636() {
 	return {
 		type: 'TSInterfaceBody',
 		start: u[p++],
@@ -8640,7 +8688,7 @@ function s632() {
 }
 
 /** TSPropertySignature, mask 0 */
-function s633() {
+function s637() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8650,7 +8698,7 @@ function s633() {
 }
 
 /** TSPropertySignature, mask 2 */
-function s634() {
+function s638() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8661,7 +8709,7 @@ function s634() {
 }
 
 /** TSPropertySignature, mask 3 */
-function s635() {
+function s639() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8673,7 +8721,7 @@ function s635() {
 }
 
 /** TSPropertySignature, mask 6 */
-function s636() {
+function s640() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8685,7 +8733,7 @@ function s636() {
 }
 
 /** TSPropertySignature, mask 7 */
-function s637() {
+function s641() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8698,7 +8746,7 @@ function s637() {
 }
 
 /** TSPropertySignature, mask 8 */
-function s638() {
+function s642() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8709,7 +8757,7 @@ function s638() {
 }
 
 /** TSPropertySignature, mask 10 */
-function s639() {
+function s643() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8721,7 +8769,7 @@ function s639() {
 }
 
 /** TSPropertySignature, mask 11 */
-function s640() {
+function s644() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8734,7 +8782,7 @@ function s640() {
 }
 
 /** TSPropertySignature, mask 12 */
-function s641() {
+function s645() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8746,7 +8794,7 @@ function s641() {
 }
 
 /** TSPropertySignature, mask 14 */
-function s642() {
+function s646() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8759,7 +8807,7 @@ function s642() {
 }
 
 /** TSPropertySignature, mask 15 */
-function s643() {
+function s647() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8773,7 +8821,7 @@ function s643() {
 }
 
 /** TSPropertySignature, mask 24 */
-function s644() {
+function s648() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8785,7 +8833,7 @@ function s644() {
 }
 
 /** TSPropertySignature, mask 26 */
-function s645() {
+function s649() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8798,7 +8846,7 @@ function s645() {
 }
 
 /** TSPropertySignature, mask 27 */
-function s646() {
+function s650() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8812,7 +8860,7 @@ function s646() {
 }
 
 /** TSPropertySignature, mask 30 */
-function s647() {
+function s651() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8826,7 +8874,7 @@ function s647() {
 }
 
 /** TSPropertySignature, mask 42 */
-function s648() {
+function s652() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8839,7 +8887,7 @@ function s648() {
 }
 
 /** TSPropertySignature, mask 43 */
-function s649() {
+function s653() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8853,7 +8901,7 @@ function s649() {
 }
 
 /** TSPropertySignature, mask 46 */
-function s650() {
+function s654() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8867,7 +8915,7 @@ function s650() {
 }
 
 /** TSPropertySignature, mask 47 */
-function s651() {
+function s655() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8882,7 +8930,7 @@ function s651() {
 }
 
 /** TSPropertySignature, mask 58 */
-function s652() {
+function s656() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8896,7 +8944,7 @@ function s652() {
 }
 
 /** TSPropertySignature, mask 62 */
-function s653() {
+function s657() {
 	return {
 		type: 'TSPropertySignature',
 		start: u[p++],
@@ -8911,7 +8959,7 @@ function s653() {
 }
 
 /** TSMethodSignature, mask 0 */
-function s654() {
+function s658() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8924,7 +8972,7 @@ function s654() {
 }
 
 /** TSMethodSignature, mask 2 */
-function s655() {
+function s659() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8938,7 +8986,7 @@ function s655() {
 }
 
 /** TSMethodSignature, mask 8 */
-function s656() {
+function s660() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8952,7 +9000,7 @@ function s656() {
 }
 
 /** TSMethodSignature, mask 9 */
-function s657() {
+function s661() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8967,7 +9015,7 @@ function s657() {
 }
 
 /** TSMethodSignature, mask 10 */
-function s658() {
+function s662() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8982,7 +9030,7 @@ function s658() {
 }
 
 /** TSMethodSignature, mask 11 */
-function s659() {
+function s663() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -8998,7 +9046,7 @@ function s659() {
 }
 
 /** TSMethodSignature, mask 12 */
-function s660() {
+function s664() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9013,7 +9061,7 @@ function s660() {
 }
 
 /** TSMethodSignature, mask 13 */
-function s661() {
+function s665() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9029,7 +9077,7 @@ function s661() {
 }
 
 /** TSMethodSignature, mask 14 */
-function s662() {
+function s666() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9045,7 +9093,7 @@ function s662() {
 }
 
 /** TSMethodSignature, mask 16 */
-function s663() {
+function s667() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9059,7 +9107,7 @@ function s663() {
 }
 
 /** TSMethodSignature, mask 24 */
-function s664() {
+function s668() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9074,7 +9122,7 @@ function s664() {
 }
 
 /** TSMethodSignature, mask 26 */
-function s665() {
+function s669() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9090,7 +9138,7 @@ function s665() {
 }
 
 /** TSMethodSignature, mask 28 */
-function s666() {
+function s670() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9106,7 +9154,7 @@ function s666() {
 }
 
 /** TSMethodSignature, mask 30 */
-function s667() {
+function s671() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9123,7 +9171,7 @@ function s667() {
 }
 
 /** TSMethodSignature, mask 40 */
-function s668() {
+function s672() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9138,7 +9186,7 @@ function s668() {
 }
 
 /** TSMethodSignature, mask 42 */
-function s669() {
+function s673() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9154,7 +9202,7 @@ function s669() {
 }
 
 /** TSMethodSignature, mask 44 */
-function s670() {
+function s674() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9170,7 +9218,7 @@ function s670() {
 }
 
 /** TSMethodSignature, mask 60 */
-function s671() {
+function s675() {
 	return {
 		type: 'TSMethodSignature',
 		start: u[p++],
@@ -9187,7 +9235,7 @@ function s671() {
 }
 
 /** TSCallSignatureDeclaration, mask 0 */
-function s672() {
+function s676() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9197,7 +9245,7 @@ function s672() {
 }
 
 /** TSCallSignatureDeclaration, mask 2 */
-function s673() {
+function s677() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9208,7 +9256,7 @@ function s673() {
 }
 
 /** TSCallSignatureDeclaration, mask 3 */
-function s674() {
+function s678() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9220,7 +9268,7 @@ function s674() {
 }
 
 /** TSCallSignatureDeclaration, mask 6 */
-function s675() {
+function s679() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9232,7 +9280,7 @@ function s675() {
 }
 
 /** TSCallSignatureDeclaration, mask 7 */
-function s676() {
+function s680() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9245,7 +9293,7 @@ function s676() {
 }
 
 /** TSCallSignatureDeclaration, mask 10 */
-function s677() {
+function s681() {
 	return {
 		type: 'TSCallSignatureDeclaration',
 		start: u[p++],
@@ -9257,7 +9305,7 @@ function s677() {
 }
 
 /** TSConstructSignatureDeclaration, mask 0 */
-function s678() {
+function s682() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9267,7 +9315,7 @@ function s678() {
 }
 
 /** TSConstructSignatureDeclaration, mask 2 */
-function s679() {
+function s683() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9278,7 +9326,7 @@ function s679() {
 }
 
 /** TSConstructSignatureDeclaration, mask 3 */
-function s680() {
+function s684() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9290,7 +9338,7 @@ function s680() {
 }
 
 /** TSConstructSignatureDeclaration, mask 6 */
-function s681() {
+function s685() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9302,7 +9350,7 @@ function s681() {
 }
 
 /** TSConstructSignatureDeclaration, mask 7 */
-function s682() {
+function s686() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9315,7 +9363,7 @@ function s682() {
 }
 
 /** TSConstructSignatureDeclaration, mask 10 */
-function s683() {
+function s687() {
 	return {
 		type: 'TSConstructSignatureDeclaration',
 		start: u[p++],
@@ -9327,7 +9375,7 @@ function s683() {
 }
 
 /** TSIndexSignature, mask 0 */
-function s684() {
+function s688() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9337,7 +9385,7 @@ function s684() {
 }
 
 /** TSIndexSignature, mask 2 */
-function s685() {
+function s689() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9348,7 +9396,7 @@ function s685() {
 }
 
 /** TSIndexSignature, mask 4 */
-function s686() {
+function s690() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9359,7 +9407,7 @@ function s686() {
 }
 
 /** TSIndexSignature, mask 5 */
-function s687() {
+function s691() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9371,7 +9419,7 @@ function s687() {
 }
 
 /** TSIndexSignature, mask 6 */
-function s688() {
+function s692() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9383,7 +9431,7 @@ function s688() {
 }
 
 /** TSIndexSignature, mask 7 */
-function s689() {
+function s693() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9396,7 +9444,7 @@ function s689() {
 }
 
 /** TSIndexSignature, mask 12 */
-function s690() {
+function s694() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9408,7 +9456,7 @@ function s690() {
 }
 
 /** TSIndexSignature, mask 16 */
-function s691() {
+function s695() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9419,7 +9467,7 @@ function s691() {
 }
 
 /** TSIndexSignature, mask 17 */
-function s692() {
+function s696() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9431,7 +9479,7 @@ function s692() {
 }
 
 /** TSIndexSignature, mask 18 */
-function s693() {
+function s697() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9443,7 +9491,7 @@ function s693() {
 }
 
 /** TSIndexSignature, mask 20 */
-function s694() {
+function s698() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9455,7 +9503,7 @@ function s694() {
 }
 
 /** TSIndexSignature, mask 22 */
-function s695() {
+function s699() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9468,7 +9516,7 @@ function s695() {
 }
 
 /** TSIndexSignature, mask 36 */
-function s696() {
+function s700() {
 	return {
 		type: 'TSIndexSignature',
 		start: u[p++],
@@ -9480,7 +9528,7 @@ function s696() {
 }
 
 /** TSUnionType, mask 0 */
-function s697() {
+function s701() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9490,7 +9538,7 @@ function s697() {
 }
 
 /** TSUnionType, mask 1 */
-function s698() {
+function s702() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9501,7 +9549,7 @@ function s698() {
 }
 
 /** TSUnionType, mask 2 */
-function s699() {
+function s703() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9512,7 +9560,7 @@ function s699() {
 }
 
 /** TSUnionType, mask 3 */
-function s700() {
+function s704() {
 	return {
 		type: 'TSUnionType',
 		start: u[p++],
@@ -9524,7 +9572,7 @@ function s700() {
 }
 
 /** TSIntersectionType, mask 0 */
-function s701() {
+function s705() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9534,7 +9582,7 @@ function s701() {
 }
 
 /** TSIntersectionType, mask 1 */
-function s702() {
+function s706() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9545,7 +9593,7 @@ function s702() {
 }
 
 /** TSIntersectionType, mask 2 */
-function s703() {
+function s707() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9556,7 +9604,7 @@ function s703() {
 }
 
 /** TSIntersectionType, mask 3 */
-function s704() {
+function s708() {
 	return {
 		type: 'TSIntersectionType',
 		start: u[p++],
@@ -9568,7 +9616,7 @@ function s704() {
 }
 
 /** TSTypeReference, mask 0 */
-function s705() {
+function s709() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9578,7 +9626,7 @@ function s705() {
 }
 
 /** TSTypeReference, mask 1 */
-function s706() {
+function s710() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9589,7 +9637,7 @@ function s706() {
 }
 
 /** TSTypeReference, mask 2 */
-function s707() {
+function s711() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9600,7 +9648,7 @@ function s707() {
 }
 
 /** TSTypeReference, mask 3 */
-function s708() {
+function s712() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9612,7 +9660,7 @@ function s708() {
 }
 
 /** TSTypeReference, mask 4 */
-function s709() {
+function s713() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9623,7 +9671,7 @@ function s709() {
 }
 
 /** TSTypeReference, mask 5 */
-function s710() {
+function s714() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9635,7 +9683,7 @@ function s710() {
 }
 
 /** TSTypeReference, mask 6 */
-function s711() {
+function s715() {
 	return {
 		type: 'TSTypeReference',
 		start: u[p++],
@@ -9647,7 +9695,7 @@ function s711() {
 }
 
 /** TSTypeLiteral, mask 0 */
-function s712() {
+function s716() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9657,7 +9705,7 @@ function s712() {
 }
 
 /** TSTypeLiteral, mask 1 */
-function s713() {
+function s717() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9668,7 +9716,7 @@ function s713() {
 }
 
 /** TSTypeLiteral, mask 2 */
-function s714() {
+function s718() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9679,7 +9727,7 @@ function s714() {
 }
 
 /** TSTypeLiteral, mask 3 */
-function s715() {
+function s719() {
 	return {
 		type: 'TSTypeLiteral',
 		start: u[p++],
@@ -9691,7 +9739,7 @@ function s715() {
 }
 
 /** TSFunctionType, mask 0 */
-function s716() {
+function s720() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9702,7 +9750,7 @@ function s716() {
 }
 
 /** TSFunctionType, mask 1 */
-function s717() {
+function s721() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9714,7 +9762,7 @@ function s717() {
 }
 
 /** TSFunctionType, mask 2 */
-function s718() {
+function s722() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9726,7 +9774,7 @@ function s718() {
 }
 
 /** TSFunctionType, mask 3 */
-function s719() {
+function s723() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9739,7 +9787,7 @@ function s719() {
 }
 
 /** TSFunctionType, mask 4 */
-function s720() {
+function s724() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9751,7 +9799,7 @@ function s720() {
 }
 
 /** TSFunctionType, mask 5 */
-function s721() {
+function s725() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9764,7 +9812,7 @@ function s721() {
 }
 
 /** TSFunctionType, mask 6 */
-function s722() {
+function s726() {
 	return {
 		type: 'TSFunctionType',
 		start: u[p++],
@@ -9777,7 +9825,7 @@ function s722() {
 }
 
 /** TSConstructorType, mask 0 */
-function s723() {
+function s727() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9789,7 +9837,7 @@ function s723() {
 }
 
 /** TSConstructorType, mask 1 */
-function s724() {
+function s728() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9802,7 +9850,7 @@ function s724() {
 }
 
 /** TSConstructorType, mask 2 */
-function s725() {
+function s729() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9815,7 +9863,7 @@ function s725() {
 }
 
 /** TSConstructorType, mask 4 */
-function s726() {
+function s730() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9828,7 +9876,7 @@ function s726() {
 }
 
 /** TSConstructorType, mask 6 */
-function s727() {
+function s731() {
 	return {
 		type: 'TSConstructorType',
 		start: u[p++],
@@ -9842,7 +9890,7 @@ function s727() {
 }
 
 /** TSTupleType, mask 0 */
-function s728() {
+function s732() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9852,7 +9900,7 @@ function s728() {
 }
 
 /** TSTupleType, mask 1 */
-function s729() {
+function s733() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9863,7 +9911,7 @@ function s729() {
 }
 
 /** TSTupleType, mask 2 */
-function s730() {
+function s734() {
 	return {
 		type: 'TSTupleType',
 		start: u[p++],
@@ -9874,7 +9922,7 @@ function s730() {
 }
 
 /** TSRestType, mask 0 */
-function s731() {
+function s735() {
 	return {
 		type: 'TSRestType',
 		start: u[p++],
@@ -9884,7 +9932,7 @@ function s731() {
 }
 
 /** TSRestType, mask 2 */
-function s732() {
+function s736() {
 	return {
 		type: 'TSRestType',
 		start: u[p++],
@@ -9895,7 +9943,7 @@ function s732() {
 }
 
 /** TSOptionalType, mask 0 */
-function s733() {
+function s737() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -9905,7 +9953,7 @@ function s733() {
 }
 
 /** TSOptionalType, mask 1 */
-function s734() {
+function s738() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -9916,7 +9964,7 @@ function s734() {
 }
 
 /** TSOptionalType, mask 2 */
-function s735() {
+function s739() {
 	return {
 		type: 'TSOptionalType',
 		start: u[p++],
@@ -9927,7 +9975,7 @@ function s735() {
 }
 
 /** TSNamedTupleMember, mask 0 */
-function s736() {
+function s740() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -9939,7 +9987,7 @@ function s736() {
 }
 
 /** TSNamedTupleMember, mask 1 */
-function s737() {
+function s741() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -9952,7 +10000,7 @@ function s737() {
 }
 
 /** TSNamedTupleMember, mask 2 */
-function s738() {
+function s742() {
 	return {
 		type: 'TSNamedTupleMember',
 		start: u[p++],
@@ -9965,7 +10013,7 @@ function s738() {
 }
 
 /** TSInferType, mask 0 */
-function s739() {
+function s743() {
 	return {
 		type: 'TSInferType',
 		start: u[p++],
@@ -9975,7 +10023,7 @@ function s739() {
 }
 
 /** TSInferType, mask 2 */
-function s740() {
+function s744() {
 	return {
 		type: 'TSInferType',
 		start: u[p++],
@@ -9986,7 +10034,7 @@ function s740() {
 }
 
 /** TSThisType, mask 0 */
-function s741() {
+function s745() {
 	return {
 		type: 'TSThisType',
 		start: u[p++],
@@ -9995,7 +10043,7 @@ function s741() {
 }
 
 /** TSThisType, mask 2 */
-function s742() {
+function s746() {
 	return {
 		type: 'TSThisType',
 		start: u[p++],
@@ -10005,7 +10053,7 @@ function s742() {
 }
 
 /** TSParenthesizedType, mask 0 */
-function s743() {
+function s747() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10015,7 +10063,7 @@ function s743() {
 }
 
 /** TSParenthesizedType, mask 1 */
-function s744() {
+function s748() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10026,7 +10074,7 @@ function s744() {
 }
 
 /** TSParenthesizedType, mask 2 */
-function s745() {
+function s749() {
 	return {
 		type: 'TSParenthesizedType',
 		start: u[p++],
@@ -10037,7 +10085,7 @@ function s745() {
 }
 
 /** TSTypePredicate, mask 0 */
-function s746() {
+function s750() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10049,7 +10097,7 @@ function s746() {
 }
 
 /** TSTypePredicate, mask 1 */
-function s747() {
+function s751() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10062,7 +10110,7 @@ function s747() {
 }
 
 /** TSTypePredicate, mask 2 */
-function s748() {
+function s752() {
 	return {
 		type: 'TSTypePredicate',
 		start: u[p++],
@@ -10075,7 +10123,7 @@ function s748() {
 }
 
 /** TSConditionalType, mask 0 */
-function s749() {
+function s753() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10088,7 +10136,7 @@ function s749() {
 }
 
 /** TSConditionalType, mask 1 */
-function s750() {
+function s754() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10102,7 +10150,7 @@ function s750() {
 }
 
 /** TSConditionalType, mask 2 */
-function s751() {
+function s755() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10116,7 +10164,7 @@ function s751() {
 }
 
 /** TSConditionalType, mask 3 */
-function s752() {
+function s756() {
 	return {
 		type: 'TSConditionalType',
 		start: u[p++],
@@ -10131,7 +10179,7 @@ function s752() {
 }
 
 /** TSMappedType, mask 0 */
-function s753() {
+function s757() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10142,7 +10190,7 @@ function s753() {
 }
 
 /** TSMappedType, mask 1 */
-function s754() {
+function s758() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10154,7 +10202,7 @@ function s754() {
 }
 
 /** TSMappedType, mask 2 */
-function s755() {
+function s759() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10166,7 +10214,7 @@ function s755() {
 }
 
 /** TSMappedType, mask 4 */
-function s756() {
+function s760() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10178,7 +10226,7 @@ function s756() {
 }
 
 /** TSMappedType, mask 5 */
-function s757() {
+function s761() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10191,7 +10239,7 @@ function s757() {
 }
 
 /** TSMappedType, mask 6 */
-function s758() {
+function s762() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10204,7 +10252,7 @@ function s758() {
 }
 
 /** TSMappedType, mask 7 */
-function s759() {
+function s763() {
 	return {
 		type: 'TSMappedType',
 		start: u[p++],
@@ -10218,7 +10266,7 @@ function s759() {
 }
 
 /** TSTypeOperator, mask 0 */
-function s760() {
+function s764() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
@@ -10229,7 +10277,7 @@ function s760() {
 }
 
 /** TSTypeOperator, mask 1 */
-function s761() {
+function s765() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
@@ -10241,7 +10289,7 @@ function s761() {
 }
 
 /** TSTypeOperator, mask 2 */
-function s762() {
+function s766() {
 	return {
 		type: 'TSTypeOperator',
 		start: u[p++],
@@ -10253,7 +10301,7 @@ function s762() {
 }
 
 /** TSImportType, mask 0 */
-function s763() {
+function s767() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10263,7 +10311,7 @@ function s763() {
 }
 
 /** TSImportType, mask 1 */
-function s764() {
+function s768() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10274,7 +10322,7 @@ function s764() {
 }
 
 /** TSImportType, mask 2 */
-function s765() {
+function s769() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10285,7 +10333,7 @@ function s765() {
 }
 
 /** TSImportType, mask 3 */
-function s766() {
+function s770() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10297,7 +10345,7 @@ function s766() {
 }
 
 /** TSImportType, mask 6 */
-function s767() {
+function s771() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10309,7 +10357,7 @@ function s767() {
 }
 
 /** TSImportType, mask 7 */
-function s768() {
+function s772() {
 	return {
 		type: 'TSImportType',
 		start: u[p++],
@@ -10322,7 +10370,7 @@ function s768() {
 }
 
 /** TSTypeQuery, mask 0 */
-function s769() {
+function s773() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10332,7 +10380,7 @@ function s769() {
 }
 
 /** TSTypeQuery, mask 1 */
-function s770() {
+function s774() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10343,7 +10391,7 @@ function s770() {
 }
 
 /** TSTypeQuery, mask 4 */
-function s771() {
+function s775() {
 	return {
 		type: 'TSTypeQuery',
 		start: u[p++],
@@ -10354,7 +10402,7 @@ function s771() {
 }
 
 /** css:StyleSheet, mask 0 */
-function s772() {
+function s776() {
 	return {
 		type: 'StyleSheet',
 		start: u[p++],
@@ -10367,7 +10415,7 @@ function s772() {
 }
 
 /** css:StyleSheetFile, mask 0 */
-function s773() {
+function s777() {
 	return {
 		type: 'StyleSheetFile',
 		start: u[p++],
@@ -10378,7 +10426,7 @@ function s773() {
 }
 
 /** css:CSSComment, mask 0 */
-function s774() {
+function s778() {
 	return {
 		type: 'CSSComment',
 		value: S(),
@@ -10388,7 +10436,7 @@ function s774() {
 }
 
 /** css:CSSComment, mask 1 */
-function s775() {
+function s779() {
 	return {
 		type: 'CSSComment',
 		value: S(),
@@ -10399,7 +10447,7 @@ function s775() {
 }
 
 /** ~StyleContent, mask 0 */
-function s776() {
+function s780() {
 	let s, e;
 	return {
 		start: (s = u[p++]),
@@ -10410,7 +10458,7 @@ function s776() {
 }
 
 /** css:Atrule, mask 0 */
-function s777() {
+function s781() {
 	return {
 		type: 'Atrule',
 		start: u[p++],
@@ -10422,7 +10470,7 @@ function s777() {
 }
 
 /** css:AttributeSelector, mask 0 */
-function s778() {
+function s782() {
 	return {
 		type: 'AttributeSelector',
 		start: u[p++],
@@ -10435,7 +10483,7 @@ function s778() {
 }
 
 /** css:AttributeSelector, mask 1 */
-function s779() {
+function s783() {
 	return {
 		type: 'AttributeSelector',
 		start: u[p++],
@@ -10449,7 +10497,7 @@ function s779() {
 }
 
 /** css:Block, mask 0 */
-function s780() {
+function s784() {
 	return {
 		type: 'Block',
 		start: u[p++],
@@ -10459,7 +10507,7 @@ function s780() {
 }
 
 /** css:ClassSelector, mask 0 */
-function s781() {
+function s785() {
 	return {
 		type: 'ClassSelector',
 		name: S(),
@@ -10469,7 +10517,7 @@ function s781() {
 }
 
 /** css:Combinator, mask 0 */
-function s782() {
+function s786() {
 	return {
 		type: 'Combinator',
 		name: K14[u[p++]],
@@ -10479,7 +10527,7 @@ function s782() {
 }
 
 /** css:ComplexSelector, mask 0 */
-function s783() {
+function s787() {
 	return {
 		type: 'ComplexSelector',
 		start: u[p++],
@@ -10489,7 +10537,7 @@ function s783() {
 }
 
 /** css:ComplexSelector, mask 1 */
-function s784() {
+function s788() {
 	return {
 		type: 'ComplexSelector',
 		start: u[p++],
@@ -10500,7 +10548,7 @@ function s784() {
 }
 
 /** css:Declaration, mask 0 */
-function s785() {
+function s789() {
 	return {
 		type: 'Declaration',
 		start: u[p++],
@@ -10511,7 +10559,7 @@ function s785() {
 }
 
 /** css:IdSelector, mask 0 */
-function s786() {
+function s790() {
 	return {
 		type: 'IdSelector',
 		name: S(),
@@ -10521,7 +10569,7 @@ function s786() {
 }
 
 /** css:NestingSelector, mask 0 */
-function s787() {
+function s791() {
 	return {
 		type: 'NestingSelector',
 		name: S(),
@@ -10531,7 +10579,7 @@ function s787() {
 }
 
 /** css:Nth, mask 0 */
-function s788() {
+function s792() {
 	return {
 		type: 'Nth',
 		value: S(),
@@ -10541,7 +10589,7 @@ function s788() {
 }
 
 /** css:Nth, mask 1 */
-function s789() {
+function s793() {
 	return {
 		type: 'Nth',
 		value: S(),
@@ -10552,7 +10600,7 @@ function s789() {
 }
 
 /** css:Percentage, mask 0 */
-function s790() {
+function s794() {
 	return {
 		type: 'Percentage',
 		value: S(),
@@ -10562,7 +10610,7 @@ function s790() {
 }
 
 /** css:PseudoClassSelector, mask 0 */
-function s791() {
+function s795() {
 	return {
 		type: 'PseudoClassSelector',
 		name: S(),
@@ -10573,7 +10621,7 @@ function s791() {
 }
 
 /** css:PseudoElementSelector, mask 0 */
-function s792() {
+function s796() {
 	return {
 		type: 'PseudoElementSelector',
 		name: S(),
@@ -10583,7 +10631,7 @@ function s792() {
 }
 
 /** css:PseudoElementSelector, mask 1 */
-function s793() {
+function s797() {
 	return {
 		type: 'PseudoElementSelector',
 		name: S(),
@@ -10594,7 +10642,7 @@ function s793() {
 }
 
 /** css:RelativeSelector, mask 0 */
-function s794() {
+function s798() {
 	return {
 		type: 'RelativeSelector',
 		combinator: R(),
@@ -10605,7 +10653,7 @@ function s794() {
 }
 
 /** css:RelativeSelector, mask 1 */
-function s795() {
+function s799() {
 	return {
 		type: 'RelativeSelector',
 		combinator: R(),
@@ -10617,7 +10665,7 @@ function s795() {
 }
 
 /** css:Rule, mask 0 */
-function s796() {
+function s800() {
 	return {
 		type: 'Rule',
 		prelude: R(),
@@ -10628,7 +10676,7 @@ function s796() {
 }
 
 /** css:Rule, mask 1 */
-function s797() {
+function s801() {
 	return {
 		type: 'Rule',
 		prelude: R(),
@@ -10640,7 +10688,7 @@ function s797() {
 }
 
 /** css:SelectorList, mask 0 */
-function s798() {
+function s802() {
 	return {
 		type: 'SelectorList',
 		start: u[p++],
@@ -10650,7 +10698,7 @@ function s798() {
 }
 
 /** css:TypeSelector, mask 0 */
-function s799() {
+function s803() {
 	return {
 		type: 'TypeSelector',
 		name: S(),
@@ -10660,7 +10708,7 @@ function s799() {
 }
 
 /** css:TypeSelector, mask 1 */
-function s800() {
+function s804() {
 	return {
 		type: 'TypeSelector',
 		name: S(),
@@ -10671,7 +10719,7 @@ function s800() {
 }
 
 /** ~CSSRuleMetadata, mask 0 */
-function s801() {
+function s805() {
 	return {
 		parent_rule: null,
 		has_local_selectors: u[p++] !== 0,
@@ -10681,7 +10729,7 @@ function s801() {
 }
 
 /** ~CSSComplexSelectorMetadata, mask 0 */
-function s802() {
+function s806() {
 	return {
 		rule: null,
 		is_global: u[p++] !== 0,
@@ -10690,7 +10738,7 @@ function s802() {
 }
 
 /** ~CSSRelativeSelectorMetadata, mask 0 */
-function s803() {
+function s807() {
 	return {
 		is_global: u[p++] !== 0,
 		is_global_like: u[p++] !== 0,
@@ -10699,7 +10747,7 @@ function s803() {
 }
 
 /** ~NameLocation, mask 0 */
-function s804() {
+function s808() {
 	return {
 		start: R(),
 		end: R()
@@ -10707,7 +10755,7 @@ function s804() {
 }
 
 /** ~NamePosition, mask 0 */
-function s805() {
+function s809() {
 	return {
 		line: N(),
 		column: N(),
@@ -10716,7 +10764,7 @@ function s805() {
 }
 
 /** Root, mask 0 */
-function s806() {
+function s810() {
 	return {
 		css: R(),
 		js: A(),
@@ -10730,7 +10778,7 @@ function s806() {
 }
 
 /** Root, mask 1 */
-function s807() {
+function s811() {
 	return {
 		css: R(),
 		js: A(),
@@ -10745,7 +10793,7 @@ function s807() {
 }
 
 /** Root, mask 2 */
-function s808() {
+function s812() {
 	return {
 		css: R(),
 		js: A(),
@@ -10760,7 +10808,7 @@ function s808() {
 }
 
 /** Root, mask 3 */
-function s809() {
+function s813() {
 	return {
 		css: R(),
 		js: A(),
@@ -10776,7 +10824,7 @@ function s809() {
 }
 
 /** Fragment, mask 0 */
-function s810() {
+function s814() {
 	return {
 		type: 'Fragment',
 		nodes: A()
@@ -10784,7 +10832,7 @@ function s810() {
 }
 
 /** Comment, mask 0 */
-function s811() {
+function s815() {
 	return {
 		type: 'Comment',
 		start: u[p++],
@@ -10794,7 +10842,7 @@ function s811() {
 }
 
 /** Component, mask 0 */
-function s812() {
+function s816() {
 	return {
 		type: 'Component',
 		start: u[p++],
@@ -10806,7 +10854,7 @@ function s812() {
 }
 
 /** RegularElement, mask 0 */
-function s813() {
+function s817() {
 	return {
 		type: 'RegularElement',
 		start: u[p++],
@@ -10818,7 +10866,7 @@ function s813() {
 }
 
 /** SvelteHead, mask 0 */
-function s814() {
+function s818() {
 	return {
 		type: 'SvelteHead',
 		start: u[p++],
@@ -10830,7 +10878,7 @@ function s814() {
 }
 
 /** SvelteWindow, mask 0 */
-function s815() {
+function s819() {
 	return {
 		type: 'SvelteWindow',
 		start: u[p++],
@@ -10842,7 +10890,7 @@ function s815() {
 }
 
 /** SvelteBody, mask 0 */
-function s816() {
+function s820() {
 	return {
 		type: 'SvelteBody',
 		start: u[p++],
@@ -10854,7 +10902,7 @@ function s816() {
 }
 
 /** SvelteDocument, mask 0 */
-function s817() {
+function s821() {
 	return {
 		type: 'SvelteDocument',
 		start: u[p++],
@@ -10866,7 +10914,7 @@ function s817() {
 }
 
 /** SvelteElement, mask 0 */
-function s818() {
+function s822() {
 	return {
 		type: 'SvelteElement',
 		start: u[p++],
@@ -10879,7 +10927,7 @@ function s818() {
 }
 
 /** SvelteComponent, mask 0 */
-function s819() {
+function s823() {
 	return {
 		type: 'SvelteComponent',
 		start: u[p++],
@@ -10892,7 +10940,7 @@ function s819() {
 }
 
 /** SvelteSelf, mask 0 */
-function s820() {
+function s824() {
 	return {
 		type: 'SvelteSelf',
 		start: u[p++],
@@ -10904,7 +10952,7 @@ function s820() {
 }
 
 /** SlotElement, mask 0 */
-function s821() {
+function s825() {
 	return {
 		type: 'SlotElement',
 		start: u[p++],
@@ -10916,7 +10964,7 @@ function s821() {
 }
 
 /** SvelteFragment, mask 0 */
-function s822() {
+function s826() {
 	return {
 		type: 'SvelteFragment',
 		start: u[p++],
@@ -10928,7 +10976,7 @@ function s822() {
 }
 
 /** SvelteBoundary, mask 0 */
-function s823() {
+function s827() {
 	return {
 		type: 'SvelteBoundary',
 		start: u[p++],
@@ -10940,7 +10988,7 @@ function s823() {
 }
 
 /** TitleElement, mask 0 */
-function s824() {
+function s828() {
 	return {
 		type: 'TitleElement',
 		start: u[p++],
@@ -10952,7 +11000,7 @@ function s824() {
 }
 
 /** Literal/SvelteFusedLiteral, mask 0 */
-function s825() {
+function s829() {
 	return {
 		type: 'Literal',
 		start: u[p++],
@@ -10963,7 +11011,7 @@ function s825() {
 }
 
 /** ~SvelteOptions, mask 0 */
-function s826() {
+function s830() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -10972,7 +11020,7 @@ function s826() {
 }
 
 /** ~SvelteOptions, mask 1 */
-function s827() {
+function s831() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -10982,7 +11030,7 @@ function s827() {
 }
 
 /** ~SvelteOptions, mask 4 */
-function s828() {
+function s832() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -10992,7 +11040,7 @@ function s828() {
 }
 
 /** ~SvelteOptions, mask 30 */
-function s829() {
+function s833() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11005,7 +11053,7 @@ function s829() {
 }
 
 /** ~SvelteOptions, mask 32 */
-function s830() {
+function s834() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11015,7 +11063,7 @@ function s830() {
 }
 
 /** ~SvelteOptions, mask 33 */
-function s831() {
+function s835() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11026,7 +11074,7 @@ function s831() {
 }
 
 /** ~SvelteOptions, mask 64 */
-function s832() {
+function s836() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11036,7 +11084,7 @@ function s832() {
 }
 
 /** Attribute, mask 0 */
-function s833() {
+function s837() {
 	return {
 		type: 'Attribute',
 		start: u[p++],
@@ -11047,7 +11095,7 @@ function s833() {
 }
 
 /** AttachTag, mask 0 */
-function s834() {
+function s838() {
 	return {
 		type: 'AttachTag',
 		start: u[p++],
@@ -11057,7 +11105,7 @@ function s834() {
 }
 
 /** SpreadAttribute, mask 0 */
-function s835() {
+function s839() {
 	return {
 		type: 'SpreadAttribute',
 		start: u[p++],
@@ -11067,7 +11115,7 @@ function s835() {
 }
 
 /** OnDirective, mask 0 */
-function s836() {
+function s840() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11079,7 +11127,7 @@ function s836() {
 }
 
 /** BindDirective, mask 0 */
-function s837() {
+function s841() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11091,7 +11139,7 @@ function s837() {
 }
 
 /** ClassDirective, mask 0 */
-function s838() {
+function s842() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11103,7 +11151,7 @@ function s838() {
 }
 
 /** Identifier/SvelteShorthandIdentifier, mask 0 */
-function s839() {
+function s843() {
 	return {
 		type: 'Identifier',
 		start: u[p++],
@@ -11113,7 +11161,7 @@ function s839() {
 }
 
 /** StyleDirective, mask 0 */
-function s840() {
+function s844() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11125,7 +11173,7 @@ function s840() {
 }
 
 /** UseDirective, mask 0 */
-function s841() {
+function s845() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11137,7 +11185,7 @@ function s841() {
 }
 
 /** TransitionDirective, mask 0 */
-function s842() {
+function s846() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11151,7 +11199,7 @@ function s842() {
 }
 
 /** AnimateDirective, mask 0 */
-function s843() {
+function s847() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11163,7 +11211,7 @@ function s843() {
 }
 
 /** LetDirective, mask 0 */
-function s844() {
+function s848() {
 	return {
 		start: u[p++],
 		end: u[p++],
@@ -11175,7 +11223,7 @@ function s844() {
 }
 
 /** Text, mask 0 */
-function s845() {
+function s849() {
 	let s, e;
 	return {
 		type: 'Text',
@@ -11187,7 +11235,7 @@ function s845() {
 }
 
 /** ExpressionTag, mask 0 */
-function s846() {
+function s850() {
 	return {
 		type: 'ExpressionTag',
 		start: u[p++],
@@ -11197,7 +11245,7 @@ function s846() {
 }
 
 /** Script, mask 0 */
-function s847() {
+function s851() {
 	return {
 		type: 'Script',
 		start: u[p++],
@@ -11209,7 +11257,7 @@ function s847() {
 }
 
 /** IfBlock, mask 0 */
-function s848() {
+function s852() {
 	return {
 		type: 'IfBlock',
 		elseif: u[p++] !== 0,
@@ -11222,7 +11270,7 @@ function s848() {
 }
 
 /** EachBlock, mask 0 */
-function s849() {
+function s853() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11234,7 +11282,7 @@ function s849() {
 }
 
 /** EachBlock, mask 1 */
-function s850() {
+function s854() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11247,7 +11295,7 @@ function s850() {
 }
 
 /** EachBlock, mask 2 */
-function s851() {
+function s855() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11260,7 +11308,7 @@ function s851() {
 }
 
 /** EachBlock, mask 3 */
-function s852() {
+function s856() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11274,7 +11322,7 @@ function s852() {
 }
 
 /** EachBlock, mask 4 */
-function s853() {
+function s857() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11287,7 +11335,7 @@ function s853() {
 }
 
 /** EachBlock, mask 5 */
-function s854() {
+function s858() {
 	return {
 		type: 'EachBlock',
 		start: u[p++],
@@ -11301,7 +11349,7 @@ function s854() {
 }
 
 /** AwaitBlock, mask 0 */
-function s855() {
+function s859() {
 	return {
 		type: 'AwaitBlock',
 		start: u[p++],
@@ -11316,7 +11364,7 @@ function s855() {
 }
 
 /** KeyBlock, mask 0 */
-function s856() {
+function s860() {
 	return {
 		type: 'KeyBlock',
 		start: u[p++],
@@ -11327,7 +11375,7 @@ function s856() {
 }
 
 /** SnippetBlock, mask 0 */
-function s857() {
+function s861() {
 	return {
 		type: 'SnippetBlock',
 		start: u[p++],
@@ -11339,7 +11387,7 @@ function s857() {
 }
 
 /** SnippetBlock, mask 1 */
-function s858() {
+function s862() {
 	return {
 		type: 'SnippetBlock',
 		start: u[p++],
@@ -11352,7 +11400,7 @@ function s858() {
 }
 
 /** HtmlTag, mask 0 */
-function s859() {
+function s863() {
 	return {
 		type: 'HtmlTag',
 		start: u[p++],
@@ -11362,7 +11410,7 @@ function s859() {
 }
 
 /** ConstTag, mask 0 */
-function s860() {
+function s864() {
 	return {
 		type: 'ConstTag',
 		start: u[p++],
@@ -11372,7 +11420,7 @@ function s860() {
 }
 
 /** VariableDeclaration/SvelteConstDeclaration, mask 0 */
-function s861() {
+function s865() {
 	return {
 		type: 'VariableDeclaration',
 		start: u[p++],
@@ -11383,7 +11431,7 @@ function s861() {
 }
 
 /** VariableDeclarator/SvelteConstDeclarator, mask 0 */
-function s862() {
+function s866() {
 	return {
 		type: 'VariableDeclarator',
 		start: u[p++],
@@ -11394,7 +11442,7 @@ function s862() {
 }
 
 /** DeclarationTag, mask 0 */
-function s863() {
+function s867() {
 	return {
 		type: 'DeclarationTag',
 		start: u[p++],
@@ -11404,7 +11452,7 @@ function s863() {
 }
 
 /** DebugTag, mask 0 */
-function s864() {
+function s868() {
 	return {
 		type: 'DebugTag',
 		start: u[p++],
@@ -11414,7 +11462,7 @@ function s864() {
 }
 
 /** RenderTag, mask 0 */
-function s865() {
+function s869() {
 	return {
 		type: 'RenderTag',
 		start: u[p++],
@@ -12290,7 +12338,11 @@ const SHAPES = [
 	s862,
 	s863,
 	s864,
-	s865
+	s865,
+	s866,
+	s867,
+	s868,
+	s869
 ];
 
 /**
@@ -13452,7 +13504,7 @@ function q443() {
 }
 
 /** TSInterfaceDeclaration, mask 0, with its loc-wire fields */
-function q450() {
+function q454() {
 	let s, e;
 	return {
 		type: 'TSInterfaceDeclaration',
@@ -13465,7 +13517,7 @@ function q450() {
 }
 
 /** TSInterfaceDeclaration, mask 4, with its loc-wire fields */
-function q453() {
+function q457() {
 	let s, e;
 	return {
 		type: 'TSInterfaceDeclaration',
@@ -13479,7 +13531,7 @@ function q453() {
 }
 
 /** ExportNamedDeclaration, mask 0, with its loc-wire fields */
-function q510() {
+function q514() {
 	let s, e;
 	return {
 		type: 'ExportNamedDeclaration',
@@ -13495,7 +13547,7 @@ function q510() {
 }
 
 /** ImportDeclaration, mask 0, with its loc-wire fields */
-function q531() {
+function q535() {
 	let s, e;
 	return {
 		type: 'ImportDeclaration',
@@ -13511,7 +13563,7 @@ function q531() {
 }
 
 /** ImportDeclaration, mask 1, with its loc-wire fields */
-function q532() {
+function q536() {
 	let s, e;
 	return {
 		type: 'ImportDeclaration',
@@ -13528,7 +13580,7 @@ function q532() {
 }
 
 /** ImportDefaultSpecifier, mask 0, with its loc-wire fields */
-function q535() {
+function q539() {
 	let s, e;
 	return {
 		type: 'ImportDefaultSpecifier',
@@ -13540,7 +13592,7 @@ function q535() {
 }
 
 /** ImportSpecifier, mask 0, with its loc-wire fields */
-function q538() {
+function q542() {
 	let s, e;
 	return {
 		type: 'ImportSpecifier',
@@ -13554,7 +13606,7 @@ function q538() {
 }
 
 /** TSTypeAnnotation/SvelteBlockTypeAnnotation, mask 0, with its loc-wire fields */
-function q554() {
+function q558() {
 	let s, e;
 	return {
 		type: 'TSTypeAnnotation',
@@ -13566,7 +13618,7 @@ function q554() {
 }
 
 /** TSIndexedAccessType, mask 0, with its loc-wire fields */
-function q562() {
+function q566() {
 	let s, e;
 	return {
 		type: 'TSIndexedAccessType',
@@ -13579,7 +13631,7 @@ function q562() {
 }
 
 /** TSNumberKeyword, mask 0, with its loc-wire fields */
-function q566() {
+function q570() {
 	let s, e;
 	return {
 		type: 'TSNumberKeyword',
@@ -13590,7 +13642,7 @@ function q566() {
 }
 
 /** TSStringKeyword, mask 0, with its loc-wire fields */
-function q570() {
+function q574() {
 	let s, e;
 	return {
 		type: 'TSStringKeyword',
@@ -13601,7 +13653,7 @@ function q570() {
 }
 
 /** TSBooleanKeyword, mask 0, with its loc-wire fields */
-function q574() {
+function q578() {
 	let s, e;
 	return {
 		type: 'TSBooleanKeyword',
@@ -13612,7 +13664,7 @@ function q574() {
 }
 
 /** TSAnyKeyword, mask 0, with its loc-wire fields */
-function q576() {
+function q580() {
 	let s, e;
 	return {
 		type: 'TSAnyKeyword',
@@ -13623,7 +13675,7 @@ function q576() {
 }
 
 /** TSVoidKeyword, mask 0, with its loc-wire fields */
-function q577() {
+function q581() {
 	let s, e;
 	return {
 		type: 'TSVoidKeyword',
@@ -13634,7 +13686,7 @@ function q577() {
 }
 
 /** TSUndefinedKeyword, mask 0, with its loc-wire fields */
-function q578() {
+function q582() {
 	let s, e;
 	return {
 		type: 'TSUndefinedKeyword',
@@ -13645,7 +13697,7 @@ function q578() {
 }
 
 /** TSNullKeyword, mask 0, with its loc-wire fields */
-function q579() {
+function q583() {
 	let s, e;
 	return {
 		type: 'TSNullKeyword',
@@ -13656,7 +13708,7 @@ function q579() {
 }
 
 /** TSUnknownKeyword, mask 0, with its loc-wire fields */
-function q583() {
+function q587() {
 	let s, e;
 	return {
 		type: 'TSUnknownKeyword',
@@ -13667,7 +13719,7 @@ function q583() {
 }
 
 /** TSTypeAliasDeclaration, mask 0, with its loc-wire fields */
-function q588() {
+function q592() {
 	let s, e;
 	return {
 		type: 'TSTypeAliasDeclaration',
@@ -13680,7 +13732,7 @@ function q588() {
 }
 
 /** TSLiteralType, mask 0, with its loc-wire fields */
-function q597() {
+function q601() {
 	let s, e;
 	return {
 		type: 'TSLiteralType',
@@ -13692,7 +13744,7 @@ function q597() {
 }
 
 /** TSQualifiedName, mask 0, with its loc-wire fields */
-function q600() {
+function q604() {
 	let s, e;
 	return {
 		type: 'TSQualifiedName',
@@ -13705,7 +13757,7 @@ function q600() {
 }
 
 /** TSTypeParameterInstantiation, mask 0, with its loc-wire fields */
-function q603() {
+function q607() {
 	let s, e;
 	return {
 		type: 'TSTypeParameterInstantiation',
@@ -13717,7 +13769,7 @@ function q603() {
 }
 
 /** TSTypeParameterDeclaration, mask 0, with its loc-wire fields */
-function q606() {
+function q610() {
 	let s, e;
 	return {
 		type: 'TSTypeParameterDeclaration',
@@ -13729,7 +13781,7 @@ function q606() {
 }
 
 /** TSTypeParameter, mask 0, with its loc-wire fields */
-function q611() {
+function q615() {
 	let s, e;
 	return {
 		type: 'TSTypeParameter',
@@ -13741,7 +13793,7 @@ function q611() {
 }
 
 /** TSTypeParameter, mask 8, with its loc-wire fields */
-function q619() {
+function q623() {
 	let s, e;
 	return {
 		type: 'TSTypeParameter',
@@ -13754,7 +13806,7 @@ function q619() {
 }
 
 /** TSInterfaceBody, mask 0, with its loc-wire fields */
-function q631() {
+function q635() {
 	let s, e;
 	return {
 		type: 'TSInterfaceBody',
@@ -13766,7 +13818,7 @@ function q631() {
 }
 
 /** TSPropertySignature, mask 10, with its loc-wire fields */
-function q639() {
+function q643() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13780,7 +13832,7 @@ function q639() {
 }
 
 /** TSPropertySignature, mask 11, with its loc-wire fields */
-function q640() {
+function q644() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13795,7 +13847,7 @@ function q640() {
 }
 
 /** TSPropertySignature, mask 14, with its loc-wire fields */
-function q642() {
+function q646() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13810,7 +13862,7 @@ function q642() {
 }
 
 /** TSPropertySignature, mask 15, with its loc-wire fields */
-function q643() {
+function q647() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13826,7 +13878,7 @@ function q643() {
 }
 
 /** TSPropertySignature, mask 30, with its loc-wire fields */
-function q647() {
+function q651() {
 	let s, e;
 	return {
 		type: 'TSPropertySignature',
@@ -13842,7 +13894,7 @@ function q647() {
 }
 
 /** TSUnionType, mask 0, with its loc-wire fields */
-function q697() {
+function q701() {
 	let s, e;
 	return {
 		type: 'TSUnionType',
@@ -13854,7 +13906,7 @@ function q697() {
 }
 
 /** TSIntersectionType, mask 0, with its loc-wire fields */
-function q701() {
+function q705() {
 	let s, e;
 	return {
 		type: 'TSIntersectionType',
@@ -13866,7 +13918,7 @@ function q701() {
 }
 
 /** TSTypeReference, mask 0, with its loc-wire fields */
-function q705() {
+function q709() {
 	let s, e;
 	return {
 		type: 'TSTypeReference',
@@ -13878,7 +13930,7 @@ function q705() {
 }
 
 /** TSTypeReference, mask 1, with its loc-wire fields */
-function q706() {
+function q710() {
 	let s, e;
 	return {
 		type: 'TSTypeReference',
@@ -13891,7 +13943,7 @@ function q706() {
 }
 
 /** TSTypeLiteral, mask 0, with its loc-wire fields */
-function q712() {
+function q716() {
 	let s, e;
 	return {
 		type: 'TSTypeLiteral',
@@ -13903,7 +13955,7 @@ function q712() {
 }
 
 /** TSFunctionType, mask 0, with its loc-wire fields */
-function q716() {
+function q720() {
 	let s, e;
 	return {
 		type: 'TSFunctionType',
@@ -13916,7 +13968,7 @@ function q716() {
 }
 
 /** TSTupleType, mask 0, with its loc-wire fields */
-function q728() {
+function q732() {
 	let s, e;
 	return {
 		type: 'TSTupleType',
@@ -13928,7 +13980,7 @@ function q728() {
 }
 
 /** TSParenthesizedType, mask 0, with its loc-wire fields */
-function q743() {
+function q747() {
 	let s, e;
 	return {
 		type: 'TSParenthesizedType',
@@ -13940,7 +13992,7 @@ function q743() {
 }
 
 /** TSTypeQuery, mask 0, with its loc-wire fields */
-function q769() {
+function q773() {
 	let s, e;
 	return {
 		type: 'TSTypeQuery',
@@ -13952,7 +14004,7 @@ function q769() {
 }
 
 /** css:StyleSheet, mask 0, with its loc-wire fields */
-function q772() {
+function q776() {
 	let s, e;
 	return {
 		type: 'StyleSheet',
@@ -13967,7 +14019,7 @@ function q772() {
 }
 
 /** css:StyleSheetFile, mask 0, with its loc-wire fields */
-function q773() {
+function q777() {
 	let s, e;
 	return {
 		type: 'StyleSheetFile',
@@ -13980,7 +14032,7 @@ function q773() {
 }
 
 /** css:CSSComment, mask 0, with its loc-wire fields */
-function q774() {
+function q778() {
 	let s, e;
 	return {
 		type: 'CSSComment',
@@ -13992,7 +14044,7 @@ function q774() {
 }
 
 /** css:CSSComment, mask 1, with its loc-wire fields */
-function q775() {
+function q779() {
 	let s, e;
 	return {
 		type: 'CSSComment',
@@ -14005,7 +14057,7 @@ function q775() {
 }
 
 /** ~StyleContent, mask 0, with its loc-wire fields */
-function q776() {
+function q780() {
 	let s, e;
 	return {
 		start: (s = u[p++]),
@@ -14017,7 +14069,7 @@ function q776() {
 }
 
 /** css:Atrule, mask 0, with its loc-wire fields */
-function q777() {
+function q781() {
 	let s, e;
 	return {
 		type: 'Atrule',
@@ -14031,7 +14083,7 @@ function q777() {
 }
 
 /** css:AttributeSelector, mask 0, with its loc-wire fields */
-function q778() {
+function q782() {
 	let s, e;
 	return {
 		type: 'AttributeSelector',
@@ -14046,7 +14098,7 @@ function q778() {
 }
 
 /** css:Block, mask 0, with its loc-wire fields */
-function q780() {
+function q784() {
 	let s, e;
 	return {
 		type: 'Block',
@@ -14058,7 +14110,7 @@ function q780() {
 }
 
 /** css:ClassSelector, mask 0, with its loc-wire fields */
-function q781() {
+function q785() {
 	let s, e;
 	return {
 		type: 'ClassSelector',
@@ -14070,7 +14122,7 @@ function q781() {
 }
 
 /** css:Combinator, mask 0, with its loc-wire fields */
-function q782() {
+function q786() {
 	let s, e;
 	return {
 		type: 'Combinator',
@@ -14082,7 +14134,7 @@ function q782() {
 }
 
 /** css:ComplexSelector, mask 0, with its loc-wire fields */
-function q783() {
+function q787() {
 	let s, e;
 	return {
 		type: 'ComplexSelector',
@@ -14094,7 +14146,7 @@ function q783() {
 }
 
 /** css:ComplexSelector, mask 1, with its loc-wire fields */
-function q784() {
+function q788() {
 	let s, e;
 	return {
 		type: 'ComplexSelector',
@@ -14107,7 +14159,7 @@ function q784() {
 }
 
 /** css:Declaration, mask 0, with its loc-wire fields */
-function q785() {
+function q789() {
 	let s, e;
 	return {
 		type: 'Declaration',
@@ -14120,7 +14172,7 @@ function q785() {
 }
 
 /** css:Percentage, mask 0, with its loc-wire fields */
-function q790() {
+function q794() {
 	let s, e;
 	return {
 		type: 'Percentage',
@@ -14132,7 +14184,7 @@ function q790() {
 }
 
 /** css:PseudoClassSelector, mask 0, with its loc-wire fields */
-function q791() {
+function q795() {
 	let s, e;
 	return {
 		type: 'PseudoClassSelector',
@@ -14145,7 +14197,7 @@ function q791() {
 }
 
 /** css:PseudoElementSelector, mask 0, with its loc-wire fields */
-function q792() {
+function q796() {
 	let s, e;
 	return {
 		type: 'PseudoElementSelector',
@@ -14157,7 +14209,7 @@ function q792() {
 }
 
 /** css:PseudoElementSelector, mask 1, with its loc-wire fields */
-function q793() {
+function q797() {
 	let s, e;
 	return {
 		type: 'PseudoElementSelector',
@@ -14170,7 +14222,7 @@ function q793() {
 }
 
 /** css:RelativeSelector, mask 0, with its loc-wire fields */
-function q794() {
+function q798() {
 	let s, e;
 	return {
 		type: 'RelativeSelector',
@@ -14183,7 +14235,7 @@ function q794() {
 }
 
 /** css:RelativeSelector, mask 1, with its loc-wire fields */
-function q795() {
+function q799() {
 	let s, e;
 	return {
 		type: 'RelativeSelector',
@@ -14197,7 +14249,7 @@ function q795() {
 }
 
 /** css:Rule, mask 0, with its loc-wire fields */
-function q796() {
+function q800() {
 	let s, e;
 	return {
 		type: 'Rule',
@@ -14210,7 +14262,7 @@ function q796() {
 }
 
 /** css:Rule, mask 1, with its loc-wire fields */
-function q797() {
+function q801() {
 	let s, e;
 	return {
 		type: 'Rule',
@@ -14224,7 +14276,7 @@ function q797() {
 }
 
 /** css:SelectorList, mask 0, with its loc-wire fields */
-function q798() {
+function q802() {
 	let s, e;
 	return {
 		type: 'SelectorList',
@@ -14236,7 +14288,7 @@ function q798() {
 }
 
 /** css:TypeSelector, mask 0, with its loc-wire fields */
-function q799() {
+function q803() {
 	let s, e;
 	return {
 		type: 'TypeSelector',
@@ -14248,7 +14300,7 @@ function q799() {
 }
 
 /** Root, mask 2, with its loc-wire fields */
-function q808() {
+function q812() {
 	let s, e;
 	return {
 		css: RL(),
@@ -14265,7 +14317,7 @@ function q808() {
 }
 
 /** Fragment, mask 0, with its loc-wire fields */
-function q810() {
+function q814() {
 	return {
 		type: 'Fragment',
 		nodes: AL()
@@ -14273,7 +14325,7 @@ function q810() {
 }
 
 /** Comment, mask 0, with its loc-wire fields */
-function q811() {
+function q815() {
 	let s, e;
 	return {
 		type: 'Comment',
@@ -14285,7 +14337,7 @@ function q811() {
 }
 
 /** Component, mask 0, with its loc-wire fields */
-function q812() {
+function q816() {
 	let s, e, n;
 	return {
 		type: 'Component',
@@ -14300,7 +14352,7 @@ function q812() {
 }
 
 /** RegularElement, mask 0, with its loc-wire fields */
-function q813() {
+function q817() {
 	let s, e, n;
 	return {
 		type: 'RegularElement',
@@ -14315,7 +14367,7 @@ function q813() {
 }
 
 /** Attribute, mask 0, with its loc-wire fields */
-function q833() {
+function q837() {
 	let s, e, n;
 	const o = {
 		type: 'Attribute',
@@ -14331,7 +14383,7 @@ function q833() {
 }
 
 /** SpreadAttribute, mask 0, with its loc-wire fields */
-function q835() {
+function q839() {
 	let s, e;
 	return {
 		type: 'SpreadAttribute',
@@ -14343,7 +14395,7 @@ function q835() {
 }
 
 /** OnDirective, mask 0, with its loc-wire fields */
-function q836() {
+function q840() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14358,7 +14410,7 @@ function q836() {
 }
 
 /** BindDirective, mask 0, with its loc-wire fields */
-function q837() {
+function q841() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14373,7 +14425,7 @@ function q837() {
 }
 
 /** ClassDirective, mask 0, with its loc-wire fields */
-function q838() {
+function q842() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14388,7 +14440,7 @@ function q838() {
 }
 
 /** StyleDirective, mask 0, with its loc-wire fields */
-function q840() {
+function q844() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14403,7 +14455,7 @@ function q840() {
 }
 
 /** TransitionDirective, mask 0, with its loc-wire fields */
-function q842() {
+function q846() {
 	let s, e, n;
 	return {
 		start: (s = u[p++]),
@@ -14420,7 +14472,7 @@ function q842() {
 }
 
 /** Text, mask 0, with its loc-wire fields */
-function q845() {
+function q849() {
 	let s, e;
 	return {
 		type: 'Text',
@@ -14433,7 +14485,7 @@ function q845() {
 }
 
 /** ExpressionTag, mask 0, with its loc-wire fields */
-function q846() {
+function q850() {
 	let s, e;
 	return {
 		type: 'ExpressionTag',
@@ -14445,7 +14497,7 @@ function q846() {
 }
 
 /** Script, mask 0, with its loc-wire fields */
-function q847() {
+function q851() {
 	let s, e;
 	return {
 		type: 'Script',
@@ -14459,7 +14511,7 @@ function q847() {
 }
 
 /** IfBlock, mask 0, with its loc-wire fields */
-function q848() {
+function q852() {
 	let s, e;
 	return {
 		type: 'IfBlock',
@@ -14474,7 +14526,7 @@ function q848() {
 }
 
 /** EachBlock, mask 2, with its loc-wire fields */
-function q851() {
+function q855() {
 	let s, e;
 	const o = {
 		type: 'EachBlock',
@@ -14491,7 +14543,7 @@ function q851() {
 }
 
 /** SnippetBlock, mask 0, with its loc-wire fields */
-function q857() {
+function q861() {
 	let s, e;
 	const o = {
 		type: 'SnippetBlock',
@@ -14507,7 +14559,7 @@ function q857() {
 }
 
 /** ConstTag, mask 0, with its loc-wire fields */
-function q860() {
+function q864() {
 	let s, e;
 	const o = {
 		type: 'ConstTag',
@@ -14521,7 +14573,7 @@ function q860() {
 }
 
 /** RenderTag, mask 0, with its loc-wire fields */
-function q865() {
+function q869() {
 	let s, e;
 	return {
 		type: 'RenderTag',
@@ -14984,14 +15036,14 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q450,
 	X,
 	X,
-	q453,
 	X,
 	X,
+	q454,
 	X,
 	X,
+	q457,
 	X,
 	X,
 	X,
@@ -15044,11 +15096,11 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q510,
 	X,
 	X,
 	X,
 	X,
+	q514,
 	X,
 	X,
 	X,
@@ -15065,21 +15117,18 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q531,
-	q532,
+	X,
+	X,
 	X,
 	X,
 	q535,
+	q536,
 	X,
 	X,
-	q538,
+	q539,
 	X,
 	X,
-	X,
-	X,
-	X,
-	X,
-	X,
+	q542,
 	X,
 	X,
 	X,
@@ -15088,7 +15137,6 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q554,
 	X,
 	X,
 	X,
@@ -15096,7 +15144,11 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q562,
+	q558,
+	X,
+	X,
+	X,
+	X,
 	X,
 	X,
 	X,
@@ -15110,50 +15162,23 @@ const SHAPES_LOC = [
 	X,
 	q574,
 	X,
-	q576,
-	q577,
+	X,
+	X,
 	q578,
-	q579,
 	X,
-	X,
-	X,
+	q580,
+	q581,
+	q582,
 	q583,
 	X,
 	X,
 	X,
-	X,
-	q588,
-	X,
+	q587,
 	X,
 	X,
 	X,
 	X,
-	X,
-	X,
-	X,
-	q597,
-	X,
-	X,
-	q600,
-	X,
-	X,
-	q603,
-	X,
-	X,
-	q606,
-	X,
-	X,
-	X,
-	s610,
-	q611,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	q619,
+	q592,
 	X,
 	X,
 	X,
@@ -15162,10 +15187,21 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q601,
+	X,
+	X,
+	q604,
+	X,
+	X,
+	q607,
+	X,
+	X,
+	q610,
 	X,
 	X,
 	X,
-	q631,
+	s614,
+	q615,
 	X,
 	X,
 	X,
@@ -15173,18 +15209,35 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q639,
-	q640,
+	q623,
 	X,
-	q642,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	q635,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
 	q643,
+	q644,
 	X,
-	X,
-	X,
+	q646,
 	q647,
 	X,
 	X,
 	X,
+	q651,
 	X,
 	X,
 	X,
@@ -15231,7 +15284,6 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q697,
 	X,
 	X,
 	X,
@@ -15240,13 +15292,13 @@ const SHAPES_LOC = [
 	X,
 	X,
 	q705,
-	q706,
 	X,
 	X,
 	X,
+	q709,
+	q710,
 	X,
 	X,
-	q712,
 	X,
 	X,
 	X,
@@ -15254,16 +15306,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	X,
-	q728,
-	X,
+	q720,
 	X,
 	X,
 	X,
@@ -15275,9 +15318,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	X,
-	X,
-	q743,
+	q732,
 	X,
 	X,
 	X,
@@ -15292,6 +15333,7 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
+	q747,
 	X,
 	X,
 	X,
@@ -15303,51 +15345,65 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q769,
 	X,
 	X,
-	q772,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
+	X,
 	q773,
-	q774,
-	q775,
+	X,
+	X,
 	q776,
 	q777,
 	q778,
-	X,
+	q779,
 	q780,
 	q781,
 	q782,
-	q783,
+	X,
 	q784,
 	q785,
+	q786,
+	q787,
+	q788,
+	q789,
 	X,
 	X,
 	X,
 	X,
-	q790,
-	q791,
-	q792,
-	q793,
 	q794,
 	q795,
 	q796,
 	q797,
 	q798,
 	q799,
-	X,
-	s801,
-	s802,
-	s803,
+	q800,
+	q801,
+	q802,
+	q803,
 	X,
 	s805,
+	s806,
+	s807,
+	X,
+	s809,
 	X,
 	X,
-	q808,
-	X,
-	q810,
-	q811,
 	q812,
-	q813,
+	X,
+	q814,
+	q815,
+	q816,
+	q817,
 	X,
 	X,
 	X,
@@ -15367,37 +15423,37 @@ const SHAPES_LOC = [
 	X,
 	X,
 	X,
-	q833,
-	X,
-	q835,
-	q836,
 	q837,
-	q838,
 	X,
+	q839,
 	q840,
-	X,
+	q841,
 	q842,
 	X,
+	q844,
 	X,
-	q845,
 	q846,
-	q847,
-	q848,
 	X,
 	X,
+	q849,
+	q850,
 	q851,
+	q852,
+	X,
+	X,
+	q855,
 	X,
 	X,
 	X,
 	X,
 	X,
-	q857,
+	q861,
 	X,
 	X,
-	q860,
+	q864,
 	X,
 	X,
 	X,
 	X,
-	q865
+	q869
 ];

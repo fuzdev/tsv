@@ -1550,6 +1550,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     }
 
     fn rest_element(&mut self, rest: &RestElement) {
+        self.decorators(rest.decorators(self.view));
         self.expr(self.view.expr(rest.argument));
         self.pattern_tail(rest.span, rest.optional, rest.type_annotation(self.view));
     }

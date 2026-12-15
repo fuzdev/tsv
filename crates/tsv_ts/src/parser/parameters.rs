@@ -68,7 +68,8 @@ impl<'a> Parser<'a> {
     /// binds — reaching *inside* a `TSParameterProperty` onto its `.parameter`
     /// (the property node's span still starts at the modifier). Notably the
     /// default-value case (`@dec a = 1`) attaches to the `AssignmentPattern`, not
-    /// its `left`.
+    /// its `left`. A rest parameter's (`@dec ...a`, which acorn rejects) ride its
+    /// `RestElement` by the same rule, the node starting at its `...`.
     fn attach_param_decorators(
         &mut self,
         mut param: Expression,
@@ -112,6 +113,14 @@ impl<'a> Parser<'a> {
                 arr.extra = Some(extra_with_decorators(
                     &mut self.stores.payloads,
                     arr.extra,
+                    decorators,
+                ));
+                param
+            }
+            ExpressionKind::RestElement(rest) => {
+                rest.extra = Some(extra_with_decorators(
+                    &mut self.stores.payloads,
+                    rest.extra,
                     decorators,
                 ));
                 param
@@ -442,7 +451,7 @@ impl<'a> Parser<'a> {
             // expression — so `@dec [a, b]` reads as a decorator on `dec`
             // plus an array-pattern parameter, not the computed member
             // `dec[a, b]` (matching acorn).
-            let decorators = if self
+            if self
                 .decorated_parameter_properties
                 .binary_search(&decorators_start)
                 .is_ok()
@@ -452,12 +461,7 @@ impl<'a> Parser<'a> {
             } else {
                 reread = Some(self.checkpoint());
                 self.parse_decorators(DecoratorListKind::Parameter)?
-            };
-            // Decorators are not valid on a rest parameter (acorn rejects `@d ...a`).
-            if self.check(&TokenKind::DotDotDot) {
-                return Err(self.error_msg("Decorators are not valid on a rest parameter"));
             }
-            decorators
         } else {
             Run::EMPTY
         };

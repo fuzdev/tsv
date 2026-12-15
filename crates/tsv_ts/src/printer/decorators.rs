@@ -460,8 +460,9 @@ impl<'a> Printer<'a> {
     ///
     /// A no-op when there are no decorators. Used for destructuring and
     /// default parameters (`@dec { a }: T`, `@dec a = 1`) — whose decorators acorn
-    /// stores on the pattern / `AssignmentPattern` node — plus the parameter-property
-    /// path. `inner_start` is the source position where the rendered binding begins
+    /// stores on the pattern / `AssignmentPattern` node — a rest parameter
+    /// (`@dec ...a`), and the parameter-property path. `inner_start` is the source
+    /// position where the rendered binding begins
     /// (its first modifier for a parameter property, else the binding node); it
     /// bounds the scan for comments after the last decorator.
     pub(in crate::printer) fn with_param_decorators(
@@ -611,7 +612,7 @@ impl<'a> Printer<'a> {
 }
 
 /// The parameter decorators attached to a binding form (identifier / object or
-/// array pattern / assignment-pattern default), reaching inside a
+/// array pattern / assignment-pattern default / rest element), reaching inside a
 /// `TSParameterProperty` onto its inner binding — matching where acorn stores a
 /// parameter's decorators. Returns `None` for any non-parameter or undecorated
 /// form.
@@ -624,6 +625,7 @@ fn param_decorators<'a>(view: AstView<'a>, expr: &ast::Expression) -> Option<&'a
         ast::ExpressionKind::ObjectPattern(obj) => obj.decorators(view),
         ast::ExpressionKind::ArrayPattern(arr) => arr.decorators(view),
         ast::ExpressionKind::AssignmentPattern(ap) => view.opt_decorators(ap.decorators),
+        ast::ExpressionKind::RestElement(rest) => rest.decorators(view),
         ast::ExpressionKind::TSParameterProperty(pp) => {
             param_decorators(view, view.expr(pp.parameter))
         }

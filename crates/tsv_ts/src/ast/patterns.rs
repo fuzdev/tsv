@@ -182,10 +182,11 @@ pub struct RestElement {
     /// rest element (never on `argument`). Never set for a destructuring rest
     /// (`[...a]` / `{...a}`), which takes no `?`.
     pub optional: bool,
-    /// The type annotation (`...a: T[]`), behind one id as [`ObjectPattern::extra`]'s is:
-    /// a minority of rests carry one, and inline it would set the width of every
-    /// `Expression` (a rest takes no decorators, so the row's are always `None`).
-    /// Read through [`Self::type_annotation`].
+    /// The type annotation (`...a: T[]`) and parameter decorators (`@dec ...a`), behind
+    /// one id as [`ObjectPattern::extra`]'s are: a minority of rests carry either, and
+    /// inline they would set the width of every `Expression`. Read through
+    /// [`Self::type_annotation`] and [`Self::decorators`]; a decorated rest's span starts
+    /// at its `...`, past its decorators, as a decorated binding's starts at the binding.
     pub extra: Option<BindingExtraId>,
     pub span: Span,
 }
@@ -196,6 +197,14 @@ impl RestElement {
     pub fn type_annotation<'a>(&self, view: AstView<'a>) -> Option<&'a TSTypeAnnotation> {
         view.opt_binding_extra(self.extra)
             .and_then(|e| e.type_annotation.as_ref())
+    }
+
+    /// The parameter decorators, if any, their extras read through `view`.
+    #[inline]
+    pub fn decorators<'a>(&self, view: AstView<'a>) -> Option<&'a [Decorator]> {
+        view.opt_binding_extra(self.extra)
+            .and_then(|e| e.decorators)
+            .map(|run| view.decorators(run))
     }
 
     /// The source the grouping parens the parser stripped from the argument leave behind

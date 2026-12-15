@@ -2115,9 +2115,11 @@ impl Eraser<'_, '_> {
         self.inner(node.parameter)
     }
 
-    /// A rest element's erasure. Its extra row carries only an annotation (a rest
-    /// element takes no decorator), so a rebuild clears it.
+    /// A rest element's erasure. A decorated rest (`@dec ...a`) is refused, as every
+    /// decorated binding is; past that its extra row carries only an annotation, so a
+    /// rebuild clears it.
     fn rest_element(&mut self, rest: &RestElement) -> Result<Option<RestElement>, CompileError> {
+        self.refuse_extra_decorators(rest.extra)?;
         let annotation = rest.type_annotation(self.view()).map(|a| a.span);
         self.pattern_tail(rest.span, rest.optional, annotation);
         let argument = self.expr_ref(rest.argument)?;

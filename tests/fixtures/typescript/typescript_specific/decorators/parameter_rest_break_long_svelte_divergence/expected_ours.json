@@ -1,0 +1,953 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1126,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Once the parameter list breaks, a decorator and its rest parameter are one group",
+			"start": 20,
+			"end": 103
+		},
+		{
+			"type": "Line",
+			"value": " joined by a `line`: the decorator keeps the `...`'s line while the pair fits,",
+			"start": 105,
+			"end": 185
+		},
+		{
+			"type": "Line",
+			"value": " and drops to its own line when it does not.",
+			"start": 187,
+			"end": 233
+		},
+		{
+			"type": "Line",
+			"value": " The pair is exactly 100 wide, so the decorator stays on the rest's line",
+			"start": 255,
+			"end": 329
+		},
+		{
+			"type": "Line",
+			"value": " One char more and the pair breaks — the decorator takes its own line",
+			"start": 458,
+			"end": 529
+		},
+		{
+			"type": "Line",
+			"value": " A sole rest parameter never hugs: the list breaks, then the object type expands",
+			"start": 665,
+			"end": 747
+		},
+		{
+			"type": "Line",
+			"value": " Beside a parameter property",
+			"start": 927,
+			"end": 957
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1125,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1116,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 236,
+					"end": 1115,
+					"id": {
+						"type": "Identifier",
+						"start": 242,
+						"end": 250,
+						"name": "Boundary"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 251,
+						"end": 1115,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 332,
+								"end": 455,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 332,
+									"end": 339,
+									"name": "fits100"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 339,
+									"end": 455,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 344,
+											"end": 349,
+											"name": "b",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 345,
+												"end": 349,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 347,
+													"end": 349,
+													"typeName": {
+														"type": "Identifier",
+														"start": 347,
+														"end": 349,
+														"name": "Bb"
+													}
+												}
+											}
+										},
+										{
+											"type": "RestElement",
+											"start": 359,
+											"end": 448,
+											"argument": {
+												"type": "Identifier",
+												"start": 362,
+												"end": 365,
+												"name": "aaa"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 365,
+												"end": 448,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 367,
+													"end": 448,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 367,
+														"end": 446,
+														"typeName": {
+															"type": "Identifier",
+															"start": 367,
+															"end": 383,
+															"name": "SomeLongTypeName"
+														},
+														"typeArguments": {
+															"type": "TSTypeParameterInstantiation",
+															"start": 383,
+															"end": 446,
+															"params": [
+																{
+																	"type": "TSTypeReference",
+																	"start": 384,
+																	"end": 396,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 384,
+																		"end": 396,
+																		"name": "Aaaaaaaaaaaa"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 398,
+																	"end": 410,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 398,
+																		"end": 410,
+																		"name": "Bbbbbbbbbbbb"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 412,
+																	"end": 424,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 412,
+																		"end": 424,
+																		"name": "Cccccccccccc"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 426,
+																	"end": 445,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 426,
+																		"end": 445,
+																		"name": "Ddddddddddddddddddd"
+																	}
+																}
+															]
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 354,
+													"end": 358,
+													"expression": {
+														"type": "Identifier",
+														"start": 355,
+														"end": 358,
+														"name": "dec"
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 453,
+										"end": 455,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " The pair is exactly 100 wide, so the decorator stays on the rest's line",
+										"start": 255,
+										"end": 329
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 532,
+								"end": 661,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 532,
+									"end": 541,
+									"name": "breaks101"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 541,
+									"end": 661,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 546,
+											"end": 551,
+											"name": "b",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 547,
+												"end": 551,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 549,
+													"end": 551,
+													"typeName": {
+														"type": "Identifier",
+														"start": 549,
+														"end": 551,
+														"name": "Bb"
+													}
+												}
+											}
+										},
+										{
+											"type": "RestElement",
+											"start": 564,
+											"end": 654,
+											"argument": {
+												"type": "Identifier",
+												"start": 567,
+												"end": 570,
+												"name": "aaa"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 570,
+												"end": 654,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 572,
+													"end": 654,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 572,
+														"end": 652,
+														"typeName": {
+															"type": "Identifier",
+															"start": 572,
+															"end": 588,
+															"name": "SomeLongTypeName"
+														},
+														"typeArguments": {
+															"type": "TSTypeParameterInstantiation",
+															"start": 588,
+															"end": 652,
+															"params": [
+																{
+																	"type": "TSTypeReference",
+																	"start": 589,
+																	"end": 601,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 589,
+																		"end": 601,
+																		"name": "Aaaaaaaaaaaa"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 603,
+																	"end": 615,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 603,
+																		"end": 615,
+																		"name": "Bbbbbbbbbbbb"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 617,
+																	"end": 629,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 617,
+																		"end": 629,
+																		"name": "Cccccccccccc"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 631,
+																	"end": 651,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 631,
+																		"end": 651,
+																		"name": "Dddddddddddddddddddd"
+																	}
+																}
+															]
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 556,
+													"end": 560,
+													"expression": {
+														"type": "Identifier",
+														"start": 557,
+														"end": 560,
+														"name": "dec"
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 659,
+										"end": 661,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " One char more and the pair breaks — the decorator takes its own line",
+										"start": 458,
+										"end": 529
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 750,
+								"end": 923,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 750,
+									"end": 754,
+									"name": "sole"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 754,
+									"end": 923,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 767,
+											"end": 916,
+											"argument": {
+												"type": "Identifier",
+												"start": 770,
+												"end": 771,
+												"name": "a"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 771,
+												"end": 916,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 773,
+													"end": 916,
+													"elementType": {
+														"type": "TSTypeLiteral",
+														"start": 773,
+														"end": 914,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 779,
+																"end": 789,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 779,
+																	"end": 782,
+																	"name": "aaa"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 782,
+																	"end": 788,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 784,
+																		"end": 788,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 784,
+																			"end": 788,
+																			"name": "Aaaa"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 794,
+																"end": 804,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 794,
+																	"end": 797,
+																	"name": "bbb"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 797,
+																	"end": 803,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 799,
+																		"end": 803,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 799,
+																			"end": 803,
+																			"name": "Bbbb"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 809,
+																"end": 819,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 809,
+																	"end": 812,
+																	"name": "ccc"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 812,
+																	"end": 818,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 814,
+																		"end": 818,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 814,
+																			"end": 818,
+																			"name": "Cccc"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 824,
+																"end": 834,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 824,
+																	"end": 827,
+																	"name": "ddd"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 827,
+																	"end": 833,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 829,
+																		"end": 833,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 829,
+																			"end": 833,
+																			"name": "Dddd"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 839,
+																"end": 849,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 839,
+																	"end": 842,
+																	"name": "eee"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 842,
+																	"end": 848,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 844,
+																		"end": 848,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 844,
+																			"end": 848,
+																			"name": "Eeee"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 854,
+																"end": 864,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 854,
+																	"end": 857,
+																	"name": "fff"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 857,
+																	"end": 863,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 859,
+																		"end": 863,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 859,
+																			"end": 863,
+																			"name": "Ffff"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 869,
+																"end": 879,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 869,
+																	"end": 872,
+																	"name": "ggg"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 872,
+																	"end": 878,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 874,
+																		"end": 878,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 874,
+																			"end": 878,
+																			"name": "Gggg"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 884,
+																"end": 894,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 884,
+																	"end": 887,
+																	"name": "hhh"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 887,
+																	"end": 893,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 889,
+																		"end": 893,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 889,
+																			"end": 893,
+																			"name": "Hhhh"
+																		}
+																	}
+																}
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 899,
+																"end": 909,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 899,
+																	"end": 902,
+																	"name": "iii"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 902,
+																	"end": 908,
+																	"typeAnnotation": {
+																		"type": "TSTypeReference",
+																		"start": 904,
+																		"end": 908,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 904,
+																			"end": 908,
+																			"name": "Iiii"
+																		}
+																	}
+																}
+															}
+														]
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 759,
+													"end": 763,
+													"expression": {
+														"type": "Identifier",
+														"start": 760,
+														"end": 763,
+														"name": "dec"
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 921,
+										"end": 923,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " A sole rest parameter never hugs: the list breaks, then the object type expands",
+										"start": 665,
+										"end": 747
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 960,
+								"end": 1112,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 960,
+									"end": 971,
+									"name": "constructor"
+								},
+								"kind": "constructor",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 971,
+									"end": 1112,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "TSParameterProperty",
+											"start": 991,
+											"end": 1022,
+											"accessibility": "private",
+											"readonly": true,
+											"parameter": {
+												"type": "Identifier",
+												"start": 1008,
+												"end": 1022,
+												"name": "aaaaaa",
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 1014,
+													"end": 1022,
+													"typeAnnotation": {
+														"type": "TSTypeReference",
+														"start": 1016,
+														"end": 1022,
+														"typeName": {
+															"type": "Identifier",
+															"start": 1016,
+															"end": 1022,
+															"name": "Aaaaaa"
+														}
+													}
+												},
+												"decorators": [
+													{
+														"type": "Decorator",
+														"start": 976,
+														"end": 990,
+														"expression": {
+															"type": "CallExpression",
+															"start": 977,
+															"end": 990,
+															"callee": {
+																"type": "Identifier",
+																"start": 977,
+																"end": 983,
+																"name": "Inject"
+															},
+															"arguments": [
+																{
+																	"type": "Identifier",
+																	"start": 984,
+																	"end": 989,
+																	"name": "TOKEN"
+																}
+															]
+														}
+													}
+												]
+											}
+										},
+										{
+											"type": "RestElement",
+											"start": 1042,
+											"end": 1105,
+											"argument": {
+												"type": "Identifier",
+												"start": 1045,
+												"end": 1051,
+												"name": "bbbbbb"
+											},
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 1051,
+												"end": 1105,
+												"typeAnnotation": {
+													"type": "TSArrayType",
+													"start": 1053,
+													"end": 1105,
+													"elementType": {
+														"type": "TSTypeReference",
+														"start": 1053,
+														"end": 1103,
+														"typeName": {
+															"type": "Identifier",
+															"start": 1053,
+															"end": 1069,
+															"name": "SomeLongTypeName"
+														},
+														"typeArguments": {
+															"type": "TSTypeParameterInstantiation",
+															"start": 1069,
+															"end": 1103,
+															"params": [
+																{
+																	"type": "TSTypeReference",
+																	"start": 1070,
+																	"end": 1077,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 1070,
+																		"end": 1077,
+																		"name": "Aaaaaaa"
+																	}
+																},
+																{
+																	"type": "TSTypeReference",
+																	"start": 1079,
+																	"end": 1102,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 1079,
+																		"end": 1102,
+																		"name": "Bbbbbbbbbbbbbbbbbbbbbbb"
+																	}
+																}
+															]
+														}
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 1027,
+													"end": 1041,
+													"expression": {
+														"type": "CallExpression",
+														"start": 1028,
+														"end": 1041,
+														"callee": {
+															"type": "Identifier",
+															"start": 1028,
+															"end": 1034,
+															"name": "Inject"
+														},
+														"arguments": [
+															{
+																"type": "Identifier",
+																"start": 1035,
+																"end": 1040,
+																"name": "TOKEN"
+															}
+														]
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 1110,
+										"end": 1112,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " Beside a parameter property",
+										"start": 927,
+										"end": 957
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Once the parameter list breaks, a decorator and its rest parameter are one group",
+							"start": 20,
+							"end": 103
+						},
+						{
+							"type": "Line",
+							"value": " joined by a `line`: the decorator keeps the `...`'s line while the pair fits,",
+							"start": 105,
+							"end": 185
+						},
+						{
+							"type": "Line",
+							"value": " and drops to its own line when it does not.",
+							"start": 187,
+							"end": 233
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

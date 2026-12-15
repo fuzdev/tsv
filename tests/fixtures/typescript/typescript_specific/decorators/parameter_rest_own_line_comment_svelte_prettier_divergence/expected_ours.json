@@ -1,0 +1,230 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 228,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " own-line block comment between an own-line decorator and the `...`",
+			"start": 32,
+			"end": 101
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 120,
+			"end": 127
+		},
+		{
+			"type": "Line",
+			"value": " own-line line comment there",
+			"start": 146,
+			"end": 176
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 195,
+			"end": 199
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 227,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 218,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 20,
+					"end": 217,
+					"id": {
+						"type": "Identifier",
+						"start": 26,
+						"end": 27,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 28,
+						"end": 217,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 104,
+								"end": 142,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 104,
+									"end": 107,
+									"name": "fn1"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 107,
+									"end": 142,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 131,
+											"end": 135,
+											"argument": {
+												"type": "Identifier",
+												"start": 134,
+												"end": 135,
+												"name": "a"
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 112,
+													"end": 116,
+													"expression": {
+														"type": "Identifier",
+														"start": 113,
+														"end": 116,
+														"name": "dec"
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 120,
+													"end": 127
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 140,
+										"end": 142,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " own-line block comment between an own-line decorator and the `...`",
+										"start": 32,
+										"end": 101
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 179,
+								"end": 214,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 179,
+									"end": 182,
+									"name": "fn2"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 182,
+									"end": 214,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "RestElement",
+											"start": 203,
+											"end": 207,
+											"argument": {
+												"type": "Identifier",
+												"start": 206,
+												"end": 207,
+												"name": "b"
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 187,
+													"end": 191,
+													"expression": {
+														"type": "Identifier",
+														"start": 188,
+														"end": 191,
+														"name": "dec"
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 195,
+													"end": 199
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 212,
+										"end": 214,
+										"body": []
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " own-line line comment there",
+										"start": 146,
+										"end": 176
+									}
+								]
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"type": "Text",
+						"start": 14,
+						"end": 16,
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

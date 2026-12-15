@@ -35,7 +35,7 @@
 # fix — or a vanished site; re-pin either way).
 #
 # Format: (NODE_TYPE, LEFT→RIGHT)
-# shapes: 542
+# shapes: 543
 (AnimateDirective, ^→expression)
 (AnimateDirective, expression→$)
 (ArrayExpression, ^→$)
@@ -337,6 +337,7 @@
 (RestElement, ^→argument)
 (RestElement, argument→$)
 (RestElement, argument→typeAnnotation)
+(RestElement, decorators→argument)
 (ReturnStatement, ^→$)
 (ReturnStatement, ^→argument)
 (ReturnStatement, argument→$)

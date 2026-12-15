@@ -1052,6 +1052,8 @@ export interface RestElement extends AcornCommentAttachment {
 	/** Optional rest parameter (`...a?`) — only in a parameter position (invalid TS, deferred). */
 	optional?: boolean;
 	typeAnnotation?: TSTypeAnnotation;
+	/** Parameter decorators (`@dec ...a: T[]`) — only in a parameter position. */
+	decorators?: Decorator[];
 }
 
 //

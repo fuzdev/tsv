@@ -518,7 +518,11 @@ impl<'a> Printer<'a> {
                 self.build_assignment_pattern_doc(pattern, expr.span),
                 expr.span.start,
             ),
-            ExpressionKind::RestElement(rest) => self.build_rest_element_doc(rest),
+            ExpressionKind::RestElement(rest) => self.with_param_decorators(
+                rest.decorators(self.view),
+                self.build_rest_element_doc(rest),
+                expr.span.start,
+            ),
             ExpressionKind::TSTypeAssertion(type_assert) => {
                 self.build_ts_type_assertion_doc(*type_assert, expr.span)
             }
