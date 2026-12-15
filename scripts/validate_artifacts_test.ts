@@ -132,6 +132,7 @@ const sized = (dir: FsReadDir, sizes: Partial<Record<string, number>> = {}): FsR
 		read_text_if_exists: (path) => dir.read_text_if_exists(path),
 		list: (path) => dir.list(path),
 		read_link: (path) => dir.read_link(path),
+		open_read: (path, options) => dir.open_read(path, options),
 		stat_sync: unused,
 		exists_sync: unused,
 		read_text_sync: unused

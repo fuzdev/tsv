@@ -362,7 +362,7 @@ const fake_dir = (world: World, path: string): FsDir => {
 			const text = world.files.get(key(p));
 			return text === undefined
 				? null
-				: { kind: 'file', size: text.length, mtime_ms: 0, mode: 0o644 };
+				: { kind: 'file', size: text.length, mtime_ms: 0, mode: 0o644, nlink: 1 };
 		},
 		write: async (p: string, data: string) => {
 			world.events.push(`write ${key(p)} ${JSON.stringify(data.length > 40 ? '…' : data)}`);

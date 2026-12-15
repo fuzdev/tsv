@@ -412,7 +412,7 @@ test('the cleanup reports what it removed, and a cleanup that fails stops the ru
 						if (path === undefined) yield { name: '-088a2fcb40cb7e05', kind: 'directory' as const };
 						else if (unpacked) yield { name: 'tsv_a-0.8.0', kind: 'directory' as const };
 					})(),
-				stat: async () => ({ kind: 'directory' as const, size: 0, mtime_ms: 0, mode: 0o755 }),
+				stat: async () => ({ kind: 'directory' as const, size: 0, mtime_ms: 0, mode: 0o755, nlink: 2 }),
 				remove: async (path: string) => {
 					if (path.endsWith('/tsv_a-0.8.0')) unpacked = false;
 				}

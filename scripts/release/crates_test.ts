@@ -264,7 +264,7 @@ const fake_state = (
 						const path = at(name);
 						if (!entries.has(path)) return null;
 						const link = stat_options?.follow === false && options.symlinks?.includes(path);
-						return { kind: link ? 'symlink' : 'directory', size: 0, mtime_ms: 0, mode: 0o755 };
+						return { kind: link ? 'symlink' : 'directory', size: 0, mtime_ms: 0, mode: 0o755, nlink: link ? 1 : 2 };
 					},
 					remove: (name, remove_options) => remove(at(name), remove_options?.recursive === true)
 				}
