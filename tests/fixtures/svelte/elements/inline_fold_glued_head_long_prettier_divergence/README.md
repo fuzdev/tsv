@@ -1,7 +1,7 @@
 # inline_fold_glued_head_long_prettier_divergence
 
 A **welded run** — inline element, glued text, inline element — followed by terminal trailing
-text, so the run's last element is the after-element fold's head. Both halves of the glued rule
+text, so the tail's own boundary follows the run's last element. Both halves of the glued rule
 meet here:
 
 - **Unbreakable inside.** No break may land in either glued boundary; doing so injects a rendered

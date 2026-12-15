@@ -26,7 +26,7 @@ hugged form normalize to this input). The drop does not isolate its tail regardl
 
 ## Reason
 
-Print width plus the after-element fold. tsv treats printWidth as a hard limit and keeps the
+Print width. tsv treats printWidth as a hard limit and keeps the
 component intact rather than splitting its attributes, so an over-wide component goes to its own
 line — the **sole divergence** from prettier's internal attribute break. The boundary before the
 component is a collapsible space, so the word before it stays on the text line; the short dropped

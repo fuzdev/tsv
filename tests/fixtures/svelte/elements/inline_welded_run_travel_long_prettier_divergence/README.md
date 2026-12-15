@@ -10,8 +10,7 @@ The rule belongs to the **unit**, not to whatever happens to end it. These cases
 the run, what the run is made of, and what follows it, and all reach the same form:
 
 - **no terminal tail, line @100** — the run still fits after its preceding word (control).
-- **no terminal tail, @101** — the run travels. Nothing follows the last element, so there is no
-  after-element fold here at all; the unit is measured and moved on its own account.
+- **no terminal tail, @101** — the run travels. Nothing follows the last element; the unit is measured and moved on its own account.
 - **non-terminal follower** — the same run followed by mid text and a further element. The run
   travels exactly as it does with nothing after it, and the follower packs after it on the fresh
   line. The sibling contrasts are the assertion: an element follower and a terminal tail both

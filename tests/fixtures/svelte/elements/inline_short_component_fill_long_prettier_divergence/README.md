@@ -6,9 +6,8 @@ components. Two `<p>` blocks, each a `<Comp>preferences</Comp> … <Comp>example
 a leading text line.
 
 Components route through a different classification than HTML inline elements (a component is always
-inline), but both project onto the **same** after-element fold — `build_after_element_fold` takes a
-plain `DocId` and never asks the element's type — so a component packs into the surrounding fill
-exactly as `<code>` does. tsv packs the short component **greedily and pairwise**, like prettier:
+inline), but both meet the text around them through the **same** boundary fills, which never ask the
+element's type — so a component packs into the surrounding fill exactly as `<code>` does. tsv packs the short component **greedily and pairwise**, like prettier:
 `<Comp>example.dev</Comp>` stays on the run line after `set`/`sett`. It is **not** isolated onto its
 own line — the flow boundary measures whether the *component* fits after the preceding word, not the
 whole component-plus-trailing-text unit.

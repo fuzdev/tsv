@@ -21,7 +21,7 @@ pub struct DocContext {
 
     /// The per-fill layout flag bits — one packed word rather than `bool` fields, so a new flag
     /// never moves `DocNode`'s size (the note below the struct carries the budget). Read through
-    /// the named getters ([`Self::break_before_wide_flow`], [`Self::after_element_fold`],
+    /// the named getters ([`Self::break_before_wide_flow`],
     /// [`Self::glued_lead`], [`Self::glued_atom`] — each carries its flag's full contract), set
     /// through the matching `with_*` builders.
     flags: u16,
@@ -50,11 +50,10 @@ const _: () = assert!(size_of::<DocContext>() == 4);
 
 impl DocContext {
     const BREAK_BEFORE_WIDE_FLOW: u16 = 1 << 0;
-    const AFTER_ELEMENT_FOLD: u16 = 1 << 1;
-    const GLUED_LEAD: u16 = 1 << 2;
-    const GLUED_ATOM: u16 = 1 << 3;
-    const FLOW_BREAK_PROBE: u16 = 1 << 4;
-    const HOLD_LINE_AFTER_BROKEN_FLOW: u16 = 1 << 5;
+    const GLUED_LEAD: u16 = 1 << 1;
+    const GLUED_ATOM: u16 = 1 << 2;
+    const FLOW_BREAK_PROBE: u16 = 1 << 3;
+    const HOLD_LINE_AFTER_BROKEN_FLOW: u16 = 1 << 4;
 
     /// A context that only reserves `columns` trailing columns — the CSS trailing-punctuation
     /// case, and the sole reason [`Self::trailing_reserve`] exists.
@@ -118,12 +117,9 @@ impl DocContext {
     /// the separator then forces the separator to break, dropping the element to its own line whole
     /// — rather than packing it onto the text line, where it would break its own tag in place.
     ///
-    /// When that following node is an *after-element fold* (an inline element + its trailing text,
-    /// carrying [`Self::after_element_fold`]), only the fold's **lead element** is measured, not the
-    /// whole element+tail unit — the tail can wrap, so a short element packs after the last word
-    /// instead of dropping (prettier's fill is pairwise: last word, separator, element — never the
-    /// tail). See
-    /// [`crate::doc::arena::DocArena::welded_atom`].
+    /// Text after that node is never measured with it (prettier's fill is pairwise: last word,
+    /// separator, element — never the tail), so a short element packs after the last word instead
+    /// of dropping.
     ///
     /// Pairwise cuts on the other side too: the measurement STOPS at that following node (plus any
     /// run welded to it, which owns no break point of its own and so rides its line by
@@ -176,46 +172,6 @@ impl DocContext {
         self.with_flag(Self::BREAK_BEFORE_WIDE_FLOW, on)
     }
 
-    /// When set, this fill **is** the Svelte after-element fold (`fill([element, line, words…])`,
-    /// built only by `build_after_element_fold`) — an inline element followed by its terminal
-    /// trailing text. Unlike the other flags this one states the fill's *identity*, not a policy;
-    /// two render behaviors and one shape query follow from it, and they are one flag rather than
-    /// three because there is exactly one construction site and no fill wants a subset:
-    ///
-    /// - **Head hug.** The fold's FIRST item — always a breakable inline element/component — is a
-    ///   breakable atom the fill must not drop. Sitting mid-line right after a small prefix (a
-    ///   parent inline element's `>`) and not fitting on its own line *either* (wider than
-    ///   printWidth even at line start), it renders **in place** and breaks internally, rather than
-    ///   dropping to the next line. Dropping a too-wide-anyway head only strands a spurious break
-    ///   before it (a `>⏎<child` dangle the next pass collapses → non-idempotent); rendering in
-    ///   place keeps the child hugging the prefix, matching the newline-authored form.
-    /// - **Terminal tail hug.** Once the head has wrapped at line start, the terminal trailing text
-    ///   hugs the dangled closing `>` (`</tag⏎> tail`) if it fits there, instead of taking its own
-    ///   line. The separator after the wrapped head is chosen by the actual resulting column — flat
-    ///   (hug) when the next item still fits, else break. This is how tsv respects an author's
-    ///   *space* boundary after a wide inline element, mirroring how short inline elements already
-    ///   keep `<el>x</el> tail` inline; a *newline*-authored boundary still takes its own line (the
-    ///   text node carries the newline, so it never reaches this fold).
-    /// - **Lead extraction.** [`crate::doc::arena::DocArena::welded_atom`] recognizes
-    ///   the fold by this flag and returns its head, so a *preceding* text run's
-    ///   [`Self::break_before_wide_flow`] measurement grades the element alone rather than the whole
-    ///   element+tail unit.
-    ///
-    /// Off for every other fill: text word-wrap and CSS value lists still drop a too-wide item onto
-    /// its own line, and a wrapped item never lets the next hug its last line.
-    #[inline]
-    #[must_use]
-    pub const fn after_element_fold(&self) -> bool {
-        self.flag(Self::AFTER_ELEMENT_FOLD)
-    }
-
-    /// Returns `self` with [`Self::after_element_fold`] set to `on`.
-    #[inline]
-    #[must_use]
-    pub const fn with_after_element_fold(self, on: bool) -> Self {
-        self.with_flag(Self::AFTER_ELEMENT_FOLD, on)
-    }
-
     /// When set, the fill's FIRST item is **byte-glued** to whatever precedes it on the render
     /// stack, so the boundary before it carries no whitespace. The fill therefore never moves that
     /// item to a fresh line when it doesn't fit mid-line: it renders in place (prettier's shape) and
@@ -229,13 +185,9 @@ impl DocContext {
     /// `<!--c-->text` boundary) and there is no whitespace before it to travel to. Breaking anyway
     /// would inject a rendered space — and the mangled form is a fixed point, so F1 cannot see it.
     ///
-    /// Two Svelte fills set it, and they are the two ways a run can acquire a glued head: a
-    /// **text-run** fill whose leading boundary is glued (a `<!--c-->text` boundary), and the
-    /// **after-element fold**, whose head is the inline element the terminal tail packs after
-    /// (`.w<b>y</b> tail` — the `<b>` welded to the text before it). The second is why this flag
-    /// composes with [`Self::after_element_fold`] rather than excluding it: the fold states what
-    /// the fill *is*, this states what its head may not do. Off for every other fill, so the
-    /// ordinary fresh-line drop (text word-wrap, CSS value lists) is unaffected.
+    /// One Svelte fill sets it: a **text-run** fill whose leading boundary is glued (a
+    /// `<!--c-->text` boundary). Off for every other fill, so the ordinary fresh-line drop (text
+    /// word-wrap, CSS value lists) is unaffected.
     ///
     /// It composes with [`Self::break_before_wide_flow`] too — a MID-RUN welded fill (glued at
     /// its head, ending before a flow follower: `… <b>a</b>glued {x}<i>…`) carries both, and a
@@ -269,8 +221,8 @@ impl DocContext {
 
     /// Set beside [`Self::glued_lead`] when the glued doc is a breakable **atom** — an inline
     /// element, or a glued element run — rather than a text run. It exists only so a flow-boundary
-    /// look-ahead can tell the two apart ([`crate::doc::arena::DocArena::welded_atom`]): an atom is
-    /// measured **flat**, a text run rides in its own mode; the walk continues past either while
+    /// look-ahead can tell the two apart ([`crate::doc::arena::DocArena::welded_entry`]): an atom
+    /// is measured **flat**, a text run rides in its own mode; the walk continues past either while
     /// the next entry is still glued, and the unit ends at the first entry that is not.
     ///
     /// ⚠️ It is a separate flag because the distinction is **not** recoverable from the doc's shape.

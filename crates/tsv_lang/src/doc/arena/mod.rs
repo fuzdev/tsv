@@ -810,9 +810,9 @@ pub(crate) enum WeldedEntry {
     /// A glued text **run**: its head alone is pinned, its internal whitespace boundaries are
     /// ordinary break points. It rides in its own inherited mode and the walk continues past it.
     TextRun,
-    /// A glued breakable **atom** (the payload is the doc to measure — an after-element fold's
-    /// lead, or a bare glued element / glued element run): measured **flat**, and it ENDS the
-    /// unit, since whatever follows it sits behind a break opportunity of its own.
+    /// A glued breakable **atom** (the payload is the doc to measure — a bare glued element or
+    /// a glued element run): measured **flat**, and the walk continues past it while the next
+    /// entry is still glued.
     Atom(DocId),
 }
 

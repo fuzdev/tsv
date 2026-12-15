@@ -195,9 +195,8 @@ pub(super) fn render_fill_iterative(
         // pushed there by a preceding break (already at line start) or dropped mid-fill below — no
         // longer isolates its trailing text: it packs like every other fill word so the run flows
         // after it (conformance_prettier_svelte.md §Svelte: Inline content block-style, "a text run flows as
-        // one fill"). The at-line-start case falls through to Case 3's `both_fit` flow; the mid-fill
-        // case flows via the `after_element_fold`-gated arm in Case 3. A *wide* element that wraps
-        // still hugs the dangled `>` (the fold's terminal-tail hug) / owns its line.
+        // one fill"). The text after it is a fill of its own, led by its boundary `line`, so it is
+        // measured from wherever the element ended, whether that element stood flat or wrapped.
 
         // Case 1: Last item
         if offset + 1 >= parts.len() {
@@ -290,7 +289,7 @@ pub(super) fn render_fill_iterative(
             // The separator (the last fill item) is rendered between `content` and whatever
             // follows the fill (`rest_commands`). The generic `content_fits` above measures
             // `content` + `rest_commands` but NOT this separator, so a trailing-`line` fill
-            // (the `next_is_flow` / after-element-fold boundary — the only fills that reach
+            // (the `next_is_flow` boundary — the only fills that reach
             // Case 2, since they alone end in a separator) under-measures by the separator's
             // width and lets the following node overshoot printWidth by a column. Re-measure with
             // the separator counted just before the look-ahead so the boundary breaks (next node
@@ -369,32 +368,6 @@ pub(super) fn render_fill_iterative(
             if !at_line_start {
                 let remaining_at_start = render.print_width.saturating_sub(line_start_pos);
                 let content_fits_at_start = fits_flat(content, &[], remaining_at_start);
-
-                if context.after_element_fold() && !content_fits_at_start {
-                    // The first fill item is a breakable inline element (the after-element fold's
-                    // element) sitting mid-line right after a small prefix — the parent inline
-                    // element's `>`. It does not fit flat here, and it would not fit on its own line
-                    // either (it is wider than printWidth even at line start). Dropping it to the
-                    // next line therefore wouldn't help — it would only strand a spurious break
-                    // before it (`>⏎<child`, which the next pass collapses → non-idempotent).
-                    // Render it in place (it breaks its own attributes/content internally) and break
-                    // the separator so the trailing text takes its own line. This keeps the child
-                    // hugging the parent's `>`, the same shape the newline-authored boundary lands
-                    // on, so both authorings converge.
-                    render_pair(
-                        ctx,
-                        content,
-                        separator,
-                        Mode::Break,
-                        Mode::Break,
-                        output,
-                        pos,
-                        indent,
-                        should_remeasure,
-                    );
-                    offset += 2;
-                    continue;
-                }
 
                 // A collapsible `line` sitting in a CONTENT slot **is** the break — so let it
                 // render itself in Break mode rather than emitting a manual newline and then
@@ -485,11 +458,7 @@ pub(super) fn render_fill_iterative(
                     // (`space_separated_multiline_comment_wrap_long`) — where the isolating Break
                     // stranded the tail (`'<item>'⏎2px`) after a drop the pair check never saw,
                     // because the walk had returned true at the comment's newline without measuring
-                    // the word. The Svelte after-element fold reaches the same arm with its lead
-                    // element, the trailing text flowing after it (conformance_prettier_svelte.md
-                    // §Svelte: Inline content block-style, "a text run flows as one fill"), so the
-                    // same-line-authored drop converges with the newline-authored one instead of
-                    // one flowing and the other isolating (an F1 break).
+                    // the word.
                     //
                     // A multi-line leaf (a comment with a newline inside it) whose FIRST line
                     // overruns even the fresh line takes the same arm: nothing can shorten it,
@@ -540,31 +509,17 @@ pub(super) fn render_fill_iterative(
             } else {
                 // Content didn't fit flat at line start; render it (it may break
                 // internally) and break the separator so the next item takes its own
-                // line. Default across every fill — list-shaped (CSS value lists) and the
-                // inline after-element fold alike: a wrapped item does not let the
-                // following item hug onto its last line.
-                render_single_doc(
+                // line, in every fill: a wrapped item does not let the following item hug onto
+                // its last line.
+                render_pair(
                     ctx,
                     content,
-                    output,
-                    pos,
-                    indent,
-                    Mode::Break,
-                    should_remeasure,
-                );
-                // Exception (Svelte after-element fold, terminal trailing text): hug the dangled `>`
-                // when the tail fits there, else own line — see `hug_terminal_sep_mode`.
-                // `next_content` (= `parts[offset + 2]`) is in bounds here: this is the at-line-start
-                // arm of Case 3, which Case 2 (`offset + 2 >= parts.len()`) has already excluded.
-                let sep_mode =
-                    hug_terminal_sep_mode(ctx, context, next_content, *pos, has_line_suffix);
-                render_single_doc(
-                    ctx,
                     separator,
+                    Mode::Break,
+                    Mode::Break,
                     output,
                     pos,
                     indent,
-                    sep_mode,
                     should_remeasure,
                 );
             }
@@ -605,15 +560,13 @@ pub(super) fn render_fill_iterative(
 ///   through **every glued member** — element, glued text, element, however long the weld runs
 ///   (`<code>a</code>/<code>b</code>`, `.w<b>yy</b>.z<i>q</i>`): a mid-run element takes the top
 ///   element's treatment (forced flat) and the walk continues while the next entry is still glued;
-///   the run's last element arrives bare, as a sibling join, or as a welded after-element fold,
+///   the run's last element arrives bare or as a sibling join
 ///   and ends the unit. Pinned by `fill_inline_pairwise_welded_long`,
 ///   `inline_fold_glued_head_long_prettier_divergence` and
 ///   `inline_welded_run_travel_long_prettier_divergence`.
 ///
-/// When the following node is an after-element fold (an inline element + its trailing text), measure
-/// only the fold's LEAD element — the same rule, since that trailing text is separated by the fold's
-/// own `line` and can wrap. A bare following element ([`DocArena::welded_atom`] → `None`) is
-/// already the whole unit.
+/// The text after the element is never part of the unit unless it is welded: it is a run of its
+/// own, behind a break opportunity of its own.
 ///
 /// Both halves of the boundary rule share this, since they differ only in where the separator sits:
 /// the space-authored half measures it as Case 2's `sep_fits` (separator counted after this stack),
@@ -633,7 +586,7 @@ fn flow_lookahead(arena: &DocArena, rest_commands: &[ArenaCommand]) -> SmallVec<
     // internal whitespace boundaries are ordinary break points and the inherited Break mode
     // stopping at the first of them is the right answer. A welded **atom**
     // ([`DocArena::welded_entry`] — a bare glued element, a glued element run, an after-element
-    // fold's lead, or a sibling join's element) is the exception: measured in Break mode it would
+    // or a sibling join's element) is the exception: measured in Break mode it would
     // short-circuit inside the element's own group and report a fit after the open tag alone, so
     // it takes the top element's treatment (forced flat). The walk continues past either kind
     // while the next entry is still glued — a weld can run element, glued text, element
@@ -659,8 +612,7 @@ fn flow_lookahead(arena: &DocArena, rest_commands: &[ArenaCommand]) -> SmallVec<
             _ => out.push(*cmd),
         }
     }
-    let el_atom = arena.welded_atom(el_cmd.doc).unwrap_or(el_cmd.doc);
-    out.push(el_cmd.with_mode(Mode::Flat, el_atom));
+    out.push(el_cmd.with_mode(Mode::Flat, el_cmd.doc));
     out
 }
 
@@ -671,7 +623,7 @@ fn flow_lookahead(arena: &DocArena, rest_commands: &[ArenaCommand]) -> SmallVec<
 /// that argument the readable part instead of burying it under repeated plumbing.
 ///
 /// The two **re-measuring** arms deliberately don't route through here: their separator mode is
-/// [`next_fits_after_space`] / [`hug_terminal_sep_mode`] of the column the content just left, so
+/// [`next_fits_after_space`] of the column the content just left, so
 /// the mode cannot exist until the content has rendered. That ordering is the rule, not an
 /// oversight, so those arms stay written out.
 #[inline]
@@ -833,7 +785,7 @@ fn render_item_and_separator_by_fit(
 /// Does the next fill item fit flat after one space at `pos` — the separator's own width plus
 /// the item's? The pair check re-asked from the column an item was actually rendered to, which
 /// is what Case 3's `both_fit` could not know ahead of a drop or a wrap: the mid-fill drop arm
-/// asks it for every fill, [`hug_terminal_sep_mode`] for the after-element fold alone.
+/// asks it.
 #[inline]
 fn next_fits_after_space(
     ctx: &RenderCtx<'_>,
@@ -848,27 +800,5 @@ fn next_fits_after_space(
         &[],
         ctx.render.print_width.saturating_sub(pos + 1) as isize,
         has_line_suffix,
-    )
-}
-
-/// Terminal-tail separator mode for the Svelte after-element fold at Case 3's at-line-start
-/// wrapped drop. After the fold's lead element has rendered on its own line, the trailing text
-/// hugs the dangled `>` — separator rendered Flat, the one space it stands for — when the next
-/// item actually fits at the resulting column ([`next_fits_after_space`]), and takes its own
-/// line (Break) otherwise. Gated on the fold via [`DocContext::after_element_fold`]; every
-/// non-fold fill keeps the isolating Break, where a wrapped item never lets the next hug its
-/// last line. The mid-fill drop arm, where the dropped item fits whole on its fresh line, is not
-/// a wrapped item and asks the ungated question instead.
-#[inline]
-fn hug_terminal_sep_mode(
-    ctx: &RenderCtx<'_>,
-    context: &DocContext,
-    next_content: DocId,
-    pos: usize,
-    has_line_suffix: bool,
-) -> Mode {
-    Mode::from_fits(
-        context.after_element_fold()
-            && next_fits_after_space(ctx, next_content, pos, has_line_suffix),
     )
 }

@@ -15,7 +15,7 @@ tsv: word stays hugged, the whole element moves to its own line with attributes 
 Prettier: keeps `and <a` on the text line and breaks the element internally (one attribute per line,
 the content on its own line), hugging the tail onto `</a>`
 
-This pins **element/component parity for the after-element fold**: unlike `inline_element_wide_long`
+This pins **element/component parity for the dropped element and its tail**: unlike `inline_element_wide_long`
 (whose single long attribute overflows even on its own line, so the drop falls out of the
 content-overflow path), here the element's attributes *fit* on its own line, so it drops whole only
 because the preceding text is too long — the same case the component fixture
@@ -29,7 +29,7 @@ tail regardless of authoring.
 
 ## Reason
 
-◆design_choice — moving the element versus opening it where it stands, plus the after-element fold.
+◆design_choice — moving the element versus opening it where it stands.
 Prettier's form fits (its widest line is 98), so this is not a print-width claim: both render the
 same page, and tsv spends the collapsible space before the element to move it whole, attributes
 intact, where prettier opens it at the end of the text line — the **sole divergence**. A *short*

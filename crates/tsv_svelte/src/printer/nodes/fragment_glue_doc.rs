@@ -412,9 +412,9 @@ impl<'a> Printer<'a> {
     /// ([`Self::glued_comment_run_element`]), build the comments + the element as ONE concat —
     /// the unit's `end` is the last index it covers, so the caller skips the tail via
     /// `glued_run_consumed_until`. The comment prefix travels with the element: because the unit is
-    /// a plain concat, the preceding text's break-before-flow measurement sees the whole thing flat
-    /// (`welded_atom` → `None`), so a wide element pulls its comment prefix to the fresh
-    /// line together rather than dangling the opening tag after a space. The element may itself head
+    /// a plain concat, the preceding text's break-before-flow measurement sees the whole thing
+    /// flat, so a wide element pulls its comment prefix to the fresh line together rather than
+    /// dangling the opening tag after a space. The element may itself head
     /// a glued-element run (G2) — reuse [`Self::try_build_glued_element_run`] there — else it is an
     /// ordinary inline child ([`Self::build_inline_unit`]); either way its last `>` goes to a glued
     /// following block that takes it (`sheds_gt`). `None` when `nodes[i]` is not a glued-comment
@@ -465,9 +465,8 @@ impl<'a> Printer<'a> {
     /// point of the "run travels together" posture:
     ///
     /// - **break-before as a unit**: the preceding text's break-before-flow measurement measures
-    ///   this whole concat flat (`welded_atom` returns `None` for a plain concat → the
-    ///   whole thing), so a wide element anywhere in the run pulls the *entire* run to a fresh line
-    ///   rather than stranding an opening tag after a space.
+    ///   this whole concat flat, so a wide element anywhere in the run pulls the *entire* run to a
+    ///   fresh line rather than stranding an opening tag after a space.
     /// - **per-pair sibling-`>` dangle (G2)**: each adjacent pair of eligible elements hands the
     ///   first's closing `>` to the second (`</span⏎><a⏎…`); the receiver renders it as a leading
     ///   `if_break` inside its attrs group, so it hugs when the attrs fit and dangles when they

@@ -309,7 +309,7 @@ impl<'a> Printer<'a> {
             // index names where the previously pushed doc BEGINS — which is the only thing that can
             // answer whether that doc's leading boundary is glued. Reading `i - 1` instead would
             // name a run's tail element, whose own leading boundary is glued by construction and so
-            // says nothing about the unit's. See `handle_text_child`'s after-element fold.
+            // says nothing about the unit's. See [`TextChildContext::prev_sibling_head`].
             let prev_sibling_head = std::mem::replace(&mut sibling_head, i);
             // format-ignore: skip whitespace, emit raw source for ignored node
             if freeze.armed {
@@ -1155,7 +1155,7 @@ impl<'a> Printer<'a> {
         match lead {
             LeadBoundary::Spaced => {
                 // The single producer of the inline-sibling wrap; `DocArena::strip_leading_line_group`
-                // (the after-element fold's matcher, a crate away) is its exact inverse. Routing through
+                // (the probe arms' matcher, a crate away) is its exact inverse. Routing through
                 // the named constructor keeps the two in lockstep — a shape drift here would silently
                 // return `None` there and reintroduce the stray-space non-idempotency.
                 child_docs.push(self.d().inline_sibling_line_group(node_doc));
@@ -2049,7 +2049,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether a node is a flowing inline element or **component** — the set that participates
-    /// in a text↔element fill boundary on *either* side (the preceding-element fold trigger and
+    /// in a text↔element fill boundary on *either* side (the preceding element's tail boundary and
     /// the following-element flow boundary). Any non-block `Element`/`SpecialElement`; block
     /// elements and every non-element node are excluded. Unlike [`Self::next_is_inline_element`]
     /// (a sibling-only predicate that *excludes* components, mirroring prettier's

@@ -371,7 +371,7 @@ impl DocArena {
     pub fn with_context(&self, doc: DocId, context: DocContext) -> DocId {
         #[cfg(debug_assertions)]
         debug_assert!(
-            !(context.break_before_wide_flow() || context.after_element_fold())
+            !context.break_before_wide_flow()
                 || matches!(self.nodes.borrow()[doc.index()], DocNode::Fill(_)),
             "render-side DocContext flag on a non-Fill doc — the renderer will drop it silently \
              (wrap with DocArena::as_fill)"

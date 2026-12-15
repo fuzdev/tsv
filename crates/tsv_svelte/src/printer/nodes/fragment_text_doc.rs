@@ -110,13 +110,13 @@ pub(super) struct TextChildContext {
     pub(super) glued_prefix: Option<(DocId, usize)>,
     /// Index of the node the **previously pushed sibling doc** begins at — its unit's head, which
     /// is not `i - 1` whenever that doc is a consume-ahead unit (a glued element run, a
-    /// comment-prefixed element). Only the after-element fold reads it, and only to ask whether the
-    /// element it folds is byte-glued to what precedes it: the fold's leading boundary is the one in
-    /// front of the *unit*, so a run's tail index would answer about an interior boundary that is
+    /// comment-prefixed element). Only the authored-newline probe reads it, and only to ask whether
+    /// the unit it flags is byte-glued to what precedes it: that boundary is the one in front of
+    /// the *unit*, so a run's tail index would answer about an interior boundary that is
     /// glued by construction. Tracked by the caller's loop, which visits each unit exactly once.
     ///
     /// ⚠️ Precisely: the previously **visited** unit's head — a visit that pushes no doc (a
-    /// whitespace-only text) claims it too. The fold reader is safe because it only fires when the
+    /// whitespace-only text) claims it too. That reader is safe because it only fires when the
     /// previous visit built the element doc it pops; a new reader must not assume a pushed doc.
     pub(super) prev_sibling_head: usize,
 }
@@ -690,11 +690,6 @@ impl<'a> Printer<'a> {
         // which does NOT wrap the previous element. Instead, the fill starts with a
         // line() element so it can continue on the expression's continuation line
         // (line() → space in flat mode) or break to a new line (line() → newline).
-        //
-        // For non-last child with breaking prev: skip wrapping because
-        // group([breaking_element, line()]) forces the line() to break too,
-        // incorrectly separating the closing tag from trailing text.
-        let prev_will_break = child_docs.last().is_some_and(|&doc| d.will_break(doc));
         let mut leading_line = false;
         // The authored-newline hold (set only by the flow-probe arm below): the fill's
         // leading line renders as a forced break iff the probed predecessor rendered
@@ -764,23 +759,13 @@ impl<'a> Printer<'a> {
             // the linebreak case is handled above. prettier trims the leading whitespace
             // (`isBlockElement(prevNode) && !startsWithLinebreak → trimTextNodeLeft`); the block's
             // `handle_block_child` break_after already supplies the separating line, so there is NO
-            // fold/group here (the inline-element fold below would pop that break_after doc and
-            // strand a leading space — `space_after_block_prettier_divergence`).
+            // boundary `line` here (the inline arm below would add one after that break_after doc
+            // and strand a leading space — `space_after_block_prettier_divergence`).
             trim_left = true;
         } else if has_leading_ws && !is_first && position.prev_is_inline() {
-            // Two shapes here do not take the run's own bare fill `line`: an AUTHORED-NEWLINE
-            // boundary (the probe arm — the fill still leads with its `line`, carrying the
-            // layout-keyed hold), and the **terminal fold** (a last text after a predecessor
-            // carrying no forced break, folded into one fill so a wide element wraps its own
-            // content within printWidth and the words pack after it —
-            // `build_after_element_fold`). Everything else falls through to `leading_line`
-            // below.
-            //
-            // The fold's head is the popped unit, so its leading boundary is the one in front of
-            // `prev_sibling_head` — the same question `glued_lead` asks of a text run, asked here
-            // of an element. A glued head must never drop to a fresh line: there is no whitespace
-            // at that boundary, so the drop would INJECT a rendered space (`</code>/` `<code>`),
-            // and the mangled form is its own fixed point, so F1 cannot see it.
+            // Every boundary here becomes the run's own fill `line` (`leading_line`), so the
+            // element and the text after it are measured apart. An AUTHORED-NEWLINE boundary also
+            // carries the layout-keyed hold (the probe arm).
             trim_left = true;
             // Whether the author spelled this boundary as a SINGLE newline. In a multiline
             // container only the flow rule lets a newline reach this arm (it re-spells one as
@@ -788,13 +773,16 @@ impl<'a> Printer<'a> {
             // are skipped, so a blank-line run can arrive too — the exact count keeps a blank
             // out of the layout-keyed rule, which is defined over the single-newline spelling.
             let authored_newline = leading_newlines == 1;
-            let glued_head = self.leading_boundary_glued(
-                trimmed_nodes,
-                prev_sibling_head,
-                content_bounds.0,
-                leading_edge,
-            );
-            if authored_newline && !prev_is_tag && !separator_like_text && !glued_head {
+            if authored_newline
+                && !prev_is_tag
+                && !separator_like_text
+                && !self.leading_boundary_glued(
+                    trimmed_nodes,
+                    prev_sibling_head,
+                    content_bounds.0,
+                    leading_edge,
+                )
+            {
                 // AN AUTHORED NEWLINE AFTER AN ELEMENT/COMPONENT FOLLOWS THE UNIT'S RENDERED
                 // LAYOUT. The boundary builds exactly like the space spelling — the run's own
                 // fill `leading_line` — plus two flags: the popped predecessor carries
@@ -828,7 +816,7 @@ impl<'a> Printer<'a> {
                 //   that marker from the welded walk (`debug_check_buried_welded_marker`).
                 //   That shape keeps the per-width `leading_line`.
                 //
-                // Deliberately NO `prev_will_break` exclusion (contrast the fold below): a
+                // Deliberately NO exclusion for a predecessor that will break: a
                 // forced-break predecessor is exactly the case the probe answers yes to — the
                 // rule covers statically-broken and width-broken units with one mechanism.
                 //
@@ -849,28 +837,6 @@ impl<'a> Printer<'a> {
                     hold_boundary = true;
                 }
                 leading_line = true;
-            } else if is_last && !prev_is_tag && !prev_will_break && !next_owns_line {
-                // The **terminal fold** — see the arm comment above. Space-spelled boundaries
-                // only; the newline spelling takes the probe arm above.
-                //
-                // `!next_owns_line`: a text before a printing hoisted DECLARATION is `is_last`
-                // only by `content_bounds`' hoist skip — terminal for boundary TRIM, not for
-                // the fold. The fold's early return skips the whole trailing chain, and its
-                // `trim_right` would eat an authored blank line as if it were a fragment edge
-                // (the declaration still prints after it, so the blank is real — Tier-2, kept
-                // by prettier and by the first-position path). Routed to `leading_line` below,
-                // the trailing chain's `next_owns_line` arm emits the blank's hardline and the
-                // declaration's own `break_before` supplies the line, exactly as when this
-                // text is the first child (`tags/declaration_blank_line`).
-                if let Some(last_doc) = child_docs.pop() {
-                    let folded = self.rejoin_inside_leading_wrap(last_doc, |el| {
-                        self.build_after_element_fold(el, raw, glued_head)
-                    });
-                    child_docs.push(folded);
-                    return;
-                }
-                // No sibling doc to fold into (an empty `child_docs`): fall through with the
-                // trimmed boundary alone, as this arm always did.
             } else {
                 // The boundary becomes the run's own fill `line` rather than a `group([prev,
                 // line])` wrap. Two reasons converge here, and both matter:
@@ -880,9 +846,9 @@ impl<'a> Printer<'a> {
                 //   attrs): a group would force that line to break whenever the predecessor
                 //   breaks, tearing the closing tag from a tail that fits beside it — exactly what
                 //   a TERMINAL tail must not take (`inline_wide_content_trailing_long`).
-                // - Any NON-TERMINAL tail, whatever precedes it: leaving the raw whitespace lets
-                //   the previous unit's fit walk run past the closing tag into the following words
-                //   and tear the element open block-style at a width where the folded form fits
+                // - Any other predecessor: leaving the raw whitespace lets the previous unit's fit
+                //   walk run past the closing tag into the following words and tear the element
+                //   open block-style at a width where the element and its tail fit
                 //   (`inline_component_wide_multi_long`'s exactly-100 case). Pinned by
                 //   `inline_wide_element_content_tail_long` (element-child content) and
                 //   `inline_wide_content_text_sibling_long` (prose content).
@@ -920,12 +886,12 @@ impl<'a> Printer<'a> {
                 // ([`tsv_lang::doc::DocContext::break_before_wide_flow`]), so a unit that does not
                 // fit travels there and nothing is stranded flat past printWidth.
                 //
-                // **Every** non-terminal SPACE-spelled tail lands here, wrapped or not (a
-                // newline-spelled one after an unwrapped element/component took the
-                // authored-newline join above), and so does a text before a printing hoisted
-                // declaration (terminal only by `content_bounds`' hoist skip — the fold's
-                // `!next_owns_line` guard routes it here so the trailing chain can carry an
-                // authored blank). An element still inside
+                // **Every** SPACE-spelled tail lands here, wrapped or not, terminal or not (a
+                // newline-spelled one after an element/component took the probe arm above). A
+                // terminal tail joined to the element in one fill instead would put the whole
+                // text inside the sibling wrap's fit check, and a long text would then push a
+                // short element off its sibling's line
+                // (`inline_sibling_terminal_tail_long`). An element still inside
                 // its inline-sibling wrap (`group([line, el])` — a spaced comment or a
                 // control-flow block put it there) must not keep a JOINT `group([el, line])`
                 // instead: the two boundaries meeting on the element would resolve outside-in —
@@ -1177,7 +1143,7 @@ impl<'a> Printer<'a> {
             // `inline_break_before_*` divergences). tsv converges every authoring to that form where
             // prettier keeps the opening tag on the text line — see conformance_prettier_svelte.md §Svelte:
             // Inline content block-style. A first-child element with NO preceding text is unaffected
-            // (it never reaches this text handler; the fold's head hug still guards its idempotency).
+            // (it never reaches this text handler).
             //
             // The run's two ends are INDEPENDENT questions, so they are answered independently and
             // carried on one context rather than by an if/else chain that made them look exclusive:
@@ -1296,11 +1262,10 @@ impl<'a> Printer<'a> {
     /// its own leading line flat, stranding a leading space
     /// (`inline_break_before_prev_inline_long`).
     ///
-    /// Two callers reach here: the **terminal fold**, and the authored-newline **probe arm**
-    /// (whose `build_tail` merely wraps the element in its `flow_break_probe` context — no
-    /// layout is added, so the two boundaries stay independent). A non-terminal tail must not
-    /// take a joint `group([el, line])` through here for the wrapped shapes: fusing the two
-    /// boundaries resolves them outside-in, conditioned on
+    /// Its callers are the two authored-newline **probe** arms, whose `build_tail` merely wraps
+    /// the element in its `flow_break_probe` context — no layout is added, so the two boundaries
+    /// stay independent. A tail must not take a joint `group([el, line])` through here for the
+    /// wrapped shapes: fusing the two boundaries resolves them outside-in, conditioned on
     /// the wrap, which its own leading break destroys (`inline_sibling_drop_tail_wide_long`) —
     /// and a SPACE-spelled tail boundary is the text fill's own `leading_line`, decided per
     /// width from the element's actual end column.
@@ -1375,71 +1340,6 @@ impl<'a> Printer<'a> {
         } else {
             self.d().source_span(span, self.source)
         }
-    }
-
-    /// Append `s` as `[word, line, word, …]` fill parts (a `line` between
-    /// words, none before the first / after the last) directly into `parts` — no intermediate
-    /// buffer. Split on [`collapsible_word_ranges`], matching `build_text_fill_doc_trimmed`'s
-    /// word split (so a non-breaking space or form feed stays attached). Used by the
-    /// inline-element fold so the words after a folded element pack greedily into the
-    /// surrounding fill rather than moving as one nested unit.
-    fn extend_with_word_fill(&self, parts: &mut DocBuf, s: &str) {
-        let d = self.d();
-        let start = self.document_offset_of(s);
-        let mut first = true;
-        for word in collapsible_word_ranges(s) {
-            if !first {
-                parts.push(d.line());
-            }
-            first = false;
-            parts.push(self.word_doc(s, start, word));
-        }
-    }
-
-    /// Build the after-element fold doc: one `fill([element, line, word …])` so the element's
-    /// closing `>` stays intact while the words pack greedily after it. A wide element whose
-    /// content overflows wraps within print width and dangles its closing `>` on a low column;
-    /// the trailing text then packs after it. Used by the inline/trimmed text path
-    /// ([`Self::handle_content_text_child`]) when an inline element is the **last** child before trailing
-    /// text — the only position that folds. A non-terminal text run (one followed by another
-    /// flowing element) is never folded here: packing it onto the dangled `>` line is
-    /// non-convergent, pinned by
-    /// [`inline_wide_content_text_sibling_long`](../../../../../tests/fixtures/svelte/elements/inline_wide_content_text_sibling_long_prettier_divergence/).
-    ///
-    /// A **short** element (its content fits flat) packs like every other fill word: when it drops
-    /// to its own line — whether pushed there by the preceding text or dropped mid-fill — the
-    /// trailing text flows greedily after it rather than being isolated (matching prettier's
-    /// pairwise fill; a preceding sibling doesn't change that). A **wide** element that wraps still
-    /// dangles its `>` and the terminal tail hugs it (`DocContext::after_element_fold`).
-    fn build_after_element_fold(&self, prev: DocId, raw: &str, glued_lead: bool) -> DocId {
-        let d = self.d();
-        let mut parts = d.pooled_docbuf();
-        parts.push(prev);
-        parts.push(d.line());
-        self.extend_with_word_fill(&mut parts, raw);
-        let fill = d.fill(&parts);
-        // The fold's marker — a statement of what this fill IS, not of a layout preference, and the
-        // sole site that sets it. Three things follow from it (see [`DocContext::after_element_fold`]):
-        // the head hugs rather than drops when it is too wide for its own line anyway (dropping would
-        // strand a spurious `>⏎<child` break — the nested-`<span>` non-idempotency); the terminal
-        // trailing text hugs the dangled `>` once the head has wrapped, respecting the author's space
-        // boundary (the fold only ever runs for terminal text); and a *preceding* text run's
-        // break-before measurement can extract the head alone via `welded_atom`.
-        //
-        // `glued_lead` is the fold's OTHER end, and it is the ordinary flag with the ordinary
-        // meaning — the head element is byte-glued to the previous sibling, so no break may land in
-        // front of it. Two readers, and both were blind while the fold omitted it: the head's
-        // fresh-line drop (which would inject a rendered space at the glued boundary) and
-        // `welded_entry`, by which a preceding text run's break-before measurement extends across
-        // a welded run to the element on its far side. Nothing but the render oracle can catch a
-        // regression in the first: the split output is its own fixed point, so F1, the fuzzer and
-        // `authoring_audit` all pass straight through it.
-        d.with_context(
-            fill,
-            tsv_lang::doc::DocContext::default()
-                .with_after_element_fold(true)
-                .with_glued_lead(glued_lead),
-        )
     }
 
     /// Build a fill doc for text with separate control over leading/trailing trimming.

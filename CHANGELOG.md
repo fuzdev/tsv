@@ -11,7 +11,12 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: patch -->
+<!-- bump: minor -->
+
+- **breaking** feat: `tsv_lang`'s `DocContext` drops `after_element_fold` and
+  `with_after_element_fold`
+- fix: formatting Svelte text after inline elements is stable in one pass, and a short element
+  keeps its line when the text after it wraps
 
 ## 0.12.0
 

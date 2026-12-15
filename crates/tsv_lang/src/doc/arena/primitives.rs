@@ -410,44 +410,6 @@ impl DocArena {
         }
     }
 
-    /// The **breakable atom** `id` contributes to a flow-boundary measurement, if it is one — an
-    /// after-element fold's LEAD element (the inline element its trailing text packs after), or a
-    /// bare glued element / glued element run ([`DocContext::glued_atom`]). `None` for anything
-    /// else — a text run, a plain concat, a bare element carrying no context.
-    ///
-    /// This is the question asked of the node at the TOP of the look-ahead stack, and unlike
-    /// [`Self::welded_entry`] it does NOT ask whether `id` is glued: the top node sits behind the
-    /// very boundary being measured, so only its atom shape matters — a fold contributes its lead
-    /// whether or not its own head is welded to the text before it (prettier's pairwise fill:
-    /// `text, separator, element` — never the trailing tail, which wraps behind the fold's own
-    /// `line`).
-    #[inline]
-    pub(crate) fn welded_atom(&self, id: DocId) -> Option<DocId> {
-        let nodes = self.nodes.borrow();
-        let DocNode::WithContext { doc, context } = &nodes[id.index()] else {
-            return None;
-        };
-        self.welded_atom_in(&nodes, *doc, context)
-    }
-
-    /// The atom-shape half of [`Self::welded_atom`] / [`Self::welded_entry`], under the caller's
-    /// node borrow: `doc`/`context` are a `WithContext`'s payload, already destructured.
-    #[inline]
-    fn welded_atom_in(&self, nodes: &[DocNode], doc: DocId, context: &DocContext) -> Option<DocId> {
-        if context.after_element_fold() {
-            // The fold is `fill([element, line, words…])`; its breakable atom is the lead element.
-            let DocNode::Fill(range) = &nodes[doc.index()] else {
-                return None;
-            };
-            return range.resolve(&self.children.borrow()).first().copied();
-        }
-        if context.glued_atom() {
-            Some(doc)
-        } else {
-            None
-        }
-    }
-
     /// Classify `id` as an entry of the welded-unit walk — the flow-boundary look-ahead
     /// ([`DocContext::break_before_wide_flow`]) deciding how far past the inline element its
     /// **pairwise** measurement reaches. It normally ends at the element, because the next run
@@ -468,9 +430,8 @@ impl DocArena {
     /// unit ends at the first entry that is not glued, which sits behind a break opportunity of
     /// its own.
     ///
-    /// The two atom sources are asymmetric on purpose. A fold announces itself by its own identity
-    /// flag, so its lead needs no extra marking. A bare glued element has nothing to announce, so
-    /// the builder marks it ([`DocContext::glued_atom`]) — inert at render, since only a `Fill`
+    /// A bare glued element has nothing to announce itself by, so the builder marks it
+    /// ([`DocContext::glued_atom`]) — inert at render, since only a `Fill`
     /// consumes a context there.
     ///
     /// ⚠️ **Atom-ness is NOT recoverable from the node's shape**, and the `Fill`-sniff that looks
@@ -486,9 +447,10 @@ impl DocArena {
         if !context.glued_lead() {
             return WeldedEntry::NotGlued;
         }
-        match self.welded_atom_in(&nodes, *doc, context) {
-            Some(atom) => WeldedEntry::Atom(atom),
-            None => WeldedEntry::TextRun,
+        if context.glued_atom() {
+            WeldedEntry::Atom(*doc)
+        } else {
+            WeldedEntry::TextRun
         }
     }
 
@@ -598,10 +560,10 @@ impl DocArena {
     /// any other shape. The exact inverse of that constructor (round-trip-tested); keep them in
     /// lockstep.
     ///
-    /// The after-element fold uses this to keep `X` bare in the fold's lead content slot and
-    /// hoist the boundary line OUTSIDE the fold. Otherwise the fill's break and the group's own
-    /// re-decided leading line both charge the one boundary — a stray leading space on the
-    /// continuation line, which the next pass reads as indentation and drops (non-idempotent).
+    /// A rejoin uses this to wrap `X` alone and re-lead it with the boundary line. Wrapping the
+    /// whole group instead would let two constructs each decide the one boundary — a stray leading
+    /// space on the continuation line, which the next pass reads as indentation and drops
+    /// (non-idempotent).
     #[inline]
     pub fn strip_leading_line_group(&self, id: DocId) -> Option<DocId> {
         self.strip_leading_line_group_ex(id).map(|(x, _)| x)
@@ -877,10 +839,10 @@ impl std::fmt::Write for PoolTextWriter<'_> {
 mod inline_sibling_line_group_tests {
     //! The inline-sibling wrap producer/matcher must stay in lockstep. The producer
     //! ([`super::DocArena::inline_sibling_line_group`]) lives here in `tsv_lang`; its consumer
-    //! ([`super::DocArena::strip_leading_line_group`], the after-element fold's matcher) is asked a
-    //! crate away in `tsv_svelte`. A silent shape drift returns `None` there and reintroduces the
-    //! stray-space non-idempotency the fold exists to prevent — invisible until an authoring corpus
-    //! hits it. This round-trip is the guard the ~600-line producer↔matcher gap otherwise lacks.
+    //! ([`super::DocArena::strip_leading_line_group`], the rejoin's matcher) is asked a crate away
+    //! in `tsv_svelte`. A silent shape drift returns `None` there and reintroduces the stray-space
+    //! non-idempotency the strip exists to prevent — invisible until an authoring corpus hits it.
+    //! This round-trip is the guard the ~600-line producer↔matcher gap otherwise lacks.
     use super::super::DocArena;
 
     #[test]
@@ -921,7 +883,7 @@ mod inline_sibling_line_group_tests {
         let a = DocArena::new();
         let x = a.text("x");
         // A bare element (no wrap) and a group whose lead is not a boundary line are both `None` —
-        // the fold then keeps them intact rather than stripping a line that was never there.
+        // the rejoin then keeps them intact rather than stripping a line that was never there.
         assert_eq!(a.strip_leading_line_group(x), None);
         let no_lead_line = a.group(a.concat(&[a.text("a"), a.line()]));
         assert_eq!(a.strip_leading_line_group(no_lead_line), None);

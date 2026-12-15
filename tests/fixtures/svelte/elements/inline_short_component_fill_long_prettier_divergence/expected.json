@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1134,
+	"end": 1130,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -10,20 +10,20 @@
 			{
 				"type": "Comment",
 				"start": 0,
-				"end": 789,
-				"data": "\n\tA SHORT inline component (its own content fits) sandwiched in a wrapping fill of text and inline\n\tcomponents packs greedily and pairwise after the preceding word rather than being isolated onto\n\tits own line: <Comp>example.dev</Comp> stays on the <Comp>preferences</Comp> run line. The\n\tcomponent sibling of inline_short_content_fill_long (HTML <code>) — components route through a\n\tdifferent classification but the same after-element fold, so they pack identically. Prettier\n\tkeeps the run on one over-width line (the inline-content hug); tsv keeps printWidth a hard limit\n\tand wraps at a word boundary. The two blocks pin the 100/101 boundary: the run packs to exactly\n\t100 (`more` fits, `text` breaks), and one char more pushes `more` to 101 so it breaks instead.\n\tSee README.\n"
+				"end": 785,
+				"data": "\n\tA SHORT inline component (its own content fits) sandwiched in a wrapping fill of text and inline\n\tcomponents packs greedily and pairwise after the preceding word rather than being isolated onto\n\tits own line: <Comp>example.dev</Comp> stays on the <Comp>preferences</Comp> run line. The\n\tcomponent sibling of inline_short_content_fill_long (HTML <code>) — components route through a\n\tdifferent classification but the same boundary fills, so they pack identically. Prettier\n\tkeeps the run on one over-width line (the inline-content hug); tsv keeps printWidth a hard limit\n\tand wraps at a word boundary. The two blocks pin the 100/101 boundary: the run packs to exactly\n\t100 (`more` fits, `text` breaks), and one char more pushes `more` to 101 so it breaks instead.\n\tSee README.\n"
 			},
 			{
 				"type": "Text",
-				"start": 789,
-				"end": 790,
+				"start": 785,
+				"end": 786,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 790,
-				"end": 960,
+				"start": 786,
+				"end": 956,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -31,15 +31,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 793,
-							"end": 851,
+							"start": 789,
+							"end": 847,
 							"raw": "\n\talpha bravo charlie delta echo foxtrot golf hotel india ",
 							"data": "\n\talpha bravo charlie delta echo foxtrot golf hotel india "
 						},
 						{
 							"type": "Component",
-							"start": 851,
-							"end": 875,
+							"start": 847,
+							"end": 871,
 							"name": "Comp",
 							"attributes": [],
 							"fragment": {
@@ -47,8 +47,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 857,
-										"end": 868,
+										"start": 853,
+										"end": 864,
 										"raw": "preferences",
 										"data": "preferences"
 									}
@@ -57,15 +57,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 875,
-							"end": 885,
+							"start": 871,
+							"end": 881,
 							"raw": " and set\n\t",
 							"data": " and set\n\t"
 						},
 						{
 							"type": "Component",
-							"start": 885,
-							"end": 909,
+							"start": 881,
+							"end": 905,
 							"name": "Comp",
 							"attributes": [],
 							"fragment": {
@@ -73,8 +73,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 891,
-										"end": 902,
+										"start": 887,
+										"end": 898,
 										"raw": "example.dev",
 										"data": "example.dev"
 									}
@@ -83,8 +83,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 909,
-							"end": 956,
+							"start": 905,
+							"end": 952,
 							"raw": " as one exception here plus a little more text\n",
 							"data": " as one exception here plus a little more text\n"
 						}
@@ -93,15 +93,15 @@
 			},
 			{
 				"type": "Text",
-				"start": 960,
-				"end": 962,
+				"start": 956,
+				"end": 958,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 962,
-				"end": 1133,
+				"start": 958,
+				"end": 1129,
 				"name": "p",
 				"attributes": [],
 				"fragment": {
@@ -109,15 +109,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 965,
-							"end": 1023,
+							"start": 961,
+							"end": 1019,
 							"raw": "\n\talpha bravo charlie delta echo foxtrot golf hotel india ",
 							"data": "\n\talpha bravo charlie delta echo foxtrot golf hotel india "
 						},
 						{
 							"type": "Component",
-							"start": 1023,
-							"end": 1047,
+							"start": 1019,
+							"end": 1043,
 							"name": "Comp",
 							"attributes": [],
 							"fragment": {
@@ -125,8 +125,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1029,
-										"end": 1040,
+										"start": 1025,
+										"end": 1036,
 										"raw": "preferences",
 										"data": "preferences"
 									}
@@ -135,15 +135,15 @@
 						},
 						{
 							"type": "Text",
-							"start": 1047,
-							"end": 1058,
+							"start": 1043,
+							"end": 1054,
 							"raw": " and sett\n\t",
 							"data": " and sett\n\t"
 						},
 						{
 							"type": "Component",
-							"start": 1058,
-							"end": 1082,
+							"start": 1054,
+							"end": 1078,
 							"name": "Comp",
 							"attributes": [],
 							"fragment": {
@@ -151,8 +151,8 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1064,
-										"end": 1075,
+										"start": 1060,
+										"end": 1071,
 										"raw": "example.dev",
 										"data": "example.dev"
 									}
@@ -161,8 +161,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1082,
-							"end": 1129,
+							"start": 1078,
+							"end": 1125,
 							"raw": " as one exception here plus a little more text\n",
 							"data": " as one exception here plus a little more text\n"
 						}

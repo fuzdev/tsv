@@ -762,7 +762,6 @@ mod tests {
         let keyed = a.group_with_id(a.text("k"));
         let flagged = [
             DocContext::default().with_break_before_wide_flow(true),
-            DocContext::default().with_after_element_fold(true),
             DocContext::default().with_glued_lead(true),
             DocContext::default().with_glued_atom(true),
             DocContext::default().with_flow_break_probe(true),

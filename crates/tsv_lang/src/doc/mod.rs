@@ -1023,50 +1023,6 @@ mod arena_tests {
     // what the default fill does at the same site.
     // ---------------------------------------------------------------------
 
-    /// `after_element_fold`, head hug: a breakable head that does not fit on its own line
-    /// *either* renders in place and breaks internally, instead of dropping to a fresh line
-    /// — which would only strand a break in front of it (the `>⏎<child` non-idempotency).
-    #[test]
-    fn test_fill_after_element_fold_hugs_wide_head() {
-        let a = DocArena::new();
-        // Flat width 16, wider than the print width even at column 0.
-        let head = a.group(a.concat(&[a.text("AAAAAAAA"), a.softline(), a.text("BBBBBBBB")]));
-        let parts = [head, a.line(), a.text("tail")];
-        let fold = a.with_context(
-            a.fill(&parts),
-            DocContext::default().with_after_element_fold(true),
-        );
-        let plain = a.fill(&parts);
-
-        // `>` is the small prefix that puts the fill mid-line (the parent element's `>`).
-        assert_eq!(
-            render_pw_tab(&a, a.concat(&[a.text(">"), fold]), 10),
-            ">AAAAAAAA\nBBBBBBBB\ntail"
-        );
-        assert_eq!(
-            render_pw_tab(&a, a.concat(&[a.text(">"), plain]), 10),
-            ">\nAAAAAAAA\nBBBBBBBB\ntail"
-        );
-    }
-
-    /// `after_element_fold`, terminal-tail hug: once the head has wrapped at line start, the
-    /// trailing item hugs the dangled last line when it fits at the resulting column. Every
-    /// other fill isolates a wrapped item from what follows it.
-    #[test]
-    fn test_fill_after_element_fold_tail_hugs_wrapped_head() {
-        let a = DocArena::new();
-        // Flat width 12: wraps at print width 10, ending at column 6.
-        let head = a.group(a.concat(&[a.text("AAAAAA"), a.softline(), a.text("BBBBBB")]));
-        let parts = [head, a.line(), a.text("t")];
-        let fold = a.with_context(
-            a.fill(&parts),
-            DocContext::default().with_after_element_fold(true),
-        );
-
-        assert_eq!(render_pw_tab(&a, fold, 10), "AAAAAA\nBBBBBB t");
-        assert_eq!(render_pw_tab(&a, a.fill(&parts), 10), "AAAAAA\nBBBBBB\nt");
-    }
-
     /// `break_before_wide_flow`: the fill's trailing separator measures the *following*
     /// render-stack node as a whole FLAT unit, so a node that cannot fit flat after the
     /// separator drops to its own line intact. Without it the following node is measured in

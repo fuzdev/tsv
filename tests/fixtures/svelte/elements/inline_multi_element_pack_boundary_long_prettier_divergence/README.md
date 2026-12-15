@@ -38,9 +38,9 @@ boundary's newline spelling, not the run-interior reflow or the container's tags
 Two deliberate choices, both already carried by this fixture's siblings:
 
 1. **The pack measures the element pairwise, not the element-plus-trailing-text unit.** The
-   word before an element and the element itself share one fit check; the element's fold with
-   its terminal tail is a separate decision measured from the line the element lands on. That
-   is what puts the whole fold on one line at 101 instead of isolating the preceding word —
+   word before an element and the element itself share one fit check; where its terminal
+   tail wraps is a separate decision measured from the line the element lands on. That
+   is what puts the element and its tail on one line at 101 instead of isolating the preceding word —
    the same pairwise measurement `inline_short_content_fill_long` relies on. ◆design_choice.
 2. **A separator's presence carries signal, its spelling does not.** Svelte 5 collapses an
    inter-sibling whitespace run to one whitespace, so `lima <code>` and `lima⏎<code>` are the

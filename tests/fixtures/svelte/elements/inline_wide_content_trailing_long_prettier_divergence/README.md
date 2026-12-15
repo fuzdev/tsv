@@ -51,7 +51,7 @@ Two deliberate choices, both of which prettier shares here:
    Tier-2 signal *independent* of render, so it is not collapsed (`variant_blank_line_tail`; both
    formatters agree, so it is not a divergence). And this fixture's scope is *terminal* text — a
    **non-terminal** run, one followed by another flowing element, takes the same per-width answer
-   for its space spelling through a different mechanism, the fill's own boundary line rather than the fold
+   for its space spelling, from the same boundary line
    (`inline_wide_content_text_sibling_long` for prose content,
    `inline_wide_element_content_tail_long` for element-child content) — including an element
    inside a leading inline-sibling wrap, whose joint measurement was retired at the width it

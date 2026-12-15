@@ -1,0 +1,447 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1008,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 171,
+				"data": " An element glued to the word before it that must wrap keeps its closing tag whole, and the text\nthat ends the run follows that tag on its line when it fits there. "
+			},
+			{
+				"type": "Text",
+				"start": 171,
+				"end": 173,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 173,
+				"end": 206,
+				"data": " 100: the whole line fits "
+			},
+			{
+				"type": "Text",
+				"start": 206,
+				"end": 207,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 207,
+				"end": 315,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 210,
+							"end": 217,
+							"raw": "\n\ttext1",
+							"data": "\n\ttext1"
+						},
+						{
+							"type": "RegularElement",
+							"start": 217,
+							"end": 298,
+							"name": "span",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 223,
+									"end": 237,
+									"name": "class",
+									"value": [
+										{
+											"start": 230,
+											"end": 236,
+											"type": "Text",
+											"raw": "class1",
+											"data": "class1"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 238,
+										"end": 291,
+										"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 298,
+							"end": 311,
+							"raw": " text2 text3\n",
+							"data": " text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 315,
+				"end": 317,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 317,
+				"end": 355,
+				"data": " 101: the element does not fit "
+			},
+			{
+				"type": "Text",
+				"start": 355,
+				"end": 356,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 356,
+				"end": 482,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 359,
+							"end": 366,
+							"raw": "\n\ttext1",
+							"data": "\n\ttext1"
+						},
+						{
+							"type": "RegularElement",
+							"start": 366,
+							"end": 465,
+							"name": "span",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 372,
+									"end": 386,
+									"name": "class",
+									"value": [
+										{
+											"start": 379,
+											"end": 385,
+											"type": "Text",
+											"raw": "class1",
+											"data": "class1"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 387,
+										"end": 458,
+										"raw": "\n\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t",
+										"data": "\n\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 465,
+							"end": 478,
+							"raw": " text2 text3\n",
+							"data": " text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 482,
+				"end": 484,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 484,
+				"end": 511,
+				"data": " wrapped attributes "
+			},
+			{
+				"type": "Text",
+				"start": 511,
+				"end": 512,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 512,
+				"end": 672,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 515,
+							"end": 522,
+							"raw": "\n\ttext1",
+							"data": "\n\ttext1"
+						},
+						{
+							"type": "RegularElement",
+							"start": 522,
+							"end": 655,
+							"name": "a",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 527,
+									"end": 580,
+									"name": "href",
+									"value": [
+										{
+											"start": 533,
+											"end": 579,
+											"type": "Text",
+											"raw": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								},
+								{
+									"type": "Attribute",
+									"start": 583,
+									"end": 636,
+									"name": "class",
+									"value": [
+										{
+											"start": 590,
+											"end": 635,
+											"type": "Text",
+											"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 639,
+										"end": 651,
+										"raw": "\n\t\tinline1\n\t",
+										"data": "\n\t\tinline1\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 655,
+							"end": 668,
+							"raw": " text2 text3\n",
+							"data": " text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 672,
+				"end": 674,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 674,
+				"end": 694,
+				"data": " a component "
+			},
+			{
+				"type": "Text",
+				"start": 694,
+				"end": 695,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 695,
+				"end": 843,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 698,
+							"end": 705,
+							"raw": "\n\ttext1",
+							"data": "\n\ttext1"
+						},
+						{
+							"type": "Component",
+							"start": 705,
+							"end": 826,
+							"name": "Comp",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 713,
+									"end": 766,
+									"name": "attr1",
+									"value": [
+										{
+											"start": 720,
+											"end": 765,
+											"type": "Text",
+											"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								},
+								{
+									"type": "Attribute",
+									"start": 769,
+									"end": 822,
+									"name": "attr2",
+									"value": [
+										{
+											"start": 776,
+											"end": 821,
+											"type": "Text",
+											"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 826,
+							"end": 839,
+							"raw": " text2 text3\n",
+							"data": " text2 text3\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 843,
+				"end": 845,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 845,
+				"end": 874,
+				"data": " in an inline element "
+			},
+			{
+				"type": "Text",
+				"start": 874,
+				"end": 875,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 875,
+				"end": 1007,
+				"name": "span",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 881,
+							"end": 888,
+							"raw": "\n\ttext1",
+							"data": "\n\ttext1"
+						},
+						{
+							"type": "RegularElement",
+							"start": 888,
+							"end": 987,
+							"name": "span",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 894,
+									"end": 908,
+									"name": "class",
+									"value": [
+										{
+											"start": 901,
+											"end": 907,
+											"type": "Text",
+											"raw": "class1",
+											"data": "class1"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 909,
+										"end": 980,
+										"raw": "\n\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t",
+										"data": "\n\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 987,
+							"end": 1000,
+							"raw": " text2 text3\n",
+							"data": " text2 text3\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}
