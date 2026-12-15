@@ -1,0 +1,586 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 637,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 166,
+				"data": " A block comment on a callback body's `{` line, the first statement on the next line: the\ncomment moves to its own line above the statement, as in `<script>`. "
+			},
+			{
+				"type": "Text",
+				"start": 166,
+				"end": 167,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 167,
+				"end": 215,
+				"test": {
+					"type": "CallExpression",
+					"start": 172,
+					"end": 205,
+					"callee": {
+						"type": "Identifier",
+						"start": 172,
+						"end": 174,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 175,
+							"end": 204,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 181,
+								"end": 204,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 193,
+										"end": 202,
+										"argument": {
+											"type": "Identifier",
+											"start": 200,
+											"end": 201,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 184,
+												"end": 191
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 206,
+							"end": 210,
+							"raw": "\n\tx\n",
+							"data": "\n\tx\n"
+						}
+					]
+				},
+				"alternate": null
+			},
+			{
+				"type": "Text",
+				"start": 215,
+				"end": 217,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 217,
+				"end": 246,
+				"data": " A function callback. "
+			},
+			{
+				"type": "Text",
+				"start": 246,
+				"end": 247,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 247,
+				"end": 301,
+				"test": {
+					"type": "CallExpression",
+					"start": 252,
+					"end": 291,
+					"callee": {
+						"type": "Identifier",
+						"start": 252,
+						"end": 254,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "FunctionExpression",
+							"start": 255,
+							"end": 290,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 267,
+								"end": 290,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 279,
+										"end": 288,
+										"argument": {
+											"type": "Identifier",
+											"start": 286,
+											"end": 287,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 270,
+												"end": 277
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 292,
+							"end": 296,
+							"raw": "\n\tx\n",
+							"data": "\n\tx\n"
+						}
+					]
+				},
+				"alternate": null
+			},
+			{
+				"type": "Text",
+				"start": 301,
+				"end": 303,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 303,
+				"end": 353,
+				"data": " `{#each}`, `{#await}` and `{#key}` heads. "
+			},
+			{
+				"type": "Text",
+				"start": 353,
+				"end": 354,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 354,
+				"end": 419,
+				"expression": {
+					"type": "CallExpression",
+					"start": 361,
+					"end": 394,
+					"callee": {
+						"type": "Identifier",
+						"start": 361,
+						"end": 363,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 364,
+							"end": 393,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 370,
+								"end": 393,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 382,
+										"end": 391,
+										"argument": {
+											"type": "Identifier",
+											"start": 389,
+											"end": 390,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 373,
+												"end": 380
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 403,
+							"end": 405,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 405,
+							"end": 411,
+							"expression": {
+								"type": "Identifier",
+								"start": 406,
+								"end": 410,
+								"name": "item"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 411,
+							"end": 412,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 398,
+					"end": 402
+				}
+			},
+			{
+				"type": "Text",
+				"start": 419,
+				"end": 421,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 421,
+				"end": 475,
+				"expression": {
+					"type": "CallExpression",
+					"start": 429,
+					"end": 462,
+					"callee": {
+						"type": "Identifier",
+						"start": 429,
+						"end": 431,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 432,
+							"end": 461,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 438,
+								"end": 461,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 450,
+										"end": 459,
+										"argument": {
+											"type": "Identifier",
+											"start": 457,
+											"end": 458,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 441,
+												"end": 448
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"value": null,
+				"error": null,
+				"pending": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 463,
+							"end": 467,
+							"raw": "\n\tx\n",
+							"data": "\n\tx\n"
+						}
+					]
+				},
+				"then": null,
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 475,
+				"end": 477,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "KeyBlock",
+				"start": 477,
+				"end": 527,
+				"expression": {
+					"type": "CallExpression",
+					"start": 483,
+					"end": 516,
+					"callee": {
+						"type": "Identifier",
+						"start": 483,
+						"end": 485,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 486,
+							"end": 515,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 492,
+								"end": 515,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 504,
+										"end": 513,
+										"argument": {
+											"type": "Identifier",
+											"start": 511,
+											"end": 512,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 495,
+												"end": 502
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 517,
+							"end": 521,
+							"raw": "\n\tx\n",
+							"data": "\n\tx\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 527,
+				"end": 529,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 529,
+				"end": 577,
+				"data": " Two comments on their own line keep it. "
+			},
+			{
+				"type": "Text",
+				"start": 577,
+				"end": 578,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 578,
+				"end": 636,
+				"test": {
+					"type": "CallExpression",
+					"start": 583,
+					"end": 626,
+					"callee": {
+						"type": "Identifier",
+						"start": 583,
+						"end": 585,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 586,
+							"end": 625,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 592,
+								"end": 625,
+								"body": [
+									{
+										"type": "ReturnStatement",
+										"start": 614,
+										"end": 623,
+										"argument": {
+											"type": "Identifier",
+											"start": 621,
+											"end": 622,
+											"name": "a"
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 595,
+												"end": 603
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 604,
+												"end": 612
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 627,
+							"end": 631,
+							"raw": "\n\tx\n",
+							"data": "\n\tx\n"
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 184,
+			"end": 191
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 270,
+			"end": 277
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 373,
+			"end": 380
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 441,
+			"end": 448
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 495,
+			"end": 502
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 595,
+			"end": 603
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 604,
+			"end": 612
+		}
+	]
+}

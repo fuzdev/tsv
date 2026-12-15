@@ -703,9 +703,11 @@ impl<'a> Printer<'a> {
             };
         }
 
-        // A comment trailing the opening `{` on its own line is kept on the `{`
-        // line when the body expands (divergence from prettier, which relocates it
-        // to its own line as the body's leading comment).
+        // A comment trailing the opening `{` is kept on the `{` line when that gap forces
+        // expansion — a line comment, a block followed by an own-line comment, a block
+        // format-ignore directive (divergence from prettier, which relocates it to its own
+        // line as the body's leading comment). A lone block comment takes its own line, as in
+        // prettier.
         // See conformance_prettier_ts_comments.md §Comment relocation (Block body `{`).
         let first_stmt_start = self.view.stmt(body[0]).span().start;
         let (brace_line_prefix, delimiter_pull_pos) =
@@ -747,10 +749,22 @@ impl<'a> Printer<'a> {
             );
         }
 
+        // A statement list always breaks. Prettier holds it broken from outside (the arrow's
+        // group through `propagateBreaks`, a hugged argument's explicit
+        // `group(lastArg, { shouldBreak: true })`); tsv has no propagation pass (its render-time
+        // `will_break` breaks only a group that exists), and a hug state renders the callback in
+        // a conditional state chosen flat — a `function` callback has no arrow group at all.
+        // Without this group the statements would lay out flat: a group re-measured there reads
+        // its look-ahead flat (`return (a: A) => body` breaking its parameters, `return a.b.c.d`
+        // its first lookup) and a leading block comment's separator renders as a space.
+        //
+        // The closing hardline stays outside: the `}` line is the enclosing state's, and rendered
+        // flat there it re-arms measurement for the expand-first tail after `}` (see the TODO at
+        // `build_expand_first_arg_doc`).
         self.build_delimited_doc(
             d.text("{"),
             brace_line_prefix,
-            d.indent_hardline(d.concat(&body_parts)),
+            d.group_break(d.indent_hardline(d.concat(&body_parts))),
             d.hardline(),
             d.text("}"),
         )

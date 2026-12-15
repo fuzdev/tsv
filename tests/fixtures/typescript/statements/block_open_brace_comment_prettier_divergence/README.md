@@ -1,9 +1,10 @@
 # block_open_brace_comment_prettier_divergence
 
-A comment trailing a block body's opening `{` on the same line (e.g.
-`function f() { // c` or `=> { /* c */`) is preserved on the `{` line. Prettier
-relocates it to its own line as the body's leading comment. Applies to function
-bodies, plain blocks, and arrow block bodies.
+A line comment trailing a block body's opening `{` on the same line (e.g.
+`function f() { // c` or `=> { // c`), or a block comment there that an own-line
+comment follows, is preserved on the `{` line. Prettier relocates it to its own
+line as the body's leading comment. Applies to function bodies, plain blocks,
+and arrow block bodies.
 
 tsv: keeps the comment trailing `{` where the user placed it
 Prettier: moves the comment down to its own line
@@ -25,8 +26,9 @@ preserves it in place, which is also idempotent in a single pass (Prettier's
 relocation is its own canonical form). When the author instead writes the
 comment on its own line, both formatters keep it there — the two positions are
 dual-stable. An inline block comment in a body that stays inline (e.g. an empty
-body `{ /* c */ }`) is unchanged and matches Prettier; only the cases where the
-body breaks across lines diverge.
+body `{ /* c */ }`) is unchanged and matches Prettier; a lone block comment on a
+broken body's `{` line moves to its own line in both formatters
+([body_open_brace_block_comment](../../syntax/comments/body_open_brace_block_comment/)).
 
 Consistent with tsv's handling of the same comment position after a call's
 opening `(`

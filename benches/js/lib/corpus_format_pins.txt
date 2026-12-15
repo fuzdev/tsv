@@ -49,8 +49,8 @@ language-tools typescript match=215 known=0 partial=0 unknown=0 errors=0 expecte
 layercake svelte match=185 known=8 partial=0 unknown=0 errors=0 expected_errors=0
 layercake typescript match=78 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 layercake css match=2 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-layerchart svelte match=365 known=4 partial=0 unknown=2 errors=0 expected_errors=0
-layerchart typescript match=276 known=2 partial=0 unknown=1 errors=0 expected_errors=0
+layerchart svelte match=366 known=4 partial=0 unknown=1 errors=0 expected_errors=0
+layerchart typescript match=277 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 layerchart css match=1 known=5 partial=0 unknown=0 errors=0 expected_errors=0
 mdz svelte match=20 known=5 partial=0 unknown=0 errors=0 expected_errors=0
 mdz typescript match=50 known=0 partial=0 unknown=0 errors=0 expected_errors=0

@@ -2830,6 +2830,14 @@ pub(super) fn build_expand_first_arg_doc(
 
     // The first argument can expand internally; the tail stays on its closing line — and
     // when even that does not fit, every argument breaks out.
+    //
+    // TODO: the tail's width break (`calls/expand_first_binary_tail_long_prettier_divergence`)
+    // rests on the first argument's closing `}` hardline rendering in the hug state's flat
+    // mode, which re-arms measurement for the tail on that line. Anything that puts that
+    // hardline in break mode — a `group(firstArg, { shouldBreak: true })` as prettier builds
+    // it, a group around the arrow — keeps the tail flat with no other signal. Building the
+    // tail as a conditional group, measured in every mode, would make the measurement this
+    // layout's own.
     let all_args_broken = printer.with_arrow_body_inject(inject, || {
         build_call_args_expanded(printer, opener.args_only(), arguments, paren_open, call_end)
     });
