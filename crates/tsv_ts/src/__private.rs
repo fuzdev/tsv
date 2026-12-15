@@ -422,13 +422,12 @@ pub struct ClosedIsland {
 /// What is left is the `/` the scans read one way and the parse the other — after a `}`
 /// (which the host's own brace scan reads as acorn does, `{function () {} / 2}` ending inside
 /// a regex there), a header's `)` or a `for` header's `of` the scans' walk of the region
-/// cannot place, a `!` written apart from its operand or glued to anything but an operator
-/// (`for (x of!/re/)`), a word, whitespace the scans take for code (a
-/// vertical tab, a non-ASCII space): a regex body the scan reads as code, or a division it
-/// reads as a regex running over the island's `}`. The parse records
-/// every `/` it reads after a token or a gap where the two may part
-/// (`Parser::slash_unlike_scans`, over-reporting), and an island holding one is not
-/// answered. Every other `/` — a division after a name, a number, a `)` or `]`, a regex
+/// cannot place, a `!` run after anything but an operator on its line (`for (x of!/re/)`,
+/// `a ! / 2`), a word, whitespace the scans take for code (a vertical tab, a non-ASCII
+/// space): a regex body the scan reads as code, or a division it reads as a regex running
+/// over the island's `}`. The parse records every `/` it reads after a token or a gap where
+/// the two may part (`Parser::slash_unlike_scans`, over-reporting), and an island holding
+/// one is not answered. Every other `/` — a division after a name, a number, a `)` or `]`, a regex
 /// after an operator — is read alike by the parse, its lookaheads and the host's scan, so
 /// it ends where the host's brace scan ends it. Debug builds parse every island this
 /// answers as the bounded slice too and assert the same tree and comments.

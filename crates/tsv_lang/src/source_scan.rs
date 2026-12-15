@@ -613,10 +613,11 @@ pub struct OperandAnchor {
     literal_end: Option<usize>,
 }
 
-/// The [`OperandAnchor`] boundary value the grammar could not resolve — a `!` run glued to a
-/// `)` it could not tell for a statement header's or not — which every later ask that reaches
-/// back to it answers `None` for ([`OperandAnchor::starts_regex`]). A sentinel rather than an
-/// `Option`, to keep the anchor the three words its hot loops measured cheapest with.
+/// The [`OperandAnchor`] boundary value the grammar could not resolve — a `!` run after a
+/// `)` on its line it could not tell for a statement header's or not — which every later ask
+/// that reaches back to it answers `None` for ([`OperandAnchor::starts_regex`]). A sentinel
+/// rather than an `Option`, to keep the anchor the three words its hot loops measured
+/// cheapest with.
 const UNREAD: usize = usize::MAX;
 
 impl OperandAnchor {
@@ -637,7 +638,7 @@ impl OperandAnchor {
     /// is transparent, so the operand *before* it still governs — and that pending
     /// lazy answer must be resolved here, while the run it belongs to is still
     /// reachable — by the same `lower_bound` and `grammar` the scan's
-    /// [`Self::starts_regex`] asks with (a `!` glued to a `)` before the comment may be a
+    /// [`Self::starts_regex`] asks with (a `)` before a `!` before the comment may be a
     /// statement header's, [`OperandGrammar::precedes_operand`]), and the scan's
     /// `walk` ([`ScanWalk`]).
     ///
@@ -677,8 +678,8 @@ impl OperandAnchor {
     /// before it that is not whitespace — stepping back over a `!` run that is a
     /// postfix non-null ([`Self::postfix_non_null_start`]).
     ///
-    /// `None` when the grammar cannot tell where it is: a `!` run glued to a `)` the
-    /// grammar cannot tell for a statement header's or not, here or at the boundary.
+    /// `None` when the grammar cannot tell where it is: a `!` run after a `)` on its line
+    /// the grammar cannot tell for a statement header's or not, here or at the boundary.
     ///
     /// Private on purpose: [`Self::starts_regex`] is the only question this answers,
     /// and routing every caller through it is what keeps a scan from reconstructing
@@ -716,29 +717,29 @@ impl OperandAnchor {
     /// divides; `run_end` itself when it is a PREFIX logical not (`!/re/`), which leaves
     /// the `!` as the anchor's last byte and the `/` opening a regex.
     ///
-    /// **Glued means postfix.** Both readings put the run right after something, so the
-    /// bytes cannot say which `!` it is — but a non-null is written against its operand,
-    /// and a prefix `!` after an operand is always separated from it: `if (c) !/re/`,
-    /// `a⏎!/re/` (ASI), a block keyword `{#if !/re/…}`. So the run steps only when nothing
-    /// but more `!`s sits between it and the byte before — an operand's end, an operator
-    /// (`a &&!/re/`, where stepping reads the operator and the answer is the same), or,
-    /// when the run opens the scan's current segment, the trivia or literal the scan just
-    /// stepped over (`a /* c */! / 2`, `'s'! / 2`). Whitespace before the run is never
-    /// crossed; the spaced `a ! / 2`, which no formatter prints, reads as the regex.
+    /// **The same line means postfix.** Both readings put the run after something, so the
+    /// bytes cannot say which `!` it is — but TypeScript reads a `!` after an operand as a
+    /// non-null whenever no line break comes before it (`a! / 2`, `a ! / 2`), and a prefix
+    /// `!` follows only a token that ends no operand (`x = ! /re/`, a block keyword
+    /// `{#if !/re/…}`) or a line break (`a⏎!/re/`, ASI). So the run steps back over its
+    /// `!`s and the spaces between them on its own line to the byte before, and is read by
+    /// it: an operand's end, an operator (`a && !/re/`, where stepping reads the operator
+    /// and the answer is the same), or, when the run opens the scan's current segment, the
+    /// trivia or literal the scan just stepped over (`a /* c */ ! / 2`, `'s'! / 2`).
     ///
-    /// **A line break is never glued.** TypeScript takes no postfix `!` after one (its
+    /// **A line break is never crossed.** TypeScript takes no postfix `!` after one (its
     /// `hasPrecedingLineBreak`), so the run begins a new statement there (ASI). That is a
-    /// line comment, whose terminator the scan consumes (`a // c⏎!/re/`), and a block
-    /// comment that spans lines (`a /* c⏎*/!/re/`), which counts as the line break it
-    /// holds.
+    /// line terminator anywhere between the operand and the run: in the whitespace before
+    /// it (`a⏎!/re/`, `a⏎/* c */ !/re/`), ending a line comment, which the scan consumes
+    /// (`a // c⏎!/re/`), or inside a block comment that spans lines (`a /* c⏎*/!/re/`).
     ///
-    /// **Nor is a statement header's `)`.** The run glued to it is a prefix `!` — a
-    /// statement begins after the header (`if (c)!/re/`) — where after any other `)` it is
-    /// postfix (`f()! / 2`). The bytes cannot tell the two `)`s apart, so the scan's
-    /// grammar is asked ([`OperandGrammar::precedes_operand`]), for that glued `)`
-    /// alone, and `None` comes back when it cannot tell. A run glued to a `for` header's
-    /// `of` (`for (x of!/re/)`) steps back to it, after which the `/` opens the same regex
-    /// either reading of the run gives.
+    /// **Nor is a statement header's `)`.** The run after it is a prefix `!` — a statement
+    /// begins after the header (`if (c) !/re/`) — where after any other `)` it is postfix
+    /// (`f()! / 2`). The bytes cannot tell the two `)`s apart, so the scan's grammar is
+    /// asked ([`OperandGrammar::precedes_operand`]), for that `)` alone, and `None` comes
+    /// back when it cannot tell. A run after a `for` header's `of` (`for (x of !/re/)`)
+    /// steps back to it, after which the `/` opens the same regex either reading of the run
+    /// gives.
     ///
     /// The step lives in this walk rather than in [`is_regex_start_after`] because only
     /// the walk knows where the scan's significant bytes stop: a raw backward walk from a
@@ -752,25 +753,47 @@ impl OperandAnchor {
         grammar: OperandGrammar,
         walk: &mut ScanWalk,
     ) -> Option<usize> {
+        // Spaces on the run's own line are crossed, between its `!`s too: a postfix `!` may be
+        // written apart from its operand (`a ! / 2`), and a prefix one after a token that ends
+        // no operand is read the same either way, by that token (`x = ! /re/`,
+        // `if (c) ! /re/`). A line break is never crossed.
         let mut k = run_end - 1;
-        while k > self.segment_start && bytes[k - 1] == b'!' {
-            k -= 1;
+        loop {
+            while k > self.segment_start && bytes[k - 1] == b'!' {
+                k -= 1;
+            }
+            while k > self.segment_start {
+                let width = js_space_width_before(bytes, k, self.segment_start);
+                if width == 0 {
+                    break;
+                }
+                if line_terminator_ends_at(bytes, k) {
+                    return Some(run_end);
+                }
+                k -= width;
+            }
+            if !(k > self.segment_start && bytes[k - 1] == b'!') {
+                break;
+            }
         }
-        // The byte before the run is whitespace inside the segment, and — when the run opens
-        // it — the last byte of whatever the scan stepped over, which is a line break exactly
-        // when that was a line comment or a block comment holding one.
-        let glued = if k > self.segment_start {
-            js_space_width_before(bytes, k, self.segment_start) == 0
-        } else {
-            k == 0
-                || !(js_space_width_before(bytes, k, lower_bound) != 0
-                    || line_terminator_ends_at(bytes, k)
-                    || self.multi_line_comment_ends_at(bytes, k, lower_bound))
-        };
-        if !glued {
-            return Some(run_end);
+        // Inside the segment the run now follows a byte that is no space. When it opens the
+        // segment, the scan stepped over trivia or a literal to reach it, and a line terminator
+        // anywhere from the operand the boundary resolved to up to the run — a line comment's,
+        // one inside a block comment, or one in the whitespace around a comment — is a line
+        // break before it. A boundary the grammar could not resolve leaves only the trivia's
+        // own end to read.
+        if k == self.segment_start {
+            let line_break = if self.at_boundary == UNREAD {
+                line_terminator_ends_at(bytes, k)
+                    || self.multi_line_comment_ends_at(bytes, k, lower_bound)
+            } else {
+                (self.at_boundary.max(lower_bound)..k).any(|i| is_line_terminator_at(bytes, i))
+            };
+            if line_break {
+                return Some(run_end);
+            }
         }
-        // The operand the run is glued to ends at `k` inside the segment, or at the value
+        // The operand before the run ends at `k` inside the segment, or at the value
         // the boundary resolved to when the run opens it.
         let operand_end = if k > self.segment_start {
             k
@@ -987,7 +1010,7 @@ pub(crate) type ClosesTypeArguments = fn(
 /// **statement header's** `)` — `if (c)`, `while (c)`, `for (…)`, `with (o)` — after which
 /// a statement begins, or a **`for` header's `of`** (`for (x of`), asked at its `f`, after
 /// which its iterable begins. After one, a `/` opens a regex (`if (c) /re/`,
-/// `for (x of /re/)`) and a `!` glued to it is a prefix logical not (`if (c)!/re/`), where
+/// `for (x of /re/)`) and a `!` after it is a prefix logical not (`if (c)!/re/`), where
 /// after every other `)` an operand has just ended (`f() / 2`, `f()! / 2`) and every other
 /// `of` is a name (`of / 2`).
 ///
@@ -1913,9 +1936,9 @@ mod tests {
             }
             // The EAGER rule, stated here rather than borrowed from production: an
             // anchor advances past every significant byte that is not whitespace or
-            // a GLUED `!` run's `!`, and those leave it alone. `OperandAnchor` rebuilds
+            // a POSTFIX `!` run's `!`, and those leave it alone. `OperandAnchor` rebuilds
             // the same value lazily, so this loop is its independent oracle.
-            if !in_js_space(bytes, i) && !is_glued_bang(bytes, i, lower_bound) {
+            if !in_js_space(bytes, i) && !is_postfix_bang(bytes, i, lower_bound) {
                 operand_end = i + 1;
             }
             i += 1;
@@ -1923,25 +1946,35 @@ mod tests {
         regex_after(bytes, operand_end, lower_bound, OperandGrammar::BYTES_ONLY)
     }
 
-    /// The eager statement of a glued `!` run: the `!` at `i` belongs to a run that
-    /// either opens the scan or sits right against a byte that is neither whitespace, nor
-    /// the end of a line terminator (a line comment's, which the trivia skip consumes),
-    /// nor the close of a block comment spanning lines.
-    fn is_glued_bang(bytes: &[u8], i: usize, lower_bound: usize) -> bool {
+    /// The eager statement of a postfix `!` run: stepping back from the `!` at `i` over
+    /// the run's other `!`s, JS spaces and block comments to the byte before them, no line
+    /// terminator is met — in the whitespace, ending a line comment (which the trivia skip
+    /// consumes), or inside a block comment.
+    fn is_postfix_bang(bytes: &[u8], i: usize, lower_bound: usize) -> bool {
         if bytes[i] != b'!' {
             return false;
         }
         let mut k = i;
-        while k > lower_bound && bytes[k - 1] == b'!' {
-            k -= 1;
+        while k > lower_bound {
+            if bytes[k - 1] == b'!' {
+                k -= 1;
+            } else if line_terminator_ends_at(bytes, k) {
+                return false;
+            } else if in_js_space(bytes, k - 1) {
+                k -= 1;
+                while k > lower_bound && bytes[k] & 0xC0 == 0x80 {
+                    k -= 1;
+                }
+            } else if let Some(open) = block_comment_start_before(bytes, k - 1, lower_bound) {
+                if (open..k).any(|j| is_line_terminator_at(bytes, j)) {
+                    return false;
+                }
+                k = open;
+            } else {
+                return true;
+            }
         }
-        let multi_line_comment = k >= 2
-            && block_comment_start_before(bytes, k - 1, lower_bound)
-                .is_some_and(|open| bytes[open..k].contains(&b'\n'));
-        k == lower_bound
-            || !(in_js_space(bytes, k - 1)
-                || line_terminator_ends_at(bytes, k)
-                || multi_line_comment)
+        true
     }
 
     /// Whether the byte at `i` belongs to a JS `\s` character — decoded forward from the
@@ -2007,6 +2040,16 @@ mod tests {
             "(a\u{200b}/ b)",
             "(a\u{a0}!/re/)",
             "(a\u{b}! / b)",
+            "(a ! ! / b)",
+            "(a !\n!/re/)",
+            "(a\u{2028}! / b)",
+            "(a\u{2029}! / b)",
+            "(a\r! / b)",
+            "(a\r\n ! / b)",
+            "(a\n/* c */ !/re/)",
+            "(a\n/* c */!/re/)",
+            "(a /* c */ /* d */ ! / b)",
+            "(a /* c */\n/* d */ ! /re/)",
             "(é\u{a0}/ b)",
             "(typeof\u{a0}/re/)",
             "(a.\u{a0}in / b)",
@@ -2065,7 +2108,7 @@ mod tests {
                         continue;
                     }
                 }
-                if !in_js_space(bytes, i) && !is_glued_bang(bytes, i, 0) {
+                if !in_js_space(bytes, i) && !is_postfix_bang(bytes, i, 0) {
                     eager = i + 1;
                 }
                 i += 1;
@@ -2344,9 +2387,18 @@ mod tests {
             assert_eq!(close(&src), Some(src.len() - 1), "{src:?}");
             let src = format!("{{a.{sep}in / 2}}");
             assert_eq!(close(&src), Some(src.len() - 1), "{src:?}");
-            // A `!` it separates from the operand is a prefix not, as after a space.
+            // A `!` it separates from the operand on the same line is still postfix, as tsc
+            // reads it, so the `/` divides and the scan closes at the first `}`; after a line
+            // separator the run is a prefix not, and the `/` opens a regex.
             let src = format!("{{a{sep}!/}}/}}");
-            assert_eq!(close(&src), Some(src.len() - 1), "{src:?}");
+            // The first `}`, closing the division's island.
+            let first = src.len() - 3;
+            let expected = if sep == '\u{2028}' {
+                src.len() - 1
+            } else {
+                first
+            };
+            assert_eq!(close(&src), Some(expected), "{src:?}");
         }
         // NEL and the zero-width space are no JS `\s`, so the operand ends on them and the
         // `/` reads as a regex that never closes — acorn rejects both inputs too.
@@ -2500,14 +2552,20 @@ mod tests {
         assert!(div("f()!! /"));
         assert!(div("a /* c */! /"));
         assert!(div("a! /* c */ /"));
-        // A prefix logical not starts none — the operator before it governs — and a `!`
-        // run with whitespace before it is prefix, whatever precedes the whitespace.
+        // A prefix logical not starts none — the operator before it governs, spaced or
+        // not — and a `!` run after a line break is prefix, whatever precedes the break.
         assert!(!div("!/"));
         assert!(!div("a && !/"));
+        assert!(!div("a && ! /"));
         assert!(!div("return !/"));
-        assert!(!div("if (c) !/"));
+        assert!(!div("return ! /"));
         assert!(!div("a\n!/"));
-        assert!(!div("a ! /"));
+        // A run on its operand's line is postfix spaced too, as tsc reads it.
+        assert!(div("a ! /"));
+        assert!(div("a ! ! /"));
+        // The bytes alone read every `)` as an operand's end, a header's too: only the
+        // grammar tells a header's `)` apart.
+        assert!(div("if (c) !/"));
         // A line comment ends a line, so a run after it is not glued to anything.
         assert!(!div("a // c\n!/"));
         assert!(!div("return a // c\n!/"));
@@ -2560,7 +2618,7 @@ mod tests {
     }
 
     #[test]
-    fn a_bang_glued_to_a_statement_headers_paren_asks_the_grammar() {
+    fn a_bang_after_a_statement_headers_paren_asks_the_grammar() {
         // A toy grammar whose only header is `if (c)`.
         let header: PrecedesOperand =
             |bytes, rparen, lower_bound, _, _| Some(bytes[lower_bound..rparen].ends_with(b"if (c"));
@@ -2578,14 +2636,18 @@ mod tests {
                 &mut ScanWalk::default(),
             ) == Some(true)
         };
-        // After a header's `)`, a glued run is a prefix `!` and the `/` opens a regex.
+        // After a header's `)`, a run on its line is a prefix `!` and the `/` opens a regex.
         assert!(regex("if (c)!/", grammar));
         assert!(regex("if (c)!!/", grammar));
+        assert!(regex("if (c) !/", grammar));
+        assert!(regex("if (c) ! ! /", grammar));
         // After any other `)` it is postfix, and the `/` divides.
         assert!(!regex("f(c)! /", grammar));
         assert!(!regex("f()! /", grammar));
-        // A grammar that finds no header reads every glued run as postfix.
+        assert!(!regex("f(c) ! /", grammar));
+        // A grammar that finds no header reads every such run as postfix.
         assert!(!regex("if (c)!/", OperandGrammar::BYTES_ONLY));
+        assert!(!regex("if (c) !/", OperandGrammar::BYTES_ONLY));
     }
 
     #[test]
@@ -2671,9 +2733,11 @@ mod tests {
         };
         // The glued `)` is asked about, and its `None` comes back for the `/`.
         assert_eq!(ask("if (c)!/"), None);
-        // No `)` before the run, or a run not glued to it: nothing to ask.
+        // A run after it on the same line asks too; one after a line break asks nothing.
+        assert_eq!(ask("(c) !/"), None);
+        assert_eq!(ask("(c)\n!/"), Some(true));
+        // No `)` before the run: nothing to ask.
         assert_eq!(ask("a!/"), Some(false));
-        assert_eq!(ask("(c) !/"), Some(true));
         // A comment resolves the run eagerly, and an ask reaching back to it is unread too,
         // until a literal moves the boundary past it.
         let src = b"(c)! /* x */ / 2 + 'a' / 2";

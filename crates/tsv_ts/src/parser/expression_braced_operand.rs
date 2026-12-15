@@ -61,11 +61,11 @@ use tsv_lang::source_scan::{
 /// Svelte accepts it); a `(…)` or `${…}` there holds expressions only and is answered in
 /// full.
 ///
-/// A postfix `!` glued to the `}` (TypeScript's non-null) leaves the question the brace's:
-/// the scan steps over the run to the `}` ([`OperandAnchor`]) and asks about it. Before
-/// such a run a function or class body ends an operand whatever acorn's tokenizer took its
-/// keyword for — acorn-typescript reads the `!` as ending one — so `{function () {}! / 2}`
-/// divides.
+/// A postfix `!` after the `}` on its line (TypeScript's non-null) leaves the question the
+/// brace's: the scan steps over the run to the `}` ([`OperandAnchor`]) and asks about it.
+/// Before such a run a function or class body ends an operand whatever acorn's tokenizer
+/// took its keyword for — acorn-typescript reads the `!` as ending one — so
+/// `{function () {}! / 2}` divides.
 ///
 /// Every other `/` the walk meets is read by the scanners' own rule ([`OperandAnchor`], with
 /// this crate's type-argument and statement-header answers), and one after an earlier `}` by
@@ -91,12 +91,11 @@ use tsv_lang::source_scan::{
 //   `{(function* () { yield {} / 2; })}`, a class field's initializer); an object literal
 //   the parser overrides at a position the walk does not model — a `for` header's `;`
 //   (`for (;{} / 2;) {}`) or `of⏎{`, a heritage's past its first token
-//   (`class extends a[{}] {}`); a `}` before a postfix `!` written with a space
-//   (`{} ! / 2`), which the scan reads as a prefix operator; a function whose return type
-//   is a type predicate over a type literal (`x + function (): a is {} {} / 2`,
-//   `asserts a is {}`), which acorn-typescript divides after — and with them a line that
-//   holds any such misread `/` beside a braced operand the walk divides after, whose two
-//   misread regexes no longer pair up (`` `${{} / x}${c ! / f}` ``).
+//   (`class extends a[{}] {}`); a function whose return type is a type predicate over a
+//   type literal (`x + function (): a is {} {} / 2`, `asserts a is {}`), which
+//   acorn-typescript divides after — and with them a line that holds any such misread `/`
+//   beside a braced operand the walk divides after, whose two misread regexes no longer
+//   pair up (`` `${{} / x}${() => { y = {} / f }}` ``).
 // - Accepted where Svelte rejects: a function or class body the tokenizer reads as a
 //   statement's, when the regex it reads after the body ends inside the island or never
 //   closes on its line (`{function () {} / 2 / 3}`) — the scan only settles where the island
@@ -210,8 +209,8 @@ pub(crate) fn closes_type_arguments(
 /// a statement header's `)` — `if (c)`, `while (c)`, `for (…)`, `for await (…)`,
 /// `with (o)` — after which a statement begins, or a `for` header's keyword `of`
 /// (`for (x of`), after which its iterable begins. `tsv_lang`'s `PrecedesOperand` for the
-/// TypeScript grammar: a scan that meets a `/` after a `)` or an `of`, or a `!` glued to a
-/// `)`, asks it, and reads `if (c) /re/`, `for (x of /re/)` and `if (c)!/re/` as the regex
+/// TypeScript grammar: a scan that meets a `/` after a `)` or an `of`, or a `!` after a `)`
+/// on its line, asks it, and reads `if (c) /re/`, `for (x of /re/)` and `if (c)!/re/` as the regex
 /// the parser will, where `f() / 2`, `of / 2` and `f()! / 2` divide.
 ///
 /// Read off the same walk as [`closes_type_arguments`] ([`StatementHeaders`]), from
@@ -828,8 +827,8 @@ impl Region {
     ///
     /// With no token since the brace, the operand ends on it: only whitespace and comments
     /// lie between, which the scan reads past too. A `!` run since is the anchor's to
-    /// place, since the scan steps over one only where it is glued to the operand before
-    /// it: the anchor is asked twice, with a `}` ending no operand and with a `}` ending
+    /// place, since the scan steps over one only where it is on the line of the operand
+    /// before it: the anchor is asked twice, with a `}` ending no operand and with a `}` ending
     /// every one, and the two disagree exactly when it landed on a `}` — the one last
     /// closed, since any token after that brace other than a `!` would be what the anchor
     /// landed on instead.
@@ -1070,16 +1069,18 @@ fn follows_postfix_update(bytes: &[u8], pos: usize, lower_bound: usize) -> bool 
     j >= lower_bound + 2 && matches!(&bytes[j - 2..j], b"++" | b"--")
 }
 
-/// Whether a postfix `!` run glued to the `}` just before `after` follows it — the run the
-/// scan steps over to ask about the brace ([`OperandAnchor`]'s rule for a glued run): one
-/// right after the brace, or right after a block comment that sits on one line, with only
-/// such comments and whitespace before it.
+/// Whether a postfix `!` run follows the `}` just before `after` — the run the scan steps
+/// over to ask about the brace ([`OperandAnchor`]'s rule for a postfix run): one on the
+/// brace's line, after whitespace and block comments that hold no line break.
 fn non_null_follows(bytes: &[u8], after: usize) -> bool {
     let mut i = after;
     loop {
         let past_whitespace = skip_whitespace(bytes, i);
+        if holds_line_terminator(&bytes[i..past_whitespace]) {
+            return false;
+        }
         match bytes.get(past_whitespace) {
-            Some(b'!') => return past_whitespace == i,
+            Some(b'!') => return true,
             Some(b'/') if bytes.get(past_whitespace + 1) == Some(&b'*') => {}
             _ => return false,
         }
@@ -1175,8 +1176,8 @@ enum Token {
     /// argument or parameter list too, which the grammar's reading of a `{` after it asks
     /// ([`GrammarContexts`]).
     Gt,
-    /// A `!`: an [`Self::Operator`] to acorn, told apart because a run of them glued to a
-    /// `}` is TypeScript's postfix non-null, which leaves the `/` after it the brace's
+    /// A `!`: an [`Self::Operator`] to acorn, told apart because a run of them after a `}`
+    /// on its line is TypeScript's postfix non-null, which leaves the `/` after it the brace's
     /// question ([`Closed`]).
     Bang,
     ParenL,
@@ -1274,7 +1275,7 @@ struct Closed {
     /// as well, which acorn-typescript's non-null reads as an operand whatever the
     /// tokenizer took the keyword for.
     operand_before_bang: Option<bool>,
-    /// Whether a postfix `!` run glued to the brace follows it ([`non_null_follows`]).
+    /// Whether a postfix `!` run follows the brace on its line ([`non_null_follows`]).
     bang: bool,
     /// Whether the answer stands only while no line terminator follows the brace: the
     /// grammar's object or type literal at statement level, whose `/` past a line break
@@ -2132,6 +2133,23 @@ mod tests {
         closes_braced_operand(src, rbrace, lower_bound, start, &mut ScanWalk::default())
     }
 
+    #[test]
+    fn a_postfix_run_follows_a_brace_on_its_line() {
+        for src in ["}!", "} !", "}\t! !", "}/* c */!", "} /* c */ /* d */ !"] {
+            assert!(super::non_null_follows(src.as_bytes(), 1), "{src:?}");
+        }
+        for src in [
+            "}\n!",
+            "} \n !",
+            "}/* c\n */!",
+            "}\n/* c */ !",
+            "} /* c */\n!",
+            "} x!",
+        ] {
+            assert!(!super::non_null_follows(src.as_bytes(), 1), "{src:?}");
+        }
+    }
+
     /// The `}`s a `/` follows, past whitespace alone — the ones a scan asks about.
     fn braces_before_a_slash(src: &str) -> impl DoubleEndedIterator<Item = usize> {
         src.bytes()
@@ -2541,24 +2559,28 @@ mod tests {
         ] {
             assert!(!bang(src), "{src:?}");
         }
-        // A run glued to a one-line block comment after the brace is one the scan steps
-        // over too.
+        // A run on the brace's line, past whitespace and one-line block comments, is one
+        // the scan steps over too.
         assert!(closes(b"{} /* c */! / 2", 1, 0, ScanStart::Expression));
+        assert!(closes(b"{} ! / 2", 1, 0, ScanStart::Expression));
         for src in [
             "function () {} /* c */! / 2",
             "function () {}/* c */ /* d */! / 2",
+            "function () {} /* c */ ! / 2",
+            "function () {} ! ! / 2",
         ] {
             assert!(
                 closes(src.as_bytes(), 13, 0, ScanStart::Expression),
                 "{src:?}"
             );
         }
-        // Not one after whitespace, a comment that spans lines, or a line comment: a prefix
-        // operator, whose brace the scan never asks about.
+        // Not one after a line break, a comment that spans lines, or a line comment: a
+        // prefix operator, whose brace the scan never asks about.
         for src in [
-            "function () {} /* c */ ! / 2",
+            "function () {}\n! / 2",
             "function () {} /* c\n */! / 2",
             "function () {} // c\n! / 2",
+            "function () {}\n/* c */ ! / 2",
         ] {
             assert!(
                 !closes(src.as_bytes(), 13, 0, ScanStart::Expression),
@@ -2569,9 +2591,11 @@ mod tests {
         assert!(last_divides("{}! / {} / 2"));
         assert!(last_divides("function () {}! / {} / 2"));
         assert!(last_divides("{} /* c */! / {} / 2"));
-        // A `!` with a space before it is a prefix operator to the scan, which never asks
-        // about the brace before it — and to the walk, which reads a regex after it.
-        assert!(!last_divides("{} ! / {} / 2"));
+        // A `!` with a space before it on the brace's line is postfix too, to the scan and
+        // the walk alike; after a line break it is a prefix operator to both, and the walk
+        // reads a regex after it.
+        assert!(last_divides("{} ! / {} / 2"));
+        assert!(!last_divides("{}\n! / {} / 2"));
     }
 
     #[test]

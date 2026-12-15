@@ -344,14 +344,15 @@ impl Drop for TemplateHints<'_> {
 /// (`crate::__private::parse_expression_to_brace`):
 ///
 /// - A **regex** is read alike after an operator punctuator (`=`, `(`, `,`, `[`, `{`, `;`,
-///   `:`, `?`, `&`, `|`, `*`, `%`, `<`, `^`, `~`, `/`, a prefix `!` whose run follows the
-///   input's start, a space, tab, line feed, carriage return or form feed, or one of those
-///   punctuators but `/` (a comment's `*/`), a single `+` / `-`) and an arrow's `=>`. Not
-///   after a header's `)` (`if (c) /re/`) or a `for` header's `of` (`for (x of /re/)`), which
-///   the scans read as the regex only where their walk of the region places the header, a
-///   block's `}`, a `>` closing a list the parser abandoned, any other word
-///   (`return /re/`), a `++`, or a `!` glued to a word or a comment (`for (x of!/re/)`: the
-///   scans step over a glued run as a postfix non-null and answer by the token before it).
+///   `:`, `?`, `&`, `|`, `*`, `%`, `<`, `^`, `~`, `/`, a prefix `!` whose run — past the
+///   spaces, tabs and form feeds before and among its `!`s — follows the input's start, a
+///   line feed or carriage return, or one of those punctuators but `/` (a comment's `*/`),
+///   a single `+` / `-`) and an arrow's `=>`. Not after a header's `)` (`if (c) /re/`) or a
+///   `for` header's `of` (`for (x of /re/)`), which the scans read as the regex only where
+///   their walk of the region places the header, a block's `}`, a `>` closing a list the
+///   parser abandoned, any other word (`return /re/`), a `++`, or a `!` run after a word, a
+///   `)`, a `}` or a comment on its line (`for (x of!/re/)`, `if (c) ! /re/`: the scans step
+///   back over the run as a postfix non-null and answer by the token before it).
 /// - A **division** is read alike after an operand's end — a name that is no reserved word
 ///   (the scans' `word_before_regex` list), a numeric literal, `)`, `]`, a string or template
 ///   literal, a postfix `++` / `--`. Not after a `}` (the island scan reads it as acorn does, a
@@ -380,17 +381,17 @@ pub(super) fn scans_read_slash_alike(
             b'=' | b'(' | b',' | b'[' | b'{' | b';' | b':' | b'?' | b'&' | b'|' | b'*' | b'%'
             | b'<' | b'^' | b'~' | b'/' => true,
             b'!' => {
+                // The scans read the run by the byte before it and its `!`s, past the spaces
+                // on its line (`OperandAnchor`'s postfix step).
                 let mut run = prev_end - 1;
-                while run > 0 && bytes[run - 1] == b'!' {
+                while run > 0 && matches!(bytes[run - 1], b'!' | b' ' | b'\t' | b'\x0C') {
                     run -= 1;
                 }
                 run == 0
                     || matches!(
                         bytes[run - 1],
-                        b' ' | b'\t'
-                            | b'\n'
+                        b'\n'
                             | b'\r'
-                            | b'\x0C'
                             | b'='
                             | b'('
                             | b','
@@ -867,6 +868,37 @@ mod tests {
     fn utf8(c: char) -> Vec<u8> {
         let mut buf = [0u8; 4];
         c.encode_utf8(&mut buf).as_bytes().to_vec()
+    }
+
+    #[test]
+    fn a_prefix_bang_run_is_read_alike_by_the_token_before_its_line_spaces() {
+        // Whether the regex the parser read at the last `/` is read alike.
+        let alike = |src: &str| {
+            let slash = src.rfind('/').unwrap();
+            let bang_end = src.rfind('!').unwrap() + 1;
+            scans_read_slash_alike(src.as_bytes(), bang_end, slash, true)
+        };
+        for src in [
+            "!/",
+            "x = !/",
+            "x = ! /",
+            "x = ! ! /",
+            "a\n !/",
+            "a\n\t! /",
+            "a && ! /",
+        ] {
+            assert!(alike(src), "{src:?}");
+        }
+        // The scans read these by the token before the run, which only their walk places.
+        for src in [
+            "if (c) ! /",
+            "if (c)!/",
+            "for (x of ! /",
+            "for (x of!/",
+            "{} ! /",
+        ] {
+            assert!(!alike(src), "{src:?}");
+        }
     }
 
     /// ECMAScript `WhiteSpace` ∪ `LineTerminator`, spelled from the spec's two tables
