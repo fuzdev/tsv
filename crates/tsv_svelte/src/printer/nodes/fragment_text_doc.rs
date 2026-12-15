@@ -110,14 +110,15 @@ pub(super) struct TextChildContext {
     pub(super) glued_prefix: Option<(DocId, usize)>,
     /// Index of the node the **previously pushed sibling doc** begins at — its unit's head, which
     /// is not `i - 1` whenever that doc is a consume-ahead unit (a glued element run, a
-    /// comment-prefixed element). Only the authored-newline probe reads it, and only to ask whether
+    /// comment-prefixed element). Only the authored-newline probe reads it
+    /// ([`Printer::probe_previous_unit`], from both text handlers), and only to ask whether
     /// the unit it flags is byte-glued to what precedes it: that boundary is the one in front of
     /// the *unit*, so a run's tail index would answer about an interior boundary that is
     /// glued by construction. Tracked by the caller's loop, which visits each unit exactly once.
     ///
     /// ⚠️ Precisely: the previously **visited** unit's head — a visit that pushes no doc (a
     /// whitespace-only text) claims it too. That reader is safe because it only fires when the
-    /// previous visit built the element doc it pops; a new reader must not assume a pushed doc.
+    /// previous visit built the doc it pops; a new reader must not assume a pushed doc.
     pub(super) prev_sibling_head: usize,
 }
 
@@ -150,11 +151,11 @@ impl<'a> Printer<'a> {
     ///
     /// Each handler derives the sibling-kind facts it actually asks about, and the sets differ —
     /// a separator asks `next_is_inline_el` / `next_is_component` / `next_is_block_el`, which the
-    /// content path never reads, and the content path asks `content_bounds` / `glued_prefix` /
-    /// `prev_sibling_head`, which a separator never reads. Since a separator is the commonest node
-    /// in a fragment, keeping the sets apart is what keeps its per-node cost to the handful of
-    /// predicates it uses. Everything either handler derives is a pure function of `trimmed_nodes`
-    /// and `i`, so where it is computed is a cost question only.
+    /// content path never reads, and the content path asks `glued_prefix`, which a separator
+    /// never reads (both read `content_bounds` and `prev_sibling_head`). Since a separator is the
+    /// commonest node in a fragment, keeping the sets apart is what keeps its per-node cost to the
+    /// handful of predicates it uses. Everything either handler derives is a pure function of
+    /// `trimmed_nodes` and `i`, so where it is computed is a cost question only.
     pub(super) fn handle_text_child(
         &self,
         trimmed_nodes: &[FragmentNode],
@@ -235,23 +236,13 @@ impl<'a> Printer<'a> {
         // Both arms below ask it, so one run's interior does not depend on WHY its container
         // went multiline — a hold in one arm alone is a two-pass cycle (pass 2 undoes pass 1).
         let arm_hold = |child_docs: &mut DocBuf, deferred: &mut DeferredBoundary| {
-            if !self.leading_boundary_glued(
+            deferred.held |= self.probe_previous_unit(
                 trimmed_nodes,
                 prev_sibling_head,
                 content_bounds.0,
                 leading_edge,
-            ) && let Some(last_doc) = child_docs.pop()
-            {
-                let d = self.d();
-                let flagged = self.rejoin_inside_leading_wrap(last_doc, |el| {
-                    d.with_context(
-                        el,
-                        tsv_lang::doc::DocContext::default().with_flow_break_probe(true),
-                    )
-                });
-                child_docs.push(flagged);
-                deferred.held = true;
-            }
+                child_docs,
+            );
         };
         // A declaration tag on either side owns its own line ([`Self::is_own_line_declaration`]),
         // and the run between it and this text is render-free — the tag hoists out of the fragment,
@@ -683,13 +674,10 @@ impl<'a> Printer<'a> {
         let mut trim_left = is_first;
         let mut trim_right = is_last;
 
-        // If text starts with whitespace and prev is inline element:
-        // trim the leading ws and wrap the previous element with a trailing line.
-        //
-        // For last child: match prettier's handleTextChild early return for idx===last
-        // which does NOT wrap the previous element. Instead, the fill starts with a
-        // line() element so it can continue on the expression's continuation line
-        // (line() → space in flat mode) or break to a new line (line() → newline).
+        // Whether the fill leads with its own boundary `line` — set when the text starts with
+        // whitespace after an inline sibling (or an unclaimed one): the leading run is trimmed
+        // and the previous doc is left as it is, so the boundary breaks per width from wherever
+        // that sibling ended (`line` → a space flat, a newline broken).
         let mut leading_line = false;
         // The authored-newline hold (set only by the flow-probe arm below): the fill's
         // leading line renders as a forced break iff the probed predecessor rendered
@@ -773,16 +761,7 @@ impl<'a> Printer<'a> {
             // are skipped, so a blank-line run can arrive too — the exact count keeps a blank
             // out of the layout-keyed rule, which is defined over the single-newline spelling.
             let authored_newline = leading_newlines == 1;
-            if authored_newline
-                && !prev_is_tag
-                && !separator_like_text
-                && !self.leading_boundary_glued(
-                    trimmed_nodes,
-                    prev_sibling_head,
-                    content_bounds.0,
-                    leading_edge,
-                )
-            {
+            if authored_newline && !prev_is_tag && !separator_like_text {
                 // AN AUTHORED NEWLINE AFTER AN ELEMENT/COMPONENT FOLLOWS THE UNIT'S RENDERED
                 // LAYOUT. The boundary builds exactly like the space spelling — the run's own
                 // fill `leading_line` — plus two flags: the popped predecessor carries
@@ -806,7 +785,8 @@ impl<'a> Printer<'a> {
                 // handler's `arm_hold` (`elements/sibling_newline_after_multiline`): one probe,
                 // one hold flag, read off the sibling wrap's leading line instead of a fill.
                 //
-                // Excluded, each falling through to the arms below unchanged:
+                // Excluded — the first two fall through to the arm below, the third is declined
+                // by [`Self::probe_previous_unit`]; all three keep the per-width `leading_line`:
                 // - a TAG predecessor (`{expr}⏎text`) keeps the unconditional flow — a tag's
                 //   break lands inside its own expression, leaving its adjacencies untouched,
                 //   so the "tag pile" reading this rule preserves does not arise;
@@ -814,7 +794,6 @@ impl<'a> Printer<'a> {
                 // - a GLUED-headed popped unit (`text1<a>…</a>⏎text2`): its doc carries the
                 //   welded-run marker, and wrapping it in a fresh probe context would bury
                 //   that marker from the welded walk (`debug_check_buried_welded_marker`).
-                //   That shape keeps the per-width `leading_line`.
                 //
                 // Deliberately NO exclusion for a predecessor that will break: a
                 // forced-break predecessor is exactly the case the probe answers yes to — the
@@ -826,16 +805,13 @@ impl<'a> Printer<'a> {
                 // stays an independent decision — the probe changes no measurement, so the
                 // wrap's own fit walk is untouched and the comment-hug fixed point stands
                 // (`inline_sibling_drop_tail_flow_long`).
-                if let Some(last_doc) = child_docs.pop() {
-                    let flagged = self.rejoin_inside_leading_wrap(last_doc, |el| {
-                        d.with_context(
-                            el,
-                            tsv_lang::doc::DocContext::default().with_flow_break_probe(true),
-                        )
-                    });
-                    child_docs.push(flagged);
-                    hold_boundary = true;
-                }
+                hold_boundary = self.probe_previous_unit(
+                    trimmed_nodes,
+                    prev_sibling_head,
+                    content_bounds.0,
+                    leading_edge,
+                    child_docs,
+                );
                 leading_line = true;
             } else {
                 // The boundary becomes the run's own fill `line` rather than a `group([prev,
@@ -886,8 +862,9 @@ impl<'a> Printer<'a> {
                 // ([`tsv_lang::doc::DocContext::break_before_wide_flow`]), so a unit that does not
                 // fit travels there and nothing is stranded flat past printWidth.
                 //
-                // **Every** SPACE-spelled tail lands here, wrapped or not, terminal or not (a
-                // newline-spelled one after an element/component took the probe arm above). A
+                // **Every** boundary the probe arm above does not take lands here — every
+                // SPACE-spelled tail, wrapped or not, terminal or not, plus a newline-spelled one
+                // after a tag or before a separator-like text. A
                 // terminal tail joined to the element in one fill instead would put the whole
                 // text inside the sibling wrap's fit check, and a long text would then push a
                 // short element off its sibling's line
@@ -1245,44 +1222,57 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Rejoin a popped inline element with the trailing text `build_tail` builds around it,
-    /// keeping the element's **leading** boundary outside that tail.
+    /// Arm the authored-newline **probe** on the previously pushed sibling doc: pop it, put
+    /// `flow_break_probe` on the element, and push it back. Returns whether it armed — `false`
+    /// when that unit is byte-glued to what precedes it (a fresh probe context around a glued
+    /// unit would bury its welded-run marker from the flow walk,
+    /// `debug_check_buried_welded_marker`) or there is no doc to pop. The caller then holds the
+    /// boundary after it (the content text's fill hold, the separator's `deferred.held`).
     ///
-    /// `handle_content_text_child` pops the previous sibling to rejoin it with the text that follows, and
-    /// the popped doc is either the bare element or `push_inline_child_doc`'s inline-sibling wrap
-    /// `group([line, X])` — the collapsible boundary to the sibling before it. Two boundaries then
-    /// meet on one element, and they are **independent decisions**: the leading one asks whether
-    /// the element fits after its sibling, the trailing one whether the text fits after the
-    /// element. Building the tail around the whole wrap welds them into one group, where either
-    /// breaking forces the other. Hoisting the boundary back out afterwards keeps them separate,
-    /// and is why both arms route through here rather than each re-deriving the shape.
-    ///
-    /// The weld is not merely untidy — it costs the document its fixed point: the boundary is
-    /// *double-counted*, since the fill breaks before the fold AND the wrapping group re-renders
-    /// its own leading line flat, stranding a leading space
-    /// (`inline_break_before_prev_inline_long`).
-    ///
-    /// Its callers are the two authored-newline **probe** arms, whose `build_tail` merely wraps
-    /// the element in its `flow_break_probe` context — no layout is added, so the two boundaries
-    /// stay independent. A tail must not take a joint `group([el, line])` through here for the
-    /// wrapped shapes: fusing the two boundaries resolves them outside-in, conditioned on
-    /// the wrap, which its own leading break destroys (`inline_sibling_drop_tail_wide_long`) —
-    /// and a SPACE-spelled tail boundary is the text fill's own `leading_line`, decided per
-    /// width from the element's actual end column.
-    fn rejoin_inside_leading_wrap(
+    /// The popped doc is either the bare element or `push_inline_child_doc`'s inline-sibling
+    /// wrap `group([line, X])` — the collapsible boundary to the sibling before it. The flag goes
+    /// on the element INSIDE the wrap (strip → flag → re-wrap through the named producer, so the
+    /// wrap's shape contract holds): the leading boundary asks whether the element fits after its
+    /// sibling, the trailing one whether what follows fits after the element, and those are
+    /// **independent decisions**. Wrapping the whole wrap instead would weld them into one
+    /// construct deciding the one leading boundary twice — a stray leading space on the
+    /// continuation line (`inline_break_before_prev_inline_long`). The probe adds no layout, so
+    /// the two stay independent.
+    fn probe_previous_unit(
         &self,
-        last_doc: DocId,
-        build_tail: impl FnOnce(DocId) -> DocId,
-    ) -> DocId {
-        let d = self.d();
-        match d.strip_leading_line_group_ex(last_doc) {
-            Some((inner, false)) => d.inline_sibling_line_group(build_tail(inner)),
-            // A HELD wrap re-wraps held: the element's own lead is the layout-keyed hold
-            // (`LeadBoundary::SpacedHeld`), and the tail built around it must not drop that —
-            // `</span>⏎<b>x</b>⏎text2` holds the `<b>` and folds `text2` after it.
-            Some((inner, true)) => d.inline_sibling_line_group_held(build_tail(inner)),
-            None => build_tail(last_doc),
+        trimmed_nodes: &[FragmentNode],
+        prev_sibling_head: usize,
+        content_start: usize,
+        leading_edge: LeadingEdge,
+        child_docs: &mut DocBuf,
+    ) -> bool {
+        if self.leading_boundary_glued(
+            trimmed_nodes,
+            prev_sibling_head,
+            content_start,
+            leading_edge,
+        ) {
+            return false;
         }
+        let Some(last_doc) = child_docs.pop() else {
+            return false;
+        };
+        let d = self.d();
+        let probe = |el| {
+            d.with_context(
+                el,
+                tsv_lang::doc::DocContext::default().with_flow_break_probe(true),
+            )
+        };
+        child_docs.push(match d.strip_leading_line_group_ex(last_doc) {
+            Some((inner, false)) => d.inline_sibling_line_group(probe(inner)),
+            // A HELD wrap re-wraps held: the element's own lead is the layout-keyed hold
+            // (`LeadBoundary::SpacedHeld`), and the probe put inside it must not drop that —
+            // `</span>⏎<b>x</b>⏎text2` holds the `<b>` and probes it for `text2`.
+            Some((inner, true)) => d.inline_sibling_line_group_held(probe(inner)),
+            None => probe(last_doc),
+        });
+        true
     }
 
     //

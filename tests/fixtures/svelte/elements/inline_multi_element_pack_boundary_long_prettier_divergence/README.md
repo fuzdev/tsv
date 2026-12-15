@@ -3,8 +3,8 @@
 The exact width boundary of the mid-run pack that `inline_multi_element_pack_long` covers at
 the shape level, inside an **inline** container. Two root `<span>`s, each a
 `text… <code>inline1</code> kilo lima <code>inline2</code> tail…` run: text after the first
-element packs onto its line, and the second element folds with its **terminal** trailing text
-on the line after.
+element packs onto its line, and the second element and its **terminal** trailing text share
+the line after.
 
 The two spans pin the **100/101 boundary**:
 
@@ -12,7 +12,7 @@ The two spans pin the **100/101 boundary**:
   second element and its tail take the next line. Prettier produces the same form — the pack
   itself is agreement, not divergence.
 - **Span 2 (101):** one character more in the lead (`abcd` → `abcde`) pushes `lima` past 100,
-  so `lima` moves to the second line and the element folds with its tail **after** it
+  so `lima` moves to the second line and the element and its tail follow it there
   (`lima <code>inline2</code> mike november oscar papa`).
 
 The **divergence is at that second line**: prettier also holds `prettier_variant_own_line`
