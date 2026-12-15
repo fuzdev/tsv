@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 716,
+	"end": 834,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -60,62 +60,74 @@
 		},
 		{
 			"type": "Line",
-			"value": " after a member the base group would otherwise absorb",
+			"value": " after a member that would share a group with the members past it",
 			"start": 389,
-			"end": 444
+			"end": 456
 		},
 		{
 			"type": "Line",
 			"value": " c5",
-			"start": 455,
-			"end": 460
+			"start": 470,
+			"end": 475
+		},
+		{
+			"type": "Line",
+			"value": " after a member an identifier head's base group would otherwise absorb",
+			"start": 492,
+			"end": 564
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 572,
+			"end": 578
 		},
 		{
 			"type": "Line",
 			"value": " the factory / `this` merge is refused when the merged member's gap holds one",
-			"start": 477,
-			"end": 556
+			"start": 595,
+			"end": 674
 		},
 		{
 			"type": "Line",
 			"value": " c6",
-			"start": 565,
-			"end": 570
+			"start": 683,
+			"end": 688
 		},
 		{
 			"type": "Line",
 			"value": " c7",
-			"start": 599,
-			"end": 604
+			"start": 717,
+			"end": 722
 		},
 		{
 			"type": "Line",
 			"value": " in an initializer, behind a statement trailer",
-			"start": 617,
-			"end": 665
+			"start": 735,
+			"end": 783
 		},
 		{
 			"type": "Line",
 			"value": " c8",
-			"start": 682,
-			"end": 687
+			"start": 800,
+			"end": 805
 		},
 		{
 			"type": "Line",
 			"value": " c9",
-			"start": 700,
-			"end": 705
+			"start": 818,
+			"end": 823
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 715,
+		"end": 833,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 706,
+			"end": 824,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -320,32 +332,32 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 446,
-					"end": 474,
+					"start": 458,
+					"end": 489,
 					"expression": {
 						"type": "CallExpression",
-						"start": 446,
-						"end": 473,
+						"start": 458,
+						"end": 488,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 446,
-							"end": 471,
+							"start": 458,
+							"end": 486,
 							"object": {
 								"type": "MemberExpression",
-								"start": 446,
-								"end": 467,
+								"start": 458,
+								"end": 482,
 								"object": {
 									"type": "MemberExpression",
-									"start": 446,
-									"end": 454,
+									"start": 458,
+									"end": 469,
 									"object": {
 										"type": "CallExpression",
-										"start": 446,
-										"end": 450,
+										"start": 458,
+										"end": 462,
 										"callee": {
 											"type": "Identifier",
-											"start": 446,
-											"end": 448,
+											"start": 458,
+											"end": 460,
 											"name": "fn"
 										},
 										"arguments": [],
@@ -353,8 +365,8 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 451,
-										"end": 454,
+										"start": 466,
+										"end": 469,
 										"name": "bar"
 									},
 									"computed": false,
@@ -363,15 +375,15 @@
 										{
 											"type": "Line",
 											"value": " c5",
-											"start": 455,
-											"end": 460
+											"start": 470,
+											"end": 475
 										}
 									]
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 464,
-									"end": 467,
+									"start": 479,
+									"end": 482,
 									"name": "baz"
 								},
 								"computed": false,
@@ -379,8 +391,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 468,
-								"end": 471,
+								"start": 483,
+								"end": 486,
 								"name": "qux"
 							},
 							"computed": false,
@@ -392,50 +404,123 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " after a member the base group would otherwise absorb",
+							"value": " after a member that would share a group with the members past it",
 							"start": 389,
-							"end": 444
+							"end": 456
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 558,
+					"start": 566,
 					"end": 592,
 					"expression": {
 						"type": "CallExpression",
-						"start": 558,
+						"start": 566,
 						"end": 591,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 558,
-							"end": 588,
+							"start": 566,
+							"end": 589,
 							"object": {
-								"type": "CallExpression",
-								"start": 558,
-								"end": 581,
-								"callee": {
+								"type": "MemberExpression",
+								"start": 566,
+								"end": 585,
+								"object": {
 									"type": "MemberExpression",
-									"start": 558,
-									"end": 578,
+									"start": 566,
+									"end": 571,
 									"object": {
 										"type": "Identifier",
-										"start": 558,
-										"end": 564,
+										"start": 566,
+										"end": 567,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 568,
+										"end": 571,
+										"name": "bar"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c10",
+											"start": 572,
+											"end": 578
+										}
+									]
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 582,
+									"end": 585,
+									"name": "baz"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 586,
+								"end": 589,
+								"name": "qux"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " after a member an identifier head's base group would otherwise absorb",
+							"start": 492,
+							"end": 564
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 676,
+					"end": 710,
+					"expression": {
+						"type": "CallExpression",
+						"start": 676,
+						"end": 709,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 676,
+							"end": 706,
+							"object": {
+								"type": "CallExpression",
+								"start": 676,
+								"end": 699,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 676,
+									"end": 696,
+									"object": {
+										"type": "Identifier",
+										"start": 676,
+										"end": 682,
 										"name": "Object",
 										"trailingComments": [
 											{
 												"type": "Line",
 												"value": " c6",
-												"start": 565,
-												"end": 570
+												"start": 683,
+												"end": 688
 											}
 										]
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 574,
-										"end": 578,
+										"start": 692,
+										"end": 696,
 										"name": "keys"
 									},
 									"computed": false,
@@ -444,8 +529,8 @@
 								"arguments": [
 									{
 										"type": "Identifier",
-										"start": 579,
-										"end": 580,
+										"start": 697,
+										"end": 698,
 										"name": "x"
 									}
 								],
@@ -453,8 +538,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 585,
-								"end": 588,
+								"start": 703,
+								"end": 706,
 								"name": "map"
 							},
 							"computed": false,
@@ -463,8 +548,8 @@
 						"arguments": [
 							{
 								"type": "Identifier",
-								"start": 589,
-								"end": 590,
+								"start": 707,
+								"end": 708,
 								"name": "f"
 							}
 						],
@@ -474,44 +559,44 @@
 						{
 							"type": "Line",
 							"value": " the factory / `this` merge is refused when the merged member's gap holds one",
-							"start": 477,
-							"end": 556
+							"start": 595,
+							"end": 674
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 594,
-					"end": 614,
+					"start": 712,
+					"end": 732,
 					"expression": {
 						"type": "CallExpression",
-						"start": 594,
-						"end": 613,
+						"start": 712,
+						"end": 731,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 594,
-							"end": 611,
+							"start": 712,
+							"end": 729,
 							"object": {
 								"type": "MemberExpression",
-								"start": 594,
-								"end": 609,
+								"start": 712,
+								"end": 727,
 								"object": {
 									"type": "ThisExpression",
-									"start": 594,
-									"end": 598,
+									"start": 712,
+									"end": 716,
 									"trailingComments": [
 										{
 											"type": "Line",
 											"value": " c7",
-											"start": 599,
-											"end": 604
+											"start": 717,
+											"end": 722
 										}
 									]
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 608,
-									"end": 609,
+									"start": 726,
+									"end": 727,
 									"name": "x"
 								},
 								"computed": false,
@@ -519,8 +604,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 610,
-								"end": 611,
+								"start": 728,
+								"end": 729,
 								"name": "y"
 							},
 							"computed": false,
@@ -532,35 +617,35 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 667,
-					"end": 699,
+					"start": 785,
+					"end": 817,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 673,
-							"end": 698,
+							"start": 791,
+							"end": 816,
 							"id": {
 								"type": "Identifier",
-								"start": 673,
-								"end": 674,
+								"start": 791,
+								"end": 792,
 								"name": "a"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 677,
-								"end": 698,
+								"start": 795,
+								"end": 816,
 								"object": {
 									"type": "MemberExpression",
-									"start": 677,
-									"end": 694,
+									"start": 795,
+									"end": 812,
 									"object": {
 										"type": "CallExpression",
-										"start": 677,
-										"end": 681,
+										"start": 795,
+										"end": 799,
 										"callee": {
 											"type": "Identifier",
-											"start": 677,
-											"end": 679,
+											"start": 795,
+											"end": 797,
 											"name": "fn"
 										},
 										"arguments": [],
@@ -569,15 +654,15 @@
 											{
 												"type": "Line",
 												"value": " c8",
-												"start": 682,
-												"end": 687
+												"start": 800,
+												"end": 805
 											}
 										]
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 691,
-										"end": 694,
+										"start": 809,
+										"end": 812,
 										"name": "bar"
 									},
 									"computed": false,
@@ -585,8 +670,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 695,
-									"end": 698,
+									"start": 813,
+									"end": 816,
 									"name": "baz"
 								},
 								"computed": false,
@@ -599,16 +684,16 @@
 						{
 							"type": "Line",
 							"value": " in an initializer, behind a statement trailer",
-							"start": 617,
-							"end": 665
+							"start": 735,
+							"end": 783
 						}
 					],
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c9",
-							"start": 700,
-							"end": 705
+							"start": 818,
+							"end": 823
 						}
 					]
 				}

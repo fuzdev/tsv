@@ -19,7 +19,7 @@ earbetter css match=2 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 flowbite-svelte svelte match=179 known=4 partial=0 unknown=0 errors=0 expected_errors=0
 flowbite-svelte typescript match=176 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_app svelte match=34 known=3 partial=0 unknown=0 errors=0 expected_errors=0
-fuz_app typescript match=881 known=0 partial=0 unknown=1 errors=0 expected_errors=0
+fuz_app typescript match=882 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_app css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_blog svelte match=18 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_blog typescript match=15 known=0 partial=0 unknown=0 errors=0 expected_errors=0
@@ -28,7 +28,7 @@ fuz_code svelte match=12 known=4 partial=0 unknown=1 errors=0 expected_errors=0
 fuz_code typescript match=46 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_code css match=3 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_css svelte match=31 known=18 partial=0 unknown=0 errors=0 expected_errors=0
-fuz_css typescript match=151 known=0 partial=0 unknown=1 errors=0 expected_errors=0
+fuz_css typescript match=152 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_css css match=0 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_repos svelte match=28 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_repos typescript match=73 known=0 partial=0 unknown=0 errors=0 expected_errors=0
@@ -73,7 +73,7 @@ shadcn-svelte css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 skeleton svelte match=307 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 skeleton typescript match=178 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 skeleton css match=55 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-storybook typescript match=1661 known=8 partial=0 unknown=2 errors=0 expected_errors=0
+storybook typescript match=1662 known=8 partial=0 unknown=1 errors=0 expected_errors=0
 svelte typescript match=416 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo svelte match=12 known=15 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo typescript match=118 known=0 partial=0 unknown=2 errors=0 expected_errors=0
@@ -90,7 +90,7 @@ svelte.dev css match=11 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 threlte svelte match=175 known=4 partial=0 unknown=0 errors=0 expected_errors=0
 threlte typescript match=423 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 tsv.fuz.dev svelte match=15 known=5 partial=0 unknown=0 errors=0 expected_errors=0
-tsv.fuz.dev typescript match=38 known=0 partial=0 unknown=1 errors=0 expected_errors=0
+tsv.fuz.dev typescript match=39 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 tsv.fuz.dev css match=2 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 typescript-parser typescript match=0 known=1 partial=0 unknown=0 errors=0 expected_errors=0
 xyflow svelte match=52 known=0 partial=0 unknown=0 errors=0 expected_errors=0

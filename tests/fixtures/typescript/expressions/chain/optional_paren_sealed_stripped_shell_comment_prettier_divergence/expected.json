@@ -931,7 +931,7 @@
 							"object": {
 								"type": "MemberExpression",
 								"start": 696,
-								"end": 718,
+								"end": 721,
 								"object": {
 									"type": "CallExpression",
 									"start": 696,
@@ -966,8 +966,8 @@
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 717,
-									"end": 718,
+									"start": 720,
+									"end": 721,
 									"name": "p"
 								},
 								"computed": false,

@@ -1386,10 +1386,30 @@ fn linearize_member_node<'a>(
 // Grouping
 //
 
+/// Whether the chain's head is a call, as prettier reads it.
+///
+/// Prettier's member-chain walk descends through members, `!`s and calls whose callee is
+/// a member or a call, and stops at the innermost call whose callee is neither (`f()`,
+/// `f<T>()`, `f?.()`, `(() => 1)()`, the inner `f()` of `f()()`, and `f!()`, whose
+/// non-null callee is neither), so its head node is that whole call; `printMemberChain`
+/// then skips the run of members it otherwise folds into the first group, and the lookup
+/// after the head call opens the next group. The linearizer splits such a call into its callee's
+/// [`ChainNode::Base`] and a [`ChainNode::Call`] link, so the head is a call exactly when
+/// the first link past the base's `!`s is one. The `!`s are skipped because prettier
+/// reads `f!()` and `f()!` with the same call head as `f()`.
+fn chain_head_is_call(nodes: &[ChainNode<'_>]) -> bool {
+    nodes
+        .iter()
+        .skip(1)
+        .find(|node| !node.is_non_null())
+        .is_some_and(ChainNode::is_call)
+}
+
 /// Group linearized chain nodes into logical groups
 ///
 /// Follows prettier's grouping algorithm:
-/// 1. First group: base + calls + non-null + numeric accessors + consecutive members
+/// 1. First group: base + calls + non-null + numeric accessors, then — unless the head is
+///    a call — consecutive members
 /// 2. Remaining groups: members* + calls*, break when seeing memberish after call
 ///
 /// Plus prettier's comment rule (member-chain.js: a node with a trailing comment
@@ -1438,9 +1458,10 @@ pub(super) fn group_chain_nodes<'a>(
         }
     }
 
-    // If first node wasn't a call, add consecutive members
-    // (but not the last one - that stays with subsequent calls)
-    if !nodes[0].is_call() {
+    // A call head keeps the members after it out of the first group, so a lookup there
+    // opens the next group (`f()⏎.p.m()`, `f()⏎[k].m()`); any other head takes every
+    // member but the last (`this.items⏎.m()`).
+    if !chain_head_is_call(nodes) {
         while i + 1 < nodes.len()
             && nodes[i].is_member()
             && nodes[i + 1].is_member()
@@ -2149,6 +2170,52 @@ mod tests {
                 .any(|n| matches!(n, ChainNode::Base { .. }))
         );
         assert!(groups[0].nodes.iter().any(ChainNode::is_call));
+    }
+
+    #[test]
+    fn test_group_call_head_keeps_members_out_of_first_group() {
+        let mut stores = ast::AstStores::new();
+        // Build: a().b.c() — a call head followed by two members and a call
+        let a = make_identifier(&mut stores, "a");
+        let a_call = make_call(&mut stores, a, 1);
+        let ab = make_member(&mut stores, a_call, "b", 3);
+        let abc = make_member(&mut stores, ab, "c", 5);
+        let abc_call = make_call(&mut stores, abc, 7);
+
+        let docs = DocArena::new();
+        let lines = LineBreaks::new("", Vec::new());
+        let printer = make_printer(&docs, &lines, &[], &stores);
+        let nodes = linearize_chain(&abc_call, printer.linearize_input());
+        let groups = group_chain_nodes(&nodes, &printer);
+
+        // The head call is the whole first group, as prettier's head is the call itself:
+        // [Base(a), Call()] [Member(.b), Member(.c), Call()]
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].nodes.len(), 2);
+        assert!(groups[0].nodes[1].is_call());
+        assert_eq!(groups[1].nodes.len(), 3);
+        assert!(groups[1].nodes[0].is_member());
+    }
+
+    #[test]
+    fn test_group_identifier_head_takes_members_but_the_last() {
+        let mut stores = ast::AstStores::new();
+        // Build: a.b.c() — an identifier head: the first group runs to the last member
+        let a = make_identifier(&mut stores, "a");
+        let ab = make_member(&mut stores, a, "b", 1);
+        let abc = make_member(&mut stores, ab, "c", 3);
+        let abc_call = make_call(&mut stores, abc, 5);
+
+        let docs = DocArena::new();
+        let lines = LineBreaks::new("", Vec::new());
+        let printer = make_printer(&docs, &lines, &[], &stores);
+        let nodes = linearize_chain(&abc_call, printer.linearize_input());
+        let groups = group_chain_nodes(&nodes, &printer);
+
+        // [Base(a), Member(.b)] [Member(.c), Call()]
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].nodes.len(), 2);
+        assert!(groups[0].nodes[1].is_member());
     }
 
     #[test]

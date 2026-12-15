@@ -9,7 +9,8 @@
 //    `a().b().c!.d` → [Base(a), Call(), Member(.b), Call(), NonNull(!), Member(.d)]
 //
 // 2. **Grouping** (analysis.rs): Group nodes by natural break points
-//    - First group: base + calls + non-null + numeric accessors + consecutive members
+//    - First group: base + calls + non-null + numeric accessors, then — unless the head
+//      is a call — consecutive members but the last
 //    - Remaining groups: members* + calls*, break at memberish after call
 //    - A member whose gap holds a LINE comment always starts a group (prettier's
 //      trailing-comment group split; the factory merge is refused for one too):

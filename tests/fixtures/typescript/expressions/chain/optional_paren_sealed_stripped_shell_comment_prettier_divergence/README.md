@@ -11,8 +11,8 @@ is where tsv prints them, in one pass.
   point, [block_comment_chain](../../calls/chained/block_comment_chain_prettier_divergence/)).
   It sits *after* the `)` that seals the chain, so it stays outside the pair, as
   an authored `(x?.y) /* c */.p` does. The same answer holds for a `!` seal (c5),
-  a computed lookup (c6), a deeper member (c7), an IIFE callee (c8), the other
-  base that prints its own pair, a chain a `!` ends (c16), both line-comment
+  a computed lookup (c6), a deeper member (c7), an IIFE callee (c8, whose call
+  head puts `.p` on the next line), the other base that prints its own pair, a chain a `!` ends (c16), both line-comment
   placements (c11, c12), an optional continuation (c17), the other sealed bases
   (c18, c19), a multi-line block (c20), a call with type arguments (c21) and a
   template expression (c15). It takes that place only inside a member chain a
@@ -27,9 +27,8 @@ is where tsv prints them, in one pass.
     sealing pair (`(x?.y /* c1 */).p.t();`) — the `)`-boundary collapse
     [optional_paren_sealed_line_comment](../optional_paren_sealed_line_comment_prettier_divergence/)
     catalogs for the authored `(a?.b) /* c */.ccc`.
-  - c5, c7, c15, c22: its fixed point is tsv's output; only the normalization
+  - c5, c7, c8, c15, c22: its fixed point is tsv's output; only the normalization
     differs. c10 too, while it pulls c9 inside the pair.
-  - c8: same position, different break (`(() => 1)() /* c8 */⏎\t.p.t();`).
   - c11, c12: it relocates the `//` to the end of the statement
     (`(x?.y).p.t(); // c11`).
 

@@ -14,8 +14,13 @@
 		// c4
 		.bar.baz;
 
-	// after a member the base group would otherwise absorb
-	fn().bar // c5
+	// after a member that would share a group with the members past it
+	fn()
+		.bar // c5
+		.baz.qux();
+
+	// after a member an identifier head's base group would otherwise absorb
+	a.bar // c10
 		.baz.qux();
 
 	// the factory / `this` merge is refused when the merged member's gap holds one
