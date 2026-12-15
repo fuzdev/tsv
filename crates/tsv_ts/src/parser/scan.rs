@@ -347,10 +347,11 @@ impl Drop for TemplateHints<'_> {
 ///   `:`, `?`, `&`, `|`, `*`, `%`, `<`, `^`, `~`, `/`, a prefix `!` whose run follows the
 ///   input's start, a space, tab, line feed, carriage return or form feed, or one of those
 ///   punctuators but `/` (a comment's `*/`), a single `+` / `-`) and an arrow's `=>`. Not
-///   after a header's `)` (`if (c) /re/`), a block's `}`, a `>` closing a list the parser
-///   abandoned, a word (`of /re/`, `return /re/`), a `++`, or a `!` glued to a word or a
-///   comment (`for (x of!/re/)`: the scans step over a glued run as a postfix non-null and
-///   read `of` as a name).
+///   after a header's `)` (`if (c) /re/`) or a `for` header's `of` (`for (x of /re/)`), which
+///   the scans read as the regex only where their walk of the region places the header, a
+///   block's `}`, a `>` closing a list the parser abandoned, any other word
+///   (`return /re/`), a `++`, or a `!` glued to a word or a comment (`for (x of!/re/)`: the
+///   scans step over a glued run as a postfix non-null and answer by the token before it).
 /// - A **division** is read alike after an operand's end — a name that is no reserved word
 ///   (the scans' `word_before_regex` list), a numeric literal, `)`, `]`, a string or template
 ///   literal, a postfix `++` / `--`. Not after a `}` (the island scan reads it as acorn does, a

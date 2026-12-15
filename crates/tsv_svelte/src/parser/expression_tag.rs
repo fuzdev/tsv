@@ -352,8 +352,9 @@ fn head_expression_start(bytes: &[u8], mut at: usize, keywords: &[&[u8]]) -> Opt
 /// skip also uses) with `end = bytes.len()` and the answers to the operand ends bytes
 /// cannot settle (`tsv_ts::__private::ACORN_ISLAND_GRAMMAR`), so the scan does not misread a `/`
 /// and run past the island's `}`. Whether a `>` closes a type-argument list and whether a `)`
-/// closes a statement header are answered as `tsv_ts`, which parses the island, reads them
-/// (`f<T> / 2`, `if (c)!/re/`). Whether a `}` closes a braced operand (`{} / 2`) is answered as
+/// or an `of` precedes an operand (a statement header's, a `for` header's) are answered as
+/// `tsv_ts`, which parses the island, reads them (`f<T> / 2`, `if (c) /re/`,
+/// `for (x of /re/)`). Whether a `}` closes a braced operand (`{} / 2`) is answered as
 /// acorn's tokenizer reads it, since Svelte hands every island's expression to acorn as a parse of
 /// its own and the island ends where acorn says: a leading `function` there reads as a statement's
 /// keyword, so `{function () {} / 2}` reads the `/` as a regex. The lexer's quoted-attribute arm

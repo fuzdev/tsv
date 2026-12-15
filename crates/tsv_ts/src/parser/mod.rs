@@ -41,8 +41,8 @@ pub(crate) use entry::{
 };
 pub(crate) use expression::is_jsdoc_type_cast_comment;
 pub(crate) use expression_braced_operand::{
-    closes_braced_operand, closes_braced_operand_in_grammar, closes_statement_header,
-    closes_type_arguments,
+    closes_braced_operand, closes_braced_operand_in_grammar, closes_type_arguments,
+    precedes_operand,
 };
 pub(crate) use scan::skip_trivia_in_grammar;
 

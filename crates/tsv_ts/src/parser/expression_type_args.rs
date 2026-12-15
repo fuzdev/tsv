@@ -3432,20 +3432,118 @@ fn negative_literal_end(bytes: &[u8], after: usize, scan: TypeArgScan) -> usize 
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{closes_statement_header, closes_type_arguments};
+    use crate::parser::{closes_type_arguments, precedes_operand};
     use tsv_lang::source_scan::{ScanStart, ScanWalk};
 
-    /// Whether the LAST `)` in `src` closes a statement header, walking from byte 0.
-    fn closes_header(src: &str) -> bool {
-        let rparen = src.rfind(')').expect("a `)` to ask about");
-        closes_statement_header(
+    /// Whether an operand may follow the token whose last byte is at `at`, walking from
+    /// byte 0.
+    fn precedes_operand_at(src: &str, at: usize) -> bool {
+        precedes_operand(
             src.as_bytes(),
-            rparen,
+            at,
             0,
             ScanStart::Expression,
             &mut ScanWalk::default(),
         )
         .expect("the grammar places every brace these hold")
+    }
+
+    /// Whether the LAST `)` in `src` closes a statement header.
+    fn closes_header(src: &str) -> bool {
+        precedes_operand_at(src, src.rfind(')').expect("a `)` to ask about"))
+    }
+
+    /// Whether the LAST whole word `of` in `src` is a `for` header's keyword.
+    fn of_is_keyword(src: &str) -> bool {
+        let bytes = src.as_bytes();
+        let is_word = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$' | b'#');
+        let start = (0..src.len().saturating_sub(1))
+            .rev()
+            .find(|&i| {
+                &bytes[i..i + 2] == b"of"
+                    && (i == 0 || !is_word(bytes[i - 1]))
+                    && bytes.get(i + 2).is_none_or(|&b| !is_word(b))
+            })
+            .expect("a word `of` to ask about");
+        precedes_operand_at(src, start + 1)
+    }
+
+    #[test]
+    fn a_for_headers_of_precedes_an_operand() {
+        for src in [
+            "for (x of",
+            "for (const x of",
+            "for (of of",
+            "for (let of of",
+            "for (const of of",
+            "for (var of of",
+            "for ([a] of",
+            "for ({ a } of",
+            "for ((x) of",
+            "for (a.b of",
+            "for (a.in of",
+            "for (a.let of",
+            "for (f().x of",
+            "for (x! of",
+            "for await (x of",
+            "for (x /* c */ of",
+            "for (x\nof",
+            "for ({ a: function () { b; } }.c of",
+            "for (y as T of",
+            "for (using of",
+            "for (using x of",
+            "for (await using x of",
+            "for (await using of of",
+            "x = () => { for (x of",
+            "for (a of b) for (x of",
+        ] {
+            assert!(of_is_keyword(src), "{src:?}");
+        }
+    }
+
+    #[test]
+    fn any_other_of_is_a_name() {
+        for src in [
+            "of",
+            "x = of",
+            "a.of",
+            "for (of",
+            "for (let of",
+            "for (const of",
+            "for (await using of",
+            "for (x in of",
+            "for (a; of",
+            "for (;; of",
+            "for (typeof of",
+            "for (void of",
+            "for (new of",
+            "for (delete of",
+            "for (await of",
+            "for (yield of",
+            "for (async of",
+            "for (y as of",
+            "for (y satisfies of",
+            "for (y instanceof of",
+            "for (x of of",
+            "for (of of of",
+            "for (x of [of",
+            "for (x of { of: of",
+            "for (x of class extends of",
+            "for (x of y) of",
+            "for (x in y) of",
+            "if (of",
+            "for (x of { m() { a\nof",
+        ] {
+            assert!(!of_is_keyword(src), "{src:?}");
+        }
+    }
+
+    #[test]
+    fn a_member_or_private_name_is_no_header_keyword() {
+        assert!(of_is_keyword("for (this.#of of"));
+        for src in ["this.#if(a)", "this.#while (c)", "class { #for(a)"] {
+            assert!(!closes_header(src), "{src:?}");
+        }
     }
 
     #[test]
@@ -3466,6 +3564,11 @@ mod tests {
             "if (/\\(/.test(s))",
             "if (/[)]/.test(s) && f(t))",
             "for (x of /\\)/g.exec(s))",
+            "for (let i = 0; i < n; i++)",
+            "for (x in y)",
+            "do ; while (c)",
+            "for await (x of y)",
+            "for ([a] of b)",
         ] {
             assert!(closes_header(src), "{src:?}");
         }
@@ -3483,6 +3586,10 @@ mod tests {
             "iff (c)",
             "if (c) f(d)",
             "(a)",
+            // A string literal ends an operand, so the `/` after one divides even right
+            // after a `for` header's `of`.
+            "for (x of 'a' / f(1 / 3)",
+            "for (x of \"a\" / f(1 / 3)",
         ] {
             assert!(!closes_header(src), "{src:?}");
         }

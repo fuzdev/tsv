@@ -638,7 +638,7 @@ impl OperandAnchor {
     /// lazy answer must be resolved here, while the run it belongs to is still
     /// reachable — by the same `lower_bound` and `grammar` the scan's
     /// [`Self::starts_regex`] asks with (a `!` glued to a `)` before the comment may be a
-    /// statement header's, [`OperandGrammar::closes_statement_header`]), and the scan's
+    /// statement header's, [`OperandGrammar::precedes_operand`]), and the scan's
     /// `walk` ([`ScanWalk`]).
     ///
     /// ⚠️ **The two assignments below are ordered**: resolving the comment case reads
@@ -735,8 +735,10 @@ impl OperandAnchor {
     /// **Nor is a statement header's `)`.** The run glued to it is a prefix `!` — a
     /// statement begins after the header (`if (c)!/re/`) — where after any other `)` it is
     /// postfix (`f()! / 2`). The bytes cannot tell the two `)`s apart, so the scan's
-    /// grammar is asked ([`OperandGrammar::closes_statement_header`]), for that glued `)`
-    /// alone, and `None` comes back when it cannot tell.
+    /// grammar is asked ([`OperandGrammar::precedes_operand`]), for that glued `)`
+    /// alone, and `None` comes back when it cannot tell. A run glued to a `for` header's
+    /// `of` (`for (x of!/re/)`) steps back to it, after which the `/` opens the same regex
+    /// either reading of the run gives.
     ///
     /// The step lives in this walk rather than in [`is_regex_start_after`] because only
     /// the walk knows where the scan's significant bytes stop: a raw backward walk from a
@@ -779,13 +781,7 @@ impl OperandAnchor {
         };
         if operand_end > lower_bound
             && bytes[operand_end - 1] == b')'
-            && (grammar.closes_statement_header)(
-                bytes,
-                operand_end - 1,
-                lower_bound,
-                grammar.start,
-                walk,
-            )?
+            && (grammar.precedes_operand)(bytes, operand_end - 1, lower_bound, grammar.start, walk)?
         {
             return Some(run_end);
         }
@@ -855,8 +851,8 @@ impl OperandAnchor {
 pub struct OperandGrammar {
     /// Whether a `>` closes a type-argument list ([`ClosesTypeArguments`]).
     pub closes_type_arguments: ClosesTypeArguments,
-    /// Whether a `)` closes a statement header ([`ClosesStatementHeader`]).
-    pub closes_statement_header: ClosesStatementHeader,
+    /// Whether a `)` or an `of` precedes an operand ([`PrecedesOperand`]).
+    pub precedes_operand: PrecedesOperand,
     /// Whether a `}` closes a braced operand ([`ClosesBracedOperand`]).
     pub closes_braced_operand: ClosesBracedOperand,
     /// How the scanned region begins, which [`Self::closes_braced_operand`] reads.
@@ -865,11 +861,11 @@ pub struct OperandGrammar {
 
 impl OperandGrammar {
     /// The answers the bytes alone give: every `>` is an operator (no type arguments),
-    /// every `)` ends an operand (no statement header is looked for), and no `}` does (no
-    /// object literal is told from a block).
+    /// every `)` and `of` ends an operand (no statement header is looked for), and no `}`
+    /// does (no object literal is told from a block).
     pub const BYTES_ONLY: Self = Self {
         closes_type_arguments: never,
-        closes_statement_header: never,
+        precedes_operand: never,
         closes_braced_operand: never,
         start: ScanStart::Interpolation,
     };
@@ -987,18 +983,21 @@ pub(crate) type ClosesTypeArguments = fn(
     walk: &mut ScanWalk,
 ) -> Option<bool>;
 
-/// Whether the `)` at `rparen` closes a **statement header** — `if (c)`, `while (c)`,
-/// `for (…)`, `with (o)` — after which a statement begins, so a `!` glued to it is a
-/// prefix logical not (`if (c)!/re/`), where after every other `)` it is a postfix
-/// non-null (`f()! / 2`).
+/// Whether the token ending at `at` ends no operand, so an operand may begin after it: a
+/// **statement header's** `)` — `if (c)`, `while (c)`, `for (…)`, `with (o)` — after which
+/// a statement begins, or a **`for` header's `of`** (`for (x of`), asked at its `f`, after
+/// which its iterable begins. After one, a `/` opens a regex (`if (c) /re/`,
+/// `for (x of /re/)`) and a `!` glued to it is a prefix logical not (`if (c)!/re/`), where
+/// after every other `)` an operand has just ended (`f() / 2`, `f()! / 2`) and every other
+/// `of` is a name (`of / 2`).
 ///
-/// Asked only of a `)` a glued `!` run follows ([`OperandAnchor`]'s postfix step), never
-/// of a plain `) /` pair. Its arguments are the scanned bytes, the `)`'s offset, the
-/// scan's lower bound, where a forward walk to the `)` may begin, and how the region begins
-/// ([`ScanStart`]). `None` when the grammar cannot tell, as for [`ClosesTypeArguments`].
-pub(crate) type ClosesStatementHeader = fn(
+/// The bytes cannot tell the two readings apart, and only the grammar can. Its arguments
+/// are the scanned bytes, the token's last byte, the scan's lower bound, where a forward
+/// walk to it may begin, and how the region begins ([`ScanStart`]). `None` when the
+/// grammar cannot tell, as for [`ClosesTypeArguments`].
+pub(crate) type PrecedesOperand = fn(
     bytes: &[u8],
-    rparen: usize,
+    at: usize,
     lower_bound: usize,
     start: ScanStart,
     walk: &mut ScanWalk,
@@ -1039,18 +1038,22 @@ pub(crate) type ClosesBracedOperand = fn(
 ///
 /// Decided by the last non-whitespace byte at or below `operand_end`: a `/`
 /// after something that *ends* an expression (an identifier character — ASCII or
-/// not — `)`, `]`, a postfix `++`/`--`, a string/template closing quote `'` `"`
-/// `` ` ``, a numeric literal's trailing `.`, a `>` closing a type-argument list, or a
-/// `}` closing a braced operand) is division; after anything else — or with nothing
-/// significant before it — it is a regex. `lower_bound` bounds every walk. A `!` never
-/// reaches here: the anchor steps over it ([`OperandAnchor`]'s `at`).
+/// not — a `)` other than a statement header's, `]`, a postfix `++`/`--`, a
+/// string/template closing quote `'` `"` `` ` ``, a numeric literal's trailing `.`, a `>`
+/// closing a type-argument list, or a `}` closing a braced operand) is division; after
+/// anything else — or with nothing significant before it — it is a regex. `lower_bound`
+/// bounds every walk. A `!` never reaches here: the anchor steps over it
+/// ([`OperandAnchor`]'s `at`).
 ///
-/// A `>` and a `}` hold no answer of their own, so `grammar` is asked about them
-/// ([`OperandGrammar`]): a `>` — `f<T> / 2` divides where `a > /re/` does not
-/// ([`ClosesTypeArguments`]; `=>` is settled first: an arrow's body is an expression, so a
-/// `/` after it opens a regex whatever grammar is scanned) — and a `}` — `{} / 2` divides
-/// where `if (c) {}⏎/re/` does not ([`ClosesBracedOperand`]). `None` is that resolver's
-/// "cannot tell", handed back for the scan to give up on.
+/// A `>`, a `}`, a `)` and the word `of` hold no answer of their own, so `grammar` is
+/// asked about them ([`OperandGrammar`]): a `>` — `f<T> / 2` divides where `a > /re/` does
+/// not ([`ClosesTypeArguments`]; `=>` is settled first: an arrow's body is an expression,
+/// so a `/` after it opens a regex whatever grammar is scanned) — a `}` — `{} / 2` divides
+/// where `if (c) {}⏎/re/` does not ([`ClosesBracedOperand`]) — and a `)` or an `of` —
+/// `f(c) / 2` and `of / 2` divide where `if (c) /re/` and `for (x of /re/)` do not
+/// ([`PrecedesOperand`]). `None` is the `>` and `}` resolvers' "cannot tell", handed back
+/// for the scan to give up on; where the `)` or `of` resolver cannot tell, the token reads
+/// as ending an operand, the bytes' answer.
 ///
 /// The anchor is **handed in, never derived here by looking backward from the `/`** —
 /// which is the point: `bytes[operand_end - 1]` is a byte the caller's scan already
@@ -1096,7 +1099,20 @@ fn is_regex_start_after(
     // whole RESERVED word ending here is an operator, and a `/` after an
     // operator opens a regex (`typeof /re/`, `void /re/`, `'a' in /re/`).
     if is_identifier_byte(b) {
-        return Some(word_before_regex(bytes, operand_end, lower_bound));
+        if word_before_regex(bytes, operand_end, lower_bound) {
+            return Some(true);
+        }
+        // `of` is a name (`of / 2`) except as a `for` header's keyword (`for (x of /re/)`),
+        // which only the grammar can tell. The word-boundary check keeps the ask off every
+        // other word ending in `of`.
+        return Some(
+            b == b'f'
+                && j > lower_bound
+                && bytes[j - 1] == b'o'
+                && (j - 1 == lower_bound || !is_identifier_byte(bytes[j - 2]))
+                && (grammar.precedes_operand)(bytes, j, lower_bound, grammar.start, walk)
+                    == Some(true),
+        );
     }
     Some(match b {
         // A postfix `++`/`--` ends an operand, so the `/` after it DIVIDES
@@ -1108,7 +1124,13 @@ fn is_regex_start_after(
         // string/template closing quotes (`'` `"` `` ` ``) belong here: after a
         // literal like `'ab' / 2`, the `/` divides (the anchor sits past the whole
         // string, so this quote can only be its close).
-        b')' | b']' | b'\'' | b'"' | b'`' => false,
+        b']' | b'\'' | b'"' | b'`' => false,
+        // A `)` ends an operand (`f(x) / 2`) except a statement header's (`if (c) /re/`),
+        // after which a statement begins — which only the grammar can tell. Where it cannot,
+        // the `)` reads as ending one.
+        b')' => {
+            (grammar.precedes_operand)(bytes, j, lower_bound, grammar.start, walk) == Some(true)
+        }
         // `=>` opens an arrow's expression body (`s => /re/.test(s)`); any other `>`
         // divides only when it closes a type-argument list (`f<T> / 2`), which the
         // grammar-owning resolver says — a comparison or shift (`a > /re/`) does not.
@@ -1168,7 +1190,8 @@ fn ends_with_identifier_char(bytes: &[u8], end: usize, lower_bound: usize) -> bo
 /// Only **reserved** words qualify: a reserved word can never be a variable, so
 /// reading one as an operator can never misclassify a real division. Contextual
 /// keywords are deliberately absent — `of` and `as` are legal identifiers, so
-/// `of / 2` must stay division. `await` is the one judgment call: reserved at
+/// `of / 2` must stay division (a `for` header's keyword `of` is the grammar's to tell,
+/// [`PrecedesOperand`]). `await` is the one judgment call: reserved at
 /// `Goal::Module` (the default) and inside every async function, which is where
 /// `await /re/.test(x)` occurs; only at the rare `Goal::Script` is it an ordinary
 /// identifier whose `await / 2` would be misread.
@@ -2539,10 +2562,10 @@ mod tests {
     #[test]
     fn a_bang_glued_to_a_statement_headers_paren_asks_the_grammar() {
         // A toy grammar whose only header is `if (c)`.
-        let header: ClosesStatementHeader =
+        let header: PrecedesOperand =
             |bytes, rparen, lower_bound, _, _| Some(bytes[lower_bound..rparen].ends_with(b"if (c"));
         let grammar = OperandGrammar {
-            closes_statement_header: header,
+            precedes_operand: header,
             ..OperandGrammar::BYTES_ONLY
         };
         let regex = |src: &str, grammar: OperandGrammar| {
@@ -2566,9 +2589,74 @@ mod tests {
     }
 
     #[test]
+    fn a_headers_paren_and_a_for_headers_of_ask_the_grammar() {
+        let regex = |src: &str, grammar: OperandGrammar| {
+            let bytes = src.as_bytes();
+            let slash = bytes.len() - 1;
+            let mut anchor = OperandAnchor::new(0);
+            let mut walk = ScanWalk::default();
+            if let Some(open) = bytes.windows(2).position(|pair| pair == b"/*") {
+                let close = skip_trivia(bytes, open, bytes.len(), TriviaProfile::JS).unwrap();
+                anchor.skipped_trivia(bytes, open, close, 0, grammar, &mut walk);
+            }
+            anchor.starts_regex(bytes, slash, 0, grammar, &mut walk)
+        };
+        // A toy grammar whose only tokens an operand may follow are `if (c)`'s `)` and
+        // `for (x of`'s `of`.
+        let toy = OperandGrammar {
+            precedes_operand: |bytes, at, lower_bound, _, _| {
+                let before = &bytes[lower_bound..=at];
+                Some(before.ends_with(b"if (c)") || before.ends_with(b"for (x of"))
+            },
+            ..OperandGrammar::BYTES_ONLY
+        };
+        for src in [
+            "if (c) /",
+            "if (c)/",
+            "if (c) /* x */ /",
+            "if (c)\n/",
+            "for (x of /",
+            "for (x of/",
+        ] {
+            assert_eq!(regex(src, toy), Some(true), "{src:?}");
+        }
+        for src in ["f(c) /", "(c) /", "x of /", "a.of /"] {
+            assert_eq!(regex(src, toy), Some(false), "{src:?}");
+        }
+        // The `of` ask is made only of a whole word `of`: a grammar that says yes to every
+        // token still leaves `proof`, `xf` and a lone `f` dividing.
+        let always = OperandGrammar {
+            precedes_operand: |_, _, _, _, _| Some(true),
+            ..OperandGrammar::BYTES_ONLY
+        };
+        for src in ["proof /", "xf /", "f /"] {
+            assert_eq!(regex(src, always), Some(false), "{src:?}");
+        }
+        for src in ["of /", "a) /"] {
+            assert_eq!(regex(src, always), Some(true), "{src:?}");
+        }
+        // The bytes alone read both as ending an operand.
+        for src in ["if (c) /", "of /"] {
+            assert_eq!(
+                regex(src, OperandGrammar::BYTES_ONLY),
+                Some(false),
+                "{src:?}"
+            );
+        }
+        // A grammar that cannot tell leaves the bytes' answer, not the scan's give-up.
+        let unknown = OperandGrammar {
+            precedes_operand: |_, _, _, _, _| None,
+            ..OperandGrammar::BYTES_ONLY
+        };
+        for src in ["(c) /", "of /"] {
+            assert_eq!(regex(src, unknown), Some(false), "{src:?}");
+        }
+    }
+
+    #[test]
     fn a_header_the_grammar_cannot_tell_leaves_the_slash_unread() {
         let grammar = OperandGrammar {
-            closes_statement_header: |_, _, _, _, _| None,
+            precedes_operand: |_, _, _, _, _| None,
             ..OperandGrammar::BYTES_ONLY
         };
         let ask = |src: &str| {

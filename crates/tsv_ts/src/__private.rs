@@ -421,8 +421,9 @@ pub struct ClosedIsland {
 ///
 /// What is left is the `/` the scans read one way and the parse the other — after a `}`
 /// (which the host's own brace scan reads as acorn does, `{function () {} / 2}` ending inside
-/// a regex there), a header's `)`, a `!` written apart from its operand or glued to anything
-/// but an operator (`for (x of!/re/)`), a word, whitespace the scans take for code (a
+/// a regex there), a header's `)` or a `for` header's `of` the scans' walk of the region
+/// cannot place, a `!` written apart from its operand or glued to anything but an operator
+/// (`for (x of!/re/)`), a word, whitespace the scans take for code (a
 /// vertical tab, a non-ASCII space): a regex body the scan reads as code, or a division it
 /// reads as a regex running over the island's `}`. The parse records
 /// every `/` it reads after a token or a gap where the two may part
@@ -1832,7 +1833,7 @@ pub fn leading_regex_start(view: AstView<'_>, expression: &Expression) -> Option
 }
 
 /// The TypeScript grammar's answers to the operand ends a raw byte scan cannot read
-/// (whether a `>` closes a type-argument list, whether a `)` closes a statement header, and
+/// (whether a `>` closes a type-argument list, whether a `)` or an `of` precedes an operand, and
 /// the grammar's reading of a `}`), each read off one forward walk of the scan's region that
 /// the scan keeps in its `ScanWalk`.
 ///
@@ -1846,7 +1847,7 @@ pub fn leading_regex_start(view: AstView<'_>, expression: &Expression) -> Option
 pub const OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     tsv_lang::source_scan::OperandGrammar {
         closes_type_arguments: parser::closes_type_arguments,
-        closes_statement_header: parser::closes_statement_header,
+        precedes_operand: parser::precedes_operand,
         closes_braced_operand: parser::closes_braced_operand_in_grammar,
         start: tsv_lang::source_scan::ScanStart::Expression,
     };

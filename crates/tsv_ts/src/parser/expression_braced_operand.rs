@@ -1,8 +1,9 @@
 //! The grammar's answers to the raw scans — whether a `}` ends an operand (read as acorn
 //! reads it for a Svelte island's extent, `crate::__private::ACORN_ISLAND_GRAMMAR`, or as
 //! this crate's parser does), whether a `>` closes a type-argument list, and whether a `)`
-//! closes a statement header — all given by one forward walk of the region a scan reads
-//! ([`Walk`]), kept in the scan's `ScanWalk` and advanced by each ask.
+//! or an `of` precedes an operand (a statement header's `)`, a `for` header's `of`) — all
+//! given by one forward walk of the region a scan reads ([`Walk`]), kept in the scan's
+//! `ScanWalk` and advanced by each ask.
 
 use super::expression_lookahead::{is_arrow_close, is_greater_equal_op, is_less_equal_op};
 use super::expression_type_args::{TypeArgScan, type_arg_head_commits};
@@ -178,10 +179,10 @@ fn with_walk<R: Reading, T>(
 /// a statement header's `)` (`if (c) <T>x`), where the parser begins a statement.
 ///
 /// Every `/` the walk passes is read by its own earlier answers — a `>` it closed a list
-/// at divides, a header's `)` before a glued `!` begins a statement — so an answer reads
-/// nothing past `gt` but the list's follower and the extent of a literal begun before it
-/// (which the asking scan reads the same way), and nothing outside the scan's region: the
-/// record is the scan's own reading.
+/// at divides, a header's `)` begins a statement and a `for` header's `of` its iterable —
+/// so an answer reads nothing past `gt` but the list's follower and the extent of a literal
+/// begun before it (which the asking scan reads the same way), and nothing outside the
+/// scan's region: the record is the scan's own reading.
 ///
 /// `None` when the walk could not read up to `gt`: a `/` after a `}` or a `)!` it could not
 /// place.
@@ -205,34 +206,37 @@ pub(crate) fn closes_type_arguments(
     })
 }
 
-/// Whether the `)` at `rparen` closes a statement header this crate's parser would read —
-/// `if (c)`, `while (c)`, `for (…)`, `for await (…)`, `with (o)` — so a statement begins
-/// after it. `tsv_lang`'s `ClosesStatementHeader` for the TypeScript grammar: a scan that
-/// meets a `!` glued to a `)` asks it, and reads `if (c)!/re/` as the prefix `!` and regex
-/// the parser will, where `f()! / 2` is a postfix non-null divided.
+/// Whether the token whose last byte is at `at` precedes an operand in this crate's parser:
+/// a statement header's `)` — `if (c)`, `while (c)`, `for (…)`, `for await (…)`,
+/// `with (o)` — after which a statement begins, or a `for` header's keyword `of`
+/// (`for (x of`), after which its iterable begins. `tsv_lang`'s `PrecedesOperand` for the
+/// TypeScript grammar: a scan that meets a `/` after a `)` or an `of`, or a `!` glued to a
+/// `)`, asks it, and reads `if (c) /re/`, `for (x of /re/)` and `if (c)!/re/` as the regex
+/// the parser will, where `f() / 2`, `of / 2` and `f()! / 2` divide.
 ///
 /// Read off the same walk as [`closes_type_arguments`] ([`StatementHeaders`]), from
-/// `lower_bound` to the `)`; `None` as there.
-pub(crate) fn closes_statement_header(
+/// `lower_bound` to `at`; `None` as there.
+pub(crate) fn precedes_operand(
     bytes: &[u8],
-    rparen: usize,
+    at: usize,
     lower_bound: usize,
     start: ScanStart,
     walk: &mut ScanWalk,
 ) -> Option<bool> {
     with_walk::<GrammarContexts, _>(walk, lower_bound, start, |walk, scan| {
-        walk.statement_header(bytes, rparen, scan)
+        walk.precedes_operand(bytes, at, scan)
     })
 }
 
-/// The answers a [`Walk`] has recorded about the `>`s and `)`s it read — the ones its own
-/// reading of each `/` after them goes by ([`OWN_GRAMMAR`]), and the scan's asks.
+/// The answers a [`Walk`] has recorded about the `>`s, `)`s and `of`s it read — the ones
+/// its own reading of each `/` after them goes by ([`OWN_GRAMMAR`]), and the scan's asks.
 #[derive(Default)]
 struct OwnAnswers {
     /// Each `<`…`>` pair whose `<` may open a list, in the order of their `>`s.
     pairs: Vec<Pair>,
-    /// Each `)` that closed a statement header, in source order.
-    header_closes: Vec<usize>,
+    /// The last byte of each token an operand may follow — a statement header's `)`, a
+    /// `for` header's `of` — in source order.
+    before_operand: Vec<usize>,
 }
 
 /// A `<` and the `>` the walk matched it to, with whether the pair is a type-argument list.
@@ -295,7 +299,7 @@ impl Pair {
 /// and no `}` — a `/` after a `}` being the walk's own to answer ([`Region::closed_before`]).
 const OWN_GRAMMAR: OperandGrammar = OperandGrammar {
     closes_type_arguments: own_type_arguments,
-    closes_statement_header: own_statement_header,
+    precedes_operand: own_precedes_operand,
     ..OperandGrammar::BYTES_ONLY
 };
 
@@ -323,18 +327,18 @@ fn own_type_arguments(
     closes
 }
 
-/// [`OWN_GRAMMAR`]'s `)` answer: the walk's record.
-fn own_statement_header(
+/// [`OWN_GRAMMAR`]'s `)` and `of` answer: the walk's record.
+fn own_precedes_operand(
     _bytes: &[u8],
-    rparen: usize,
+    at: usize,
     _lower_bound: usize,
     _start: ScanStart,
     walk: &mut ScanWalk,
 ) -> Option<bool> {
     let answers = walk.take::<OwnAnswers>()?;
-    let closes = answers.header_closes.binary_search(&rparen).is_ok();
+    let precedes = answers.before_operand.binary_search(&at).is_ok();
     walk.put(answers);
-    Some(closes)
+    Some(precedes)
 }
 
 /// How a [`Walk`] reads its tokens: the state that settles what each `}` closed — acorn's
@@ -456,17 +460,17 @@ impl<R: Reading> Walk<R> {
         self.unread_before(gt)
     }
 
-    /// Whether the `)` at `rparen` closes a statement header ([`closes_statement_header`]).
-    fn statement_header(&mut self, bytes: &[u8], rparen: usize, scan: &ScanWalk) -> Option<bool> {
-        self.advance(bytes, rparen, scan);
+    /// Whether the token ending at `at` precedes an operand ([`precedes_operand`]).
+    fn precedes_operand(&mut self, bytes: &[u8], at: usize, scan: &ScanWalk) -> Option<bool> {
+        self.advance(bytes, at, scan);
         if self
             .answers
             .as_ref()
-            .is_some_and(|answers| answers.header_closes.binary_search(&rparen).is_ok())
+            .is_some_and(|answers| answers.before_operand.binary_search(&at).is_ok())
         {
             return Some(true);
         }
-        self.unread_before(rparen)
+        self.unread_before(at)
     }
 
     /// The answer for a delimiter at `at` the walk recorded nothing about: `None` when it
@@ -576,6 +580,8 @@ impl<R: Reading> Walk<R> {
                     self.contexts.line_break();
                 }
             } else {
+                // A string literal: an operand, like a template or a regex.
+                self.region.headers.skipped_operand();
                 self.region.last_gt = None;
                 self.contexts.token(Token::Operand);
             }
@@ -583,7 +589,7 @@ impl<R: Reading> Walk<R> {
             return Ok(());
         }
         if b == b'/' {
-            let regex = self.region.headers.after_for_of || self.reads_regex(bytes, i)?;
+            let regex = self.region.headers.after_for_of() || self.reads_regex(bytes, i)?;
             self.region.last_gt = None;
             if regex && let Some(past) = skip_regex_literal(bytes, i, bytes.len()) {
                 self.region.anchor.skipped_operand(past);
@@ -649,16 +655,22 @@ impl<R: Reading> Walk<R> {
     }
 
     /// Step the region's [`StatementHeaders`] over the significant bytes `from..end` of one
-    /// token, recording each `)` that closes a header.
+    /// token, recording each `)` that closes a header and each `for` header's `of`.
     fn read_headers(&mut self, bytes: &[u8], from: usize, end: usize) {
         let mut at = from;
         while at < end {
             let next = self.region.headers.step(bytes, at, end).max(at + 1);
-            if bytes[at] == b')'
-                && self.region.headers.after_header_close
+            // A header's `)`, and a `for` header's `of` by its last byte: the tokens after
+            // which a statement or an expression begins, which the anchor asks about.
+            let before_operand = if bytes[at] == b')' {
+                self.region.headers.after_header_close().then_some(at)
+            } else {
+                self.region.headers.after_for_of().then_some(next - 1)
+            };
+            if let Some(end) = before_operand
                 && let Some(answers) = self.answers.as_mut()
             {
-                answers.header_closes.push(at);
+                answers.before_operand.push(end);
             }
             at = next;
         }
@@ -671,7 +683,7 @@ impl<R: Reading> Walk<R> {
     fn read_angle(&mut self, bytes: &[u8], at: usize) {
         match bytes[at] {
             b'<' if !is_less_equal_op(bytes, at) => {
-                let role = if self.region.headers.after_header_close
+                let role = if self.region.headers.after_header_close()
                     || follows_postfix_update(bytes, at, self.region.lower_bound)
                 {
                     LtRole::NoList
@@ -854,35 +866,82 @@ impl Region {
 /// Which open `(` are statement headers' — `if (`, `while (`, `for (`, `for await (`,
 /// `with (` — read forward, token by token, by the raw scans that must tell a header's `)`
 /// from any other: a header's `)` ends no operand, since a statement begins after it
-/// (`if (c) <T>x`, `if (c)!/re/`), where after any other `)` (`f()<T>`, `f()!`) an operand
-/// has just ended.
+/// (`if (c) <T>x`, `if (c) /re/`, `if (c)!/re/`), where after any other `)` (`f()<T>`,
+/// `f() / 2`, `f()!`) an operand has just ended. A `for` header's keyword `of` is read
+/// alongside: an expression begins after it (`for (x of /re/)`), where any other `of` is a
+/// name (`of / 2`).
 ///
 /// Read forward, so a comment between a keyword and its `(` (`if /* c */ (`) is stepped
-/// over like any other trivia by the walk that feeds it.
+/// over like any other trivia by the walk that feeds it, and every literal the walk steps
+/// over whole — a string, a template, a regex — ends an operand like a word
+/// ([`Self::skipped_operand`]).
 #[derive(Default)]
 struct StatementHeaders {
-    /// Whether each open `(` is a header's, innermost last.
-    open: Vec<bool>,
-    /// Whether the last significant token closed a header's `(`.
-    after_header_close: bool,
+    /// Each open `(`, `[` or `{`, innermost last.
+    open: Vec<Open>,
     /// The header keyword the last significant token was, so a `(` right after it opens
     /// a header.
     keyword: HeaderKeyword,
-    /// Whether the last significant byte was a `.`, which makes the next word a member
-    /// name (`a.if (`), never a keyword.
-    after_dot: bool,
-    /// Whether the last significant token was the `of` of a `for` header (`for (x of`),
-    /// after which an expression begins — so a `/` there opens a regex.
-    after_for_of: bool,
+    /// What the last significant token was, as far as the next one reads it.
+    last: Last,
+    /// Whether the last significant token ends an operand at the top level of a `for`
+    /// header — the one place an `of` after it is the header's keyword (`for (x of`,
+    /// `for ([a] of`, `for (of of`), where after anything else it is a name
+    /// (`for (of / 2;;)`, `for (let of of`). Past the header's first `;` an `of` follows an
+    /// operand only in code that does not parse (no `;` is inserted inside the header), so
+    /// the flag needs no reading of the `;`.
+    of_may_follow: bool,
+}
+
+/// A bracket [`StatementHeaders`] keeps open.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Open {
+    /// A `(` — a header's when it follows a header keyword.
+    Paren(HeaderKeyword),
+    /// A `[` or a `{`.
+    Bracket,
+}
+
+/// The last significant token [`StatementHeaders`] read, where the next one depends on it.
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+enum Last {
+    /// Any other token.
+    #[default]
+    Other,
+    /// The `)` that closed a header's `(`, after which a statement begins.
+    HeaderClose,
+    /// A `.` or a `#`, which makes the next word a member or private name (`a.if (`,
+    /// `this.#if (`), never a keyword.
+    Dot,
+    /// The `of` of a `for` header (`for (x of`), after which an expression begins — so a
+    /// `/` there opens a regex.
+    ForOf,
+    /// The word `await`, after which `using` begins a declaration (`for (await using of of`),
+    /// where alone it is a name (`for (using of`).
+    Await,
 }
 
 impl StatementHeaders {
+    /// Whether the last significant token closed a header's `(`.
+    fn after_header_close(&self) -> bool {
+        self.last == Last::HeaderClose
+    }
+
+    /// Whether the last significant token was a `for` header's `of`.
+    fn after_for_of(&self) -> bool {
+        self.last == Last::ForOf
+    }
+
     /// A literal the walk stepped over whole, which ends an operand like any word.
     fn skipped_operand(&mut self) {
-        self.after_header_close = false;
         self.keyword = HeaderKeyword::None;
-        self.after_dot = false;
-        self.after_for_of = false;
+        self.last = Last::Other;
+        self.of_may_follow = self.at_for_top();
+    }
+
+    /// Whether the innermost open bracket is a `for` header's `(`.
+    fn at_for_top(&self) -> bool {
+        self.open.last() == Some(&Open::Paren(HeaderKeyword::For))
     }
 
     /// Read the significant, non-whitespace token at `i` — a whole word, or one byte —
@@ -892,31 +951,87 @@ impl StatementHeaders {
             let word_end = skip_identifier(bytes, i).min(end);
             if word_end > i {
                 let word = &bytes[i..word_end];
-                self.after_for_of =
-                    !self.after_dot && word == b"of" && self.open.last() == Some(&true);
-                self.keyword = if self.after_dot {
+                let name = self.last == Last::Dot;
+                // A name after a `.` or `#` leaves `of_may_follow` false, so the `of` is
+                // never the keyword there.
+                let for_of = word == b"of" && self.of_may_follow;
+                self.of_may_follow = !for_of
+                    && self.at_for_top()
+                    && (name || !opens_operand(word, self.last == Last::Await));
+                self.keyword = if name {
                     HeaderKeyword::None
                 } else {
                     HeaderKeyword::of(word, self.keyword)
                 };
-                self.after_dot = false;
-                self.after_header_close = false;
+                self.last = if for_of {
+                    Last::ForOf
+                } else if !name && word == b"await" {
+                    Last::Await
+                } else {
+                    Last::Other
+                };
                 return word_end;
             }
         }
         let b = bytes[i];
-        self.after_for_of = false;
-        match b {
+        self.last = match b {
             b'(' => {
-                self.open.push(self.keyword != HeaderKeyword::None);
-                self.after_header_close = false;
+                self.open.push(Open::Paren(self.keyword));
+                Last::Other
             }
-            b')' => self.after_header_close = self.open.pop().unwrap_or(false),
-            _ => self.after_header_close = false,
-        }
+            b'[' | b'{' => {
+                self.open.push(Open::Bracket);
+                Last::Other
+            }
+            b')' => match self.open.pop() {
+                Some(Open::Paren(HeaderKeyword::Header | HeaderKeyword::For)) => Last::HeaderClose,
+                _ => Last::Other,
+            },
+            b']' | b'}' => {
+                self.open.pop();
+                Last::Other
+            }
+            b'.' | b'#' => Last::Dot,
+            _ => Last::Other,
+        };
+        self.of_may_follow = match b {
+            // A closed group ends an operand (`for (f() of`, `for ([a] of`).
+            b')' | b']' | b'}' => self.at_for_top(),
+            // A postfix non-null leaves the operand before it (`for (x! of`).
+            b'!' => self.of_may_follow,
+            _ => false,
+        };
         self.keyword = HeaderKeyword::None;
-        self.after_dot = b == b'.';
         i + 1
+    }
+}
+
+/// Whether `word`, read as a keyword at a `for` header's top level, leaves an operand still
+/// to come — a declaration keyword, whose binding follows (`for (let of of`), or an operator
+/// word (`for (x in of`, `for (x of class extends of`) — so an `of` after it is a name.
+/// `using` declares only after `await` (`for (await using of of`): alone it is the name
+/// `for (using of` iterates into, never a declaration of `of`.
+fn opens_operand(word: &[u8], after_await: bool) -> bool {
+    match word {
+        b"using" => after_await,
+        _ => matches!(
+            word,
+            b"let"
+                | b"const"
+                | b"var"
+                | b"await"
+                | b"in"
+                | b"instanceof"
+                | b"typeof"
+                | b"void"
+                | b"delete"
+                | b"new"
+                | b"yield"
+                | b"extends"
+                | b"async"
+                | b"as"
+                | b"satisfies"
+        ),
     }
 }
 
@@ -927,9 +1042,9 @@ enum HeaderKeyword {
     /// No header keyword: a `(` after it is a call's or a group's.
     #[default]
     None,
-    /// `if`, `while`, `with`, or `for await`.
+    /// `if`, `while` or `with`.
     Header,
-    /// `for`, a header keyword itself and the one an `await` may follow.
+    /// `for` or `for await`, whose header an `of` may split.
     For,
 }
 
@@ -939,7 +1054,7 @@ impl HeaderKeyword {
         match word {
             b"if" | b"while" | b"with" => Self::Header,
             b"for" => Self::For,
-            b"await" if previous == Self::For => Self::Header,
+            b"await" if previous == Self::For => Self::For,
             _ => Self::None,
         }
     }
