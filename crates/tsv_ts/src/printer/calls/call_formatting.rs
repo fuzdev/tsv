@@ -755,7 +755,7 @@ fn try_single_arg_comment_paths(
         // Use the argument-context builder so a binary/logical chain (or conditional)
         // takes the ARGUMENT group structure — matching the no-leading-comment path.
         // (Both builders indent the continuation; they differ in whether a forced break
-        // reaches every operand — see `Printer::build_arg_expression_doc_uncached`.)
+        // reaches every operand — see `Printer::build_list_value_doc_uncached`.)
         // An own-line directive in the gap freezes the argument verbatim (Rule A);
         // this branch already keeps such a comment on its own line.
         inner.push(build_joined_argument_doc(printer, paren_open, arguments, 0));

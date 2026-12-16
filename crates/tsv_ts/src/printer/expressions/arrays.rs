@@ -749,14 +749,15 @@ impl<'a> Printer<'a> {
 
     /// An element's doc in a [`LiteralRole`]: the target's own print for a value a compound
     /// target reads as a nested pattern or a default ([`is_compound_target_value`]), the
-    /// argument-position doc every array element takes otherwise.
+    /// array-element doc ([`Printer::build_array_element_doc`]) every array element takes
+    /// otherwise.
     fn build_array_element_doc_as(&self, expr: &Expression, role: LiteralRole) -> DocId {
         if role == LiteralRole::CompoundTarget && is_compound_target_value(expr) {
             return self.build_list_element_doc(expr.span().start, || {
                 self.build_compound_target_doc(expr)
             });
         }
-        self.build_arg_expression_doc(expr)
+        self.build_array_element_doc(expr)
     }
 
     /// Check if array contains own-line single-line block comments that force expansion.
@@ -1448,7 +1449,7 @@ impl<'a> Printer<'a> {
         for (i, elem) in self.view.expr_opt_list(arr.elements).iter().enumerate() {
             // Elements are Option<Expression> where None = hole/elision
             if let Some(expr) = self.view.opt_expr(*elem) {
-                parts.push(self.build_arg_expression_doc(expr));
+                parts.push(self.build_array_element_doc(expr));
             }
             // Holes are represented by just a comma (no element content)
 

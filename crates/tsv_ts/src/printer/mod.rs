@@ -178,6 +178,8 @@ pub(crate) enum ShareTag {
     /// `calls::AssumedParamHug::build` — a `function` callback argument printed with its
     /// sole parameter's expanded object type unread and its return type's `{` assumed broken.
     UnforcedHugProbe = 14 * 4,
+    /// [`Printer::build_array_element_doc`] — an array element.
+    ArrayElement = 15 * 4,
 }
 
 impl ShareTag {
@@ -206,6 +208,7 @@ const _: () = assert!(ShareTag::ChainParenBase as u8 & ShareTag::STATE_BITS == 0
 const _: () = assert!(ShareTag::ChainExpandedParenBase as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::UnforcedHugArg as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::UnforcedHugProbe as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::ArrayElement as u8 & ShareTag::STATE_BITS == 0);
 
 /// One break a doc build reads as AUTHORED although the source does not hold it — the state
 /// [`Printer::assumed_break`] carries while a convergence state is built.

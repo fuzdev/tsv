@@ -25,13 +25,15 @@
 //! A node built past those sites is not counted:
 //!
 //! - **Binary chains.** One chain counts once, at most: the flattened left spine is walked
-//!   without a dispatch. A chain reached by `build_flat_chain_expression_doc`, a call or
-//!   array argument (`build_arg_expression_doc`), a return or throw argument, a statement
-//!   condition or an embedded expression root does not count at all.
+//!   without a dispatch. A chain reached by `build_flat_chain_expression_doc`, a call
+//!   argument or array element (`build_arg_expression_doc` / `build_array_element_doc`), a
+//!   return or throw argument, a statement condition or an embedded expression root does not
+//!   count at all.
 //! - **Member and call chains.** The chain printer flattens the spine, so a link below the
 //!   chain's head counts only where something recurses into it.
-//! - **Nested ternaries** and a ternary in argument or return position, which take the
-//!   conditional builders directly.
+//! - **Nested ternaries** and a ternary in call-argument or return position, which take the
+//!   conditional builders directly (a ternary array element takes the full dispatch, so it
+//!   counts).
 //! - **Expanded object and array arguments** (`build_arg_expression_doc_expanded`), and the
 //!   object and array patterns that take their builders directly.
 //! - **Sequences** that a statement, a `for` head or a return intercepts.
