@@ -822,6 +822,9 @@ fn construct_shapes() -> Vec<Shape> {
             "",
             ";\n",
         ),
+        // an array element's conditional, nested in its branch: the element's doc reaches it
+        // through the full expression dispatch, a step the argument's conditional skips
+        ts_nesting("ts_array_conditional", "x = ", "[a ? ", "1", " : b]", ";\n"),
         ts_nesting("ts_unary", "x = ", "!", "1", "", ";\n"),
         // prefix operators the printer parenthesizes over one another (`-(-1)`,
         // `<T>(<T>a)`, `!(/* c */ !a)`, `new new A()()`), each pair a level of the output's
