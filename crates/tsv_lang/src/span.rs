@@ -10,8 +10,7 @@
 /// node of tsv's internal trees carries one.
 ///
 /// ```
-/// use tsv_lang::Span;
-///
+/// # use tsv_lang::Span;
 /// let span = Span { start: 8, end: 11 };
 /// assert_eq!(span.range(), 8..11);
 /// assert_eq!(span.text("import 'abc';"), "abc");
