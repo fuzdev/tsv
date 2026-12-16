@@ -1420,11 +1420,13 @@ function clamp_worker_count(requested) {
  * every index left unfilled surfaces as an error carrying the death's reason,
  * because turning one worker's death into a silent "unchanged" would report a
  * clean run over files nobody formatted. A dying worker still posts what it
- * finished (see `run_format_worker`), so "unfilled" means genuinely unformatted
- * rather than "claimed by the worker that died" - and a death that left nothing
- * unfilled (one that died before claiming, while the others drained the list) only
- * narrowed the pool, which is a warning, as a refused spawn is: the native rule is
- * that a thread the OS will not give narrows the pool and never fails the run.
+ * finished (see `run_format_worker`), and the pool waits for each worker's
+ * `exit`, which Node emits only once that batch is delivered, so "unfilled" means
+ * genuinely unformatted rather than "claimed by the worker that died" - and a
+ * death that left nothing unfilled (one that died before claiming, while the
+ * others drained the list) only narrowed the pool, which is a warning, as a
+ * refused spawn is: the native rule is that a thread the OS will not give
+ * narrows the pool and never fails the run.
  *
  * Returns `{outcomes, on_main_thread}` - the latter true when the pool never ran and
  * this thread formatted everything, the one case a main-thread stack overflow among
@@ -1481,8 +1483,12 @@ async function format_files_parallel(files, check, jobs) {
 						// gives; otherwise the sweep below decides, by whether any index
 						// went unreported.
 						worker_errors.push(error_message(error));
-						resolve();
 					});
+					// Only `exit` settles a worker: Node delivers every message a worker
+					// posted before it emits `exit`, but not before `error` - an uncaught
+					// throw reaches this thread on another channel than `postMessage`,
+					// so a dying worker's batch may land after its `error`. Settling
+					// there would sweep the batch's files as unformatted.
 					worker.on('exit', () => resolve());
 				})
 		)
