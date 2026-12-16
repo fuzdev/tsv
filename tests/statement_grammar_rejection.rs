@@ -142,7 +142,22 @@ const REJECTIONS: &[Rejection] = &[
         message: "A class declaration cannot appear in a single-statement context",
         at: "@",
     },
-    // a labelled item keeps its own check and message, inside an arm too
+    // a labelled item takes the same rule under its own message, inside an arm too
+    Rejection {
+        source: "l: class C {}",
+        message: "A label can only precede a statement, not a declaration",
+        at: "class",
+    },
+    Rejection {
+        source: "l: @dec class C {}",
+        message: "A label can only precede a statement, not a declaration",
+        at: "@",
+    },
+    Rejection {
+        source: "l: const x = 1;",
+        message: "A label can only precede a statement, not a declaration",
+        at: "const",
+    },
     Rejection {
         source: "if (a) l: function f() {}",
         message: "A label can only precede a statement, not a declaration",
@@ -228,6 +243,14 @@ const CONTROLS: &[&str] = &[
     "if (a) let = 1;",
     "l: var x = 1;",
     "l: declare function f(): void;",
+    "l: abstract class C {}",
+    "l: declare class C {}",
+    "l: declare abstract class C {}",
+    "l: declare const x: number;",
+    "l: declare let x: number;",
+    "l: @dec abstract class C {}",
+    "l: @dec declare class C {}",
+    "if (a) l: abstract class C {}",
     "class C { static { () => { return 1; }; } }",
     "class C { static { function f() { return; } } }",
     "class C { static { ({ m() { return; }, get g() { return 1; } }); } }",

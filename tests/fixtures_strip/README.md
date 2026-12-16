@@ -76,6 +76,9 @@ every declared one must still fire. The accepted ones:
   later line. tsv keeps every line terminator verbatim, as Node does.
 - **Node writes a statement-final assertion's `;` one column later**, and none when nothing
   follows the statement. The same program; tsv keeps ts-blank-space's bytes.
+- **Node writes no `;` for a `declare` statement blanked whole as a labelled item**
+  (`l: declare const x: number;` then `f();`), so the next statement becomes the labelled
+  one, a different program.
 - **Node misses the `;` before a computed class member after a blanked `declare` field or a
   blanked bodiless signature**, emitting a different program, and the `;` before a generic
   arrow after a blanked bodiless signature, emitting a syntax error.
@@ -134,9 +137,9 @@ override. The overrides:
 - **Both oracles blank an assertion over a unary operand of `**`** (`-x as T ** 2` to
   `-x ** 2`, likewise `typeof` and `await`), a syntax error. The claim is an
   `AssertionGrouping` refusal.
-- **Both oracles blank the `abstract` of an abstract class standing as a lone statement body**
-  (`if (a) abstract class C {}` to `if (a)          class C {}`), leaving a class declaration
-  where JS takes only a statement, a syntax error. The claim is an `AbstractClassBody`
+- **Both oracles blank the `abstract` of an abstract class standing as a lone statement body
+  or a labelled item** (`if (a) abstract class C {}` to `if (a)          class C {}`), leaving
+  a class declaration where JS takes only a statement, a syntax error. The claim is an `AbstractClassBody`
   refusal.
 
 ## Grading tsv

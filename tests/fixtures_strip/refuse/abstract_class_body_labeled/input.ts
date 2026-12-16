@@ -1,0 +1,1 @@
+l: abstract class C {}

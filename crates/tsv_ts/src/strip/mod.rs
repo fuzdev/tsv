@@ -883,6 +883,10 @@ mod tests {
             "with (o) abstract class C {}\n",
             "if (a) @d /* abstract */ abstract class C<T> extends B<T> {}\n",
             "if (a) @abstract abstract class C {}\n",
+            "l: abstract class C {}\n",
+            "l: m: abstract class C {}\n",
+            "if (a) l: abstract class C {}\n",
+            "l: @d abstract class C {}\n",
         ] {
             let error = strip_error(source);
             let StripError::Unsupported { construct, .. } = &error else {
@@ -937,6 +941,14 @@ mod tests {
             (
                 "if (a) abstract\nclass C {}\n",
                 "if (a) abstract\nclass C {}\n",
+            ),
+            (
+                "l: declare abstract class C {}\n",
+                "l: ;                          \n",
+            ),
+            (
+                "l: { abstract class C {} }\n",
+                "l: {          class C {} }\n",
             ),
         ] {
             assert_eq!(stripped(source), code, "{source:?}");

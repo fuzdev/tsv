@@ -1,0 +1,320 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 308,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a label can precede a TypeScript declaration a single-statement body takes",
+			"start": 20,
+			"end": 97
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 307,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 298,
+			"body": [
+				{
+					"type": "LabeledStatement",
+					"start": 99,
+					"end": 121,
+					"body": {
+						"type": "ClassDeclaration",
+						"start": 102,
+						"end": 121,
+						"abstract": true,
+						"id": {
+							"type": "Identifier",
+							"start": 117,
+							"end": 118,
+							"name": "A"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 119,
+							"end": 121,
+							"body": []
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 99,
+						"end": 100,
+						"name": "a"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a label can precede a TypeScript declaration a single-statement body takes",
+							"start": 20,
+							"end": 97
+						}
+					]
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 124,
+					"end": 145,
+					"body": {
+						"type": "ClassDeclaration",
+						"start": 127,
+						"end": 145,
+						"declare": true,
+						"id": {
+							"type": "Identifier",
+							"start": 141,
+							"end": 142,
+							"name": "B"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 143,
+							"end": 145,
+							"body": []
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 124,
+						"end": 125,
+						"name": "b"
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 148,
+					"end": 178,
+					"body": {
+						"type": "ClassDeclaration",
+						"start": 151,
+						"end": 178,
+						"abstract": true,
+						"id": {
+							"type": "Identifier",
+							"start": 174,
+							"end": 175,
+							"name": "C"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 176,
+							"end": 178,
+							"body": []
+						},
+						"declare": true
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 148,
+						"end": 149,
+						"name": "c"
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 181,
+					"end": 208,
+					"body": {
+						"type": "VariableDeclaration",
+						"start": 184,
+						"end": 208,
+						"declare": true,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 198,
+								"end": 207,
+								"id": {
+									"type": "Identifier",
+									"start": 198,
+									"end": 207,
+									"name": "d",
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 199,
+										"end": 207,
+										"typeAnnotation": {
+											"type": "TSNumberKeyword",
+											"start": 201,
+											"end": 207
+										}
+									}
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 181,
+						"end": 182,
+						"name": "d"
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 211,
+					"end": 236,
+					"body": {
+						"type": "VariableDeclaration",
+						"start": 214,
+						"end": 236,
+						"declare": true,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 226,
+								"end": 235,
+								"id": {
+									"type": "Identifier",
+									"start": 226,
+									"end": 235,
+									"name": "e",
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 227,
+										"end": 235,
+										"typeAnnotation": {
+											"type": "TSStringKeyword",
+											"start": 229,
+											"end": 235
+										}
+									}
+								},
+								"init": null
+							}
+						],
+						"kind": "let"
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 211,
+						"end": 212,
+						"name": "e"
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 239,
+					"end": 267,
+					"body": {
+						"type": "ClassDeclaration",
+						"start": 242,
+						"end": 267,
+						"abstract": true,
+						"decorators": [
+							{
+								"type": "Decorator",
+								"start": 242,
+								"end": 246,
+								"expression": {
+									"type": "Identifier",
+									"start": 243,
+									"end": 246,
+									"name": "dec"
+								}
+							}
+						],
+						"id": {
+							"type": "Identifier",
+							"start": 263,
+							"end": 264,
+							"name": "F"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 265,
+							"end": 267,
+							"body": []
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 239,
+						"end": 240,
+						"name": "f"
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 270,
+					"end": 297,
+					"body": {
+						"type": "ClassDeclaration",
+						"start": 273,
+						"end": 297,
+						"declare": true,
+						"decorators": [
+							{
+								"type": "Decorator",
+								"start": 273,
+								"end": 277,
+								"expression": {
+									"type": "Identifier",
+									"start": 274,
+									"end": 277,
+									"name": "dec"
+								}
+							}
+						],
+						"id": {
+							"type": "Identifier",
+							"start": 293,
+							"end": 294,
+							"name": "G"
+						},
+						"superClass": null,
+						"body": {
+							"type": "ClassBody",
+							"start": 295,
+							"end": 297,
+							"body": []
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 270,
+						"end": 271,
+						"name": "g"
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

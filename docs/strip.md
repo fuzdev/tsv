@@ -121,7 +121,7 @@ transforms, so the output is always the input with ranges blanked:
 | `export_equals` | `export = x` |
 | `type_assertion` | the angle-bracket assertion `<T>x` |
 | `assertion_grouping` | an `as` / `satisfies` whose blanking would regroup the expression around it (`a + b as T / c`, `-a as T ** 2`) |
-| `abstract_class_body` | an `abstract` class as the lone body of an `if` / `else`, a loop or a script's `with` (`if (a) abstract class C {}`) |
+| `abstract_class_body` | an `abstract` class as the lone body of an `if` / `else`, a loop or a script's `with`, or as a labelled item (`if (a) abstract class C {}`, `l: abstract class C {}`) |
 
 The first six are what TypeScript's `erasableSyntaxOnly` rejects, so code that type-checks
 under it meets only the last two: a pair of parentheses keeps a grouping assertion
@@ -135,10 +135,11 @@ rejects — a class field `declare x = 1` or `abstract x = 1`, `declare let a = 
 member of a `declare class`. Each is blanked whole, as ts-blank-space blanks it, so the
 value is silently gone; refusing those is the diagnostics layer's job, not the strip's.
 tsc also accepts a class declaration as the lone body of an `if`, a loop or a script's
-`with`, which no JS grammar does; tsv's parser accepts only an `abstract` one there (as
-acorn-typescript does), and the strip refuses it (`abstract_class_body`) where both oracles
-blank its `abstract` and leave a class declaration as the body. A `declare abstract class`
-there blanks whole to `;`.
+`with`, or as a labelled item, which no JS grammar does; tsv's parser accepts only an
+`abstract` one there (as acorn-typescript does), and the strip refuses it
+(`abstract_class_body`) where both oracles blank its `abstract` and leave a class
+declaration as the body. A `declare abstract class` there blanks whole to `;`, as every
+`declare` statement there does (`l: declare const x: number;` to `l: ;`).
 
 ## Oracles
 

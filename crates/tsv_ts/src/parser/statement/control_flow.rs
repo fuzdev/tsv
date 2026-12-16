@@ -949,9 +949,8 @@ impl<'a> Parser<'a> {
         // Consume ':'
         self.expect(&TokenKind::Colon)?;
 
-        // Parse the labeled statement. Not `parse_body_statement`: the labelled-item
-        // check below is the label's own rule, its message the one a labelled
-        // declaration reports.
+        // Parse the labeled statement. Not `parse_body_statement`: the labelled item takes
+        // the same rule, but reports its own message.
         let body_stmt = self.parse_single_statement()?;
 
         // `LabelledItem : Statement | FunctionDeclaration`. A lexical declaration
@@ -962,19 +961,13 @@ impl<'a> Parser<'a> {
         // Function Declarations) — normative but optional for a non-browser host, and
         // out of tsv's grammar at both goals. So the rejection holds in strict code by
         // the core early error and in sloppy code for want of the carve-out (acorn
-        // reports an unexpected token). A `var` statement and ordinary statements are
-        // fine; TS declarations (`enum`/`interface`/`type`/`namespace`)
-        // acorn-typescript accepts, so they pass through. A bodiless overload signature
-        // (async and generator included) is a function declaration too, refused with the
-        // rest; a `declare function` passes.
-        let label_target_invalid = match &body_stmt.kind {
-            StatementKind::ClassDeclaration(_) | StatementKind::FunctionDeclaration(_) => true,
-            &StatementKind::TSDeclareFunction(id) => !self.stores.view().declare_fn(id).declare,
-            StatementKind::VariableDeclaration(decl) => {
-                !matches!(decl.kind, VariableDeclarationKind::Var)
-            }
-            _ => false,
-        };
+        // reports an unexpected token). The TypeScript declarations pass as they pass in
+        // every single-statement position (`Parser::single_statement_declaration`): an
+        // `enum`/`interface`/`type`/`namespace`, an `abstract` class and every `declare`
+        // form, which tsc's parser and acorn-typescript accept (tsc's "a label is not
+        // allowed here" is its binder's). A bodiless overload signature (async and
+        // generator included) is a function declaration too, refused with the rest.
+        let label_target_invalid = self.single_statement_declaration(&body_stmt).is_some();
         if label_target_invalid {
             return Err(self.error_msg_at(
                 "A label can only precede a statement, not a declaration",

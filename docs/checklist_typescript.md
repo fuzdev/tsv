@@ -886,8 +886,11 @@ the rest at both goals:
   a stated exception ([conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line)).
   The TypeScript declarations acorn accepts there stay accepted: a type alias, an
   interface, an enum, a namespace or module, an `abstract` class and every `declare` form.
-  A labelled item keeps its own check and message (`label: let x = 1`,
-  `lbl: function f() {}`, a bodiless `lbl: function f(): void` too, reject) — [single_statement_declaration_invalid](../tests/fixtures/typescript/statements/single_statement_declaration_invalid/)
+  A labelled item takes the same rule under its own message (`label: let x = 1`,
+  `lbl: function f() {}`, a bodiless `lbl: function f(): void` too, reject; `l: abstract class C {}`
+  and `l: declare const x: number;` are accepted, tsc's "a label is not allowed here" being its
+  binder's) — [single_statement_declaration_invalid](../tests/fixtures/typescript/statements/single_statement_declaration_invalid/),
+  [labeled/typescript_declaration](../tests/fixtures/typescript/statements/labeled/typescript_declaration/)
 
 Early errors that still parse (not yet enforced):
 

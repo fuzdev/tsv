@@ -163,7 +163,30 @@ impl<'a> Parser<'a> {
     #[cold]
     #[inline(never)]
     fn refuse_body_statement_declaration(&self, statement: Statement) -> Result<Statement, Error> {
-        let declaration = match &statement.kind {
+        if let Some(declaration) = self.single_statement_declaration(&statement) {
+            return Err(self.error_msg_at(
+                &format!("A {declaration} declaration cannot appear in a single-statement context"),
+                statement.span().start as usize,
+            ));
+        }
+        Ok(statement)
+    }
+
+    /// The kind of declaration `statement` is, if it is one no single-statement position
+    /// takes — an `if` arm, a loop or `with` body, a labelled item — or `None` when it may
+    /// stand there.
+    ///
+    /// The one rule both [`Parser::parse_body_statement`] and the labelled-item check
+    /// (`Parser::parse_labeled_statement`) apply, each with its own message: a lexical
+    /// declaration unless `declare`d, every function declaration (async, generator, a
+    /// bodiless overload signature) unless a `declare function`, and a class declaration
+    /// unless `declare` or `abstract`. The TypeScript forms that pass are the ones tsc's
+    /// parser and acorn-typescript accept there.
+    pub(super) fn single_statement_declaration(
+        &self,
+        statement: &Statement,
+    ) -> Option<&'static str> {
+        match &statement.kind {
             StatementKind::VariableDeclaration(decl)
                 if !matches!(decl.kind, VariableDeclarationKind::Var) && !decl.declare =>
             {
@@ -178,21 +201,14 @@ impl<'a> Parser<'a> {
                 (!class.declare && !class.r#abstract).then_some("class")
             }
             _ => None,
-        };
-        if let Some(declaration) = declaration {
-            return Err(self.error_msg_at(
-                &format!("A {declaration} declaration cannot appear in a single-statement context"),
-                statement.span().start as usize,
-            ));
         }
-        Ok(statement)
     }
 
     /// Parse the single `Statement` a nested position takes — an `if` arm, a `while` /
     /// `do` / `for` body, a `with` body, a labelled item — with no check on what it is:
     /// [`Parser::parse_body_statement`] refuses a declaration for every position but
-    /// the label, whose labelled-item check states its own rule
-    /// (`Parser::parse_labeled_statement`).
+    /// the label, whose labelled-item check (`Parser::parse_labeled_statement`) applies
+    /// the same rule ([`Parser::single_statement_declaration`]) with its own message.
     ///
     /// `IfStatement`, every iteration statement and `WithStatement` take a `Statement`,
     /// and `LabelledItem : Statement | FunctionDeclaration`, so a `LexicalDeclaration`
