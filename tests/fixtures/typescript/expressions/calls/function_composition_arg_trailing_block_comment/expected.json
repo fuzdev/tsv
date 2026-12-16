@@ -1,0 +1,814 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 662,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A trailing block after a non-last argument still breaks a composition call open",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 136,
+			"end": 144
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 190,
+			"end": 198
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 248,
+			"end": 256
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 290,
+			"end": 298
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 358,
+			"end": 366
+		},
+		{
+			"type": "Line",
+			"value": " the plain call lays out the same way",
+			"start": 379,
+			"end": 418
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 450,
+			"end": 458
+		},
+		{
+			"type": "Line",
+			"value": " a trailing block after the last argument, and a leading one on the next",
+			"start": 471,
+			"end": 545
+		},
+		{
+			"type": "Block",
+			"value": " c7 ",
+			"start": 586,
+			"end": 594
+		},
+		{
+			"type": "Block",
+			"value": " c8 ",
+			"start": 635,
+			"end": 643
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 661,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 652,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 104,
+					"end": 155,
+					"expression": {
+						"type": "NewExpression",
+						"start": 104,
+						"end": 154,
+						"callee": {
+							"type": "Identifier",
+							"start": 108,
+							"end": 112,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 116,
+								"end": 135,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 116,
+									"end": 125,
+									"object": {
+										"type": "Identifier",
+										"start": 116,
+										"end": 120,
+										"name": "mods"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 121,
+										"end": 125,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 126,
+										"end": 134,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 127,
+												"end": 128,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 133,
+											"end": 134,
+											"name": "m"
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 136,
+												"end": 144
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 148,
+								"end": 151,
+								"value": "d",
+								"raw": "'d'"
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A trailing block after a non-last argument still breaks a composition call open",
+							"start": 20,
+							"end": 102
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 157,
+					"end": 209,
+					"expression": {
+						"type": "NewExpression",
+						"start": 157,
+						"end": 208,
+						"callee": {
+							"type": "Identifier",
+							"start": 161,
+							"end": 165,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 169,
+								"end": 189,
+								"expression": {
+									"type": "CallExpression",
+									"start": 169,
+									"end": 188,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 169,
+										"end": 178,
+										"object": {
+											"type": "Identifier",
+											"start": 169,
+											"end": 173,
+											"name": "mods"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 174,
+											"end": 178,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 179,
+											"end": 187,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 180,
+													"end": 181,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 186,
+												"end": 187,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 190,
+										"end": 198
+									}
+								]
+							},
+							{
+								"type": "Literal",
+								"start": 202,
+								"end": 205,
+								"value": "d",
+								"raw": "'d'"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 211,
+					"end": 267,
+					"expression": {
+						"type": "NewExpression",
+						"start": 211,
+						"end": 266,
+						"callee": {
+							"type": "Identifier",
+							"start": 215,
+							"end": 219,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 223,
+								"end": 224,
+								"name": "a"
+							},
+							{
+								"type": "CallExpression",
+								"start": 228,
+								"end": 247,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 228,
+									"end": 237,
+									"object": {
+										"type": "Identifier",
+										"start": 228,
+										"end": 232,
+										"name": "mods"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 233,
+										"end": 237,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 238,
+										"end": 246,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 239,
+												"end": 240,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 245,
+											"end": 246,
+											"name": "m"
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c3 ",
+												"start": 248,
+												"end": 256
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 260,
+								"end": 263,
+								"value": "d",
+								"raw": "'d'"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 269,
+					"end": 314,
+					"expression": {
+						"type": "NewExpression",
+						"start": 269,
+						"end": 313,
+						"callee": {
+							"type": "Identifier",
+							"start": 273,
+							"end": 277,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 281,
+								"end": 289,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 282,
+										"end": 283,
+										"name": "x"
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 288,
+									"end": 289,
+									"name": "x"
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c4 ",
+										"start": 290,
+										"end": 298
+									}
+								]
+							},
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 302,
+								"end": 310,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 303,
+										"end": 304,
+										"name": "y"
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 309,
+									"end": 310,
+									"name": "y"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 316,
+					"end": 377,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 322,
+							"end": 376,
+							"id": {
+								"type": "Identifier",
+								"start": 322,
+								"end": 323,
+								"name": "v"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 326,
+								"end": 376,
+								"callee": {
+									"type": "Identifier",
+									"start": 330,
+									"end": 334,
+									"name": "Decl"
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 338,
+										"end": 357,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 338,
+											"end": 347,
+											"object": {
+												"type": "Identifier",
+												"start": 338,
+												"end": 342,
+												"name": "mods"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 343,
+												"end": 347,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 348,
+												"end": 356,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 349,
+														"end": 350,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 355,
+													"end": 356,
+													"name": "m"
+												},
+												"trailingComments": [
+													{
+														"type": "Block",
+														"value": " c5 ",
+														"start": 358,
+														"end": 366
+													}
+												]
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Literal",
+										"start": 370,
+										"end": 373,
+										"value": "d",
+										"raw": "'d'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 420,
+					"end": 469,
+					"expression": {
+						"type": "CallExpression",
+						"start": 420,
+						"end": 468,
+						"callee": {
+							"type": "Identifier",
+							"start": 420,
+							"end": 426,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 430,
+								"end": 449,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 430,
+									"end": 439,
+									"object": {
+										"type": "Identifier",
+										"start": 430,
+										"end": 434,
+										"name": "mods"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 435,
+										"end": 439,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 440,
+										"end": 448,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 441,
+												"end": 442,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 447,
+											"end": 448,
+											"name": "m"
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c6 ",
+												"start": 450,
+												"end": 458
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 462,
+								"end": 465,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the plain call lays out the same way",
+							"start": 379,
+							"end": 418
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 547,
+					"end": 598,
+					"expression": {
+						"type": "NewExpression",
+						"start": 547,
+						"end": 597,
+						"callee": {
+							"type": "Identifier",
+							"start": 551,
+							"end": 555,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 559,
+								"end": 578,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 559,
+									"end": 568,
+									"object": {
+										"type": "Identifier",
+										"start": 559,
+										"end": 563,
+										"name": "mods"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 564,
+										"end": 568,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 569,
+										"end": 577,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 570,
+												"end": 571,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 576,
+											"end": 577,
+											"name": "m"
+										}
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 582,
+								"end": 585,
+								"value": "d",
+								"raw": "'d'",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c7 ",
+										"start": 586,
+										"end": 594
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a trailing block after the last argument, and a leading one on the next",
+							"start": 471,
+							"end": 545
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 600,
+					"end": 651,
+					"expression": {
+						"type": "NewExpression",
+						"start": 600,
+						"end": 650,
+						"callee": {
+							"type": "Identifier",
+							"start": 604,
+							"end": 608,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 612,
+								"end": 631,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 612,
+									"end": 621,
+									"object": {
+										"type": "Identifier",
+										"start": 612,
+										"end": 616,
+										"name": "mods"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 617,
+										"end": 621,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 622,
+										"end": 630,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 623,
+												"end": 624,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 629,
+											"end": 630,
+											"name": "m"
+										}
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 644,
+								"end": 647,
+								"value": "d",
+								"raw": "'d'",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c8 ",
+										"start": 635,
+										"end": 643
+									}
+								]
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

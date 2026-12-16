@@ -584,10 +584,12 @@ impl<'a> Printer<'a> {
         // OR when there are multiple function arguments
         // e.g., new Cls(arr.map((x) => x), b) → new Cls(\n\t...,\n)
         // e.g., new Cls(() => a, () => b) → new Cls(\n\t...,\n)
-        // Skip this path if there are trailing comments - let the comment handling paths handle it
+        // Declined only for a trailing LINE comment, the plain call's gate: the hardline-joined
+        // builder carries a trailing block after any argument, and declining for one left a
+        // block after a non-last argument to the flat fallback, which no later arm breaks.
         if is_function_composition_call(self, new_expr_span, arguments)
             && !(new_has_comments
-                && has_trailing_comments_slice(arguments, new_expr_span.end, self))
+                && has_trailing_line_comments_slice(arguments, new_expr_span.end, self))
         {
             return build_call_args_expanded(
                 self,
@@ -664,8 +666,8 @@ impl<'a> Printer<'a> {
 
         // The last argument trails comments, and no LINE comment sits in the gap after it
         // (one there ends the `)` line, which the expand-last / hug paths below cannot
-        // express). A block stays inline for simple args (`new A(a, b /* comment */)`);
-        // function composition expands (`new A(() => {}, () => {} /* comment */,)`).
+        // express). A block stays inline for simple args (`new A(a, b /* comment */)`); a
+        // composition call never reaches here, the arm above having taken it.
         //
         // An argument whose stripped grouping parens hid a comment
         // (`new A(a, ...(b⏎/* c */))`) routes here too: it lies *before* the argument's
@@ -722,7 +724,6 @@ impl<'a> Printer<'a> {
             // fits (`docs/comments.md` §Own-line-ness is a SOURCE question).
             let hard = paren_line_run
                 || spread_paren_comments_expand
-                || is_function_composition_call(self, new_expr_span, arguments)
                 || self.has_own_line_block_comment_before_closer(arg_end, paren_close);
 
             let mut paren_line = DocBuf::new();
