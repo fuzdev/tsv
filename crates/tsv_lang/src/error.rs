@@ -505,6 +505,39 @@ pub enum ErrorKind {
     TooLarge,
 }
 
+// The surfaces' names for a kind, answered here because only this crate can match
+// `ErrorKind` with no wildcard arm: a consumer's match must carry one (`#[non_exhaustive]`),
+// and a kind added later would fall to it silently. Hidden, so the spellings stay the
+// surfaces' to move.
+impl ErrorKind {
+    /// The `kind` tsv's JS bindings name a returned failure by — `'parse'` for a syntax
+    /// error, `'refused'` for a refusal, `'too_deep'` for a depth limit — or `None` for
+    /// [`ErrorKind::TooLarge`], which no binding returns: it has no point to report, so it
+    /// is thrown.
+    #[doc(hidden)]
+    #[must_use]
+    pub const fn binding_name(self) -> Option<&'static str> {
+        match self {
+            ErrorKind::Syntax => Some("parse"),
+            ErrorKind::Refusal => Some("refused"),
+            ErrorKind::TooDeep => Some("too_deep"),
+            ErrorKind::TooLarge => None,
+        }
+    }
+
+    /// Whether the error is located — malformed source at a point, or a depth limit tripped
+    /// at one ([`ErrorKind::Syntax`], [`ErrorKind::TooDeep`]) — rather than a refusal of a
+    /// source that parses or the size cap. The CLI prints a located error as a parse error.
+    #[doc(hidden)]
+    #[must_use]
+    pub const fn is_located(self) -> bool {
+        match self {
+            ErrorKind::Syntax | ErrorKind::TooDeep => true,
+            ErrorKind::Refusal | ErrorKind::TooLarge => false,
+        }
+    }
+}
+
 impl std::error::Error for Error {}
 
 // An error crosses threads, outlives the call that made it (a worker pool's results, a
@@ -964,6 +997,34 @@ mod tests {
             offset,
             line,
             column,
+        }
+    }
+
+    /// Each kind's surface names, and `is_located` agreeing with the errors of that kind:
+    /// a located kind's error has a position, the others' none.
+    #[test]
+    fn error_kind_surface_names() {
+        let errors = [
+            Error::invalid_syntax("bad".to_owned(), 0),
+            Error::depth_limit(DepthLimit::Nesting, 0),
+            Error::refusal("no", "ab", 0, 1, ECMA),
+            Error::file_too_large(5, 4),
+        ];
+        let names: Vec<_> = errors
+            .iter()
+            .map(|e| (e.kind(), e.kind().binding_name(), e.kind().is_located()))
+            .collect();
+        assert_eq!(
+            names,
+            [
+                (ErrorKind::Syntax, Some("parse"), true),
+                (ErrorKind::TooDeep, Some("too_deep"), true),
+                (ErrorKind::Refusal, Some("refused"), false),
+                (ErrorKind::TooLarge, None, false),
+            ]
+        );
+        for e in &errors {
+            assert_eq!(e.kind().is_located(), e.position().is_some(), "{e:#}");
         }
     }
 

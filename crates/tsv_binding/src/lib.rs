@@ -66,17 +66,16 @@ pub fn format_panic(payload: &(dyn std::any::Any + Send)) -> String {
 /// `read_failure`) checks it against the kinds each export returns, so this is the one table
 /// both engines name it from, and a package swap cannot change it.
 ///
-/// Only a pointed error reaches it — an [`tsv_lang::ErrorReport`]'s `kind`, never
+/// The names are `tsv_lang`'s (`ErrorKind::binding_name`), whose match needs no wildcard
+/// arm. Only a pointed error reaches it — an [`tsv_lang::ErrorReport`]'s `kind`, never
 /// [`tsv_lang::ErrorKind::TooLarge`], which has no point and is thrown instead.
 #[must_use]
 pub const fn failure_kind(kind: tsv_lang::ErrorKind) -> &'static str {
-    match kind {
-        tsv_lang::ErrorKind::Refusal => "refused",
-        tsv_lang::ErrorKind::TooDeep => "too_deep",
-        // `Syntax`, and the kinds no report carries (`TooLarge`; `ErrorKind` is
-        // `#[non_exhaustive]`): a kind the facade does not declare would be thrown as an
-        // engine bug, so an unnamed one reads as the parse failure it is closest to
-        _ => "parse",
+    match kind.binding_name() {
+        Some(name) => name,
+        // the size cap, which no report carries: a kind the facade does not declare would
+        // be thrown as an engine bug, so it reads as the parse failure it is closest to
+        None => "parse",
     }
 }
 
@@ -673,6 +672,7 @@ mod tests {
         assert_eq!(failure_kind(ErrorKind::Syntax), "parse");
         assert_eq!(failure_kind(ErrorKind::Refusal), "refused");
         assert_eq!(failure_kind(ErrorKind::TooDeep), "too_deep");
+        assert_eq!(failure_kind(ErrorKind::TooLarge), "parse");
     }
 
     #[test]

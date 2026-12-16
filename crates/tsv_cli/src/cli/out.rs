@@ -133,9 +133,10 @@ pub(crate) fn exit_with_error(code: i32, message: impl std::fmt::Display) -> ! {
 /// the facade result's `error.kind` (`cli.js`'s `result_failure`). A path-mode `format`
 /// names the file instead, with no prefix (`error: <path>: …`).
 pub(crate) fn exit_with_parse_error(code: i32, error: &tsv_lang::Error) -> ! {
-    let prefix = match error.kind() {
-        tsv_lang::ErrorKind::Syntax | tsv_lang::ErrorKind::TooDeep => "Parse error",
-        _ => "Error",
+    let prefix = if error.kind().is_located() {
+        "Parse error"
+    } else {
+        "Error"
     };
     exit_with_error(code, format_args!("{prefix}: {error:#}"))
 }
