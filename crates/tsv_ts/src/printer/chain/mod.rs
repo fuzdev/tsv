@@ -60,7 +60,7 @@ pub(crate) use analysis::{
 };
 pub(super) use builder::call_prints_as_member_chain;
 pub(super) use inline_lookups::build_lookup_after_operand_doc;
-pub(crate) use printing::find_bracket_position;
+pub(crate) use printing::{computed_gap_has_own_line_block, find_bracket_position};
 #[cfg(feature = "_internal_buffer_stats")]
 pub(super) use types::ChainGroupVec;
 pub(super) use types::{ChainCall, ChainNode, ChainNodeVec};

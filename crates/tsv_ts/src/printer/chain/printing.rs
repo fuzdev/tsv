@@ -1145,6 +1145,33 @@ pub(crate) fn chain_gap_share_any(
     }
 }
 
+/// Whether a computed lookup's object→`[` gap holds a block comment its author gave its own
+/// line — the split the bracket emitter makes of the gap in [`print_node_inner`]
+/// (`pre_bracket.leading_block`), whose forced break puts the `[` on the next line.
+///
+/// The one definition of the computed half of the chain's group-opening comment rule, asked
+/// by the grouping (`analysis::computed_gap_opens_group`) and by the assignment layout's
+/// chain-break question (`Printer::has_line_comments_in_chain`), so the two cannot disagree
+/// about where the chain breaks. `property_start` is the index's start: the gap read is the
+/// one up to the `[`, honoring `skip` ([`chain_gap_any`]); the whole-gap existence test ahead
+/// of it is only a prefilter.
+pub(crate) fn computed_gap_has_own_line_block(
+    printer: &Printer<'_>,
+    object_end: u32,
+    property_start: u32,
+    skip: Option<Span>,
+) -> bool {
+    chain_gap_any((object_end, property_start), skip, |start, end| {
+        printer.has_comments_to_emit_between(start, end)
+    }) && {
+        let open = find_bracket_position(printer.get_source(), object_end, property_start);
+        !printer
+            .classify_chain_gap(object_end, open, skip)
+            .leading_block
+            .is_empty()
+    }
+}
+
 /// Ask `f` about a chain node's comment gap while honoring the node's own
 /// [`ChainNode::paren_gap_skip`] hole — the same region the EMITTER claims
 /// ([`Printer::classify_chain_gap`]), so every question asked about a gap is asked about the

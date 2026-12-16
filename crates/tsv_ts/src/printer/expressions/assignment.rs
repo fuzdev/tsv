@@ -17,7 +17,8 @@ use crate::ast::AstView;
 use crate::ast::{self, AssignmentOperator, Expression, ExpressionKind};
 use crate::printer::calls::chain_has_calls;
 use crate::printer::chain::{
-    chain_mid_chain_paren_gaps, chain_paren_leading_gap, find_bracket_position,
+    chain_mid_chain_paren_gaps, chain_paren_leading_gap, computed_gap_has_own_line_block,
+    find_bracket_position,
 };
 use crate::printer::class_expr_has_decorators;
 use crate::printer::comments::{ValueGap, left_spine_shell_is_comment_free};
@@ -1230,7 +1231,7 @@ impl<'a> Printer<'a> {
         // chain's comment, is what the value's doc opens with (`= (// c⏎x.a() // c⏎)[x]`).
         if (self.has_line_comments_in_member_chain(right_expr)
             || (layout == AssignmentLayout::BreakAfterOperator
-                && self.has_line_comments_in_call_chain(right_expr)))
+                && self.has_breaking_comments_in_call_chain(right_expr)))
             && !self.left_spine_shell_has_own_line_comment(right_expr)
         {
             layout = AssignmentLayout::NeverBreakAfterOperator;
@@ -1620,10 +1621,10 @@ impl<'a> Printer<'a> {
         if !is_member_only_chain(self.view, expr) {
             return false;
         }
-        self.has_line_comments_in_chain(expr)
+        self.has_line_comments_in_chain(expr, false)
     }
 
-    /// Check if an expression is a call-bearing chain with line comments.
+    /// Check if an expression is a call-bearing chain that breaks at a comment.
     ///
     /// For call chains with line comments (e.g., `items // comment\n.foo()`),
     /// we should NOT use BreakAfterOperator because the chain formatter
@@ -1632,8 +1633,14 @@ impl<'a> Printer<'a> {
     /// a trailing plain member over a call base (`fn()⏎// c⏎.bar`) breaks at the
     /// comment exactly like its called twin (`.bar()`), and gating on the top
     /// node is what made only the twin hug the `=`.
-    pub(crate) fn has_line_comments_in_call_chain(&self, expr: &Expression) -> bool {
-        chain_has_calls(self.view, expr) && self.has_line_comments_in_chain(expr)
+    ///
+    /// The chain also breaks at an own-line block before a computed lookup with a link
+    /// after it — the grouping opens the lookup's group there as it does behind a `//`
+    /// (`chain::computed_gap_has_own_line_block`) — so that value hugs the `=` as its `//`
+    /// twin does (`const v = abc⏎\t/* c */⏎\t[k]();`), where reading only the `//` hung it
+    /// below the operator with the chain a level further in.
+    pub(crate) fn has_breaking_comments_in_call_chain(&self, expr: &Expression) -> bool {
+        chain_has_calls(self.view, expr) && self.has_line_comments_in_chain(expr, true)
     }
 
     /// Check if an expression contains an import expression with trailing comments.
@@ -1663,8 +1670,16 @@ impl<'a> Printer<'a> {
 
     /// Check for line comments in a chain (calls, members, non-null) — a loop down the
     /// spine, not a recursion, since a frame per link is what the stack contract prices.
-    fn has_line_comments_in_chain(&self, expr: &Expression) -> bool {
+    ///
+    /// `lookup_blocks` also counts an own-line block before a computed lookup with a call or
+    /// a member above it on the spine — a link after it in the chain, which is when the
+    /// grouping opens the lookup's group for it ([`computed_gap_has_own_line_block`]). A
+    /// member-only chain never groups, so its ask leaves it off.
+    fn has_line_comments_in_chain(&self, expr: &Expression, lookup_blocks: bool) -> bool {
         let mut expr = expr;
+        // Whether a call or a member sits above `expr` on the spine (a `!` does not count:
+        // it cannot start a line, so a lookup under nothing but `!` is the chain's last).
+        let mut link_above = false;
         // A `//` in a stripped shell the chain prints MID-CHAIN breaks the chain at the member
         // gap after its head, as one written in that gap does ([`Self::mid_chain_shell_run`]).
         if self.mid_chain_shell_run(expr).holds_line_comment {
@@ -1724,6 +1739,7 @@ impl<'a> Printer<'a> {
                     if callee_gap_breaks {
                         return true;
                     }
+                    link_above = true;
                     self.view.expr(call.callee)
                 }
                 ExpressionKind::MemberExpression(member) => {
@@ -1760,6 +1776,14 @@ impl<'a> Printer<'a> {
                             return true;
                         }
                     }
+                    if lookup_blocks
+                        && member.computed
+                        && link_above
+                        && computed_gap_has_own_line_block(self, obj_end, prop_start, None)
+                    {
+                        return true;
+                    }
+                    link_above = true;
                     self.view.expr(member.object)
                 }
                 ExpressionKind::TSNonNullExpression(non_null) => {

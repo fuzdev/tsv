@@ -366,7 +366,7 @@ impl<'a> Printer<'a> {
         // the `=`→init gap's own `//` produces, and takes the gap's hang below
         // (`left_spine_shell_has_own_line_comment`) — kept with `=` it printed FLUSH under
         // the operator and the reparse, reading the comment as the gap's, indented it.
-        let has_line_comments_in_chain = (self.has_line_comments_in_call_chain(init)
+        let has_line_comments_in_chain = (self.has_breaking_comments_in_call_chain(init)
             || self.has_line_comments_in_member_chain(init))
             && !self.left_spine_shell_has_own_line_comment(init);
 

@@ -8,9 +8,9 @@ split out the way its `//` counterpart
 is: the index kind changes prettier's destination, because its member-chain grouping
 glues a numeric-index access into the preceding group instead of starting a new one.
 
-**tsv** treats the gap exactly as for a non-numeric index: the comment keeps its own
-line and the bracket follows on the next line, for a bare object and at the end of a
-call chain alike — one authored position, one answer.
+**tsv** keeps the comment where it keeps it before a non-numeric index: the comment keeps
+its own line and the bracket follows on the next line, for a bare object and at the end of
+a call chain alike — one authored position, one answer.
 
 **Prettier** is non-idempotent here: pass 1 relocates the comment *inside* the
 brackets (`arr[/* c1 */⏎0]`, the committed `output_prettier.svelte`), and pass 2
