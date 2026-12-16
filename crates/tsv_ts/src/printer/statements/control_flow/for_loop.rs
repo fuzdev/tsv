@@ -2207,14 +2207,10 @@ impl<'a> Printer<'a> {
                         {
                             prev_gap = self.pair_trailing_gap_start(init);
                         }
-                        // A header declarator is a declarator here too: prettier's
-                        // call-object clause keys on the `VariableDeclarator` parent and
-                        // never asks where the declaration sits, so this marks exactly
-                        // what the statement-level twin marks
-                        // (`build_init_value_doc` → [`Printer::mark_member_call_tail_operand`]),
-                        // the assignment-value mark included.
-                        self.mark_member_call_tail_operand(init);
-                        self.mark_assignment_value(init);
+                        // A header declarator is a declarator here too: it takes every mark
+                        // the statement-level twin takes, the ternary's value position
+                        // included ([`Printer::mark_declarator_init`]).
+                        self.mark_declarator_init(init, init_frozen.is_some());
                         let value_gap = prev_gap;
                         let build_value = || {
                             let inner = self.with_claimed_right_spine_run(

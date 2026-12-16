@@ -699,6 +699,26 @@ impl<'a> Printer<'a> {
         d.concat(&parts)
     }
 
+    /// Record what a declarator's initializer is to prettier, before it is built — for a
+    /// `for` header's own declarator (`build_for_init_doc`), which builds its value through
+    /// its own shell rather than [`Printer::build_init_value_doc`]. The positions keyed on
+    /// a `VariableDeclarator` parent never ask where the declaration sits, so these are
+    /// exactly the marks the statement-level builder makes (inline there, see its body):
+    /// unlike the `[~In]` parens, the two DO have to agree.
+    ///
+    /// - an `ancestorNameMap` value position ([`Printer::mark_ternary_extra_indent`]),
+    ///   skipped for a `frozen` value, since a verbatim slice takes no layout from it;
+    /// - the second position prettier's call-object clause names
+    ///   ([`Printer::mark_member_call_tail_operand`]);
+    /// - an assignment's value ([`Printer::mark_assignment_value`]).
+    pub(in crate::printer) fn mark_declarator_init(&self, init: &Expression, frozen: bool) {
+        if !frozen {
+            self.mark_ternary_extra_indent(init);
+        }
+        self.mark_member_call_tail_operand(init);
+        self.mark_assignment_value(init);
+    }
+
     /// Build a variable initializer value, wrapping it in parens for the value
     /// position when needed (`const x = (a = b)`) — but NOT double-wrapping when
     /// `build_expression_doc_with_paren_comments` already added its own pair around a
@@ -734,6 +754,11 @@ impl<'a> Printer<'a> {
         boundary_end: u32,
         frozen: Option<Span>,
     ) -> DocId {
+        // The marks [`Printer::mark_declarator_init`] states, spelled inline rather than
+        // called: this builder recurses through every nested initializer, and calling the
+        // helper here deepens the stack a nested initializer needs where the inline form
+        // does not.
+        //
         // Declarator init — an `ancestorNameMap` value position. A frozen value takes the
         // same shell (its slice replaces the expression doc, nothing else); only the
         // ternary mark is unfrozen-only, since a verbatim slice takes no layout from it.
@@ -741,13 +766,9 @@ impl<'a> Printer<'a> {
             self.mark_ternary_extra_indent(init);
         }
         // A declarator initializer is the second position prettier's call-object clause
-        // names ([`Printer::mark_member_call_tail_operand`]). ⚠️ A for-header's own
-        // declarator does NOT reach here — it is built in `build_for_init_doc` and marks
-        // itself; `VariableDeclarator` is `VariableDeclarator` to prettier either way, so
-        // unlike the `[~In]` asymmetry above, the two DO have to agree here.
+        // names ([`Printer::mark_member_call_tail_operand`]).
         self.mark_member_call_tail_operand(init);
-        // And an assignment's value (`mark_assignment_value`) — the for-header declarator
-        // marks this one itself too, for the same reason.
+        // And an assignment's value (`mark_assignment_value`).
         self.mark_assignment_value(init);
         let position_parens = needs_parens(
             self.view,
