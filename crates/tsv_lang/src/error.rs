@@ -174,7 +174,7 @@ fn format_error(base_msg: &str, position: usize, context: Option<&ErrorContext>)
 /// so the constructor functions below are the whole API, and keeping the enum private
 /// makes them the only way in (which is what keeps `context` uniformly `None` at
 /// construction, filled later by [`Error::with_context`]).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 enum Repr {
     UnexpectedToken {
         expected: String,
@@ -404,6 +404,10 @@ pub struct ErrorReport {
 /// assert_eq!(err.span(), Some(Span { start: 9, end: 9 })); // UTF-8 bytes of the caller's text
 /// assert_eq!(err.to_string(), "Unexpected end of input (1:10)");
 /// assert_eq!(format!("{err:#}"), "Unexpected end of input\n1:10 let x = (\n              ^ here");
+/// assert_eq!(
+///     format!("{err:?}"),
+///     r#"Error { kind: Syntax, message: "Unexpected end of input", span: Some(Span { start: 9, end: 9 }) }"#
+/// );
 /// // what a binding returns: the message and the frame apart, the points in UTF-16 units
 /// let report = err.to_report().expect("a located error reports");
 /// assert_eq!(report.message, "Unexpected end of input");
@@ -425,7 +429,12 @@ pub struct ErrorReport {
 /// position, is the message alone. The alternate form `{:#}` is the full text: the message, a `\n`,
 /// the `line:col` header with the excerpted line, a `\n`, and the caret line — what the
 /// `tsv` CLI prints (and `message + "\n" + frame` of [`Error::to_report`]).
-/// `Debug` prints the private payload's variant.
+///
+/// # Debug
+///
+/// `{:?}` prints the public view — the [`Error::kind`], [`Error::message`] and
+/// [`Error::span`] — as an `Error { kind, message, span }` struct, which is what an
+/// `.unwrap()` on a failed parse shows.
 #[derive(Clone)]
 #[repr(transparent)]
 pub struct Error(Box<Payload>);
@@ -477,9 +486,12 @@ impl fmt::Display for Error {
 }
 
 impl fmt::Debug for Error {
-    #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Debug::fmt(&self.0.kind, f)
+        f.debug_struct("Error")
+            .field("kind", &self.kind())
+            .field("message", &self.message())
+            .field("span", &self.span())
+            .finish()
     }
 }
 
@@ -1124,10 +1136,14 @@ mod tests {
         // Nor does a located error no context has been filled for.
         assert_eq!(Error::unexpected_eof(9).wire_point(), None);
 
-        // `Debug` prints the kind — not an `Error(..)` wrapper.
-        assert!(
-            format!("{:?}", Error::unexpected_eof(9)).starts_with("UnexpectedEof"),
-            "Debug must forward to the kind"
+        // `Debug` prints the public view — no private payload, no `Error(..)` wrapper.
+        assert_eq!(
+            format!("{:?}", Error::unexpected_eof(9)),
+            "Error { kind: Syntax, message: \"Unexpected end of input\", span: Some(Span { start: 9, end: 9 }) }"
+        );
+        assert_eq!(
+            format!("{too_large:?}"),
+            "Error { kind: TooLarge, message: \"File too large: 5 bytes (maximum: 4 bytes / 4 GiB)\", span: None }"
         );
     }
 

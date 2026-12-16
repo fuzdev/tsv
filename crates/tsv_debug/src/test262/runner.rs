@@ -446,11 +446,11 @@ fn parse_run(source: &str, goal: tsv_ts::Goal) -> Option<String> {
 /// The note appended to a strict run's parse error: every position it carries
 /// counts from the prefixed source rather than the file.
 fn strict_prefix_note() -> String {
-    // The prefix is one line and `USE_STRICT_PREFIX.len()` bytes, so every
-    // position in the render is off the file's by exactly that.
+    // The prefix is one line and `USE_STRICT_PREFIX.len()` bytes, so the span in
+    // the render is off the file's by exactly that.
     format!(
-        " (source graded with the `\"use strict\";` prefix: `position` is +{} \
-         bytes and `line_number` +1 against the file)",
+        " (source graded with the `\"use strict\";` prefix: `span` is +{} bytes \
+         against the file)",
         USE_STRICT_PREFIX.len()
     )
 }
@@ -581,9 +581,8 @@ fn manifest_mode(runs: GradedRuns) -> (bool, bool) {
 ///
 /// The source graded and the goal it is graded at both follow from `runs`
 /// (`graded_source`, `goal_for`), and so does whether the rendered parse error
-/// counts from a prefixed source: when it does, every position it carries — the
-/// byte `position` and the `line_number` in its context — is shifted from the
-/// file's, so the failure message names both shifts.
+/// counts from a prefixed source: when it does, the byte `span` it carries is
+/// shifted from the file's, so the failure message names the shift.
 fn run_parse_test(content: &str, is_negative_parse: bool, runs: GradedRuns) -> TestResult {
     debug_assert_ne!(
         runs,
