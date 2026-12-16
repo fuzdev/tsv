@@ -20,6 +20,9 @@ Each `## Unreleased` section must be non-empty and carry a
   `parse_to_json_with` takes `JsonOptions`
 - fix: formatting Svelte text after inline elements is stable in one pass, and a short element
   keeps its line when the text after it wraps
+- fix: formatter output matches Prettier in more member chain and callback layouts, and an
+  emoji presentation sequence or keycap measures two columns
+- fix: the parser accepts more valid TypeScript, including regexes it misread as division
 
 ## 0.12.0
 
