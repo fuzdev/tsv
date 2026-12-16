@@ -3049,16 +3049,19 @@ try {
 	});
 
 	// The dying-worker accounting rests on one mechanism: a worker that throws
-	// mid-run posts what it finished BEFORE its 'error' event reaches the parent
-	// (`run_format_worker`'s finally), so the main thread's unfilled-slot sweep
-	// lands only on genuinely unformatted files. No file content can kill a
-	// worker mid-claim any more — `format_one` catches everything, traps
-	// included (recovered above), and a heap OOM is process-fatal, not
-	// worker-scoped — so the ordering contract is pinned here at the protocol
-	// level instead: cli.js is spawned AS a worker with a workerData whose
-	// cursor `Atomics.add` rejects, and the batch (empty — the throw lands
-	// before the first claim) must arrive before the error does.
-	it('a dying worker posts its batch before the error event (finally contract)', async () => {
+	// mid-run still posts what it finished (`run_format_worker`'s finally), and the
+	// pool settles a worker on its 'exit', which Node emits only after delivering
+	// every message the worker posted, so the main thread's unfilled-slot sweep
+	// lands only on genuinely unformatted files. Node orders the batch against
+	// 'exit' and NOT against 'error' (the uncaught throw reaches the parent on
+	// another channel), so this grades the batch against 'exit' and only requires
+	// the 'error'. No file content can kill a worker mid-claim any more —
+	// `format_one` catches everything, traps included (recovered above), and a heap
+	// OOM is process-fatal, not worker-scoped — so the contract is pinned here at
+	// the protocol level instead: cli.js is spawned AS a worker with a workerData
+	// whose cursor `Atomics.add` rejects, and the batch (empty — the throw lands
+	// before the first claim) must arrive before the exit does.
+	it('a dying worker posts its batch before the exit event (finally contract)', async () => {
 		const events: Array<string> = [];
 		await new Promise<void>((resolve, reject) => {
 			const worker = new Worker(new URL(`../${pkg_dir}/cli.js`, import.meta.url), {
@@ -3076,11 +3079,17 @@ try {
 			});
 			worker.on('error', () => events.push('error'));
 			worker.on('exit', () => {
+				events.push('exit');
 				clearTimeout(timer);
 				resolve();
 			});
 		});
-		assert.deepEqual(events, ['message', 'error']);
+		// the batch precedes the exit; the error may land on either side of the batch
+		assert.deepEqual(
+			events.filter((event) => event !== 'error'),
+			['message', 'exit']
+		);
+		assert.equal(events.filter((event) => event === 'error').length, 1);
 	});
 
 	it('format in place over a worker-sized tree writes what --jobs 1 writes', () => {
@@ -3176,13 +3185,43 @@ try {
 
 	/** The logical CPU count both bins size `--jobs` by — Rust's `available_parallelism`, the
 	 * affinity mask capped by the cgroup CPU quota in whole cores, floored at one. Node's
-	 * `availableParallelism()` is libuv's count, which applies the same quota on a host whose
-	 * `/proc/self/cgroup` opens with the v2 entry, so it stands for the native count with no
-	 * second runtime. Where the two differ, under a quota below one core on Node 24 (libuv then
-	 * counts the mask; Node 26 floors at one, as std does) or under any quota on a host that
-	 * lists a v1 controller first (libuv then reads no quota), a row graded against this
-	 * fails, its warning naming another ceiling than the one expected; nothing falls back. */
-	const logical_cpus = (): number => availableParallelism();
+	 * `availableParallelism()` is libuv's count, which applies the quota only on a host whose
+	 * `/proc/self/cgroup` opens with the v2 entry (a hybrid host listing a v1 controller first
+	 * reads none), so the quota is applied here as well, read straight from cgroup v2's
+	 * `cpu.max` — the smallest whole-core quota from this process's cgroup up to the mount,
+	 * the levels std reads. A v1-only `cpu` controller is not read: under a v1 quota a row
+	 * graded against this fails, its warning naming another ceiling than the one expected. */
+	const logical_cpus = (): number =>
+		Math.max(1, Math.min(availableParallelism(), cgroup_v2_quota_cores()));
+
+	/** The smallest whole-core cgroup v2 CPU quota over this process's cgroup and its
+	 * ancestors, `Infinity` where none applies (no v2 entry, no `cpu.max` file, `max`). */
+	const cgroup_v2_quota_cores = (): number => {
+		let entries: string;
+		try {
+			entries = readFileSync('/proc/self/cgroup', 'utf-8');
+		} catch {
+			return Infinity;
+		}
+		const v2 = entries.split('\n').find((line) => line.startsWith('0::'));
+		if (v2 === undefined) return Infinity;
+		const mount = '/sys/fs/cgroup';
+		let smallest = Infinity;
+		for (let dir = join(mount, v2.slice(3)); dir.startsWith(mount); dir = dirname(dir)) {
+			let limit: string | undefined;
+			let period: string | undefined;
+			try {
+				[limit, period] = readFileSync(join(dir, 'cpu.max'), 'utf-8').trim().split(' ');
+			} catch {
+				// the root cgroup has no `cpu.max`; a level without the controller enabled neither
+			}
+			if (limit !== undefined && limit !== 'max' && Number(period) > 0) {
+				smallest = Math.min(smallest, Math.floor(Number(limit) / Number(period)));
+			}
+			if (dir === mount) break;
+		}
+		return smallest;
+	};
 
 	/** `MAX_WORKERS_PER_LOGICAL_CPU` as cli.js spells it (the row below gates it
 	 * against `cli/stack.rs`). */
