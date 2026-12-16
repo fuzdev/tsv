@@ -20,7 +20,7 @@
 //!   file only a script parses counts in `errors` here, where the warm path's format parse
 //!   retries it.
 //! - `strip`: the strip driver's file set; `tsv_ts::parse_imports` timed as the parse column and
-//!   `tsv_ts::strip` as the strip column (their `_with_goal` forms where the extension names the
+//!   `tsv_ts::strip` as the strip column (their `*_with` forms, the goal named, where the extension names the
 //!   goal), each output dropped inside its timer. The strip column is the whole call, its own
 //!   parse included, so its `instructions:u` is full − parse-only. A refusal counts as a strip
 //!   and adds no output bytes.
@@ -265,7 +265,10 @@ fn run_strip(args: &Args) -> ExitCode {
         for iteration in 0..args.iterations {
             let (parse, parsed) = timed(|| {
                 match goal {
-                    Some(goal) => tsv_ts::parse_imports_with_goal(&source, goal),
+                    Some(goal) => tsv_ts::parse_imports_with(
+                        &source,
+                        tsv_ts::ImportsOptions::new().goal(goal),
+                    ),
                     None => tsv_ts::parse_imports(&source),
                 }
                 .is_ok()
@@ -280,7 +283,9 @@ fn run_strip(args: &Args) -> ExitCode {
             }
             let (strip, stripped) = timed(|| {
                 match goal {
-                    Some(goal) => tsv_ts::strip_with_goal(&source, goal),
+                    Some(goal) => {
+                        tsv_ts::strip_with(&source, tsv_ts::StripOptions::new().goal(goal))
+                    }
                     None => tsv_ts::strip(&source),
                 }
                 .map(|stripped| stripped.code.len())

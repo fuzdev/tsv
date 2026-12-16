@@ -986,8 +986,8 @@ slot the caller owns, as the CLI's `Formatter` runs them (the bindings run the s
 over a per-thread slot instead). `--one-shot` also times the public free functions a library
 caller reaches — on the thread's parked stores and doc arena (parked back while each holds at most
 1 MiB) — each language's `parse_to_json` and
-`format`, and the strip's `parse_imports` and `strip` (their `_with_goal` forms where the extension
-names the goal) — each a whole call with its output dropped inside the timer, in the same rounds as
+`format`, and the strip's `parse_imports` and `strip` (their `*_with` forms, the goal named, where the
+extension names the goal) — each a whole call with its output dropped inside the timer, in the same rounds as
 the warm runs. They run through a third driver, `crates/tsv_debug/examples/perf_ab_one_shot.rs`,
 built only with the flag: linked into a warm driver, they would move the warm path's own code,
 since the binary is optimized as one unit and the library functions both reach are then shaped

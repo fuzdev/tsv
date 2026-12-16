@@ -1,8 +1,8 @@
-//! [`Formatter`]: [`format()`](crate::format) and [`format_with_goal`](crate::format_with_goal)
+//! [`Formatter`]: [`format()`](crate::format) and [`format_with`](crate::format_with)
 //! over a doc arena and stores kept warm across calls.
 
 use crate::ast::WarmStores;
-use crate::{Goal, Result, format_in};
+use crate::{FormatOptions, Goal, Result, format_in};
 use tsv_lang::doc::arena::DocArena;
 
 /// Formats many TypeScript sources on one thread, reusing its allocations from one
@@ -13,7 +13,7 @@ use tsv_lang::doc::arena::DocArena;
 /// `Formatter` owns both and rewinds them instead, keeping all the capacity they have grown,
 /// so after the first few sources the work allocates almost nothing new — the shape of a
 /// driver that formats a directory, or an editor that formats on every save. The output is
-/// exactly [`format()`](crate::format)'s (and [`format_with_goal`](crate::format_with_goal)'s)
+/// exactly [`format()`](crate::format)'s (and [`format_with`](crate::format_with)'s)
 /// for the same source.
 ///
 /// **The doc arena rewinds at the start of every call**, so nothing one call leaves behind
@@ -36,14 +36,15 @@ use tsv_lang::doc::arena::DocArena;
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
-/// use tsv_ts::{Formatter, Goal};
+/// use tsv_ts::{FormatOptions, Formatter, Goal};
 ///
 /// let mut formatter = Formatter::new();
 /// for source in ["const x=42;", "let y = [1,2]"] {
 ///     let formatted = formatter.format(source)?;
 ///     assert_eq!(formatted, tsv_ts::format(source)?);
 /// }
-/// assert!(formatter.format_with_goal("with (a) b;", Goal::Module).is_err());
+/// let module = FormatOptions::new().goal(Goal::Module);
+/// assert!(formatter.format_with("with (a) b;", module).is_err());
 /// assert_eq!(formatter.format("with (a) b;")?, "with (a) b;\n");
 /// # Ok(())
 /// # }
@@ -76,14 +77,14 @@ impl Formatter {
         self.format_with_optional_goal(source, None)
     }
 
-    /// [`format_with_goal`](crate::format_with_goal) on this formatter's doc arena and stores:
-    /// exactly `goal`, with no fallback.
+    /// [`format_with`](crate::format_with) on this formatter's doc arena and stores: at the
+    /// options' goal, exact, or the fallback when none is named.
     ///
     /// # Errors
     ///
-    /// A parse error at `goal`.
-    pub fn format_with_goal(&mut self, source: &str, goal: Goal) -> Result<String> {
-        self.format_with_optional_goal(source, Some(goal))
+    /// As [`format_with`](crate::format_with).
+    pub fn format_with(&mut self, source: &str, options: FormatOptions) -> Result<String> {
+        self.format_with_optional_goal(source, options.goal)
     }
 
     fn format_with_optional_goal(&mut self, source: &str, goal: Option<Goal>) -> Result<String> {
@@ -120,7 +121,7 @@ const _: () = {
 #[cfg(test)]
 mod tests {
     use super::Formatter;
-    use crate::{Goal, format, format_with_goal};
+    use crate::{FormatOptions, Goal, format, format_with};
 
     /// A reused formatter answers every call as the one-shot functions do, across a failed
     /// parse, a goal change and a document much larger than the one before it.
@@ -141,10 +142,11 @@ mod tests {
             let fresh = format(source).map_err(|e| format!("{e:#}"));
             assert_eq!(reused, fresh, "{source:?}");
             for goal in [Goal::Module, Goal::Script] {
+                let options = FormatOptions::new().goal(goal);
                 let reused = formatter
-                    .format_with_goal(source, goal)
+                    .format_with(source, options)
                     .map_err(|e| format!("{e:#}"));
-                let fresh = format_with_goal(source, goal).map_err(|e| format!("{e:#}"));
+                let fresh = format_with(source, options).map_err(|e| format!("{e:#}"));
                 assert_eq!(reused, fresh, "{source:?} at {goal:?}");
             }
         }

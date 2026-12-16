@@ -274,7 +274,7 @@ impl ImportPhase {
 ///
 /// No goal is named, so the source is read as [`strip()`](crate::strip()) reads it: as a
 /// module, retried as a script only if that fails (see [Goals](crate#goals)).
-/// [`parse_imports_with_goal`] names one exactly.
+/// [`parse_imports_with`] names one exactly.
 ///
 /// ```
 /// use tsv_ts::{ImportRecordKind, TypeOnly};
@@ -306,14 +306,41 @@ pub fn parse_imports(source: &str) -> Result<Imports, Error> {
     parse_imports_one_shot(source, None)
 }
 
-/// [`parse_imports`] at exactly `goal`, with no Module-to-Script fallback: a source the
-/// goal's grammar rejects is an error even when the other goal would accept it.
+/// How [`parse_imports_with`] parses.
+///
+/// The default is [`parse_imports`]'s: no goal named, so `Module`, retried at `Script` only
+/// if that fails ([Goals](crate#goals)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub struct ImportsOptions {
+    goal: Option<Goal>,
+}
+
+impl ImportsOptions {
+    /// The default options: no goal named.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { goal: None }
+    }
+
+    /// Parse at exactly `goal`, with no Module-to-Script fallback: a source the goal's
+    /// grammar rejects is an error even when the other goal would accept it. Default: none,
+    /// the fallback of [Goals](crate#goals).
+    #[must_use]
+    pub const fn goal(mut self, goal: Goal) -> Self {
+        self.goal = Some(goal);
+        self
+    }
+}
+
+/// [`parse_imports`] under `options`: the goal it parses at.
 ///
 /// ```
-/// use tsv_ts::{Goal, parse_imports_with_goal};
+/// use tsv_ts::{Goal, ImportsOptions, parse_imports_with};
 ///
-/// assert!(parse_imports_with_goal("import a from 'a';", Goal::Script).is_err());
-/// assert!(parse_imports_with_goal("import a from 'a';", Goal::Module).is_ok());
+/// let at = |goal| ImportsOptions::new().goal(goal);
+/// assert!(parse_imports_with("import a from 'a';", at(Goal::Script)).is_err());
+/// assert!(parse_imports_with("import a from 'a';", at(Goal::Module)).is_ok());
 /// ```
 ///
 /// Runs on this thread's parked stores, kept for the next call while they hold at most 1 MiB
@@ -321,9 +348,10 @@ pub fn parse_imports(source: &str) -> Result<Imports, Error> {
 ///
 /// # Errors
 ///
-/// A parse error, when `source` does not parse at `goal`.
-pub fn parse_imports_with_goal(source: &str, goal: Goal) -> Result<Imports, Error> {
-    parse_imports_one_shot(source, Some(goal))
+/// A parse error, when `source` does not parse at the options' goal (under both goals when
+/// none is named, as [`parse_imports`]).
+pub fn parse_imports_with(source: &str, options: ImportsOptions) -> Result<Imports, Error> {
+    parse_imports_one_shot(source, options.goal)
 }
 
 /// The one-shot entry points: this thread's parked stores, or fresh ones sized for `source`
@@ -336,7 +364,7 @@ fn parse_imports_one_shot(source: &str, goal: Option<Goal>) -> Result<Imports, E
 }
 
 /// The import records parsed into a caller's `stores` — the hidden primitive beneath
-/// [`parse_imports`] and [`parse_imports_with_goal`], for a warm path that keeps the stores
+/// [`parse_imports`] and [`parse_imports_with`], for a warm path that keeps the stores
 /// across sources (the bindings' per-thread stores).
 ///
 /// The parse is `__private::parse_with_goal_or_fallback`'s, as the strip's: `Some(goal)`

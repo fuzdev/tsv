@@ -662,7 +662,7 @@ impl std::fmt::Display for IdempotenceFailure {
 }
 
 /// Why stripping `code` — the strip of `input` — again is not the identity, if it is not.
-/// The second strip reads `code` at `goal` as [`tsv_ts::strip_with_goal`] does, or at the
+/// The second strip reads `code` at `goal` as [`tsv_ts::strip_with`] does, or at the
 /// unset-goal fallback [`tsv_ts::strip`] takes when `goal` is `None`: at `Goal::Module`,
 /// a second strip that parses is what proves a module strip's output is still a module.
 ///
@@ -679,7 +679,7 @@ pub fn idempotence_failure(
     goal: Option<tsv_ts::Goal>,
 ) -> Option<IdempotenceFailure> {
     let again = || match goal {
-        Some(goal) => tsv_ts::strip_with_goal(code, goal),
+        Some(goal) => tsv_ts::strip_with(code, tsv_ts::StripOptions::new().goal(goal)),
         None => tsv_ts::strip(code),
     };
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(again)) {
@@ -735,8 +735,8 @@ fn only_reread_type_arguments(input: &str, code: &str, again: &str) -> bool {
 /// module's imports from its TypeScript in the strip's own parse, then hands the engine the
 /// stripped JS, which requests its imports itself. So, at [`tsv_ts::Goal::Module`]:
 ///
-/// - **One verdict.** [`tsv_ts::strip_and_parse_imports_with_goal`] returns exactly what
-///   [`tsv_ts::strip_with_goal`] and [`tsv_ts::parse_imports_with_goal`] return apart — the
+/// - **One verdict.** [`tsv_ts::strip_and_parse_imports_with`] returns exactly what
+///   [`tsv_ts::strip_with`] and [`tsv_ts::parse_imports_with`] return apart — the
 ///   same code and records, or the same error — and a source whose strip fails to parse
 ///   fails the import parse too, while one that strips has records.
 /// - **The unset goal agrees.** A source that strips at the module goal strips to the same
@@ -758,10 +758,14 @@ fn only_reread_type_arguments(input: &str, code: &str, again: &str) -> bool {
 pub fn module_loader_violations(source: &str, unset: Option<&str>) -> (bool, Vec<String>) {
     use tsv_ts::Goal;
     let mut broken = Vec::new();
-    let strip = tsv_ts::strip_with_goal(source, Goal::Module);
-    let imports = tsv_ts::parse_imports_with_goal(source, Goal::Module);
+    let strip = tsv_ts::strip_with(source, tsv_ts::StripOptions::new().goal(Goal::Module));
+    let imports =
+        tsv_ts::parse_imports_with(source, tsv_ts::ImportsOptions::new().goal(Goal::Module));
     match (
-        tsv_ts::strip_and_parse_imports_with_goal(source, Goal::Module),
+        tsv_ts::strip_and_parse_imports_with(
+            source,
+            tsv_ts::StripOptions::new().goal(Goal::Module),
+        ),
         &strip,
     ) {
         (Ok((together, records)), Ok(apart)) => {
@@ -808,7 +812,7 @@ pub fn module_loader_violations(source: &str, unset: Option<&str>) -> (bool, Vec
         broken.push("the source strips but its import parse fails".to_owned());
         return (true, broken);
     };
-    match tsv_ts::parse_imports_with_goal(&code, Goal::Module) {
+    match tsv_ts::parse_imports_with(&code, tsv_ts::ImportsOptions::new().goal(Goal::Module)) {
         Ok(kept) => broken.extend(kept_imports_difference(source, &code, &imports, &kept)),
         Err(e) => broken.push(format!("the output's import parse fails: {e}")),
     }
@@ -1114,8 +1118,13 @@ mod tests {
     /// `;` the strip wrote.
     #[test]
     fn the_kept_imports_check_finds_a_changed_gained_or_dropped_record() {
-        let imports =
-            |text: &str| tsv_ts::parse_imports_with_goal(text, tsv_ts::Goal::Module).unwrap();
+        let imports = |text: &str| {
+            tsv_ts::parse_imports_with(
+                text,
+                tsv_ts::ImportsOptions::new().goal(tsv_ts::Goal::Module),
+            )
+            .unwrap()
+        };
         let source = "import '\u{e9}a';\nf(import('b'));\n";
         let same =
             |code: &str| kept_imports_difference(source, code, &imports(source), &imports(code));

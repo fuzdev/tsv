@@ -102,8 +102,8 @@
  * `--one-shot` also times the public free functions a library caller reaches, each a whole call
  * with its output dropped inside the timer — on the thread's parked stores and doc arena, parked
  * back capped: `tsv_<lang>::parse_to_json` and
- * `tsv_<lang>::format`, and `tsv_ts::parse_imports` and `tsv_ts::strip` (their `_with_goal`
- * forms where the extension names the goal), through a third driver,
+ * `tsv_<lang>::format`, and `tsv_ts::parse_imports` and `tsv_ts::strip` (their `*_with`
+ * forms, the goal named, where the extension names the goal), through a third driver,
  * `crates/tsv_debug/examples/perf_ab_one_shot.rs`, built only with the flag: linked into a warm
  * driver, those calls would move the code the warm path runs (that file's module doc). Each
  * round runs it beside the warm runs, a full run, a parse-only one and a zero-iteration one per

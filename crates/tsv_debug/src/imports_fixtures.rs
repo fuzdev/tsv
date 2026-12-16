@@ -313,7 +313,7 @@ pub fn ours_json(language: ImportsLanguage, source: &str) -> Result<Value, Strin
 }
 
 /// [`ours_json`] at a named goal: `Some(goal)` parses a TypeScript input at that goal
-/// exactly (`tsv_ts::parse_imports_with_goal`), `None` takes the unset goal. A Svelte
+/// exactly (`tsv_ts::parse_imports_with`), `None` takes the unset goal. A Svelte
 /// component's scripts are modules whatever `goal` says.
 ///
 /// # Errors
@@ -327,7 +327,9 @@ pub fn ours_json_at(
     let bytes = match language {
         ImportsLanguage::TypeScript => {
             let imports = match goal {
-                Some(goal) => tsv_ts::parse_imports_with_goal(source, goal),
+                Some(goal) => {
+                    tsv_ts::parse_imports_with(source, tsv_ts::ImportsOptions::new().goal(goal))
+                }
                 None => tsv_ts::parse_imports(source),
             }
             .map_err(|e| format!("{e:#}"))?;

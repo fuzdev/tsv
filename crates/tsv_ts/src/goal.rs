@@ -108,7 +108,7 @@ impl Goal {
     /// // bare one where it does not
     /// # let source = "let x: number = 1;";
     /// let stripped = match Goal::from_extension("a.mts") {
-    ///     Some(goal) => tsv_ts::strip_with_goal(source, goal),
+    ///     Some(goal) => tsv_ts::strip_with(source, tsv_ts::StripOptions::new().goal(goal)),
     ///     None => tsv_ts::strip(source),
     /// };
     /// assert_eq!(stripped.unwrap().code, "let x         = 1;");

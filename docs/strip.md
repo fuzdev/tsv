@@ -11,7 +11,7 @@ and Node's `module.stripTypeScriptTypes` share. The implementation is `tsv_ts::s
 ## Surfaces
 
 - **Rust**: `tsv_ts::strip(source) -> Result<Stripped, StripError>`, the unset goal, and
-  `tsv_ts::strip_with_goal(source, goal: Goal)`, exact; each parses into the thread's parked
+  `tsv_ts::strip_with(source, StripOptions)`, exact under `StripOptions::goal`; each parses into the thread's parked
   stores, parked back after the call while they hold at most 1 MiB (the crate docs'
   §Memory). (The bindings' warm per-thread stores reach the same strip through the hidden
   `__private::strip_into(source, Option<Goal>, &mut stores)`.) `Stripped.code` is an owned
@@ -22,7 +22,7 @@ and Node's `module.stripTypeScriptTypes` share. The implementation is `tsv_ts::s
   `tsv_lang::Error`, so `{:#}` renders it as the CLI prints it, `message()` gives its one
   line, `span()` its byte span (a `Span`), and `to_report()` splits it — message, frame, span — as the
   packages return it. `tsv_ts::strip_and_parse_imports(source) -> Result<(Stripped, Imports),
-  StripError>` (and `strip_and_parse_imports_with_goal`) is the strip and `parse_imports` from one parse and
+  StripError>` (and `strip_and_parse_imports_with`) is the strip and `parse_imports` from one parse and
   one walk: over a source the strip accepts, exactly what the two return apart; over one
   it refuses, the strip's error and no records. Plain `strip` collects no records. Rust
   only — no binding or CLI flag exposes it.

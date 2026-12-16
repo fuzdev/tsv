@@ -146,10 +146,11 @@ fn escaped_contextual_word_read_as_a_name_parses() {
 fn escaped_await_follows_the_goal() {
     let source = format!("var {} = 1;", escaped("await"));
     assert_eq!(
-        tsv_ts::format_with_goal(&source, Goal::Script).expect("script parse"),
+        tsv_ts::format_with(&source, tsv_ts::FormatOptions::new().goal(Goal::Script))
+            .expect("script parse"),
         "var await = 1;\n"
     );
-    assert!(tsv_ts::format_with_goal(&source, Goal::Module).is_err());
+    assert!(tsv_ts::format_with(&source, tsv_ts::FormatOptions::new().goal(Goal::Module)).is_err());
 }
 
 /// `let` and `async` are never their contextual keyword escaped: ecma262 recognizes each only
@@ -166,7 +167,8 @@ fn escaped_let_and_async_are_identifiers() {
         (format!("x = {}(y);", escaped("async")), "x = async(y);\n"),
     ] {
         assert_eq!(
-            tsv_ts::format_with_goal(&source, Goal::Script).expect(&source),
+            tsv_ts::format_with(&source, tsv_ts::FormatOptions::new().goal(Goal::Script))
+                .expect(&source),
             formatted,
             "{source:?}"
         );

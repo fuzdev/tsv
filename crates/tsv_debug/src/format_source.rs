@@ -1,7 +1,7 @@
 //! "Format with tsv", keyed by parser type: the one spelling every tool here formats through.
 //!
 //! The format itself is each language crate's public one-shot `format` (`tsv_ts::format` /
-//! `format_with_goal`, `tsv_css::format`, `tsv_svelte::format`) — the same parse and print
+//! `format_with`, `tsv_css::format`, `tsv_svelte::format`) — the same parse and print
 //! the `tsv format` CLI runs through each language's `Formatter`, which shares the one-shot
 //! function's body. This module only dispatches on [`ParserType`], so `compare`, `ast_diff`,
 //! fixture validation and every audit agree on what "ours" is. The CLI keeps its own copy
@@ -56,7 +56,7 @@ pub fn format_source_with_source_type(
         ParserType::Svelte => tsv_svelte::format(source),
         ParserType::Css => tsv_css::format(source),
         ParserType::TypeScript => match goal {
-            Some(goal) => tsv_ts::format_with_goal(source, goal),
+            Some(goal) => tsv_ts::format_with(source, tsv_ts::FormatOptions::new().goal(goal)),
             None => tsv_ts::format(source),
         },
     }

@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 
 use tsv_ts::__private::{WarmStores, parse_imports_into, strip_into};
 use tsv_ts::{
-    Goal, parse_imports, parse_imports_with_goal, strip, strip_and_parse_imports,
-    strip_and_parse_imports_with_goal, strip_with_goal,
+    Goal, ImportsOptions, StripOptions, parse_imports, parse_imports_with, strip,
+    strip_and_parse_imports, strip_and_parse_imports_with, strip_with,
 };
 
 const ROOTS: [&str; 2] = ["tests/fixtures_imports", "tests/fixtures_strip"];
@@ -80,17 +80,21 @@ fn the_combined_entry_is_its_two_halves() {
                 "{name}: the warm imports"
             );
             for goal in [Goal::Module, Goal::Script] {
-                let expected = strip_with_goal(&source, goal).map(|stripped| {
-                    let imports = match parse_imports_with_goal(&source, goal) {
-                        Ok(imports) => imports,
-                        Err(error) => {
-                            panic!("{name}: strips at {goal:?} but does not parse: {error:#}")
-                        }
-                    };
-                    (stripped, imports)
-                });
+                let expected =
+                    strip_with(&source, StripOptions::new().goal(goal)).map(|stripped| {
+                        let imports =
+                            match parse_imports_with(&source, ImportsOptions::new().goal(goal)) {
+                                Ok(imports) => imports,
+                                Err(error) => {
+                                    panic!(
+                                        "{name}: strips at {goal:?} but does not parse: {error:#}"
+                                    )
+                                }
+                            };
+                        (stripped, imports)
+                    });
                 assert_eq!(
-                    strip_and_parse_imports_with_goal(&source, goal),
+                    strip_and_parse_imports_with(&source, StripOptions::new().goal(goal)),
                     expected,
                     "{name} at {goal:?}"
                 );

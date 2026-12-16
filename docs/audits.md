@@ -2454,8 +2454,8 @@ Three more legs ride every attempt, over entry points the format leg never reach
   terminators kept) and idempotence (`idempotence_failure`). Then the module goal, the
   one a module loader strips at, since every ES module evaluates as one
   (`strip_fixtures::module_loader_violations`): the combined strip-and-imports walk
-  (`strip_and_parse_imports_with_goal`) returns exactly what `strip_with_goal` and
-  `parse_imports_with_goal` return apart, a source the module goal strips strips to the
+  (`strip_and_parse_imports_with`) returns exactly what `strip_with` and
+  `parse_imports_with` return apart, a source the module goal strips strips to the
   same code at the unset goal, the output strips again at the module goal to itself (so it
   is still a module), and the output's loading import records — static imports,
   re-exports and `import()`s, type-only statements aside — are the source's, at the same

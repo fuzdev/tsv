@@ -89,7 +89,7 @@ use blank::Edit;
 /// No goal is named, so the source is read as [`format()`](crate::format()) reads it: as a
 /// module, retried as a script only if that fails (see [Goals](crate#goals)). The output is
 /// JS at the goal the source was read at; nothing the walk decides depends on the goal.
-/// [`strip_with_goal`] names one exactly.
+/// [`strip_with`] names one exactly.
 ///
 /// ```
 /// use tsv_ts::{Span, StripError, UnsupportedConstruct, strip};
@@ -128,16 +128,43 @@ pub fn strip(source: &str) -> Result<Stripped, StripError> {
     strip_one_shot(source, None)
 }
 
-/// [`strip`] at exactly `goal`, with no Module-to-Script fallback: a source the goal's
-/// grammar rejects is a [`StripError::Parse`] even when the other goal would accept it.
+/// How [`strip_with`] and [`strip_and_parse_imports_with`] parse.
+///
+/// The default is [`strip`]'s: no goal named, so `Module`, retried at `Script` only if that
+/// fails ([Goals](crate#goals)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub struct StripOptions {
+    goal: Option<crate::Goal>,
+}
+
+impl StripOptions {
+    /// The default options: no goal named.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { goal: None }
+    }
+
+    /// Parse at exactly `goal`, with no Module-to-Script fallback: a source the goal's
+    /// grammar rejects is a [`StripError::Parse`] even when the other goal would accept it.
+    /// Default: none, the fallback of [Goals](crate#goals).
+    #[must_use]
+    pub const fn goal(mut self, goal: crate::Goal) -> Self {
+        self.goal = Some(goal);
+        self
+    }
+}
+
+/// [`strip`] under `options`: the goal it parses at.
 ///
 /// ```
-/// use tsv_ts::{Goal, StripError, strip_with_goal};
+/// use tsv_ts::{Goal, StripError, StripOptions, strip_with};
 ///
 /// let source = "import a from 'b'; let x: T;";
-/// assert!(matches!(strip_with_goal(source, Goal::Script), Err(StripError::Parse(_))));
+/// let at = |goal| StripOptions::new().goal(goal);
+/// assert!(matches!(strip_with(source, at(Goal::Script)), Err(StripError::Parse(_))));
 /// assert_eq!(
-///     strip_with_goal(source, Goal::Module).unwrap().code,
+///     strip_with(source, at(Goal::Module)).unwrap().code,
 ///     "import a from 'b'; let x   ;"
 /// );
 /// ```
@@ -147,10 +174,10 @@ pub fn strip(source: &str) -> Result<Stripped, StripError> {
 ///
 /// # Errors
 ///
-/// [`StripError::Parse`] when `source` does not parse at `goal`; [`StripError::Unsupported`]
-/// as [`strip`].
-pub fn strip_with_goal(source: &str, goal: crate::Goal) -> Result<Stripped, StripError> {
-    strip_one_shot(source, Some(goal))
+/// [`StripError::Parse`] when `source` does not parse at the options' goal (under both
+/// goals when none is named, as [`strip`]); [`StripError::Unsupported`] as [`strip`].
+pub fn strip_with(source: &str, options: StripOptions) -> Result<Stripped, StripError> {
+    strip_one_shot(source, options.goal)
 }
 
 /// The one-shot strips: this thread's parked stores, or fresh ones sized for `source`
@@ -174,7 +201,7 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// walk collects as it strips, so a loader wanting both pays for the walk once; plain
 /// [`strip`] collects nothing, and pays for no record. The goal is read as [`strip`] reads
 /// it: a module, retried as a script only if that fails (see [Goals](crate#goals));
-/// [`strip_and_parse_imports_with_goal`] names one exactly.
+/// [`strip_and_parse_imports_with`] names one exactly.
 ///
 /// ```
 /// use tsv_ts::{ImportRecordKind, TypeOnly, strip_and_parse_imports};
@@ -209,19 +236,19 @@ pub fn strip_and_parse_imports(source: &str) -> Result<(Stripped, Imports), Stri
     strip_and_parse_imports_one_shot(source, None)
 }
 
-/// [`strip_and_parse_imports`] at exactly `goal`, with no Module-to-Script fallback: the pair
-/// [`strip_with_goal`] and [`parse_imports_with_goal`](crate::parse_imports_with_goal())
-/// return apart.
+/// [`strip_and_parse_imports`] under `options`: the pair [`strip_with`] and
+/// [`parse_imports_with`](crate::parse_imports_with()) return apart at the same goal.
 ///
 /// ```
-/// use tsv_ts::{Goal, StripError, strip_and_parse_imports_with_goal};
+/// use tsv_ts::{Goal, StripError, StripOptions, strip_and_parse_imports_with};
 ///
 /// let source = "import a from 'a'; let x: T;";
+/// let at = |goal| StripOptions::new().goal(goal);
 /// assert!(matches!(
-///     strip_and_parse_imports_with_goal(source, Goal::Script),
+///     strip_and_parse_imports_with(source, at(Goal::Script)),
 ///     Err(StripError::Parse(_))
 /// ));
-/// let (stripped, imports) = strip_and_parse_imports_with_goal(source, Goal::Module).unwrap();
+/// let (stripped, imports) = strip_and_parse_imports_with(source, at(Goal::Module)).unwrap();
 /// assert_eq!(stripped.code, "import a from 'a'; let x   ;");
 /// assert_eq!(imports.records.len(), 1);
 /// ```
@@ -231,15 +258,15 @@ pub fn strip_and_parse_imports(source: &str) -> Result<(Stripped, Imports), Stri
 ///
 /// # Errors
 ///
-/// As [`strip_with_goal`].
-pub fn strip_and_parse_imports_with_goal(
+/// As [`strip_with`].
+pub fn strip_and_parse_imports_with(
     source: &str,
-    goal: crate::Goal,
+    options: StripOptions,
 ) -> Result<(Stripped, Imports), StripError> {
-    strip_and_parse_imports_one_shot(source, Some(goal))
+    strip_and_parse_imports_one_shot(source, options.goal)
 }
 
-/// [`strip_and_parse_imports`] and [`strip_and_parse_imports_with_goal`] over this thread's parked stores,
+/// [`strip_and_parse_imports`] and [`strip_and_parse_imports_with`] over this thread's parked stores,
 /// parked back capped on return, as [`strip_one_shot`]'s — the output is owned. The parse is
 /// [`strip_into`]'s.
 fn strip_and_parse_imports_one_shot(
@@ -257,7 +284,7 @@ fn strip_and_parse_imports_one_shot(
 }
 
 /// The strip into a caller's `stores` — the hidden warm twin of [`strip`] and
-/// [`strip_with_goal`], for a path that keeps the stores across sources (the bindings'
+/// [`strip_with`], for a path that keeps the stores across sources (the bindings'
 /// per-thread stores; the CLI hands it fresh ones). The walk's edit list is the thread's
 /// parked one (`PARKED_EDITS`), taken for the call and parked back cleared, so a thread
 /// stripping source after source allocates it once; the one-shot pair walks into a fresh

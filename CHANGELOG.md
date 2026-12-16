@@ -15,6 +15,9 @@ Each `## Unreleased` section must be non-empty and carry a
 
 - **breaking** feat: `tsv_lang`'s `DocContext` drops `after_element_fold` and
   `with_after_element_fold`
+- **breaking** feat: `tsv_ts`'s `*_with_goal` functions are `*_with(source, options)`, the goal
+  named by `FormatOptions`, `StripOptions` or `ImportsOptions` (`::new().goal(g)`), as
+  `parse_to_json_with` takes `JsonOptions`
 - fix: formatting Svelte text after inline elements is stable in one pass, and a short element
   keeps its line when the text after it wraps
 

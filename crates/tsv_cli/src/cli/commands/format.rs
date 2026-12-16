@@ -443,7 +443,7 @@ fn format_one(
         ParserType::Svelte => tsv_svelte::format(source),
         ParserType::Css => tsv_css::format(source),
         ParserType::TypeScript => match goal {
-            Some(goal) => tsv_ts::format_with_goal(source, goal),
+            Some(goal) => tsv_ts::format_with(source, tsv_ts::FormatOptions::new().goal(goal)),
             None => tsv_ts::format(source),
         },
     }
@@ -526,7 +526,9 @@ impl WorkerFormatters {
             ParserType::TypeScript => {
                 let formatter = self.ts.get_or_insert_with(tsv_ts::Formatter::new);
                 match goal {
-                    Some(goal) => formatter.format_with_goal(source, goal),
+                    Some(goal) => {
+                        formatter.format_with(source, tsv_ts::FormatOptions::new().goal(goal))
+                    }
                     None => formatter.format(source),
                 }
             }

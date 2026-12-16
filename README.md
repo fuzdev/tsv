@@ -189,9 +189,10 @@ let json = tsv_ts::parse_to_json("const x = 1;")?;
 Errors carry a `kind()` (`Syntax`, `Refusal`, `TooDeep`, `TooLarge`), a one-line `message()`,
 a `span()` in the input's UTF-8 bytes, and the report the npm packages return (`to_report()`);
 `{}` prints one line and `{:#}` the CLI's frame. TypeScript takes an exact parse goal
-(`Goal::Script` / `Goal::Module`) through `format_with_goal`, `strip_with_goal` and
-`JsonOptions::goal`; with none named, format, strip and `parse_imports` try the module grammar,
-then the script one, and parsing reads a module (`parse_imports_with_goal` names one).
+(`Goal::Script` / `Goal::Module`) through the `goal` of the options each `*_with` function
+takes (`FormatOptions`, `StripOptions`, `ImportsOptions`, `JsonOptions`); with none named,
+format, strip and `parse_imports` try the module grammar, then the script one, and parsing
+reads a module.
 
 This release exposes no AST: parsing returns the wire JSON — the AST as JSON in the
 canonical parser's shape (acorn-typescript's, Svelte's, `parseCss`'s), its `start` / `end`
@@ -204,11 +205,11 @@ without `parse_to_json*`.
 | npm (`@fuzdev/tsv`, `@fuzdev/tsv-wasm`; `parse_*` from `./parse`) | Rust                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------------------- |
 | `format_typescript(src)`                               | `tsv_ts::format(src)`                                                      |
-| `format_typescript(src, {sourceType: 'script'})`       | `tsv_ts::format_with_goal(src, Goal::Script)`                              |
+| `format_typescript(src, {sourceType: 'script'})`       | `tsv_ts::format_with(src, FormatOptions::new().goal(Goal::Script))`        |
 | `format_css` / `format_svelte`                         | `tsv_css::format` / `tsv_svelte::format`                                   |
 | -                                                      | `Formatter::new()` then `.format(src)`, for many sources on one thread     |
-| `strip_typescript(src, {sourceType})`                  | `tsv_ts::strip` / `strip_with_goal`                                        |
-| `parse_imports_typescript(src, {sourceType})`          | `tsv_ts::parse_imports` / `parse_imports_with_goal`                        |
+| `strip_typescript(src, {sourceType})`                  | `tsv_ts::strip` / `strip_with` with `StripOptions::goal`                   |
+| `parse_imports_typescript(src, {sourceType})`          | `tsv_ts::parse_imports` / `parse_imports_with` with `ImportsOptions::goal` |
 | `parse_imports_svelte(src)`                            | `tsv_svelte::parse_imports`                                                |
 | -                                                      | `tsv_ts::strip_and_parse_imports`: the strip and the records from one parse |
 | `parse_typescript(src, {sourceType}).ast`, stringified    | `tsv_ts::parse_to_json` / `parse_to_json_with` with `JsonOptions::goal`    |

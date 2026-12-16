@@ -1,15 +1,15 @@
 //! `tsv_ts::parse_imports`'s parse goal: the unset goal is the strip's
 //! (`tsv_ts::__private::parse_with_goal_or_fallback` — a module, retried as a script only
-//! if that fails), and `parse_imports_with_goal` names one exactly. The import fixtures
+//! if that fails), and `parse_imports_with` names one exactly. The import fixtures
 //! read every input at the unset goal, so they cannot pin a named one.
 
 use tsv_lang::{Error, ErrorKind, Span};
 use tsv_ts::__private::{WarmStores, parse_imports_into};
-use tsv_ts::{Goal, ImportRecordKind, Imports, parse_imports, parse_imports_with_goal};
+use tsv_ts::{Goal, ImportRecordKind, Imports, ImportsOptions, parse_imports, parse_imports_with};
 
 fn imports(source: &str, goal: Option<Goal>) -> Imports {
     let result = match goal {
-        Some(goal) => parse_imports_with_goal(source, goal),
+        Some(goal) => parse_imports_with(source, ImportsOptions::new().goal(goal)),
         None => parse_imports(source),
     };
     match result {
@@ -23,7 +23,7 @@ fn imports(source: &str, goal: Option<Goal>) -> Imports {
 #[test]
 fn the_unset_goal_retries_a_script() {
     let source = "with (o) { import('./w.js'); }\n";
-    assert!(parse_imports_with_goal(source, Goal::Module).is_err());
+    assert!(parse_imports_with(source, ImportsOptions::new().goal(Goal::Module)).is_err());
     let script = imports(source, Some(Goal::Script));
     assert_eq!(imports(source, None), script);
     let [record] = &script.records[..] else {
@@ -44,7 +44,7 @@ fn a_named_goal_takes_no_retry() {
         "await import('./a.js');\n",
     ] {
         assert!(
-            parse_imports_with_goal(source, Goal::Script).is_err(),
+            parse_imports_with(source, ImportsOptions::new().goal(Goal::Script)).is_err(),
             "{source:?} parsed at Script"
         );
         let module = imports(source, Some(Goal::Module));
@@ -84,7 +84,7 @@ fn the_warm_primitive_matches() {
         for goal in [None, Some(Goal::Module), Some(Goal::Script)] {
             let warm = outcome(stores.with(|stores| parse_imports_into(source, goal, stores)));
             let one_shot = outcome(match goal {
-                Some(goal) => parse_imports_with_goal(source, goal),
+                Some(goal) => parse_imports_with(source, ImportsOptions::new().goal(goal)),
                 None => parse_imports(source),
             });
             assert_eq!(warm, one_shot, "{source:?} at {goal:?}");

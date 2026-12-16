@@ -13,7 +13,7 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
 ## Surfaces
 
 - **Rust**: `tsv_ts::parse_imports(source) -> Result<Imports, Error>`, the unset goal, and
-  `tsv_ts::parse_imports_with_goal(source, goal: Goal)`, exact; `tsv_svelte::parse_imports(source)`
+  `tsv_ts::parse_imports_with(source, ImportsOptions)`, exact under `ImportsOptions::goal`; `tsv_svelte::parse_imports(source)`
   for a component. Each parses into the thread's parked stores, parked back after the call
   while they hold at most 1 MiB (the crate docs' §Memory; the bindings' warm per-thread
   stores reach the same walk through the hidden `__private::parse_imports_into`). `Imports` holds
@@ -25,7 +25,7 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
   specifier, and a panic, as `span.text(source)` panics, when `source` is not the text the
   record came from. The error is the parse's
   `tsv_lang::Error`, as `parse_to_json` returns it. `tsv_ts::strip_and_parse_imports(source)` (and
-  `strip_and_parse_imports_with_goal`) is the type strip and `parse_imports` from one parse and one
+  `strip_and_parse_imports_with`) is the type strip and `parse_imports` from one parse and one
   walk — Rust only, no binding exposes it ([strip.md §Surfaces](./strip.md#surfaces)).
 - **npm**: `parse_imports_typescript(source, options?)` and `parse_imports_svelte(source,
   options?)` in `@fuzdev/tsv-wasm` and the native `@fuzdev/tsv` — the `imports` cargo feature
@@ -124,7 +124,7 @@ The records are what the source requests at run time, in source order:
 ## The parse goal
 
 `parse_imports_typescript` and `tsv_ts::parse_imports` read the goal as `format` and the strip
-do: a named goal (`sourceType`, `parse_imports_with_goal`) is exact, and with none named the
+do: a named goal (`sourceType`, `ImportsOptions::goal`) is exact, and with none named the
 source is parsed as a **module, retried as a script** only if that fails — so a legacy sloppy
 script yields its dynamic imports and import-equals, while a module-valid source is never
 reinterpreted ([strip.md §The parse goal](./strip.md#the-parse-goal), which states the rule for

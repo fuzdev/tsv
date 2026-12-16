@@ -1,4 +1,4 @@
-//! The type strip's parse goal: `tsv_ts::strip_with_goal(source, goal)` and the hidden
+//! The type strip's parse goal: `tsv_ts::strip_with(source, tsv_ts::StripOptions::new().goal(goal))` and the hidden
 //! `tsv_ts::__private::strip_into(source, goal, stores)` beneath it.
 //!
 //! The strip reads the goal axis as the format path does
@@ -9,10 +9,10 @@
 //! marker, and their JS-validity guard parses a module).
 
 use tsv_ts::__private::{WarmStores, strip_into};
-use tsv_ts::{Goal, StripError, strip, strip_with_goal};
+use tsv_ts::{Goal, StripError, StripOptions, strip, strip_with};
 
 fn stripped(source: &str, goal: Goal) -> String {
-    match strip_with_goal(source, goal) {
+    match strip_with(source, StripOptions::new().goal(goal)) {
         Ok(stripped) => stripped.code,
         Err(error) => panic!("expected {source:?} to strip at {goal:?}: {error:#}"),
     }
@@ -21,7 +21,7 @@ fn stripped(source: &str, goal: Goal) -> String {
 /// The parse error the strip reports at `goal`, beside the one the parse at `parsed_at`
 /// reports, which it must be.
 fn parse_errors(source: &str, goal: Goal, parsed_at: Goal) -> (String, String) {
-    let error = match strip_with_goal(source, goal) {
+    let error = match strip_with(source, StripOptions::new().goal(goal)) {
         Err(StripError::Parse(error)) => error,
         Err(error) => panic!("expected a parse error for {source:?}: {error}"),
         Ok(stripped) => panic!(
@@ -87,16 +87,16 @@ fn strip_is_the_unset_goal() {
     }
 }
 
-/// `strip_with_goal` is the named goal: the same answer as `strip_into(…, Some(goal), …)`
+/// `strip_with` is the named goal: the same answer as `strip_into(…, Some(goal), …)`
 /// at either goal, over the same sources.
 #[test]
-fn strip_with_goal_is_the_named_goal() {
+fn strip_with_is_the_named_goal() {
     let mut stores = WarmStores::default();
     for source in GOAL_CASES {
         for goal in [Goal::Module, Goal::Script] {
             let named =
                 stores.with(|stores| strip_into(source, Some(goal), stores).map(|s| s.code));
-            let exact = strip_with_goal(source, goal).map(|s| s.code);
+            let exact = strip_with(source, StripOptions::new().goal(goal)).map(|s| s.code);
             assert_eq!(named, exact, "{source:?} at {goal:?}");
         }
     }

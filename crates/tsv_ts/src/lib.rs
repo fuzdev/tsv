@@ -13,12 +13,12 @@
 //!
 //! ```
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use tsv_ts::{Formatter, Goal, format, format_with_goal, strip};
+//! use tsv_ts::{FormatOptions, Formatter, Goal, format, format_with, strip};
 //!
 //! // Format in one call: Module, retried as Script only if that fails
 //! assert_eq!(format("const x=42;")?, "const x = 42;\n");
 //! // ...or at exactly one goal, with no retry
-//! assert!(format_with_goal("with (a) b;", Goal::Module).is_err());
+//! assert!(format_with("with (a) b;", FormatOptions::new().goal(Goal::Module)).is_err());
 //! // Many sources on one thread: a `Formatter` keeps its allocations warm between calls
 //! let mut formatter = Formatter::new();
 //! assert_eq!(formatter.format("let y=1")?, "let y = 1;\n");
@@ -90,9 +90,10 @@
 //!   `parse_to_json` parses at `Module` alone, with no retry: the wire's
 //!   `Program.sourceType` is a claim about which grammar produced it, which a retry would
 //!   make depend on the input.
-//! - **A named goal** — [`format_with_goal`], [`strip_with_goal`],
-//!   [`strip_and_parse_imports_with_goal`], [`parse_imports_with_goal`], and
-//!   `JsonOptions::goal` for `parse_to_json_with` — parses at exactly that goal, with
+//! - **A named goal** — the `goal` of [`FormatOptions`], [`StripOptions`] and
+//!   [`ImportsOptions`] for the `*_with` twins ([`format_with`], [`strip_with`],
+//!   [`strip_and_parse_imports_with`], [`parse_imports_with`]), and `JsonOptions::goal` for
+//!   `parse_to_json_with` — parses at exactly that goal, with
 //!   no retry: a source the goal's grammar rejects is an error even when the other goal
 //!   would accept it.
 //!
@@ -111,9 +112,9 @@
 //!
 //! ## Memory
 //!
-//! The free functions — [`format()`], [`format_with_goal`], [`strip()`], [`strip_with_goal`],
-//! [`strip_and_parse_imports`], [`strip_and_parse_imports_with_goal`], [`parse_imports`],
-//! [`parse_imports_with_goal`], `parse_to_json` and `parse_to_json_with` — reuse their
+//! The free functions — [`format()`], [`format_with`], [`strip()`], [`strip_with`],
+//! [`strip_and_parse_imports`], [`strip_and_parse_imports_with`], [`parse_imports`],
+//! [`parse_imports_with`], `parse_to_json` and `parse_to_json_with` — reuse their
 //! thread's allocations: each call runs on the thread's parked AST stores, and a format call
 //! on its parked doc arena too, each taken for the call and parked back after it. A slot is
 //! parked back only while its capacity is at most 1 MiB, and dropped otherwise, so a thread
@@ -202,12 +203,12 @@ struct ReadmeDoctests;
 pub use formatter::Formatter;
 pub use goal::{Goal, ParseGoalError};
 pub use imports::{
-    ImportPhase, ImportRecord, ImportRecordKind, Imports, TypeOnly, parse_imports,
-    parse_imports_with_goal,
+    ImportPhase, ImportRecord, ImportRecordKind, Imports, ImportsOptions, TypeOnly, parse_imports,
+    parse_imports_with,
 };
 pub use strip::{
-    StripError, Stripped, UnsupportedConstruct, strip, strip_and_parse_imports,
-    strip_and_parse_imports_with_goal, strip_with_goal,
+    StripError, StripOptions, Stripped, UnsupportedConstruct, strip, strip_and_parse_imports,
+    strip_and_parse_imports_with, strip_with,
 };
 
 /// The coordinates a TypeScript document's positions are reported in — acorn's: a
@@ -280,7 +281,7 @@ fn with_doc_printer<'a, R>(
 ///
 /// No goal is named, so the parse is the bare-name tier of [Goals](crate#goals) — `Module`,
 /// retried at `Script` only if that fails — which is what every format surface that takes
-/// no source type from its caller runs. [`format_with_goal`] is the exact-goal twin.
+/// no source type from its caller runs. [`format_with`] names a goal.
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
@@ -299,20 +300,52 @@ pub fn format(source: &str) -> Result<String> {
     format_with_optional_goal(source, None)
 }
 
-/// Parse and format `source` in one call at exactly `goal`, with no Module-to-Script
-/// fallback.
+/// How [`format_with`] and [`Formatter::format_with`] parse.
 ///
-/// The exact-goal twin of [`format()`]: a source the goal's grammar rejects is an error
-/// even when the other goal would accept it (`with (a) b;` is an error under
-/// [`Goal::Module`]; `import x from 'y';` is one under [`Goal::Script`]). Folds carriage
-/// returns ahead of the parse like [`format()`].
+/// The default is [`format()`]'s: no goal named, so `Module`, retried at `Script` only if
+/// that fails ([Goals](crate#goals)).
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
-/// use tsv_ts::{Goal, format_with_goal};
+/// use tsv_ts::{FormatOptions, Goal, format_with};
 ///
-/// assert_eq!(format_with_goal("with (a) b", Goal::Script)?, "with (a) b;\n");
-/// assert!(format_with_goal("with (a) b", Goal::Module).is_err());
+/// let options = FormatOptions::new().goal(Goal::Script);
+/// assert_eq!(format_with("with (a) b", options)?, "with (a) b;\n");
+/// # Ok(())
+/// # }
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub struct FormatOptions {
+    goal: Option<Goal>,
+}
+
+impl FormatOptions {
+    /// The default options: no goal named.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { goal: None }
+    }
+
+    /// Parse at exactly `goal`, with no Module-to-Script fallback: a source the goal's
+    /// grammar rejects is an error even when the other goal would accept it (`with (a) b;`
+    /// is an error under [`Goal::Module`]; `import x from 'y';` is one under
+    /// [`Goal::Script`]). Default: none, the fallback of [Goals](crate#goals).
+    #[must_use]
+    pub const fn goal(mut self, goal: Goal) -> Self {
+        self.goal = Some(goal);
+        self
+    }
+}
+
+/// [`format()`] under `options`: the goal it parses at.
+///
+/// ```
+/// # fn main() -> tsv_ts::Result<()> {
+/// use tsv_ts::{FormatOptions, Goal, format_with};
+///
+/// assert_eq!(format_with("with (a) b", FormatOptions::new().goal(Goal::Script))?, "with (a) b;\n");
+/// assert!(format_with("with (a) b", FormatOptions::new().goal(Goal::Module)).is_err());
 /// # Ok(())
 /// # }
 /// ```
@@ -322,9 +355,10 @@ pub fn format(source: &str) -> Result<String> {
 ///
 /// # Errors
 ///
-/// A parse error at `goal`.
-pub fn format_with_goal(source: &str, goal: Goal) -> Result<String> {
-    format_with_optional_goal(source, Some(goal))
+/// A parse error at the options' goal, or under both goals when none is named (the one
+/// [Goals](crate#goals) picks).
+pub fn format_with(source: &str, options: FormatOptions) -> Result<String> {
+    format_with_optional_goal(source, options.goal)
 }
 
 fn format_with_optional_goal(source: &str, goal: Option<Goal>) -> Result<String> {
@@ -479,9 +513,12 @@ impl JsonOptions {
 
 // Options are plain data a caller may build once and share across threads; pin that so a
 // field added later cannot take it away unnoticed.
-#[cfg(feature = "json")]
 const _: () = {
     const fn assert_send_sync_static<T: Send + Sync + 'static>() {}
+    assert_send_sync_static::<FormatOptions>();
+    assert_send_sync_static::<StripOptions>();
+    assert_send_sync_static::<ImportsOptions>();
+    #[cfg(feature = "json")]
     assert_send_sync_static::<JsonOptions>();
 };
 

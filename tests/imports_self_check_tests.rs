@@ -5,7 +5,7 @@
 //! canonical parser's tree of the input (acorn-typescript's, or Svelte's `parse`, span-only)
 //! is free oracle input: the import fixtures' ESTree walk (`imports_fixtures::oracle_json`,
 //! which reads that tree alone, never tsv's AST) computes the records from it, and
-//! `tsv_ts::parse_imports_with_goal` (at the fixture's `goal`) or `tsv_svelte::parse_imports`
+//! `tsv_ts::parse_imports_with` (at the fixture's `goal`) or `tsv_svelte::parse_imports`
 //! must return the same, through the bindings' JSON writer. An `expected_<stem>.json`
 //! variant pin is the canonical tree of its sibling `<stem>.*` and is graded the same way.
 //!
