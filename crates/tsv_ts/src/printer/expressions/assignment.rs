@@ -819,8 +819,9 @@ fn is_poorly_breakable_chain_walk(
             // function at all: it is the structural "this chain holds no call" test, the same
             // axis as [`chain_has_calls`] above, and `super` genuinely is a chain root there.
             // (The chain grouping's `should_not_wrap` merges on a lone `super` head as it does
-            // on `this` — that is prettier's `printMemberChain`, a different function, and a
-            // `Super`-rooted chain bottoms out false here regardless.)
+            // on `this` — tsv's own choice there, where prettier's `printMemberChain` merges
+            // only `this` and identifiers — and a `Super`-rooted chain bottoms out false here
+            // regardless.)
             ExpressionKind::Identifier(_) | ExpressionKind::ThisExpression(_) => return deep,
 
             // Everything else breaks the chain

@@ -1662,8 +1662,8 @@ fn gap_has_line_comment(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 /// Check if chain should NOT wrap between first and second groups
 ///
 /// Corresponds to prettier's `shouldNotWrap` logic:
-/// - Single base that's `this`, a factory identifier, a short name (in expression statement),
-///   or an identifier before a computed lookup
+/// - Single base that's `this` (or `super`, tsv's own), a factory identifier, a short name (in
+///   expression statement), or an identifier before a computed lookup
 /// - Multiple nodes where last is member with factory property
 fn should_not_wrap<'a>(
     groups: &[ChainGroup<'a>],
@@ -1684,7 +1684,10 @@ fn should_not_wrap<'a>(
         };
 
         match &expr.kind {
-            // super.method() → merge
+            // super.method() → merge. tsv's own: prettier merges only `this` and an
+            // identifier, but `super . IdentifierName` and `super [ Expression ]` are the two
+            // forms of one production (`SuperProperty`), and `super` has no value to stand on
+            // a line of its own
             ExpressionKind::Super(_) => true,
 
             // this.method() → merge
