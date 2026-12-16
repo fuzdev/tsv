@@ -71,7 +71,7 @@ pub fn format_panic(payload: &(dyn std::any::Any + Send)) -> String {
 /// [`tsv_lang::ErrorKind::TooLarge`], which has no point and is thrown instead.
 #[must_use]
 pub const fn failure_kind(kind: tsv_lang::ErrorKind) -> &'static str {
-    match kind.binding_name() {
+    match kind.binding_kind() {
         Some(name) => name,
         // the size cap, which no report carries: a kind the facade does not declare would
         // be thrown as an engine bug, so it reads as the parse failure it is closest to

@@ -528,7 +528,7 @@ impl ErrorKind {
     /// is thrown.
     #[doc(hidden)]
     #[must_use]
-    pub const fn binding_name(self) -> Option<&'static str> {
+    pub const fn binding_kind(self) -> Option<&'static str> {
         match self {
             ErrorKind::Syntax => Some("parse"),
             ErrorKind::Refusal => Some("refused"),
@@ -537,12 +537,12 @@ impl ErrorKind {
         }
     }
 
-    /// Whether the error is located — malformed source at a point, or a depth limit tripped
-    /// at one ([`ErrorKind::Syntax`], [`ErrorKind::TooDeep`]) — rather than a refusal of a
-    /// source that parses or the size cap. The CLI prints a located error as a parse error.
+    /// Whether the error is a parse error — malformed source at a point, or a depth limit
+    /// tripped at one ([`ErrorKind::Syntax`], [`ErrorKind::TooDeep`]) — rather than a refusal
+    /// of a source that parses or the size cap. The CLI prefixes a parse error `Parse error:`.
     #[doc(hidden)]
     #[must_use]
-    pub const fn is_located(self) -> bool {
+    pub const fn is_parse_error(self) -> bool {
         match self {
             ErrorKind::Syntax | ErrorKind::TooDeep => true,
             ErrorKind::Refusal | ErrorKind::TooLarge => false,
@@ -1012,7 +1012,7 @@ mod tests {
         }
     }
 
-    /// Each kind's surface names, and `is_located` agreeing with the errors of that kind:
+    /// Each kind's surface names, and `is_parse_error` agreeing with the errors of that kind:
     /// a located kind's error has a position, the others' none.
     #[test]
     fn error_kind_surface_names() {
@@ -1024,7 +1024,7 @@ mod tests {
         ];
         let names: Vec<_> = errors
             .iter()
-            .map(|e| (e.kind(), e.kind().binding_name(), e.kind().is_located()))
+            .map(|e| (e.kind(), e.kind().binding_kind(), e.kind().is_parse_error()))
             .collect();
         assert_eq!(
             names,
@@ -1036,7 +1036,7 @@ mod tests {
             ]
         );
         for e in &errors {
-            assert_eq!(e.kind().is_located(), e.position().is_some(), "{e:#}");
+            assert_eq!(e.kind().is_parse_error(), e.position().is_some(), "{e:#}");
         }
     }
 

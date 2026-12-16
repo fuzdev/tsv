@@ -26,15 +26,15 @@ pub(crate) fn parse_input(
     match input_type {
         InputType::Svelte => tsv_svelte::__private::parse(content)
             .map(ParsedInput::Svelte)
-            .map_err(|e| format!("Parse error: {e:?}")),
+            .map_err(|e| format!("Parse error: {e:#}")),
         InputType::SvelteTs | InputType::TypeScript => {
             tsv_ts::__private::parse_with_goal(content, goal)
                 .map(ParsedInput::Ts)
-                .map_err(|e| format!("Parse error: {e:?}"))
+                .map_err(|e| format!("Parse error: {e:#}"))
         }
         InputType::Css => tsv_css::__private::parse(content)
             .map(ParsedInput::Css)
-            .map_err(|e| format!("Parse error: {e:?}")),
+            .map_err(|e| format!("Parse error: {e:#}")),
     }
 }
 
