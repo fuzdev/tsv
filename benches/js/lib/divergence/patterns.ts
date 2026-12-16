@@ -2265,6 +2265,124 @@ const non_null_paren_base: DivergencePattern = {
 	}
 };
 
+/** The broken pair's closing line opens its call: `)(`, `)<T>(`, `)?.(`. */
+const nested_await_call_close = /^\)(<[^>]*>)?(\?\.)?\(/;
+
+/**
+ * Fold every innermost `await (`⏎`await …`⏎`)…` triple in `lines` onto one line, innermost
+ * first, so nested triples fold too. The closing line must sit at the opening line's
+ * indent and call the pair, and the operand line must sit deeper: the shape prettier's broken
+ * callee pair has. A member object (`await (await w()).x`) is not the cataloged shape.
+ * Returns `null` when nothing folds.
+ */
+function fold_nested_await_callee(lines: readonly string[]): string[] | null {
+	const out = [...lines];
+	let folded = false;
+	for (let i = 0; i + 2 < out.length;) {
+		const open = out[i]!;
+		const operand = out[i + 1]!;
+		const close = out[i + 2]!;
+		const indent = leading_ws(open);
+		if (
+			/(^|[^\w$])await \($/.test(open) &&
+			leading_ws(operand).length > indent.length &&
+			operand.trimStart().startsWith('await ') &&
+			leading_ws(close) === indent &&
+			nested_await_call_close.test(close.trimStart())
+		) {
+			out.splice(i, 3, open + operand.trim() + close.trim());
+			folded = true;
+			i = Math.max(0, i - 1);
+		} else {
+			i++;
+		}
+	}
+	return folded ? out : null;
+}
+
+/**
+ * An `await` called through a parenthesized `await` (`await (await w())()`): tsv keeps the
+ * pair on one line while it fits; prettier breaks it open wherever no group encloses the
+ * statement (`print/await-expression.js` leaves its softlines ungrouped).
+ *
+ * Byte guard: prettier's lines, each broken pair folded back onto its line, must equal ours
+ * exactly — so a hunk where anything else moved, or where ours is not one line, is not claimed.
+ */
+const nested_await_callee: DivergencePattern = {
+	id: 'nested_await_callee',
+	description:
+		'Nested `await` callee: tsv keeps `await (await w())()` on one line, prettier breaks the pair open',
+	languages: ['typescript', 'svelte'],
+	conformance_sections: ['TypeScript'],
+	fixtures: ['typescript/expressions/await_yield/nested_await_callee_prettier_divergence'],
+	detect(ctx) {
+		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
+			const folded = fold_nested_await_callee(hunk.removed_lines);
+			return (
+				ours_holds_print_width(hunk) &&
+				folded !== null &&
+				folded.length === hunk.added_lines.length &&
+				folded.every((line, i) => line === hunk.added_lines[i])
+			);
+		});
+		if (hunk_indices.length === 0) return null;
+		return {
+			pattern: 'nested_await_callee',
+			confidence: 'certain',
+			hunk_indices,
+			reason: 'Nested `await` callee kept on one line (prettier breaks the pair open)'
+		};
+	}
+};
+
+/** Prettier's broken tail operator line: `}) ??` / `}) ||` closing a broken head. */
+const mixed_logical_head_close = /^\s*\}\) (\?\?|\|\|)$/;
+/** The lone tail operand that closes the pair: `false);`, `false) &&`, `[])`. */
+const mixed_logical_tail = /^[^\s()]+\)+(;|,| &&| \|\|| \?\?)?$/;
+
+/**
+ * A parenthesized `??` / `||` pair under a logical chain, whose head ends on a forced break
+ * (`(list.some((x) => {…}) ?? false)`): tsv keeps the tail on the head's closing line;
+ * prettier breaks before it (`print/binaryish.js` groups the tail only when
+ * `parent.type !== node.type`).
+ *
+ * Byte guard: every prettier `}) ??`⏎`false)` pair joined with one space must equal ours
+ * exactly — a pair with more than one tail operand breaks in both formatters, so it never
+ * yields such a hunk.
+ */
+const mixed_logical_tail_glued: DivergencePattern = {
+	id: 'mixed_logical_tail_glued',
+	description:
+		'Mixed logical operand with a broken head: tsv glues `}) ?? false)`, prettier breaks before the tail',
+	languages: ['typescript', 'svelte'],
+	conformance_sections: ['TypeScript'],
+	fixtures: ['typescript/expressions/logical/paren_mixed_operand_broken_head_prettier_divergence'],
+	detect(ctx) {
+		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
+			const removed = hunk.removed_lines;
+			const added = hunk.added_lines;
+			if (removed.length !== 2 * added.length || !ours_holds_print_width(hunk)) return false;
+			return added.every((line, i) => {
+				const head = removed[2 * i]!;
+				const tail = removed[2 * i + 1]!;
+				return (
+					mixed_logical_head_close.test(head) &&
+					leading_ws(tail).length > leading_ws(head).length &&
+					mixed_logical_tail.test(tail.trim()) &&
+					line === head + ' ' + tail.trim()
+				);
+			});
+		});
+		if (hunk_indices.length === 0) return null;
+		return {
+			pattern: 'mixed_logical_tail_glued',
+			confidence: 'certain',
+			hunk_indices,
+			reason: 'Mixed logical operand tail glued to its broken head (prettier breaks before it)'
+		};
+	}
+};
+
 // ─── Svelte-specific patterns ───────────────────────────────────────────────
 
 /**
@@ -5118,6 +5236,8 @@ export const PATTERNS: DivergencePattern[] = [
 	member_chain_hug_convergence,
 	nullable_union_type_argument,
 	non_null_paren_base,
+	nested_await_callee,
+	mixed_logical_tail_glued,
 	union_paren_member_inline,
 	sole_param_object_type_hug,
 	curried_callee_callback_hug,

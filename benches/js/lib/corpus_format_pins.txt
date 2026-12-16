@@ -42,7 +42,7 @@ fuz_util svelte match=8 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_util typescript match=140 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_util css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 gro svelte match=10 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-gro typescript match=184 known=0 partial=0 unknown=1 errors=0 expected_errors=0
+gro typescript match=184 known=1 partial=0 unknown=0 errors=0 expected_errors=0
 kit svelte match=3 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 kit typescript match=313 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 language-tools typescript match=215 known=0 partial=0 unknown=0 errors=0 expected_errors=0
@@ -62,7 +62,7 @@ prettier/tests/format/css typescript match=80 known=0 partial=0 unknown=0 errors
 prettier/tests/format/css css match=90 known=15 partial=8 unknown=15 errors=8 expected_errors=18
 prettier/tests/format/html svelte match=67 known=23 partial=0 unknown=0 errors=42 expected_errors=1
 prettier/tests/format/js typescript match=843 known=70 partial=19 unknown=27 errors=230 expected_errors=58
-prettier/tests/format/typescript typescript match=727 known=65 partial=8 unknown=28 errors=9 expected_errors=7
+prettier/tests/format/typescript typescript match=729 known=65 partial=8 unknown=26 errors=9 expected_errors=7
 runed typescript match=105 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com svelte match=28 known=3 partial=0 unknown=0 errors=0 expected_errors=0
 ryanatkn.com typescript match=19 known=0 partial=0 unknown=0 errors=0 expected_errors=0
@@ -76,7 +76,7 @@ skeleton css match=55 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 storybook typescript match=1662 known=8 partial=0 unknown=1 errors=0 expected_errors=0
 svelte typescript match=416 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo svelte match=12 known=15 partial=0 unknown=0 errors=0 expected_errors=0
-svelte-docinfo typescript match=118 known=0 partial=0 unknown=2 errors=0 expected_errors=0
+svelte-docinfo typescript match=119 known=1 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-docinfo css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-maplibre svelte match=79 known=19 partial=0 unknown=0 errors=0 expected_errors=0
 svelte-maplibre typescript match=68 known=0 partial=0 unknown=0 errors=0 expected_errors=0

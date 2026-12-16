@@ -2207,6 +2207,87 @@ test('non_null_paren_base: negative - no `!` (plain trailing member matches pret
 	assertEquals(match, null);
 });
 
+// ─── nested_await_callee ─────────────────────────────────────────────────
+
+test('nested_await_callee: positive - broken pair folds onto ours, nested too', () => {
+	const prettier =
+		'\t\tawait (\n\t\t\tawait w()\n\t\t)(a, b);\n\t\tawait (\n\t\t\tawait (\n\t\t\t\tawait w()\n\t\t\t)()\n\t\t)();';
+	const ours = '\t\tawait (await w())(a, b);\n\t\tawait (await (await w())())();';
+	const ctx = make_context(ours, prettier, 'typescript');
+	const match = run_pattern('nested_await_callee', ctx);
+	assertNotEquals(match, null);
+	assertEquals(match!.hunk_indices, [0]);
+});
+
+test('nested_await_callee: negative - a member object, not a callee', () => {
+	// The inner pair is the object of `?.y`, outside the cataloged callee shape.
+	const prettier = '\tawait (\n\t\tawait (\n\t\t\tawait x\n\t\t)?.y()\n\t)?.z();';
+	const ours = '\tawait (\n\t\tawait (await x)?.y()\n\t)?.z();';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('nested_await_callee', ctx), null);
+});
+
+test('nested_await_callee: negative - another byte moved', () => {
+	const prettier = '\tawait (\n\t\tawait w()\n\t)();';
+	const ours = '\tawait (await w())(); // c';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('nested_await_callee', ctx), null);
+});
+
+test('nested_await_callee: negative - ours over the print width', () => {
+	// Past the width the pair must break; a flat ours line there is a tsv bug, not the fork.
+	const name = 'w'.repeat(90);
+	const prettier = `\tawait (\n\t\tawait ${name}()\n\t)();`;
+	const ours = `\tawait (await ${name}())();`;
+	const ctx = make_context(ours, prettier, 'typescript');
+	assert_ours_overruns(ctx);
+	assertEquals(run_pattern('nested_await_callee', ctx), null);
+});
+
+test('nested_await_callee: negative - an identifier ending in `await`', () => {
+	const prettier = '\txawait (\n\t\tawait w()\n\t)();';
+	const ours = '\txawait (await w())();';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('nested_await_callee', ctx), null);
+});
+
+// ─── mixed_logical_tail_glued ────────────────────────────────────────────
+
+test('mixed_logical_tail_glued: positive - tail joined to the broken head', () => {
+	const prettier =
+		'\tconst a =\n\t\tok &&\n\t\t(list.some((item) => {\n\t\t\treturn test(item);\n\t\t}) ??\n\t\t\tfalse);';
+	const ours =
+		'\tconst a =\n\t\tok &&\n\t\t(list.some((item) => {\n\t\t\treturn test(item);\n\t\t}) ?? false);';
+	const ctx = make_context(ours, prettier, 'typescript');
+	const match = run_pattern('mixed_logical_tail_glued', ctx);
+	assertNotEquals(match, null);
+	assertEquals(match!.hunk_indices, [0]);
+});
+
+test('mixed_logical_tail_glued: negative - more than the tail moved', () => {
+	// Ours glues two tail operands: not the one-operand shape the catalog sanctions.
+	const prettier = '\t\t}) ??\n\t\t\tfallback ??\n\t\t\tfalse);';
+	const ours = '\t\t}) ?? fallback ?? false);';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('mixed_logical_tail_glued', ctx), null);
+});
+
+test('mixed_logical_tail_glued: negative - a `&&` tail is not the pair', () => {
+	const prettier = '\t\t}) &&\n\t\t\tfalse);';
+	const ours = '\t\t}) && false);';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('mixed_logical_tail_glued', ctx), null);
+});
+
+test('mixed_logical_tail_glued: negative - ours over the print width', () => {
+	const operand = 'f'.repeat(90);
+	const prettier = `\t\t}) ??\n\t\t\t${operand});`;
+	const ours = `\t\t}) ?? ${operand});`;
+	const ctx = make_context(ours, prettier, 'typescript');
+	assert_ours_overruns(ctx);
+	assertEquals(run_pattern('mixed_logical_tail_glued', ctx), null);
+});
+
 // ─── template_embedded_verbatim ───────────────────────────────────────────
 
 test('template_embedded_verbatim: positive - html body collapsed by prettier', () => {

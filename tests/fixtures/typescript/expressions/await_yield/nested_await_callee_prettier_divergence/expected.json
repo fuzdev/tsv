@@ -1,0 +1,773 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 654,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 630,
+				"end": 632,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 632,
+				"end": 653,
+				"expression": {
+					"type": "AwaitExpression",
+					"start": 633,
+					"end": 652,
+					"argument": {
+						"type": "CallExpression",
+						"start": 639,
+						"end": 652,
+						"callee": {
+							"type": "AwaitExpression",
+							"start": 640,
+							"end": 649,
+							"argument": {
+								"type": "CallExpression",
+								"start": 646,
+								"end": 649,
+								"callee": {
+									"type": "Identifier",
+									"start": 646,
+									"end": 647,
+									"name": "w"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						},
+						"arguments": [],
+						"optional": false
+					}
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " The inner pair fits, so it stays on the line in every position",
+			"start": 52,
+			"end": 117
+		},
+		{
+			"type": "Line",
+			"value": " Both formatters keep these on one line already",
+			"start": 377,
+			"end": 426
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 630,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 621,
+			"body": [
+				{
+					"type": "FunctionDeclaration",
+					"start": 20,
+					"end": 283,
+					"id": {
+						"type": "Identifier",
+						"start": 35,
+						"end": 45,
+						"name": "statements"
+					},
+					"expression": false,
+					"generator": false,
+					"async": true,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 48,
+						"end": 283,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 120,
+								"end": 140,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 120,
+									"end": 139,
+									"argument": {
+										"type": "CallExpression",
+										"start": 126,
+										"end": 139,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 127,
+											"end": 136,
+											"argument": {
+												"type": "CallExpression",
+												"start": 133,
+												"end": 136,
+												"callee": {
+													"type": "Identifier",
+													"start": 133,
+													"end": 134,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"optional": false
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " The inner pair fits, so it stays on the line in every position",
+										"start": 52,
+										"end": 117
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 143,
+								"end": 167,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 143,
+									"end": 166,
+									"argument": {
+										"type": "CallExpression",
+										"start": 149,
+										"end": 166,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 150,
+											"end": 159,
+											"argument": {
+												"type": "CallExpression",
+												"start": 156,
+												"end": 159,
+												"callee": {
+													"type": "Identifier",
+													"start": 156,
+													"end": 157,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 161,
+												"end": 162,
+												"name": "a"
+											},
+											{
+												"type": "Identifier",
+												"start": 164,
+												"end": 165,
+												"name": "b"
+											}
+										],
+										"optional": false
+									}
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 170,
+								"end": 192,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 170,
+									"end": 191,
+									"argument": {
+										"type": "ChainExpression",
+										"start": 176,
+										"end": 191,
+										"expression": {
+											"type": "CallExpression",
+											"start": 176,
+											"end": 191,
+											"callee": {
+												"type": "AwaitExpression",
+												"start": 177,
+												"end": 186,
+												"argument": {
+													"type": "CallExpression",
+													"start": 183,
+													"end": 186,
+													"callee": {
+														"type": "Identifier",
+														"start": 183,
+														"end": 184,
+														"name": "w"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											"arguments": [],
+											"optional": true
+										}
+									}
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 195,
+								"end": 218,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 195,
+									"end": 217,
+									"argument": {
+										"type": "CallExpression",
+										"start": 201,
+										"end": 217,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 202,
+											"end": 211,
+											"argument": {
+												"type": "CallExpression",
+												"start": 208,
+												"end": 211,
+												"callee": {
+													"type": "Identifier",
+													"start": 208,
+													"end": 209,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 212,
+											"end": 215,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 213,
+													"end": 214,
+													"typeName": {
+														"type": "Identifier",
+														"start": 213,
+														"end": 214,
+														"name": "T"
+													}
+												}
+											]
+										}
+									}
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 221,
+								"end": 251,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 221,
+									"end": 250,
+									"argument": {
+										"type": "CallExpression",
+										"start": 227,
+										"end": 250,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 228,
+											"end": 247,
+											"argument": {
+												"type": "CallExpression",
+												"start": 234,
+												"end": 247,
+												"callee": {
+													"type": "AwaitExpression",
+													"start": 235,
+													"end": 244,
+													"argument": {
+														"type": "CallExpression",
+														"start": 241,
+														"end": 244,
+														"callee": {
+															"type": "Identifier",
+															"start": 241,
+															"end": 242,
+															"name": "w"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							},
+							{
+								"type": "ThrowStatement",
+								"start": 254,
+								"end": 280,
+								"argument": {
+									"type": "AwaitExpression",
+									"start": 260,
+									"end": 279,
+									"argument": {
+										"type": "CallExpression",
+										"start": 266,
+										"end": 279,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 267,
+											"end": 276,
+											"argument": {
+												"type": "CallExpression",
+												"start": 273,
+												"end": 276,
+												"callee": {
+													"type": "Identifier",
+													"start": 273,
+													"end": 274,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 286,
+					"end": 346,
+					"id": {
+						"type": "Identifier",
+						"start": 301,
+						"end": 309,
+						"name": "returned"
+					},
+					"expression": false,
+					"generator": false,
+					"async": true,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 312,
+						"end": 346,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 316,
+								"end": 343,
+								"argument": {
+									"type": "AwaitExpression",
+									"start": 323,
+									"end": 342,
+									"argument": {
+										"type": "CallExpression",
+										"start": 329,
+										"end": 342,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 330,
+											"end": 339,
+											"argument": {
+												"type": "CallExpression",
+												"start": 336,
+												"end": 339,
+												"callee": {
+													"type": "Identifier",
+													"start": 336,
+													"end": 337,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 349,
+					"end": 571,
+					"id": {
+						"type": "Identifier",
+						"start": 364,
+						"end": 370,
+						"name": "values"
+					},
+					"expression": false,
+					"generator": false,
+					"async": true,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 373,
+						"end": 571,
+						"body": [
+							{
+								"type": "VariableDeclaration",
+								"start": 429,
+								"end": 459,
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"start": 435,
+										"end": 458,
+										"id": {
+											"type": "Identifier",
+											"start": 435,
+											"end": 436,
+											"name": "v"
+										},
+										"init": {
+											"type": "AwaitExpression",
+											"start": 439,
+											"end": 458,
+											"argument": {
+												"type": "CallExpression",
+												"start": 445,
+												"end": 458,
+												"callee": {
+													"type": "AwaitExpression",
+													"start": 446,
+													"end": 455,
+													"argument": {
+														"type": "CallExpression",
+														"start": 452,
+														"end": 455,
+														"callee": {
+															"type": "Identifier",
+															"start": 452,
+															"end": 453,
+															"name": "w"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									}
+								],
+								"kind": "const",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " Both formatters keep these on one line already",
+										"start": 377,
+										"end": 426
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 462,
+								"end": 486,
+								"expression": {
+									"type": "AssignmentExpression",
+									"start": 462,
+									"end": 485,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 462,
+										"end": 463,
+										"name": "x"
+									},
+									"right": {
+										"type": "AwaitExpression",
+										"start": 466,
+										"end": 485,
+										"argument": {
+											"type": "CallExpression",
+											"start": 472,
+											"end": 485,
+											"callee": {
+												"type": "AwaitExpression",
+												"start": 473,
+												"end": 482,
+												"argument": {
+													"type": "CallExpression",
+													"start": 479,
+													"end": 482,
+													"callee": {
+														"type": "Identifier",
+														"start": 479,
+														"end": 480,
+														"name": "w"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											"arguments": [],
+											"optional": false
+										}
+									}
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 489,
+								"end": 513,
+								"expression": {
+									"type": "CallExpression",
+									"start": 489,
+									"end": 512,
+									"callee": {
+										"type": "Identifier",
+										"start": 489,
+										"end": 491,
+										"name": "fn"
+									},
+									"arguments": [
+										{
+											"type": "AwaitExpression",
+											"start": 492,
+											"end": 511,
+											"argument": {
+												"type": "CallExpression",
+												"start": 498,
+												"end": 511,
+												"callee": {
+													"type": "AwaitExpression",
+													"start": 499,
+													"end": 508,
+													"argument": {
+														"type": "CallExpression",
+														"start": 505,
+														"end": 508,
+														"callee": {
+															"type": "Identifier",
+															"start": 505,
+															"end": 506,
+															"name": "w"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "IfStatement",
+								"start": 516,
+								"end": 543,
+								"test": {
+									"type": "Identifier",
+									"start": 520,
+									"end": 521,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "ExpressionStatement",
+									"start": 523,
+									"end": 543,
+									"expression": {
+										"type": "AwaitExpression",
+										"start": 523,
+										"end": 542,
+										"argument": {
+											"type": "CallExpression",
+											"start": 529,
+											"end": 542,
+											"callee": {
+												"type": "AwaitExpression",
+												"start": 530,
+												"end": 539,
+												"argument": {
+													"type": "CallExpression",
+													"start": 536,
+													"end": 539,
+													"callee": {
+														"type": "Identifier",
+														"start": 536,
+														"end": 537,
+														"name": "w"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											"arguments": [],
+											"optional": false
+										}
+									}
+								},
+								"alternate": null
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 546,
+								"end": 568,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 546,
+									"end": 567,
+									"argument": {
+										"type": "CallExpression",
+										"start": 552,
+										"end": 567,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 552,
+											"end": 565,
+											"object": {
+												"type": "AwaitExpression",
+												"start": 553,
+												"end": 562,
+												"argument": {
+													"type": "CallExpression",
+													"start": 559,
+													"end": 562,
+													"callee": {
+														"type": "Identifier",
+														"start": 559,
+														"end": 560,
+														"name": "w"
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 564,
+												"end": 565,
+												"name": "x"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 574,
+					"end": 620,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 580,
+							"end": 619,
+							"id": {
+								"type": "Identifier",
+								"start": 580,
+								"end": 585,
+								"name": "arrow"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 588,
+								"end": 619,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": true,
+								"params": [],
+								"body": {
+									"type": "AwaitExpression",
+									"start": 600,
+									"end": 619,
+									"argument": {
+										"type": "CallExpression",
+										"start": 606,
+										"end": 619,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 607,
+											"end": 616,
+											"argument": {
+												"type": "CallExpression",
+												"start": 613,
+												"end": 616,
+												"callee": {
+													"type": "Identifier",
+													"start": 613,
+													"end": 614,
+													"name": "w"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
