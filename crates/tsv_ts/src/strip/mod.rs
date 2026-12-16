@@ -303,9 +303,10 @@ pub fn strip_into(
 ) -> Result<Stripped, StripError> {
     let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
         .map_err(StripError::Parse)?;
-    let edits = PARKED_EDITS.with(Cell::take);
+    let edits = PARKED_EDITS.try_with(Cell::take).unwrap_or_default();
     let (edits, result) = strip_program(source, &program, stores.view(), edits);
-    PARKED_EDITS.with(|parked| parked.set(edits));
+    // a call from a thread-local destructor may outlive the parked list; it then parks nothing
+    let _ = PARKED_EDITS.try_with(|parked| parked.set(edits));
     result
 }
 
