@@ -39,7 +39,8 @@ enum BaseShape {
     /// drives the break — every other base kind.
     Hang,
     /// A non-expanding ternary that is a non-computed member's DIRECT operand: its `?`/`:`
-    /// arms hang under the `(` as the bare ternary does, and the `)` drops to its own line.
+    /// arms hang under the `(` as the bare ternary does, and the `)` drops to its own line
+    /// when they break — one group with them, so it never drops alone.
     TernaryDirect,
 }
 
@@ -308,10 +309,23 @@ pub(crate) fn print_node_inner<'a>(
                                 // keeps a leading run inside its pair — that run hoists in front — so
                                 // `lead` is empty here and only the claimed block moves.)
                                 if let BaseShape::TernaryDirect = shape {
+                                    // The `)`'s softline joins the ternary's OWN group, as
+                                    // prettier's `breakClosingParen` sits inside the group its
+                                    // `printTernary` builds: the `)` can drop only with the
+                                    // `?`/`:` arms. Wrapped around that group instead, it made
+                                    // a second one, so where the line ran past the width
+                                    // while the ternary alone still fit on the `(` line only
+                                    // the `)` dropped. A ternary whose doc is not that bare
+                                    // group (a stripped test shell's run leading it) keeps
+                                    // its own group inside this one.
                                     let body = claimed(&|| {
                                         shape.apply(
                                             printer,
-                                            printer.concat_pair_runs(None, inner(), trailing),
+                                            printer.concat_pair_runs(
+                                                None,
+                                                d.unwrap_group(inner()),
+                                                trailing,
+                                            ),
                                         )
                                     });
                                     return printer.concat_pair_runs(lead, body, None);

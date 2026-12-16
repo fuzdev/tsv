@@ -1,0 +1,1009 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1887,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " 100 chars — the chain fits on one line",
+			"start": 20,
+			"end": 61
+		},
+		{
+			"type": "Line",
+			"value": " 101 chars — the arms break with the `)`, though the ternary alone fits on the `(` line",
+			"start": 164,
+			"end": 253
+		},
+		{
+			"type": "Line",
+			"value": " A bare member, an optional member, a non-null member, and a longer chain",
+			"start": 363,
+			"end": 438
+		},
+		{
+			"type": "Line",
+			"value": " A nested alternate and a nested consequent break with it",
+			"start": 884,
+			"end": 943
+		},
+		{
+			"type": "Line",
+			"value": " A test position, a for-of head, a for test clause, and a call argument",
+			"start": 1170,
+			"end": 1243
+		},
+		{
+			"type": "Line",
+			"value": " A value position expands the parens instead",
+			"start": 1723,
+			"end": 1769
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1886,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1877,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 63,
+					"end": 161,
+					"expression": {
+						"type": "CallExpression",
+						"start": 63,
+						"end": 160,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 63,
+							"end": 158,
+							"object": {
+								"type": "MemberExpression",
+								"start": 63,
+								"end": 156,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 64,
+									"end": 153,
+									"test": {
+										"type": "Identifier",
+										"start": 64,
+										"end": 130,
+										"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 133,
+										"end": 142,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 145,
+										"end": 153,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 155,
+									"end": 156,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 157,
+								"end": 158,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 100 chars — the chain fits on one line",
+							"start": 20,
+							"end": 61
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 255,
+					"end": 360,
+					"expression": {
+						"type": "CallExpression",
+						"start": 255,
+						"end": 359,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 255,
+							"end": 357,
+							"object": {
+								"type": "MemberExpression",
+								"start": 255,
+								"end": 355,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 256,
+									"end": 350,
+									"test": {
+										"type": "Identifier",
+										"start": 256,
+										"end": 323,
+										"name": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 328,
+										"end": 337,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 342,
+										"end": 350,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 354,
+									"end": 355,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 356,
+								"end": 357,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 101 chars — the arms break with the `)`, though the ternary alone fits on the `(` line",
+							"start": 164,
+							"end": 253
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 440,
+					"end": 551,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 440,
+						"end": 550,
+						"object": {
+							"type": "ConditionalExpression",
+							"start": 441,
+							"end": 542,
+							"test": {
+								"type": "Identifier",
+								"start": 441,
+								"end": 515,
+								"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+							},
+							"consequent": {
+								"type": "Identifier",
+								"start": 520,
+								"end": 529,
+								"name": "aaaaaaaaa"
+							},
+							"alternate": {
+								"type": "Identifier",
+								"start": 534,
+								"end": 542,
+								"name": "bbbbbbbb"
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 546,
+							"end": 550,
+							"name": "prop"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A bare member, an optional member, a non-null member, and a longer chain",
+							"start": 363,
+							"end": 438
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 553,
+					"end": 660,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 553,
+						"end": 659,
+						"expression": {
+							"type": "CallExpression",
+							"start": 553,
+							"end": 659,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 553,
+								"end": 657,
+								"object": {
+									"type": "MemberExpression",
+									"start": 553,
+									"end": 652,
+									"object": {
+										"type": "ConditionalExpression",
+										"start": 554,
+										"end": 643,
+										"test": {
+											"type": "Identifier",
+											"start": 554,
+											"end": 616,
+											"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+										},
+										"consequent": {
+											"type": "Identifier",
+											"start": 621,
+											"end": 630,
+											"name": "aaaaaaaaa"
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 635,
+											"end": 643,
+											"name": "bbbbbbbb"
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 648,
+										"end": 652,
+										"name": "prop"
+									},
+									"computed": false,
+									"optional": true
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 653,
+									"end": 657,
+									"name": "call"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 662,
+					"end": 774,
+					"expression": {
+						"type": "TSNonNullExpression",
+						"start": 662,
+						"end": 773,
+						"expression": {
+							"type": "MemberExpression",
+							"start": 662,
+							"end": 772,
+							"object": {
+								"type": "ConditionalExpression",
+								"start": 663,
+								"end": 764,
+								"test": {
+									"type": "Identifier",
+									"start": 663,
+									"end": 737,
+									"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 742,
+									"end": 751,
+									"name": "aaaaaaaaa"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 756,
+									"end": 764,
+									"name": "bbbbbbbb"
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 768,
+								"end": 772,
+								"name": "prop"
+							},
+							"computed": false,
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 776,
+					"end": 881,
+					"expression": {
+						"type": "CallExpression",
+						"start": 776,
+						"end": 880,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 776,
+							"end": 878,
+							"object": {
+								"type": "MemberExpression",
+								"start": 776,
+								"end": 872,
+								"object": {
+									"type": "MemberExpression",
+									"start": 776,
+									"end": 866,
+									"object": {
+										"type": "ConditionalExpression",
+										"start": 777,
+										"end": 857,
+										"test": {
+											"type": "Identifier",
+											"start": 777,
+											"end": 830,
+											"name": "ccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+										},
+										"consequent": {
+											"type": "Identifier",
+											"start": 835,
+											"end": 844,
+											"name": "aaaaaaaaa"
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 849,
+											"end": 857,
+											"name": "bbbbbbbb"
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 861,
+										"end": 866,
+										"name": "aaaaa"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 867,
+									"end": 872,
+									"name": "bbbbb"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 873,
+								"end": 878,
+								"name": "ccccc"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 945,
+					"end": 1056,
+					"expression": {
+						"type": "CallExpression",
+						"start": 945,
+						"end": 1055,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 945,
+							"end": 1053,
+							"object": {
+								"type": "MemberExpression",
+								"start": 945,
+								"end": 1051,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 946,
+									"end": 1046,
+									"test": {
+										"type": "Identifier",
+										"start": 946,
+										"end": 1009,
+										"name": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 1014,
+										"end": 1023,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "ConditionalExpression",
+										"start": 1028,
+										"end": 1046,
+										"test": {
+											"type": "Identifier",
+											"start": 1028,
+											"end": 1032,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "Identifier",
+											"start": 1038,
+											"end": 1039,
+											"name": "x"
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 1045,
+											"end": 1046,
+											"name": "y"
+										}
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1050,
+									"end": 1051,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1052,
+								"end": 1053,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A nested alternate and a nested consequent break with it",
+							"start": 884,
+							"end": 943
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1058,
+					"end": 1167,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1058,
+						"end": 1166,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1058,
+							"end": 1164,
+							"object": {
+								"type": "MemberExpression",
+								"start": 1058,
+								"end": 1162,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 1059,
+									"end": 1157,
+									"test": {
+										"type": "Identifier",
+										"start": 1059,
+										"end": 1121,
+										"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "ConditionalExpression",
+										"start": 1126,
+										"end": 1144,
+										"test": {
+											"type": "Identifier",
+											"start": 1126,
+											"end": 1130,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "Identifier",
+											"start": 1136,
+											"end": 1137,
+											"name": "x"
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 1143,
+											"end": 1144,
+											"name": "y"
+										}
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 1149,
+										"end": 1157,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1161,
+									"end": 1162,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1163,
+								"end": 1164,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 1245,
+					"end": 1366,
+					"test": {
+						"type": "CallExpression",
+						"start": 1252,
+						"end": 1358,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1252,
+							"end": 1356,
+							"object": {
+								"type": "MemberExpression",
+								"start": 1252,
+								"end": 1354,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 1253,
+									"end": 1348,
+									"test": {
+										"type": "Identifier",
+										"start": 1253,
+										"end": 1319,
+										"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 1325,
+										"end": 1334,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 1340,
+										"end": 1348,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1353,
+									"end": 1354,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1355,
+								"end": 1356,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 1362,
+						"end": 1366,
+						"body": []
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A test position, a for-of head, a for test clause, and a call argument",
+							"start": 1170,
+							"end": 1243
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 1368,
+					"end": 1476,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 1373,
+						"end": 1380,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1379,
+								"end": 1380,
+								"id": {
+									"type": "Identifier",
+									"start": 1379,
+									"end": 1380,
+									"name": "x"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "CallExpression",
+						"start": 1384,
+						"end": 1470,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1384,
+							"end": 1468,
+							"object": {
+								"type": "MemberExpression",
+								"start": 1384,
+								"end": 1466,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 1385,
+									"end": 1461,
+									"test": {
+										"type": "Identifier",
+										"start": 1385,
+										"end": 1434,
+										"name": "ccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 1439,
+										"end": 1448,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 1453,
+										"end": 1461,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1465,
+									"end": 1466,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1467,
+								"end": 1468,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 1472,
+						"end": 1476,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 1478,
+					"end": 1602,
+					"init": null,
+					"test": {
+						"type": "CallExpression",
+						"start": 1490,
+						"end": 1595,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1490,
+							"end": 1593,
+							"object": {
+								"type": "MemberExpression",
+								"start": 1490,
+								"end": 1591,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 1491,
+									"end": 1585,
+									"test": {
+										"type": "Identifier",
+										"start": 1491,
+										"end": 1556,
+										"name": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+									},
+									"consequent": {
+										"type": "Identifier",
+										"start": 1562,
+										"end": 1571,
+										"name": "aaaaaaaaa"
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 1577,
+										"end": 1585,
+										"name": "bbbbbbbb"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1590,
+									"end": 1591,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1592,
+								"end": 1593,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1600,
+						"end": 1602,
+						"body": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1604,
+					"end": 1720,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1604,
+						"end": 1719,
+						"callee": {
+							"type": "Identifier",
+							"start": 1604,
+							"end": 1606,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 1610,
+								"end": 1716,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1610,
+									"end": 1714,
+									"object": {
+										"type": "MemberExpression",
+										"start": 1610,
+										"end": 1712,
+										"object": {
+											"type": "ConditionalExpression",
+											"start": 1611,
+											"end": 1706,
+											"test": {
+												"type": "Identifier",
+												"start": 1611,
+												"end": 1677,
+												"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+											},
+											"consequent": {
+												"type": "Identifier",
+												"start": 1683,
+												"end": 1692,
+												"name": "aaaaaaaaa"
+											},
+											"alternate": {
+												"type": "Identifier",
+												"start": 1698,
+												"end": 1706,
+												"name": "bbbbbbbb"
+											}
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1711,
+											"end": 1712,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1713,
+										"end": 1714,
+										"name": "e"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1771,
+					"end": 1876,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1777,
+							"end": 1875,
+							"id": {
+								"type": "Identifier",
+								"start": 1777,
+								"end": 1778,
+								"name": "v"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1781,
+								"end": 1875,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1781,
+									"end": 1873,
+									"object": {
+										"type": "MemberExpression",
+										"start": 1781,
+										"end": 1871,
+										"object": {
+											"type": "ConditionalExpression",
+											"start": 1785,
+											"end": 1866,
+											"test": {
+												"type": "Identifier",
+												"start": 1785,
+												"end": 1843,
+												"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+											},
+											"consequent": {
+												"type": "Identifier",
+												"start": 1846,
+												"end": 1855,
+												"name": "aaaaaaaaa"
+											},
+											"alternate": {
+												"type": "Identifier",
+												"start": 1858,
+												"end": 1866,
+												"name": "bbbbbbbb"
+											}
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1870,
+											"end": 1871,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1872,
+										"end": 1873,
+										"name": "e"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A value position expands the parens instead",
+							"start": 1723,
+							"end": 1769
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
