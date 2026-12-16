@@ -120,7 +120,10 @@ thread_local! {
 }
 
 fn with_state(f: impl FnOnce(&mut State)) {
-    STATE.with(|state| {
+    // every parse reaches this armed or not, so a thread whose state is already destroyed — a
+    // parse run from a thread-local destructor, which the free functions support — reads as
+    // unarmed rather than panicking inside the destructor, which aborts the process
+    let _ = STATE.try_with(|state| {
         if let Some(state) = state.borrow_mut().as_mut() {
             f(state);
         }

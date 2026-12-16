@@ -124,7 +124,7 @@ npm run test:node:canonical # the same over the suites that load the bench insta
 npm run test:depth       # every depth-limited shape survives at its limit and is refused one deeper (optimized); in `check`
 npm run test:depth:napi  # the same in the shipped binaries' optimization over the FULL sweep; NOT in `check` (publish Step 3, CI `artifacts`)
 npm run test:depth:wasm  # the same shapes through the staged `all` WASM package; NOT in `check` (publish Step 6, CI `artifacts`)
-npm run test:audits      # the language crates' tests under `_internal_audits` (audit seams + the store check); in `check`
+npm run test:audits      # the language crates' tests with every feature on (audit seams, store check, diagnostic probes); in `check`
 npm run lint             # cargo clippy
 npm run entities:update  # regenerate tsv_html's committed entity table from its entities.json (a unit test fails on a stale table)
 npm run help:update      # regenerate cli.js's help region from crates/tsv_cli/help/*.txt (a cli_tests test fails on a stale one)

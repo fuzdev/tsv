@@ -79,7 +79,10 @@ mod imp {
             4..=8 => 4,
             _ => 5,
         };
-        SITES.with(|sites| {
+        // every concat and fill reaches this, so a thread whose table is already destroyed —
+        // a format run from a thread-local destructor, which the free functions support —
+        // counts nothing rather than panicking inside the destructor, which aborts the process
+        let _ = SITES.try_with(|sites| {
             sites
                 .borrow_mut()
                 .entry((loc.file(), loc.line()))
