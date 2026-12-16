@@ -770,6 +770,11 @@ pub(super) fn lone_arg_params_render_flat(view: AstView<'_>, arg: &Expression) -
 /// - Either: 2+ function/arrow arguments, OR
 ///   any argument is a call expression containing a function/arrow argument
 ///
+/// A call under non-null assertions (`find((m) => m)!`, `…!!`) still counts: a `!` asserts a
+/// type and nothing else, so it does not change the layout. Prettier's
+/// `stripChainElementWrappers` peels the same wrappers (`strip_non_null_wrappers`); grouping
+/// parens under the `!` are gone from the tree already (`(find(cb))!`).
+///
 /// This triggers `allArgsBrokenOut()` in Prettier to expand all arguments.
 pub(super) fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprId]) -> bool {
     if arguments.len() <= 1 {
@@ -788,7 +793,9 @@ pub(super) fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprI
             if function_count > 1 {
                 return true;
             }
-        } else if let ExpressionKind::CallExpression(call) = &arg.kind {
+        } else if let ExpressionKind::CallExpression(call) =
+            &strip_non_null_wrappers(view, arg).kind
+        {
             // Check if this call has any function/arrow arguments
             if view.expr_list(call.arguments).iter().any(|child_arg| {
                 matches!(
@@ -961,6 +968,14 @@ mod tests {
         }));
         // Two non-function args ⇒ not composition.
         assert!(!with_args("f(a, b)", |view, args| {
+            is_function_composition_args(view, args)
+        }));
+        // A `!` around the callback-wrapping call changes nothing.
+        assert!(with_args("compose(g(() => {})!!, x)", |view, args| {
+            is_function_composition_args(view, args)
+        }));
+        // A member read through the `!` is not a call.
+        assert!(!with_args("compose(g(() => {})!.x, x)", |view, args| {
             is_function_composition_args(view, args)
         }));
     }

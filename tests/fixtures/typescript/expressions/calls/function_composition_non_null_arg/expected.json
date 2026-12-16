@@ -1,0 +1,1660 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1105,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A `!` asserts a type: a call argument that wraps a callback is composition with or without it",
+			"start": 20,
+			"end": 116
+		},
+		{
+			"type": "Block",
+			"value": " deep ",
+			"start": 543,
+			"end": 553
+		},
+		{
+			"type": "Line",
+			"value": " The same calls without the `!`",
+			"start": 761,
+			"end": 794
+		},
+		{
+			"type": "Line",
+			"value": " Not a call under the `!`: these stay on one line",
+			"start": 889,
+			"end": 940
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1104,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1095,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 118,
+					"end": 188,
+					"expression": {
+						"type": "CallExpression",
+						"start": 118,
+						"end": 187,
+						"callee": {
+							"type": "Identifier",
+							"start": 118,
+							"end": 124,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 128,
+								"end": 177,
+								"expression": {
+									"type": "CallExpression",
+									"start": 128,
+									"end": 176,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 128,
+										"end": 147,
+										"object": {
+											"type": "MemberExpression",
+											"start": 128,
+											"end": 142,
+											"object": {
+												"type": "Identifier",
+												"start": 128,
+												"end": 134,
+												"name": "result"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 135,
+												"end": 142,
+												"name": "modules"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 143,
+											"end": 147,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 148,
+											"end": 175,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 149,
+													"end": 150,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "BinaryExpression",
+												"start": 155,
+												"end": 175,
+												"left": {
+													"type": "MemberExpression",
+													"start": 155,
+													"end": 161,
+													"object": {
+														"type": "Identifier",
+														"start": 155,
+														"end": 156,
+														"name": "m"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 157,
+														"end": 161,
+														"name": "path"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"operator": "===",
+												"right": {
+													"type": "Literal",
+													"start": 166,
+													"end": 175,
+													"value": "deep.ts",
+													"raw": "'deep.ts'"
+												}
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 181,
+								"end": 184,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `!` asserts a type: a call argument that wraps a callback is composition with or without it",
+							"start": 20,
+							"end": 116
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 190,
+					"end": 235,
+					"expression": {
+						"type": "CallExpression",
+						"start": 190,
+						"end": 234,
+						"callee": {
+							"type": "Identifier",
+							"start": 190,
+							"end": 196,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 200,
+								"end": 224,
+								"expression": {
+									"type": "TSNonNullExpression",
+									"start": 200,
+									"end": 223,
+									"expression": {
+										"type": "CallExpression",
+										"start": 200,
+										"end": 222,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 200,
+											"end": 212,
+											"object": {
+												"type": "Identifier",
+												"start": 200,
+												"end": 207,
+												"name": "modules"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 208,
+												"end": 212,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 213,
+												"end": 221,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 214,
+														"end": 215,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 220,
+													"end": 221,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									}
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 228,
+								"end": 231,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 237,
+					"end": 282,
+					"expression": {
+						"type": "CallExpression",
+						"start": 237,
+						"end": 281,
+						"callee": {
+							"type": "Identifier",
+							"start": 237,
+							"end": 243,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "ChainExpression",
+								"start": 247,
+								"end": 271,
+								"expression": {
+									"type": "TSNonNullExpression",
+									"start": 247,
+									"end": 271,
+									"expression": {
+										"type": "CallExpression",
+										"start": 247,
+										"end": 270,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 247,
+											"end": 260,
+											"object": {
+												"type": "Identifier",
+												"start": 247,
+												"end": 254,
+												"name": "modules"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 256,
+												"end": 260,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": true
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 261,
+												"end": 269,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 262,
+														"end": 263,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 268,
+													"end": 269,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									}
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 275,
+								"end": 278,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 284,
+					"end": 328,
+					"expression": {
+						"type": "CallExpression",
+						"start": 284,
+						"end": 327,
+						"callee": {
+							"type": "Identifier",
+							"start": 284,
+							"end": 290,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 294,
+								"end": 297,
+								"value": "d",
+								"raw": "'d'"
+							},
+							{
+								"type": "TSNonNullExpression",
+								"start": 301,
+								"end": 324,
+								"expression": {
+									"type": "CallExpression",
+									"start": 301,
+									"end": 323,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 301,
+										"end": 313,
+										"object": {
+											"type": "Identifier",
+											"start": 301,
+											"end": 308,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 309,
+											"end": 313,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 314,
+											"end": 322,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 315,
+													"end": 316,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 321,
+												"end": 322,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 330,
+					"end": 397,
+					"expression": {
+						"type": "CallExpression",
+						"start": 330,
+						"end": 396,
+						"callee": {
+							"type": "Identifier",
+							"start": 330,
+							"end": 336,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 340,
+								"end": 386,
+								"expression": {
+									"type": "CallExpression",
+									"start": 340,
+									"end": 385,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 340,
+										"end": 352,
+										"object": {
+											"type": "Identifier",
+											"start": 340,
+											"end": 347,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 348,
+											"end": 352,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "FunctionExpression",
+											"start": 353,
+											"end": 384,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 363,
+													"end": 364,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "BlockStatement",
+												"start": 366,
+												"end": 384,
+												"body": [
+													{
+														"type": "ReturnStatement",
+														"start": 371,
+														"end": 380,
+														"argument": {
+															"type": "Identifier",
+															"start": 378,
+															"end": 379,
+															"name": "m"
+														}
+													}
+												]
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 390,
+								"end": 393,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 399,
+					"end": 450,
+					"expression": {
+						"type": "CallExpression",
+						"start": 399,
+						"end": 449,
+						"callee": {
+							"type": "Identifier",
+							"start": 399,
+							"end": 406,
+							"name": "isEqual"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 410,
+								"end": 426,
+								"expression": {
+									"type": "CallExpression",
+									"start": 410,
+									"end": 425,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 410,
+										"end": 415,
+										"object": {
+											"type": "Identifier",
+											"start": 410,
+											"end": 411,
+											"name": "a"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 412,
+											"end": 415,
+											"name": "map"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 416,
+											"end": 424,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 417,
+													"end": 418,
+													"name": "x"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 423,
+												"end": 424,
+												"name": "x"
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "TSNonNullExpression",
+								"start": 430,
+								"end": 446,
+								"expression": {
+									"type": "CallExpression",
+									"start": 430,
+									"end": 445,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 430,
+										"end": 435,
+										"object": {
+											"type": "Identifier",
+											"start": 430,
+											"end": 431,
+											"name": "b"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 432,
+											"end": 435,
+											"name": "map"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 436,
+											"end": 444,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 437,
+													"end": 438,
+													"name": "x"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 443,
+												"end": 444,
+												"name": "x"
+											}
+										}
+									],
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 452,
+					"end": 498,
+					"expression": {
+						"type": "NewExpression",
+						"start": 452,
+						"end": 497,
+						"callee": {
+							"type": "Identifier",
+							"start": 456,
+							"end": 460,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 464,
+								"end": 487,
+								"expression": {
+									"type": "CallExpression",
+									"start": 464,
+									"end": 486,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 464,
+										"end": 476,
+										"object": {
+											"type": "Identifier",
+											"start": 464,
+											"end": 471,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 472,
+											"end": 476,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 477,
+											"end": 485,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 478,
+													"end": 479,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 484,
+												"end": 485,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 491,
+								"end": 494,
+								"value": "d",
+								"raw": "'d'"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 500,
+					"end": 557,
+					"expression": {
+						"type": "NewExpression",
+						"start": 500,
+						"end": 556,
+						"callee": {
+							"type": "Identifier",
+							"start": 504,
+							"end": 508,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 512,
+								"end": 535,
+								"expression": {
+									"type": "CallExpression",
+									"start": 512,
+									"end": 534,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 512,
+										"end": 524,
+										"object": {
+											"type": "Identifier",
+											"start": 512,
+											"end": 519,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 520,
+											"end": 524,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 525,
+											"end": 533,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 526,
+													"end": 527,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 532,
+												"end": 533,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 539,
+								"end": 542,
+								"value": "d",
+								"raw": "'d'",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " deep ",
+										"start": 543,
+										"end": 553
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 559,
+					"end": 618,
+					"expression": {
+						"type": "CallExpression",
+						"start": 559,
+						"end": 617,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 559,
+							"end": 580,
+							"object": {
+								"type": "CallExpression",
+								"start": 559,
+								"end": 573,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 559,
+									"end": 571,
+									"object": {
+										"type": "Identifier",
+										"start": 559,
+										"end": 567,
+										"name": "registry"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 568,
+										"end": 571,
+										"name": "get"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 574,
+								"end": 580,
+								"name": "declOf"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 584,
+								"end": 607,
+								"expression": {
+									"type": "CallExpression",
+									"start": 584,
+									"end": 606,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 584,
+										"end": 596,
+										"object": {
+											"type": "Identifier",
+											"start": 584,
+											"end": 591,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 592,
+											"end": 596,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 597,
+											"end": 605,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 598,
+													"end": 599,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 604,
+												"end": 605,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 611,
+								"end": 614,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 620,
+					"end": 699,
+					"expression": {
+						"type": "CallExpression",
+						"start": 620,
+						"end": 698,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 620,
+							"end": 658,
+							"object": {
+								"type": "CallExpression",
+								"start": 620,
+								"end": 648,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 620,
+									"end": 646,
+									"object": {
+										"type": "CallExpression",
+										"start": 620,
+										"end": 637,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 620,
+											"end": 635,
+											"object": {
+												"type": "Identifier",
+												"start": 620,
+												"end": 628,
+												"name": "registry"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 632,
+												"end": 635,
+												"name": "get"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 641,
+										"end": 646,
+										"name": "scope"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 652,
+								"end": 658,
+								"name": "declOf"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 663,
+								"end": 686,
+								"expression": {
+									"type": "CallExpression",
+									"start": 663,
+									"end": 685,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 663,
+										"end": 675,
+										"object": {
+											"type": "Identifier",
+											"start": 663,
+											"end": 670,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 671,
+											"end": 675,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 676,
+											"end": 684,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 677,
+													"end": 678,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 683,
+												"end": 684,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 691,
+								"end": 694,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 701,
+					"end": 758,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 707,
+							"end": 757,
+							"id": {
+								"type": "Identifier",
+								"start": 707,
+								"end": 711,
+								"name": "decl"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 714,
+								"end": 757,
+								"callee": {
+									"type": "Identifier",
+									"start": 714,
+									"end": 720,
+									"name": "declOf"
+								},
+								"arguments": [
+									{
+										"type": "TSNonNullExpression",
+										"start": 724,
+										"end": 747,
+										"expression": {
+											"type": "CallExpression",
+											"start": 724,
+											"end": 746,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 724,
+												"end": 736,
+												"object": {
+													"type": "Identifier",
+													"start": 724,
+													"end": 731,
+													"name": "modules"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 732,
+													"end": 736,
+													"name": "find"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 737,
+													"end": 745,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 738,
+															"end": 739,
+															"name": "m"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 744,
+														"end": 745,
+														"name": "m"
+													}
+												}
+											],
+											"optional": false
+										}
+									},
+									{
+										"type": "Literal",
+										"start": 751,
+										"end": 754,
+										"value": "d",
+										"raw": "'d'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 796,
+					"end": 839,
+					"expression": {
+						"type": "CallExpression",
+						"start": 796,
+						"end": 838,
+						"callee": {
+							"type": "Identifier",
+							"start": 796,
+							"end": 802,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 806,
+								"end": 828,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 806,
+									"end": 818,
+									"object": {
+										"type": "Identifier",
+										"start": 806,
+										"end": 813,
+										"name": "modules"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 814,
+										"end": 818,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 819,
+										"end": 827,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 820,
+												"end": 821,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 826,
+											"end": 827,
+											"name": "m"
+										}
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 832,
+								"end": 835,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same calls without the `!`",
+							"start": 761,
+							"end": 794
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 841,
+					"end": 886,
+					"expression": {
+						"type": "NewExpression",
+						"start": 841,
+						"end": 885,
+						"callee": {
+							"type": "Identifier",
+							"start": 845,
+							"end": 849,
+							"name": "Decl"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 853,
+								"end": 875,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 853,
+									"end": 865,
+									"object": {
+										"type": "Identifier",
+										"start": 853,
+										"end": 860,
+										"name": "modules"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 861,
+										"end": 865,
+										"name": "find"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 866,
+										"end": 874,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 867,
+												"end": 868,
+												"name": "m"
+											}
+										],
+										"body": {
+											"type": "Identifier",
+											"start": 873,
+											"end": 874,
+											"name": "m"
+										}
+									}
+								],
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 879,
+								"end": 882,
+								"value": "d",
+								"raw": "'d'"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 942,
+					"end": 984,
+					"expression": {
+						"type": "CallExpression",
+						"start": 942,
+						"end": 983,
+						"callee": {
+							"type": "Identifier",
+							"start": 942,
+							"end": 948,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "MemberExpression",
+								"start": 949,
+								"end": 977,
+								"object": {
+									"type": "TSNonNullExpression",
+									"start": 949,
+									"end": 972,
+									"expression": {
+										"type": "CallExpression",
+										"start": 949,
+										"end": 971,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 949,
+											"end": 961,
+											"object": {
+												"type": "Identifier",
+												"start": 949,
+												"end": 956,
+												"name": "modules"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 957,
+												"end": 961,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 962,
+												"end": 970,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 963,
+														"end": 964,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 969,
+													"end": 970,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 973,
+									"end": 977,
+									"name": "decl"
+								},
+								"computed": false,
+								"optional": false
+							},
+							{
+								"type": "Literal",
+								"start": 979,
+								"end": 982,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Not a call under the `!`: these stay on one line",
+							"start": 889,
+							"end": 940
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 986,
+					"end": 1030,
+					"expression": {
+						"type": "CallExpression",
+						"start": 986,
+						"end": 1029,
+						"callee": {
+							"type": "Identifier",
+							"start": 986,
+							"end": 992,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSAsExpression",
+								"start": 993,
+								"end": 1023,
+								"expression": {
+									"type": "CallExpression",
+									"start": 993,
+									"end": 1015,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 993,
+										"end": 1005,
+										"object": {
+											"type": "Identifier",
+											"start": 993,
+											"end": 1000,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1001,
+											"end": 1005,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 1006,
+											"end": 1014,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 1007,
+													"end": 1008,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 1013,
+												"end": 1014,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1019,
+									"end": 1023,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1019,
+										"end": 1023,
+										"name": "Decl"
+									}
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 1025,
+								"end": 1028,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1032,
+					"end": 1064,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1032,
+						"end": 1063,
+						"callee": {
+							"type": "Identifier",
+							"start": 1032,
+							"end": 1038,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 1039,
+								"end": 1062,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1039,
+									"end": 1061,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1039,
+										"end": 1051,
+										"object": {
+											"type": "Identifier",
+											"start": 1039,
+											"end": 1046,
+											"name": "modules"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1047,
+											"end": 1051,
+											"name": "find"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 1052,
+											"end": 1060,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 1053,
+													"end": 1054,
+													"name": "m"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 1059,
+												"end": 1060,
+												"name": "m"
+											}
+										}
+									],
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1066,
+					"end": 1094,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1066,
+						"end": 1093,
+						"callee": {
+							"type": "Identifier",
+							"start": 1066,
+							"end": 1072,
+							"name": "declOf"
+						},
+						"arguments": [
+							{
+								"type": "TSNonNullExpression",
+								"start": 1073,
+								"end": 1087,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1073,
+									"end": 1086,
+									"object": {
+										"type": "Identifier",
+										"start": 1073,
+										"end": 1080,
+										"name": "modules"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1081,
+										"end": 1086,
+										"name": "items"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "Literal",
+								"start": 1089,
+								"end": 1092,
+								"value": "d",
+								"raw": "'d'"
+							}
+						],
+						"optional": false
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
