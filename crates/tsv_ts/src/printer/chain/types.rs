@@ -219,7 +219,7 @@ pub(crate) enum BaseParent {
     Member,
     /// A call: the base is its callee.
     Call,
-    /// Anything else: a `[k]`, a `!`, a tagged template, or nothing.
+    /// Anything else: a `[k]`, a `!`, a tagged template, or no next node.
     Other,
 }
 
