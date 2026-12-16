@@ -221,7 +221,13 @@ a tape whose header names another format version or `SHAPES_HASH` than the decod
 `Error` starting `tape version skew: ` that names both sides (the engine and the decoder come from
 two releases), and any other tape that does not decode throws `Error('internal error: the engine
 returned a tape that does not decode', {cause})` — both carrying the decoder's error as `cause`
-(`scripts/tape_engine_test.ts`). `{locations: true}` decodes the same tape in the decoder's loc
+(`scripts/tape_engine_test.ts`). **The decoder never lets a view escape**: it copies every
+value it builds off the tape (a string sliced from the source or from the pool it decoded, a
+number read out, a `RegExp` or `bigint` built) and drops its views when the decode ends, the
+failed decode's error included — so a tape need live only for the call that made it, which is
+what lets the WASM export hand over a view of linear memory and the native loader reuse one
+buffer for every tape ([../tsv_napi/CLAUDE.md](../tsv_napi/CLAUDE.md) §The npm packages).
+`{locations: true}` decodes the same tape in the decoder's loc
 mode ([The Span-Only Wire](#the-span-only-wire-and-locations-true)). The tape is the parse family's only route: no package publishes a JSON-wire export
 (the native CLI, the C FFI and the Rust API keep the JSON wire), and the bench's tables pass the
 same route (`benches/js/lib/tsv_api.ts`).

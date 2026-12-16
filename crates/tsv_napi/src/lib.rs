@@ -17,11 +17,12 @@
 //! an engine failure with no point (an argument refusal, the size cap) still throws
 //! (`napi::Error`). `parse_internal_<lang>` parses without converting (benchmark-only, AST
 //! kept live via `black_box`; compiled only under the `bench` feature, which no shipped build
-//! enables). `parse_tape_<lang>` returns the tape's words copied into a
-//! `Uint32Array` the engine owns (4-aligned by type), which the npm loader's `parse_<lang>`
-//! decodes. A copy, not an external buffer: an external buffer's finalizer runs only once the
-//! event loop turns, so a synchronous loop of parses would hold every tape it made until it
-//! yielded, out of reach of the garbage collector.
+//! enables). `parse_tape_<lang>` copies the tape's words into a `Buffer` the caller passes
+//! when it holds them, returning their count, else into a fresh `Uint32Array` the engine owns
+//! (4-aligned by type) — the npm loader passes one buffer it reuses and its `parse_<lang>`
+//! decodes the words at once. A copy, not an external buffer: an external buffer's finalizer
+//! runs only once the event loop turns, so a synchronous loop of parses would hold every tape
+//! it made until it yielded, out of reach of the garbage collector.
 //!
 //! **Panic contract**: every export runs its body through [`catch_panic`], and the
 //! addon builds with the workspace `napi` profile (`release` + `panic =
@@ -52,7 +53,7 @@ use napi_derive::napi;
 // bindings share ONE definition of which languages have a goal and of what each export does,
 // rather than hand-synced copies.
 #[cfg(feature = "parse")]
-use napi::bindgen_prelude::{Uint32ArraySlice, Unknown};
+use napi::bindgen_prelude::{BufferSlice, Uint32ArraySlice, Unknown};
 #[cfg(feature = "_internal_exports")]
 use tsv_binding::Family;
 #[cfg(any(feature = "parse", feature = "format"))]
@@ -266,6 +267,30 @@ fn engine_export<T>(
     })
 }
 
+/// Hands a tape's words to JS: written into `into` when it holds them all, returning their
+/// count as a number (the bytes past them are left as they were), else copied into a fresh
+/// `Uint32Array` the engine owns. The caller's buffer is read only during this synchronous call,
+/// so its words are the tape only until the caller's next one. The write is bytewise, so any
+/// byte offset serves; a buffer over shared memory is the caller's to keep still, and the loader
+/// passes none.
+#[cfg(feature = "parse")]
+fn hand_over_tape<'env>(
+    env: &'env Env,
+    words: &[u32],
+    into: Option<BufferSlice<'_>>,
+) -> napi::Result<Unknown<'env>> {
+    if let Some(mut into) = into
+        && let Some(bytes) = into.get_mut(..size_of_val(words))
+        && let Ok(count) = u32::try_from(words.len())
+    {
+        for (slot, word) in bytes.as_chunks_mut::<4>().0.iter_mut().zip(words) {
+            *slot = word.to_ne_bytes();
+        }
+        return Ok(env.create_uint32(count)?.to_unknown());
+    }
+    Ok(Uint32ArraySlice::copy_from(env, words)?.to_unknown())
+}
+
 /// A tape the sink refused, thrown as a plain `Error`: a tape the writers write is refused only
 /// on size (a source too long for the tape's signed string offsets), or for a writer bug the
 /// sink caught.
@@ -381,23 +406,24 @@ macro_rules! lang_bindings {
         }
 
         /// Parse source code and return its tape — the binary parse wire (`docs/tape_format.md`) —
-        /// as a `Uint32Array` over a buffer the engine owns (a copy, which its garbage collector
+        /// written into `into` when it holds the tape, as the count of words written, else as a
+        /// `Uint32Array` over a fresh buffer the engine owns (a copy, which its garbage collector
         /// reclaims like any other, never an external buffer whose finalizer waits on the event
-        /// loop), whose exact bytes are the header's length; or the returned `{ok: false, error}`
-        /// ([`failure_result`]). Engine plumbing: the npm loader's `parse_<lang>` decodes
+        /// loop); either way the tape's exact bytes are the header's length. Or the returned
+        /// `{ok: false, error}` ([`failure_result`]). Engine plumbing: the npm loader's `parse_<lang>` decodes
         /// it, and no published entry exports it.
         #[cfg(feature = "parse")]
         #[napi(js_name = $parse_tape_js, catch_unwind)]
-        pub fn $parse_tape_fn(
-            env: &Env,
+        pub fn $parse_tape_fn<'env>(
+            env: &'env Env,
             source: String,
             source_type: Option<String>,
-        ) -> napi::Result<Either<Unknown<'_>, Object<'_>>> {
+            into: Option<BufferSlice<'_>>,
+        ) -> napi::Result<Either<Unknown<'env>, Object<'env>>> {
             engine_export(env, || {
                 $engine::parse_tape_with(&source, source_type, |words| {
-                    Uint32ArraySlice::copy_from(env, words)
+                    hand_over_tape(env, words, into)
                 })?
-                .map(|tape| tape.to_unknown())
                 .map_err(|e| Failure::Plain(e.to_string()))
             })
         }

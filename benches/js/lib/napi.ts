@@ -13,14 +13,15 @@
  *
  * Unlike FFI there are no raw pointers and no manual free: napi-rs marshals the JS string in and
  * the returned `String` out. `parse_tape_<lang>` returns the span-only wire as the tape's words,
- * written by the language's wire writer and copied into a `Uint32Array` the JS engine owns; the
- * addon emits no JSON wire. A failure the source causes (a parse failure, a format's refusal) is
- * RETURNED in the product's place as `{ok: false, error}`; only an argument refusal, the size cap
- * and a caught panic surface as thrown JS errors (napi-rs converts the `napi::Error`), so there is
- * no status out-param to read (the FFI shape). A Rust PANIC surfaces the same way: every export
- * catches one and the `napi` profile unwinds, so a panic throws an `Error` whose message is
- * `panic: <payload>`, the C FFI's text, instead of aborting the host (stack overflow excepted —
- * that still aborts).
+ * written by the language's wire writer and copied into a buffer the JS engine owns — the
+ * loader's one reused tape buffer, wrapped in here as the loader wraps it (`reuse_tape_buffer`),
+ * so the row times what ships; the addon emits no JSON wire. A failure the source causes (a parse
+ * failure, a format's refusal) is RETURNED in the product's place as `{ok: false, error}`; only an
+ * argument refusal, the size cap and a caught panic surface as thrown JS errors (napi-rs converts
+ * the `napi::Error`), so there is no status out-param to read (the FFI shape). A Rust PANIC
+ * surfaces the same way: every export catches one and the `napi` profile unwinds, so a panic
+ * throws an `Error` whose message is `panic: <payload>`, the C FFI's text, instead of aborting the
+ * host (stack overflow excepted — that still aborts).
  *
  * The `parse` and `format` rows call the published API over these exports — the
  * packages' facade, wired as the `@fuzdev/tsv` loader wires it (`crates/tsv_napi/npm/parse.js`:
@@ -31,7 +32,9 @@
  * `init()`.
  */
 
+import type { Buffer } from 'node:buffer';
 import { stat } from 'node:fs/promises';
+import { reuse_tape_buffer } from '../../../crates/tsv_napi/npm/tape_buffer.js';
 import { type EngineFailure, type EngineFn, TsvBinding } from './tsv_api.ts';
 import { napi_loaded_path, napi_rebuild_task } from './tsv_artifacts.ts';
 import type { InitScope } from './types.ts';
@@ -50,14 +53,24 @@ import type { InitScope } from './types.ts';
  * profile's build (`build:napi:corpus`) passes it, for the conformance tools' accept/reject
  * verdict (`diagnostics/ts_repo_compare.ts`, `diagnostics/skip_triage.ts`).
  */
+/**
+ * A raw `parse_tape_<lang>`: given `into`, a tape that fits is written there and its word count
+ * returned (`reuse_tape_buffer` passes it, as the loader does).
+ */
+type ParseTapeFn = (
+	source: string,
+	source_type?: string,
+	into?: Buffer
+) => number | Uint32Array | EngineFailure;
+
 export interface NapiAddon {
-	parse_tape_svelte: EngineFn<Uint32Array | EngineFailure>;
+	parse_tape_svelte: ParseTapeFn;
 	parse_internal_svelte?: EngineFn<EngineFailure | undefined>;
 	format_svelte: EngineFn<string | EngineFailure>;
-	parse_tape_typescript: EngineFn<Uint32Array | EngineFailure>;
+	parse_tape_typescript: ParseTapeFn;
 	parse_internal_typescript?: EngineFn<EngineFailure | undefined>;
 	format_typescript: EngineFn<string | EngineFailure>;
-	parse_tape_css: EngineFn<Uint32Array | EngineFailure>;
+	parse_tape_css: ParseTapeFn;
 	parse_internal_css?: EngineFn<EngineFailure | undefined>;
 	format_css: EngineFn<string | EngineFailure>;
 	// test-only panic-contract probes — present only when built with the
@@ -67,6 +80,11 @@ export interface NapiAddon {
 	__panic_probe?: () => void;
 	__panic_probe_any?: () => void;
 }
+
+type NapiAddonTapes = Record<
+	'svelte' | 'typescript' | 'css',
+	EngineFn<Uint32Array | EngineFailure>
+>;
 
 export class NapiImplementation extends TsvBinding {
 	/**
@@ -99,11 +117,11 @@ export class NapiImplementation extends TsvBinding {
 		// wiring.
 		const addon = mod.exports;
 		this.bind({
-			parse_tape: {
+			parse_tape: reuse_tape_buffer({
 				svelte: addon.parse_tape_svelte,
 				typescript: addon.parse_tape_typescript,
 				css: addon.parse_tape_css
-			},
+			}) as NapiAddonTapes,
 			format: {
 				svelte: addon.format_svelte,
 				typescript: addon.format_typescript,

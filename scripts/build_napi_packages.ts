@@ -69,6 +69,7 @@ export const NAPI_LOADER_FILES: ReadonlyArray<string> = [
 	'parse.js',
 	'parse.d.ts',
 	'addon.js',
+	'tape_buffer.js',
 	'platform.cjs'
 ];
 

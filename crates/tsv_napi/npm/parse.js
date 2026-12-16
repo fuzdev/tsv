@@ -6,7 +6,8 @@
  * which a native addon has no use for.
  *
  * `parse_<lang>` takes the tape route: the addon's raw `parse_tape_<lang>` lays the wire down
- * as words, copied into a buffer the JS engine owns, and `tape_engine.js` decodes it with the
+ * as words, written into one buffer the JS engine owns and this entry reuses
+ * (`tape_buffer.js`), and `tape_engine.js` decodes it with the
  * generated decoder (`tape_decode.js`) into the tree `JSON.parse` would make of the wire (with
  * acorn's `RegExp` / `bigint` for a regex or BigInt literal's `value`) - so
  * this entry's static graph holds the decoder, and the root (`index.js`) does not.
@@ -16,10 +17,11 @@
 
 import { from_addon } from './addon.js';
 import { create_parse_api } from './api_parse.js';
+import { reuse_tape_buffer } from './tape_buffer.js';
 import { create_tape_parse } from './tape_engine.js';
 
 export const { parse_svelte, parse_typescript, parse_css } = create_parse_api({
-	parse: create_tape_parse(from_addon('parse_tape_<lang>'))
+	parse: create_tape_parse(reuse_tape_buffer(from_addon('parse_tape_<lang>')))
 });
 
 // The reconstruction helpers - pure JS over the span-only wire, no addon - staged

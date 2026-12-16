@@ -39,6 +39,7 @@
 
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import {
 	chmodSync,
@@ -518,6 +519,73 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		assert.ok(process.memoryUsage().arrayBuffers - before >= words.byteLength);
 	});
 
+	// The loader hands the addon one buffer to write every tape into, so a tape is a view of
+	// it valid only until the next call: every result must already be decoded off it. A
+	// result made before a later call - smaller, larger, a failure, another language - must
+	// read as it did when it was made.
+	it('a parse result stays valid after the next call reuses the tape buffer', () => {
+		const sources = [
+			'const a = { k: [1, 2, 3], s: "x" };\n'.repeat(3000),
+			'let b = 2;',
+			'function c(x: number): string { return `${x}`; }\n'.repeat(5000),
+			'const = ;',
+			'type D = { e: string };'
+		];
+		const first = sources.map((source) => api.parse_typescript(source));
+		const snapshot = JSON.stringify(first, json_wire_replacer);
+		const svelte = ok_ast(api.parse_svelte('<div class="x">{y}</div>'));
+		const svelte_snapshot = JSON.stringify(svelte);
+		const located = [
+			ok_ast(api.parse_typescript('const a = 1;\nlet b = [a];\n', { locations: true })),
+			ok_ast(api.parse_svelte('<p>\n{x}</p>\n', { locations: true }))
+		];
+		const located_snapshot = JSON.stringify(located);
+		for (const source of [...sources].reverse()) api.parse_typescript(source);
+		api.parse_css('a { color: red }');
+		assert.equal(JSON.stringify(first, json_wire_replacer), snapshot);
+		assert.equal(JSON.stringify(svelte), svelte_snapshot);
+		assert.equal(JSON.stringify(located), located_snapshot);
+		// and each still equals a parse made afresh
+		assert.equal(
+			JSON.stringify(
+				sources.map((source) => api.parse_typescript(source)),
+				json_wire_replacer
+			),
+			snapshot
+		);
+	});
+
+	// The raw export with a buffer: a tape that fits is written into it, its word count
+	// returned; one that does not is the fresh `Uint32Array`, the buffer left untouched.
+	it('the raw tape export writes into a buffer that holds the tape', () => {
+		const addon = createRequire(loader_path)(`@fuzdev/tsv-${platform_triple()}`);
+		const source = 'const x = { a: [1, 2, 3], b: "str" };\n'.repeat(200);
+		const fresh = addon.parse_tape_typescript(source);
+		assert.ok(fresh instanceof Uint32Array);
+		const into = Buffer.alloc(fresh.byteLength + 64, 0xab);
+		const count = addon.parse_tape_typescript(source, undefined, into);
+		assert.equal(count, fresh.length);
+		assert.deepEqual(new Uint32Array(into.buffer, into.byteOffset, count), fresh);
+		assert.ok(into.subarray(fresh.byteLength).every((byte) => byte === 0xab));
+		// exactly the tape's size fits
+		const exact = Buffer.alloc(fresh.byteLength, 0xee);
+		assert.equal(addon.parse_tape_typescript(source, undefined, exact), fresh.length);
+		assert.deepEqual(new Uint32Array(exact.buffer, exact.byteOffset, fresh.length), fresh);
+		// a buffer at an offset no word aligns to: the write is bytewise
+		const backing = Buffer.alloc(fresh.byteLength + 8, 0);
+		const unaligned = backing.subarray(1, 1 + fresh.byteLength);
+		assert.equal(addon.parse_tape_typescript(source, undefined, unaligned), fresh.length);
+		assert.ok(Buffer.from(fresh.buffer, fresh.byteOffset, fresh.byteLength).equals(unaligned));
+		assert.equal(backing[0], 0);
+		const small = Buffer.alloc(fresh.byteLength - 4, 0xcd);
+		assert.deepEqual(addon.parse_tape_typescript(source, undefined, small), fresh);
+		assert.ok(small.every((byte) => byte === 0xcd));
+		assert.deepEqual(
+			addon.parse_tape_typescript('const = ;', undefined, into),
+			addon.parse_tape_typescript('const = ;')
+		);
+	});
+
 	it('parses to span-only objects', () => {
 		const ast = ok_ast(api.parse_typescript('const x = 1;'));
 		assert.equal(ast.type, 'Program');
@@ -757,7 +825,7 @@ const unexported = await import('@fuzdev/tsv/cli.js').then(() => 'resolved', (er
 const locations = Object.keys(await import('@fuzdev/tsv/locations')).sort();
 const parse = await import('@fuzdev/tsv/parse');
 const internals = {};
-for (const file of ['addon.js', 'version.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
+for (const file of ['addon.js', 'version.js', 'tape_buffer.js', 'tape_engine.js', 'tape_decode.js', 'api_parse.js']) {
 	internals[file] = await import('@fuzdev/tsv/' + file).then(() => 'resolved', (error) => error.code);
 }
 process.stdout.write(JSON.stringify({
@@ -779,6 +847,7 @@ process.stdout.write(JSON.stringify({
 			internals: {
 				'addon.js': unexported,
 				'version.js': unexported,
+				'tape_buffer.js': unexported,
 				'tape_engine.js': unexported,
 				'tape_decode.js': unexported,
 				'api_parse.js': unexported

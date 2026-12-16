@@ -7,10 +7,10 @@
  * A raw tape export returns the tape as a `Uint32Array` - padded to a whole word, its exact
  * bytes the header's length (`tape_bytes`) - or the `{ok: false, error}` every parse export
  * returns, which passes through untouched for the facade's `read_failure` to check. The
- * `Uint32Array` is 4-aligned by its type: over the native addon it is a copy the engine
- * owns, over the WASM engine a view of the instance's linear memory, valid only until the
- * next call into the instance - so the tape is decoded here, at once, calling nothing in
- * between.
+ * `Uint32Array` is 4-aligned by its type: over the native addon it is a view of the buffer
+ * the loader reuses for every tape (or a copy the engine owns, for one past it), over the WASM
+ * engine a view of the instance's linear memory - either valid only until the next call - so
+ * the tape is decoded here, at once, calling nothing in between.
  *
  * The tape's offsets index the text the wire's do: the caller's source for TypeScript, the
  * source less a leading U+FEFF for Svelte and CSS, whose wires elide it as Svelte's

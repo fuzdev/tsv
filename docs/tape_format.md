@@ -514,7 +514,12 @@ nothing in between, which is what each binding's hand-over relies on:
   adapter views before decoding. Each binding turns on the language crates' `_tape` features
   from its `parse` feature alone, so the format-only builds compile no tape copy.
 - **N-API** (`tsv_napi`): exactly the tape's words, lent from the parked sink and copied once
-  into a `Uint32Array` the engine owns (napi-rs's `Uint32ArraySlice::copy_from`). Not an external
+  into a buffer the engine owns: the `Buffer` the caller passes when it holds them (the export
+  returns the word count), else a fresh `Uint32Array` (napi-rs's `Uint32ArraySlice::copy_from`).
+  The `@fuzdev/tsv` loader passes one buffer per isolate and reuses it for every tape
+  (`crates/tsv_napi/npm/tape_buffer.js`), sound because the decoder never lets a view escape a
+  decode; it grows by powers of two to the largest tape seen up to a fixed cap and never
+  shrinks ([tsv_napi §The npm packages](../crates/tsv_napi/CLAUDE.md#the-npm-packages-fuzdevtsv--platform-packages)). Not an external
   arraybuffer over the addon's allocation: its napi finalizer runs only once the event loop
   turns, so a synchronous loop of parses would hold every tape it made until it yielded, beyond
   the garbage collector's reach.

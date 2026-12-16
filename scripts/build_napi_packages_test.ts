@@ -121,6 +121,7 @@ describe('the loader package', () => {
 			['crates/tsv_napi/npm/parse.js', 'parse.js'],
 			['crates/tsv_napi/npm/parse.d.ts', 'parse.d.ts'],
 			['crates/tsv_napi/npm/addon.js', 'addon.js'],
+			['crates/tsv_napi/npm/tape_buffer.js', 'tape_buffer.js'],
 			['crates/tsv_napi/npm/platform.cjs', 'platform.cjs'],
 			['crates/tsv_napi/npm/bin.cjs', 'bin.cjs'],
 			['crates/tsv_napi/npm/README.md', 'README.md'],

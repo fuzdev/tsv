@@ -85,7 +85,7 @@ const TAPE_ROUTE_SOURCES = [
 
 /**
  * The tape route under Bun: `parse_<lang>` decodes the engine's tape — over the native addon a
- * typed array napi-rs copies into a buffer the engine owns, over WASM a view of the instance's
+ * view of the loader's reused tape buffer the addon writes into, over WASM a view of the instance's
  * memory — into the tree the same package's `parse_<lang>` returns under Node, key order
  * included: `entry` is imported by a `node` child, which prints each tree's `JSON.stringify` —
  * a regex or BigInt literal's value (acorn's `RegExp` / `bigint`) spelled as its literal by
