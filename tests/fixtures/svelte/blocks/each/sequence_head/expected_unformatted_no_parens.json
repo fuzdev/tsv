@@ -1,0 +1,670 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 396,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "EachBlock",
+				"start": 0,
+				"end": 43,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 7,
+					"end": 11,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 7,
+							"end": 8,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 10,
+							"end": 11,
+							"name": "b"
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 20,
+							"end": 22,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 22,
+							"end": 35,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 25,
+										"end": 31,
+										"expression": {
+											"type": "Identifier",
+											"start": 26,
+											"end": 30,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 35,
+							"end": 36,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 15,
+					"end": 19
+				}
+			},
+			{
+				"type": "Text",
+				"start": 43,
+				"end": 45,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 45,
+				"end": 98,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 52,
+					"end": 59,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 52,
+							"end": 53,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 55,
+							"end": 56,
+							"name": "b"
+						},
+						{
+							"type": "Identifier",
+							"start": 58,
+							"end": 59,
+							"name": "c"
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 78,
+							"end": 80,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 80,
+							"end": 90,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 83,
+										"end": 86,
+										"expression": {
+											"type": "Identifier",
+											"start": 84,
+											"end": 85,
+											"name": "i"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 90,
+							"end": 91,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 63,
+					"end": 67
+				},
+				"index": "i",
+				"key": {
+					"type": "Identifier",
+					"start": 72,
+					"end": 76,
+					"name": "item"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 98,
+				"end": 100,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 100,
+				"end": 167,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 107,
+					"end": 111,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 107,
+							"end": 108,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 110,
+							"end": 111,
+							"name": "b"
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 122,
+							"end": 124,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 124,
+							"end": 137,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 127,
+										"end": 130,
+										"expression": {
+											"type": "Identifier",
+											"start": 128,
+											"end": 129,
+											"name": "x"
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 130,
+										"end": 133,
+										"expression": {
+											"type": "Identifier",
+											"start": 131,
+											"end": 132,
+											"name": "y"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 137,
+							"end": 138,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 115,
+					"end": 121,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 116,
+							"end": 117,
+							"name": "x"
+						},
+						{
+							"type": "Identifier",
+							"start": 119,
+							"end": 120,
+							"name": "y"
+						}
+					]
+				},
+				"fallback": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 145,
+							"end": 147,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 147,
+							"end": 159,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 150,
+										"end": 155,
+										"raw": "text1",
+										"data": "text1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 159,
+							"end": 160,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 167,
+				"end": 169,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 169,
+				"end": 216,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 176,
+					"end": 186,
+					"expressions": [
+						{
+							"type": "AssignmentExpression",
+							"start": 177,
+							"end": 182,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 177,
+								"end": 178,
+								"name": "a"
+							},
+							"right": {
+								"type": "Literal",
+								"start": 181,
+								"end": 182,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "Identifier",
+							"start": 185,
+							"end": 186,
+							"name": "b"
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 196,
+							"end": 198,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 198,
+							"end": 208,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 201,
+										"end": 204,
+										"expression": {
+											"type": "Identifier",
+											"start": 202,
+											"end": 203,
+											"name": "x"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 208,
+							"end": 209,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 190,
+					"end": 195,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 192,
+							"end": 193,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "x"
+							},
+							"value": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "x"
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 216,
+				"end": 218,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 218,
+				"end": 269,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 225,
+					"end": 237,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 225,
+							"end": 226,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 227,
+									"end": 234
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 236,
+							"end": 237,
+							"name": "b"
+						}
+					]
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 246,
+							"end": 248,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 248,
+							"end": 261,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 251,
+										"end": 257,
+										"expression": {
+											"type": "Identifier",
+											"start": 252,
+											"end": 256,
+											"name": "item"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 261,
+							"end": 262,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 241,
+					"end": 245
+				}
+			},
+			{
+				"type": "Text",
+				"start": 269,
+				"end": 271,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 271,
+				"end": 318,
+				"data": " no `as`: the comma separates the index "
+			},
+			{
+				"type": "Text",
+				"start": 318,
+				"end": 319,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 319,
+				"end": 351,
+				"expression": {
+					"type": "Identifier",
+					"start": 326,
+					"end": 327,
+					"name": "a"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 331,
+							"end": 333,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 333,
+							"end": 343,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 336,
+										"end": 339,
+										"expression": {
+											"type": "Identifier",
+											"start": 337,
+											"end": 338,
+											"name": "b"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 343,
+							"end": 344,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null,
+				"index": "b"
+			},
+			{
+				"type": "Text",
+				"start": 351,
+				"end": 353,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 353,
+				"end": 395,
+				"expression": {
+					"type": "Identifier",
+					"start": 360,
+					"end": 365,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 375,
+							"end": 377,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 377,
+							"end": 387,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 380,
+										"end": 383,
+										"expression": {
+											"type": "Identifier",
+											"start": 381,
+											"end": 382,
+											"name": "i"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 387,
+							"end": 388,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": null,
+				"index": "i",
+				"key": {
+					"type": "Identifier",
+					"start": 370,
+					"end": 373,
+					"name": "key"
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 227,
+			"end": 234
+		}
+	]
+}

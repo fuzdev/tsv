@@ -9,7 +9,7 @@ use crate::whitespace::is_svelte_ws;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia_run};
 use tsv_lang::store::{PoolText, Run};
 use tsv_lang::{Error, ErrorKind, Span};
-use tsv_ts::__private::{BareIsland, PartialLevel, TopLevelAs, first_function_declaration};
+use tsv_ts::__private::{BareIsland, TopLevelAs, first_function_declaration};
 use tsv_ts::ast::ExprId;
 use tsv_ts::ast::{AstStores, Expression, ExpressionKind};
 
@@ -493,25 +493,41 @@ impl<'a> SvelteParser<'a> {
     /// `comments` array and printed twice by whichever emitter owned its gap. Both
     /// re-parsing arms share this, so the rewind cannot be done at one and forgotten at the
     /// other.
+    ///
+    /// `assignment_error` is the error of the head's assignment read where the head was
+    /// read as a bare sequence (`SvelteParser::parse_head_expression_partial`); a refusal
+    /// here reports it in place of its own, the error the head takes with no sequence
+    /// reading.
     fn reparse_each_iterable(
         &mut self,
         iterable: &str,
         expr_offset: usize,
         mark: EmbeddedParseMark,
+        assignment_error: Option<Error>,
     ) -> Result<ExprId, Error> {
         self.rewind_embedded_parses(mark);
         // Leading whitespace only, and `expr_offset` is already the first non-whitespace byte:
         // this slice ends at the head's SECOND `as`, so its trailing run may be a line
         // comment's own text (`SvelteParser::parse_ts_expression`).
         let iterable = iterable.trim_start_matches(is_svelte_ws);
-        // The partial parse stopped at no top-level comma, so a bare sequence here is tsc's
-        // comparison reading a list the partial parse read as acorn-typescript's
-        // (`f<T, U><V>(x) as A[]`) — refused inside the parse, so it is re-read the same way.
+        // A bare sequence here is refused. Where the partial parse read one assignment
+        // expression, it is tsc's comparison reading a list the partial parse read as
+        // acorn-typescript's (`f<T, U><V>(x) as A[]`) — refused inside the parse, so it is
+        // re-read the same way. Where the partial parse read a bare sequence
+        // (`parse_head_expression_partial`), an assertion run follows it
+        // (`{#each a, b as A[] as item}`), a head canonical rejects in either document: a
+        // JS one has no `as` assertion, and a TypeScript one reads the run into the
+        // sequence and then has no `as` left for the binding; that head reports its
+        // assignment read's error, as it does with no sequence reading.
         self.parse_ts_expression_checked(iterable, expr_offset, "'}'", |_, view, expression| {
             match super::tag::bare_sequence_comma(view.expr(expression), iterable) {
                 Some(comma) => Err(Self::error_expected_at("'as'", expr_offset + comma)),
                 None => Ok(()),
             }
+        })
+        .map_err(|error| match assignment_error {
+            Some(assignment_error) if error.kind() != ErrorKind::TooDeep => assignment_error,
+            _ => error,
         })
     }
 
@@ -657,19 +673,28 @@ impl<'a> SvelteParser<'a> {
         // assertion run itself (`each_binding_separator`). `satisfies` is not in question
         // and stays TypeScript's, so `{#each xs satisfies A[] as item}` parses here.
         //
-        // The mark is what the type-assertion branch below rewinds the embedded-parse ledgers
-        // to before re-parsing the same region — see `reparse_each_iterable`; `expr_offset` is
+        // The mark is what the bare-sequence fallback and the type-assertion branch below
+        // rewind the embedded-parse ledgers to before re-parsing the same region — see
+        // `parse_head_expression_partial` and `reparse_each_iterable`; `expr_offset` is
         // where BOTH parses of the iterable start, so it is derived once rather than twice.
         let mark_before_expr = self.embedded_parse_mark();
         let expr_str = content.trim_start_matches(is_svelte_ws);
         let expr_offset = content_offset + subslice_offset(content, expr_str);
-        let (expression, expr_end_pos) = self.parse_ts_expression_partial(
+        //
+        // A bare sequence before the binding (`{#each a, b as item}`) is canonical's
+        // whole-`Expression` read, which keeps the sequence as the iterable when an `as`
+        // follows it; taken only where the assignment read fails, so `{#each items, i}`
+        // keeps its `,` as the index separator (`parse_head_expression_partial`).
+        let (expression, expr_end_pos, assignment_error) = self.parse_head_expression_partial(
             expr_str,
             expr_offset,
             TopLevelAs::HostSeparator,
-            PartialLevel::Assignment,
+            mark_before_expr,
             |this, view, expression, end_pos| {
                 this.check_each_head_tail(content, content_offset, view.expr(expression), end_pos)
+            },
+            |_, _, _, end_pos| {
+                strip_head_keyword(&content[end_pos - content_offset..], "as").is_some()
             },
         )?;
 
@@ -708,14 +733,22 @@ impl<'a> SvelteParser<'a> {
                     EachHeadSplit::FirstAs => Some((binding_str, binding_offset)),
                     EachHeadSplit::LaterAs { separator, binding } => {
                         let iterable = &content[..separator - content_offset];
-                        expression =
-                            self.reparse_each_iterable(iterable, expr_offset, mark_before_expr)?;
+                        expression = self.reparse_each_iterable(
+                            iterable,
+                            expr_offset,
+                            mark_before_expr,
+                            assignment_error,
+                        )?;
                         Some((&content[binding - content_offset..], binding))
                     }
                     EachHeadSplit::NoBinding { run_end } => {
                         let iterable = &content[..run_end - content_offset];
-                        expression =
-                            self.reparse_each_iterable(iterable, expr_offset, mark_before_expr)?;
+                        expression = self.reparse_each_iterable(
+                            iterable,
+                            expr_offset,
+                            mark_before_expr,
+                            assignment_error,
+                        )?;
                         None
                     }
                 }
