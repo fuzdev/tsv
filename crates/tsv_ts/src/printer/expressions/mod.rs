@@ -1469,11 +1469,6 @@ impl<'a> Printer<'a> {
                 // A ternary operand reached from one of prettier's `ancestorNameMap` value
                 // positions expands its parens instead of hanging the `?`/`:` arms — the
                 // shape a member base already takes. See `mark_ternary_extra_indent`.
-                //
-                // Asked BEFORE the operand's doc is built: building it recurses into the
-                // ternary's own branches, and a nested value position there (a declarator in
-                // an arrow body, an inner `await`) re-marks the target, so a read afterwards
-                // would see the nested answer instead of this operand's.
                 let expands = needs_parens && self.ternary_takes_extra_indent(expression);
                 // A pair the printer adds here prints the operand's trailing stripped-shell
                 // blocks after its `)`, where the reparse reads them
@@ -1881,8 +1876,7 @@ impl<'a> Printer<'a> {
             // that indents continuations when breaking
             // Same rule as the cast operand: a ternary reached from an `ancestorNameMap`
             // value position expands these parens rather than hanging its arms. Without
-            // it `(t)!` and `(t)!.prop` disagree about the very same base. Asked BEFORE
-            // the operand is built, for the re-marking reason given at the cast site.
+            // it `(t)!` and `(t)!.prop` disagree about the very same base.
             let expands = self.ternary_takes_extra_indent(expression);
             // The pair's trailing run opens where the operand's PRINTED content ends when the
             // gap past the operand holds a comment ([`Printer::pair_trailing_gap_start_guarded`]):

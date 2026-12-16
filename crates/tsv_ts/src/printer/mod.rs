@@ -168,18 +168,15 @@ pub(crate) enum ShareTag {
     /// `chain::print_node_inner` — a chain's parenthesized base with its pair, which every
     /// layout candidate of the chain prints.
     ChainParenBase = 11 * 4,
-    /// [`ShareTag::ChainParenBase`] for a base whose left-spine ternary takes the expanded
-    /// pair — a verdict one candidate's build can change for the next, so it keys apart.
-    ChainExpandedParenBase = 12 * 4,
     /// `calls::AssumedParamHug::build` — the callback argument printed with its sole
     /// parameter's expanded object type unread (`Printer::unforced_param_type_literal`), the
     /// hug its states measure flat.
-    UnforcedHugArg = 13 * 4,
+    UnforcedHugArg = 12 * 4,
     /// `calls::AssumedParamHug::build` — a `function` callback argument printed with its
     /// sole parameter's expanded object type unread and its return type's `{` assumed broken.
-    UnforcedHugProbe = 14 * 4,
+    UnforcedHugProbe = 13 * 4,
     /// [`Printer::build_array_element_doc`] — an array element.
-    ArrayElement = 15 * 4,
+    ArrayElement = 14 * 4,
 }
 
 impl ShareTag {
@@ -205,7 +202,6 @@ const _: () = assert!(ShareTag::ChainBreakProbe as u8 & ShareTag::STATE_BITS == 
 const _: () = assert!(ShareTag::ChainTypeArgs as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::SignatureParamsProbe as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::ChainParenBase as u8 & ShareTag::STATE_BITS == 0);
-const _: () = assert!(ShareTag::ChainExpandedParenBase as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::UnforcedHugArg as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::UnforcedHugProbe as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::ArrayElement as u8 & ShareTag::STATE_BITS == 0);
@@ -1453,8 +1449,7 @@ impl<'a> Printer<'a> {
     /// Printer state a chain's flat and expanded candidates reach a given node under
     /// differently — so a hit is byte-identical to a rebuild by construction rather than
     /// by the caller having checked. See the `chain_arg_share_active` field doc. A builder
-    /// whose doc reads one more such state keys it in its tag
-    /// ([`ShareTag::ChainExpandedParenBase`]).
+    /// whose doc reads one more such state must key it in its tag.
     ///
     /// An [assumed break](Self::assumed_break) is the one other state, and it changes the doc
     /// of exactly the nodes whose span holds its position: those are built fresh (`None`),

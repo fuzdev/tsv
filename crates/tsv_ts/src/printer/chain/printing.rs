@@ -169,26 +169,18 @@ pub(crate) fn print_node_inner<'a>(
                 );
             }
             if *needs_parens {
-                // Asked BEFORE any base doc is built — building one can re-mark the
-                // target from a nested value position inside the ternary's own branches.
-                let base_ternary = printer.chain_base_ternary(expr);
                 // Every layout candidate of the chain prints its base, so the pair and the
                 // base inside it are built once and shared, as the unparenthesized arm below
                 // shares its base: a base holding the next level's chain
                 // (`!(!(…).b().c()).b().c()`) otherwise rebuilt every level below it per
-                // candidate, three builds a level. Everything else this arm reads at this
-                // node is its position in its chain, the same in every candidate, except the
-                // expanding-ternary verdict, which a candidate's build can re-mark from
-                // inside the ternary's own branches — so the verdict is part of the key
-                // ([`ShareTag::ChainParenBase`] / [`ShareTag::ChainExpandedParenBase`]), and
-                // a candidate reading the other one builds its own.
-                let tag = if base_ternary.is_some_and(|ternary| ternary.expands) {
-                    ShareTag::ChainExpandedParenBase
-                } else {
-                    ShareTag::ChainParenBase
-                };
-                let key = printer.chain_share_key(expr, tag);
+                // candidate, three builds a level. Everything this arm reads at this node is
+                // its position in its chain, the same in every candidate — the
+                // expanding-ternary verdict included, a fact about the ternary that no
+                // candidate's build can change ([`Printer::mark_ternary_extra_indent`]) — so
+                // one key serves them all.
+                let key = printer.chain_share_key(expr, ShareTag::ChainParenBase);
                 printer.chain_shared_doc(key, || {
+                    let base_ternary = printer.chain_base_ternary(expr);
                     // Resolved once, for the callee-chain gate below and the emitter. The window
                     // it opens is documented at the emitter call below, with the rest of the
                     // pair's gap reading.

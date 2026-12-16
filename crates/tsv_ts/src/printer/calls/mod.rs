@@ -592,9 +592,7 @@ pub(super) enum CalleeParens<'a> {
     /// prettier's value positions (`shouldExtraIndentForConditionalExpression`,
     /// `print/ternary-old.js`: `group([indent([softline, ternary]), softline])` inside the
     /// pair), so the pair breaks open around it instead of welding as [`Self::Welded`]
-    /// does. Decided with the operand unbuilt, as every shape is: building it can re-mark
-    /// the target from a value position inside its own branches
-    /// ([`Printer::mark_ternary_extra_indent`]).
+    /// does ([`Printer::mark_ternary_extra_indent`]).
     ExpandedTernary(&'a ast::Expression),
 }
 
