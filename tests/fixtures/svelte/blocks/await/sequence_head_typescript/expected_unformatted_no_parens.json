@@ -1,0 +1,325 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 196,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 73,
+				"end": 75,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 75,
+				"end": 143,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 83,
+					"end": 106,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 83,
+							"end": 84,
+							"name": "a"
+						},
+						{
+							"type": "TSAsExpression",
+							"start": 86,
+							"end": 106,
+							"expression": {
+								"type": "Identifier",
+								"start": 86,
+								"end": 87,
+								"name": "b"
+							},
+							"typeAnnotation": {
+								"type": "TSTypeReference",
+								"start": 91,
+								"end": 106,
+								"typeName": {
+									"type": "Identifier",
+									"start": 91,
+									"end": 98,
+									"name": "Promise"
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 98,
+									"end": 106,
+									"params": [
+										{
+											"type": "TSNumberKeyword",
+											"start": 99,
+											"end": 105
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				"value": {
+					"type": "Identifier",
+					"name": "value",
+					"start": 112,
+					"end": 117
+				},
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 118,
+							"end": 120,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 120,
+							"end": 134,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 123,
+										"end": 130,
+										"expression": {
+											"type": "Identifier",
+											"start": 124,
+											"end": 129,
+											"name": "value"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 134,
+							"end": 135,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 143,
+				"end": 145,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 145,
+				"end": 195,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 153,
+					"end": 157,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 153,
+							"end": 154,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 156,
+							"end": 157,
+							"name": "b"
+						}
+					]
+				},
+				"value": null,
+				"error": {
+					"type": "Identifier",
+					"name": "error",
+					"start": 164,
+					"end": 169
+				},
+				"pending": null,
+				"then": null,
+				"catch": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 170,
+							"end": 172,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 172,
+							"end": 186,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 175,
+										"end": 182,
+										"expression": {
+											"type": "Identifier",
+											"start": 176,
+											"end": 181,
+											"name": "error"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 186,
+							"end": 187,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 73,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 64,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 20,
+					"end": 63,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 24,
+							"end": 42,
+							"id": {
+								"type": "Identifier",
+								"start": 24,
+								"end": 42,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 25,
+									"end": 42,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 27,
+										"end": 42,
+										"typeName": {
+											"type": "Identifier",
+											"start": 27,
+											"end": 34,
+											"name": "Promise"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 34,
+											"end": 42,
+											"params": [
+												{
+													"type": "TSNumberKeyword",
+													"start": 35,
+													"end": 41
+												}
+											]
+										}
+									}
+								}
+							},
+							"init": null
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 44,
+							"end": 62,
+							"id": {
+								"type": "Identifier",
+								"start": 44,
+								"end": 62,
+								"name": "b",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 45,
+									"end": 62,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 47,
+										"end": 62,
+										"typeName": {
+											"type": "Identifier",
+											"start": 47,
+											"end": 54,
+											"name": "Promise"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 54,
+											"end": 62,
+											"params": [
+												{
+													"type": "TSNumberKeyword",
+													"start": 55,
+													"end": 61
+												}
+											]
+										}
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -80,6 +80,22 @@ pub enum TopLevelAs {
     HostSeparator,
 }
 
+/// How far a partial expression parse reaches over top-level commas — the one
+/// production a host head has to choose between.
+///
+/// - [`PartialLevel::Assignment`] — one `AssignmentExpression`, stopping at the first
+///   top-level `,`, which is the host's: `{#each items, i}` reads `i` as the index.
+/// - [`PartialLevel::Sequence`] — a whole `Expression`, a top-level `,` included:
+///   `{#await a, b then v}` and `{#each a, b as item}`, whose heads canonical reads as one
+///   `SequenceExpression`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PartialLevel {
+    /// Stop at a top-level `,`.
+    Assignment,
+    /// Read a top-level `,` as the comma operator.
+    Sequence,
+}
+
 /// Build a detached [`Comment`] from a lexed comment token's positions.
 ///
 /// `content_start` / `token_*` are local (pre-`base_offset`) byte offsets; the

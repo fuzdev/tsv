@@ -23,7 +23,7 @@ pub use crate::ast::{
 pub use crate::imports::{collect_imports, parse_imports_into};
 #[cfg(feature = "json")]
 pub use crate::imports::{write_imports_json, write_imports_json_string};
-pub use crate::parser::TopLevelAs;
+pub use crate::parser::{PartialLevel, TopLevelAs};
 pub use crate::strip::strip_into;
 
 /// The per-document environment shared by every formatting entry point: the
@@ -1130,14 +1130,13 @@ pub fn parse_type_annotation_partial(
     )
 }
 
-/// Parse a partial expression, stopping at top-level commas, and return it
-/// with any collected comments.
+/// Parse a partial expression from a source that runs on past it, and return it with
+/// any collected comments.
 ///
-/// Used when parsing patterns in contexts where commas have other meanings,
-/// such as `{#each items as pattern, index}` where the comma separates the
-/// pattern from the index variable. Uses assignment-expression parsing which
-/// stops at top-level commas (but handles commas inside objects/arrays/calls
-/// correctly).
+/// `level` says whether a top-level comma ends the parse — the host's separator, as in
+/// `{#each items as pattern, index}` — or is the comma operator, as in a bare sequence
+/// head `{#await a, b then v}` ([`PartialLevel`]). A comma inside an object, an array or
+/// a call is the expression's under both.
 ///
 /// `top_level_as` says whether a top-level `as` is this parse's or the host grammar's —
 /// see [`TopLevelAs`]. It is not a formality: a head that gives the keyword away owes the
@@ -1160,6 +1159,7 @@ pub fn parse_expression_partial(
     host_nesting: u32,
     stores: &mut AstStores,
     top_level_as: TopLevelAs,
+    level: PartialLevel,
     host_check: impl Fn(AstView<'_>, ExprId, usize) -> Result<()>,
 ) -> Result<(ExprId, usize, Run<ast::Comment>)> {
     with_embedding_parser(
@@ -1168,7 +1168,7 @@ pub fn parse_expression_partial(
         host_nesting,
         stores,
         |parser| {
-            let (expr, end_pos) = parser.parse_assignment_expression_partial(top_level_as)?;
+            let (expr, end_pos) = parser.parse_expression_partial(top_level_as, level)?;
             Ok((expr, end_pos, parser.take_comments()))
         },
         |view, &(expr, end_pos, _)| host_check(view, expr, end_pos),

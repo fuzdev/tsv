@@ -9,7 +9,7 @@ use crate::whitespace::is_svelte_ws;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia_run};
 use tsv_lang::store::{PoolText, Run};
 use tsv_lang::{Error, ErrorKind, Span};
-use tsv_ts::__private::{BareIsland, TopLevelAs, first_function_declaration};
+use tsv_ts::__private::{BareIsland, PartialLevel, TopLevelAs, first_function_declaration};
 use tsv_ts::ast::ExprId;
 use tsv_ts::ast::{AstStores, Expression, ExpressionKind};
 
@@ -667,6 +667,7 @@ impl<'a> SvelteParser<'a> {
             expr_str,
             expr_offset,
             TopLevelAs::HostSeparator,
+            PartialLevel::Assignment,
             |this, view, expression, end_pos| {
                 this.check_each_head_tail(content, content_offset, view.expr(expression), end_pos)
             },
@@ -1091,18 +1092,26 @@ impl<'a> SvelteParser<'a> {
         // (`parse_ts_expression_partial`), so a stop only tsc's comparison makes
         // (`{#await f<T, U><V>(x) then v}`, stopped at the `,`) is re-read as
         // acorn-typescript reads the list.
+        //
+        // A bare sequence (`{#await a, b then v}`) is canonical's whole-`Expression` read,
+        // taken where the assignment read fails and the same clause check passes after it
+        // (`parse_head_expression_partial`).
         let expr_str = content.trim_start_matches(is_svelte_ws);
-        let (expression, expr_end_pos) = self.parse_ts_expression_partial(
+        let await_head_end = |this: &Self, end_pos: usize| {
+            let after_expr = &content[end_pos - content_offset..];
+            match await_head_clause(after_expr) {
+                Some(_) => Ok(()),
+                None => this.reject_trailing_tag_content(after_expr, end_pos),
+            }
+        };
+        let mark = self.embedded_parse_mark();
+        let (expression, expr_end_pos, _) = self.parse_head_expression_partial(
             expr_str,
             content_offset + subslice_offset(content, expr_str),
             TopLevelAs::Assertion,
-            |this, _, _, end_pos| {
-                let after_expr = &content[end_pos - content_offset..];
-                match await_head_clause(after_expr) {
-                    Some(_) => Ok(()),
-                    None => this.reject_trailing_tag_content(after_expr, end_pos),
-                }
-            },
+            mark,
+            |this, _, _, end_pos| await_head_end(this, end_pos),
+            |this, _, _, end_pos| await_head_end(this, end_pos).is_ok(),
         )?;
 
         // Opening tag span is from start to content_start (includes the closing })

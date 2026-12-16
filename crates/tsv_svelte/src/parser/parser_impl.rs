@@ -5,11 +5,11 @@ use crate::lexer::{Lexer, Token, TokenKind};
 use crate::parser::element::{ParsedElement, tag_name_end};
 use tsv_css::ast::CssStores;
 use tsv_lang::store::{ListMark, Run, flush_run};
-use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, Span};
-use tsv_ts::__private::TopLevelAs;
+use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, ErrorKind, Span};
+use tsv_ts::__private::{PartialLevel, TopLevelAs};
 use tsv_ts::__private::{is_id_continue, is_id_start};
 use tsv_ts::ast::TSTypeAnnotation;
-use tsv_ts::ast::{AstStores, AstView, ExprId, Expression};
+use tsv_ts::ast::{AstStores, AstView, ExprId, Expression, ExpressionKind};
 
 /// Build an expression `Comment` from its already-shifted `span` / `content_span`.
 /// `content` is the comment body, read only to compute the `multiline` flag (whether
@@ -870,8 +870,9 @@ impl<'a> SvelteParser<'a> {
         Ok(expr)
     }
 
-    /// Parse a partial TypeScript expression — one assignment expression, stopping at the
-    /// first top-level comma.
+    /// Parse a partial TypeScript expression — one assignment expression stopping at the
+    /// first top-level comma, or a whole expression reading it as the comma operator
+    /// (`level`, [`PartialLevel`]).
     ///
     /// `top_level_as` is the block head's answer to "is a top-level `as` mine or
     /// TypeScript's" (`tsv_ts::__private::TopLevelAs`). There is no default to fall back on —
@@ -892,6 +893,7 @@ impl<'a> SvelteParser<'a> {
         source: &str,
         base_offset: usize,
         top_level_as: TopLevelAs,
+        level: PartialLevel,
         host_check: impl Fn(&Self, AstView<'_>, ExprId, usize) -> Result<(), Error>,
     ) -> Result<(ExprId, usize), Error> {
         let (expr, end_pos, comments) = self.with_island_stores(|this, stores| {
@@ -901,11 +903,91 @@ impl<'a> SvelteParser<'a> {
                 this.island_nesting(),
                 stores,
                 top_level_as,
+                level,
                 |view, expr, end_pos| host_check(this, view, expr, end_pos),
             )
         })?;
         self.merge_island_comments(comments);
         Ok((expr, end_pos))
+    }
+
+    /// Parse a block head's expression — `{#await}`'s promise, `{#each}`'s iterable — as
+    /// one assignment expression ([`Self::parse_ts_expression_partial`]), and only where
+    /// that fails, as a bare sequence (`{#await a, b then v}`, `{#each a, b as item}`).
+    ///
+    /// Canonical reads both heads as a whole `Expression`, so a top-level `,` is the comma
+    /// operator wherever the head goes on as its grammar requires after the sequence —
+    /// `sequence_check`, given where the sequence parse stopped. The assignment read comes
+    /// first because it is the one every other head takes: `{#each items, i (key)}` keeps
+    /// its `,` as the index separator, and a head only tsc's comparison stops at a `,`
+    /// (`{#await f<T, U><V>(x) then v}`) is still re-read as acorn-typescript reads the list
+    /// rather than taken as a sequence of comparisons. The fallback runs on that read's
+    /// failure alone, behind a rewind to `mark` — taken by the caller before the head, so a
+    /// caller that re-reads the head later shares it — and takes nothing but a
+    /// `SequenceExpression`: a head it cannot read keeps the assignment read's error.
+    ///
+    /// Returns the expression, where the parse stopped, and — for a head read as a bare
+    /// sequence — the assignment read's error. A caller that goes on to refuse the
+    /// sequence head reports that error instead of its own: the head was never readable
+    /// as one assignment expression, and that read's error is the one a head with no
+    /// sequence reading reports (`{#each a, b as A[] as item}` takes `Expected '}'` at its
+    /// first `as`, as it does with no fallback, and as Svelte reports it in a `ts`
+    /// document).
+    pub(crate) fn parse_head_expression_partial(
+        &mut self,
+        source: &str,
+        base_offset: usize,
+        top_level_as: TopLevelAs,
+        mark: EmbeddedParseMark,
+        host_check: impl Fn(&Self, AstView<'_>, ExprId, usize) -> Result<(), Error>,
+        sequence_check: impl Fn(&Self, AstView<'_>, ExprId, usize) -> bool,
+    ) -> Result<(ExprId, usize, Option<Error>), Error> {
+        let error = match self.parse_ts_expression_partial(
+            source,
+            base_offset,
+            top_level_as,
+            PartialLevel::Assignment,
+            host_check,
+        ) {
+            Ok((expr, end_pos)) => return Ok((expr, end_pos, None)),
+            Err(error) if error.kind() == ErrorKind::TooDeep => return Err(error),
+            Err(error) => error,
+        };
+        match self.fallback_sequence_head(source, base_offset, top_level_as, mark, sequence_check) {
+            Some((expr, end_pos)) => Ok((expr, end_pos, Some(error))),
+            None => Err(error),
+        }
+    }
+
+    /// The bare-sequence arm of [`Self::parse_head_expression_partial`], out of line: a
+    /// head that fails its assignment read is rare, and a bare sequence rarer still.
+    #[cold]
+    #[inline(never)]
+    fn fallback_sequence_head(
+        &mut self,
+        source: &str,
+        base_offset: usize,
+        top_level_as: TopLevelAs,
+        mark: EmbeddedParseMark,
+        sequence_check: impl Fn(&Self, AstView<'_>, ExprId, usize) -> bool,
+    ) -> Option<(ExprId, usize)> {
+        self.rewind_embedded_parses(mark);
+        self.parse_ts_expression_partial(
+            source,
+            base_offset,
+            top_level_as,
+            PartialLevel::Sequence,
+            |this, view, expr, end_pos| {
+                if matches!(view.expr(expr).kind, ExpressionKind::SequenceExpression(_))
+                    && sequence_check(this, view, expr, end_pos)
+                {
+                    Ok(())
+                } else {
+                    Err(Self::error_expected_at("'}'", end_pos))
+                }
+            },
+        )
+        .ok()
     }
 
     /// Parse a standalone type annotation (`: Type`) and collect any comments.

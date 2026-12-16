@@ -1,0 +1,628 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 375,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "AwaitBlock",
+				"start": 0,
+				"end": 99,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 9,
+					"end": 13,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 9,
+							"end": 10,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 12,
+							"end": 13,
+							"name": "b"
+						}
+					]
+				},
+				"value": {
+					"type": "Identifier",
+					"name": "value",
+					"start": 37,
+					"end": 42
+				},
+				"error": {
+					"type": "Identifier",
+					"name": "error",
+					"start": 68,
+					"end": 73
+				},
+				"pending": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 15,
+							"end": 17,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 17,
+							"end": 29,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 20,
+										"end": 25,
+										"raw": "text1",
+										"data": "text1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 29,
+							"end": 30,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 43,
+							"end": 45,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 45,
+							"end": 59,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 48,
+										"end": 55,
+										"expression": {
+											"type": "Identifier",
+											"start": 49,
+											"end": 54,
+											"name": "value"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 59,
+							"end": 60,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 74,
+							"end": 76,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 76,
+							"end": 90,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 79,
+										"end": 86,
+										"expression": {
+											"type": "Identifier",
+											"start": 80,
+											"end": 85,
+											"name": "error"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 90,
+							"end": 91,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 99,
+				"end": 101,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 101,
+				"end": 152,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 110,
+					"end": 114,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 110,
+							"end": 111,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 113,
+							"end": 114,
+							"name": "b"
+						}
+					]
+				},
+				"value": {
+					"type": "Identifier",
+					"name": "value",
+					"start": 121,
+					"end": 126
+				},
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 127,
+							"end": 129,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 129,
+							"end": 143,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 132,
+										"end": 139,
+										"expression": {
+											"type": "Identifier",
+											"start": 133,
+											"end": 138,
+											"name": "value"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 143,
+							"end": 144,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 152,
+				"end": 154,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 154,
+				"end": 206,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 163,
+					"end": 167,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 163,
+							"end": 164,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 166,
+							"end": 167,
+							"name": "b"
+						}
+					]
+				},
+				"value": null,
+				"error": {
+					"type": "Identifier",
+					"name": "error",
+					"start": 175,
+					"end": 180
+				},
+				"pending": null,
+				"then": null,
+				"catch": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 181,
+							"end": 183,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 183,
+							"end": 197,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 186,
+										"end": 193,
+										"expression": {
+											"type": "Identifier",
+											"start": 187,
+											"end": 192,
+											"name": "error"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 197,
+							"end": 198,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 206,
+				"end": 208,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 208,
+				"end": 262,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 217,
+					"end": 224,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 217,
+							"end": 218,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 220,
+							"end": 221,
+							"name": "b"
+						},
+						{
+							"type": "Identifier",
+							"start": 223,
+							"end": 224,
+							"name": "c"
+						}
+					]
+				},
+				"value": {
+					"type": "ArrayPattern",
+					"start": 231,
+					"end": 237,
+					"elements": [
+						{
+							"type": "Identifier",
+							"start": 232,
+							"end": 233,
+							"name": "x"
+						},
+						{
+							"type": "Identifier",
+							"start": 235,
+							"end": 236,
+							"name": "y"
+						}
+					]
+				},
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 238,
+							"end": 240,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 240,
+							"end": 253,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 243,
+										"end": 246,
+										"expression": {
+											"type": "Identifier",
+											"start": 244,
+											"end": 245,
+											"name": "x"
+										}
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 246,
+										"end": 249,
+										"expression": {
+											"type": "Identifier",
+											"start": 247,
+											"end": 248,
+											"name": "y"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 253,
+							"end": 254,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 262,
+				"end": 264,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 264,
+				"end": 313,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 273,
+					"end": 283,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 273,
+							"end": 274,
+							"name": "a"
+						},
+						{
+							"type": "ArrowFunctionExpression",
+							"start": 276,
+							"end": 283,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "Identifier",
+								"start": 282,
+								"end": 283,
+								"name": "b"
+							}
+						}
+					]
+				},
+				"value": null,
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 290,
+							"end": 292,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 292,
+							"end": 304,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 295,
+										"end": 300,
+										"raw": "text1",
+										"data": "text1"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 304,
+							"end": 305,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 313,
+				"end": 315,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 315,
+				"end": 374,
+				"expression": {
+					"type": "SequenceExpression",
+					"start": 324,
+					"end": 336,
+					"expressions": [
+						{
+							"type": "Identifier",
+							"start": 324,
+							"end": 325,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 326,
+									"end": 333
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 335,
+							"end": 336,
+							"name": "b"
+						}
+					]
+				},
+				"value": {
+					"type": "Identifier",
+					"name": "value",
+					"start": 343,
+					"end": 348
+				},
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 349,
+							"end": 351,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 351,
+							"end": 365,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 354,
+										"end": 361,
+										"expression": {
+											"type": "Identifier",
+											"start": 355,
+											"end": 360,
+											"name": "value"
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 365,
+							"end": 366,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"catch": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 326,
+			"end": 333
+		}
+	]
+}

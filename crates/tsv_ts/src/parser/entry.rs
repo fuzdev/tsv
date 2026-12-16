@@ -1,6 +1,6 @@
 // Entry points: whole-program parse and the driver functions
 
-use super::{BraceIsland, TopLevelAs, expression_assignable, scan, statement};
+use super::{BraceIsland, PartialLevel, TopLevelAs, expression_assignable, scan, statement};
 use super::{Parser, PeekSlot};
 use crate::Goal;
 use crate::ast::*;
@@ -161,11 +161,12 @@ impl<'a> Parser<'a> {
         run
     }
 
-    /// Parse a single assignment expression and return position where parsing stopped.
+    /// Parse an expression from a source that runs on past it and return the position
+    /// where parsing stopped.
     ///
-    /// Unlike `parse_expression_unbounded()`, this stops at top-level commas.
-    /// This is useful for parsing expressions embedded in contexts where commas
-    /// have other meanings (like `{#each items as pattern, index}`).
+    /// `level` says whether the parse stops at a top-level comma — the host's separator in
+    /// `{#each items as pattern, index}` — or reads it as the comma operator
+    /// ([`PartialLevel`]).
     ///
     /// `top_level_as` decides whether a top-level `as` belongs to this parse or to the
     /// host's own grammar — see [`TopLevelAs`], which states the rule and names both
@@ -173,15 +174,19 @@ impl<'a> Parser<'a> {
     ///
     /// Returns (expression, end_position) where end_position is where the next
     /// unparsed content begins (in absolute source coordinates with base_offset).
-    pub(crate) fn parse_assignment_expression_partial(
+    pub(crate) fn parse_expression_partial(
         &mut self,
         top_level_as: TopLevelAs,
+        level: PartialLevel,
     ) -> Result<(ExprId, usize), Error> {
         let saved = std::mem::replace(
             &mut self.top_level_as_is_assertion,
             top_level_as == TopLevelAs::Assertion,
         );
-        let result = self.parse_assignment_expression();
+        let result = match level {
+            PartialLevel::Assignment => self.parse_assignment_expression(),
+            PartialLevel::Sequence => self.parse_expression(),
+        };
         self.top_level_as_is_assertion = saved;
 
         let expr = result?.id();
@@ -209,7 +214,8 @@ impl<'a> Parser<'a> {
         let local_from =
             u32::try_from(host_as_from.saturating_sub(self.base_offset)).unwrap_or(u32::MAX);
         let saved_from = std::mem::replace(&mut self.host_as_from, local_from);
-        let result = self.parse_assignment_expression_partial(TopLevelAs::HostSeparator);
+        let result =
+            self.parse_expression_partial(TopLevelAs::HostSeparator, PartialLevel::Assignment);
         self.host_as_from = saved_from;
         let (expr, stop) = result?;
         Ok((self.expr(expr).span().end as usize, stop))
