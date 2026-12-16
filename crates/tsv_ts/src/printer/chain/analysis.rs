@@ -1607,7 +1607,8 @@ fn gap_has_line_comment(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 /// Check if chain should NOT wrap between first and second groups
 ///
 /// Corresponds to prettier's `shouldNotWrap` logic:
-/// - Single base that's `this`, factory identifier, or short name (in expression statement)
+/// - Single base that's `this`, a factory identifier, a short name (in expression statement),
+///   or an identifier before a computed lookup
 /// - Multiple nodes where last is member with factory property
 fn should_not_wrap<'a>(
     groups: &[ChainGroup<'a>],
@@ -1643,7 +1644,9 @@ fn should_not_wrap<'a>(
                         && is_short_name(id.ident_name(), id.span.start, printer))
             }
 
-            _ => has_computed,
+            // Any other head stays apart, a computed lookup after it included: prettier counts
+            // `hasComputed` only under an `Identifier` head (`(a || b)⏎\t[k]!.m(…)`)
+            _ => false,
         }
     } else {
         // Multiple nodes in first group: check if last is member with factory property

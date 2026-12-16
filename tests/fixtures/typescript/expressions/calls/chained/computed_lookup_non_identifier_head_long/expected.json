@@ -1,0 +1,852 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 966,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 965,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 956,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 20,
+					"end": 118,
+					"expression": {
+						"type": "CallExpression",
+						"start": 20,
+						"end": 117,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 20,
+							"end": 115,
+							"object": {
+								"type": "CallExpression",
+								"start": 20,
+								"end": 113,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 20,
+									"end": 31,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 20,
+										"end": 29,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 20,
+											"end": 28,
+											"object": {
+												"type": "TaggedTemplateExpression",
+												"start": 20,
+												"end": 25,
+												"tag": {
+													"type": "Identifier",
+													"start": 20,
+													"end": 22,
+													"name": "fn"
+												},
+												"quasi": {
+													"type": "TemplateLiteral",
+													"start": 22,
+													"end": 25,
+													"expressions": [],
+													"quasis": [
+														{
+															"type": "TemplateElement",
+															"start": 23,
+															"end": 24,
+															"value": {
+																"raw": "t",
+																"cooked": "t"
+															},
+															"tail": true
+														}
+													]
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 26,
+												"end": 27,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 30,
+										"end": 31,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 32,
+										"end": 112,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 114,
+								"end": 115,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 120,
+					"end": 225,
+					"expression": {
+						"type": "CallExpression",
+						"start": 120,
+						"end": 224,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 120,
+							"end": 222,
+							"object": {
+								"type": "CallExpression",
+								"start": 120,
+								"end": 217,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 120,
+									"end": 134,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 120,
+										"end": 132,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 120,
+											"end": 131,
+											"object": {
+												"type": "TaggedTemplateExpression",
+												"start": 120,
+												"end": 125,
+												"tag": {
+													"type": "Identifier",
+													"start": 120,
+													"end": 122,
+													"name": "fn"
+												},
+												"quasi": {
+													"type": "TemplateLiteral",
+													"start": 122,
+													"end": 125,
+													"expressions": [],
+													"quasis": [
+														{
+															"type": "TemplateElement",
+															"start": 123,
+															"end": 124,
+															"value": {
+																"raw": "t",
+																"cooked": "t"
+															},
+															"tail": true
+														}
+													]
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 129,
+												"end": 130,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 133,
+										"end": 134,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 135,
+										"end": 216,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 221,
+								"end": 222,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 227,
+					"end": 325,
+					"expression": {
+						"type": "CallExpression",
+						"start": 227,
+						"end": 324,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 227,
+							"end": 322,
+							"object": {
+								"type": "CallExpression",
+								"start": 227,
+								"end": 320,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 227,
+									"end": 241,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 227,
+										"end": 239,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 227,
+											"end": 238,
+											"object": {
+												"type": "LogicalExpression",
+												"start": 228,
+												"end": 234,
+												"left": {
+													"type": "Identifier",
+													"start": 228,
+													"end": 229,
+													"name": "a"
+												},
+												"operator": "||",
+												"right": {
+													"type": "Identifier",
+													"start": 233,
+													"end": 234,
+													"name": "b"
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 236,
+												"end": 237,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 240,
+										"end": 241,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 242,
+										"end": 319,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 321,
+								"end": 322,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 327,
+					"end": 432,
+					"expression": {
+						"type": "CallExpression",
+						"start": 327,
+						"end": 431,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 327,
+							"end": 429,
+							"object": {
+								"type": "CallExpression",
+								"start": 327,
+								"end": 424,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 327,
+									"end": 344,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 327,
+										"end": 342,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 327,
+											"end": 341,
+											"object": {
+												"type": "LogicalExpression",
+												"start": 328,
+												"end": 334,
+												"left": {
+													"type": "Identifier",
+													"start": 328,
+													"end": 329,
+													"name": "a"
+												},
+												"operator": "||",
+												"right": {
+													"type": "Identifier",
+													"start": 333,
+													"end": 334,
+													"name": "b"
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 339,
+												"end": 340,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 343,
+										"end": 344,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 345,
+										"end": 423,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 428,
+								"end": 429,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 434,
+					"end": 532,
+					"expression": {
+						"type": "CallExpression",
+						"start": 434,
+						"end": 531,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 434,
+							"end": 529,
+							"object": {
+								"type": "CallExpression",
+								"start": 434,
+								"end": 527,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 434,
+									"end": 449,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 434,
+										"end": 447,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 434,
+											"end": 446,
+											"object": {
+												"type": "NewExpression",
+												"start": 434,
+												"end": 443,
+												"callee": {
+													"type": "Identifier",
+													"start": 438,
+													"end": 441,
+													"name": "Foo"
+												},
+												"arguments": []
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 444,
+												"end": 445,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 448,
+										"end": 449,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 450,
+										"end": 526,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 528,
+								"end": 529,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 534,
+					"end": 639,
+					"expression": {
+						"type": "CallExpression",
+						"start": 534,
+						"end": 638,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 534,
+							"end": 636,
+							"object": {
+								"type": "CallExpression",
+								"start": 534,
+								"end": 631,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 534,
+									"end": 552,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 534,
+										"end": 550,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 534,
+											"end": 549,
+											"object": {
+												"type": "NewExpression",
+												"start": 534,
+												"end": 543,
+												"callee": {
+													"type": "Identifier",
+													"start": 538,
+													"end": 541,
+													"name": "Foo"
+												},
+												"arguments": []
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 547,
+												"end": 548,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 551,
+										"end": 552,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 553,
+										"end": 630,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 635,
+								"end": 636,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 641,
+					"end": 739,
+					"expression": {
+						"type": "CallExpression",
+						"start": 641,
+						"end": 738,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 641,
+							"end": 736,
+							"object": {
+								"type": "CallExpression",
+								"start": 641,
+								"end": 734,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 641,
+									"end": 657,
+									"object": {
+										"type": "CallExpression",
+										"start": 641,
+										"end": 655,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 641,
+											"end": 652,
+											"object": {
+												"type": "LogicalExpression",
+												"start": 642,
+												"end": 648,
+												"left": {
+													"type": "Identifier",
+													"start": 642,
+													"end": 643,
+													"name": "a"
+												},
+												"operator": "||",
+												"right": {
+													"type": "Identifier",
+													"start": 647,
+													"end": 648,
+													"name": "b"
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 650,
+												"end": 651,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 653,
+												"end": 654,
+												"name": "x"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 656,
+										"end": 657,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 658,
+										"end": 733,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 735,
+								"end": 736,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 741,
+					"end": 849,
+					"expression": {
+						"type": "CallExpression",
+						"start": 741,
+						"end": 848,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 741,
+							"end": 846,
+							"object": {
+								"type": "CallExpression",
+								"start": 741,
+								"end": 841,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 741,
+									"end": 763,
+									"object": {
+										"type": "CallExpression",
+										"start": 741,
+										"end": 758,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 741,
+											"end": 755,
+											"object": {
+												"type": "LogicalExpression",
+												"start": 742,
+												"end": 748,
+												"left": {
+													"type": "Identifier",
+													"start": 742,
+													"end": 743,
+													"name": "a"
+												},
+												"operator": "||",
+												"right": {
+													"type": "Identifier",
+													"start": 747,
+													"end": 748,
+													"name": "b"
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 753,
+												"end": 754,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 756,
+												"end": 757,
+												"name": "x"
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 762,
+										"end": 763,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 764,
+										"end": 840,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 845,
+								"end": 846,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 851,
+					"end": 955,
+					"expression": {
+						"type": "CallExpression",
+						"start": 851,
+						"end": 954,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 851,
+							"end": 952,
+							"object": {
+								"type": "CallExpression",
+								"start": 851,
+								"end": 950,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 851,
+									"end": 860,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 851,
+										"end": 858,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 851,
+											"end": 857,
+											"object": {
+												"type": "Identifier",
+												"start": 851,
+												"end": 854,
+												"name": "abc"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 855,
+												"end": 856,
+												"name": "k"
+											},
+											"computed": true,
+											"optional": false
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 859,
+										"end": 860,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 864,
+										"end": 947,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 951,
+								"end": 952,
+								"name": "n"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
