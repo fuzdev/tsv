@@ -2048,7 +2048,7 @@ pub fn parse_with_goal_or_fallback_into(
         parse_with_goal_into(source, Goal::Script, stores).map_err(|script_error| {
             // A goal gate proves the source a module; past that, the further error is
             // the file's own and a tie keeps the module's. The one positionless error a
-            // TypeScript parse raises (`FileTooLarge`) is raised by both attempts alike, so
+            // TypeScript parse raises (`SourceTooLarge`) is raised by both attempts alike, so
             // the comparison never sees a `None` against a `Some`.
             if !script_error.is_goal_gated() && script_error.position() > module_error.position() {
                 script_error

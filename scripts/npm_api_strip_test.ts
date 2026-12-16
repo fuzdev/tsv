@@ -129,7 +129,7 @@ test('strip: a malformed returned failure is thrown as an engine bug', () => {
 test('strip: anything an engine throws passes through as the same object', () => {
 	class RuntimeError extends Error {}
 	const thrown = [
-		new Error('File too large: 5000000000 bytes (maximum: 4294967295 bytes / 4 GiB)'),
+		new Error('Source too large: 5000000000 bytes (maximum: 4294967295 bytes / 4 GiB)'),
 		new RuntimeError('unreachable'),
 		new RangeError('Maximum call stack size exceeded'),
 		// a failure is returned, never thrown: a thrown one is still a throw

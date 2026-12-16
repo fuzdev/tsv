@@ -207,7 +207,7 @@ enum Repr {
     // Constructed only by `ensure_source_fits`, which every public parse entry point
     // calls before touching the source — that guard is what makes `Token`/`Span`'s
     // `u32` offsets sound (see `tsv_ts/src/lexer/token.rs`).
-    FileTooLarge {
+    SourceTooLarge {
         size: usize,
         max: usize,
     },
@@ -255,8 +255,8 @@ impl Repr {
                                       type suffixes exceeds tsv's length limit"
                     .to_string(),
             },
-            Repr::FileTooLarge { size, max } => {
-                format!("File too large: {size} bytes (maximum: {max} bytes / 4 GiB)")
+            Repr::SourceTooLarge { size, max } => {
+                format!("Source too large: {size} bytes (maximum: {max} bytes / 4 GiB)")
             }
             Repr::Refused { message, .. } => message.to_string(),
         }
@@ -685,7 +685,7 @@ impl Error {
             | Repr::InvalidSyntax { .. }
             | Repr::InvalidExpression { .. } => ErrorKind::Syntax,
             Repr::TooDeep { .. } => ErrorKind::TooDeep,
-            Repr::FileTooLarge { .. } => ErrorKind::TooLarge,
+            Repr::SourceTooLarge { .. } => ErrorKind::TooLarge,
             Repr::Refused { .. } => ErrorKind::Refusal,
         }
     }
@@ -741,8 +741,8 @@ impl Error {
     }
 
     /// Source exceeds the 4 GiB − 1 cap the `u32` span offsets assume.
-    fn file_too_large(size: usize, max: usize) -> Self {
-        Error::new(Repr::FileTooLarge { size, max })
+    fn source_too_large(size: usize, max: usize) -> Self {
+        Error::new(Repr::SourceTooLarge { size, max })
     }
 
     /// A **refusal**: `source` parses, but an operation cannot handle what it holds — a
@@ -832,7 +832,7 @@ impl Error {
         // `try_from` rather than `len > u32::MAX as usize`: on a 32-bit target (wasm32)
         // `usize` is `u32`, the comparison is vacuous, and clippy rejects it as such.
         if u32::try_from(source.len()).is_err() {
-            return Err(Error::file_too_large(source.len(), u32::MAX as usize));
+            return Err(Error::source_too_large(source.len(), u32::MAX as usize));
         }
         Ok(())
     }
@@ -943,7 +943,7 @@ impl Error {
 
 impl Repr {
     /// The position and context slots of a located error, `None` for the kinds that are not
-    /// syntax errors (`FileTooLarge`; `Refused`, whose point is fixed at construction).
+    /// syntax errors (`SourceTooLarge`; `Refused`, whose point is fixed at construction).
     /// Which variants carry a position is stated here and in [`Repr::located_mut`]
     /// — one match cannot lend both a shared and an exclusive borrow — so `position`,
     /// `shift_position` and `with_context` restate no variant list of their own, and a new
@@ -963,7 +963,7 @@ impl Repr {
             | Repr::TooDeep {
                 position, context, ..
             } => Some((position, context)),
-            Repr::FileTooLarge { .. } | Repr::Refused { .. } => None,
+            Repr::SourceTooLarge { .. } | Repr::Refused { .. } => None,
         }
     }
 
@@ -983,7 +983,7 @@ impl Repr {
             | Repr::TooDeep {
                 position, context, ..
             } => Some((position, context)),
-            Repr::FileTooLarge { .. } | Repr::Refused { .. } => None,
+            Repr::SourceTooLarge { .. } | Repr::Refused { .. } => None,
         }
     }
 }
@@ -1020,7 +1020,7 @@ mod tests {
             Error::invalid_syntax("bad".to_owned(), 0),
             Error::depth_limit(DepthLimit::Nesting, 0),
             Error::refusal("no", "ab", 0, 1, ECMA),
-            Error::file_too_large(5, 4),
+            Error::source_too_large(5, 4),
         ];
         let names: Vec<_> = errors
             .iter()
@@ -1121,16 +1121,16 @@ mod tests {
             "Expected expression, found '=' at position 6"
         );
         assert_eq!(
-            format!("{:#}", Error::file_too_large(5, 4)),
-            "File too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
+            format!("{:#}", Error::source_too_large(5, 4)),
+            "Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
         );
 
         // `with_context` on the context-free variant is a no-op, not a panic, and it has
         // no point to report.
-        let too_large = Error::file_too_large(5, 4).with_context(source, ECMA);
+        let too_large = Error::source_too_large(5, 4).with_context(source, ECMA);
         assert_eq!(
             format!("{too_large:#}"),
-            "File too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
+            "Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
         );
         assert_eq!(too_large.wire_point(), None);
         // Nor does a located error no context has been filled for.
@@ -1143,7 +1143,7 @@ mod tests {
         );
         assert_eq!(
             format!("{too_large:?}"),
-            "Error { kind: TooLarge, message: \"File too large: 5 bytes (maximum: 4 bytes / 4 GiB)\", span: None }"
+            "Error { kind: TooLarge, message: \"Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)\", span: None }"
         );
     }
 
@@ -1164,8 +1164,8 @@ mod tests {
         assert_eq!(message, e.message());
         assert_eq!(e.to_string(), format!("{message} ({})", header(&alternate)));
         assert_eq!(
-            Error::file_too_large(5, 4).to_string(),
-            "File too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
+            Error::source_too_large(5, 4).to_string(),
+            "Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
         );
         let refusal = Error::refusal("no", "a\nbc", 3, 4, LF);
         assert_eq!(refusal.to_string(), "no (2:2)");
@@ -1212,7 +1212,7 @@ mod tests {
                 .map(Span::range),
             Some(3..3)
         );
-        let too_large = Error::file_too_large(5, 4);
+        let too_large = Error::source_too_large(5, 4);
         assert_eq!(too_large.kind(), ErrorKind::TooLarge);
         assert_eq!(too_large.span(), None);
         // the goal-gate mark and a shift move nothing but what they say
@@ -1508,11 +1508,11 @@ mod tests {
             format!("{}\n{}", report.message, report.frame)
         );
         // the size cap reports nothing, but still has its message
-        let too_large = Error::file_too_large(5, 4);
+        let too_large = Error::source_too_large(5, 4);
         assert_eq!(too_large.to_report(), None);
         assert_eq!(
             too_large.message(),
-            "File too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
+            "Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)"
         );
         assert_eq!(too_large.message(), format!("{too_large:#}"));
     }

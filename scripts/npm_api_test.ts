@@ -1009,7 +1009,7 @@ test('anything an engine throws passes through as the same object', () => {
 	const values: Array<() => unknown> = [
 		// the size cap (or a raw engine's own refusal, reached past the facade): a plain
 		// Error with no point
-		() => new Error('File too large: 5 bytes (maximum: 4 bytes / 4 GiB)'),
+		() => new Error('Source too large: 5 bytes (maximum: 4 bytes / 4 GiB)'),
 		// a WASM trap, and V8's stack exhaustion
 		() => new RuntimeError('unreachable'),
 		() => new RangeError('Maximum call stack size exceeded'),
