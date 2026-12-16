@@ -202,7 +202,23 @@ impl<'a> Printer<'a> {
     /// rebuilds its base across conditional-group variants answers the same way every
     /// time. Nothing restores it, so the value positions keep handing off to their value's
     /// builder as their last call, at no stack cost on the recursive paths.
+    ///
+    /// Most values cannot hold such a ternary, and a single byte says so: a ternary on the
+    /// spine is a member object, a callee, a `!` operand or a cast operand, every one of
+    /// which keeps it in parens, so the value opens with that `(` — or with the `new` of a
+    /// `new` root. A value that opens with anything else is skipped without walking.
     pub(in crate::printer) fn mark_ternary_extra_indent(&self, value: &ast::Expression) {
+        // `n` stands for `new`: the walk below settles a value that merely starts with one.
+        if !matches!(
+            self.source.as_bytes().get(value.span.start as usize),
+            Some(b'(' | b'n')
+        ) {
+            debug_assert!(
+                extra_indent_ternary_span(self.view, value).is_none(),
+                "a value opening with neither `(` nor `new` held a spine ternary"
+            );
+            return;
+        }
         if let Some(ternary) = extra_indent_ternary_span(self.view, value) {
             self.ternary_hang_targets.mark(ternary);
         }
