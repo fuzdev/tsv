@@ -50,21 +50,6 @@ use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 use tsv_lang::{RootChain, Span};
 
-/// The comma list a value is printed as an element of — the one axis between the argument
-/// and the array-element docs.
-///
-/// A conditional's binaries read it: prettier's `shouldNotIndent` (`print/binaryish.js`)
-/// leaves a binary whose parent is a conditional flush unless the conditional's own parent is
-/// a return, a throw, a call or a `new`, so a conditional ARGUMENT indents its binaries'
-/// continuations and a conditional array ELEMENT does not.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum ListSlot {
-    /// A call or `new` argument.
-    Argument,
-    /// An array literal's element.
-    ArrayElement,
-}
-
 /// One level of a commented non-null run ([`Printer::build_commented_non_null_operand_doc`]):
 /// the level's expression, its non-null, and its stripped-paren leading run.
 type CommentedNonNullLevel<'e> = (
@@ -885,37 +870,48 @@ impl<'a> Printer<'a> {
     /// Assignment expressions are wrapped in parens for clarity:
     /// `fn((a = b))` not `fn(a = b)`
     pub(super) fn build_arg_expression_doc(&self, expr: &Expression) -> DocId {
-        self.build_list_value_doc(expr, ListSlot::Argument)
+        self.build_list_value_doc::<false>(expr)
     }
 
     /// Build doc for an array element — the argument position's doc
     /// ([`Self::build_arg_expression_doc`]) but for a conditional, whose binaries the
-    /// array leaves flush ([`ListSlot::ArrayElement`]).
+    /// array leaves flush.
     pub(super) fn build_array_element_doc(&self, expr: &Expression) -> DocId {
-        self.build_list_value_doc(expr, ListSlot::ArrayElement)
+        self.build_list_value_doc::<true>(expr)
     }
 
-    /// [`Self::build_arg_expression_doc`] and [`Self::build_array_element_doc`], keyed on
-    /// the list `slot` the value sits in.
-    fn build_list_value_doc(&self, expr: &Expression, slot: ListSlot) -> DocId {
+    /// [`Self::build_arg_expression_doc`] (`ARRAY_ELEMENT` false) and
+    /// [`Self::build_array_element_doc`] (true): the comma list the value is an element of,
+    /// the one axis between the two docs.
+    ///
+    /// A conditional's binaries read it: prettier's `shouldNotIndent` (`print/binaryish.js`)
+    /// leaves a binary whose parent is a conditional flush unless the conditional's own
+    /// parent is a return, a throw, a call or a `new`, so a conditional ARGUMENT indents its
+    /// binaries' continuations and a conditional array ELEMENT does not.
+    ///
+    /// A const parameter rather than a runtime one: each list compiles its own copy of the
+    /// path, so the argument path's frames — one per nesting level a deep input recurses
+    /// through — stay what they are without the axis.
+    fn build_list_value_doc<const ARRAY_ELEMENT: bool>(&self, expr: &Expression) -> DocId {
         // Member-chain arg-doc sharing: a chain builds the same group flat and expanded
         // across `conditional_group` candidates; reuse the one build instead of
         // re-recursing (kills the O(4^depth) rebuild — see the `chain_arg_share_active`
         // field doc). The key carries the builder and the `expandLastArg` state, so a hit
         // is byte-identical to a rebuild.
-        let builder = match slot {
-            ListSlot::Argument => ShareTag::ArgExpression,
-            ListSlot::ArrayElement => ShareTag::ArrayElement,
+        let builder = if ARRAY_ELEMENT {
+            ShareTag::ArrayElement
+        } else {
+            ShareTag::ArgExpression
         };
         let key = self.chain_share_key(expr, builder);
         self.chain_shared_doc(key, || {
             self.build_list_element_doc(expr.span().start, || {
-                self.build_list_value_doc_uncached(expr, slot)
+                self.build_list_value_doc_uncached::<ARRAY_ELEMENT>(expr)
             })
         })
     }
 
-    fn build_list_value_doc_uncached(&self, expr: &Expression, slot: ListSlot) -> DocId {
+    fn build_list_value_doc_uncached<const ARRAY_ELEMENT: bool>(&self, expr: &Expression) -> DocId {
         // An assignment takes clarity parens here (`fn((a = b))`), and the claim goes
         // BENEATH them: a multi-line block glued to the assignment prints inside the pair,
         // as at every other position that parenthesizes one. Claimed around the pair, the
@@ -929,7 +925,7 @@ impl<'a> Printer<'a> {
                 }));
         }
         self.build_value_with_outermost_owned_comment(expr, || {
-            self.build_list_value_doc_body(expr, slot)
+            self.build_list_value_doc_body::<ARRAY_ELEMENT>(expr)
         })
     }
 
@@ -943,7 +939,7 @@ impl<'a> Printer<'a> {
     /// `expressions/arrays/element_multiline_block_comment_flat` — array elements share this
     /// builder). The wrapper above is the claim those arms owe, stated once here rather than
     /// per arm.
-    fn build_list_value_doc_body(&self, expr: &Expression, slot: ListSlot) -> DocId {
+    fn build_list_value_doc_body<const ARRAY_ELEMENT: bool>(&self, expr: &Expression) -> DocId {
         match &expr.kind {
             // A `Boolean()` coercion's lone argument — the one argument position in
             // prettier's `shouldNotIndent` — arrives marked by its call printer
@@ -972,7 +968,7 @@ impl<'a> Printer<'a> {
                 // builder keeps the break.
                 self.build_binary_chain_doc_indented(binary, expr.span)
             }
-            ExpressionKind::ConditionalExpression(cond) if slot == ListSlot::Argument => {
+            ExpressionKind::ConditionalExpression(cond) if !ARRAY_ELEMENT => {
                 // Ternary in call/new args: binary expressions in branches use
                 // continuation indent. Matches Prettier's shouldNotIndent = false
                 // when grandparent is CallExpression/NewExpression (`shouldNotIndent`, `print/binaryish.js`).
