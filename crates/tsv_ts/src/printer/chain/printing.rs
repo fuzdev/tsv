@@ -1149,12 +1149,12 @@ pub(crate) fn chain_gap_share_any(
 /// line — the split the bracket emitter makes of the gap in [`print_node_inner`]
 /// (`pre_bracket.leading_block`), whose forced break puts the `[` on the next line.
 ///
-/// The one definition of the computed half of the chain's group-opening comment rule, asked
-/// by the grouping (`analysis::computed_gap_opens_group`) and by the assignment layout's
-/// chain-break question (`Printer::has_line_comments_in_chain`), so the two cannot disagree
-/// about where the chain breaks. `property_start` is the index's start: the gap read is the
-/// one up to the `[`, honoring `skip` ([`chain_gap_any`]); the whole-gap existence test ahead
-/// of it is only a prefilter.
+/// The one definition of the computed half of the chain's comment-break rule, asked by the
+/// grouping and the member-only builder ([`computed_node_gap_has_own_line_block`]) and by the
+/// assignment layout's chain-break question (`Printer::has_breaking_comments_in_chain`), so
+/// they cannot disagree about where the chain breaks. `property_start` is the index's start:
+/// the gap read is the one up to the `[`, honoring `skip` ([`chain_gap_any`]); the whole-gap
+/// existence test ahead of it is only a prefilter.
 pub(crate) fn computed_gap_has_own_line_block(
     printer: &Printer<'_>,
     object_end: u32,
@@ -1170,6 +1170,26 @@ pub(crate) fn computed_gap_has_own_line_block(
             .leading_block
             .is_empty()
     }
+}
+
+/// [`computed_gap_has_own_line_block`] asked of a chain node: `false` for every node but a
+/// computed lookup. Outlined: the chain's grouping and the member-only builder's comment test
+/// ask it only once a node is known to be computed.
+#[inline(never)]
+pub(crate) fn computed_node_gap_has_own_line_block(
+    node: &ChainNode<'_>,
+    printer: &Printer<'_>,
+) -> bool {
+    let ChainNode::ComputedMember {
+        expr,
+        object_end,
+        paren_gap_skip,
+        ..
+    } = node
+    else {
+        return false;
+    };
+    computed_gap_has_own_line_block(printer, *object_end, expr.span().start, *paren_gap_skip)
 }
 
 /// Ask `f` about a chain node's comment gap while honoring the node's own
@@ -1192,11 +1212,11 @@ pub(crate) fn computed_gap_has_own_line_block(
 /// ([`Printer::classify_chain_gap`]) keeps its own spelling because it builds a
 /// `ClassifiedComments` rather than answering a `bool`, and an unconditional second classify
 /// would cost every hole-less gap — the common case — for nothing. And
-/// `super::builder::expansion`'s `trailing_member_gap_line_comment` keeps a continuous scan,
-/// whose state must span both regions where this short-circuits between them: a widened node
-/// is never the chain's TRAILING member, since `apply_paren_gaps` attributes a paren gap to a
-/// member node already pushed when a LATER one is linearized, so that scan can never meet a
-/// hole.
+/// `super::builder::expansion`'s `trailing_member_gap_forces_expansion` keeps a continuous
+/// scan, whose state must span both regions where this short-circuits between them: a widened
+/// node is never the chain's TRAILING member, since `apply_paren_gaps` attributes a paren gap
+/// to a member node already pushed when a LATER one is linearized, so that scan can never meet
+/// a hole.
 pub(crate) fn chain_gap_any(
     gap: (u32, u32),
     skip: Option<Span>,

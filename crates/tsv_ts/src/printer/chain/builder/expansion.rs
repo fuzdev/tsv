@@ -8,7 +8,9 @@
 use crate::ast::AstView;
 use crate::printer::calls::arg_predicates::is_simple_call_argument;
 
-use super::super::printing::{chain_gap_share_any, node_comment_gap};
+use super::super::printing::{
+    chain_gap_share_any, computed_node_gap_has_own_line_block, node_comment_gap,
+};
 use super::super::types::{ChainGroup, ChainNode};
 use crate::printer::Printer;
 
@@ -77,11 +79,11 @@ pub(super) fn has_comments_forcing_expansion<'a>(
             //   comment behind it in the same gap (`fn()// c⏎/* c1 */⏎.bar`, which the
             //   flat path would REORDER) or a trailer past the chain
             //   (`fn()// c⏎.bar; // c1`, which would WELD) — see
-            //   `trailing_member_gap_line_comment`.
+            //   `trailing_member_gap_forces_expansion`.
             let is_last_node_in_last_group =
                 is_last_group && node_idx == group.nodes.len() - 1 && node.is_member();
             if is_last_node_in_last_group
-                && !trailing_member_gap_line_comment(node, chain_end, printer)
+                && !trailing_member_gap_forces_expansion(node, chain_end, printer)
             {
                 continue;
             }
@@ -113,8 +115,9 @@ fn gap_forces_expansion(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
     })
 }
 
-/// Whether a trailing member's gap carries a line comment the chain must EXPAND around
-/// — the exception to the last-member skip in [`has_comments_forcing_expansion`].
+/// Whether a trailing member's gap carries a comment the chain must EXPAND around — a line
+/// comment, or an own-line block before a computed member's `[` — the exception to the
+/// last-member skip in [`has_comments_forcing_expansion`].
 ///
 /// The bar differs by member kind, because what the flat layout does with the comment
 /// differs:
@@ -123,7 +126,9 @@ fn gap_forces_expansion(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 ///   prints with no chain-level break of its own, so `print_node_inner` emits a
 ///   forced break for the gap, since a deferred `//` would swallow the `[i]` printed
 ///   after it; the chain must expand around that break (left flat, the hardline
-///   lands in the one-line variant and renders unindented).
+///   lands in the one-line variant and renders unindented). So does a block its author
+///   gave its own line (`fn()⏎/* c */⏎[0]`), which that emitter breaks before as well
+///   ([`computed_node_gap_has_own_line_block`]).
 /// - **plain** (`fn()⏎// c⏎.bar`): an OWN-LINE line comment forces (own-line against
 ///   the gap's start — the object's printed end). A lone same-line `//` stays on the
 ///   flat path, whose `line_suffix` deferral past the member is the sanctioned
@@ -160,7 +165,7 @@ fn gap_forces_expansion(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 ///    this one is not about another comment at all, so no source read can see it; the
 ///    printer that owns its lines declares that, and everyone else gets the safe answer by
 ///    default (svelte/expressions/chain_trailing_member_gap_line_comment).
-fn trailing_member_gap_line_comment<'a>(
+fn trailing_member_gap_forces_expansion<'a>(
     node: &ChainNode<'a>,
     chain_end: u32,
     printer: &Printer<'_>,
@@ -169,7 +174,8 @@ fn trailing_member_gap_line_comment<'a>(
         return false;
     };
     if matches!(node, ChainNode::ComputedMember { .. }) {
-        return printer.classify_comments(start, end).has_line_comments();
+        return printer.classify_comments(start, end).has_line_comments()
+            || computed_node_gap_has_own_line_block(node, printer);
     }
     // ON-PAGE, not to-emit: the question is what will OCCUPY the line, and an owned
     // block glued to the property (`fn() // c⏎/* c2 */.bar`) occupies it just as much

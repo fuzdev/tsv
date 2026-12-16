@@ -115,7 +115,7 @@ pub struct EmbedContext {
     /// that break is still this doc's. In a template island it is not — the deferred comment
     /// lands in the HOST's line and comes out as rendered page text. The one reader today is
     /// the member chain's trailing-member collapse (`tsv_ts`'s
-    /// `trailing_member_gap_line_comment`), which expands the chain rather than defer; a new
+    /// `trailing_member_gap_forces_expansion`), which expands the chain rather than defer; a new
     /// deferral that can outlive its own doc owes the same question.
     ///
     /// ⚠️ **Not derivable from [`LayoutMode`]**, though it looks it: an island built through

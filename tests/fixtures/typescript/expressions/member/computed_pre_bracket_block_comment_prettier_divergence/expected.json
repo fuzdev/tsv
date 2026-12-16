@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 851,
+	"end": 1072,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -18,153 +18,189 @@
 		},
 		{
 			"type": "Line",
-			"value": " keeps its own line, and the bracket follows on the next line.",
+			"value": " keeps its own line, and the bracket follows on the next line, both one level past",
 			"start": 102,
-			"end": 166
+			"end": 186
+		},
+		{
+			"type": "Line",
+			"value": " the object, as behind a `//`.",
+			"start": 188,
+			"end": 220
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 186,
-			"end": 194
+			"start": 238,
+			"end": 246
 		},
 		{
 			"type": "Line",
 			"value": " A trailing block stays on the object's line; the own-line one keeps its line.",
-			"start": 204,
-			"end": 284
+			"start": 256,
+			"end": 336
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 302,
-			"end": 310
+			"start": 352,
+			"end": 360
 		},
 		{
 			"type": "Block",
 			"value": " c3 ",
-			"start": 313,
-			"end": 321
+			"start": 363,
+			"end": 371
 		},
 		{
 			"type": "Line",
 			"value": " A run glued on one line stays before the `[` in both formatters.",
-			"start": 331,
-			"end": 398
+			"start": 381,
+			"end": 448
 		},
 		{
 			"type": "Block",
 			"value": " c4 ",
-			"start": 414,
-			"end": 422
+			"start": 464,
+			"end": 472
 		},
 		{
 			"type": "Block",
 			"value": " c5 ",
-			"start": 423,
-			"end": 431
+			"start": 473,
+			"end": 481
 		},
 		{
 			"type": "Line",
 			"value": " A comment glued after a multiline block also stays before the `[` in both.",
-			"start": 438,
-			"end": 515
+			"start": 488,
+			"end": 565
 		},
 		{
 			"type": "Block",
 			"value": " m1\n\tm2 ",
-			"start": 533,
-			"end": 545
+			"start": 583,
+			"end": 595
 		},
 		{
 			"type": "Block",
 			"value": " c6 ",
-			"start": 546,
-			"end": 554
+			"start": 596,
+			"end": 604
 		},
 		{
 			"type": "Line",
-			"value": " An ASSIGNMENT EXPRESSION answers exactly as the declarator does: the RHS hangs under",
-			"start": 561,
-			"end": 648
-		},
-		{
-			"type": "Line",
-			"value": " the `=` rather than sitting at the statement's own column.",
-			"start": 650,
-			"end": 711
+			"value": " An ASSIGNMENT EXPRESSION answers exactly as the declarator does.",
+			"start": 611,
+			"end": 678
 		},
 		{
 			"type": "Block",
 			"value": " c8 ",
-			"start": 724,
-			"end": 732
+			"start": 689,
+			"end": 697
 		},
 		{
 			"type": "Block",
 			"value": " c9 ",
-			"start": 735,
-			"end": 743
+			"start": 700,
+			"end": 708
 		},
 		{
 			"type": "Line",
 			"value": " The optional form's `?.[` answers the same way.",
-			"start": 753,
-			"end": 803
+			"start": 718,
+			"end": 768
 		},
 		{
 			"type": "Block",
 			"value": " c7 ",
-			"start": 823,
-			"end": 831
+			"start": 786,
+			"end": 794
+		},
+		{
+			"type": "Line",
+			"value": " At statement level, in a return and as an argument, after any head.",
+			"start": 806,
+			"end": 876
+		},
+		{
+			"type": "Block",
+			"value": " c10 ",
+			"start": 884,
+			"end": 893
+		},
+		{
+			"type": "Block",
+			"value": " c11 ",
+			"start": 909,
+			"end": 918
+		},
+		{
+			"type": "Block",
+			"value": " c12 ",
+			"start": 942,
+			"end": 951
+		},
+		{
+			"type": "Block",
+			"value": " c13 ",
+			"start": 997,
+			"end": 1006
+		},
+		{
+			"type": "Block",
+			"value": " c14 ",
+			"start": 1041,
+			"end": 1050
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 850,
+		"end": 1071,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 841,
+			"end": 1062,
 			"body": [
 				{
 					"type": "VariableDeclaration",
-					"start": 168,
-					"end": 201,
+					"start": 222,
+					"end": 253,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 174,
-							"end": 200,
+							"start": 228,
+							"end": 252,
 							"id": {
 								"type": "Identifier",
-								"start": 174,
-								"end": 175,
+								"start": 228,
+								"end": 229,
 								"name": "a"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 180,
-								"end": 200,
+								"start": 232,
+								"end": 252,
 								"object": {
 									"type": "Identifier",
-									"start": 180,
-									"end": 183,
+									"start": 232,
+									"end": 235,
 									"name": "arr"
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 198,
-									"end": 199,
+									"start": 250,
+									"end": 251,
 									"name": "i",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c1 ",
-											"start": 186,
-											"end": 194
+											"start": 238,
+											"end": 246
 										}
 									]
 								},
@@ -183,56 +219,62 @@
 						},
 						{
 							"type": "Line",
-							"value": " keeps its own line, and the bracket follows on the next line.",
+							"value": " keeps its own line, and the bracket follows on the next line, both one level past",
 							"start": 102,
-							"end": 166
+							"end": 186
+						},
+						{
+							"type": "Line",
+							"value": " the object, as behind a `//`.",
+							"start": 188,
+							"end": 220
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 286,
-					"end": 328,
+					"start": 338,
+					"end": 378,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 292,
-							"end": 327,
+							"start": 344,
+							"end": 377,
 							"id": {
 								"type": "Identifier",
-								"start": 292,
-								"end": 293,
+								"start": 344,
+								"end": 345,
 								"name": "b"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 298,
-								"end": 327,
+								"start": 348,
+								"end": 377,
 								"object": {
 									"type": "Identifier",
-									"start": 298,
-									"end": 301,
+									"start": 348,
+									"end": 351,
 									"name": "arr",
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " c2 ",
-											"start": 302,
-											"end": 310
+											"start": 352,
+											"end": 360
 										}
 									]
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 325,
-									"end": 326,
+									"start": 375,
+									"end": 376,
 									"name": "i",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c3 ",
-											"start": 313,
-											"end": 321
+											"start": 363,
+											"end": 371
 										}
 									]
 								},
@@ -246,55 +288,55 @@
 						{
 							"type": "Line",
 							"value": " A trailing block stays on the object's line; the own-line one keeps its line.",
-							"start": 204,
-							"end": 284
+							"start": 256,
+							"end": 336
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 400,
-					"end": 435,
+					"start": 450,
+					"end": 485,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 406,
-							"end": 434,
+							"start": 456,
+							"end": 484,
 							"id": {
 								"type": "Identifier",
-								"start": 406,
-								"end": 407,
+								"start": 456,
+								"end": 457,
 								"name": "c"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 410,
-								"end": 434,
+								"start": 460,
+								"end": 484,
 								"object": {
 									"type": "Identifier",
-									"start": 410,
-									"end": 413,
+									"start": 460,
+									"end": 463,
 									"name": "arr",
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " c4 ",
-											"start": 414,
-											"end": 422
+											"start": 464,
+											"end": 472
 										}
 									]
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 432,
-									"end": 433,
+									"start": 482,
+									"end": 483,
 									"name": "i",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c5 ",
-											"start": 423,
-											"end": 431
+											"start": 473,
+											"end": 481
 										}
 									]
 								},
@@ -308,55 +350,55 @@
 						{
 							"type": "Line",
 							"value": " A run glued on one line stays before the `[` in both formatters.",
-							"start": 331,
-							"end": 398
+							"start": 381,
+							"end": 448
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 517,
-					"end": 558,
+					"start": 567,
+					"end": 608,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 523,
-							"end": 557,
+							"start": 573,
+							"end": 607,
 							"id": {
 								"type": "Identifier",
-								"start": 523,
-								"end": 524,
+								"start": 573,
+								"end": 574,
 								"name": "d"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 529,
-								"end": 557,
+								"start": 579,
+								"end": 607,
 								"object": {
 									"type": "Identifier",
-									"start": 529,
-									"end": 532,
+									"start": 579,
+									"end": 582,
 									"name": "arr",
 									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " m1\n\tm2 ",
-											"start": 533,
-											"end": 545
+											"start": 583,
+											"end": 595
 										}
 									]
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 555,
-									"end": 556,
+									"start": 605,
+									"end": 606,
 									"name": "i",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c6 ",
-											"start": 546,
-											"end": 554
+											"start": 596,
+											"end": 604
 										}
 									]
 								},
@@ -370,55 +412,55 @@
 						{
 							"type": "Line",
 							"value": " A comment glued after a multiline block also stays before the `[` in both.",
-							"start": 438,
-							"end": 515
+							"start": 488,
+							"end": 565
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 713,
-					"end": 750,
+					"start": 680,
+					"end": 715,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 713,
-						"end": 749,
+						"start": 680,
+						"end": 714,
 						"operator": "=",
 						"left": {
 							"type": "Identifier",
-							"start": 713,
-							"end": 715,
+							"start": 680,
+							"end": 682,
 							"name": "zz"
 						},
 						"right": {
 							"type": "MemberExpression",
-							"start": 720,
-							"end": 749,
+							"start": 685,
+							"end": 714,
 							"object": {
 								"type": "Identifier",
-								"start": 720,
-								"end": 723,
+								"start": 685,
+								"end": 688,
 								"name": "arr",
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " c8 ",
-										"start": 724,
-										"end": 732
+										"start": 689,
+										"end": 697
 									}
 								]
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 747,
-								"end": 748,
+								"start": 712,
+								"end": 713,
 								"name": "i",
 								"leadingComments": [
 									{
 										"type": "Block",
 										"value": " c9 ",
-										"start": 735,
-										"end": 743
+										"start": 700,
+										"end": 708
 									}
 								]
 							},
@@ -429,58 +471,52 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " An ASSIGNMENT EXPRESSION answers exactly as the declarator does: the RHS hangs under",
-							"start": 561,
-							"end": 648
-						},
-						{
-							"type": "Line",
-							"value": " the `=` rather than sitting at the statement's own column.",
-							"start": 650,
-							"end": 711
+							"value": " An ASSIGNMENT EXPRESSION answers exactly as the declarator does.",
+							"start": 611,
+							"end": 678
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 805,
-					"end": 840,
+					"start": 770,
+					"end": 803,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 811,
-							"end": 839,
+							"start": 776,
+							"end": 802,
 							"id": {
 								"type": "Identifier",
-								"start": 811,
-								"end": 812,
+								"start": 776,
+								"end": 777,
 								"name": "e"
 							},
 							"init": {
 								"type": "ChainExpression",
-								"start": 817,
-								"end": 839,
+								"start": 780,
+								"end": 802,
 								"expression": {
 									"type": "MemberExpression",
-									"start": 817,
-									"end": 839,
+									"start": 780,
+									"end": 802,
 									"object": {
 										"type": "Identifier",
-										"start": 817,
-										"end": 820,
+										"start": 780,
+										"end": 783,
 										"name": "arr"
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 837,
-										"end": 838,
+										"start": 800,
+										"end": 801,
 										"name": "i",
 										"leadingComments": [
 											{
 												"type": "Block",
 												"value": " c7 ",
-												"start": 823,
-												"end": 831
+												"start": 786,
+												"end": 794
 											}
 										]
 									},
@@ -495,10 +531,248 @@
 						{
 							"type": "Line",
 							"value": " The optional form's `?.[` answers the same way.",
-							"start": 753,
-							"end": 803
+							"start": 718,
+							"end": 768
 						}
 					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 878,
+					"end": 900,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 878,
+						"end": 899,
+						"object": {
+							"type": "Identifier",
+							"start": 878,
+							"end": 881,
+							"name": "arr"
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 897,
+							"end": 898,
+							"name": "i",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c10 ",
+									"start": 884,
+									"end": 893
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At statement level, in a return and as an argument, after any head.",
+							"start": 806,
+							"end": 876
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 902,
+					"end": 925,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 902,
+						"end": 924,
+						"object": {
+							"type": "CallExpression",
+							"start": 902,
+							"end": 906,
+							"callee": {
+								"type": "Identifier",
+								"start": 902,
+								"end": 904,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 922,
+							"end": 923,
+							"name": "i",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c11 ",
+									"start": 909,
+									"end": 918
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 927,
+					"end": 958,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 927,
+						"end": 957,
+						"object": {
+							"type": "CallExpression",
+							"start": 927,
+							"end": 939,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 927,
+								"end": 937,
+								"object": {
+									"type": "Identifier",
+									"start": 927,
+									"end": 930,
+									"name": "foo"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 934,
+									"end": 937,
+									"name": "bar"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 955,
+							"end": 956,
+							"name": "i",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c12 ",
+									"start": 942,
+									"end": 951
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 960,
+					"end": 1022,
+					"id": {
+						"type": "Identifier",
+						"start": 969,
+						"end": 970,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 973,
+						"end": 1022,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 977,
+								"end": 1019,
+								"argument": {
+									"type": "MemberExpression",
+									"start": 989,
+									"end": 1014,
+									"object": {
+										"type": "Identifier",
+										"start": 989,
+										"end": 992,
+										"name": "arr"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1012,
+										"end": 1013,
+										"name": "i",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c13 ",
+												"start": 997,
+												"end": 1006
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1024,
+					"end": 1061,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1024,
+						"end": 1060,
+						"callee": {
+							"type": "Identifier",
+							"start": 1024,
+							"end": 1029,
+							"name": "outer"
+						},
+						"arguments": [
+							{
+								"type": "MemberExpression",
+								"start": 1033,
+								"end": 1057,
+								"object": {
+									"type": "CallExpression",
+									"start": 1033,
+									"end": 1037,
+									"callee": {
+										"type": "Identifier",
+										"start": 1033,
+										"end": 1035,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1055,
+									"end": 1056,
+									"name": "i",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c14 ",
+											"start": 1041,
+											"end": 1050
+										}
+									]
+								},
+								"computed": true,
+								"optional": false
+							}
+						],
+						"optional": false
+					}
 				}
 			],
 			"sourceType": "module"

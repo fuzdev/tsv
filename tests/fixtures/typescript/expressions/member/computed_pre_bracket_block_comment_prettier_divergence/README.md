@@ -6,10 +6,12 @@ block-comment counterpart of
 which covers the same gap for `//` comments.
 
 **tsv** keeps each comment where the author wrote it: an **own-line** block keeps its
-own line before the `[`, the bracket following on the next line (cases `a`, `b`) — the
-same answer the gap's `//` already gets. A comment **glued** on the object's line, a
-glued run, and a run continuing a multiline block's closing line all trail the object
-before the `[` in **both** formatters (cases `c`, `d` — a match, carried as controls).
+own line before the `[`, the bracket following on the next line, both one level past the
+object (cases `a`, `b`) — the layout the gap's `//` already gets, at statement level, in a
+`return` and as an argument too, after a bare object or a call (the `c10`–`c14` cases). A
+comment **glued** on the object's line, a glued run, and a run continuing a multiline
+block's closing line all trail the object before the `[` in **both** formatters (cases
+`c`, `d` — a match, carried as controls).
 
 **Prettier** hoists an own-line block out of the gap entirely, to lead the whole
 assignment RHS — and when the gap also holds a trailing comment it **reorders** the two
@@ -19,18 +21,15 @@ With a **numeric** index its destination flips again, to *inside* the brackets
 
 ```
 // tsv                     // prettier
-const a =                  const a =
-	arr                        /* c1 */
-	/* c1 */                   arr[i];
-	[i];
+const a = arr              const a =
+	/* c1 */                   /* c1 */
+	[i];                       arr[i];
 ```
 
-Both formatters break after the `=` (the RHS carries a broken comment run), so the
-divergence is the comment's position alone — and an **assignment expression** (case `zz`)
-answers exactly as the declarator does on both sides, the RHS hanging under the `=` rather
-than sitting at the statement's own column. The `//` sibling keeps `arr // c1` on the
-`=` line instead — a trailing `//` defers via `line_suffix`, which the `=` layout
-never sees as a break, while a block run with an own-line member breaks for real.
+The value hugs its `=` as the `//` twin's does (`const a = arr⏎\t// c1⏎\t[i];`): the chain
+breaks at the comment, so breaking after the `=` as well would indent the chain twice. An
+**assignment expression** (case `zz`) answers exactly as the declarator does. Prettier
+breaks after the `=` because the comment it hoists leads the value.
 
 ## Reason
 

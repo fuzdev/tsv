@@ -318,7 +318,7 @@ impl<'a> Printer<'a> {
     /// inside a group a step above opened ([`Self::left_spine_group_start`]), whether the
     /// comment breaks its line there at all. The member object→property gap is not this
     /// walk's: a comment there is the chain's own business
-    /// (`Printer::has_line_comments_in_member_chain`).
+    /// (`Printer::has_breaking_comments_in_member_chain`).
     #[inline]
     pub(crate) fn left_spine_shell_has_own_line_comment(&self, expr: &ast::Expression) -> bool {
         if left_spine_shell_is_comment_free(self.source, expr.span().start) {

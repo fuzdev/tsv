@@ -1,6 +1,7 @@
 <script lang="ts">
 	// An own-line block comment between the object and the `[` of a computed access
-	// keeps its own line, and the bracket follows on the next line.
+	// keeps its own line, and the bracket follows on the next line, both one level past
+	// the object, as behind a `//`.
 	const a =
 		/* c1 */
 		arr[i];
@@ -18,8 +19,7 @@
 		arr /* m1
 	m2 */ /* c6 */[i];
 
-	// An ASSIGNMENT EXPRESSION answers exactly as the declarator does: the RHS hangs under
-	// the `=` rather than sitting at the statement's own column.
+	// An ASSIGNMENT EXPRESSION answers exactly as the declarator does.
 	zz =
 		/* c9 */
 		arr /* c8 */[i];
@@ -28,4 +28,22 @@
 	const e =
 		/* c7 */
 		arr?.[i];
+
+	// At statement level, in a return and as an argument, after any head.
+	/* c10 */
+	arr[i];
+	/* c11 */
+	fn()[i];
+	/* c12 */
+	foo.bar()[i];
+	function f() {
+		return (
+			/* c13 */
+			arr[i]
+		);
+	}
+	outer(
+		/* c14 */
+		fn()[i]
+	);
 </script>

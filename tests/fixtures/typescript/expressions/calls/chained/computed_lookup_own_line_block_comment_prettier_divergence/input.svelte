@@ -90,9 +90,8 @@
 	const l = fn() /* t1 */[/* c20 */ 0]
 		.p.m()
 		.n((x) => x);
-	// a lookup at the end of the chain, under a `!` too, keeps the end-of-chain layout
-	const k =
-		fn()
+	// a lookup at the end of the chain, under a `!` too, lays out the same way
+	const k = fn()
 		/* c16 */
 		[0]!;
 </script>

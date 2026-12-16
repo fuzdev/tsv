@@ -22,8 +22,9 @@ matches: the comment keeps an identifier head from merging with the lookup's cal
 refuses the merge for a commented first link (`!hasComment(groups[1][0].node)`,
 `print/member-chain.js`).
 
-A lookup at the END of a chain — `c16`, under a `!` — keeps the end-of-chain layout of
-[computed_numeric_index_pre_bracket_block_comment](../../../member/computed_numeric_index_pre_bracket_block_comment_prettier_divergence/).
+A lookup at the END of a chain — `c16`, under a `!` — lays out the same way, as
+[computed_numeric_index_pre_bracket_block_comment](../../../member/computed_numeric_index_pre_bracket_block_comment_prettier_divergence/)
+pins in every position.
 
 ## Reason
 

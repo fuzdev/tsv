@@ -4,8 +4,8 @@
 // lookup its own group — prettier's `printMemberExpression` shape.
 
 use super::super::printing::{
-    chain_gap_any, member_lookup_group, node_comment_gap, print_node, print_node_inner,
-    push_gap_comments_and_break,
+    chain_gap_any, computed_node_gap_has_own_line_block, member_lookup_group, node_comment_gap,
+    print_node, print_node_inner, push_gap_comments_and_break,
 };
 use super::super::types::{ChainGroup, ChainNode, ChainNodeRefVec};
 use crate::printer::Printer;
@@ -13,12 +13,17 @@ use crate::printer::Printer;
 use crate::ast::{Expression, ExpressionKind};
 use tsv_lang::doc::{DocBuf, arena::DocId};
 
-/// True if a member-only chain has a line comment in any inter-member gap.
+/// True if a member-only chain has a line comment in any inter-member gap, or a block its
+/// author gave its own line before a lookup's `[`.
 ///
-/// Block-only comments stay on the width-driven path (they format inline without forcing a
+/// Other block comments stay on the width-driven path (they format inline without forcing a
 /// break); a line comment must end its line, so it forces the chain to break to
 /// preserve the comment where the author wrote it — see
-/// [`build_member_only_chain_with_comments_doc`].
+/// [`build_member_only_chain_with_comments_doc`]. So does an own-line block before a `[`,
+/// which the bracket emitter breaks before ([`computed_node_gap_has_own_line_block`]): left to
+/// the width-driven path, that break carries none of the chain's indent and prints the
+/// comment and the `[` at the object's column (`arr⏎/* c */⏎[0]`), where the `//` twin
+/// indents both.
 ///
 /// The second spelling of "does a node's gap hold a `//`" — the grouping asks the same
 /// question as `analysis::gap_has_line_comment`, over `chain_gap_share_any`'s share rather
@@ -29,7 +34,7 @@ use tsv_lang::doc::{DocBuf, arena::DocId};
 /// member-ONLY chain never widens — `apply_paren_gaps` requires a call — so the hole is
 /// always `None` here and the seam is inert; it is used anyway so the reader does not have
 /// to re-derive that, and so a widening this file cannot see cannot make it wrong.
-pub(super) fn member_only_has_interior_line_comments<'a>(
+pub(super) fn member_only_has_interior_breaking_comments<'a>(
     groups: &[ChainGroup<'a>],
     printer: &Printer<'_>,
 ) -> bool {
@@ -37,9 +42,11 @@ pub(super) fn member_only_has_interior_line_comments<'a>(
         .iter()
         .flat_map(|g| g.nodes.iter())
         .any(|node| match node_comment_gap(node, printer) {
-            Some(gap) => chain_gap_any(gap, node.paren_gap_skip(), |start, end| {
-                printer.classify_comments(start, end).has_line_comments()
-            }),
+            Some(gap) => {
+                chain_gap_any(gap, node.paren_gap_skip(), |start, end| {
+                    printer.classify_comments(start, end).has_line_comments()
+                }) || (node.is_computed() && computed_node_gap_has_own_line_block(node, printer))
+            }
             None => false,
         })
 }

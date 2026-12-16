@@ -6,7 +6,7 @@
 // - Merge decisions: Determine if first groups should be merged
 
 use super::builder::{build_chain_doc, mark_long_curried_calls};
-use super::printing::{chain_gap_share_any, computed_gap_has_own_line_block};
+use super::printing::{chain_gap_share_any, computed_node_gap_has_own_line_block};
 use super::types::{ChainGroup, ChainGroupVec, ChainNode, ChainNodeVec};
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind, IdentName};
@@ -1414,8 +1414,8 @@ fn chain_head_is_call(nodes: &[ChainNode<'_>]) -> bool {
 ///
 /// Plus prettier's comment rule (member-chain.js: a node with a trailing comment
 /// closes its group), scoped to the comments that carry a correctness stake: a member
-/// whose gap holds a **line comment** — or, before a computed lookup with links after it,
-/// an **own-line block** ([`gap_opens_group`]) — starts a new group — the first
+/// whose gap holds a **line comment** — or, before a computed lookup, an **own-line
+/// block** ([`gap_opens_group`]) — starts a new group — the first
 /// group's "consecutive members" run stops ahead of it, a numeric accessor is not
 /// glued into the base group past it, and phase 2 closes the current group before
 /// it. What that buys is emitter routing, not layout: a member inside a group prints
@@ -1451,7 +1451,7 @@ pub(super) fn group_chain_nodes<'a>(
     while i < nodes.len() {
         let node = &nodes[i];
         if (node.is_call() || node.is_non_null() || node.is_numeric_accessor())
-            && !gap_opens_group(node, &nodes[i + 1..], printer)
+            && !gap_opens_group(node, printer)
         {
             i += 1;
         } else {
@@ -1466,7 +1466,7 @@ pub(super) fn group_chain_nodes<'a>(
         while i + 1 < nodes.len()
             && nodes[i].is_member()
             && nodes[i + 1].is_member()
-            && !gap_opens_group(&nodes[i], &nodes[i + 1..], printer)
+            && !gap_opens_group(&nodes[i], printer)
         {
             i += 1;
         }
@@ -1486,7 +1486,7 @@ pub(super) fn group_chain_nodes<'a>(
         // When we've seen a call and encounter a member, start a new group — or when
         // the member's gap holds a comment that opens a group (only a member has a gap)
         if (seen_call && node.is_member() && !node.is_numeric_accessor())
-            || gap_opens_group(node, &nodes[i + 1..], printer)
+            || gap_opens_group(node, printer)
         {
             if open < i {
                 groups.push(ChainGroup::new(&nodes[open..i]));
@@ -1568,12 +1568,8 @@ pub(super) fn should_merge_first_groups<'a>(
     // open a group (`gap_opens_group`) — a merged member prints through
     // `print_member_access`, which defers a gap `//` to the line end (see
     // `group_chain_nodes`), so a line comment there needs the unmerged path's
-    // chain-level emitter, as does a computed lookup's own-line block. The links after
-    // that node are the rest of its group, or the next group where one follows.
-    let after = groups
-        .get(2)
-        .map_or(&groups[1].nodes[1..], |next| next.nodes);
-    if gap_opens_group(&groups[1].nodes[0], after, printer) {
+    // chain-level emitter, as does a computed lookup's own-line block.
+    if gap_opens_group(&groups[1].nodes[0], printer) {
         return false;
     }
 
@@ -1581,52 +1577,27 @@ pub(super) fn should_merge_first_groups<'a>(
 }
 
 /// Whether a chain node's comment gap holds a comment that must open the node's group — the
-/// grouping's comment question; `after` is the chain's links past the node. Nodes without a
-/// gap (a base, a call, a `!`) answer `false`.
+/// grouping's comment question. Nodes without a gap (a base, a call, a `!`) answer `false`.
 ///
 /// For a `.prop` lookup that is a line comment ([`gap_has_line_comment`]): an own-line block
 /// before a dot glues onto the member inside its group, a cataloged rule
-/// (`pre_dot_own_line_block_comment`). For a computed lookup with a member or a call after it,
-/// it is any comment that forces a break before the `[` — a line comment, or a block the author
-/// gave its own line, the split the bracket emitter makes of the same gap
-/// (`print_node_inner`). Inside a group that emitter's forced break carries none of the chain's
-/// indent, so an own-line block left in the head group would print at the head's column,
-/// `[0]` with it (`fn()⏎/* c */⏎[0]⏎\t.p.m()`); opening the group hands the gap to the
-/// chain-level emitter, which indents it as it does the `//` twin (`fn()⏎\t/* c */⏎\t[0].p.m()`). A
-/// TRAILING lookup — nothing but `!` after it — keeps the line-comment rule: the chain has no
-/// group to open there, and the bracket emitter's own break is the end-of-chain layout the
-/// assignment lays out around it (`const a =⏎\tfoo.bar()⏎\t/* c */⏎\t[0];`).
+/// (`pre_dot_own_line_block_comment`). For a computed lookup it is any comment that forces a
+/// break before the `[` — a line comment, or a block the author gave its own line, the split
+/// the bracket emitter makes of the same gap (`print_node_inner`). Inside a group that
+/// emitter's forced break carries none of the chain's indent, so an own-line block left in
+/// the head group would print at the head's column, `[0]` with it (`fn()⏎/* c */⏎[0];`);
+/// opening the group hands the gap to the chain-level emitter, which indents it as it does
+/// the `//` twin (`fn()⏎\t/* c */⏎\t[0];`) — a lookup with links after it and one that ends
+/// the chain alike.
 ///
 /// Asked of every node the grouping walks, so it is inline at each site as
 /// [`gap_has_line_comment`] is, and a computed lookup's own-line question is outlined
-/// ([`computed_gap_opens_group`]).
+/// ([`computed_node_gap_has_own_line_block`]).
 #[expect(clippy::inline_always)]
 #[inline(always)]
-fn gap_opens_group(node: &ChainNode<'_>, after: &[ChainNode<'_>], printer: &Printer<'_>) -> bool {
+fn gap_opens_group(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
     gap_has_line_comment(node, printer)
-        || (node.is_computed() && computed_gap_opens_group(node, after, printer))
-}
-
-/// The computed-lookup half of [`gap_opens_group`] past its line-comment question: whether the
-/// lookup, with a member or a call after it, holds a block its author gave its own line ahead
-/// of the `[`.
-#[inline(never)]
-fn computed_gap_opens_group(
-    node: &ChainNode<'_>,
-    after: &[ChainNode<'_>],
-    printer: &Printer<'_>,
-) -> bool {
-    let ChainNode::ComputedMember {
-        expr,
-        object_end,
-        paren_gap_skip,
-        ..
-    } = node
-    else {
-        return false;
-    };
-    !after.iter().all(ChainNode::is_non_null)
-        && computed_gap_has_own_line_block(printer, *object_end, expr.span().start, *paren_gap_skip)
+        || (node.is_computed() && computed_node_gap_has_own_line_block(node, printer))
 }
 
 /// Whether a chain node's comment gap holds a line comment — the half of the grouping's

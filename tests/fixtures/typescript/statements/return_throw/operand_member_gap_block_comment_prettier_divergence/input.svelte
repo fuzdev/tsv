@@ -58,8 +58,8 @@
 	function fn11() {
 		return (
 			a
-			/* c */
-			[k]
+				/* c */
+				[k]
 		);
 	}
 

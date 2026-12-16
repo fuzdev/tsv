@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1557,
+	"end": 1559,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -121,55 +121,55 @@
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 1163,
-			"end": 1170
+			"start": 1164,
+			"end": 1171
 		},
 		{
 			"type": "Line",
 			"value": " the same read at a private member, at a called member behind a multi-line block's closing",
-			"start": 1188,
-			"end": 1280
+			"start": 1190,
+			"end": 1282
 		},
 		{
 			"type": "Line",
 			"value": " line the chain keeps glued, and through an assignment argument",
-			"start": 1282,
-			"end": 1347
+			"start": 1284,
+			"end": 1349
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 1392,
-			"end": 1399
+			"start": 1394,
+			"end": 1401
 		},
 		{
 			"type": "Block",
 			"value": " m\n\t\tn ",
-			"start": 1455,
-			"end": 1466
+			"start": 1457,
+			"end": 1468
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 1467,
-			"end": 1474
+			"start": 1469,
+			"end": 1476
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 1523,
-			"end": 1527
+			"start": 1525,
+			"end": 1529
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1556,
+		"end": 1558,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1547,
+			"end": 1549,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
@@ -893,7 +893,7 @@
 				{
 					"type": "FunctionDeclaration",
 					"start": 1126,
-					"end": 1185,
+					"end": 1187,
 					"id": {
 						"type": "Identifier",
 						"start": 1135,
@@ -907,16 +907,16 @@
 					"body": {
 						"type": "BlockStatement",
 						"start": 1142,
-						"end": 1185,
+						"end": 1187,
 						"body": [
 							{
 								"type": "ReturnStatement",
 								"start": 1146,
-								"end": 1182,
+								"end": 1184,
 								"argument": {
 									"type": "MemberExpression",
 									"start": 1158,
-									"end": 1177,
+									"end": 1179,
 									"object": {
 										"type": "Identifier",
 										"start": 1158,
@@ -925,15 +925,15 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 1175,
-										"end": 1176,
+										"start": 1177,
+										"end": 1178,
 										"name": "k",
 										"leadingComments": [
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 1163,
-												"end": 1170
+												"start": 1164,
+												"end": 1171
 											}
 										]
 									},
@@ -946,57 +946,57 @@
 				},
 				{
 					"type": "ClassDeclaration",
-					"start": 1349,
-					"end": 1410,
+					"start": 1351,
+					"end": 1412,
 					"id": {
 						"type": "Identifier",
-						"start": 1355,
-						"end": 1356,
+						"start": 1357,
+						"end": 1358,
 						"name": "K"
 					},
 					"superClass": null,
 					"body": {
 						"type": "ClassBody",
-						"start": 1357,
-						"end": 1410,
+						"start": 1359,
+						"end": 1412,
 						"body": [
 							{
 								"type": "PropertyDefinition",
-								"start": 1361,
-								"end": 1368,
+								"start": 1363,
+								"end": 1370,
 								"static": false,
 								"computed": false,
 								"key": {
 									"type": "PrivateIdentifier",
-									"start": 1361,
-									"end": 1363,
+									"start": 1363,
+									"end": 1365,
 									"name": "p"
 								},
 								"value": {
 									"type": "Literal",
-									"start": 1366,
-									"end": 1367,
+									"start": 1368,
+									"end": 1369,
 									"value": 1,
 									"raw": "1"
 								}
 							},
 							{
 								"type": "MethodDefinition",
-								"start": 1371,
-								"end": 1407,
+								"start": 1373,
+								"end": 1409,
 								"static": false,
 								"computed": false,
 								"key": {
 									"type": "Identifier",
-									"start": 1371,
-									"end": 1375,
+									"start": 1373,
+									"end": 1377,
 									"name": "fn12"
 								},
 								"kind": "method",
 								"value": {
 									"type": "FunctionExpression",
-									"start": 1375,
-									"end": 1407,
+									"start": 1377,
+									"end": 1409,
 									"id": null,
 									"expression": false,
 									"generator": false,
@@ -1004,35 +1004,35 @@
 									"params": [],
 									"body": {
 										"type": "BlockStatement",
-										"start": 1378,
-										"end": 1407,
+										"start": 1380,
+										"end": 1409,
 										"body": [
 											{
 												"type": "ReturnStatement",
-												"start": 1383,
-												"end": 1403,
+												"start": 1385,
+												"end": 1405,
 												"argument": {
 													"type": "MemberExpression",
-													"start": 1390,
-													"end": 1402,
+													"start": 1392,
+													"end": 1404,
 													"object": {
 														"type": "Identifier",
-														"start": 1390,
-														"end": 1391,
+														"start": 1392,
+														"end": 1393,
 														"name": "a",
 														"trailingComments": [
 															{
 																"type": "Block",
 																"value": " c ",
-																"start": 1392,
-																"end": 1399
+																"start": 1394,
+																"end": 1401
 															}
 														]
 													},
 													"property": {
 														"type": "PrivateIdentifier",
-														"start": 1400,
-														"end": 1402,
+														"start": 1402,
+														"end": 1404,
 														"name": "p"
 													},
 													"computed": false,
@@ -1049,25 +1049,25 @@
 						{
 							"type": "Line",
 							"value": " the same read at a private member, at a called member behind a multi-line block's closing",
-							"start": 1188,
-							"end": 1280
+							"start": 1190,
+							"end": 1282
 						},
 						{
 							"type": "Line",
 							"value": " line the chain keeps glued, and through an assignment argument",
-							"start": 1282,
-							"end": 1347
+							"start": 1284,
+							"end": 1349
 						}
 					]
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 1412,
-					"end": 1483,
+					"start": 1414,
+					"end": 1485,
 					"id": {
 						"type": "Identifier",
-						"start": 1421,
-						"end": 1425,
+						"start": 1423,
+						"end": 1427,
 						"name": "fn13"
 					},
 					"expression": false,
@@ -1076,43 +1076,43 @@
 					"params": [],
 					"body": {
 						"type": "BlockStatement",
-						"start": 1428,
-						"end": 1483,
+						"start": 1430,
+						"end": 1485,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 1432,
-								"end": 1480,
+								"start": 1434,
+								"end": 1482,
 								"argument": {
 									"type": "CallExpression",
-									"start": 1439,
-									"end": 1479,
+									"start": 1441,
+									"end": 1481,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 1439,
-										"end": 1476,
+										"start": 1441,
+										"end": 1478,
 										"object": {
 											"type": "MemberExpression",
-											"start": 1439,
-											"end": 1454,
+											"start": 1441,
+											"end": 1456,
 											"object": {
 												"type": "CallExpression",
-												"start": 1439,
-												"end": 1448,
+												"start": 1441,
+												"end": 1450,
 												"callee": {
 													"type": "MemberExpression",
-													"start": 1439,
-													"end": 1446,
+													"start": 1441,
+													"end": 1448,
 													"object": {
 														"type": "Identifier",
-														"start": 1439,
-														"end": 1440,
+														"start": 1441,
+														"end": 1442,
 														"name": "a"
 													},
 													"property": {
 														"type": "Identifier",
-														"start": 1445,
-														"end": 1446,
+														"start": 1447,
+														"end": 1448,
 														"name": "b"
 													},
 													"computed": false,
@@ -1123,8 +1123,8 @@
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 1453,
-												"end": 1454,
+												"start": 1455,
+												"end": 1456,
 												"name": "c"
 											},
 											"computed": false,
@@ -1133,22 +1133,22 @@
 												{
 													"type": "Block",
 													"value": " m\n\t\tn ",
-													"start": 1455,
-													"end": 1466
+													"start": 1457,
+													"end": 1468
 												}
 											]
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 1475,
-											"end": 1476,
+											"start": 1477,
+											"end": 1478,
 											"name": "d",
 											"leadingComments": [
 												{
 													"type": "Block",
 													"value": " c ",
-													"start": 1467,
-													"end": 1474
+													"start": 1469,
+													"end": 1476
 												}
 											]
 										},
@@ -1158,8 +1158,8 @@
 									"arguments": [
 										{
 											"type": "Literal",
-											"start": 1477,
-											"end": 1478,
+											"start": 1479,
+											"end": 1480,
 											"value": 1,
 											"raw": "1"
 										}
@@ -1172,12 +1172,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 1485,
-					"end": 1546,
+					"start": 1487,
+					"end": 1548,
 					"id": {
 						"type": "Identifier",
-						"start": 1494,
-						"end": 1498,
+						"start": 1496,
+						"end": 1500,
 						"name": "fn14"
 					},
 					"expression": false,
@@ -1186,39 +1186,39 @@
 					"params": [],
 					"body": {
 						"type": "BlockStatement",
-						"start": 1501,
-						"end": 1546,
+						"start": 1503,
+						"end": 1548,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 1505,
-								"end": 1543,
+								"start": 1507,
+								"end": 1545,
 								"argument": {
 									"type": "AssignmentExpression",
-									"start": 1517,
-									"end": 1538,
+									"start": 1519,
+									"end": 1540,
 									"operator": "=",
 									"left": {
 										"type": "MemberExpression",
-										"start": 1517,
-										"end": 1534,
+										"start": 1519,
+										"end": 1536,
 										"object": {
 											"type": "Identifier",
-											"start": 1517,
-											"end": 1518,
+											"start": 1519,
+											"end": 1520,
 											"name": "a"
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 1533,
-											"end": 1534,
+											"start": 1535,
+											"end": 1536,
 											"name": "b",
 											"leadingComments": [
 												{
 													"type": "Line",
 													"value": " c",
-													"start": 1523,
-													"end": 1527
+													"start": 1525,
+													"end": 1529
 												}
 											]
 										},
@@ -1227,8 +1227,8 @@
 									},
 									"right": {
 										"type": "Literal",
-										"start": 1537,
-										"end": 1538,
+										"start": 1539,
+										"end": 1540,
 										"value": 1,
 										"raw": "1"
 									}

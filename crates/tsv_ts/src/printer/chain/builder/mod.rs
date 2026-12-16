@@ -24,7 +24,7 @@ use expansion::{
 use helpers::{build_expanded_doc, build_first_groups_doc, gap_has_break_forcing_comments};
 use member_only::{
     build_member_only_chain_doc, build_member_only_chain_with_comments_doc,
-    member_only_has_interior_line_comments,
+    member_only_has_interior_breaking_comments,
 };
 
 use super::analysis::{
@@ -235,10 +235,11 @@ fn build_chain_doc_impl<'a>(
             .flat_map(|g| g.nodes.iter())
             .any(|n| has_inside_bracket_comments(n, printer));
 
-    // Member-only chain with interior line comments: break the chain and emit each
-    // comment in place (shared comment-aware path), instead of the fill path's
-    // line_suffix — which defers mid-chain line comments to end of line, merging/
-    // reversing multiple. Prettier hoists these; tsv preserves position.
+    // Member-only chain with interior line comments, or an own-line block before a `[`:
+    // break the chain and emit each comment in place (shared comment-aware path), instead
+    // of the fill path's line_suffix — which defers mid-chain line comments to end of line,
+    // merging/reversing multiple — or the bracket emitter's own break, which carries none
+    // of the chain's indent. Prettier hoists these; tsv preserves position.
     //
     // Routed ahead of `first_has_parens` because that gate is about LAYOUT — letting a
     // parenthesized base break at group boundaries rather than inside itself — and this
@@ -251,7 +252,10 @@ fn build_chain_doc_impl<'a>(
     // its own printer, so the lookup's bracket emitter still lays out the interior, and
     // the gap `//` keeps its line (`arr⏎\t[ // c⏎\t\ti⏎\t]⏎\t// d⏎\t.c`) where the
     // bracket-comment path below would defer it past the chain.
-    if !has_calls && chain_has_comments && member_only_has_interior_line_comments(groups, printer) {
+    if !has_calls
+        && chain_has_comments
+        && member_only_has_interior_breaking_comments(groups, printer)
+    {
         return build_member_only_chain_with_comments_doc(groups, printer);
     }
 

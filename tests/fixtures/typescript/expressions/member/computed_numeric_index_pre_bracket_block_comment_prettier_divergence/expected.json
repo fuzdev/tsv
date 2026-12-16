@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 305,
+	"end": 657,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -18,76 +18,124 @@
 		},
 		{
 			"type": "Line",
-			"value": " as at every other index kind — the bracket follows on the next line.",
+			"value": " as at every other index kind — the bracket follows on the next line, and both",
 			"start": 101,
-			"end": 172
+			"end": 181
+		},
+		{
+			"type": "Line",
+			"value": " indent one level past the object, as behind a `//`.",
+			"start": 183,
+			"end": 237
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 192,
-			"end": 200
+			"start": 255,
+			"end": 263
 		},
 		{
 			"type": "Line",
 			"value": " The same gap at the end of a call chain.",
-			"start": 210,
-			"end": 253
+			"start": 273,
+			"end": 316
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 279,
-			"end": 287
+			"start": 343,
+			"end": 351
+		},
+		{
+			"type": "Line",
+			"value": " At statement level, in a return and as an argument, after any head.",
+			"start": 361,
+			"end": 431
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 439,
+			"end": 447
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 463,
+			"end": 471
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 495,
+			"end": 503
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 550,
+			"end": 558
+		},
+		{
+			"type": "Block",
+			"value": " c7 ",
+			"start": 592,
+			"end": 600
+		},
+		{
+			"type": "Block",
+			"value": " c8 ",
+			"start": 630,
+			"end": 638
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 304,
+		"end": 656,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 295,
+			"end": 647,
 			"body": [
 				{
 					"type": "VariableDeclaration",
-					"start": 174,
-					"end": 207,
+					"start": 239,
+					"end": 270,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 180,
-							"end": 206,
+							"start": 245,
+							"end": 269,
 							"id": {
 								"type": "Identifier",
-								"start": 180,
-								"end": 181,
+								"start": 245,
+								"end": 246,
 								"name": "a"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 186,
-								"end": 206,
+								"start": 249,
+								"end": 269,
 								"object": {
 									"type": "Identifier",
-									"start": 186,
-									"end": 189,
+									"start": 249,
+									"end": 252,
 									"name": "arr"
 								},
 								"property": {
 									"type": "Literal",
-									"start": 204,
-									"end": 205,
+									"start": 267,
+									"end": 268,
 									"value": 0,
 									"raw": "0",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c1 ",
-											"start": 192,
-											"end": 200
+											"start": 255,
+											"end": 263
 										}
 									]
 								},
@@ -106,49 +154,55 @@
 						},
 						{
 							"type": "Line",
-							"value": " as at every other index kind — the bracket follows on the next line.",
+							"value": " as at every other index kind — the bracket follows on the next line, and both",
 							"start": 101,
-							"end": 172
+							"end": 181
+						},
+						{
+							"type": "Line",
+							"value": " indent one level past the object, as behind a `//`.",
+							"start": 183,
+							"end": 237
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 255,
-					"end": 294,
+					"start": 318,
+					"end": 358,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 261,
-							"end": 293,
+							"start": 324,
+							"end": 357,
 							"id": {
 								"type": "Identifier",
-								"start": 261,
-								"end": 262,
+								"start": 324,
+								"end": 325,
 								"name": "b"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 267,
-								"end": 293,
+								"start": 328,
+								"end": 357,
 								"object": {
 									"type": "CallExpression",
-									"start": 267,
-									"end": 276,
+									"start": 328,
+									"end": 340,
 									"callee": {
 										"type": "MemberExpression",
-										"start": 267,
-										"end": 274,
+										"start": 328,
+										"end": 338,
 										"object": {
 											"type": "Identifier",
-											"start": 267,
-											"end": 270,
+											"start": 328,
+											"end": 331,
 											"name": "foo"
 										},
 										"property": {
 											"type": "Identifier",
-											"start": 271,
-											"end": 274,
+											"start": 335,
+											"end": 338,
 											"name": "bar"
 										},
 										"computed": false,
@@ -159,16 +213,16 @@
 								},
 								"property": {
 									"type": "Literal",
-									"start": 291,
-									"end": 292,
+									"start": 355,
+									"end": 356,
 									"value": 0,
 									"raw": "0",
 									"leadingComments": [
 										{
 											"type": "Block",
 											"value": " c2 ",
-											"start": 279,
-											"end": 287
+											"start": 343,
+											"end": 351
 										}
 									]
 								},
@@ -182,10 +236,312 @@
 						{
 							"type": "Line",
 							"value": " The same gap at the end of a call chain.",
-							"start": 210,
-							"end": 253
+							"start": 273,
+							"end": 316
 						}
 					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 433,
+					"end": 454,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 433,
+						"end": 453,
+						"object": {
+							"type": "Identifier",
+							"start": 433,
+							"end": 436,
+							"name": "arr"
+						},
+						"property": {
+							"type": "Literal",
+							"start": 451,
+							"end": 452,
+							"value": 0,
+							"raw": "0",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 439,
+									"end": 447
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At statement level, in a return and as an argument, after any head.",
+							"start": 361,
+							"end": 431
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 456,
+					"end": 478,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 456,
+						"end": 477,
+						"object": {
+							"type": "CallExpression",
+							"start": 456,
+							"end": 460,
+							"callee": {
+								"type": "Identifier",
+								"start": 456,
+								"end": 458,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"property": {
+							"type": "Literal",
+							"start": 475,
+							"end": 476,
+							"value": 0,
+							"raw": "0",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c4 ",
+									"start": 463,
+									"end": 471
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 480,
+					"end": 510,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 480,
+						"end": 509,
+						"object": {
+							"type": "CallExpression",
+							"start": 480,
+							"end": 492,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 480,
+								"end": 490,
+								"object": {
+									"type": "Identifier",
+									"start": 480,
+									"end": 483,
+									"name": "foo"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 487,
+									"end": 490,
+									"name": "bar"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"property": {
+							"type": "Literal",
+							"start": 507,
+							"end": 508,
+							"value": 0,
+							"raw": "0",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c5 ",
+									"start": 495,
+									"end": 503
+								}
+							]
+						},
+						"computed": true,
+						"optional": false
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 512,
+					"end": 574,
+					"id": {
+						"type": "Identifier",
+						"start": 521,
+						"end": 522,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 525,
+						"end": 574,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 529,
+								"end": 571,
+								"argument": {
+									"type": "MemberExpression",
+									"start": 541,
+									"end": 566,
+									"object": {
+										"type": "CallExpression",
+										"start": 541,
+										"end": 545,
+										"callee": {
+											"type": "Identifier",
+											"start": 541,
+											"end": 543,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Literal",
+										"start": 564,
+										"end": 565,
+										"value": 0,
+										"raw": "0",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c6 ",
+												"start": 550,
+												"end": 558
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 576,
+					"end": 611,
+					"expression": {
+						"type": "CallExpression",
+						"start": 576,
+						"end": 610,
+						"callee": {
+							"type": "Identifier",
+							"start": 576,
+							"end": 581,
+							"name": "outer"
+						},
+						"arguments": [
+							{
+								"type": "MemberExpression",
+								"start": 585,
+								"end": 607,
+								"object": {
+									"type": "Identifier",
+									"start": 585,
+									"end": 588,
+									"name": "arr"
+								},
+								"property": {
+									"type": "Literal",
+									"start": 605,
+									"end": 606,
+									"value": 0,
+									"raw": "0",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c7 ",
+											"start": 592,
+											"end": 600
+										}
+									]
+								},
+								"computed": true,
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 613,
+					"end": 646,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 619,
+							"end": 645,
+							"id": {
+								"type": "Identifier",
+								"start": 619,
+								"end": 620,
+								"name": "c"
+							},
+							"init": {
+								"type": "TSNonNullExpression",
+								"start": 623,
+								"end": 645,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 623,
+									"end": 644,
+									"object": {
+										"type": "CallExpression",
+										"start": 623,
+										"end": 627,
+										"callee": {
+											"type": "Identifier",
+											"start": 623,
+											"end": 625,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Literal",
+										"start": 642,
+										"end": 643,
+										"value": 0,
+										"raw": "0",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c8 ",
+												"start": 630,
+												"end": 638
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
 				}
 			],
 			"sourceType": "module"
