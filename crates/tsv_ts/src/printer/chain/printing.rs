@@ -4,7 +4,7 @@
 // - print_node: Basic node printing (with optional expansion flag)
 // - print_group: Group printing (with optional expansion and comment skipping)
 
-use super::types::{ChainGroup, ChainNode, NonNullGap, is_numeric_index};
+use super::types::{BaseParent, ChainGroup, ChainNode, NonNullGap, is_numeric_index};
 use crate::ast::{self, Expression, ExpressionKind};
 use crate::printer::expressions::ChainBaseTernary;
 use crate::printer::ignore::FrozenOperandPair;
@@ -31,23 +31,20 @@ use tsv_lang::{Comment, Span};
 enum BaseShape {
     /// The parens hug the operand — a function / arrow (its own body drives breaking,
     /// prettier never breaks after the `(` there), a ternary that does not expand and is not
-    /// the member's direct operand, and a base that would hang but is led by a MULTI-LINE block.
+    /// a non-computed member's direct operand, and a base that would hang but is led by a
+    /// MULTI-LINE block.
     Hug,
     /// The parens stay bare outside and the operand hangs inside them
     /// ([`Printer::build_expanding_parens_body_doc`]), so the chain's conditionalGroup
     /// drives the break — every other base kind.
     Hang,
-    /// A non-expanding ternary that is the member's DIRECT operand: its `?`/`:` arms hang
-    /// under the `(` as the bare ternary does, and the `)` drops to its own line.
+    /// A non-expanding ternary that is a non-computed member's DIRECT operand: its `?`/`:`
+    /// arms hang under the `(` as the bare ternary does, and the `)` drops to its own line.
     TernaryDirect,
 }
 
 impl BaseShape {
-    fn of(
-        expr: &Expression,
-        base_ternary: Option<ChainBaseTernary>,
-        followed_by_non_null: bool,
-    ) -> Self {
+    fn of(expr: &Expression, base_ternary: Option<ChainBaseTernary>, parent: BaseParent) -> Self {
         // A ternary base is decided before the kind match: it can never be an arrow /
         // function / binary, and its three shapes read better as one question than as a
         // guard clause wedged among the kind arms.
@@ -55,10 +52,11 @@ impl BaseShape {
             // Not one of prettier's `ancestorNameMap` value positions
             // (`shouldExtraIndentForConditionalExpression`) — a call argument, an array
             // element, a property value — so the `?`/`:` arms hang under the `(` as the bare
-            // ternary does. Only when the member is the ternary's DIRECT parent does the `)`
-            // additionally drop to its own line (prettier's `breakClosingParen`); a `!` in
-            // between is the parent instead, and there the `)` stays welded to the last arm.
-            return if ternary.direct && !followed_by_non_null {
+            // ternary does. Only when a non-computed member is the ternary's DIRECT parent
+            // does the `)` additionally drop to its own line (prettier's `breakClosingParen`,
+            // `!parent.computed`); a `!` in between is the parent instead, and a call or a
+            // `[k]` after the base takes none, so there the `)` stays welded to the last arm.
+            return if ternary.direct && parent == BaseParent::Member {
                 Self::TernaryDirect
             } else {
                 Self::Hug
@@ -109,6 +107,7 @@ pub(crate) fn print_node_inner<'a>(
             paren_leading_start,
             paren_comment_end,
             followed_by_non_null,
+            parent,
         } => {
             // The base's erased-paren freeze, armed by the chain seam
             // (`chain::analysis::build_linearized_chain_doc`): the verbatim slice stands in
@@ -243,6 +242,14 @@ pub(crate) fn print_node_inner<'a>(
                                 .build_with_arrow_chain_context(ArrowChainContext::Callee, || {
                                     printer.build_expression_doc(expr)
                                 })
+                        } else if let (
+                            ExpressionKind::ConditionalExpression(cond),
+                            BaseParent::Call,
+                        ) = (&expr.kind, *parent)
+                        {
+                            // A ternary callee indents its branches' binaries, as the
+                            // bare-callee path's does ([`Printer::build_callee_conditional_doc`]).
+                            printer.build_callee_conditional_doc(cond, expr)
                         } else {
                             printer.build_expression_doc(expr)
                         };
@@ -281,7 +288,7 @@ pub(crate) fn print_node_inner<'a>(
                         || printer
                             .comments_to_emit_between(leading_gap.0, leading_gap.1)
                             .any(|comment| comment.multiline);
-                    let shape = match BaseShape::of(expr, base_ternary, *followed_by_non_null) {
+                    let shape = match BaseShape::of(expr, base_ternary, *parent) {
                         BaseShape::Hang if multiline_lead => BaseShape::Hug,
                         shape => shape,
                     };

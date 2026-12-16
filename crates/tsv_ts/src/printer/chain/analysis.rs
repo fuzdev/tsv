@@ -7,7 +7,7 @@
 
 use super::builder::{build_chain_doc, mark_long_curried_calls};
 use super::printing::{chain_gap_share_any, computed_node_gap_has_own_line_block};
-use super::types::{ChainGroup, ChainGroupVec, ChainNode, ChainNodeVec};
+use super::types::{BaseParent, ChainGroup, ChainGroupVec, ChainNode, ChainNodeVec};
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind, IdentName};
 use crate::printer::calls::{call_paren_open, is_memberish, sole_template_on_its_own_line};
@@ -367,6 +367,7 @@ fn finalize_chain_nodes(
 ) -> bool {
     apply_paren_gaps(nodes, paren_gaps, input.printer);
     fix_callee_base_parens(nodes, input);
+    mark_base_parent(nodes);
     let long_curried = mark_own_call_layout(nodes, input.printer);
     #[cfg(feature = "_internal_buffer_stats")]
     crate::printer::buffer_stats::record_chain_nodes(nodes.len());
@@ -455,6 +456,18 @@ fn template_preempts_chain_redirect(
                 .span()
                 .start,
         )
+}
+
+/// Record on the base what it is the immediate operand of ([`ChainNode::Base`]'s
+/// `parent`) — the node after it, which the walk pushes only once the base is down.
+fn mark_base_parent(nodes: &mut [ChainNode<'_>]) {
+    if let [ChainNode::Base { parent, .. }, next, ..] = nodes {
+        *parent = match next {
+            ChainNode::Member { .. } | ChainNode::PrivateMember { .. } => BaseParent::Member,
+            ChainNode::Call { .. } => BaseParent::Call,
+            _ => BaseParent::Other,
+        };
+    }
 }
 
 /// Re-evaluate the base node's parens under `Callee` context when it is the

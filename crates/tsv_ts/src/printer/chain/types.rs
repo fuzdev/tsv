@@ -104,12 +104,15 @@ pub(crate) enum ChainNode<'a> {
         paren_leading_start: Option<u32>,
         paren_comment_end: Option<u32>,
         /// A non-null `!` applies to this base before the chain continues, so the base
-        /// expression's immediate parent is that `!` and not the member access after it.
-        /// Kept separate from `paren_comment_end` — which happens to be `Some` in the
-        /// same shape — because the two answer different questions: that one bounds a
-        /// COMMENT scan, this one decides a LAYOUT (prettier's `breakClosingParen` fires
-        /// on a member parent, so a `!` in between suppresses it).
+        /// expression is that `!`'s bare operand. Kept separate from `paren_comment_end` —
+        /// which happens to be `Some` in the same shape — because the two answer different
+        /// questions: that one bounds a COMMENT scan, this one decides how the operand is
+        /// built.
         followed_by_non_null: bool,
+        /// What the base is the immediate operand of, read off the chain's next node. Set
+        /// once the chain is whole ([`super::analysis`]'s finalize pass), where the node
+        /// after the base is known.
+        parent: BaseParent,
     },
     /// Call expression: ()
     Call {
@@ -206,6 +209,20 @@ pub(super) fn is_numeric_index(expr: &ast::Expression) -> bool {
     matches!(&expr.kind, ast::ExpressionKind::Literal(lit) if matches!(lit.value, LiteralValue::Number(_)))
 }
 
+/// What a chain's base is the immediate operand of — the two parents a ternary base's
+/// layout keys on, prettier's `breakClosingParen` and `shouldNotIndent`'s
+/// `isCallOrNewExpression(grandparent)`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BaseParent {
+    /// A non-computed member access (`.prop`, `?.prop`, `.#p`): the one parent a ternary
+    /// base drops its `)` onto its own line for.
+    Member,
+    /// A call: the base is its callee.
+    Call,
+    /// Anything else: a `[k]`, a `!`, a tagged template, or nothing.
+    Other,
+}
+
 impl<'a> ChainNode<'a> {
     /// Create a new base node
     pub(crate) fn base(expr: &'a ast::Expression, needs_parens: bool) -> Self {
@@ -215,6 +232,7 @@ impl<'a> ChainNode<'a> {
             paren_leading_start: None,
             paren_comment_end: None,
             followed_by_non_null: false,
+            parent: BaseParent::Other,
         }
     }
 
@@ -229,6 +247,7 @@ impl<'a> ChainNode<'a> {
             paren_leading_start: Some(paren_leading_start),
             paren_comment_end: None,
             followed_by_non_null: false,
+            parent: BaseParent::Other,
         }
     }
 
@@ -250,6 +269,7 @@ impl<'a> ChainNode<'a> {
             paren_leading_start: Some(paren_leading_start),
             paren_comment_end: Some(paren_comment_end),
             followed_by_non_null: true,
+            parent: BaseParent::Other,
         }
     }
 

@@ -317,7 +317,7 @@ fn value_shell_spine_child_frozen() {
 fn conditional_alternate_spine_child_frozen() {
     assert_frozen_once(
         "k = (q ? r :\n// prettier-ignore\na + (b // c\n))();\n",
-        "k = (q\n\t? r\n\t:\n\t\t// prettier-ignore\n\t\ta + (b // c\n))();\n",
+        "k = (\n\tq\n\t\t? r\n\t\t:\n\t\t\t// prettier-ignore\n\t\t\ta + (b // c\n)\n)();\n",
     );
 }
 
@@ -363,7 +363,7 @@ fn callee_spine_directive_before_operator() {
 fn callee_spine_directive_before_colon() {
     assert_frozen_once(
         "k = (q ? r\n// prettier-ignore\n: a + (b // c\n))();\n",
-        "k = (q\n\t? r\n\t// prettier-ignore\n\t: a + b) // c\n\t();\n",
+        "k = (\n\tq\n\t\t? r\n\t\t// prettier-ignore\n\t\t: a + b\n) // c\n\t();\n",
     );
 }
 
@@ -372,7 +372,7 @@ fn callee_spine_directive_before_colon() {
 fn callee_spine_directive_on_consequent() {
     assert_frozen_once(
         "k = (q ?\n// prettier-ignore\nr : a + (b // c\n))();\n",
-        "k = (q\n\t?\n\t\t// prettier-ignore\n\t\tr\n\t: a + b) // c\n\t();\n",
+        "k = (\n\tq\n\t\t?\n\t\t\t// prettier-ignore\n\t\t\tr\n\t\t: a + b\n) // c\n\t();\n",
     );
 }
 
@@ -381,7 +381,7 @@ fn callee_spine_directive_on_consequent() {
 fn callee_spine_directive_on_consequent_then_line() {
     assert_frozen_once(
         "k = (a ? (\n// prettier-ignore\nb) : c + (d // c\n)) // d\n();\n",
-        "k = (a\n\t?\n\t\t// prettier-ignore\n\t\tb\n\t: c + d) // c\n\t// d\n\t();\n",
+        "k = (\n\ta\n\t\t?\n\t\t\t// prettier-ignore\n\t\t\tb\n\t\t: c + d\n) // c\n\t// d\n\t();\n",
     );
 }
 

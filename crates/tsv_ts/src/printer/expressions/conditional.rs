@@ -89,31 +89,48 @@ fn is_multiline_template_literal(view: AstView<'_>, expr: &ast::Expression) -> b
 /// Prettier's `shouldExtraIndentForConditionalExpression` (`print/ternary.js`), asked
 /// top-down instead of bottom-up.
 ///
-/// Prettier walks **up** from a ternary through the wrappers that keep it on the left
-/// spine — a member object, a call/`new` callee, a chain element, a non-null `!`, an
-/// instantiation — stepping once past a binary cast (`as` / `satisfies`), and asks
-/// whether it lands on one of a fixed set of value positions (`ancestorNameMap`:
-/// assignment RHS, declarator init, `return`/`throw`/`await`/`yield`/unary argument).
-/// tsv builds top-down and has no ancestor path, so the same question is asked by
-/// walking **down** from the value and stripping the same wrappers.
+/// Prettier walks **up** from a ternary through the chain wrappers that keep it on the
+/// left spine — a member object, a call callee, a non-null `!` — any number of times,
+/// then lets one chain ROOT stand between the chain and its parent: a `new` callee or a
+/// binary cast (`as` / `satisfies`) operand. It asks whether the node it stops at sits
+/// in one of a fixed set of value positions (`ancestorNameMap`: assignment RHS,
+/// declarator init, `return`/`throw`/`await`/`yield`/unary argument). tsv builds
+/// top-down and has no ancestor path, so the same question is asked by walking **down**
+/// from the value: past at most one root at the top, then through wrappers alone.
 ///
 /// Returns the ternary's span when its enclosing parens should **expand**
-/// (`(⏎\tcond ? a : b⏎) as T`) rather than hang (`(cond⏎\t? a⏎\t: b) as T`).
+/// (`(⏎\tcond ? a : b⏎)()`) rather than hang (`(cond⏎\t? a⏎\t: b)()`).
+///
+/// A root is never a wrapper: a root below a wrapper or below another root ends the
+/// walk, so `((c ? a : b) as T)()`, `((c ? a : b) as A) as B` and `new (c ? a : b)().p`
+/// all keep the hanging form, as do an instantiation (`(c ? a : b)<T>`) and a tagged
+/// template, which prettier's walk never enters.
 ///
 /// `None` when the value **is** the ternary — prettier's `child === node` guard. That
 /// guard is not an edge case to smooth over: it is exactly why a bare
 /// `!(cond ? a : b)` keeps the hanging form in both formatters, while
 /// `!((cond ? a : b) as T)` expands.
 fn extra_indent_ternary_span(view: AstView<'_>, value: &ast::Expression) -> Option<Span> {
-    let (span, stepped) = spine_ternary(view, value)?;
-    stepped.then_some(span)
+    let below_root = match &value.kind {
+        ast::ExpressionKind::NewExpression(n) => n.callee,
+        ast::ExpressionKind::TSAsExpression(a) => a.expression,
+        ast::ExpressionKind::TSSatisfiesExpression(s) => s.expression,
+        _ => {
+            let (span, stepped) = spine_ternary(view, value)?;
+            return stepped.then_some(span);
+        }
+    };
+    // The root itself is the step `child === node` asks for.
+    spine_ternary(view, view.expr(below_root)).map(|(span, _)| span)
 }
 
-/// The ternary at the bottom of `expr`'s left-spine, plus whether reaching it took at
-/// least one step. Shared by [`extra_indent_ternary_span`] (which requires a step) and
-/// the chain-base query (which does not — a *sealed* base like `(c ? a : b)!` holds the
-/// wrapper inside its own parens, so the ternary is already one step down when the base
-/// is handed over).
+/// The ternary at the bottom of `expr`'s chain-wrapper spine — member objects, call
+/// callees and non-null operands, prettier's wrappers in
+/// `shouldExtraIndentForConditionalExpression` — plus whether reaching it took at least
+/// one step. Shared by [`extra_indent_ternary_span`] and the chain-base query, which
+/// needs no step — a *sealed* base like `(c ? a : b)!` holds the wrapper inside its own
+/// parens, so the ternary is already one step down when the base is handed over. A cast
+/// base is not a ternary base: its own pair is the one that expands.
 fn spine_ternary(view: AstView<'_>, expr: &ast::Expression) -> Option<(Span, bool)> {
     let mut child = expr;
     let mut stepped = false;
@@ -124,11 +141,7 @@ fn spine_ternary(view: AstView<'_>, expr: &ast::Expression) -> Option<(Span, boo
             }
             ast::ExpressionKind::MemberExpression(m) => m.object,
             ast::ExpressionKind::CallExpression(c) => c.callee,
-            ast::ExpressionKind::NewExpression(n) => n.callee,
             ast::ExpressionKind::TSNonNullExpression(n) => n.expression,
-            ast::ExpressionKind::TSAsExpression(a) => a.expression,
-            ast::ExpressionKind::TSSatisfiesExpression(s) => s.expression,
-            ast::ExpressionKind::TSInstantiationExpression(i) => i.expression,
             _ => return None,
         };
         stepped = true;
@@ -194,7 +207,7 @@ impl<'a> Printer<'a> {
     /// Does `expr` need the expanded-paren layout its parent is about to wrap it in?
     ///
     /// Asked at each site that supplies a ternary's parens (a binary cast's operand, a
-    /// non-null assertion's operand), against the span
+    /// non-null assertion's operand, a call or `new` callee), against the span
     /// [`Self::mark_ternary_extra_indent`] recorded.
     pub(in crate::printer) fn ternary_takes_extra_indent(&self, expr: &ast::Expression) -> bool {
         matches!(expr.kind, ast::ExpressionKind::ConditionalExpression(_))
@@ -210,10 +223,11 @@ impl<'a> Printer<'a> {
     /// ternary.
     ///
     /// `direct` reports whether the base IS the ternary, which decides the non-expanding
-    /// shape: prettier's `breakClosingParen` fires on a **member** parent, so a direct
-    /// ternary base drops its `)` to its own line (`(c⏎\t? a⏎\t: b⏎).prop`) while a
-    /// wrapped one keeps the `)` welded to the last arm (`(c⏎\t? a⏎\t: b)!.prop`) — there
-    /// the ternary's parent is the `!`, not the member.
+    /// shape with the chain node after it: prettier's `breakClosingParen` fires on a
+    /// non-computed **member** parent, so a direct ternary base a `.prop` follows drops its
+    /// `)` to its own line (`(c⏎\t? a⏎\t: b⏎).prop`) while a wrapped one keeps the `)`
+    /// welded to the last arm (`(c⏎\t? a⏎\t: b)!.prop`) — there the ternary's parent is the
+    /// `!`, not the member — as does a direct one a call or a `[k]` follows.
     pub(in crate::printer) fn chain_base_ternary(
         &self,
         expr: &ast::Expression,
@@ -223,6 +237,33 @@ impl<'a> Printer<'a> {
             expands: self.ternary_hang_target.get() == Some(span),
             direct: !stepped,
         })
+    }
+
+    /// The doc of a ternary that is a call's or `new`'s callee, `callee` being the
+    /// expression that holds `cond`.
+    ///
+    /// Its branch and test binaries take continuation indent: prettier's `shouldNotIndent`
+    /// (`print/binaryish.js`) exempts a binary whose parent is a conditional unless the
+    /// conditional's own parent is a call or `new`, callee and argument alike
+    /// ([`Self::build_conditional_doc_with_binary_test_indent`], which the argument
+    /// position takes too). Every other callee kind takes its ordinary doc, so the callers
+    /// match the kind themselves rather than add a frame to every callee build.
+    pub(in crate::printer) fn build_callee_conditional_doc(
+        &self,
+        cond: &ast::ConditionalExpression,
+        callee: &ast::Expression,
+    ) -> DocId {
+        // The dispatch's own bookkeeping, which this builder reaches past: the fanout count
+        // of an expression build, and the statement flag a chain inside a branch must not
+        // read.
+        tsv_lang::fanout_probe::build(
+            tsv_lang::fanout_probe::Build::Expression,
+            &callee.kind,
+            || (callee.span.start, callee.span.end),
+        );
+        self.is_expression_statement.set(false);
+        let doc = self.build_conditional_doc_with_binary_test_indent(cond, callee.span);
+        self.prepend_owned_leading_comment(callee, doc)
     }
 
     /// Wrap a ternary consequent/alternate doc in clarity parens when its `expr`

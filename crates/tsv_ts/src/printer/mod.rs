@@ -541,8 +541,8 @@ pub(crate) struct Printer<'a> {
     /// `shouldExtraIndentForConditionalExpression`. Recorded by
     /// `Printer::mark_ternary_extra_indent` at the value positions prettier's
     /// `ancestorNameMap` lists, and read where the parens are supplied (a binary cast's
-    /// operand, a non-null assertion's operand). Keyed by span and not consumed, like
-    /// the two targets above.
+    /// operand, a non-null assertion's operand, a call or `new` callee, a chain base).
+    /// Keyed by span and not consumed, like the two targets above.
     pub(crate) ternary_hang_target: Cell<Option<Span>>,
     /// Span of the value an ASSIGNMENT position is building — a declarator's
     /// initializer, an assignment's RHS, an object property's value, a class property's

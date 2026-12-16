@@ -562,9 +562,10 @@ pub(in crate::printer) fn chain_has_calls(view: AstView<'_>, expr: &ast::Express
 /// Shared by both callee positions prettier treats alike — a call's and a `new`'s.
 pub(super) enum CalleeParens<'a> {
     /// `(x ? y : z)()` — the pair welds to the argument list and the operand takes its
-    /// ordinary doc. Prettier's answer for every callee kind but the two below: a ternary,
-    /// an `await`, an optional chain and a sequence callee all weld. A decorated class is
-    /// the one operand that breaks this pair open instead ([`Self::build_doc`]).
+    /// ordinary doc. Prettier's answer for every callee kind but the three below: a ternary
+    /// outside a value position, an `await`, an optional chain and a sequence callee all
+    /// weld. A decorated class is the one operand that breaks this pair open instead
+    /// ([`Self::build_doc`]).
     Welded(&'a ast::Expression),
     /// `(⏎\tx as T⏎)()` — prettier's `printBinaryCastExpression`
     /// (print/binary-cast-expression.js) gives an `as` / `satisfies` cast its own hanging
@@ -587,6 +588,14 @@ pub(super) enum CalleeParens<'a> {
     /// paren group alone decides whether to break after `(` — and not the
     /// continuation-indented default a binaryish value takes everywhere else.
     Binary(&'a ast::BinaryExpression, Span),
+    /// `(⏎\tc⏎\t\t? a⏎\t\t: b⏎)()` — a ternary callee whose call or `new` sits in one of
+    /// prettier's value positions (`shouldExtraIndentForConditionalExpression`,
+    /// `print/ternary-old.js`: `group([indent([softline, ternary]), softline])` inside the
+    /// pair), so the pair breaks open around it instead of welding as [`Self::Welded`]
+    /// does. Decided with the operand unbuilt, as every shape is: building it can re-mark
+    /// the target from a value position inside its own branches
+    /// ([`Printer::mark_ternary_extra_indent`]).
+    ExpandedTernary(&'a ast::Expression),
 }
 
 impl<'a> CalleeParens<'a> {
@@ -616,6 +625,11 @@ impl<'a> CalleeParens<'a> {
             ast::ExpressionKind::TSAsExpression(_)
             | ast::ExpressionKind::TSSatisfiesExpression(_) => Self::Cast(callee),
             ast::ExpressionKind::BinaryExpression(binary) => Self::Binary(binary, callee.span),
+            ast::ExpressionKind::ConditionalExpression(_)
+                if printer.ternary_takes_extra_indent(callee) =>
+            {
+                Self::ExpandedTernary(callee)
+            }
             _ => Self::Welded(callee),
         })
     }
@@ -642,7 +656,13 @@ impl<'a> CalleeParens<'a> {
                     printer.build_expression_doc(callee)
                 })
             }
-            Self::Welded(callee) | Self::Cast(callee) => printer.build_expression_doc(callee),
+            Self::Welded(callee) | Self::ExpandedTernary(callee) => match &callee.kind {
+                ast::ExpressionKind::ConditionalExpression(cond) => {
+                    printer.build_callee_conditional_doc(cond, callee)
+                }
+                _ => printer.build_expression_doc(callee),
+            },
+            Self::Cast(callee) => printer.build_expression_doc(callee),
         }
     }
 
@@ -662,7 +682,9 @@ impl<'a> CalleeParens<'a> {
                 printer.build_break_open_parens(body)
             }
             Self::Welded(_) => printer.arena().parens(body),
-            Self::Cast(_) | Self::Binary(..) => printer.build_expanding_parens_doc(body),
+            Self::Cast(_) | Self::Binary(..) | Self::ExpandedTernary(_) => {
+                printer.build_expanding_parens_doc(body)
+            }
         }
     }
 }

@@ -1,0 +1,625 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1195,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A cast ends the ternary's chain: its own parens hang, and the cast's pair expands",
+			"start": 20,
+			"end": 104
+		},
+		{
+			"type": "Line",
+			"value": " where a callee or a member object holds it; a `new` callee ends it the same way",
+			"start": 106,
+			"end": 188
+		},
+		{
+			"type": "Line",
+			"value": " A cast as a member object expands its own pair; the ternary inside it hangs",
+			"start": 844,
+			"end": 922
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1194,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1185,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 190,
+					"end": 321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 196,
+							"end": 320,
+							"id": {
+								"type": "Identifier",
+								"start": 196,
+								"end": 197,
+								"name": "a"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 200,
+								"end": 320,
+								"callee": {
+									"type": "TSAsExpression",
+									"start": 204,
+									"end": 315,
+									"expression": {
+										"type": "ConditionalExpression",
+										"start": 205,
+										"end": 309,
+										"test": {
+											"type": "Identifier",
+											"start": 205,
+											"end": 209,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 215,
+											"end": 302,
+											"left": {
+												"type": "Identifier",
+												"start": 215,
+												"end": 253,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 256,
+												"end": 302,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 308,
+											"end": 309,
+											"name": "y"
+										}
+									},
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 314,
+										"end": 315,
+										"typeName": {
+											"type": "Identifier",
+											"start": 314,
+											"end": 315,
+											"name": "T"
+										}
+									}
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A cast ends the ternary's chain: its own parens hang, and the cast's pair expands",
+							"start": 20,
+							"end": 104
+						},
+						{
+							"type": "Line",
+							"value": " where a callee or a member object holds it; a `new` callee ends it the same way",
+							"start": 106,
+							"end": 188
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 323,
+					"end": 461,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 329,
+							"end": 460,
+							"id": {
+								"type": "Identifier",
+								"start": 329,
+								"end": 330,
+								"name": "b"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 333,
+								"end": 460,
+								"callee": {
+									"type": "TSSatisfiesExpression",
+									"start": 337,
+									"end": 455,
+									"expression": {
+										"type": "ConditionalExpression",
+										"start": 338,
+										"end": 442,
+										"test": {
+											"type": "Identifier",
+											"start": 338,
+											"end": 342,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 348,
+											"end": 435,
+											"left": {
+												"type": "Identifier",
+												"start": 348,
+												"end": 386,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 389,
+												"end": 435,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 441,
+											"end": 442,
+											"name": "y"
+										}
+									},
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 454,
+										"end": 455,
+										"typeName": {
+											"type": "Identifier",
+											"start": 454,
+											"end": 455,
+											"name": "T"
+										}
+									}
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 463,
+					"end": 588,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 469,
+							"end": 587,
+							"id": {
+								"type": "Identifier",
+								"start": 469,
+								"end": 470,
+								"name": "c"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 473,
+								"end": 587,
+								"expression": {
+									"type": "TSAsExpression",
+									"start": 473,
+									"end": 582,
+									"expression": {
+										"type": "ConditionalExpression",
+										"start": 474,
+										"end": 576,
+										"test": {
+											"type": "Identifier",
+											"start": 474,
+											"end": 478,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 483,
+											"end": 570,
+											"left": {
+												"type": "Identifier",
+												"start": 483,
+												"end": 521,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 524,
+												"end": 570,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 575,
+											"end": 576,
+											"name": "y"
+										}
+									},
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 581,
+										"end": 582,
+										"typeName": {
+											"type": "Identifier",
+											"start": 581,
+											"end": 582,
+											"name": "A"
+										}
+									}
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 586,
+									"end": 587,
+									"typeName": {
+										"type": "Identifier",
+										"start": 586,
+										"end": 587,
+										"name": "B"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 590,
+					"end": 713,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 596,
+							"end": 712,
+							"id": {
+								"type": "Identifier",
+								"start": 596,
+								"end": 597,
+								"name": "d"
+							},
+							"init": {
+								"type": "TSNonNullExpression",
+								"start": 600,
+								"end": 712,
+								"expression": {
+									"type": "TSAsExpression",
+									"start": 601,
+									"end": 710,
+									"expression": {
+										"type": "ConditionalExpression",
+										"start": 602,
+										"end": 704,
+										"test": {
+											"type": "Identifier",
+											"start": 602,
+											"end": 606,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 611,
+											"end": 698,
+											"left": {
+												"type": "Identifier",
+												"start": 611,
+												"end": 649,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 652,
+												"end": 698,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 703,
+											"end": 704,
+											"name": "y"
+										}
+									},
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 709,
+										"end": 710,
+										"typeName": {
+											"type": "Identifier",
+											"start": 709,
+											"end": 710,
+											"name": "T"
+										}
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 715,
+					"end": 841,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 721,
+							"end": 840,
+							"id": {
+								"type": "Identifier",
+								"start": 721,
+								"end": 722,
+								"name": "e"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 725,
+								"end": 840,
+								"object": {
+									"type": "NewExpression",
+									"start": 725,
+									"end": 835,
+									"callee": {
+										"type": "ConditionalExpression",
+										"start": 730,
+										"end": 832,
+										"test": {
+											"type": "Identifier",
+											"start": 730,
+											"end": 734,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 739,
+											"end": 826,
+											"left": {
+												"type": "Identifier",
+												"start": 739,
+												"end": 777,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 780,
+												"end": 826,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 831,
+											"end": 832,
+											"name": "y"
+										}
+									},
+									"arguments": []
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 836,
+									"end": 840,
+									"name": "prop"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 924,
+					"end": 1048,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 924,
+						"end": 1047,
+						"object": {
+							"type": "TSAsExpression",
+							"start": 928,
+							"end": 1039,
+							"expression": {
+								"type": "ConditionalExpression",
+								"start": 929,
+								"end": 1033,
+								"test": {
+									"type": "Identifier",
+									"start": 929,
+									"end": 933,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 939,
+									"end": 1026,
+									"left": {
+										"type": "Identifier",
+										"start": 939,
+										"end": 977,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 980,
+										"end": 1026,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 1032,
+									"end": 1033,
+									"name": "y"
+								}
+							},
+							"typeAnnotation": {
+								"type": "TSTypeReference",
+								"start": 1038,
+								"end": 1039,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1038,
+									"end": 1039,
+									"name": "T"
+								}
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 1043,
+							"end": 1047,
+							"name": "prop"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A cast as a member object expands its own pair; the ternary inside it hangs",
+							"start": 844,
+							"end": 922
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1050,
+					"end": 1184,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1056,
+							"end": 1183,
+							"id": {
+								"type": "Identifier",
+								"start": 1056,
+								"end": 1057,
+								"name": "f"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 1060,
+								"end": 1183,
+								"object": {
+									"type": "TSAsExpression",
+									"start": 1064,
+									"end": 1175,
+									"expression": {
+										"type": "ConditionalExpression",
+										"start": 1065,
+										"end": 1169,
+										"test": {
+											"type": "Identifier",
+											"start": 1065,
+											"end": 1069,
+											"name": "cond"
+										},
+										"consequent": {
+											"type": "BinaryExpression",
+											"start": 1075,
+											"end": 1162,
+											"left": {
+												"type": "Identifier",
+												"start": 1075,
+												"end": 1113,
+												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 1116,
+												"end": 1162,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"alternate": {
+											"type": "Identifier",
+											"start": 1168,
+											"end": 1169,
+											"name": "y"
+										}
+									},
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1174,
+										"end": 1175,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1174,
+											"end": 1175,
+											"name": "T"
+										}
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1179,
+									"end": 1183,
+									"name": "prop"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

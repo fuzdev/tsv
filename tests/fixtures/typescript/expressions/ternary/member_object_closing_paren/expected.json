@@ -1,0 +1,483 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 987,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Only a non-computed member access drops the `)` onto its own line",
+			"start": 20,
+			"end": 88
+		},
+		{
+			"type": "Line",
+			"value": " A computed member, a call and a call of a call keep it on the last arm",
+			"start": 320,
+			"end": 393
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 986,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 977,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 90,
+					"end": 202,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 90,
+						"end": 201,
+						"object": {
+							"type": "ConditionalExpression",
+							"start": 91,
+							"end": 193,
+							"test": {
+								"type": "Identifier",
+								"start": 91,
+								"end": 95,
+								"name": "cond"
+							},
+							"consequent": {
+								"type": "BinaryExpression",
+								"start": 100,
+								"end": 187,
+								"left": {
+									"type": "Identifier",
+									"start": 100,
+									"end": 138,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Identifier",
+									"start": 141,
+									"end": 187,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							},
+							"alternate": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "y"
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 197,
+							"end": 201,
+							"name": "prop"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Only a non-computed member access drops the `)` onto its own line",
+							"start": 20,
+							"end": 88
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 204,
+					"end": 317,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 204,
+						"end": 316,
+						"expression": {
+							"type": "MemberExpression",
+							"start": 204,
+							"end": 316,
+							"object": {
+								"type": "ConditionalExpression",
+								"start": 205,
+								"end": 307,
+								"test": {
+									"type": "Identifier",
+									"start": 205,
+									"end": 209,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 214,
+									"end": 301,
+									"left": {
+										"type": "Identifier",
+										"start": 214,
+										"end": 252,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 255,
+										"end": 301,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 306,
+									"end": 307,
+									"name": "y"
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 312,
+								"end": 316,
+								"name": "prop"
+							},
+							"computed": false,
+							"optional": true
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 395,
+					"end": 505,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 395,
+						"end": 504,
+						"object": {
+							"type": "ConditionalExpression",
+							"start": 396,
+							"end": 498,
+							"test": {
+								"type": "Identifier",
+								"start": 396,
+								"end": 400,
+								"name": "cond"
+							},
+							"consequent": {
+								"type": "BinaryExpression",
+								"start": 405,
+								"end": 492,
+								"left": {
+									"type": "Identifier",
+									"start": 405,
+									"end": 443,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Identifier",
+									"start": 446,
+									"end": 492,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							},
+							"alternate": {
+								"type": "Identifier",
+								"start": 497,
+								"end": 498,
+								"name": "y"
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 500,
+							"end": 503,
+							"name": "key"
+						},
+						"computed": true,
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A computed member, a call and a call of a call keep it on the last arm",
+							"start": 320,
+							"end": 393
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 507,
+					"end": 619,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 507,
+						"end": 618,
+						"object": {
+							"type": "CallExpression",
+							"start": 507,
+							"end": 613,
+							"callee": {
+								"type": "ConditionalExpression",
+								"start": 508,
+								"end": 610,
+								"test": {
+									"type": "Identifier",
+									"start": 508,
+									"end": 512,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 517,
+									"end": 604,
+									"left": {
+										"type": "Identifier",
+										"start": 517,
+										"end": 555,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 558,
+										"end": 604,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 609,
+									"end": 610,
+									"name": "y"
+								}
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 614,
+							"end": 618,
+							"name": "prop"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 621,
+					"end": 730,
+					"expression": {
+						"type": "CallExpression",
+						"start": 621,
+						"end": 729,
+						"callee": {
+							"type": "CallExpression",
+							"start": 621,
+							"end": 727,
+							"callee": {
+								"type": "ConditionalExpression",
+								"start": 622,
+								"end": 724,
+								"test": {
+									"type": "Identifier",
+									"start": 622,
+									"end": 626,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 631,
+									"end": 718,
+									"left": {
+										"type": "Identifier",
+										"start": 631,
+										"end": 669,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 672,
+										"end": 718,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 723,
+									"end": 724,
+									"name": "y"
+								}
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 732,
+					"end": 853,
+					"expression": {
+						"type": "CallExpression",
+						"start": 732,
+						"end": 852,
+						"callee": {
+							"type": "Identifier",
+							"start": 732,
+							"end": 734,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "MemberExpression",
+								"start": 738,
+								"end": 849,
+								"object": {
+									"type": "ConditionalExpression",
+									"start": 739,
+									"end": 843,
+									"test": {
+										"type": "Identifier",
+										"start": 739,
+										"end": 743,
+										"name": "cond"
+									},
+									"consequent": {
+										"type": "BinaryExpression",
+										"start": 749,
+										"end": 836,
+										"left": {
+											"type": "Identifier",
+											"start": 749,
+											"end": 787,
+											"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										},
+										"operator": "+",
+										"right": {
+											"type": "Identifier",
+											"start": 790,
+											"end": 836,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									},
+									"alternate": {
+										"type": "Identifier",
+										"start": 842,
+										"end": 843,
+										"name": "y"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 845,
+									"end": 848,
+									"name": "key"
+								},
+								"computed": true,
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 855,
+					"end": 976,
+					"expression": {
+						"type": "BinaryExpression",
+						"start": 855,
+						"end": 975,
+						"left": {
+							"type": "Identifier",
+							"start": 855,
+							"end": 859,
+							"name": "expr"
+						},
+						"operator": "+",
+						"right": {
+							"type": "MemberExpression",
+							"start": 864,
+							"end": 975,
+							"object": {
+								"type": "ConditionalExpression",
+								"start": 865,
+								"end": 969,
+								"test": {
+									"type": "Identifier",
+									"start": 865,
+									"end": 869,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 875,
+									"end": 962,
+									"left": {
+										"type": "Identifier",
+										"start": 875,
+										"end": 913,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 916,
+										"end": 962,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 968,
+									"end": 969,
+									"name": "y"
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 971,
+								"end": 974,
+								"name": "key"
+							},
+							"computed": true,
+							"optional": false
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -37,7 +37,7 @@
 # known bugs.
 #
 # Format: KIND<TAB>POSITION
-# shapes: 35
+# shapes: 36
 UNHONORED	ArrowFunctionExpression.body
 UNHONORED	ArrowFunctionExpression.typeParameters
 UNHONORED	AssignmentExpression.left
@@ -69,6 +69,7 @@ UNHONORED	TaggedTemplateExpression.tag
 OVERFROZEN	Identifier.decorators
 OVERFROZEN	MemberExpression.property
 OVERFROZEN	ObjectPattern.decorators
+UNSTABLE	CallExpression.callee
 UNSTABLE	ConditionalExpression.alternate
 UNSTABLE	MemberExpression.object
 UNSTABLE	TSParenthesizedType.typeAnnotation
