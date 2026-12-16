@@ -8,7 +8,7 @@ use super::arg_comments::{
     has_trailing_line_comments_slice,
 };
 use super::arg_predicates::{
-    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_args,
+    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_call,
     is_ternary_arrow_body,
 };
 use super::arg_wrapping::{
@@ -585,7 +585,7 @@ impl<'a> Printer<'a> {
         // e.g., new Cls(arr.map((x) => x), b) → new Cls(\n\t...,\n)
         // e.g., new Cls(() => a, () => b) → new Cls(\n\t...,\n)
         // Skip this path if there are trailing comments - let the comment handling paths handle it
-        if is_function_composition_args(self.view, arguments)
+        if is_function_composition_call(self, new_expr_span, arguments)
             && !(new_has_comments
                 && has_trailing_comments_slice(arguments, new_expr_span.end, self))
         {
@@ -722,7 +722,7 @@ impl<'a> Printer<'a> {
             // fits (`docs/comments.md` §Own-line-ness is a SOURCE question).
             let hard = paren_line_run
                 || spread_paren_comments_expand
-                || is_function_composition_args(self.view, arguments)
+                || is_function_composition_call(self, new_expr_span, arguments)
                 || self.has_own_line_block_comment_before_closer(arg_end, paren_close);
 
             let mut paren_line = DocBuf::new();

@@ -8,6 +8,7 @@ use crate::printer::Printer;
 use crate::printer::expressions::functions::{arrow_token_end, has_leftmost_arrow_body_parens};
 use crate::printer::needs_parens::strip_non_null_wrappers;
 use crate::printer::types::helpers::{is_simple_type, unwrap_parenthesized};
+use tsv_lang::Span;
 use tsv_lang::source_scan::has_newline_after_position;
 
 /// Prettier's `isBooleanTypeCoercion` (`utilities/is-boolean-type-coercion.js`): a plain
@@ -763,6 +764,20 @@ pub(super) fn lone_arg_params_render_flat(view: AstView<'_>, arg: &Expression) -
     }))
 }
 
+/// Whether the call (or `new`) spanning `span` takes the function-composition layout: its
+/// `arguments` form the pattern ([`is_function_composition_args`]) and the call is not a
+/// decorator's whole expression ([`Printer::decorator_call_target`]) — prettier's
+/// `path.parent.type !== "Decorator" && isFunctionCompositionArguments(args)`
+/// (`print/call-arguments.js`).
+pub(super) fn is_function_composition_call(
+    printer: &Printer<'_>,
+    span: Span,
+    arguments: &[ExprId],
+) -> bool {
+    printer.decorator_call_target.get() != Some(span)
+        && is_function_composition_args(printer.view, arguments)
+}
+
 /// Check if arguments form a "function composition" pattern that forces expansion.
 ///
 /// Matches Prettier's `isFunctionCompositionArgs` logic:
@@ -776,7 +791,7 @@ pub(super) fn lone_arg_params_render_flat(view: AstView<'_>, arg: &Expression) -
 /// parens under the `!` are gone from the tree already (`(find(cb))!`).
 ///
 /// This triggers `allArgsBrokenOut()` in Prettier to expand all arguments.
-pub(super) fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprId]) -> bool {
+fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprId]) -> bool {
     if arguments.len() <= 1 {
         return false;
     }

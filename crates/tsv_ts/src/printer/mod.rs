@@ -571,6 +571,15 @@ pub(crate) struct Printer<'a> {
     /// ([`Printer::build_call_doc`]), the plain call for its own default tail. Keyed by span
     /// and restored after the build, like the targets above.
     pub(crate) long_curried_target: Cell<Option<Span>>,
+    /// Span of the call (or `new`) that is a decorator's whole expression (`@dec(a, b)`,
+    /// `@(new Dec(a, b))`), whose argument list never takes the function-composition layout —
+    /// prettier's `printCallArguments` asks `isFunctionCompositionArguments` only when
+    /// `path.parent.type !== "Decorator"`. Set by
+    /// `Printer::build_decorator_expression_doc` around the expression build, read by
+    /// `calls::arg_predicates::is_function_composition_call`. Keyed by span, so a call
+    /// nested inside the decorator's expression still composes; restored after the build,
+    /// like the targets above.
+    pub(crate) decorator_call_target: Cell<Option<Span>>,
     /// Span of a JSDoc cast sitting directly in a **value gap**, whose comment→`(`
     /// separator therefore reflows to a space instead of taking the soft `line`
     /// ([`Printer::build_comment_bound_pair_lead_doc`]).
@@ -1078,6 +1087,7 @@ impl<'a> Printer<'a> {
             assignment_value_target: Cell::new(None),
             flat_chain_target: Cell::new(None),
             long_curried_target: Cell::new(None),
+            decorator_call_target: Cell::new(None),
             jsdoc_cast_value_gap_target: Cell::new(None),
             jsdoc_cast_cannot_hang_target: Cell::new(None),
             inline_every_member_lookup: Cell::new(None),

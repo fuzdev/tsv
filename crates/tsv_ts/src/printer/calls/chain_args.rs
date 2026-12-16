@@ -21,7 +21,7 @@ use super::arg_comments::{
 };
 use super::arg_predicates::{
     arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, hugs_as_container,
-    is_block_function, is_function_composition_args, is_ternary_arrow_body,
+    is_block_function, is_function_composition_call, is_ternary_arrow_body,
     lone_arg_params_render_flat, mark_boolean_coercion_argument,
 };
 use super::arg_wrapping::{
@@ -427,7 +427,7 @@ fn build_call_args_doc_for_chain_impl(
     let force_expand = force_expand
         || any_arg_empty_line
         || comments_force_expansion
-        || is_function_composition_args(printer.view, arguments);
+        || is_function_composition_call(printer, span, arguments);
 
     // `?.` fuses with the paren only in the spelling where nothing follows it — an empty
     // argument list and no type arguments ([`super::CallOptional::Fused`], the one spelling

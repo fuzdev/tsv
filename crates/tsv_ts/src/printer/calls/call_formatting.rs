@@ -11,7 +11,7 @@ use super::arg_comments::{
     should_force_expansion_for_comments,
 };
 use super::arg_predicates::{
-    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_args,
+    arrow_body_is_call_through_non_null, hugs_as_container, is_function_composition_call,
     is_ternary_arrow_body, lone_arg_params_render_flat, mark_boolean_coercion_argument,
 };
 use super::arg_wrapping::{
@@ -565,7 +565,7 @@ fn build_call_args_doc(
     // e.g., fn(arr.map((x) => x), b) → fn(\n\tarr.map((x) => x),\n\tb,\n)
     // Prettier's isFunctionCompositionArgs: 2+ args, any arg is call with function/arrow inside
     // Skip if there are trailing comments - let the comment handling code deal with expansion
-    if is_function_composition_args(printer.view, arguments) && !arg_trailing_line_comment {
+    if is_function_composition_call(printer, span, arguments) && !arg_trailing_line_comment {
         return build_call_args_expanded(
             printer,
             ArgOpener::callee(d, callee),
@@ -597,7 +597,7 @@ fn build_call_args_doc(
         );
     }
 
-    // No all-arrows arm here: `is_function_composition_args` above already covers it.
+    // No all-arrows arm here: `is_function_composition_call` above already covers it.
     // 2+ arguments that are ALL arrows means `function_count > 1`, which that predicate
     // short-circuits `true` on, and both arms decline on the same
     // `arg_trailing_line_comment` — so an arrow-only arm below it can never be reached.

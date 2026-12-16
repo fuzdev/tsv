@@ -1,0 +1,1509 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 888,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A decorator's own call never takes the composition layout, with or without a `!`",
+			"start": 20,
+			"end": 103
+		},
+		{
+			"type": "Block",
+			"value": " deep ",
+			"start": 618,
+			"end": 628
+		},
+		{
+			"type": "Line",
+			"value": " A call nested inside the decorator's expression still composes",
+			"start": 696,
+			"end": 761
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 887,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 878,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 105,
+					"end": 147,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 105,
+							"end": 135,
+							"expression": {
+								"type": "CallExpression",
+								"start": 106,
+								"end": 135,
+								"callee": {
+									"type": "Identifier",
+									"start": 106,
+									"end": 109,
+									"name": "dec"
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 110,
+										"end": 129,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 110,
+											"end": 119,
+											"object": {
+												"type": "Identifier",
+												"start": 110,
+												"end": 114,
+												"name": "mods"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 115,
+												"end": 119,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 120,
+												"end": 128,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 121,
+														"end": 122,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 127,
+													"end": 128,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Literal",
+										"start": 131,
+										"end": 134,
+										"value": "d",
+										"raw": "'d'"
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 143,
+						"end": 144,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 145,
+						"end": 147,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A decorator's own call never takes the composition layout, with or without a `!`",
+							"start": 20,
+							"end": 103
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 150,
+					"end": 193,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 150,
+							"end": 181,
+							"expression": {
+								"type": "CallExpression",
+								"start": 151,
+								"end": 181,
+								"callee": {
+									"type": "Identifier",
+									"start": 151,
+									"end": 154,
+									"name": "dec"
+								},
+								"arguments": [
+									{
+										"type": "TSNonNullExpression",
+										"start": 155,
+										"end": 175,
+										"expression": {
+											"type": "CallExpression",
+											"start": 155,
+											"end": 174,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 155,
+												"end": 164,
+												"object": {
+													"type": "Identifier",
+													"start": 155,
+													"end": 159,
+													"name": "mods"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 160,
+													"end": 164,
+													"name": "find"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 165,
+													"end": 173,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 166,
+															"end": 167,
+															"name": "m"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 172,
+														"end": 173,
+														"name": "m"
+													}
+												}
+											],
+											"optional": false
+										}
+									},
+									{
+										"type": "Literal",
+										"start": 177,
+										"end": 180,
+										"value": "d",
+										"raw": "'d'"
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 189,
+						"end": 190,
+						"name": "B"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 191,
+						"end": 193,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 196,
+					"end": 462,
+					"id": {
+						"type": "Identifier",
+						"start": 202,
+						"end": 203,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 204,
+						"end": 462,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 208,
+								"end": 252,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 241,
+									"end": 247,
+									"name": "method"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 247,
+									"end": 252,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 250,
+										"end": 252,
+										"body": []
+									}
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 208,
+										"end": 238,
+										"expression": {
+											"type": "CallExpression",
+											"start": 209,
+											"end": 238,
+											"callee": {
+												"type": "Identifier",
+												"start": 209,
+												"end": 212,
+												"name": "dec"
+											},
+											"arguments": [
+												{
+													"type": "CallExpression",
+													"start": 213,
+													"end": 232,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 213,
+														"end": 222,
+														"object": {
+															"type": "Identifier",
+															"start": 213,
+															"end": 217,
+															"name": "mods"
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 218,
+															"end": 222,
+															"name": "find"
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [
+														{
+															"type": "ArrowFunctionExpression",
+															"start": 223,
+															"end": 231,
+															"id": null,
+															"expression": true,
+															"generator": false,
+															"async": false,
+															"params": [
+																{
+																	"type": "Identifier",
+																	"start": 224,
+																	"end": 225,
+																	"name": "m"
+																}
+															],
+															"body": {
+																"type": "Identifier",
+																"start": 230,
+																"end": 231,
+																"name": "m"
+															}
+														}
+													],
+													"optional": false
+												},
+												{
+													"type": "Literal",
+													"start": 234,
+													"end": 237,
+													"value": "d",
+													"raw": "'d'"
+												}
+											]
+										}
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 256,
+								"end": 300,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 290,
+									"end": 295,
+									"name": "other"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 295,
+									"end": 300,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 298,
+										"end": 300,
+										"body": []
+									}
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 256,
+										"end": 287,
+										"expression": {
+											"type": "CallExpression",
+											"start": 257,
+											"end": 287,
+											"callee": {
+												"type": "Identifier",
+												"start": 257,
+												"end": 260,
+												"name": "dec"
+											},
+											"arguments": [
+												{
+													"type": "TSNonNullExpression",
+													"start": 261,
+													"end": 281,
+													"expression": {
+														"type": "CallExpression",
+														"start": 261,
+														"end": 280,
+														"callee": {
+															"type": "MemberExpression",
+															"start": 261,
+															"end": 270,
+															"object": {
+																"type": "Identifier",
+																"start": 261,
+																"end": 265,
+																"name": "mods"
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 266,
+																"end": 270,
+																"name": "find"
+															},
+															"computed": false,
+															"optional": false
+														},
+														"arguments": [
+															{
+																"type": "ArrowFunctionExpression",
+																"start": 271,
+																"end": 279,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 272,
+																		"end": 273,
+																		"name": "m"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 278,
+																	"end": 279,
+																	"name": "m"
+																}
+															}
+														],
+														"optional": false
+													}
+												},
+												{
+													"type": "Literal",
+													"start": 283,
+													"end": 286,
+													"value": "d",
+													"raw": "'d'"
+												}
+											]
+										}
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 304,
+								"end": 346,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 337,
+									"end": 341,
+									"name": "prop"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 344,
+									"end": 345,
+									"value": 1,
+									"raw": "1"
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 304,
+										"end": 334,
+										"expression": {
+											"type": "CallExpression",
+											"start": 305,
+											"end": 334,
+											"callee": {
+												"type": "Identifier",
+												"start": 305,
+												"end": 308,
+												"name": "dec"
+											},
+											"arguments": [
+												{
+													"type": "CallExpression",
+													"start": 309,
+													"end": 328,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 309,
+														"end": 318,
+														"object": {
+															"type": "Identifier",
+															"start": 309,
+															"end": 313,
+															"name": "mods"
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 314,
+															"end": 318,
+															"name": "find"
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [
+														{
+															"type": "ArrowFunctionExpression",
+															"start": 319,
+															"end": 327,
+															"id": null,
+															"expression": true,
+															"generator": false,
+															"async": false,
+															"params": [
+																{
+																	"type": "Identifier",
+																	"start": 320,
+																	"end": 321,
+																	"name": "m"
+																}
+															],
+															"body": {
+																"type": "Identifier",
+																"start": 326,
+																"end": 327,
+																"name": "m"
+															}
+														}
+													],
+													"optional": false
+												},
+												{
+													"type": "Literal",
+													"start": 330,
+													"end": 333,
+													"value": "d",
+													"raw": "'d'"
+												}
+											]
+										}
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 350,
+								"end": 399,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 384,
+									"end": 394,
+									"name": "other_prop"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 397,
+									"end": 398,
+									"value": 1,
+									"raw": "1"
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 350,
+										"end": 381,
+										"expression": {
+											"type": "CallExpression",
+											"start": 351,
+											"end": 381,
+											"callee": {
+												"type": "Identifier",
+												"start": 351,
+												"end": 354,
+												"name": "dec"
+											},
+											"arguments": [
+												{
+													"type": "TSNonNullExpression",
+													"start": 355,
+													"end": 375,
+													"expression": {
+														"type": "CallExpression",
+														"start": 355,
+														"end": 374,
+														"callee": {
+															"type": "MemberExpression",
+															"start": 355,
+															"end": 364,
+															"object": {
+																"type": "Identifier",
+																"start": 355,
+																"end": 359,
+																"name": "mods"
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 360,
+																"end": 364,
+																"name": "find"
+															},
+															"computed": false,
+															"optional": false
+														},
+														"arguments": [
+															{
+																"type": "ArrowFunctionExpression",
+																"start": 365,
+																"end": 373,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 366,
+																		"end": 367,
+																		"name": "m"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 372,
+																	"end": 373,
+																	"name": "m"
+																}
+															}
+														],
+														"optional": false
+													}
+												},
+												{
+													"type": "Literal",
+													"start": 377,
+													"end": 380,
+													"value": "d",
+													"raw": "'d'"
+												}
+											]
+										}
+									}
+								]
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 403,
+								"end": 459,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 403,
+									"end": 414,
+									"name": "constructor"
+								},
+								"kind": "constructor",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 414,
+									"end": 459,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 447,
+											"end": 455,
+											"name": "param",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 452,
+												"end": 455,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 454,
+													"end": 455,
+													"typeName": {
+														"type": "Identifier",
+														"start": 454,
+														"end": 455,
+														"name": "P"
+													}
+												}
+											},
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 415,
+													"end": 446,
+													"expression": {
+														"type": "CallExpression",
+														"start": 416,
+														"end": 446,
+														"callee": {
+															"type": "Identifier",
+															"start": 416,
+															"end": 419,
+															"name": "dec"
+														},
+														"arguments": [
+															{
+																"type": "TSNonNullExpression",
+																"start": 420,
+																"end": 440,
+																"expression": {
+																	"type": "CallExpression",
+																	"start": 420,
+																	"end": 439,
+																	"callee": {
+																		"type": "MemberExpression",
+																		"start": 420,
+																		"end": 429,
+																		"object": {
+																			"type": "Identifier",
+																			"start": 420,
+																			"end": 424,
+																			"name": "mods"
+																		},
+																		"property": {
+																			"type": "Identifier",
+																			"start": 425,
+																			"end": 429,
+																			"name": "find"
+																		},
+																		"computed": false,
+																		"optional": false
+																	},
+																	"arguments": [
+																		{
+																			"type": "ArrowFunctionExpression",
+																			"start": 430,
+																			"end": 438,
+																			"id": null,
+																			"expression": true,
+																			"generator": false,
+																			"async": false,
+																			"params": [
+																				{
+																					"type": "Identifier",
+																					"start": 431,
+																					"end": 432,
+																					"name": "m"
+																				}
+																			],
+																			"body": {
+																				"type": "Identifier",
+																				"start": 437,
+																				"end": 438,
+																				"name": "m"
+																			}
+																		}
+																	],
+																	"optional": false
+																}
+															},
+															{
+																"type": "Literal",
+																"start": 442,
+																"end": 445,
+																"value": "d",
+																"raw": "'d'"
+															}
+														]
+													}
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 457,
+										"end": 459,
+										"body": []
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 465,
+					"end": 517,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 465,
+							"end": 505,
+							"expression": {
+								"type": "CallExpression",
+								"start": 466,
+								"end": 505,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 466,
+									"end": 478,
+									"object": {
+										"type": "Identifier",
+										"start": 466,
+										"end": 474,
+										"name": "registry"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 475,
+										"end": 478,
+										"name": "dec"
+									},
+									"computed": false
+								},
+								"arguments": [
+									{
+										"type": "TSNonNullExpression",
+										"start": 479,
+										"end": 499,
+										"expression": {
+											"type": "CallExpression",
+											"start": 479,
+											"end": 498,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 479,
+												"end": 488,
+												"object": {
+													"type": "Identifier",
+													"start": 479,
+													"end": 483,
+													"name": "mods"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 484,
+													"end": 488,
+													"name": "find"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 489,
+													"end": 497,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 490,
+															"end": 491,
+															"name": "m"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 496,
+														"end": 497,
+														"name": "m"
+													}
+												}
+											],
+											"optional": false
+										}
+									},
+									{
+										"type": "Literal",
+										"start": 501,
+										"end": 504,
+										"value": "d",
+										"raw": "'d'"
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 513,
+						"end": 514,
+						"name": "D"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 515,
+						"end": 517,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 520,
+					"end": 580,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 520,
+							"end": 568,
+							"expression": {
+								"type": "CallExpression",
+								"start": 522,
+								"end": 567,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 522,
+									"end": 540,
+									"object": {
+										"type": "CallExpression",
+										"start": 522,
+										"end": 536,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 522,
+											"end": 534,
+											"object": {
+												"type": "Identifier",
+												"start": 522,
+												"end": 530,
+												"name": "registry"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 531,
+												"end": 534,
+												"name": "get"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 537,
+										"end": 540,
+										"name": "dec"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "TSNonNullExpression",
+										"start": 541,
+										"end": 561,
+										"expression": {
+											"type": "CallExpression",
+											"start": 541,
+											"end": 560,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 541,
+												"end": 550,
+												"object": {
+													"type": "Identifier",
+													"start": 541,
+													"end": 545,
+													"name": "mods"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 546,
+													"end": 550,
+													"name": "find"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 551,
+													"end": 559,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 552,
+															"end": 553,
+															"name": "m"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 558,
+														"end": 559,
+														"name": "m"
+													}
+												}
+											],
+											"optional": false
+										}
+									},
+									{
+										"type": "Literal",
+										"start": 563,
+										"end": 566,
+										"value": "d",
+										"raw": "'d'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 576,
+						"end": 577,
+						"name": "E"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 578,
+						"end": 580,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 583,
+					"end": 642,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 583,
+							"end": 630,
+							"expression": {
+								"type": "NewExpression",
+								"start": 585,
+								"end": 629,
+								"callee": {
+									"type": "Identifier",
+									"start": 589,
+									"end": 592,
+									"name": "Dec"
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 593,
+										"end": 612,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 593,
+											"end": 602,
+											"object": {
+												"type": "Identifier",
+												"start": 593,
+												"end": 597,
+												"name": "mods"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 598,
+												"end": 602,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 603,
+												"end": 611,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 604,
+														"end": 605,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 610,
+													"end": 611,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Literal",
+										"start": 614,
+										"end": 617,
+										"value": "d",
+										"raw": "'d'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " deep ",
+												"start": 618,
+												"end": 628
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 638,
+						"end": 639,
+						"name": "F"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 640,
+						"end": 642,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 645,
+					"end": 693,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 645,
+							"end": 681,
+							"expression": {
+								"type": "NewExpression",
+								"start": 647,
+								"end": 680,
+								"callee": {
+									"type": "Identifier",
+									"start": 651,
+									"end": 654,
+									"name": "Dec"
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 655,
+										"end": 674,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 655,
+											"end": 664,
+											"object": {
+												"type": "Identifier",
+												"start": 655,
+												"end": 659,
+												"name": "mods"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 660,
+												"end": 664,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 665,
+												"end": 673,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 666,
+														"end": 667,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 672,
+													"end": 673,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Literal",
+										"start": 676,
+										"end": 679,
+										"value": "d",
+										"raw": "'d'"
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 689,
+						"end": 690,
+						"name": "G"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 691,
+						"end": 693,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 763,
+					"end": 827,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 763,
+							"end": 815,
+							"expression": {
+								"type": "CallExpression",
+								"start": 764,
+								"end": 815,
+								"callee": {
+									"type": "Identifier",
+									"start": 764,
+									"end": 767,
+									"name": "dec"
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 771,
+										"end": 812,
+										"callee": {
+											"type": "Identifier",
+											"start": 771,
+											"end": 776,
+											"name": "outer"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 781,
+												"end": 800,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 781,
+													"end": 790,
+													"object": {
+														"type": "Identifier",
+														"start": 781,
+														"end": 785,
+														"name": "mods"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 786,
+														"end": 790,
+														"name": "find"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 791,
+														"end": 799,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 792,
+																"end": 793,
+																"name": "m"
+															}
+														],
+														"body": {
+															"type": "Identifier",
+															"start": 798,
+															"end": 799,
+															"name": "m"
+														}
+													}
+												],
+												"optional": false
+											},
+											{
+												"type": "Literal",
+												"start": 805,
+												"end": 808,
+												"value": "d",
+												"raw": "'d'"
+											}
+										],
+										"optional": false
+									}
+								]
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 823,
+						"end": 824,
+						"name": "H"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 825,
+						"end": 827,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A call nested inside the decorator's expression still composes",
+							"start": 696,
+							"end": 761
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 830,
+					"end": 877,
+					"decorators": [
+						{
+							"type": "Decorator",
+							"start": 830,
+							"end": 865,
+							"expression": {
+								"type": "CallExpression",
+								"start": 832,
+								"end": 864,
+								"callee": {
+									"type": "CallExpression",
+									"start": 832,
+									"end": 838,
+									"callee": {
+										"type": "Identifier",
+										"start": 832,
+										"end": 835,
+										"name": "dec"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 836,
+											"end": 837,
+											"name": "a"
+										}
+									],
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "CallExpression",
+										"start": 839,
+										"end": 858,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 839,
+											"end": 848,
+											"object": {
+												"type": "Identifier",
+												"start": 839,
+												"end": 843,
+												"name": "mods"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 844,
+												"end": 848,
+												"name": "find"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 849,
+												"end": 857,
+												"id": null,
+												"expression": true,
+												"generator": false,
+												"async": false,
+												"params": [
+													{
+														"type": "Identifier",
+														"start": 850,
+														"end": 851,
+														"name": "m"
+													}
+												],
+												"body": {
+													"type": "Identifier",
+													"start": 856,
+													"end": 857,
+													"name": "m"
+												}
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Literal",
+										"start": 860,
+										"end": 863,
+										"value": "d",
+										"raw": "'d'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"id": {
+						"type": "Identifier",
+						"start": 873,
+						"end": 874,
+						"name": "I"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 875,
+						"end": 877,
+						"body": []
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

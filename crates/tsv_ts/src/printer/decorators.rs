@@ -40,7 +40,10 @@ impl<'a> Printer<'a> {
     /// `canDecoratorExpressionUnparenthesized` in parentheses/parent-needs-parentheses.js.
     fn build_decorator_expression_doc(&self, decorator: &ast::Decorator) -> DocId {
         let d = self.d();
-        let expr_doc = self.build_expression_doc(self.view.expr(decorator.expression));
+        let expr = self.view.expr(decorator.expression);
+        let outer = self.decorator_call_target.replace(Some(expr.span()));
+        let expr_doc = self.build_expression_doc(expr);
+        self.decorator_call_target.set(outer);
         if can_decorator_expression_unparenthesized(self.view, self.view.expr(decorator.expression))
         {
             expr_doc
