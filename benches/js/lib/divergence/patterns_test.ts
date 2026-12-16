@@ -2219,6 +2219,24 @@ test('nested_await_callee: positive - broken pair folds onto ours, nested too', 
 	assertEquals(match!.hunk_indices, [0]);
 });
 
+test('nested_await_callee: positive - past the width, ours breaks the arguments', () => {
+	const name = 'w'.repeat(80);
+	const prettier = `\tawait (\n\t\tawait ${name}()\n\t)(a, b);`;
+	const ours = `\tawait (await ${name}())(\n\t\ta,\n\t\tb\n\t);`;
+	const ctx = make_context(ours, prettier, 'typescript');
+	const match = run_pattern('nested_await_callee', ctx);
+	assertNotEquals(match, null);
+	assertEquals(match!.hunk_indices, [0]);
+});
+
+test('nested_await_callee: negative - ours breaks arguments that fit', () => {
+	// The joined call fits, so ours' broken list is no owed break: not the cataloged shape.
+	const prettier = '\tawait (\n\t\tawait w()\n\t)(a, b);';
+	const ours = '\tawait (await w())(\n\t\ta,\n\t\tb\n\t);';
+	const ctx = make_context(ours, prettier, 'typescript');
+	assertEquals(run_pattern('nested_await_callee', ctx), null);
+});
+
 test('nested_await_callee: negative - a member object, not a callee', () => {
 	// The inner pair is the object of `?.y`, outside the cataloged callee shape.
 	const prettier = '\tawait (\n\t\tawait (\n\t\t\tawait x\n\t\t)?.y()\n\t)?.z();';

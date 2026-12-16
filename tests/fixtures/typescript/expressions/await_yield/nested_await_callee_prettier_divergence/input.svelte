@@ -23,6 +23,24 @@
 	}
 
 	const arrow = async () => await (await w())();
+
+	async function calledPastWidth() {
+		// Called with arguments past the width, the pair stays glued and the arguments break
+		await (await wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww())(a, b);
+		await (await wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww())(
+			a,
+			b
+		);
+		const u = await (await wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww())(a, b);
+		const v = await (await wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww())(
+			a,
+			b
+		);
+		return await (await wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww())(
+			a,
+			b
+		);
+	}
 </script>
 
 {await (await w())()}

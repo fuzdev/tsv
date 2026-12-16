@@ -2,42 +2,42 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 654,
+	"end": 1310,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
 		"nodes": [
 			{
 				"type": "Text",
-				"start": 630,
-				"end": 632,
+				"start": 1286,
+				"end": 1288,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "ExpressionTag",
-				"start": 632,
-				"end": 653,
+				"start": 1288,
+				"end": 1309,
 				"expression": {
 					"type": "AwaitExpression",
-					"start": 633,
-					"end": 652,
+					"start": 1289,
+					"end": 1308,
 					"argument": {
 						"type": "CallExpression",
-						"start": 639,
-						"end": 652,
+						"start": 1295,
+						"end": 1308,
 						"callee": {
 							"type": "AwaitExpression",
-							"start": 640,
-							"end": 649,
+							"start": 1296,
+							"end": 1305,
 							"argument": {
 								"type": "CallExpression",
-								"start": 646,
-								"end": 649,
+								"start": 1302,
+								"end": 1305,
 								"callee": {
 									"type": "Identifier",
-									"start": 646,
-									"end": 647,
+									"start": 1302,
+									"end": 1303,
 									"name": "w"
 								},
 								"arguments": [],
@@ -64,17 +64,23 @@
 			"value": " Both formatters keep these on one line already",
 			"start": 377,
 			"end": 426
+		},
+		{
+			"type": "Line",
+			"value": " Called with arguments past the width, the pair stays glued and the arguments break",
+			"start": 660,
+			"end": 745
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 630,
+		"end": 1286,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 621,
+			"end": 1277,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
@@ -748,6 +754,304 @@
 						}
 					],
 					"kind": "const"
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 623,
+					"end": 1276,
+					"id": {
+						"type": "Identifier",
+						"start": 638,
+						"end": 653,
+						"name": "calledPastWidth"
+					},
+					"expression": false,
+					"generator": false,
+					"async": true,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 656,
+						"end": 1276,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 748,
+								"end": 844,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 748,
+									"end": 843,
+									"argument": {
+										"type": "CallExpression",
+										"start": 754,
+										"end": 843,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 755,
+											"end": 836,
+											"argument": {
+												"type": "CallExpression",
+												"start": 761,
+												"end": 836,
+												"callee": {
+													"type": "Identifier",
+													"start": 761,
+													"end": 834,
+													"name": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 838,
+												"end": 839,
+												"name": "a"
+											},
+											{
+												"type": "Identifier",
+												"start": 841,
+												"end": 842,
+												"name": "b"
+											}
+										],
+										"optional": false
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " Called with arguments past the width, the pair stays glued and the arguments break",
+										"start": 660,
+										"end": 745
+									}
+								]
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 847,
+								"end": 954,
+								"expression": {
+									"type": "AwaitExpression",
+									"start": 847,
+									"end": 953,
+									"argument": {
+										"type": "CallExpression",
+										"start": 853,
+										"end": 953,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 854,
+											"end": 936,
+											"argument": {
+												"type": "CallExpression",
+												"start": 860,
+												"end": 936,
+												"callee": {
+													"type": "Identifier",
+													"start": 860,
+													"end": 934,
+													"name": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 942,
+												"end": 943,
+												"name": "a"
+											},
+											{
+												"type": "Identifier",
+												"start": 948,
+												"end": 949,
+												"name": "b"
+											}
+										],
+										"optional": false
+									}
+								}
+							},
+							{
+								"type": "VariableDeclaration",
+								"start": 957,
+								"end": 1053,
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"start": 963,
+										"end": 1052,
+										"id": {
+											"type": "Identifier",
+											"start": 963,
+											"end": 964,
+											"name": "u"
+										},
+										"init": {
+											"type": "AwaitExpression",
+											"start": 967,
+											"end": 1052,
+											"argument": {
+												"type": "CallExpression",
+												"start": 973,
+												"end": 1052,
+												"callee": {
+													"type": "AwaitExpression",
+													"start": 974,
+													"end": 1045,
+													"argument": {
+														"type": "CallExpression",
+														"start": 980,
+														"end": 1045,
+														"callee": {
+															"type": "Identifier",
+															"start": 980,
+															"end": 1043,
+															"name": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1047,
+														"end": 1048,
+														"name": "a"
+													},
+													{
+														"type": "Identifier",
+														"start": 1050,
+														"end": 1051,
+														"name": "b"
+													}
+												],
+												"optional": false
+											}
+										}
+									}
+								],
+								"kind": "const"
+							},
+							{
+								"type": "VariableDeclaration",
+								"start": 1056,
+								"end": 1163,
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"start": 1062,
+										"end": 1162,
+										"id": {
+											"type": "Identifier",
+											"start": 1062,
+											"end": 1063,
+											"name": "v"
+										},
+										"init": {
+											"type": "AwaitExpression",
+											"start": 1066,
+											"end": 1162,
+											"argument": {
+												"type": "CallExpression",
+												"start": 1072,
+												"end": 1162,
+												"callee": {
+													"type": "AwaitExpression",
+													"start": 1073,
+													"end": 1145,
+													"argument": {
+														"type": "CallExpression",
+														"start": 1079,
+														"end": 1145,
+														"callee": {
+															"type": "Identifier",
+															"start": 1079,
+															"end": 1143,
+															"name": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												},
+												"arguments": [
+													{
+														"type": "Identifier",
+														"start": 1151,
+														"end": 1152,
+														"name": "a"
+													},
+													{
+														"type": "Identifier",
+														"start": 1157,
+														"end": 1158,
+														"name": "b"
+													}
+												],
+												"optional": false
+											}
+										}
+									}
+								],
+								"kind": "const"
+							},
+							{
+								"type": "ReturnStatement",
+								"start": 1166,
+								"end": 1273,
+								"argument": {
+									"type": "AwaitExpression",
+									"start": 1173,
+									"end": 1272,
+									"argument": {
+										"type": "CallExpression",
+										"start": 1179,
+										"end": 1272,
+										"callee": {
+											"type": "AwaitExpression",
+											"start": 1180,
+											"end": 1255,
+											"argument": {
+												"type": "CallExpression",
+												"start": 1186,
+												"end": 1255,
+												"callee": {
+													"type": "Identifier",
+													"start": 1186,
+													"end": 1253,
+													"name": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1261,
+												"end": 1262,
+												"name": "a"
+											},
+											{
+												"type": "Identifier",
+												"start": 1267,
+												"end": 1268,
+												"name": "b"
+											}
+										],
+										"optional": false
+									}
+								}
+							}
+						]
+					}
 				}
 			],
 			"sourceType": "module"

@@ -2301,12 +2301,59 @@ function fold_nested_await_callee(lines: readonly string[]): string[] | null {
 }
 
 /**
+ * Ours' opening line of a nested-`await` callee pair whose argument list broke:
+ * `…await (await …)(`.
+ */
+const nested_await_args_open = /(^|[^\w$])await \(await .*\)\)(<[^>]*>)?(\?\.)?\($/;
+
+/**
+ * Fold ours' broken argument list after a glued nested-`await` callee pair back onto its line
+ * (`await (await w())(⏎\ta,⏎\tb⏎);` → `await (await w())(a, b);`): one argument per line one
+ * indent deeper, each but the last ending in `,`, closed at the opener's indent. Folded only
+ * where the joined line overruns the print width, so the break was owed — a list broken while
+ * the call fits is not the cataloged shape. Returns `null` when nothing folds.
+ */
+function fold_nested_await_called_args(lines: readonly string[]): string[] | null {
+	const out = [...lines];
+	let folded = false;
+	for (let i = 0; i < out.length; i++) {
+		const open = out[i]!;
+		if (!nested_await_args_open.test(open)) continue;
+		const indent = leading_ws(open);
+		const args: string[] = [];
+		let j = i + 1;
+		while (j < out.length && leading_ws(out[j]!).length > indent.length) {
+			args.push(out[j]!.trim());
+			j++;
+		}
+		const close = out[j];
+		if (
+			args.length === 0 ||
+			close === undefined ||
+			leading_ws(close) !== indent ||
+			!close.trimStart().startsWith(')') ||
+			!args.every((arg, k) => k < args.length - 1 === arg.endsWith(','))
+		) {
+			continue;
+		}
+		const joined = open + args.join(' ') + close.trim();
+		if (visual_width(joined) <= PRINT_WIDTH) continue;
+		out.splice(i, j - i + 1, joined);
+		folded = true;
+	}
+	return folded ? out : null;
+}
+
+/**
  * An `await` called through a parenthesized `await` (`await (await w())()`): tsv keeps the
  * pair on one line while it fits; prettier breaks it open wherever no group encloses the
- * statement (`print/await-expression.js` leaves its softlines ungrouped).
+ * statement (`print/await-expression.js` leaves its softlines ungrouped). Called with
+ * arguments past the print width, tsv keeps the pair glued and breaks the argument list where
+ * prettier breaks the pair ([`fold_nested_await_called_args`] folds ours' side back).
  *
  * Byte guard: prettier's lines, each broken pair folded back onto its line, must equal ours
- * exactly — so a hunk where anything else moved, or where ours is not one line, is not claimed.
+ * exactly (ours' broken argument list folded too) — so a hunk where anything else moved is
+ * not claimed.
  */
 const nested_await_callee: DivergencePattern = {
 	id: 'nested_await_callee',
@@ -2318,11 +2365,12 @@ const nested_await_callee: DivergencePattern = {
 	detect(ctx) {
 		const hunk_indices = find_matching_hunks(ctx.hunks, (hunk) => {
 			const folded = fold_nested_await_callee(hunk.removed_lines);
+			const ours = fold_nested_await_called_args(hunk.added_lines) ?? hunk.added_lines;
 			return (
 				ours_holds_print_width(hunk) &&
 				folded !== null &&
-				folded.length === hunk.added_lines.length &&
-				folded.every((line, i) => line === hunk.added_lines[i])
+				folded.length === ours.length &&
+				folded.every((line, i) => line === ours[i])
 			);
 		});
 		if (hunk_indices.length === 0) return null;
