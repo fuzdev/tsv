@@ -536,14 +536,13 @@ pub(crate) struct Printer<'a> {
     /// rebuilding its base across conditional-group variants wraps consistently; cleared
     /// once per statement in `build_expression_statement_doc`.
     pub(crate) expr_stmt_paren_target: Cell<Option<Span>>,
-    /// Span of a ternary whose enclosing parens must **expand** onto their own lines
+    /// Spans of the ternaries whose enclosing parens must **expand** onto their own lines
     /// (`(⏎\tcond ? a : b⏎) as T`) instead of hanging — prettier's
     /// `shouldExtraIndentForConditionalExpression`. Recorded by
     /// `Printer::mark_ternary_extra_indent` at the value positions prettier's
     /// `ancestorNameMap` lists, and read where the parens are supplied (a binary cast's
     /// operand, a non-null assertion's operand, a call or `new` callee, a chain base).
-    /// Keyed by span and not consumed, like the two targets above.
-    pub(crate) ternary_hang_target: Cell<Option<Span>>,
+    pub(crate) ternary_hang_targets: SpanMarks,
     /// Span of the value an ASSIGNMENT position is building — a declarator's
     /// initializer, an assignment's RHS, an object property's value, a class property's
     /// initializer: the parents prettier's binaryish `shouldIndentIfInlining` names.
@@ -1086,7 +1085,7 @@ impl<'a> Printer<'a> {
             arrow_variable_type_args: Cell::new(None),
             leftmost_pair_target: Cell::new(None),
             expr_stmt_paren_target: Cell::new(None),
-            ternary_hang_target: Cell::new(None),
+            ternary_hang_targets: SpanMarks::default(),
             assignment_value_target: Cell::new(None),
             flat_chain_target: Cell::new(None),
             long_curried_target: Cell::new(None),

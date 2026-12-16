@@ -182,12 +182,6 @@ pub(crate) fn print_node_inner<'a>(
                 // inside the ternary's own branches — so the verdict is part of the key
                 // ([`ShareTag::ChainParenBase`] / [`ShareTag::ChainExpandedParenBase`]), and
                 // a candidate reading the other one builds its own.
-                //
-                // TODO: that re-mark is a leak, not an input: `ternary_hang_target` is never
-                // restored, so a value position inside a branch (`!(c ? (y = z) : e).b().c()`)
-                // flips the verdict for every later candidate and the rendered one hangs where
-                // prettier expands. Deciding the verdict once per chain, before the candidates,
-                // fixes it and leaves one tag.
                 let tag = if base_ternary.is_some_and(|ternary| ternary.expands) {
                     ShareTag::ChainExpandedParenBase
                 } else {

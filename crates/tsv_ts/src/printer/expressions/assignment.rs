@@ -1097,7 +1097,7 @@ impl<'a> Printer<'a> {
     /// (`build_binary_chain_doc_core`). Called by [`Self::build_assignment_layout`] and by
     /// the two declarator value builders, which build their value without it.
     ///
-    /// Keyed by span and not consumed, like `mark_ternary_extra_indent`.
+    /// Keyed by span and not consumed, like `expr_stmt_paren_target`.
     pub(crate) fn mark_assignment_value(&self, value: &Expression) {
         self.assignment_value_target.set(Some(value.span()));
     }

@@ -190,28 +190,32 @@ pub(in crate::printer) struct ChainBaseTernary {
 }
 
 impl<'a> Printer<'a> {
-    /// Record whether a ternary reached through `value`'s wrapper spine should take the
-    /// expanded-paren layout — call from the value positions in prettier's
-    /// `ancestorNameMap` (see [`extra_indent_ternary_span`]).
+    /// Record the ternary reached through `value`'s wrapper spine, if any, as one that
+    /// takes the expanded-paren layout — call from the value positions in prettier's
+    /// `ancestorNameMap` (see [`extra_indent_ternary_span`]), before the value is built.
     ///
-    /// Keyed by span and **not** consumed, like the sibling paren targets
-    /// (`expr_stmt_paren_target`): a chain that rebuilds its base across
-    /// conditional-group variants must answer the same way every time, and a
-    /// same-shaped ternary nested deeper (a call argument, an array element) never
-    /// matches the recorded span, so it keeps the hanging form prettier gives it.
+    /// A set, added to and never cleared: the answer is a fact about the ternary — whether
+    /// the top of its wrapper spine is one of those positions — not about whichever
+    /// position was built last. So a value position built after this one (in the
+    /// ternary's own branch, in a callback argument further down the chain, in an
+    /// assignment target's computed key) cannot take the answer away, and a chain that
+    /// rebuilds its base across conditional-group variants answers the same way every
+    /// time. Nothing restores it, so the value positions keep handing off to their value's
+    /// builder as their last call, at no stack cost on the recursive paths.
     pub(in crate::printer) fn mark_ternary_extra_indent(&self, value: &ast::Expression) {
-        self.ternary_hang_target
-            .set(extra_indent_ternary_span(self.view, value));
+        if let Some(ternary) = extra_indent_ternary_span(self.view, value) {
+            self.ternary_hang_targets.mark(ternary);
+        }
     }
 
     /// Does `expr` need the expanded-paren layout its parent is about to wrap it in?
     ///
     /// Asked at each site that supplies a ternary's parens (a binary cast's operand, a
-    /// non-null assertion's operand, a call or `new` callee), against the span
+    /// non-null assertion's operand, a call or `new` callee), against the spans
     /// [`Self::mark_ternary_extra_indent`] recorded.
     pub(in crate::printer) fn ternary_takes_extra_indent(&self, expr: &ast::Expression) -> bool {
         matches!(expr.kind, ast::ExpressionKind::ConditionalExpression(_))
-            && self.ternary_hang_target.get() == Some(expr.span)
+            && self.ternary_hang_targets.is_marked(expr.span)
     }
 
     /// The chain-base form of [`Self::ternary_takes_extra_indent`]: does this base's
@@ -234,7 +238,7 @@ impl<'a> Printer<'a> {
     ) -> Option<ChainBaseTernary> {
         let (span, stepped) = spine_ternary(self.view, expr)?;
         Some(ChainBaseTernary {
-            expands: self.ternary_hang_target.get() == Some(span),
+            expands: self.ternary_hang_targets.is_marked(span),
             direct: !stepped,
         })
     }
