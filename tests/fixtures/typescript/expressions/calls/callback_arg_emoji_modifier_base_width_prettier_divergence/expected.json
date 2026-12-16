@@ -1,0 +1,788 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 958,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A bare text-default emoji modifier base (☝) is one column, like the other text-default emoji",
+			"start": 20,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " Bare ☝ (width 1): 100 visual width - stays inline",
+			"start": 126,
+			"end": 178
+		},
+		{
+			"type": "Line",
+			"value": " Bare ☝ (width 1): 101 visual width - breaks",
+			"start": 281,
+			"end": 327
+		},
+		{
+			"type": "Line",
+			"value": " Bare 🕵 (width 1, outside the BMP): 100 visual width - stays inline",
+			"start": 440,
+			"end": 510
+		},
+		{
+			"type": "Line",
+			"value": " ☝ + U+FE0F (☝️, width 2): 100 visual width - stays inline",
+			"start": 614,
+			"end": 674
+		},
+		{
+			"type": "Line",
+			"value": " ☝ + skin tone (☝🏽, width 2): 100 visual width - stays inline",
+			"start": 777,
+			"end": 841
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 957,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 948,
+			"body": [
+				{
+					"type": "BlockStatement",
+					"start": 117,
+					"end": 947,
+					"body": [
+						{
+							"type": "BlockStatement",
+							"start": 121,
+							"end": 944,
+							"body": [
+								{
+									"type": "ExpressionStatement",
+									"start": 182,
+									"end": 276,
+									"expression": {
+										"type": "CallExpression",
+										"start": 182,
+										"end": 275,
+										"callee": {
+											"type": "Identifier",
+											"start": 182,
+											"end": 184,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 185,
+												"end": 274,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 185,
+													"end": 193,
+													"object": {
+														"type": "Identifier",
+														"start": 185,
+														"end": 186,
+														"name": "a"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 187,
+														"end": 193,
+														"name": "method"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 194,
+														"end": 273,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 195,
+																"end": 196,
+																"name": "x"
+															}
+														],
+														"body": {
+															"type": "LogicalExpression",
+															"start": 201,
+															"end": 273,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 201,
+																"end": 222,
+																"left": {
+																	"type": "UnaryExpression",
+																	"start": 201,
+																	"end": 209,
+																	"operator": "typeof",
+																	"prefix": true,
+																	"argument": {
+																		"type": "Identifier",
+																		"start": 208,
+																		"end": 209,
+																		"name": "x"
+																	}
+																},
+																"operator": "===",
+																"right": {
+																	"type": "Literal",
+																	"start": 214,
+																	"end": 222,
+																	"value": "string",
+																	"raw": "'string'"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "CallExpression",
+																"start": 226,
+																"end": 273,
+																"callee": {
+																	"type": "MemberExpression",
+																	"start": 226,
+																	"end": 236,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 226,
+																		"end": 227,
+																		"name": "x"
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 228,
+																		"end": 236,
+																		"name": "includes"
+																	},
+																	"computed": false,
+																	"optional": false
+																},
+																"arguments": [
+																	{
+																		"type": "Literal",
+																		"start": 237,
+																		"end": 272,
+																		"value": "valuevaluevaluevaluevaluevalueva☝",
+																		"raw": "'valuevaluevaluevaluevaluevalueva☝'"
+																	}
+																],
+																"optional": false
+															}
+														}
+													}
+												],
+												"optional": false
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " Bare ☝ (width 1): 100 visual width - stays inline",
+											"start": 126,
+											"end": 178
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 331,
+									"end": 435,
+									"expression": {
+										"type": "CallExpression",
+										"start": 331,
+										"end": 434,
+										"callee": {
+											"type": "Identifier",
+											"start": 331,
+											"end": 333,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 339,
+												"end": 429,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 339,
+													"end": 347,
+													"object": {
+														"type": "Identifier",
+														"start": 339,
+														"end": 340,
+														"name": "a"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 341,
+														"end": 347,
+														"name": "method"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 348,
+														"end": 428,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 349,
+																"end": 350,
+																"name": "x"
+															}
+														],
+														"body": {
+															"type": "LogicalExpression",
+															"start": 355,
+															"end": 428,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 355,
+																"end": 376,
+																"left": {
+																	"type": "UnaryExpression",
+																	"start": 355,
+																	"end": 363,
+																	"operator": "typeof",
+																	"prefix": true,
+																	"argument": {
+																		"type": "Identifier",
+																		"start": 362,
+																		"end": 363,
+																		"name": "x"
+																	}
+																},
+																"operator": "===",
+																"right": {
+																	"type": "Literal",
+																	"start": 368,
+																	"end": 376,
+																	"value": "string",
+																	"raw": "'string'"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "CallExpression",
+																"start": 380,
+																"end": 428,
+																"callee": {
+																	"type": "MemberExpression",
+																	"start": 380,
+																	"end": 390,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 380,
+																		"end": 381,
+																		"name": "x"
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 382,
+																		"end": 390,
+																		"name": "includes"
+																	},
+																	"computed": false,
+																	"optional": false
+																},
+																"arguments": [
+																	{
+																		"type": "Literal",
+																		"start": 391,
+																		"end": 427,
+																		"value": "valuevaluevaluevaluevaluevaluevaa☝",
+																		"raw": "'valuevaluevaluevaluevaluevaluevaa☝'"
+																	}
+																],
+																"optional": false
+															}
+														}
+													}
+												],
+												"optional": false
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " Bare ☝ (width 1): 101 visual width - breaks",
+											"start": 281,
+											"end": 327
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 514,
+									"end": 609,
+									"expression": {
+										"type": "CallExpression",
+										"start": 514,
+										"end": 608,
+										"callee": {
+											"type": "Identifier",
+											"start": 514,
+											"end": 516,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 517,
+												"end": 607,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 517,
+													"end": 525,
+													"object": {
+														"type": "Identifier",
+														"start": 517,
+														"end": 518,
+														"name": "a"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 519,
+														"end": 525,
+														"name": "method"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 526,
+														"end": 606,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 527,
+																"end": 528,
+																"name": "x"
+															}
+														],
+														"body": {
+															"type": "LogicalExpression",
+															"start": 533,
+															"end": 606,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 533,
+																"end": 554,
+																"left": {
+																	"type": "UnaryExpression",
+																	"start": 533,
+																	"end": 541,
+																	"operator": "typeof",
+																	"prefix": true,
+																	"argument": {
+																		"type": "Identifier",
+																		"start": 540,
+																		"end": 541,
+																		"name": "x"
+																	}
+																},
+																"operator": "===",
+																"right": {
+																	"type": "Literal",
+																	"start": 546,
+																	"end": 554,
+																	"value": "string",
+																	"raw": "'string'"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "CallExpression",
+																"start": 558,
+																"end": 606,
+																"callee": {
+																	"type": "MemberExpression",
+																	"start": 558,
+																	"end": 568,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 558,
+																		"end": 559,
+																		"name": "x"
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 560,
+																		"end": 568,
+																		"name": "includes"
+																	},
+																	"computed": false,
+																	"optional": false
+																},
+																"arguments": [
+																	{
+																		"type": "Literal",
+																		"start": 569,
+																		"end": 605,
+																		"value": "valuevaluevaluevaluevaluevalueva🕵",
+																		"raw": "'valuevaluevaluevaluevaluevalueva🕵'"
+																	}
+																],
+																"optional": false
+															}
+														}
+													}
+												],
+												"optional": false
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " Bare 🕵 (width 1, outside the BMP): 100 visual width - stays inline",
+											"start": 440,
+											"end": 510
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 678,
+									"end": 772,
+									"expression": {
+										"type": "CallExpression",
+										"start": 678,
+										"end": 771,
+										"callee": {
+											"type": "Identifier",
+											"start": 678,
+											"end": 680,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 681,
+												"end": 770,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 681,
+													"end": 689,
+													"object": {
+														"type": "Identifier",
+														"start": 681,
+														"end": 682,
+														"name": "a"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 683,
+														"end": 689,
+														"name": "method"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 690,
+														"end": 769,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 691,
+																"end": 692,
+																"name": "x"
+															}
+														],
+														"body": {
+															"type": "LogicalExpression",
+															"start": 697,
+															"end": 769,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 697,
+																"end": 718,
+																"left": {
+																	"type": "UnaryExpression",
+																	"start": 697,
+																	"end": 705,
+																	"operator": "typeof",
+																	"prefix": true,
+																	"argument": {
+																		"type": "Identifier",
+																		"start": 704,
+																		"end": 705,
+																		"name": "x"
+																	}
+																},
+																"operator": "===",
+																"right": {
+																	"type": "Literal",
+																	"start": 710,
+																	"end": 718,
+																	"value": "string",
+																	"raw": "'string'"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "CallExpression",
+																"start": 722,
+																"end": 769,
+																"callee": {
+																	"type": "MemberExpression",
+																	"start": 722,
+																	"end": 732,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 722,
+																		"end": 723,
+																		"name": "x"
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 724,
+																		"end": 732,
+																		"name": "includes"
+																	},
+																	"computed": false,
+																	"optional": false
+																},
+																"arguments": [
+																	{
+																		"type": "Literal",
+																		"start": 733,
+																		"end": 768,
+																		"value": "valuevaluevaluevaluevaluevaluev☝️",
+																		"raw": "'valuevaluevaluevaluevaluevaluev☝️'"
+																	}
+																],
+																"optional": false
+															}
+														}
+													}
+												],
+												"optional": false
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " ☝ + U+FE0F (☝️, width 2): 100 visual width - stays inline",
+											"start": 614,
+											"end": 674
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 845,
+									"end": 940,
+									"expression": {
+										"type": "CallExpression",
+										"start": 845,
+										"end": 939,
+										"callee": {
+											"type": "Identifier",
+											"start": 845,
+											"end": 847,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "CallExpression",
+												"start": 848,
+												"end": 938,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 848,
+													"end": 856,
+													"object": {
+														"type": "Identifier",
+														"start": 848,
+														"end": 849,
+														"name": "a"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 850,
+														"end": 856,
+														"name": "method"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ArrowFunctionExpression",
+														"start": 857,
+														"end": 937,
+														"id": null,
+														"expression": true,
+														"generator": false,
+														"async": false,
+														"params": [
+															{
+																"type": "Identifier",
+																"start": 858,
+																"end": 859,
+																"name": "x"
+															}
+														],
+														"body": {
+															"type": "LogicalExpression",
+															"start": 864,
+															"end": 937,
+															"left": {
+																"type": "BinaryExpression",
+																"start": 864,
+																"end": 885,
+																"left": {
+																	"type": "UnaryExpression",
+																	"start": 864,
+																	"end": 872,
+																	"operator": "typeof",
+																	"prefix": true,
+																	"argument": {
+																		"type": "Identifier",
+																		"start": 871,
+																		"end": 872,
+																		"name": "x"
+																	}
+																},
+																"operator": "===",
+																"right": {
+																	"type": "Literal",
+																	"start": 877,
+																	"end": 885,
+																	"value": "string",
+																	"raw": "'string'"
+																}
+															},
+															"operator": "&&",
+															"right": {
+																"type": "CallExpression",
+																"start": 889,
+																"end": 937,
+																"callee": {
+																	"type": "MemberExpression",
+																	"start": 889,
+																	"end": 899,
+																	"object": {
+																		"type": "Identifier",
+																		"start": 889,
+																		"end": 890,
+																		"name": "x"
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 891,
+																		"end": 899,
+																		"name": "includes"
+																	},
+																	"computed": false,
+																	"optional": false
+																},
+																"arguments": [
+																	{
+																		"type": "Literal",
+																		"start": 900,
+																		"end": 936,
+																		"value": "valuevaluevaluevaluevaluevaluev☝🏽",
+																		"raw": "'valuevaluevaluevaluevaluevaluev☝🏽'"
+																	}
+																],
+																"optional": false
+															}
+														}
+													}
+												],
+												"optional": false
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " ☝ + skin tone (☝🏽, width 2): 100 visual width - stays inline",
+											"start": 777,
+											"end": 841
+										}
+									]
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A bare text-default emoji modifier base (☝) is one column, like the other text-default emoji",
+							"start": 20,
+							"end": 115
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

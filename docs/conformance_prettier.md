@@ -967,6 +967,19 @@ A content U+FEFF the section reorder moves to the **end** of a Svelte document i
 protected by a character reference, not a BOM — see
 [conformance_prettier_svelte.md §Svelte: Root section ordering](./conformance_prettier_svelte.md#svelte-root-section-ordering).
 
+## Width: Bare Emoji Modifier Bases
+
+**◆design_choice.** Prettier measures a text-default emoji at one column bare and two with
+U+FE0F (`⚠` 1, `⚠️` 2), and tsv matches it, keycaps (`1️⃣`) included. Prettier's table of
+one-column emoji leaves out the text-default emoji that also take a skin-tone modifier
+(`☝ ⛹ ✌ ✍ 🏋 🏌 🕴 🕵 🖐`), so it measures those at two columns bare. tsv measures them like
+every other bare text-default emoji: one column, as their East Asian Width says and as the
+rule that table is built from selects them (single code points that also have a U+FE0F
+variant). With U+FE0F or a skin tone, both formatters measure two. One width function serves
+all three languages; pinned in TypeScript:
+
+- TypeScript — [callback_arg_emoji_modifier_base_width](../tests/fixtures/typescript/expressions/calls/callback_arg_emoji_modifier_base_width_prettier_divergence/)
+
 ---
 
 ## Tooling

@@ -24,7 +24,7 @@ fuz_app css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_blog svelte match=18 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_blog typescript match=15 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_blog css match=1 known=0 partial=0 unknown=0 errors=0 expected_errors=0
-fuz_code svelte match=12 known=4 partial=0 unknown=1 errors=0 expected_errors=0
+fuz_code svelte match=13 known=4 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_code typescript match=46 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_code css match=3 known=0 partial=0 unknown=0 errors=0 expected_errors=0
 fuz_css svelte match=31 known=18 partial=0 unknown=0 errors=0 expected_errors=0

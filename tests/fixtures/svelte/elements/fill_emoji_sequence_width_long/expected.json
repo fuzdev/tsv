@@ -1,0 +1,202 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 959,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 88,
+				"data": " Text-default emoji + U+FE0F (⚠️, width 2): 100 visual width - stays on one line "
+			},
+			{
+				"type": "Text",
+				"start": 88,
+				"end": 89,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 89,
+				"end": 197,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 92,
+							"end": 193,
+							"raw": "\n\t⚠️ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbb\n",
+							"data": "\n\t⚠️ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbb\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 197,
+				"end": 199,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 199,
+				"end": 289,
+				"data": " Text-default emoji + U+FE0F (⚠️, width 2): 101 visual width - the last word wraps "
+			},
+			{
+				"type": "Text",
+				"start": 289,
+				"end": 290,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 290,
+				"end": 400,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 293,
+							"end": 396,
+							"raw": "\n\t⚠️ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa\n\tbbbbbb\n",
+							"data": "\n\t⚠️ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa\n\tbbbbbb\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 400,
+				"end": 402,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 402,
+				"end": 470,
+				"data": " Keycap (1️⃣, width 2): 100 visual width - stays on one line "
+			},
+			{
+				"type": "Text",
+				"start": 470,
+				"end": 471,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 471,
+				"end": 580,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 474,
+							"end": 576,
+							"raw": "\n\t1️⃣ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbb\n",
+							"data": "\n\t1️⃣ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbb\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 580,
+				"end": 582,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 582,
+				"end": 652,
+				"data": " Keycap (1️⃣, width 2): 101 visual width - the last word wraps "
+			},
+			{
+				"type": "Text",
+				"start": 652,
+				"end": 653,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 653,
+				"end": 764,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 656,
+							"end": 760,
+							"raw": "\n\t1️⃣ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa\n\tbbbbbb\n",
+							"data": "\n\t1️⃣ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa\n\tbbbbbb\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 764,
+				"end": 766,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 766,
+				"end": 849,
+				"data": " Bare text-default emoji (⚠, width 1): 100 visual width - stays on one line "
+			},
+			{
+				"type": "Text",
+				"start": 849,
+				"end": 850,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 850,
+				"end": 958,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 853,
+							"end": 954,
+							"raw": "\n\t⚠ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbbb\n",
+							"data": "\n\t⚠ aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa bbbbbb\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

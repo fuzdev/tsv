@@ -2440,7 +2440,7 @@ pub fn is_indentable_block_comment<'s>(mut lines: impl Iterator<Item = &'s str>)
 /// Calculate the visual width of a string, treating tabs as `tab_width` columns.
 ///
 /// Uses grapheme cluster segmentation to match Prettier's width calculation:
-/// - Multi-codepoint graphemes (emoji sequences, skin tones, ZWJ) = 2 columns
+/// - Emoji sequences (skin tones, ZWJ, keycaps, a text-default emoji + U+FE0F) = 2 columns
 /// - Single codepoint: uses unicode-width (CJK = 2, regular = 1, zero-width = 0)
 /// - Tabs = `tab_width` columns
 ///
@@ -2455,6 +2455,8 @@ pub fn is_indentable_block_comment<'s>(mut lines: impl Iterator<Item = &'s str>)
 /// assert_eq!(visual_width("中文", 2), 4);    // CJK = 2 columns each
 /// assert_eq!(visual_width("👋🏽", 2), 2);    // emoji + skin tone = 2 (grapheme)
 /// assert_eq!(visual_width("👨‍👩‍👧", 2), 2);  // ZWJ family = 2 (grapheme)
+/// assert_eq!(visual_width("⚠\u{FE0F}", 2), 2); // emoji presentation = 2
+/// assert_eq!(visual_width("⚠", 2), 1);         // the same emoji bare = 1
 /// ```
 #[inline]
 pub fn visual_width(s: &str, tab_width: usize) -> usize {
@@ -2474,9 +2476,9 @@ pub fn visual_width(s: &str, tab_width: usize) -> usize {
 ///
 /// - An ASCII run followed by a non-ASCII char hands its LAST char to the
 ///   grapheme walker — that char may start a cluster crossing the boundary
-///   (combining mark on an ASCII base `e\u{0301}`, keycap `1\u{FE0F}\u{20E3}`,
-///   and ASCII+ZWJ, the one such cluster whose width (emoji rule: 2) differs
-///   from the sum of its chars' widths, so it must be walked whole).
+///   (combining mark on an ASCII base `e\u{0301}`, and the clusters whose width
+///   (emoji rule: 2) differs from the sum of their chars' widths, so they must
+///   be walked whole: a keycap `1\u{FE0F}\u{20E3}` and ASCII+ZWJ).
 /// - The walker advances whole clusters and returns to byte counting only at
 ///   a cluster boundary, so a cluster that absorbs a *following* ASCII char
 ///   (Prepend, e.g. `\u{0600}1`) is consumed there and never double-counted.
@@ -2569,15 +2571,179 @@ fn grapheme_width(g: &str, tab_width: usize) -> usize {
         };
     }
 
-    // Multi-char grapheme: check if it's an emoji sequence
-    // Emoji with skin tones or ZWJ sequences = 2
-    // Non-emoji (base + combining marks) = sum of char widths
-    if g.chars().any(is_emoji_modifier) {
+    // Multi-char grapheme: an emoji sequence is one wide glyph; anything else
+    // (a base plus combining marks) is the sum of its chars' widths.
+    if is_emoji_sequence(first, g) {
         2
     } else {
         // Sum widths - combining marks are 0
         g.chars().filter_map(UnicodeWidthChar::width).sum()
     }
+}
+
+/// Whether a multi-char cluster starting with `first` is an emoji sequence, which
+/// Prettier measures as one wide glyph: a skin-tone or ZWJ sequence, a keycap
+/// (`#`, `*` or a digit, an optional U+FE0F, then U+20E3), or an emoji
+/// presentation sequence (a text-default emoji such as `⚠` followed by U+FE0F —
+/// one column bare, two with the selector).
+#[inline]
+fn is_emoji_sequence(first: char, g: &str) -> bool {
+    if g.chars().any(is_emoji_modifier) {
+        return true;
+    }
+    let mut rest = g[first.len_utf8()..].chars();
+    match rest.next() {
+        Some(second) if matches!(first, '#' | '*' | '0'..='9') => {
+            second == '\u{20E3}' || (second == '\u{FE0F}' && rest.next() == Some('\u{20E3}'))
+        }
+        // Only a base with an emoji presentation sequence widens; a selector on
+        // any other char changes nothing.
+        Some('\u{FE0F}') => is_emoji_presentation_base(first),
+        _ => false,
+    }
+}
+
+/// The narrow chars whose emoji presentation sequence (the char then U+FE0F) is two
+/// columns, as sorted, disjoint, inclusive ranges: every narrow text-default emoji
+/// outside the keycap bases (`#`, `*` and the digits, which the keycap arm measures).
+///
+/// The data is `unicode-width`'s: exactly the chars `UnicodeWidthChar` measures at one
+/// column whose sequence with U+FE0F `UnicodeWidthStr` measures at two. It is copied
+/// here because the crate's per-char predicate for it is private, and its string API
+/// would link the whole sequence-width machinery into every artifact to answer this
+/// one question.
+///
+/// To regenerate after a `unicode-width` upgrade, run the
+/// `emoji_presentation_bases_match_unicode_width` test: it walks every scalar against
+/// the crate, and when the table disagrees it fails printing the regenerated table,
+/// ready to paste over this one.
+const EMOJI_PRESENTATION_BASES: &[(char, char)] = &[
+    ('\u{A9}', '\u{A9}'),
+    ('\u{AE}', '\u{AE}'),
+    ('\u{203C}', '\u{203C}'),
+    ('\u{2049}', '\u{2049}'),
+    ('\u{2122}', '\u{2122}'),
+    ('\u{2139}', '\u{2139}'),
+    ('\u{2194}', '\u{2199}'),
+    ('\u{21A9}', '\u{21AA}'),
+    ('\u{2328}', '\u{2328}'),
+    ('\u{23CF}', '\u{23CF}'),
+    ('\u{23ED}', '\u{23EF}'),
+    ('\u{23F1}', '\u{23F2}'),
+    ('\u{23F8}', '\u{23FA}'),
+    ('\u{24C2}', '\u{24C2}'),
+    ('\u{25AA}', '\u{25AB}'),
+    ('\u{25B6}', '\u{25B6}'),
+    ('\u{25C0}', '\u{25C0}'),
+    ('\u{25FB}', '\u{25FC}'),
+    ('\u{2600}', '\u{2604}'),
+    ('\u{260E}', '\u{260E}'),
+    ('\u{2611}', '\u{2611}'),
+    ('\u{2618}', '\u{2618}'),
+    ('\u{261D}', '\u{261D}'),
+    ('\u{2620}', '\u{2620}'),
+    ('\u{2622}', '\u{2623}'),
+    ('\u{2626}', '\u{2626}'),
+    ('\u{262A}', '\u{262A}'),
+    ('\u{262E}', '\u{262F}'),
+    ('\u{2638}', '\u{263A}'),
+    ('\u{2640}', '\u{2640}'),
+    ('\u{2642}', '\u{2642}'),
+    ('\u{265F}', '\u{2660}'),
+    ('\u{2663}', '\u{2663}'),
+    ('\u{2665}', '\u{2666}'),
+    ('\u{2668}', '\u{2668}'),
+    ('\u{267B}', '\u{267B}'),
+    ('\u{267E}', '\u{267E}'),
+    ('\u{2692}', '\u{2692}'),
+    ('\u{2694}', '\u{2697}'),
+    ('\u{2699}', '\u{2699}'),
+    ('\u{269B}', '\u{269C}'),
+    ('\u{26A0}', '\u{26A0}'),
+    ('\u{26A7}', '\u{26A7}'),
+    ('\u{26B0}', '\u{26B1}'),
+    ('\u{26C8}', '\u{26C8}'),
+    ('\u{26CF}', '\u{26CF}'),
+    ('\u{26D1}', '\u{26D1}'),
+    ('\u{26D3}', '\u{26D3}'),
+    ('\u{26E9}', '\u{26E9}'),
+    ('\u{26F0}', '\u{26F1}'),
+    ('\u{26F4}', '\u{26F4}'),
+    ('\u{26F7}', '\u{26F9}'),
+    ('\u{2702}', '\u{2702}'),
+    ('\u{2708}', '\u{2709}'),
+    ('\u{270C}', '\u{270D}'),
+    ('\u{270F}', '\u{270F}'),
+    ('\u{2712}', '\u{2712}'),
+    ('\u{2714}', '\u{2714}'),
+    ('\u{2716}', '\u{2716}'),
+    ('\u{271D}', '\u{271D}'),
+    ('\u{2721}', '\u{2721}'),
+    ('\u{2733}', '\u{2734}'),
+    ('\u{2744}', '\u{2744}'),
+    ('\u{2747}', '\u{2747}'),
+    ('\u{2763}', '\u{2764}'),
+    ('\u{27A1}', '\u{27A1}'),
+    ('\u{2934}', '\u{2935}'),
+    ('\u{2B05}', '\u{2B07}'),
+    ('\u{1F170}', '\u{1F171}'),
+    ('\u{1F17E}', '\u{1F17F}'),
+    ('\u{1F321}', '\u{1F321}'),
+    ('\u{1F324}', '\u{1F32C}'),
+    ('\u{1F336}', '\u{1F336}'),
+    ('\u{1F37D}', '\u{1F37D}'),
+    ('\u{1F396}', '\u{1F397}'),
+    ('\u{1F399}', '\u{1F39B}'),
+    ('\u{1F39E}', '\u{1F39F}'),
+    ('\u{1F3CB}', '\u{1F3CE}'),
+    ('\u{1F3D4}', '\u{1F3DF}'),
+    ('\u{1F3F3}', '\u{1F3F3}'),
+    ('\u{1F3F5}', '\u{1F3F5}'),
+    ('\u{1F3F7}', '\u{1F3F7}'),
+    ('\u{1F43F}', '\u{1F43F}'),
+    ('\u{1F441}', '\u{1F441}'),
+    ('\u{1F4FD}', '\u{1F4FD}'),
+    ('\u{1F549}', '\u{1F54A}'),
+    ('\u{1F56F}', '\u{1F570}'),
+    ('\u{1F573}', '\u{1F579}'),
+    ('\u{1F587}', '\u{1F587}'),
+    ('\u{1F58A}', '\u{1F58D}'),
+    ('\u{1F590}', '\u{1F590}'),
+    ('\u{1F5A5}', '\u{1F5A5}'),
+    ('\u{1F5A8}', '\u{1F5A8}'),
+    ('\u{1F5B1}', '\u{1F5B2}'),
+    ('\u{1F5BC}', '\u{1F5BC}'),
+    ('\u{1F5C2}', '\u{1F5C4}'),
+    ('\u{1F5D1}', '\u{1F5D3}'),
+    ('\u{1F5DC}', '\u{1F5DE}'),
+    ('\u{1F5E1}', '\u{1F5E1}'),
+    ('\u{1F5E3}', '\u{1F5E3}'),
+    ('\u{1F5E8}', '\u{1F5E8}'),
+    ('\u{1F5EF}', '\u{1F5EF}'),
+    ('\u{1F5F3}', '\u{1F5F3}'),
+    ('\u{1F5FA}', '\u{1F5FA}'),
+    ('\u{1F6CB}', '\u{1F6CB}'),
+    ('\u{1F6CD}', '\u{1F6CF}'),
+    ('\u{1F6E0}', '\u{1F6E5}'),
+    ('\u{1F6E9}', '\u{1F6E9}'),
+    ('\u{1F6F0}', '\u{1F6F0}'),
+    ('\u{1F6F3}', '\u{1F6F3}'),
+];
+
+/// Whether `c` is in [`EMOJI_PRESENTATION_BASES`].
+#[inline]
+fn is_emoji_presentation_base(c: char) -> bool {
+    EMOJI_PRESENTATION_BASES
+        .binary_search_by(|&(lo, hi)| {
+            if hi < c {
+                std::cmp::Ordering::Less
+            } else if lo > c {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        })
+        .is_ok()
 }
 
 /// Check if char is an emoji modifier (triggers width 2 for grapheme).
@@ -2596,6 +2762,8 @@ fn is_emoji_modifier(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write as _;
+    use unicode_width::UnicodeWidthStr;
 
     /// [`build_line_breaks_bytes`] over a whole document, into a caller-provided (empty)
     /// table, with the capacity reserve [`LineBreaks::breaks`] makes first — the fill's
@@ -2857,6 +3025,70 @@ mod tests {
     }
 
     #[test]
+    fn emoji_presentation_bases_match_unicode_width() {
+        // The set the table must hold, from `unicode-width` over every scalar, as
+        // sorted inclusive ranges.
+        let mut expected: Vec<(char, char)> = Vec::new();
+        for c in (0..=0x10FFFF_u32).filter_map(char::from_u32) {
+            let narrow = UnicodeWidthChar::width(c) == Some(1);
+            let widened = UnicodeWidthStr::width(format!("{c}\u{FE0F}").as_str()) == 2;
+            let keycap = matches!(c, '#' | '*' | '0'..='9');
+            if !(narrow && widened && !keycap) {
+                continue;
+            }
+            match expected.last_mut() {
+                Some((_, hi)) if u32::from(*hi) + 1 == u32::from(c) => *hi = c,
+                _ => expected.push((c, c)),
+            }
+        }
+        if EMOJI_PRESENTATION_BASES != expected.as_slice() {
+            let mut table = String::from("const EMOJI_PRESENTATION_BASES: &[(char, char)] = &[\n");
+            for (lo, hi) in &expected {
+                writeln!(
+                    table,
+                    "    ('\\u{{{:X}}}', '\\u{{{:X}}}'),",
+                    u32::from(*lo),
+                    u32::from(*hi)
+                )
+                .expect("writing to a String cannot fail");
+            }
+            table.push_str("];\n");
+            panic!(
+                "`EMOJI_PRESENTATION_BASES` disagrees with `unicode-width`; \
+                 paste this regenerated table over it:\n\n{table}"
+            );
+        }
+        // The lookup itself agrees with the table at every scalar.
+        for c in (0..=0x10FFFF_u32).filter_map(char::from_u32) {
+            let in_table = expected.iter().any(|&(lo, hi)| (lo..=hi).contains(&c));
+            assert_eq!(is_emoji_presentation_base(c), in_table, "{c:?}");
+        }
+    }
+
+    #[test]
+    fn test_visual_width_emoji_sequences() {
+        // A text-default emoji is one column bare and two with U+FE0F; U+FE0E keeps it at one.
+        assert_eq!(visual_width("\u{26A0}", 2), 1);
+        assert_eq!(visual_width("\u{26A0}\u{FE0F}", 2), 2);
+        assert_eq!(visual_width("\u{2764}\u{FE0F}", 2), 2);
+        assert_eq!(visual_width("\u{A9}\u{FE0F}", 2), 2);
+        assert_eq!(visual_width("\u{26A0}\u{FE0E}", 2), 1);
+        // A wide emoji stays two either way.
+        assert_eq!(visual_width("\u{2705}\u{FE0F}", 2), 2);
+        assert_eq!(visual_width("\u{1F600}\u{FE0E}", 2), 2);
+        // Keycaps, with or without the selector; a digit + U+FE0F alone is not one.
+        assert_eq!(visual_width("1\u{FE0F}\u{20E3}", 2), 2);
+        assert_eq!(visual_width("#\u{20E3}", 2), 2);
+        assert_eq!(visual_width("1\u{FE0F}", 2), 1);
+        // A selector or keycap mark on a non-emoji base adds nothing.
+        assert_eq!(visual_width("a\u{FE0F}", 2), 1);
+        assert_eq!(visual_width("a\u{20E3}", 2), 1);
+        // Across an ASCII run boundary.
+        assert_eq!(visual_width("x\u{26A0}\u{FE0F}y", 2), 4);
+        assert_eq!(visual_width("x1\u{FE0F}\u{20E3}y", 2), 4);
+    }
+
+    #[test]
     fn test_visual_width_combining_and_zero_width() {
         // base 'e' + combining acute accent (U+0301, width 0) = one grapheme, width 1.
         // Exercises the non-emoji multi-char branch (sum of char widths).
@@ -2900,6 +3132,7 @@ mod tests {
             '\u{200D}',
             '\u{FE0F}',
             '\u{20E3}',
+            '\u{26A0}',
             '\u{0600}',
             '\u{200B}',
             '\u{1F1FA}',
