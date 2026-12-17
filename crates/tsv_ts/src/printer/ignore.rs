@@ -1451,6 +1451,13 @@ impl<'a> Printer<'a> {
     /// context. Pinned by `typescript/expressions/member/prettier_ignore_base_comment`, and by
     /// the Svelte attribute spelling `svelte/syntax/prettier_ignore/attr_expression`, whose
     /// `={`→base gap is the same position one host out.
+    ///
+    /// TODO: the opacity has a cost past the slice: a width-decided group holding a multi-line
+    /// slice measures only the slice's FIRST line before its newline ends the fits walk, so what
+    /// follows the slice on its last line is never measured and can run past the print width
+    /// (`g(arr⏎// prettier-ignore⏎[  k  ], <a long argument>)`, and a long chain tail after a
+    /// frozen chain base). Prettier measures its ignored text as one line instead. Breaking only
+    /// the groups the slice's last line shares would need the measure to resume there.
     #[inline]
     pub(in crate::printer) fn build_frozen_opaque_node_doc(&self, frozen: Span) -> DocId {
         self.prepend_owned_leading_comment_at(

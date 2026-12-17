@@ -643,6 +643,8 @@ impl GapTrailScan {
             && source_scan::closing_parens_open_line_before(source, self.anchor, comment.span.start)
         {
             GapTrail::AfterParen
+        } else if self.line_open && inert_directive_after_token(comment, source) {
+            GapTrail::SameLine
         } else {
             GapTrail::OwnLine
         };
@@ -658,6 +660,32 @@ impl GapTrailScan {
     pub fn trails(&mut self, comment: &Comment, source: &[u8], table: LineTable<'_>) -> bool {
         self.read(comment, source, table).trails()
     }
+}
+
+/// Whether `comment` is a format-ignore directive the placement floor leaves INERT because a
+/// token stands before it on its line (`arr⏎.// prettier-ignore⏎k`, the `.` ahead of it) — the
+/// one comment a chain gap's run may not lead with on a line of its own.
+///
+/// Read as own-line, the gap's emitter would print it alone ahead of the lookup, where the
+/// floor honors it on the next pass: the first pass's output freezes what the source did not,
+/// and the formatter is not idempotent. Read as trailing, it prints behind what precedes the
+/// gap (`arr // prettier-ignore⏎.k`), a placement that stays inert. Asked only of a comment
+/// the scan found on neither the anchor's line nor a `)`'s, so an ordinary gap pays nothing.
+///
+/// Like the `)` arm, it holds only while nothing has ended the anchor's line: behind a
+/// trailing `//` the directive cannot share that line, and behind a comment read own-line it
+/// would print AHEAD of that comment (`a⏎./* c */ // prettier-ignore⏎k` would print
+/// `a // prettier-ignore⏎/* c */ .k`), since the trailing run emits first.
+fn inert_directive_after_token(comment: &Comment, source: &[u8]) -> bool {
+    let start = comment.span.start as usize;
+    let token_before = source[..start]
+        .iter()
+        .rev()
+        .find(|b| !matches!(b, b' ' | b'\t'))
+        .is_some_and(|b| !matches!(b, b'\n' | b'\r'));
+    token_before
+        && std::str::from_utf8(&source[comment.content_span.range()])
+            .is_ok_and(is_format_ignore_directive)
 }
 
 /// Comments classified by position and type in a single pass.
@@ -1339,11 +1367,15 @@ mod tests {
         while i + 1 < bytes.len() {
             if bytes[i] == b'/' && bytes[i + 1] == b'/' {
                 let end = src[i..].find('\n').map_or(src.len(), |n| i + n);
-                comments.push(comment(i as u32, end as u32, false, &src[i + 2..end]));
+                let mut c = comment(i as u32, end as u32, false, &src[i + 2..end]);
+                c.content_span = Span::new(i as u32 + 2, end as u32);
+                comments.push(c);
                 i = end;
             } else if bytes[i] == b'/' && bytes[i + 1] == b'*' {
                 let end = i + src[i..].find("*/").unwrap() + 2;
-                comments.push(comment(i as u32, end as u32, true, &src[i + 2..end - 2]));
+                let mut c = comment(i as u32, end as u32, true, &src[i + 2..end - 2]);
+                c.content_span = Span::new(i as u32 + 2, end as u32 - 2);
+                comments.push(c);
                 i = end;
             } else {
                 i += 1;
@@ -1393,6 +1425,52 @@ mod tests {
         assert_eq!(
             gap_trails(glued, 2, GapTrailScan::fixed(2)),
             [AfterParen, SameLine]
+        );
+    }
+
+    /// A format-ignore directive a token precedes on its line is inert, and reads as
+    /// trailing in both readings: read own-line, the emitter would print it alone on a line,
+    /// where the next pass honors it. Any other comment there, and a directive that opens its
+    /// line, stay own-line.
+    #[test]
+    fn gap_trail_scan_reads_an_inert_directive_after_a_token_as_trailing() {
+        for directive in ["// prettier-ignore", "/* format-ignore */"] {
+            for link in [".", "?.", "!."] {
+                let src = format!("a\n{link}{directive}\nk");
+                assert_eq!(
+                    gap_trails(&src, 1, GapTrailScan::new(1)),
+                    [SameLine],
+                    "{src}"
+                );
+                assert_eq!(
+                    gap_trails(&src, 1, GapTrailScan::fixed(1)),
+                    [SameLine],
+                    "{src}"
+                );
+            }
+        }
+        assert_eq!(
+            gap_trails("a\n.// c\nk", 1, GapTrailScan::new(1)),
+            [OwnLine]
+        );
+        assert_eq!(
+            gap_trails("a\n// prettier-ignore\n.k", 1, GapTrailScan::new(1)),
+            [OwnLine]
+        );
+        // Nothing may have ended the anchor's line: not a trailing `//`, not a comment read
+        // own-line (the run would print the directive ahead of it). A trailing block leaves it
+        // open.
+        assert_eq!(
+            gap_trails("a // c\n.// prettier-ignore\nk", 1, GapTrailScan::new(1)),
+            [SameLine, OwnLine]
+        );
+        assert_eq!(
+            gap_trails("a\n./* c */ // prettier-ignore\nk", 1, GapTrailScan::new(1)),
+            [OwnLine, OwnLine]
+        );
+        assert_eq!(
+            gap_trails("a /* c */\n.// prettier-ignore\nk", 1, GapTrailScan::new(1)),
+            [SameLine, SameLine]
         );
     }
 

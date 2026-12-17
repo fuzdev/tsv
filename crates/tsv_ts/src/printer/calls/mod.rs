@@ -1212,6 +1212,37 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// Whether an honored format-ignore directive in `member`'s object→property gap freezes
+    /// the member WHOLE — the slice [`Self::build_member_doc`] prints verbatim.
+    ///
+    /// ⚠️ One predicate for every reader. A member with a link above it never reaches
+    /// [`Self::build_member_doc`] on its own: the chain the links form is linearized, and the
+    /// linearizer stops at a frozen member and makes it the chain's base (its
+    /// `frozen_member_stops_walk`), so the slice prints and whatever follows it formats
+    /// (`arr⏎// prettier-ignore⏎[  k  ].p`). The chain head's base walk, the left-spine hoist
+    /// (`hoisted_left_side_child`), the test-call callee's reassembly
+    /// (`get_member_chain_parts`) and the assignment layout gate
+    /// (`has_breaking_comments_in_chain`) stop there too: nothing inside the slice is a chain
+    /// gap or a shell the printer strips, and a reader that walked on into it would lay the
+    /// value out around comments the chain never prints, or print one the slice prints too.
+    ///
+    /// The document-level flag is the inline half; the gap scan is out of line, so the
+    /// linearizer's per-link walks, which ask at every member, carry only the flag's branch.
+    #[inline]
+    pub(in crate::printer) fn member_lookup_frozen(&self, member: &ast::MemberExpression) -> bool {
+        self.has_format_ignore && self.member_lookup_frozen_scan(member)
+    }
+
+    /// [`Self::member_lookup_frozen`] past the document-level flag.
+    #[cold]
+    #[inline(never)]
+    fn member_lookup_frozen_scan(&self, member: &ast::MemberExpression) -> bool {
+        self.member_gap_frozen(
+            self.member_gap_start(self.view.expr(member.object)),
+            self.view.expr(member.property).span().start,
+        )
+    }
+
     /// Build a Doc for a member expression with optional breaking at dots
     ///
     /// Uses the new chain architecture based on prettier's member-chain.js:
@@ -1225,10 +1256,7 @@ impl<'a> Printer<'a> {
         // expression verbatim from source — preserving inner call args (numbers,
         // etc.) that the chain formatter would otherwise reformat. Mirrors
         // prettier's `hasPrettierIgnore` → verbatim-print behavior.
-        if self.member_gap_frozen(
-            self.member_gap_start(object),
-            self.view.expr(member.property).span().start,
-        ) {
+        if self.member_lookup_frozen(member) {
             return self.build_frozen_opaque_node_doc(span);
         }
 

@@ -1,0 +1,6 @@
+Prettier never reaches a fixed point on this input: it moves the directive written after the `.`
+onto a line of its own ahead of the private name, and its passes never settle on one output.
+No prettier-anchored claim file (output_prettier.*, audit_signature.txt, variants) is expressible.
+The validator live-verifies this claim (rule F5). tsv keeps the directive behind the `.`, where it
+stays inert, and the private name's `#` with the name. See README.md and
+docs/conformance_prettier_ignore.md §On member lookups.

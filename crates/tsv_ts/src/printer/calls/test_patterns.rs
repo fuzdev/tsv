@@ -84,7 +84,7 @@ pub(super) fn build_test_callee_flat_doc(
     expr: &ast::Expression,
     printer: &Printer<'_>,
 ) -> Option<DocId> {
-    let parts = get_member_chain_parts(printer.view, expr)?;
+    let parts = get_member_chain_parts(printer, expr)?;
     // Parts come out leaf→root; reverse to root→leaf (`test.describe.only`), which is
     // also the AST's own association — each pair's left is everything before its dot.
     let mut iter = parts.iter().rev();
@@ -106,14 +106,20 @@ pub(super) fn build_test_callee_flat_doc(
 /// Get the member chain parts from an expression
 /// Returns parts reversed, e.g. `["skip", "test"]` for `test.skip`.
 ///
+/// `None` at a member a format-ignore directive freezes (`Printer::member_lookup_frozen`):
+/// the parts are reassembled into a fresh doc, which would print the directive as a plain
+/// comment and reformat the lookup, so the callee takes the general path, whose member
+/// printer prints the frozen slice.
+///
 /// Out of line: its parts buffer is a large frame, and inlined into the call printer it
 /// would ride every call the printer re-enters for (a curried call, `f()()`), which the
 /// stack contract prices per link.
 #[inline(never)]
-fn get_member_chain_parts<'a>(
-    view: AstView<'a>,
+fn get_member_chain_parts(
+    printer: &Printer<'_>,
     expr: &ast::Expression,
 ) -> Option<SmallVec<[(IdentName, u32, u32); 8]>> {
+    let view = printer.view;
     let mut parts: SmallVec<[(IdentName, u32, u32); 8]> = SmallVec::new();
 
     // Property names outermost first, then the base — a loop down the spine, not a
@@ -126,8 +132,8 @@ fn get_member_chain_parts<'a>(
                 return Some(parts);
             }
             ast::ExpressionKind::MemberExpression(member) => {
-                // Don't match computed or optional chains (a[b] or a?.b)
-                if member.computed || member.optional {
+                // Don't match computed or optional chains (a[b] or a?.b), nor a frozen member
+                if member.computed || member.optional || printer.member_lookup_frozen(member) {
                     return None;
                 }
                 parts.push(get_identifier_name(view.expr(member.property))?);

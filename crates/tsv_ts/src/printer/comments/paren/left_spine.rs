@@ -71,6 +71,12 @@ impl<'a> Printer<'a> {
                 .unwrap_or(child)
         };
         match &expr.kind {
+            // A frozen member prints its stripped shells and their comments inside its own
+            // verbatim slice, as the chain base the linearizer makes it
+            // (`Printer::member_lookup_frozen`), so nothing below it is hoisted: a walk that
+            // stepped into its object would hoist a run the slice prints too
+            // (`v = (// c⏎arr)⏎// prettier-ignore⏎[k].p` would print `// c` twice).
+            ExpressionKind::MemberExpression(member) if self.member_lookup_frozen(member) => None,
             ExpressionKind::MemberExpression(_) | ExpressionKind::CallExpression(_) => {
                 chain_paren_leading_gap(self.view, expr, self.comments)
                     .is_none()

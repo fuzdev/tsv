@@ -511,6 +511,27 @@ reach still reformats. Parens the printer supplies for clarity stay outside too:
 an assignment initializer still prints as `const aaa = (bbb = ccc)` around the
 frozen slice.
 
+### On member lookups
+
+A member access is a delimiter-led construct too: an own-line directive between a member's
+object and its lookup (`.k`, `?.k`, `[k]`, `?.[k]`) freezes that **member** — the object and the
+lookup, verbatim — wherever it sits in a chain. The links after it are formatted as they would be
+after any other base:
+
+```ts
+const value = items
+	// format-ignore
+	[  key  ].name.trim();
+```
+
+The frozen member keeps its source text, line breaks included, and `.name.trim()` formats after
+it. A call further along does not change what the directive freezes, nor does the key's kind: a
+numeric index, a string key or a private name (`.#p`) freezes the member the same way. A
+directive inside the brackets (`items[⏎// format-ignore⏎key]`) freezes the same member. One
+written after the `.` (`items⏎.// format-ignore⏎name`) shares its line with the `.`, so it
+freezes nothing, and stays that way: it prints behind the object where it can, and behind the
+`.` where the author put it otherwise.
+
 ### On statement positions
 
 Statements follow the same rule. In a statement **list** — a `switch` body's

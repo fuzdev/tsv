@@ -36,9 +36,41 @@ pub(super) fn has_blank_lines_between_methods<'a>(
         // inside a computed member's brackets sits inside the lookup; neither is a blank
         // between methods.
         chain_gap_share_any(node, printer.get_source(), |obj_end, prop_start| {
-            printer.has_blank_line_between(obj_end, prop_start)
+            gap_has_blank_between_methods(obj_end, prop_start, printer)
         })
     })
+}
+
+/// Whether a member gap `[obj_end, prop_start)` holds a blank line between methods, read
+/// past the gap's TRAILING run — the comments the gap's emitter prints on the object's line
+/// ([`tsv_lang::GapTrailScan`]), whose newlines the output does not keep.
+///
+/// A raw newline count over the whole gap reads the line a trailing comment was written on
+/// as a blank: an inert directive glued after the `.` (`a.b()⏎.// prettier-ignore⏎k`) prints
+/// behind the object (`.b() // prettier-ignore⏎.k`); counted from the object's end, the
+/// source gap would force the chain open where the printed gap, one newline, does not, and
+/// the next pass would collapse it. A run that reaches past the link's `.` leaves no blank between
+/// methods at all: what follows it sits between the `.` and the name, which print glued.
+fn gap_has_blank_between_methods(obj_end: u32, prop_start: u32, printer: &Printer<'_>) -> bool {
+    let mut start = obj_end;
+    let mut scan = printer.chain_gap_trail_scan(obj_end);
+    for c in printer.comments_in_source_between(obj_end, prop_start) {
+        if !printer.chain_gap_trail(&mut scan, c).trails() {
+            break;
+        }
+        start = c.span.end;
+    }
+    if start == obj_end {
+        return printer.has_blank_line_between(obj_end, prop_start);
+    }
+    let dot = tsv_lang::source_scan::find_char_skipping_comments(
+        printer.get_source().as_bytes(),
+        obj_end as usize,
+        prop_start as usize,
+        b'.',
+    )
+    .map_or(prop_start, |dot| dot as u32);
+    start < dot && printer.has_blank_line_between(start, prop_start)
 }
 
 /// Check if any chain segment has comments that force expansion.

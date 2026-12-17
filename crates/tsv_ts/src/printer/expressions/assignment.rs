@@ -1739,6 +1739,20 @@ impl<'a> Printer<'a> {
                     }
                     self.view.expr(call.callee)
                 }
+                // ⚠️ A **frozen** member ends the walk: there is no chain below it to break.
+                // The `//` in its gap is the format-ignore directive itself, and the member is
+                // a verbatim slice the chain formatter never lays out — the linearizer stops
+                // there and makes it the base (`Printer::member_lookup_frozen`, the one
+                // predicate both read) — so the `=` owes nothing to any comment inside it, and
+                // the RHS takes the same layout its unfrozen twin takes. Reading the directive
+                // as a chain break instead pinned the RHS to the `=` line where the identical
+                // unfrozen source hangs it
+                // (`const a = /* line1⏎line2 */ obj⏎// prettier-ignore⏎.prop`), a divergence
+                // only an owned multi-line comment ahead of the base makes visible — see
+                // `build_frozen_opaque_node_doc`.
+                ExpressionKind::MemberExpression(member) if self.member_lookup_frozen(member) => {
+                    return false;
+                }
                 ExpressionKind::MemberExpression(member) => {
                     // Check for line comments between object and property. For a computed
                     // member the gap stops at its `[`: a comment inside the brackets breaks
@@ -1746,17 +1760,6 @@ impl<'a> Printer<'a> {
                     // break around it — so the value lays out as any value that breaks does,
                     // hung below the operator as prettier hangs it
                     // (`q =⏎\tx[⏎\t\t// c⏎\t\ty.p⏎\t]()`).
-                    //
-                    // ⚠️ A **frozen** gap is the one exception, and for the reason the rule
-                    // is stated on: there is no chain to break. The `//` there is the
-                    // format-ignore directive itself, and what follows is a verbatim slice
-                    // the chain formatter never lays out — so the `=` owes it nothing, and
-                    // the RHS takes the same layout its unfrozen twin takes. Reading the
-                    // directive as a chain break instead pinned the RHS to the `=` line
-                    // where the identical unfrozen source hangs it
-                    // (`const a = /* line1⏎line2 */ obj⏎// prettier-ignore⏎.prop`), a
-                    // divergence only an owned multi-line comment ahead of the base makes
-                    // visible — see `build_frozen_opaque_node_doc`.
                     //
                     // The whole gap is asked first, so only a hit pays the `[` scan.
                     let obj_end = self.member_gap_start(self.view.expr(member.object));
@@ -1767,9 +1770,7 @@ impl<'a> Printer<'a> {
                         } else {
                             prop_start
                         };
-                        if !self.member_gap_frozen(obj_end, prop_start)
-                            && self.has_line_comments_between(obj_end, prop_start)
-                        {
+                        if self.has_line_comments_between(obj_end, prop_start) {
                             return true;
                         }
                     }

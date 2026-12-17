@@ -1,0 +1,311 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 310,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " the directive freezes the member whatever its key, where prettier hands it to the key",
+			"start": 20,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 125,
+			"end": 143
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 173,
+			"end": 191
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 260,
+			"end": 278
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 309,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 300,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 110,
+					"end": 155,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 116,
+							"end": 154,
+							"id": {
+								"type": "Identifier",
+								"start": 116,
+								"end": 117,
+								"name": "a"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 120,
+								"end": 154,
+								"object": {
+									"type": "MemberExpression",
+									"start": 120,
+									"end": 152,
+									"object": {
+										"type": "Identifier",
+										"start": 120,
+										"end": 123,
+										"name": "arr"
+									},
+									"property": {
+										"type": "Literal",
+										"start": 148,
+										"end": 149,
+										"value": 0,
+										"raw": "0",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 125,
+												"end": 143
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 153,
+									"end": 154,
+									"name": "p"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the directive freezes the member whatever its key, where prettier hands it to the key",
+							"start": 20,
+							"end": 108
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 158,
+					"end": 205,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 164,
+							"end": 204,
+							"id": {
+								"type": "Identifier",
+								"start": 164,
+								"end": 165,
+								"name": "b"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 168,
+								"end": 204,
+								"object": {
+									"type": "MemberExpression",
+									"start": 168,
+									"end": 202,
+									"object": {
+										"type": "Identifier",
+										"start": 168,
+										"end": 171,
+										"name": "arr"
+									},
+									"property": {
+										"type": "Literal",
+										"start": 196,
+										"end": 199,
+										"value": "k",
+										"raw": "'k'",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 173,
+												"end": 191
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 203,
+									"end": 204,
+									"name": "p"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 208,
+					"end": 299,
+					"id": {
+						"type": "Identifier",
+						"start": 214,
+						"end": 215,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 216,
+						"end": 299,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 220,
+								"end": 227,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "PrivateIdentifier",
+									"start": 220,
+									"end": 222,
+									"name": "p"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 225,
+									"end": 226,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 231,
+								"end": 296,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 231,
+									"end": 232,
+									"name": "m"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 232,
+									"end": 296,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 235,
+										"end": 296,
+										"body": [
+											{
+												"type": "ReturnStatement",
+												"start": 240,
+												"end": 292,
+												"argument": {
+													"type": "MemberExpression",
+													"start": 253,
+													"end": 286,
+													"object": {
+														"type": "MemberExpression",
+														"start": 253,
+														"end": 284,
+														"object": {
+															"type": "ThisExpression",
+															"start": 253,
+															"end": 257
+														},
+														"property": {
+															"type": "PrivateIdentifier",
+															"start": 282,
+															"end": 284,
+															"name": "p",
+															"leadingComments": [
+																{
+																	"type": "Line",
+																	"value": " prettier-ignore",
+																	"start": 260,
+																	"end": 278
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 285,
+														"end": 286,
+														"name": "q"
+													},
+													"computed": false,
+													"optional": false
+												}
+											}
+										]
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

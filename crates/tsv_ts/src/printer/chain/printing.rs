@@ -851,11 +851,29 @@ fn print_member_access(
     // Build member doc without format! allocation — span-identity source slice
     // (or the escaped name's pooled text)
     let prop_doc = printer.ident_doc(property, spans.name_start);
-    let member_doc = match (optional, is_private) {
-        (false, false) => d.concat(&[d.text("."), prop_doc]),
-        (true, false) => d.concat(&[d.text("?."), prop_doc]),
-        (false, true) => d.concat(&[d.text(".#"), prop_doc]),
-        (true, true) => d.concat(&[d.text("?.#"), prop_doc]),
+    // An inert directive after the `.` prints there when the break emitter owns the rest of
+    // the gap ([`after_dot_run_start`]), whose own-line run ends the object's line. Without
+    // `skip_comments` this printer owns the whole gap and prints it on the object's line
+    // (blocks inline, `//`s deferred to the line's end), where nothing ends that line and the
+    // directive stays inert as written, so there is no run.
+    let after_dot = if skip_comments {
+        after_dot_run_start(printer, spans.object_end, spans.property_start)
+    } else {
+        None
+    };
+    let member_doc = match (after_dot, optional, is_private) {
+        (None, false, false) => d.concat(&[d.text("."), prop_doc]),
+        (None, true, false) => d.concat(&[d.text("?."), prop_doc]),
+        (None, false, true) => d.concat(&[d.text(".#"), prop_doc]),
+        (None, true, true) => d.concat(&[d.text("?.#"), prop_doc]),
+        (Some(run_start), ..) => build_member_with_after_dot_run(
+            printer,
+            prop_doc,
+            optional,
+            is_private,
+            run_start,
+            spans.property_start,
+        ),
     };
 
     if skip_comments {
@@ -1032,8 +1050,11 @@ pub(crate) fn push_gap_comments_and_break(
         return;
     }
 
-    // Classify all comments in one pass (single binary search)
-    let classified = printer.classify_chain_gap(object_end, property_start, paren_gap_skip);
+    // Classify all comments in one pass (single binary search). An after-dot run is the
+    // member printer's ([`after_dot_run_start`]), so the gap this emitter owns ends there.
+    let gap_end =
+        after_dot_run_start(printer, object_end, property_start).unwrap_or(property_start);
+    let classified = printer.classify_chain_gap(object_end, gap_end, paren_gap_skip);
 
     // Trailing block comments (same line as previous element): `method() /* c */`
     parts.push(printer.build_trailing_block_doc(&classified.trailing_block));
@@ -1049,6 +1070,108 @@ pub(crate) fn push_gap_comments_and_break(
         property_start,
         &classified.leading_in_source_order(),
     );
+}
+
+/// Where a member gap's AFTER-DOT run starts: the gap's own-line comments written after the
+/// link's `.`, when one of them is an INERT format-ignore directive
+/// (`.b() // c⏎.// prettier-ignore⏎k`) — one the gap's trailing run cannot take, since a
+/// comment printed on a line of its own ends the object's line ([`tsv_lang::GapTrailScan`]
+/// reads it own-line) and the break emitter owns the gap. `None` for every other gap, and
+/// without a scan in a document that holds no directive.
+///
+/// Printed own-line ahead of the `.` like the rest of the leading run, such a directive would
+/// stand alone on its line, where the placement floor honors it on the next pass: the first
+/// pass would freeze what the source did not. So the run — every own-line comment after the
+/// `.`, the directive among them — prints where the author put it, behind the `.`
+/// ([`build_after_dot_run_doc`]), still inert. Its two readers agree by construction: the
+/// break emitter ([`push_gap_comments_and_break`]) stops at its start, and the member access
+/// it breaks before (`print_member_access` under `skip_comments`) prints it.
+#[inline]
+pub(crate) fn after_dot_run_start(
+    printer: &Printer<'_>,
+    object_end: u32,
+    property_start: u32,
+) -> Option<u32> {
+    if !printer.has_format_ignore || !printer.chain_has_comments() {
+        return None;
+    }
+    after_dot_run_start_scan(printer, object_end, property_start)
+}
+
+/// [`after_dot_run_start`] past its document-level gates.
+#[cold]
+#[inline(never)]
+fn after_dot_run_start_scan(
+    printer: &Printer<'_>,
+    object_end: u32,
+    property_start: u32,
+) -> Option<u32> {
+    let source = printer.get_source();
+    let dot = tsv_lang::source_scan::find_char_skipping_comments(
+        source.as_bytes(),
+        object_end as usize,
+        property_start as usize,
+        b'.',
+    )? as u32;
+    let mut scan = printer.chain_gap_trail_scan(object_end);
+    let mut run_start = None;
+    for c in printer.comments_in_source_between(object_end, property_start) {
+        if printer.chain_gap_trail(&mut scan, c).trails() || c.span.start < dot {
+            continue;
+        }
+        let start = *run_start.get_or_insert(c.span.start);
+        if tsv_lang::is_format_ignore_directive(c.content(source))
+            && !printer.directive_alone_on_line(c)
+        {
+            return Some(start);
+        }
+    }
+    None
+}
+
+/// A member lookup with its after-dot run ([`after_dot_run_start`]) between the `.` and the
+/// name; a private name's `#` stays glued to the name, after the run.
+#[cold]
+#[inline(never)]
+fn build_member_with_after_dot_run(
+    printer: &Printer<'_>,
+    prop_doc: DocId,
+    optional: bool,
+    is_private: bool,
+    run_start: u32,
+    property_start: u32,
+) -> DocId {
+    let d = printer.arena();
+    let run = build_after_dot_run_doc(printer, run_start, property_start);
+    let dot = if optional { "?." } else { "." };
+    let hash = if is_private { "#" } else { "" };
+    d.concat(&[d.text(dot), run, d.text(hash), prop_doc])
+}
+
+/// The after-dot run in `[run_start, property_start)` ([`after_dot_run_start`]), glued to the
+/// `.` as written: each comment, then a line break where a `//` ends its line or the source
+/// breaks before what follows, else a space.
+fn build_after_dot_run_doc(printer: &Printer<'_>, run_start: u32, property_start: u32) -> DocId {
+    let d = printer.arena();
+    let source = printer.get_source();
+    let mut parts = DocBuf::new();
+    let mut comments = printer
+        .comments_in_source_between(run_start, property_start)
+        .peekable();
+    while let Some(c) = comments.next() {
+        parts.push(printer.build_comment_doc(c));
+        let next_start = comments.peek().map_or(property_start, |n| n.span.start);
+        parts.push(
+            if !c.is_block
+                || tsv_lang::printing::has_newline_between(source, c.span.end, next_start)
+            {
+                d.hardline()
+            } else {
+                d.text(" ")
+            },
+        );
+    }
+    d.concat(&parts)
 }
 
 /// The half of [`push_gap_comments_and_break`] after the gap's trailing run: the line

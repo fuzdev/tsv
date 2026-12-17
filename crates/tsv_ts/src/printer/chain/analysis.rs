@@ -802,6 +802,9 @@ fn linearize_link<'a>(
             }
             nodes.push(ChainNode::call(call, expr.span));
         }
+        ExpressionKind::MemberExpression(member) if frozen_member_stops_walk(member, input) => {
+            push_chain_base(expr, input, nodes);
+        }
         ExpressionKind::MemberExpression(member) => {
             if let Some(object) = member_object_step(member, expr.span, input, nodes) {
                 linearize_link(object, input, nodes, paren_gaps, frames);
@@ -855,6 +858,10 @@ fn linearize_spine_loop<'a>(
                     Some(descent) => current = descent.expr,
                     None => break,
                 }
+            }
+            ExpressionKind::MemberExpression(member) if frozen_member_stops_walk(member, input) => {
+                push_chain_base(current, input, nodes);
+                break;
             }
             ExpressionKind::MemberExpression(member) => {
                 let object = member_object_step(member, current.span, input, nodes);
@@ -911,6 +918,26 @@ fn linearize_spine_loop<'a>(
             PendingLink::NonNull { non_null, span } => finish_non_null(view, non_null, span, nodes),
         }
     }
+}
+
+/// Whether the walk stops at `member` — a link BELOW the chain's root whose lookup an honored
+/// format-ignore directive freezes ([`Printer::member_lookup_frozen`]) — and makes the whole
+/// member the chain's base, printed verbatim by the member printer's frozen arm, with the
+/// links above it formatted after the slice (`arr⏎// prettier-ignore⏎[  k  ].p`).
+///
+/// Flattened, the frozen lookup would be a link like any other: the directive would honor
+/// only where its member is the chain's root and print as a plain comment everywhere else.
+/// The root never reaches here: the member printer answers the same
+/// predicate before it linearizes, so this stop and that arm freeze one unit, whatever
+/// follows it — a lookup, a `!`, a call or a tag.
+///
+/// The walk descends here from a member's object, a call's callee and a `!`'s operand,
+/// all through this one arm; the sealed and kept-shell stops of those steps run first and
+/// keep their pair, the frozen member then printing inside it.
+#[expect(clippy::inline_always)] // a guard of both walks: each keeps its own copy
+#[inline(always)]
+fn frozen_member_stops_walk(member: &ast::MemberExpression, input: LinearizeInput<'_, '_>) -> bool {
+    input.printer.member_lookup_frozen(member)
 }
 
 /// Push `expr`, which ends the walk, as the chain's base.
@@ -1754,7 +1781,7 @@ pub(crate) fn build_linearized_chain_doc(
         outer: head_outer,
         start: head_start,
         end: head_end,
-    } = chain_head_comment_window(printer.view, nodes, head_expr, chain_start);
+    } = chain_head_comment_window(printer, nodes, head_expr, chain_start);
     // The BASE's erased-paren freeze, over the very region the prepend below emits: an
     // alone-on-line format-ignore directive the author wrote inside grouping parens the
     // parser dropped ahead of the base (`(⏎// prettier-ignore⏎{b:  1}⏎).k`) sits INSIDE the
@@ -1894,7 +1921,7 @@ pub(crate) fn build_linearized_chain_doc(
 /// printed `const c = e.m()!;`) while the two spellings either side of it, the same shell
 /// with no `!` and one whose `!` is not the chain's outermost node, were correct all along.
 fn chain_head_comment_window(
-    view: AstView<'_>,
+    printer: &Printer<'_>,
     nodes: &[ChainNode<'_>],
     expr: &Expression,
     chain_start: u32,
@@ -1925,10 +1952,10 @@ fn chain_head_comment_window(
         // dispatch per chain level; the walk stays as the debug oracle.
         Some(ChainNode::Base { expr: base, .. }) => {
             let base_start = base.span().start;
-            debug_assert_eq!(base_start, get_chain_base_start(view, expr));
+            debug_assert_eq!(base_start, get_chain_base_start(printer, expr));
             base_start
         }
-        _ => get_chain_base_start(view, expr),
+        _ => get_chain_base_start(printer, expr),
     };
     debug_assert!(start <= end, "a widened claim opens past the head's end");
     HeadWindow {
@@ -1988,9 +2015,17 @@ fn widened_claim_holes(
 ///
 /// [`chain_head_comment_window`] reads this off the linearized base node instead and
 /// keeps the walk as its debug oracle (and the fallback for a node list without one).
-fn get_chain_base_start<'a>(view: AstView<'a>, mut expr: &'a Expression) -> u32 {
+///
+/// A frozen member is a base ([`frozen_member_stops_walk`]), so the walk stops there as
+/// the linearizer does: past it, a member written on a parenthesized object
+/// (`(arr)⏎// prettier-ignore⏎[k].p`) would answer the object's start, inside the slice.
+fn get_chain_base_start<'a>(printer: &Printer<'a>, mut expr: &'a Expression) -> u32 {
+    let view = printer.view;
     loop {
         expr = match &expr.kind {
+            ExpressionKind::MemberExpression(member) if printer.member_lookup_frozen(member) => {
+                return expr.span().start;
+            }
             ExpressionKind::MemberExpression(member) => view.expr(member.object),
             ExpressionKind::CallExpression(call) => view.expr(
                 transparent_instantiation_callee(view, call)

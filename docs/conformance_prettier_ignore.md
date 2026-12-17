@@ -1267,6 +1267,42 @@ tsv diverges at the places below:
   (`function fn(aaa =⏎…⏎bbb  +  ccc) {}`, `const [iii =⏎…⏎jjj  ||  kkk] = lll`) —
   [default head](../tests/fixtures/typescript/expressions/assignment/default_prettier_ignore_head_prettier_divergence/)
 
+**On member lookups.** An own-line directive in a member's object→lookup gap freezes that
+member whole — its object and its lookup, `.k`, `?.k`, `[k]` or `?.[k]` — and a chain's links
+past it format as usual: the frozen member is the chain's base (`arr⏎// prettier-ignore⏎[  k  ].p`
+keeps `[  k  ]` and prints `.p` after it). For an identifier key or a dot name, where nothing
+follows the member, or a member access, a computed lookup, a `!` or a template tag does, prettier
+does the same — its member printer honors the directive — and so it does before a test call's
+arguments (`describe⏎// prettier-ignore⏎.  only('x', …)`), whose callee its test-call printer
+prints; those placements match
+([prettier_ignore_lookup_tail](../tests/fixtures/typescript/expressions/member/prettier_ignore_lookup_tail/)).
+The rest part:
+
+- **A call past the frozen member** — ◆design_choice ◆prettier_bug — tsv honors the directive
+  whatever follows the member; prettier does not once any other call is in the chain, because its
+  member chain prints every lookup itself and never consults the directive: it reformats the lookup
+  (`arr⏎\t// prettier-ignore⏎\t[k](1)`), and where a member call follows it moves the `//` onto
+  the lookup's line over two passes (`arr[k] // prettier-ignore⏎\t.p()`), where it no longer
+  freezes anything. One gap, one answer: the directive's own line is what honors it, so a call
+  further along cannot switch it off —
+  [call tail](../tests/fixtures/typescript/expressions/member/prettier_ignore_lookup_call_tail_prettier_divergence/)
+- **A key other than an identifier name** — ◆comment_preservation — prettier attaches the
+  directive to the key rather than to the member: a numeric literal's moves onto the object's line,
+  where it is inert, and so does a private name's (`this // prettier-ignore⏎\t.#p.q`); any other
+  key's (`'k'`, a template, `1n`, `-1`, `k + 1`, `k.j`) moves inside the brackets onto the key's
+  line, freezing the key alone. tsv reads the gap the same whatever the key, keeps the directive's
+  line and freezes the member —
+  [key kind](../tests/fixtures/typescript/expressions/member/prettier_ignore_lookup_key_kind_prettier_divergence/)
+- **A directive after the link's `.`** — ◆comment_preservation — `.// prettier-ignore⏎k` has the
+  `.` before it on its line, so the placement floor leaves it inert. tsv keeps it inert in print:
+  it trails what precedes the gap where it can (`arr // prettier-ignore⏎\t.k`), and where a `//`
+  or a comment printed on a line of its own ends that line it stays behind the `.`, with any
+  comment written between the `.` and it (`.b() // c⏎\t.// prettier-ignore⏎\tk.q`). Prettier
+  prints it on a line of its own ahead of the lookup, where it reads as honored —
+  [after dot](../tests/fixtures/typescript/expressions/member/prettier_ignore_after_dot_prettier_divergence/);
+  before a private name it keeps the `#` with the name, where prettier never converges —
+  [private](../tests/fixtures/typescript/expressions/member/prettier_ignore_after_dot_private_prettier_divergence/)
+
 **On statement positions.** Rule A once more, over statements. An own-line directive in a
 statement **list** — a `switch` body's `{`→first-case and between-case gaps, a case label's
 `:`→first-statement and between-statement gaps — freezes the **following** member over its own
