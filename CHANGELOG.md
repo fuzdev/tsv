@@ -11,7 +11,9 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: minor -->
+<!-- bump: patch -->
+
+## 0.13.0
 
 - **breaking** feat: `tsv_ts`'s `*_with_goal` functions and `Formatter::format_with_goal` are
   `*_with(source, options)`, the goal named by `FormatOptions`, `StripOptions` or
