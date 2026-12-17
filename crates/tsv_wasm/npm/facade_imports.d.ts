@@ -33,7 +33,7 @@ export interface TypeScriptImportsOptions {
  * so a bag forwarded from a TypeScript call type-checks with it `undefined` — a set value is
  * refused, since a Svelte `<script>` is always a module.
  */
-export interface ImportsOptions {
+export interface SvelteImportsOptions {
 	sourceType?: undefined;
 }
 
@@ -138,5 +138,5 @@ export declare function parse_imports_typescript(
  */
 export declare function parse_imports_svelte(
 	source: string,
-	options?: ImportsOptions
+	options?: SvelteImportsOptions
 ): ImportsResult;

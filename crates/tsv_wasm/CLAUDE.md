@@ -443,12 +443,13 @@ reason the key stays leniently `undefined`-tolerant there.
 
 ## The Option Interfaces
 
-The bags, declared in the facade's `.d.ts`: `FormatOptions` / `TypeScriptFormatOptions`
-(`facade_format.d.ts`), `ParseOptions` / `TypeScriptParseOptions` (the parsers) in
-`facade_parse.d.ts`, `StripOptions` (`facade_strip.d.ts`), and `ImportsOptions` /
-`TypeScriptImportsOptions` (`facade_imports.d.ts`). The non-TypeScript bags — `FormatOptions`,
-`ParseOptions` and `ImportsOptions` — all
-declare **`sourceType?: undefined`**. None may be `{}`, and
+The bags, declared in the facade's `.d.ts`, one per function and named `<Lang><Op>Options` after
+it: `SvelteFormatOptions` / `TypeScriptFormatOptions` / `CssFormatOptions`
+(`facade_format.d.ts`), `SvelteParseOptions` / `TypeScriptParseOptions` / `CssParseOptions`
+(`facade_parse.d.ts`), `SvelteImportsOptions` / `TypeScriptImportsOptions`
+(`facade_imports.d.ts`), and `StripOptions` (`facade_strip.d.ts`), bare since the strip is
+TypeScript's alone. No bag is bare-named for a family, which would read as the general one. The
+non-TypeScript bags all declare **`sourceType?: undefined`**. None may be `{}`, and
 none may omit the key. Two independent reasons:
 
 - **An empty interface guards nothing.** `{}` opts out of *both*
@@ -457,8 +458,8 @@ none may omit the key. Two independent reasons:
   `format_svelte(src, 'script')`, `format_css(src, ['script'])` would all
   compile and all throw. That is the one shape where the types are *looser*
   than the runtime rather than stricter. One declared key restores both checks.
-  (`ParseOptions` would not be empty without it — it has `locations` — so this reason
-  binds `FormatOptions`.)
+  (A parse bag would not be empty without it — it has `locations` — so this reason
+  binds the format and imports bags.)
 - **Omitting the key breaks forwarding.** `npm/cli.js` builds
   `{sourceType: <maybe undefined>}` and hands it to whichever export rather than
   branching the call, and the runtime reads a `sourceType` set to `undefined` as

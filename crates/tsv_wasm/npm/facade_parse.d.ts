@@ -22,29 +22,32 @@
 import type { TooDeepError, TsvParseError } from './facade_error.js';
 
 /**
- * Options accepted by `parse_svelte` / `parse_css`. The parse goal is TypeScript's
- * alone, so a set `sourceType` throws; spelling it `undefined` forwards one bag to
- * whichever parser, exactly as the runtime does.
+ * Options accepted by `parse_svelte`. The parse goal is TypeScript's alone, so a set
+ * `sourceType` throws; spelling it `undefined` forwards one bag to whichever parser,
+ * exactly as the runtime does.
  */
-export interface ParseOptions {
+export interface SvelteParseOptions {
 	/**
-	 * Add per-node `loc` (line/column) — and Svelte's `name_loc` — to the span-only
-	 * tree, built in JS as the tape is decoded, in `tsv parse --locations`'s key order (`loc`
-	 * right after `end`, `name_loc` right after `name`); TypeScript's matches acorn's
-	 * `locations: true` exactly.
+	 * Add per-node `loc` (line/column) and `name_loc` to the span-only tree, built in JS as
+	 * the tape is decoded, in `tsv parse --locations`'s key order (`loc` right after `end`,
+	 * `name_loc` right after `name`).
 	 * @default false
 	 */
 	locations?: boolean | undefined;
 	/**
-	 * Not accepted here — Svelte's `<script>` is always a module and CSS has no goal,
-	 * so a set `sourceType` throws. See `TypeScriptParseOptions`.
+	 * Not accepted here — Svelte's `<script>` is always a module, so a set `sourceType`
+	 * throws. See `TypeScriptParseOptions`.
 	 */
 	sourceType?: undefined;
 }
 
-/** The TypeScript parser's bag: the same keys, with `sourceType` settable. */
+/** Options accepted by `parse_typescript`: `locations`, and a settable `sourceType`. */
 export interface TypeScriptParseOptions {
-	/** As `ParseOptions.locations`. @default false */
+	/**
+	 * Add per-node `loc` (line/column) to the span-only tree, built in JS as the tape is
+	 * decoded — acorn's `locations: true` exactly, `loc` right after `end`.
+	 * @default false
+	 */
 	locations?: boolean | undefined;
 	/**
 	 * Parse goal: at `'script'`, `await` is an ordinary identifier, and
@@ -55,6 +58,18 @@ export interface TypeScriptParseOptions {
 	 * @default 'module'
 	 */
 	sourceType?: 'script' | 'module' | undefined;
+}
+
+/** Options accepted by `parse_css`: `locations` alone. */
+export interface CssParseOptions {
+	/**
+	 * Add per-node `loc` (line/column) to the span-only tree, built in JS as the tape is
+	 * decoded, `loc` right after `end`.
+	 * @default false
+	 */
+	locations?: boolean | undefined;
+	/** Not accepted here — CSS has no goal, so a set `sourceType` throws. */
+	sourceType?: undefined;
 }
 
 /** A source that parsed: its tree. */
@@ -87,7 +102,7 @@ export type ParseResult<T> = ParseSuccess<T> | ParseFailure;
  */
 export declare function parse_svelte(
 	source: string,
-	options?: ParseOptions
+	options?: SvelteParseOptions
 ): ParseResult<import('./tsv_ast.js').Root>;
 
 /**
@@ -113,5 +128,5 @@ export declare function parse_typescript(
  */
 export declare function parse_css(
 	source: string,
-	options?: ParseOptions
+	options?: CssParseOptions
 ): ParseResult<import('./tsv_ast.js').StyleSheetFile>;

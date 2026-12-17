@@ -32,16 +32,22 @@
 import type { TooDeepError, TsvError, TsvParseError } from './facade_error.js';
 
 /**
- * Options accepted by `format_svelte` / `format_css`. Formatting itself is
- * non-configurable and the parse goal is TypeScript's alone, so these carry no
- * settable key. Every unknown key throws, `locations` included: format emits no wire.
+ * Options accepted by `format_svelte`. Formatting itself is non-configurable and the parse
+ * goal is TypeScript's alone, so it carries no settable key. Every unknown key throws,
+ * `locations` included: format emits no wire.
  */
-export interface FormatOptions {
+export interface SvelteFormatOptions {
 	/**
-	 * Not accepted here — Svelte's `<script>` is always a module and CSS has no goal,
-	 * so a set `sourceType` throws. Declared (as `undefined`) rather than omitted so one
-	 * bag still forwards to whichever formatter.
+	 * Not accepted here — Svelte's `<script>` is always a module, so a set `sourceType`
+	 * throws. Declared (as `undefined`) rather than omitted so one bag still forwards to
+	 * whichever formatter.
 	 */
+	sourceType?: undefined;
+}
+
+/** Options accepted by `format_css`: none settable, as `SvelteFormatOptions`. */
+export interface CssFormatOptions {
+	/** Not accepted here — CSS has no goal, so a set `sourceType` throws. */
 	sourceType?: undefined;
 }
 
@@ -110,7 +116,7 @@ export interface FormatRefusedError extends TsvError {
  *   object, or `options` carries an unknown key or a set `sourceType`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
-export declare function format_svelte(source: string, options?: FormatOptions): FormatResult;
+export declare function format_svelte(source: string, options?: SvelteFormatOptions): FormatResult;
 /**
  * Format TypeScript (or JavaScript).
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
@@ -130,5 +136,5 @@ export declare function format_typescript(
  */
 export declare function format_css(
 	source: string,
-	options?: FormatOptions
+	options?: CssFormatOptions
 ): FormatResult<TsvParseError | TooDeepError>;

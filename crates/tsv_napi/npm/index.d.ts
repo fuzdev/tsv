@@ -21,8 +21,9 @@
 // staged in from `crates/tsv_wasm/npm/`, and named apart from the `api.js` module beside it,
 // which does not export these). Re-exported by NAME.
 export type {
-	FormatOptions,
+	SvelteFormatOptions,
 	TypeScriptFormatOptions,
+	CssFormatOptions,
 	FormatSuccess,
 	FormatFailure,
 	FormatResult,
@@ -40,7 +41,7 @@ export type {
 } from './facade_strip.js';
 export type {
 	TypeScriptImportsOptions,
-	ImportsOptions,
+	SvelteImportsOptions,
 	ImportRecordKind,
 	ImportRecordSpan,
 	ImportRecordSpecifier,

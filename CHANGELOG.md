@@ -24,6 +24,10 @@ Each `## Unreleased` section must be non-empty and carry a
 - **breaking** feat: an `ImportRecord`'s `type_only` and `phase` are `Option<TypeOnly>` and
   `Option<ImportPhase>`, dropping `TypeOnly::No` and `ImportPhase::None`; their `as_str`
   returns `&'static str`
+- **breaking** feat: in the npm packages, each Svelte and CSS options type is named for its
+  language, as the TypeScript ones are: `SvelteFormatOptions` / `CssFormatOptions`,
+  `SvelteParseOptions` / `CssParseOptions` and `SvelteImportsOptions` (were `FormatOptions`,
+  `ParseOptions`, `ImportsOptions`); types only, no runtime change
 - feat: `tsv_ts::Error` implements `From<StripError>`, so `?` carries a strip's failure into
   `tsv_ts::Result`
 - fix: formatting Svelte text after inline elements is stable in one pass, and a short element

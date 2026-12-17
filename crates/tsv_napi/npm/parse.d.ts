@@ -14,8 +14,9 @@ export * from './locations.js';
 // Re-exported by NAME, so the `tsv_ast` star export above can never ambiguate one away
 // (TS2308).
 export type {
-	ParseOptions,
+	SvelteParseOptions,
 	TypeScriptParseOptions,
+	CssParseOptions,
 	ParseSuccess,
 	ParseFailure,
 	ParseResult

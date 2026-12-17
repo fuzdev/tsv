@@ -194,7 +194,8 @@ const format_module = (pkg: PackageSpec): string => `
 import {format_css, format_svelte, format_typescript, IgnoreStack} from '${pkg.name}';
 import type {
 	FormatError,
-	FormatOptions,
+	CssFormatOptions,
+	SvelteFormatOptions,
 	FormatRefusedError,
 	FormatResult,
 	TooDeepError,
@@ -226,8 +227,10 @@ const formatted: string = result.ok ? result.code : '';
 const typescript_options: TypeScriptFormatOptions = {sourceType: 'script'};
 const script = format_typescript('let a', typescript_options);
 // one bag forwarded to every formatter spells the TypeScript-only key as undefined
-const forwarded: FormatOptions = {sourceType: undefined};
+const forwarded: CssFormatOptions = {sourceType: undefined};
 const css = format_css('a {}', forwarded);
+const svelte_options: SvelteFormatOptions = forwarded;
+format_svelte('<p>x</p>', svelte_options);
 format_typescript('let a', forwarded);
 // @ts-expect-error the source type is TypeScript-only
 format_css('a {}', {sourceType: 'module'});
@@ -284,7 +287,8 @@ import {
 	reconstruct_locations
 } from '${specifier}';
 import type {
-	ParseOptions,
+	CssParseOptions,
+	SvelteParseOptions,
 	ParseResult,
 	Position,
 	Program,
@@ -319,8 +323,10 @@ const sheet_result = parse_css('a {}');
 if (!sheet_result.ok) throw new Error(sheet_result.error.message);
 const sheet: StyleSheetFile = sheet_result.ast;
 // one bag forwarded to every parser spells the TypeScript-only key as undefined
-const forwarded: ParseOptions = {sourceType: undefined, locations: true};
+const forwarded: SvelteParseOptions = {sourceType: undefined, locations: true};
 parse_svelte('<p>x</p>', forwarded);
+const css_options: CssParseOptions = forwarded;
+parse_css('a {}', css_options);
 parse_typescript('let a', forwarded);
 // the span-only wire is the tree, stringified
 const wire: string = JSON.stringify(program);
@@ -429,7 +435,7 @@ import type {
 	ImportRecord,
 	ImportRecordKind,
 	ImportRecordSpecifier,
-	ImportsOptions,
+	SvelteImportsOptions,
 	ImportsResult,
 	TooDeepError,
 	TsvParseError,
@@ -443,7 +449,7 @@ const svelte_returns: Exact<ReturnType<typeof parse_imports_svelte>, ImportsResu
 const options: TypeScriptImportsOptions = {sourceType: 'module'};
 const result = parse_imports_typescript("import a from './a';", options);
 // one bag forwarded from a caller holding no source type, on either language
-const forwarded: ImportsOptions = {sourceType: undefined};
+const forwarded: SvelteImportsOptions = {sourceType: undefined};
 parse_imports_svelte('<script>import a from "./a";</script>', forwarded);
 parse_imports_typescript('import(a)', {sourceType: undefined});
 // @ts-expect-error a goal is 'script' or 'module'
@@ -582,7 +588,7 @@ const absent_module = (pkg: PackageSpec): string => {
 			'// @ts-expect-error the parse-only package has no formatter',
 			`import {format_css} from '${pkg.name}';`,
 			'// @ts-expect-error the parse-only package ships no format option types',
-			`import type {FormatOptions} from '${pkg.name}';`,
+			`import type {SvelteFormatOptions} from '${pkg.name}';`,
 			'void format_css;'
 		);
 	}
