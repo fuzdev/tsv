@@ -2073,11 +2073,10 @@ state) shows in the coverage report and skip counts without `--verbose`.
   the standing correctness check on the artifact the native npm packages ship.
 - **The oxc WASI binding has its own pin, moved with `oxc-parser`'s after a probe.**
   It is force-fetched at its `force_installed` pin (§Cross-Runtime). Node and Deno load
-  its default entry; Bun can take only `parser.wasi-browser.js`, which fails at the
-  current pin (`this.bridge.setLastError is not a function`: it declares an alpha
-  `@emnapi/core` that npm installs NESTED, while the hoisted `@napi-rs/wasm-runtime`
-  it also imports resolves the hoisted 1.x, so the two halves disagree) — so
-  oxc-parser-wasm is absent from Bun's report, accepted (`package.json` `//oxc-wasi`).
+  its default entry; Bun can take only `parser.wasi-browser.js`, which depends on the
+  live-resolved `@napi-rs/wasm-runtime` agreeing with the alpha `@emnapi/core` the binding
+  installs NESTED — when they disagree it fails (`this.bridge.setLastError is not a
+  function`) and oxc-parser-wasm is absent from Bun's report (`package.json` `//oxc-wasi`).
   Same shape as the other per-runtime load splits in §Cross-Runtime, and equally silent in the
   TABLES: an unloadable impl is absent, not fatal, so the row simply
   leaves both surfaces — only `unavailable` records the cause. Probe the CANDIDATE

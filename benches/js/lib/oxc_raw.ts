@@ -1,5 +1,5 @@
 /**
- * oxc-parser's RAW TRANSFER mode (`experimentalRawTransfer`) — the `oxc-parser-raw` row.
+ * oxc-parser's RAW TRANSFER mode (`rawTransfer`) — the `oxc-parser-raw` row.
  *
  * The same native addon and the same parse as `oxc-parser`'s default row (`lib/oxc.ts`),
  * with a different way across the boundary: instead of serializing the AST to a JSON
@@ -16,15 +16,12 @@
  * Not to be confused with `experimentalLazy`, which defers deserialization until a
  * node is read (docs/benchmarks.md §Fairness caveats) — that mode has no row.
  *
- * Native only, and not on every runtime: `rawTransferSupported()` is false on 32-bit
- * and big-endian hosts, Node < 22, Deno < 2, the WASI binding, and Bun (oxc's own
- * runtime list). Init fails there, so the row is ABSENT with the reason in the report's
- * `unavailable` — its own impl slot rather than a gate inside `lib/oxc.ts`, since the
- * registry's unit of absence is the impl and a gated-off row would otherwise vanish
- * from one runtime's report with nothing to say why.
- *
- * The option is undocumented upstream — absent from `ParserOptions` in `index.d.ts`
- * and from the README, present in `src-js/index.js` — so the module is typed here.
+ * Native only, and not on every host: `rawTransferSupported()` is false on 32-bit and
+ * big-endian hosts, on a runtime without external `ArrayBuffer`s (Electron), and in the
+ * WASI binding — oxc asks its Rust side. Init fails there, so the row is ABSENT with the
+ * reason in the report's `unavailable` — its own impl slot rather than a gate inside
+ * `lib/oxc.ts`, since the registry's unit of absence is the impl and a gated-off row
+ * would otherwise vanish from one runtime's report with nothing to say why.
  *
  * Supports: Parse only (TypeScript, JS).
  */
@@ -45,23 +42,23 @@ import {
 
 interface OxcRawParseOptions {
 	sourceType: ParseGoal;
-	experimentalRawTransfer: true;
+	rawTransfer: true;
 }
 
-/** The oxc-parser surface this row reads, `experimentalRawTransfer` included. */
+/** The oxc-parser surface this row reads, `rawTransfer` included. */
 interface OxcRawParserModule {
 	parseSync: (
 		filename: string,
 		source: string,
-		options?: { sourceType?: ParseGoal; experimentalRawTransfer?: boolean }
+		options?: { sourceType?: ParseGoal; rawTransfer?: boolean }
 	) => { program: unknown; errors: OxcDiagnostic[] };
 	rawTransferSupported: () => boolean;
 }
 
 /** One options bag per goal, built once; every call passes a goal (`OXC_GOAL_OPTIONS`'s rule). */
 const OXC_RAW_OPTIONS: Readonly<Record<ParseGoal, OxcRawParseOptions>> = {
-	module: { sourceType: 'module', experimentalRawTransfer: true },
-	script: { sourceType: 'script', experimentalRawTransfer: true }
+	module: { sourceType: 'module', rawTransfer: true },
+	script: { sourceType: 'script', rawTransfer: true }
 };
 
 /**
@@ -114,9 +111,8 @@ export class OxcRawImplementation extends BaseImplementation {
 		assert_parse_goal_swings('oxc-parser-raw', (s, goal) => this.parse(s, 'typescript', goal));
 		assert_js_mode_swings('oxc-parser-raw', (s, js) => this.parse(s, 'typescript', undefined, js));
 
-		// And that the option LANDED. It is undocumented and an unknown key is ignored
-		// silently, so a rename would leave this row timing the JSON path under the raw
-		// name. Both paths return a plain object of getters, so the tell is what the
+		// And that the option LANDED. An unknown key is ignored silently, so a rename would
+		// leave this row timing the JSON path under the raw name. Both paths return a plain object of getters, so the tell is what the
 		// `program` getter DOES: the default path's runs `jsonParseAst` on first access
 		// (`src-js/wrap.js`), raw transfer's returns a tree built before `parseSync`
 		// returned. The default path is read too, so a renamed `jsonParseAst` fails this
@@ -128,13 +124,13 @@ export class OxcRawImplementation extends BaseImplementation {
 		if (!getter_source(json).includes('jsonParseAst')) {
 			throw new Error(
 				"oxc-parser-raw: the default path's `program` getter no longer calls `jsonParseAst`, " +
-					'so the check that `experimentalRawTransfer` landed no longer discriminates — re-read ' +
+					'so the check that `rawTransfer` landed no longer discriminates — re-read ' +
 					"oxc-parser's `src-js/wrap.js` and `src-js/raw-transfer/eager.js`"
 			);
 		}
 		if (getter_source(raw).includes('jsonParseAst')) {
 			throw new Error(
-				'oxc-parser-raw: `experimentalRawTransfer` did not land — the result is the default ' +
+				'oxc-parser-raw: `rawTransfer` did not land — the result is the default ' +
 					"path's `wrap()` object, so this row would time JSON transfer under the raw name"
 			);
 		}

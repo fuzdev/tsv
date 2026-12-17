@@ -813,10 +813,10 @@ const OXC_RAW_NOTE: FairnessNote = {
 		'   shared buffer a generated JS deserializer builds the objects from — no JSON string. Every',
 		'   node is materialized before the call returns, so it is the full-tree tier tsv’s default',
 		'   rows are, by the same kind of transfer: a binary buffer and a generated decoder, tsv’s',
-		'   rows too, each writing its buffer straight from the AST; native only, absent under Bun)'
+		'   rows too, each writing its buffer straight from the AST; native only)'
 	],
 	markdown:
-		'oxc-parser-raw is the same native parse as oxc-parser and hands JS the identical tree (byte parity graded per file), but crosses the boundary as a shared buffer that a generated JS deserializer builds the objects from instead of a JSON string — oxc’s undocumented `experimentalRawTransfer`. Deserialization is eager and complete before `parseSync` returns, so the row materializes the full tree like tsv’s default rows, by the same kind of transfer: tsv’s rows also cross as a binary buffer (the tape) written straight from the AST and built into objects by a generated decoder, as oxc’s does. Native only, and absent under Bun, where oxc does not support raw transfer'
+		'oxc-parser-raw is the same native parse as oxc-parser and hands JS the identical tree (byte parity graded per file), but crosses the boundary as a shared buffer that a generated JS deserializer builds the objects from instead of a JSON string — oxc’s `rawTransfer` option. Deserialization is eager and complete before `parseSync` returns, so the row materializes the full tree like tsv’s default rows, by the same kind of transfer: tsv’s rows also cross as a binary buffer (the tape) written straight from the AST and built into objects by a generated decoder, as oxc’s does. Native only'
 };
 
 const OXC_NOTE: FairnessNote = {

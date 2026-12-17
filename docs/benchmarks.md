@@ -591,8 +591,8 @@ Things the published numbers measure that aren't quite what they look like.
     the same kind of transfer — a binary buffer and a generated decoder — so
     `tsv` vs `oxc-parser-raw` is the pair closest in mechanism: each writes its buffer
     straight from the AST.
-    Absent under Bun, where `rawTransferSupported()` is false (its own impl slot, so
-    the absence is recorded in `unavailable` rather than read as a missing row).
+    Absent wherever `rawTransferSupported()` is false (its own impl slot, so the
+    absence is recorded in `unavailable` rather than read as a missing row).
 - **The `+locations` rows price `{locations: true}`, and they are not opponents of
   tsv's own rows.** `tsv+locations` and its wasm sibling call the published
   `parse_<lang>(source, {locations: true})`: the default row's parse, its tape decoded in
@@ -1220,10 +1220,9 @@ and what it pulls) resolves live on every `bench:install` — `package.json`'s
 
 ⚠ **Its pin moves WITH `oxc-parser`'s, after a probe on every runtime.** oxc ships
 every binding at one version, but the binding is a separate artifact with its own load
-path, and the entry Bun needs fails to load at the current pin, so that row is absent
-from Bun's report (`benches/js/package.json`'s `//oxc-wasi` note carries the entries,
-the `@emnapi/core` hoisting mismatch behind the failure, and the workaround that was
-deliberately declined). A candidate that fails on Node or Deno holds the binding's pin
+path, and Bun takes a different entry from Node and Deno (`benches/js/package.json`'s
+`//oxc-wasi` note carries the entries and the `@emnapi/core` mismatch that has kept the
+row out of Bun's report at other pins). A candidate that fails on Node or Deno holds the binding's pin
 back rather than the native `oxc-parser` row. An unloadable impl is ABSENT, not fatal, so a bad pin fails
 nothing and the published TABLES carry no trace — only the report's JSON
 `unavailable` list records the cause, which nobody reads unless they already
@@ -1249,8 +1248,8 @@ bun -e "import('@oxc-parser/binding-wasm32-wasi/parser.wasi-browser.js').then(()
 Each line imports the entry its runtime takes in `lib/oxc_wasm.ts`. The rejection
 handler is the point: without it a load failure surfaces as an unhandled rejection
 rather than the one line naming the cause. Raise the `force_installed` pin once the
-Node and Deno lines exit 0 (Bun's is known to fail at the current pin — the
-`//oxc-wasi` note), then `npm run bench:install` to put the
+Node and Deno lines exit 0 (a Bun failure drops only Bun's row — the `//oxc-wasi`
+note), then `npm run bench:install` to put the
 tree back in agreement with `package.json`.
 
 The `deno task smoke` step above is the backstop: it names every impl that failed
