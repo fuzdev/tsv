@@ -74,7 +74,7 @@
 //!
 //! A refusal ([`ErrorKind::Refusal`]) is a source that parses but that an operation cannot
 //! handle, with a span over the refused bytes; the type strip reports its refusals as
-//! [`StripError::Unsupported`]. A source longer than 4 GiB − 1 bytes is
+//! [`StripError::Refused`]. A source longer than 4 GiB − 1 bytes is
 //! [`ErrorKind::TooLarge`], with no span.
 //!
 //! ## Goals
@@ -207,7 +207,7 @@ pub use imports::{
     parse_imports_with,
 };
 pub use strip::{
-    StripError, StripOptions, Stripped, UnsupportedConstruct, strip, strip_and_parse_imports,
+    StripError, StripOptions, StripRefusedConstruct, Stripped, strip, strip_and_parse_imports,
     strip_and_parse_imports_with, strip_with,
 };
 

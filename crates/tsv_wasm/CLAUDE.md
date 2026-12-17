@@ -151,7 +151,7 @@ kind takes `sourceType` as a format's does), and an engine failure with no point
 itself. The raw export is `strip_typescript(source, source_type?)` — the flat shape, its unset
 source type read as a format reads one (`tsv_binding::Family::Strip`) — returning the code or the
 `{ok: false, error}` it built, the refusal's `construct` the construct's snake_case name
-(`UnsupportedConstruct::as_str`), which `api_strip.js` checks against the set it knows. `api_strip.js`
+(`StripRefusedConstruct::as_str`), which `api_strip.js` checks against the set it knows. `api_strip.js`
 imports nothing but `api.js`'s readers, and the patcher stages it into the `all` variant alone.
 
 **The imports family** (`npm/api_imports.js` + `npm/facade_imports.d.ts`, in `@fuzdev/tsv-wasm`

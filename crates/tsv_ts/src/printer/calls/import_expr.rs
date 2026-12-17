@@ -47,7 +47,7 @@ fn build_import_head_doc(
     let source_start = printer.view.expr(import_expr.source).span().start;
 
     // The head (`import`, plus `.source` / `.defer`) and where it ends in source.
-    let (head, head_end) = match import_expr.phase.as_str() {
+    let (head, head_end) = match import_expr.phase.map(ast::ImportPhase::as_str) {
         None => (d.text("import"), import_end),
         Some(word) => match printer.find_keyword_in_range(import_end, source_start, word) {
             Some(word_start) => (

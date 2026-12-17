@@ -160,7 +160,7 @@ impl<'a> Printer<'a> {
         // `import`, which a comment in the `import`→phase gap falsifies. The stale
         // offset then lands mid-gap, so the specifier scan starts BEFORE a comment the
         // phase gap already emitted and prints it twice.
-        match decl.phase.as_str() {
+        match decl.phase.map(ast::ImportPhase::as_str) {
             Some(kw) => self
                 .find_keyword_in_range(base, search_end, kw)
                 .map_or(base, |start| start + kw.len() as u32),

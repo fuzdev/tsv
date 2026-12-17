@@ -10,7 +10,7 @@
  *   tsv's contract that every terminator survives verbatim. On an input holding none the
  *   derivation IS ts-blank-space's output, byte for byte.
  * - **Refusals.** When ts-blank-space reports a node through its `onError` callback the
- *   outcome is a refusal, recorded as `refusal.txt` spells it: tsv's `UnsupportedConstruct` name
+ *   outcome is a refusal, recorded as `refusal.txt` spells it: tsv's `StripRefusedConstruct` name
  *   and the node's start and end as `line:column` (1-based line, 0-based UTF-16 column,
  *   ECMAScript line terminators — tsv's `WirePoint`), the first reported node in source
  *   order.
@@ -40,8 +40,8 @@ export const ORACLE_VERSIONS = {
 	oxc_parser: (require('oxc-parser/package.json') as { version: string }).version
 };
 
-/** tsv's `UnsupportedConstruct` variant names: what a refusal record may name. */
-export const UNSUPPORTED_KINDS = [
+/** tsv's `StripRefusedConstruct` variant names: what a refusal record may name. */
+export const REFUSED_VARIANTS = [
 	'Enum',
 	'ValueNamespace',
 	'ParameterProperty',
@@ -51,7 +51,7 @@ export const UNSUPPORTED_KINDS = [
 	'AssertionGrouping',
 	'AbstractClassBody'
 ] as const;
-export type UnsupportedConstruct = (typeof UNSUPPORTED_KINDS)[number];
+export type RefusedVariant = (typeof REFUSED_VARIANTS)[number];
 
 /** What one strip produced: JS, or a refusal record (`Kind\tline:column\tline:column\n`). */
 export type Outcome = { code: string } | { refusal: string };
@@ -103,7 +103,7 @@ export function run_ts_blank_space(text: string, positions_in: string): Outcome 
 	const refused: Array<{ kind: string; start: number; end: number }> = [];
 	const code = blankSourceFile(source_file, (node) => {
 		refused.push({
-			kind: unsupported_kind(node),
+			kind: refused_variant(node),
 			start: node.getStart(source_file),
 			end: node.end
 		});
@@ -116,8 +116,8 @@ export function run_ts_blank_space(text: string, positions_in: string): Outcome 
 	};
 }
 
-/** tsv's `UnsupportedConstruct` name for a node ts-blank-space refuses. */
-function unsupported_kind(node: import('typescript').Node): UnsupportedConstruct {
+/** tsv's `StripRefusedConstruct` name for a node ts-blank-space refuses. */
+function refused_variant(node: import('typescript').Node): RefusedVariant {
 	const k = ts.SyntaxKind;
 	switch (node.kind) {
 		case k.EnumDeclaration:

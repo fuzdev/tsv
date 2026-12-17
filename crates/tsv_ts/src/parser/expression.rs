@@ -3752,7 +3752,7 @@ impl<'a> Parser<'a> {
         self.advance(); // consume 'import'
 
         // Check for `import.meta` / `import.source(…)` / `import.defer(…)`.
-        let mut phase = ImportPhase::None;
+        let mut phase = None;
         if *self.current_kind() == TokenKind::Dot {
             self.advance(); // consume '.'
             if *self.current_kind() == TokenKind::Identifier && self.current_is("meta") {
@@ -3785,8 +3785,8 @@ impl<'a> Parser<'a> {
             // (enforced by the `ParenOpen` expect below).
             if *self.current_kind() == TokenKind::Identifier {
                 match self.current_value() {
-                    "source" => phase = ImportPhase::Source,
-                    "defer" => phase = ImportPhase::Defer,
+                    "source" => phase = Some(ImportPhase::Source),
+                    "defer" => phase = Some(ImportPhase::Defer),
                     _ => return Err(self.error_expected_after("'meta'", "import.")),
                 }
                 self.advance(); // consume 'source' / 'defer'

@@ -905,8 +905,9 @@ pub struct ImportExpression {
     pub source: ExprId,
     /// Optional second argument for import attributes: `{with: {type: 'json'}}`
     pub options: Option<ExprId>,
-    /// Import phase: `Source`/`Defer` for `import.source(…)` / `import.defer(…)`.
-    pub phase: super::modules::ImportPhase,
+    /// Import phase: `Source`/`Defer` for `import.source(…)` / `import.defer(…)`, `None`
+    /// for `import(…)`.
+    pub phase: Option<super::modules::ImportPhase>,
 }
 
 /// Meta property: `import.meta`, `new.target`

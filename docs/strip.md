@@ -16,8 +16,8 @@ and Node's `module.stripTypeScriptTypes` share. The implementation is `tsv_ts::s
   §Memory). (The bindings' warm per-thread stores reach the same strip through the hidden
   `__private::strip_into(source, Option<Goal>, &mut stores)`.) `Stripped.code` is an owned
   `String`, the source as is when nothing is type-only. `StripError::Parse` carries the
-  `Error`; `StripError::Unsupported { construct, error }` the refused construct
-  (`UnsupportedConstruct::as_str` is its snake_case wire name) and the refusal as an `Error`
+  `Error`; `StripError::Refused { construct, error }` the refused construct
+  (`StripRefusedConstruct::as_str` is its snake_case wire name) and the refusal as an `Error`
   of `ErrorKind::Refusal`, its span the refused bytes. Either way `StripError::error` is a
   `tsv_lang::Error`, so `{:#}` renders it as the CLI prints it, `message()` gives its one
   line, `span()` its byte span (a `Span`), and `to_report()` splits it — message, frame, span — as the

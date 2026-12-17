@@ -579,10 +579,7 @@ fn run_walks_on(name: String, stack: usize, lang: Lang, source: String) {
                 // failure: the walk reached it
                 let stripped = tsv_ts::strip(&source);
                 assert!(
-                    matches!(
-                        stripped,
-                        Ok(_) | Err(tsv_ts::StripError::Unsupported { .. })
-                    ),
+                    matches!(stripped, Ok(_) | Err(tsv_ts::StripError::Refused { .. })),
                     "{name}: the strip failed: {stripped:?}",
                 );
                 // the imports walk descends into what the strip refuses, so it walks

@@ -54,7 +54,7 @@ use crate::imports::{ImportRecord, ImportRecordKind, Imports, TypeOnly};
 
 use super::blank::{Edit, Mark};
 use super::scan::{Continuation, EXPONENT_PRECEDENCE, Source};
-use super::{StripError, UnsupportedConstruct};
+use super::{StripError, StripRefusedConstruct};
 
 /// Where a statement stands: an element of a statement list, or the lone body of an `if` /
 /// loop / label / `with`, where a statement blanked whole always becomes an empty statement
@@ -109,7 +109,7 @@ pub(crate) struct Walk<'s, 'b> {
     /// (TS1147, TS1194). A dynamic import is a record.
     in_namespace: bool,
     /// The refusal with the earliest start — the one ts-blank-space reports first.
-    refusal: Option<(UnsupportedConstruct, Span)>,
+    refusal: Option<(StripRefusedConstruct, Span)>,
     /// The end of the last JS node marked (`Walk::mark`), `None` where nothing is marked yet (the
     /// start of the program, and of a function body): ts-blank-space's `semicolonNeeded` (module
     /// docs), read through `Walk::semicolon_needed`.
@@ -205,7 +205,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             "a strip walk collects nothing"
         );
         let verdict = match self.refusal {
-            Some((kind, span)) => Err(StripError::unsupported(kind, self.src.text, span.range())),
+            Some((kind, span)) => Err(StripError::refused(kind, self.src.text, span.range())),
             None => Ok(()),
         };
         (self.edits, verdict)
@@ -260,7 +260,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     /// [`Mode::StripAndParseImports`] product. A refusal discards the records.
     pub(super) fn finish_with_imports(self) -> Result<(Vec<Edit>, Imports), StripError> {
         match self.refusal {
-            Some((kind, span)) => Err(StripError::unsupported(kind, self.src.text, span.range())),
+            Some((kind, span)) => Err(StripError::refused(kind, self.src.text, span.range())),
             None => Ok((
                 self.edits,
                 Imports {
@@ -323,8 +323,8 @@ impl<'s, 'b> Walk<'s, 'b> {
         kind: ImportRecordKind,
         span: Span,
         specifier: Option<Span>,
-        type_only: TypeOnly,
-        phase: crate::ImportPhase,
+        type_only: Option<TypeOnly>,
+        phase: Option<crate::ImportPhase>,
         attributes: Option<Span>,
     ) {
         if self.records.len() == self.records.capacity() {
@@ -342,7 +342,12 @@ impl<'s, 'b> Walk<'s, 'b> {
 
     /// A static import's record, its `type_only` read by [`Self::import`] off the walk over
     /// its specifiers. None inside a namespace body.
-    fn record_import(&mut self, import: &ImportDeclaration, span: Span, type_only: TypeOnly) {
+    fn record_import(
+        &mut self,
+        import: &ImportDeclaration,
+        span: Span,
+        type_only: Option<TypeOnly>,
+    ) {
         if !self.collects_static() {
             return;
         }
@@ -367,7 +372,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         &mut self,
         export: &ExportNamedDeclaration,
         span: Span,
-        type_only: TypeOnly,
+        type_only: Option<TypeOnly>,
     ) {
         let Some(source) = &export.source else {
             return;
@@ -384,7 +389,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             span,
             Some(string_contents(source.span)),
             type_only,
-            crate::ImportPhase::None,
+            None,
             attributes,
         );
     }
@@ -394,9 +399,9 @@ impl<'s, 'b> Walk<'s, 'b> {
             return;
         }
         let type_only = if export.export_kind == ExportKind::Type {
-            TypeOnly::Statement
+            Some(TypeOnly::Statement)
         } else {
-            TypeOnly::No
+            None
         };
         let attributes = self.attributes_clause(
             export.source.span.end,
@@ -407,7 +412,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             span,
             Some(string_contents(export.source.span)),
             type_only,
-            crate::ImportPhase::None,
+            None,
             attributes,
         );
     }
@@ -420,16 +425,16 @@ impl<'s, 'b> Walk<'s, 'b> {
             return;
         }
         let type_only = if import.import_kind == ImportKind::Type {
-            TypeOnly::Statement
+            Some(TypeOnly::Statement)
         } else {
-            TypeOnly::No
+            None
         };
         self.record(
             ImportRecordKind::ImportEquals,
             span,
             Some(string_contents(reference.expression.span)),
             type_only,
-            crate::ImportPhase::None,
+            None,
             None,
         );
     }
@@ -468,7 +473,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             ImportRecordKind::Dynamic,
             span,
             specifier,
-            TypeOnly::No,
+            None,
             import.phase,
             import.options.map(|options| self.view.expr(options).span),
         );
@@ -587,7 +592,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         self.blank_whole(span, hazard || position == Position::Nested);
     }
 
-    fn refuse(&mut self, kind: UnsupportedConstruct, span: Span) {
+    fn refuse(&mut self, kind: StripRefusedConstruct, span: Span) {
         if self
             .refusal
             .is_none_or(|(_, earlier)| span.start < earlier.start)
@@ -689,7 +694,7 @@ impl<'s, 'b> Walk<'s, 'b> {
                     self.blank_statement(outer, position);
                     return false;
                 }
-                self.refuse(UnsupportedConstruct::Enum, outer);
+                self.refuse(StripRefusedConstruct::Enum, outer);
                 if self.walks_refused() {
                     self.enum_initializers(decl);
                 }
@@ -701,7 +706,7 @@ impl<'s, 'b> Walk<'s, 'b> {
                     self.blank_statement(outer, position);
                     return false;
                 }
-                self.refuse(UnsupportedConstruct::ValueNamespace, outer);
+                self.refuse(StripRefusedConstruct::ValueNamespace, outer);
                 if self.walks_refused() && !decl.declare {
                     self.namespace_body(decl);
                 }
@@ -736,7 +741,7 @@ impl<'s, 'b> Walk<'s, 'b> {
                 // before the keyword (in a decorator) is the one reported.
                 if position == Position::Nested && class.r#abstract {
                     let keyword = self.abstract_keyword(&class, outer.start).unwrap_or(outer);
-                    self.refuse(UnsupportedConstruct::AbstractClassBody, keyword);
+                    self.refuse(StripRefusedConstruct::AbstractClassBody, keyword);
                 }
                 self.class(class, outer.start);
                 true
@@ -760,7 +765,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
             &StatementKind::TSExportAssignment(assignment) => {
                 let assignment = self.view.export_assign(assignment);
-                self.refuse(UnsupportedConstruct::ExportEquals, outer);
+                self.refuse(StripRefusedConstruct::ExportEquals, outer);
                 if self.walks_refused() {
                     self.expr(self.view.expr(assignment.expression));
                 }
@@ -775,7 +780,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             &StatementKind::TSImportEqualsDeclaration(import) => {
                 let import = self.view.import_equals(import);
                 self.record_import_equals(import, outer);
-                self.refuse(UnsupportedConstruct::ImportEquals, outer);
+                self.refuse(StripRefusedConstruct::ImportEquals, outer);
                 true
             }
             StatementKind::IfStatement(s) => {
@@ -1017,7 +1022,7 @@ impl<'s, 'b> Walk<'s, 'b> {
         position: Position,
     ) -> bool {
         if export.export_kind == ExportKind::Type {
-            self.record_re_export(export, outer, TypeOnly::Statement);
+            self.record_re_export(export, outer, Some(TypeOnly::Statement));
             self.blank_statement(outer, position);
             return false;
         }
@@ -1034,9 +1039,9 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
         }
         let type_only = if every_type {
-            TypeOnly::Specifiers
+            Some(TypeOnly::Specifiers)
         } else {
-            TypeOnly::No
+            None
         };
         self.record_re_export(export, outer, type_only);
         true
@@ -1085,7 +1090,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     /// still loads the module, as `verbatimModuleSyntax` and both oracles have it.
     fn import(&mut self, import: &ImportDeclaration, outer: Span, position: Position) -> bool {
         if import.import_kind == ImportKind::Type {
-            self.record_import(import, outer, TypeOnly::Statement);
+            self.record_import(import, outer, Some(TypeOnly::Statement));
             self.blank_statement(outer, position);
             return false;
         }
@@ -1102,9 +1107,9 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
         }
         let type_only = if every_type {
-            TypeOnly::Specifiers
+            Some(TypeOnly::Specifiers)
         } else {
-            TypeOnly::No
+            None
         };
         self.record_import(import, outer, type_only);
         true
@@ -1433,7 +1438,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             }
             ExpressionKind::RestElement(rest) => self.rest_element(rest),
             ExpressionKind::TSTypeAssertion(assertion) => {
-                self.refuse(UnsupportedConstruct::TypeAssertion, e.span);
+                self.refuse(StripRefusedConstruct::TypeAssertion, e.span);
                 self.expr(self.view.expr(assertion.expression));
             }
             ExpressionKind::TSAsExpression(assertion) => {
@@ -1605,7 +1610,7 @@ impl<'s, 'b> Walk<'s, 'b> {
     ) -> Option<u32> {
         let blank_from = self.assertion_blank_start(operand, ty, keyword);
         if self.assertion_regroups(span, operand, blank_from != operand.span.end) {
-            self.refuse(UnsupportedConstruct::AssertionGrouping, span);
+            self.refuse(StripRefusedConstruct::AssertionGrouping, span);
             return None;
         }
         Some(blank_from)
@@ -1702,7 +1707,7 @@ impl<'s, 'b> Walk<'s, 'b> {
             })
             .min_by_key(|found| found.start)
             .unwrap_or_else(|| Span::new(span.start, end));
-        self.refuse(UnsupportedConstruct::ParameterProperty, first);
+        self.refuse(StripRefusedConstruct::ParameterProperty, first);
     }
 
     //

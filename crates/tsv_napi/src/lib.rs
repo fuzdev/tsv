@@ -117,7 +117,7 @@ enum Failure {
     /// A failure the source causes, RETURNED as `{ok: false, error}`: `kind` `'parse'` (a
     /// syntax error), `'too_deep'` (a source past the depth limits), or `'refused'` (a format's
     /// refusal of a source that parses, or a strip refusal, with its `construct`, the
-    /// construct's wire name — `tsv_ts::UnsupportedConstruct::as_str`) — named by
+    /// construct's wire name — `tsv_ts::StripRefusedConstruct::as_str`) — named by
     /// `tsv_binding::failure_kind` — over the report's message, frame and span.
     Returned {
         kind: &'static str,
@@ -489,7 +489,7 @@ fn strip_typescript_engine(source: &str, source_type: Option<String>) -> Result<
             Ok(stripped) => Ok(stripped.code),
             Err(tsv_ts::StripError::Parse(e)) => Err(Failure::parse(&e)),
             // a refusal always reports; the `None` arm is unreachable, thrown with its message
-            Err(tsv_ts::StripError::Unsupported {
+            Err(tsv_ts::StripError::Refused {
                 construct, error, ..
             }) => match error.to_report() {
                 // the refusal's own report is `ErrorKind::Refusal`: `'refused'`

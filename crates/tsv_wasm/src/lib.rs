@@ -269,7 +269,7 @@ pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, J
             Ok(stripped) => Ok(JsValue::from_str(&stripped.code)),
             Err(tsv_ts::StripError::Parse(e)) => parse_failure(&e).into_return(),
             // a refusal always reports; the `None` arm is unreachable, thrown with its message
-            Err(tsv_ts::StripError::Unsupported {
+            Err(tsv_ts::StripError::Refused {
                 construct, error, ..
             }) => match error.to_report() {
                 // the refusal's own report is `ErrorKind::Refusal`: `'refused'`

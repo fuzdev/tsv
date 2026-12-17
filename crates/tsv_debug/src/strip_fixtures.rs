@@ -7,7 +7,7 @@
 //! - one input: `input.ts`, `input.mts`, or `input.svelte.ts`;
 //! - its claim, exactly one of
 //!   - `expected.js` / `expected.mjs` / `expected.svelte.js` — the stripped JS, or
-//!   - `refusal.txt` — `UnsupportedConstruct<TAB>line:column<TAB>line:column`: the refused kind
+//!   - `refusal.txt` — `StripRefusedConstruct<TAB>line:column<TAB>line:column`: the refused kind
 //!     and its span's two ends (1-based line, 0-based UTF-16 column, ECMAScript line
 //!     terminators — `tsv_ts::WIRE_COORDINATES`);
 //! - optionally `divergences.txt` — the oracles the claim departs from, one per line
@@ -295,11 +295,11 @@ pub struct Finding {
     pub detail: String,
 }
 
-/// A refusal fixture's claim: the kind (`UnsupportedConstruct`'s variant name) and the span's
+/// A refusal fixture's claim: the kind (`StripRefusedConstruct`'s variant name) and the span's
 /// two ends as `(line, column)`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RefusalClaim {
-    /// `tsv_ts::UnsupportedConstruct`'s variant name.
+    /// `tsv_ts::StripRefusedConstruct`'s variant name.
     pub kind: String,
     /// The span's start, `(1-based line, 0-based UTF-16 column)`.
     pub start: (u32, u32),
@@ -338,7 +338,7 @@ fn point_of(source: &str, position: usize) -> (u32, u32) {
 /// and a newline — the record the oracle side derives from ts-blank-space too.
 pub fn refusal_line(
     source: &str,
-    construct: tsv_ts::UnsupportedConstruct,
+    construct: tsv_ts::StripRefusedConstruct,
     span: tsv_ts::Span,
 ) -> String {
     let span = span.range();
@@ -462,7 +462,7 @@ pub fn check_fixture(fixture: &StripFixture) -> Vec<Finding> {
         }
         (
             Claim::Expected(_),
-            Err(tsv_ts::StripError::Unsupported {
+            Err(tsv_ts::StripError::Refused {
                 construct, error, ..
             }),
         ) => {
@@ -501,7 +501,7 @@ pub fn check_fixture(fixture: &StripFixture) -> Vec<Finding> {
         ),
         (
             Claim::Refusal(claimed),
-            Err(tsv_ts::StripError::Unsupported {
+            Err(tsv_ts::StripError::Refused {
                 construct, error, ..
             }),
         ) => {
@@ -830,7 +830,7 @@ type LoadingKey = (
     u32,
     Option<(u32, u32)>,
     Option<String>,
-    tsv_ts::ImportPhase,
+    Option<tsv_ts::ImportPhase>,
     Option<(u32, u32)>,
 );
 
@@ -858,7 +858,7 @@ fn loading_keys(imports: &tsv_ts::Imports, text: &str, offsets: &[u32]) -> Vec<L
     imports
         .records
         .iter()
-        .filter(|record| record.type_only != tsv_ts::TypeOnly::Statement)
+        .filter(|record| record.type_only != Some(tsv_ts::TypeOnly::Statement))
         .filter(|record| {
             matches!(
                 record.kind,

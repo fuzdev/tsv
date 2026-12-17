@@ -87,11 +87,10 @@ use tsv_ts::ast::{
     AssignmentOperator, AstStores, AstView, BinaryExpression, BinaryOperator, BlockStatement,
     CallExpression, ExprId, Expression, ExpressionKind, ExpressionStatement, FunctionDeclaration,
     IdentName, Identifier, IfStatement, ImportDeclaration, ImportKind, ImportNamespaceSpecifier,
-    ImportPhase, ImportSpecifier, Literal, LiteralValue, MemberExpression, ObjectExpression,
-    PackedF64, Property, PropertyKind, Statement, StatementKind, StmtId, StringCooked,
-    TemplateCooked, TemplateElement, TemplateLiteral, UnaryExpression, UnaryOperator,
-    UpdateExpression, UpdateOperator, VariableDeclaration, VariableDeclarationKind,
-    VariableDeclarator,
+    ImportSpecifier, Literal, LiteralValue, MemberExpression, ObjectExpression, PackedF64,
+    Property, PropertyKind, Statement, StatementKind, StmtId, StringCooked, TemplateCooked,
+    TemplateElement, TemplateLiteral, UnaryExpression, UnaryOperator, UpdateExpression,
+    UpdateOperator, VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
 };
 
 use crate::CompileError;
@@ -316,7 +315,7 @@ impl<'a> Builder<'a> {
             source,
             attributes: None,
             import_kind: ImportKind::Value,
-            phase: ImportPhase::None,
+            phase: None,
         });
         Statement {
             span: Span::new(start, end),

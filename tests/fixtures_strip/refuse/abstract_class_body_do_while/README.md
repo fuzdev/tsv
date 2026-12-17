@@ -1,6 +1,6 @@
 # abstract_class_body_do_while
 
-`abstract_class_body` as a `do … while` body, the `abstract` right after `do`: blanked, the class declaration would stand as the body, which JS rejects. Refused (`UnsupportedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
+`abstract_class_body` as a `do … while` body, the `abstract` right after `do`: blanked, the class declaration would stand as the body, which JS rejects. Refused (`StripRefusedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
 
 ## Override
 

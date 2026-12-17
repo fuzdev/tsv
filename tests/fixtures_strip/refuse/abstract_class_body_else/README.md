@@ -1,6 +1,6 @@
 # abstract_class_body_else
 
-`abstract_class_body` as the `else` arm of an `if`: blanked, the class declaration would stand as the body, which JS rejects. Refused (`UnsupportedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
+`abstract_class_body` as the `else` arm of an `if`: blanked, the class declaration would stand as the body, which JS rejects. Refused (`StripRefusedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
 
 ## Override
 

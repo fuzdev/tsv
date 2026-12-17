@@ -46,8 +46,8 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
 | the request's form | `kind: ImportRecordKind` | `kind`: `'static'` / `'re_export'` / `'dynamic'` / `'import_equals'` |
 | the whole request | `span` | `start` / `end` |
 | the specifier | `specifier: Option<Span>`, `specifier_value(source)` | `specifier: {value, start, end} \| null` |
-| types alone | `type_only: TypeOnly` | `typeOnly`: `null` / `'statement'` / `'specifiers'` |
-| the phase | `phase: ImportPhase` | `phase`: `null` / `'source'` / `'defer'` |
+| types alone | `type_only: Option<TypeOnly>` | `typeOnly`: `null` / `'statement'` / `'specifiers'` |
+| the phase | `phase: Option<ImportPhase>` | `phase`: `null` / `'source'` / `'defer'` |
 | attributes | `attributes: Option<Span>` | `attributes: {start, end} \| null` |
 
 - **`kind`**. `static` is `import … from 'x'` and `import 'x'`; `re_export` is `export … from 'x'`

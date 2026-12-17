@@ -326,14 +326,14 @@ macro_rules! lit_bytes {
     }};
 }
 
-/// An import's `phase` field (`$p`, a `crate::imports::ImportPhase`), always written: its key,
+/// An import's `phase` field (`$p`, an `Option<crate::imports::ImportPhase>`), always written: its key,
 /// then the word (`'source'` / `'defer'`) or `null` — a nullable keyword field, so a tagged value
 /// on the tape (the key is `raw!`'s, its value the data call's).
 macro_rules! phase_keyword {
     ($w:ident, $p:expr, $e:literal, $s:literal) => {{
         raw!($w, $e, $s);
-        match $p.as_str() {
-            Some(word) => $w.token(word),
+        match $p {
+            Some(phase) => $w.token(phase.as_str()),
             None => $w.null(),
         }
     }};

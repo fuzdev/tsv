@@ -92,17 +92,17 @@ use blank::Edit;
 /// [`strip_with`] names one exactly.
 ///
 /// ```
-/// use tsv_ts::{Span, StripError, UnsupportedConstruct, strip};
+/// use tsv_ts::{Span, StripError, StripRefusedConstruct, strip};
 ///
 /// assert_eq!(strip("let x: number = 1;").unwrap().code, "let x         = 1;");
 ///
 /// // an angle-bracket assertion cannot be blanked away: refused, with its span
 /// let source = "let x = <T>y;";
 /// let error = strip(source).unwrap_err();
-/// let StripError::Unsupported { construct, .. } = &error else {
+/// let StripError::Refused { construct, .. } = &error else {
 ///     panic!("expected a refusal");
 /// };
-/// assert_eq!(*construct, UnsupportedConstruct::TypeAssertion);
+/// assert_eq!(*construct, StripRefusedConstruct::TypeAssertion);
 /// assert_eq!(construct.as_str(), "type_assertion");
 /// // the refused bytes, and where they start as the JS a binding returns reports it
 /// assert_eq!(error.span(), Some(Span { start: 8, end: 12 }));
@@ -122,7 +122,7 @@ use blank::Edit;
 /// # Errors
 ///
 /// [`StripError::Parse`] when `source` does not parse at either goal (the error reported
-/// is the one [Goals](crate#goals) picks); [`StripError::Unsupported`] when it holds
+/// is the one [Goals](crate#goals) picks); [`StripError::Refused`] when it holds
 /// TypeScript syntax that type blanking cannot erase.
 pub fn strip(source: &str) -> Result<Stripped, StripError> {
     strip_one_shot(source, None)
@@ -175,7 +175,7 @@ impl StripOptions {
 /// # Errors
 ///
 /// [`StripError::Parse`] when `source` does not parse at the options' goal (under both
-/// goals when none is named, as [`strip`]); [`StripError::Unsupported`] as [`strip`].
+/// goals when none is named, as [`strip`]); [`StripError::Refused`] as [`strip`].
 pub fn strip_with(source: &str, options: StripOptions) -> Result<Stripped, StripError> {
     strip_one_shot(source, options.goal)
 }
@@ -218,7 +218,7 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 ///     panic!("two records");
 /// };
 /// // the type-only import is a record, though the strip blanks it
-/// assert_eq!((t.kind, t.type_only), (ImportRecordKind::Static, TypeOnly::Statement));
+/// assert_eq!((t.kind, t.type_only), (ImportRecordKind::Static, Some(TypeOnly::Statement)));
 /// assert_eq!(b.kind, ImportRecordKind::Dynamic);
 /// // every span is a byte range of the source, not of the code
 /// assert_eq!(b.specifier.map(|s| s.text(source)), Some("./b"));
@@ -376,11 +376,11 @@ pub struct Stripped {
 /// one line under `{}`, the `line:col` header, excerpt and caret under `{:#}`.
 ///
 /// ```
-/// use tsv_ts::{ErrorKind, StripError, UnsupportedConstruct, strip};
+/// use tsv_ts::{ErrorKind, StripError, StripRefusedConstruct, strip};
 ///
 /// match strip("enum E { A }") {
-///     Err(StripError::Unsupported { construct, .. }) => {
-///         assert_eq!(construct, UnsupportedConstruct::Enum);
+///     Err(StripError::Refused { construct, .. }) => {
+///         assert_eq!(construct, StripRefusedConstruct::Enum);
 ///     }
 ///     other => panic!("expected a refusal, got {other:?}"),
 /// }
@@ -400,9 +400,9 @@ pub enum StripError {
     /// an `abstract` class where blanking leaves a declaration no JS statement position takes.
     /// Fields may be added, so a pattern over it takes `..`.
     #[non_exhaustive]
-    Unsupported {
+    Refused {
         /// What was refused.
-        construct: UnsupportedConstruct,
+        construct: StripRefusedConstruct,
         /// The refusal as an [`Error`] of [`ErrorKind::Refusal`]: its span the refused
         /// construct's bytes, its message `cannot strip <the construct>` over the frame of
         /// the span's start ([`Error::to_report`]'s `start`).
@@ -414,7 +414,7 @@ pub enum StripError {
 /// erasure would have to transform it rather than blank it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
-pub enum UnsupportedConstruct {
+pub enum StripRefusedConstruct {
     /// A non-`declare` `enum`, `const enum` included.
     Enum,
     /// A non-`declare` `namespace` holding a value member.
@@ -443,7 +443,7 @@ pub enum UnsupportedConstruct {
     AbstractClassBody,
 }
 
-impl UnsupportedConstruct {
+impl StripRefusedConstruct {
     /// The construct's wire name — snake_case, the `construct` a JS refusal carries
     /// (`enum`, `value_namespace`, `parameter_property`, `import_equals`, `export_equals`,
     /// `type_assertion`, `assertion_grouping`, `abstract_class_body`).
@@ -480,7 +480,7 @@ impl UnsupportedConstruct {
 
 impl StripError {
     /// A refusal of `construct` over the bytes `span` of `source`, the text that was stripped.
-    fn unsupported(construct: UnsupportedConstruct, source: &str, span: Range<usize>) -> Self {
+    fn refused(construct: StripRefusedConstruct, source: &str, span: Range<usize>) -> Self {
         let message = format!("cannot strip {}", construct.description());
         let error = Error::refusal(
             &message,
@@ -489,7 +489,7 @@ impl StripError {
             span.end,
             crate::WIRE_COORDINATES,
         );
-        StripError::Unsupported { construct, error }
+        StripError::Refused { construct, error }
     }
 
     /// The failure as a [`Error`]: a parse error's own, or the refusal's — one
@@ -497,12 +497,12 @@ impl StripError {
     #[must_use]
     pub fn error(&self) -> &Error {
         match self {
-            Self::Parse(error) | Self::Unsupported { error, .. } => error,
+            Self::Parse(error) | Self::Refused { error, .. } => error,
         }
     }
 
     /// What kind of failure this is: a refusal ([`ErrorKind::Refusal`]) for
-    /// [`StripError::Unsupported`], and the parse error's own kind for
+    /// [`StripError::Refused`], and the parse error's own kind for
     /// [`StripError::Parse`] — a syntax error, a depth limit or a source over the size cap.
     #[must_use]
     pub fn kind(&self) -> ErrorKind {
@@ -564,7 +564,7 @@ impl std::error::Error for StripError {
 
 #[cfg(test)]
 mod tests {
-    use super::{StripError, UnsupportedConstruct, strip};
+    use super::{StripError, StripRefusedConstruct, strip};
     use tsv_lang::Span;
 
     /// A strip collecting the records blanks what the strip's walk blanks — the mode adds
@@ -708,8 +708,8 @@ mod tests {
         let error = strip_error(source);
         assert!(matches!(
             error,
-            StripError::Unsupported {
-                construct: UnsupportedConstruct::Enum,
+            StripError::Refused {
+                construct: StripRefusedConstruct::Enum,
                 ..
             }
         ));
@@ -889,12 +889,12 @@ mod tests {
             "l: @d abstract class C {}\n",
         ] {
             let error = strip_error(source);
-            let StripError::Unsupported { construct, .. } = &error else {
+            let StripError::Refused { construct, .. } = &error else {
                 panic!("expected a refusal for {source:?}: {error:#}");
             };
             assert_eq!(
                 *construct,
-                UnsupportedConstruct::AbstractClassBody,
+                StripRefusedConstruct::AbstractClassBody,
                 "{source:?}"
             );
             let keyword = source.find("abstract class").expect("the source holds one");
@@ -960,8 +960,8 @@ mod tests {
             assert!(
                 matches!(
                     strip_error(source),
-                    StripError::Unsupported {
-                        construct: UnsupportedConstruct::TypeAssertion,
+                    StripError::Refused {
+                        construct: StripRefusedConstruct::TypeAssertion,
                         ..
                     }
                 ),
@@ -1082,10 +1082,10 @@ mod tests {
     fn a_chain_assertion_is_refused_before_its_operand_is_walked() {
         let source = "x = <T>a + b as U * c;\n";
         let error = strip_error(source);
-        let StripError::Unsupported { construct, .. } = &error else {
+        let StripError::Refused { construct, .. } = &error else {
             panic!("expected a refusal");
         };
-        assert_eq!(*construct, UnsupportedConstruct::AssertionGrouping);
+        assert_eq!(*construct, StripRefusedConstruct::AssertionGrouping);
         assert_eq!(
             error.span().expect("a refusal has a span").text(source),
             "<T>a + b as U"
@@ -1114,21 +1114,21 @@ mod tests {
     #[test]
     fn every_construct_has_a_snake_case_name() {
         for (construct, name) in [
-            (UnsupportedConstruct::Enum, "enum"),
-            (UnsupportedConstruct::ValueNamespace, "value_namespace"),
+            (StripRefusedConstruct::Enum, "enum"),
+            (StripRefusedConstruct::ValueNamespace, "value_namespace"),
             (
-                UnsupportedConstruct::ParameterProperty,
+                StripRefusedConstruct::ParameterProperty,
                 "parameter_property",
             ),
-            (UnsupportedConstruct::ImportEquals, "import_equals"),
-            (UnsupportedConstruct::ExportEquals, "export_equals"),
-            (UnsupportedConstruct::TypeAssertion, "type_assertion"),
+            (StripRefusedConstruct::ImportEquals, "import_equals"),
+            (StripRefusedConstruct::ExportEquals, "export_equals"),
+            (StripRefusedConstruct::TypeAssertion, "type_assertion"),
             (
-                UnsupportedConstruct::AssertionGrouping,
+                StripRefusedConstruct::AssertionGrouping,
                 "assertion_grouping",
             ),
             (
-                UnsupportedConstruct::AbstractClassBody,
+                StripRefusedConstruct::AbstractClassBody,
                 "abstract_class_body",
             ),
         ] {

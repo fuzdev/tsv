@@ -1,3 +1,3 @@
 # export_equals
 
-`export =` is refused (`UnsupportedConstruct::ExportEquals`).
+`export =` is refused (`StripRefusedConstruct::ExportEquals`).

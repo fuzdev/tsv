@@ -72,7 +72,7 @@ fn strip_file(path: &std::path::Path) -> Result<(), CliError> {
             print!("{}", stripped.code);
             Ok(())
         }
-        Err(tsv_ts::StripError::Unsupported {
+        Err(tsv_ts::StripError::Refused {
             construct, error, ..
         }) => {
             let span = error.span().unwrap_or_default();
@@ -129,7 +129,7 @@ fn answer(source: &str) -> serde_json::Value {
     });
     match result {
         Ok(Ok((code, findings))) => serde_json::json!({ "code": code, "findings": findings }),
-        Ok(Err(tsv_ts::StripError::Unsupported {
+        Ok(Err(tsv_ts::StripError::Refused {
             construct, error, ..
         })) => {
             let span = error.span().unwrap_or_default();

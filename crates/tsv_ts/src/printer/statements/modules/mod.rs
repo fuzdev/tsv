@@ -971,7 +971,7 @@ impl<'a> Printer<'a> {
         // `ImportPhase::as_str`'s, or `type`. Mutually exclusive, and one emitter: see
         // `push_import_header_keyword` for why the gap before it must be scanned. The
         // `type`/phase→binding/`{` gap is handled beside each form below.
-        if let Some(keyword) = decl.phase.as_str() {
+        if let Some(keyword) = decl.phase.map(ast::ImportPhase::as_str) {
             self.push_import_header_keyword(&mut parts, decl, span, keyword);
         }
         if is_type_import {

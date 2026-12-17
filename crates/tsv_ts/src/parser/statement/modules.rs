@@ -1062,15 +1062,15 @@ impl<'a> Parser<'a> {
             let is_source = value == "source";
             if is_defer && matches!(self.peek_kind(), TokenKind::Star) {
                 self.advance(); // consume `defer`
-                ImportPhase::Defer
+                Some(ImportPhase::Defer)
             } else if is_source && matches!(self.peek_kind(), TokenKind::Identifier) {
                 self.advance(); // consume `source`
-                ImportPhase::Source
+                Some(ImportPhase::Source)
             } else {
-                ImportPhase::None
+                None
             }
         } else {
-            ImportPhase::None
+            None
         };
 
         // Check for side-effect import: `import "y"`
@@ -1147,7 +1147,7 @@ impl<'a> Parser<'a> {
                 // require(…)` is not in the proposal grammar); reject rather than
                 // silently drop the phase. Only `Source` can reach here — `Defer`
                 // requires `* as`, so its leading token is `*`, not this binding.
-                if phase != ImportPhase::None {
+                if phase.is_some() {
                     return Err(self.error_msg(
                         "an import-phase keyword cannot precede an import-equals declaration",
                     ));
@@ -1301,7 +1301,7 @@ impl<'a> Parser<'a> {
         // here: `import source x, { a }`, `import source x, * as ns`, and (after a
         // stray `type` modifier) `import source type { a }`. (`import defer` is held
         // to its `* as ns` shape by the phase lookahead, so it needs no analogue.)
-        if phase == ImportPhase::Source
+        if phase == Some(ImportPhase::Source)
             && !matches!(
                 self.stores.runs.import_spec_scratch.frame(mark),
                 [ImportSpecifier::Default(_)]

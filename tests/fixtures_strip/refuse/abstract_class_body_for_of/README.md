@@ -1,6 +1,6 @@
 # abstract_class_body_for_of
 
-`abstract_class_body` as a `for … of` body: blanked, the class declaration would stand as the body, which JS rejects. Refused (`UnsupportedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
+`abstract_class_body` as a `for … of` body: blanked, the class declaration would stand as the body, which JS rejects. Refused (`StripRefusedConstruct::AbstractClassBody`); the span is the `abstract` keyword.
 
 ## Override
 

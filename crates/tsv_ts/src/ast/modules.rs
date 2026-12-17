@@ -161,8 +161,9 @@ pub struct ImportDeclaration {
     pub attributes: Option<Run<ImportAttribute>>,
     /// Import kind: "value" or "type" (for `import type { ... }`)
     pub import_kind: ImportKind,
-    /// Import phase: `Source`/`Defer` for `import source …` / `import defer …`.
-    pub phase: ImportPhase,
+    /// Import phase: `Source`/`Defer` for `import source …` / `import defer …`, `None`
+    /// for an ordinary import.
+    pub phase: Option<ImportPhase>,
 }
 
 /// Import specifier variants

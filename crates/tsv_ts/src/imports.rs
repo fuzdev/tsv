@@ -94,11 +94,11 @@ pub struct ImportRecord {
     /// dynamic import whose specifier is computed — anything but a string literal or a
     /// template literal with no substitutions.
     pub specifier: Option<Span>,
-    /// Whether the request is for types alone.
-    pub type_only: TypeOnly,
+    /// How the request is for types alone; `None` for a value request.
+    pub type_only: Option<TypeOnly>,
     /// The import's phase: `import source` / `import defer`, `import.source(…)` /
-    /// `import.defer(…)`.
-    pub phase: ImportPhase,
+    /// `import.defer(…)`; `None` for an ordinary import.
+    pub phase: Option<ImportPhase>,
     /// For a static import or a re-export, the attributes clause from its `with` keyword
     /// through its closing `}`; for a dynamic import, its options argument. `None` when
     /// there is none.
@@ -171,8 +171,8 @@ impl ImportRecord {
             kind: ImportRecordKind::Dynamic,
             span,
             specifier,
-            type_only: TypeOnly::No,
-            phase: ImportPhase::None,
+            type_only: None,
+            phase: None,
             attributes: None,
         }
     }
@@ -211,13 +211,11 @@ impl ImportRecordKind {
 
 // A new variant compiles silently at every out-of-crate match, which `#[non_exhaustive]`
 // forces to carry a `_` arm: binding code names it through `as_str`, never a `match`.
-/// Whether an [`ImportRecord`]'s request is for types alone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+/// How an [`ImportRecord`]'s request is for types alone — the record holds `None` for a
+/// value request, or a mix of value and type specifiers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum TypeOnly {
-    /// A value request — or a mix of value and type specifiers.
-    #[default]
-    No,
     /// The statement is type-only: `import type`, `export type`, `export type *`,
     /// `import type x = require('y')`. Type stripping removes it.
     Statement,
@@ -230,26 +228,23 @@ pub enum TypeOnly {
 
 impl TypeOnly {
     /// The wire name — snake_case, the `typeOnly` a JS record carries (`statement`,
-    /// `specifiers`), or `None` for [`TypeOnly::No`] (JS `null`).
+    /// `specifiers`); a value request's `None` is JS `null`.
     #[must_use]
-    pub const fn as_str(self) -> Option<&'static str> {
+    pub const fn as_str(self) -> &'static str {
         match self {
-            Self::No => None,
-            Self::Statement => Some("statement"),
-            Self::Specifiers => Some("specifiers"),
+            Self::Statement => "statement",
+            Self::Specifiers => "specifiers",
         }
     }
 }
 
 // A new variant compiles silently at every out-of-crate match, which `#[non_exhaustive]`
 // forces to carry a `_` arm: binding code names it through `as_str`, never a `match`.
-/// An import's phase (the TC39 source-phase and deferred-import proposals).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+/// An import's phase (the TC39 source-phase and deferred-import proposals) — `None` where
+/// it is held, for an ordinary import, evaluated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ImportPhase {
-    /// An ordinary import, evaluated.
-    #[default]
-    None,
     /// `import source x from 'y'` / `import.source('y')`.
     Source,
     /// `import defer * as x from 'y'` / `import.defer('y')`.
@@ -258,14 +253,12 @@ pub enum ImportPhase {
 
 impl ImportPhase {
     /// The wire name — `source` or `defer`, the `phase` a JS record and the parse wire
-    /// carry — or `None` for an ordinary import (JS `null`, and no `phase` field on the
-    /// parse wire).
+    /// carry; an ordinary import's `None` is their `null`.
     #[must_use]
-    pub const fn as_str(self) -> Option<&'static str> {
+    pub const fn as_str(self) -> &'static str {
         match self {
-            Self::None => None,
-            Self::Source => Some("source"),
-            Self::Defer => Some("defer"),
+            Self::Source => "source",
+            Self::Defer => "defer",
         }
     }
 }
@@ -286,7 +279,7 @@ impl ImportPhase {
 /// let [t, b] = &imports.records[..] else {
 ///     panic!("two records");
 /// };
-/// assert_eq!((t.kind, t.type_only), (ImportRecordKind::Static, TypeOnly::Statement));
+/// assert_eq!((t.kind, t.type_only), (ImportRecordKind::Static, Some(TypeOnly::Statement)));
 /// assert_eq!(t.span.text(source), "import type {T} from './t';");
 /// assert_eq!(b.kind, ImportRecordKind::Dynamic);
 /// assert_eq!(b.span.text(source), "import(`./b`)");
@@ -460,9 +453,9 @@ pub fn write_imports_json(
             None => w.raw("null"),
         }
         w.raw(",\"typeOnly\":");
-        write_name_or_null(&mut w, record.type_only.as_str());
+        write_name_or_null(&mut w, record.type_only.map(TypeOnly::as_str));
         w.raw(",\"phase\":");
-        write_name_or_null(&mut w, record.phase.as_str());
+        write_name_or_null(&mut w, record.phase.map(ImportPhase::as_str));
         w.raw(",\"attributes\":");
         match record.attributes {
             Some(attributes) => {
@@ -581,9 +574,8 @@ mod tests {
     fn the_wire_names() {
         assert_eq!(ImportRecordKind::ReExport.as_str(), "re_export");
         assert_eq!(ImportRecordKind::ImportEquals.as_str(), "import_equals");
-        assert_eq!(TypeOnly::No.as_str(), None);
-        assert_eq!(TypeOnly::Specifiers.as_str(), Some("specifiers"));
-        assert_eq!(ImportPhase::Defer.as_str(), Some("defer"));
+        assert_eq!(TypeOnly::Specifiers.as_str(), "specifiers");
+        assert_eq!(ImportPhase::Defer.as_str(), "defer");
     }
 
     fn records(source: &str) -> Vec<ImportRecord> {
@@ -699,7 +691,7 @@ mod tests {
             panic!("one record");
         };
         assert_eq!(record.kind, ImportRecordKind::ReExport);
-        assert_eq!(record.type_only, TypeOnly::Specifiers);
+        assert_eq!(record.type_only, Some(TypeOnly::Specifiers));
         assert_eq!(
             record.attributes.map(|a| a.text(source)),
             Some("with { type: 'json', }")
@@ -710,9 +702,9 @@ mod tests {
         };
         assert_eq!(
             (x.kind, x.type_only),
-            (ImportRecordKind::ImportEquals, TypeOnly::No)
+            (ImportRecordKind::ImportEquals, None)
         );
-        assert_eq!(y.type_only, TypeOnly::Statement);
+        assert_eq!(y.type_only, Some(TypeOnly::Statement));
         let source = "import('./a', {with: {type: 'json'}}); import(a);";
         let [a, computed] = records(source)[..] else {
             panic!("two records");
