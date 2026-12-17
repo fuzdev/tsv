@@ -32,9 +32,21 @@ Each `## Unreleased` section must be non-empty and carry a
   `tsv_ts::Result`
 - fix: formatting Svelte text after inline elements is stable in one pass, and a short element
   keeps its line when the text after it wraps
-- fix: formatter output matches Prettier in more member chain and callback layouts, and an
-  emoji presentation sequence or keycap measures two columns
-- fix: the parser accepts more valid TypeScript, including regexes it misread as division
+- fix: formatter output matches Prettier in more member chain, callback, ternary, logical
+  operand and function composition layouts, and an emoji presentation sequence or keycap
+  measures two columns
+- fix: the parser accepts more valid TypeScript, including regexes it misread as division, a
+  decorated rest parameter and a `declare` or `abstract` declaration as a labelled item, and in
+  Svelte a bare sequence as an `{#await}` head or before an `{#each}` binding
+  (`{#each a, b as item}`)
+- fix: `strip` refuses an `abstract` class as a labelled item (`abstract_class_body`), as it
+  does one standing as a lone statement body
+- fix: `@fuzdev/tsv-wasm`'s `tsv` bin no longer reports a file as an error when the format
+  worker that failed had already formatted it
+- fix: the size cap's error says `Source too large`, not `File too large`, since `--content`,
+  `--stdin` and library calls share it
+- fix: `tsv_ts::strip_into` runs from a thread-local destructor, where it panicked
+- perf: `parse` in `@fuzdev/tsv` is faster and allocates less
 
 ## 0.12.0
 
