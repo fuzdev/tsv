@@ -176,7 +176,10 @@ const collect = async (deps: ReleaseAssetsDeps, version: string, out_dir: string
 	const { fs } = deps;
 
 	/** A registry read: every failure is retried on the bounded window above (loudly, per
-	 * attempt), since the registry is the only side that can be transiently behind. */
+	 * attempt), since the registry is the only side that can be transiently behind. Every read
+	 * passes `--prefer-online`: the registry serves a packument with `max-age=300`, which npm's
+	 * local cache honors, so without it a retry inside those five minutes re-reads the stale
+	 * copy the first failure cached and never asks the registry again. */
 	const capture_npm = async (npm_args: Array<string>): Promise<string> => {
 		for (let attempt = 1; ; attempt++) {
 			const result = capture_out(await deps.npm(npm_args));
@@ -196,9 +199,24 @@ const collect = async (deps: ReleaseAssetsDeps, version: string, out_dir: string
 	// The published loader's platform set — the registry's own statement of which
 	// packages exist at this version, and a check that the loader itself is live.
 	// An exact-version query whose field is absent prints NOTHING (exit 0), not
-	// `{}`, so the empty case is read before the parse.
-	const raw = await capture_npm(['view', `${LOADER}@${version}`, 'optionalDependencies', '--json']);
-	const optional = (raw === '' ? {} : JSON.parse(raw)) as Record<string, string>;
+	// `{}`, so the empty case is read before the parse. npm 12 wraps the one matched
+	// version's value in an array where npm 11 prints it bare, so a one-entry array
+	// is unwrapped; more entries would be more than one version, which an exact query
+	// never matches.
+	const raw = await capture_npm([
+		'view',
+		`${LOADER}@${version}`,
+		'optionalDependencies',
+		'--prefer-online',
+		'--json'
+	]);
+	const parsed: unknown = raw === '' ? {} : JSON.parse(raw);
+	if (Array.isArray(parsed) && parsed.length !== 1) {
+		throw new Error(
+			`npm view ${LOADER}@${version} optionalDependencies printed ${parsed.length} values, not one`
+		);
+	}
+	const optional = (Array.isArray(parsed) ? parsed[0] : parsed) as Record<string, string>;
 	const platform_pkgs = Object.keys(optional);
 	if (platform_pkgs.length === 0) {
 		throw new Error(
@@ -234,6 +252,7 @@ const collect = async (deps: ReleaseAssetsDeps, version: string, out_dir: string
 				'pack',
 				`${pkg}@${version}`,
 				'--min-release-age=0',
+				'--prefer-online',
 				'--pack-destination',
 				pack_dir,
 				'--json'

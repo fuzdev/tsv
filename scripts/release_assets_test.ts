@@ -216,12 +216,20 @@ const fake_world = (
 	};
 };
 
-const VIEW = ['npm', 'view', `@fuzdev/tsv@${VERSION}`, 'optionalDependencies', '--json'];
+const VIEW = [
+	'npm',
+	'view',
+	`@fuzdev/tsv@${VERSION}`,
+	'optionalDependencies',
+	'--prefer-online',
+	'--json'
+];
 const pack = (name: string) => [
 	'npm',
 	'pack',
 	`${name}@${VERSION}`,
 	'--min-release-age=0',
+	'--prefer-online',
 	'--pack-destination',
 	PACK_DIR,
 	'--json'
@@ -253,6 +261,18 @@ describe('a collection', () => {
 		const packs = world.runs.filter((run) => run[1] === 'pack');
 		strictEqual(packs.length, 2);
 		for (const run of packs) strictEqual(run.includes('--min-release-age=0'), true, run.join(' '));
+	});
+
+	test("npm 12's one-entry array collects as npm 11's bare object does", async () => {
+		const bare = fake_world();
+		strictEqual(await run_release_assets(bare.deps, [`v${VERSION}`, '--out', OUT]), 0);
+		const stdout = JSON.stringify([{ [GNU]: VERSION, [WIN]: VERSION }], null, 2) + '\n';
+		const wrapped = fake_world({
+			npm: (args) => (args[0] === 'view' ? { stdout } : undefined)
+		});
+		strictEqual(await run_release_assets(wrapped.deps, [`v${VERSION}`, '--out', OUT]), 0);
+		deepStrictEqual(wrapped.runs, bare.runs);
+		deepStrictEqual(files_in(wrapped, OUT), files_in(bare, OUT));
 	});
 
 	test('views the loader, then packs and extracts each platform in order, then sums', async () => {
@@ -367,8 +387,8 @@ describe('the registry window', () => {
 		strictEqual(await run_release_assets(world.deps, [`v${VERSION}`, '--out', OUT]), 0);
 		deepStrictEqual(world.sleeps, [REGISTRY_RETRY_MS, REGISTRY_RETRY_MS]);
 		deepStrictEqual(world.err, [
-			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --json failed (attempt 1/30) — retrying in 20s`,
-			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --json failed (attempt 2/30) — retrying in 20s`
+			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --prefer-online --json failed (attempt 1/30) — retrying in 20s`,
+			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --prefer-online --json failed (attempt 2/30) — retrying in 20s`
 		]);
 		deepStrictEqual(world.runs.slice(0, 4), [VIEW, VIEW, VIEW, pack(GNU)]);
 	});
@@ -385,11 +405,11 @@ describe('the registry window', () => {
 		strictEqual(world.err.length, 30);
 		strictEqual(
 			world.err.at(-2),
-			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --json failed (attempt 29/30) — retrying in 20s`
+			`  npm view @fuzdev/tsv@${VERSION} optionalDependencies --prefer-online --json failed (attempt 29/30) — retrying in 20s`
 		);
 		strictEqual(
 			world.err.at(-1),
-			`FAIL: npm view @fuzdev/tsv@${VERSION} optionalDependencies --json failed after 30 attempts:\nnpm error code E404`
+			`FAIL: npm view @fuzdev/tsv@${VERSION} optionalDependencies --prefer-online --json failed after 30 attempts:\nnpm error code E404`
 		);
 		deepStrictEqual(
 			world.calls.filter(([op]) => op === 'make_dir' || op === 'make_temp_dir'),
@@ -529,9 +549,18 @@ describe('refusals', () => {
 		deepStrictEqual(files_in(world, OUT), { 'tsv-linux-x64-gnu': 'abc' });
 		strictEqual(
 			world.err.at(-1),
-			`FAIL: npm pack ${WIN}@${VERSION} --min-release-age=0 --pack-destination ${PACK_DIR} --json failed after 30 attempts:\nE500`
+			`FAIL: npm pack ${WIN}@${VERSION} --min-release-age=0 --prefer-online --pack-destination ${PACK_DIR} --json failed after 30 attempts:\nE500`
 		);
 		deepStrictEqual(world.calls.at(-1), ['remove_dir', PACK_DIR]);
+	});
+
+	test('more than one value from an exact-version view fails the run', async () => {
+		const stdout = JSON.stringify([{ [WIN]: VERSION }, { [WIN]: VERSION }]);
+		const world = fake_world({ npm: (args) => (args[0] === 'view' ? { stdout } : undefined) });
+		strictEqual(await run_release_assets(world.deps, [`v${VERSION}`, '--out', OUT]), 1);
+		deepStrictEqual(world.err, [
+			`FAIL: npm view @fuzdev/tsv@${VERSION} optionalDependencies printed 2 values, not one`
+		]);
 	});
 
 	test('npm output that is no JSON fails the run', async () => {
