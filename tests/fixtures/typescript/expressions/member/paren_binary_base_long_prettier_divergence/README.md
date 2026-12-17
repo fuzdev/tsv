@@ -15,6 +15,13 @@ Prettier: breaks the parens **and** splits the operand chain onto separate lines
 | `((a && b) \|\| c)!.toString()`         | parens hang        | welds `)!.toString()` onto the last operand |
 | `((a && b) \|\| c)?.toString()`         | operand chain flat | one operand per line |
 | `(a && b && c).toString()` (flat chain) | one operand per line | one operand per line |
+| `((a && b) \|\| c)[0]` at 100          | inline             | inline               |
+| `((a && b) \|\| c)[0]` at 101          | parens hang        | welds `)[0]` onto the last operand |
+| `((a && b) \|\| c)?.[0]` at 100 and 101 | inline, then parens hang | inline, then welds `)?.[0]` |
+| `((a && b) \|\| c)[key]`, base too long for `(…)[` | parens hang | welds `)[key]` onto the last operand |
+| `((a && b) \|\| c)[key]`, base fits before `[` | brackets break | brackets break |
+| `(a && b && c)[0]` (flat chain)         | parens hang, one operand per line | welds `)[0]` onto the last operand |
+| `(a && { … } && c)[0]` (hugged object)  | parens hang        | welds `)[0]` onto the last operand |
 
 ## Reason
 
@@ -28,18 +35,22 @@ The rule is uniform along both axes Prettier varies on:
   identical shape. The alternative — a third layout for logical and nullish bases that welds the
   closing `).member` onto the last operand (`((a && b) ||\n\tc).toString()`) — matches neither tsv's
   own arithmetic shape nor Prettier's, so it is a shape with no constituency.
-- **What follows the base** — a plain `.member`, a non-null `!.member`, and an optional `?.member`
-  all lay out identically. Prettier varies: it hangs the parens for `.` and `?.` but welds
-  `)!.member` onto the last operand. This is the same stance as
+- **What follows the base** — a plain `.member`, a non-null `!.member`, an optional `?.member`, a
+  computed `[k]` and an optional computed `?.[k]` all lay out identically. Prettier varies: it
+  hangs the parens for `.` and `?.` but welds the closing `)` onto the last operand for `!.member`
+  and for every computed lookup (`((a && b) ||\n\tc)[0]`). This is the same stance as
   `non_null_paren_base_long_prettier_divergence`, extended from call/await bases to binary ones.
 
-A **computed** lookup (`(…)[k]`) is deliberately not covered here: it is governed by the separate
-never-break-before-`[` rule (`member/computed_paren_base_long/`), which breaks the brackets before
-the parens ever hang, so it would pin two rules' interaction rather than this one.
+A computed lookup still meets the never-break-before-`[` rule (`member/computed_paren_base_long/`):
+while the base fits before the `[`, the brackets break and both formatters agree (`m`). Only a base
+too long for that — any base before a numeric index, which never breaks its brackets, or a long base
+before any key — reaches the parens, which hang here where Prettier welds.
 
-A **flat** chain (`a && b && c`, no parenthesized operand) is not part of the divergence — there is
-no nested operand to hold together, so both formatters break every operand. It is pinned here as the
-boundary of the rule.
+A **flat** chain (`a && b && c`, no parenthesized operand) is not part of the divergence before a
+`.member` — there is no nested operand to hold together, so both formatters break every operand. It
+is pinned here as the boundary of the rule. Before a computed lookup the flat chain does diverge,
+on the "what follows the base" axis alone: tsv hangs the parens as it does before `.member`, and
+Prettier welds `)[0]` onto the last operand — with a hugged object operand too.
 
 ## Related
 
