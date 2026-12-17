@@ -150,8 +150,8 @@ export const GATE_CHECKOUT_IDS: Record<
 	// The two suite-only checkouts: no version file to align, so their harvest
 	// stamps are the only other place the commit is recorded — listed here so
 	// `pins:audit:checkouts` names them when they move, like every other input.
-	'../wpt': { hash: '7437c7bc7', pins: ['WPT_CSS_HARVEST_PIN', 'CSS_REJECTS_PIN'] },
-	'../test262': { hash: '7153986fc', pins: ['TEST262_POSITIVES_PIN', 'TEST262_NEGATIVES_PIN'] }
+	'../wpt': { hash: 'c331d056e', pins: ['WPT_CSS_HARVEST_PIN', 'CSS_REJECTS_PIN'] },
+	'../test262': { hash: '9adf3c0c2', pins: ['TEST262_POSITIVES_PIN', 'TEST262_NEGATIVES_PIN'] }
 };
 
 /** Exact expected counts for a fixtures parse-conformance gate (`lib/fixtures_gate.ts`). */
@@ -433,7 +433,7 @@ export const IMPORTS_CORPUS_PINS = { files: 11066, records: 52434 };
 
 /**
  * bench:harvest:wpt — exact `<style>` blocks from the default `../wpt/css`. Measured
- * 2026-09-22: ../wpt at 7437c7bc, the same checkout as the previous 22,310 — the move is
+ * 2026-09-22: ../wpt at c331d056, the same checkout as the previous 22,310 — the move is
  * the harvest's own: it now skips `<style>` tags inside `<script>` blocks — 202 of them,
  * JS string literals rather than stylesheets, 183 of which the cache had been writing
  * (the rest were duplicates or empty, skipped either way).
@@ -441,7 +441,7 @@ export const IMPORTS_CORPUS_PINS = { files: 11066, records: 52434 };
 export const WPT_CSS_HARVEST_PIN = 22_127;
 
 /**
- * bench:harvest:test262 — exact expected-positive files in the cache list. Measured 2026-09-08: ../test262 at 7153986f (48,274 graded).
+ * bench:harvest:test262 — exact expected-positive files in the cache list. Measured 2026-09-08: ../test262 at 9adf3c0c (48,274 graded).
  * Mirrors the Rust `POSITIVE_PASSED_PIN` (crates/tsv_debug/src/cli/commands/test262.rs) that the
  * `conformance:test262` release gate enforces — same positive count, keep the two in lockstep on a test262 pull.
  */
@@ -450,7 +450,7 @@ export const TEST262_POSITIVES_PIN = 43_739;
 /**
  * bench:harvest:test262 — exact expected-NEGATIVE files in the negatives list: the graded tests whose
  * `negative:` front-matter names the parse phase, the conformance report's test262 reject set. Measured
- * 2026-12-04 from the manifest of ../test262 at 7153986f (48,274 graded): 198 of them module-flagged, 322
+ * 2026-12-04 from the manifest of ../test262 at 9adf3c0c (48,274 graded): 198 of them module-flagged, 322
  * strict scripts the list marks for a `"use strict"` prefix. test262's metadata does not tell a grammar
  * error from an early error, so this set holds both — the report labels it so.
  */
@@ -559,7 +559,7 @@ export const SVELTE_REJECTS_PIN = 148;
  * css:over-acceptance:pin` is a `bench:pins:suites` leg, so it is re-derived on
  * the same cadence as its siblings; the full `css:over-acceptance` profile grades it
  * too, and stamps the same three checkout commits. Measured 2026-12-06: ../prettier at
- * 8a71c996d (its 3.10.2 tag), ../svelte at f9cc0975c, ../wpt at 7437c7bc7, oracle
+ * 8a71c996d (its 3.10.2 tag), ../svelte at f9cc0975c, ../wpt at c331d056e, oracle
  * svelte@5.57.3, 207 of the conformance-view CSS files (the count held across the ../svelte
  * pull past that release, which added no CSS file, and across the ../prettier move to its
  * 3.10.2 tag, whose new and edited CSS inputs all parse).

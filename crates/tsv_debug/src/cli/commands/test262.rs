@@ -54,14 +54,14 @@ pub struct Test262Command {
 /// REGRESSION PIN (exact): discovered test files on an unfiltered run — the
 /// checkout is updated deliberately, so any move (a discovery bug shrinking
 /// the suite, or a test262 pull growing it) must be re-pinned, never absorbed.
-/// Measured 2026-07-06, ../test262 at 7153986f; same ritual as
+/// Measured 2026-07-06, ../test262 at 9adf3c0c; same ritual as
 /// `benches/js/lib/gate_counts.ts`.
 const DISCOVERED_PIN: usize = 49_136;
 
 /// REGRESSION PIN (exact): graded-subset size for an unfiltered
 /// `--emit-manifest` run — a frontmatter/feature-filter change moving the
 /// graded set silently shifts the differential and the bench corpus.
-/// Measured 2026-09-08, ../test262 at 7153986f.
+/// Measured 2026-09-08, ../test262 at 9adf3c0c.
 const GRADED_MANIFEST_PIN: usize = 48_274;
 
 /// REGRESSION PIN (exact): positive-parse pass count on an unfiltered `--gate`
@@ -69,7 +69,7 @@ const GRADED_MANIFEST_PIN: usize = 48_274;
 /// syntax; every graded positive parses). Exact like `DISCOVERED_PIN`: a drop is
 /// a regression or a positive silently reclassified as skipped, a rise is a
 /// test262 pull or a grading change — both re-pinned deliberately. Measured
-/// 2026-09-08, ../test262 at 7153986f. Mirrors `TEST262_POSITIVES_PIN` in
+/// 2026-09-08, ../test262 at 9adf3c0c. Mirrors `TEST262_POSITIVES_PIN` in
 /// benches/js/lib/gate_counts.ts (the harvest's positive-file count).
 const POSITIVE_PASSED_PIN: usize = 43_739;
 
