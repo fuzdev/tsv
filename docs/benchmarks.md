@@ -222,17 +222,24 @@ Things the published numbers measure that aren't quite what they look like.
   **must-reject tables** (`rejection_by_source`), how many of each reject set's inputs each
   row refuses, graded untimed by a pre-flight pass of their own and kept apart from the
   coverage tables, never blended into one score (`lib/reject_sets.ts`). Two sets, each
-  chosen by metadata rather than by any row's verdict: **test262's parse negatives**, read at
-  their declared goal and behind `"use strict";` where the test is strict-only, which mix
-  early errors in with grammar errors without saying which is which — a parser that
-  defers early errors, tsv by design, refuses only part of the set, as oxc and yuku do at
-  their defaults; the conformance-only `oxc-parser+semantic` and `yuku+semantic` rows turn on
-  their opt-in semantic passes (`showSemanticErrors`, `semanticErrors`). Those rows
-  accept fewer files too, mostly because the TypeScript sources aren't filtered by
-  type-checking, so some of their files hold the errors the passes report — and **the tsc-corpus
-  rejects**, the test cases tsc's own parser refuses, where the `tsc` cell is 100% by
-  construction. Both are pinned (`docs/gate_counts.md`), and neither is ever loaded as
-  corpus: a must-reject file there would score every parser that rightly refuses it.
+  chosen by metadata rather than by any row's verdict, both pinned (`docs/gate_counts.md`)
+  and neither ever loaded as corpus, where a must-reject file would score every parser that
+  rightly refuses it:
+
+  - **test262's parse negatives**, read at their declared goal and behind `"use strict";`
+    where the test is strict-only. They mix early errors in with grammar errors without
+    saying which is which, so a parser that defers early errors — tsv by design, oxc and
+    yuku at their defaults — refuses only part of the set.
+  - **the tsc-corpus rejects**, the test cases tsc's own parser refuses, where the `tsc`
+    cell is 100% by construction.
+
+  The conformance-only `oxc-parser+semantic` and `yuku+semantic` rows turn on those tools'
+  opt-in semantic passes (`showSemanticErrors`, `semanticErrors`). On test262's negatives
+  both refuse every input but the regular-expression pattern errors, which neither
+  validates, so their two cells can tie exactly. They accept fewer files too, mostly on the
+  tsc corpus: its files are chosen by tsc's parser, not its checker, and most of the files
+  the passes refuse there hold an error tsc's checker reports as well — a correct refusal
+  the coverage cell counts as a miss.
 
   The ad-hoc timed variant (coverage flag unset) times the all-tools-pass
   intersection — an adversarial

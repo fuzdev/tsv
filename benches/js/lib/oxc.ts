@@ -256,11 +256,16 @@ export class OxcImplementation extends BaseImplementation {
 			// oxc ignores an unknown `sourceType` silently, and infers a goal when none lands.
 			assert_parse_goal_swings('oxc-parser', (s, goal) => this.parse(s, 'typescript', goal));
 			assert_js_mode_swings('oxc-parser', (s, js) => this.parse(s, 'typescript', undefined, js));
-			assert_semantic_pass_swings(
-				'oxc-parser',
-				(s) => this.parse(s, 'typescript'),
-				(s) => this.parse_semantic(s, 'typescript')
-			);
+			// At each goal and each language mode: every one is its own options bag.
+			for (const goal of ['module', 'script'] as const) {
+				for (const js of [false, true]) {
+					assert_semantic_pass_swings(
+						'oxc-parser',
+						(s) => this.parse(s, 'typescript', goal, js),
+						(s) => this.parse_semantic(s, 'typescript', goal, js)
+					);
+				}
+			}
 		}
 		if (!formats) return;
 		// Per LANGUAGE, and through `format_async` rather than the raw module call:

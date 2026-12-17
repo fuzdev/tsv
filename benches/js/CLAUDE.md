@@ -931,7 +931,8 @@ each writes its own sibling and `bench:compose` folds whatever exists.
 - **`oxc-parser+semantic` and `yuku+semantic` are rows here and only here**: the two tools with
   their opt-in semantic pass on (`showSemanticErrors`, `semanticErrors`). Both ship it off and leave
   many early errors to it, so a default row alone understates what they refuse in the must-reject
-  tables. `assert_semantic_pass_swings` proves at init that the option lands and the default stays off.
+  tables. `assert_semantic_pass_swings` proves at init, at each goal and language mode, that the
+  option lands and the default stays off.
 - **JS files are read as JS here and only here** (`SourceFile.js`): oxc, yuku and swc take their JS
   mode on a `.js` / `.mjs` / `.cjs` file, coverage and must-reject sets alike, because a TypeScript
   mode refuses valid JS (`with`, a `var` sharing a function's name under a semantic pass). tsv and

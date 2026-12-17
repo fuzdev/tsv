@@ -355,15 +355,20 @@ const SURFACE_DISCLOSURES: ReadonlyArray<SurfaceDisclosure> = [
 		prose:
 			'**Added here:** oxc-parser+semantic — oxc-parser with `showSemanticErrors`, the opt-in pass ' +
 			'that reports early errors its parser leaves. It costs a second walk, so it carries no row ' +
-			'on the throughput surface.\n'
+			'on the throughput surface. Its coverage reads lower than oxc-parser’s mostly on the tsc ' +
+			'corpus, whose files tsc’s PARSER chose: most of the files the pass refuses there hold an ' +
+			'error tsc’s checker reports too, so a lower cell there is largely correct refusals, not ' +
+			'gaps.\n'
 	},
 	{
 		row: 'yuku+semantic',
 		direction: 'added',
 		initialized: () => impls.yuku !== undefined,
 		prose:
-			'**Added here:** yuku+semantic — yuku with `semanticErrors`, the same kind of opt-in pass. ' +
-			'tsv has no counterpart to either.\n'
+			'**Added here:** yuku+semantic — yuku with `semanticErrors`, the same kind of opt-in pass, ' +
+			'its coverage lower on the tsc corpus for the same reason. tsv has no counterpart to ' +
+			'either. On test262’s negatives both passes refuse every input but the regular-expression ' +
+			'pattern errors, which neither validates, so their two cells there can tie exactly.\n'
 	}
 ];
 

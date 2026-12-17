@@ -374,11 +374,16 @@ export class YukuImplementation extends BaseImplementation {
 			this.parse(s, l, goal)
 		);
 		assert_js_mode_swings(this.name, (s, js) => this.parse(s, 'typescript', undefined, js));
-		assert_semantic_pass_swings(
-			this.name,
-			(s) => this.parse(s, 'typescript'),
-			(s) => this.parse_semantic(s, 'typescript')
-		);
+		// At each goal and each language mode, as the row is called.
+		for (const goal of ['module', 'script'] as const) {
+			for (const js of [false, true]) {
+				assert_semantic_pass_swings(
+					this.name,
+					(s) => this.parse(s, 'typescript', goal, js),
+					(s) => this.parse_semantic(s, 'typescript', goal, js)
+				);
+			}
+		}
 	}
 
 	parse(source: string, language: Language, goal?: ParseGoal, js?: boolean): unknown {
