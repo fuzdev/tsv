@@ -854,7 +854,7 @@ early errors still parse, with enforcement deferred to a future diagnostics laye
 
 Strictness and the *goal* (`Module` vs `Script`) are orthogonal, coupled only by
 Module ⟹ strict. tsv defaults to `Module` (Svelte hard-wires it); a `Script` goal is
-available (`parse_with_goal`, `--source-type script`), where `await` is an ordinary
+available (`JsonOptions::goal`, `--source-type script`), where `await` is an ordinary
 identifier and top-level `import`/`export`, `import.meta` and a top-level `for await` are errors (a namespace body
 keeps its `import`/`export`). See
 [conformance_test262.md](./conformance_test262.md#design-decision-module-strict-script-by-directive-annex-b-out).

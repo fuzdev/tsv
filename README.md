@@ -139,8 +139,6 @@ The same native `tsv` CLI binaries are attached to each
 [GitHub Release](https://github.com/fuzdev/tsv/releases) (one per platform above,
 with a `SHA512SUMS` for `sha512sum -c`) for use without npm; every asset carries
 a build provenance attestation (`gh attestation verify tsv-linux-x64-gnu -R fuzdev/tsv`).
-The checksum file and the attestation are this channel's whole integrity story;
-it has no signed release log of its own.
 
 With [cargo-binstall](https://github.com/cargo-bins/cargo-binstall),
 `cargo binstall` [`tsv_cli`](https://crates.io/crates/tsv_cli) installs that same prebuilt binary from the GitHub Release
@@ -148,11 +146,8 @@ matching the crates.io version (Linux x64 and arm64 gnu, glibc 2.28 or newer; ma
 and x64; Windows x64); any other target, musl included, falls back to a source build.
 From crates.io, `cargo install --locked tsv_cli` builds the same `tsv` binary from source
 (the crate is `tsv_cli`; the `tsv` crate on crates.io is an unrelated project).
-That build doesn't get the release profile the prebuilt binaries ship with
-(LTO and `panic = "abort"` - a workspace's profiles don't travel with a published crate),
-nor their profile-guided optimization:
-it runs slower, and an internal panic while formatting files is reported as that file's
-error rather than aborting the run.
+That build lacks the prebuilt binaries' release profile and profile-guided optimization,
+so it runs slower.
 
 See the [website docs](https://tsv.fuz.dev/docs)
 and package READMEs for the full API and CLI flags:
@@ -248,10 +243,8 @@ tsv's goal is to be an optimal, focused toolchain for TypeScript/JS, CSS, and Sv
     (excluding bug fixes, see [docs/conformance_svelte.md](docs/conformance_svelte.md));
     the key order is tsv's own, one per node type
     ([§Key Order](docs/conformance_svelte.md#key-order)), and tsv has its own internal optimal AST
-  - the npm parsers read a compact binary form of that AST (the tape, generated from one
-    schema table) and decode it straight to plain objects, the same tree `JSON.parse` makes
-    but for acorn's in-memory regex and BigInt literal values, which JSON cannot hold;
-    the CLI and the Rust crates emit the JSON, and the C FFI offers both
+  - the npm parsers read a compact binary form of that AST and decode it straight to plain
+    objects; the CLI and the Rust crates emit the JSON
   - the AST is span-only by default (`start`/`end` offsets, like acorn's `locations: false`);
     `{locations: true}` adds `loc` — acorn's exactly for TypeScript, and for Svelte
     the true line/column of every node rather than a copy of Svelte's own `loc` quirks

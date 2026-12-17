@@ -1,5 +1,6 @@
-//! The type strip's parse goal: `tsv_ts::strip_with(source, tsv_ts::StripOptions::new().goal(goal))` and the hidden
-//! `tsv_ts::__private::strip_into(source, goal, stores)` beneath it.
+//! The type strip's parse goal: `tsv_ts::strip_with(source,
+//! tsv_ts::StripOptions::new().goal(goal))` and the hidden `tsv_ts::__private::strip_into(source,
+//! goal, stores)` beneath it.
 //!
 //! The strip reads the goal axis as the format path does
 //! (`tsv_ts::__private::parse_with_goal_or_fallback`): a named goal is exact, and `None` —

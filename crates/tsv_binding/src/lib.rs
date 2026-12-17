@@ -66,7 +66,7 @@ pub fn format_panic(payload: &(dyn std::any::Any + Send)) -> String {
 /// `read_failure`) checks it against the kinds each export returns, so this is the one table
 /// both engines name it from, and a package swap cannot change it.
 ///
-/// The names are `tsv_lang`'s (`ErrorKind::binding_name`), whose match needs no wildcard
+/// The names are `tsv_lang`'s (`ErrorKind::binding_kind`), whose match needs no wildcard
 /// arm. Only a pointed error reaches it — an [`tsv_lang::ErrorReport`]'s `kind`, never
 /// [`tsv_lang::ErrorKind::TooLarge`], which has no point and is thrown instead.
 #[must_use]

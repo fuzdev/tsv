@@ -39,9 +39,9 @@ if (program.ok && stylesheet.ok) {
 
 Three parsers, each returning the AST its canonical parser returns: `parse_svelte` Svelte's modern `parse` AST, `parse_typescript` ESTree as acorn + acorn-typescript emit it, and `parse_css` Svelte's `parseCss` AST. Each takes a source `string` and an optional options object, and returns a result: `{ok: true, ast}`, or `{ok: false, error}` for a source that doesn't parse ([below](#errors-and-depth-limits)). The AST is **span-only** by default: `start`/`end` offsets on every node, no per-node `loc` (line/column) and no Svelte `name_loc` — pass `{locations: true}` for those.
 
-AST types are bundled in `tsv_ast.d.ts` and re-exported from the package — `import type` any node directly. The parsers read a compact binary form of the wire straight out of WASM memory and decode it to objects in JS — the same tree `JSON.parse` makes of the wire, key order included, but that a regex literal's `value` is a `RegExp` (`null` where the runtime refuses it) and a BigInt literal's a `bigint`, as acorn's are, where the JSON wire can hold only `{}` and the digits. Its keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`); the order of the keys is tsv's own, one per node type.
+AST types are bundled and re-exported from the package — `import type` any node directly. Keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`), a regex literal's `value` a `RegExp` and a BigInt literal's a `bigint` as in acorn; the order of the keys is tsv's own.
 
-The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name (the WASM entries also re-export `init` / `init_sync` / `reinstantiate` there, which the native `@fuzdev/tsv` has no use for):
+The parse family is also the `@fuzdev/tsv-parse-wasm/parse` entry — the same functions and types under the subpath `@fuzdev/tsv-wasm` and `@fuzdev/tsv` publish their parsers at, so switching packages changes only the package name:
 
 ```typescript
 import {parse_svelte} from '@fuzdev/tsv-parse-wasm/parse';
@@ -53,18 +53,18 @@ if (parsed.ok) {
 }
 ```
 
-To parse across threads, compile once and share: the main entry exports `wasm_module`, the compiled `WebAssembly.Module`, and the `@fuzdev/tsv-parse-wasm/worker` subpath is the same API without import-time initialization, so a worker calls `init_sync({module: wasm_module})` on the module handed to it (`workerData` or `postMessage`) instead of compiling again. `wasm_module` is exported by the Node/Bun entry alone; in a browser Worker call `await init()`, or `postMessage` a `WebAssembly.Module` you compiled yourself.
+To parse across threads, compile once and share: the main entry exports `wasm_module`, the compiled `WebAssembly.Module`, and the `@fuzdev/tsv-parse-wasm/worker` subpath is the same API without import-time initialization, so a worker calls `init_sync({module: wasm_module})` on the module handed to it instead of compiling again. In a browser Worker call `await init()` instead.
 
-For the span-only AST as a JSON string — to write it to disk or the wire — stringify it with a replacer for those two values, as acorn's tree needs one (`JSON.stringify` throws on a `bigint`): spelling a BigInt literal's value as its digits and a regex literal's as `{}` gives that wire, byte for byte what the native `tsv parse` prints.
+To write the AST as JSON, stringify it with a replacer that spells a BigInt literal's value as its digits and a regex literal's as `{}` (`JSON.stringify` throws on a `bigint`); that gives byte for byte what the native `tsv parse` prints.
 
 ### Options
 
 Every parser takes an optional acorn-style options object:
 
-- `locations` (default `false`) — add per-node `loc` (line/column), as acorn's `locations: true` does, and Svelte's `name_loc`. Built in JS as the tree is decoded, in the key order `tsv parse --locations` writes — `loc` right after `end`, `name_loc` right after `name` — so the tree, stringified as above, is that command's output ([below](#reconstructing-linecolumn)).
+- `locations` (default `false`) — add per-node `loc` (line/column), as acorn's `locations: true` does, and Svelte's `name_loc` ([below](#reconstructing-linecolumn)).
 - `sourceType` (TypeScript only; omitted means `'module'`) — the parse goal. At `'script'`, `await` is an ordinary identifier, `import`/`export`/`import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless a `"use strict"` prologue makes it strict; a module is always strict. `parse_svelte` and `parse_css` throw on a set `sourceType`.
 
-A supported key set to `undefined` reads as its default — `sourceType: undefined` included on Svelte and CSS — so one options bag forwards to every object parser. Argument errors are thrown `TypeError`s:
+A supported key set to `undefined` reads as its default, so one options bag forwards to every parser. Argument errors are thrown `TypeError`s:
 
 - an unknown key, whatever its value;
 - a wrong-typed or invalid value, or a source that is not a string or not well-formed UTF-16 (it holds a lone surrogate);
@@ -87,11 +87,9 @@ if (parsed.ok) {
 }
 ```
 
-`reconstruct_locations(source, ast)` adds `loc` to every object with `start`/`end` and `name_loc` to Svelte elements, attributes, and directives, **in place** (keys appended last), and returns the tree; `structuredClone` it first to keep the input. The tree must be acyclic — the parse's own, or a clone of it; one given `parent` back-pointers never finishes.
+`reconstruct_locations(source, ast)` adds `loc` to every object with `start`/`end` and `name_loc` to Svelte elements, attributes, and directives, **in place**, and returns the tree; `structuredClone` it first to keep the input. The tree must be acyclic — the parse's own, or a clone of it.
 
-- Lines follow the document's rule: ECMAScript's terminators for TypeScript (as acorn counts them), LF alone for a whole Svelte document and for CSS. Offsets are UTF-16 units; a leading BOM counts in TypeScript offsets, not in Svelte or CSS ones.
-- On the nodes where Svelte's own `loc` carries a `character` offset (listed on the bundled `Position` type), so does this one.
-- For Svelte it is a superset of Svelte's own output (which has `loc` only on acorn-parsed nodes), following the offsets where Svelte's `loc` departs from them ([docs/conformance_svelte.md](https://github.com/fuzdev/tsv/blob/main/docs/conformance_svelte.md)).
+- Lines follow the document's rule: ECMAScript's terminators for TypeScript (as acorn counts them), LF alone for Svelte and CSS. Offsets are UTF-16 units.
 - The language is read off the root (`Root`, `StyleSheetFile`, or a whole-source `Program`); pass `{language}` for a subtree, or it throws rather than guess.
 
 For sparse lookups, `create_locator(source, {language})` builds the line table once for `position_at(offset)`, `loc_of(node)` (`null` for a node without numeric `start`/`end`) and `reconstruct(ast)`. Its `language` (`'typescript'`, `'svelte'`, or `'css'`) is required.
@@ -109,7 +107,7 @@ if (parsed.ok) {
 locator.position_at(7); // {line: 2, column: 0}
 ```
 
-A locator's single lookups throw a `RangeError` for an offset or span the text doesn't hold (a `TypeError` for an offset that isn't a number, or a node whose `start`/`end` getter throws); the whole-tree forms check nothing per node. A missing or unknown `language`, an uninferable root, or a non-string source throws a `TypeError`. So does an options argument that isn't an object, or a key other than `language` — a typo like `{langauge: 'css'}` throws rather than falling back to inference.
+A locator's single lookups throw a `RangeError` for an offset or span the source doesn't hold; argument errors are `TypeError`s, including an options key other than `language`.
 
 `reconstruct_locations` and `create_locator` are also the `@fuzdev/tsv-parse-wasm/locations` entry point, pure JS that loads no WASM; the `SourceLocation` and `Position` types they return come from the package root.
 
@@ -118,8 +116,7 @@ A locator's single lookups throw a `RangeError` for an offset or span the text d
 A source that doesn't parse returns `{ok: false, error}` with `error` a plain object (no stack; `postMessage`-able) — `{kind: 'parse', message, frame, start, end, loc}`, typed `TsvParseError` (exported) — in the AST's coordinates ([above](#reconstructing-linecolumn)):
 
 - `message` says what went wrong, on one line; `frame` is the excerpt under it — a `line:column` header and the source line, then a caret line — so `` `${message}\n${frame}` `` is the text the CLI prints.
-- `start` and `end` are the error's UTF-16 offsets — a parse error is a point, so `end === start` — and `loc` is their `{start: {line, column}, end: {line, column}}` (1-based line, 0-based UTF-16 column), shaped like a node's: `create_locator(source, {language}).loc_of(result.error)` equals it.
-- The frame's header is `loc.start` as `line:column + 1`.
+- `start` and `end` are the error's UTF-16 offsets — a parse error is a point, so `end === start` — and `loc` is their `{start: {line, column}, end: {line, column}}` (1-based line, 0-based UTF-16 column).
 
 ```javascript
 import {parse_typescript} from '@fuzdev/tsv-parse-wasm';
@@ -137,7 +134,7 @@ What still throws is what no result can report: an argument error (a `TypeError`
 
 A Rust panic — always a tsv bug, please report it — surfaces as a `RuntimeError: unreachable` with the real message on `console.error`; the instance survives it, so the next call works.
 
-Deeply nested input has a ceiling, and tsv draws it before the engine's stacks do: a source nested or chained past tsv's depth limits is refused with a result of its own kind, `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`, exported; a parse error's shape and point, but no verdict on the grammar), and every input under them fits the WASM engine on a JavaScript main thread — graded with every shape the limits count at its deepest accepted depth, on a Node main thread both before and after the engine optimizes, under V8's default tiering (the limits, the stack contract and each host's ceiling are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). Run on a smaller stack than that, or on an engine flagged to compile everything optimized up front, a deep call can still overflow: it traps (`memory access out of bounds`, or a `RangeError` from the engine's own stack), and unlike a parse error or a panic it **poisons the instance** — every later call throws the same thing. `reinstantiate()` is the recovery: it synchronously swaps in a fresh instance from the already-compiled module (no recompile — same environment constraints as `init_sync`), and every import keeps working against it.
+Deeply nested input has a ceiling: a source nested past tsv's depth limits returns `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`), and every input under them fits the WASM engine on a JS main thread ([docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). On a smaller stack a deep call can still overflow: it traps and **poisons the instance**, so every later call throws the same thing. `reinstantiate()` recovers, synchronously swapping in a fresh instance from the already-compiled module.
 
 ## Status
 

@@ -54,9 +54,9 @@ Each function also takes an optional trailing options object. Formatting itself 
 
 - `'module'` — the source is a module, always strict.
 - `'script'` — `await` is an ordinary identifier, `import`/`export` declarations, `import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless its own `"use strict"` prologue makes it strict (so `with` and legacy octal literals/escapes parse).
-- omitted — not the same as `'module'`: the source is formatted as a module and, only if that parse fails, retried as a script. So a legacy sloppy script formats with no options at all, while anything the module grammar accepts is never reinterpreted (the printer reads no goal, so no output changes).
+- omitted — not the same as `'module'`: the source is formatted as a module and, only if that parse fails, retried as a script. So a legacy sloppy script formats with no options at all, while anything the module grammar accepts is never reinterpreted.
 
-A set value is exact. With none named and both grammars rejecting the source, the error returned is the one that best explains the failure (the rule is in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#multi-file-formatting)).
+A set value is exact.
 
 `format_svelte`/`format_css` throw on a set `sourceType`. A supported key set to `undefined` reads as its default, so one options object forwards to every formatter. Argument errors are thrown `TypeError`s:
 
@@ -69,10 +69,9 @@ A set value is exact. With none named and both grammars rejecting the source, th
 A source that doesn't parse returns `{ok: false, error}` with `error` a plain object (no stack; `postMessage`-able) — `{kind: 'parse', message, frame, start, end, loc}`, typed `TsvParseError` (exported):
 
 - `message` says what went wrong, on one line; `frame` is the excerpt under it — a `line:column` header and the source line, then a caret line — so `` `${message}\n${frame}` `` is the text the CLI prints.
-- `start` and `end` are the error's UTF-16 offsets — a parse error is a point, so `end === start` — and `loc` is their `{start: {line, column}, end: {line, column}}` (1-based line, 0-based UTF-16 column), shaped like an AST node's span.
+- `start` and `end` are the error's UTF-16 offsets — a parse error is a point, so `end === start` — and `loc` is their `{start: {line, column}, end: {line, column}}` (1-based line, 0-based UTF-16 column).
 - TypeScript counts ECMAScript line terminators (LF, CR, CRLF, U+2028, U+2029) and a leading BOM; Svelte (`<script>`, `<style>` and template expressions included) and CSS count LF alone and leave a leading BOM out.
-- The frame's header is `loc.start` as `line:column + 1`.
-- The position is into your own source, CRLF line endings included — the one [`@fuzdev/tsv-parse-wasm`](https://www.npmjs.com/package/@fuzdev/tsv-parse-wasm) reports (its `message` can differ where it quotes source text, which a formatter reads with line endings folded to LF), except that with no `sourceType`, `format_typescript` may report its script retry's error instead.
+- The position is into your source as written, CRLF line endings included.
 
 ```javascript
 import {format_typescript} from '@fuzdev/tsv-format-wasm';
@@ -86,17 +85,17 @@ if (!result.ok) {
 }
 ```
 
-`format_svelte` refuses one source that does parse: a lone CR (not part of a CRLF) with comment text after it inside a `//` comment between a tag's attributes, which Svelte ends at LF alone — the formatter's CR-to-LF fold would end that comment early and turn the rest of its line into markup. The refusal is `{kind: 'refused', message, frame, start, end, loc}` (typed `FormatRefusedError`), its span the CR.
+`format_svelte` can also refuse a source that parses: a lone CR inside a `//` comment between a tag's attributes, which its line-ending fold would end early. The refusal is `{kind: 'refused', …}` (typed `FormatRefusedError`), its span the CR.
 
 What still throws is what no result can report: an argument error (a `TypeError`, above), a source over the 4 GiB size cap, and the engine failures below.
 
 A Rust panic — always a tsv bug, please report it — surfaces as a `RuntimeError: unreachable` with the real message on `console.error`; the instance survives it, so the next call works.
 
-Deeply nested input has a ceiling, and tsv draws it before the engine's stacks do: a source nested or chained past tsv's depth limits is refused with a result of its own kind, `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`, exported; a parse error's shape and point, but no verdict on the grammar) — counting the parens the formatter would add, so the output of any source it accepts parses again — and every input under them fits the WASM engine on a JavaScript main thread — graded with every shape the limits count at its deepest accepted depth, on a Node main thread both before and after the engine optimizes, under V8's default tiering (the limits, the stack contract and each host's ceiling are in the repo's [docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). Run on a smaller stack than that, or on an engine flagged to compile everything optimized up front, a deep call can still overflow: it traps (`memory access out of bounds`, or a `RangeError` from the engine's own stack), and unlike a parse error or a panic it **poisons the instance** — every later call throws the same thing. `reinstantiate()` is the recovery: it synchronously swaps in a fresh instance from the already-compiled module (no recompile — same environment constraints as `init_sync`), and every import keeps working against it. Objects created before the swap (an `IgnoreStack`) are invalidated — rebuild them after: every method on a stale one throws, and `free()` on it is a safe no-op.
+Deeply nested input has a ceiling: a source nested past tsv's depth limits returns `{ok: false, error}` with `error.kind` `'too_deep'` (typed `TooDeepError`), and every input under them fits the WASM engine on a JS main thread ([docs/cli.md](https://github.com/fuzdev/tsv/blob/main/docs/cli.md#recursion-depth)). On a smaller stack a deep call can still overflow: it traps and **poisons the instance**, so every later call throws the same thing. `reinstantiate()` recovers, synchronously swapping in a fresh instance from the already-compiled module. Objects created before the swap (an `IgnoreStack`) are invalidated: every method on a stale one throws, and `free()` on it is a safe no-op.
 
 ### Worker pools
 
-To format across threads, compile once and share: the main entry exports `wasm_module`, the compiled `WebAssembly.Module` behind its exports, and the `@fuzdev/tsv-format-wasm/worker` subpath is the same API without the import-time initialization, so a worker starts from that module instead of reading and compiling the WASM again. Compiled code is shared across isolates, so no worker pays for a second compile. `wasm_module` is the Node/Bun entry's alone — that entry is the one that compiles at import — so in a browser Worker call `await init()` instead, or `postMessage` a `WebAssembly.Module` you compiled yourself.
+To format across threads, compile once and share: the main entry exports `wasm_module`, the compiled `WebAssembly.Module`, and the `@fuzdev/tsv-format-wasm/worker` subpath is the same API without the import-time initialization, so a worker starts from that module instead of compiling the WASM again. `wasm_module` is the Node/Bun entry's alone, so in a browser Worker call `await init()` instead.
 
 <!-- typecheck: node -->
 ```typescript
@@ -125,7 +124,7 @@ stack.is_ignored('build/out.js', false); // → true
 stack.is_ignored('keep.log', false); // → false (the override layer re-includes it)
 ```
 
-The class is the WASM binding's own, re-exported as is: unlike the format and parse functions, its arguments are checked by the binding layer rather than the shared facade, so pass the declared types — a wrong-typed argument is refused or coerced differently here than by the native [`@fuzdev/tsv`](https://www.npmjs.com/package/@fuzdev/tsv)'s twin.
+The class checks its arguments in the WASM binding rather than the shared facade, so pass the declared types.
 
 ## Status
 

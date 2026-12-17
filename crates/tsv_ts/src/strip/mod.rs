@@ -436,7 +436,7 @@ pub enum StripRefusedConstruct {
     /// error). The span is the assertion expression.
     AssertionGrouping,
     /// An `abstract` class as the lone body of an `if` / `else`, a loop or a `with`
-    /// (`if (a) abstract class C {}`): blanking its `abstract` leaves a class declaration
+    /// (`if (a) abstract class C {}`), or as a labelled item (`l: abstract class C {}`): blanking its `abstract` leaves a class declaration
     /// there, which is no JS `Statement`, and no blank or one-character substitution makes
     /// it one. A `declare abstract class` there blanks whole, as any statement does. The
     /// span is the `abstract` keyword.

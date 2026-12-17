@@ -40,6 +40,16 @@ import { napi_loaded_path, napi_rebuild_task } from './tsv_artifacts.ts';
 import type { InitScope } from './types.ts';
 
 /**
+ * A raw `parse_tape_<lang>`: given `into`, a tape that fits is written there and its word count
+ * returned (`reuse_tape_buffer` passes it, as the loader does).
+ */
+type ParseTapeFn = (
+	source: string,
+	source_type?: string,
+	into?: Buffer
+) => number | Uint32Array | EngineFailure;
+
+/**
  * The N-API addon's exported functions (snake_case `js_name`s, matching WASM/FFI).
  *
  * One export per (language, operation), each taking the goal as a trailing
@@ -53,16 +63,6 @@ import type { InitScope } from './types.ts';
  * profile's build (`build:napi:corpus`) passes it, for the conformance tools' accept/reject
  * verdict (`diagnostics/ts_repo_compare.ts`, `diagnostics/skip_triage.ts`).
  */
-/**
- * A raw `parse_tape_<lang>`: given `into`, a tape that fits is written there and its word count
- * returned (`reuse_tape_buffer` passes it, as the loader does).
- */
-type ParseTapeFn = (
-	source: string,
-	source_type?: string,
-	into?: Buffer
-) => number | Uint32Array | EngineFailure;
-
 export interface NapiAddon {
 	parse_tape_svelte: ParseTapeFn;
 	parse_internal_svelte?: EngineFn<EngineFailure | undefined>;

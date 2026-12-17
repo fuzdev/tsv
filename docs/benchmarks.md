@@ -245,7 +245,7 @@ Things the published numbers measure that aren't quite what they look like.
   explicit `sourceType` (passed on EVERY call, `module` when the file declares none:
   left unset, oxc infers the goal and reads an import-free `file.ts` as a script, where
   every other row parses an untagged file as a module) — so a script-goal `await`-identifier test is scored valid
-  against every tool rather than counted as a module-goal failure.   Only the
+  against every tool rather than counted as a module-goal failure. Only the
   conformance-coverage preflight is goal-aware — the perf surface has no test262. This surface also
   hands a `.js` / `.mjs` / `.cjs` file to the parsers with a JS mode (oxc, yuku, swc) **as JS**, in
   the coverage and must-reject sets alike: read as TypeScript, valid sloppy JS is refused for
@@ -741,6 +741,9 @@ prettier. Load-bearing on two axes:
   `experimentalRawTransfer`, the same tree, eagerly deserialized from a shared buffer
   instead of a JSON string (see §Fairness caveats); native only, absent under Bun
   (`lib/oxc_raw.ts`).
+- **oxc-parser with its semantic pass (`oxc-parser+semantic`, NAPI)** — conformance-only: the
+  same native parse with `showSemanticErrors` on, so the early errors oxc leaves to that pass
+  count as rejections.
 - **oxfmt (NAPI)** — fast formatter; TypeScript, JS, CSS, Svelte (experimental).
   The native Rust formatter handles **JS/TS *and* CSS**; only **Svelte**
   routes through a JS-side fallback into oxfmt's **bundled prettier**
@@ -793,7 +796,8 @@ prettier. Load-bearing on two axes:
 - **yuku (NAPI) / yuku on @yuku-toolchain/wasm (WASM)** — the `yuku` and
   `yuku-wasm` rows: a JS/TS parser written in Zig; **TypeScript, JS only** — no
   Svelte, no CSS, no
-  formatter row, so it contributes two rows to `parse/typescript` and nothing else.
+  formatter row, so it contributes two rows to `parse/typescript` on both surfaces, plus the
+  conformance-only `yuku+semantic` (its opt-in semantic pass, `semanticErrors`), and nothing else.
   One JS package over two cores: `yuku` holds `parse` and the tree decoder, and its
   default core loads the native addon (`@yuku-toolchain/<os>-<arch>`), falling back
   to a wasm copy it inlines when none loads; the wasm row hands the same `parse` a
@@ -1010,8 +1014,9 @@ before anything is timed.
 
 ### OXC package details
 
-**oxc-parser** ships three package types (the native one drives two rows: `oxc-parser`
-over the default JSON transfer and `oxc-parser-raw` over raw transfer):
+**oxc-parser** ships three package types (the native one drives three rows: `oxc-parser`
+over the default JSON transfer, `oxc-parser-raw` over raw transfer, and the conformance-only
+`oxc-parser+semantic`, its opt-in semantic pass `showSemanticErrors`):
 
 - **Main** (`oxc-parser`): JS wrapper with platform detection; contains
   `src-js/wasm.js` for direct WASM usage. `NAPI_RS_FORCE_WASI` forces WASM.

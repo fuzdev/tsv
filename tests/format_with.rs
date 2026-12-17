@@ -1,6 +1,6 @@
 //! `tsv_ts::format_with` under a named goal (`FormatOptions::goal`) is the exact-goal twin of
-//! `tsv_ts::format`: the goal is fixed, so a source only the other goal's grammar accepts is an error rather than a
-//! Module-to-Script retry.
+//! `tsv_ts::format`: the goal is fixed, so a source only the other goal's grammar accepts is an
+//! error rather than a Module-to-Script retry.
 
 use tsv_ts::Goal;
 

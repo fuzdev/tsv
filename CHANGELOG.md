@@ -13,8 +13,6 @@ Each `## Unreleased` section must be non-empty and carry a
 ## Unreleased
 <!-- bump: minor -->
 
-- **breaking** feat: `tsv_lang`'s `DocContext` drops `after_element_fold` and
-  `with_after_element_fold`
 - **breaking** feat: `tsv_ts`'s `*_with_goal` functions are `*_with(source, options)`, the goal
   named by `FormatOptions`, `StripOptions` or `ImportsOptions` (`::new().goal(g)`), as
   `parse_to_json_with` takes `JsonOptions`
@@ -35,17 +33,13 @@ Each `## Unreleased` section must be non-empty and carry a
 - fix: formatter output matches Prettier in more member chain, callback, ternary, logical
   operand and function composition layouts, and an emoji presentation sequence or keycap
   measures two columns
-- fix: the parser accepts more valid TypeScript, including regexes it misread as division, a
-  decorated rest parameter and a `declare` or `abstract` declaration as a labelled item, and in
-  Svelte a bare sequence as an `{#await}` head or before an `{#each}` binding
-  (`{#each a, b as item}`)
-- fix: `strip` refuses an `abstract` class as a labelled item (`abstract_class_body`), as it
-  does one standing as a lone statement body
+- fix: the parser accepts more valid TypeScript, including regexes it misread as division and a
+  decorated rest parameter, and in Svelte a bare sequence as an `{#await}` head or before an
+  `{#each}` binding (`{#each a, b as item}`)
 - fix: `@fuzdev/tsv-wasm`'s `tsv` bin no longer reports a file as an error when the format
   worker that failed had already formatted it
-- fix: the size cap's error says `Source too large`, not `File too large`, since `--content`,
-  `--stdin` and library calls share it
-- fix: `tsv_ts::strip_into` runs from a thread-local destructor, where it panicked
+- fix: the size cap's error says `Source too large`, not `File too large`
+- fix: the Rust crates' `Error` debug-prints as its public kind, message and span
 - perf: `parse` in `@fuzdev/tsv` is faster and allocates less
 
 ## 0.12.0

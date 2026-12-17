@@ -55,7 +55,7 @@ export type StripResult = StripSuccess | StripFailure;
  * `parse_typescript(source, {sourceType})` returns for the goal the error belongs to — the
  * named `sourceType`, or with none named the module's, unless the script retry reached
  * further into the source without stopping at a construct only a module holds (a top-level
- * `import` / `export`, `import.meta`, a top-level `await`), which makes it the script's. A
+ * `import` / `export`, `import.meta`, a top-level `await` or `for await`), which makes it the script's. A
  * `TooDeepError` is the one a parse of the source returns.
  */
 export type StripError = TsvParseError | TooDeepError | StripRefusedError;
@@ -81,7 +81,7 @@ export type StripRefusedConstruct =
 	| 'type_assertion'
 	/** An `as` / `satisfies` whose blanking would regroup the expression around it (`a + b as T / c`, `-a as T ** 2`); parenthesize it to keep it. */
 	| 'assertion_grouping'
-	/** An `abstract` class as the lone body of an `if` / `else`, a loop or a `with` (`if (a) abstract class C {}`), which blanks to a class declaration no JS accepts there; brace the body to keep it. */
+	/** An `abstract` class as the lone body of an `if` / `else`, a loop or a `with` (`if (a) abstract class C {}`), or as a labelled item (`l: abstract class C {}`), which blanks to a class declaration no JS accepts there; brace the body to keep it. */
 	| 'abstract_class_body';
 
 /**

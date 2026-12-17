@@ -1498,7 +1498,8 @@ an `own` collection is never benched, a rule the catalog refuses to break), and 
 the snapshot's own `manifest.json` names for it — so an upstream's layout is spelled once, in the
 recipe — each `benched` or `gated` by that placement. The `live` working trees derive the same
 way, from the `own` collections. Extensions: `.svelte`, the JS/TS family `tsv format`
-discovers (`.ts`/`.mts`/`.cts`/`.js`/`.mjs`/`.cjs`, all parsed as TypeScript), `.css`, `.html`
+discovers (`.ts`/`.mts`/`.cts`/`.js`/`.mjs`/`.cjs`, all parsed as TypeScript on the perf surface; the
+conformance surface hands the JS extensions to the parsers with a JS mode as JS), `.css`, `.html`
 (treated as Svelte; only loaded by entries that opt in). The loader's family is `tsv format`'s on
 purpose: a file the product formats is a file the gates grade (the prettier JS/TS suites
 contribute `.mjs`/`.cjs`/`.mts`/`.cts` files that way).

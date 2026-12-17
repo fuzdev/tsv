@@ -1545,9 +1545,10 @@ async function format_files_parallel(files, check, jobs) {
  * already written - the run would claim a file wasn't formatted when it was on
  * disk. Posting on the way out of the throw keeps the accounting honest without
  * a per-file message: the send is enqueued before the exception propagates, so
- * the parent gets the partial batch and only then the `error` event (verified
- * on Node and Bun; the package test pins the ordering by spawning this file as
- * a worker with a cursor `Atomics.add` rejects). A termination this `finally`
+ * the parent gets the partial batch before the worker's `exit`, which is what
+ * the pool settles on (the `error` event may land on either side of it; the
+ * package test pins the batch against `exit` by spawning this file as a worker
+ * with a cursor `Atomics.add` rejects). A termination this `finally`
  * never runs - a heap OOM, a kill - still loses the batch, and there the
  * conservative over-report is the right answer anyway. (A Node worker carries its
  * own old-gen cap, 2048 MiB, whether or not `resourceLimits` is passed - the pool
