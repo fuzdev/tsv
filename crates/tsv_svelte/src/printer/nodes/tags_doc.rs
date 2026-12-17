@@ -8,7 +8,7 @@ use crate::printer::{CommentRun, HeadExpr, HeadLayout, Printer};
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::after_operator::fluid_after_operator;
-use tsv_lang::doc::arena::DocId;
+use tsv_lang::doc::arena::{DocArena, DocId};
 use tsv_lang::source_scan::TriviaProfile;
 use tsv_ts::__private::AssignmentLayout;
 use tsv_ts::ast::Expression;
@@ -27,6 +27,30 @@ const DEBUG_TAG_OPEN: &str = "{@debug";
 /// line.
 const DEBUG_TAG_OPEN_SPACED: &str = "{@debug ";
 const AT_CONST_TAG_OPEN: &str = "{@const ";
+
+/// A `{@const}` init's doc in its two halves: the value with its leading run, and the
+/// trailing run up to the tag's `}` (led by the value's embed end, when it has one).
+///
+/// Split because the fluid layout places them on different sides of its conditional indent
+/// (`Printer::build_assignment_tag_doc`); every other layout prints them back to back.
+struct ConstInitDocs {
+    value: DocId,
+    trailing: DocBuf,
+}
+
+impl ConstInitDocs {
+    /// The two halves back to back, for a layout that indents them together or not at all.
+    fn joined(&self, d: &DocArena) -> DocId {
+        if self.trailing.is_empty() {
+            self.value
+        } else {
+            let mut parts = DocBuf::with_capacity(1 + self.trailing.len());
+            parts.push(self.value);
+            parts.extend(self.trailing.iter().copied());
+            d.concat(&parts)
+        }
+    }
+}
 
 impl<'a> Printer<'a> {
     /// Build a doc for {@html expr}
@@ -132,7 +156,7 @@ impl<'a> Printer<'a> {
     /// - break-after-operator: `{… id =\n\tinit}` (group with line at `=`)
     /// - a chain whose heads force the break: `{… id =\n\tinit}` (mandatory)
     /// - break-lhs: a complex destructuring target breaks, `= init` stays on its last line
-    /// - never-break-after-operator / will_break: `{… id = init}` (keep together)
+    /// - never-break-after-operator: `{… id = init}` (keep together)
     /// - fluid: `{… id = init}` or `{… id =\n\tinit}` (marker group)
     fn build_assignment_tag_doc(
         &self,
@@ -155,8 +179,9 @@ impl<'a> Printer<'a> {
         // [`Printer::trailing_comment_docs`] `closer_owns_break` answer: only the
         // break-after-operator arm below puts the init inside an `indent(…)` with `}`
         // outside it, so only there must a run-final `//`'s break be emitted one level out.
-        // The other two arms leave the init on the tag's own column, where the comment's own
-        // `hardline` is already the break the `}` needs.
+        // Every other arm leaves the trailing run on the tag's own column — the fluid arm by
+        // placing it outside its conditional indent — where the comment's own `hardline` is
+        // already the break the `}` needs.
         // To the init's PRINTED start ([`Printer::head_gap_end`]): a comment in a stripped
         // left-spine shell (`{@const y = ( // c⏎a).b}`) is hoisted ahead of the init and hangs
         // the value exactly as one written before it does.
@@ -233,6 +258,7 @@ impl<'a> Printer<'a> {
                 || {
                     let init_start = init.span().start;
                     self.build_const_init_doc(init, init_start, span.end - 1, false, true, None)
+                        .joined(d)
                 },
             )
         {
@@ -263,7 +289,7 @@ impl<'a> Printer<'a> {
         // ContinuationIndent by the embedded-root question. The init is an assignment
         // value, so `build_assignment_value_expression_doc`'s mark answers it flat and the
         // assignment layout handles the indentation; ContinuationIndent would stack on top.
-        let init_doc = self.build_const_init_doc(
+        let init_docs = self.build_const_init_doc(
             init,
             binding_end, // scan from after the binding so a comment between `=` and init survives
             span.end - 1, // before "}"
@@ -277,14 +303,12 @@ impl<'a> Printer<'a> {
         if break_after_op {
             // Binary expressions, conditional with binary test, etc.
             // Break-after-operator: group with line at "=" so the doc printer
-            // can break when the flat form exceeds print width. This takes
-            // precedence over the `will_break` keep-together branch below — a
-            // break-after-operator RHS still breaks after `=` even when it has a
-            // forced internal break (e.g. a conditional whose binary test carries
-            // a trailing line comment), matching prettier and our own TS
-            // assignment printer.
+            // can break when the flat form exceeds print width. A break-after-operator
+            // RHS breaks after `=` even when it has a forced internal break (e.g. a
+            // conditional whose binary test carries a trailing line comment), matching
+            // prettier and our own TS assignment printer.
             // Prettier ref: `shouldBreakAfterOperator` (assignment.js)
-            let rhs = d.concat(&[d.line(), init_doc]);
+            let rhs = d.concat(&[d.line(), init_docs.joined(d)]);
             let rhs_indented = d.indent(rhs);
             let assignment = d.group(d.concat(&[d.text(" ="), rhs_indented, close]));
 
@@ -294,7 +318,7 @@ impl<'a> Printer<'a> {
                 d.text(prefix),
                 id_doc,
                 d.text(" ="),
-                d.indent_hardline(init_doc),
+                d.indent_hardline(init_docs.joined(d)),
                 close,
             ])
         } else if layout == Some(AssignmentLayout::BreakLhs) {
@@ -304,34 +328,51 @@ impl<'a> Printer<'a> {
             // Prettier ref: `chooseLayout`'s "break-lhs" (assignment.js)
             d.concat(&[
                 d.text(prefix),
-                d.group(d.concat(&[d.unwrap_group(id_doc), d.text(" = "), d.group(init_doc)])),
+                d.group(d.concat(&[
+                    d.unwrap_group(id_doc),
+                    d.text(" = "),
+                    d.group(init_docs.joined(d)),
+                ])),
                 close,
             ])
-        } else if layout == Some(AssignmentLayout::NeverBreakAfterOperator)
-            || d.will_break(init_doc)
-        {
-            // A value the layout never breaks after the `=` for (a template literal), or an
-            // init with forced breaks (object/array/template, etc.) that aren't
-            // break-after-operator — keep "= init" together, init's own breaks handle
-            // formatting.
-            d.concat(&[d.text(prefix), id_doc, d.text(" = "), init_doc, close])
+        } else if layout == Some(AssignmentLayout::NeverBreakAfterOperator) {
+            // A value the layout never breaks after the `=` for (a template literal): keep
+            // "= init" together, the init's own breaks handle formatting.
+            d.concat(&[
+                d.text(prefix),
+                id_doc,
+                d.text(" = "),
+                init_docs.joined(d),
+                close,
+            ])
         } else {
-            // Fluid layout: break at `=` only when the full line exceeds
-            // print width. Uses indentIfBreak so the RHS is evaluated
-            // independently — e.g., a ternary with identifier test stays
-            // on the same line as `=` while its branches break below.
+            // Fluid layout: break at `=` only when the line up to the value's first break point
+            // exceeds print width. Uses indentIfBreak so the RHS is evaluated independently —
+            // e.g., a ternary with identifier test stays on the same line as `=` while its
+            // branches break below.
             // Prettier ref: `chooseLayout`'s "fluid" layout (assignment.js).
             //
-            // `indent_if_break` is the one indent here, and it is CONDITIONAL, so a
-            // `closer_owns_break` dedent — which is not — could not serve it. It never has
-            // to: a run-final `//` ends `init_doc` with a `hardline`, so `will_break` above
-            // claims that init and this arm is unreachable for it. Only a trailing BLOCK
-            // comment reaches here, and a block asks the closer for no break at all.
+            // A value with forced breaks of its own (an object the author expanded) takes this
+            // layout too, as it does in `<script>`: the marker measures the `=` line up to the
+            // value's first break, so a head that overflows there breaks after the `=` however
+            // the value is spelled. Kept together instead, the expanded spelling would print
+            // its overflowing head on the `=` line where the collapsed one breaks after the
+            // `=`, and since breaking the collapsed object expands it, the two would never
+            // settle on one form.
+            //
+            // The trailing run sits OUTSIDE the conditional indent: a run-final `//` ends the
+            // init with the `hardline` the tag's `}` reuses, and inside `indent_if_break` that
+            // break would follow the marker and indent the `}` whenever the `=` broke. Outside
+            // it the comment still rides the value's last line (it opens with a space, not a
+            // break) and the `}` lands on the tag's own column in both modes — so the run is
+            // built with `closer_owns_break` false, the dedent a conditional indent could not
+            // undo in its flat mode.
             d.concat(&[
                 d.text(prefix),
                 id_doc,
                 d.text(" ="),
-                fluid_after_operator(d, init_doc),
+                fluid_after_operator(d, init_docs.value),
+                d.concat(&init_docs.trailing),
                 close,
             ])
         }
@@ -391,6 +432,9 @@ impl<'a> Printer<'a> {
     /// [`Printer::trailing_comment_docs`] — the init is inside an `indent(…)` with the tag's
     /// `}` outside it in exactly one of `build_assignment_tag_doc`'s layouts, and this
     /// builder runs before that choice is applied, so it cannot answer the question itself.
+    ///
+    /// Returns the value and its trailing run apart ([`ConstInitDocs`]): the fluid layout
+    /// places the run outside its conditional indent.
     fn build_const_init_doc(
         &self,
         expr: &Expression,
@@ -399,7 +443,7 @@ impl<'a> Printer<'a> {
         frozen: bool,
         closer_owns_break: bool,
         value_gap_start: Option<u32>,
-    ) -> DocId {
+    ) -> ConstInitDocs {
         let expr_start = expr.span().start;
         let expr_end = expr.span().end;
 
@@ -424,7 +468,10 @@ impl<'a> Printer<'a> {
         let trailing =
             self.value_trailing_docs(expr_doc, expr.span(), expr_end, span_end, closer_owns_break);
 
-        self.concat_with_surrounding_comments(leading_docs, expr_doc, trailing.docs)
+        ConstInitDocs {
+            value: self.concat_with_surrounding_comments(leading_docs, expr_doc, DocBuf::new()),
+            trailing: trailing.docs,
+        }
     }
 
     /// The byte offset of the `{@const}` declarator's `=`: the first byte past the binding

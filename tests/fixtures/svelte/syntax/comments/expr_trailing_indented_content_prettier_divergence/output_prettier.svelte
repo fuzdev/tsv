@@ -25,6 +25,24 @@ cond}
 	{@const a = item && cond)} // c
 {/each}
 
+<!-- the fluid layout of a `{@const}` init breaks after the `=` once the line up to a hugged
+	object's `{` overflows; the trailing comment rides the object's last line and the `}` still
+	lands at the tag's own column -->
+{#each items as item}
+	{@const a =
+		item.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ?? {
+			b: item.b
+		})} // c
+{/each}
+
+<!-- the fluid layout's control: the hugged head fits, nothing breaks after the `=`, same
+	`}` column -->
+{#each items as item}
+	{@const a = item.a ?? {
+		b: item.b
+	})} // c
+{/each}
+
 <!-- a prefixed tag hangs its content on the same leading comment, and hugs its `}` when the
 	run does not end in a line comment -->
 {@html // c1

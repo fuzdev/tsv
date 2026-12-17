@@ -25,7 +25,7 @@ tsv:
 
 Prettier: `{#if // c1⏎cond}` (the trailing comment stripped, the continuation flush).
 
-Two things indent that content, and the controls pin that they are the only difference:
+Three things indent that content, and the controls pin that they are the only difference:
 
 - **a leading line comment**, which breaks the head and hangs its continuation one level in —
   the same rule at *every* braced head
@@ -36,9 +36,16 @@ Two things indent that content, and the controls pin that they are the only diff
   level in (the two share a head builder), and on `{@html}`, whose builder is the other one.
 - **the break-after-operator layout** of a `{@const}` init, which indents the value under
   the `=` while the tag's `}` stays outside it.
+- **the fluid layout** of a `{@const}` init, which indents the value under the `=` only
+  when the line up to the value's first break overflows (a hugged object's `{`). That indent
+  is conditional, so no dedent could serve both of its modes: the trailing run is placed
+  outside it instead, riding the value's last line, and its own break is on the tag's column
+  whether the `=` broke or not — the cell and its fitting control land the `}` in the same
+  place.
 
 Each **control** is the same head with the leading comment removed — `{#if cond // c2}` and
-`{@html expr // c2}`: nothing indents the content there, the comment's own break is already on
+`{@html expr // c2}`; the fluid cell's control is the same tag with an operand short enough
+that nothing breaks after the `=`: nothing indents the content there, the comment's own break is already on
 the right column, and the `}` lands in the same place. So the fixture asserts one closer column
 reached two ways rather than two layouts. The `{@html // c1⏎\texpr⏎}` case is the third arm and
 the same column a third way: the content hangs but the run does *not* end in a line comment, so

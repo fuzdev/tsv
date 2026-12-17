@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 998,
+	"end": 1563,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -321,104 +321,412 @@
 			{
 				"type": "Comment",
 				"start": 703,
-				"end": 835,
+				"end": 923,
+				"data": " the fluid layout of a `{@const}` init breaks after the `=` once the line up to a hugged\n\tobject's `{` overflows; the trailing comment rides the object's last line and the `}` still\n\tlands at the tag's own column "
+			},
+			{
+				"type": "Text",
+				"start": 923,
+				"end": 924,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 924,
+				"end": 1081,
+				"expression": {
+					"type": "Identifier",
+					"start": 931,
+					"end": 936,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 945,
+							"end": 947,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 947,
+							"end": 1073,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a",
+											"start": 955,
+											"end": 956
+										},
+										"init": {
+											"type": "LogicalExpression",
+											"start": 961,
+											"end": 1065,
+											"left": {
+												"type": "MemberExpression",
+												"start": 961,
+												"end": 1043,
+												"object": {
+													"type": "Identifier",
+													"start": 961,
+													"end": 965,
+													"name": "item"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 966,
+													"end": 1043,
+													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"operator": "??",
+											"right": {
+												"type": "ObjectExpression",
+												"start": 1047,
+												"end": 1065,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 1052,
+														"end": 1061,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1052,
+															"end": 1053,
+															"name": "b"
+														},
+														"value": {
+															"type": "MemberExpression",
+															"start": 1055,
+															"end": 1061,
+															"object": {
+																"type": "Identifier",
+																"start": 1055,
+																"end": 1059,
+																"name": "item"
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 1060,
+																"end": 1061,
+																"name": "b"
+															},
+															"computed": false,
+															"optional": false
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1066,
+													"end": 1070
+												}
+											]
+										},
+										"start": 955,
+										"end": 1070
+									}
+								],
+								"start": 949,
+								"end": 1072
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1073,
+							"end": 1074,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 940,
+					"end": 944
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1081,
+				"end": 1083,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1083,
+				"end": 1188,
+				"data": " the fluid layout's control: the hugged head fits, nothing breaks after the `=`, same\n\t`}` column "
+			},
+			{
+				"type": "Text",
+				"start": 1188,
+				"end": 1189,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1189,
+				"end": 1266,
+				"expression": {
+					"type": "Identifier",
+					"start": 1196,
+					"end": 1201,
+					"name": "items"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1210,
+							"end": 1212,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 1212,
+							"end": 1258,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "a",
+											"start": 1220,
+											"end": 1221
+										},
+										"init": {
+											"type": "LogicalExpression",
+											"start": 1224,
+											"end": 1250,
+											"left": {
+												"type": "MemberExpression",
+												"start": 1224,
+												"end": 1230,
+												"object": {
+													"type": "Identifier",
+													"start": 1224,
+													"end": 1228,
+													"name": "item"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 1229,
+													"end": 1230,
+													"name": "a"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"operator": "??",
+											"right": {
+												"type": "ObjectExpression",
+												"start": 1234,
+												"end": 1250,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 1238,
+														"end": 1247,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1238,
+															"end": 1239,
+															"name": "b"
+														},
+														"value": {
+															"type": "MemberExpression",
+															"start": 1241,
+															"end": 1247,
+															"object": {
+																"type": "Identifier",
+																"start": 1241,
+																"end": 1245,
+																"name": "item"
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 1246,
+																"end": 1247,
+																"name": "b"
+															},
+															"computed": false,
+															"optional": false
+														},
+														"kind": "init"
+													}
+												]
+											},
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1251,
+													"end": 1255
+												}
+											]
+										},
+										"start": 1220,
+										"end": 1255
+									}
+								],
+								"start": 1214,
+								"end": 1257
+							}
+						},
+						{
+							"type": "Text",
+							"start": 1258,
+							"end": 1259,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"context": {
+					"type": "Identifier",
+					"name": "item",
+					"start": 1205,
+					"end": 1209
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1266,
+				"end": 1268,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1268,
+				"end": 1400,
 				"data": " a prefixed tag hangs its content on the same leading comment, and hugs its `}` when the\n\trun does not end in a line comment "
 			},
 			{
 				"type": "Text",
-				"start": 835,
-				"end": 836,
+				"start": 1400,
+				"end": 1401,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "HtmlTag",
-				"start": 836,
-				"end": 862,
+				"start": 1401,
+				"end": 1427,
 				"expression": {
 					"type": "Identifier",
-					"start": 850,
-					"end": 854,
+					"start": 1415,
+					"end": 1419,
 					"name": "expr",
 					"leadingComments": [
 						{
 							"type": "Line",
 							"value": " c1",
-							"start": 843,
-							"end": 848
+							"start": 1408,
+							"end": 1413
 						}
 					],
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c2",
-							"start": 855,
-							"end": 860
+							"start": 1420,
+							"end": 1425
 						}
 					]
 				}
 			},
 			{
 				"type": "Text",
-				"start": 862,
-				"end": 863,
+				"start": 1427,
+				"end": 1428,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "HtmlTag",
-				"start": 863,
-				"end": 883,
+				"start": 1428,
+				"end": 1448,
 				"expression": {
 					"type": "Identifier",
-					"start": 877,
-					"end": 881,
+					"start": 1442,
+					"end": 1446,
 					"name": "expr",
 					"leadingComments": [
 						{
 							"type": "Line",
 							"value": " c1",
-							"start": 870,
-							"end": 875
+							"start": 1435,
+							"end": 1440
 						}
 					]
 				}
 			},
 			{
 				"type": "Text",
-				"start": 883,
-				"end": 885,
+				"start": 1448,
+				"end": 1450,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 885,
-				"end": 977,
+				"start": 1450,
+				"end": 1542,
 				"data": " the tag's control: no leading comment, nothing indents the content, same `}` column "
 			},
 			{
 				"type": "Text",
-				"start": 977,
-				"end": 978,
+				"start": 1542,
+				"end": 1543,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "HtmlTag",
-				"start": 978,
-				"end": 997,
+				"start": 1543,
+				"end": 1562,
 				"expression": {
 					"type": "Identifier",
-					"start": 985,
-					"end": 989,
+					"start": 1550,
+					"end": 1554,
 					"name": "expr",
 					"trailingComments": [
 						{
 							"type": "Line",
 							"value": " c2",
-							"start": 990,
-							"end": 995
+							"start": 1555,
+							"end": 1560
 						}
 					]
 				}
@@ -465,27 +773,39 @@
 		},
 		{
 			"type": "Line",
+			"value": " c",
+			"start": 1066,
+			"end": 1070
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1251,
+			"end": 1255
+		},
+		{
+			"type": "Line",
 			"value": " c1",
-			"start": 843,
-			"end": 848
+			"start": 1408,
+			"end": 1413
 		},
 		{
 			"type": "Line",
 			"value": " c2",
-			"start": 855,
-			"end": 860
+			"start": 1420,
+			"end": 1425
 		},
 		{
 			"type": "Line",
 			"value": " c1",
-			"start": 870,
-			"end": 875
+			"start": 1435,
+			"end": 1440
 		},
 		{
 			"type": "Line",
 			"value": " c2",
-			"start": 990,
-			"end": 995
+			"start": 1555,
+			"end": 1560
 		}
 	]
 }
