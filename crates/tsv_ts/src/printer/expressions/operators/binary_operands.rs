@@ -66,6 +66,9 @@ impl<'a> Printer<'a> {
             doc,
             span: Span::new(left.span().start, gap),
         });
+        // Beneath a rebalanced right side the leftmost leaf is the right operand of the
+        // operator the link pushed ahead of it; at the chain's root there is none.
+        ChainOperator::mark_hug(operators, left);
         for (depth, &node) in spine.iter().enumerate().rev() {
             self.collect_binary_chain_link(
                 node,
@@ -105,6 +108,7 @@ impl<'a> Printer<'a> {
         }
 
         // Right operand can't be flattened - add as-is
+        ChainOperator::mark_hug(operators, right);
         operands.push(if ends_chain {
             self.build_chain_end_operand(right, expr.operator)
         } else {

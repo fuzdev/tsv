@@ -1,0 +1,527 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1118,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 122,
+				"data": " A non-empty object or array as a middle operand hugs its operator in an attribute value and\nan expression tag too "
+			},
+			{
+				"type": "Text",
+				"start": 122,
+				"end": 123,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 123,
+				"end": 256,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 129,
+						"end": 248,
+						"name": "class",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 135,
+							"end": 248,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 136,
+								"end": 247,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 136,
+									"end": 240,
+									"left": {
+										"type": "Identifier",
+										"start": 136,
+										"end": 176,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 180,
+										"end": 240,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 185,
+												"end": 210,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 185,
+													"end": 186,
+													"name": "x"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 188,
+													"end": 210,
+													"name": "xxxxxxxxxxxxxxxxxxxxxx"
+												},
+												"kind": "init"
+											},
+											{
+												"type": "Property",
+												"start": 215,
+												"end": 236,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 215,
+													"end": 216,
+													"name": "y"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 218,
+													"end": 236,
+													"name": "yyyyyyyyyyyyyyyyyy"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 246,
+									"end": 247,
+									"name": "c"
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 256,
+				"end": 257,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 257,
+				"end": 385,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 260,
+							"end": 262,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 262,
+							"end": 380,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 263,
+								"end": 379,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 263,
+									"end": 372,
+									"left": {
+										"type": "Identifier",
+										"start": 263,
+										"end": 303,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "??",
+									"right": {
+										"type": "ArrayExpression",
+										"start": 307,
+										"end": 372,
+										"elements": [
+											{
+												"type": "Identifier",
+												"start": 312,
+												"end": 334,
+												"name": "xxxxxxxxxxxxxxxxxxxxxx"
+											},
+											{
+												"type": "Identifier",
+												"start": 339,
+												"end": 368,
+												"name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+											}
+										]
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 378,
+									"end": 379,
+									"name": "c"
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 380,
+							"end": 381,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 385,
+				"end": 387,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 387,
+				"end": 442,
+				"data": " Every operator hugging: no continuation indent "
+			},
+			{
+				"type": "Text",
+				"start": 442,
+				"end": 443,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 443,
+				"end": 578,
+				"name": "p",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 447,
+						"end": 572,
+						"name": "class",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 453,
+							"end": 572,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 454,
+								"end": 571,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 454,
+									"end": 494,
+									"left": {
+										"type": "Identifier",
+										"start": 454,
+										"end": 484,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "||",
+									"right": {
+										"type": "ArrayExpression",
+										"start": 488,
+										"end": 494,
+										"elements": [
+											{
+												"type": "Literal",
+												"start": 489,
+												"end": 490,
+												"value": 1,
+												"raw": "1"
+											},
+											{
+												"type": "Literal",
+												"start": 492,
+												"end": 493,
+												"value": 2,
+												"raw": "2"
+											}
+										]
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 498,
+									"end": 571,
+									"elements": [
+										{
+											"type": "Identifier",
+											"start": 502,
+											"end": 530,
+											"name": "cccccccccccccccccccccccccccc"
+										},
+										{
+											"type": "Identifier",
+											"start": 534,
+											"end": 560,
+											"name": "dddddddddddddddddddddddddd"
+										},
+										{
+											"type": "Identifier",
+											"start": 564,
+											"end": 568,
+											"name": "eeee"
+										}
+									]
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 578,
+				"end": 580,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 580,
+				"end": 655,
+				"data": " 100 chars - the hugged literal stays inline on its operator's line "
+			},
+			{
+				"type": "Text",
+				"start": 655,
+				"end": 656,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 656,
+				"end": 852,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 662,
+						"end": 844,
+						"name": "class",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 668,
+							"end": 844,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 669,
+								"end": 843,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 669,
+									"end": 836,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 669,
+										"end": 824,
+										"left": {
+											"type": "Identifier",
+											"start": 669,
+											"end": 737,
+											"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "Identifier",
+											"start": 743,
+											"end": 824,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 828,
+										"end": 836,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 830,
+												"end": 834,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 830,
+													"end": 831,
+													"name": "x"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 833,
+													"end": 834,
+													"value": 1,
+													"raw": "1"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 842,
+									"end": 843,
+									"name": "c"
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 852,
+				"end": 854,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 854,
+				"end": 914,
+				"data": " 101 chars - the hugged literal breaks inside itself "
+			},
+			{
+				"type": "Text",
+				"start": 914,
+				"end": 915,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 915,
+				"end": 1117,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 921,
+						"end": 1109,
+						"name": "class",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 927,
+							"end": 1109,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 928,
+								"end": 1108,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 928,
+									"end": 1101,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 928,
+										"end": 1084,
+										"left": {
+											"type": "Identifier",
+											"start": 928,
+											"end": 996,
+											"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "Identifier",
+											"start": 1002,
+											"end": 1084,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 1088,
+										"end": 1101,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 1093,
+												"end": 1097,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 1093,
+													"end": 1094,
+													"name": "x"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 1096,
+													"end": 1097,
+													"value": 1,
+													"raw": "1"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 1107,
+									"end": 1108,
+									"name": "c"
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

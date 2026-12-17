@@ -2256,22 +2256,30 @@ impl<'a> Printer<'a> {
         // object/array on the right, keep operator and RHS on the same line.
         // Prettier ref: `printBinaryishExpressions` + `shouldInlineLogicalExpression` (`print/binaryish.js`)
         let should_inline_last = assignment::should_inline_logical_expression(self.view, binary);
+        // isInlineLogicalExpression: every operator hugs, so prettier returns
+        // group(parts) with no indent ([`ChainOperator::every_hugs`]).
+        let every_hugs = ChainOperator::every_hugs(&operators, should_inline_last);
         let mut parts = d.pooled_docbuf();
 
         for (i, operand) in operands.iter().enumerate() {
-            let is_last = i == operands.len() - 1;
             if i == 0 {
                 parts.push(*operand);
-            } else if is_last && should_inline_last {
-                // shouldInlineLogicalExpression: keep operator and object/array on same line
-                // Use indent with space (no line break) instead of indent_line.
-                // For 2-operand chains: prettier returns group(parts) with no indent
-                //   (shouldInline && !samePrecedence → flat). We skip indent.
-                // For 3+ operand chains: prettier uses indent(rest) which applies to all
-                //   continuation operands. We need indent to match the level.
-                // Prettier ref: `printBinaryishExpressions` + `printBinaryishExpression` (`print/binaryish.js`)
-                let is_chained = operands.len() > 2;
-                let op_and_operand = if is_chained {
+                continue;
+            }
+            let hugs = if i == operands.len() - 1 {
+                should_inline_last
+            } else {
+                operators[i - 1].hugs_right
+            };
+            if hugs {
+                // shouldInlineLogicalExpression, asked of each link: keep operator and
+                // object/array on the same line — a space (no line break) instead of
+                // indent_line. When every operator hugs, prettier returns group(parts) with
+                // no indent, so we skip it; otherwise prettier's indent(rest) applies to every
+                // continuation operand, hugged ones included, and we need it to match the
+                // level. Prettier ref: `printBinaryishExpressionPart` +
+                // `printBinaryishExpression` (`print/binaryish.js`)
+                let op_and_operand = if !every_hugs {
                     // In a chain, use indent (matches other continuations' indent level)
                     // but space instead of line (keeps operator and object on same line)
                     d.concat(&[
@@ -2280,7 +2288,7 @@ impl<'a> Printer<'a> {
                         d.indent(d.concat(&[d.text(" "), *operand])),
                     ])
                 } else {
-                    // 2-operand: flat, no indent (prettier returns group(parts) directly)
+                    // Every operator hugs: flat, no indent (prettier returns group(parts))
                     d.concat(&[
                         d.text(" "),
                         d.text(operators[i - 1].as_str()),
@@ -2379,11 +2387,11 @@ impl<'a> Printer<'a> {
         // Down the left side while it flattens; otherwise the left operand is built with
         // parens if needed.
         let (spine, node) = self.binary_left_spine(expr);
-        operands.push(self.build_binary_operand_doc(
-            self.view.expr(node.left),
-            node.operator,
-            false,
-        ));
+        let left = self.view.expr(node.left);
+        operands.push(self.build_binary_operand_doc(left, node.operator, false));
+        // Beneath a rebalanced right side this leaf is the right operand of the operator
+        // pushed ahead of it; at the chain's root there is none.
+        ChainOperator::mark_hug(operators, left);
         for &expr in spine.iter().rev() {
             // Add current operator
             operators.push(ChainOperator::of(expr));
@@ -2399,11 +2407,9 @@ impl<'a> Printer<'a> {
             }
 
             // Right operand can't be flattened - add as-is
-            operands.push(self.build_binary_operand_doc(
-                self.view.expr(expr.right),
-                expr.operator,
-                true,
-            ));
+            let right = self.view.expr(expr.right);
+            ChainOperator::mark_hug(operators, right);
+            operands.push(self.build_binary_operand_doc(right, expr.operator, true));
         }
     }
 
@@ -2431,7 +2437,10 @@ impl<'a> Printer<'a> {
         };
 
         // `operand1 " /", line, operand2 " /", line, operand3` — or, for an operator that
-        // leads its line ([`ChainOperator::leads_line`]), `operand1, line, "> " operand2`.
+        // leads its line ([`ChainOperator::leads_line`]), `operand1, line, "> " operand2`,
+        // and for one its object/array operand hugs, `operand1 " && " operand2`
+        // (shouldInlineLogicalExpression of each link, `printBinaryishExpressionPart`).
+        let should_inline_last = assignment::should_inline_logical_expression(self.view, binary);
         let mut parts: DocBuf = DocBuf::new();
 
         for (i, operand) in operands.iter().enumerate() {
@@ -2440,7 +2449,16 @@ impl<'a> Printer<'a> {
                 parts.push(*operand);
             } else {
                 let operator = operators[i - 1];
-                if operator.leads_line {
+                let hugs = if i == operands.len() - 1 {
+                    should_inline_last
+                } else {
+                    operator.hugs_right
+                };
+                if hugs {
+                    parts.push(d.text(" "));
+                    parts.push(d.text(operator.as_str()));
+                    parts.push(d.text(" "));
+                } else if operator.leads_line {
                     parts.push(d.line());
                     parts.push(d.text(operator.as_str()));
                     parts.push(d.text(" "));

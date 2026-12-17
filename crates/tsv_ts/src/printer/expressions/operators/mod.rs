@@ -20,7 +20,7 @@ mod sequence;
 mod unary;
 
 use crate::ast::AstView;
-use crate::ast::{self, BinaryOperator};
+use crate::ast::{self, BinaryOperator, Expression, ExpressionKind};
 use smallvec::SmallVec;
 use tsv_lang::Span;
 use tsv_lang::doc::arena::DocId;
@@ -49,7 +49,7 @@ enum ChainEndShape {
 type OperandBuf = SmallVec<[ChainOperand; 8]>;
 pub(super) type OperatorBuf = SmallVec<[ChainOperator; 8]>;
 
-/// One operator of a flattened binary chain, with the one layout fact that is the
+/// One operator of a flattened binary chain, with the layout facts that are the
 /// operator's own rather than the chain's.
 #[derive(Clone, Copy)]
 pub(super) struct ChainOperator {
@@ -60,6 +60,14 @@ pub(super) struct ChainOperator {
     /// would commit (`BinaryExpression::may_close_type_arguments`). Every chain emitter
     /// reads it, since a `>` any one of them lets end a line is the same syntax error.
     pub(super) leads_line: bool,
+    /// The operand after the operator HUGS it (`a && {⏎…⏎} && b`): a logical operator whose
+    /// right operand is a non-empty object or array literal — prettier's
+    /// `shouldInlineLogicalExpression` asked of this operator's link in prettier's rebalanced
+    /// tree — so the chain prints a space after the operator where it would print a
+    /// breakable `line`. Set by [`Self::mark_hug`] once the operand is collected — an
+    /// operand a rebalanced right side contributes is that side's LEFTMOST leaf, which is
+    /// the right operand of this operator's link in the rebalanced tree.
+    pub(super) hugs_right: bool,
 }
 
 impl ChainOperator {
@@ -67,7 +75,33 @@ impl ChainOperator {
         Self {
             op: expr.operator,
             leads_line: expr.may_close_type_arguments,
+            hugs_right: false,
         }
+    }
+
+    /// Record whether `operand`, just collected after the last operator of `operators`,
+    /// hugs that operator ([`Self::hugs_right`]). No operator yet means `operand` opens the
+    /// chain, which nothing hugs.
+    pub(super) fn mark_hug(operators: &mut OperatorBuf, operand: &Expression) {
+        if let Some(operator) = operators.last_mut() {
+            operator.hugs_right = operator.op.is_logical()
+                && match &operand.kind {
+                    ExpressionKind::ObjectExpression(object) => !object.properties.is_empty(),
+                    ExpressionKind::ArrayExpression(array) => !array.elements.is_empty(),
+                    _ => false,
+                };
+        }
+    }
+
+    /// Whether EVERY operator of a collected chain hugs its right operand — prettier's
+    /// `isInlineLogicalExpression`, under which the chain takes no continuation indent
+    /// (`a ?? [1] ?? [⏎…⏎]`). The last operator's answer is `hugs_last`, the root's own
+    /// `should_inline_logical_expression`, which the chain's other layout decisions read.
+    pub(super) fn every_hugs(operators: &[Self], hugs_last: bool) -> bool {
+        hugs_last
+            && operators
+                .split_last()
+                .is_some_and(|(_, earlier)| earlier.iter().all(|operator| operator.hugs_right))
     }
 
     pub(super) fn as_str(self) -> &'static str {

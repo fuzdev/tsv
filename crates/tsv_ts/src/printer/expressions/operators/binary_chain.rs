@@ -243,25 +243,29 @@ impl<'a> Printer<'a> {
         // Resolve the assignment-value layout, the one style keyed on a *property of the
         // chain* rather than on the position alone. An inlining chain there is flat: the
         // assignment withholds its break-after-operator for it, and prettier's binaryish
-        // printer answers `shouldIndentIfInlining` with a bare `group(parts)` — UNLESS the
-        // chain has earlier operators whose lines need a home, prettier's
-        // `samePrecedenceSubExpression` arm, `group([head, indent(rest)])`:
+        // printer answers with a bare `group(parts)` — UNLESS an earlier operator of the
+        // chain does not hug its own right operand, whose line then needs a home:
+        // `group([head, indent(rest)])`, since `isInlineLogicalExpression` is false:
         // ```text
         // const a = b ??
         //     c ?? [1];
         // ```
-        // Prettier keys that arm on `node.left` being a same-precedence chain; tsv keys it
-        // on the FLATTENED operand count. Both halves of the rule read the same structure:
-        // prettier's parse postprocess rebalances `a ?? (b ?? [1])` into `(a ?? b) ?? [1]`
-        // before the printer runs, so its `node.left` is a chain exactly when tsv's chain
-        // has 3+ operands, and its `node.right` is the last operand — which is what
-        // `should_inline_logical_expression` reads (`BinaryExpression::rebalanced_right`). A
-        // two-operand inlining chain has no line for either answer to act on.
+        // Prettier asks that of `node.left`, link by link; tsv reads it off the FLATTENED
+        // operators (`ChainOperator::every_hugs`). Both read the same structure: prettier's
+        // parse postprocess rebalances `a ?? (b ?? [1])` into `(a ?? b) ?? [1]` before the
+        // printer runs, so its links are tsv's flattened operators in order, each link's
+        // `node.right` the operand after that operator (`ChainOperator::hugs_right`), and
+        // the root's the last operand — which is what `should_inline_logical_expression`
+        // reads (`BinaryExpression::rebalanced_right`). A chain whose every operator hugs
+        // has no line for either answer to act on, a two-operand inlining chain among them —
+        // so the arm hands every inlining chain to the continuation-indent layout, which
+        // asks that question itself and is flat when it holds.
         //
         // The non-inlining half needs no arm of its own: `shouldIndentIfInlining` with
         // `!shouldInlineLogicalExpression` is prettier's flat answer, which is what the
         // variant falls through to.
-        // Fixtures: `logical/inline_chain_long`, `logical/inline_chain_paren_nested_long`.
+        // Fixtures: `logical/inline_chain_long`, `logical/inline_chain_paren_nested_long`,
+        // `logical/inline_all_long`.
         //
         // Resolved in the dispatch below rather than by reassigning `style`, so the whole
         // enum is answered in ONE exhaustive match: a `_` arm there would render a seventh
@@ -312,9 +316,7 @@ impl<'a> Printer<'a> {
             )
         };
         let chain = match style {
-            BinaryChainStyle::AssignmentValue if should_inline_last && operands.len() > 2 => {
-                indent_continuation(self)
-            }
+            BinaryChainStyle::AssignmentValue if should_inline_last => indent_continuation(self),
             BinaryChainStyle::AssignmentValue | BinaryChainStyle::Flat => flat(self, true),
             BinaryChainStyle::Ungrouped | BinaryChainStyle::UngroupedCondition => flat(self, false),
             BinaryChainStyle::ContinuationIndent => indent_continuation(self),
@@ -414,10 +416,11 @@ impl<'a> Printer<'a> {
     ///
     /// Returns (head_parts, continuation_parts) where head includes first operand + operator.
     ///
-    /// When `should_inline_last` is true (shouldInlineLogicalExpression), the last operand
-    /// uses a space instead of `line()`, keeping operator and RHS on the same line so the
-    /// object/array can self-expand. Prettier ref: `printBinaryishExpressions` +
-    /// `shouldInlineLogicalExpression` (`print/binaryish.js`)
+    /// An operand that hugs its operator uses a space instead of `line()`, keeping operator
+    /// and literal on the same line so the object/array can self-expand: the last when
+    /// `should_inline_last` is true (shouldInlineLogicalExpression of the root), any other
+    /// by [`ChainOperator::hugs_right`] (the same question of its own link). Prettier ref:
+    /// `printBinaryishExpressionPart` + `shouldInlineLogicalExpression` (`print/binaryish.js`)
     fn build_binary_chain_parts(
         &self,
         operands: &[ChainOperand],
@@ -451,9 +454,16 @@ impl<'a> Printer<'a> {
         // Build continuation parts
         let mut continuation_parts: DocBuf = DocBuf::new();
 
-        // shouldInlineLogicalExpression: the last operand (non-empty object/array) uses a
-        // space instead of line(), keeping operator and RHS on the same line.
-        let inlined = |i: usize| i == operands.len() - 1 && should_inline_last;
+        // shouldInlineLogicalExpression, asked of every link: an operand that hugs its operator
+        // (a non-empty object/array) follows it with a space instead of line(), keeping
+        // operator and literal on one line. The last operand's answer is the root's.
+        let inlined = |i: usize| {
+            if i == operands.len() - 1 {
+                should_inline_last
+            } else {
+                operators[i - 1].hugs_right
+            }
+        };
 
         // Whether the operator ahead of `operands[i]` leads its line rather than ending the
         // one before ([`ChainOperator::leads_line`]). It needs a `line` of its own to lead
@@ -633,17 +643,20 @@ impl<'a> Printer<'a> {
         // multi-line call expression) and forces the entire group to Break mode,
         // even when the continuation (e.g., `?? 'text'`) fits on the closing line.
         //
-        // An inlining chain (`should_inline_last`: the last operand hugs its operator with
-        // a space in place of a line) is flat when that hug is ALL the continuation holds
-        // — prettier's `shouldInline && !samePrecedence` arm, a bare `group(parts)` — so
-        // the hugged object's body sits one level past the chain, not two
-        // (`svelte/expressions/logical_object_attr`). With earlier operators in the
-        // chain the continuation takes the indent, hug included: prettier's
-        // `samePrecedenceSubExpression` arm, `indent(rest)`, at every position this style
-        // serves — a nested operand, a cast operand, a return-ternary's test, the Svelte
-        // expression root. Keyed on the flattened operand count rather than on `left`
-        // for the reason `build_binary_chain_doc_core` gives.
-        let indent_continuation = !should_inline_last || operands.len() > 2;
+        // A chain whose every operator hugs its right operand (a space in place of a line)
+        // is flat — prettier's `isInlineLogicalExpression` arm, a bare `group(parts)` — so
+        // a hugged object's body sits one level past the chain, not two
+        // (`svelte/expressions/logical_object_attr`, `logical/inline_all_long`). With an
+        // operator that does not hug, the continuation takes the indent, hugs included:
+        // prettier's `indent(rest)`, at every position this style serves — a nested
+        // operand, a cast operand, a return-ternary's test, the Svelte expression root.
+        // Read off the flattened operators rather than `left` for the reason
+        // `build_binary_chain_doc_core` gives. A comment that breaks a line between two
+        // operands keeps the indent even then, so the broken line never lands at the
+        // chain's own column ([`Self::chain_gap_comment_breaks_line`];
+        // `logical/inline_all_comment`).
+        let indent_continuation = !ChainOperator::every_hugs(operators, should_inline_last)
+            || self.chain_gap_comment_breaks_line(operands);
         let continuation_doc = if indent_continuation {
             d.indent(d.concat(&continuation_parts))
         } else {
@@ -727,6 +740,23 @@ impl<'a> Printer<'a> {
         parts.push(d.hardline());
         parts.push(d.text(op_str));
         OperatorGap::ForcedDown
+    }
+
+    /// Whether a comment between two operands of the chain breaks a line — a `//`, or a
+    /// block the author gave a line of its own, on either side of the operator. Prettier
+    /// indents a hugged link whose right operand carries such a comment
+    /// (`indent([line, right])` in `printBinaryishExpressionPart`) even when
+    /// `isInlineLogicalExpression` drops the chain's indent, so a chain whose every
+    /// operator hugs keeps its continuation indent for it: the broken line lands one level
+    /// in, never at the chain's own column.
+    fn chain_gap_comment_breaks_line(&self, operands: &[ChainOperand]) -> bool {
+        let (Some(first), Some(last)) = (operands.first(), operands.last()) else {
+            return false;
+        };
+        self.has_comments_on_page_between(first.span.start, last.span.end)
+            && operands
+                .windows(2)
+                .any(|pair| self.comment_hangs_binary_operand(pair[0].span.end, pair[1].span.start))
     }
 
     /// Append post-operator parts (comments and line breaks) to a parts vector

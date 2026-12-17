@@ -1,0 +1,953 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1790,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A call argument, last or not: the hugged literal breaks inside itself and the chain's",
+			"start": 10,
+			"end": 98
+		},
+		{
+			"type": "Line",
+			"value": " continuation indents past the argument",
+			"start": 100,
+			"end": 141
+		},
+		{
+			"type": "Line",
+			"value": " Inside the parens of a member object or a callee, the last operand hugs as well",
+			"start": 423,
+			"end": 505
+		},
+		{
+			"type": "Line",
+			"value": " A boolean coercion and a conditional branch",
+			"start": 907,
+			"end": 953
+		},
+		{
+			"type": "Line",
+			"value": " 100 chars - inside member parens the hugged literal stays inline on its operator's line",
+			"start": 1234,
+			"end": 1324
+		},
+		{
+			"type": "Line",
+			"value": " 101 chars - the hugged literal breaks inside itself",
+			"start": 1523,
+			"end": 1577
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1789,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 1780,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 143,
+					"end": 282,
+					"expression": {
+						"type": "CallExpression",
+						"start": 143,
+						"end": 281,
+						"callee": {
+							"type": "Identifier",
+							"start": 143,
+							"end": 144,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 148,
+								"end": 273,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 148,
+									"end": 265,
+									"left": {
+										"type": "Identifier",
+										"start": 148,
+										"end": 188,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 192,
+										"end": 265,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 198,
+												"end": 223,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 198,
+													"end": 199,
+													"name": "x"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 201,
+													"end": 223,
+													"name": "xxxxxxxxxxxxxxxxxxxxxx"
+												},
+												"kind": "init"
+											},
+											{
+												"type": "Property",
+												"start": 229,
+												"end": 260,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 229,
+													"end": 230,
+													"name": "y"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 232,
+													"end": 260,
+													"name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 272,
+									"end": 273,
+									"name": "c"
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 277,
+								"end": 278,
+								"name": "d"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A call argument, last or not: the hugged literal breaks inside itself and the chain's",
+							"start": 10,
+							"end": 98
+						},
+						{
+							"type": "Line",
+							"value": " continuation indents past the argument",
+							"start": 100,
+							"end": 141
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 284,
+					"end": 420,
+					"expression": {
+						"type": "CallExpression",
+						"start": 284,
+						"end": 419,
+						"callee": {
+							"type": "Identifier",
+							"start": 284,
+							"end": 285,
+							"name": "f"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 289,
+								"end": 290,
+								"name": "d"
+							},
+							{
+								"type": "LogicalExpression",
+								"start": 294,
+								"end": 416,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 294,
+									"end": 408,
+									"left": {
+										"type": "Identifier",
+										"start": 294,
+										"end": 334,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "||",
+									"right": {
+										"type": "ArrayExpression",
+										"start": 338,
+										"end": 408,
+										"elements": [
+											{
+												"type": "Identifier",
+												"start": 344,
+												"end": 366,
+												"name": "xxxxxxxxxxxxxxxxxxxxxx"
+											},
+											{
+												"type": "Identifier",
+												"start": 372,
+												"end": 403,
+												"name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+											}
+										]
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 415,
+									"end": 416,
+									"name": "c"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 507,
+					"end": 641,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 513,
+							"end": 640,
+							"id": {
+								"type": "Identifier",
+								"start": 513,
+								"end": 514,
+								"name": "a"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 517,
+								"end": 640,
+								"object": {
+									"type": "LogicalExpression",
+									"start": 521,
+									"end": 635,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 521,
+										"end": 628,
+										"left": {
+											"type": "Identifier",
+											"start": 521,
+											"end": 561,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "ObjectExpression",
+											"start": 565,
+											"end": 628,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 570,
+													"end": 595,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 570,
+														"end": 571,
+														"name": "x"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 573,
+														"end": 595,
+														"name": "xxxxxxxxxxxxxxxxxxxxxx"
+													},
+													"kind": "init"
+												},
+												{
+													"type": "Property",
+													"start": 600,
+													"end": 624,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 600,
+														"end": 601,
+														"name": "y"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 603,
+														"end": 624,
+														"name": "yyyyyyyyyyyyyyyyyyyyy"
+													},
+													"kind": "init"
+												}
+											]
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 634,
+										"end": 635,
+										"name": "c"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 639,
+									"end": 640,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Inside the parens of a member object or a callee, the last operand hugs as well",
+							"start": 423,
+							"end": 505
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 643,
+					"end": 770,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 649,
+							"end": 769,
+							"id": {
+								"type": "Identifier",
+								"start": 649,
+								"end": 650,
+								"name": "b"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 653,
+								"end": 769,
+								"object": {
+									"type": "LogicalExpression",
+									"start": 657,
+									"end": 764,
+									"left": {
+										"type": "Identifier",
+										"start": 657,
+										"end": 697,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"operator": "??",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 701,
+										"end": 764,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 706,
+												"end": 731,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 706,
+													"end": 707,
+													"name": "x"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 709,
+													"end": 731,
+													"name": "xxxxxxxxxxxxxxxxxxxxxx"
+												},
+												"kind": "init"
+											},
+											{
+												"type": "Property",
+												"start": 736,
+												"end": 760,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 736,
+													"end": 737,
+													"name": "y"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 739,
+													"end": 760,
+													"name": "yyyyyyyyyyyyyyyyyyyyy"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 768,
+									"end": 769,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 772,
+					"end": 904,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 778,
+							"end": 903,
+							"id": {
+								"type": "Identifier",
+								"start": 778,
+								"end": 779,
+								"name": "c"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 782,
+								"end": 903,
+								"callee": {
+									"type": "LogicalExpression",
+									"start": 786,
+									"end": 898,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 786,
+										"end": 891,
+										"left": {
+											"type": "Identifier",
+											"start": 786,
+											"end": 826,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "ArrayExpression",
+											"start": 830,
+											"end": 891,
+											"elements": [
+												{
+													"type": "Identifier",
+													"start": 835,
+													"end": 857,
+													"name": "xxxxxxxxxxxxxxxxxxxxxx"
+												},
+												{
+													"type": "Identifier",
+													"start": 862,
+													"end": 887,
+													"name": "yyyyyyyyyyyyyyyyyyyyyyyyy"
+												}
+											]
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 897,
+										"end": 898,
+										"name": "c"
+									}
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 955,
+					"end": 1088,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 961,
+							"end": 1087,
+							"id": {
+								"type": "Identifier",
+								"start": 961,
+								"end": 962,
+								"name": "d"
+							},
+							"init": {
+								"type": "UnaryExpression",
+								"start": 965,
+								"end": 1087,
+								"operator": "!",
+								"prefix": true,
+								"argument": {
+									"type": "UnaryExpression",
+									"start": 966,
+									"end": 1087,
+									"operator": "!",
+									"prefix": true,
+									"argument": {
+										"type": "LogicalExpression",
+										"start": 971,
+										"end": 1084,
+										"left": {
+											"type": "LogicalExpression",
+											"start": 971,
+											"end": 1077,
+											"left": {
+												"type": "Identifier",
+												"start": 971,
+												"end": 1011,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											},
+											"operator": "&&",
+											"right": {
+												"type": "ObjectExpression",
+												"start": 1015,
+												"end": 1077,
+												"properties": [
+													{
+														"type": "Property",
+														"start": 1020,
+														"end": 1045,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1020,
+															"end": 1021,
+															"name": "x"
+														},
+														"value": {
+															"type": "Identifier",
+															"start": 1023,
+															"end": 1045,
+															"name": "xxxxxxxxxxxxxxxxxxxxxx"
+														},
+														"kind": "init"
+													},
+													{
+														"type": "Property",
+														"start": 1050,
+														"end": 1073,
+														"method": false,
+														"shorthand": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 1050,
+															"end": 1051,
+															"name": "y"
+														},
+														"value": {
+															"type": "Identifier",
+															"start": 1053,
+															"end": 1073,
+															"name": "yyyyyyyyyyyyyyyyyyyy"
+														},
+														"kind": "init"
+													}
+												]
+											}
+										},
+										"operator": "&&",
+										"right": {
+											"type": "Identifier",
+											"start": 1083,
+											"end": 1084,
+											"name": "c"
+										}
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A boolean coercion and a conditional branch",
+							"start": 907,
+							"end": 953
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1090,
+					"end": 1231,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1096,
+							"end": 1230,
+							"id": {
+								"type": "Identifier",
+								"start": 1096,
+								"end": 1097,
+								"name": "e"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 1100,
+								"end": 1230,
+								"test": {
+									"type": "Identifier",
+									"start": 1100,
+									"end": 1104,
+									"name": "cond"
+								},
+								"consequent": {
+									"type": "LogicalExpression",
+									"start": 1109,
+									"end": 1224,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 1109,
+										"end": 1216,
+										"left": {
+											"type": "Identifier",
+											"start": 1109,
+											"end": 1149,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "ObjectExpression",
+											"start": 1153,
+											"end": 1216,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 1159,
+													"end": 1184,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1159,
+														"end": 1160,
+														"name": "x"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 1162,
+														"end": 1184,
+														"name": "xxxxxxxxxxxxxxxxxxxxxx"
+													},
+													"kind": "init"
+												},
+												{
+													"type": "Property",
+													"start": 1190,
+													"end": 1211,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1190,
+														"end": 1191,
+														"name": "y"
+													},
+													"value": {
+														"type": "Identifier",
+														"start": 1193,
+														"end": 1211,
+														"name": "yyyyyyyyyyyyyyyyyy"
+													},
+													"kind": "init"
+												}
+											]
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 1223,
+										"end": 1224,
+										"name": "c"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 1229,
+									"end": 1230,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1326,
+					"end": 1520,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1332,
+							"end": 1519,
+							"id": {
+								"type": "Identifier",
+								"start": 1332,
+								"end": 1333,
+								"name": "g"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 1336,
+								"end": 1519,
+								"object": {
+									"type": "LogicalExpression",
+									"start": 1340,
+									"end": 1514,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 1340,
+										"end": 1507,
+										"left": {
+											"type": "LogicalExpression",
+											"start": 1340,
+											"end": 1495,
+											"left": {
+												"type": "Identifier",
+												"start": 1340,
+												"end": 1408,
+												"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+											},
+											"operator": "&&",
+											"right": {
+												"type": "Identifier",
+												"start": 1414,
+												"end": 1495,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"operator": "&&",
+										"right": {
+											"type": "ObjectExpression",
+											"start": 1499,
+											"end": 1507,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 1501,
+													"end": 1505,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1501,
+														"end": 1502,
+														"name": "x"
+													},
+													"value": {
+														"type": "Literal",
+														"start": 1504,
+														"end": 1505,
+														"value": 1,
+														"raw": "1"
+													},
+													"kind": "init"
+												}
+											]
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 1513,
+										"end": 1514,
+										"name": "c"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1518,
+									"end": 1519,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 100 chars - inside member parens the hugged literal stays inline on its operator's line",
+							"start": 1234,
+							"end": 1324
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1579,
+					"end": 1779,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1585,
+							"end": 1778,
+							"id": {
+								"type": "Identifier",
+								"start": 1585,
+								"end": 1586,
+								"name": "h"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 1589,
+								"end": 1778,
+								"object": {
+									"type": "LogicalExpression",
+									"start": 1593,
+									"end": 1773,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 1593,
+										"end": 1766,
+										"left": {
+											"type": "LogicalExpression",
+											"start": 1593,
+											"end": 1749,
+											"left": {
+												"type": "Identifier",
+												"start": 1593,
+												"end": 1661,
+												"name": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+											},
+											"operator": "&&",
+											"right": {
+												"type": "Identifier",
+												"start": 1667,
+												"end": 1749,
+												"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											}
+										},
+										"operator": "&&",
+										"right": {
+											"type": "ObjectExpression",
+											"start": 1753,
+											"end": 1766,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 1758,
+													"end": 1762,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1758,
+														"end": 1759,
+														"name": "x"
+													},
+													"value": {
+														"type": "Literal",
+														"start": 1761,
+														"end": 1762,
+														"value": 1,
+														"raw": "1"
+													},
+													"kind": "init"
+												}
+											]
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 1772,
+										"end": 1773,
+										"name": "c"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1777,
+									"end": 1778,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 101 chars - the hugged literal breaks inside itself",
+							"start": 1523,
+							"end": 1577
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}
