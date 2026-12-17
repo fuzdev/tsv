@@ -1,0 +1,1715 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1699,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A line comment in a chain's FIRST operand→operator gap forces the operator down",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Line",
+			"value": " into the continuation indent, the same place a later gap's forced-down operator",
+			"start": 104,
+			"end": 186
+		},
+		{
+			"type": "Line",
+			"value": " lands, never at the chain's own column. Prettier relocates the comment past the",
+			"start": 188,
+			"end": 270
+		},
+		{
+			"type": "Line",
+			"value": " operator.",
+			"start": 272,
+			"end": 284
+		},
+		{
+			"type": "Line",
+			"value": " an all-hug chain: the continuation is otherwise flat, so the forced line asks for",
+			"start": 287,
+			"end": 371
+		},
+		{
+			"type": "Line",
+			"value": " the indent on its own",
+			"start": 373,
+			"end": 397
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 411,
+			"end": 415
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 443,
+			"end": 447
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 476,
+			"end": 480
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 511,
+			"end": 515
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 561,
+			"end": 565
+		},
+		{
+			"type": "Line",
+			"value": " an own-line comment, two comments, a block then a line comment, a blank line above",
+			"start": 582,
+			"end": 667
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 683,
+			"end": 687
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 711,
+			"end": 716
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 719,
+			"end": 724
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 748,
+			"end": 756
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 757,
+			"end": 762
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 789,
+			"end": 793
+		},
+		{
+			"type": "Line",
+			"value": " a later gap commented too: both forced-down operators share the indent",
+			"start": 806,
+			"end": 879
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 893,
+			"end": 898
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 908,
+			"end": 913
+		},
+		{
+			"type": "Line",
+			"value": " a continuation-indent chain that is not all-hug: the operator lands with the",
+			"start": 926,
+			"end": 1005
+		},
+		{
+			"type": "Line",
+			"value": " later operators rather than one level out",
+			"start": 1007,
+			"end": 1051
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1061,
+			"end": 1065
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1092,
+			"end": 1096
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1127,
+			"end": 1131
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1161,
+			"end": 1165
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1189,
+			"end": 1193
+		},
+		{
+			"type": "Line",
+			"value": " controls: flat-style positions, where the continuation shares the head's column",
+			"start": 1211,
+			"end": 1293
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1309,
+			"end": 1313
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1331,
+			"end": 1335
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1365,
+			"end": 1369
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1388,
+			"end": 1392
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1440,
+			"end": 1444
+		},
+		{
+			"type": "Line",
+			"value": " a nested chain takes its own continuation indent even under a flat parent",
+			"start": 1471,
+			"end": 1547
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1558,
+			"end": 1562
+		},
+		{
+			"type": "Line",
+			"value": " a leading relational operator keeps its gap's block comment ahead of it",
+			"start": 1587,
+			"end": 1661
+		},
+		{
+			"type": "Block",
+			"value": " x ",
+			"start": 1675,
+			"end": 1682
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1698,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1689,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 399,
+					"end": 425,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 405,
+							"end": 424,
+							"id": {
+								"type": "Identifier",
+								"start": 405,
+								"end": 406,
+								"name": "a"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 409,
+								"end": 424,
+								"left": {
+									"type": "Identifier",
+									"start": 409,
+									"end": 410,
+									"name": "b",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 411,
+											"end": 415
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 421,
+									"end": 424,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 422,
+											"end": 423,
+											"value": 1,
+											"raw": "1"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A line comment in a chain's FIRST operand→operator gap forces the operator down",
+							"start": 20,
+							"end": 102
+						},
+						{
+							"type": "Line",
+							"value": " into the continuation indent, the same place a later gap's forced-down operator",
+							"start": 104,
+							"end": 186
+						},
+						{
+							"type": "Line",
+							"value": " lands, never at the chain's own column. Prettier relocates the comment past the",
+							"start": 188,
+							"end": 270
+						},
+						{
+							"type": "Line",
+							"value": " operator.",
+							"start": 272,
+							"end": 284
+						},
+						{
+							"type": "Line",
+							"value": " an all-hug chain: the continuation is otherwise flat, so the forced line asks for",
+							"start": 287,
+							"end": 371
+						},
+						{
+							"type": "Line",
+							"value": " the indent on its own",
+							"start": 373,
+							"end": 397
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 427,
+					"end": 462,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 433,
+							"end": 461,
+							"id": {
+								"type": "Identifier",
+								"start": 433,
+								"end": 434,
+								"name": "d"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 437,
+								"end": 461,
+								"left": {
+									"type": "MemberExpression",
+									"start": 437,
+									"end": 442,
+									"object": {
+										"type": "MemberExpression",
+										"start": 437,
+										"end": 440,
+										"object": {
+											"type": "Identifier",
+											"start": 437,
+											"end": 438,
+											"name": "e"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 439,
+											"end": 440,
+											"name": "f"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 441,
+										"end": 442,
+										"name": "g"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 443,
+											"end": 447
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ObjectExpression",
+									"start": 453,
+									"end": 461,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 455,
+											"end": 459,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 455,
+												"end": 456,
+												"name": "k"
+											},
+											"value": {
+												"type": "Literal",
+												"start": 458,
+												"end": 459,
+												"value": 1,
+												"raw": "1"
+											},
+											"kind": "init"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 464,
+					"end": 497,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 470,
+							"end": 496,
+							"id": {
+								"type": "Identifier",
+								"start": 470,
+								"end": 471,
+								"name": "h"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 474,
+								"end": 496,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 474,
+									"end": 489,
+									"left": {
+										"type": "Identifier",
+										"start": 474,
+										"end": 475,
+										"name": "i",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 476,
+												"end": 480
+											}
+										]
+									},
+									"operator": "??",
+									"right": {
+										"type": "ArrayExpression",
+										"start": 486,
+										"end": 489,
+										"elements": [
+											{
+												"type": "Literal",
+												"start": 487,
+												"end": 488,
+												"value": 1,
+												"raw": "1"
+											}
+										]
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 493,
+									"end": 496,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 494,
+											"end": 495,
+											"value": 2,
+											"raw": "2"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 499,
+					"end": 546,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 505,
+							"end": 545,
+							"id": {
+								"type": "Identifier",
+								"start": 505,
+								"end": 506,
+								"name": "j"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 509,
+								"end": 545,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 509,
+									"end": 533,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 509,
+										"end": 521,
+										"left": {
+											"type": "Identifier",
+											"start": 509,
+											"end": 510,
+											"name": "k",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 511,
+													"end": 515
+												}
+											]
+										},
+										"operator": ">",
+										"right": {
+											"type": "Identifier",
+											"start": 520,
+											"end": 521,
+											"name": "l"
+										}
+									},
+									"operator": "&&",
+									"right": {
+										"type": "ObjectExpression",
+										"start": 525,
+										"end": 533,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 527,
+												"end": 531,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 527,
+													"end": 528,
+													"name": "x"
+												},
+												"value": {
+													"type": "Literal",
+													"start": 530,
+													"end": 531,
+													"value": 1,
+													"raw": "1"
+												},
+												"kind": "init"
+											}
+										]
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "ObjectExpression",
+									"start": 537,
+									"end": 545,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 539,
+											"end": 543,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 539,
+												"end": 540,
+												"name": "y"
+											},
+											"value": {
+												"type": "Literal",
+												"start": 542,
+												"end": 543,
+												"value": 2,
+												"raw": "2"
+											},
+											"kind": "init"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 548,
+					"end": 579,
+					"expression": {
+						"type": "CallExpression",
+						"start": 548,
+						"end": 578,
+						"callee": {
+							"type": "Identifier",
+							"start": 548,
+							"end": 550,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 554,
+								"end": 555,
+								"name": "x"
+							},
+							{
+								"type": "LogicalExpression",
+								"start": 559,
+								"end": 575,
+								"left": {
+									"type": "Identifier",
+									"start": 559,
+									"end": 560,
+									"name": "a",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 561,
+											"end": 565
+										}
+									]
+								},
+								"operator": "||",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 572,
+									"end": 575,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 573,
+											"end": 574,
+											"value": 1,
+											"raw": "1"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 669,
+					"end": 697,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 675,
+							"end": 696,
+							"id": {
+								"type": "Identifier",
+								"start": 675,
+								"end": 676,
+								"name": "m"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 679,
+								"end": 696,
+								"left": {
+									"type": "Identifier",
+									"start": 679,
+									"end": 680,
+									"name": "n"
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 693,
+									"end": 696,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 694,
+											"end": 695,
+											"value": 1,
+											"raw": "1"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 683,
+											"end": 687
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an own-line comment, two comments, a block then a line comment, a blank line above",
+							"start": 582,
+							"end": 667
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 699,
+					"end": 734,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 705,
+							"end": 733,
+							"id": {
+								"type": "Identifier",
+								"start": 705,
+								"end": 706,
+								"name": "o"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 709,
+								"end": 733,
+								"left": {
+									"type": "Identifier",
+									"start": 709,
+									"end": 710,
+									"name": "p",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c1",
+											"start": 711,
+											"end": 716
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 730,
+									"end": 733,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 731,
+											"end": 732,
+											"value": 1,
+											"raw": "1"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 719,
+											"end": 724
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 736,
+					"end": 772,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 742,
+							"end": 771,
+							"id": {
+								"type": "Identifier",
+								"start": 742,
+								"end": 743,
+								"name": "q"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 746,
+								"end": 771,
+								"left": {
+									"type": "Identifier",
+									"start": 746,
+									"end": 747,
+									"name": "r",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 748,
+											"end": 756
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 768,
+									"end": 771,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 769,
+											"end": 770,
+											"value": 1,
+											"raw": "1"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 757,
+											"end": 762
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 774,
+					"end": 803,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 780,
+							"end": 802,
+							"id": {
+								"type": "Identifier",
+								"start": 780,
+								"end": 781,
+								"name": "s"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 784,
+								"end": 802,
+								"left": {
+									"type": "Identifier",
+									"start": 784,
+									"end": 785,
+									"name": "t"
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 799,
+									"end": 802,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 800,
+											"end": 801,
+											"value": 1,
+											"raw": "1"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 789,
+											"end": 793
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 881,
+					"end": 923,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 887,
+							"end": 922,
+							"id": {
+								"type": "Identifier",
+								"start": 887,
+								"end": 888,
+								"name": "u"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 891,
+								"end": 922,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 891,
+									"end": 907,
+									"left": {
+										"type": "Identifier",
+										"start": 891,
+										"end": 892,
+										"name": "v",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 893,
+												"end": 898
+											}
+										]
+									},
+									"operator": "??",
+									"right": {
+										"type": "ArrayExpression",
+										"start": 904,
+										"end": 907,
+										"elements": [
+											{
+												"type": "Literal",
+												"start": 905,
+												"end": 906,
+												"value": 1,
+												"raw": "1"
+											}
+										]
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 908,
+											"end": 913
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 919,
+									"end": 922,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 920,
+											"end": 921,
+											"value": 2,
+											"raw": "2"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a later gap commented too: both forced-down operators share the indent",
+							"start": 806,
+							"end": 879
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1053,
+					"end": 1083,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1053,
+						"end": 1082,
+						"callee": {
+							"type": "Identifier",
+							"start": 1053,
+							"end": 1055,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 1059,
+								"end": 1079,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 1059,
+									"end": 1072,
+									"left": {
+										"type": "Identifier",
+										"start": 1059,
+										"end": 1060,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1061,
+												"end": 1065
+											}
+										]
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 1071,
+										"end": 1072,
+										"name": "b"
+									}
+								},
+								"operator": "+",
+								"right": {
+									"type": "Identifier",
+									"start": 1078,
+									"end": 1079,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a continuation-indent chain that is not all-hug: the operator lands with the",
+							"start": 926,
+							"end": 1005
+						},
+						{
+							"type": "Line",
+							"value": " later operators rather than one level out",
+							"start": 1007,
+							"end": 1051
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1085,
+					"end": 1110,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1085,
+						"end": 1109,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1085,
+							"end": 1086,
+							"name": "x"
+						},
+						"right": {
+							"type": "TSAsExpression",
+							"start": 1089,
+							"end": 1109,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 1090,
+								"end": 1103,
+								"left": {
+									"type": "Identifier",
+									"start": 1090,
+									"end": 1091,
+									"name": "a",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 1092,
+											"end": 1096
+										}
+									]
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 1102,
+									"end": 1103,
+									"name": "b"
+								}
+							},
+							"typeAnnotation": {
+								"type": "TSTypeReference",
+								"start": 1108,
+								"end": 1109,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1108,
+									"end": 1109,
+									"name": "T"
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1112,
+					"end": 1149,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1112,
+						"end": 1148,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1112,
+							"end": 1113,
+							"name": "x"
+						},
+						"right": {
+							"type": "BinaryExpression",
+							"start": 1118,
+							"end": 1148,
+							"left": {
+								"type": "Identifier",
+								"start": 1118,
+								"end": 1119,
+								"name": "y"
+							},
+							"operator": "+",
+							"right": {
+								"type": "LogicalExpression",
+								"start": 1125,
+								"end": 1147,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 1125,
+									"end": 1139,
+									"left": {
+										"type": "Identifier",
+										"start": 1125,
+										"end": 1126,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1127,
+												"end": 1131
+											}
+										]
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 1138,
+										"end": 1139,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 1146,
+									"end": 1147,
+									"name": "d"
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1151,
+					"end": 1185,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1151,
+						"end": 1184,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1151,
+							"end": 1152,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrayExpression",
+							"start": 1155,
+							"end": 1184,
+							"elements": [
+								{
+									"type": "LogicalExpression",
+									"start": 1159,
+									"end": 1181,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 1159,
+										"end": 1173,
+										"left": {
+											"type": "Identifier",
+											"start": 1159,
+											"end": 1160,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1161,
+													"end": 1165
+												}
+											]
+										},
+										"operator": "??",
+										"right": {
+											"type": "Identifier",
+											"start": 1172,
+											"end": 1173,
+											"name": "b"
+										}
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 1180,
+										"end": 1181,
+										"name": "d"
+									}
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1187,
+					"end": 1208,
+					"expression": {
+						"type": "LogicalExpression",
+						"start": 1187,
+						"end": 1207,
+						"left": {
+							"type": "LogicalExpression",
+							"start": 1187,
+							"end": 1200,
+							"left": {
+								"type": "Identifier",
+								"start": 1187,
+								"end": 1188,
+								"name": "a",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 1189,
+										"end": 1193
+									}
+								]
+							},
+							"operator": "??",
+							"right": {
+								"type": "Identifier",
+								"start": 1199,
+								"end": 1200,
+								"name": "b"
+							}
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 1206,
+							"end": 1207,
+							"name": "d"
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1295,
+					"end": 1321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1301,
+							"end": 1320,
+							"id": {
+								"type": "Identifier",
+								"start": 1301,
+								"end": 1302,
+								"name": "w"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 1307,
+								"end": 1320,
+								"left": {
+									"type": "Identifier",
+									"start": 1307,
+									"end": 1308,
+									"name": "a",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 1309,
+											"end": 1313
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 1319,
+									"end": 1320,
+									"name": "b"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " controls: flat-style positions, where the continuation shares the head's column",
+							"start": 1211,
+							"end": 1293
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1323,
+					"end": 1343,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1323,
+						"end": 1342,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1323,
+							"end": 1324,
+							"name": "w"
+						},
+						"right": {
+							"type": "LogicalExpression",
+							"start": 1329,
+							"end": 1342,
+							"left": {
+								"type": "Identifier",
+								"start": 1329,
+								"end": 1330,
+								"name": "a",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 1331,
+										"end": 1335
+									}
+								]
+							},
+							"operator": "||",
+							"right": {
+								"type": "Identifier",
+								"start": 1341,
+								"end": 1342,
+								"name": "b"
+							}
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1345,
+					"end": 1377,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1351,
+							"end": 1376,
+							"id": {
+								"type": "Identifier",
+								"start": 1351,
+								"end": 1352,
+								"name": "g"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 1355,
+								"end": 1376,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "LogicalExpression",
+									"start": 1363,
+									"end": 1376,
+									"left": {
+										"type": "Identifier",
+										"start": 1363,
+										"end": 1364,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1365,
+												"end": 1369
+											}
+										]
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 1375,
+										"end": 1376,
+										"name": "b"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "IfStatement",
+					"start": 1379,
+					"end": 1407,
+					"test": {
+						"type": "LogicalExpression",
+						"start": 1386,
+						"end": 1399,
+						"left": {
+							"type": "Identifier",
+							"start": 1386,
+							"end": 1387,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c",
+									"start": 1388,
+									"end": 1392
+								}
+							]
+						},
+						"operator": "??",
+						"right": {
+							"type": "Identifier",
+							"start": 1398,
+							"end": 1399,
+							"name": "b"
+						}
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 1403,
+						"end": 1407,
+						"body": []
+					},
+					"alternate": null
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 1409,
+					"end": 1468,
+					"id": {
+						"type": "Identifier",
+						"start": 1418,
+						"end": 1419,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 1422,
+						"end": 1468,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 1426,
+								"end": 1465,
+								"argument": {
+									"type": "LogicalExpression",
+									"start": 1438,
+									"end": 1460,
+									"left": {
+										"type": "LogicalExpression",
+										"start": 1438,
+										"end": 1452,
+										"left": {
+											"type": "Identifier",
+											"start": 1438,
+											"end": 1439,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1440,
+													"end": 1444
+												}
+											]
+										},
+										"operator": "??",
+										"right": {
+											"type": "Identifier",
+											"start": 1451,
+											"end": 1452,
+											"name": "b"
+										}
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 1459,
+										"end": 1460,
+										"name": "d"
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 1549,
+					"end": 1584,
+					"test": {
+						"type": "LogicalExpression",
+						"start": 1556,
+						"end": 1576,
+						"left": {
+							"type": "BinaryExpression",
+							"start": 1556,
+							"end": 1569,
+							"left": {
+								"type": "Identifier",
+								"start": 1556,
+								"end": 1557,
+								"name": "a",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 1558,
+										"end": 1562
+									}
+								]
+							},
+							"operator": ">",
+							"right": {
+								"type": "Identifier",
+								"start": 1568,
+								"end": 1569,
+								"name": "b"
+							}
+						},
+						"operator": "&&",
+						"right": {
+							"type": "Identifier",
+							"start": 1575,
+							"end": 1576,
+							"name": "c"
+						}
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 1580,
+						"end": 1584,
+						"body": []
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a nested chain takes its own continuation indent even under a flat parent",
+							"start": 1471,
+							"end": 1547
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1663,
+					"end": 1688,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1663,
+						"end": 1687,
+						"callee": {
+							"type": "Identifier",
+							"start": 1663,
+							"end": 1665,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 1666,
+								"end": 1671,
+								"left": {
+									"type": "Identifier",
+									"start": 1666,
+									"end": 1667,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 1670,
+									"end": 1671,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 1673,
+								"end": 1686,
+								"left": {
+									"type": "Identifier",
+									"start": 1673,
+									"end": 1674,
+									"name": "c",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " x ",
+											"start": 1675,
+											"end": 1682
+										}
+									]
+								},
+								"operator": ">",
+								"right": {
+									"type": "Identifier",
+									"start": 1685,
+									"end": 1686,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a leading relational operator keeps its gap's block comment ahead of it",
+							"start": 1587,
+							"end": 1661
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

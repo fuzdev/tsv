@@ -12,6 +12,18 @@ use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
 
+/// A binary chain's parts as [`Printer::build_binary_chain_parts`] splits them.
+#[derive(Default)]
+struct ChainParts {
+    /// The first operand and, unless it went to the continuation, the first operator.
+    head: DocBuf,
+    /// Everything after the head.
+    continuation: DocBuf,
+    /// Whether a line comment forced the first operator below operand 0
+    /// ([`OperatorGap::ForcedDown`]).
+    first_operator_forced_down: bool,
+}
+
 impl<'a> Printer<'a> {
     /// Build a doc for a chain of binary operators with line wrapping support — **the
     /// default layout**, what a `BinaryExpression` gets from the generic
@@ -414,7 +426,16 @@ impl<'a> Printer<'a> {
 
     /// Common logic for building binary chain (shared by flat and continuation indent styles)
     ///
-    /// Returns (head_parts, continuation_parts) where head includes first operand + operator.
+    /// Returns the [`ChainParts`]: the head (first operand + operator) and the
+    /// continuation.
+    ///
+    /// `forced_down_opens_continuation` places a first operator forced below a line comment
+    /// ([`OperatorGap::ForcedDown`]) in the continuation rather than the head — the gap's
+    /// comment run, the break and the operator — so it takes the continuation's indent like
+    /// every later forced-down operator does (`a // c⏎↹?? b`), instead of landing at the
+    /// chain's own column. The continuation-indent style asks for it; the flat styles do
+    /// not, since their continuation shares the head's column and a sub-grouped one would
+    /// break its own lines on the moved hardline.
     ///
     /// An operand that hugs its operator uses a space instead of `line()`, keeping operator
     /// and literal on the same line so the object/array can self-expand: the last when
@@ -426,10 +447,11 @@ impl<'a> Printer<'a> {
         operands: &[ChainOperand],
         operators: &[ChainOperator],
         should_inline_last: bool,
-    ) -> (DocBuf, DocBuf) {
+        forced_down_opens_continuation: bool,
+    ) -> ChainParts {
         if operands.is_empty() || operands.len() == 1 {
             // Edge cases handled by callers
-            return (DocBuf::new(), DocBuf::new());
+            return ChainParts::default();
         }
 
         // Whole-chain comment presence gate (idiom 8): one on-page lookup over the chain's
@@ -487,6 +509,7 @@ impl<'a> Printer<'a> {
         // operand[0] → first operator. A line comment in this gap would swallow the
         // operator if emitted inline; the helper keeps it trailing the operand and
         // reports where the operator went.
+        let first_gap_start = head_parts.len();
         let mut gap = self.push_operand_operator_gap(
             &mut head_parts,
             operands[0].span.end,
@@ -497,6 +520,14 @@ impl<'a> Printer<'a> {
         );
         if gap == OperatorGap::LeadsLine {
             push_leading_operator(&mut continuation_parts, first_op_str);
+        }
+        // A forced-down first operator opens the continuation, as a leading one does: a
+        // comment the author left on operand 0's line still trails it there (a
+        // `line_suffix` or an inline block, which the indent does not move); every break in
+        // the run, an own-line comment and the operator land one level in.
+        let first_operator_forced_down = gap == OperatorGap::ForcedDown;
+        if first_operator_forced_down && forced_down_opens_continuation {
+            continuation_parts.extend(head_parts.drain(first_gap_start..));
         }
 
         // The operand[i-1]→operand[i] operator gap is located once and carried across
@@ -544,7 +575,11 @@ impl<'a> Printer<'a> {
             }
         }
 
-        (head_parts, continuation_parts)
+        ChainParts {
+            head: head_parts,
+            continuation: continuation_parts,
+            first_operator_forced_down,
+        }
     }
 
     /// Build a flat binary chain — `grouped` says whether the group is THIS builder's
@@ -577,8 +612,11 @@ impl<'a> Printer<'a> {
             return operands[0].doc;
         }
 
-        let (mut head_parts, continuation_parts) =
-            self.build_binary_chain_parts(operands, operators, should_inline_last);
+        let ChainParts {
+            head: mut head_parts,
+            continuation: continuation_parts,
+            ..
+        } = self.build_binary_chain_parts(operands, operators, should_inline_last, false);
 
         if !continuation_parts.is_empty() {
             if should_group {
@@ -634,8 +672,11 @@ impl<'a> Printer<'a> {
         should_group: bool,
     ) -> DocId {
         let d = self.d();
-        let (first_parts, continuation_parts) =
-            self.build_binary_chain_parts(operands, operators, should_inline_last);
+        let ChainParts {
+            head: first_parts,
+            continuation: continuation_parts,
+            first_operator_forced_down,
+        } = self.build_binary_chain_parts(operands, operators, should_inline_last, true);
 
         // When should_group is true, wrap the continuation in its own group so it
         // can independently evaluate fit. Without this, the renderer's will_break()
@@ -654,8 +695,12 @@ impl<'a> Printer<'a> {
         // `build_binary_chain_doc_core` gives. A comment that breaks a line between two
         // operands keeps the indent even then, so the broken line never lands at the
         // chain's own column ([`Self::chain_gap_comment_breaks_line`];
-        // `logical/inline_all_comment`).
-        let indent_continuation = !ChainOperator::every_hugs(operators, should_inline_last)
+        // `logical/inline_all_comment`). A first operator a line comment forced down sits
+        // in the continuation itself, so it asks for the indent on its own account rather
+        // than through whatever the gap scan answers
+        // (`binary/operand_operator_line_comment_first_gap_prettier_divergence`).
+        let indent_continuation = first_operator_forced_down
+            || !ChainOperator::every_hugs(operators, should_inline_last)
             || self.chain_gap_comment_breaks_line(operands);
         let continuation_doc = if indent_continuation {
             d.indent(d.concat(&continuation_parts))

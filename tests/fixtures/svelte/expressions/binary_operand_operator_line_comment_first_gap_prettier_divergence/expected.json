@@ -1,0 +1,478 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 206,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "RegularElement",
+				"start": 0,
+				"end": 32,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3,
+							"end": 5,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 5,
+							"end": 27,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 6,
+								"end": 26,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 6,
+									"end": 19,
+									"left": {
+										"type": "Identifier",
+										"start": 6,
+										"end": 7,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 8,
+												"end": 12
+											}
+										]
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 18,
+										"end": 19,
+										"name": "b"
+									}
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 25,
+									"end": 26,
+									"name": "d"
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 27,
+							"end": 28,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 32,
+				"end": 33,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 33,
+				"end": 65,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 36,
+							"end": 38,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 38,
+							"end": 60,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 39,
+								"end": 59,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 39,
+									"end": 47,
+									"left": {
+										"type": "Identifier",
+										"start": 39,
+										"end": 40,
+										"name": "a"
+									},
+									"operator": "??",
+									"right": {
+										"type": "Identifier",
+										"start": 46,
+										"end": 47,
+										"name": "b"
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 48,
+											"end": 52
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "Identifier",
+									"start": 58,
+									"end": 59,
+									"name": "d"
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 60,
+							"end": 61,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 65,
+				"end": 66,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 66,
+				"end": 93,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 69,
+							"end": 71,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 71,
+							"end": 88,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 72,
+								"end": 87,
+								"left": {
+									"type": "Identifier",
+									"start": 72,
+									"end": 73,
+									"name": "a",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 74,
+											"end": 78
+										}
+									]
+								},
+								"operator": "??",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 84,
+									"end": 87,
+									"elements": [
+										{
+											"type": "Literal",
+											"start": 85,
+											"end": 86,
+											"value": 1,
+											"raw": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 88,
+							"end": 89,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 93,
+				"end": 94,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 94,
+				"end": 121,
+				"name": "p",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 97,
+							"end": 99,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 99,
+							"end": 116,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 100,
+								"end": 115,
+								"left": {
+									"type": "Identifier",
+									"start": 100,
+									"end": 101,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 114,
+									"end": 115,
+									"name": "b",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 104,
+											"end": 108
+										}
+									]
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 116,
+							"end": 117,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 121,
+				"end": 122,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 122,
+				"end": 168,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 128,
+						"end": 160,
+						"name": "data-attr",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 138,
+							"end": 160,
+							"expression": {
+								"type": "LogicalExpression",
+								"start": 139,
+								"end": 159,
+								"left": {
+									"type": "LogicalExpression",
+									"start": 139,
+									"end": 152,
+									"left": {
+										"type": "Identifier",
+										"start": 139,
+										"end": 140,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 141,
+												"end": 145
+											}
+										]
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 151,
+										"end": 152,
+										"name": "b"
+									}
+								},
+								"operator": "||",
+								"right": {
+									"type": "Identifier",
+									"start": 158,
+									"end": 159,
+									"name": "d"
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 168,
+				"end": 169,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 169,
+				"end": 205,
+				"test": {
+					"type": "LogicalExpression",
+					"start": 174,
+					"end": 188,
+					"left": {
+						"type": "Identifier",
+						"start": 174,
+						"end": 175,
+						"name": "a",
+						"trailingComments": [
+							{
+								"type": "Line",
+								"value": " c",
+								"start": 176,
+								"end": 180
+							}
+						]
+					},
+					"operator": "??",
+					"right": {
+						"type": "ArrayExpression",
+						"start": 185,
+						"end": 188,
+						"elements": [
+							{
+								"type": "Literal",
+								"start": 186,
+								"end": 187,
+								"value": 1,
+								"raw": "1"
+							}
+						]
+					}
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 190,
+							"end": 192,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 192,
+							"end": 199,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": []
+							}
+						},
+						{
+							"type": "Text",
+							"start": 199,
+							"end": 200,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 8,
+			"end": 12
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 48,
+			"end": 52
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 74,
+			"end": 78
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 104,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 141,
+			"end": 145
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 176,
+			"end": 180
+		}
+	]
+}
