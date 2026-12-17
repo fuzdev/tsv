@@ -75,15 +75,24 @@ impl<'a> Printer<'a> {
                 || self.left_spine_shell_has_own_line_comment(callee)
         });
         let gap_end = claim.map_or(callee_start, |claim| claim.region.end.max(callee_start));
+        // A run the claim declines ([`Printer::left_spine_declined_run_leads`]) still opens the
+        // callee's doc on its own line, so the tail hangs as it would under the claim — the
+        // `await`→operand rule.
+        let unclaimed_run_hangs = claim.is_none() && self.left_spine_declined_run_leads(callee);
         self.with_left_spine_claim(claim, || {
             // The keyword→value gap, shared with `await`→operand: the tail hangs whole below
             // the run ([`Printer::keyword_value_hang_doc`]), and otherwise the run trails `new`
             // inline. A resolved freeze always hangs — an honored directive is a comment that
             // forces its own line — so the inline arm, where the directive would be inert,
             // never meets one.
-            if let Some(tail) = self.keyword_value_hang_doc(keyword_end, gap_end, || {
-                self.build_new_doc_after_keyword(new_expr, new_expr_span, d.empty(), frozen)
-            }) {
+            let build_tail =
+                || self.build_new_doc_after_keyword(new_expr, new_expr_span, d.empty(), frozen);
+            let hung = if unclaimed_run_hangs {
+                Some(build_tail())
+            } else {
+                self.keyword_value_hang_doc(keyword_end, gap_end, build_tail)
+            };
+            if let Some(tail) = hung {
                 return self.build_keyword_hang_doc("new", keyword_end, gap_end, tail);
             }
             let keyword = match self

@@ -327,6 +327,24 @@ impl<'a> Printer<'a> {
         self.left_spine_shell_has_own_line_comment_walk(expr)
     }
 
+    /// Whether `child`'s doc opens on a line of its own with a run no claim takes — one
+    /// holding a comment that stays with its own site ([`Self::left_spine_region_stays_per_site`]:
+    /// an honored format-ignore directive, a bundler annotation). The value heads that claim
+    /// ([`Self::left_spine_run_claim`]) give such a run the layout the claim would: printed
+    /// by `child`, it otherwise lands glued to the head's keyword or operator, where the
+    /// reparse reads it as that gap's — a directive there inert, its freeze lost.
+    ///
+    /// A run the claim declines for any other reason keeps its own layout: an owned comment
+    /// (a JSDoc cast) is its leaf's to place.
+    #[inline]
+    pub(crate) fn left_spine_declined_run_leads(&self, child: &ast::Expression) -> bool {
+        self.left_spine_shell_has_own_line_comment(child)
+            && self.left_spine_region_stays_per_site(
+                child.span().start,
+                self.left_spine_printed_start(child),
+            )
+    }
+
     /// The walk of [`Self::left_spine_shell_has_own_line_comment`], behind its one-byte gate.
     #[inline(never)]
     fn left_spine_shell_has_own_line_comment_walk(&self, expr: &ast::Expression) -> bool {

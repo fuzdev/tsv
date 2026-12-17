@@ -243,8 +243,15 @@ impl<'a> Printer<'a> {
             && !operand_encloses_owned_comment
             && (self.has_comments_on_page_between(leading_run_start, argument_start)
                 || self.owned_comment_leads_operand(argument, argument_start));
-        let has_leading_comments =
-            paren_glued.is_some() || leading_comments_opt.is_some() || owned_leading_comment;
+        // A run the left-spine claim declines ([`Printer::left_spine_declined_run_leads`]: an
+        // honored directive stays with the construct that freezes) still opens the operand's
+        // doc on a line of its own. Bare, it lands glued to the operator, where the reparse
+        // reads it as this gap's; the comment-holder shell gives it the line the claimed run
+        // would take, the operand printing it.
+        let has_leading_comments = paren_glued.is_some()
+            || leading_comments_opt.is_some()
+            || owned_leading_comment
+            || self.left_spine_declined_run_leads(argument);
 
         // Check for trailing comments after the argument but inside the original parens.
         // When the parser strips grouping parens from `!(x /* c */)`, the comment

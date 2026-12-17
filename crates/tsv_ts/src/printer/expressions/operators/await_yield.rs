@@ -55,6 +55,11 @@ impl<'a> Printer<'a> {
                 || self.left_spine_shell_has_own_line_comment(argument)
         });
         let gap_end = claim.map_or(argument_start, |claim| claim.region.end.max(argument_start));
+        // A run the claim declines — one holding an honored directive, which stays with the
+        // construct that freezes ([`Printer::left_spine_declined_run_leads`]) — still opens the
+        // operand's doc on a line of its own, so the operand hangs below `await` as a claimed
+        // run would: flush, the reparse reads the directive as the keyword's, inert.
+        let unclaimed_run_hangs = claim.is_none() && self.left_spine_declined_run_leads(argument);
         self.with_left_spine_claim(claim, || {
             // `await` binds tighter than a binary / ternary operand (`await x + y` is
             // `(await x) + y`), so those take the precedence pair; a trailing comment retains a
@@ -80,9 +85,12 @@ impl<'a> Printer<'a> {
             // `yield`). A resolved freeze always hangs, since an honored directive hangs what
             // follows it; the inline arm glues the run to the keyword, where a directive would be
             // inert and the freeze lost on the next pass.
-            if let Some(argument_doc) =
+            let hung = if unclaimed_run_hangs {
+                Some(argument_doc)
+            } else {
                 self.keyword_value_hang_doc(keyword_end, gap_end, || argument_doc)
-            {
+            };
+            if let Some(argument_doc) = hung {
                 return self.build_keyword_hang_doc("await", keyword_end, gap_end, argument_doc);
             }
             debug_assert!(frozen.is_none(), "an await→operand freeze must hang");

@@ -1101,145 +1101,178 @@ impl<'a> Printer<'a> {
             ]))
         };
 
-        // The operand→`)` gap: what the author wrote inside the operand's grouping
-        // shell, before the assertion's own end (`<T>(x /* c */)`). The parser strips
-        // such a shell, and the assertion's span is what ends at that `)` — so no
-        // enclosing gap can reach these comments and nothing printed them. tsv RETAINS
-        // the shell for them, on the criterion the `as`/`satisfies` operand shell
-        // already uses: a shell is redundant only when the stripped form can still
-        // express the comment's position, and here it cannot — stripping hands the
-        // comment to the statement's terminator gap, which puts it after the `;`
-        // (`<T>x; /* c */`), no longer trailing the operand it was written against, and
-        // not even a fixed point on the way there. An empty gap still strips, so the
-        // retention is the comment's doing (`build_paren_operand_comment_doc` → `None`).
-        // See conformance_prettier_ts_comments.md §Comment relocation
-        // (Angle-bracket assertion operand shell).
-        let operand_gap_start = expression.span().end;
-        let operand_gap_end = type_assert_span.end;
-        let retains_shell = self.has_comments_to_emit_between(operand_gap_start, operand_gap_end);
+        // A comment in a shell below a pair the operand prints in leads the whole operand
+        // from the `>`→operand gap, ahead of that pair, which is where the reparse reads it
+        // (`Printer::left_spine_run_claim`): the gap runs to the claimed region's end. So
+        // does a run the operand's doc would OPEN with on a line of its own, pair or no pair:
+        // printed by the operand, it lands glued to the `>`, where the reparse reads it as
+        // this gap's — the `await`→operand rule (`Printer::build_await_doc`).
+        let claim =
+            self.left_spine_run_claim(type_assert_span, close_angle + 1, expression, || {
+                expr_needs_parens || self.left_spine_shell_has_own_line_comment(expression)
+            });
+        let gap_end = claim.map_or(expr_start, |claim| claim.region.end.max(expr_start));
+        // A run the claim declines ([`Printer::left_spine_declined_run_leads`]: an honored
+        // directive stays with the construct that freezes) still opens the operand's doc on
+        // its own line, so the operand drops to the continuation line a claimed run takes.
+        let unclaimed_run_hangs = claim.is_none() && self.left_spine_declined_run_leads(expression);
+        // The `>`→operand value head ([`Printer::value_head_frozen_span`]): an own-line
+        // directive in the gap freezes the whole operand, as at `await`→operand. The pair the
+        // operand needs is the PRINTER's and stays outside the slice.
+        let frozen = self.value_head_frozen_span(close_angle + 1, expression.span());
+        self.with_left_spine_claim(claim, || {
+            // The operand→`)` gap: what the author wrote inside the operand's grouping
+            // shell, before the assertion's own end (`<T>(x /* c */)`). The parser strips
+            // such a shell, and the assertion's span is what ends at that `)` — so no
+            // enclosing gap can reach these comments and nothing printed them. tsv RETAINS
+            // the shell for them, on the criterion the `as`/`satisfies` operand shell
+            // already uses: a shell is redundant only when the stripped form can still
+            // express the comment's position, and here it cannot — stripping hands the
+            // comment to the statement's terminator gap, which puts it after the `;`
+            // (`<T>x; /* c */`), no longer trailing the operand it was written against, and
+            // not even a fixed point on the way there. An empty gap still strips, so the
+            // retention is the comment's doing (`build_paren_operand_comment_doc` → `None`).
+            // See conformance_prettier_ts_comments.md §Comment relocation
+            // (Angle-bracket assertion operand shell).
+            let operand_gap_start = expression.span().end;
+            let operand_gap_end = type_assert_span.end;
+            let retains_shell =
+                self.has_comments_to_emit_between(operand_gap_start, operand_gap_end);
 
-        // A retained shell is a *breaking* paren, so its operand takes the continuation
-        // indent one gives — the non-null operand's rule. Without it a binary operand's
-        // continuation lines snap back to the enclosing indent, outside the `(` that is
-        // now being printed around them.
-        let build_inner = || {
-            if retains_shell {
-                self.build_expression_doc_with_indent_on_break(expression)
+            // A retained shell is a *breaking* paren, so its operand takes the continuation
+            // indent one gives — the non-null operand's rule. Without it a binary operand's
+            // continuation lines snap back to the enclosing indent, outside the `(` that is
+            // now being printed around them.
+            let build_inner = || {
+                if let Some(frozen) = frozen {
+                    self.build_frozen_expression_doc(expression, frozen)
+                } else if retains_shell {
+                    self.build_expression_doc_with_indent_on_break(expression)
+                } else {
+                    self.build_expression_doc(expression)
+                }
+            };
+            // A MULTI-LINE block the operand OWNS prints just inside the `(`, outside the
+            // operand's own group ([`Printer::build_value_with_outermost_owned_comment`]).
+            // BOTH pairs count: the precedence one below and the shell the operand→`)` gap
+            // retains — either encloses the comment, and the shell's body is the one the
+            // `retains_shell` branch prints, so a claim taken only for `expr_needs_parens`
+            // would miss `<T>(/* c⏎d */ b + c + d /* t */)`.
+            let inner_expr = if retains_shell || expr_needs_parens {
+                self.build_value_with_outermost_owned_comment(expression, build_inner)
             } else {
-                self.build_expression_doc(expression)
-            }
-        };
-        // A MULTI-LINE block the operand OWNS prints just inside the `(`, outside the
-        // operand's own group ([`Printer::build_value_with_outermost_owned_comment`]).
-        // BOTH pairs count: the precedence one below and the shell the operand→`)` gap
-        // retains — either encloses the comment, and the shell's body is the one the
-        // `retains_shell` branch prints, so a claim taken only for `expr_needs_parens`
-        // would miss `<T>(/* c⏎d */ b + c + d /* t */)`.
-        let inner_expr = if retains_shell || expr_needs_parens {
-            self.build_value_with_outermost_owned_comment(expression, build_inner)
-        } else {
-            build_inner()
-        };
-        let expr_doc = if expr_needs_parens {
-            self.build_operand_pair_doc(expression, inner_expr)
-        } else {
-            inner_expr
-        };
+                build_inner()
+            };
+            let expr_doc = if expr_needs_parens {
+                self.build_operand_pair_doc(expression, inner_expr)
+            } else {
+                inner_expr
+            };
 
-        // A line comment after `>` drops the expression to a continuation line one
-        // indent in (prettier instead relocates it into the cast — a divergence).
-        // Each comment holds its position: a same-line `<T> // c` trails the `>`,
-        // an own-line comment keeps its own line leading the expression
-        // (`build_trailing_gap_comments`). A block comment in the gap stays
-        // inline ahead of the expression.
-        //
-        // TODO: a binary-expression operand that *breaks across lines* misaligns — its
-        // first operand sits at this `indent` level but the chain's continuation `line`s
-        // snap back to the enclosing assignment-level indent (binary chains take their
-        // continuation indent from the parent context, not a nested `indent`), so
-        // `aaaa ||` lands one level deeper than `bbbb ||`. Idempotent and lossless, and
-        // only reachable via cast + after-`>` line comment + a wrapping binary operand
-        // (absent from any real corpus). A real fix means threading parent-indent context
-        // into the chain printer — out of scope here. No fixture guards it on purpose:
-        // `input.svelte` must be idempotent, so it could only bake the misaligned output
-        // in as canonical, sanctioning a known imperfection as a deliberate divergence —
-        // which the fixture rules forbid. The fix is to align it, after which an ordinary
-        // fixture follows.
-        if self.has_line_comments_between(close_angle + 1, expr_start) {
-            let trailing = self.build_trailing_gap_comments(close_angle + 1, expr_start);
-            // The retained shell supplies the operand's pair, so its body is the bare
-            // expression — `expr_needs_parens` would make it a second one. The
-            // `>`→operand comments are already in `trailing`, so they stay out of it.
-            let operand_doc = self
-                .build_paren_operand_comment_doc(
+            // A line comment after `>` drops the expression to a continuation line one
+            // indent in (prettier instead relocates it into the cast — a divergence).
+            // Each comment holds its position: a same-line `<T> // c` trails the `>`,
+            // an own-line comment keeps its own line leading the expression
+            // (`build_trailing_gap_comments`). A block comment in the gap stays
+            // inline ahead of the expression.
+            //
+            // TODO: a binary-expression operand that *breaks across lines* misaligns — its
+            // first operand sits at this `indent` level but the chain's continuation `line`s
+            // snap back to the enclosing assignment-level indent (binary chains take their
+            // continuation indent from the parent context, not a nested `indent`), so
+            // `aaaa ||` lands one level deeper than `bbbb ||`. Idempotent and lossless, and
+            // only reachable via cast + after-`>` line comment + a wrapping binary operand
+            // (absent from any real corpus). A real fix means threading parent-indent context
+            // into the chain printer — out of scope here. No fixture guards it on purpose:
+            // `input.svelte` must be idempotent, so it could only bake the misaligned output
+            // in as canonical, sanctioning a known imperfection as a deliberate divergence —
+            // which the fixture rules forbid. The fix is to align it, after which an ordinary
+            // fixture follows.
+            // A resolved freeze always takes this arm, a block directive too: the inline arms
+            // below glue the run to the `>`, where a directive is inert and the freeze would be
+            // lost on the next pass.
+            if self.has_line_comments_between(close_angle + 1, gap_end)
+                || unclaimed_run_hangs
+                || frozen.is_some()
+            {
+                let trailing = self.build_trailing_gap_comments(close_angle + 1, gap_end);
+                // The retained shell supplies the operand's pair, so its body is the bare
+                // expression — `expr_needs_parens` would make it a second one. The
+                // `>`→operand comments are already in `trailing`, so they stay out of it.
+                let operand_doc = self
+                    .build_paren_operand_comment_doc(
+                        operand_gap_start,
+                        operand_gap_end,
+                        inner_expr,
+                        ")",
+                    )
+                    .unwrap_or(expr_doc);
+                return d.concat(&[
+                    cast_doc,
+                    d.indent(d.concat(&[d.concat(&trailing), d.hardline(), operand_doc])),
+                ]);
+            }
+
+            // A block comment after `>` leads the expression in every layout branch
+            // below, so fold it onto the cast once rather than into each branch.
+            let after_close_doc = self.build_comments_between_filtered(
+                close_angle + 1,
+                gap_end,
+                CommentSpacing::Trailing,
+                CommentFilter::BlockOnly,
+            );
+
+            // A retained shell carries its own parens, so it bypasses the cast's break
+            // shell below rather than nesting inside it. The `>`→operand comments go
+            // INSIDE it, where the author wrote them (`<T>(/* c */ x /* d */)`) — emitting
+            // them onto the cast would move them out of the very parens being kept.
+            // `None` falls THROUGH to the layouts below rather than defaulting to the body:
+            // it means the gap had nothing to emit, and the body alone would have skipped
+            // both `expr_needs_parens` and the cast's break shell.
+            if retains_shell {
+                // The operand has one rendering here, so both layouts take the same body.
+                let body = d.concat(&[after_close_doc, inner_expr]);
+                if let Some(shell) = self.build_paren_operand_comment_doc(
                     operand_gap_start,
                     operand_gap_end,
-                    inner_expr,
+                    body,
                     ")",
-                )
-                .unwrap_or(expr_doc);
-            return d.concat(&[
-                cast_doc,
-                d.indent(d.concat(&[d.concat(&trailing), d.hardline(), operand_doc])),
-            ]);
-        }
-
-        // A block comment after `>` leads the expression in every layout branch
-        // below, so fold it onto the cast once rather than into each branch.
-        let after_close_doc = self.build_comments_between_filtered(
-            close_angle + 1,
-            expr_start,
-            CommentSpacing::Trailing,
-            CommentFilter::BlockOnly,
-        );
-
-        // A retained shell carries its own parens, so it bypasses the cast's break
-        // shell below rather than nesting inside it. The `>`→operand comments go
-        // INSIDE it, where the author wrote them (`<T>(/* c */ x /* d */)`) — emitting
-        // them onto the cast would move them out of the very parens being kept.
-        // `None` falls THROUGH to the layouts below rather than defaulting to the body:
-        // it means the gap had nothing to emit, and the body alone would have skipped
-        // both `expr_needs_parens` and the cast's break shell.
-        if retains_shell {
-            // The operand has one rendering here, so both layouts take the same body.
-            let body = d.concat(&[after_close_doc, inner_expr]);
-            if let Some(shell) =
-                self.build_paren_operand_comment_doc(operand_gap_start, operand_gap_end, body, ")")
-            {
-                return d.concat(&[cast_doc, shell]);
+                ) {
+                    return d.concat(&[cast_doc, shell]);
+                }
             }
-        }
 
-        let cast_group = d.concat(&[cast_doc, after_close_doc]);
+            let cast_group = d.concat(&[cast_doc, after_close_doc]);
 
-        // `shouldBreakAfterCast`: object/array-literal expressions hug the cast
-        // (they expand themselves), everything else may break the expression into
-        // its own parenthesized block before the cast group itself breaks.
-        let should_break_after_cast = !matches!(
-            expression.kind,
-            ExpressionKind::ArrayExpression(_) | ExpressionKind::ObjectExpression(_)
-        );
+            // `shouldBreakAfterCast`: object/array-literal expressions hug the cast
+            // (they expand themselves), everything else may break the expression into
+            // its own parenthesized block before the cast group itself breaks.
+            let should_break_after_cast = !matches!(
+                expression.kind,
+                ExpressionKind::ArrayExpression(_) | ExpressionKind::ObjectExpression(_)
+            );
 
-        if should_break_after_cast {
-            // The `>`→operand block leads the OPERAND, so when the operand breaks into its
-            // own parens the comment goes inside them, ahead of the operand on its line
-            // (`<T>(⏎\t/* c */ a⏎)`), as prettier prints it. Welded onto the cast instead,
-            // it would sit outside the parens it leads into and the conditional group would
-            // measure `<T>/* c */ (` as the broken form's first line.
-            let expr_contents = d.group_break(d.concat(&[
-                d.if_break(d.text("("), d.empty()),
-                d.indent(d.concat(&[d.softline(), after_close_doc, expr_doc])),
-                d.softline(),
-                d.if_break(d.text(")"), d.empty()),
-            ]));
-            d.conditional_group(&[
-                d.concat(&[cast_group, expr_doc]),
-                d.concat(&[cast_doc, expr_contents]),
-                d.concat(&[cast_group, expr_doc]),
-            ])
-        } else {
-            d.group(d.concat(&[cast_group, expr_doc]))
-        }
+            if should_break_after_cast {
+                // The `>`→operand block leads the OPERAND, so when the operand breaks into its
+                // own parens the comment goes inside them, ahead of the operand on its line
+                // (`<T>(⏎\t/* c */ a⏎)`), as prettier prints it. Welded onto the cast instead,
+                // it would sit outside the parens it leads into and the conditional group would
+                // measure `<T>/* c */ (` as the broken form's first line.
+                let expr_contents = d.group_break(d.concat(&[
+                    d.if_break(d.text("("), d.empty()),
+                    d.indent(d.concat(&[d.softline(), after_close_doc, expr_doc])),
+                    d.softline(),
+                    d.if_break(d.text(")"), d.empty()),
+                ]));
+                d.conditional_group(&[
+                    d.concat(&[cast_group, expr_doc]),
+                    d.concat(&[cast_doc, expr_contents]),
+                    d.concat(&[cast_group, expr_doc]),
+                ])
+            } else {
+                d.group(d.concat(&[cast_group, expr_doc]))
+            }
+        })
     }
 
     /// Build a forced-break cast `<Type>` that preserves line comments in place.

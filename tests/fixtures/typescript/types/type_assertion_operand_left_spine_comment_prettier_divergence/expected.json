@@ -1,0 +1,377 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 480,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " an own-line comment at the head of an angle-bracket assertion operand's left spine leads",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " the operand on a continuation line, as one written right after the `>` does",
+			"start": 113,
+			"end": 191
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 209,
+			"end": 213
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 239,
+			"end": 243
+		},
+		{
+			"type": "Line",
+			"value": " an operand that needs its own parens keeps them below the comment",
+			"start": 253,
+			"end": 321
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 339,
+			"end": 343
+		},
+		{
+			"type": "Line",
+			"value": " a block comment there leads the operand on the `>` line, as right after the `>`",
+			"start": 360,
+			"end": 442
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 457,
+			"end": 464
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 479,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 470,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 193,
+					"end": 220,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 199,
+							"end": 219,
+							"id": {
+								"type": "Identifier",
+								"start": 199,
+								"end": 200,
+								"name": "a"
+							},
+							"init": {
+								"type": "TSTypeAssertion",
+								"start": 203,
+								"end": 219,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 204,
+									"end": 205,
+									"typeName": {
+										"type": "Identifier",
+										"start": 204,
+										"end": 205,
+										"name": "T"
+									}
+								},
+								"expression": {
+									"type": "CallExpression",
+									"start": 216,
+									"end": 219,
+									"callee": {
+										"type": "Identifier",
+										"start": 216,
+										"end": 217,
+										"name": "b"
+									},
+									"arguments": [],
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 209,
+											"end": 213
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an own-line comment at the head of an angle-bracket assertion operand's left spine leads",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " the operand on a continuation line, as one written right after the `>` does",
+							"start": 113,
+							"end": 191
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 223,
+					"end": 250,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 229,
+							"end": 249,
+							"id": {
+								"type": "Identifier",
+								"start": 229,
+								"end": 230,
+								"name": "d"
+							},
+							"init": {
+								"type": "TSTypeAssertion",
+								"start": 233,
+								"end": 249,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 234,
+									"end": 235,
+									"typeName": {
+										"type": "Identifier",
+										"start": 234,
+										"end": 235,
+										"name": "T"
+									}
+								},
+								"expression": {
+									"type": "MemberExpression",
+									"start": 246,
+									"end": 249,
+									"object": {
+										"type": "Identifier",
+										"start": 246,
+										"end": 247,
+										"name": "e"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 248,
+										"end": 249,
+										"name": "f"
+									},
+									"computed": false,
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 239,
+											"end": 243
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 323,
+					"end": 357,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 329,
+							"end": 356,
+							"id": {
+								"type": "Identifier",
+								"start": 329,
+								"end": 330,
+								"name": "g"
+							},
+							"init": {
+								"type": "TSTypeAssertion",
+								"start": 333,
+								"end": 356,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 334,
+									"end": 335,
+									"typeName": {
+										"type": "Identifier",
+										"start": 334,
+										"end": 335,
+										"name": "T"
+									}
+								},
+								"expression": {
+									"type": "LogicalExpression",
+									"start": 347,
+									"end": 355,
+									"left": {
+										"type": "MemberExpression",
+										"start": 347,
+										"end": 350,
+										"object": {
+											"type": "Identifier",
+											"start": 347,
+											"end": 348,
+											"name": "h"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 349,
+											"end": 350,
+											"name": "i"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 354,
+										"end": 355,
+										"name": "j"
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 339,
+											"end": 343
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an operand that needs its own parens keeps them below the comment",
+							"start": 253,
+							"end": 321
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 444,
+					"end": 469,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 450,
+							"end": 468,
+							"id": {
+								"type": "Identifier",
+								"start": 450,
+								"end": 451,
+								"name": "k"
+							},
+							"init": {
+								"type": "TSTypeAssertion",
+								"start": 454,
+								"end": 468,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 455,
+									"end": 456,
+									"typeName": {
+										"type": "Identifier",
+										"start": 455,
+										"end": 456,
+										"name": "T"
+									}
+								},
+								"expression": {
+									"type": "MemberExpression",
+									"start": 465,
+									"end": 468,
+									"object": {
+										"type": "Identifier",
+										"start": 465,
+										"end": 466,
+										"name": "l"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 467,
+										"end": 468,
+										"name": "m"
+									},
+									"computed": false,
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 457,
+											"end": 464
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment there leads the operand on the `>` line, as right after the `>`",
+							"start": 360,
+							"end": 442
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

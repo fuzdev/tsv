@@ -897,6 +897,20 @@ tsv diverges at the places below (the last two entries record agreements):
   operands after the first onto their own lines and keeps that break —
   [sequence clause paren shell](../tests/fixtures/typescript/statements/for/sequence_clause_prettier_ignore_paren_shell_prettier_divergence/)
 
+  Under a **value head** — `await`'s operand, `new`'s callee, a prefix unary's operand, an
+  angle-bracket assertion's operand — the construct's hoisted run prints right after the
+  keyword, and it carries its own line break. Bare there (`await // prettier-ignore⏎(a  ||
+  b).c`, `!// prettier-ignore⏎(…)`) the reparse reads the directive as the keyword's, on the
+  keyword's line, where the floor calls it inert: the freeze is lost on the next pass and the
+  operand moves again. The run stays with the construct that freezes (no head claims it), so
+  each head gives it the layout an own-line comment in its own gap takes: `await`, `new` and
+  the assertion hang the operand below the keyword, where the next pass freezes the whole
+  operand from the keyword gap over the same bytes, and a unary's comment-holder parens open
+  around it, prettier's own fixed point there, except across an optional chain (`?.`), where
+  prettier keeps the directive glued to the operator. Prettier leaves the directive trailing the
+  keyword at `await` and `new`, and moves it into the cast at the assertion —
+  [left-spine paren interior under a value head](../tests/fixtures/typescript/expressions/left_spine_paren_prettier_ignore_value_head_prettier_divergence/)
+
   Three things ride OUTSIDE the slice, and all three have to. The **position's paren target** —
   the pair an expression statement puts around the node that would otherwise open its line with
   `{` / `function` / `class`, and the arrow body's leftmost-object pair — since the slice
@@ -990,8 +1004,8 @@ declarator, and a Svelte `{@const a =}`), an assignment
 RHS (`a =`, a compound `a +=`, and each segment of a chain), an object property value (`k:`), a
 class field value (`f =`, `static f =`, `#f =`, `accessor f =`), an enum member value
 (`A =`), an arrow's expression body (`=>`), a ternary branch (`?`→consequent, `:`→alternate), a
-`case` label's test, the two expression-level keyword→operand gaps (`await`→operand and
-`new`→callee), a unary operator's operand (`typeof`, `!`, `-`, `void` and the sign operators),
+`case` label's test, the expression-level keyword→operand gaps (`await`→operand,
+`new`→callee, and an angle-bracket assertion's `>`→operand), a unary operator's operand (`typeof`, `!`, `-`, `void` and the sign operators),
 a template literal's `${`→expression gap, a computed **key**'s `[`→key gap (object property,
 class field, class method, destructuring pattern), a spread's `...`→argument gap, and a default
 value (a
@@ -1005,10 +1019,11 @@ them. The ordinary fixtures
 `expressions/arrow/body_prettier_ignore_head`
 and `svelte/tags/const/value_prettier_ignore_head` **match**.
 
-The **ternary branch**, the **`case` test** and the two **keyword→operand** gaps are the same
+The **ternary branch**, the **`case` test** and the **keyword→operand** gaps are the same
 shape one family over — the delimiter is an operator or a keyword rather than `=`, and the
-freeze is otherwise identical. All four are divergences rather than matches, for the one
-placement reason below. At `new` the slice is the **callee alone**: the type arguments and the
+freeze is otherwise identical. Each is a divergence rather than a match, for the one
+placement reason below (at the assertion prettier moves the directive into the cast, trailing
+the type). At `new` the slice is the **callee alone**: the type arguments and the
 argument list sit past the callee's span, stay parent-owned, and still normalize.
 
 ⚠️ **A frozen `new` callee that is itself an argument-less `new` keeps a pair.** The printed
