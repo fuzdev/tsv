@@ -82,7 +82,7 @@ tsv features:
 Future features (unknown order):
 
 - JSON support
-- JS parsing diagnostics (test262 negative cases)
+- JS/TS parsing diagnostics (see [issue #1057](https://github.com/fuzdev/tsv/issues/1057), includes test262 negative cases)
 - HTML support (formatting as Svelte isn't correct e.g. with whitespace and `{`,
   but the effort needed to support it is small)
 - CSS error recovery (recover past invalid CSS per the spec)
