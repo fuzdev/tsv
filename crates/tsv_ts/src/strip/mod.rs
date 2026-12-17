@@ -555,6 +555,31 @@ const _: () = {
     assert_auto_traits::<Stripped>();
 };
 
+// Its docs render on `Error`'s page in every crate re-exporting it (`tsv_svelte`'s, where
+// no strip type is public), so they link nothing.
+/// A strip's failure as its `Error`, so `?` carries it into a function returning
+/// `tsv_ts::Result`: a refusal's construct is dropped, its kind (`Refusal`), message and
+/// span kept.
+///
+/// ```
+/// fn strip_code(source: &str) -> tsv_ts::Result<String> {
+///     Ok(tsv_ts::strip(source)?.code)
+/// }
+///
+/// assert_eq!(strip_code("let x: number = 1;")?, "let x         = 1;");
+/// let err = strip_code("enum E {}").unwrap_err();
+/// assert_eq!(err.kind(), tsv_ts::ErrorKind::Refusal);
+/// assert_eq!(err.message(), "cannot strip an enum");
+/// # Ok::<(), tsv_ts::Error>(())
+/// ```
+impl From<StripError> for Error {
+    fn from(error: StripError) -> Self {
+        match error {
+            StripError::Parse(error) | StripError::Refused { error, .. } => error,
+        }
+    }
+}
+
 impl std::error::Error for StripError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         // transparent, as `Display` is: the inner error's own source, never itself
