@@ -13,9 +13,9 @@ Each `## Unreleased` section must be non-empty and carry a
 ## Unreleased
 <!-- bump: minor -->
 
-- **breaking** feat: `tsv_ts`'s `*_with_goal` functions are `*_with(source, options)`, the goal
-  named by `FormatOptions`, `StripOptions` or `ImportsOptions` (`::new().goal(g)`), as
-  `parse_to_json_with` takes `JsonOptions`
+- **breaking** feat: `tsv_ts`'s `*_with_goal` functions and `Formatter::format_with_goal` are
+  `*_with(source, options)`, the goal named by `FormatOptions`, `StripOptions` or
+  `ImportsOptions` (`::new().goal(g)`), as `parse_to_json_with` takes `JsonOptions`
 - **breaking** feat: `tsv_ts`'s strip refusal is `StripError::Refused` with
   `construct: StripRefusedConstruct`, as in the npm packages (were `Unsupported`,
   `UnsupportedConstruct`)
