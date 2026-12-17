@@ -24,7 +24,7 @@
  *
  * Usage (`npm run release`, a name no npm command runs on its own; the flags follow a `--`):
  *   npm run release -- --bump patch          # dry-run (validate everything, preview the bump)
- *   npm run release -- --wetrun --bump patch # bump + check + conformance:all + audit:corpus + build + validate + pack check + git
+ *   npm run release -- --wetrun --bump patch # semver-checks + bump + check + conformance:all + audit:corpus + build + validate + pack check + git
  *   npm run release -- --wetrun              # resume a failed wetrun (sentinel retry only)
  *
  * Flags:
@@ -34,9 +34,9 @@
  *                    <level> -->` marker (also required). A fresh wetrun needs
  *                    both, plus a non-empty `## Unreleased` section; a sentinel
  *                    retry runs without either.
- *   --no-check       skip `npm run check` (with the depth contract's shipped-build
- *                    and WASM legs, `test:depth:napi` and Step 6's `test:depth:wasm`),
- *                    the Step 3b conformance gates, AND the
+ *   --no-check       skip Step 1b's public-API grade, `npm run check` (with the depth
+ *                    contract's shipped-build and WASM legs, `test:depth:napi` and Step 6's
+ *                    `test:depth:wasm`), the Step 3b conformance gates, AND the
  *                    Step 3c corpus audit (faster retries; also the only way to --wetrun
  *                    on a machine missing the Step 3b/3c oracle checkouts — a missing
  *                    oracle otherwise FAILS a wetrun — or without bun, which Step 6's
@@ -49,6 +49,12 @@
  * exactly origin/main, and a `v<version>` tag that already exists locally or on origin —
  * refuse a wetrun and warn a dry run; a missing tool, a failed registry lookup, and a fresh
  * release whose version is already on npm refuse both.
+ *
+ * Step 1b, still before anything is mutated, grades the public API against the live crates
+ * (`npm run publish:crates -- --bump patch --no-package`, needing `cargo semver-checks` and
+ * the crates.io API): a break refuses a patch release, and a minor or major one lists its
+ * breaks for review against the `## Unreleased` `**breaking**` entries, needing at least one.
+ * A resume skips it, its version no longer the live one.
  *
  * The checkout is fingerprinted (`git_checkout_fingerprint`: HEAD, status, and the
  * tracked diff's content) after the bump and again after Step 6: a checkout that moved
@@ -84,7 +90,7 @@ import {
 	release_commit_message,
 	RELEASE_PATHS
 } from './release/bump.ts';
-import { CHANGELOG_PATH } from './release/changelog.ts';
+import { CHANGELOG_PATH, changelog_unreleased_breaking } from './release/changelog.ts';
 import {
 	git_checkout_fingerprint,
 	git_commit_paths,
@@ -293,12 +299,13 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		print_error('  FAIL: could not find [workspace.package] version in Cargo.toml');
 		exit(1);
 	}
+	// only a missing file reads as null; any other failure to read it throws
+	const changelog = await checkout.read_text_if_exists(CHANGELOG_PATH);
 	const plan = release_plan({
 		version: version_before,
 		bump,
 		sentinel: await sentinel_read(checkout),
-		// only a missing file reads as null; any other failure to read it throws
-		changelog: await checkout.read_text_if_exists(CHANGELOG_PATH)
+		changelog
 	});
 	/** The version this run releases; null only when a fresh plan has no target, which a
 	 * wetrun refuses. */
@@ -531,6 +538,63 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 			`  Refusing to ${wetrun ? 'release' : 'run'} — nothing was changed, built, or published.`
 		);
 		exit(1);
+	}
+
+	// Step 1b: Public-API breaks
+
+	// `cargo semver-checks` names every break against the live crates — graded at `patch`
+	// whatever the release's level, since a `minor` grade of a 0.x version allows every break and
+	// so names none. Before the bump, the one point the checkout's version is the live one: after
+	// it the crates have no live version to grade at a level. A patch release that breaks is
+	// refused; a minor or major one may break, and each break it lists must match one of the
+	// `## Unreleased` `**breaking**` entries, which a run whose list is non-empty needs at least
+	// one of. The packaging half is left to the release workflow's `crates` job.
+	let semver_note: string | null = null;
+	if (no_check) {
+		print('\n=== Step 1b: Public-API breaks — SKIPPED (--no-check) ===');
+		semver_note = 'did NOT run (--no-check)';
+	} else if (plan.kind === 'resume') {
+		print('\n=== Step 1b: Public-API breaks — SKIPPED (a resume: graded before the bump) ===');
+	} else {
+		print(
+			'\n=== Step 1b: Public-API breaks (npm run publish:crates -- --bump patch --no-package) ==='
+		);
+		const graded = await program_stream(
+			programs.npm,
+			'npm',
+			['run', 'publish:crates', '--', '--bump', 'patch', '--no-package'],
+			{ cwd: checkout },
+			print_error
+		);
+		const breaking = changelog === null ? [] : changelog_unreleased_breaking(changelog);
+		const refuse = (message: string): void => {
+			if (wetrun) {
+				print_error(`  FAIL: ${message}`);
+				print_error('  Refusing to release — nothing was changed, built, or published.');
+				exit(1);
+			}
+			warnings++;
+			print_error(`  WARN: ${message} — a wetrun would FAIL`);
+		};
+		if (graded.success) {
+			print('  PASS: no public-API break against the live crates');
+		} else if (plan.level === 'patch' || plan.level === null) {
+			refuse(
+				`cargo semver-checks named a public-API break, or could not grade (exit code ${graded.code}), ` +
+					'and a patch release may not break'
+			);
+		} else if (breaking.length === 0) {
+			refuse(
+				`cargo semver-checks named a public-API break, or could not grade (exit code ${graded.code}), ` +
+					`and ${CHANGELOG_PATH}'s ## Unreleased has no **breaking** entry`
+			);
+		} else {
+			semver_note =
+				`named breaks, or could not grade (exit code ${graded.code}): each break above must ` +
+				`match one of the ${breaking.length} **breaking** entries in ## Unreleased`;
+			print_error(`  REVIEW: cargo semver-checks ${semver_note}:`);
+			for (const entry of breaking) print_error(`    ${entry}`);
+		}
 	}
 
 	// Step 2: Bump
@@ -964,6 +1028,16 @@ async function publish(deps: PublishDeps, argv: ReadonlyArray<string>): Promise<
 		print(
 			'  The crates publish last, from the same run, once it has made the GitHub Release\n' +
 				'  (its `publish_crates` job).'
+		);
+	}
+	if (semver_note !== null) {
+		// Re-warn at the very end, ahead of the Step 3b/3c re-warns: the breaks Step 1b listed are
+		// reviewed against the changelog by a reader, and that list is far above here.
+		print_error(`\n  ⚠ Step 1b cargo semver-checks ${semver_note}.`);
+		print_error(
+			no_check
+				? "    This release's public API went ungraded."
+				: '    `npm run publish:crates -- --bump patch --no-package` lists them again.'
 		);
 	}
 	if (conformance_skip_reason !== null) {

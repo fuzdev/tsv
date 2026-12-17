@@ -319,6 +319,8 @@ npm run ast-demand-census -- ../corpora/collections    # the parser's allocation
 npm run metrics                    # line counts by crate and phase
 npm run perf:ab -- <base-ref> [<cand-ref>]  # parse/format A/B per language + the type strip: wall + instructions:u, exit 1 on a regression;
 #                                             cand defaults to the working tree. NOT in check (two release builds)
+npm run perf:gate -- <last-tag>             # the release's perf gate: profile + json_profile (+ --tape) --sweep, interleaved,
+#                                             exit 1 on a parse/format/wire-write row over 1.5%. NOT in check (two release builds)
 npm run branch:report -- <base-ref> <cand-ref>  # one document comparing two refs: sizes, type widths, work counters; timing legs behind --timing;
 #                                             same ref twice is the A/A null
 ```

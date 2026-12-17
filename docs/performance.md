@@ -937,6 +937,20 @@ changes are graded without PGO and the bench reports what ships.
 5. **Check the size axis if the change shrank a hot function** — see
    [An instruction A/B is blind to code size](#an-instruction-ab-is-blind-to-code-size); no `check` gate covers it
 
+### The release gate — `npm run perf:gate`
+
+```bash
+npm run perf:gate -- <last-tag>    # the last release vs HEAD; also --rounds N (even, 6), --iterations N (10), --corpus DIR
+```
+
+Before a release, the last tag against the candidate in the debug tool's sweep mode: `profile` (parse,
+format) and `json_profile` (parse, the JSON wire's write, then the tape's), interleaved round by
+round, each row a side's median. A row over 1.5% is explained or fixed before the release. Sweep,
+because the default repeat loop reads every phase low; this gate and not `perf:ab` alone, because
+`perf:ab` times no wire write. A row over the line whose cause isn't obvious is read with
+`perf:ab`'s instruction counts below: a rise there is the change's real cost, attributed by
+counting instructions at commits between the two refs. Detail: docs/tasks.md §`perf:gate`.
+
 ### Gating a change against a base — `npm run perf:ab`
 
 ```bash

@@ -108,6 +108,7 @@
 		"scripts/patch_npm_package_test.ts",
 		"scripts/perf_ab_test.ts",
 		"scripts/perf_ab_verdict_test.ts",
+		"scripts/perf_gate_test.ts",
 		"scripts/pgo/bench_test.ts",
 		"scripts/pgo/depth_stack_test.ts",
 		"scripts/pgo/profile_test.ts",

@@ -257,6 +257,43 @@ test('--no-semver-checks reads nothing from the registry and runs no gate', asyn
 	]);
 });
 
+test('--no-package grades the public API and packages nothing', async () => {
+	const setup = make_deps();
+	strictEqual(await run_publish_crates(setup.deps, ['--no-package']), 0);
+	deepStrictEqual(calls_of(setup), [
+		`cargo out ${METADATA_ARGS.join(' ')}`,
+		`fetch ${API}/tsv_a`,
+		`fetch ${API}/tsv_b`,
+		'cargo out semver-checks --version',
+		`cargo run ${SEMVER_A.join(' ')}`
+	]);
+	deepStrictEqual(setup.out.slice(-4), [
+		'\n=== Packaging — SKIPPED (--no-package) ===',
+		'\n=== Summary ===',
+		'  packaging: SKIPPED (--no-package) (v0.8.0, 2 crates)',
+		'  semver-checks: 1 graded, 0 failed'
+	]);
+});
+
+test('--no-package fails the run on a crate failing the gate', async () => {
+	const setup = make_deps({
+		cargo: (args) =>
+			args[0] === 'semver-checks' && args[1] === '--package' ? { code: 1 } : undefined
+	});
+	strictEqual(await run_publish_crates(setup.deps, ['--no-package']), 1);
+	strictEqual(
+		calls_of(setup).some((call) => call.startsWith('cargo run publish')),
+		false
+	);
+});
+
+test('--no-package with --no-semver-checks is refused, leaving nothing to run', async () => {
+	const setup = make_deps();
+	strictEqual(await run_publish_crates(setup.deps, ['--no-package', '--no-semver-checks']), 1);
+	deepStrictEqual(calls_of(setup), []);
+	deepStrictEqual(setup.err, ['FAIL: --no-package with --no-semver-checks leaves nothing to run']);
+});
+
 test('--allow-dirty, --bump, and a matching --expect-tag reach the argv they name', async () => {
 	const setup = make_deps({
 		registry: {

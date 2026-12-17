@@ -218,6 +218,7 @@
 		"engines:audit": "node scripts/roots/engine_parity.ts",
 		"typecheck:packages": "node scripts/roots/typecheck_packages.ts",
 		"perf:ab": "node scripts/roots/perf_ab.ts",
+		"perf:gate": "node scripts/roots/perf_gate.ts",
 		"branch:report": "node scripts/roots/branch_report.ts"
 	},
 	"devDependencies": {

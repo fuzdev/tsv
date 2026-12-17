@@ -458,6 +458,10 @@ const preflight_calls = (version: string): Array<string> => [
 	)
 ];
 
+/** Step 1b's public-API grade, a fresh run's, after the preflight. */
+const SEMVER = `npm run run publish:crates -- --bump patch --no-package ${W}`;
+const SEMVER_KEY = 'npm run publish:crates -- --bump patch --no-package';
+
 /** Steps 3 to 6's calls, after the first fingerprint. */
 const gate_calls = (options: { no_check?: boolean } = {}): Array<string> => [
 	...(options.no_check
@@ -492,6 +496,7 @@ describe('the dry run', () => {
 		strictEqual(run.code, 0, run.err);
 		deepStrictEqual(run.calls, [
 			...preflight_calls('0.8.2'),
+			SEMVER,
 			...FINGERPRINT,
 			...gate_calls(),
 			...FINGERPRINT,
@@ -673,6 +678,12 @@ describe('flags', () => {
 			gates,
 			gate_calls({ no_check: true }).filter((c) => !c.includes('test:bun'))
 		);
+		ok(run.out.includes('\n=== Step 1b: Public-API breaks — SKIPPED (--no-check) ==='));
+		ok(
+			run.err.includes(
+				"\n  ⚠ Step 1b cargo semver-checks did NOT run (--no-check).\n    This release's public API went ungraded."
+			)
+		);
 		ok(run.out.includes('\n=== Step 3: Check — SKIPPED (--no-check) ==='));
 		ok(run.err.includes('  WARN: bun not found; waived by --no-check — Step 6 skips the Bun leg'));
 		ok(run.err.includes('  WARN: skipping npm run test:depth:wasm (--no-check)'));
@@ -681,6 +692,82 @@ describe('flags', () => {
 		ok(
 			run.err.includes(
 				'\n  ⚠ Step 6 parse-failure table under Bun did NOT run (bun not found; waived by --no-check).'
+			)
+		);
+	});
+});
+
+describe('the public-API step', () => {
+	const MINOR_CHANGELOG = (entries: string) =>
+		`# tsv changelog\n\n## Unreleased\n<!-- bump: minor -->\n\n${entries}\n## 0.8.1\n\n- old\n`;
+	/** `world` with `changelog` committed. */
+	const with_changelog = (world: World, changelog: string): World => {
+		world.files.set('CHANGELOG.md', changelog);
+		world.committed.set('CHANGELOG.md', changelog);
+		return world;
+	};
+	const breaks = (world: World) =>
+		world.overrides.set(SEMVER_KEY, { answer: { code: 1 }, sticky: true });
+
+	test('a clean grade passes', async () => {
+		const run = await publish(make_world(), ['--bump', 'patch']);
+		strictEqual(run.code, 0, run.err);
+		ok(run.out.includes('  PASS: no public-API break against the live crates'));
+	});
+
+	test('a break refuses a patch wetrun before the bump, and warns a dry run', async () => {
+		const world = make_world();
+		breaks(world);
+		const wet = await publish(world, ['--wetrun', '--bump', 'patch']);
+		strictEqual(wet.code, 1);
+		ok(wet.err.includes('and a patch release may not break'), wet.err);
+		ok(nothing_mutated(wet.calls.filter((c) => c !== SEMVER)), wet.calls.join('\n'));
+		strictEqual(world.files.get('Cargo.toml'), cargo_toml('0.8.1'));
+		strictEqual(world.files.has('.publish-in-progress'), false);
+		const dry = await publish(world, ['--bump', 'patch']);
+		strictEqual(dry.code, 0, dry.err);
+		ok(dry.err.includes('and a patch release may not break — a wetrun would FAIL'), dry.err);
+		ok(dry.out.includes('a wetrun would FAIL on the warnings above.'));
+	});
+
+	test('a minor release lists its breaks for review against the breaking entries', async () => {
+		const world = with_changelog(
+			make_world(),
+			MINOR_CHANGELOG('- **breaking** feat: renamed\n  a thing\n- fix: b\n')
+		);
+		breaks(world);
+		const run = await publish(world, ['--wetrun', '--bump', 'minor']);
+		strictEqual(run.code, 0, run.err);
+		ok(
+			run.err.includes(
+				'  REVIEW: cargo semver-checks named breaks, or could not grade (exit code 1): each break above ' +
+					'must match one of the 1 **breaking** entries in ## Unreleased:\n' +
+					'    - **breaking** feat: renamed a thing'
+			),
+			run.err
+		);
+		ok(run.err.includes('\n  ⚠ Step 1b cargo semver-checks named breaks'));
+	});
+
+	test('a minor release whose breaks have no breaking entry refuses', async () => {
+		const world = with_changelog(make_world(), MINOR_CHANGELOG('- feat: quiet\n'));
+		breaks(world);
+		const run = await publish(world, ['--wetrun', '--bump', 'minor']);
+		strictEqual(run.code, 1);
+		ok(run.err.includes("and CHANGELOG.md's ## Unreleased has no **breaking** entry"), run.err);
+		strictEqual(world.files.get('Cargo.toml'), cargo_toml('0.8.1'));
+	});
+
+	test('a resume skips the grade, its version no longer the live one', async () => {
+		const world = make_world('0.8.2');
+		world.files.set('.publish-in-progress', '0.8.2\n');
+		world.committed.set('Cargo.toml', cargo_toml('0.8.1'));
+		const run = await publish(world, []);
+		strictEqual(run.code, 0, run.err);
+		ok(!run.calls.includes(SEMVER));
+		ok(
+			run.out.includes(
+				'=== Step 1b: Public-API breaks — SKIPPED (a resume: graded before the bump) ==='
 			)
 		);
 	});
@@ -954,7 +1041,7 @@ describe('the wetrun', () => {
 		const world = make_world();
 		const run = await publish(world, ['--wetrun', '--bump', 'patch']);
 		strictEqual(run.code, 0, run.err);
-		deepStrictEqual(run.calls, [...preflight_calls('0.8.2'), ...wetrun_tail('0.8.2')]);
+		deepStrictEqual(run.calls, [...preflight_calls('0.8.2'), SEMVER, ...wetrun_tail('0.8.2')]);
 		strictEqual(world.files.get('Cargo.toml'), cargo_toml('0.8.2'));
 		strictEqual(world.files.get('Cargo.lock'), 'lock 0.8.2\n');
 		strictEqual(

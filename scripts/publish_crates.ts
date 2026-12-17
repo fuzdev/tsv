@@ -30,7 +30,8 @@
  *    build the sources of that earlier run, not this tree. The writes are granted beneath
  *    `target/package` and `$HOME/.cargo/registry/src` alone (`scripts/roots/package_state.ts`),
  *    so a target directory or cargo home elsewhere FAILS the run, naming the variable that
- *    moved it, rather than going uncleared.
+ *    moved it, rather than going uncleared. `--no-package` skips it, for a run that only
+ *    grades the public API (`scripts/publish.ts`'s Step 1b).
  *
  * Usage:
  *   npm run publish:crates                         # the dry run
@@ -43,6 +44,7 @@
  *                        semver-checks grades an already-live version at, read as cargo
  *                        reads it before 1.0 (a `minor` bump of `0.y.z` may break)
  *   --no-semver-checks   skip the public-API gate (said loudly)
+ *   --no-package         skip the packaging, grading the public API alone
  *   --allow-dirty        package a dirty tree
  *
  * Recovery: crates.io never takes a version twice, so a broken release is yanked as a whole set
@@ -116,6 +118,7 @@ interface PublishCratesArgs {
 	'expect-tag'?: string;
 	bump?: string;
 	'no-semver-checks'?: boolean;
+	'no-package'?: boolean;
 	'allow-dirty'?: boolean;
 }
 
@@ -136,6 +139,7 @@ export async function run_publish_crates(
 			'expect-tag': { type: 'string' },
 			bump: { type: 'string' },
 			'no-semver-checks': { type: 'boolean' },
+			'no-package': { type: 'boolean' },
 			'allow-dirty': { type: 'boolean' }
 		}
 	});
@@ -167,6 +171,9 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		fail(`--bump must be patch, minor or major, not "${args.bump}"`);
 	}
 	const bump = is_bump_level(args.bump) ? args.bump : null;
+	if (args['no-package'] && args['no-semver-checks']) {
+		fail('--no-package with --no-semver-checks leaves nothing to run');
+	}
 
 	// Step 1: preflight
 
@@ -329,23 +336,29 @@ async function publish_crates(deps: PublishCratesDeps, args: PublishCratesArgs):
 		);
 	};
 
-	print('\n=== Packaging (cargo publish --workspace --dry-run) ===');
-	await clear_stale_packaging();
-	const publish_args = cargo_publish_args({
-		dry_run: true,
-		allow_dirty: args['allow-dirty'] === true,
-		exclude: []
-	});
-	print(`  cargo ${publish_args.join(' ')}`);
-	const run = await cargo_stream(publish_args);
-	const publish_ok = run.success;
-	if (!run.success) print_error(`  FAIL: cargo publish --dry-run exited ${run.code}`);
+	const package_skipped = args['no-package'] === true;
+	let publish_ok = true;
+	if (package_skipped) {
+		print('\n=== Packaging — SKIPPED (--no-package) ===');
+	} else {
+		print('\n=== Packaging (cargo publish --workspace --dry-run) ===');
+		await clear_stale_packaging();
+		const publish_args = cargo_publish_args({
+			dry_run: true,
+			allow_dirty: args['allow-dirty'] === true,
+			exclude: []
+		});
+		print(`  cargo ${publish_args.join(' ')}`);
+		const run = await cargo_stream(publish_args);
+		publish_ok = run.success;
+		if (!run.success) print_error(`  FAIL: cargo publish --dry-run exited ${run.code}`);
+	}
 
 	// Summary: the skips get the last word, so a gate that graded nothing is never a quiet pass
 
 	print('\n=== Summary ===');
 	print(
-		`  packaging: ${publish_ok ? 'dry run OK' : 'FAILED'}` +
+		`  packaging: ${package_skipped ? 'SKIPPED (--no-package)' : publish_ok ? 'dry run OK' : 'FAILED'}` +
 			` (v${version}, ${order.length} crates)`
 	);
 	const graded = order.length - semver_skipped.length;

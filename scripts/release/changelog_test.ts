@@ -5,7 +5,7 @@
  * not its changelog entry.
  */
 
-import { strictEqual } from 'node:assert';
+import { deepStrictEqual, strictEqual } from 'node:assert';
 import { test } from 'vitest';
 
 import {
@@ -13,6 +13,7 @@ import {
 	changelog_release_notes,
 	changelog_section,
 	changelog_stamp,
+	changelog_unreleased_breaking,
 	changelog_unreleased_content
 } from './changelog.ts';
 
@@ -65,6 +66,18 @@ test('changelog_unreleased_content strips the marker and trims', () => {
 		''
 	);
 	strictEqual(changelog_unreleased_content('## 0.1.0\n'), null);
+});
+
+test('changelog_unreleased_breaking lists the breaking items, wrapped lines joined', () => {
+	const text =
+		'## Unreleased\n<!-- bump: minor -->\n\n- **breaking** feat: one,\n  wrapped\n' +
+		'- fix: not breaking\n- **breaking** feat: two\n\n## 0.1.0\n\n- **breaking** feat: old\n';
+	deepStrictEqual(changelog_unreleased_breaking(text), [
+		'- **breaking** feat: one, wrapped',
+		'- **breaking** feat: two'
+	]);
+	deepStrictEqual(changelog_unreleased_breaking(changelog), []);
+	deepStrictEqual(changelog_unreleased_breaking('## 0.1.0\n'), []);
 });
 
 test('changelog_declared_bump reads the marker only directly under the heading', () => {

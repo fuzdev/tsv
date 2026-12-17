@@ -67,6 +67,18 @@ export const changelog_unreleased_content = (changelog: string): string | null =
 	return section.replace(UNRELEASED_BUMP_MARKER, '').trim();
 };
 
+/** The `## Unreleased` section's breaking entries: each list item that opens with
+ * `- **breaking**`, as one string (its wrapped lines joined). The release's public-API step
+ * (`publish.ts`) reads them to say which lines a break `cargo semver-checks` names must match. */
+export const changelog_unreleased_breaking = (changelog: string): Array<string> => {
+	const content = changelog_unreleased_content(changelog);
+	if (content === null) return [];
+	return content
+		.split(/\n(?=- )/)
+		.filter((item) => item.startsWith('- **breaking**'))
+		.map((item) => item.replace(/\s*\n\s*/g, ' ').trim());
+};
+
 /** The bump level the `## Unreleased` marker declares, or null. */
 export const changelog_declared_bump = (changelog: string): BumpLevel | null => {
 	const section = changelog_section(changelog, 'Unreleased');
