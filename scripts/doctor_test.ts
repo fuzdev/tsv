@@ -201,7 +201,10 @@ const healthy = (): World => ({
 			'scripts/roots/check_canonical_pins.ts': exited('canonical pins OK — all agree\n')
 		},
 		bun: { '--version': exited('1.4.4\nrevision 1\n') },
-		cargo: { '--version': exited('cargo 1.94.1 (29ea6fb6a 2026-03-24)\n') },
+		cargo: {
+			'--version': exited('cargo 1.94.1 (29ea6fb6a 2026-03-24)\n'),
+			'semver-checks --version': exited('cargo-semver-checks 0.51.0\n')
+		},
 		wasm_pack: { '--version': exited('wasm-pack 0.15.1\n') },
 		npm: { '--version': exited('11.20.0\n') },
 		git: {
@@ -294,12 +297,13 @@ describe('a provisioned machine', () => {
 		deepStrictEqual(marked(r.lines, '⚠'), []);
 		deepStrictEqual(marked(r.lines, '✗'), []);
 		strictEqual(verdict(r), '✓ doctor: everything present and consistent.');
-		deepStrictEqual(marked(r.lines, '✓').slice(0, 8), [
+		deepStrictEqual(marked(r.lines, '✓').slice(0, 9), [
 			'deno 2.9.7',
 			'node v24.14.1 (≥ 22.18)',
 			'node v24.14.1 meets engines.node >=24.14 (package.json + crates/tsv_debug/sidecar/package.json)',
 			'bun 1.4.4',
 			'cargo 1.94.1 (29ea6fb6a 2026-03-24)',
+			'cargo-semver-checks 0.51.0',
 			'wasm-pack 0.15.1 (matches pin)',
 			'npm 11.20.0',
 			'canonical pins OK — all agree'
@@ -323,9 +327,10 @@ describe('a provisioned machine', () => {
 
 	test('runs each tool for its version alone, node for the pin audit, git for reads', async () => {
 		const r = await run(healthy());
-		for (const name of ['deno', 'bun', 'cargo', 'wasm_pack', 'npm'] as const) {
+		for (const name of ['deno', 'bun', 'wasm_pack', 'npm'] as const) {
 			deepStrictEqual(r.programs[name]!.calls, [['--version']], name);
 		}
+		deepStrictEqual(r.programs.cargo!.calls, [['--version'], ['semver-checks', '--version']]);
 		deepStrictEqual(r.programs.node!.calls, [
 			['--version'],
 			['scripts/roots/check_canonical_pins.ts']
@@ -337,6 +342,17 @@ describe('a provisioned machine', () => {
 				call.join(' ')
 			);
 		}
+	});
+
+	test('asks no semver-checks of a cargo that fails `--version`', async () => {
+		const w = healthy();
+		w.programs.cargo = {
+			'--version': exited('', 1, 'no toolchain'),
+			'semver-checks --version': exited('cargo-semver-checks 0.51.0\n')
+		};
+		const r = await run(w);
+		deepStrictEqual(r.programs.cargo!.calls, [['--version']]);
+		ok(!r.lines.some((l) => l.includes('semver-checks')), r.lines.join('\n'));
 	});
 });
 
@@ -611,6 +627,17 @@ const CASES: Case[] = [
 		mark: '✗',
 		line: 'cargo missing — nothing Rust builds without it',
 		code: 1
+	},
+	{
+		name: 'cargo semver-checks absent',
+		change: (w) =>
+			void (w.programs.cargo = {
+				'--version': exited('cargo 1.94.1 (29ea6fb6a 2026-03-24)\n'),
+				'semver-checks --version': exited('', 101, 'error: no such command: `semver-checks`')
+			}),
+		mark: '⚠',
+		line: "cargo semver-checks missing — publish:crates and a release's Step 1b (the public-API gate) need it: cargo install cargo-semver-checks",
+		code: 0
 	},
 	{
 		name: 'wasm-pack absent',

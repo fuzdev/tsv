@@ -227,11 +227,15 @@ export const run_doctor = async (
 		console.log(`\n${title}`);
 	};
 
-	/** First line of `program --version`, or null when the program is missing or failing. */
-	const run_version = async (program: DoctorProgram | null): Promise<string | null> => {
+	/** First line of `program --version` (or of `program ...args`), or null when the program is
+	 * missing or failing. */
+	const run_version = async (
+		program: DoctorProgram | null,
+		args: ReadonlyArray<string> = ['--version']
+	): Promise<string | null> => {
 		if (program === null) return null;
 		try {
-			const out = await program.out(['--version']);
+			const out = await program.out(args);
 			if (out.kind !== 'exited' || out.code !== 0) return null;
 			return out.stdout.trim().split('\n')[0]!;
 		} catch {
@@ -545,6 +549,17 @@ export const run_doctor = async (
 	const cargo_version = await run_version(programs.cargo);
 	if (cargo_version === null) fail('cargo missing — nothing Rust builds without it');
 	else ok(cargo_version);
+
+	// A cargo subcommand, so asked of the cargo that just answered (a missing cargo already
+	// failed above): the public-API gate that `publish:crates` and a release's Step 1b run.
+	if (cargo_version !== null) {
+		const semver_checks_version = await run_version(programs.cargo, ['semver-checks', '--version']);
+		if (semver_checks_version === null) {
+			warn(
+				"cargo semver-checks missing — publish:crates and a release's Step 1b (the public-API gate) need it: cargo install cargo-semver-checks"
+			);
+		} else ok(semver_checks_version);
+	}
 
 	// The one version the repo otherwise records only in CI (`check.yml` pins the
 	// same): the published wasm sizes are produced by wasm-pack's bundled wasm-opt,
