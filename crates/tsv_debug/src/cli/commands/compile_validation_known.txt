@@ -26,7 +26,6 @@
 # its buckets churn with every compiler slice.
 #
 # Format: KIND<TAB>ORACLE_CODE<TAB>PATH (path relative to its suite root)
-# shapes: 3
+# shapes: 2
 OVER-ACCEPT	js_parse_error	compiler-errors/samples/illegal-expression/main.svelte
-OVER-ACCEPT	tag_invalid_name	compiler-errors/samples/component-invalid-name/main.svelte
 ORACLE-ERROR	oracle-tool: An impossible situation occurred	validator/samples/silence-warnings-2/input.svelte
