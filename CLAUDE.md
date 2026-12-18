@@ -301,7 +301,7 @@ BENCH_FILTER=bits-ui BENCH_LIMIT=10 deno task bench:deno:run
 
 ### Performance Profiling
 
-Methodology, results tracking and the `perf` recipe (the `profiling` cargo profile): ./docs/performance.md. All pure Rust, no sidecar:
+The instruments, results tracking and the `perf` recipe (the `profiling` cargo profile): ./docs/performance.md; how a change is measured and gated: ./docs/performance_method.md. All pure Rust, no sidecar:
 
 ```bash
 cargo run --release -p tsv_debug -- profile ../corpora/collections/zzz/src/lib        # parse vs format timing (--iterations, --json, --flow-stats, --warm, --sweep: rounds outer)
@@ -633,7 +633,8 @@ The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh
 - ./docs/compile_tooling.md - the sidecar-dependent compiler harnesses: corpus compare, compile fuzz, erase census
 - ./docs/compile_validation_ratchet.md - the validation-suite ratchet: snapshot, kinds, verdict, triage
 - ./docs/typechecker.md - the experimental `tsv_check` typechecker (may never ship) + its on-demand tsgo-conformance harness
-- ./docs/performance.md - profiling methodology, tooling, and results tracking
+- ./docs/performance.md - profiling tooling, corpora, profile-guided builds, results tracking
+- ./docs/performance_method.md - the measurement process: the perf gates and the measurement lessons
 - ./docs/workflow_corpus.md - corpus-driven formatting conformance workflow
 - ./docs/workflow_test262.md - test262 conformance workflow
 - ./docs/fixture_workflow.md - **step-by-step script for creating fixtures**

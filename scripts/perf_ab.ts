@@ -1310,7 +1310,7 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 		`inside the WARN band (${format_pct(row.instructions_pct!)}), the wall ` +
 		`${(row.wall_pct - row.instructions_pct!).toFixed(3)} points beyond them — SIGN-OFF: the ` +
 		`instruction rise is the real cost; accept it or fix it. A re-run re-rolls only the wall, so ` +
-		`it cannot clear this (docs/performance.md §Gating a change against a base)`;
+		`it cannot clear this (docs/performance_method.md §Gating a change against a base)`;
 
 	if (options.json) {
 		if (layout_line !== null) console.error(layout_line);

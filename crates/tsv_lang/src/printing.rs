@@ -3322,7 +3322,7 @@ mod tests {
     /// **No corpus can grade the replacement.** A word-at-a-time rewrite fails on *where
     /// the pattern lands relative to the stride*, which a corpus samples arbitrarily — and
     /// real source contains no `\r` at all, so its whole CRLF arm is corpus-dead. See
-    /// `docs/performance.md` §"The same rule covers scans".
+    /// `docs/performance_method.md` §"The same rule covers scans".
     fn reference_line_breaks(bytes: &[u8]) -> Vec<u32> {
         let mut breaks = Vec::new();
         let mut i = 0;

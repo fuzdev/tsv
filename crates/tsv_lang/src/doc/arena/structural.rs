@@ -257,7 +257,7 @@ impl DocArena {
     /// layout draw of the size the effect was claimed to be. Re-measured with a
     /// layout-sampling group it would be worth having; until then treat this
     /// chokepoint as **cycles-unmeasured**. See `specialize_short_len!`'s ladder
-    /// note and `docs/performance.md` §Reading `cycles:u`.
+    /// note and `docs/performance_method.md` §Reading `cycles:u`.
     ///
     /// The two-child arm earns its own entry point because a child range holds
     /// exactly two ids in 65% of calls (see [`Self::alloc_children`]): taking

@@ -7,7 +7,7 @@
  * than `WALL_REGRESSION_PCT` FAILS, unless its retired user instructions (`instructions:u`)
  * moved by less than `INSTRUCTIONS_LAYOUT_PCT` either way — then the wall move is read as code
  * layout (a build's code placement alone moves wall by about as much as the wall threshold;
- * `docs/performance.md` §Reading `cycles:u`) and the row passes as LAYOUT. Instructions that
+ * `docs/performance_method.md` §Reading `cycles:u`) and the row passes as LAYOUT. Instructions that
  * rose by `INSTRUCTIONS_LAYOUT_PCT` or more under a passing wall are real added work the wall
  * did not show: a WARN, not a failure — up to `INSTRUCTIONS_REGRESSION_PCT`. Instructions that
  * rose by more than that FAIL the row on their own, whatever the wall says: the count is
@@ -23,7 +23,7 @@
  * little work, and whether the wall carries it over the line moves between sittings by more
  * than the in-run spread measures — the same two binaries read differently an hour apart. A
  * re-run re-rolls only the wall, so it cannot clear the row; a person accepts the instruction
- * rise as the cost or fixes it (`docs/performance.md` §Gating a change against a base).
+ * rise as the cost or fixes it (`docs/performance_method.md` §Gating a change against a base).
  *
  * The wall delta is PAIRED: each round measures both sides back to back, so the row's delta is
  * the median of the per-round candidate/base ratios, not a ratio of two medians — drift that
@@ -46,7 +46,7 @@ export const INSTRUCTIONS_REGRESSION_PCT = 1.5;
 
 /** How far, in points, a WARN-band row's wall delta may exceed its instruction delta and still
  * read as a sign-off rather than a plain failure: the wall move code placement alone gives a
- * build, about the wall threshold (`docs/performance.md` §Reading `cycles:u`). Past it the wall
+ * build, about the wall threshold (`docs/performance_method.md` §Reading `cycles:u`). Past it the wall
  * carries cost the instructions do not count — cache or branch misses — which a person should
  * not wave through as layout. Equal to `WALL_REGRESSION_PCT` in value, its own rule. */
 export const SIGN_OFF_EXCESS_PCT = 1.5;
